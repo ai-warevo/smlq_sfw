@@ -1,0 +1,12 @@
+# syntax=docker/dockerfile:1.7
+# Pushed to ghcr.io/ai-warevo/smlq_sfw/ci-cpp23:clang-22-libstdcxx
+
+ARG BASE_IMAGE=ghcr.io/ai-warevo/ci-cpp23:clang-22-libstdcxx
+FROM ${BASE_IMAGE}
+
+COPY conan/profiles/clang-22-libstdcxx /opt/conan2/profiles/default
+COPY conan/conanfile.txt /opt/conanfile.txt
+
+RUN conan install /opt/conanfile.txt -s build_type=Release --build=missing && \
+    conan install /opt/conanfile.txt -s build_type=Debug --build=missing && \
+    rm -rf /opt/conan2/p/*/b /opt/conan2/p/*/s
