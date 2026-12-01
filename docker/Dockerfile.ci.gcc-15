@@ -4,12 +4,15 @@
 ARG BASE_IMAGE=ghcr.io/ai-warevo/ci-cpp23:gcc-15
 FROM ${BASE_IMAGE}
 
-COPY conan/profiles/gcc-15 /opt/conan2/profiles/default
-COPY conan/conanfile.txt /opt/conanfile.txt
-COPY conan/conan.lock /opt/conan.lock
+WORKDIR /workspace/smlq_sfw
 
-# --lockfile ensures reproducible transitive dependency graph
-# Update with: conan lock create conan/conanfile.txt --profile:host=conan/profiles/gcc-15 --profile:build=conan/profiles/gcc-15 --lockfile-out=conan/conan.lock
-RUN conan install /opt/conanfile.txt --lockfile=/opt/conan.lock -s build_type=Release --build=missing && \
-    conan install /opt/conanfile.txt --lockfile=/opt/conan.lock -s build_type=Debug --build=missing && \
+COPY VERSION Makefile ./
+COPY conan/profiles/gcc-15 /opt/conan2/profiles/default
+COPY conan/conanfile.py conan/conanfile.py
+COPY conan/conan.lock conan/conan.lock
+
+RUN make install PRESET=gcc-15-debug CONAN_PROFILE_PATH=/opt/conan2/profiles/default && \
+    make install PRESET=gcc-15-release CONAN_PROFILE_PATH=/opt/conan2/profiles/default && \
+    echo "=== Installed Conan packages ===" && \
+    conan list "*" && \
     rm -rf /opt/conan2/p/*/b /opt/conan2/p/*/s

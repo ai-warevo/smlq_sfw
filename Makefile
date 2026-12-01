@@ -3,7 +3,10 @@ PRESET  ?= gcc-15-debug
 
 # ── Toolchains & Conan ──
 CONAN_PROFILE := $(subst .,-,$(basename $(subst -,.,$(PRESET))))
+CONAN_PROFILE_PATH := conan/profiles/$(CONAN_PROFILE)
 BUILD_TYPE    := $(if $(filter %-release,$(PRESET)),Release,Debug)
+CONAN_FILE    ?= conan/conanfile.py
+CONAN_LOCK    ?= conan/conan.lock
 
 # ── Format & Lint ──
 CLANG_FORMAT ?= clang-format-22
@@ -50,10 +53,23 @@ help:
 	@echo "  make coverage  Build, test, and generate coverage report ($(COVERAGE_PRESET))"
 	@echo "  make clean     Remove build/, dist/, and coverage artifacts"
 
-deps:
-	# --lockfile ensures reproducible transitive dependency graph
-	# Update with: conan lock create conan/conanfile.txt --profile:host=conan/profiles/<profile> --profile:build=conan/profiles/<profile> --lockfile-out=conan/conan.lock
-	conan install conan/conanfile.txt --lockfile=conan/conan.lock -pr:a=conan/profiles/$(CONAN_PROFILE) -s build_type=$(BUILD_TYPE) --output-folder=build/$(PRESET) --build=missing
+install:
+	@if [ ! -d "../tpl" ]; then git clone https://github.com/ai-warevo/tpl.git ../tpl; fi
+	@if [ ! -d "../tobus" ]; then git clone https://github.com/ai-warevo/tobus.git ../tobus; fi
+	conan create ../tpl -pr:a=$(CONAN_PROFILE_PATH) -s build_type=$(BUILD_TYPE)
+	conan create ../tobus -pr:a=$(CONAN_PROFILE_PATH) -s build_type=$(BUILD_TYPE)
+
+deps: install
+	conan install $(CONAN_FILE) --lockfile=$(CONAN_LOCK) --lockfile-partial -pr:a=$(CONAN_PROFILE_PATH) -s build_type=$(BUILD_TYPE) --output-folder=build/$(PRESET) --build=missing
+
+update-deps:
+	cd ../tpl && git pull
+	cd ../tobus && git pull
+	conan remove "aw-tpl/*" -c
+	conan remove "aw-tobus/*" -c
+	conan create ../tpl -pr:a=$(CONAN_PROFILE_PATH) -s build_type=$(BUILD_TYPE)
+	conan create ../tobus -pr:a=$(CONAN_PROFILE_PATH) -s build_type=$(BUILD_TYPE)
+	"$(MAKE)" deps
 
 format:
 	@if [ -n "$(CPP_FILES)" ]; then $(CLANG_FORMAT) -i $(CPP_FILES); fi

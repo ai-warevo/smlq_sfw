@@ -1,0 +1,160 @@
+# MVP Infra — Phase 0: Scaffold, Docker, CI & Tooling
+
+## Goal
+
+Establish a reproducible C++23 project foundation before feature work: the `smlq_sfw` CLI scaffold, pinned dependencies, fast volume-mounted development containers, production Compose profiles, configuration/secrets handling, and automated formatting, static analysis, build, and test checks. This phase is documentation and design reviewed before implementation.
+
+## Scope
+
+- Keep the existing CMake 4.3 + Conan 2 bootstrap and current `app/` + `lib/<domain>/` layout.
+- Integrate sibling `../tpl` and `../tobus`, and add pinned TDLib discovery/build support.
+- Build with the active Clang 22/libc++ toolchain; retain the existing Clang 22/libstdc++, GCC 15, and MSVC presets.
+- Finish the dev/prod Docker workflow, persistent volumes, environment configuration, and service orchestration.
+- Reuse the existing `.clang-format`, `.clang-tidy`, and shared GitHub Actions quality gates; extend them only where new modules require it.
+- Do not implement Telegram, Brain, LLM, storage, or media features in Phase 0; define their build and runtime seams only.
+
+## Modules
+
+### Project scaffold
+
+The repository is already bootstrapped with this layout (do not rerun the generator during this documentation phase):
+
+```text
+CMakeLists.txt                  # root project (C++23), adds lib/ and app/
+CMakePresets.json               # dev/release compiler presets
+Makefile                        # build/test/lint/format helpers
+cmake/aw_smlq_sfw__add_domain.cmake
+conan/{conanfile.txt,conan.lock,profiles/...}
+docker/...
+lib/domain1/                    # template domain, replaced by the first real domain
+app/{main.cpp,app.cpp,app.hpp,tests/}
+```
+
+Root CMake creates project `smlq_sfw`, sets C++23, includes the `aw_smlq_sfw__add_domain` helper, links `fmt`, and adds `lib/domain1` and `app`. Each domain registered with `aw_smlq_sfw__add_domain` becomes a static library and an alias `smlq_sfw::<domain>` (currently `smlq_sfw::domain1`). `app` builds the static library `smlq_sfw_app`, the executable `smlq_sfw`, and an optional test target. New modules are added as new `lib/<domain>` subdirectories, not as a redesigned root target set.
+
+### Dependency management
+
+Use `add_subdirectory` for sibling checkouts when the directories are available in the developer workspace:
+
+- `../tpl` provides static target `aw::tpl` and public headers under `aw/tpl/...`.
+- `../tobus` provides static target `aw::tobus`, depends on `aw::tpl`, and exposes `InProcessBus` plus optional transport stubs.
+- TDLib is a pinned external build dependency and is consumed as `Td::TdStatic`, matching `reference/tdlib-stub/src/CMakeLists.txt`. The checked-in reference directory currently contains no Dockerfile; its README and CMake files are the authoritative local evidence for the TDLib integration pattern, while the Phase 0 image design below adds the missing cacheable build layer.
+
+For clean CI or a distribution checkout, use the template's `aw_fetch_dependency`/FetchContent path with commit or release pins. Do not use floating `main` for application dependencies in release builds. Keep a dependency manifest in CMake and a lock/checksum record for model and image artifacts.
+
+Selected third-party libraries:
+
+| Need | Choice | Build decision |
+|---|---|---|
+| Formatting/logging | Existing Conan `fmt/12.1.0` + `spdlog/1.17.0` | Reuse the locked packages; JSON sink receives structured fields |
+| JSON/schema | Existing Conan `nlohmann_json/3.12.0` | Also enables `TOBUS_ENABLE_JSON` when network event codecs are compiled |
+| HTTP | `libcurl` 8.x | Add to Conan or the image; one shared client wrapper owns deadlines/status mapping |
+| Database | SQLite 3.45+ amalgamation or system package | Add to Conan/image; WAL, foreign keys, busy timeout; no ORM |
+| Metrics | `prometheus-cpp` | Add when observability implementation starts; expose a localhost-bound `/metrics` endpoint |
+| Tests | Existing Conan `catch2/3.16.1` | Reuse current root CMake registration and `Catch2::Catch2WithMain` |
+| Async | `aw::tpl` | Add sibling target; `Task`, `TaskGroup`, `co_spawn`, `when_all`, cancellation tokens |
+| Event bus | `aw::tobus` | Add sibling target; `aw::tobus::InProcessBus` in all MVP phases |
+
+Dependencies must compile with the supported Clang 22/libc++, Clang 22/libstdc++, GCC 15, and MSVC profiles; avoid compiler-specific extensions and avoid adding a second coroutine/runtime library.
+
+### Docker images and fast development
+
+Use a multi-stage `Dockerfile` design with a separately buildable cache-heavy base:
+
+1. **`base`** — use the existing Clang 22/libc++ CI image family (with matching Clang 22/libstdc++ and GCC 15 variants), CMake/Ninja, ccache, Git, Python, `qrencode`, SQLite development headers, curl development headers, and CI utilities. Build TDLib once in the cacheable image with `-DCMAKE_CXX_COMPILER=clang++-22`, `-stdlib=libc++`, and `-DTD_ENABLE_JNI=OFF`; install its headers and `Td::TdStatic` CMake package under `/opt/tdlib`. Keep apt and source versions pinned in image build arguments.
+2. **`deps`** — resolve and build `tpl`, `tobus`, and any added HTTP/SQLite/metrics packages into `/opt/deps`; install the existing Conan lockfile packages through the same Clang 22 profile. Mount or reuse BuildKit cache directories for Conan, CMake FetchContent, and ccache.
+3. **`dev`** — copy only dependency manifests and CMake metadata to maximize cache reuse. Set `CC=clang-22`, `CXX=clang++-22`, and use the existing `conan/profiles/clang-22-libcxx` profile. The container command configures/builds/tests in the mounted workspace.
+4. **`prod-build`** — compile a Release binary and copy only runtime libraries, the executable, configuration defaults, and health tooling into a small Ubuntu 24.04 runtime image. Do not include compilers, source, or caches.
+5. **`prod`** — run as an unprivileged `smlq` user with read-only image layers and writable mounted data paths.
+
+The development workflow mounts the repository at `/workspace`, `./build` at `/workspace/build`, `./data` at `/workspace/data`, and `./db_data` at `/workspace/db_data`. A named `ccache` volume is mounted at `/root/.cache/ccache`. `compose.dev.yml` starts a long-lived `smlq-dev` container and runs `cmake --preset dev` once; edits then use `cmake --build build/Debug -j` without rebuilding the image or reinstalling packages. Reconfiguration is needed only when CMake manifests change. The heavy image and TDLib layer are rebuilt only when toolchain or dependency pins change.
+
+### Compose services and profiles
+
+Commit three Compose documents:
+
+- **`compose.yml`**: common anchors, networks, health checks, environment file, `smlq`, `llama-server`, `comfyui`, `tts`, and named volumes. The application depends on service health, not mere container start order.
+- **`compose.dev.yml`**: development override with source/build mounts, debug symbols, ccache, exposed health/metrics ports, and `llama-server` CPU profile by default. GPU access is opt-in.
+- **`compose.prod.yml`**: immutable Release image, restart policy, resource limits, read-only root filesystems where compatible, no source mounts, and backup-compatible `db_data`/`data` volumes.
+
+Profiles are mutually exclusive for the LLM service: `cpu` runs llama.cpp's `llama-server` with the GGUF model mounted read-only; `gpu` uses the CUDA-capable image/runtime and the same HTTP contract on port 6969. Never start both profiles. ComfyUI receives `ComfyUI-Shared/workflows/` and output storage; TTS runs the selected Piper voice sidecar. SQLite remains inside the `smlq` container in MVP, so no database container is required. If the later PostgreSQL/pgvector migration is approved, add a separate profile and preserve `IMemoryStore`.
+
+Persistent mounts:
+
+```text
+./data/tdlib_db       -> /var/lib/smlq/tdlib_db
+./data/user           -> /var/lib/smlq/user
+./data/models         -> /var/lib/smlq/models (read-only in prod)
+./db_data             -> /var/lib/smlq/db
+./ComfyUI-Shared      -> /var/lib/comfyui/shared
+```
+
+### Configuration and secrets
+
+Add `.env.example` with non-secret defaults and required names:
+
+```text
+SMLQ_CONFIG=/etc/smlq/config.toml
+TG_API_ID=
+TG_API_HASH=
+TG_PHONE_NUMBER=
+TDLIB_DATABASE_DIR=/var/lib/smlq/tdlib_db
+LLM_BASE_URL=http://llama-server:6969
+LLM_MODEL=/var/lib/smlq/models/qwen3-vl-8b.gguf
+EMBEDDING_MODEL=/var/lib/smlq/models/nomic-embed-text-v1.5.gguf
+COMFYUI_BASE_URL=http://comfyui:8188
+TTS_BASE_URL=http://tts:8080
+MEMORY_DATABASE=/var/lib/smlq/db/memory.sqlite3
+METRICS_BIND=127.0.0.1:9090
+MEMORY_RETENTION_DAYS=365
+```
+
+The loader reads environment variables first, validates required values and numeric ranges, and fails closed before starting TDLib if API credentials or model paths are absent. `.env` is ignored; `.env.example` is tracked. Ignore `build/`, `data/`, `db_data/`, model files, TDLib session files, generated media, Compose overrides containing secrets, and compiler caches. Production secrets come from the deployment secret store or injected environment, never from the image.
+
+### Code quality and CI
+
+Keep `.clang-format` at repository root with the template's LLVM-based style: C++23, four-space indentation, 120-column limit, attached braces, sorted includes, and no namespace reformatting. Keep `.clang-tidy` focused on `bugprone-*`, `cert-*`, `cppcoreguidelines-*`, `performance-*`, and `readability-*`; disable checks that conflict with the existing template or third-party headers. Run tidy against the configured compile database and exclude `build/_deps`, generated TDLib files, and vendored code.
+
+The GitHub Actions workflow reuses the existing shared C++23 workflows and current Makefile commands. Jobs/gates already present are:
+
+1. `format`/lint: `make lint` using the repository's `.clang-format` and `.clang-tidy`.
+2. `configure-build`: `make build` with the Conan-generated toolchain and current compiler preset.
+3. `test`: `make test` with Catch2 discovery.
+4. `coverage`: `make coverage`, with the current PR workflow requiring the configured minimum coverage.
+5. Docker/release workflows: existing image and release workflows remain; Phase 0 adds the cacheable TDLib/base layer and dev volume workflow.
+
+The Clang 22/libc++ profile is the primary CI path; Clang 22/libstdc++, GCC 15, and MSVC remain supported presets. No Clang 18 job is required. No CI job uses real Telegram credentials or external production services; fake TDLib/HTTP adapters cover tests.
+
+## Technical Decisions
+
+- The existing `smlq_sfw`, `smlq_sfw_app`, and `smlq_sfw::<domain>` targets remain the stable foundation.
+- `tpl` and `tobus` are local sibling dependencies first and FetchContent dependencies second; all release resolutions are pinned.
+- `InProcessBus` is the only enabled transport in Phase 0. `TOBUS_ENABLE_JSON` may be enabled for future network-compatible event traits, but no network broker is deployed.
+- TDLib is built in the cacheable base layer because its compile cost dominates iterative builds. The reference's QR/phone/2FA flow is used as a behavioral reference, while production code remains event-driven.
+- SQLite is a file volume in MVP; a database container is deliberately omitted until the PostgreSQL/pgvector scaling decision is approved.
+- Dev and prod images share the same compiler/dependency pins but differ in mounted source, user permissions, debug tools, and runtime contents.
+- CI validates the same CMake presets and compiler family used by development, so a local successful build is meaningful.
+
+## Target Modules & Interfaces
+
+Phase 0 introduces contracts and build seams, not feature implementations:
+
+- **Build**: root CMake project, `smlq_sfw`, `smlq_sfw_app`, and `smlq_sfw::<domain>` targets, CMake presets, Conan/CMake dependency pins, and test registration.
+- **Configuration**: `IConfigProvider`/validated settings object; environment names listed above; no secret values in source control.
+- **Runtime**: `IEventBus` adapter holding `std::shared_ptr<aw::tobus::IEventBus>`; default `aw::tobus::InProcessBus` and its `EventBusConfig::on_error` hook.
+- **Async**: wrappers use `aw::tpl::threading::tasks::Task<T>`, `TaskGroup`, `co_spawn`, `when_all`, `aw::tpl::threading::CancellationToken`, and `CancellationTokenSource`.
+- **External boundary**: `IHttpClient`, `IExternalService`, and health/readiness probes; concrete TDLib, LLM, ComfyUI, TTS, and SQLite adapters arrive in later phases.
+- **Observability**: `ILogger`, `IMetrics`, and `IHealth` contracts with trace/error fields defined in `PROJECT_CONTEXT.md`.
+- **Test seams**: fake clock, fake HTTP transport, fake bus, and fake TDLib query/update source; Catch2 v3 targets registered by the current root CMake files.
+
+## Success Criteria
+
+- [ ] The reviewed scaffold parameters are `TYPE=cli`, `NAME=smlq_sfw`, and `NS=smlq`; the repository keeps its existing `app/` + `lib/<domain>/` bootstrap layout and no second generator run is needed.
+- [ ] Debug and Release CMake presets select C++23; the existing clang-22/libc++ presets remain valid, and the cacheable Clang 22/libc++ container profile is reproducible for the required toolchain.
+- [ ] `tpl` and `tobus` resolve to their real targets `aw::tpl` and `aw::tobus`; Catch2 tests are discoverable through CTest.
+- [ ] The base image builds TDLib once and preserves compiler, FetchContent, and ccache layers across source edits.
+- [ ] Dev Compose mounts source, `build/`, `data/`, and `db_data/`; an incremental source edit rebuilds without image/package installation.
+- [ ] CPU and GPU llama-server profiles are mutually exclusive; ComfyUI and TTS have health checks and persistent storage.
+- [ ] `.env.example`, `.gitignore`, `.clang-format`, and `.clang-tidy` are specified and secrets/session/model files are excluded from Git.
+- [ ] CI runs format, clang-tidy, Debug build, tests, and Release smoke build using the cached base image.
+- [ ] No Telegram credentials, model files, or production data are required by CI.

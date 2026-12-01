@@ -11,6 +11,8 @@ target_link_libraries(${PROJECT_NAME}_app
     PUBLIC
         smlq_sfw::domain1
         fmt::fmt
+        aw::tpl
+        aw::tobus
 )
 
 add_executable(${PROJECT_NAME} main.cpp)

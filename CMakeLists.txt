@@ -16,6 +16,8 @@ include(CTest)
 include(GNUInstallDirs)
 include(aw_smlq_sfw__add_domain)
 
+find_package(aw-tpl REQUIRED)
+find_package(aw-tobus REQUIRED)
 find_package(fmt REQUIRED)
 if(BUILD_TESTING)
     find_package(Catch2 REQUIRED)

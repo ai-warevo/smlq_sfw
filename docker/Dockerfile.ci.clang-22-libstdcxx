@@ -4,12 +4,15 @@
 ARG BASE_IMAGE=ghcr.io/ai-warevo/ci-cpp23:clang-22-libstdcxx
 FROM ${BASE_IMAGE}
 
-COPY conan/profiles/clang-22-libstdcxx /opt/conan2/profiles/default
-COPY conan/conanfile.txt /opt/conanfile.txt
-COPY conan/conan.lock /opt/conan.lock
+WORKDIR /workspace/smlq_sfw
 
-# --lockfile ensures reproducible transitive dependency graph
-# Update with: conan lock create conan/conanfile.txt --profile:host=conan/profiles/clang-22-libstdcxx --profile:build=conan/profiles/clang-22-libstdcxx --lockfile-out=conan/conan.lock
-RUN conan install /opt/conanfile.txt --lockfile=/opt/conan.lock -s build_type=Release --build=missing && \
-    conan install /opt/conanfile.txt --lockfile=/opt/conan.lock -s build_type=Debug --build=missing && \
+COPY VERSION Makefile ./
+COPY conan/profiles/clang-22-libstdcxx /opt/conan2/profiles/default
+COPY conan/conanfile.py conan/conanfile.py
+COPY conan/conan.lock conan/conan.lock
+
+RUN make install PRESET=clang-22-libstdcxx-debug CONAN_PROFILE_PATH=/opt/conan2/profiles/default && \
+    make install PRESET=clang-22-libstdcxx-release CONAN_PROFILE_PATH=/opt/conan2/profiles/default && \
+    echo "=== Installed Conan packages ===" && \
+    conan list "*" && \
     rm -rf /opt/conan2/p/*/b /opt/conan2/p/*/s
