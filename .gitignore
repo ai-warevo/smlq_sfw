@@ -1,7 +1,9 @@
 # Build directories
 build/
+bin/
 out/
 cmake-build-*/
+
 
 # CMake generated files
 CMakeCache.txt
@@ -11,6 +13,9 @@ install_manifest.txt
 compile_commands.json
 CTestTestfile.cmake
 _deps/
+dist
+coverage.xml
+htmlcov
 
 # Visual Studio / MSVC
 .vs/
@@ -54,5 +59,8 @@ version
 # pattern above would otherwise hide it, and FetchContent / git clone consumers would fail at configure time.
 !/VERSION
 
-# Developer-local presets (copy CMakeUserPresets.json.example)
 CMakeUserPresets.json
+
+# Environment secrets (copy .env.example)
+.env
+data/

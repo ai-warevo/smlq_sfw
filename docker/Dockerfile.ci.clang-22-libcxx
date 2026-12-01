@@ -6,7 +6,10 @@ FROM ${BASE_IMAGE}
 
 COPY conan/profiles/clang-22-libcxx /opt/conan2/profiles/default
 COPY conan/conanfile.txt /opt/conanfile.txt
+COPY conan/conan.lock /opt/conan.lock
 
-RUN conan install /opt/conanfile.txt -s build_type=Release --build=missing && \
-    conan install /opt/conanfile.txt -s build_type=Debug --build=missing && \
+# --lockfile ensures reproducible transitive dependency graph
+# Update with: conan lock create conan/conanfile.txt --profile:host=conan/profiles/clang-22-libcxx --profile:build=conan/profiles/clang-22-libcxx --lockfile-out=conan/conan.lock
+RUN conan install /opt/conanfile.txt --lockfile=/opt/conan.lock -s build_type=Release --build=missing && \
+    conan install /opt/conanfile.txt --lockfile=/opt/conan.lock -s build_type=Debug --build=missing && \
     rm -rf /opt/conan2/p/*/b /opt/conan2/p/*/s

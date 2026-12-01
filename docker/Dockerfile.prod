@@ -1,0 +1,26 @@
+# syntax=docker/dockerfile:1.7
+# Pushed to ghcr.io/ai-warevo/smlq_sfw:latest
+
+FROM ubuntu:26.04
+
+ENV TZ=Asia/Krasnoyarsk
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends qrencode ca-certificates tzdata && \
+    groupadd --gid 10001 smlq && \
+    useradd --no-create-home --uid 10001 --gid 10001 smlq && \
+    mkdir -p /app/tdlib_db /app/userdata && \
+    chown -R smlq:smlq /app && \
+    rm -rf /var/lib/apt/lists/*
+
+COPY bin/smlq_sfw /usr/local/bin/smlq_sfw
+
+WORKDIR /app
+
+USER smlq
+
+VOLUME /app/tdlib_db
+VOLUME /app/userdata
+
+ENTRYPOINT ["/usr/local/bin/smlq_sfw"]
