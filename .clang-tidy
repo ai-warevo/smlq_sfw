@@ -3,7 +3,7 @@
 # This catches new bugs automatically as LLVM adds new checks.
 #
 # Run locally: clang-tidy -p build/dev <file>
-# CI uses the narrow set in .github/workflows/ci.yml for speed.
+# CI uses on_push__main_build_n_coverage.yml for lint.
 
 # YAML list format: each item is processed in order.
 # -*  → disable all checks
@@ -117,5 +117,5 @@ Checks:
   - '-readability-isolate-declaration'
 
 WarningsAsErrors: '*'
-HeaderFilterRegex: '^(include|src)/'
+HeaderFilterRegex: '^(app|lib|include|src)/'
 FormatStyle: file
