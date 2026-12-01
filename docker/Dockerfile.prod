@@ -1,0 +1,14 @@
+# syntax=docker/dockerfile:1.7
+# Pushed to ghcr.io/ai-warevo/smlq_sfw:latest
+
+FROM ubuntu:26.04
+
+ENV TZ=Asia/Krasnoyarsk
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends ca-certificates && \
+    rm -rf /var/lib/apt/lists/*
+
+COPY bin/smlq_sfw /usr/local/bin/smlq_sfw
+
+ENTRYPOINT ["/usr/local/bin/smlq_sfw"]

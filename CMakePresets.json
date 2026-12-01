@@ -9,6 +9,7 @@
     {
       "name": "base",
       "hidden": true,
+      "generator": "Ninja",
       "binaryDir": "${sourceDir}/build/${presetName}",
       "cacheVariables": {
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
@@ -96,6 +97,11 @@
       "name": "msvc-debug",
       "displayName": "MSVC Debug",
       "inherits": "base-debug",
+      "generator": "Visual Studio 18 2026",
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "cl",
+        "CMAKE_CXX_COMPILER": "cl"
+      },
       "condition": {
         "type": "equals",
         "lhs": "${hostSystemName}",
@@ -106,6 +112,11 @@
       "name": "msvc-release",
       "displayName": "MSVC Release",
       "inherits": "base-release",
+      "generator": "Visual Studio 18 2026",
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "cl",
+        "CMAKE_CXX_COMPILER": "cl"
+      },
       "condition": {
         "type": "equals",
         "lhs": "${hostSystemName}",

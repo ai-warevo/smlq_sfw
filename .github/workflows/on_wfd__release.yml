@@ -1,0 +1,139 @@
+# on_wfd__release — shared version resolution, C++23 build matrix, and publication.
+name: on_wfd__release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version override (X.Y.Z); leave empty for automatic resolution'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+  packages: write
+
+jobs:
+  resolve_version:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.version != '' }}
+    runs-on: ubuntu-26.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      release_notes: ${{ steps.version.outputs.release_notes }}
+    steps:
+      - id: version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          # Reject multiline input early
+          if [[ "$VERSION" == *$'\n'* ]]; then
+            echo "::error::Version must not contain newlines"
+            exit 1
+          fi
+          # Strict SemVer: X.Y.Z — no leading zeros, no pre-release, no suffixes
+          if ! echo "$VERSION" | grep -qE '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'; then
+            echo "::error::Invalid version '$VERSION': must match X.Y.Z (e.g. 1.2.3, 0.1.0)"
+            exit 1
+          fi
+          printf 'version=%s\n' "$VERSION" >> "$GITHUB_OUTPUT"
+          printf 'release_notes=Manual release of smlq_sfw %s\n' "$VERSION" >> "$GITHUB_OUTPUT"
+
+  resolve_from_catalog:
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.version != '') }}
+    uses: ai-warevo/.github/.github/workflows/reusable__release__resolve_version.yml@main
+    with:
+      version_source: version_file
+      version_file_path: VERSION
+
+  build:
+    needs: [resolve_version, resolve_from_catalog]
+    if: ${{ always() && (needs.resolve_version.result == 'success' || needs.resolve_from_catalog.result == 'success') }}
+    uses: ai-warevo/.github/.github/workflows/reusable__common__build_cpp23.yml@main
+    with:
+      upload_artifacts: true
+      artifacts_base_path: dist
+      new_version_number: ${{ needs.resolve_version.outputs.version || needs.resolve_from_catalog.outputs.version }}
+      lint_cmd: make lint
+      build_cmd: make build
+      test_cmd: make test
+      version_file_path: VERSION
+      enable_code_signing: false
+
+  sanitizers:
+    needs: [resolve_version, resolve_from_catalog]
+    if: ${{ always() && (needs.resolve_version.result == 'success' || needs.resolve_from_catalog.result == 'success') }}
+    uses: ai-warevo/.github/.github/workflows/reusable__common__sanitizers_cpp23.yml@main
+    with:
+      build_cmd: make build
+      test_cmd: make test
+      working_directory: .
+
+  docker:
+    needs: [resolve_version, resolve_from_catalog, build, sanitizers]
+    if: ${{ always() && needs.build.result == 'success' && needs.sanitizers.result == 'success' && (needs.resolve_version.result == 'success' || needs.resolve_from_catalog.result == 'success') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@main
+
+      - name: Download release binary
+        uses: actions/download-artifact@v4
+        with:
+          name: common__build_gcc-15-release
+          path: dist/
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/ai-warevo/smlq_sfw
+          tags: |
+            type=raw,value=latest
+            type=raw,value=${{ needs.resolve_version.outputs.version || needs.resolve_from_catalog.outputs.version }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v5
+        with:
+          context: dist/common__build_gcc-15-release
+          file: docker/Dockerfile.prod
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  publish:
+    needs: [resolve_version, resolve_from_catalog, build, sanitizers, docker]
+    if: ${{ always() && needs.build.result == 'success' && needs.sanitizers.result == 'success' && (needs.resolve_version.result == 'success' || needs.resolve_from_catalog.result == 'success') }}
+    uses: ai-warevo/.github/.github/workflows/reusable__release__publish.yml@main
+    with:
+      version: ${{ needs.resolve_version.outputs.version || needs.resolve_from_catalog.outputs.version }}
+      release_notes: ${{ needs.resolve_version.outputs.release_notes || needs.resolve_from_catalog.outputs.release_notes }}
+      release_notes_footer: |
+        ### Getting Started
+
+        **1. Build**
+        ```bash
+        make deps PRESET=gcc-15-debug
+        make build PRESET=gcc-15-debug
+        ```
+        Binary: `dist/gcc-15-debug/bin/smlq_sfw`
+
+        **2. Environment**
+        ```bash
+        cp .env.example .env
+        ```
+        Edit `.env` — fill in Telegram API credentials from https://my.telegram.org/apps
+
+        **3. Telegram Auth (QR Code)**
+        Run the binary. Open Telegram → **Settings → Devices → Link Device** and scan the QR code printed to terminal.

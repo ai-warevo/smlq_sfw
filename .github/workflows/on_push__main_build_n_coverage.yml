@@ -7,13 +7,10 @@ on:
       - main
     paths:
       - '.github/workflows/**'
-      - 'cmake/**'
+      - 'app/**'
+      - 'lib/**'
       - 'conan/**'
-      - 'example/**'
-      - 'examples/**'
-      - 'include/**'
-      - 'src/**'
-      - 'tests/**'
+      - 'cmake/**'
       - '.editorconfig'
       - '.clang-format'
       - '.clang-tidy'

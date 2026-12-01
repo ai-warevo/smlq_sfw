@@ -1,4 +1,4 @@
-VERSION ?= 0.0.1
+VERSION := $(shell cat VERSION)
 PRESET  ?= gcc-15-debug
 
 # ── Toolchains & Conan ──
@@ -51,7 +51,9 @@ help:
 	@echo "  make clean     Remove build/, dist/, and coverage artifacts"
 
 deps:
-	conan install conan/conanfile.txt -pr:a=conan/profiles/$(CONAN_PROFILE) -s build_type=$(BUILD_TYPE) --output-folder=build/$(PRESET) --build=missing
+	# --lockfile ensures reproducible transitive dependency graph
+	# Update with: conan lock create conan/conanfile.txt --profile:host=conan/profiles/<profile> --profile:build=conan/profiles/<profile> --lockfile-out=conan/conan.lock
+	conan install conan/conanfile.txt --lockfile=conan/conan.lock -pr:a=conan/profiles/$(CONAN_PROFILE) -s build_type=$(BUILD_TYPE) --output-folder=build/$(PRESET) --build=missing
 
 format:
 	@if [ -n "$(CPP_FILES)" ]; then $(CLANG_FORMAT) -i $(CPP_FILES); fi
@@ -65,10 +67,7 @@ lint:
 		echo "SKIP: lint tools not found"; \
 		exit 0; \
 	fi; \
-	if [ ! -f "build/$(LINT_PRESET)/compile_commands.json" ]; then \
-		"$(MAKE)" deps PRESET=$(LINT_PRESET); \
-		cmake --preset $(LINT_PRESET); \
-	fi; \
+	"$(MAKE)" build PRESET=$(LINT_PRESET); \
 	if [ -n "$(CPP_FILES)" ]; then $(CLANG_FORMAT) --dry-run --Werror $(CPP_FILES); fi; \
 	if [ -n "$(CPP_SOURCE_FILES)" ]; then $(CLANG_TIDY) -p build/$(LINT_PRESET) $(CLANG_TIDY_WARNINGS_AS_ERRORS) $(CPP_SOURCE_FILES); fi
 
@@ -96,7 +95,9 @@ coverage:
 	@command -v gcovr >/dev/null 2>&1 || { echo "ERROR: gcovr not found"; exit 1; }
 	@command -v $(GCOV) >/dev/null 2>&1 || { echo "ERROR: $(GCOV) not found"; exit 1; }
 	"$(MAKE)" build PRESET=$(COVERAGE_PRESET)
+	find build/$(COVERAGE_PRESET) -name '*.gcda' -delete
 	"$(MAKE)" test  PRESET=$(COVERAGE_PRESET)
+	cmake -E rm -rf $(COVERAGE_HTML) $(COVERAGE_XML)
 	cmake -E make_directory $(COVERAGE_HTML)
 	gcovr -r . build/$(COVERAGE_PRESET) --gcov-executable $(GCOV) $(GCOVR_FILTER_ARGS) $(GCOVR_EXCLUDE_ARGS) $(GCOVR_OPTS) --xml $(COVERAGE_XML) --html-details $(COVERAGE_HTML)/index.html
 	@echo "✓ Coverage report: $(COVERAGE_HTML)/index.html"

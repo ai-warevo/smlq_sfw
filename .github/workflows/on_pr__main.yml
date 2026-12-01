@@ -5,12 +5,10 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - 'example/**'
-      - 'examples/**'
-      - 'src/**'
-      - 'include/**'
+      - 'app/**'
+      - 'lib/**'
+      - 'conan/**'
       - 'cmake/**'
-      - 'tests/**'
       - 'CMakeLists.txt'
       - 'CMakePresets.json'
       - 'Makefile'
@@ -21,8 +19,9 @@ on:
   merge_group:
     branches: [main]
 
+# PR code runs untrusted; read-only token is sufficient for lint/build/test/coverage.
 permissions:
-  contents: write
+  contents: read
   actions: read
 
 concurrency:

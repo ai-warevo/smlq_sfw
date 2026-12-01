@@ -19,6 +19,8 @@ target_link_libraries(${PROJECT_NAME}
         ${PROJECT_NAME}_app
 )
 
+# Application-only project: only the executable is installed.
+# No library install, no headers, no CMake package config.
 install(TARGETS ${PROJECT_NAME}
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
