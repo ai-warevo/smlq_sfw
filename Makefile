@@ -1,89 +1,105 @@
-# ── aw::template_cpp ─────────────────────────────────────────────────
-# `dotnet new`-style generator + everyday build targets for the generated project.
-#
-#   make init TYPE=<type> [NAME=<name>] [NS=<namespace>] [OUT=<dir>] [TESTS=0] [DRY=1]
-#   make list        list templates (and aliases)
-#   make selftest    generate + build + test every template (needs cmake, a compiler, network for Catch2)
-#   make eject       remove templates/ once you no longer need the generator
-#
-#   make build | test | lint | format | clean      (BUILD_TYPE=Debug|Release, default Debug)
-#
-# Examples (generate in SEPARATE directory, not template_cpp root):
-#   make init TYPE=gui NAME=myapp NS=aw::myapp OUT=../my-gui-app
-#   make init TYPE=static NAME=mylib NS=aw::foo OUT=../my-static-lib
-#   make init TYPE=cli OUT=../my-cli-tool           # NAME inferred from OUT directory name
-#
-# Values reach scaffold.sh through the environment (AW_*), so no shell quoting is needed for NS=aw::foo etc.
+VERSION ?= 0.0.1
+PRESET  ?= gcc-15-debug
 
-SCAFFOLD := bash templates/scaffold.sh
-PRESET   := $(if $(filter Release,$(BUILD_TYPE)),release,debug)
+# ── Toolchains & Conan ──
+CONAN_PROFILE := $(subst .,-,$(basename $(subst -,.,$(PRESET))))
+BUILD_TYPE    := $(if $(filter %-release,$(PRESET)),Release,Debug)
 
-# Only honour variables given on the command line: NAME/TYPE often exist in the user's environment already.
-ifeq ($(origin TYPE),command line)
-export AW_TYPE := $(TYPE)
-endif
-ifeq ($(origin NAME),command line)
-export AW_NAME := $(NAME)
-endif
-ifeq ($(origin NS),command line)
-export AW_NS := $(NS)
-endif
-ifeq ($(origin TESTS),command line)
-export AW_TESTS := $(TESTS)
-endif
-ifeq ($(origin OUT),command line)
-export AW_OUT := $(OUT)
-endif
-ifeq ($(origin DRY),command line)
-export AW_DRY := $(DRY)
-endif
+# ── Format & Lint ──
+CLANG_FORMAT ?= clang-format-22
+CLANG_TIDY   ?= clang-tidy-22
+LINT_PRESET  ?= clang-22-libcxx-debug
+CLANG_TIDY_WARNINGS_AS_ERRORS ?= --warnings-as-errors='*'
 
-.DEFAULT_GOAL := help
-.PHONY: help list init selftest eject build test lint format clean
+# ── Sanitizers & Coverage ──
+ASAN_PRESET     ?= gcc-15-asan
+TSAN_PRESET     ?= gcc-15-tsan
+TSAN_SETARCH    ?= setarch $$(uname -m) -R
+COVERAGE_PRESET ?= gcc-15-coverage
+COVERAGE_XML    ?= coverage.xml
+COVERAGE_HTML   ?= htmlcov
+GCOV            ?= gcov-15
+GCOVR_FILTERS   ?= app/ lib/
+GCOVR_EXCLUDES  ?= lib/.*/tests/ app/tests/ app/main.cpp
+GCOVR_OPTS      ?= --gcov-ignore-errors=no_working_dir_found --exclude-unreachable-branches --exclude-throw-branches --print-summary
+
+GCOVR_FILTER_ARGS  := $(foreach f,$(GCOVR_FILTERS),--filter '$(CURDIR)/$(f)')
+GCOVR_EXCLUDE_ARGS := $(foreach e,$(GCOVR_EXCLUDES),--exclude '$(CURDIR)/$(e)')
+
+# ── File discovery (deferred evaluation) ──
+CPP_DIRS         := app lib
+CPP_EXTS         := cpp cxx c hpp hxx h
+CPP_FIND_ARGS    := $(patsubst %,-o -name '*.%',$(CPP_EXTS))
+CPP_FILES        = $(shell find $(CPP_DIRS) -type f \( -false $(CPP_FIND_ARGS) \) 2>/dev/null)
+CPP_SOURCE_FILES = $(shell find $(CPP_DIRS) -type f \( -name '*.cpp' -o -name '*.cxx' -o -name '*.c' \) 2>/dev/null)
+
+.PHONY: help deps format lint build test asan tsan coverage clean
 
 help:
-	@echo "aw::template_cpp — C++23 project generator"
+	@echo "smlq_sfw Makefile (v$(VERSION), default PRESET=$(PRESET))"
 	@echo ""
-	@echo "Generator:"
-	@echo "  make init TYPE=<type> [NAME=<name>] [NS=<ns>] [OUT=<dir>] [TESTS=0] [DRY=1]"
-	@echo "  make list        list templates"
-	@echo "  make selftest    verify every template builds and passes its tests"
-	@echo "  make eject       remove templates/"
-	@echo ""
-	@echo "Project (after generation):"
-	@echo "  make build | test | lint | format | clean   (BUILD_TYPE=Release for release)"
-	@echo ""
-	@echo "Quick start:"
-	@echo "  make init TYPE=gui NAME=myapp NS=aw::myapp OUT=../my-gui-app"
-	@echo "  cd ../my-gui-app && cmake --preset dev && cmake --build --preset dev"
-	@echo ""
-	@if [ -f templates/scaffold.sh ]; then $(SCAFFOLD) list; else echo "(templates/ has been ejected)"; fi
+	@echo "Targets:"
+	@echo "  make help      Show this help message"
+	@echo "  make deps      Install Conan dependencies for PRESET"
+	@echo "  make format    Format all C/C++ files with clang-format"
+	@echo "  make lint      Run clang-format check and clang-tidy ($(LINT_PRESET))"
+	@echo "  make build     Configure, build, and install into dist/<preset>"
+	@echo "  make test      Run ctest suite (uses PRESET)"
+	@echo "  make asan      Build and run tests with ASan + UBSan ($(ASAN_PRESET))"
+	@echo "  make tsan      Build and run tests with TSan ($(TSAN_PRESET))"
+	@echo "  make coverage  Build, test, and generate coverage report ($(COVERAGE_PRESET))"
+	@echo "  make clean     Remove build/, dist/, and coverage artifacts"
 
-list init selftest:
-	@if [ ! -f templates/scaffold.sh ]; then echo "error: templates/ not found (already ejected?)" >&2; exit 1; fi
-	@$(if $(filter selftest,$@),bash templates/selftest.sh,$(SCAFFOLD) $@)
-
-eject:
-	@$(SCAFFOLD) eject
-
-# ── project targets ──────────────────────────────────────────────────
-build:
-	cmake -B build/$(PRESET) -DCMAKE_BUILD_TYPE=$(BUILD_TYPE) -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
-	cmake --build build/$(PRESET)
-
-test: build
-	@if [ -f tests/CMakeLists.txt ]; then ctest --test-dir build/$(PRESET) --output-on-failure --parallel 4; \
-	else echo "No tests/ directory (generated with TESTS=0)."; fi
-
-lint: build
-	@if command -v clang-tidy >/dev/null 2>&1; then \
-	    find include src -name '*.hpp' -o -name '*.cpp' | xargs clang-tidy -p build/$(PRESET) --warnings-as-errors='*'; \
-	else echo "clang-tidy not found"; fi
+deps:
+	conan install conan/conanfile.txt -pr:a=conan/profiles/$(CONAN_PROFILE) -s build_type=$(BUILD_TYPE) --output-folder=build/$(PRESET) --build=missing
 
 format:
-	@if command -v clang-format >/dev/null 2>&1; then \
-	    find include src tests -name '*.hpp' -o -name '*.cpp' 2>/dev/null | xargs clang-format -i; \
-	else echo "clang-format not found (>= 15 required)"; fi
+	@if [ -n "$(CPP_FILES)" ]; then $(CLANG_FORMAT) -i $(CPP_FILES); fi
+
+lint:
+	@if ! command -v $(CLANG_FORMAT) >/dev/null 2>&1 || ! command -v $(CLANG_TIDY) >/dev/null 2>&1; then \
+		if [ "$$CI" = "true" ]; then \
+			echo "ERROR: $(CLANG_FORMAT) or $(CLANG_TIDY) not found in CI"; \
+			exit 1; \
+		fi; \
+		echo "SKIP: lint tools not found"; \
+		exit 0; \
+	fi; \
+	if [ ! -f "build/$(LINT_PRESET)/compile_commands.json" ]; then \
+		"$(MAKE)" deps PRESET=$(LINT_PRESET); \
+		cmake --preset $(LINT_PRESET); \
+	fi; \
+	if [ -n "$(CPP_FILES)" ]; then $(CLANG_FORMAT) --dry-run --Werror $(CPP_FILES); fi; \
+	if [ -n "$(CPP_SOURCE_FILES)" ]; then $(CLANG_TIDY) -p build/$(LINT_PRESET) $(CLANG_TIDY_WARNINGS_AS_ERRORS) $(CPP_SOURCE_FILES); fi
+
+build: deps
+	cmake --preset $(PRESET)
+	cmake --build --preset $(PRESET) --config $(BUILD_TYPE) --parallel
+	cmake --install build/$(PRESET) --config $(BUILD_TYPE) --prefix dist/$(PRESET)
+
+test: build
+	ctest --preset $(PRESET) -C $(BUILD_TYPE) --output-on-failure
+
+asan:
+	"$(MAKE)" build PRESET=$(ASAN_PRESET)
+	"$(MAKE)" test  PRESET=$(ASAN_PRESET)
+
+tsan:
+	"$(MAKE)" build PRESET=$(TSAN_PRESET)
+	@if command -v setarch >/dev/null 2>&1; then \
+		$(TSAN_SETARCH) "$(MAKE)" test PRESET=$(TSAN_PRESET); \
+	else \
+		"$(MAKE)" test PRESET=$(TSAN_PRESET); \
+	fi
+
+coverage:
+	@command -v gcovr >/dev/null 2>&1 || { echo "ERROR: gcovr not found"; exit 1; }
+	@command -v $(GCOV) >/dev/null 2>&1 || { echo "ERROR: $(GCOV) not found"; exit 1; }
+	"$(MAKE)" build PRESET=$(COVERAGE_PRESET)
+	"$(MAKE)" test  PRESET=$(COVERAGE_PRESET)
+	cmake -E make_directory $(COVERAGE_HTML)
+	gcovr -r . build/$(COVERAGE_PRESET) --gcov-executable $(GCOV) $(GCOVR_FILTER_ARGS) $(GCOVR_EXCLUDE_ARGS) $(GCOVR_OPTS) --xml $(COVERAGE_XML) --html-details $(COVERAGE_HTML)/index.html
+	@echo "✓ Coverage report: $(COVERAGE_HTML)/index.html"
 
 clean:
-	rm -rf build
+	cmake -E rm -rf build dist $(COVERAGE_HTML) $(COVERAGE_XML)

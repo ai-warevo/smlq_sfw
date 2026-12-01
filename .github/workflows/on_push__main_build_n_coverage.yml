@@ -1,0 +1,59 @@
+# Main-branch CI — build, test, and publish coverage artifacts.
+name: on_push__main_build_n_coverage
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/**'
+      - 'cmake/**'
+      - 'conan/**'
+      - 'example/**'
+      - 'examples/**'
+      - 'include/**'
+      - 'src/**'
+      - 'tests/**'
+      - '.editorconfig'
+      - '.clang-format'
+      - '.clang-tidy'
+      - 'CMakeLists.txt'
+      - 'CMakePresets.json'
+      - 'Makefile'
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    uses: ai-warevo/.github/.github/workflows/reusable__common__build_cpp23.yml@main
+    with:
+      docker_image_prefix: ghcr.io/ai-warevo/smlq_sfw/ci-cpp23
+      upload_artifacts: false
+      lint_cmd: make lint
+      build_cmd: make build
+      test_cmd: make test
+      enable_code_signing: true
+      code_sign_presets: msvc-release
+    secrets:
+      code_sign_certificate_base64: ${{ secrets.SIGNING_CERTIFICATE }}
+      code_sign_certificate_password: ${{ secrets.CERTIFICATE_PASSWORD }}
+
+  coverage:
+    uses: ai-warevo/.github/.github/workflows/reusable__common__coverage_cpp23.yml@main
+    with:
+      docker_image_prefix: ghcr.io/ai-warevo/smlq_sfw/ci-cpp23
+      min_coverage: 42
+      deploy_pages: true
+      deploy_badge: true
+      coverage_cmd: make coverage
+      coverage_artifacts_path: |
+        coverage.xml
+        htmlcov/
+      coverage_xml_path: coverage.xml
+      coverage_html_path: htmlcov
