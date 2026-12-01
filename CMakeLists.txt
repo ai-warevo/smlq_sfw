@@ -1,0 +1,26 @@
+cmake_minimum_required(VERSION 4.3)
+
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/VERSION")
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/VERSION" PROJECT_VERSION)
+string(STRIP "${PROJECT_VERSION}" PROJECT_VERSION)
+
+project(smlq_sfw VERSION ${PROJECT_VERSION} LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
+
+include(CTest)
+include(GNUInstallDirs)
+include(aw_smlq_sfw__add_domain)
+
+find_package(fmt REQUIRED)
+if(BUILD_TESTING)
+    find_package(Catch2 REQUIRED)
+    include(Catch)
+endif()
+
+add_subdirectory(lib/domain1)
+add_subdirectory(app)

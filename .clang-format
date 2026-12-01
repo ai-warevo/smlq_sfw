@@ -1,7 +1,7 @@
 # Requires clang-format >= 15 (RequiresClausePosition).
 Language: Cpp
 BasedOnStyle: LLVM
-Standard: c++20
+#Standard: c++20
 IndentWidth: 4
 ColumnLimit: 120
 UseTab: Never
