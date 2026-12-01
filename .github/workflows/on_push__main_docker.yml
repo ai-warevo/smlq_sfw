@@ -9,16 +9,24 @@ on:
       - 'docker/**'
       - 'conan/**'
       - '.dockerignore'
+      - '.github/workflows/on_push__main_docker.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
   packages: write
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-variants:
     name: Build ${{ matrix.variant }} Image
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
+    concurrency:
+      group: ${{ github.workflow }}-build-${{ matrix.variant }}
+      cancel-in-progress: true
     strategy:
       fail-fast: true
       matrix:
@@ -60,11 +68,23 @@ jobs:
   verify:
     name: Verify Toolchain & Conan Cache
     needs: build-variants
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
+    concurrency:
+      group: ${{ github.workflow }}-verify-${{ matrix.variant }}
+      cancel-in-progress: true
     strategy:
       matrix:
         variant: [gcc-15, clang-22-libstdcxx, clang-22-libcxx]
     steps:
+      - uses: actions/checkout@v4
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Verify ${{ matrix.variant }}
         run: |
           echo "=== ${{ matrix.variant }} ==="
