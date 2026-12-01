@@ -3,3 +3,5 @@
 !conan/*
 !bin/
 !bin/*
+!Makefile
+!VERSION

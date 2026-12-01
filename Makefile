@@ -3,7 +3,10 @@ PRESET  ?= gcc-15-debug
 
 # ── Toolchains & Conan ──
 CONAN_PROFILE := $(subst .,-,$(basename $(subst -,.,$(PRESET))))
+CONAN_PROFILE_PATH := conan/profiles/$(CONAN_PROFILE)
 BUILD_TYPE    := $(if $(filter %-release,$(PRESET)),Release,Debug)
+CONAN_FILE    ?= conan/conanfile.py
+CONAN_LOCK    ?= conan/conan.lock
 
 # ── Format & Lint ──
 CLANG_FORMAT ?= clang-format-22
@@ -33,7 +36,7 @@ CPP_FIND_ARGS    := $(patsubst %,-o -name '*.%',$(CPP_EXTS))
 CPP_FILES        = $(shell find $(CPP_DIRS) -type f \( -false $(CPP_FIND_ARGS) \) 2>/dev/null)
 CPP_SOURCE_FILES = $(shell find $(CPP_DIRS) -type f \( -name '*.cpp' -o -name '*.cxx' -o -name '*.c' \) 2>/dev/null)
 
-.PHONY: help deps format lint build test asan tsan coverage clean
+.PHONY: help deps format lint build test asan tsan coverage clean install update-deps create-deps
 
 help:
 	@echo "smlq_sfw Makefile (v$(VERSION), default PRESET=$(PRESET))"
@@ -50,16 +53,31 @@ help:
 	@echo "  make coverage  Build, test, and generate coverage report ($(COVERAGE_PRESET))"
 	@echo "  make clean     Remove build/, dist/, and coverage artifacts"
 
-deps:
-	# --lockfile ensures reproducible transitive dependency graph
-	# Update with: conan lock create conan/conanfile.txt --profile:host=conan/profiles/<profile> --profile:build=conan/profiles/<profile> --lockfile-out=conan/conan.lock
-	conan install conan/conanfile.txt --lockfile=conan/conan.lock -pr:a=conan/profiles/$(CONAN_PROFILE) -s build_type=$(BUILD_TYPE) --output-folder=build/$(PRESET) --build=missing
+create-deps:
+	conan create ../tpl -pr:a=$(CONAN_PROFILE_PATH) -s build_type=$(BUILD_TYPE) --build=missing
+	conan create ../tobus -pr:a=$(CONAN_PROFILE_PATH) -s build_type=$(BUILD_TYPE) --build=missing
+
+install:
+	@if [ ! -d "../tpl" ]; then git clone https://github.com/ai-warevo/tpl.git ../tpl; fi
+	@if [ ! -d "../tobus" ]; then git clone https://github.com/ai-warevo/tobus.git ../tobus; fi
+	"$(MAKE)" create-deps
+
+deps: install
+	conan install $(CONAN_FILE) --lockfile=$(CONAN_LOCK) --lockfile-partial -pr:a=$(CONAN_PROFILE_PATH) -s build_type=$(BUILD_TYPE) --output-folder=build/$(PRESET) --build=missing
+
+update-deps:
+	cd ../tpl && git pull
+	cd ../tobus && git pull
+	conan remove "aw_tpl/*" -c
+	conan remove "aw_tobus/*" -c
+	"$(MAKE)" deps
 
 format:
 	@if [ -n "$(CPP_FILES)" ]; then $(CLANG_FORMAT) -i $(CPP_FILES); fi
 
 lint:
-	@if ! command -v $(CLANG_FORMAT) >/dev/null 2>&1 || ! command -v $(CLANG_TIDY) >/dev/null 2>&1; then \
+	@set -e; \
+	if ! command -v $(CLANG_FORMAT) >/dev/null 2>&1 || ! command -v $(CLANG_TIDY) >/dev/null 2>&1; then \
 		if [ "$$CI" = "true" ]; then \
 			echo "ERROR: $(CLANG_FORMAT) or $(CLANG_TIDY) not found in CI"; \
 			exit 1; \
@@ -72,6 +90,7 @@ lint:
 	if [ -n "$(CPP_SOURCE_FILES)" ]; then $(CLANG_TIDY) -p build/$(LINT_PRESET) $(CLANG_TIDY_WARNINGS_AS_ERRORS) $(CPP_SOURCE_FILES); fi
 
 build: deps
+	rm -f CMakeUserPresets.json
 	cmake --preset $(PRESET)
 	cmake --build --preset $(PRESET) --config $(BUILD_TYPE) --parallel
 	cmake --install build/$(PRESET) --config $(BUILD_TYPE) --prefix dist/$(PRESET)

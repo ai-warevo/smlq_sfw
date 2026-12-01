@@ -1,16 +1,18 @@
 add_library(${PROJECT_NAME}_app STATIC
-    app.cpp
+    src/app.cpp
 )
 
 target_include_directories(${PROJECT_NAME}_app
     PUBLIC
-        "${CMAKE_CURRENT_SOURCE_DIR}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/include"
 )
 
 target_link_libraries(${PROJECT_NAME}_app
     PUBLIC
         smlq_sfw::domain1
         fmt::fmt
+        aw::aw_tpl
+        aw::aw_tobus
 )
 
 add_executable(${PROJECT_NAME} main.cpp)
