@@ -1,3 +1,5 @@
 *
 !conan/
 !conan/*
+!bin/
+!bin/*
