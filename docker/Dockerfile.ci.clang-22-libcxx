@@ -8,8 +8,12 @@ WORKDIR /workspace/smlq_sfw
 
 COPY VERSION Makefile ./
 COPY conan/profiles/clang-22-libcxx /opt/conan2/profiles/default
-COPY conan/conanfile.py conan/conanfile.py
-COPY conan/conan.lock conan/conan.lock
+COPY conan/recipes/ conan/recipes/
+
+RUN make ext-deps PRESET=clang-22-libcxx-release CONAN_PROFILE_PATH=/opt/conan2/profiles/default && \
+    rm -rf /opt/conan2/p/*/b /opt/conan2/p/*/s
+
+COPY conan/conanfile.py conan/conan.lock conan/
 
 RUN make install PRESET=clang-22-libcxx-debug CONAN_PROFILE_PATH=/opt/conan2/profiles/default && \
     make install PRESET=clang-22-libcxx-release CONAN_PROFILE_PATH=/opt/conan2/profiles/default && \

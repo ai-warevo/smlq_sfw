@@ -5,6 +5,7 @@ compiler=clang
 compiler.version=22
 compiler.libcxx=libc++
 compiler.cppstd=23
+tdlib/*:build_type=Release
 
 [conf]
 tools.cmake.cmaketoolchain:generator=Ninja

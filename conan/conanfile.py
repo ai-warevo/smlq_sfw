@@ -9,6 +9,7 @@ class SmlqSfwConan(ConanFile):
     def requirements(self):
         self.requires("aw_tpl/[*]")
         self.requires("aw_tobus/[*]")
+        self.requires("tdlib/1.8.71")
         self.requires("fmt/12.1.0")
         self.requires("spdlog/1.17.0")
         self.requires("catch2/3.16.1")

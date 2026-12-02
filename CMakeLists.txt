@@ -18,6 +18,8 @@ include(aw_smlq_sfw__add_domain)
 
 find_package(aw_tpl REQUIRED)
 find_package(aw_tobus REQUIRED)
+find_package(ZLIB REQUIRED)
+find_package(Td CONFIG REQUIRED)
 find_package(fmt REQUIRED)
 if(BUILD_TESTING)
     find_package(Catch2 REQUIRED)

@@ -7,4 +7,5 @@ compiler.cppstd=23
 compiler.runtime=dynamic
 
 [conf]
-tools.build:cxxflags=["/EHsc", "/utf-8"]
+tools.cmake.cmaketoolchain:generator=Ninja
+tools.build:cxxflags=["-EHsc", "-utf-8", "-MP"]

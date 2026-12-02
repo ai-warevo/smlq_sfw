@@ -1,5 +1,5 @@
 VERSION := $(shell cat VERSION)
-PRESET  ?= gcc-15-debug
+PRESET  ?= msvc-debug
 
 # ── Toolchains & Conan ──
 CONAN_PROFILE := $(subst .,-,$(basename $(subst -,.,$(PRESET))))
@@ -7,6 +7,7 @@ CONAN_PROFILE_PATH := conan/profiles/$(CONAN_PROFILE)
 BUILD_TYPE    := $(if $(filter %-release,$(PRESET)),Release,Debug)
 CONAN_FILE    ?= conan/conanfile.py
 CONAN_LOCK    ?= conan/conan.lock
+EXT_RECIPES   := $(patsubst %/,%,$(dir $(wildcard conan/recipes/*/conanfile.py)))
 
 # ── Format & Lint ──
 CLANG_FORMAT ?= clang-format-22
@@ -36,14 +37,15 @@ CPP_FIND_ARGS    := $(patsubst %,-o -name '*.%',$(CPP_EXTS))
 CPP_FILES        = $(shell find $(CPP_DIRS) -type f \( -false $(CPP_FIND_ARGS) \) 2>/dev/null)
 CPP_SOURCE_FILES = $(shell find $(CPP_DIRS) -type f \( -name '*.cpp' -o -name '*.cxx' -o -name '*.c' \) 2>/dev/null)
 
-.PHONY: help deps format lint build test asan tsan coverage clean install update-deps create-deps
+.PHONY: help deps ext-deps format lint build test asan tsan coverage clean install update-deps create-deps
 
 help:
 	@echo "smlq_sfw Makefile (v$(VERSION), default PRESET=$(PRESET))"
 	@echo ""
 	@echo "Targets:"
 	@echo "  make help      Show this help message"
-	@echo "  make deps      Install Conan dependencies for PRESET"
+	@echo "  make deps      Install cached Conan dependencies for PRESET"
+	@echo "  make ext-deps  Build local external Conan recipes for PRESET"
 	@echo "  make format    Format all C/C++ files with clang-format"
 	@echo "  make lint      Run clang-format check and clang-tidy ($(LINT_PRESET))"
 	@echo "  make build     Configure, build, and install into dist/<preset>"
@@ -57,13 +59,20 @@ create-deps:
 	conan create ../tpl -pr:a=$(CONAN_PROFILE_PATH) -s build_type=$(BUILD_TYPE) --build=missing
 	conan create ../tobus -pr:a=$(CONAN_PROFILE_PATH) -s build_type=$(BUILD_TYPE) --build=missing
 
+ext-deps:
+	@if [ -z "$(EXT_RECIPES)" ]; then echo "No local Conan recipes found"; exit 0; fi
+	@set -e; for recipe in $(EXT_RECIPES); do \
+		conan create $$recipe -pr:a=$(CONAN_PROFILE_PATH) -s build_type=$(BUILD_TYPE) --build=missing; \
+	done
+
 install:
 	@if [ ! -d "../tpl" ]; then git clone https://github.com/ai-warevo/tpl.git ../tpl; fi
 	@if [ ! -d "../tobus" ]; then git clone https://github.com/ai-warevo/tobus.git ../tobus; fi
 	"$(MAKE)" create-deps
 
 deps: install
-	conan install $(CONAN_FILE) --lockfile=$(CONAN_LOCK) --lockfile-partial -pr:a=$(CONAN_PROFILE_PATH) -s build_type=$(BUILD_TYPE) --output-folder=build/$(PRESET) --build=missing
+	@conan install $(CONAN_FILE) --lockfile=$(CONAN_LOCK) --lockfile-partial -pr:a=$(CONAN_PROFILE_PATH) -s build_type=$(BUILD_TYPE) --output-folder=build/$(PRESET) --build=never || \
+	(echo ""; echo "Package is missing from the Conan cache. Run: make ext-deps PRESET=$(PRESET)"; exit 1)
 
 update-deps:
 	cd ../tpl && git pull

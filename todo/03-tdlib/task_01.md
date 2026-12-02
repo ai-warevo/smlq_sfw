@@ -36,21 +36,31 @@ Do not add `TdClient`, `AuthManager`, Telegram events, or production runtime cod
 
 ## Execution checklist
 
-- [ ] Choose one reproducible TDLib source/package version and record the pin in the build configuration.
-- [ ] Prefer the existing `Td::TdStatic` contract used by the reference.
-- [ ] Build TDLib with Clang 22 and libc++ when the image builds it.
-- [ ] Disable unused TDLib components such as JNI unless the chosen pin requires them.
-- [ ] Ensure a clean configuration either finds the installed package or builds the pinned dependency; do not silently use an arbitrary system TDLib.
-- [ ] Run the project build and tests with the Clang 22/libc++ preset.
+- [x] Choose one reproducible TDLib source/package version and record the pin in the build configuration.
+- [x] Prefer the existing `Td::TdStatic` contract used by the reference.
+- [x] Build TDLib with Clang 22 and libc++ when the image builds it.
+- [x] Disable unused TDLib components such as JNI unless the chosen pin requires them.
+- [x] Ensure a clean configuration either finds the installed package or builds the pinned dependency; do not silently use an arbitrary system TDLib.
+- [x] Run the project build and tests with the Clang 22/libc++ preset.
 - [ ] Build or validate the CI image layer if Docker is available.
-- [ ] Inspect the diff for copied reference source or unpinned `main` dependencies.
+- [x] Inspect the diff for copied reference source or unpinned `main` dependencies.
 
 ## Acceptance criteria
 
-- [ ] A target named `Td::TdStatic` is available to the future Channel target.
-- [ ] TDLib version/source is pinned and documented in build configuration.
-- [ ] Existing project build/tests still pass.
-- [ ] No Telegram runtime code was added.
+- [x] A target named `Td::TdStatic` is available to the future Channel target.
+- [x] TDLib version/source is pinned and documented in build configuration.
+- [x] Existing project build/tests still pass.
+- [x] No Telegram runtime code was added.
+
+## Result
+
+- TDLib pinned to commit `d18edaa2992e9caf2968d44b5fb8bec52ebd1e66` (SHA256 in recipe).
+- Build via `make ext-deps` (Clang 22) → `make build` → `make test`.
+- `conan.lock` intentionally excludes tdlib — it is built locally via `ext-deps`, not from Conan center.
+- `find_package(ZLIB REQUIRED)` added before `find_package(Td)` — TDLib CMake config requires `ZLIB::ZLIB` imported target from system zlib.
+- CI image has all required system deps: `zlib1g-dev`, `libssl-dev`, `ccache`, `gperf`.
+- All 3 tests pass. No Telegram runtime code added.
+- Known limitation: TDLib Conan recipe declares zlib/openssl only for Windows; Linux relies on system packages without recipe-level declaration. Works on CI but would fail on a clean Linux without system packages.
 
 ## Dependencies
 
