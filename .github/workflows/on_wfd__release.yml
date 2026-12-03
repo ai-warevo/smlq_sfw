@@ -51,8 +51,9 @@ jobs:
     if: ${{ always() && (needs.resolve_version.result == 'success' || needs.resolve_from_catalog.result == 'success') }}
     uses: ai-warevo/.github/.github/workflows/reusable__common__build_cpp23.yml@main
     with:
+      docker_image_prefix: ghcr.io/ai-warevo/smlq_sfw/ci-cpp23
       upload_artifacts: true
-      enable_windows: true
+      enable_windows: false
       artifacts_base_path: dist
       new_version_number: ${{ needs.resolve_version.outputs.version || needs.resolve_from_catalog.outputs.version }}
       lint_cmd: make lint
@@ -66,6 +67,7 @@ jobs:
     if: ${{ always() && (needs.resolve_version.result == 'success' || needs.resolve_from_catalog.result == 'success') }}
     uses: ai-warevo/.github/.github/workflows/reusable__common__sanitizers_cpp23.yml@main
     with:
+      setup_cmd: apt-get install -y pkg-config gperf zlib1g-dev libssl-dev ccache ca-certificates && make ext-deps
       build_cmd: make build
       test_cmd: make test
       working_directory: .
