@@ -69,7 +69,7 @@ jobs:
     with:
       apt_packages: pkg-config gperf zlib1g-dev libssl-dev ccache ca-certificates
       setup_cmd: make ext-deps
-      build_cmd: make build
+      build_cmd: make build CONAN_DEPS_BUILD=missing
       test_cmd: make test
       working_directory: .
 

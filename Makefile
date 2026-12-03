@@ -5,8 +5,9 @@ PRESET  ?= msvc-debug
 CONAN_PROFILE := $(subst .,-,$(basename $(subst -,.,$(PRESET))))
 CONAN_PROFILE_PATH := conan/profiles/$(CONAN_PROFILE)
 BUILD_TYPE    := $(if $(filter %-release,$(PRESET)),Release,Debug)
-CONAN_FILE    ?= conan/conanfile.py
-CONAN_LOCK    ?= conan/conan.lock
+CONAN_DEPS_BUILD ?= never
+CONAN_FILE       ?= conan/conanfile.py
+CONAN_LOCK       ?= conan/conan.lock
 EXT_RECIPES   := $(patsubst %/,%,$(dir $(wildcard conan/recipes/*/conanfile.py)))
 
 # ── Format & Lint ──
@@ -71,8 +72,8 @@ install:
 	"$(MAKE)" create-deps
 
 deps: install
-	@conan install $(CONAN_FILE) --lockfile=$(CONAN_LOCK) --lockfile-partial -pr:a=$(CONAN_PROFILE_PATH) -s build_type=$(BUILD_TYPE) --output-folder=build/$(PRESET) --build=never || \
-	(echo ""; echo "Package is missing from the Conan cache. Run: make ext-deps PRESET=$(PRESET)"; exit 1)
+	@conan install $(CONAN_FILE) --lockfile=$(CONAN_LOCK) --lockfile-partial -pr:a=$(CONAN_PROFILE_PATH) -s build_type=$(BUILD_TYPE) --output-folder=build/$(PRESET) --build=$(CONAN_DEPS_BUILD) || \
+	(echo ""; echo "Package installation failed for PRESET=$(PRESET). If the remote has no matching binary, use --build=missing or build the dependency recipe explicitly."; exit 1)
 
 update-deps:
 	cd ../tpl && git pull
