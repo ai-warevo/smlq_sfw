@@ -2,6 +2,7 @@
 #define BRAIN_ORCHESTRATOR_HPP
 
 #include "core/channel/events.hpp"
+#include "core/telemetry/itelemetry.hpp"
 
 #include <aw/tpl/threading/cancellation_token.hpp>
 #include <aw/tpl/threading/cancellation_token_source.hpp>
@@ -21,7 +22,8 @@ namespace aw::smlq_sfw::brain {
  */
 class Orchestrator {
 public:
-    explicit Orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus);
+    explicit Orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus,
+                          std::shared_ptr<core::ITelemetry> telemetry = std::make_shared<core::ITelemetry>());
     ~Orchestrator();
     Orchestrator(const Orchestrator&) = delete;
     Orchestrator& operator=(const Orchestrator&) = delete;
@@ -37,6 +39,7 @@ private:
                                                     aw::tpl::threading::CancellationToken token);
 
     std::shared_ptr<aw::tobus::IEventBus> bus_;
+    std::shared_ptr<core::ITelemetry> telemetry_;
     /* RAII subscription handle — destroyed on stop() */
     std::optional<aw::tobus::Subscription> subscription_;
     aw::tpl::threading::CancellationTokenSource cancel_;

@@ -111,8 +111,10 @@ std::chrono::seconds parse_retry_after(const std::string& message) {
 
 class TgChannel : public aw::smlq_sfw::core::channel::IChannel, public testing::IChannelTestHooks {
 public:
-    TgChannel(std::shared_ptr<aw::tobus::IEventBus> bus, aw::smlq_sfw::core::TelegramConfig config)
+    TgChannel(std::shared_ptr<aw::tobus::IEventBus> bus, aw::smlq_sfw::core::TelegramConfig config,
+              std::shared_ptr<core::ITelemetry> telemetry)
         : bus_(std::move(bus)),
+          telemetry_(std::move(telemetry)),
           config_(std::move(config)),
           outbound_bucket_(config_.outbound_rate, SteadyClock::now()) {
         if (config_.husband_user_id != 0) {
@@ -122,6 +124,7 @@ public:
 
     ~TgChannel() override {
         /* Ensure thread is stopped if stop() was not called */
+        stop_requested_ = true;
         is_running_ = false;
         if (receive_thread_.joinable()) {
             tel::Debug("channel_tg: destructor joining receive_thread");
@@ -169,6 +172,8 @@ public:
                 }
             }
             tel::Debug("channel_tg: receive_loop exited");
+            /* A dead receive loop can no longer serve the session, whatever TDLib last reported. */
+            mark_authorized(false);
         });
 
         co_return;
@@ -176,6 +181,7 @@ public:
 
     aw::tpl::threading::tasks::Task<void> stop() override {
         tel::Info("channel_tg: stopping");
+        stop_requested_ = true;
         is_running_ = false;
 
         /* Wait for receive thread to exit */
@@ -192,6 +198,7 @@ public:
     aw::tpl::threading::tasks::Task<void> send(core::channel::OutgoingMessage message, TraceId trace_id) override {
         if (!is_authorized_) {
             tel::Warn("channel_tg: send skipped — not authorized trace_id={}", trace_id);
+            telemetry_->message_sent(core::SendStatus::dropped);
             co_return;
         }
 
@@ -233,7 +240,7 @@ public:
     /* IChannelTestHooks — see channel_tg/testing.hpp */
     void set_self_user_id(UserId id) override { self_user_id_ = id; }
     void set_startup_time(std::chrono::system_clock::time_point tp) override { startup_time_ = tp; }
-    void set_authorized(bool value) override { is_authorized_ = value; }
+    void set_authorized(bool value) override { mark_authorized(value); }
     [[nodiscard]] bool accept(const td_api::message& msg) const override { return accept_message(msg); }
     void handle_update(td_api::object_ptr<td_api::Object> update) override { handle_update_impl(std::move(update)); }
     void handle_response(std::uint64_t req_id, td_api::object_ptr<td_api::Object> result) override {
@@ -368,14 +375,15 @@ private:
 
         case td_api::authorizationStateReady::ID:
             tel::Info("channel_tg: auth — ready, fetching own user id");
-            is_authorized_ = true;
+            mark_authorized(true);
             send_request_unthrottled(td_api::make_object<td_api::getMe>());
             load_contacts();
             break;
 
         case td_api::authorizationStateLoggingOut::ID:
             tel::Warn("channel_tg: auth — logging out");
-            is_authorized_ = false;
+            mark_authorized(false);
+            report_terminal(core::ErrorCode::channel_auth_fail, "Telegram session logged out");
             break;
 
         case td_api::authorizationStateClosing::ID:
@@ -384,7 +392,9 @@ private:
 
         case td_api::authorizationStateClosed::ID:
             tel::Info("channel_tg: auth — closed, stopping receive loop");
+            mark_authorized(false);
             is_running_ = false;
+            report_terminal(core::ErrorCode::channel_connection_fail, "TDLib client closed");
             break;
 
         default:
@@ -508,6 +518,20 @@ private:
             break;
         }
 
+        case td_api::updateMessageSendSucceeded::ID:
+            tel::Debug("channel_tg: message send succeeded");
+            telemetry_->message_sent(core::SendStatus::ok);
+            break;
+
+        case td_api::updateMessageSendFailed::ID: {
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+            auto& u = static_cast<td_api::updateMessageSendFailed&>(*update);
+            tel::Error("channel_tg: message send failed old_msg={} code={} msg={}", u.old_message_id_,
+                       u.error_ ? u.error_->code_ : 0, u.error_ ? u.error_->message_ : "");
+            telemetry_->message_sent(core::SendStatus::error);
+            break;
+        }
+
         default:
             /* updateOption and updateAnimationSearchParameters are TDLib internals — expected, not errors */
             if (update->get_id() == td_api::updateOption::ID ||
@@ -576,8 +600,13 @@ private:
         }
     }
 
+    /* Filtered counts every inbound drop: allowlist, dedupe, backlog, empty text, rate limit.
+       Our own sent messages echo back as updateNewMessage; they are not inbound traffic. */
     void handle_new_message(td_api::object_ptr<td_api::message> msg) {
-        if (!accept_message(*msg)) return;
+        if (!accept_message(*msg)) {
+            if (!msg->is_outgoing_) telemetry_->message_received(core::ReceiveStatus::filtered);
+            return;
+        }
 
         // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
         const auto& text_content = static_cast<const td_api::messageText&>(*msg->content_);
@@ -585,13 +614,17 @@ private:
 
         if (text.empty()) {
             tel::Warn("channel_tg: dropped — empty text chat={} msg={}", msg->chat_id_, msg->id_);
+            telemetry_->message_received(core::ReceiveStatus::filtered);
             return;
         }
 
         /* Throttle before any side effect: no read receipt, no bus event, no reply for flooders. */
         // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
         const auto sender_uid = static_cast<const td_api::messageSenderUser&>(*msg->sender_id_).user_id_;
-        if (!allow_sender(sender_uid)) return;
+        if (!allow_sender(sender_uid)) {
+            telemetry_->message_received(core::ReceiveStatus::filtered);
+            return;
+        }
 
         const std::string tid = make_trace_id();
         tel::Info("channel_tg: accepted msg chat={} msg={} trace={} text_len={}", msg->chat_id_, msg->id_, tid,
@@ -618,6 +651,7 @@ private:
         send_request(std::move(view_req));
 
         bus_->publish(evt);
+        telemetry_->message_received(core::ReceiveStatus::accepted);
         tel::Debug("channel_tg: published MessageReceivedEvent trace={}", tid);
     }
 
@@ -635,13 +669,35 @@ private:
         }
     }
 
+    /* The channel is permanently dead: tell the app once, through the bus, so it can exit and let the supervisor
+       restart it. A voluntary stop() closes TDLib on purpose and is not an error. */
+    void report_terminal(core::ErrorCode code, std::string message) {
+        if (stop_requested_ || terminal_reported_.exchange(true)) return;
+        const core::Error err(code, std::move(message));
+        tel::Critical("channel_tg: terminal state error_code={} ({}): {}", static_cast<int>(err.code), err.code_name(),
+                      err.message);
+        core::channel::ChannelErrorEvent evt;
+        evt.code = err.code;
+        evt.message = err.message;
+        bus_->publish(evt);
+    }
+
+    /* Single writer of is_authorized_: the health endpoint must never disagree with the send guard. */
+    void mark_authorized(bool value) {
+        is_authorized_ = value;
+        telemetry_->set_authorized(value);
+    }
+
     std::shared_ptr<aw::tobus::IEventBus> bus_;
+    std::shared_ptr<core::ITelemetry> telemetry_;
     aw::smlq_sfw::core::TelegramConfig config_;
 
     std::unique_ptr<td::ClientManager> client_manager_;
     std::thread receive_thread_;
     std::int32_t client_id_ = 0;
     std::atomic<bool> is_running_{false};
+    std::atomic<bool> stop_requested_{false};
+    std::atomic<bool> terminal_reported_{false};
     std::atomic<bool> is_authorized_{false};
     std::atomic<std::uint64_t> next_query_id_{1};
     UserId self_user_id_ = 0;
@@ -668,17 +724,19 @@ private:
 
 /* ------------------------------------------------------------------ */
 
-std::unique_ptr<aw::smlq_sfw::core::channel::IChannel>
-create_channel(std::shared_ptr<aw::tobus::IEventBus> bus, const aw::smlq_sfw::core::TelegramConfig& config) {
-    auto* ptr = new TgChannel(bus, config); // NOLINT(cppcoreguidelines-owning-memory)
+std::unique_ptr<aw::smlq_sfw::core::channel::IChannel> create_channel(std::shared_ptr<aw::tobus::IEventBus> bus,
+                                                                      const aw::smlq_sfw::core::TelegramConfig& config,
+                                                                      std::shared_ptr<core::ITelemetry> telemetry) {
+    auto* ptr = new TgChannel(bus, config, std::move(telemetry)); // NOLINT(cppcoreguidelines-owning-memory)
     return std::unique_ptr<aw::smlq_sfw::core::channel::IChannel>(
         static_cast<aw::smlq_sfw::core::channel::IChannel*>(ptr));
 }
 
 namespace testing {
 
-TestChannel make_test_channel(std::shared_ptr<aw::tobus::IEventBus> bus, const core::TelegramConfig& config) {
-    auto channel = std::make_unique<TgChannel>(std::move(bus), config);
+TestChannel make_test_channel(std::shared_ptr<aw::tobus::IEventBus> bus, const core::TelegramConfig& config,
+                              std::shared_ptr<core::ITelemetry> telemetry) {
+    auto channel = std::make_unique<TgChannel>(std::move(bus), config, std::move(telemetry));
     auto* hooks = static_cast<IChannelTestHooks*>(channel.get());
     return TestChannel{std::move(channel), hooks};
 }

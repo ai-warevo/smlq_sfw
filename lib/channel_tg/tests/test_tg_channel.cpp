@@ -26,7 +26,20 @@ constexpr std::int64_t kHusband = 50;
 constexpr std::int64_t kFriend = 60;
 constexpr std::int64_t kChat = 500;
 
+struct RecordingTelemetry final : aw::smlq_sfw::core::ITelemetry {
+    std::vector<bool> auth;
+    std::vector<aw::smlq_sfw::core::ReceiveStatus> received;
+    std::vector<aw::smlq_sfw::core::SendStatus> sent;
+    void set_authorized(bool value) override { auth.push_back(value); }
+    void message_received(aw::smlq_sfw::core::ReceiveStatus s) override { received.push_back(s); }
+    void message_sent(aw::smlq_sfw::core::SendStatus s) override { sent.push_back(s); }
+};
+
+using aw::smlq_sfw::core::ReceiveStatus;
+using aw::smlq_sfw::core::SendStatus;
+
 struct Fixture {
+    std::shared_ptr<RecordingTelemetry> telemetry = std::make_shared<RecordingTelemetry>();
     std::shared_ptr<aw::tobus::InProcessBus> bus = std::make_shared<aw::tobus::InProcessBus>();
     TelegramConfig cfg;
     testing::TestChannel tc;
@@ -36,7 +49,7 @@ struct Fixture {
 
     Fixture() {
         cfg.husband_user_id = kHusband;
-        tc = testing::make_test_channel(bus, cfg);
+        tc = testing::make_test_channel(bus, cfg, telemetry);
         /* Backlog filter compares against startup; push it into the past so "now" messages pass. */
         tc.hooks->set_startup_time(std::chrono::system_clock::now() - std::chrono::hours(1));
         sub = bus->subscribe<MessageReceivedEvent>(
@@ -405,4 +418,94 @@ TEST_CASE("channel_tg: global outbound ceiling and 429 cooldown", "[channel_tg][
         f.advance(std::chrono::seconds(25));
         REQUIRE(f.tc.hooks->outbound_allowed());
     }
+}
+
+TEST_CASE("channel_tg: auth state is reported to telemetry", "[channel_tg][telemetry]") {
+    Fixture f;
+    auto auth = [&](td_api::object_ptr<td_api::AuthorizationState> s) {
+        f.tc.hooks->handle_update(td_api::make_object<td_api::updateAuthorizationState>(std::move(s)));
+    };
+    auth(td_api::make_object<td_api::authorizationStateReady>());
+    auth(td_api::make_object<td_api::authorizationStateLoggingOut>());
+    auth(td_api::make_object<td_api::authorizationStateReady>());
+    auth(td_api::make_object<td_api::authorizationStateClosed>());
+    REQUIRE(f.telemetry->auth == std::vector<bool>{true, false, true, false});
+}
+
+TEST_CASE("channel_tg: inbound messages are counted accepted or filtered", "[channel_tg][telemetry]") {
+    Fixture f;
+    f.load_contacts({kFriend});
+    f.feed(f.make_msg(kChat, kFriend, "hello"));      /* accepted */
+    f.feed(f.make_msg(kChat, 999, "stranger"));       /* allowlist */
+    f.feed(f.make_msg(kChat, kFriend, ""));           /* empty text */
+    f.feed(f.make_msg(kChat, kFriend, "mine", true)); /* own echo: not inbound traffic */
+    REQUIRE(f.telemetry->received ==
+            std::vector<ReceiveStatus>{ReceiveStatus::accepted, ReceiveStatus::filtered, ReceiveStatus::filtered});
+}
+
+TEST_CASE("channel_tg: send outcomes are counted", "[channel_tg][telemetry]") {
+    Fixture f;
+    aw::smlq_sfw::core::channel::OutgoingMessage m;
+    m.chat_id = kChat;
+    m.text = "x";
+
+    f.tc.channel->send(m, "0123456789abcdef").wait(); /* not authorized */
+    f.tc.hooks->handle_update(td_api::make_object<td_api::updateMessageSendSucceeded>(nullptr, 1));
+    f.tc.hooks->handle_update(td_api::make_object<td_api::updateMessageSendFailed>(
+        nullptr, 2, td_api::make_object<td_api::error>(400, "bad")));
+    REQUIRE(f.telemetry->sent == std::vector<SendStatus>{SendStatus::dropped, SendStatus::ok, SendStatus::error});
+}
+
+namespace {
+
+struct TerminalFixture : Fixture {
+    std::vector<aw::smlq_sfw::core::channel::ChannelErrorEvent> errors;
+    std::optional<aw::tobus::Subscription> error_sub;
+
+    TerminalFixture() {
+        error_sub = bus->subscribe<aw::smlq_sfw::core::channel::ChannelErrorEvent>(
+            // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines)
+            [this](aw::smlq_sfw::core::channel::ChannelErrorEvent evt) -> aw::tpl::threading::tasks::Task<void> {
+                errors.push_back(std::move(evt));
+                co_return;
+            });
+    }
+
+    void auth(td_api::object_ptr<td_api::AuthorizationState> state) const {
+        tc.hooks->handle_update(td_api::make_object<td_api::updateAuthorizationState>(std::move(state)));
+        bus->drain().wait();
+    }
+};
+
+} // namespace
+
+TEST_CASE("channel_tg: logout publishes a terminal ChannelErrorEvent once", "[channel_tg][terminal]") {
+    using aw::smlq_sfw::core::ErrorCode;
+    TerminalFixture f;
+    f.auth(td_api::make_object<td_api::authorizationStateReady>());
+    REQUIRE(f.errors.empty());
+
+    f.auth(td_api::make_object<td_api::authorizationStateLoggingOut>());
+    REQUIRE(f.errors.size() == 1);
+    REQUIRE(f.errors.at(0).code == ErrorCode::channel_auth_fail);
+
+    /* TDLib follows a logout with Closed; the root cause was already reported. */
+    f.auth(td_api::make_object<td_api::authorizationStateClosed>());
+    REQUIRE(f.errors.size() == 1);
+}
+
+TEST_CASE("channel_tg: unexpected Closed publishes channel_connection_fail", "[channel_tg][terminal]") {
+    TerminalFixture f;
+    f.auth(td_api::make_object<td_api::authorizationStateClosed>());
+    REQUIRE(f.errors.size() == 1);
+    REQUIRE(f.errors.at(0).code == aw::smlq_sfw::core::ErrorCode::channel_connection_fail);
+    REQUIRE_FALSE(f.errors.at(0).message.empty());
+}
+
+TEST_CASE("channel_tg: voluntary stop() raises no error event", "[channel_tg][terminal]") {
+    TerminalFixture f;
+    f.tc.channel->stop().wait();
+    f.auth(td_api::make_object<td_api::authorizationStateClosed>());
+    f.auth(td_api::make_object<td_api::authorizationStateLoggingOut>());
+    REQUIRE(f.errors.empty());
 }

@@ -3,6 +3,7 @@
 
 #include "core/channel/ichannel.hpp"
 #include "core/config.hpp"
+#include "core/telemetry/itelemetry.hpp"
 
 #include <aw/tobus/event_bus.hpp>
 
@@ -10,9 +11,11 @@
 
 namespace aw::smlq_sfw::channel_tg {
 
-/** Creates a TgChannel backed by TDLib. Publishes MessageReceivedEvent, subscribes to SendMessageCommand. */
-std::unique_ptr<aw::smlq_sfw::core::channel::IChannel> create_channel(std::shared_ptr<aw::tobus::IEventBus> bus,
-                                                                      const aw::smlq_sfw::core::TelegramConfig& config);
+/** Creates a TgChannel backed by TDLib. Publishes MessageReceivedEvent, subscribes to SendMessageCommand.
+ *  `telemetry` receives auth state and message counters; the default is a no-op. */
+std::unique_ptr<aw::smlq_sfw::core::channel::IChannel> create_channel(
+    std::shared_ptr<aw::tobus::IEventBus> bus, const aw::smlq_sfw::core::TelegramConfig& config,
+    std::shared_ptr<aw::smlq_sfw::core::ITelemetry> telemetry = std::make_shared<aw::smlq_sfw::core::ITelemetry>());
 
 } // namespace aw::smlq_sfw::channel_tg
 

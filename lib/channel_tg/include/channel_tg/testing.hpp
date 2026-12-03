@@ -47,7 +47,8 @@ struct TestChannel {
     IChannelTestHooks* hooks = nullptr; /* non-owning; valid while `channel` lives */
 };
 
-TestChannel make_test_channel(std::shared_ptr<aw::tobus::IEventBus> bus, const core::TelegramConfig& config);
+TestChannel make_test_channel(std::shared_ptr<aw::tobus::IEventBus> bus, const core::TelegramConfig& config,
+                              std::shared_ptr<core::ITelemetry> telemetry = std::make_shared<core::ITelemetry>());
 
 /* 16 lowercase hex chars; same generator the channel uses for inbound messages */
 std::string make_trace_id_for_test();

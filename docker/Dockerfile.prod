@@ -7,7 +7,7 @@ ENV TZ=Asia/Krasnoyarsk
 ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends qrencode ca-certificates tzdata && \
+    apt-get install -y --no-install-recommends qrencode ca-certificates curl tzdata && \
     groupadd --gid 10001 smlq && \
     useradd --no-create-home --uid 10001 --gid 10001 smlq && \
     mkdir -p /app/tdlib_db /app/userdata && \
@@ -22,5 +22,10 @@ USER smlq
 
 VOLUME /app/tdlib_db
 VOLUME /app/userdata
+
+# Healthy only while the Telegram session is authorized. start-period covers the interactive QR login.
+# Assumes the default metrics_bind (127.0.0.1:9090); a custom port needs this line edited.
+HEALTHCHECK --interval=10s --timeout=5s --start-period=300s --retries=3 \
+    CMD curl -fsS http://127.0.0.1:9090/health | grep -qx 'tg_health_authorized 1'
 
 ENTRYPOINT ["/usr/local/bin/smlq_sfw"]

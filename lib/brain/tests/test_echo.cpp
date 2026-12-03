@@ -5,6 +5,7 @@
 #include <aw/tpl/threading/tasks/task.hpp>
 #include <catch2/catch_test_macros.hpp>
 
+#include <atomic>
 #include <chrono>
 #include <memory>
 #include <mutex>
@@ -15,6 +16,13 @@ namespace ch = aw::smlq_sfw::core::channel;
 using aw::smlq_sfw::brain::Orchestrator;
 
 namespace {
+
+struct CountingTelemetry final : aw::smlq_sfw::core::ITelemetry {
+    std::atomic<int> observed{0};
+    void observe_processing(std::chrono::duration<double> elapsed) override {
+        if (elapsed > std::chrono::seconds(1)) ++observed; /* the echo's own 1.5-3s delay is inside the window */
+    }
+};
 
 struct Capture {
     std::mutex mu;
@@ -53,7 +61,8 @@ TEST_CASE("brain: orchestrator echoes with typing indicator and reply_to", "[bra
             co_return;
         });
 
-    Orchestrator brain(bus);
+    auto telemetry = std::make_shared<CountingTelemetry>();
+    Orchestrator brain(bus, telemetry);
     brain.start();
 
     ch::MessageReceivedEvent evt;
@@ -80,6 +89,7 @@ TEST_CASE("brain: orchestrator echoes with typing indicator and reply_to", "[bra
         REQUIRE(cap->msgs.at(0).message.reply_to_message_id.value() == 5);
         REQUIRE(cap->msgs.at(0).trace_id == "0123456789abcdef");
     }
+    REQUIRE(telemetry->observed == 1);
 
     brain.stop();
     bus->drain().wait();

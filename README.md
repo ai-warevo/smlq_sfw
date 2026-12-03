@@ -76,11 +76,27 @@ All settings live in `config.json` (copy `config.json.example`). Environment var
 | `llm`, `tts`, `image` | Endpoints and `timeout_ms` for llama.cpp, TTS and ComfyUI |
 | `storage.path` | SQLite path |
 | `log_level` | TRACE, DEBUG, INFO (default), WARN, ERROR, CRITICAL |
-| `metrics_bind` | Prometheus bind address |
+| `telemetry_enabled` | Serve `/metrics` and `/health` (default `true`); `false` also fails the container health check |
+| `metrics_bind` | `host:port` of the HTTP endpoint (default `127.0.0.1:9090`); an unusable address aborts startup |
 
-Omitted keys keep built-in defaults. Invalid JSON, wrong types, or out-of-range values (`burst <= 0`, `refill_per_sec <= 0`, `timeout_ms <= 0`, unknown `log_level`) abort startup. Each rate limit must give both `burst` and `refill_per_sec`. The config path is `--config <path>`, else `SMLQ_CONFIG_PATH`, else `./config.json`. The example uses container paths (`/var/lib/smlq/...`); change them for local runs.
+Omitted keys keep built-in defaults. A `metrics_bind` that is not `host:port` with port 1-65535 is rejected while telemetry is enabled. Invalid JSON, wrong types, or out-of-range values (`burst <= 0`, `refill_per_sec <= 0`, `timeout_ms <= 0`, unknown `log_level`) abort startup. Each rate limit must give both `burst` and `refill_per_sec`. The config path is `--config <path>`, else `SMLQ_CONFIG_PATH`, else `./config.json`. The example uses container paths (`/var/lib/smlq/...`); change them for local runs.
 
 Access control: only the husband (`telegram.husband_user_id`) and saved Telegram contacts can message the bot. Everyone else is silently blocked.
+
+## Exit codes
+
+`0` after a requested shutdown (SIGINT/SIGTERM); `1` configuration or telemetry start-up failure; `2` the Telegram channel terminated on its own (logged out, TDLib closed). The container then exits and `restart:` policies take over.
+
+## Health and metrics
+
+One mechanism: HTTP on `metrics_bind`.
+
+| Path | Content |
+|---|---|
+| `/health` | Gauges only: `tg_health_authorized` (1 = Telegram session authorized), `tg_health_uptime_seconds`, `tg_health_last_received_timestamp_seconds`, `tg_health_last_sent_timestamp_seconds` (Unix time, 0 = never) |
+| `/metrics` | Everything in `/health` plus `tg_messages_received_total{status="accepted\|filtered"}`, `tg_messages_sent_total{status="ok\|error\|dropped"}` and the histogram `tg_message_processing_seconds` (message received to reply published) |
+
+Labels are fixed enums; chat and user ids are never used. `/health` always answers HTTP 200, so the check inspects the value: `curl -fsS http://127.0.0.1:9090/health | grep -qx 'tg_health_authorized 1'`. `compose.yml` and `docker/Dockerfile.prod` run exactly that (300 s start period for the QR login) and report `unhealthy` while the channel is unauthorized, logged out or closed. The check assumes the default port; if you change `metrics_bind`, edit both. To scrape from the host set `"metrics_bind": "0.0.0.0:9090"` and publish the port (`compose.dev.yml` publishes `127.0.0.1:9090`); keep it off public interfaces, the endpoint is unauthenticated.
 
 ## Quick Start
 

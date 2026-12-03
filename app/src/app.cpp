@@ -7,7 +7,9 @@
 #include "channel_tg/tg_channel.hpp"
 #include "core/channel/events.hpp"
 #include "core/config.hpp"
+#include "core/telemetry/itelemetry.hpp"
 #include "telemetry/logger.hpp"
+#include "telemetry/metrics.hpp"
 
 #include <aw/tpl/threading/tasks/spawn.hpp>
 #include <aw/tobus/event_bus.hpp>
@@ -24,6 +26,9 @@ namespace tel = aw::smlq_sfw::telemetry;
 namespace {
 
 std::atomic<bool> g_shutdown_requested{false}; // NOLINT(cppcoreguidelines-avoid-non-const-global-variables)
+/* Process exit status; stays 0 for a requested shutdown, kExitChannelTerminated when the channel died. */
+std::atomic<int> g_exit_code{0}; // NOLINT(cppcoreguidelines-avoid-non-const-global-variables)
+constexpr int kExitChannelTerminated = 2;
 
 void on_signal(int sig) {
     tel::Info("app: signal {} received, initiating shutdown", sig);
@@ -48,6 +53,21 @@ int run(int /*argc*/, std::span<char*> argv) {
     tel::Info("app: starting smlq_sfw log_level={}", cfg->log_level);
     const auto& tg_cfg = cfg->telegram;
 
+    /* Created before channel and brain, destroyed after them: they hold it by shared_ptr and report until stop.
+       A bind failure is fatal: a process that cannot be health-checked must not run as healthy. */
+    std::shared_ptr<core::ITelemetry> telemetry = std::make_shared<core::ITelemetry>();
+    if (cfg->telemetry_enabled) {
+        auto metrics = telemetry::Telemetry::create(cfg->metrics_bind);
+        if (!metrics) {
+            tel::Critical("app: telemetry init failed [{}]: {}", metrics.error().code_name(), metrics.error().message);
+            tel::Logger::Shutdown();
+            return 1;
+        }
+        telemetry = std::move(*metrics);
+    } else {
+        tel::Warn("app: telemetry_enabled=false — no /metrics or /health endpoint, container health check will fail");
+    }
+
     std::signal(SIGINT, on_signal);  // NOLINT(cert-err33-c)
     std::signal(SIGTERM, on_signal); // NOLINT(cert-err33-c)
 
@@ -67,7 +87,7 @@ int run(int /*argc*/, std::span<char*> argv) {
               tg_cfg.contact_rate.burst, tg_cfg.contact_rate.refill_per_sec, tg_cfg.husband_rate.burst,
               tg_cfg.husband_rate.refill_per_sec, tg_cfg.outbound_rate.burst, tg_cfg.outbound_rate.refill_per_sec);
 
-    auto channel = channel_tg::create_channel(bus, tg_cfg);
+    auto channel = channel_tg::create_channel(bus, tg_cfg, telemetry);
 
     /* Wire bus → channel for outgoing commands.
        channel is captured by ref: it is destroyed after subs are cleared, so lifetime is safe. */
@@ -86,8 +106,19 @@ int run(int /*argc*/, std::span<char*> argv) {
             co_await channel->send_typing(cmd.chat_id, std::move(cmd.trace_id));
         }));
 
+    /* A dead channel never recovers: exit non-zero so the supervisor (restart policy) takes over. */
+    subs.push_back(bus->subscribe<core::channel::ChannelErrorEvent>(
+        // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines)
+        [](core::channel::ChannelErrorEvent evt) -> aw::tpl::threading::tasks::Task<void> {
+            tel::Critical("app: channel terminated error_code={}: {} — shutting down", static_cast<int>(evt.code),
+                          evt.message);
+            g_exit_code = kExitChannelTerminated;
+            g_shutdown_requested = true;
+            co_return;
+        }));
+
     /* Brain orchestrator */
-    auto brain = std::make_unique<brain::Orchestrator>(bus);
+    auto brain = std::make_unique<brain::Orchestrator>(bus, telemetry);
     brain->start();
 
     /* Start channel (fires receive_loop) */
@@ -121,7 +152,7 @@ int run(int /*argc*/, std::span<char*> argv) {
 
     tel::Info("app: shutdown complete");
     tel::Logger::Shutdown();
-    return 0;
+    return g_exit_code;
 }
 
 } // namespace aw::smlq_sfw::app

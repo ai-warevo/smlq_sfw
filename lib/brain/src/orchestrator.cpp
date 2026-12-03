@@ -17,8 +17,9 @@ namespace tel = aw::smlq_sfw::telemetry;
 
 namespace aw::smlq_sfw::brain {
 
-Orchestrator::Orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus)
-    : bus_(std::move(bus)) {}
+Orchestrator::Orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus, std::shared_ptr<core::ITelemetry> telemetry)
+    : bus_(std::move(bus)),
+      telemetry_(std::move(telemetry)) {}
 
 Orchestrator::~Orchestrator() {
     stop();
@@ -69,6 +70,7 @@ aw::tpl::threading::tasks::Task<void> Orchestrator::echo_task(core::channel::Mes
     const auto chat_id = evt.message.chat_id;
     const auto message_id = evt.message.message_id;
 
+    const auto started = std::chrono::steady_clock::now();
     if (token.is_cancellation_requested()) co_return;
     tel::Trace("brain: echo_task start trace={} chat={}", trace, chat_id);
 
@@ -102,6 +104,7 @@ aw::tpl::threading::tasks::Task<void> Orchestrator::echo_task(core::channel::Mes
     cmd.message.reply_to_message_id = message_id;
 
     bus_->publish(cmd);
+    telemetry_->observe_processing(std::chrono::steady_clock::now() - started);
     tel::Info("brain: echo sent trace={} chat={} reply_len={}", trace, chat_id, cmd.message.text.size());
 
     co_return;

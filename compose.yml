@@ -23,6 +23,12 @@ services:
         condition: service_healthy
     networks:
       - smlq-net
+    healthcheck:
+      <<: *service-healthcheck
+      # Fails while the channel is unauthorized or terminated; start_period leaves room for the QR login.
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:9090/health | grep -qx 'tg_health_authorized 1'"]
+      start_period: 300s
+      retries: 3
     deploy:
       resources:
         limits:

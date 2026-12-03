@@ -1,10 +1,13 @@
 aw_smlq_sfw__add_domain(telemetry
     SOURCES
         src/logger.cpp
+        src/metrics.cpp
     TEST_SOURCES
         tests/telemetry_test.cpp
+        tests/metrics_test.cpp
     DEPS
         smlq_sfw::core
         spdlog::spdlog
         fmt::fmt
+        prometheus-cpp::pull
 )

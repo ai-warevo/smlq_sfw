@@ -68,6 +68,11 @@ TEST_CASE("config: wrong types and out-of-range values are config_invalid", "[co
              R"({"llm": {"timeout_ms": 0}})",
              R"({"telemetry_enabled": "yes"})",
              R"({"log_level": "LOUD"})",
+             R"({"metrics_bind": "9090"})",
+             R"({"metrics_bind": ":9090"})",
+             R"({"metrics_bind": "127.0.0.1:0"})",
+             R"({"metrics_bind": "127.0.0.1:99999"})",
+             R"({"metrics_bind": "127.0.0.1:80x"})",
              R"({"telegram": {"api_id": "abc"}})",
          }) {
         INFO(text);
@@ -75,6 +80,11 @@ TEST_CASE("config: wrong types and out-of-range values are config_invalid", "[co
         REQUIRE_FALSE(cfg);
         REQUIRE(cfg.error().code == ErrorCode::config_invalid);
     }
+}
+
+TEST_CASE("config: metrics_bind is only checked while telemetry is enabled", "[core][config]") {
+    REQUIRE(parse_config(R"({"telemetry_enabled": false, "metrics_bind": "garbage"})"));
+    REQUIRE(parse_config(R"({"metrics_bind": "[::1]:9090"})"));
 }
 
 TEST_CASE("config: missing file is config_read_fail", "[core][config]") {

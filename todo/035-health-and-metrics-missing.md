@@ -23,8 +23,8 @@ Outages are detected by the user noticing silence. Compose and orchestrators can
 
 ## Acceptance Criteria
 
-- [ ] A health state object in `telemetry` records start time, auth state, last received and last sent timestamps; domains update it through an interface defined in `core`.
-- [ ] The state is exposed in a way a container health check can use (HTTP endpoint on `METRICS_BIND`, or a status file / CLI probe — one mechanism, documented).
-- [ ] Counters `tg_messages_received_total{status}`, `tg_messages_sent_total{status}` and histogram `tg_message_processing_seconds` exist with bounded labels and no chat or user ids.
-- [ ] `compose.yml` and `Dockerfile.prod` define a health check that fails when the channel is not authorised or has terminated.
-- [ ] Until this is implemented, `METRICS_BIND`, the published port, and the "(future)" wording are consistent across README, Compose, and ARCHITECTURE.md.
+- [x] A health state object in `telemetry` records start time, auth state, last received and last sent timestamps; domains update it through an interface defined in `core`.
+- [x] The state is exposed in a way a container health check can use (HTTP endpoint on `METRICS_BIND`, or a status file / CLI probe — one mechanism, documented).
+- [x] Counters `tg_messages_received_total{status}`, `tg_messages_sent_total{status}` and histogram `tg_message_processing_seconds` exist with bounded labels and no chat or user ids.
+- [x] `compose.yml` and `Dockerfile.prod` define a health check that fails when the channel is not authorised or has terminated.
+- [x] Until this is implemented, `METRICS_BIND`, the published port, and the "(future)" wording are consistent across README, Compose, and ARCHITECTURE.md.

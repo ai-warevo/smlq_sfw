@@ -124,10 +124,13 @@ No circular dependencies; core defines contracts, domains implement them.
 ## Observability
 
 - **Logs**: spdlog console (colored) + file (`smlq_sfw.log`), JSON structured output
-- **Metrics**: prometheus-cpp HTTP server on `:9090/metrics` (future)
-  - `tg_messages_received_total{status}`
-  - `tg_messages_sent_total{status}`
-  - `tg_message_processing_seconds` (histogram)
+- **Metrics and health**: prometheus-cpp HTTP server on `metrics_bind` (config.json, default `127.0.0.1:9090`, disabled by `telemetry_enabled=false`). Domains report through `core::ITelemetry`; `telemetry::Telemetry` implements it.
+  - `/metrics`: all metrics and the health gauges
+  - `/health`: `tg_health_authorized`, `tg_health_uptime_seconds`, `tg_health_last_received_timestamp_seconds`, `tg_health_last_sent_timestamp_seconds`; container health checks grep `tg_health_authorized 1`
+  - `tg_messages_received_total{status="accepted|filtered"}`
+  - `tg_messages_sent_total{status="ok|error|dropped"}`
+  - `tg_message_processing_seconds` (histogram, message received → reply published)
+  - Labels are enums; never chat or user ids
 - **Tracing**: 16-char hex `trace_id` per message, carried through Event Bus
 
 ---
@@ -152,7 +155,7 @@ file = "smlq_sfw.log"
 
 [metrics]
 enabled = true
-port = 9090
+bind = "127.0.0.1:9090"   # config.json keys: telemetry_enabled, metrics_bind
 ```
 
 Parsed into `core::Config` struct, validated at startup.
@@ -189,7 +192,7 @@ All 11 tests pass, lint clean (43K warnings suppressed from dependencies).
 5. **TODO**: Message filtering (owner, private, text, dedupe)
 6. **TODO**: Brain echo handler with typing + delay
 7. **TODO**: Graceful shutdown (SIGINT/SIGTERM)
-8. **TODO**: Health state and metrics baseline
+8. ✅ Health state and metrics baseline — `core::ITelemetry`, `telemetry::Telemetry`, `/health` + `/metrics`
 9. **TODO**: End-to-end fake tests (MockChannel, MockBus)
 
 **Status**: Foundation ready. Auth and echo implementation next.

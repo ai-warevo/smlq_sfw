@@ -22,7 +22,7 @@ Silent total outage. Container restart policies (`restart: unless-stopped`, `res
 
 ## Acceptance Criteria
 
-- [ ] The channel reports terminal states through the bus (for example a `ChannelErrorEvent` carrying a `core::ErrorCode` and a message), logged at `Critical` before publication.
-- [ ] `app::run` subscribes, initiates the normal shutdown sequence, and returns a non-zero exit code (task 009).
-- [ ] Unit tests feed `authorizationStateLoggingOut` and `authorizationStateClosed` through the test seam and assert the published event and its error code.
-- [ ] A voluntary `stop()` does not raise the error event.
+- [x] The channel reports terminal states through the bus (for example a `ChannelErrorEvent` carrying a `core::ErrorCode` and a message), logged at `Critical` before publication.
+- [x] `app::run` subscribes, initiates the normal shutdown sequence, and returns a non-zero exit code (task 009).
+- [x] Unit tests feed `authorizationStateLoggingOut` and `authorizationStateClosed` through the test seam and assert the published event and its error code.
+- [x] A voluntary `stop()` does not raise the error event.

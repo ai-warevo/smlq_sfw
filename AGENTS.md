@@ -7,7 +7,7 @@ smlq_sfw is a modular C++23 Telegram bot. Read [docs/ARCHITECTURE.md](docs/ARCHI
 ```
 app/            executable, signal handling, composition root
 lib/core/       contracts: interfaces, types, error codes, config
-lib/telemetry/  logging (spdlog), metrics, tracing
+lib/telemetry/  logging (spdlog), metrics + health (prometheus-cpp), tracing
 lib/net/        HTTP client (libcurl)
 lib/channel_tg/ TDLib ↔ IChannel adapter
 lib/storage/    SQLite memory store
@@ -103,6 +103,10 @@ std::ostringstream     // ❌
 
 - Use strong aliases: `core::UserId`, `core::ChatId`, `core::MessageId`, `core::TraceId`.
 - Never use raw `int64_t` or `std::string` for IDs at module boundaries.
+
+### Metrics and health
+
+Domains report through `core::ITelemetry` (injected `shared_ptr`, default no-op), never through prometheus types. Label values are enums (`ReceiveStatus`, `SendStatus`); never label by chat/user id or free text. `telemetry::Telemetry` serves `/metrics` and `/health` on `metrics_bind`; the container health check greps `tg_health_authorized 1`. A new metric: add a method to `ITelemetry`, implement it in `telemetry/src/metrics.cpp`, document it in README and ARCHITECTURE.
 
 ### Logger lifecycle
 

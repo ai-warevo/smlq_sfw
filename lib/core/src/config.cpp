@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <array>
+#include <charconv>
 #include <cmath>
 #include <fstream>
 #include <iterator>
@@ -51,6 +52,16 @@ std::string validate(const Config& cfg) {
     if (std::ranges::find(kLogLevels, cfg.log_level) == kLogLevels.end()) {
         return fmt::format("log_level must be one of TRACE, DEBUG, INFO, WARN, ERROR, CRITICAL, got '{}'",
                            cfg.log_level);
+    }
+    if (cfg.telemetry_enabled) {
+        const auto colon = cfg.metrics_bind.rfind(':');
+        const auto port =
+            colon == std::string::npos ? std::string_view{} : std::string_view(cfg.metrics_bind).substr(colon + 1);
+        int value = 0;
+        const auto [end, ec] = std::from_chars(port.data(), port.data() + port.size(), value);
+        if (colon == 0 || ec != std::errc{} || end != port.data() + port.size() || value < 1 || value > 65535) {
+            return fmt::format("metrics_bind must be host:port with port 1-65535, got '{}'", cfg.metrics_bind);
+        }
     }
     if (cfg.llm.timeout_ms <= 0) return "llm.timeout_ms must be > 0";
     if (cfg.tts.timeout_ms <= 0) return "tts.timeout_ms must be > 0";
