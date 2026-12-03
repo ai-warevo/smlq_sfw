@@ -38,7 +38,7 @@ CPP_FIND_ARGS    := $(patsubst %,-o -name '*.%',$(CPP_EXTS))
 CPP_FILES        = $(shell find $(CPP_DIRS) -type f \( -false $(CPP_FIND_ARGS) \) 2>/dev/null)
 CPP_SOURCE_FILES = $(shell find $(CPP_DIRS) -type f \( -name '*.cpp' -o -name '*.cxx' -o -name '*.c' \) 2>/dev/null)
 
-.PHONY: help deps ext-deps format lint build test asan tsan coverage clean install update-deps create-deps run
+.PHONY: help deps ext-deps format lint build test asan tsan coverage clean install update-deps create-deps ctest-only run
 
 help:
 	@echo "smlq_sfw Makefile (v$(VERSION), default PRESET=$(PRESET))"
@@ -71,11 +71,21 @@ install:
 	@if [ ! -d "../tobus" ]; then git clone https://github.com/ai-warevo/tobus.git ../tobus; fi
 	"$(MAKE)" create-deps
 
-deps: install
+DEPS_STAMP := build/$(PRESET)/.deps.stamp
+
+deps: $(DEPS_STAMP)
+
+# Stamp keeps build/test from re-running conan create/install; re-run `make deps` (or touch inputs) to refresh.
+$(DEPS_STAMP): $(CONAN_FILE) $(CONAN_LOCK) $(CONAN_PROFILE_PATH)
+	@"$(MAKE)" install
+	@mkdir -p build/$(PRESET)
 	@conan install $(CONAN_FILE) --lockfile=$(CONAN_LOCK) --lockfile-partial -pr:a=$(CONAN_PROFILE_PATH) -s build_type=$(BUILD_TYPE) --output-folder=build/$(PRESET) --build=$(CONAN_DEPS_BUILD) || \
 	(echo ""; echo "Package installation failed for PRESET=$(PRESET). If the remote has no matching binary, use --build=missing or build the dependency recipe explicitly."; exit 1)
+	@touch $(DEPS_STAMP)
 
 update-deps:
+	rm -f $(DEPS_STAMP)
+	rm -f build/*/.deps.stamp
 	cd ../tpl && git pull
 	cd ../tobus && git pull
 	conan remove "aw_tpl/*" -c
@@ -99,25 +109,27 @@ lint:
 	if [ -n "$(CPP_FILES)" ]; then $(CLANG_FORMAT) --dry-run --Werror $(CPP_FILES); fi; \
 	if [ -n "$(CPP_SOURCE_FILES)" ]; then $(CLANG_TIDY) -p build/$(LINT_PRESET) $(CLANG_TIDY_WARNINGS_AS_ERRORS) $(CPP_SOURCE_FILES); fi
 
-build: deps
+build: $(DEPS_STAMP)
 	rm -f CMakeUserPresets.json
 	cmake --preset $(PRESET)
 	cmake --build --preset $(PRESET) --config $(BUILD_TYPE) --parallel
 	cmake --install build/$(PRESET) --config $(BUILD_TYPE) --prefix dist/$(PRESET)
 
 test: build
+	@"$(MAKE)" ctest-only
+
+ctest-only:
 	ctest --preset $(PRESET) -C $(BUILD_TYPE) --output-on-failure
 
 asan:
-	"$(MAKE)" build PRESET=$(ASAN_PRESET)
-	"$(MAKE)" test  PRESET=$(ASAN_PRESET)
+	"$(MAKE)" test PRESET=$(ASAN_PRESET)
 
 tsan:
 	"$(MAKE)" build PRESET=$(TSAN_PRESET)
 	@if command -v setarch >/dev/null 2>&1; then \
-		$(TSAN_SETARCH) "$(MAKE)" test PRESET=$(TSAN_PRESET); \
+		$(TSAN_SETARCH) "$(MAKE)" ctest-only PRESET=$(TSAN_PRESET); \
 	else \
-		"$(MAKE)" test PRESET=$(TSAN_PRESET); \
+		"$(MAKE)" ctest-only PRESET=$(TSAN_PRESET); \
 	fi
 
 coverage:
@@ -125,7 +137,7 @@ coverage:
 	@command -v $(GCOV) >/dev/null 2>&1 || { echo "ERROR: $(GCOV) not found"; exit 1; }
 	"$(MAKE)" build PRESET=$(COVERAGE_PRESET)
 	find build/$(COVERAGE_PRESET) -name '*.gcda' -delete
-	"$(MAKE)" test  PRESET=$(COVERAGE_PRESET)
+	"$(MAKE)" ctest-only PRESET=$(COVERAGE_PRESET)
 	cmake -E rm -rf $(COVERAGE_HTML) $(COVERAGE_XML)
 	cmake -E make_directory $(COVERAGE_HTML)
 	gcovr -r . build/$(COVERAGE_PRESET) --gcov-executable $(GCOV) $(GCOVR_FILTER_ARGS) $(GCOVR_EXCLUDE_ARGS) $(GCOVR_OPTS) --xml $(COVERAGE_XML) --html-details $(COVERAGE_HTML)/index.html

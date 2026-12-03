@@ -96,6 +96,8 @@ make test PRESET=gcc-15-debug
 make run PRESET=gcc-15-debug
 ```
 
+`make build`/`make test` do not re-package dependencies. `make deps` writes `build/<preset>/.deps.stamp` and re-runs automatically when `conan/conanfile.py`, `conan/conan.lock` or the preset's Conan profile change. Re-run `make deps` manually (after `make update-deps`, or by deleting the stamp) when `../tpl` or `../tobus` change, or after `make clean`.
+
 ## License
 
 MIT
