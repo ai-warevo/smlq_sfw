@@ -1,6 +1,9 @@
 #include "app/env.hpp"
 
+#include <cmath>
 #include <cstdlib>
+#include <string>
+#include <string_view>
 
 namespace aw::smlq_sfw::app {
 
@@ -14,6 +17,18 @@ int get_env_int_or(const char* key, int fallback) {
     if (val == nullptr) return fallback;
     try {
         return std::stoi(val);
+    } catch (...) {
+        return fallback;
+    }
+}
+
+double get_env_double_or(const char* key, double fallback) {
+    const char* val = std::getenv(key); // NOLINT(concurrency-mt-unsafe)
+    if (val == nullptr) return fallback;
+    try {
+        std::size_t used = 0;
+        const double parsed = std::stod(val, &used);
+        return (used == std::string_view(val).size() && std::isfinite(parsed)) ? parsed : fallback;
     } catch (...) {
         return fallback;
     }

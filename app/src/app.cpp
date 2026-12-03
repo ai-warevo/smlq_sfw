@@ -64,6 +64,18 @@ int run(int /*argc*/, std::span<char*> /*argv*/) {
     tg_cfg.tdlib_db_path = get_env_or("TDLIB_DATABASE_DIR", "data/tdlib_db");
     tg_cfg.husband_user_id = get_env_int_or("TG_HUSBAND_ID", 0);
 
+    /* Rate limits: struct defaults are the fallback so they are defined in exactly one place */
+    const auto load_rate = [](const char* burst_key, const char* refill_key, core::RateLimit& limit) {
+        limit.burst = get_env_double_or(burst_key, limit.burst);
+        limit.refill_per_sec = get_env_double_or(refill_key, limit.refill_per_sec);
+    };
+    load_rate("TG_CONTACT_RATE_BURST", "TG_CONTACT_RATE_REFILL_PER_SEC", tg_cfg.contact_rate);
+    load_rate("TG_HUSBAND_RATE_BURST", "TG_HUSBAND_RATE_REFILL_PER_SEC", tg_cfg.husband_rate);
+    load_rate("TG_OUTBOUND_RATE_BURST", "TG_OUTBOUND_RATE_REFILL_PER_SEC", tg_cfg.outbound_rate);
+    tel::Info("app: rate limits contact={}/{} husband={}/{} outbound={}/{} (burst/refill_per_sec)",
+              tg_cfg.contact_rate.burst, tg_cfg.contact_rate.refill_per_sec, tg_cfg.husband_rate.burst,
+              tg_cfg.husband_rate.refill_per_sec, tg_cfg.outbound_rate.burst, tg_cfg.outbound_rate.refill_per_sec);
+
     auto channel = channel_tg::create_channel(bus, tg_cfg);
 
     /* Wire bus → channel for outgoing commands.

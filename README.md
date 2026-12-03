@@ -70,6 +70,9 @@ All MVP phases run in one process. Scaling path: split into Docker containers wi
 | `TG_API_HASH` | Yes | Telegram API hash from [my.telegram.org](https://my.telegram.org/apps) |
 | `TG_HUSBAND_ID` | Yes | Owner user ID (full access, including NSFW via ComfyUI) |
 | `TG_SESSION` | No | TDLib session filename (default: `my_userbot_session`) |
+| `TG_CONTACT_RATE_BURST` / `TG_CONTACT_RATE_REFILL_PER_SEC` | No | Per-contact inbound token bucket (default: `3` / `0.3333`) |
+| `TG_HUSBAND_RATE_BURST` / `TG_HUSBAND_RATE_REFILL_PER_SEC` | No | Husband inbound token bucket (default: `20` / `2`) |
+| `TG_OUTBOUND_RATE_BURST` / `TG_OUTBOUND_RATE_REFILL_PER_SEC` | No | Global outbound ceiling across all chats (default: `20` / `20`) |
 | `LOG_LEVEL` | No | TRACE, DEBUG, INFO (default), WARN, ERROR, CRITICAL |
 | `TDLIB_DATABASE_DIR` | No | TDLib session directory (default: `data/tdlib_db`) |
 | `LLM_BASE_URL` | No | llama.cpp endpoint (default: `http://llama-server:6969`) |

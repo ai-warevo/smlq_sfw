@@ -15,6 +15,12 @@ struct ChannelConfig {
     bool enabled = true;
 };
 
+/* Token bucket parameters: `burst` tokens max, refilled at `refill_per_sec`. */
+struct RateLimit {
+    double burst = 1.0;
+    double refill_per_sec = 1.0;
+};
+
 struct TelegramConfig : ChannelConfig {
     int api_id = 0;
     std::string api_hash;
@@ -22,6 +28,11 @@ struct TelegramConfig : ChannelConfig {
     std::string tdlib_db_path = "data/tdlib_db";
     UserId husband_user_id = 0;
     std::vector<ChatId> allowed_chats;
+    /* Inbound per-sender quotas: strict for contacts, generous for the husband. */
+    RateLimit contact_rate{3.0, 1.0 / 3.0};
+    RateLimit husband_rate{20.0, 2.0};
+    /* Global ceiling on throttled outbound TDLib requests across all chats. */
+    RateLimit outbound_rate{20.0, 20.0};
 };
 
 struct LLMConfig {

@@ -10,6 +10,7 @@
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <string>
 
@@ -33,6 +34,12 @@ public:
     [[nodiscard]] virtual bool running() const = 0;
     [[nodiscard]] virtual core::UserId self_user_id() const = 0;
     [[nodiscard]] virtual std::size_t contact_count() const = 0;
+    /* Replace the steady clock so tests can advance time deterministically. */
+    virtual void set_clock(std::function<std::chrono::steady_clock::time_point()> clock) = 0;
+    /* Consumes one outbound token; false when the global ceiling or a 429 cooldown blocks it. */
+    [[nodiscard]] virtual bool outbound_allowed() = 0;
+    /* Number of throttled requests dropped by send_request so far. */
+    [[nodiscard]] virtual std::size_t dropped_outbound() const = 0;
 };
 
 struct TestChannel {

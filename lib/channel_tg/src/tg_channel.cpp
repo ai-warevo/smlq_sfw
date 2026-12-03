@@ -14,9 +14,11 @@
 
 #include <algorithm>
 #include <atomic>
+#include <charconv>
 #include <chrono>
 #include <filesystem>
 #include <fmt/core.h>
+#include <functional>
 #include <iostream>
 #include <memory>
 #include <mutex>
@@ -24,7 +26,9 @@
 #include <random>
 #include <set>
 #include <string>
+#include <string_view>
 #include <thread>
+#include <unordered_map>
 #include <unordered_set>
 
 namespace td_api = td::td_api;
@@ -51,6 +55,54 @@ std::string make_trace_id() {
     return out;
 }
 
+using SteadyClock = std::chrono::steady_clock;
+
+/* Classic token bucket; time is injected so tests stay deterministic. Not thread-safe by itself. */
+class TokenBucket {
+public:
+    explicit TokenBucket(core::RateLimit limit, SteadyClock::time_point now)
+        : limit_(limit),
+          tokens_(limit.burst),
+          last_(now) {}
+
+    /* Returns std::nullopt when a token was taken, otherwise the wait until one is available. */
+    std::optional<std::chrono::milliseconds> try_acquire(SteadyClock::time_point now) {
+        const double elapsed = std::chrono::duration<double>(now - last_).count();
+        if (elapsed > 0) {
+            tokens_ = std::min(limit_.burst, tokens_ + (elapsed * limit_.refill_per_sec));
+            last_ = now;
+        }
+        if (tokens_ >= 1.0) {
+            tokens_ -= 1.0;
+            return std::nullopt;
+        }
+        if (limit_.refill_per_sec <= 0) return std::chrono::milliseconds::max();
+        return std::chrono::milliseconds(static_cast<std::int64_t>((1.0 - tokens_) / limit_.refill_per_sec * 1000.0) +
+                                         1);
+    }
+
+private:
+    core::RateLimit limit_;
+    double tokens_;
+    SteadyClock::time_point last_;
+};
+
+/* Parses "Too Many Requests: retry after N"; falls back to 30s when the number is missing. */
+std::chrono::seconds parse_retry_after(const std::string& message) {
+    constexpr std::string_view kMarker = "retry after ";
+    constexpr int kDefaultSeconds = 30;
+    int seconds = kDefaultSeconds;
+    if (const auto pos = message.find(kMarker); pos != std::string::npos) {
+        const char* first = message.data() + pos + kMarker.size();
+        const char* last = message.data() + message.size();
+        int parsed = 0;
+        if (const auto [ptr, ec] = std::from_chars(first, last, parsed); ec == std::errc{} && parsed > 0) {
+            seconds = parsed;
+        }
+    }
+    return std::chrono::seconds(seconds);
+}
+
 } // namespace
 
 /* ------------------------------------------------------------------ */
@@ -61,7 +113,8 @@ class TgChannel : public aw::smlq_sfw::core::channel::IChannel, public testing::
 public:
     TgChannel(std::shared_ptr<aw::tobus::IEventBus> bus, aw::smlq_sfw::core::TelegramConfig config)
         : bus_(std::move(bus)),
-          config_(std::move(config)) {
+          config_(std::move(config)),
+          outbound_bucket_(config_.outbound_rate, SteadyClock::now()) {
         if (config_.husband_user_id != 0) {
             contact_user_ids_.insert(config_.husband_user_id);
         }
@@ -91,7 +144,7 @@ public:
         client_id_ = client_manager_->create_client_id();
 
         /* Kickstart TDLib auth flow — without an initial request, no updates arrive */
-        send_request(td_api::make_object<td_api::getAuthorizationState>());
+        send_request_unthrottled(td_api::make_object<td_api::getAuthorizationState>());
         tel::Debug("channel_tg: sent getAuthorizationState to kickstart TDLib");
 
         /* Start receive loop in a dedicated thread — TDLib requires single-threaded receive() */
@@ -190,17 +243,73 @@ public:
     [[nodiscard]] bool running() const override { return is_running_; }
     [[nodiscard]] UserId self_user_id() const override { return self_user_id_; }
     [[nodiscard]] std::size_t contact_count() const override { return contact_user_ids_.size(); }
+    void set_clock(std::function<SteadyClock::time_point()> clock) override {
+        std::scoped_lock lock(limit_mutex_);
+        now_fn_ = std::move(clock);
+        /* Rebuild the global bucket on the new time base so its `last_` is comparable. */
+        outbound_bucket_ = TokenBucket(config_.outbound_rate, now_fn_());
+        sender_buckets_.clear();
+        flood_until_.reset();
+    }
+    [[nodiscard]] bool outbound_allowed() override { return allow_outbound("test"); }
+    [[nodiscard]] std::size_t dropped_outbound() const override { return dropped_outbound_.load(); }
 
 private:
-    /* Single outbound path to TDLib. The ClientManager exists only between start() and destruction;
-       before that (and in unit tests that drive handlers directly) requests are dropped with a warning. */
+    /* Outbound path for user-driven traffic (send, typing, read receipts): throttled globally and
+       paused entirely while a TDLib 429 cooldown is active. Drops are fire-and-forget by design. */
     template <typename Function>
     void send_request(td_api::object_ptr<Function> request) {
+        if (!allow_outbound(fmt::format("tdlib_id={}", Function::ID))) return;
+        send_request_unthrottled(std::move(request));
+    }
+
+    /* Auth/bootstrap requests must never be dropped or login would deadlock. */
+    template <typename Function>
+    void send_request_unthrottled(td_api::object_ptr<Function> request) {
         if (!client_manager_) {
             tel::Warn("channel_tg: request dropped — client not started");
             return;
         }
         client_manager_->send(client_id_, next_query_id_++, std::move(request));
+    }
+
+    [[nodiscard]] SteadyClock::time_point now() const { return now_fn_ ? now_fn_() : SteadyClock::now(); }
+
+    bool allow_outbound(const std::string& what) {
+        std::scoped_lock lock(limit_mutex_);
+        const auto t = now();
+        if (flood_until_ && t < *flood_until_) {
+            ++dropped_outbound_;
+            tel::Warn("channel_tg: outbound dropped ({}) — flood-wait cooldown {}ms left", what,
+                      std::chrono::duration_cast<std::chrono::milliseconds>(*flood_until_ - t).count());
+            return false;
+        }
+        if (const auto wait = outbound_bucket_.try_acquire(t)) {
+            ++dropped_outbound_;
+            tel::Warn("channel_tg: outbound dropped ({}) — global ceiling, next token in {}ms", what, wait->count());
+            return false;
+        }
+        return true;
+    }
+
+    /* Per-sender inbound limiter. Called only for senders that already passed the allowlist,
+       so the bucket map is bounded by the contact count. */
+    bool allow_sender(UserId sender_uid) {
+        std::scoped_lock lock(limit_mutex_);
+        const auto t = now();
+        auto iter = sender_buckets_.find(sender_uid);
+        if (iter == sender_buckets_.end()) {
+            const bool is_husband = config_.husband_user_id != 0 && sender_uid == config_.husband_user_id;
+            iter = sender_buckets_
+                       .emplace(sender_uid, TokenBucket(is_husband ? config_.husband_rate : config_.contact_rate, t))
+                       .first;
+        }
+        if (const auto wait = iter->second.try_acquire(t)) {
+            tel::Warn("channel_tg: rate limit — dropped message sender_uid={} cooldown={}ms", sender_uid,
+                      wait->count());
+            return false;
+        }
+        return true;
     }
 
     /* ----- auth helpers ----- */
@@ -219,7 +328,7 @@ private:
         p->system_language_code_ = "en";
         p->device_model_ = "Desktop";
         p->application_version_ = "1.0";
-        send_request(std::move(p));
+        send_request_unthrottled(std::move(p));
     }
 
     /* ----- authorization state machine ----- */
@@ -236,7 +345,7 @@ private:
         case td_api::authorizationStateWaitPhoneNumber::ID:
             /* QR first; fall back to phone only if TDLib re-requests it */
             tel::Info("channel_tg: auth — wait_phone_number, requesting QR");
-            send_request(td_api::make_object<td_api::requestQrCodeAuthentication>());
+            send_request_unthrottled(td_api::make_object<td_api::requestQrCodeAuthentication>());
             break;
 
         case td_api::authorizationStateWaitOtherDeviceConfirmation::ID: {
@@ -260,7 +369,7 @@ private:
         case td_api::authorizationStateReady::ID:
             tel::Info("channel_tg: auth — ready, fetching own user id");
             is_authorized_ = true;
-            send_request(td_api::make_object<td_api::getMe>());
+            send_request_unthrottled(td_api::make_object<td_api::getMe>());
             load_contacts();
             break;
 
@@ -289,7 +398,7 @@ private:
         std::string code;
         if (std::cin >> code) {
             tel::Debug("channel_tg: submitting auth code len={}", code.size());
-            send_request(td_api::make_object<td_api::checkAuthenticationCode>(code));
+            send_request_unthrottled(td_api::make_object<td_api::checkAuthenticationCode>(code));
         }
     }
 
@@ -298,7 +407,7 @@ private:
         std::string pw;
         if (std::cin >> pw) {
             tel::Debug("channel_tg: submitting 2FA password");
-            send_request(td_api::make_object<td_api::checkAuthenticationPassword>(pw));
+            send_request_unthrottled(td_api::make_object<td_api::checkAuthenticationPassword>(pw));
         }
     }
 
@@ -414,7 +523,7 @@ private:
     void load_contacts() {
         tel::Debug("channel_tg: requesting contacts attempt={}", contacts_attempts_);
         contacts_request_id_ = next_query_id_.load();
-        send_request(td_api::make_object<td_api::getContacts>());
+        send_request_unthrottled(td_api::make_object<td_api::getContacts>());
     }
 
     /* Filter stays closed on failure; retry with capped exponential backoff (2s, 4s, ... 60s) */
@@ -447,6 +556,15 @@ private:
                       config_.husband_user_id);
         } else if (result->get_id() == td_api::error::ID) {
             auto& err = static_cast<td_api::error&>(*result); // NOLINT(cppcoreguidelines-pro-type-static-cast-downcast)
+            if (err.code_ == 429) {
+                const auto cooldown = parse_retry_after(err.message_);
+                {
+                    std::scoped_lock lock(limit_mutex_);
+                    flood_until_ = now() + cooldown;
+                }
+                tel::Warn("channel_tg: flood-wait req={} msg='{}' — pausing outbound for {}s", req_id, err.message_,
+                          cooldown.count());
+            }
             if (req_id == contacts_request_id_) {
                 const core::Error failure(core::ErrorCode::channel_connection_fail, err.message_);
                 tel::Error("channel_tg: getContacts failed error_code={} ({}) tdlib_code={} msg={}",
@@ -469,6 +587,11 @@ private:
             tel::Warn("channel_tg: dropped — empty text chat={} msg={}", msg->chat_id_, msg->id_);
             return;
         }
+
+        /* Throttle before any side effect: no read receipt, no bus event, no reply for flooders. */
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+        const auto sender_uid = static_cast<const td_api::messageSenderUser&>(*msg->sender_id_).user_id_;
+        if (!allow_sender(sender_uid)) return;
 
         const std::string tid = make_trace_id();
         tel::Info("channel_tg: accepted msg chat={} msg={} trace={} text_len={}", msg->chat_id_, msg->id_, tid,
@@ -530,6 +653,14 @@ private:
     std::uint64_t contacts_request_id_ = 0;
     int contacts_attempts_ = 0;
     std::chrono::steady_clock::time_point contacts_retry_at_;
+
+    /* Rate limiting: guarded by limit_mutex_ (inbound on receive thread, outbound on coroutine threads). */
+    std::mutex limit_mutex_;
+    std::function<SteadyClock::time_point()> now_fn_;
+    TokenBucket outbound_bucket_;
+    std::unordered_map<UserId, TokenBucket> sender_buckets_;
+    std::optional<SteadyClock::time_point> flood_until_;
+    std::atomic<std::size_t> dropped_outbound_{0};
 
     mutable std::mutex seen_mutex_;
     mutable std::set<std::pair<ChatId, MessageId>> seen_messages_;

@@ -305,3 +305,104 @@ TEST_CASE("channel_tg: stop without start is safe", "[channel_tg][lifecycle]") {
     f.tc.channel->stop().wait();
     REQUIRE_FALSE(f.tc.hooks->running());
 }
+
+namespace {
+
+/* Fixture with a controllable steady clock so refill is tested without sleeping. */
+struct RateFixture : Fixture {
+    std::chrono::steady_clock::time_point t = std::chrono::steady_clock::now();
+
+    RateFixture() {
+        tc.hooks->set_clock([this] { return t; });
+        load_contacts({kFriend});
+    }
+
+    void advance(std::chrono::milliseconds d) { t += d; }
+
+    void send_n(std::int64_t sender, int n) {
+        for (int i = 0; i < n; ++i)
+            feed(make_msg(kChat, sender, "x"));
+    }
+};
+
+} // namespace
+
+TEST_CASE("channel_tg: contact burst is throttled", "[channel_tg][ratelimit]") {
+    RateFixture f;
+    f.send_n(kFriend, 10);
+    REQUIRE(f.got.size() == 3); /* default contact burst */
+}
+
+TEST_CASE("channel_tg: contact quota refills over time", "[channel_tg][ratelimit]") {
+    RateFixture f;
+    f.send_n(kFriend, 5);
+    REQUIRE(f.got.size() == 3);
+
+    f.advance(std::chrono::milliseconds(2900)); /* just under one 3s refill period */
+    f.send_n(kFriend, 1);
+    REQUIRE(f.got.size() == 3);
+
+    f.advance(std::chrono::milliseconds(200));
+    f.send_n(kFriend, 1);
+    REQUIRE(f.got.size() == 4);
+}
+
+TEST_CASE("channel_tg: husband gets a high quota but is still bounded", "[channel_tg][ratelimit]") {
+    RateFixture f;
+    f.send_n(kHusband, 20);
+    REQUIRE(f.got.size() == 20);
+    f.send_n(kHusband, 5); /* beyond burst: loop protection */
+    REQUIRE(f.got.size() == 20);
+}
+
+TEST_CASE("channel_tg: sender buckets are independent", "[channel_tg][ratelimit]") {
+    RateFixture f;
+    f.send_n(kFriend, 10);
+    f.send_n(kHusband, 5);
+    REQUIRE(f.got.size() == 8);
+    REQUIRE(std::ranges::count(f.got, kHusband,
+                               [](const MessageReceivedEvent& e) { return e.message.sender_user_id; }) == 5);
+}
+
+TEST_CASE("channel_tg: throttled messages emit no read receipt", "[channel_tg][ratelimit]") {
+    RateFixture f;
+    /* Drain the global outbound bucket so every viewMessages attempt would be counted as a drop. */
+    while (f.tc.hooks->outbound_allowed()) {
+    }
+    const auto base = f.tc.hooks->dropped_outbound();
+
+    f.send_n(kFriend, 3); /* accepted: each attempts one viewMessages -> counted as outbound drops */
+    REQUIRE(f.tc.hooks->dropped_outbound() == base + 3);
+
+    f.send_n(kFriend, 5); /* throttled: must not even reach send_request */
+    REQUIRE(f.tc.hooks->dropped_outbound() == base + 3);
+    REQUIRE(f.got.size() == 3);
+}
+
+TEST_CASE("channel_tg: global outbound ceiling and 429 cooldown", "[channel_tg][ratelimit]") {
+    RateFixture f;
+
+    SECTION("ceiling blocks after burst and refills") {
+        int allowed = 0;
+        for (int i = 0; i < 100; ++i)
+            allowed += f.tc.hooks->outbound_allowed() ? 1 : 0;
+        REQUIRE(allowed == 20);
+        f.advance(std::chrono::seconds(1));
+        REQUIRE(f.tc.hooks->outbound_allowed());
+    }
+    SECTION("429 retry-after pauses outbound until it elapses") {
+        f.tc.hooks->handle_response(9, td_api::make_object<td_api::error>(429, "Too Many Requests: retry after 5"));
+        REQUIRE_FALSE(f.tc.hooks->outbound_allowed());
+        f.advance(std::chrono::seconds(4));
+        REQUIRE_FALSE(f.tc.hooks->outbound_allowed());
+        f.advance(std::chrono::seconds(2));
+        REQUIRE(f.tc.hooks->outbound_allowed());
+    }
+    SECTION("429 without a number falls back to a default cooldown") {
+        f.tc.hooks->handle_response(9, td_api::make_object<td_api::error>(429, "Too Many Requests"));
+        f.advance(std::chrono::seconds(10));
+        REQUIRE_FALSE(f.tc.hooks->outbound_allowed());
+        f.advance(std::chrono::seconds(25));
+        REQUIRE(f.tc.hooks->outbound_allowed());
+    }
+}
