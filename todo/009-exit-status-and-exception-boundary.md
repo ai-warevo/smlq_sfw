@@ -21,7 +21,7 @@ Supervisors, CI smoke tests, and `make run` cannot distinguish a clean stop from
 
 ## Acceptance Criteria
 
-- [ ] `app::run` returns `0` only after a requested shutdown; start-up failures, configuration errors, and fatal channel states return distinct non-zero codes that are documented in `README.md`.
-- [ ] `run()` (or `main`) wraps the whole body in `try { } catch (const std::exception&) { } catch (...) { }`, logs at `Critical`, flushes the logger, and returns non-zero.
-- [ ] The error callbacks at `app.cpp:50-56` and `:91-100` handle non-`std::exception` types with a `catch (...)` branch.
-- [ ] A test starts the app with an unwritable `TDLIB_DATABASE_DIR` and asserts a non-zero result and a `Critical` record.
+- [x] `app::run` returns `0` only after a requested shutdown; start-up failures, configuration errors, and fatal channel states return distinct non-zero codes that are documented in `README.md`.
+- [x] `run()` (or `main`) wraps the whole body in `try { } catch (const std::exception&) { } catch (...) { }`, logs at `Critical`, flushes the logger, and returns non-zero.
+- [x] The error callbacks at `app.cpp:50-56` and `:91-100` handle non-`std::exception` types with a `catch (...)` branch.
+- [x] A test starts the app with an unwritable `TDLIB_DATABASE_DIR` and asserts a non-zero result and a `Critical` record.

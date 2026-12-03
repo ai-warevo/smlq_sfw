@@ -85,7 +85,14 @@ Access control: only the husband (`telegram.husband_user_id`) and saved Telegram
 
 ## Exit codes
 
-`0` after a requested shutdown (SIGINT/SIGTERM); `1` configuration or telemetry start-up failure; `2` the Telegram channel terminated on its own (logged out, TDLib closed). The container then exits and `restart:` policies take over.
+| Code | Meaning |
+|---|---|
+| `0` | Requested shutdown (SIGINT/SIGTERM) |
+| `1` | Configuration error, or `metrics_bind` cannot be bound |
+| `2` | The Telegram channel terminated on its own (logged out, TDLib closed) |
+| `3` | Start-up failure (e.g. unwritable `telegram.tdlib_db_path`) or an unexpected exception; logged at `Critical` |
+
+A non-zero exit lets `restart:` policies and supervisors take over.
 
 ## Health and metrics
 

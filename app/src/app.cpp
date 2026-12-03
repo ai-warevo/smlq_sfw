@@ -17,7 +17,9 @@
 
 #include <atomic>
 #include <csignal>
+#include <exception>
 #include <span>
+#include <string>
 #include <thread>
 #include <vector>
 
@@ -26,9 +28,29 @@ namespace tel = aw::smlq_sfw::telemetry;
 namespace {
 
 std::atomic<bool> g_shutdown_requested{false}; // NOLINT(cppcoreguidelines-avoid-non-const-global-variables)
-/* Process exit status; stays 0 for a requested shutdown, kExitChannelTerminated when the channel died. */
-std::atomic<int> g_exit_code{0}; // NOLINT(cppcoreguidelines-avoid-non-const-global-variables)
-constexpr int kExitChannelTerminated = 2;
+/* Process exit status: 0 only for a requested shutdown. Documented in README.md ("Exit codes"). */
+std::atomic<int> g_exit_code{0};          // NOLINT(cppcoreguidelines-avoid-non-const-global-variables)
+constexpr int kExitConfig = 1;            /* bad config, unusable metrics_bind */
+constexpr int kExitChannelTerminated = 2; /* channel died on its own (logout, TDLib closed) */
+constexpr int kExitFatal = 3;             /* start-up failure or unexpected exception */
+
+/* First fatal cause wins: a later, consequential failure must not overwrite the root cause's code. */
+void request_fatal_shutdown(int code) {
+    int expected = 0;
+    g_exit_code.compare_exchange_strong(expected, code);
+    g_shutdown_requested = true;
+}
+
+/* Library callbacks hand over exception_ptrs; anything not derived from std::exception must still be reported. */
+std::string describe(const std::exception_ptr& ep) {
+    try {
+        std::rethrow_exception(ep);
+    } catch (const std::exception& e) {
+        return e.what();
+    } catch (...) {
+        return "non-std exception";
+    }
+}
 
 void on_signal(int sig) {
     tel::Info("app: signal {} received, initiating shutdown", sig);
@@ -39,15 +61,19 @@ void on_signal(int sig) {
 
 namespace aw::smlq_sfw::app {
 
-int run(int /*argc*/, std::span<char*> argv) {
+namespace {
+
+int run_impl(std::span<char*> argv) {
+    /* Process-wide flags: reset so run() can be called again (tests) without inheriting a previous outcome. */
+    g_exit_code = 0;
+    g_shutdown_requested = false;
     tel::Logger::Init("smlq_sfw");
 
     /* Fail fast: a bad config must never reach the channel with silent defaults. */
     auto cfg = load_config(argv);
     if (!cfg) {
         tel::Critical("app: config error [{}]: {}", cfg.error().code_name(), cfg.error().message);
-        tel::Logger::Shutdown();
-        return 1;
+        return kExitConfig;
     }
     tel::Logger::SetLevel(parse_log_level(cfg->log_level));
     tel::Info("app: starting smlq_sfw log_level={}", cfg->log_level);
@@ -60,8 +86,7 @@ int run(int /*argc*/, std::span<char*> argv) {
         auto metrics = telemetry::Telemetry::create(cfg->metrics_bind);
         if (!metrics) {
             tel::Critical("app: telemetry init failed [{}]: {}", metrics.error().code_name(), metrics.error().message);
-            tel::Logger::Shutdown();
-            return 1;
+            return kExitConfig;
         }
         telemetry = std::move(*metrics);
     } else {
@@ -74,11 +99,7 @@ int run(int /*argc*/, std::span<char*> argv) {
     /* Event bus — all domains communicate through this */
     aw::tobus::EventBusConfig bus_cfg;
     bus_cfg.on_error = [](std::exception_ptr ep) {
-        try {
-            if (ep) std::rethrow_exception(ep);
-        } catch (const std::exception& e) {
-            tel::Error("app: bus handler error: {}", e.what());
-        }
+        if (ep) tel::Error("app: bus handler error: {}", describe(ep));
     };
     auto bus = std::make_shared<aw::tobus::InProcessBus>(bus_cfg);
     tel::Debug("app: event bus created transport={}", bus->transport_name());
@@ -112,8 +133,7 @@ int run(int /*argc*/, std::span<char*> argv) {
         [](core::channel::ChannelErrorEvent evt) -> aw::tpl::threading::tasks::Task<void> {
             tel::Critical("app: channel terminated error_code={}: {} — shutting down", static_cast<int>(evt.code),
                           evt.message);
-            g_exit_code = kExitChannelTerminated;
-            g_shutdown_requested = true;
+            request_fatal_shutdown(kExitChannelTerminated);
             co_return;
         }));
 
@@ -123,14 +143,9 @@ int run(int /*argc*/, std::span<char*> argv) {
 
     /* Start channel (fires receive_loop) */
     aw::tpl::threading::tasks::co_spawn(channel->start(), [](std::exception_ptr ep) {
-        if (ep) {
-            try {
-                std::rethrow_exception(ep);
-            } catch (const std::exception& e) {
-                tel::Critical("app: channel start failed: {}", e.what());
-                g_shutdown_requested = true;
-            }
-        }
+        if (!ep) return;
+        tel::Critical("app: channel start failed: {}", describe(ep));
+        request_fatal_shutdown(kExitFatal);
     });
 
     tel::Info("app: running — Ctrl+C to stop");
@@ -151,8 +166,25 @@ int run(int /*argc*/, std::span<char*> argv) {
     channel->stop().wait();
 
     tel::Info("app: shutdown complete");
-    tel::Logger::Shutdown();
     return g_exit_code;
+}
+
+} // namespace
+
+/* Top-level boundary: whatever escapes the body is logged at Critical and flushed, never std::terminate.
+   The logger is shut down here, after run_impl's locals (channel, brain, bus) are destroyed, because their
+   destructors still log and a shut-down logger is a null dereference. */
+int run(int /*argc*/, std::span<char*> argv) {
+    int code = kExitFatal;
+    try {
+        code = run_impl(argv);
+    } catch (const std::exception& e) {
+        tel::Critical("app: fatal error: {}", e.what());
+    } catch (...) {
+        tel::Critical("app: fatal error: non-std exception");
+    }
+    tel::Logger::Shutdown();
+    return code;
 }
 
 } // namespace aw::smlq_sfw::app
