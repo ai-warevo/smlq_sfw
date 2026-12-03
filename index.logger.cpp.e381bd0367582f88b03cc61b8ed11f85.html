@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-04 03:13:34</td>
+      <td>2026-12-04 04:07:21</td>
     </tr>
   </table>
 </div>
@@ -73,11 +73,11 @@
       <th>Call count</th>
       <th>Block coverage</th>
     </tr>
-    <tr><td><a href="#l16">aw::smlq_sfw::telemetry::(anonymous namespace)::ToSpdlog(aw::smlq_sfw::telemetry::LogLevel) (line 16)</a></td><td>called 704 times, returned 704 times</td><td>89.0%</td></tr>
+    <tr><td><a href="#l16">aw::smlq_sfw::telemetry::(anonymous namespace)::ToSpdlog(aw::smlq_sfw::telemetry::LogLevel) (line 16)</a></td><td>called 741 times, returned 741 times</td><td>89.0%</td></tr>
     <tr><td><a href="#l35">aw::smlq_sfw::telemetry::Logger::Init(std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;) (line 35)</a></td><td>called 5 times, returned 5 times</td><td>51.0%</td></tr>
-    <tr><td><a href="#l68">aw::smlq_sfw::telemetry::Logger::LogImpl(aw::smlq_sfw::telemetry::LogLevel, std::source_location, std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;) (line 68)</a></td><td>called 250 times, returned 250 times</td><td>91.0%</td></tr>
+    <tr><td><a href="#l68">aw::smlq_sfw::telemetry::Logger::LogImpl(aw::smlq_sfw::telemetry::LogLevel, std::source_location, std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;) (line 68)</a></td><td>called 266 times, returned 266 times</td><td>91.0%</td></tr>
     <tr><td><a href="#l60">aw::smlq_sfw::telemetry::Logger::SetLevel(aw::smlq_sfw::telemetry::LogLevel) (line 60)</a></td><td>called 7 times, returned 7 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l64">aw::smlq_sfw::telemetry::Logger::ShouldLog(aw::smlq_sfw::telemetry::LogLevel) (line 64)</a></td><td>called 447 times, returned 447 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l64">aw::smlq_sfw::telemetry::Logger::ShouldLog(aw::smlq_sfw::telemetry::LogLevel) (line 64)</a></td><td>called 468 times, returned 468 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l56">aw::smlq_sfw::telemetry::Logger::Shutdown() (line 56)</a></td><td>called 5 times, returned 5 times</td><td>100.0%</td></tr>
   </table>
 </details>
@@ -202,7 +202,7 @@
       <td class="lineno"><a id="l16" href="#l16">16</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">704</td>
+      <td class="linecount coveredLine">741</td>
       <td class="src coveredLine"><span class="n">spdlog</span><span class="o">::</span><span class="n">level</span><span class="o">::</span><span class="n">level_enum</span><span class="w"> </span><span class="nf">ToSpdlog</span><span class="p">(</span><span class="n">LogLevel</span><span class="w"> </span><span class="n">level</span><span class="p">)</span><span class="w"> </span><span class="k">noexcept</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -211,73 +211,73 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">6/7</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 0 taken 59 times.</div>
-          <div class="takenBranch">&check; Branch 1 taken 133 times.</div>
-          <div class="takenBranch">&check; Branch 2 taken 158 times.</div>
-          <div class="takenBranch">&check; Branch 3 taken 332 times.</div>
+          <div class="takenBranch">&check; Branch 0 taken 61 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 136 times.</div>
+          <div class="takenBranch">&check; Branch 2 taken 188 times.</div>
+          <div class="takenBranch">&check; Branch 3 taken 334 times.</div>
           <div class="takenBranch">&check; Branch 4 taken 16 times.</div>
           <div class="takenBranch">&check; Branch 5 taken 6 times.</div>
           <div class="notTakenBranch">&cross; Branch 6 not taken.</div>
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">704</td>
+      <td class="linecount partialCoveredLine">741</td>
       <td class="src partialCoveredLine"><span class="w">    </span><span class="k">switch</span><span class="w"> </span><span class="p">(</span><span class="n">level</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l18" href="#l18">18</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">59</td>
+      <td class="linecount coveredLine">61</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">LogLevel</span><span class="o">::</span><span class="no">Trace</span><span class="p">:</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l19" href="#l19">19</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">59</td>
+      <td class="linecount coveredLine">61</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">spdlog</span><span class="o">::</span><span class="n">level</span><span class="o">::</span><span class="n">trace</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l20" href="#l20">20</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">133</td>
+      <td class="linecount coveredLine">136</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">LogLevel</span><span class="o">::</span><span class="no">Debug</span><span class="p">:</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l21" href="#l21">21</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">133</td>
+      <td class="linecount coveredLine">136</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">spdlog</span><span class="o">::</span><span class="n">level</span><span class="o">::</span><span class="n">debug</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l22" href="#l22">22</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">158</td>
+      <td class="linecount coveredLine">188</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">LogLevel</span><span class="o">::</span><span class="no">Info</span><span class="p">:</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l23" href="#l23">23</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">158</td>
+      <td class="linecount coveredLine">188</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">spdlog</span><span class="o">::</span><span class="n">level</span><span class="o">::</span><span class="n">info</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l24" href="#l24">24</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">332</td>
+      <td class="linecount coveredLine">334</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">LogLevel</span><span class="o">::</span><span class="no">Warn</span><span class="p">:</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l25" href="#l25">25</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">332</td>
+      <td class="linecount coveredLine">334</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">spdlog</span><span class="o">::</span><span class="n">level</span><span class="o">::</span><span class="n">warn</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -611,14 +611,14 @@
       <td class="lineno"><a id="l64" href="#l64">64</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">447</td>
+      <td class="linecount coveredLine">468</td>
       <td class="src coveredLine"><span class="kt">bool</span><span class="w"> </span><span class="n">Logger</span><span class="o">::</span><span class="n">ShouldLog</span><span class="p">(</span><span class="n">LogLevel</span><span class="w"> </span><span class="n">level</span><span class="p">)</span><span class="w"> </span><span class="k">noexcept</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l65" href="#l65">65</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">447</td>
+      <td class="linecount coveredLine">468</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">spdlog</span><span class="o">::</span><span class="n">should_log</span><span class="p">(</span><span class="n">ToSpdlog</span><span class="p">(</span><span class="n">level</span><span class="p">));</span></td>
     </tr>
     <tr class="source-line">
@@ -639,14 +639,14 @@
       <td class="lineno"><a id="l68" href="#l68">68</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">250</td>
+      <td class="linecount coveredLine">266</td>
       <td class="src coveredLine"><span class="kt">void</span><span class="w"> </span><span class="n">Logger</span><span class="o">::</span><span class="n">LogImpl</span><span class="p">(</span><span class="n">LogLevel</span><span class="w"> </span><span class="n">level</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">source_location</span><span class="w"> </span><span class="n">loc</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string_view</span><span class="w"> </span><span class="n">msg</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l69" href="#l69">69</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">250</td>
+      <td class="linecount coveredLine">266</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">spdlog</span><span class="o">::</span><span class="n">source_loc</span><span class="w"> </span><span class="n">spdLoc</span><span class="p">{</span><span class="n">loc</span><span class="p">.</span><span class="n">file_name</span><span class="p">(),</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span><span class="n">loc</span><span class="p">.</span><span class="n">line</span><span class="p">()),</span><span class="w"> </span><span class="n">loc</span><span class="p">.</span><span class="n">function_name</span><span class="p">()};</span></td>
     </tr>
     <tr class="source-line">
@@ -655,19 +655,19 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">2/2</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 1 taken 250 times.</div>
-          <div class="takenBranch">&check; Branch 6 taken 250 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 266 times.</div>
+          <div class="takenBranch">&check; Branch 6 taken 266 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">250</td>
+      <td class="linecount coveredLine">266</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">spdlog</span><span class="o">::</span><span class="n">default_logger_raw</span><span class="p">()</span><span class="o">-&gt;</span><span class="n">log</span><span class="p">(</span><span class="n">spdLoc</span><span class="p">,</span><span class="w"> </span><span class="n">ToSpdlog</span><span class="p">(</span><span class="n">level</span><span class="p">),</span><span class="w"> </span><span class="n">msg</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l71" href="#l71">71</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">250</td>
+      <td class="linecount coveredLine">266</td>
       <td class="src coveredLine"><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
