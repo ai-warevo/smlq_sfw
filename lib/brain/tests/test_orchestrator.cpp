@@ -9,6 +9,7 @@
 #include <atomic>
 #include <memory>
 #include <chrono>
+#include <thread>
 
 namespace {
 
@@ -90,4 +91,36 @@ TEST_CASE("brain: bus delivers SendMessageCommand", "[brain][bus]") {
     REQUIRE(out->trace_id == "0123456789abcdef");
     REQUIRE(out->message.chat_id == 42);
     REQUIRE(out->message.reply_to_message_id.value() == 7);
+}
+
+TEST_CASE("brain: stop() cancels in-flight echo tasks", "[brain][lifecycle]") {
+    aw::tobus::EventBusConfig cfg;
+    auto bus = std::make_shared<aw::tobus::InProcessBus>(cfg);
+    auto delivered = std::make_shared<std::atomic<int>>(0);
+
+    auto sub = bus->subscribe<aw::smlq_sfw::core::channel::SendMessageCommand>(
+        // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines)
+        [delivered](aw::smlq_sfw::core::channel::SendMessageCommand) -> aw::tpl::threading::tasks::Task<void> {
+            delivered->fetch_add(1);
+            co_return;
+        });
+
+    {
+        aw::smlq_sfw::brain::Orchestrator brain(bus);
+        brain.start();
+
+        aw::smlq_sfw::core::channel::MessageReceivedEvent evt;
+        evt.trace_id = "0123456789abcdef";
+        evt.message.chat_id = 100;
+        evt.message.message_id = 1;
+        evt.message.text = "ping";
+        bus->publish(evt);
+
+        brain.stop();
+    } /* destroyed while the 1.5–3.0s sleep would still be pending */
+
+    /* Outlast the longest echo delay: a leaked task would publish (and touch freed memory) by now. */
+    std::this_thread::sleep_for(std::chrono::milliseconds(3200));
+    bus->drain().wait();
+    REQUIRE(delivered->load() == 0);
 }

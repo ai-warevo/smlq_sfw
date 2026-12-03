@@ -110,8 +110,9 @@ int run(int /*argc*/, std::span<char*> argv) {
         std::this_thread::sleep_for(100ms); // NOLINT(cppcoreguidelines-avoid-magic-numbers)
     }
 
-    /* Graceful shutdown — order matters: stop Brain first (no more publishes),
-       then Channel (flushes receive thread and bus) */
+    /* Graceful shutdown — order matters: Brain::stop() unsubscribes, cancels in-flight echo tasks and
+       blocks until they finished, so nothing publishes or logs afterwards; then Channel (flushes receive
+       thread and bus). Only after that are brain/subs/channel/bus destroyed and the logger shut down. */
     tel::Info("app: shutdown initiated");
     brain->stop();
 

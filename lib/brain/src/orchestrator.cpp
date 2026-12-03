@@ -3,6 +3,7 @@
 #include "core/channel/events.hpp"
 #include "telemetry/logger.hpp"
 
+#include <aw/tpl/operation_canceled_exception.hpp>
 #include <aw/tpl/threading/tasks/async_sleep.hpp>
 #include <aw/tpl/threading/tasks/spawn.hpp>
 #include <aw/tpl/threading/tasks/task.hpp>
@@ -19,6 +20,10 @@ namespace aw::smlq_sfw::brain {
 Orchestrator::Orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus)
     : bus_(std::move(bus)) {}
 
+Orchestrator::~Orchestrator() {
+    stop();
+}
+
 void Orchestrator::start() {
     tel::Info("brain: starting orchestrator");
 
@@ -30,14 +35,15 @@ void Orchestrator::start() {
             tel::Debug("brain: MessageReceivedEvent trace={} chat={} text_len={}", evt.trace_id, evt.message.chat_id,
                        evt.message.text.size());
 
-            aw::tpl::threading::tasks::co_spawn(echo_task(std::move(evt)), [](std::exception_ptr ep) {
-                if (!ep) return;
-                try {
-                    std::rethrow_exception(ep);
-                } catch (const std::exception& e) {
-                    tel::Error("brain: echo_task failed: {}", e.what());
-                }
-            });
+            aw::tpl::threading::tasks::co_spawn(tasks_, echo_task(std::move(evt), cancel_.token()),
+                                                [](std::exception_ptr ep) {
+                                                    if (!ep) return;
+                                                    try {
+                                                        std::rethrow_exception(ep);
+                                                    } catch (const std::exception& e) {
+                                                        tel::Error("brain: echo_task failed: {}", e.what());
+                                                    }
+                                                });
             co_return;
         });
 
@@ -47,14 +53,23 @@ void Orchestrator::start() {
 void Orchestrator::stop() {
     tel::Info("brain: stopping orchestrator");
     subscription_.reset();
+    /* Handlers already past the snapshot may still spawn: drain them before cancelling,
+       otherwise a task could join the group after wait() returned. */
+    bus_->drain().wait();
+    cancel_.cancel();
+    tasks_.wait();
+    /* Commands published just before cancellation must finish delivery while their consumers still exist. */
+    bus_->drain().wait();
     tel::Info("brain: orchestrator stopped");
 }
 
-aw::tpl::threading::tasks::Task<void> Orchestrator::echo_task(core::channel::MessageReceivedEvent evt) {
+aw::tpl::threading::tasks::Task<void> Orchestrator::echo_task(core::channel::MessageReceivedEvent evt,
+                                                              aw::tpl::threading::CancellationToken token) {
     const auto trace = evt.trace_id;
     const auto chat_id = evt.message.chat_id;
     const auto message_id = evt.message.message_id;
 
+    if (token.is_cancellation_requested()) co_return;
     tel::Trace("brain: echo_task start trace={} chat={}", trace, chat_id);
 
     /* Typing indicator before delay */
@@ -70,7 +85,14 @@ aw::tpl::threading::tasks::Task<void> Orchestrator::echo_task(core::channel::Mes
     const auto delay_ms = dist(gen);
 
     tel::Trace("brain: delay {}ms trace={}", delay_ms, trace);
-    co_await aw::tpl::threading::tasks::async_sleep(std::chrono::milliseconds(delay_ms));
+    try {
+        co_await aw::tpl::threading::tasks::async_sleep(std::chrono::milliseconds(delay_ms), token);
+    } catch (const aw::tpl::OperationCanceledException&) {
+        tel::Debug("brain: echo_task cancelled trace={}", trace);
+        co_return;
+    }
+    /* The timer may have fired just as stop() cancelled; never publish once shutdown began. */
+    if (token.is_cancellation_requested()) co_return;
 
     /* Echo reply */
     core::channel::SendMessageCommand cmd;
