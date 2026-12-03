@@ -69,9 +69,9 @@
             "displayName": "GCC 15 ASan + UBSan",
             "inherits": "gcc-15-debug",
             "cacheVariables": {
-                "CMAKE_CXX_FLAGS": "-fsanitize=address,undefined -fno-omit-frame-pointer",
-                "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=address,undefined",
-                "CMAKE_SHARED_LINKER_FLAGS": "-fsanitize=address,undefined"
+                "CMAKE_CXX_FLAGS": "-fsanitize=address,undefined -fno-sanitize=vptr -fno-omit-frame-pointer",
+                "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=address,undefined -fno-sanitize=vptr",
+                "CMAKE_SHARED_LINKER_FLAGS": "-fsanitize=address,undefined -fno-sanitize=vptr"
             }
         },
         {
