@@ -172,8 +172,8 @@ int run_impl(std::span<char*> argv) {
 } // namespace
 
 /* Top-level boundary: whatever escapes the body is logged at Critical and flushed, never std::terminate.
-   The logger is shut down here, after run_impl's locals (channel, brain, bus) are destroyed, because their
-   destructors still log and a shut-down logger is a null dereference. */
+   The logger is shut down last: after run_impl's locals (channel, brain, bus) are destroyed, because their
+   destructors still log, and after the signal handlers are back to their defaults, because the handler logs. */
 int run(int /*argc*/, std::span<char*> argv) {
     int code = kExitFatal;
     try {
@@ -183,6 +183,8 @@ int run(int /*argc*/, std::span<char*> argv) {
     } catch (...) {
         tel::Critical("app: fatal error: non-std exception");
     }
+    std::signal(SIGINT, SIG_DFL);  // NOLINT(cert-err33-c)
+    std::signal(SIGTERM, SIG_DFL); // NOLINT(cert-err33-c)
     tel::Logger::Shutdown();
     return code;
 }

@@ -61,13 +61,19 @@ void Logger::SetLevel(LogLevel level) {
     spdlog::set_level(ToSpdlog(level));
 }
 
+/* Shutdown() resets spdlog's default logger to null, and late callers (signal handlers, bus handlers, destructors)
+   can still arrive. Taking a shared_ptr copy keeps the logger alive for the call and turns "no logger" into a drop
+   instead of a null dereference. */
 bool Logger::ShouldLog(LogLevel level) noexcept {
-    return spdlog::should_log(ToSpdlog(level));
+    const auto logger = spdlog::default_logger();
+    return logger && logger->should_log(ToSpdlog(level));
 }
 
 void Logger::LogImpl(LogLevel level, std::source_location loc, std::string_view msg) {
+    const auto logger = spdlog::default_logger();
+    if (!logger) return;
     spdlog::source_loc spdLoc{loc.file_name(), static_cast<int>(loc.line()), loc.function_name()};
-    spdlog::default_logger_raw()->log(spdLoc, ToSpdlog(level), msg);
+    logger->log(spdLoc, ToSpdlog(level), msg);
 }
 
 } // namespace aw::smlq_sfw::telemetry

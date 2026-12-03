@@ -78,3 +78,27 @@ TEST_CASE("telemetry: filtered-out messages skip formatting", "[telemetry]") {
 }
 
 } // namespace aw::smlq_sfw::telemetry
+
+namespace aw::smlq_sfw::telemetry {
+
+TEST_CASE("telemetry: logging after Shutdown is dropped, never a crash", "[telemetry][shutdown]") {
+    Logger::Init("test");
+    Logger::Shutdown();
+
+    REQUIRE_FALSE(Logger::ShouldLog(LogLevel::Critical));
+    Trace("t {}", 1);
+    Debug("d {}", 2);
+    Info("i {}", 3);
+    Warn("w {}", 4);
+    Error("e {}", 5);
+    Critical("c {}", 6);
+    Logger::SetLevel(LogLevel::Debug);
+    Logger::Shutdown(); /* idempotent */
+
+    /* A fresh Init revives logging for the rest of the process. */
+    Logger::Init("test");
+    REQUIRE(Logger::ShouldLog(LogLevel::Critical));
+    Logger::Shutdown();
+}
+
+} // namespace aw::smlq_sfw::telemetry
