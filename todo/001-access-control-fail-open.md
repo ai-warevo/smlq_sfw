@@ -38,9 +38,16 @@ In addition, a sender that is not a `messageSenderUser` skips the check entirely
 
 ## Acceptance Criteria
 
-- [ ] The allowlist is default-deny: a message is accepted only if its sender is a `messageSenderUser` whose id is the configured husband id or a loaded contact.
-- [ ] The husband id is placed in the allowlist at construction, not when `getContacts` resolves.
-- [ ] While contacts are not loaded, only the husband is accepted; everyone else is dropped and the drop is logged.
-- [ ] A failed `getContacts` keeps the filter closed, is logged at `Error` with a `core::ErrorCode`, and is retried with backoff.
-- [ ] Non-user senders (`messageSenderChat`) are rejected.
-- [ ] `test_tg_channel.cpp:96-98` and `:138-143` are replaced by tests asserting rejection; new tests cover: husband accepted before contacts load, stranger rejected before contacts load, stranger rejected after a `getContacts` error, husband id `0` with empty contacts rejects everyone.
+- [x] The allowlist is default-deny: a message is accepted only if its sender is a `messageSenderUser` whose id is the configured husband id or a loaded contact.
+- [x] The husband id is placed in the allowlist at construction, not when `getContacts` resolves.
+- [x] While contacts are not loaded, only the husband is accepted; everyone else is dropped and the drop is logged.
+- [x] A failed `getContacts` keeps the filter closed, is logged at `Error` with a `core::ErrorCode`, and is retried with backoff.
+- [x] Non-user senders (`messageSenderChat`) are rejected.
+- [x] `test_tg_channel.cpp:96-98` and `:138-143` are replaced by tests asserting rejection; new tests cover: husband accepted before contacts load, stranger rejected before contacts load, stranger rejected after a `getContacts` error, husband id `0` with empty contacts rejects everyone.
+
+## Result
+
+- `TgChannel` constructor seeds the allowlist with `husband_user_id` (when non-zero); `accept_message()` is default-deny and rejects non-`messageSenderUser` senders.
+- Drops are logged at `Debug` with sender and `contacts_loaded`.
+- A failed `getContacts` is logged at `Error` with `core::ErrorCode::channel_connection_fail` and retried from the receive loop with capped exponential backoff (2s..60s); the filter stays closed meanwhile.
+- Tests replaced/added in `lib/channel_tg/tests/test_tg_channel.cpp`. `make format && make build && make test && make lint` pass (43/43).

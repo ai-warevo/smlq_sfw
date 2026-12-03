@@ -93,8 +93,23 @@ TEST_CASE("channel_tg: accept filter", "[channel_tg][filter]") {
     Fixture f;
     f.tc.hooks->set_self_user_id(kSelf);
 
-    SECTION("plain private text from unknown sender is accepted while contacts are empty") {
-        REQUIRE(f.tc.hooks->accept(*f.make_msg(kChat, kFriend, "hi")));
+    SECTION("stranger rejected before contacts load") {
+        REQUIRE_FALSE(f.tc.hooks->accept(*f.make_msg(kChat, kFriend, "hi")));
+    }
+    SECTION("husband accepted before contacts load") {
+        REQUIRE(f.tc.hooks->accept(*f.make_msg(kChat, kHusband, "hi")));
+    }
+    SECTION("stranger rejected after a getContacts error") {
+        f.tc.hooks->handle_response(2, td_api::make_object<td_api::error>(500, "network"));
+        REQUIRE_FALSE(f.tc.hooks->accept(*f.make_msg(kChat, kFriend, "hi")));
+        REQUIRE(f.tc.hooks->accept(*f.make_msg(kChat, kHusband, "hi")));
+    }
+    SECTION("husband id 0 with empty contacts rejects everyone") {
+        TelegramConfig c;
+        auto tc = testing::make_test_channel(f.bus, c);
+        tc.hooks->set_startup_time(std::chrono::system_clock::now() - std::chrono::hours(1));
+        REQUIRE_FALSE(tc.hooks->accept(*f.make_msg(kChat, 0, "hi")));
+        REQUIRE_FALSE(tc.hooks->accept(*f.make_msg(kChat, kFriend, "hi")));
     }
     SECTION("outgoing dropped") {
         REQUIRE_FALSE(f.tc.hooks->accept(*f.make_msg(kChat, kFriend, "hi", true)));
@@ -113,6 +128,7 @@ TEST_CASE("channel_tg: accept filter", "[channel_tg][filter]") {
         REQUIRE_FALSE(f.tc.hooks->accept(*f.make_msg(kChat, 999, "hi")));
     }
     SECTION("non-text content dropped") {
+        f.load_contacts({kFriend});
         auto m = f.make_msg(kChat, kFriend, "x");
         m->content_ = td_api::make_object<td_api::messageContactRegistered>();
         REQUIRE_FALSE(f.tc.hooks->accept(*m));
@@ -120,31 +136,35 @@ TEST_CASE("channel_tg: accept filter", "[channel_tg][filter]") {
         REQUIRE_FALSE(f.tc.hooks->accept(*m));
     }
     SECTION("backlog older than startup dropped") {
+        f.load_contacts({kFriend});
         auto m = f.make_msg(kChat, kFriend, "old");
         m->date_ = static_cast<std::int32_t>(
             std::chrono::system_clock::to_time_t(std::chrono::system_clock::now() - std::chrono::hours(3)));
         REQUIRE_FALSE(f.tc.hooks->accept(*m));
     }
     SECTION("duplicates dropped") {
+        f.load_contacts({kFriend});
         auto m = f.make_msg(kChat, kFriend, "dup");
         REQUIRE(f.tc.hooks->accept(*m));
         REQUIRE_FALSE(f.tc.hooks->accept(*m));
     }
     SECTION("dedup cache stays bounded and still accepts fresh ids") {
+        f.load_contacts({kFriend});
         for (int i = 0; i < 300; ++i) {
             REQUIRE(f.tc.hooks->accept(*f.make_msg(kChat, kFriend, "n")));
         }
     }
-    SECTION("non-user sender is not subject to contact filter") {
+    SECTION("non-user sender is rejected") {
         f.load_contacts({kFriend});
         auto m = f.make_msg(kChat, kFriend, "x");
         m->sender_id_ = td_api::make_object<td_api::messageSenderChat>(kChat);
-        REQUIRE(f.tc.hooks->accept(*m));
+        REQUIRE_FALSE(f.tc.hooks->accept(*m));
     }
 }
 
 TEST_CASE("channel_tg: updateNewMessage publishes MessageReceivedEvent", "[channel_tg][dispatch]") {
     Fixture f;
+    f.load_contacts({kFriend});
     f.feed(f.make_msg(kChat, kFriend, "hello"));
 
     REQUIRE(f.got.size() == 1);

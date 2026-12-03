@@ -20,6 +20,7 @@
 #include <iostream>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <random>
 #include <set>
 #include <string>
@@ -60,7 +61,11 @@ class TgChannel : public aw::smlq_sfw::core::channel::IChannel, public testing::
 public:
     TgChannel(std::shared_ptr<aw::tobus::IEventBus> bus, aw::smlq_sfw::core::TelegramConfig config)
         : bus_(std::move(bus)),
-          config_(std::move(config)) {}
+          config_(std::move(config)) {
+        if (config_.husband_user_id != 0) {
+            contact_user_ids_.insert(config_.husband_user_id);
+        }
+    }
 
     ~TgChannel() override {
         /* Ensure thread is stopped if stop() was not called */
@@ -94,6 +99,12 @@ public:
             tel::Debug("channel_tg: receive_loop started thread_id={}",
                        std::hash<std::thread::id>{}(std::this_thread::get_id()));
             while (is_running_) {
+                if (contacts_retry_at_ != std::chrono::steady_clock::time_point{} &&
+                    std::chrono::steady_clock::now() >= contacts_retry_at_) {
+                    contacts_retry_at_ = {};
+                    load_contacts();
+                }
+
                 /* receive() blocks up to 0.1s — keeps the loop responsive without spin */
                 auto response = client_manager_->receive(0.1);
                 if (!response.object) continue;
@@ -317,15 +328,18 @@ private:
             return false;
         }
 
-        /* Accept husband and contacts only; everyone else is blocked */
-        if (msg.sender_id_ && msg.sender_id_->get_id() == td_api::messageSenderUser::ID) {
-            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
-            const auto sender_uid = static_cast<const td_api::messageSenderUser&>(*msg.sender_id_).user_id_;
-            if (!contact_user_ids_.empty() && !contact_user_ids_.contains(sender_uid)) {
-                tel::Trace("channel_tg: filter drop — sender not in contacts chat={} sender={}", msg.chat_id_,
-                           sender_uid);
-                return false;
-            }
+        /* Default-deny: only a user sender that is the husband or a loaded contact passes.
+           The husband is in the set from construction, so the filter is never open while contacts load. */
+        if (!msg.sender_id_ || msg.sender_id_->get_id() != td_api::messageSenderUser::ID) {
+            tel::Debug("channel_tg: filter drop — non-user sender chat={} msg={}", msg.chat_id_, msg.id_);
+            return false;
+        }
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+        const auto sender_uid = static_cast<const td_api::messageSenderUser&>(*msg.sender_id_).user_id_;
+        if (!contact_user_ids_.contains(sender_uid)) {
+            tel::Debug("channel_tg: filter drop — sender not allowed chat={} sender={} contacts_loaded={}",
+                       msg.chat_id_, sender_uid, contacts_loaded_.load());
+            return false;
         }
 
         /* Drop service messages (no messageText content) */
@@ -398,8 +412,17 @@ private:
     }
 
     void load_contacts() {
-        tel::Debug("channel_tg: requesting contacts");
+        tel::Debug("channel_tg: requesting contacts attempt={}", contacts_attempts_);
+        contacts_request_id_ = next_query_id_.load();
         send_request(td_api::make_object<td_api::getContacts>());
+    }
+
+    /* Filter stays closed on failure; retry with capped exponential backoff (2s, 4s, ... 60s) */
+    void schedule_contacts_retry() {
+        const auto delay = std::chrono::seconds(std::min<std::int64_t>(60, std::int64_t{2} << contacts_attempts_));
+        if (contacts_attempts_ < 16) ++contacts_attempts_;
+        contacts_retry_at_ = std::chrono::steady_clock::now() + delay;
+        tel::Warn("channel_tg: getContacts will be retried in {}s, only husband is allowed meanwhile", delay.count());
     }
 
     void handle_query_response(std::uint64_t req_id, td_api::object_ptr<td_api::Object> result) {
@@ -414,18 +437,24 @@ private:
         } else if (result->get_id() == td_api::users::ID) {
             auto& contacts =
                 static_cast<td_api::users&>(*result); // NOLINT(cppcoreguidelines-pro-type-static-cast-downcast)
-            /* Husband is always allowed; add contacts on top */
-            if (config_.husband_user_id != 0) {
-                contact_user_ids_.insert(config_.husband_user_id);
-            }
+            /* Husband is already in the set from construction; add contacts on top */
             for (const auto uid : contacts.user_ids_) {
                 contact_user_ids_.insert(uid);
             }
+            contacts_loaded_ = true;
+            contacts_attempts_ = 0;
             tel::Info("channel_tg: loaded {} contacts, husband_user_id={}", contacts.user_ids_.size(),
                       config_.husband_user_id);
         } else if (result->get_id() == td_api::error::ID) {
             auto& err = static_cast<td_api::error&>(*result); // NOLINT(cppcoreguidelines-pro-type-static-cast-downcast)
-            tel::Error("channel_tg: TDLib error req={} code={} msg={}", req_id, err.code_, err.message_);
+            if (req_id == contacts_request_id_) {
+                const core::Error failure(core::ErrorCode::channel_connection_fail, err.message_);
+                tel::Error("channel_tg: getContacts failed error_code={} ({}) tdlib_code={} msg={}",
+                           static_cast<int>(failure.code), failure.code_name(), err.code_, err.message_);
+                schedule_contacts_retry();
+            } else {
+                tel::Error("channel_tg: TDLib error req={} code={} msg={}", req_id, err.code_, err.message_);
+            }
         }
     }
 
@@ -494,8 +523,13 @@ private:
     std::atomic<std::uint64_t> next_query_id_{1};
     UserId self_user_id_ = 0;
     std::chrono::system_clock::time_point startup_time_;
-    /* Contacts loaded after auth — husband is always first; empty until getContacts resolves */
+    /* Allowlist: husband from construction, contacts added once getContacts resolves.
+       Written only from the receive thread (and tests); reads happen on the same thread. */
     std::unordered_set<UserId> contact_user_ids_;
+    std::atomic<bool> contacts_loaded_{false};
+    std::uint64_t contacts_request_id_ = 0;
+    int contacts_attempts_ = 0;
+    std::chrono::steady_clock::time_point contacts_retry_at_;
 
     mutable std::mutex seen_mutex_;
     mutable std::set<std::pair<ChatId, MessageId>> seen_messages_;
