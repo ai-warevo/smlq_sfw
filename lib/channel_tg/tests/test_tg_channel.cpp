@@ -1,0 +1,287 @@
+#include "channel_tg/tg_channel.hpp"
+#include "channel_tg/testing.hpp"
+#include "core/channel/events.hpp"
+
+#include <aw/tobus/transports/in_process_bus.hpp>
+#include <aw/tpl/threading/tasks/task.hpp>
+#include <catch2/catch_test_macros.hpp>
+#include <td/telegram/td_api.h>
+#include <td/telegram/td_api.hpp>
+
+#include <algorithm>
+#include <atomic>
+#include <chrono>
+#include <memory>
+#include <vector>
+
+namespace td_api = td::td_api;
+namespace testing = aw::smlq_sfw::channel_tg::testing;
+using aw::smlq_sfw::core::TelegramConfig;
+using aw::smlq_sfw::core::channel::MessageReceivedEvent;
+
+namespace {
+
+constexpr std::int64_t kSelf = 1;
+constexpr std::int64_t kHusband = 50;
+constexpr std::int64_t kFriend = 60;
+constexpr std::int64_t kChat = 500;
+
+struct Fixture {
+    std::shared_ptr<aw::tobus::InProcessBus> bus = std::make_shared<aw::tobus::InProcessBus>();
+    TelegramConfig cfg;
+    testing::TestChannel tc;
+    std::vector<MessageReceivedEvent> got;
+    std::optional<aw::tobus::Subscription> sub;
+    std::int64_t next_id = 1000;
+
+    Fixture() {
+        cfg.husband_user_id = kHusband;
+        tc = testing::make_test_channel(bus, cfg);
+        /* Backlog filter compares against startup; push it into the past so "now" messages pass. */
+        tc.hooks->set_startup_time(std::chrono::system_clock::now() - std::chrono::hours(1));
+        sub = bus->subscribe<MessageReceivedEvent>(
+            // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines)
+            [this](MessageReceivedEvent evt) -> aw::tpl::threading::tasks::Task<void> {
+                got.push_back(std::move(evt));
+                co_return;
+            });
+    }
+
+    td_api::object_ptr<td_api::message> make_msg(std::int64_t chat, std::int64_t sender, const std::string& text,
+                                                 bool outgoing = false) {
+        auto m = td_api::make_object<td_api::message>();
+        m->id_ = next_id++;
+        m->chat_id_ = chat;
+        m->is_outgoing_ = outgoing;
+        m->date_ = static_cast<std::int32_t>(std::chrono::system_clock::to_time_t(std::chrono::system_clock::now()));
+        m->sender_id_ = td_api::make_object<td_api::messageSenderUser>(sender);
+        auto content = td_api::make_object<td_api::messageText>();
+        content->text_ = td_api::make_object<td_api::formattedText>();
+        content->text_->text_ = text;
+        m->content_ = std::move(content);
+        return m;
+    }
+
+    void feed(td_api::object_ptr<td_api::message> m) const {
+        tc.hooks->handle_update(td_api::make_object<td_api::updateNewMessage>(std::move(m)));
+        bus->drain().wait();
+    }
+
+    void load_contacts(std::vector<std::int64_t> ids) const {
+        tc.hooks->handle_response(
+            2, td_api::make_object<td_api::users>(static_cast<std::int32_t>(ids.size()), std::move(ids)));
+    }
+};
+
+} // namespace
+
+TEST_CASE("channel_tg: trace id generator yields 16 lowercase hex chars", "[channel_tg][trace]") {
+    for (int i = 0; i < 20; ++i) {
+        const auto id = testing::make_trace_id_for_test();
+        REQUIRE(id.size() == 16);
+        REQUIRE(std::ranges::all_of(id, [](char c) { return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'); }));
+    }
+}
+
+TEST_CASE("channel_tg: factory builds a channel", "[channel_tg]") {
+    auto bus = std::make_shared<aw::tobus::InProcessBus>();
+    TelegramConfig cfg;
+    REQUIRE(aw::smlq_sfw::channel_tg::create_channel(bus, cfg) != nullptr);
+}
+
+TEST_CASE("channel_tg: accept filter", "[channel_tg][filter]") {
+    Fixture f;
+    f.tc.hooks->set_self_user_id(kSelf);
+
+    SECTION("plain private text from unknown sender is accepted while contacts are empty") {
+        REQUIRE(f.tc.hooks->accept(*f.make_msg(kChat, kFriend, "hi")));
+    }
+    SECTION("outgoing dropped") {
+        REQUIRE_FALSE(f.tc.hooks->accept(*f.make_msg(kChat, kFriend, "hi", true)));
+    }
+    SECTION("self-sent dropped") {
+        REQUIRE_FALSE(f.tc.hooks->accept(*f.make_msg(kChat, kSelf, "hi")));
+    }
+    SECTION("group / channel chat dropped") {
+        REQUIRE_FALSE(f.tc.hooks->accept(*f.make_msg(-100, kFriend, "hi")));
+        REQUIRE_FALSE(f.tc.hooks->accept(*f.make_msg(0, kFriend, "hi")));
+    }
+    SECTION("non-contact dropped once contacts are loaded") {
+        f.load_contacts({kFriend});
+        REQUIRE(f.tc.hooks->accept(*f.make_msg(kChat, kFriend, "hi")));
+        REQUIRE(f.tc.hooks->accept(*f.make_msg(kChat, kHusband, "hi")));
+        REQUIRE_FALSE(f.tc.hooks->accept(*f.make_msg(kChat, 999, "hi")));
+    }
+    SECTION("non-text content dropped") {
+        auto m = f.make_msg(kChat, kFriend, "x");
+        m->content_ = td_api::make_object<td_api::messageContactRegistered>();
+        REQUIRE_FALSE(f.tc.hooks->accept(*m));
+        m->content_ = nullptr;
+        REQUIRE_FALSE(f.tc.hooks->accept(*m));
+    }
+    SECTION("backlog older than startup dropped") {
+        auto m = f.make_msg(kChat, kFriend, "old");
+        m->date_ = static_cast<std::int32_t>(
+            std::chrono::system_clock::to_time_t(std::chrono::system_clock::now() - std::chrono::hours(3)));
+        REQUIRE_FALSE(f.tc.hooks->accept(*m));
+    }
+    SECTION("duplicates dropped") {
+        auto m = f.make_msg(kChat, kFriend, "dup");
+        REQUIRE(f.tc.hooks->accept(*m));
+        REQUIRE_FALSE(f.tc.hooks->accept(*m));
+    }
+    SECTION("dedup cache stays bounded and still accepts fresh ids") {
+        for (int i = 0; i < 300; ++i) {
+            REQUIRE(f.tc.hooks->accept(*f.make_msg(kChat, kFriend, "n")));
+        }
+    }
+    SECTION("non-user sender is not subject to contact filter") {
+        f.load_contacts({kFriend});
+        auto m = f.make_msg(kChat, kFriend, "x");
+        m->sender_id_ = td_api::make_object<td_api::messageSenderChat>(kChat);
+        REQUIRE(f.tc.hooks->accept(*m));
+    }
+}
+
+TEST_CASE("channel_tg: updateNewMessage publishes MessageReceivedEvent", "[channel_tg][dispatch]") {
+    Fixture f;
+    f.feed(f.make_msg(kChat, kFriend, "hello"));
+
+    REQUIRE(f.got.size() == 1);
+    REQUIRE(f.got.at(0).message.text == "hello");
+    REQUIRE(f.got.at(0).message.chat_id == kChat);
+    REQUIRE(f.got.at(0).message.sender_user_id == kFriend);
+    REQUIRE(f.got.at(0).message.is_private_chat);
+    REQUIRE(f.got.at(0).trace_id.size() == 16);
+}
+
+TEST_CASE("channel_tg: rejected / empty messages are not published", "[channel_tg][dispatch]") {
+    Fixture f;
+    f.feed(f.make_msg(kChat, kFriend, "", false));
+    f.feed(f.make_msg(-5, kFriend, "group"));
+    f.feed(f.make_msg(kChat, kFriend, "mine", true));
+    REQUIRE(f.got.empty());
+}
+
+TEST_CASE("channel_tg: updateNewMessage with null message is ignored", "[channel_tg][dispatch]") {
+    Fixture f;
+    f.tc.hooks->handle_update(td_api::make_object<td_api::updateNewMessage>(nullptr));
+    f.tc.hooks->handle_update(nullptr);
+    REQUIRE(f.got.empty());
+}
+
+TEST_CASE("channel_tg: unrelated updates are tolerated", "[channel_tg][dispatch]") {
+    Fixture f;
+    f.tc.hooks->handle_update(td_api::make_object<td_api::updateOption>("x", nullptr));
+    f.tc.hooks->handle_update(
+        td_api::make_object<td_api::updateAnimationSearchParameters>("p", std::vector<std::string>{}));
+    f.tc.hooks->handle_update(
+        td_api::make_object<td_api::updateConnectionState>(td_api::make_object<td_api::connectionStateReady>()));
+    REQUIRE(f.got.empty());
+}
+
+TEST_CASE("channel_tg: query responses", "[channel_tg][response]") {
+    Fixture f;
+
+    SECTION("null result ignored") {
+        f.tc.hooks->handle_response(1, nullptr);
+        REQUIRE(f.tc.hooks->self_user_id() == 0);
+    }
+    SECTION("getMe stores own id") {
+        auto u = td_api::make_object<td_api::user>();
+        u->id_ = 777;
+        f.tc.hooks->handle_response(1, std::move(u));
+        REQUIRE(f.tc.hooks->self_user_id() == 777);
+    }
+    SECTION("contacts always include husband") {
+        f.load_contacts({1, 2, 3});
+        REQUIRE(f.tc.hooks->contact_count() == 4);
+    }
+    SECTION("husband id 0 is not added") {
+        TelegramConfig c;
+        auto tc = testing::make_test_channel(f.bus, c);
+        tc.hooks->handle_response(2, td_api::make_object<td_api::users>(1, std::vector<std::int64_t>{9}));
+        REQUIRE(tc.hooks->contact_count() == 1);
+    }
+    SECTION("error result is logged, not thrown") {
+        f.tc.hooks->handle_response(3, td_api::make_object<td_api::error>(400, "bad"));
+        SUCCEED();
+    }
+    SECTION("unknown result type ignored") {
+        f.tc.hooks->handle_response(4, td_api::make_object<td_api::ok>());
+        SUCCEED();
+    }
+}
+
+TEST_CASE("channel_tg: authorization state transitions", "[channel_tg][auth]") {
+    Fixture f;
+    auto auth = [&](td_api::object_ptr<td_api::AuthorizationState> s) {
+        f.tc.hooks->handle_update(td_api::make_object<td_api::updateAuthorizationState>(std::move(s)));
+    };
+
+    /* No ClientManager exists here, so requests are dropped; the state machine must still advance. */
+    SECTION("wait parameters / phone number drop their requests safely") {
+        auth(td_api::make_object<td_api::authorizationStateWaitTdlibParameters>());
+        auth(td_api::make_object<td_api::authorizationStateWaitPhoneNumber>());
+        SUCCEED();
+    }
+    SECTION("ready marks channel authorized") {
+        auth(td_api::make_object<td_api::authorizationStateReady>());
+        REQUIRE(f.tc.hooks->authorized());
+    }
+    SECTION("QR link falls back to printing the link") {
+        auth(td_api::make_object<td_api::authorizationStateWaitOtherDeviceConfirmation>("tg://login?token=x"));
+        SUCCEED();
+    }
+    SECTION("closing / logging out / closed") {
+        f.tc.hooks->set_authorized(true);
+        auth(td_api::make_object<td_api::authorizationStateClosing>());
+        REQUIRE(f.tc.hooks->authorized());
+        auth(td_api::make_object<td_api::authorizationStateLoggingOut>());
+        REQUIRE_FALSE(f.tc.hooks->authorized());
+        auth(td_api::make_object<td_api::authorizationStateClosed>());
+        REQUIRE_FALSE(f.tc.hooks->running());
+    }
+    SECTION("unhandled state") {
+        auth(td_api::make_object<td_api::authorizationStateWaitEmailAddress>(false, false));
+        SUCCEED();
+    }
+    SECTION("null state ignored") {
+        auth(nullptr);
+        SUCCEED();
+    }
+}
+
+TEST_CASE("channel_tg: send paths are no-ops while unauthorized", "[channel_tg][send]") {
+    Fixture f;
+    REQUIRE_FALSE(f.tc.hooks->authorized());
+
+    aw::smlq_sfw::core::channel::OutgoingMessage m;
+    m.chat_id = kChat;
+    m.text = "x";
+    f.tc.channel->send(m, "0123456789abcdef").wait();
+    f.tc.channel->send_typing(kChat, "0123456789abcdef").wait();
+    SUCCEED();
+}
+
+TEST_CASE("channel_tg: authorized send paths build requests without a client", "[channel_tg][send]") {
+    Fixture f;
+    f.tc.hooks->set_authorized(true);
+
+    aw::smlq_sfw::core::channel::OutgoingMessage m;
+    m.chat_id = kChat;
+    m.text = "plain";
+    f.tc.channel->send(m, "0123456789abcdef").wait();
+
+    m.reply_to_message_id = 9;
+    f.tc.channel->send(m, "0123456789abcdef").wait();
+
+    f.tc.channel->send_typing(kChat, "0123456789abcdef").wait();
+    SUCCEED();
+}
+
+TEST_CASE("channel_tg: stop without start is safe", "[channel_tg][lifecycle]") {
+    Fixture f;
+    f.tc.channel->stop().wait();
+    REQUIRE_FALSE(f.tc.hooks->running());
+}

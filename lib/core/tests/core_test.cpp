@@ -3,6 +3,11 @@
 
 #include <catch2/catch_test_macros.hpp>
 
+#include <array>
+#include <cstdint>
+#include <string_view>
+#include <utility>
+
 namespace aw::smlq_sfw::core {
 
 TEST_CASE("core: types compile", "[core]") {
@@ -20,6 +25,41 @@ TEST_CASE("core: types compile", "[core]") {
 TEST_CASE("core: error codes have names", "[core]") {
     Error err(ErrorCode::channel_auth_fail, "auth failed", "0123456789abcdef");
     REQUIRE(err.code_name() == "channel_auth_fail");
+}
+
+TEST_CASE("core: every error code has a stable name", "[core]") {
+    const std::array<std::pair<ErrorCode, std::string_view>, 14> table{{
+        {ErrorCode::success, "success"},
+        {ErrorCode::channel_auth_fail, "channel_auth_fail"},
+        {ErrorCode::channel_connection_fail, "channel_connection_fail"},
+        {ErrorCode::channel_filter_rejected, "channel_filter_rejected"},
+        {ErrorCode::channel_rate_limit, "channel_rate_limit"},
+        {ErrorCode::bus_handler_fail, "bus_handler_fail"},
+        {ErrorCode::bus_publish_fail, "bus_publish_fail"},
+        {ErrorCode::llm_unavailable, "llm_unavailable"},
+        {ErrorCode::llm_timeout, "llm_timeout"},
+        {ErrorCode::llm_invalid_response, "llm_invalid_response"},
+        {ErrorCode::storage_unavailable, "storage_unavailable"},
+        {ErrorCode::storage_query_fail, "storage_query_fail"},
+        {ErrorCode::echo_empty_message, "echo_empty_message"},
+        {ErrorCode::brain_processing_fail, "brain_processing_fail"},
+    }};
+    for (const auto& [code, name] : table) {
+        REQUIRE(Error(code, "m").code_name() == name);
+    }
+}
+
+TEST_CASE("core: unknown error code maps to 'unknown'", "[core]") {
+    /* Value read at runtime so the analyzer does not flag a constant out-of-range enum cast. */
+    volatile std::uint16_t raw = 9999;
+    REQUIRE(Error(static_cast<ErrorCode>(static_cast<std::uint16_t>(raw)), "m").code_name() == "unknown");
+}
+
+TEST_CASE("core: Error keeps message and trace id", "[core]") {
+    Error with_trace(ErrorCode::llm_timeout, "slow", "0123456789abcdef");
+    REQUIRE(with_trace.message == "slow");
+    REQUIRE(with_trace.trace_id == "0123456789abcdef");
+    REQUIRE(Error(ErrorCode::success, "ok").trace_id.empty());
 }
 
 } // namespace aw::smlq_sfw::core

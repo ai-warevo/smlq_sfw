@@ -1,5 +1,7 @@
 #include "app/app.hpp"
 
+#include "app/env.hpp"
+
 #include "brain/orchestrator.hpp"
 #include "channel_tg/tg_channel.hpp"
 #include "core/channel/events.hpp"
@@ -11,7 +13,6 @@
 #include <aw/tobus/transports/in_process_bus.hpp>
 
 #include <atomic>
-#include <cstdlib>
 #include <csignal>
 #include <span>
 #include <thread>
@@ -28,22 +29,6 @@ void on_signal(int sig) {
     g_shutdown_requested = true;
 }
 
-/* Get env var or return fallback */
-std::string get_env_or(const char* key, const char* fallback) {
-    const char* val = std::getenv(key); // NOLINT(concurrency-mt-unsafe)
-    return (val != nullptr) ? val : fallback;
-}
-
-int get_env_int_or(const char* key, int fallback) {
-    const char* val = std::getenv(key); // NOLINT(concurrency-mt-unsafe)
-    if (val == nullptr) return fallback;
-    try {
-        return std::stoi(val);
-    } catch (...) {
-        return fallback;
-    }
-}
-
 } // namespace
 
 namespace aw::smlq_sfw::app {
@@ -53,19 +38,7 @@ int run(int /*argc*/, std::span<char*> /*argv*/) {
 
     /* Set log level from env: TRACE, DEBUG, INFO (default), WARN, ERROR, CRITICAL */
     auto level_str = get_env_or("LOG_LEVEL", "INFO");
-    if (level_str == "TRACE") {
-        tel::Logger::SetLevel(tel::LogLevel::Trace);
-    } else if (level_str == "DEBUG") {
-        tel::Logger::SetLevel(tel::LogLevel::Debug);
-    } else if (level_str == "WARN") {
-        tel::Logger::SetLevel(tel::LogLevel::Warn);
-    } else if (level_str == "ERROR") {
-        tel::Logger::SetLevel(tel::LogLevel::Error);
-    } else if (level_str == "CRITICAL") {
-        tel::Logger::SetLevel(tel::LogLevel::Critical);
-    } else {
-        tel::Logger::SetLevel(tel::LogLevel::Info);
-    }
+    tel::Logger::SetLevel(parse_log_level(level_str));
 
     tel::Info("app: starting smlq_sfw log_level={}", level_str);
 

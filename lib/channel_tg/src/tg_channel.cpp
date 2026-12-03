@@ -1,5 +1,7 @@
 #include "channel_tg/tg_channel.hpp"
 
+#include "channel_tg/testing.hpp"
+
 #include "core/channel/events.hpp"
 #include "core/error.hpp"
 #include "telemetry/logger.hpp"
@@ -54,7 +56,7 @@ std::string make_trace_id() {
 /* TgChannel                                                            */
 /* ------------------------------------------------------------------ */
 
-class TgChannel : public aw::smlq_sfw::core::channel::IChannel {
+class TgChannel : public aw::smlq_sfw::core::channel::IChannel, public testing::IChannelTestHooks {
 public:
     TgChannel(std::shared_ptr<aw::tobus::IEventBus> bus, aw::smlq_sfw::core::TelegramConfig config)
         : bus_(std::move(bus)),
@@ -84,7 +86,7 @@ public:
         client_id_ = client_manager_->create_client_id();
 
         /* Kickstart TDLib auth flow — without an initial request, no updates arrive */
-        client_manager_->send(client_id_, next_query_id_++, td_api::make_object<td_api::getAuthorizationState>());
+        send_request(td_api::make_object<td_api::getAuthorizationState>());
         tel::Debug("channel_tg: sent getAuthorizationState to kickstart TDLib");
 
         /* Start receive loop in a dedicated thread — TDLib requires single-threaded receive() */
@@ -97,7 +99,7 @@ public:
                 if (!response.object) continue;
 
                 if (response.request_id == 0) {
-                    handle_update(std::move(response.object));
+                    handle_update_impl(std::move(response.object));
                 } else {
                     handle_query_response(response.request_id, std::move(response.object));
                 }
@@ -146,7 +148,7 @@ public:
             msg->reply_to_ = std::move(reply_obj);
         }
 
-        client_manager_->send(client_id_, next_query_id_++, std::move(msg));
+        send_request(std::move(msg));
         co_return;
     }
 
@@ -160,11 +162,36 @@ public:
         auto action = td_api::make_object<td_api::sendChatAction>();
         action->chat_id_ = chat_id;
         action->action_ = td_api::make_object<td_api::chatActionTyping>();
-        client_manager_->send(client_id_, next_query_id_++, std::move(action));
+        send_request(std::move(action));
         co_return;
     }
 
+    /* IChannelTestHooks — see channel_tg/testing.hpp */
+    void set_self_user_id(UserId id) override { self_user_id_ = id; }
+    void set_startup_time(std::chrono::system_clock::time_point tp) override { startup_time_ = tp; }
+    void set_authorized(bool value) override { is_authorized_ = value; }
+    [[nodiscard]] bool accept(const td_api::message& msg) const override { return accept_message(msg); }
+    void handle_update(td_api::object_ptr<td_api::Object> update) override { handle_update_impl(std::move(update)); }
+    void handle_response(std::uint64_t req_id, td_api::object_ptr<td_api::Object> result) override {
+        handle_query_response(req_id, std::move(result));
+    }
+    [[nodiscard]] bool authorized() const override { return is_authorized_; }
+    [[nodiscard]] bool running() const override { return is_running_; }
+    [[nodiscard]] UserId self_user_id() const override { return self_user_id_; }
+    [[nodiscard]] std::size_t contact_count() const override { return contact_user_ids_.size(); }
+
 private:
+    /* Single outbound path to TDLib. The ClientManager exists only between start() and destruction;
+       before that (and in unit tests that drive handlers directly) requests are dropped with a warning. */
+    template <typename Function>
+    void send_request(td_api::object_ptr<Function> request) {
+        if (!client_manager_) {
+            tel::Warn("channel_tg: request dropped — client not started");
+            return;
+        }
+        client_manager_->send(client_id_, next_query_id_++, std::move(request));
+    }
+
     /* ----- auth helpers ----- */
 
     void send_params() {
@@ -181,7 +208,7 @@ private:
         p->system_language_code_ = "en";
         p->device_model_ = "Desktop";
         p->application_version_ = "1.0";
-        client_manager_->send(client_id_, next_query_id_++, std::move(p));
+        send_request(std::move(p));
     }
 
     /* ----- authorization state machine ----- */
@@ -198,8 +225,7 @@ private:
         case td_api::authorizationStateWaitPhoneNumber::ID:
             /* QR first; fall back to phone only if TDLib re-requests it */
             tel::Info("channel_tg: auth — wait_phone_number, requesting QR");
-            client_manager_->send(client_id_, next_query_id_++,
-                                  td_api::make_object<td_api::requestQrCodeAuthentication>());
+            send_request(td_api::make_object<td_api::requestQrCodeAuthentication>());
             break;
 
         case td_api::authorizationStateWaitOtherDeviceConfirmation::ID: {
@@ -223,7 +249,7 @@ private:
         case td_api::authorizationStateReady::ID:
             tel::Info("channel_tg: auth — ready, fetching own user id");
             is_authorized_ = true;
-            client_manager_->send(client_id_, next_query_id_++, td_api::make_object<td_api::getMe>());
+            send_request(td_api::make_object<td_api::getMe>());
             load_contacts();
             break;
 
@@ -252,8 +278,7 @@ private:
         std::string code;
         if (std::cin >> code) {
             tel::Debug("channel_tg: submitting auth code len={}", code.size());
-            client_manager_->send(client_id_, next_query_id_++,
-                                  td_api::make_object<td_api::checkAuthenticationCode>(code));
+            send_request(td_api::make_object<td_api::checkAuthenticationCode>(code));
         }
     }
 
@@ -262,8 +287,7 @@ private:
         std::string pw;
         if (std::cin >> pw) {
             tel::Debug("channel_tg: submitting 2FA password");
-            client_manager_->send(client_id_, next_query_id_++,
-                                  td_api::make_object<td_api::checkAuthenticationPassword>(pw));
+            send_request(td_api::make_object<td_api::checkAuthenticationPassword>(pw));
         }
     }
 
@@ -339,7 +363,7 @@ private:
 
     /* ----- update dispatcher ----- */
 
-    void handle_update(td_api::object_ptr<td_api::Object> update) {
+    void handle_update_impl(td_api::object_ptr<td_api::Object> update) {
         if (!update) return;
 
         switch (update->get_id()) {
@@ -375,7 +399,7 @@ private:
 
     void load_contacts() {
         tel::Debug("channel_tg: requesting contacts");
-        client_manager_->send(client_id_, next_query_id_++, td_api::make_object<td_api::getContacts>());
+        send_request(td_api::make_object<td_api::getContacts>());
     }
 
     void handle_query_response(std::uint64_t req_id, td_api::object_ptr<td_api::Object> result) {
@@ -439,7 +463,7 @@ private:
         view_req->chat_id_ = msg->chat_id_;
         view_req->message_ids_.push_back(msg->id_);
         view_req->force_read_ = true;
-        client_manager_->send(client_id_, next_query_id_++, std::move(view_req));
+        send_request(std::move(view_req));
 
         bus_->publish(evt);
         tel::Debug("channel_tg: published MessageReceivedEvent trace={}", tid);
@@ -485,5 +509,19 @@ create_channel(std::shared_ptr<aw::tobus::IEventBus> bus, const aw::smlq_sfw::co
     return std::unique_ptr<aw::smlq_sfw::core::channel::IChannel>(
         static_cast<aw::smlq_sfw::core::channel::IChannel*>(ptr));
 }
+
+namespace testing {
+
+TestChannel make_test_channel(std::shared_ptr<aw::tobus::IEventBus> bus, const core::TelegramConfig& config) {
+    auto channel = std::make_unique<TgChannel>(std::move(bus), config);
+    auto* hooks = static_cast<IChannelTestHooks*>(channel.get());
+    return TestChannel{std::move(channel), hooks};
+}
+
+std::string make_trace_id_for_test() {
+    return make_trace_id();
+}
+
+} // namespace testing
 
 } // namespace aw::smlq_sfw::channel_tg

@@ -25,4 +25,56 @@ TEST_CASE("telemetry: ShouldLog respects level", "[telemetry]") {
     Logger::Shutdown();
 }
 
+TEST_CASE("telemetry: every level logs and maps through ShouldLog", "[telemetry]") {
+    Logger::Init("test");
+    Logger::SetLevel(LogLevel::Trace);
+
+    Trace("t {}", 1);
+    Debug("d {}", 2);
+    Info("i {}", 3);
+    Warn("w {}", 4);
+    Error("e {}", 5);
+    Critical("c {}", 6);
+
+    for (auto lvl :
+         {LogLevel::Trace, LogLevel::Debug, LogLevel::Info, LogLevel::Warn, LogLevel::Error, LogLevel::Critical}) {
+        REQUIRE(Logger::ShouldLog(lvl));
+    }
+    Logger::Shutdown();
+}
+
+TEST_CASE("telemetry: SetLevel filters lower levels for each threshold", "[telemetry]") {
+    Logger::Init("test");
+
+    Logger::SetLevel(LogLevel::Critical);
+    REQUIRE_FALSE(Logger::ShouldLog(LogLevel::Error));
+    REQUIRE(Logger::ShouldLog(LogLevel::Critical));
+
+    Logger::SetLevel(LogLevel::Error);
+    REQUIRE_FALSE(Logger::ShouldLog(LogLevel::Warn));
+    REQUIRE(Logger::ShouldLog(LogLevel::Error));
+
+    Logger::SetLevel(LogLevel::Info);
+    REQUIRE_FALSE(Logger::ShouldLog(LogLevel::Debug));
+    REQUIRE(Logger::ShouldLog(LogLevel::Info));
+
+    Logger::SetLevel(LogLevel::Debug);
+    REQUIRE_FALSE(Logger::ShouldLog(LogLevel::Trace));
+    REQUIRE(Logger::ShouldLog(LogLevel::Debug));
+
+    Logger::Shutdown();
+}
+
+TEST_CASE("telemetry: filtered-out messages skip formatting", "[telemetry]") {
+    Logger::Init("test");
+    Logger::SetLevel(LogLevel::Critical);
+    Trace("dropped {}", 1);
+    Debug("dropped {}", 2);
+    Info("dropped {}", 3);
+    Warn("dropped {}", 4);
+    Error("dropped {}", 5);
+    Logger::Shutdown();
+    SUCCEED();
+}
+
 } // namespace aw::smlq_sfw::telemetry

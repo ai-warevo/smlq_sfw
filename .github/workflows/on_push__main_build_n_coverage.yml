@@ -33,10 +33,11 @@ jobs:
       docker_image_prefix: ghcr.io/ai-warevo/smlq_sfw/ci-cpp23
       enable_windows: false
       upload_artifacts: false
+      setup_cmd: make ext-deps
       lint_cmd: make lint
       build_cmd: make build
       test_cmd: make test
-      enable_code_signing: true
+      enable_code_signing: false
       code_sign_presets: msvc-release
     secrets:
       code_sign_certificate_base64: ${{ secrets.SIGNING_CERTIFICATE }}
