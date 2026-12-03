@@ -64,31 +64,28 @@ All MVP phases run in one process. Scaling path: split into Docker containers wi
 
 ## Configuration
 
-| Env var | Required | Description |
-|---|---|---|
-| `TG_API_ID` | Yes | Telegram API ID from [my.telegram.org](https://my.telegram.org/apps) |
-| `TG_API_HASH` | Yes | Telegram API hash from [my.telegram.org](https://my.telegram.org/apps) |
-| `TG_HUSBAND_ID` | Yes | Owner user ID (full access, including NSFW via ComfyUI) |
-| `TG_SESSION` | No | TDLib session filename (default: `my_userbot_session`) |
-| `TG_CONTACT_RATE_BURST` / `TG_CONTACT_RATE_REFILL_PER_SEC` | No | Per-contact inbound token bucket (default: `3` / `0.3333`) |
-| `TG_HUSBAND_RATE_BURST` / `TG_HUSBAND_RATE_REFILL_PER_SEC` | No | Husband inbound token bucket (default: `20` / `2`) |
-| `TG_OUTBOUND_RATE_BURST` / `TG_OUTBOUND_RATE_REFILL_PER_SEC` | No | Global outbound ceiling across all chats (default: `20` / `20`) |
-| `LOG_LEVEL` | No | TRACE, DEBUG, INFO (default), WARN, ERROR, CRITICAL |
-| `TDLIB_DATABASE_DIR` | No | TDLib session directory (default: `data/tdlib_db`) |
-| `LLM_BASE_URL` | No | llama.cpp endpoint (default: `http://llama-server:6969`) |
-| `LLM_MODEL` | No | Path to GGUF model |
-| `COMFYUI_BASE_URL` | No | ComfyUI endpoint (default: `http://comfyui:8188`) |
-| `TTS_BASE_URL` | No | TTS sidecar endpoint (default: `http://tts:8080`) |
-| `MEMORY_DATABASE` | No | SQLite path (default: `/var/lib/smlq/db/memory.sqlite3`) |
-| `METRICS_BIND` | No | Prometheus bind address (default: `127.0.0.1:9090`) |
-| `MEMORY_RETENTION_DAYS` | No | Message retention period (default: `365`) |
+All settings live in `config.json` (copy `config.json.example`). Environment variables and `.env` are not used. In compose the file is mounted read-only at `/app/config.json`; it contains secrets, so it is git-ignored and excluded from the Docker image.
 
-Access control: only the husband (`TG_HUSBAND_ID`) and saved Telegram contacts can message the bot. Everyone else is silently blocked.
+| Key | Description |
+|---|---|
+| `telegram.api_id`, `telegram.api_hash` | Telegram API credentials from [my.telegram.org](https://my.telegram.org/apps) (required) |
+| `telegram.phone` | Account phone number for login |
+| `telegram.husband_user_id` | Owner user ID (full access, including NSFW via ComfyUI) |
+| `telegram.tdlib_db_path` | TDLib session directory |
+| `telegram.contact_rate`, `husband_rate`, `outbound_rate` | Token buckets `{burst, refill_per_sec}`: per-contact, husband, and global outbound |
+| `llm`, `tts`, `image` | Endpoints and `timeout_ms` for llama.cpp, TTS and ComfyUI |
+| `storage.path` | SQLite path |
+| `log_level` | TRACE, DEBUG, INFO (default), WARN, ERROR, CRITICAL |
+| `metrics_bind` | Prometheus bind address |
+
+Omitted keys keep built-in defaults. Invalid JSON, wrong types, or out-of-range values (`burst <= 0`, `refill_per_sec <= 0`, `timeout_ms <= 0`, unknown `log_level`) abort startup. Each rate limit must give both `burst` and `refill_per_sec`. The config path is `--config <path>`, else `SMLQ_CONFIG_PATH`, else `./config.json`. The example uses container paths (`/var/lib/smlq/...`); change them for local runs.
+
+Access control: only the husband (`telegram.husband_user_id`) and saved Telegram contacts can message the bot. Everyone else is silently blocked.
 
 ## Quick Start
 
 ```bash
-cp .env.example .env
+cp config.json.example config.json
 make ext-deps PRESET=gcc-15-debug
 make deps PRESET=gcc-15-debug
 make build PRESET=gcc-15-debug

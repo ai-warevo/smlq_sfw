@@ -1,5 +1,6 @@
 #include "app/app.hpp"
 
+#include "app/config_loader.hpp"
 #include "app/env.hpp"
 
 #include "brain/orchestrator.hpp"
@@ -33,14 +34,19 @@ void on_signal(int sig) {
 
 namespace aw::smlq_sfw::app {
 
-int run(int /*argc*/, std::span<char*> /*argv*/) {
+int run(int /*argc*/, std::span<char*> argv) {
     tel::Logger::Init("smlq_sfw");
 
-    /* Set log level from env: TRACE, DEBUG, INFO (default), WARN, ERROR, CRITICAL */
-    auto level_str = get_env_or("LOG_LEVEL", "INFO");
-    tel::Logger::SetLevel(parse_log_level(level_str));
-
-    tel::Info("app: starting smlq_sfw log_level={}", level_str);
+    /* Fail fast: a bad config must never reach the channel with silent defaults. */
+    auto cfg = load_config(argv);
+    if (!cfg) {
+        tel::Critical("app: config error [{}]: {}", cfg.error().code_name(), cfg.error().message);
+        tel::Logger::Shutdown();
+        return 1;
+    }
+    tel::Logger::SetLevel(parse_log_level(cfg->log_level));
+    tel::Info("app: starting smlq_sfw log_level={}", cfg->log_level);
+    const auto& tg_cfg = cfg->telegram;
 
     std::signal(SIGINT, on_signal);  // NOLINT(cert-err33-c)
     std::signal(SIGTERM, on_signal); // NOLINT(cert-err33-c)
@@ -57,21 +63,6 @@ int run(int /*argc*/, std::span<char*> /*argv*/) {
     auto bus = std::make_shared<aw::tobus::InProcessBus>(bus_cfg);
     tel::Debug("app: event bus created transport={}", bus->transport_name());
 
-    /* Telegram channel — credentials from environment */
-    core::TelegramConfig tg_cfg;
-    tg_cfg.api_id = get_env_int_or("TG_API_ID", 0);
-    tg_cfg.api_hash = get_env_or("TG_API_HASH", "");
-    tg_cfg.tdlib_db_path = get_env_or("TDLIB_DATABASE_DIR", "data/tdlib_db");
-    tg_cfg.husband_user_id = get_env_int_or("TG_HUSBAND_ID", 0);
-
-    /* Rate limits: struct defaults are the fallback so they are defined in exactly one place */
-    const auto load_rate = [](const char* burst_key, const char* refill_key, core::RateLimit& limit) {
-        limit.burst = get_env_double_or(burst_key, limit.burst);
-        limit.refill_per_sec = get_env_double_or(refill_key, limit.refill_per_sec);
-    };
-    load_rate("TG_CONTACT_RATE_BURST", "TG_CONTACT_RATE_REFILL_PER_SEC", tg_cfg.contact_rate);
-    load_rate("TG_HUSBAND_RATE_BURST", "TG_HUSBAND_RATE_REFILL_PER_SEC", tg_cfg.husband_rate);
-    load_rate("TG_OUTBOUND_RATE_BURST", "TG_OUTBOUND_RATE_REFILL_PER_SEC", tg_cfg.outbound_rate);
     tel::Info("app: rate limits contact={}/{} husband={}/{} outbound={}/{} (burst/refill_per_sec)",
               tg_cfg.contact_rate.burst, tg_cfg.contact_rate.refill_per_sec, tg_cfg.husband_rate.burst,
               tg_cfg.husband_rate.refill_per_sec, tg_cfg.outbound_rate.burst, tg_cfg.outbound_rate.refill_per_sec);

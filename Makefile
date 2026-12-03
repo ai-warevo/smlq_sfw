@@ -147,10 +147,7 @@ clean:
 	cmake -E rm -rf build dist $(COVERAGE_HTML) $(COVERAGE_XML)
 
 run: build
-	@set -a; \
-	[ -f .env ] && . ./.env; \
-	set +a; \
-	if [ "$$OS" = "Windows_NT" ]; then \
+	@if [ "$$OS" = "Windows_NT" ]; then \
 		./dist/$(PRESET)/bin/smlq_sfw.exe; \
 	else \
 		./dist/$(PRESET)/bin/smlq_sfw; \

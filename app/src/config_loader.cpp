@@ -1,0 +1,59 @@
+#include "app/config_loader.hpp"
+
+#include "app/env.hpp"
+#include "telemetry/logger.hpp"
+
+#include <fmt/core.h>
+
+#include <filesystem>
+#include <optional>
+#include <string>
+#include <string_view>
+
+namespace tel = aw::smlq_sfw::telemetry;
+
+namespace aw::smlq_sfw::app {
+
+namespace {
+
+constexpr std::string_view kDefaultPath = "config.json";
+
+/* Returns the --config value if present; a trailing `--config` without value yields an empty string. */
+std::optional<std::string> config_flag(std::span<char*> argv) {
+    for (auto it = argv.begin() + 1; it < argv.end(); ++it) {
+        const std::string_view arg = *it;
+        if (arg == "--config") return (it + 1 < argv.end()) ? std::string(*(it + 1)) : std::string();
+        if (arg.starts_with("--config=")) return std::string(arg.substr(std::string_view("--config=").size()));
+    }
+    return std::nullopt;
+}
+
+} // namespace
+
+std::expected<core::Config, core::Error> load_config(std::span<char*> argv) {
+    std::string path;
+    bool explicit_path = true;
+    if (auto flag = config_flag(argv)) {
+        path = *flag;
+    } else if (path = get_env_or("SMLQ_CONFIG_PATH", ""); path.empty()) {
+        path = kDefaultPath;
+        explicit_path = false;
+    }
+    if (path.empty()) {
+        return std::unexpected(core::Error(core::ErrorCode::config_read_fail, "--config requires a path"));
+    }
+
+    core::Config cfg;
+    if (!explicit_path && !std::filesystem::exists(path)) {
+        tel::Warn("config: '{}' not found, using built-in defaults", path);
+    } else if (auto loaded = core::load_config_file(path)) {
+        tel::Info("config: loaded '{}'", path);
+        cfg = *std::move(loaded);
+    } else {
+        return std::unexpected(std::move(loaded.error()));
+    }
+
+    return cfg;
+}
+
+} // namespace aw::smlq_sfw::app

@@ -33,6 +33,11 @@ enum class ErrorCode : std::uint16_t {
     // Brain errors (5xx)
     echo_empty_message = 500,
     brain_processing_fail = 501,
+
+    // Config errors (6xx)
+    config_read_fail = 600,
+    config_parse_fail = 601,
+    config_invalid = 602,
 };
 
 class Error {

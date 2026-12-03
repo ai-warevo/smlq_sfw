@@ -1,0 +1,22 @@
+{
+  "log_level": "INFO",
+  "telegram": {
+    "api_id": 0,
+    "api_hash": "YOUR_API_HASH",
+    "phone": "",
+    "name": "",
+    "enabled": true,
+    "tdlib_db_path": "/var/lib/smlq/tdlib_db",
+    "husband_user_id": 0,
+    "allowed_chats": [],
+    "contact_rate": { "burst": 3, "refill_per_sec": 0.3333 },
+    "husband_rate": { "burst": 20, "refill_per_sec": 2 },
+    "outbound_rate": { "burst": 20, "refill_per_sec": 20 }
+  },
+  "llm": { "endpoint": "http://llama-server:6969", "timeout_ms": 45000, "model": "qwen3-vl-8b" },
+  "tts": { "endpoint": "http://tts:8080", "timeout_ms": 10000, "voice": "default" },
+  "image": { "endpoint": "http://comfyui:8188", "timeout_ms": 60000 },
+  "storage": { "path": "/var/lib/smlq/db/memory.sqlite3", "enable_wal": true },
+  "telemetry_enabled": true,
+  "metrics_bind": "127.0.0.1:9090"
+}

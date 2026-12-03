@@ -141,6 +141,10 @@ receive_thread_ = std::thread([this]() {
 
 Stop the thread before destroying `ClientManager`: set `is_running_ = false` then `receive_thread_.join()`.
 
+### Configuration
+
+All settings, secrets included, live in `config.json` (parsed by `core::parse_config`, nlohmann `..._WITH_DEFAULT`; defaults are the struct initialisers in `core/config.hpp`). No `.env`, no env-var settings; the only env input is `SMLQ_CONFIG_PATH` (config file location). Never log `telegram.api_hash`/`phone`. New setting: add the field to the struct, the macro, `validate()`, `config.json.example`, and the README.
+
 ## Comments
 
 - **English only:** All comments, commit messages, and documentation must be in English.

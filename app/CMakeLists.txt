@@ -1,5 +1,6 @@
 add_library(${PROJECT_NAME}_app STATIC
     src/app.cpp
+    src/config_loader.cpp
     src/env.cpp
 )
 
@@ -33,7 +34,7 @@ install(TARGETS ${PROJECT_NAME}
 )
 
 if(BUILD_TESTING)
-    add_executable(${PROJECT_NAME}_app_tests tests/app_test.cpp tests/env_test.cpp)
+    add_executable(${PROJECT_NAME}_app_tests tests/app_test.cpp tests/env_test.cpp tests/config_loader_test.cpp)
     target_link_libraries(${PROJECT_NAME}_app_tests
         PRIVATE
             ${PROJECT_NAME}_app

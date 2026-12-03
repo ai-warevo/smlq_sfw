@@ -8,7 +8,7 @@ docs/
 db_data/
 ComfyUI-Shared/
 *.env
-!.env.example
+config.json
 .git/
 *.o
 *.a

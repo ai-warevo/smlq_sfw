@@ -1,10 +1,14 @@
 #ifndef CORE_CONFIG_HPP
 #define CORE_CONFIG_HPP
 
+#include "core/error.hpp"
 #include "core/types.hpp"
 
+#include <expected>
+#include <filesystem>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace aw::smlq_sfw::core {
@@ -63,9 +67,20 @@ struct Config {
     TTSConfig tts;
     ImageConfig image;
     StorageConfig storage;
+    /* TRACE, DEBUG, INFO, WARN, ERROR or CRITICAL. */
+    std::string log_level = "INFO";
     bool telemetry_enabled = true;
     std::string metrics_bind = "127.0.0.1:9090";
 };
+
+/**
+ * Parses the config JSON (all settings, including Telegram credentials). Omitted keys keep the struct defaults.
+ * Errors: config_parse_fail (bad syntax), config_invalid (wrong type, out-of-range value).
+ */
+std::expected<Config, Error> parse_config(std::string_view json_text);
+
+/** Reads and parses a config file; config_read_fail when it cannot be read. */
+std::expected<Config, Error> load_config_file(const std::filesystem::path& path);
 
 } // namespace aw::smlq_sfw::core
 

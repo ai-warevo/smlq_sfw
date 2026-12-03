@@ -35,6 +35,12 @@ std::string_view Error::code_name() const noexcept {
         return "echo_empty_message";
     case ErrorCode::brain_processing_fail:
         return "brain_processing_fail";
+    case ErrorCode::config_read_fail:
+        return "config_read_fail";
+    case ErrorCode::config_parse_fail:
+        return "config_parse_fail";
+    case ErrorCode::config_invalid:
+        return "config_invalid";
     }
     return "unknown";
 }

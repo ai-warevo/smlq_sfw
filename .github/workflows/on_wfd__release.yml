@@ -133,11 +133,11 @@ jobs:
         ```
         Binary: `dist/gcc-15-debug/bin/smlq_sfw`
 
-        **2. Environment**
+        **2. Configuration**
         ```bash
-        cp .env.example .env
+        cp config.json.example config.json
         ```
-        Edit `.env` — fill in Telegram API credentials from https://my.telegram.org/apps
+        Edit `config.json` — fill `telegram.api_id` / `telegram.api_hash` in Telegram API credentials from https://my.telegram.org/apps
 
         **3. Telegram Auth (QR Code)**
         Run the binary. Open Telegram → **Settings → Devices → Link Device** and scan the QR code printed to terminal.

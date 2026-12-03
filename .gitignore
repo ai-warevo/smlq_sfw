@@ -62,9 +62,12 @@ version
 
 CMakeUserPresets.json
 
-# Environment secrets (copy .env.example)
+# Legacy env file (unused; config.json holds all settings)
 .env
 data/
 
 # Logs
 *.log
+
+# Local runtime config (copy of config.json.example, contains secrets)
+/config.json

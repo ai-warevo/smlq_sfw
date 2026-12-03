@@ -1,0 +1,77 @@
+#include "app/config_loader.hpp"
+
+#include <catch2/catch_test_macros.hpp>
+
+#include <algorithm>
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
+#include <string>
+#include <vector>
+
+namespace app = aw::smlq_sfw::app;
+using aw::smlq_sfw::core::ErrorCode;
+
+namespace {
+
+constexpr const char* kPathEnv = "SMLQ_CONFIG_PATH";
+
+/* Unsets the only env var the loader reads so tests are independent of the host environment. */
+struct CleanEnv {
+    CleanEnv() { ::unsetenv(kPathEnv); }
+    ~CleanEnv() { ::unsetenv(kPathEnv); }
+};
+
+std::string write_file(const char* name, const std::string& body) {
+    const auto path = std::filesystem::temp_directory_path() / name;
+    std::ofstream(path) << body;
+    return path.string();
+}
+
+std::expected<aw::smlq_sfw::core::Config, aw::smlq_sfw::core::Error> load(std::vector<std::string> args) {
+    std::vector<std::string> storage{"smlq_sfw"};
+    storage.insert(storage.end(), args.begin(), args.end());
+    std::vector<char*> argv(storage.size());
+    std::ranges::transform(storage, argv.begin(), [](std::string& a) { return a.data(); });
+    return app::load_config(std::span<char*>{argv});
+}
+
+} // namespace
+
+TEST_CASE("config_loader: --config flag beats SMLQ_CONFIG_PATH", "[app][config]") {
+    CleanEnv env;
+    const auto flag_file = write_file("smlq_cfg_flag.json", R"({"llm": {"model": "from-flag"}})");
+    const auto env_file = write_file("smlq_cfg_env.json", R"({"llm": {"model": "from-env"}})");
+    ::setenv(kPathEnv, env_file.c_str(), 1);
+
+    REQUIRE(load({})->llm.model == "from-env");
+    REQUIRE(load({"--config", flag_file})->llm.model == "from-flag");
+    REQUIRE(load({"--config=" + flag_file})->llm.model == "from-flag");
+}
+
+TEST_CASE("config_loader: explicit missing path fails, missing default path uses defaults", "[app][config]") {
+    CleanEnv env;
+    auto missing = load({"--config", "/nonexistent/smlq.json"});
+    REQUIRE_FALSE(missing);
+    REQUIRE(missing.error().code == ErrorCode::config_read_fail);
+
+    REQUIRE_FALSE(load({"--config"})); /* flag without a value */
+
+    /* No flag, no env, no ./config.json in an empty cwd: built-in defaults. */
+    const auto old_cwd = std::filesystem::current_path();
+    const auto empty_dir = std::filesystem::temp_directory_path() / "smlq_empty_cwd";
+    std::filesystem::create_directories(empty_dir);
+    std::filesystem::current_path(empty_dir);
+    auto defaults = load({});
+    std::filesystem::current_path(old_cwd);
+    REQUIRE(defaults);
+    REQUIRE(defaults->telegram.contact_rate.burst == aw::smlq_sfw::core::Config{}.telegram.contact_rate.burst);
+}
+
+TEST_CASE("config_loader: invalid file fails startup", "[app][config]") {
+    CleanEnv env;
+    auto bad = load({"--config", write_file("smlq_cfg_bad.json",
+                                            R"({"telegram": {"contact_rate": {"burst": 0, "refill_per_sec": 1}}})")});
+    REQUIRE_FALSE(bad);
+    REQUIRE(bad.error().code == ErrorCode::config_invalid);
+}
