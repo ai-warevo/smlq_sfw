@@ -18,9 +18,9 @@ Implement the approved infrastructure foundation and Alpha 1 without changing th
 - [x] **Task 01 — Baseline audit**: record the current build/test/lint state without modifying source files. (`todo/01-baseline/task_01.md`)
 - [x] **Task 02 — tpl/tobus integration**: add real `aw::tpl` and `aw::tobus` targets to the existing CMake graph. (`todo/02-tpl-tobus/task_01.md`)
 - [x] **Task 03 — TDLib integration**: add pinned TDLib discovery/build support and make `Td::TdStatic` available. (`todo/03-tdlib/task_01.md`)
-- [ ] **Task 04 — Docker and Compose**: implement cacheable Clang 22/TDLib images and dev/prod Compose workflow. (`todo/04-docker-compose/task_01.md`)
-- [ ] **Task 05 — CI finalization**: connect the existing lint/build/test workflow to the new dependency and Docker setup. (`todo/05-ci-finalization/task_01.md`)
-- [ ] **Task 06 — Alpha 1**: implement Telegram auth, filtering, event bus, echo, presence, and observability. (`todo/06-alpha1/task_01.md`)
+- [x] **Task 04 — Docker and Compose**: implement cacheable Clang 22/TDLib images and dev/prod Compose workflow. (`todo/04-docker-compose/task_01.md`)
+- [x] **Task 05 — CI finalization**: connect the existing lint/build/test workflow to the new dependency and Docker setup. (`todo/05-ci-finalization/task_01.md`)
+- [x] **Task 06 — Alpha 1**: implement Telegram auth, filtering, event bus, echo, presence, and observability. (`todo/06-alpha1/task_01.md`)
 - [ ] **Task 07 — Alpha 1 review**: review Task 06 against contracts and fix only verified defects. (`todo/07-alpha1-review/task_01.md`)
 
 ## Dependencies

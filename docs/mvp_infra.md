@@ -94,7 +94,6 @@ Persistent mounts:
 Add `.env.example` with non-secret defaults and required names:
 
 ```text
-SMLQ_CONFIG=/etc/smlq/config.toml
 TG_API_ID=
 TG_API_HASH=
 TG_PHONE_NUMBER=

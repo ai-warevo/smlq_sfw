@@ -4,7 +4,7 @@
 Review and minimally correct Alpha 1 before Alpha 2 starts.
 
 ## Status
-- [ ] Not started
+- [x] Done
 
 ## Plan
 - Review Task 06 diff and tests against documented contracts.

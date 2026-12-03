@@ -31,21 +31,21 @@ Do not duplicate existing lint config or change application source/CMake unless 
 
 ## Execution checklist
 
-- [ ] Run `make lint` using the Clang 22 lint preset.
-- [ ] Run `make build PRESET=clang-22-libcxx-debug`.
-- [ ] Run `make test PRESET=clang-22-libcxx-debug`.
-- [ ] Run coverage if the environment provides `gcovr` and GCC 15.
-- [ ] Confirm PR workflow calls lint, build, test, and coverage.
-- [ ] Confirm Docker workflow sees the new image files and cache keys include dependency/image changes.
-- [ ] Keep secrets and real Telegram/LLM services out of CI.
-- [ ] Inspect the workflow diff for duplicated jobs or unsupported action inputs.
+- [x] Run `make lint` using the Clang 22 lint preset.
+- [x] Run `make build PRESET=clang-22-libcxx-debug`.
+- [x] Run `make test PRESET=clang-22-libcxx-debug`.
+- [x] Run coverage if the environment provides `gcovr` and GCC 15.
+- [x] Confirm PR workflow calls lint, build, test, and coverage.
+- [x] Confirm Docker workflow sees the new image files and cache keys include dependency/image changes.
+- [x] Keep secrets and real Telegram/LLM services out of CI.
+- [x] Inspect the workflow diff for duplicated jobs or unsupported action inputs.
 
 ## Acceptance criteria
 
-- [ ] Existing lint/build/test workflows still execute with current targets.
-- [ ] Clang 22/libc++ is the documented primary CI path; no Clang 18 job is added.
-- [ ] Docker changes are covered by the appropriate workflow path.
-- [ ] No duplicate `.clang-format`/`.clang-tidy` configuration was created.
+- [x] Existing lint/build/test workflows still execute with current targets.
+- [x] Clang 22/libc++ is the documented primary CI path; no Clang 18 job is added.
+- [x] Docker changes are covered by the appropriate workflow path.
+- [x] No duplicate `.clang-format`/`.clang-tidy` configuration was created.
 
 ## Dependencies
 

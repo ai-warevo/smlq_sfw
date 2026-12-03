@@ -37,7 +37,7 @@ CPP_FIND_ARGS    := $(patsubst %,-o -name '*.%',$(CPP_EXTS))
 CPP_FILES        = $(shell find $(CPP_DIRS) -type f \( -false $(CPP_FIND_ARGS) \) 2>/dev/null)
 CPP_SOURCE_FILES = $(shell find $(CPP_DIRS) -type f \( -name '*.cpp' -o -name '*.cxx' -o -name '*.c' \) 2>/dev/null)
 
-.PHONY: help deps ext-deps format lint build test asan tsan coverage clean install update-deps create-deps
+.PHONY: help deps ext-deps format lint build test asan tsan coverage clean install update-deps create-deps run
 
 help:
 	@echo "smlq_sfw Makefile (v$(VERSION), default PRESET=$(PRESET))"
@@ -132,3 +132,13 @@ coverage:
 
 clean:
 	cmake -E rm -rf build dist $(COVERAGE_HTML) $(COVERAGE_XML)
+
+run: build
+	@set -a; \
+	[ -f .env ] && . ./.env; \
+	set +a; \
+	if [ "$$OS" = "Windows_NT" ]; then \
+		./dist/$(PRESET)/bin/smlq_sfw.exe; \
+	else \
+		./dist/$(PRESET)/bin/smlq_sfw; \
+	fi

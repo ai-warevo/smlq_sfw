@@ -1,0 +1,13 @@
+aw_smlq_sfw__add_domain(brain
+    SOURCES
+        src/orchestrator.cpp
+    TEST_SOURCES
+        tests/brain_test.cpp
+        tests/test_orchestrator.cpp
+    DEPS
+        smlq_sfw::core
+        smlq_sfw::telemetry
+        aw::aw_tobus
+        aw::aw_tpl
+        fmt::fmt
+)

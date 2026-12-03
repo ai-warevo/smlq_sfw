@@ -1,0 +1,154 @@
+# AGENTS.md
+
+smlq_sfw is a modular C++23 Telegram bot. Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before changing `lib/`; every domain is owned by one library target, and direct cross-domain dependencies are prohibited.
+
+## Repository layout
+
+```
+app/            executable, signal handling, composition root
+lib/core/       contracts: interfaces, types, error codes, config
+lib/telemetry/  logging (spdlog), metrics, tracing
+lib/net/        HTTP client (libcurl)
+lib/channel_tg/ TDLib ↔ IChannel adapter
+lib/storage/    SQLite memory store
+lib/llm/        llama.cpp, ComfyUI, TTS adapters
+lib/brain/      business logic orchestrator
+docs/           architecture, MVP phase docs
+reference/      TDLib integration reference — not a build target
+```
+
+## Commands
+
+```sh
+make format                           # clang-format all sources
+make build PRESET=clang-22-libcxx-debug
+make test  PRESET=clang-22-libcxx-debug
+make lint                             # clang-format check + clang-tidy
+```
+
+## Conventions
+
+### Logging
+
+**Use `Trace/Debug/Info/Warn/Error/Critical` from `lib/telemetry/include/telemetry/logger.hpp`.**
+The struct-based API captures `std::source_location` automatically; calling it needs no macros or `using namespace`.
+
+**Log aggressively.** Do not be afraid to log everything that could help diagnose state and reproduce a bug. A log line costs nanoseconds; debugging without context costs hours. When in doubt, log it.
+
+```cpp
+#include "telemetry/logger.hpp"
+
+namespace tel = aw::smlq_sfw::telemetry;
+
+tel::Trace("enter handle_update: update_id={} client_id={}", update_id, client_id);
+tel::Debug("chat_id={} sender={} text='{}'", msg.chat_id, msg.sender_user_id, msg.text);
+tel::Info("auth ready: self_user_id={}", self_user_id);
+tel::Warn("flood-wait {}s on chat {}, pausing bucket", wait_sec, chat_id);
+tel::Error("sendMessage failed trace_id={}: {}", trace_id, err.message);
+tel::Critical("event bus drain timeout — initiating shutdown");
+```
+
+Log level policy:
+
+| Level      | When to use |
+|------------|-------------|
+| `Trace`    | Every branch, loop iteration, coroutine suspension point, state machine step |
+| `Debug`    | Key values: IDs, counts, intermediate results, resolved config |
+| `Info`     | Lifecycle transitions: startup, auth ready, first message, shutdown |
+| `Warn`     | Recoverable anomaly: rate-limit paused, config key missing with fallback, empty optional |
+| `Error`    | One operation failed, process continues: TDLib call rejected, handler threw |
+| `Critical` | Process cannot continue: bus/DB init failed, unrecoverable state |
+
+**Default level in production: `Info`. Lower levels via `tel::Logger::SetLevel(tel::LogLevel::Debug)`.**
+
+Do not use:
+
+```cpp
+std::cout << ...       // ❌
+printf(...)            // ❌
+fmt::print(...)        // ❌ for diagnostics
+spdlog::info(...)      // ❌ bypasses our sink configuration
+```
+
+Log enough that a bug is reproducible from the log alone without attaching a debugger.
+
+### String formatting
+
+**Always use `fmt::format` for string construction.**
+
+```cpp
+#include <fmt/core.h>
+
+auto s   = fmt::format("trace_id={} chat={}", trace_id, chat_id);
+auto hex = fmt::format("{:016x}", raw_value);  // zero-padded 16-char hex
+```
+
+Do not use:
+
+```cpp
+std::format(...)       // ❌
+std::to_string(...)    // ❌ for anything logged or returned as a message
+std::ostringstream     // ❌
+```
+
+`fmt::print` is allowed only for final user-facing CLI output (not log or diagnostic messages).
+
+### Error handling
+
+- Return `std::expected<T, core::Error>` from non-void functions that can fail.
+- Use stable error codes from `core::ErrorCode`; never stringify an ad-hoc reason as the only record of failure.
+- Log at `Error` or `Critical` before returning an error up the call chain.
+
+### Types
+
+- Use strong aliases: `core::UserId`, `core::ChatId`, `core::MessageId`, `core::TraceId`.
+- Never use raw `int64_t` or `std::string` for IDs at module boundaries.
+
+### Logger lifecycle
+
+Call once per process, in `app::run()`:
+
+```cpp
+telemetry::Logger::Init("smlq_sfw");
+// ... event loop ...
+telemetry::Logger::Shutdown();  // flush all sinks before exit
+```
+
+### No direct cross-domain calls
+
+Events cross module boundaries through `aw::tobus::InProcessBus` only.
+Channels publish `core::channel::MessageReceivedEvent`; Brain publishes `core::channel::SendMessageCommand`.
+Brain has no direct dependency on `channel_tg` and no TDLib include.
+
+### TDLib threading
+
+`ClientManager::receive()` must be called from a **single dedicated `std::thread`**, never from a coroutine or pool thread.
+`co_spawn` changes threads on every resume — using it for the receive loop causes simultaneous receives and a segfault.
+The correct pattern is:
+
+```cpp
+/* CORRECT — dedicated thread */
+receive_thread_ = std::thread([this]() {
+    while (is_running_) {
+        auto response = client_manager_->receive(0.1);
+        ...
+    }
+});
+
+/* WRONG — receive() from co_spawn hops threads on resume */
+// co_spawn(receive_loop());
+```
+
+Stop the thread before destroying `ClientManager`: set `is_running_ = false` then `receive_thread_.join()`.
+
+## Comments
+
+- **English only:** All comments, commit messages, and documentation must be in English.
+- **Explain "Why", not "What":** Delete comments that narrate code (e.g., `// increment i`, `// null check`); keep only those explaining intent, business logic, non-obvious edge cases, or architectural constraints.
+- **Prefer block comments:** Use `/* ... */` for multi-line or standalone comments; use `//` only for rare, ultra-short inline notes or tool directives (`// NOLINT`, `// clang-format off`).
+- **Doxygen headers:** Use `/** ... */` only for public API, classes, or functions that need external documentation.
+
+## Testing
+
+- **Always test locally** before claiming it works: run `make format && make build && make test && make lint` on every change. CI is a gate, not a debugger.
+- **Keep this file up-to-date:** When introducing new rules, patterns, or libraries, update AGENTS.md in the same commit.

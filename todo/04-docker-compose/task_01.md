@@ -35,24 +35,24 @@ Do not change application C++, root CMake, Conan dependency wiring, or CI workfl
 
 ## Execution checklist
 
-- [ ] Create or adapt a cacheable Clang 22/libc++ base stage containing compiler, CMake/Ninja, Conan, ccache, TDLib, and required runtime/build tools.
-- [ ] Keep production image free of source code, compiler, Conan cache, and build tools.
-- [ ] Create common Compose definitions for `smlq`, `llama-server`, `comfyui`, and `tts`.
-- [ ] Create dev override with mounts for source, `build/`, `data/`, `db_data/`, and compiler/package caches.
-- [ ] Create prod override with restart policy, resource limits, read-only image layer where compatible, and persistent data volumes.
-- [ ] Define mutually exclusive `cpu` and `gpu` LLM profiles; do not start both by default.
-- [ ] Add health checks and service readiness dependencies.
-- [ ] Keep Telegram credentials and model paths in environment/configuration, never in image layers.
-- [ ] Validate with `docker compose -f compose.yml config`, dev config, and prod config.
-- [ ] Build the affected image(s) if Docker is available and report unavailable Docker as an environment limitation.
+- [x] Create or adapt a cacheable Clang 22/libc++ base stage containing compiler, CMake/Ninja, Conan, ccache, TDLib, and required runtime/build tools.
+- [x] Keep production image free of source code, compiler, Conan cache, and build tools.
+- [x] Create common Compose definitions for `smlq`, `llama-server`, `comfyui`, and `tts`.
+- [x] Create dev override with mounts for source, `build/`, `data/`, `db_data/`, and compiler/package caches.
+- [x] Create prod override with restart policy, resource limits, read-only image layer where compatible, and persistent data volumes.
+- [x] Define mutually exclusive `cpu` and `gpu` LLM profiles; do not start both by default.
+- [x] Add health checks and service readiness dependencies.
+- [x] Keep Telegram credentials and model paths in environment/configuration, never in image layers.
+- [x] Validate with `docker compose -f compose.yml config`, dev config, and prod config.
+- [x] Build the affected image(s) if Docker is available and report unavailable Docker as an environment limitation.
 
 ## Acceptance criteria
 
-- [ ] Dev Compose supports incremental builds without rebuilding the image for source edits.
-- [ ] Prod Compose has all required services and persistent mounts.
-- [ ] CPU/GPU profiles are mutually exclusive and Compose files render successfully.
-- [ ] Existing production image behavior is preserved or the change is explicitly explained.
-- [ ] No application source or root CMake file was changed.
+- [x] Dev Compose supports incremental builds without rebuilding the image for source edits.
+- [x] Prod Compose has all required services and persistent mounts.
+- [x] CPU/GPU profiles are mutually exclusive and Compose files render successfully.
+- [x] Existing production image behavior is preserved or the change is explicitly explained.
+- [x] No application source or root CMake file was changed.
 
 ## Dependencies
 

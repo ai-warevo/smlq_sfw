@@ -1,0 +1,92 @@
+name: smlq
+
+x-smlq-environment: &smlq-environment
+  TZ: ${TZ:-Asia/Krasnoyarsk}
+  TG_API_ID: ${TG_API_ID:-}
+  TG_API_HASH: ${TG_API_HASH:-}
+  TG_SESSION: ${TG_SESSION:-my_userbot_session}
+  TDLIB_DATABASE_DIR: ${TDLIB_DATABASE_DIR:-/var/lib/smlq/tdlib_db}
+  LLM_BASE_URL: ${LLM_BASE_URL:-http://llama-server:6969}
+  LLM_MODEL: ${LLM_MODEL:-/var/lib/smlq/models/qwen3-vl-8b.gguf}
+  EMBEDDING_MODEL: ${EMBEDDING_MODEL:-/var/lib/smlq/models/nomic-embed-text-v1.5.gguf}
+  COMFYUI_BASE_URL: ${COMFYUI_BASE_URL:-http://comfyui:8188}
+  TTS_BASE_URL: ${TTS_BASE_URL:-http://tts:8080}
+  MEMORY_DATABASE: ${MEMORY_DATABASE:-/var/lib/smlq/db/memory.sqlite3}
+  METRICS_BIND: ${METRICS_BIND:-127.0.0.1:9090}
+  MEMORY_RETENTION_DAYS: ${MEMORY_RETENTION_DAYS:-365}
+
+x-service-healthcheck: &service-healthcheck
+  interval: 10s
+  timeout: 5s
+  retries: 12
+  start_period: 20s
+
+services:
+  smlq_sfw:
+    image: ghcr.io/ai-warevo/smlq_sfw:latest
+    container_name: smlq_sfw
+    restart: unless-stopped
+    environment: *smlq-environment
+    volumes:
+      - data:/var/lib/smlq
+      - db_data:/var/lib/smlq/db
+      - models:/var/lib/smlq/models:ro
+    depends_on:
+      llama-server:
+        condition: service_healthy
+    networks:
+      - smlq-net
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 2G
+
+  llama-server:
+    image: ghcr.io/ggerganov/llama.cpp:server
+    profiles: ["cpu"]
+    container_name: llama-server
+    command: ["--host", "0.0.0.0", "--port", "6969"]
+    expose:
+      - "6969"
+    volumes:
+      - models:/models:ro
+    networks:
+      - smlq-net
+    healthcheck:
+      <<: *service-healthcheck
+      test: ["CMD-SHELL", "curl -fsS http://localhost:6969/health || exit 1"]
+
+  comfyui:
+    image: ghcr.io/ai-warevo/comfyui:latest
+    container_name: comfyui
+    expose:
+      - "8188"
+    volumes:
+      - comfyui-shared:/var/lib/comfyui/shared
+    networks:
+      - smlq-net
+    healthcheck:
+      <<: *service-healthcheck
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8188/system_stats || exit 1"]
+
+  tts:
+    image: ghcr.io/ai-warevo/piper-http:latest
+    container_name: tts
+    expose:
+      - "8080"
+    networks:
+      - smlq-net
+    healthcheck:
+      <<: *service-healthcheck
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/health || exit 1"]
+
+networks:
+  smlq-net:
+    name: smlq-net
+
+volumes:
+  data:
+  db_data:
+  models:
+  comfyui-shared:

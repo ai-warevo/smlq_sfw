@@ -1,0 +1,42 @@
+#include "core/error.hpp"
+
+#include <array>
+#include <string_view>
+
+namespace aw::smlq_sfw::core {
+
+std::string_view Error::code_name() const noexcept {
+    switch (code) {
+    case ErrorCode::success:
+        return "success";
+    case ErrorCode::channel_auth_fail:
+        return "channel_auth_fail";
+    case ErrorCode::channel_connection_fail:
+        return "channel_connection_fail";
+    case ErrorCode::channel_filter_rejected:
+        return "channel_filter_rejected";
+    case ErrorCode::channel_rate_limit:
+        return "channel_rate_limit";
+    case ErrorCode::bus_handler_fail:
+        return "bus_handler_fail";
+    case ErrorCode::bus_publish_fail:
+        return "bus_publish_fail";
+    case ErrorCode::llm_unavailable:
+        return "llm_unavailable";
+    case ErrorCode::llm_timeout:
+        return "llm_timeout";
+    case ErrorCode::llm_invalid_response:
+        return "llm_invalid_response";
+    case ErrorCode::storage_unavailable:
+        return "storage_unavailable";
+    case ErrorCode::storage_query_fail:
+        return "storage_query_fail";
+    case ErrorCode::echo_empty_message:
+        return "echo_empty_message";
+    case ErrorCode::brain_processing_fail:
+        return "brain_processing_fail";
+    }
+    return "unknown";
+}
+
+} // namespace aw::smlq_sfw::core

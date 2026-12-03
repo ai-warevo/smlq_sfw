@@ -9,7 +9,10 @@ target_include_directories(${PROJECT_NAME}_app
 
 target_link_libraries(${PROJECT_NAME}_app
     PUBLIC
-        smlq_sfw::domain1
+        smlq_sfw::core
+        smlq_sfw::telemetry
+        smlq_sfw::channel_tg
+        smlq_sfw::brain
         fmt::fmt
         aw::aw_tpl
         aw::aw_tobus

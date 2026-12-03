@@ -75,7 +75,7 @@ jobs:
     if: ${{ always() && needs.build.result == 'success' && needs.sanitizers.result == 'success' && (needs.resolve_version.result == 'success' || needs.resolve_from_catalog.result == 'success') }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@main
+      - uses: actions/checkout@v4
 
       - name: Download release binary
         uses: actions/download-artifact@v4

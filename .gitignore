@@ -65,3 +65,6 @@ CMakeUserPresets.json
 # Environment secrets (copy .env.example)
 .env
 data/
+
+# Logs
+*.log

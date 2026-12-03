@@ -1,0 +1,10 @@
+aw_smlq_sfw__add_domain(telemetry
+    SOURCES
+        src/logger.cpp
+    TEST_SOURCES
+        tests/telemetry_test.cpp
+    DEPS
+        smlq_sfw::core
+        spdlog::spdlog
+        fmt::fmt
+)

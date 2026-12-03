@@ -1,0 +1,41 @@
+services:
+  smlq_sfw:
+    image: ghcr.io/ai-warevo/smlq_sfw:latest
+    restart: always
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/run
+    volumes:
+      - data:/var/lib/smlq
+      - db_data:/var/lib/smlq/db
+      - models:/var/lib/smlq/models:ro
+
+  llama-server:
+    image: ghcr.io/ggerganov/llama.cpp:server-cuda
+    profiles: ["gpu"]
+    command: ["--host", "0.0.0.0", "--port", "6969", "--model", "/models/qwen3-vl-8b.gguf"]
+    runtime: nvidia
+    environment:
+      NVIDIA_VISIBLE_DEVICES: ${NVIDIA_VISIBLE_DEVICES:-all}
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  comfyui:
+    restart: unless-stopped
+    volumes:
+      - comfyui-shared:/var/lib/comfyui/shared
+
+  tts:
+    restart: unless-stopped
+
+volumes:
+  data:
+  db_data:
+  models:
+  comfyui-shared:

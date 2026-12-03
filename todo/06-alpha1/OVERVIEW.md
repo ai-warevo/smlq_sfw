@@ -4,7 +4,7 @@
 Implement Alpha 1 Telegram authentication and echo behavior.
 
 ## Status
-- [ ] Not started
+- [x] Done
 
 ## Plan
 - Add Channel/Brain/event contracts under existing `app/` + `lib/` layout.

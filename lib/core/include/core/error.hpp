@@ -1,0 +1,54 @@
+#ifndef CORE_ERROR_HPP
+#define CORE_ERROR_HPP
+
+#include <cstdint>
+#include <string>
+#include <string_view>
+#include <system_error>
+
+namespace aw::smlq_sfw::core {
+
+enum class ErrorCode : std::uint16_t {
+    success = 0,
+
+    // Channel errors (1xx)
+    channel_auth_fail = 100,
+    channel_connection_fail = 101,
+    channel_filter_rejected = 102,
+    channel_rate_limit = 103,
+
+    // Bus errors (2xx)
+    bus_handler_fail = 200,
+    bus_publish_fail = 201,
+
+    // LLM errors (3xx)
+    llm_unavailable = 300,
+    llm_timeout = 301,
+    llm_invalid_response = 302,
+
+    // Storage errors (4xx)
+    storage_unavailable = 400,
+    storage_query_fail = 401,
+
+    // Brain errors (5xx)
+    echo_empty_message = 500,
+    brain_processing_fail = 501,
+};
+
+class Error {
+public:
+    ErrorCode code;
+    std::string message;
+    std::string trace_id;
+
+    Error(ErrorCode code, std::string message, std::string trace_id = "")
+        : code(code),
+          message(std::move(message)),
+          trace_id(std::move(trace_id)) {}
+
+    [[nodiscard]] std::string_view code_name() const noexcept;
+};
+
+} // namespace aw::smlq_sfw::core
+
+#endif // CORE_ERROR_HPP

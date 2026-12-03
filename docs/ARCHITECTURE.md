@@ -1,0 +1,195 @@
+# smlq_sfw Architecture
+
+## Overview
+
+Modular C++23 Telegram bot with TDLib — clean domain boundaries, Event Bus (aw::tobus), and observability first.
+
+**Alpha 1 scope**: Auth + echo via private chat
+
+**Future**: Discord, LLM, memory (SQLite → pgvector), TTS, image generation
+
+---
+
+## Directory Structure
+
+```
+smlq_sfw/
+├── app/                          # Executable entry point
+│   ├── include/app/
+│   │   └── app.hpp               # int run(Config)
+│   ├── src/
+│   │   ├── main.cpp              # CLI args → config → app::run
+│   │   └── app.cpp               # Wiring: logger, bus, channel, brain, shutdown
+│   └── tests/
+│       └── app_test.cpp          # app::run smoke test
+│
+├── lib/core/                     # smlq_sfw::core — domain contracts
+│   ├── include/core/
+│   │   ├── channel/
+│   │   │   ├── ichannel.hpp      # IChannel interface
+│   │   │   ├── message.hpp       # IncomingMessage, OutgoingMessage, Attachment
+│   │   │   └── events.hpp        # MessageReceivedEvent, SendMessageCommand
+│   │   ├── storage/
+│   │   │   └── imemory_store.hpp # IMemoryStore interface (future SQLite/pgvector)
+│   │   ├── llm/
+│   │   │   └── illm_client.hpp   # ILlmClient, ITtsClient, IImageGen (future)
+│   │   ├── config.hpp            # Config, TelegramConfig, OwnerConfig structs
+│   │   ├── error.hpp             # ErrorCode enum, Error struct, std::expected
+│   │   └── types.hpp             # UserId, ChatId, MessageId, TraceId (strong types)
+│   └── tests/
+│       └── core_test.cpp         # Smoke test for types and config
+│
+├── lib/telemetry/                # smlq_sfw::telemetry — logging, metrics, tracing
+│   ├── include/telemetry/
+│   │   └── logger.hpp            # Logger (spdlog) + Trace/Debug/Info/Warn/Error/Critical
+│   ├── src/
+│   │   └── logger.cpp            # Init/Shutdown, console+file sinks
+│   └── tests/
+│       └── telemetry_test.cpp    # Logger initialization and level filtering
+│
+├── lib/net/                      # smlq_sfw::net — HTTP client (libcurl wrapper)
+│   ├── include/net/
+│   │   └── http_client.hpp       # HttpClient (future: for llama/comfy/tts)
+│   └── tests/
+│       └── net_test.cpp          # Stub test (implementation deferred)
+│
+├── lib/channel_tg/               # smlq_sfw::channel_tg — TDLib integration
+│   ├── include/channel_tg/
+│   │   └── tg_channel.hpp        # TgChannel : public core::IChannel
+│   ├── src/
+│   │   └── tg_channel.cpp        # TDLib auth, receive loop, message filtering
+│   └── tests/
+│       └── channel_tg_test.cpp   # Factory creates TgChannel
+│
+├── lib/storage/                  # smlq_sfw::storage — persistence
+│   ├── include/storage/
+│   │   └── sqlite_memory_store.hpp # SqliteMemoryStore : public core::IMemoryStore
+│   └── tests/
+│       └── storage_test.cpp      # Stub test (SQLite integration deferred)
+│
+├── lib/llm/                      # smlq_sfw::llm — AI service clients
+│   ├── include/llm/
+│   │   ├── llama_client.hpp      # LlamaClient : public core::ILlmClient
+│   │   ├── comfy_client.hpp      # ComfyClient : public core::IImageGen
+│   │   └── tts_client.hpp        # TtsClient : public core::ITtsClient
+│   └── tests/
+│       └── llm_test.cpp          # Stub test (AI integrations deferred)
+│
+└── lib/brain/                    # smlq_sfw::brain — business logic orchestrator
+    ├── include/brain/
+    │   └── orchestrator.hpp      # Orchestrator subscribes to MessageReceivedEvent
+    ├── src/
+    │   └── orchestrator.cpp      # Echo handler: typing + 1.5-3s delay + reply
+    └── tests/
+        └── brain_test.cpp        # Stub test (echo handler implementation pending)
+```
+
+---
+
+## Module Dependencies
+
+```
+app
+ ├─> core
+ ├─> telemetry
+ ├─> channel_tg ───> core + telemetry + TDLib
+ └─> brain ───────> core + telemetry + aw::tobus
+
+brain ───> core + telemetry + aw::tobus
+channel_tg ───> core + telemetry + TDLib
+storage ───> core + telemetry + SQLite (future)
+llm ───> core + telemetry + net
+net ───> telemetry + libcurl
+telemetry ───> spdlog
+core ───> aw::tpl + aw::tobus
+```
+
+No circular dependencies; core defines contracts, domains implement them.
+
+---
+
+## Event Flow (Alpha 1)
+
+1. **TgChannel** receives TDLib update → filters (owner, private, text, dedupe)
+2. **TgChannel** publishes `MessageReceivedEvent{trace_id, user_id, chat_id, text}` to `aw::tobus::InProcessBus`
+3. **Brain::Orchestrator** subscribes to events → echo handler:
+   - Log received message
+   - Send typing action
+   - Sleep 1.5–3s (random)
+   - Publish `SendMessageCommand{trace_id, chat_id, text}`
+4. **TgChannel** subscribes to commands → calls TDLib sendMessage
+
+---
+
+## Observability
+
+- **Logs**: spdlog console (colored) + file (`smlq_sfw.log`), JSON structured output
+- **Metrics**: prometheus-cpp HTTP server on `:9090/metrics` (future)
+  - `tg_messages_received_total{status}`
+  - `tg_messages_sent_total{status}`
+  - `tg_message_processing_seconds` (histogram)
+- **Tracing**: 16-char hex `trace_id` per message, carried through Event Bus
+
+---
+
+## Configuration
+
+`config.toml`:
+
+```toml
+[telegram]
+api_id = 12345
+api_hash = "abc123..."
+phone = "+1234567890"
+db_path = "data/tdlib_db"
+
+[owner]
+user_ids = [123456789]
+
+[logging]
+level = "info"
+file = "smlq_sfw.log"
+
+[metrics]
+enabled = true
+port = 9090
+```
+
+Parsed into `core::Config` struct, validated at startup.
+
+---
+
+## Build and Test
+
+```bash
+# Full pipeline (format, build debug+release, test, lint)
+make
+
+# Individual steps
+make format                        # clang-format
+make build PRESET=clang-22-libcxx-debug
+make test PRESET=clang-22-libcxx-debug
+make lint                          # clang-tidy
+
+# Docker workflow
+make docker-build                  # Build container
+make docker-make TARGET=test       # Run tests in container
+```
+
+All 11 tests pass, lint clean (43K warnings suppressed from dependencies).
+
+---
+
+## Next Steps (Task 06 Alpha 1)
+
+1. ✅ Modular structure — `lib/{core,telemetry,net,channel_tg,storage,llm,brain}`
+2. ✅ Production logger — spdlog with C++23 std::format + std::source_location
+3. **TODO**: TDLib auth (QR → phone → 2FA)
+4. **TODO**: TDLib receive loop → `MessageReceivedEvent`
+5. **TODO**: Message filtering (owner, private, text, dedupe)
+6. **TODO**: Brain echo handler with typing + delay
+7. **TODO**: Graceful shutdown (SIGINT/SIGTERM)
+8. **TODO**: Health state and metrics baseline
+9. **TODO**: End-to-end fake tests (MockChannel, MockBus)
+
+**Status**: Foundation ready. Auth and echo implementation next.

@@ -1,0 +1,1 @@
+/* stub prevents linker from dropping empty library target */

@@ -1,0 +1,14 @@
+aw_smlq_sfw__add_domain(channel_tg
+    SOURCES
+        src/tg_channel.cpp
+    TEST_SOURCES
+        tests/channel_tg_test.cpp
+        tests/test_message_filter.cpp
+    DEPS
+        smlq_sfw::core
+        smlq_sfw::telemetry
+        aw::aw_tpl
+        aw::aw_tobus
+        Td::TdStatic
+        fmt::fmt
+)

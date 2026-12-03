@@ -9,6 +9,8 @@ on:
       - 'docker/**'
       - 'conan/**'
       - '.dockerignore'
+      - 'compose*.yml'
+      - '.env.example'
       - '.github/workflows/on_push__main_docker.yml'
   workflow_dispatch:
 

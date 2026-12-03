@@ -1,0 +1,489 @@
+#include "channel_tg/tg_channel.hpp"
+
+#include "core/channel/events.hpp"
+#include "core/error.hpp"
+#include "telemetry/logger.hpp"
+
+#include <aw/tpl/threading/tasks/task.hpp>
+#include <aw/tobus/event_bus.hpp>
+#include <td/telegram/Client.h>
+#include <td/telegram/td_api.h>
+#include <td/telegram/td_api.hpp>
+
+#include <algorithm>
+#include <atomic>
+#include <chrono>
+#include <filesystem>
+#include <fmt/core.h>
+#include <iostream>
+#include <memory>
+#include <mutex>
+#include <random>
+#include <set>
+#include <string>
+#include <thread>
+#include <unordered_set>
+
+namespace td_api = td::td_api;
+namespace tel = aw::smlq_sfw::telemetry;
+
+namespace aw::smlq_sfw::channel_tg {
+
+using aw::smlq_sfw::core::ChatId;
+using aw::smlq_sfw::core::MessageId;
+using aw::smlq_sfw::core::TraceId;
+using aw::smlq_sfw::core::UserId;
+
+namespace {
+
+std::string make_trace_id() {
+    /* 16 random lowercase hex chars; see core::TraceId contract */
+    static std::random_device rd;
+    static std::mt19937_64 gen(rd());
+    static std::uniform_int_distribution<> dis(0, 15);
+    std::string out(16, '0');
+    for (auto& c : out) {
+        c = "0123456789abcdef"[dis(gen)];
+    }
+    return out;
+}
+
+} // namespace
+
+/* ------------------------------------------------------------------ */
+/* TgChannel                                                            */
+/* ------------------------------------------------------------------ */
+
+class TgChannel : public aw::smlq_sfw::core::channel::IChannel {
+public:
+    TgChannel(std::shared_ptr<aw::tobus::IEventBus> bus, aw::smlq_sfw::core::TelegramConfig config)
+        : bus_(std::move(bus)),
+          config_(std::move(config)) {}
+
+    ~TgChannel() override {
+        /* Ensure thread is stopped if stop() was not called */
+        is_running_ = false;
+        if (receive_thread_.joinable()) {
+            tel::Debug("channel_tg: destructor joining receive_thread");
+            receive_thread_.join();
+        }
+    }
+
+    aw::tpl::threading::tasks::Task<void> start() override {
+        is_running_ = true;
+        startup_time_ = std::chrono::system_clock::now();
+
+        tel::Info("channel_tg: starting, db={}", config_.tdlib_db_path);
+
+        /* Create tdlib_db directory if missing to prevent TDLib error 400 */
+        std::filesystem::create_directories(config_.tdlib_db_path);
+        tel::Debug("channel_tg: ensured directory exists: {}", config_.tdlib_db_path);
+
+        td::ClientManager::execute(td_api::make_object<td_api::setLogVerbosityLevel>(1));
+        client_manager_ = std::make_unique<td::ClientManager>();
+        client_id_ = client_manager_->create_client_id();
+
+        /* Kickstart TDLib auth flow — without an initial request, no updates arrive */
+        client_manager_->send(client_id_, next_query_id_++, td_api::make_object<td_api::getAuthorizationState>());
+        tel::Debug("channel_tg: sent getAuthorizationState to kickstart TDLib");
+
+        /* Start receive loop in a dedicated thread — TDLib requires single-threaded receive() */
+        receive_thread_ = std::thread([this]() {
+            tel::Debug("channel_tg: receive_loop started thread_id={}",
+                       std::hash<std::thread::id>{}(std::this_thread::get_id()));
+            while (is_running_) {
+                /* receive() blocks up to 0.1s — keeps the loop responsive without spin */
+                auto response = client_manager_->receive(0.1);
+                if (!response.object) continue;
+
+                if (response.request_id == 0) {
+                    handle_update(std::move(response.object));
+                } else {
+                    handle_query_response(response.request_id, std::move(response.object));
+                }
+            }
+            tel::Debug("channel_tg: receive_loop exited");
+        });
+
+        co_return;
+    }
+
+    aw::tpl::threading::tasks::Task<void> stop() override {
+        tel::Info("channel_tg: stopping");
+        is_running_ = false;
+
+        /* Wait for receive thread to exit */
+        if (receive_thread_.joinable()) {
+            tel::Debug("channel_tg: joining receive_thread");
+            receive_thread_.join();
+        }
+
+        co_await bus_->drain();
+        tel::Info("channel_tg: stopped");
+        co_return;
+    }
+
+    aw::tpl::threading::tasks::Task<void> send(core::channel::OutgoingMessage message, TraceId trace_id) override {
+        if (!is_authorized_) {
+            tel::Warn("channel_tg: send skipped — not authorized trace_id={}", trace_id);
+            co_return;
+        }
+
+        tel::Debug("channel_tg: sending text chat_id={} trace_id={} len={}", message.chat_id, trace_id,
+                   message.text.size());
+
+        auto content = td_api::make_object<td_api::inputMessageText>();
+        content->text_ = td_api::make_object<td_api::formattedText>();
+        content->text_->text_ = message.text;
+
+        auto msg = td_api::make_object<td_api::sendMessage>();
+        msg->chat_id_ = message.chat_id;
+        msg->input_message_content_ = std::move(content);
+
+        if (message.reply_to_message_id) {
+            auto reply_obj = td_api::make_object<td_api::inputMessageReplyToMessage>();
+            reply_obj->message_id_ = *message.reply_to_message_id;
+            msg->reply_to_ = std::move(reply_obj);
+        }
+
+        client_manager_->send(client_id_, next_query_id_++, std::move(msg));
+        co_return;
+    }
+
+    aw::tpl::threading::tasks::Task<void> send_typing(ChatId chat_id, TraceId trace_id) override {
+        if (!is_authorized_) {
+            co_return;
+        }
+
+        tel::Trace("channel_tg: send_typing chat_id={} trace_id={}", chat_id, trace_id);
+
+        auto action = td_api::make_object<td_api::sendChatAction>();
+        action->chat_id_ = chat_id;
+        action->action_ = td_api::make_object<td_api::chatActionTyping>();
+        client_manager_->send(client_id_, next_query_id_++, std::move(action));
+        co_return;
+    }
+
+private:
+    /* ----- auth helpers ----- */
+
+    void send_params() {
+        tel::Debug("channel_tg: auth — sending TDLib parameters");
+        auto p = td_api::make_object<td_api::setTdlibParameters>();
+        p->use_test_dc_ = false;
+        p->database_directory_ = config_.tdlib_db_path;
+        p->use_file_database_ = false;
+        p->use_chat_info_database_ = false;
+        p->use_message_database_ = true;
+        p->use_secret_chats_ = false;
+        p->api_id_ = config_.api_id;
+        p->api_hash_ = config_.api_hash;
+        p->system_language_code_ = "en";
+        p->device_model_ = "Desktop";
+        p->application_version_ = "1.0";
+        client_manager_->send(client_id_, next_query_id_++, std::move(p));
+    }
+
+    /* ----- authorization state machine ----- */
+
+    void handle_auth_state(td_api::object_ptr<td_api::AuthorizationState> state) {
+        if (!state) return;
+
+        switch (state->get_id()) {
+        case td_api::authorizationStateWaitTdlibParameters::ID:
+            tel::Info("channel_tg: auth — wait_tdlib_parameters");
+            send_params();
+            break;
+
+        case td_api::authorizationStateWaitPhoneNumber::ID:
+            /* QR first; fall back to phone only if TDLib re-requests it */
+            tel::Info("channel_tg: auth — wait_phone_number, requesting QR");
+            client_manager_->send(client_id_, next_query_id_++,
+                                  td_api::make_object<td_api::requestQrCodeAuthentication>());
+            break;
+
+        case td_api::authorizationStateWaitOtherDeviceConfirmation::ID: {
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+            auto& s = static_cast<td_api::authorizationStateWaitOtherDeviceConfirmation&>(*state);
+            tel::Info("channel_tg: auth — QR ready, link={}", s.link_);
+            render_qr_code(s.link_);
+            break;
+        }
+
+        case td_api::authorizationStateWaitCode::ID:
+            tel::Info("channel_tg: auth — wait_code (phone fallback)");
+            prompt_and_send_code();
+            break;
+
+        case td_api::authorizationStateWaitPassword::ID:
+            tel::Info("channel_tg: auth — wait_password (2FA)");
+            prompt_and_send_password();
+            break;
+
+        case td_api::authorizationStateReady::ID:
+            tel::Info("channel_tg: auth — ready, fetching own user id");
+            is_authorized_ = true;
+            client_manager_->send(client_id_, next_query_id_++, td_api::make_object<td_api::getMe>());
+            load_contacts();
+            break;
+
+        case td_api::authorizationStateLoggingOut::ID:
+            tel::Warn("channel_tg: auth — logging out");
+            is_authorized_ = false;
+            break;
+
+        case td_api::authorizationStateClosing::ID:
+            tel::Warn("channel_tg: auth — closing");
+            break;
+
+        case td_api::authorizationStateClosed::ID:
+            tel::Info("channel_tg: auth — closed, stopping receive loop");
+            is_running_ = false;
+            break;
+
+        default:
+            tel::Warn("channel_tg: auth — unhandled state id={}", state->get_id());
+            break;
+        }
+    }
+
+    void prompt_and_send_code() {
+        std::cerr << "[AUTH] Enter SMS/Telegram code: ";
+        std::string code;
+        if (std::cin >> code) {
+            tel::Debug("channel_tg: submitting auth code len={}", code.size());
+            client_manager_->send(client_id_, next_query_id_++,
+                                  td_api::make_object<td_api::checkAuthenticationCode>(code));
+        }
+    }
+
+    void prompt_and_send_password() {
+        std::cerr << "[AUTH] Enter 2FA password: ";
+        std::string pw;
+        if (std::cin >> pw) {
+            tel::Debug("channel_tg: submitting 2FA password");
+            client_manager_->send(client_id_, next_query_id_++,
+                                  td_api::make_object<td_api::checkAuthenticationPassword>(pw));
+        }
+    }
+
+    /* ----- message filter ----- */
+
+    [[nodiscard]] bool accept_message(const td_api::message& msg) const {
+        /* Drop outgoing and self-sent */
+        if (msg.is_outgoing_) {
+            tel::Trace("channel_tg: filter drop — is_outgoing chat={} msg={}", msg.chat_id_, msg.id_);
+            return false;
+        }
+
+        /* Drop messages sent by our own account from another TDLib session or device */
+        if (self_user_id_ != 0 && msg.sender_id_ && msg.sender_id_->get_id() == td_api::messageSenderUser::ID) {
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+            const auto sender_uid = static_cast<const td_api::messageSenderUser&>(*msg.sender_id_).user_id_;
+            if (sender_uid == self_user_id_) {
+                tel::Trace("channel_tg: filter drop — self-sent chat={} msg={}", msg.chat_id_, msg.id_);
+                return false;
+            }
+        }
+
+        /* Private chats — private chat_ids are positive and belong to individual users;
+           supergroups, channels, and basic groups use negative ids */
+        if (msg.chat_id_ <= 0) {
+            tel::Trace("channel_tg: filter drop — not private chat={}", msg.chat_id_);
+            return false;
+        }
+
+        /* Accept husband and contacts only; everyone else is blocked */
+        if (msg.sender_id_ && msg.sender_id_->get_id() == td_api::messageSenderUser::ID) {
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+            const auto sender_uid = static_cast<const td_api::messageSenderUser&>(*msg.sender_id_).user_id_;
+            if (!contact_user_ids_.empty() && !contact_user_ids_.contains(sender_uid)) {
+                tel::Trace("channel_tg: filter drop — sender not in contacts chat={} sender={}", msg.chat_id_,
+                           sender_uid);
+                return false;
+            }
+        }
+
+        /* Drop service messages (no messageText content) */
+        if (!msg.content_ || msg.content_->get_id() != td_api::messageText::ID) {
+            tel::Trace("channel_tg: filter drop — non-text content chat={} msg={}", msg.chat_id_, msg.id_);
+            return false;
+        }
+
+        /* Startup backlog: TDLib date is Unix seconds */
+        const auto msg_time = std::chrono::system_clock::from_time_t(msg.date_);
+        if (msg_time < startup_time_) {
+            tel::Debug("channel_tg: filter drop — backlog msg age={}s chat={} msg={}",
+                       std::chrono::duration_cast<std::chrono::seconds>(startup_time_ - msg_time).count(), msg.chat_id_,
+                       msg.id_);
+            return false;
+        }
+
+        /* Deduplication */
+        const std::pair<ChatId, MessageId> key{msg.chat_id_, msg.id_};
+        {
+            std::scoped_lock lock(seen_mutex_);
+            auto [iter, inserted] = seen_messages_.insert(key);
+            if (!inserted) {
+                tel::Trace("channel_tg: filter drop — duplicate chat={} msg={}", msg.chat_id_, msg.id_);
+                return false;
+            }
+            /* Bound the dedup cache to 128 entries */
+            if (seen_messages_.size() > 128) {
+                seen_messages_.erase(seen_messages_.begin());
+            }
+        }
+
+        return true;
+    }
+
+    /* ----- update dispatcher ----- */
+
+    void handle_update(td_api::object_ptr<td_api::Object> update) {
+        if (!update) return;
+
+        switch (update->get_id()) {
+        case td_api::updateAuthorizationState::ID: {
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+            auto& u = static_cast<td_api::updateAuthorizationState&>(*update);
+            handle_auth_state(std::move(u.authorization_state_));
+            break;
+        }
+
+        case td_api::updateNewMessage::ID: {
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+            auto& u = static_cast<td_api::updateNewMessage&>(*update);
+            if (u.message_) {
+                tel::Debug("channel_tg: updateNewMessage chat={} msg={} outgoing={}", u.message_->chat_id_,
+                           u.message_->id_, u.message_->is_outgoing_);
+                handle_new_message(std::move(u.message_));
+            }
+            break;
+        }
+
+        default:
+            /* updateOption and updateAnimationSearchParameters are TDLib internals — expected, not errors */
+            if (update->get_id() == td_api::updateOption::ID ||
+                update->get_id() == td_api::updateAnimationSearchParameters::ID) {
+                tel::Trace("channel_tg: ignored TDLib internal update id={}", update->get_id());
+            } else {
+                tel::Debug("channel_tg: unhandled update id={}", update->get_id());
+            }
+            break;
+        }
+    }
+
+    void load_contacts() {
+        tel::Debug("channel_tg: requesting contacts");
+        client_manager_->send(client_id_, next_query_id_++, td_api::make_object<td_api::getContacts>());
+    }
+
+    void handle_query_response(std::uint64_t req_id, td_api::object_ptr<td_api::Object> result) {
+        if (!result) return;
+
+        /* getMe response — capture own user id */
+        if (result->get_id() == td_api::user::ID) {
+            auto& user = static_cast<td_api::user&>(*result); // NOLINT(cppcoreguidelines-pro-type-static-cast-downcast)
+            self_user_id_ = user.id_;
+            tel::Info("channel_tg: own user_id={}", self_user_id_);
+            /* getContacts response — build allowed contact set */
+        } else if (result->get_id() == td_api::users::ID) {
+            auto& contacts =
+                static_cast<td_api::users&>(*result); // NOLINT(cppcoreguidelines-pro-type-static-cast-downcast)
+            /* Husband is always allowed; add contacts on top */
+            if (config_.husband_user_id != 0) {
+                contact_user_ids_.insert(config_.husband_user_id);
+            }
+            for (const auto uid : contacts.user_ids_) {
+                contact_user_ids_.insert(uid);
+            }
+            tel::Info("channel_tg: loaded {} contacts, husband_user_id={}", contacts.user_ids_.size(),
+                      config_.husband_user_id);
+        } else if (result->get_id() == td_api::error::ID) {
+            auto& err = static_cast<td_api::error&>(*result); // NOLINT(cppcoreguidelines-pro-type-static-cast-downcast)
+            tel::Error("channel_tg: TDLib error req={} code={} msg={}", req_id, err.code_, err.message_);
+        }
+    }
+
+    void handle_new_message(td_api::object_ptr<td_api::message> msg) {
+        if (!accept_message(*msg)) return;
+
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+        const auto& text_content = static_cast<const td_api::messageText&>(*msg->content_);
+        const std::string text = text_content.text_ ? text_content.text_->text_ : "";
+
+        if (text.empty()) {
+            tel::Warn("channel_tg: dropped — empty text chat={} msg={}", msg->chat_id_, msg->id_);
+            return;
+        }
+
+        const std::string tid = make_trace_id();
+        tel::Info("channel_tg: accepted msg chat={} msg={} trace={} text_len={}", msg->chat_id_, msg->id_, tid,
+                  text.size());
+
+        core::channel::MessageReceivedEvent evt;
+        evt.trace_id = tid;
+        evt.message.chat_id = msg->chat_id_;
+        evt.message.message_id = msg->id_;
+        /* sender_id is a MessageSender union; extract UserId if applicable */
+        if (msg->sender_id_ && msg->sender_id_->get_id() == td_api::messageSenderUser::ID) {
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+            evt.message.sender_user_id = static_cast<const td_api::messageSenderUser&>(*msg->sender_id_).user_id_;
+        }
+        evt.message.text = text;
+        evt.message.is_private_chat = true;
+
+        /* Mark as viewed — tells Telegram we've read the message; fire-and-forget */
+        tel::Trace("channel_tg: view_messages chat={} msg={}", msg->chat_id_, msg->id_);
+        auto view_req = td_api::make_object<td_api::viewMessages>();
+        view_req->chat_id_ = msg->chat_id_;
+        view_req->message_ids_.push_back(msg->id_);
+        view_req->force_read_ = true;
+        client_manager_->send(client_id_, next_query_id_++, std::move(view_req));
+
+        bus_->publish(evt);
+        tel::Debug("channel_tg: published MessageReceivedEvent trace={}", tid);
+    }
+
+    /* ----- QR rendering ----- */
+
+    static void render_qr_code(const std::string& link) {
+        /* qrencode renders ANSI QR directly in terminal; fall back to plain link if not available */
+        const std::string cmd = fmt::format("qrencode -t ANSIUTF8 \"{}\"", link);
+        // NOLINTNEXTLINE(cert-env33-c,concurrency-mt-unsafe,bugprone-command-processor)
+        const int rc = std::system(cmd.c_str());
+        if (rc != 0) {
+            /* qrencode not available — print link so operator can open it manually */
+            std::cerr << "\n[AUTH] Scan this QR in Telegram: Settings → Devices → Link Desktop Device\n"
+                      << "[AUTH] Or open: " << link << "\n\n";
+        }
+    }
+
+    std::shared_ptr<aw::tobus::IEventBus> bus_;
+    aw::smlq_sfw::core::TelegramConfig config_;
+
+    std::unique_ptr<td::ClientManager> client_manager_;
+    std::thread receive_thread_;
+    std::int32_t client_id_ = 0;
+    std::atomic<bool> is_running_{false};
+    std::atomic<bool> is_authorized_{false};
+    std::atomic<std::uint64_t> next_query_id_{1};
+    UserId self_user_id_ = 0;
+    std::chrono::system_clock::time_point startup_time_;
+    /* Contacts loaded after auth — husband is always first; empty until getContacts resolves */
+    std::unordered_set<UserId> contact_user_ids_;
+
+    mutable std::mutex seen_mutex_;
+    mutable std::set<std::pair<ChatId, MessageId>> seen_messages_;
+};
+
+/* ------------------------------------------------------------------ */
+
+std::unique_ptr<aw::smlq_sfw::core::channel::IChannel>
+create_channel(std::shared_ptr<aw::tobus::IEventBus> bus, const aw::smlq_sfw::core::TelegramConfig& config) {
+    auto* ptr = new TgChannel(bus, config); // NOLINT(cppcoreguidelines-owning-memory)
+    return std::unique_ptr<aw::smlq_sfw::core::channel::IChannel>(
+        static_cast<aw::smlq_sfw::core::channel::IChannel*>(ptr));
+}
+
+} // namespace aw::smlq_sfw::channel_tg

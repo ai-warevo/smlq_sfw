@@ -1,0 +1,40 @@
+services:
+  smlq_sfw:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: dev
+    image: smlq_sfw:dev
+    command: ["bash"]
+    tty: true
+    stdin_open: true
+    environment:
+      CMAKE_BUILD_TYPE: Debug
+      PRESET: gcc-15-debug
+      LLM_BASE_URL: http://llama-server:6969
+    volumes:
+      - .:/workspace/smlq_sfw
+      - ./build:/workspace/smlq_sfw/build
+      - ./data:/var/lib/smlq
+      - ./db_data:/var/lib/smlq/db
+      - ccache:/root/.cache/ccache
+    depends_on:
+      llama-server:
+        condition: service_healthy
+    ports:
+      - "9090:9090"
+
+  llama-server:
+    profiles: ["cpu"]
+    command: ["--host", "0.0.0.0", "--port", "6969", "--model", "/models/qwen3-vl-8b.gguf"]
+
+  comfyui:
+    volumes:
+      - ./ComfyUI-Shared:/var/lib/comfyui/shared
+
+  tts:
+    ports:
+      - "8080:8080"
+
+volumes:
+  ccache:
