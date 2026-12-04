@@ -16,6 +16,7 @@
 #include <atomic>
 #include <charconv>
 #include <chrono>
+#include <ctre.hpp>
 #include <filesystem>
 #include <fmt/core.h>
 #include <functional>
@@ -30,6 +31,13 @@
 #include <thread>
 #include <unordered_map>
 #include <unordered_set>
+#include <vector>
+
+#ifndef _WIN32
+#include <spawn.h>
+#include <sys/wait.h>
+#include <unistd.h>
+#endif
 
 namespace td_api = td::td_api;
 namespace tel = aw::smlq_sfw::telemetry;
@@ -103,6 +111,42 @@ std::chrono::seconds parse_retry_after(const std::string& message) {
     return std::chrono::seconds(seconds);
 }
 
+/* Exact match for ^tg://login\?token=[A-Za-z0-9_-]+$ (ctre::match is a full match). The link is network input that
+   ends up in another program's argument vector, so the token is the only part allowed to vary and only in base64url.
+   The dash is escaped because ctre, unlike PCRE, rejects a bare "-" right before "]" at compile time. */
+bool is_valid_tg_login_link(std::string_view link) {
+    return static_cast<bool>(ctre::match<R"(tg://login\?token=[A-Za-z0-9_\-]+)">(link));
+}
+
+/* Starts qrencode with a fixed argument vector — no shell — and lets it inherit the terminal, because the QR is
+   meant for the operator sitting at it. Returns the exit code (negative when qrencode could not run or was
+   signalled), after printing the plain link as the operator's fallback in every failure case. */
+int render_qr_code(const std::string& link) {
+    int rc = -1;
+#ifndef _WIN32
+    /* posix_spawnp resolves qrencode through PATH exactly as the shell did. */
+    std::vector<std::string> args{"qrencode", "-t", "ANSIUTF8", link};
+    std::vector<char*> argv;
+    argv.reserve(args.size() + 1);
+    for (auto& arg : args)
+        argv.push_back(arg.data());
+    argv.push_back(nullptr);
+    pid_t pid = 0;
+    if (posix_spawnp(&pid, argv.front(), nullptr, nullptr, argv.data(), environ) == 0) {
+        int status = 0;
+        if (waitpid(pid, &status, 0) == pid && WIFEXITED(status)) rc = WEXITSTATUS(status);
+    }
+#else
+    /* ponytail: Windows is not built by CI (todo 055), so there is no unverified CreateProcess call here;
+       add one once that platform is a tested target. The plain link below keeps QR login usable. */
+#endif
+    if (rc != 0) {
+        std::cerr << "\n[AUTH] Scan this QR in Telegram: Settings → Devices → Link Desktop Device\n"
+                  << "[AUTH] Or open: " << link << "\n\n";
+    }
+    return rc;
+}
+
 } // namespace
 
 /* ------------------------------------------------------------------ */
@@ -112,10 +156,11 @@ std::chrono::seconds parse_retry_after(const std::string& message) {
 class TgChannel : public aw::smlq_sfw::core::channel::IChannel, public testing::IChannelTestHooks {
 public:
     TgChannel(std::shared_ptr<aw::tobus::IEventBus> bus, aw::smlq_sfw::core::TelegramConfig config,
-              std::shared_ptr<core::ITelemetry> telemetry)
+              std::shared_ptr<core::ITelemetry> telemetry, qr_renderer_fn qr_renderer)
         : bus_(std::move(bus)),
           telemetry_(std::move(telemetry)),
           config_(std::move(config)),
+          qr_renderer_(std::move(qr_renderer)),
           outbound_bucket_(config_.outbound_rate, SteadyClock::now()) {
         if (config_.husband_user_id != 0) {
             contact_user_ids_.insert(config_.husband_user_id);
@@ -358,8 +403,18 @@ private:
         case td_api::authorizationStateWaitOtherDeviceConfirmation::ID: {
             // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
             auto& s = static_cast<td_api::authorizationStateWaitOtherDeviceConfirmation&>(*state);
+            /* The link arrives from the network: anything but a well-formed tg://login URL stops here,
+               before it can reach the renderer or the log. */
+            if (!is_valid_tg_login_link(s.link_)) {
+                tel::Error("channel_tg: auth — QR link rejected: expected tg://login?token=<base64url>, got len={}, "
+                           "content withheld",
+                           s.link_.size());
+                break;
+            }
             tel::Info("channel_tg: auth — QR ready, link={}", s.link_);
-            render_qr_code(s.link_);
+            if (const int rc = qr_renderer_(s.link_); rc != 0) {
+                tel::Warn("channel_tg: auth — QR renderer failed rc={}, link printed as fallback", rc);
+            }
             break;
         }
 
@@ -655,20 +710,6 @@ private:
         tel::Debug("channel_tg: published MessageReceivedEvent trace={}", tid);
     }
 
-    /* ----- QR rendering ----- */
-
-    static void render_qr_code(const std::string& link) {
-        /* qrencode renders ANSI QR directly in terminal; fall back to plain link if not available */
-        const std::string cmd = fmt::format("qrencode -t ANSIUTF8 \"{}\"", link);
-        // NOLINTNEXTLINE(cert-env33-c,concurrency-mt-unsafe,bugprone-command-processor)
-        const int rc = std::system(cmd.c_str());
-        if (rc != 0) {
-            /* qrencode not available — print link so operator can open it manually */
-            std::cerr << "\n[AUTH] Scan this QR in Telegram: Settings → Devices → Link Desktop Device\n"
-                      << "[AUTH] Or open: " << link << "\n\n";
-        }
-    }
-
     /* The channel is permanently dead: tell the app once, through the bus, so it can exit and let the supervisor
        restart it. A voluntary stop() closes TDLib on purpose and is not an error. */
     void report_terminal(core::ErrorCode code, std::string message) {
@@ -691,6 +732,7 @@ private:
     std::shared_ptr<aw::tobus::IEventBus> bus_;
     std::shared_ptr<core::ITelemetry> telemetry_;
     aw::smlq_sfw::core::TelegramConfig config_;
+    qr_renderer_fn qr_renderer_;
 
     std::unique_ptr<td::ClientManager> client_manager_;
     std::thread receive_thread_;
@@ -727,7 +769,8 @@ private:
 std::unique_ptr<aw::smlq_sfw::core::channel::IChannel> create_channel(std::shared_ptr<aw::tobus::IEventBus> bus,
                                                                       const aw::smlq_sfw::core::TelegramConfig& config,
                                                                       std::shared_ptr<core::ITelemetry> telemetry) {
-    auto* ptr = new TgChannel(bus, config, std::move(telemetry)); // NOLINT(cppcoreguidelines-owning-memory)
+    auto* ptr =
+        new TgChannel(bus, config, std::move(telemetry), render_qr_code); // NOLINT(cppcoreguidelines-owning-memory)
     return std::unique_ptr<aw::smlq_sfw::core::channel::IChannel>(
         static_cast<aw::smlq_sfw::core::channel::IChannel*>(ptr));
 }
@@ -735,8 +778,8 @@ std::unique_ptr<aw::smlq_sfw::core::channel::IChannel> create_channel(std::share
 namespace testing {
 
 TestChannel make_test_channel(std::shared_ptr<aw::tobus::IEventBus> bus, const core::TelegramConfig& config,
-                              std::shared_ptr<core::ITelemetry> telemetry) {
-    auto channel = std::make_unique<TgChannel>(std::move(bus), config, std::move(telemetry));
+                              std::shared_ptr<core::ITelemetry> telemetry, qr_renderer_fn qr_renderer) {
+    auto channel = std::make_unique<TgChannel>(std::move(bus), config, std::move(telemetry), std::move(qr_renderer));
     auto* hooks = static_cast<IChannelTestHooks*>(channel.get());
     return TestChannel{std::move(channel), hooks};
 }

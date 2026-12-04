@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <filesystem>
 #include <memory>
 #include <vector>
 
@@ -262,10 +263,6 @@ TEST_CASE("channel_tg: authorization state transitions", "[channel_tg][auth]") {
         auth(td_api::make_object<td_api::authorizationStateReady>());
         REQUIRE(f.tc.hooks->authorized());
     }
-    SECTION("QR link falls back to printing the link") {
-        auth(td_api::make_object<td_api::authorizationStateWaitOtherDeviceConfirmation>("tg://login?token=x"));
-        SUCCEED();
-    }
     SECTION("closing / logging out / closed") {
         f.tc.hooks->set_authorized(true);
         auth(td_api::make_object<td_api::authorizationStateClosing>());
@@ -282,6 +279,59 @@ TEST_CASE("channel_tg: authorization state transitions", "[channel_tg][auth]") {
     SECTION("null state ignored") {
         auth(nullptr);
         SUCCEED();
+    }
+}
+
+/* The QR link is network input on its way into another program's argument vector. The fake renderer counts calls:
+   a well-formed link reaches it exactly once, every other link must be stopped before it. */
+TEST_CASE("channel_tg: QR login link is validated before it reaches the renderer", "[channel_tg][auth][qr]") {
+    int renderer_calls = 0;
+    int renderer_rc = 0;
+    std::string rendered_link;
+    auto tc =
+        testing::make_test_channel(std::make_shared<aw::tobus::InProcessBus>(), TelegramConfig{},
+                                   std::make_shared<aw::smlq_sfw::core::ITelemetry>(), [&](const std::string& link) {
+                                       ++renderer_calls;
+                                       rendered_link = link;
+                                       return renderer_rc;
+                                   });
+    auto auth = [&](const std::string& link) {
+        tc.hooks->handle_update(td_api::make_object<td_api::updateAuthorizationState>(
+            td_api::make_object<td_api::authorizationStateWaitOtherDeviceConfirmation>(link)));
+    };
+
+    SECTION("well-formed link is handed to the renderer verbatim, once") {
+        auth("tg://login?token=abcDEF012_-xyz");
+        REQUIRE(renderer_calls == 1);
+        REQUIRE(rendered_link == "tg://login?token=abcDEF012_-xyz");
+    }
+
+    SECTION("renderer failure is reported, not fatal") {
+        renderer_rc = 1;
+        auth("tg://login?token=abc");
+        REQUIRE(renderer_calls == 1);
+    }
+
+    /* Each payload is dangerous only inside a shell; the renderer must never see any of them. */
+    SECTION("malformed and shell-injection links are rejected before the renderer") {
+        std::filesystem::remove("/tmp/smlq_pwn"); /* a leftover from a manual repro must not fail the suite */
+        for (const char* link : {
+                 "tg://login?token=$(touch /tmp/smlq_pwn)",     /* command substitution */
+                 "tg://login?token=x\";touch /tmp/smlq_pwn;\"", /* quote breakout */
+                 "tg://login?token=`touch /tmp/smlq_pwn`",      /* backtick substitution */
+                 "tg://login?token=",                           /* empty token */
+                 "tg://login?token=abc def",                    /* whitespace */
+                 "tg://login?token=abc\nrm -rf /",              /* newline */
+                 "tg://login?token=abc&user=x",                 /* extra query parameter */
+                 "tg://login?token=abc/../..",                  /* path syntax */
+                 "https://login?token=abc",                     /* wrong scheme */
+                 "tg://login/?token=abc",                       /* wrong authority */
+             }) {
+            auth(link);
+            INFO("link under test: " << link);
+            CHECK(renderer_calls == 0);
+        }
+        REQUIRE(!std::filesystem::exists("/tmp/smlq_pwn"));
     }
 }
 

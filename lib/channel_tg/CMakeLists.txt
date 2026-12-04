@@ -12,4 +12,5 @@ aw_smlq_sfw__add_domain(channel_tg
         aw::aw_tobus
         Td::TdStatic
         fmt::fmt
+        ctre::ctre
 )

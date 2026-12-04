@@ -15,6 +15,7 @@ class SmlqSfwConan(ConanFile):
         self.requires("catch2/3.16.1")
         self.requires("nlohmann_json/3.12.0")
         self.requires("prometheus-cpp/1.3.0")
+        self.requires("ctre/3.11.0")
 
     def configure(self):
         # Pull-only exposer: no push gateway, no zlib compression.

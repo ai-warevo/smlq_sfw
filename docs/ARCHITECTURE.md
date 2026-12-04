@@ -92,11 +92,11 @@ smlq_sfw/
 app
  ├─> core
  ├─> telemetry
- ├─> channel_tg ───> core + telemetry + TDLib
+ ├─> channel_tg ───> core + telemetry + TDLib + ctre
  └─> brain ───────> core + telemetry + aw::tobus
 
 brain ───> core + telemetry + aw::tobus
-channel_tg ───> core + telemetry + TDLib
+channel_tg ───> core + telemetry + TDLib + ctre
 storage ───> core + telemetry + SQLite (future)
 llm ───> core + telemetry + net
 net ───> telemetry + libcurl

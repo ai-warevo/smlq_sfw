@@ -149,6 +149,14 @@ Stop the thread before destroying `ClientManager`: set `is_running_ = false` the
 
 All settings, secrets included, live in `config.json` (parsed by `core::parse_config`, nlohmann `..._WITH_DEFAULT`; defaults are the struct initialisers in `core/config.hpp`). No `.env`, no env-var settings; the only env input is `SMLQ_CONFIG_PATH` (config file location). Never log `telegram.api_hash`/`phone`. New setting: add the field to the struct, the macro, `validate()`, `config.json.example`, and the README.
 
+### Dependencies
+
+Third-party libraries are Conan requirements in `conan/conanfile.py`. To add one: add `self.requires(...)`; add its line to `conan/conan.lock` — take only that line from a scratch `conan lock create conan/conanfile.py --lockfile-out=/tmp/x.lock`, because the committed lock pins ConanCenter recipes only and leaves `aw_*`/`tdlib` unpinned on purpose; `find_package` it in the root `CMakeLists.txt`; add the target to the `DEPS` of every domain that uses it.
+
+Never start an external program through a shell (`std::system`, `popen`): build an argument vector and use `posix_spawnp`, and inject the launcher so tests use a fake and spawn nothing.
+
+Available to any domain: `ctre::ctre` (compile-time regex, `#include <ctre.hpp>`). A malformed regex fails the build; note that ctre, unlike PCRE, rejects a bare `-` before `]` — write `\-`.
+
 ## Comments
 
 - **English only:** All comments, commit messages, and documentation must be in English.

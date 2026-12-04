@@ -14,6 +14,13 @@
 #include <memory>
 #include <string>
 
+namespace aw::smlq_sfw::channel_tg {
+
+/* Shows the tg://login link to the operator; returns the renderer's exit code, 0 meaning the QR was displayed. */
+using qr_renderer_fn = std::function<int(const std::string&)>;
+
+} // namespace aw::smlq_sfw::channel_tg
+
 namespace aw::smlq_sfw::channel_tg::testing {
 
 /*
@@ -47,8 +54,11 @@ struct TestChannel {
     IChannelTestHooks* hooks = nullptr; /* non-owning; valid while `channel` lives */
 };
 
-TestChannel make_test_channel(std::shared_ptr<aw::tobus::IEventBus> bus, const core::TelegramConfig& config,
-                              std::shared_ptr<core::ITelemetry> telemetry = std::make_shared<core::ITelemetry>());
+/* `qr_renderer` defaults to a no-op so no test ever starts a process; pass a fake to observe the auth flow. */
+TestChannel make_test_channel(
+    std::shared_ptr<aw::tobus::IEventBus> bus, const core::TelegramConfig& config,
+    std::shared_ptr<core::ITelemetry> telemetry = std::make_shared<core::ITelemetry>(),
+    qr_renderer_fn qr_renderer = [](const std::string&) -> int { return 0; });
 
 /* 16 lowercase hex chars; same generator the channel uses for inbound messages */
 std::string make_trace_id_for_test();
