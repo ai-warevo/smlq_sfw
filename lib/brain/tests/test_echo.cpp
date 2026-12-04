@@ -9,6 +9,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <chrono>
+#include <future>
 #include <memory>
 #include <mutex>
 #include <vector>
@@ -22,9 +23,11 @@ namespace {
 struct CountingTelemetry final : aw::smlq_sfw::core::ITelemetry {
     std::atomic<int> observed{0};
     std::chrono::duration<double> last{};
+    std::promise<void> completed;
     void observe_processing(std::chrono::duration<double> elapsed) override {
         last = elapsed;
         ++observed;
+        completed.set_value();
     }
 };
 
@@ -68,11 +71,11 @@ struct Rig {
                                               [c = clock]() { return c->t; });
     }
 
-    /* drain() only covers the bus handler, which spawns echo_task into the orchestrator's task group and returns;
-       stop() is what joins that group, so it is the quiescence point. The echo is complete when it returns. */
+    /* Bus drain does not join the spawned echo; stop() cancels it. Wait for its observation before shutdown. */
     void publish_and_settle(Orchestrator& brain, ch::MessageReceivedEvent evt) const {
+        auto completed = telemetry->completed.get_future();
         bus->publish(std::move(evt));
-        bus->drain().wait();
+        REQUIRE(completed.wait_for(std::chrono::seconds{2}) == std::future_status::ready);
         brain.stop();
     }
 };
@@ -119,14 +122,18 @@ TEST_CASE("brain: echo sleeps for the delay the injected policy picks", "[brain]
 /* Processing time is measured on the injected clock, so the observation is the test's to assert. */
 TEST_CASE("brain: processing time is observed on the injected clock", "[brain][echo]") {
     Rig r;
-    auto brain = r.make_brain();
+    auto brain = std::make_unique<Orchestrator>(r.bus, r.telemetry,
+                                                std::make_shared<btesting::FixedDelay>(std::chrono::milliseconds{0}),
+                                                r.sleep, [clock = r.clock]() {
+                                                    const auto before = clock->t;
+                                                    clock->advance(std::chrono::milliseconds{125});
+                                                    return before;
+                                                });
     brain->start();
 
-    /* The handler reads the clock before and after the sleep; advance between the two reads is impossible to time
-       from outside, so the assertion is on the units the clock produces rather than on a race. */
     r.publish_and_settle(*brain, ping());
     REQUIRE(r.telemetry->observed == 1);
-    REQUIRE(r.telemetry->last >= std::chrono::duration<double>::zero());
+    REQUIRE(r.telemetry->last == std::chrono::duration<double>{0.125});
 }
 
 TEST_CASE("brain: the production delay policy stays inside the documented range", "[brain][echo]") {
@@ -155,7 +162,8 @@ TEST_CASE("brain: stop() unsubscribes, later events are ignored", "[brain][lifec
     evt.trace_id = "0123456789abcdef";
     evt.message.chat_id = 1;
     evt.message.text = "ignored";
-    r.publish_and_settle(*brain, std::move(evt));
+    r.bus->publish(std::move(evt));
+    r.bus->drain().wait();
 
     std::scoped_lock lk(r.cap->mu);
     REQUIRE(r.cap->typing.empty());
