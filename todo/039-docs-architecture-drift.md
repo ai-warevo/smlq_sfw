@@ -8,7 +8,7 @@
 - `docs/ARCHITECTURE.md:19-21` — `app.hpp` as `int run(Config)` and `app/src/main.cpp`; actual: `int run(int, std::span<char*>)` and `app/main.cpp`.
 - `docs/ARCHITECTURE.md:35,72-74` — `ILlmClient`, `ITtsClient`, `IImageGen`; actual: `ILLMClient`, `ITTSClient`, `IImageClient` (`lib/core/include/core/llm/illm_client.hpp:26,34,42`).
 - `docs/ARCHITECTURE.md:60-62,83-84` — omit `testing.hpp`, `test_tg_channel.cpp`, `test_message_filter.cpp`, `test_echo.cpp`, `test_orchestrator.cpp`, `app/src/env.cpp`; call the echo handler "pending".
-- `docs/ARCHITECTURE.md:91-105` — dependency graph: says `core → aw::tpl + aw::tobus` and `telemetry → spdlog`; CMake has `core → aw_tpl` (`lib/core/CMakeLists.txt:7`) and `telemetry → core + spdlog + fmt` (`lib/telemetry/CMakeLists.txt:7-9`).
+- `docs/ARCHITECTURE.md:91-105` — dependency graph: ~~says `core → aw::tpl + aw::tobus` and `telemetry → spdlog`; CMake has `core → aw_tpl` (`lib/core/CMakeLists.txt:7`) and `telemetry → core + spdlog + fmt` (`lib/telemetry/CMakeLists.txt:7-9`)~~ — fixed: the table now mirrors every `DEPS` / `PRIVATE_DEPS` list.
 - `docs/ARCHITECTURE.md:113-120` — "filters (owner, …)" and "TgChannel subscribes to commands"; actual filter is husband + contacts, and subscriptions are created in `app/src/app.cpp:71-84`. Same claim in `lib/channel_tg/include/channel_tg/tg_channel.hpp:13`.
 - `docs/ARCHITECTURE.md:126` — "JSON structured output".
 - `docs/ARCHITECTURE.md:135-158` — `config.toml`.

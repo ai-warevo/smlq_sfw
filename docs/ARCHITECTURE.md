@@ -94,36 +94,105 @@ smlq_sfw/
 
 ## Module Dependencies
 
-```
-app
- ├─> core
- ├─> telemetry
- ├─> channel_tg ───> core + telemetry + TDLib + ctre
- └─> brain ───────> core + telemetry + aw::tobus
+The table mirrors the `DEPS` / `PRIVATE_DEPS` lists of every [CMakeLists.txt](../lib/core/CMakeLists.txt) one to one; `cmake/aw_smlq_sfw__add_domain.cmake` turns `DEPS` into public links (their headers reach every consumer of the domain) and `PRIVATE_DEPS` into private ones (the include path stops at the domain's own `src/` and `tests/`).
 
-brain ───> core + telemetry + aw::tobus
-channel_tg ───> core + telemetry + TDLib + ctre
-storage ───> core + telemetry + SQLite (future)
-llm ───> core + telemetry + net
-net ───> telemetry + libcurl
-telemetry ───> spdlog
-core ───> aw::tpl + nlohmann_json + fmt + ctre
+| Target | Public `DEPS` | `PRIVATE_DEPS` |
+|---|---|---|
+| `core` | `aw::aw_tpl`, `nlohmann_json`, `fmt`, `ctre` | — |
+| `telemetry` | `core`, `spdlog`, `fmt`, `prometheus-cpp::pull` | — |
+| `net` | `core` | — |
+| `storage` | `core` | — |
+| `llm` | `core`, `net` | — |
+| `channel_tg` | `core`, `telemetry`, `aw::aw_tpl`, `aw::aw_tobus`, `fmt`, `ctre` | `Td::TdStatic` |
+| `brain` | `core`, `telemetry`, `aw::aw_tpl`, `aw::aw_tobus`, `fmt` | — |
+| `app` | `core`, `telemetry`, `channel_tg`, `brain`, `fmt`, `aw::aw_tpl`, `aw::aw_tobus` | — |
+
+Domain-to-domain edges only (infrastructure omitted):
+
+```
+app ─────────> channel_tg, brain, telemetry, core     composition root: may link every domain
+channel_tg ──> core, telemetry                        telemetry for telemetry/logger.hpp only
+brain ───────> core, telemetry                        telemetry for telemetry/logger.hpp only
+llm ─────────> core, net
+net ─────────> core
+storage ─────> core
+telemetry ───> core                                   implements core::ITelemetry
+core ─────────> no domain, no aw::tobus
 ```
 
-No circular dependencies; core defines contracts, domains implement them.
+No circular dependencies; `core` defines contracts, the other domains implement or consume them. `telemetry` and `net` are listed as public `DEPS` although only the domains' `.cpp` files use them; [todo/058](../todo/058-make-the-cmake-domain-graph-honest.md) moves them to `PRIVATE_DEPS` and adds a configure-time guard against cycles.
 
 ---
 
 ## Event Flow (Alpha 1)
 
-1. **TgChannel** receives TDLib update → filters (owner, private, text, dedupe)
+1. **TgChannel** receives TDLib update → filters (husband + contacts, private, text, dedupe)
 2. **TgChannel** publishes `MessageReceivedEvent{trace_id, user_id, chat_id, text}` to `aw::tobus::InProcessBus`
 3. **Brain::Orchestrator** subscribes to events → echo handler:
    - Log received message
-   - Send typing action
+   - Publish `SendTypingCommand{trace_id, chat_id}`
    - Sleep 1.5–3s (random)
    - Publish `SendMessageCommand{trace_id, chat_id, text}`
-4. **TgChannel** subscribes to commands → calls TDLib sendMessage
+4. **app** subscribes to `SendMessageCommand` and `SendTypingCommand` and forwards each one to the channel through `IChannel::send` / `IChannel::send_typing` ([app/src/app.cpp](../app/src/app.cpp)); **TgChannel** turns them into TDLib `sendMessage` / `sendChatAction`
+5. **TgChannel** publishes `ChannelErrorEvent` when it cannot recover; **app** subscribes, sets exit code 2 and stops the process
+
+Step 4 is the one boundary that is not on the bus end to end: `TgChannel` publishes events but does not subscribe to commands, and `app` owns the bridge. [todo/057](../todo/057-make-the-channel-a-complete-bus-participant.md) moves those two subscriptions into `TgChannel::start()` and reduces `IChannel` to `start`/`stop`.
+
+---
+
+## Domain Boundaries
+
+Every domain is a static library that talks to the others through two seams only: the contracts in `core` and `aw::tobus::IEventBus`.
+
+**Allowed edges of a domain in `lib/`:**
+
+- `smlq_sfw::core` — contracts (`IChannel`, `ITelemetry`, events, types, config, errors).
+- `aw::aw_tobus` — as `std::shared_ptr<aw::tobus::IEventBus>`; a domain never names `InProcessBus`. Only `app/src/app.cpp` constructs the transport, so swapping in a network transport later is a one-file change.
+- `telemetry/logger.hpp` — the logging functions are a sanctioned direct include in every domain. Diagnostics never travel on the bus.
+- Infrastructure: `aw::aw_tpl`, `fmt`, `ctre`, and per-domain libraries such as `Td::TdStatic` in `channel_tg`.
+
+Any other `smlq_sfw::` link in a `DEPS` list is a defect. `core` links no domain and no bus; `app` is the composition root and the only component that decides the process exit code.
+
+**Adding an interaction:** declare the struct next to the other events of its area (`lib/core/include/core/<area>/events.hpp`, strong types from `core/types.hpp`, `TraceId` first), `publish<T>(...)` from the producer, `subscribe<T>(...)` in the consumer's `start()` and keep the returned `aw::tobus::Subscription` as a member that the consumer's `stop()` cancels. Never add a method to another domain's interface for a notification.
+
+**When not to use the bus:** a query that needs a result (store and load memory, generate a completion) stays a coroutine method on a `core` interface that the implementing domain provides; a metric or health observation goes through the injected `core::ITelemetry`. `publish` is fire-and-forget and never returns a value; routing counters through the pool would queue them under load and make `drain()` wait on a counter.
+
+**Semantics that shape the code:**
+
+- `publish` returns before any handler runs: handlers execute concurrently on the `aw::tpl` pool, with no ordering between handlers or between two events delivered to one handler. Ordering per chat is the consumer's concern ([todo/024](../todo/024-per-chat-ordering-and-unbounded-concurrency.md)).
+- Cancelling a `Subscription` stops new deliveries only; handlers already running are not awaited. A consumer's `stop()` therefore cancels its subscriptions, then `co_await bus_->drain()` before touching any state a handler reads.
+- `drain()` is the quiescence point and is idempotent; the composition root is the component that knows when every publisher has stopped ([todo/017](../todo/017-shutdown-order-loses-pending-sends.md)).
+- A handler's exception goes to `EventBusConfig::on_error`, never to the publisher.
+
+**Future network transport:** `InProcessBus` hands every subscriber a reference to the published object and never serialises, so no event needs a codec today. When a transport splits the domains across processes, specialise `aw::tobus::EventTraits<T>` next to the event in `core` (`name = "smlq_sfw.<area>.<Event>"` plus `serialize` / `deserialize`, or `JsonEventTraits<T>`), add `aw::aw_tobus` to `core`'s `DEPS` at that point, and give every event type a distinct name — `EventTypeId` is the FNV-1a hash of that name and only detects clashes within one process.
+
+---
+
+## Constructor Injection and the Composition Root
+
+A domain class never builds a collaborator. Everything it needs to touch the outside world — bus, telemetry, storage, LLM / HTTP / TDLib clients, clocks, sleepers, random sources, the filesystem — arrives through the constructor as an abstraction it owns no knowledge of, and only `app/` decides which concrete object fills each slot. A class that is wired this way is unit-tested by handing it fakes; nothing else in `lib/` has to be mocked.
+
+**Rules**
+
+1. **Constructor only.** Collaborators are `std::shared_ptr<Interface>` or `std::function` parameters, stored as members. No `std::make_shared` / `std::make_unique` of a service inside a domain class, no member of a concrete IO type (`std::thread`, `prometheus::Registry`, `td::ClientManager`, a socket, a file stream), no default argument that constructs a collaborator (`telemetry = std::make_shared<core::ITelemetry>()` hides the decision — `app` passes it).
+2. **Abstractions live where they are consumed.** A seam that another domain also implements is a `core` interface (`ITelemetry`, `IChannel`, `ILlmClient`, `IMemoryStore`). A seam only the owning domain swaps — QR renderer, console input, TDLib client, steady clock, sleeper, delay policy — is a `std::function` alias or a tiny interface in that domain's `src/`, next to the class that calls it; it never widens `core`'s public contract.
+3. **Concrete types are created in exactly two places:** the composition root (`app/src/app.cpp`, `app/src/config_loader.cpp`) and a domain's own public factory that *is* the production wiring for that domain (`channel_tg::create_channel`), which `app` calls. `make_channel(...)` in `src/tg_channel_factory.hpp` is the injected constructor; `create_channel` is the one function allowed to fill it with `make_td_client`, `render_qr_code`, `console_auth_input`. The production set lives in the domain because it is the only place that knows TDLib exists, not because the domain may decide dependencies.
+4. **No ambient state.** A domain class reads no global clock (`std::chrono::*::now()`), no global RNG (`std::random_device`, a `static std::mt19937`), no environment variable, no process singleton. `telemetry/logger.hpp` is the one sanctioned global: logging is fire-and-forget diagnostics, never a collaborator whose behaviour a test needs to observe. `telemetry::Logger` itself is a process-wide sink setup and is initialised once by `app::run()`.
+5. **Factories over statics.** Where a domain needs a collaborator *later* than construction (TDLib's client must exist only after `start()`), the constructor takes a factory (`td_client_fn = std::function<std::shared_ptr<ITdClient>()>`), not a static accessor.
+
+**Current seams**
+
+| Domain class | Injected | Still hardcoded — [todo/059](../todo/059-make-domain-collaborators-constructor-injected.md) |
+|---|---|---|
+| `brain::Orchestrator` | `IEventBus`, `ITelemetry` | `steady_clock::now()` for processing time; `async_sleep` + `static std::mt19937` for the echo delay; default-constructed `ITelemetry` |
+| `channel_tg::TgChannel` (via `make_channel`) | `IEventBus`, `ITelemetry`, `td_client_fn` (`ITdClient` factory), `qr_renderer_fn`, `auth_input_fn`, `steady_clock_fn` | `system_clock::now()` for uptime, `steady_clock::now()` for the contacts back-off (bypasses the injected clock), `static` RNG in `make_trace_id()`, `create_directories` in `open()`, default-constructed `ITelemetry` |
+| `telemetry::Telemetry` | none — it *is* the `ITelemetry` implementation; `create(bind)` is its factory | — (prometheus types are private to `metrics.cpp`; `HealthState` reading the real clock is correct for an uptime gauge) |
+| `telemetry::Logger` | none — process-wide sinks by design (`Logger::Init` / `Shutdown`) | — |
+| `core::parse_config` / `load_config_file` | pure functions over a string / a path | — (`load_config_file` opens the file itself; it is called from `app` only) |
+
+`net`, `storage` and `llm` are stubs ([todo/046](../todo/046-stub-libs-and-commented-out-api.md)); when they gain code, their clients take `HttpClient` / `IMemoryStore` / `ILLMClient` through the constructor like the table above.
+
+**Testing consequence:** a domain test never needs a mocking framework. `tests/testing.hpp` of the owning domain provides the fakes (`FakeTdClient`, `FakeClock`), and a test asserts through surfaces that already exist — the bus, the recording `ITelemetry`, the fake client's sent-request log — never through a test hook on the production class ([AGENTS.md § Testing](../AGENTS.md#testing)).
 
 ---
 

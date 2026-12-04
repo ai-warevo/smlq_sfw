@@ -149,9 +149,13 @@ telemetry::Logger::Shutdown();  // flush all sinks before exit
 
 ### No direct cross-domain calls
 
-Events cross module boundaries through `aw::tobus::InProcessBus` only.
-Channels publish `core::channel::MessageReceivedEvent`; Brain publishes `core::channel::SendMessageCommand`.
-Brain has no direct dependency on `channel_tg` and no TDLib include.
+Events cross module boundaries through `aw::tobus::IEventBus` only; a domain takes it as `std::shared_ptr`, never names `InProcessBus` (only `app/src/app.cpp` constructs the transport), and a domain's `DEPS` may contain `smlq_sfw::core`, `aw::aw_tobus`, `telemetry/logger.hpp`'s library and infrastructure — nothing else `smlq_sfw::*`. `core` links no domain and no bus. The graph and the rules are in [docs/ARCHITECTURE.md § Domain Boundaries](docs/ARCHITECTURE.md#domain-boundaries).
+
+Channels publish `core::channel::MessageReceivedEvent`; Brain publishes `core::channel::SendMessageCommand`. Brain has no direct dependency on `channel_tg` and no TDLib include. A new interaction is a struct in `core/<area>/events.hpp` plus `publish<T>` / `subscribe<T>` with the `Subscription` cancelled in the consumer's `stop()`, never a method on another domain's interface. Queries that need a result and metric observations stay on injected `core` interfaces (`ILlmClient`, `IMemoryStore`, `ITelemetry`).
+
+### Constructor injection and the composition root
+
+A domain class never builds a collaborator: the bus, telemetry, storage, LLM/HTTP/TDLib clients, clocks, sleepers, random sources and filesystem access all arrive through the constructor as `std::shared_ptr<Interface>` or `std::function`, and only `app/` (plus a domain's own production factory such as `channel_tg::create_channel`, which `app` calls) decides which concrete object fills each slot. No `std::make_shared`/`std::make_unique` of a service inside a domain class, no member of a concrete IO type, no default argument that constructs a collaborator (`telemetry = std::make_shared<core::ITelemetry>()` hides the decision — `app` passes it), and no ambient state: no `std::chrono::*::now()`, no `static` RNG, no `getenv`, no process singleton. `telemetry/logger.hpp` is the one sanctioned global. A seam only the owning domain swaps (QR renderer, console input, `ITdClient`, steady clock, sleeper, delay policy) is a `std::function` alias or tiny interface in that domain's `src/`, never a new `core` interface; a seam another domain also implements goes to `core`. Details and the per-class seam table: [docs/ARCHITECTURE.md § Constructor Injection](docs/ARCHITECTURE.md#constructor-injection-and-the-composition-root).
 
 ### TDLib threading
 
