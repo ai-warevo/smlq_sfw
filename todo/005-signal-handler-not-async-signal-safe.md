@@ -21,8 +21,12 @@ Intermittent deadlock on SIGTERM. In Docker this ends in SIGKILL after the stop 
 
 ## Acceptance Criteria
 
-- [ ] The handler performs only async-signal-safe work: it stores to a `volatile std::sig_atomic_t` or to an atomic that is `static_assert`-ed lock-free. Alternatively signals are blocked in all threads and consumed by a dedicated `sigwait`/`signalfd` thread.
-- [ ] The "signal received" log line is emitted from normal thread context after the flag is observed.
-- [ ] A second SIGINT/SIGTERM during shutdown terminates the process immediately (default disposition restored after the first signal).
-- [ ] `sigaction` is used on POSIX instead of `std::signal`; the Windows path is kept working.
-- [ ] A test raises SIGTERM against a running `app::run` (see task 034) and asserts a clean, bounded-time exit.
+- [x] The handler performs only async-signal-safe work: it stores to a `volatile std::sig_atomic_t` or to an atomic that is `static_assert`-ed lock-free. Alternatively signals are blocked in all threads and consumed by a dedicated `sigwait`/`signalfd` thread.
+- [x] The "signal received" log line is emitted from normal thread context after the flag is observed.
+- [x] A second SIGINT/SIGTERM during shutdown terminates the process immediately (default disposition restored after the first signal).
+- [x] `sigaction` is used on POSIX instead of `std::signal`; the Windows path is kept working.
+- [x] A test raises SIGTERM against a running `app::run` (see task 034) and asserts a clean, bounded-time exit.
+
+## Result
+
+The signal handler now only stores the signal number in `volatile std::sig_atomic_t`. POSIX uses `sigaction` with `SA_RESETHAND`, so a second termination signal uses the default disposition immediately; the Windows path retains `std::signal` compatibility and restores default dispositions during shutdown. Logging occurs after the polling loop observes the flag. The bounded SIGTERM integration test passes.
