@@ -58,3 +58,6 @@ add_subdirectory(lib/storage)
 add_subdirectory(lib/llm)
 add_subdirectory(lib/brain)
 add_subdirectory(app)
+
+# Every domain is registered now: refuse a cyclic or core-backwards graph before anything is built.
+aw_smlq_sfw__check_domain_graph()

@@ -25,6 +25,9 @@ function(aw_smlq_sfw__add_domain DOMAIN_NAME)
         )
     endif()
 
+    # Recorded for aw_smlq_sfw__check_domain_graph(), which the root CMakeLists.txt calls once every domain exists.
+    set_property(GLOBAL APPEND PROPERTY SMLQ_SFW_DOMAINS ${DOMAIN_NAME})
+
     if(BUILD_TESTING AND ARG_TEST_SOURCES)
         add_executable(${DOMAIN_NAME}_tests ${ARG_TEST_SOURCES})
         # Unit tests exercise the domain's private headers (src/, tests/), which need the private deps' headers.
@@ -42,4 +45,58 @@ function(aw_smlq_sfw__add_domain DOMAIN_NAME)
         # One RESOURCE_LOCK per binary: its cases share fixed temp directories, so they never overlap, but binaries run side by side.
         catch_discover_tests(${DOMAIN_NAME}_tests PROPERTIES RESOURCE_LOCK ${DOMAIN_NAME}_tests LABELS ${DOMAIN_NAME})
     endif()
+endfunction()
+
+# Fails configuration when the domain graph is not the acyclic "every domain depends on core, core depends on
+# nothing" shape AGENTS.md mandates. CMake links cyclic static libraries without complaint; the symptom then is a
+# link-order bug or an ODR violation far from its cause. Only smlq_sfw::* links between registered domains count:
+# third-party targets and tests are ignored.
+#
+# CMake has no nested functions, so the depth-first walk is split in two: _visit recurses over a target's edges and
+# reports through the parent-scope variables `stack` and `done`.
+
+# Sets ${out_var} in the caller to the registered domains `target` links.
+function(aw_smlq_sfw__domain_edges out_var target)
+    get_property(domains GLOBAL PROPERTY SMLQ_SFW_DOMAINS)
+    get_target_property(links ${target} LINK_LIBRARIES)
+    set(result "")
+    foreach(link IN LISTS links)
+        string(REPLACE "${PROJECT_NAME}::" "" bare "${link}")
+        if(bare IN_LIST domains AND NOT bare STREQUAL "${target}")
+            list(APPEND result "${bare}")
+        endif()
+    endforeach()
+    set(${out_var} "${result}" PARENT_SCOPE)
+endfunction()
+
+# Depth-first visit of `target`. `stack` is the current path (a repeated entry is a cycle), `done` the finished set.
+# Both are propagated back to the caller, so the walk is a plain recursion over the parent-scope variables.
+function(aw_smlq_sfw__visit_domain target stack done)
+    if(target IN_LIST stack)
+        list(FIND stack "${target}" start)
+        list(SUBLIST stack ${start} -1 cycle)
+        list(APPEND cycle "${target}")
+        string(JOIN " -> " pretty ${cycle})
+        message(FATAL_ERROR "smlq_sfw: cyclic domain dependency: ${pretty}")
+    endif()
+    if(NOT target IN_LIST done)
+        list(APPEND stack "${target}")
+        aw_smlq_sfw__domain_edges(edges "${target}")
+        foreach(edge IN LISTS edges)
+            if(target STREQUAL "core")
+                message(FATAL_ERROR "smlq_sfw: core must not link a domain, but links ${edge}")
+            endif()
+            aw_smlq_sfw__visit_domain("${edge}" "${stack}" "${done}")
+        endforeach()
+        list(POP_BACK stack)
+        list(APPEND done "${target}")
+    endif()
+    return(PROPAGATE stack done)
+endfunction()
+
+function(aw_smlq_sfw__check_domain_graph)
+    get_property(domains GLOBAL PROPERTY SMLQ_SFW_DOMAINS)
+    foreach(domain IN LISTS domains)
+        aw_smlq_sfw__visit_domain("${domain}" "" "")
+    endforeach()
 endfunction()

@@ -7,8 +7,9 @@ aw_smlq_sfw__add_domain(brain
         tests/test_echo.cpp
     DEPS
         smlq_sfw::core
-        smlq_sfw::telemetry
         aw::aw_tobus
         aw::aw_tpl
         fmt::fmt
+    PRIVATE_DEPS
+        smlq_sfw::telemetry
 )

@@ -8,11 +8,11 @@ aw_smlq_sfw__add_domain(channel_tg
         tests/test_tg_channel.cpp
     DEPS
         smlq_sfw::core
-        smlq_sfw::telemetry
         aw::aw_tpl
         aw::aw_tobus
         fmt::fmt
         ctre::ctre
     PRIVATE_DEPS
+        smlq_sfw::telemetry
         Td::TdStatic
 )

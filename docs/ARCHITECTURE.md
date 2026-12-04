@@ -102,9 +102,9 @@ The table mirrors the `DEPS` / `PRIVATE_DEPS` lists of every [CMakeLists.txt](..
 | `telemetry` | `core`, `spdlog`, `fmt`, `prometheus-cpp::pull` | — |
 | `net` | `core` | — |
 | `storage` | `core` | — |
-| `llm` | `core`, `net` | — |
-| `channel_tg` | `core`, `telemetry`, `aw::aw_tpl`, `aw::aw_tobus`, `fmt`, `ctre` | `Td::TdStatic` |
-| `brain` | `core`, `telemetry`, `aw::aw_tpl`, `aw::aw_tobus`, `fmt` | — |
+| `llm` | `core` | `net` |
+| `channel_tg` | `core`, `aw::aw_tpl`, `aw::aw_tobus`, `fmt`, `ctre` | `telemetry`, `Td::TdStatic` |
+| `brain` | `core`, `aw::aw_tobus`, `aw::aw_tpl`, `fmt` | `telemetry` |
 | `app` | `core`, `telemetry`, `channel_tg`, `brain`, `fmt`, `aw::aw_tpl`, `aw::aw_tobus` | — |
 
 Domain-to-domain edges only (infrastructure omitted):
@@ -120,7 +120,7 @@ telemetry ───> core                                   implements core::ITe
 core ─────────> no domain, no aw::tobus
 ```
 
-No circular dependencies; `core` defines contracts, the other domains implement or consume them. `telemetry` and `net` are listed as public `DEPS` although only the domains' `.cpp` files use them; [todo/058](../todo/058-make-the-cmake-domain-graph-honest.md) moves them to `PRIVATE_DEPS` and adds a configure-time guard against cycles.
+No circular dependencies; `core` defines contracts, the other domains implement or consume them. `telemetry` in `channel_tg` / `brain` and `net` in `llm` are private: only the domains' `.cpp` files include them, so their headers stop at the domain. `aw_smlq_sfw__check_domain_graph()` (end of the root `CMakeLists.txt`) enforces this shape at configure time: it fails on a cycle between domains and on any `smlq_sfw::` link in `core`, because CMake itself links cyclic static libraries without complaint.
 
 ---
 
