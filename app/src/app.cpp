@@ -9,6 +9,7 @@
 #include "telemetry/logger.hpp"
 #include "telemetry/metrics.hpp"
 
+#include <aw/tpl/threading/tasks/async_sleep.hpp>
 #include <aw/tpl/threading/tasks/spawn.hpp>
 #include <aw/tobus/event_bus.hpp>
 #include <aw/tobus/transports/in_process_bus.hpp>
@@ -168,7 +169,11 @@ int run_configured(const core::Config& config, ChannelFactory channel_factory, S
             co_return;
         });
 
-    auto brain = std::make_unique<brain::Orchestrator>(bus, telemetry);
+    auto brain =
+        std::make_unique<brain::Orchestrator>(bus, telemetry, std::make_shared<brain::NaturalEchoDelay>(),
+                                              [](std::chrono::milliseconds d, aw::tpl::threading::CancellationToken t) {
+                                                  return aw::tpl::threading::tasks::async_sleep(d, t);
+                                              });
     brain->start();
     std::atomic<bool> start_failed{false};
     aw::tpl::threading::tasks::co_spawn(channel->start(),

@@ -291,7 +291,8 @@ struct Fixture {
 
 TEST_CASE("channel_tg: factory builds a channel", "[channel_tg]") {
     auto bus = std::make_shared<aw::tobus::InProcessBus>();
-    REQUIRE(aw::smlq_sfw::channel_tg::create_channel(bus, TelegramConfig{}) != nullptr);
+    REQUIRE(aw::smlq_sfw::channel_tg::create_channel(bus, TelegramConfig{},
+                                                     std::make_shared<aw::smlq_sfw::core::ITelemetry>()) != nullptr);
 }
 
 TEST_CASE("channel_tg: accept filter", "[channel_tg][filter]") {
@@ -571,6 +572,50 @@ TEST_CASE("channel_tg: send paths are no-ops while unauthorized", "[channel_tg][
     f.send_typing(kChat);
     REQUIRE(f.td->sent_function_ids().empty());
     REQUIRE(f.telemetry->sent() == std::vector<SendStatus>{SendStatus::dropped});
+}
+
+/* The contacts back-off runs on the injected steady clock: the retry fires exactly when the test says time has
+   passed, and not before — no wall-clock sleep anywhere in the case. */
+TEST_CASE("channel_tg: a failed getContacts is retried on the injected clock with capped back-off",
+          "[channel_tg][contacts]") {
+    Fixture f;
+    f.authorize();
+    /* authorize() already sent the first getContacts; the fake answers it with the error below. */
+    REQUIRE(f.count_sent(td_api::getContacts::ID) == 1);
+
+    f.td->respond<td_api::getContacts>(td_api::make_object<td_api::error>(500, "network"));
+    f.settle();
+
+    /* Back-off is 2s after the first failure: not yet. */
+    f.clock->advance(std::chrono::milliseconds{1999});
+    f.settle();
+    REQUIRE(f.count_sent(td_api::getContacts::ID) == 1);
+
+    f.clock->advance(std::chrono::milliseconds{1});
+    REQUIRE(f.td->wait_for_function(td_api::getContacts::ID, kWait, 2));
+    f.settle();
+    REQUIRE(f.count_sent(td_api::getContacts::ID) == 2);
+
+    /* Second failure doubles the delay to 4s. */
+    f.td->respond<td_api::getContacts>(td_api::make_object<td_api::error>(500, "network"));
+    f.settle();
+    f.clock->advance(std::chrono::milliseconds{3999});
+    f.settle();
+    REQUIRE(f.count_sent(td_api::getContacts::ID) == 2);
+    f.clock->advance(std::chrono::milliseconds{1});
+    REQUIRE(f.td->wait_for_function(td_api::getContacts::ID, kWait, 3));
+}
+
+/* Every accepted message carries a trace id from the injected source, so the id a reply is correlated by is the
+   test's to pin. */
+TEST_CASE("channel_tg: MessageReceivedEvent carries the trace id from the injected source", "[channel_tg][dispatch]") {
+    Fixture f;
+    f.authorize();
+
+    f.feed(f.make_msg(kChat, kHusband, "trace me"));
+    REQUIRE(f.published().size() == 1);
+    /* testing::make_test_channel numbers ids from 1; authorisation itself publishes nothing. */
+    REQUIRE(f.published().at(0).trace_id == "0000000000000001");
 }
 
 /* The outbound half of the adapter acts on a real account: chat, text and reply target are asserted exactly. */

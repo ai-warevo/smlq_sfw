@@ -7,6 +7,8 @@
 
 #include "tg_channel_factory.hpp"
 
+#include <fmt/core.h>
+
 #include <algorithm>
 #include <chrono>
 #include <condition_variable>
@@ -155,15 +157,16 @@ struct FakeClock {
    FakeClock to drive the rate limits; start() is what makes the channel open its client. */
 inline std::unique_ptr<aw::smlq_sfw::core::channel::IChannel> make_test_channel(
     std::shared_ptr<aw::tobus::IEventBus> bus, const aw::smlq_sfw::core::TelegramConfig& config,
-    std::shared_ptr<aw::smlq_sfw::core::ITelemetry> telemetry = std::make_shared<aw::smlq_sfw::core::ITelemetry>(),
+    std::shared_ptr<aw::smlq_sfw::core::ITelemetry> telemetry,
     qr_renderer_fn qr_renderer = [](const std::string&) -> int { return 0; },
     auth_input_fn auth_input = [](AuthCredential, std::stop_token) -> std::optional<std::string> {
         return std::nullopt;
     },
     td_client_fn td_client = []() -> std::shared_ptr<ITdClient> { return std::make_shared<FakeTdClient>(); },
-    steady_clock_fn clock = {}) {
+    steady_clock_fn clock = {}, system_clock_fn system_clock = {},
+    trace_id_fn trace_id = [n = 0]() mutable -> std::string { return fmt::format("{:016x}", ++n); }) {
     return make_channel(std::move(bus), config, std::move(telemetry), std::move(qr_renderer), std::move(auth_input),
-                        std::move(td_client), std::move(clock));
+                        std::move(td_client), std::move(clock), std::move(system_clock), std::move(trace_id));
 }
 
 } // namespace aw::smlq_sfw::channel_tg::testing

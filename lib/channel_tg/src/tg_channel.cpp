@@ -54,11 +54,15 @@ using aw::smlq_sfw::core::UserId;
 
 namespace {
 
-std::string make_trace_id() {
-    /* 16 random lowercase hex chars; see core::TraceId contract */
+/* 16 random lowercase hex chars; see core::TraceId contract. One engine for the process behind a mutex: the
+   channel's receive thread is the only caller today, but a trace-id helper is exactly what gets reused from a pool
+   thread, and std::mt19937_64 is not thread-safe. Injected as trace_id_fn, so a test can pin the ids. */
+std::string make_random_trace_id() {
+    static std::mutex mutex;
     static std::random_device rd;
     static std::mt19937_64 gen(rd());
     static std::uniform_int_distribution<> dis(0, 15);
+    std::scoped_lock lock(mutex);
     std::string out(16, '0');
     for (auto& c : out) {
         c = "0123456789abcdef"[dis(gen)];
@@ -246,7 +250,7 @@ class TgChannel : public aw::smlq_sfw::core::channel::IChannel {
 public:
     TgChannel(std::shared_ptr<aw::tobus::IEventBus> bus, aw::smlq_sfw::core::TelegramConfig config,
               std::shared_ptr<core::ITelemetry> telemetry, qr_renderer_fn qr_renderer, auth_input_fn auth_input,
-              td_client_fn td_client_factory, steady_clock_fn clock)
+              td_client_fn td_client_factory, steady_clock_fn clock, system_clock_fn system_clock, trace_id_fn trace_id)
         : bus_(std::move(bus)),
           telemetry_(std::move(telemetry)),
           config_(std::move(config)),
@@ -254,6 +258,8 @@ public:
           auth_input_(std::move(auth_input)),
           td_client_factory_(std::move(td_client_factory)),
           now_fn_(std::move(clock)),
+          system_now_fn_(std::move(system_clock)),
+          trace_id_fn_(std::move(trace_id)),
           outbound_bucket_(config_.outbound_rate, now()) {
         if (config_.husband_user_id != 0) {
             contact_user_ids_.insert(config_.husband_user_id);
@@ -428,7 +434,7 @@ private:
        the last thing created. */
     void open() {
         is_running_ = true;
-        startup_time_ = std::chrono::system_clock::now();
+        startup_time_ = system_now();
 
         tel::Info("channel_tg: starting, db={}", config_.tdlib_db_path);
 
@@ -447,8 +453,7 @@ private:
             tel::Debug("channel_tg: receive_loop started thread_id={}",
                        std::hash<std::thread::id>{}(std::this_thread::get_id()));
             while (is_running_) {
-                if (contacts_retry_at_ != std::chrono::steady_clock::time_point{} &&
-                    std::chrono::steady_clock::now() >= contacts_retry_at_) {
+                if (contacts_retry_at_ != SteadyClock::time_point{} && now() >= contacts_retry_at_) {
                     contacts_retry_at_ = {};
                     load_contacts();
                 }
@@ -548,6 +553,9 @@ private:
     }
 
     [[nodiscard]] SteadyClock::time_point now() const { return now_fn_ ? now_fn_() : SteadyClock::now(); }
+    [[nodiscard]] std::chrono::system_clock::time_point system_now() const {
+        return system_now_fn_ ? system_now_fn_() : std::chrono::system_clock::now();
+    }
 
     bool allow_outbound(const std::string& what) {
         std::scoped_lock lock(limit_mutex_);
@@ -951,7 +959,7 @@ private:
     void schedule_contacts_retry() {
         const auto delay = std::chrono::seconds(std::min<std::int64_t>(60, std::int64_t{2} << contacts_attempts_));
         if (contacts_attempts_ < 16) ++contacts_attempts_;
-        contacts_retry_at_ = std::chrono::steady_clock::now() + delay;
+        contacts_retry_at_ = now() + delay;
         tel::Warn("channel_tg: getContacts will be retried in {}s, only husband is allowed meanwhile", delay.count());
     }
 
@@ -1027,7 +1035,7 @@ private:
             return;
         }
 
-        const std::string tid = make_trace_id();
+        const std::string tid = trace_id_fn_();
         tel::Info("channel_tg: accepted msg chat={} msg={} trace={} text_len={}", msg->chat_id_, msg->id_, tid,
                   text.size());
 
@@ -1122,6 +1130,8 @@ private:
     /* Rate limiting: guarded by limit_mutex_ (inbound on receive thread, outbound on coroutine threads). */
     std::mutex limit_mutex_;
     steady_clock_fn now_fn_; /* declared before the bucket it seeds */
+    system_clock_fn system_now_fn_;
+    trace_id_fn trace_id_fn_;
     TokenBucket outbound_bucket_;
     std::unordered_map<UserId, TokenBucket> sender_buckets_;
     std::optional<SteadyClock::time_point> flood_until_;
@@ -1136,15 +1146,16 @@ std::unique_ptr<aw::smlq_sfw::core::channel::IChannel> create_channel(std::share
                                                                       const aw::smlq_sfw::core::TelegramConfig& config,
                                                                       std::shared_ptr<core::ITelemetry> telemetry) {
     return make_channel(std::move(bus), config, std::move(telemetry), render_qr_code, console_auth_input,
-                        make_td_client);
+                        make_td_client, {}, {}, make_random_trace_id);
 }
 
 std::unique_ptr<aw::smlq_sfw::core::channel::IChannel>
 make_channel(std::shared_ptr<aw::tobus::IEventBus> bus, const aw::smlq_sfw::core::TelegramConfig& config,
              std::shared_ptr<core::ITelemetry> telemetry, qr_renderer_fn qr_renderer, auth_input_fn auth_input,
-             td_client_fn td_client, steady_clock_fn clock) {
+             td_client_fn td_client, steady_clock_fn clock, system_clock_fn system_clock, trace_id_fn trace_id) {
     return std::make_unique<TgChannel>(std::move(bus), config, std::move(telemetry), std::move(qr_renderer),
-                                       std::move(auth_input), std::move(td_client), std::move(clock));
+                                       std::move(auth_input), std::move(td_client), std::move(clock),
+                                       std::move(system_clock), std::move(trace_id));
 }
 
 } // namespace aw::smlq_sfw::channel_tg

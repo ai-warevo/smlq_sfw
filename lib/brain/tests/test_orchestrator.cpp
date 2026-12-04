@@ -1,6 +1,8 @@
 #include "brain/orchestrator.hpp"
 #include "core/channel/events.hpp"
 
+#include "testing.hpp"
+
 #include <aw/tobus/event_bus.hpp>
 #include <aw/tobus/transports/in_process_bus.hpp>
 #include <aw/tpl/threading/tasks/task.hpp>
@@ -10,6 +12,8 @@
 #include <memory>
 #include <chrono>
 #include <thread>
+
+namespace btesting = aw::smlq_sfw::brain::testing;
 
 namespace {
 
@@ -93,7 +97,7 @@ TEST_CASE("brain: bus delivers SendMessageCommand", "[brain][bus]") {
     REQUIRE(out->message.reply_to_message_id.value() == 7);
 }
 
-TEST_CASE("brain: stop() cancels in-flight echo tasks", "[brain][lifecycle]") {
+TEST_CASE("brain: stop() cancels an echo that is parked in its delay", "[brain][lifecycle]") {
     aw::tobus::EventBusConfig cfg;
     auto bus = std::make_shared<aw::tobus::InProcessBus>(cfg);
     auto delivered = std::make_shared<std::atomic<int>>(0);
@@ -105,8 +109,15 @@ TEST_CASE("brain: stop() cancels in-flight echo tasks", "[brain][lifecycle]") {
             co_return;
         });
 
+    /* The real sleeper with a delay far longer than the test: only cancellation can end the echo, so a stop() that
+       returned proves the token reached the awaiter. No wall-clock wait is involved. */
     {
-        aw::smlq_sfw::brain::Orchestrator brain(bus);
+        aw::smlq_sfw::brain::Orchestrator brain(
+            bus, std::make_shared<aw::smlq_sfw::core::ITelemetry>(),
+            std::make_shared<btesting::FixedDelay>(std::chrono::seconds{600}),
+            [](std::chrono::milliseconds d, aw::tpl::threading::CancellationToken t) {
+                return aw::tpl::threading::tasks::async_sleep(d, t);
+            });
         brain.start();
 
         aw::smlq_sfw::core::channel::MessageReceivedEvent evt;
@@ -116,11 +127,11 @@ TEST_CASE("brain: stop() cancels in-flight echo tasks", "[brain][lifecycle]") {
         evt.message.text = "ping";
         bus->publish(evt);
 
+        const auto t0 = std::chrono::steady_clock::now();
         brain.stop();
-    } /* destroyed while the 1.5–3.0s sleep would still be pending */
+        REQUIRE(std::chrono::steady_clock::now() - t0 < std::chrono::seconds{2});
+    } /* destroyed while the echo would still be pending */
 
-    /* Outlast the longest echo delay: a leaked task would publish (and touch freed memory) by now. */
-    std::this_thread::sleep_for(std::chrono::milliseconds(3200));
     bus->drain().wait();
     REQUIRE(delivered->load() == 0);
 }

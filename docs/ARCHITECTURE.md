@@ -182,13 +182,15 @@ A domain class never builds a collaborator. Everything it needs to touch the out
 
 **Current seams**
 
-| Domain class | Injected | Still hardcoded — [todo/059](../todo/059-make-domain-collaborators-constructor-injected.md) |
-|---|---|---|
-| `brain::Orchestrator` | `IEventBus`, `ITelemetry` | `steady_clock::now()` for processing time; `async_sleep` + `static std::mt19937` for the echo delay; default-constructed `ITelemetry` |
-| `channel_tg::TgChannel` (via `make_channel`) | `IEventBus`, `ITelemetry`, `td_client_fn` (`ITdClient` factory), `qr_renderer_fn`, `auth_input_fn`, `steady_clock_fn` | `system_clock::now()` for uptime, `steady_clock::now()` for the contacts back-off (bypasses the injected clock), `static` RNG in `make_trace_id()`, `create_directories` in `open()`, default-constructed `ITelemetry` |
-| `telemetry::Telemetry` | none — it *is* the `ITelemetry` implementation; `create(bind)` is its factory | — (prometheus types are private to `metrics.cpp`; `HealthState` reading the real clock is correct for an uptime gauge) |
-| `telemetry::Logger` | none — process-wide sinks by design (`Logger::Init` / `Shutdown`) | — |
-| `core::parse_config` / `load_config_file` | pure functions over a string / a path | — (`load_config_file` opens the file itself; it is called from `app` only) |
+| Domain class | Injected |
+|---|---|
+| `brain::Orchestrator` | `IEventBus`, `ITelemetry`, `EchoDelayPolicy` (`NaturalEchoDelay` in production), `sleep_fn` (`async_sleep` in production), `steady_clock_fn` |
+| `channel_tg::TgChannel` (via `make_channel`) | `IEventBus`, `ITelemetry`, `td_client_fn` (`ITdClient` factory), `qr_renderer_fn`, `auth_input_fn`, `steady_clock_fn` (rate limits, contacts back-off), `system_clock_fn` (backlog cutoff), `trace_id_fn` |
+| `telemetry::Telemetry` | none — it *is* the `ITelemetry` implementation; `create(bind)` is its factory (prometheus types are private to `metrics.cpp`; `HealthState` reading the real clock is correct for an uptime gauge) |
+| `telemetry::Logger` | none — process-wide sinks by design (`Logger::Init` / `Shutdown`) |
+| `core::parse_config` / `load_config_file` | pure functions over a string / a path (`load_config_file` opens the file itself; it is called from `app` only) |
+
+The one remaining direct environment access in a domain is `std::filesystem::create_directories(tdlib_db_path)` in `TgChannel::open()`: TDLib refuses to start without the directory, the path comes from config, and the channel tests run it against a temp directory — a `mkdir_fn` seam would be one more parameter to test a one-line call. Add it only if a test ever needs to make the call fail.
 
 `net`, `storage` and `llm` are stubs ([todo/046](../todo/046-stub-libs-and-commented-out-api.md)); when they gain code, their clients take `HttpClient` / `IMemoryStore` / `ILLMClient` through the constructor like the table above.
 

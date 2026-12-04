@@ -135,7 +135,7 @@ std::ostringstream     // ❌
 
 ### Metrics and health
 
-Domains report through `core::ITelemetry` (injected `shared_ptr`, default no-op), never through prometheus types. Label values are enums (`ReceiveStatus`, `SendStatus`); never label by chat/user id or free text. `telemetry::Telemetry` serves `/metrics` and `/health` on `metrics_bind`; the container health check greps `tg_health_authorized 1`. A new metric: add a method to `ITelemetry`, implement it in `telemetry/src/metrics.cpp`, document it in README and ARCHITECTURE.
+Domains report through `core::ITelemetry` (injected `shared_ptr`; a plain `core::ITelemetry` is the no-op `app` passes when telemetry is disabled), never through prometheus types. Label values are enums (`ReceiveStatus`, `SendStatus`); never label by chat/user id or free text. `telemetry::Telemetry` serves `/metrics` and `/health` on `metrics_bind`; the container health check greps `tg_health_authorized 1`. A new metric: add a method to `ITelemetry`, implement it in `telemetry/src/metrics.cpp`, document it in README and ARCHITECTURE.
 
 ### Logger lifecycle
 
@@ -206,5 +206,5 @@ Available to any domain: `ctre::ctre` (compile-time regex, `#include <ctre.hpp>`
 ## Testing
 
 - **Always test locally** before claiming it works: `make gate PRESET=clang-22-libcxx-debug` must end with `GATE PASSED`. CI is a gate, not a debugger.
-- **No test hooks in production classes:** `TgChannel` is file-local and has no test interface. Tests build it with `make_channel` ([src/tg_channel_factory.hpp](lib/channel_tg/src/tg_channel_factory.hpp)), where every environment dependency (QR renderer, console input, TDLib client, steady clock) is a constructor injection, and drive the real `start()`, receive loop and `stop()` through `testing::FakeTdClient` in `tests/testing.hpp`: queue an update, then `FakeTdClient::wait_idle()` and `bus->drain()` before asserting on sent requests, bus events or the recording telemetry. Test support lives under a domain's `tests/`, never under `include/`. Never add a setter, flag or second interface to a production class to make a test easier — add an injection or assert through a surface that already exists.
+- **No test hooks in production classes:** `TgChannel` is file-local and has no test interface. Tests build it with `make_channel` ([src/tg_channel_factory.hpp](lib/channel_tg/src/tg_channel_factory.hpp)), where every environment dependency (QR renderer, console input, TDLib client, steady and wall clock, trace-id source) is a constructor injection, and drive the real `start()`, receive loop and `stop()` through `testing::FakeTdClient` in `tests/testing.hpp`: queue an update, then `FakeTdClient::wait_idle()` and `bus->drain()` before asserting on sent requests, bus events or the recording telemetry. Test support lives under a domain's `tests/`, never under `include/`. Never add a setter, flag or second interface to a production class to make a test easier — add an injection or assert through a surface that already exists.
 - **Keep this file up-to-date:** When introducing new rules, patterns, or libraries, update AGENTS.md in the same commit.

@@ -11,18 +11,25 @@
 
 #include <chrono>
 #include <fmt/core.h>
-#include <random>
 
 namespace tel = aw::smlq_sfw::telemetry;
 
 namespace aw::smlq_sfw::brain {
 
-Orchestrator::Orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus, std::shared_ptr<core::ITelemetry> telemetry)
+Orchestrator::Orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus, std::shared_ptr<core::ITelemetry> telemetry,
+                           std::shared_ptr<EchoDelayPolicy> delay_policy, sleep_fn sleep, steady_clock_fn clock)
     : bus_(std::move(bus)),
-      telemetry_(std::move(telemetry)) {}
+      telemetry_(std::move(telemetry)),
+      delay_policy_(std::move(delay_policy)),
+      sleep_(std::move(sleep)),
+      clock_(std::move(clock)) {}
 
 Orchestrator::~Orchestrator() {
     stop();
+}
+
+[[nodiscard]] std::chrono::steady_clock::time_point Orchestrator::now() const {
+    return clock_ ? clock_() : std::chrono::steady_clock::now();
 }
 
 void Orchestrator::start() {
@@ -70,7 +77,7 @@ aw::tpl::threading::tasks::Task<void> Orchestrator::echo_task(core::channel::Mes
     const auto chat_id = evt.message.chat_id;
     const auto message_id = evt.message.message_id;
 
-    const auto started = std::chrono::steady_clock::now();
+    const auto started = now();
     if (token.is_cancellation_requested()) co_return;
     tel::Trace("brain: echo_task start trace={} chat={}", trace, chat_id);
 
@@ -81,14 +88,11 @@ aw::tpl::threading::tasks::Task<void> Orchestrator::echo_task(core::channel::Mes
     bus_->publish(typing);
     tel::Debug("brain: published SendTypingCommand trace={}", trace);
 
-    /* Random natural-feeling delay 1.5–3.0s without blocking the receive loop */
-    static std::mt19937 gen{std::random_device{}()}; // NOLINT(cert-msc32-c,cert-msc51-cpp)
-    static std::uniform_int_distribution<int> dist{1500, 3000};
-    const auto delay_ms = dist(gen);
-
+    /* Random natural-feeling delay without blocking the receive loop; the policy owns range and randomness */
+    const auto delay_ms = delay_policy_->pick();
     tel::Trace("brain: delay {}ms trace={}", delay_ms, trace);
     try {
-        co_await aw::tpl::threading::tasks::async_sleep(std::chrono::milliseconds(delay_ms), token);
+        co_await sleep_(delay_ms, token);
     } catch (const aw::tpl::OperationCanceledException&) {
         tel::Debug("brain: echo_task cancelled trace={}", trace);
         co_return;
@@ -104,7 +108,7 @@ aw::tpl::threading::tasks::Task<void> Orchestrator::echo_task(core::channel::Mes
     cmd.message.reply_to_message_id = message_id;
 
     bus_->publish(cmd);
-    telemetry_->observe_processing(std::chrono::steady_clock::now() - started);
+    telemetry_->observe_processing(now() - started);
     tel::Info("brain: echo sent trace={} chat={} reply_len={}", trace, chat_id, cmd.message.text.size());
 
     co_return;

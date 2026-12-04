@@ -30,15 +30,22 @@ enum class AuthCredential : std::uint8_t { code, password };
  *  joins the thread that is blocked in this call. The value is never logged by the caller. */
 using auth_input_fn = std::function<std::optional<std::string>(AuthCredential, std::stop_token)>;
 
-/* Steady clock used for every rate-limit decision; an empty function means the real steady clock. */
+/* Clocks. The steady one drives every rate-limit decision and the contacts back-off; the wall clock stamps the
+   backlog cutoff that message dates are compared against. An empty function means the real clock. */
 using steady_clock_fn = std::function<std::chrono::steady_clock::time_point()>;
+using system_clock_fn = std::function<std::chrono::system_clock::time_point()>;
 
-/** Builds the channel with every environment dependency injected. create_channel() passes the production set;
- *  tests pass fakes. Nothing here reaches the console, the network or TDLib until start() is called. */
+/* Source of the 16-hex-char trace id stamped on every accepted message; create_channel() passes the random one. */
+using trace_id_fn = std::function<std::string()>;
+
+/** Builds the channel with every environment dependency injected and no defaults that decide one: create_channel()
+ *  passes the production set, tests pass fakes. Nothing here reaches the console, the network or TDLib until
+ *  start() is called. */
 std::unique_ptr<aw::smlq_sfw::core::channel::IChannel>
 make_channel(std::shared_ptr<aw::tobus::IEventBus> bus, const aw::smlq_sfw::core::TelegramConfig& config,
              std::shared_ptr<aw::smlq_sfw::core::ITelemetry> telemetry, qr_renderer_fn qr_renderer,
-             auth_input_fn auth_input, td_client_fn td_client, steady_clock_fn clock = {});
+             auth_input_fn auth_input, td_client_fn td_client, steady_clock_fn clock = {},
+             system_clock_fn system_clock = {}, trace_id_fn trace_id = {});
 
 } // namespace aw::smlq_sfw::channel_tg
 
