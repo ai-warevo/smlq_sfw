@@ -18,6 +18,8 @@ target_link_libraries(${PROJECT_NAME}_app
         fmt::fmt
         aw::aw_tpl
         aw::aw_tobus
+    PRIVATE
+        smlq_sfw::platform
 )
 
 add_executable(${PROJECT_NAME} main.cpp)

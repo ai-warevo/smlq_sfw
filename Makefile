@@ -40,6 +40,10 @@ CPP_EXTS         := cpp cxx c hpp hxx h
 CPP_FIND_ARGS    := $(patsubst %,-o -name '*.%',$(CPP_EXTS))
 CPP_FILES        = $(shell find $(CPP_DIRS) -type f \( -false $(CPP_FIND_ARGS) \) 2>/dev/null)
 CPP_SOURCE_FILES = $(shell find $(CPP_DIRS) -type f \( -name '*.cpp' -o -name '*.cxx' -o -name '*.c' \) 2>/dev/null)
+# The other OS's halves of lib/platform are in no CMake target on this host, so clang-tidy cannot see them.
+OTHER_OS_SRC     := $(if $(filter Windows_NT,$(OS)),posix,win32)
+LINT_SOURCE_FILES = $(shell find $(CPP_DIRS) -type f \( -name '*.cpp' -o -name '*.cxx' -o -name '*.c' \) \
+                        -not -path '*/src/$(OTHER_OS_SRC)/*' -not -name '$(OTHER_OS_SRC)_test.cpp' 2>/dev/null)
 
 .PHONY: help deps ext-deps format lint configure build test asan tsan coverage clean install update-deps create-deps ctest-only quick gate run
 
@@ -51,7 +55,7 @@ help:
 	@echo "  make deps      Install cached Conan dependencies for PRESET"
 	@echo "  make ext-deps  Build local external Conan recipes for PRESET"
 	@echo "  make format    Format all C/C++ files with clang-format"
-	@echo "  make quick     Build and run one domain's tests: DOMAIN=<core|telemetry|net|channel_tg|storage|llm|brain|app>"
+	@echo "  make quick     Build and run one domain's tests: DOMAIN=<core|platform|telemetry|net|channel_tg|storage|llm|brain|app>"
 	@echo "  make gate      Commit gate: format, test, lint ($(PRESET) + $(LINT_PRESET))"
 	@echo "  make lint      clang-format check, then clang-tidy through the lint tree ($(LINT_PRESET))"
 	@echo "  make build     Configure, build, and install into dist/<preset>"
@@ -113,7 +117,7 @@ lint:
 	if [ -n "$(CPP_FILES)" ]; then $(CLANG_FORMAT) --dry-run --Werror $(CPP_FILES); fi; \
 	"$(MAKE)" configure PRESET=$(LINT_PRESET); \
 	db=build/$(LINT_PRESET)/compile_commands.json; \
-	for f in $(CPP_SOURCE_FILES); do \
+	for f in $(LINT_SOURCE_FILES); do \
 		grep -qF "$(CURDIR)/$$f\"" $$db || { echo "ERROR: $$f is in no CMake target, clang-tidy cannot see it"; exit 1; }; \
 	done; \
 	cmake --build --preset $(LINT_PRESET) --parallel --target $(LINT_TARGETS) -- -k 0; \
@@ -145,7 +149,7 @@ QUICK_TARGET = $(if $(filter app,$(DOMAIN)),smlq_sfw_app_tests,$(DOMAIN)_tests)
 
 # Inner loop: one domain's test binary. Never a substitute for `make gate`.
 quick: $(CONFIGURE_STAMP)
-	@test -n "$(DOMAIN)" || { echo "usage: make quick DOMAIN=<core|telemetry|net|channel_tg|storage|llm|brain|app> [CTEST_ARGS='-R <regex>']"; exit 2; }
+	@test -n "$(DOMAIN)" || { echo "usage: make quick DOMAIN=<core|platform|telemetry|net|channel_tg|storage|llm|brain|app> [CTEST_ARGS='-R <regex>']"; exit 2; }
 	cmake --build --preset $(PRESET) --config $(BUILD_TYPE) --parallel --target $(QUICK_TARGET)
 	ctest --preset $(PRESET) -C $(BUILD_TYPE) --output-on-failure --no-tests=error $(CTEST_JOBS) -L '^$(DOMAIN)$$' $(CTEST_ARGS)
 

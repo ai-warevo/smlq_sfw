@@ -40,6 +40,20 @@ smlq_sfw/
 │   └── tests/
 │       └── core_test.cpp         # Smoke test for types and config
 │
+├── lib/platform/                 # smlq_sfw::platform — OS primitives, one trio per feature
+│   ├── include/platform/
+│   │   ├── signal.hpp            # ScopedSignalHandlers (SIGINT/SIGTERM), reset_signal_handlers_to_default
+│   │   ├── console_utf8.hpp      # enable_utf8_console
+│   │   ├── process.hpp           # run_command (argument vector, PATH lookup, never a shell)
+│   │   ├── console_line.hpp      # read_console_line (stop-aware line from stdin)
+│   │   └── terminal_echo.hpp     # ScopedEchoOff
+│   ├── src/
+│   │   ├── posix/<name>.cpp      # the half this host compiles
+│   │   └── win32/<name>.cpp      # the other half; a fail-closed stub where CI cannot verify it (todo 055)
+│   └── tests/
+│       ├── platform_test.cpp     # On every host
+│       └── posix_test.cpp        # Only where the POSIX half is compiled
+│
 ├── lib/telemetry/                # smlq_sfw::telemetry — logging, metrics, tracing
 │   ├── include/telemetry/
 │   │   └── logger.hpp            # Logger (spdlog) + Trace/Debug/Info/Warn/Error/Critical
@@ -99,24 +113,26 @@ The table mirrors the `DEPS` / `PRIVATE_DEPS` lists of every [CMakeLists.txt](..
 | Target | Public `DEPS` | `PRIVATE_DEPS` |
 |---|---|---|
 | `core` | `aw::aw_tpl`, `nlohmann_json`, `fmt`, `ctre` | — |
-| `telemetry` | `core`, `spdlog`, `fmt`, `prometheus-cpp::pull` | — |
+| `platform` | — | — |
+| `telemetry` | `core`, `spdlog`, `fmt`, `prometheus-cpp::pull` | `platform` |
 | `net` | `core` | — |
 | `storage` | `core` | — |
 | `llm` | `core` | `net` |
-| `channel_tg` | `core`, `aw::aw_tpl`, `aw::aw_tobus`, `fmt`, `ctre` | `telemetry`, `Td::TdStatic` |
+| `channel_tg` | `core`, `aw::aw_tpl`, `aw::aw_tobus`, `fmt`, `ctre` | `telemetry`, `platform`, `Td::TdStatic` |
 | `brain` | `core`, `aw::aw_tobus`, `aw::aw_tpl`, `fmt` | `telemetry` |
-| `app` | `core`, `telemetry`, `channel_tg`, `brain`, `fmt`, `aw::aw_tpl`, `aw::aw_tobus` | — |
+| `app` | `core`, `telemetry`, `channel_tg`, `brain`, `fmt`, `aw::aw_tpl`, `aw::aw_tobus` | `platform` |
 
 Domain-to-domain edges only (infrastructure omitted):
 
 ```
-app ─────────> channel_tg, brain, telemetry, core     composition root: may link every domain
-channel_tg ──> core, telemetry                        telemetry for telemetry/logger.hpp only
-brain ───────> core, telemetry                        telemetry for telemetry/logger.hpp only
+app ─────────> channel_tg, brain, telemetry, core, platform   composition root: may link every domain
+channel_tg ──> core, telemetry, platform                     telemetry for telemetry/logger.hpp only
+brain ───────> core, telemetry                               telemetry for telemetry/logger.hpp only
 llm ─────────> core, net
 net ─────────> core
 storage ─────> core
-telemetry ───> core                                   implements core::ITelemetry
+telemetry ───> core, platform                                implements core::ITelemetry
+platform ────> nothing                                       links no domain and no library
 core ─────────> no domain, no aw::tobus
 ```
 
@@ -147,6 +163,7 @@ Every domain is a static library that talks to the others through two seams only
 **Allowed edges of a domain in `lib/`:**
 
 - `smlq_sfw::core` — contracts (`IChannel`, `ITelemetry`, events, types, config, errors).
+- `smlq_sfw::platform` — OS primitives: signals, console, process start-up. It links no domain and never logs, so it can never close a cycle; `telemetry` itself depends on it.
 - `aw::aw_tobus` — as `std::shared_ptr<aw::tobus::IEventBus>`; a domain never names `InProcessBus`. Only `app/src/app.cpp` constructs the transport, so swapping in a network transport later is a one-file change.
 - `telemetry/logger.hpp` — the logging functions are a sanctioned direct include in every domain. Diagnostics never travel on the bus.
 - Infrastructure: `aw::aw_tpl`, `fmt`, `ctre`, and per-domain libraries such as `Td::TdStatic` in `channel_tg`.
@@ -256,6 +273,15 @@ one, so no domain other than `channel_tg` can include TDLib. `app/tests/tdlib_le
 proof: the CTest case `tdlib_headers_are_private_to_channel_tg` builds it against the `app` and `brain` interfaces
 and fails the moment TDLib's include path leaks. Domain unit tests may include their own `src/` and `tests/`
 headers; that is where test support such as `FakeTdClient` lives, never in `include/`.
+
+OS primitives are the one thing a domain never implements inline. Each lives in `lib/platform` as a trio —
+`include/platform/<name>.hpp`, `src/posix/<name>.cpp`, `src/win32/<name>.cpp` — listed by its `<name>` in
+`PLATFORM_SOURCES`, and CMake compiles exactly one twin for the host (`src/win32/` under `WIN32`, `src/posix/`
+otherwise) and fails the configure when the twin it picked is missing. No `.cpp` outside `src/posix/` and
+`src/win32/` contains a platform `#if`; `app.cpp` installs signal handlers through `ScopedSignalHandlers` and
+`tg_channel.cpp` starts `qrencode` through `run_command` like any other call. The Win32 halves are fail-closed
+stubs wherever CI cannot verify them ([todo/055](../todo/055-posix-only-tests.md)), and the Makefile's lint step
+skips the half the host does not compile, since clang-tidy cannot see a source that is in no target.
 
 ---
 

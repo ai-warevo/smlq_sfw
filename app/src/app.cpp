@@ -6,6 +6,7 @@
 #include "brain/orchestrator.hpp"
 #include "channel_tg/tg_channel.hpp"
 #include "core/channel/events.hpp"
+#include "platform/signal.hpp"
 #include "telemetry/logger.hpp"
 #include "telemetry/metrics.hpp"
 
@@ -16,15 +17,10 @@
 
 #include <atomic>
 #include <chrono>
-#include <csignal>
 #include <exception>
 #include <span>
 #include <string>
 #include <thread>
-
-#ifndef _WIN32
-#include <signal.h> // NOLINT(hicpp-deprecated-headers,modernize-deprecated-headers)
-#endif
 
 namespace tel = aw::smlq_sfw::telemetry;
 
@@ -41,42 +37,6 @@ static_assert(std::atomic<int>::is_always_lock_free, "on_signal may only use loc
 void on_signal(int sig) noexcept {
     g_signal_number.store(sig, std::memory_order_relaxed);
 }
-
-#ifdef _WIN32
-void install_signal_handlers() {
-    std::signal(SIGINT, on_signal);  // NOLINT(cert-err33-c)
-    std::signal(SIGTERM, on_signal); // NOLINT(cert-err33-c)
-}
-#else
-struct sigaction_state {
-    struct sigaction old_int{};
-    struct sigaction old_term{};
-};
-
-sigaction_state install_signal_handlers() {
-    struct sigaction action{};
-    action.sa_handler = on_signal;
-    sigemptyset(&action.sa_mask);
-    action.sa_flags = SA_RESETHAND;
-    sigaction_state old;
-    sigaction(SIGINT, &action, &old.old_int);
-    sigaction(SIGTERM, &action, &old.old_term);
-    return old;
-}
-
-void restore_default_signal_handlers() noexcept {
-    struct sigaction action{};
-    action.sa_handler = SIG_DFL;
-    sigemptyset(&action.sa_mask);
-    sigaction(SIGINT, &action, nullptr);
-    sigaction(SIGTERM, &action, nullptr);
-}
-
-void restore_signal_handlers(const sigaction_state& old) noexcept {
-    sigaction(SIGINT, &old.old_int, nullptr);
-    sigaction(SIGTERM, &old.old_term, nullptr);
-}
-#endif
 
 std::string describe(const std::exception_ptr& ep) {
     try {
@@ -98,15 +58,6 @@ public:
 
     [[nodiscard]] int signal_number() const noexcept override {
         return g_signal_number.load(std::memory_order_relaxed);
-    }
-
-    void reset_to_defaults() const noexcept {
-#ifdef _WIN32
-        std::signal(SIGINT, SIG_DFL);  // NOLINT(cert-err33-c)
-        std::signal(SIGTERM, SIG_DFL); // NOLINT(cert-err33-c)
-#else
-        restore_default_signal_handlers();
-#endif
     }
 
 private:
@@ -190,12 +141,11 @@ int run_configured(const core::Config& config, ChannelFactory channel_factory, S
         std::this_thread::sleep_for(std::chrono::milliseconds(100));
     }
 
-    if (auto* signal_source = dynamic_cast<SignalStopSource*>(&stop_source); signal_source != nullptr) {
-        const auto sig = signal_source->signal_number();
-        if (sig != 0) {
-            signal_source->reset_to_defaults();
-            tel::Info("app: signal {} received, initiating shutdown", sig);
-        }
+    /* A signal ends the loop: put the default disposition back first, so a second Ctrl+C during the shutdown
+     * below terminates the process instead of waiting for a handler that has already done its job. */
+    if (stop_source.signal_number() != 0) {
+        platform::reset_signal_handlers_to_default();
+        tel::Info("app: signal {} received, initiating shutdown", stop_source.signal_number());
     }
     tel::Info("app: shutdown initiated");
     brain->stop();
@@ -207,11 +157,8 @@ int run_configured(const core::Config& config, ChannelFactory channel_factory, S
 
 int run_with_signals(const core::Config& config, ChannelFactory channel_factory) {
     g_signal_number.store(0, std::memory_order_relaxed);
-#ifndef _WIN32
-    const auto old_handlers = install_signal_handlers();
-#else
-    install_signal_handlers();
-#endif
+    /* The guard restores the previous handlers on every exit path, including the exceptions caught below. */
+    const platform::ScopedSignalHandlers signal_handlers{on_signal};
     int code = kExitFatal;
     try {
         SignalStopSource stop_source;
@@ -221,12 +168,6 @@ int run_with_signals(const core::Config& config, ChannelFactory channel_factory)
     } catch (...) {
         tel::Critical("app: fatal error: non-std exception");
     }
-#ifndef _WIN32
-    restore_signal_handlers(old_handlers);
-#else
-    std::signal(SIGINT, SIG_DFL);  // NOLINT(cert-err33-c)
-    std::signal(SIGTERM, SIG_DFL); // NOLINT(cert-err33-c)
-#endif
     return code;
 }
 

@@ -1,14 +1,12 @@
 #include "telemetry/logger.hpp"
 
+#include "platform/console_utf8.hpp"
+
 #include <spdlog/sinks/basic_file_sink.h>
 #include <spdlog/sinks/stdout_color_sinks.h>
 #include <spdlog/spdlog.h>
 
 #include <vector>
-
-#ifdef _WIN32
-#include <windows.h>
-#endif
 
 namespace aw::smlq_sfw::telemetry {
 
@@ -33,10 +31,7 @@ spdlog::level::level_enum ToSpdlog(LogLevel level) noexcept {
 } // namespace
 
 void Logger::Init(std::string_view appName) {
-#ifdef _WIN32
-    SetConsoleOutputCP(CP_UTF8);
-    SetConsoleCP(CP_UTF8);
-#endif
+    platform::enable_utf8_console();
 
     auto consoleSink = std::make_shared<spdlog::sinks::stdout_color_sink_mt>();
     auto fileSink = std::make_shared<spdlog::sinks::basic_file_sink_mt>("smlq_sfw.log", true);

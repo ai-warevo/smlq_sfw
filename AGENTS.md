@@ -5,8 +5,9 @@ smlq_sfw is a modular C++23 Telegram bot. Read [docs/ARCHITECTURE.md](docs/ARCHI
 ## Repository layout
 
 ```
-app/            executable, signal handling, composition root
+app/            executable, composition root
 lib/core/       contracts: interfaces, types, error codes, config
+lib/platform/   OS primitives: one trio per feature, include/platform/<name>.hpp + src/{posix,win32}/<name>.cpp
 lib/telemetry/  logging (spdlog), metrics + health (prometheus-cpp), tracing
 lib/net/        HTTP client (libcurl)
 lib/channel_tg/ TDLib ↔ IChannel adapter
@@ -149,9 +150,13 @@ telemetry::Logger::Shutdown();  // flush all sinks before exit
 
 ### No direct cross-domain calls
 
-Events cross module boundaries through `aw::tobus::IEventBus` only; a domain takes it as `std::shared_ptr`, never names `InProcessBus` (only `app/src/app.cpp` constructs the transport), and a domain's `DEPS` may contain `smlq_sfw::core`, `aw::aw_tobus`, `telemetry/logger.hpp`'s library and infrastructure — nothing else `smlq_sfw::*`. `core` links no domain and no bus. The graph and the rules are in [docs/ARCHITECTURE.md § Domain Boundaries](docs/ARCHITECTURE.md#domain-boundaries).
+Events cross module boundaries through `aw::tobus::IEventBus` only; a domain takes it as `std::shared_ptr`, never names `InProcessBus` (only `app/src/app.cpp` constructs the transport), and a domain's `DEPS` may contain `smlq_sfw::core`, `smlq_sfw::platform`, `aw::aw_tobus`, `telemetry/logger.hpp`'s library and infrastructure — nothing else `smlq_sfw::*`. `core` links no domain and no bus. The graph and the rules are in [docs/ARCHITECTURE.md § Domain Boundaries](docs/ARCHITECTURE.md#domain-boundaries).
 
 Channels publish `core::channel::MessageReceivedEvent`; Brain publishes `core::channel::SendMessageCommand`. Brain has no direct dependency on `channel_tg` and no TDLib include. A new interaction is a struct in `core/<area>/events.hpp` plus `publish<T>` / `subscribe<T>` with the `Subscription` cancelled in the consumer's `stop()`, never a method on another domain's interface. Queries that need a result and metric observations stay on injected `core` interfaces (`ILlmClient`, `IMemoryStore`, `ITelemetry`).
+
+### OS-specific code
+
+Every line of code that needs a POSIX or Win32 header lives in `lib/platform`, never behind an `#ifdef _WIN32` anywhere else. One OS primitive per trio: `include/platform/<name>.hpp` declares it in `aw::smlq_sfw::platform`, `src/posix/<name>.cpp` and `src/win32/<name>.cpp` each implement it whole, and `PLATFORM_SOURCES` in `lib/platform/CMakeLists.txt` names the feature; CMake compiles exactly one twin per host and fails the configure when the other is missing. Common code calls the declared function and stays free of preprocessor branches. `platform` links nothing (`DEPS` empty) and never logs — `telemetry` itself depends on it — so a primitive returns what happened and its caller logs it. A Windows half that cannot be verified today (CI builds no Windows, todo 055) is a fail-closed stub with a `ponytail:` note, never an untested implementation.
 
 ### Constructor injection and the composition root
 
@@ -192,7 +197,7 @@ All settings, secrets included, live in `config.json` (parsed by `core::parse_co
 
 Third-party libraries are Conan requirements in `conan/conanfile.py`. To add one: add `self.requires(...)`; add its line to `conan/conan.lock` — take only that line from a scratch `conan lock create conan/conanfile.py --lockfile-out=/tmp/x.lock`, because the committed lock pins ConanCenter recipes only and leaves `aw_*`/`tdlib` unpinned on purpose; `find_package` it in the root `CMakeLists.txt`; add the target to the `DEPS` of every domain that uses it. `DEPS` are public (their headers reach every consumer of the domain); `PRIVATE_DEPS` are implementation-only — the include path stops at the domain's own `src/` and `tests/`. Use them whenever a library is an implementation detail, as `Td::TdStatic` is for `channel_tg`.
 
-Never start an external program through a shell (`std::system`, `popen`): build an argument vector and use `posix_spawnp`, and inject the launcher so tests use a fake and spawn nothing.
+Never start an external program through a shell (`std::system`, `popen`): build an argument vector and pass it to `platform::run_command`, and inject the launcher so tests use a fake and spawn nothing.
 
 Available to any domain: `ctre::ctre` (compile-time regex, `#include <ctre.hpp>`). A malformed regex fails the build; note that ctre, unlike PCRE, rejects a bare `-` before `]` — write `\-`.
 

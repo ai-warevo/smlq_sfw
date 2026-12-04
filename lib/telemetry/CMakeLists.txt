@@ -10,4 +10,6 @@ aw_smlq_sfw__add_domain(telemetry
         spdlog::spdlog
         fmt::fmt
         prometheus-cpp::pull
+    PRIVATE_DEPS
+        smlq_sfw::platform
 )

@@ -1,12 +1,29 @@
 include_guard(GLOBAL)
 
 # Register a domain static library and its Catch2 unit tests
-#   DEPS          public dependencies: their headers are part of this domain's interface
-#   PRIVATE_DEPS  implementation-only: linked, but their include paths stop at this domain
+#   DEPS             public dependencies: their headers are part of this domain's interface
+#   PRIVATE_DEPS     implementation-only: linked, but their include paths stop at this domain
+#   PLATFORM_SOURCES OS primitives, one per trio: for each <name> exactly one of src/win32/<name>.cpp or
+#                    src/posix/<name>.cpp is compiled, chosen by the host platform. The other twin is never
+#                    built here, which is why a missing twin must fail the configure rather than the build.
 function(aw_smlq_sfw__add_domain DOMAIN_NAME)
-    cmake_parse_arguments(ARG "" "" "SOURCES;TEST_SOURCES;DEPS;PRIVATE_DEPS" ${ARGN})
+    cmake_parse_arguments(ARG "" "" "SOURCES;TEST_SOURCES;DEPS;PRIVATE_DEPS;PLATFORM_SOURCES" ${ARGN})
 
-    add_library(${DOMAIN_NAME} STATIC ${ARG_SOURCES})
+    set(domain_sources ${ARG_SOURCES})
+    if(WIN32)
+        set(platform_dir win32)
+    else()
+        set(platform_dir posix)
+    endif()
+    foreach(name IN LISTS ARG_PLATFORM_SOURCES)
+        set(twin "${CMAKE_CURRENT_SOURCE_DIR}/src/${platform_dir}/${name}.cpp")
+        if(NOT EXISTS "${twin}")
+            message(FATAL_ERROR "smlq_sfw: ${DOMAIN_NAME} lists '${name}' in PLATFORM_SOURCES, but ${twin} is missing")
+        endif()
+        list(APPEND domain_sources "${twin}")
+    endforeach()
+
+    add_library(${DOMAIN_NAME} STATIC ${domain_sources})
     add_library(${PROJECT_NAME}::${DOMAIN_NAME} ALIAS ${DOMAIN_NAME})
 
     target_include_directories(${DOMAIN_NAME}

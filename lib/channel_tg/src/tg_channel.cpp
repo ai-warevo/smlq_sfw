@@ -4,6 +4,9 @@
 
 #include "core/channel/events.hpp"
 #include "core/error.hpp"
+#include "platform/console_line.hpp"
+#include "platform/process.hpp"
+#include "platform/terminal_echo.hpp"
 #include "telemetry/logger.hpp"
 
 #include <aw/tpl/threading/tasks/task.hpp>
@@ -32,15 +35,6 @@
 #include <thread>
 #include <unordered_map>
 #include <unordered_set>
-#include <vector>
-
-#ifndef _WIN32
-#include <poll.h>
-#include <spawn.h>
-#include <sys/wait.h>
-#include <termios.h>
-#include <unistd.h>
-#endif
 
 namespace td_api = td::td_api;
 namespace tel = aw::smlq_sfw::telemetry;
@@ -53,6 +47,8 @@ using aw::smlq_sfw::core::TraceId;
 using aw::smlq_sfw::core::UserId;
 
 namespace {
+
+namespace platform = aw::smlq_sfw::platform;
 
 /* 16 random lowercase hex chars; see core::TraceId contract. One engine for the process behind a mutex: the
    channel's receive thread is the only caller today, but a trace-id helper is exactly what gets reused from a pool
@@ -136,24 +132,7 @@ bool is_valid_tg_login_link(std::string_view link) {
    meant for the operator sitting at it. Returns the exit code (negative when qrencode could not run or was
    signalled), after printing the plain link as the operator's fallback in every failure case. */
 int render_qr_code(const std::string& link) {
-    int rc = -1;
-#ifndef _WIN32
-    /* posix_spawnp resolves qrencode through PATH exactly as the shell did. */
-    std::vector<std::string> args{"qrencode", "-t", "ANSIUTF8", link};
-    std::vector<char*> argv;
-    argv.reserve(args.size() + 1);
-    for (auto& arg : args)
-        argv.push_back(arg.data());
-    argv.push_back(nullptr);
-    pid_t pid = 0;
-    if (posix_spawnp(&pid, argv.front(), nullptr, nullptr, argv.data(), environ) == 0) {
-        int status = 0;
-        if (waitpid(pid, &status, 0) == pid && WIFEXITED(status)) rc = WEXITSTATUS(status);
-    }
-#else
-    /* ponytail: Windows is not built by CI (todo 055), so there is no unverified CreateProcess call here;
-       add one once that platform is a tested target. The plain link below keeps QR login usable. */
-#endif
+    const int rc = platform::run_command({"qrencode", "-t", "ANSIUTF8", link});
     if (rc != 0) {
         std::cerr << "\n[AUTH] Scan this QR in Telegram: Settings → Devices → Link Desktop Device\n"
                   << "[AUTH] Or open: " << link << "\n\n";
@@ -170,74 +149,18 @@ void secure_clear(std::string& secret) noexcept {
     secret.clear();
 }
 
-#ifndef _WIN32
-
-/* One line from fd 0 without std::cin. poll() bounds how long stop() waits for an interrupted prompt, and canonical
-   mode reports readability only for a complete line, so a half-typed password never blocks shutdown. */
-std::optional<std::string> read_console_line(std::stop_token stop) {
-    std::string line;
-    for (;;) {
-        if (stop.stop_requested()) return std::nullopt;
-        struct pollfd pfd{};
-        pfd.fd = STDIN_FILENO;
-        pfd.events = POLLIN;
-        const int rc = poll(&pfd, 1, 100);
-        if (rc < 0) {
-            if (errno == EINTR) continue;
-            return std::nullopt;
-        }
-        if (rc == 0) continue;
-        char c = '\0';
-        if (::read(STDIN_FILENO, &c, 1) <= 0) return std::nullopt; /* EOF or bad fd: nobody is at the console */
-        if (c == '\n') break;
-        line.push_back(c);
-    }
-    if (!line.empty() && line.back() == '\r') line.pop_back(); /* piped CRLF input */
-    return line;
-}
-
-/* Disables terminal echo for the guard's lifetime; a no-op when stdin is not a TTY. */
-class no_echo_guard {
-public:
-    explicit no_echo_guard(bool disable) {
-        if (disable && isatty(STDIN_FILENO) != 0 && tcgetattr(STDIN_FILENO, &saved_) == 0) {
-            auto quiet = saved_;
-            quiet.c_lflag &= static_cast<tcflag_t>(~ECHO);
-            applied_ = tcsetattr(STDIN_FILENO, TCSAFLUSH, &quiet) == 0;
-        }
-    }
-    ~no_echo_guard() {
-        if (applied_) tcsetattr(STDIN_FILENO, TCSAFLUSH, &saved_);
-    }
-    no_echo_guard(const no_echo_guard&) = delete;
-    no_echo_guard& operator=(const no_echo_guard&) = delete;
-
-private:
-    termios saved_{};
-    bool applied_ = false;
-};
-
-#endif
-
 /* Production credential source: the operator's terminal. Prompts go to stderr — the operator's channel, same as the
    QR fallback — and the answer goes only to TDLib, never to the log. */
 std::optional<std::string> console_auth_input(AuthCredential kind, std::stop_token stop) {
-#ifndef _WIN32
     const bool password = kind == AuthCredential::password;
     std::cerr << (password ? "[AUTH] Enter 2FA password: " : "[AUTH] Enter SMS/Telegram code: ");
     std::optional<std::string> value;
     {
-        const no_echo_guard quiet(password);
-        value = read_console_line(stop);
+        const platform::ScopedEchoOff quiet(password);
+        value = platform::read_console_line(stop);
     }
     if (value && password) std::cerr << '\n'; /* the un-echoed Enter leaves the prompt line open */
     return value;
-#else
-    (void)kind;
-    (void)stop;
-    /* ponytail: Windows is not built by CI (todo 055); "input unavailable" is the fail-closed path there. */
-    return std::nullopt;
-#endif
 }
 
 } // namespace

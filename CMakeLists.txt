@@ -51,6 +51,7 @@ if(BUILD_TESTING)
 endif()
 
 add_subdirectory(lib/core)
+add_subdirectory(lib/platform)
 add_subdirectory(lib/telemetry)
 add_subdirectory(lib/net)
 add_subdirectory(lib/channel_tg)

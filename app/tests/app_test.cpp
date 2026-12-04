@@ -24,9 +24,7 @@
 #include <aw/tobus/transports/in_process_bus.hpp>
 #include <aw/tpl/threading/tasks/task.hpp>
 
-#ifndef _WIN32
 #include <csignal>
-#endif
 
 /*
  * app::run loops until a signal or a fatal condition; the tests below drive the fatal paths, which end by themselves.
@@ -251,7 +249,6 @@ TEST_CASE("app: configured graph maps channel start failure", "[app][run]") {
     REQUIRE(result.load() == 3);
     REQUIRE(stopped.load());
 }
-#ifndef _WIN32
 TEST_CASE("app: SIGTERM stops configured application within bounded time", "[app][signal]") {
     ScratchCwd cwd;
     aw::smlq_sfw::core::Config config;
@@ -286,7 +283,6 @@ TEST_CASE("app: SIGTERM stops configured application within bounded time", "[app
     REQUIRE(stopped.load());
     aw::smlq_sfw::telemetry::Logger::Shutdown();
 }
-#endif
 
 TEST_CASE("InProcessBus publish, subscribe, and drain work", "[tobus]") {
     struct TestEvent {

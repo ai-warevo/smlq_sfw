@@ -14,5 +14,6 @@ aw_smlq_sfw__add_domain(channel_tg
         ctre::ctre
     PRIVATE_DEPS
         smlq_sfw::telemetry
+        smlq_sfw::platform
         Td::TdStatic
 )
