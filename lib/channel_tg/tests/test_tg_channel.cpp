@@ -11,11 +11,19 @@
 #include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <condition_variable>
 #include <filesystem>
+#include <fmt/core.h>
 #include <memory>
+#include <mutex>
+#include <optional>
+#include <stdexcept>
+#include <stop_token>
+#include <thread>
 #include <vector>
 
 namespace td_api = td::td_api;
+namespace ctg = aw::smlq_sfw::channel_tg;
 namespace testing = aw::smlq_sfw::channel_tg::testing;
 using aw::smlq_sfw::core::TelegramConfig;
 using aw::smlq_sfw::core::channel::MessageReceivedEvent;
@@ -558,4 +566,159 @@ TEST_CASE("channel_tg: voluntary stop() raises no error event", "[channel_tg][te
     f.auth(td_api::make_object<td_api::authorizationStateClosed>());
     f.auth(td_api::make_object<td_api::authorizationStateLoggingOut>());
     REQUIRE(f.errors.empty());
+}
+
+namespace {
+
+constexpr auto kPromptTimeout = std::chrono::seconds{2};
+
+/* Drives WaitCode / WaitPassword through the real prompt thread: the provider is scripted per test, the sink records
+   every auth request TDLib would receive. Everything the threads produce is read under `m` after `wait_for`. */
+struct PromptFixture {
+    std::shared_ptr<aw::tobus::InProcessBus> bus = std::make_shared<aw::tobus::InProcessBus>();
+    std::vector<ctg::AuthCredential> asked;
+    std::vector<std::string> sent; /* "<function id>=<credential>" */
+    std::vector<aw::smlq_sfw::core::channel::ChannelErrorEvent> errors;
+    std::optional<aw::tobus::Subscription> error_sub;
+    testing::TestChannel tc;
+    std::mutex m;
+    std::condition_variable cv;
+
+    explicit PromptFixture(ctg::auth_input_fn provider) {
+        tc = testing::make_test_channel(
+            bus, TelegramConfig{}, std::make_shared<aw::smlq_sfw::core::ITelemetry>(),
+            [](const std::string&) -> int { return 0; },
+            [this, provider = std::move(provider)](ctg::AuthCredential kind,
+                                                   std::stop_token stop) -> std::optional<std::string> {
+                {
+                    std::scoped_lock lock(m);
+                    asked.push_back(kind);
+                }
+                cv.notify_all();
+                return provider(kind, stop);
+            },
+            [this](td_api::object_ptr<td_api::Function> f) {
+                std::string value;
+                if (f->get_id() == td_api::checkAuthenticationCode::ID) {
+                    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+                    value = static_cast<td_api::checkAuthenticationCode&>(*f).code_;
+                } else if (f->get_id() == td_api::checkAuthenticationPassword::ID) {
+                    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+                    value = static_cast<td_api::checkAuthenticationPassword&>(*f).password_;
+                }
+                std::scoped_lock lock(m);
+                sent.push_back(fmt::format("{}={}", f->get_id(), value));
+                cv.notify_all();
+            });
+        error_sub = bus->subscribe<aw::smlq_sfw::core::channel::ChannelErrorEvent>(
+            // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines)
+            [this](aw::smlq_sfw::core::channel::ChannelErrorEvent evt) -> aw::tpl::threading::tasks::Task<void> {
+                {
+                    std::scoped_lock lock(m);
+                    errors.push_back(std::move(evt));
+                }
+                cv.notify_all();
+                co_return;
+            });
+    }
+
+    static void auth(const testing::TestChannel& tc, td_api::object_ptr<td_api::AuthorizationState> state) {
+        tc.hooks->handle_update(td_api::make_object<td_api::updateAuthorizationState>(std::move(state)));
+    }
+
+    template <typename Predicate>
+    bool wait_for(Predicate done) {
+        std::unique_lock lock(m);
+        return cv.wait_for(lock, kPromptTimeout, [&] { return done(); });
+    }
+};
+
+} // namespace
+
+TEST_CASE("channel_tg: WaitCode asks the provider and sends checkAuthenticationCode", "[channel_tg][auth][prompt]") {
+    PromptFixture f{[](ctg::AuthCredential, std::stop_token) -> std::optional<std::string> { return "12345"; }};
+    PromptFixture::auth(f.tc, td_api::make_object<td_api::authorizationStateWaitCode>());
+
+    REQUIRE(f.wait_for([&] { return f.sent.size() == 1; }));
+    std::scoped_lock lock(f.m);
+    REQUIRE(f.asked == std::vector<ctg::AuthCredential>{ctg::AuthCredential::code});
+    REQUIRE(f.sent.at(0) == fmt::format("{}=12345", td_api::checkAuthenticationCode::ID));
+    f.tc.channel->stop().wait();
+}
+
+TEST_CASE("channel_tg: WaitPassword sends the whole line, spaces included", "[channel_tg][auth][prompt]") {
+    PromptFixture f{
+        [](ctg::AuthCredential, std::stop_token) -> std::optional<std::string> { return "two words and more"; }};
+    PromptFixture::auth(f.tc, td_api::make_object<td_api::authorizationStateWaitPassword>());
+
+    REQUIRE(f.wait_for([&] { return f.sent.size() == 1; }));
+    std::scoped_lock lock(f.m);
+    REQUIRE(f.asked == std::vector<ctg::AuthCredential>{ctg::AuthCredential::password});
+    REQUIRE(f.sent.at(0) == fmt::format("{}=two words and more", td_api::checkAuthenticationPassword::ID));
+    f.tc.channel->stop().wait();
+}
+
+TEST_CASE("channel_tg: unavailable credential input is a terminal auth failure", "[channel_tg][auth][prompt]") {
+    using aw::smlq_sfw::core::ErrorCode;
+    PromptFixture f{[](ctg::AuthCredential, std::stop_token) -> std::optional<std::string> { return std::nullopt; }};
+    f.tc.hooks->set_authorized(true);
+    PromptFixture::auth(f.tc, td_api::make_object<td_api::authorizationStateWaitPassword>());
+
+    REQUIRE(f.wait_for([&] { return f.errors.size() == 1; }));
+    std::scoped_lock lock(f.m);
+    REQUIRE(f.errors.at(0).code == ErrorCode::channel_auth_fail);
+    REQUIRE_FALSE(f.errors.at(0).message.empty());
+    REQUIRE_FALSE(f.tc.hooks->authorized());
+    REQUIRE(f.sent.empty());
+    f.tc.channel->stop().wait();
+}
+
+TEST_CASE("channel_tg: a throwing provider fails closed instead of terminating", "[channel_tg][auth][prompt]") {
+    PromptFixture f{[](ctg::AuthCredential, std::stop_token) -> std::optional<std::string> {
+        throw std::runtime_error("console exploded");
+    }};
+    PromptFixture::auth(f.tc, td_api::make_object<td_api::authorizationStateWaitCode>());
+
+    REQUIRE(f.wait_for([&] { return f.errors.size() == 1; }));
+    std::scoped_lock lock(f.m);
+    REQUIRE(f.errors.at(0).code == aw::smlq_sfw::core::ErrorCode::channel_auth_fail);
+    REQUIRE(f.sent.empty());
+    f.tc.channel->stop().wait();
+}
+
+/* A provider that never answers until stop is requested: the same shape as a console with nobody typing. */
+struct BlockingProvider {
+    std::mutex m;
+    std::condition_variable cv;
+    bool stop_seen = false;
+
+    std::optional<std::string> operator()(ctg::AuthCredential, std::stop_token stop) {
+        /* request_stop() runs the callback synchronously on the stopping thread, which is blocked in join(). */
+        std::stop_callback on_stop(stop, [this]() {
+            {
+                std::scoped_lock lock(m);
+                stop_seen = true;
+            }
+            cv.notify_all();
+        });
+        std::unique_lock lock(m);
+        cv.wait(lock, [this]() { return stop_seen; });
+        return std::nullopt;
+    }
+};
+
+TEST_CASE("channel_tg: stop() during a pending prompt is bounded and not an error", "[channel_tg][auth][prompt]") {
+    BlockingProvider provider;
+    PromptFixture f{[&provider](ctg::AuthCredential k, std::stop_token s) { return provider(k, s); }};
+    PromptFixture::auth(f.tc, td_api::make_object<td_api::authorizationStateWaitPassword>());
+    REQUIRE(f.wait_for([&] { return f.asked.size() == 1; })); /* the provider is now blocked */
+
+    const auto started = std::chrono::steady_clock::now();
+    f.tc.channel->stop().wait();
+    const auto elapsed = std::chrono::steady_clock::now() - started;
+
+    REQUIRE(elapsed < kPromptTimeout);
+    REQUIRE(provider.stop_seen);
+    REQUIRE(f.sent.empty());
+    REQUIRE(f.errors.empty()); /* voluntary shutdown: no terminal event */
 }

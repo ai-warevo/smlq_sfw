@@ -145,9 +145,11 @@ receive_thread_ = std::thread([this]() {
 
 Stop the thread before destroying `ClientManager`: set `is_running_ = false` then `receive_thread_.join()`.
 
+**Never read the console from the receive thread.** `WaitCode`/`WaitPassword` only call `TgChannel::request_prompt()`, which hands the request to the channel's prompt thread; that thread calls the injected `auth_input_fn` (console provider in production, fake in tests) and sends the TDLib request. A provider receives the channel's `std::stop_token` and must return promptly once stop is requested — `stop()` joins the prompt thread and is expected to stay bounded.
+
 ### Configuration
 
-All settings, secrets included, live in `config.json` (parsed by `core::parse_config`, nlohmann `..._WITH_DEFAULT`; defaults are the struct initialisers in `core/config.hpp`). No `.env`, no env-var settings; the only env input is `SMLQ_CONFIG_PATH` (config file location). Never log `telegram.api_hash`/`phone`. New setting: add the field to the struct, the macro, `validate()`, `config.json.example`, and the README.
+All settings, secrets included, live in `config.json` (parsed by `core::parse_config`, nlohmann `..._WITH_DEFAULT`; defaults are the struct initialisers in `core/config.hpp`). No `.env`, no env-var settings; the only env input is `SMLQ_CONFIG_PATH` (config file location). Never log `telegram.api_hash`/`phone`, login codes or 2FA passwords. New setting: add the field to the struct, the macro, `validate()`, `config.json.example`, and the README.
 
 ### Dependencies
 

@@ -83,13 +83,27 @@ Omitted keys keep built-in defaults. `telegram.api_id` must be > 0, `telegram.ap
 
 Access control: only the husband (`telegram.husband_user_id`) and saved Telegram contacts can message the bot. Everyone else is silently blocked.
 
+## First-time login
+
+The session lives in `telegram.tdlib_db_path` (the `db_data` volume in compose), so authentication happens once. Login is QR-first: the bot prints a QR code to the terminal (or the `tg://login?token=…` link as a fallback) and waits, up to the 300 s health-check start period, for you to scan it with Telegram → Settings → Devices → Link Desktop Device. If the account has 2FA, a password prompt follows; it reads a whole line without echoing it.
+
+The service itself runs without a TTY or stdin, so it can complete a QR login only when the session already exists or no password is needed. Do the first login interactively instead, with the service stopped so two TDLib instances never share the session directory:
+
+```bash
+docker compose stop smlq_sfw
+docker compose run --rm --no-deps -it smlq_sfw   # scan the QR code, enter the 2FA password if asked, Ctrl+C when "auth — ready"
+docker compose up -d
+```
+
+If the service ever needs a credential it cannot read — no stdin, EOF, or an empty answer — it logs `channel_auth_fail` at `Error`, exits with code `2` and is restarted by `restart: unless-stopped`. That loop is the signal to run the interactive login above; `docker compose logs smlq_sfw` shows the auth state. Neither the code nor the password is ever logged.
+
 ## Exit codes
 
 | Code | Meaning |
 |---|---|
 | `0` | Requested shutdown (SIGINT/SIGTERM) |
 | `1` | Configuration error, or `metrics_bind` cannot be bound |
-| `2` | The Telegram channel terminated on its own (logged out, TDLib closed) |
+| `2` | The Telegram channel terminated on its own (logged out, TDLib closed, credential input unavailable) |
 | `3` | Start-up failure (e.g. unwritable `telegram.tdlib_db_path`) or an unexpected exception; logged at `Critical` |
 
 A non-zero exit lets `restart:` policies and supervisors take over.

@@ -15,7 +15,9 @@
 #include <algorithm>
 #include <atomic>
 #include <charconv>
+#include <cerrno>
 #include <chrono>
+#include <condition_variable>
 #include <ctre.hpp>
 #include <filesystem>
 #include <fmt/core.h>
@@ -34,8 +36,10 @@
 #include <vector>
 
 #ifndef _WIN32
+#include <poll.h>
 #include <spawn.h>
 #include <sys/wait.h>
+#include <termios.h>
 #include <unistd.h>
 #endif
 
@@ -147,6 +151,85 @@ int render_qr_code(const std::string& link) {
     return rc;
 }
 
+/* Zeroes a buffer we own before releasing it. Volatile stores are the portable way to keep the optimizer from
+   eliding the writes. ponytail: bytes already in the tty buffer and TDLib's copy are out of reach — add
+   explicit_bzero/mlock only if memory scraping enters the threat model. */
+void secure_clear(std::string& secret) noexcept {
+    for (volatile char& c : secret)
+        c = '\0';
+    secret.clear();
+}
+
+#ifndef _WIN32
+
+/* One line from fd 0 without std::cin. poll() bounds how long stop() waits for an interrupted prompt, and canonical
+   mode reports readability only for a complete line, so a half-typed password never blocks shutdown. */
+std::optional<std::string> read_console_line(std::stop_token stop) {
+    std::string line;
+    for (;;) {
+        if (stop.stop_requested()) return std::nullopt;
+        struct pollfd pfd{};
+        pfd.fd = STDIN_FILENO;
+        pfd.events = POLLIN;
+        const int rc = poll(&pfd, 1, 100);
+        if (rc < 0) {
+            if (errno == EINTR) continue;
+            return std::nullopt;
+        }
+        if (rc == 0) continue;
+        char c = '\0';
+        if (::read(STDIN_FILENO, &c, 1) <= 0) return std::nullopt; /* EOF or bad fd: nobody is at the console */
+        if (c == '\n') break;
+        line.push_back(c);
+    }
+    if (!line.empty() && line.back() == '\r') line.pop_back(); /* piped CRLF input */
+    return line;
+}
+
+/* Disables terminal echo for the guard's lifetime; a no-op when stdin is not a TTY. */
+class no_echo_guard {
+public:
+    explicit no_echo_guard(bool disable) {
+        if (disable && isatty(STDIN_FILENO) != 0 && tcgetattr(STDIN_FILENO, &saved_) == 0) {
+            auto quiet = saved_;
+            quiet.c_lflag &= static_cast<tcflag_t>(~ECHO);
+            applied_ = tcsetattr(STDIN_FILENO, TCSAFLUSH, &quiet) == 0;
+        }
+    }
+    ~no_echo_guard() {
+        if (applied_) tcsetattr(STDIN_FILENO, TCSAFLUSH, &saved_);
+    }
+    no_echo_guard(const no_echo_guard&) = delete;
+    no_echo_guard& operator=(const no_echo_guard&) = delete;
+
+private:
+    termios saved_{};
+    bool applied_ = false;
+};
+
+#endif
+
+/* Production credential source: the operator's terminal. Prompts go to stderr — the operator's channel, same as the
+   QR fallback — and the answer goes only to TDLib, never to the log. */
+std::optional<std::string> console_auth_input(AuthCredential kind, std::stop_token stop) {
+#ifndef _WIN32
+    const bool password = kind == AuthCredential::password;
+    std::cerr << (password ? "[AUTH] Enter 2FA password: " : "[AUTH] Enter SMS/Telegram code: ");
+    std::optional<std::string> value;
+    {
+        const no_echo_guard quiet(password);
+        value = read_console_line(stop);
+    }
+    if (value && password) std::cerr << '\n'; /* the un-echoed Enter leaves the prompt line open */
+    return value;
+#else
+    (void)kind;
+    (void)stop;
+    /* ponytail: Windows is not built by CI (todo 055); "input unavailable" is the fail-closed path there. */
+    return std::nullopt;
+#endif
+}
+
 } // namespace
 
 /* ------------------------------------------------------------------ */
@@ -156,11 +239,14 @@ int render_qr_code(const std::string& link) {
 class TgChannel : public aw::smlq_sfw::core::channel::IChannel, public testing::IChannelTestHooks {
 public:
     TgChannel(std::shared_ptr<aw::tobus::IEventBus> bus, aw::smlq_sfw::core::TelegramConfig config,
-              std::shared_ptr<core::ITelemetry> telemetry, qr_renderer_fn qr_renderer)
+              std::shared_ptr<core::ITelemetry> telemetry, qr_renderer_fn qr_renderer, auth_input_fn auth_input,
+              td_sink_fn td_sink)
         : bus_(std::move(bus)),
           telemetry_(std::move(telemetry)),
           config_(std::move(config)),
           qr_renderer_(std::move(qr_renderer)),
+          auth_input_(std::move(auth_input)),
+          td_sink_(std::move(td_sink)),
           outbound_bucket_(config_.outbound_rate, SteadyClock::now()) {
         if (config_.husband_user_id != 0) {
             contact_user_ids_.insert(config_.husband_user_id);
@@ -168,9 +254,10 @@ public:
     }
 
     ~TgChannel() override {
-        /* Ensure thread is stopped if stop() was not called */
+        /* Ensure threads are stopped if stop() was not called */
         stop_requested_ = true;
         is_running_ = false;
+        stop_prompt_thread();
         if (receive_thread_.joinable()) {
             tel::Debug("channel_tg: destructor joining receive_thread");
             receive_thread_.join();
@@ -229,7 +316,8 @@ public:
         stop_requested_ = true;
         is_running_ = false;
 
-        /* Wait for receive thread to exit */
+        /* Wait for the threads to exit; both poll their stop flag, so this is bounded */
+        stop_prompt_thread();
         if (receive_thread_.joinable()) {
             tel::Debug("channel_tg: joining receive_thread");
             receive_thread_.join();
@@ -318,6 +406,10 @@ private:
     /* Auth/bootstrap requests must never be dropped or login would deadlock. */
     template <typename Function>
     void send_request_unthrottled(td_api::object_ptr<Function> request) {
+        if (td_sink_) {
+            td_sink_(std::move(request));
+            return;
+        }
         if (!client_manager_) {
             tel::Warn("channel_tg: request dropped — client not started");
             return;
@@ -419,13 +511,13 @@ private:
         }
 
         case td_api::authorizationStateWaitCode::ID:
-            tel::Info("channel_tg: auth — wait_code (phone fallback)");
-            prompt_and_send_code();
+            tel::Info("channel_tg: auth — wait_code");
+            request_prompt(AuthCredential::code);
             break;
 
         case td_api::authorizationStateWaitPassword::ID:
             tel::Info("channel_tg: auth — wait_password (2FA)");
-            prompt_and_send_password();
+            request_prompt(AuthCredential::password);
             break;
 
         case td_api::authorizationStateReady::ID:
@@ -458,22 +550,82 @@ private:
         }
     }
 
-    void prompt_and_send_code() {
-        std::cerr << "[AUTH] Enter SMS/Telegram code: ";
-        std::string code;
-        if (std::cin >> code) {
-            tel::Debug("channel_tg: submitting auth code len={}", code.size());
-            send_request_unthrottled(td_api::make_object<td_api::checkAuthenticationCode>(code));
+    /* ----- credential prompts ----- */
+
+    /* Called on the receive thread: it only hands the request over. The blocking provider call runs on
+       prompt_thread_, so TDLib keeps being received while the operator thinks and stop() stays bounded. */
+    void request_prompt(AuthCredential kind) {
+        std::scoped_lock lock(prompt_mutex_);
+        if (pending_prompt_) {
+            tel::Warn("channel_tg: auth — prompt for {} already pending, dropping {} request",
+                      credential_name(*pending_prompt_), credential_name(kind));
+            return;
         }
+        pending_prompt_ = kind;
+        if (!prompt_thread_.joinable()) prompt_thread_ = std::thread([this]() { prompt_loop(); });
+        prompt_cv_.notify_all();
     }
 
-    void prompt_and_send_password() {
-        std::cerr << "[AUTH] Enter 2FA password: ";
-        std::string pw;
-        if (std::cin >> pw) {
-            tel::Debug("channel_tg: submitting 2FA password");
-            send_request_unthrottled(td_api::make_object<td_api::checkAuthenticationPassword>(pw));
+    static const char* credential_name(AuthCredential kind) noexcept {
+        return kind == AuthCredential::code ? "login code" : "2FA password";
+    }
+
+    void prompt_loop() {
+        tel::Debug("channel_tg: auth prompt thread started");
+        std::unique_lock lock(prompt_mutex_);
+        while (!prompt_stop_.stop_requested()) {
+            prompt_cv_.wait(lock, [this]() { return prompt_stop_.stop_requested() || pending_prompt_.has_value(); });
+            if (prompt_stop_.stop_requested()) break;
+            const auto kind = *pending_prompt_;
+            pending_prompt_.reset();
+            lock.unlock();
+            run_prompt(kind);
+            lock.lock();
         }
+        tel::Debug("channel_tg: auth prompt thread exited");
+    }
+
+    /* Runs on the prompt thread, without prompt_mutex_ held. The credential itself is never logged. */
+    void run_prompt(AuthCredential kind) {
+        const char* what = credential_name(kind);
+        std::optional<std::string> value;
+        try {
+            value = auth_input_(kind, prompt_stop_.get_token());
+        } catch (const std::exception& e) {
+            tel::Error("channel_tg: auth input for {} threw: {}", what, e.what());
+        }
+        const bool stopping = prompt_stop_.stop_requested();
+        if (!stopping && value && !value->empty()) {
+            tel::Info("channel_tg: auth — {} submitted", what);
+            if (kind == AuthCredential::code) {
+                send_request_unthrottled(td_api::make_object<td_api::checkAuthenticationCode>(*value));
+            } else {
+                send_request_unthrottled(td_api::make_object<td_api::checkAuthenticationPassword>(*value));
+            }
+        } else if (!stopping) {
+            /* Without a credential the session can never become ready: fail closed so the supervisor and the health
+               check see a dead process instead of a silent "authorized=0" that never changes. */
+            const core::Error err(
+                core::ErrorCode::channel_auth_fail,
+                fmt::format("no {} entered (no console, EOF or empty input) — complete the first login "
+                            "interactively, see README 'First-time login'",
+                            what));
+            tel::Error("channel_tg: auth — input unavailable error_code={} ({})", static_cast<int>(err.code),
+                       err.code_name());
+            mark_authorized(false);
+            report_terminal(err.code, err.message);
+        }
+        if (value) secure_clear(*value);
+    }
+
+    /* Idempotent. prompt_mutex_ must be released before join(): the loop has to re-acquire it to observe the stop. */
+    void stop_prompt_thread() {
+        std::unique_lock lock(prompt_mutex_);
+        prompt_stop_.request_stop();
+        prompt_cv_.notify_all();
+        const bool joinable = prompt_thread_.joinable();
+        lock.unlock();
+        if (joinable) prompt_thread_.join();
     }
 
     /* ----- message filter ----- */
@@ -733,9 +885,18 @@ private:
     std::shared_ptr<core::ITelemetry> telemetry_;
     aw::smlq_sfw::core::TelegramConfig config_;
     qr_renderer_fn qr_renderer_;
+    auth_input_fn auth_input_;
+    td_sink_fn td_sink_;
 
     std::unique_ptr<td::ClientManager> client_manager_;
     std::thread receive_thread_;
+    /* Credential prompts: one lazy thread, woken by request_prompt() and joined by stop(). prompt_mutex_ guards
+       pending_prompt_ and the thread handle; the provider is called without it. */
+    std::thread prompt_thread_;
+    std::mutex prompt_mutex_;
+    std::condition_variable prompt_cv_;
+    std::optional<AuthCredential> pending_prompt_;
+    std::stop_source prompt_stop_;
     std::int32_t client_id_ = 0;
     std::atomic<bool> is_running_{false};
     std::atomic<bool> stop_requested_{false};
@@ -769,8 +930,8 @@ private:
 std::unique_ptr<aw::smlq_sfw::core::channel::IChannel> create_channel(std::shared_ptr<aw::tobus::IEventBus> bus,
                                                                       const aw::smlq_sfw::core::TelegramConfig& config,
                                                                       std::shared_ptr<core::ITelemetry> telemetry) {
-    auto* ptr =
-        new TgChannel(bus, config, std::move(telemetry), render_qr_code); // NOLINT(cppcoreguidelines-owning-memory)
+    auto* ptr = new TgChannel(bus, config, std::move(telemetry), render_qr_code, console_auth_input,
+                              nullptr); // NOLINT(cppcoreguidelines-owning-memory)
     return std::unique_ptr<aw::smlq_sfw::core::channel::IChannel>(
         static_cast<aw::smlq_sfw::core::channel::IChannel*>(ptr));
 }
@@ -778,8 +939,10 @@ std::unique_ptr<aw::smlq_sfw::core::channel::IChannel> create_channel(std::share
 namespace testing {
 
 TestChannel make_test_channel(std::shared_ptr<aw::tobus::IEventBus> bus, const core::TelegramConfig& config,
-                              std::shared_ptr<core::ITelemetry> telemetry, qr_renderer_fn qr_renderer) {
-    auto channel = std::make_unique<TgChannel>(std::move(bus), config, std::move(telemetry), std::move(qr_renderer));
+                              std::shared_ptr<core::ITelemetry> telemetry, qr_renderer_fn qr_renderer,
+                              auth_input_fn auth_input, td_sink_fn td_sink) {
+    auto channel = std::make_unique<TgChannel>(std::move(bus), config, std::move(telemetry), std::move(qr_renderer),
+                                               std::move(auth_input), std::move(td_sink));
     auto* hooks = static_cast<IChannelTestHooks*>(channel.get());
     return TestChannel{std::move(channel), hooks};
 }
