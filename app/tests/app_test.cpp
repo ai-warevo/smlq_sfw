@@ -14,6 +14,7 @@
 #include <iterator>
 #include <memory>
 #include <mutex>
+#include <nlohmann/json.hpp>
 #include <span>
 #include <string>
 #include <stdexcept>
@@ -147,10 +148,17 @@ TEST_CASE("app: unwritable tdlib dir fails start-up with a non-zero code and a C
     ScratchCwd cwd;
     /* A path below a regular file can never become a directory. Valid credentials keep exit 3 (not the config exit 1). */
     std::ofstream(cwd.dir / "blocker") << "x";
-    constexpr const char* kCredentials =
-        R"(, "api_id": 1, "api_hash": "abcdef0123456789abcdef0123456789", "husband_user_id": 1)";
-    std::ofstream(cwd.dir / "config.json") << R"({"telemetry_enabled": false, "telegram": {"tdlib_db_path": ")"
-                                           << (cwd.dir / "blocker" / "db").string() << '"' << kCredentials << "}}";
+    /* Built with nlohmann, not by string concatenation: a Windows temp path contains backslashes, which an
+       unescaped JSON literal turns into invalid escapes and the loader then rejects with exit 1. */
+    const nlohmann::json config{
+        {"telemetry_enabled", false},
+        {"telegram",
+         {{"tdlib_db_path", (cwd.dir / "blocker" / "db").string()},
+          {"api_id", 1},
+          {"api_hash", "abcdef0123456789abcdef0123456789"},
+          {"husband_user_id", 1}}},
+    };
+    std::ofstream(cwd.dir / "config.json") << config.dump();
 
     REQUIRE(run_app((cwd.dir / "config.json").string()) == 3);
 
