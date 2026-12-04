@@ -1,4 +1,4 @@
-#include "channel_tg/td_client.hpp"
+#include "td_client.hpp"
 
 #include <td/telegram/Client.h>
 

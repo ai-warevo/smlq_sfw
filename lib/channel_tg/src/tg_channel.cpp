@@ -1,7 +1,6 @@
 #include "channel_tg/tg_channel.hpp"
 
-#include "channel_tg/td_client.hpp"
-#include "channel_tg/testing.hpp"
+#include "tg_channel_factory.hpp"
 
 #include "core/channel/events.hpp"
 #include "core/error.hpp"
@@ -21,7 +20,6 @@
 #include <ctre.hpp>
 #include <filesystem>
 #include <fmt/core.h>
-#include <functional>
 #include <iostream>
 #include <memory>
 #include <mutex>
@@ -236,18 +234,19 @@ std::optional<std::string> console_auth_input(AuthCredential kind, std::stop_tok
 /* TgChannel                                                            */
 /* ------------------------------------------------------------------ */
 
-class TgChannel : public aw::smlq_sfw::core::channel::IChannel, public testing::IChannelTestHooks {
+class TgChannel : public aw::smlq_sfw::core::channel::IChannel {
 public:
     TgChannel(std::shared_ptr<aw::tobus::IEventBus> bus, aw::smlq_sfw::core::TelegramConfig config,
               std::shared_ptr<core::ITelemetry> telemetry, qr_renderer_fn qr_renderer, auth_input_fn auth_input,
-              td_client_fn td_client_factory)
+              td_client_fn td_client_factory, steady_clock_fn clock)
         : bus_(std::move(bus)),
           telemetry_(std::move(telemetry)),
           config_(std::move(config)),
           qr_renderer_(std::move(qr_renderer)),
           auth_input_(std::move(auth_input)),
           td_client_factory_(std::move(td_client_factory)),
-          outbound_bucket_(config_.outbound_rate, SteadyClock::now()) {
+          now_fn_(std::move(clock)),
+          outbound_bucket_(config_.outbound_rate, now()) {
         if (config_.husband_user_id != 0) {
             contact_user_ids_.insert(config_.husband_user_id);
         }
@@ -274,7 +273,7 @@ public:
         std::filesystem::create_directories(config_.tdlib_db_path);
         tel::Debug("channel_tg: ensured directory exists: {}", config_.tdlib_db_path);
 
-        open_client();
+        if (!client_) client_ = td_client_factory_();
 
         /* Kickstart TDLib auth flow — without an initial request, no updates arrive */
         send_request_unthrottled(td_api::make_object<td_api::getAuthorizationState>());
@@ -368,33 +367,6 @@ public:
         co_return;
     }
 
-    /* IChannelTestHooks — see channel_tg/testing.hpp */
-    void open_client() override {
-        if (!client_) client_ = td_client_factory_();
-    }
-    void set_self_user_id(UserId id) override { self_user_id_ = id; }
-    void set_startup_time(std::chrono::system_clock::time_point tp) override { startup_time_ = tp; }
-    void set_authorized(bool value) override { mark_authorized(value); }
-    [[nodiscard]] bool accept(const td_api::message& msg) const override { return accept_message(msg); }
-    void handle_update(td_api::object_ptr<td_api::Object> update) override { handle_update_impl(std::move(update)); }
-    void handle_response(std::uint64_t req_id, td_api::object_ptr<td_api::Object> result) override {
-        handle_query_response(req_id, std::move(result));
-    }
-    [[nodiscard]] bool authorized() const override { return is_authorized_; }
-    [[nodiscard]] bool running() const override { return is_running_; }
-    [[nodiscard]] UserId self_user_id() const override { return self_user_id_; }
-    [[nodiscard]] std::size_t contact_count() const override { return contact_user_ids_.size(); }
-    void set_clock(std::function<SteadyClock::time_point()> clock) override {
-        std::scoped_lock lock(limit_mutex_);
-        now_fn_ = std::move(clock);
-        /* Rebuild the global bucket on the new time base so its `last_` is comparable. */
-        outbound_bucket_ = TokenBucket(config_.outbound_rate, now_fn_());
-        sender_buckets_.clear();
-        flood_until_.reset();
-    }
-    [[nodiscard]] bool outbound_allowed() override { return allow_outbound("test"); }
-    [[nodiscard]] std::size_t dropped_outbound() const override { return dropped_outbound_.load(); }
-
 private:
     /* Outbound path for user-driven traffic (send, typing, read receipts): throttled globally and
        paused entirely while a TDLib 429 cooldown is active. Drops are fire-and-forget by design. */
@@ -422,13 +394,11 @@ private:
         std::scoped_lock lock(limit_mutex_);
         const auto t = now();
         if (flood_until_ && t < *flood_until_) {
-            ++dropped_outbound_;
             tel::Warn("channel_tg: outbound dropped ({}) — flood-wait cooldown {}ms left", what,
                       std::chrono::duration_cast<std::chrono::milliseconds>(*flood_until_ - t).count());
             return false;
         }
         if (const auto wait = outbound_bucket_.try_acquire(t)) {
-            ++dropped_outbound_;
             tel::Warn("channel_tg: outbound dropped ({}) — global ceiling, next token in {}ms", what, wait->count());
             return false;
         }
@@ -887,7 +857,7 @@ private:
     auth_input_fn auth_input_;
     td_client_fn td_client_factory_;
 
-    /* Created by start() (or the test hook); outlives both threads because they are joined before destruction. */
+    /* Created by start(); outlives both threads because they are joined before destruction. */
     std::shared_ptr<ITdClient> client_;
     std::thread receive_thread_;
     /* Credential prompts: one lazy thread, woken by request_prompt() and joined by stop(). prompt_mutex_ guards
@@ -914,11 +884,10 @@ private:
 
     /* Rate limiting: guarded by limit_mutex_ (inbound on receive thread, outbound on coroutine threads). */
     std::mutex limit_mutex_;
-    std::function<SteadyClock::time_point()> now_fn_;
+    steady_clock_fn now_fn_; /* declared before the bucket it seeds */
     TokenBucket outbound_bucket_;
     std::unordered_map<UserId, TokenBucket> sender_buckets_;
     std::optional<SteadyClock::time_point> flood_until_;
-    std::atomic<std::size_t> dropped_outbound_{0};
 
     mutable std::mutex seen_mutex_;
     mutable std::set<std::pair<ChatId, MessageId>> seen_messages_;
@@ -929,27 +898,16 @@ private:
 std::unique_ptr<aw::smlq_sfw::core::channel::IChannel> create_channel(std::shared_ptr<aw::tobus::IEventBus> bus,
                                                                       const aw::smlq_sfw::core::TelegramConfig& config,
                                                                       std::shared_ptr<core::ITelemetry> telemetry) {
-    auto* ptr = new TgChannel(bus, config, std::move(telemetry), render_qr_code, console_auth_input,
-                              make_td_client); // NOLINT(cppcoreguidelines-owning-memory)
-    return std::unique_ptr<aw::smlq_sfw::core::channel::IChannel>(
-        static_cast<aw::smlq_sfw::core::channel::IChannel*>(ptr));
+    return make_channel(std::move(bus), config, std::move(telemetry), render_qr_code, console_auth_input,
+                        make_td_client);
 }
 
-namespace testing {
-
-TestChannel make_test_channel(std::shared_ptr<aw::tobus::IEventBus> bus, const core::TelegramConfig& config,
-                              std::shared_ptr<core::ITelemetry> telemetry, qr_renderer_fn qr_renderer,
-                              auth_input_fn auth_input, td_client_fn td_client) {
-    auto channel = std::make_unique<TgChannel>(std::move(bus), config, std::move(telemetry), std::move(qr_renderer),
-                                               std::move(auth_input), std::move(td_client));
-    auto* hooks = static_cast<IChannelTestHooks*>(channel.get());
-    return TestChannel{std::move(channel), hooks};
+std::unique_ptr<aw::smlq_sfw::core::channel::IChannel>
+make_channel(std::shared_ptr<aw::tobus::IEventBus> bus, const aw::smlq_sfw::core::TelegramConfig& config,
+             std::shared_ptr<core::ITelemetry> telemetry, qr_renderer_fn qr_renderer, auth_input_fn auth_input,
+             td_client_fn td_client, steady_clock_fn clock) {
+    return std::make_unique<TgChannel>(std::move(bus), config, std::move(telemetry), std::move(qr_renderer),
+                                       std::move(auth_input), std::move(td_client), std::move(clock));
 }
-
-std::string make_trace_id_for_test() {
-    return make_trace_id();
-}
-
-} // namespace testing
 
 } // namespace aw::smlq_sfw::channel_tg

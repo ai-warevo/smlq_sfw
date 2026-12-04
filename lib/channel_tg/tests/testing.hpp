@@ -1,0 +1,164 @@
+/* Hand-written guard: llvm-header-guard only derives guards from include/ paths, which a test header does not have. */
+#ifndef CHANNEL_TG_TESTS_TESTING_HPP // NOLINT(llvm-header-guard)
+#define CHANNEL_TG_TESTS_TESTING_HPP
+
+/* Test support for channel_tg. Lives in tests/, not include/: it pulls TDLib in through the private client seam,
+   which must stay invisible to every domain that links channel_tg. */
+
+#include "tg_channel_factory.hpp"
+
+#include <algorithm>
+#include <chrono>
+#include <condition_variable>
+#include <cstddef>
+#include <cstdint>
+#include <deque>
+#include <memory>
+#include <mutex>
+#include <optional>
+#include <ranges>
+#include <stop_token>
+#include <utility>
+#include <vector>
+
+namespace aw::smlq_sfw::channel_tg::testing {
+
+/* Records every function the channel sends and replays scripted updates/responses; receive() blocks like the real
+   client, so the receive loop runs unchanged. Thread-safe: the channel sends and receives from its own threads. */
+class FakeTdClient final : public ITdClient {
+public:
+    void send(std::uint64_t request_id, td::td_api::object_ptr<td::td_api::Function> request) override {
+        std::scoped_lock lock(m_);
+        sent_.push_back(Sent{request_id, std::move(request)});
+        cv_.notify_all();
+    }
+
+    /* Blocks like the real client, but for at most 10ms: the loop re-enters receive() that often, so stop() in a test
+       is quick. While it waits it reports itself idle, so wait_idle() can tell that the loop has consumed everything
+       queued before and finished acting on it. */
+    [[nodiscard]] TdResponse receive(double timeout) override {
+        std::unique_lock lock(m_);
+        if (inbox_.empty()) {
+            waiting_ = true;
+            cv_.notify_all();
+            cv_.wait_for(lock, std::chrono::duration<double>(std::min(timeout, 0.01)),
+                         [this]() { return !inbox_.empty(); });
+            waiting_ = false;
+            if (inbox_.empty()) return {};
+        }
+        auto response = std::move(inbox_.front());
+        inbox_.pop_front();
+        return response;
+    }
+
+    /* Queues an update (request_id 0) or a response for the receive loop to pick up. */
+    void push_update(td::td_api::object_ptr<td::td_api::Object> update) { push(TdResponse{0, std::move(update)}); }
+    void push_response(std::uint64_t request_id, td::td_api::object_ptr<td::td_api::Object> result) {
+        push(TdResponse{request_id, std::move(result)});
+    }
+
+    /* Answers the first sent request of type Request under that request's id, as TDLib would. */
+    template <typename Request>
+    void respond(td::td_api::object_ptr<td::td_api::Object> result) {
+        std::optional<std::uint64_t> id;
+        {
+            std::scoped_lock lock(m_);
+            for (const auto& s : sent_) {
+                if (s.request->get_id() == Request::ID) {
+                    id = s.request_id;
+                    break;
+                }
+            }
+        }
+        if (id) push(TdResponse{*id, std::move(result)});
+    }
+
+    /* Function ids of the sent requests, oldest first. */
+    [[nodiscard]] std::vector<std::int32_t> sent_function_ids() const {
+        std::scoped_lock lock(m_);
+        std::vector<std::int32_t> ids;
+        ids.reserve(sent_.size());
+        for (const auto& s : sent_)
+            ids.push_back(s.request->get_id());
+        return ids;
+    }
+
+    /* Forgets the recorded requests so a test can assert on exactly what a later step sends. */
+    void clear_sent() {
+        std::scoped_lock lock(m_);
+        sent_.clear();
+    }
+
+    /* Runs `inspect` on the first sent request of type Request; returns false when there is none. Runs under the
+       fake's lock, so the reference is valid for the duration of the call only. */
+    template <typename Request, typename Inspect>
+    [[nodiscard]] bool with_request(Inspect&& inspect) const {
+        std::scoped_lock lock(m_);
+        for (const auto& s : sent_) {
+            if (s.request->get_id() != Request::ID) continue;
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+            return std::forward<Inspect>(inspect)(static_cast<const Request&>(*s.request));
+        }
+        return false;
+    }
+
+    /* Blocks until a request with this function id was sent, or the timeout passes. */
+    [[nodiscard]] bool wait_for_function(std::int32_t function_id, std::chrono::milliseconds timeout) {
+        std::unique_lock lock(m_);
+        return cv_.wait_for(lock, timeout, [&]() {
+            return std::ranges::any_of(sent_, [&](const Sent& s) { return s.request->get_id() == function_id; });
+        });
+    }
+
+    /* True once the receive loop is back in receive() with nothing queued: everything pushed before has been fully
+       processed, telemetry calls and bus publishes included. False when the loop is not running. */
+    [[nodiscard]] bool wait_idle(std::chrono::milliseconds timeout) {
+        std::unique_lock lock(m_);
+        return cv_.wait_for(lock, timeout, [this]() { return waiting_ && inbox_.empty(); });
+    }
+
+private:
+    struct Sent {
+        std::uint64_t request_id;
+        td::td_api::object_ptr<td::td_api::Function> request;
+    };
+
+    void push(TdResponse response) {
+        std::scoped_lock lock(m_);
+        inbox_.push_back(std::move(response));
+        cv_.notify_all();
+    }
+
+    mutable std::mutex m_;
+    std::condition_variable cv_;
+    std::deque<TdResponse> inbox_;
+    std::vector<Sent> sent_;
+    bool waiting_ = false;
+};
+
+/* Deterministic steady clock for the token buckets: tests advance it instead of sleeping. */
+struct FakeClock {
+    std::chrono::steady_clock::time_point t = std::chrono::steady_clock::now();
+    [[nodiscard]] std::chrono::steady_clock::time_point operator()() const { return t; }
+    void advance(std::chrono::milliseconds d) { t += d; }
+};
+
+/* Every default is inert, so no test ever starts a process, reads stdin or builds the real client: a prompt reached
+   by accident fails closed instead of hanging. Pass a shared FakeTdClient to observe what the channel sends and a
+   FakeClock to drive the rate limits; start() is what makes the channel open its client. */
+inline std::unique_ptr<aw::smlq_sfw::core::channel::IChannel> make_test_channel(
+    std::shared_ptr<aw::tobus::IEventBus> bus, const aw::smlq_sfw::core::TelegramConfig& config,
+    std::shared_ptr<aw::smlq_sfw::core::ITelemetry> telemetry = std::make_shared<aw::smlq_sfw::core::ITelemetry>(),
+    qr_renderer_fn qr_renderer = [](const std::string&) -> int { return 0; },
+    auth_input_fn auth_input = [](AuthCredential, std::stop_token) -> std::optional<std::string> {
+        return std::nullopt;
+    },
+    td_client_fn td_client = []() -> std::shared_ptr<ITdClient> { return std::make_shared<FakeTdClient>(); },
+    steady_clock_fn clock = {}) {
+    return make_channel(std::move(bus), config, std::move(telemetry), std::move(qr_renderer), std::move(auth_input),
+                        std::move(td_client), std::move(clock));
+}
+
+} // namespace aw::smlq_sfw::channel_tg::testing
+
+#endif // CHANNEL_TG_TESTS_TESTING_HPP

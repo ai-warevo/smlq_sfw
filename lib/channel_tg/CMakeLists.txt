@@ -11,7 +11,8 @@ aw_smlq_sfw__add_domain(channel_tg
         smlq_sfw::telemetry
         aw::aw_tpl
         aw::aw_tobus
-        Td::TdStatic
         fmt::fmt
         ctre::ctre
+    PRIVATE_DEPS
+        Td::TdStatic
 )

@@ -18,7 +18,6 @@ target_link_libraries(${PROJECT_NAME}_app
         fmt::fmt
         aw::aw_tpl
         aw::aw_tobus
-        Td::TdStatic
 )
 
 add_executable(${PROJECT_NAME} main.cpp)
@@ -41,4 +40,17 @@ if(BUILD_TESTING)
             Catch2::Catch2WithMain
     )
     catch_discover_tests(${PROJECT_NAME}_app_tests)
+
+    # TDLib headers are private to channel_tg (PRIVATE_DEPS). This probe sees only the app and brain interfaces: it
+    # compiles as long as td_api.h is out of their reach and stops with #error the moment a dependency leaks it, so
+    # the build, the test below and clang-tidy all catch a regression. EXCLUDE_FROM_ALL keeps the normal build green.
+    add_executable(${PROJECT_NAME}_tdlib_leak_probe EXCLUDE_FROM_ALL tests/tdlib_leak_probe.cpp)
+    target_link_libraries(${PROJECT_NAME}_tdlib_leak_probe
+        PRIVATE
+            ${PROJECT_NAME}_app
+            smlq_sfw::brain
+    )
+    add_test(NAME tdlib_headers_are_private_to_channel_tg
+        COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target ${PROJECT_NAME}_tdlib_leak_probe --config $<CONFIG>
+    )
 endif()

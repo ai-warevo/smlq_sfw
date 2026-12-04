@@ -21,7 +21,8 @@ smlq_sfw/
 │   │   ├── main.cpp              # CLI args → config → app::run
 │   │   └── app.cpp               # Wiring: logger, bus, channel, brain, shutdown
 │   └── tests/
-│       └── app_test.cpp          # app::run smoke test
+│       ├── app_test.cpp          # app::run smoke test
+│       └── tdlib_leak_probe.cpp  # Compile-time guard: TDLib headers stay private to channel_tg
 │
 ├── lib/core/                     # smlq_sfw::core — domain contracts
 │   ├── include/core/
@@ -55,13 +56,16 @@ smlq_sfw/
 │
 ├── lib/channel_tg/               # smlq_sfw::channel_tg — TDLib integration
 │   ├── include/channel_tg/
-│   │   ├── tg_channel.hpp        # TgChannel : public core::IChannel
-│   │   └── td_client.hpp         # ITdClient seam: send(query_id, function), receive(timeout)
-│   ├── src/
+│   │   └── tg_channel.hpp        # create_channel — the only public header, and it is TDLib-free
+│   ├── src/                      # private: TDLib types stop here
+│   │   ├── td_client.hpp         # ITdClient seam: send(request_id, function), receive(timeout)
 │   │   ├── td_client.cpp         # td::ClientManager behind ITdClient — the only TU including td/telegram/Client.h
+│   │   ├── tg_channel_factory.hpp # Injected environment (QR renderer, console input, client, clock) + make_channel
 │   │   └── tg_channel.cpp        # TDLib auth, receive loop, message filtering (talks to ITdClient only)
 │   └── tests/
-│       └── channel_tg_test.cpp   # Factory creates TgChannel
+│       ├── testing.hpp           # FakeTdClient, FakeClock, make_test_channel — test support, never public
+│       ├── channel_tg_test.cpp   # Factory creates TgChannel
+│       └── test_tg_channel.cpp   # Drives start(), the receive loop and stop() through the fake client
 │
 ├── lib/storage/                  # smlq_sfw::storage — persistence
 │   ├── include/storage/
@@ -181,7 +185,12 @@ make docker-build                  # Build container
 make docker-make TARGET=test       # Run tests in container
 ```
 
-All 11 tests pass, lint clean (43K warnings suppressed from dependencies).
+Every domain registers through `aw_smlq_sfw__add_domain` ([cmake/aw_smlq_sfw__add_domain.cmake](../cmake/aw_smlq_sfw__add_domain.cmake)):
+`DEPS` are public (their headers reach every consumer), `PRIVATE_DEPS` are implementation-only — `Td::TdStatic` is
+one, so no domain other than `channel_tg` can include TDLib. `app/tests/tdlib_leak_probe.cpp` is the executable
+proof: the CTest case `tdlib_headers_are_private_to_channel_tg` builds it against the `app` and `brain` interfaces
+and fails the moment TDLib's include path leaks. Domain unit tests may include their own `src/` and `tests/`
+headers; that is where test support such as `FakeTdClient` lives, never in `include/`.
 
 ---
 

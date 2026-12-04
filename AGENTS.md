@@ -17,6 +17,12 @@ docs/           architecture, MVP phase docs
 reference/      TDLib integration reference — not a build target
 ```
 
+## Repository access boundaries
+
+- `../tpl` (`aw::tpl`) and `../tobus` (`aw::tobus`) are editable sibling repositories. The agent may read and modify their source files when the task requires it.
+- Commits and pushes to `../tpl` or `../tobus` require explicit user approval immediately before the operation.
+- `../td` is a foreign repository. The agent may read its source while working on Telegram TD/TDLib integration, but must never edit, commit, or push changes there.
+
 ## Commands
 
 ```sh
@@ -145,7 +151,7 @@ receive_thread_ = std::thread([this]() {
 
 Stop the thread before destroying the client: set `is_running_ = false` then `receive_thread_.join()`.
 
-`TgChannel` never touches `td::ClientManager` directly: it talks to the `ITdClient` seam ([channel_tg/td_client.hpp](lib/channel_tg/include/channel_tg/td_client.hpp)), created by the injected `td_client_fn` in `start()`. `src/td_client.cpp` is the only translation unit that includes `td/telegram/Client.h`; keep it that way. Tests inject `testing::FakeTdClient`, which records sent functions and replays scripted updates, so `start()`, the receive loop and `stop()` run under test. A request issued before the client exists is a programming error and is logged at `Error`.
+`TgChannel` never touches `td::ClientManager` directly: it talks to the `ITdClient` seam ([src/td_client.hpp](lib/channel_tg/src/td_client.hpp)), created by the injected `td_client_fn` in `start()`. `src/td_client.cpp` is the only translation unit that includes `td/telegram/Client.h`; keep it that way. `Td::TdStatic` sits in `channel_tg`'s `PRIVATE_DEPS`, so no other domain can even include TDLib — `app/tests/tdlib_leak_probe.cpp` stops compiling if that ever changes. A request issued before the client exists is a programming error and is logged at `Error`.
 
 **Never read the console from the receive thread.** `WaitCode`/`WaitPassword` only call `TgChannel::request_prompt()`, which hands the request to the channel's prompt thread; that thread calls the injected `auth_input_fn` (console provider in production, fake in tests) and sends the TDLib request. A provider receives the channel's `std::stop_token` and must return promptly once stop is requested — `stop()` joins the prompt thread and is expected to stay bounded.
 
@@ -155,7 +161,7 @@ All settings, secrets included, live in `config.json` (parsed by `core::parse_co
 
 ### Dependencies
 
-Third-party libraries are Conan requirements in `conan/conanfile.py`. To add one: add `self.requires(...)`; add its line to `conan/conan.lock` — take only that line from a scratch `conan lock create conan/conanfile.py --lockfile-out=/tmp/x.lock`, because the committed lock pins ConanCenter recipes only and leaves `aw_*`/`tdlib` unpinned on purpose; `find_package` it in the root `CMakeLists.txt`; add the target to the `DEPS` of every domain that uses it.
+Third-party libraries are Conan requirements in `conan/conanfile.py`. To add one: add `self.requires(...)`; add its line to `conan/conan.lock` — take only that line from a scratch `conan lock create conan/conanfile.py --lockfile-out=/tmp/x.lock`, because the committed lock pins ConanCenter recipes only and leaves `aw_*`/`tdlib` unpinned on purpose; `find_package` it in the root `CMakeLists.txt`; add the target to the `DEPS` of every domain that uses it. `DEPS` are public (their headers reach every consumer of the domain); `PRIVATE_DEPS` are implementation-only — the include path stops at the domain's own `src/` and `tests/`. Use them whenever a library is an implementation detail, as `Td::TdStatic` is for `channel_tg`.
 
 Never start an external program through a shell (`std::system`, `popen`): build an argument vector and use `posix_spawnp`, and inject the launcher so tests use a fake and spawn nothing.
 
@@ -171,4 +177,5 @@ Available to any domain: `ctre::ctre` (compile-time regex, `#include <ctre.hpp>`
 ## Testing
 
 - **Always test locally** before claiming it works: run `make format && make build && make test && make lint` on every change. CI is a gate, not a debugger.
+- **No test hooks in production classes:** `TgChannel` is file-local and has no test interface. Tests build it with `make_channel` ([src/tg_channel_factory.hpp](lib/channel_tg/src/tg_channel_factory.hpp)), where every environment dependency (QR renderer, console input, TDLib client, steady clock) is a constructor injection, and drive the real `start()`, receive loop and `stop()` through `testing::FakeTdClient` in `tests/testing.hpp`: queue an update, then `FakeTdClient::wait_idle()` and `bus->drain()` before asserting on sent requests, bus events or the recording telemetry. Test support lives under a domain's `tests/`, never under `include/`. Never add a setter, flag or second interface to a production class to make a test easier — add an injection or assert through a surface that already exists.
 - **Keep this file up-to-date:** When introducing new rules, patterns, or libraries, update AGENTS.md in the same commit.
