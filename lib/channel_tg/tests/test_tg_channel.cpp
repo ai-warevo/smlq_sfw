@@ -259,9 +259,9 @@ struct Fixture {
         return cv.wait_for(lock, kWait, [&]() { return errors_.size() >= n; });
     }
 
-    bool wait_for_asked(std::size_t n) {
+    bool wait_for_asked(std::size_t n, std::chrono::milliseconds timeout = kWait) {
         std::unique_lock lock(m);
-        return cv.wait_for(lock, kWait, [&]() { return asked.size() >= n; });
+        return cv.wait_for(lock, timeout, [&]() { return asked.size() >= n; });
     }
 };
 
@@ -475,9 +475,11 @@ TEST_CASE("channel_tg: authorization state transitions", "[channel_tg][auth]") {
         REQUIRE(no_requests());
         REQUIRE(f.telemetry->auth() == std::vector<bool>{false});
     }
-    SECTION("unhandled state") {
+    SECTION("a state this build cannot satisfy is terminal") {
         f.auth(td_api::make_object<td_api::authorizationStateWaitEmailAddress>(false, false));
         REQUIRE(no_requests());
+        REQUIRE(f.reported_errors().size() == 1);
+        REQUIRE(f.reported_errors().at(0).code == ErrorCode::channel_auth_fail);
     }
     SECTION("null state ignored") {
         f.push_state(nullptr);
@@ -835,6 +837,77 @@ TEST_CASE("channel_tg: a throwing provider fails closed instead of terminating",
     REQUIRE(f.wait_for_errors(1));
     REQUIRE(f.reported_errors().at(0).code == ErrorCode::channel_auth_fail);
     REQUIRE(f.td->sent_function_ids().empty());
+}
+
+/* TDLib answers a wrong credential with an error and stays in the state; only the channel's re-prompt keeps login
+   moving. The fake answers the oldest unanswered request, so each round is one respond() call. */
+TEST_CASE("channel_tg: a rejected password is asked again until it is accepted", "[channel_tg][auth][prompt]") {
+    int entries = 0;
+    Fixture f{TelegramConfig{}, [&entries](ctg::AuthCredential, std::stop_token) -> std::optional<std::string> {
+                  return ++entries == 1 ? "wrong" : "right";
+              }};
+    f.push_state(td_api::make_object<td_api::authorizationStateWaitPassword>());
+    REQUIRE(f.td->wait_for_function(td_api::checkAuthenticationPassword::ID, kWait));
+    f.td->respond<td_api::checkAuthenticationPassword>(
+        td_api::make_object<td_api::error>(400, "PASSWORD_HASH_INVALID"));
+    REQUIRE(f.td->wait_for_function(td_api::checkAuthenticationPassword::ID, kWait, 2));
+    f.td->respond<td_api::checkAuthenticationPassword>(td_api::make_object<td_api::ok>());
+    f.auth(td_api::make_object<td_api::authorizationStateReady>());
+
+    REQUIRE(f.telemetry->auth() == std::vector<bool>{true});
+    REQUIRE(f.reported_errors().empty());
+    REQUIRE(f.td->with_request<td_api::checkAuthenticationPassword>(
+        [](const td_api::checkAuthenticationPassword& r) { return r.password_ == "wrong"; }));
+    std::scoped_lock lock(f.m);
+    REQUIRE(f.asked == std::vector<ctg::AuthCredential>{ctg::AuthCredential::password, ctg::AuthCredential::password});
+}
+
+TEST_CASE("channel_tg: the attempt limit ends the session", "[channel_tg][auth][prompt][terminal]") {
+    TelegramConfig config;
+    config.auth_max_attempts = 2;
+    Fixture f{config, [](ctg::AuthCredential, std::stop_token) -> std::optional<std::string> { return "wrong"; }};
+    f.push_state(td_api::make_object<td_api::authorizationStateWaitPassword>());
+    for (int attempt = 1; attempt <= 2; ++attempt) {
+        REQUIRE(
+            f.td->wait_for_function(td_api::checkAuthenticationPassword::ID, kWait, static_cast<std::size_t>(attempt)));
+        f.td->respond<td_api::checkAuthenticationPassword>(
+            td_api::make_object<td_api::error>(400, "PASSWORD_HASH_INVALID"));
+    }
+
+    REQUIRE(f.wait_for_errors(1));
+    REQUIRE(f.reported_errors().at(0).code == ErrorCode::channel_auth_fail);
+    f.settle();
+    REQUIRE(f.count_sent(td_api::checkAuthenticationPassword::ID) == 2);
+    REQUIRE_FALSE(f.wait_for_asked(3, std::chrono::milliseconds{100})); /* nothing is asked after the limit */
+}
+
+/* Only a mistyped credential is worth another entry: the same code would be rejected again, so the operator
+   restarts for a new one instead of a prompt that cannot succeed. */
+TEST_CASE("channel_tg: an expired code is terminal, not asked again", "[channel_tg][auth][prompt][terminal]") {
+    Fixture f{TelegramConfig{},
+              [](ctg::AuthCredential, std::stop_token) -> std::optional<std::string> { return "12345"; }};
+    f.push_state(td_api::make_object<td_api::authorizationStateWaitCode>());
+    REQUIRE(f.td->wait_for_function(td_api::checkAuthenticationCode::ID, kWait));
+    f.td->respond<td_api::checkAuthenticationCode>(td_api::make_object<td_api::error>(400, "PHONE_CODE_EXPIRED"));
+
+    REQUIRE(f.wait_for_errors(1));
+    REQUIRE(f.reported_errors().at(0).code == ErrorCode::channel_auth_fail);
+    f.settle();
+    REQUIRE(f.count_sent(td_api::checkAuthenticationCode::ID) == 1);
+    REQUIRE_FALSE(f.wait_for_asked(2, std::chrono::milliseconds{100}));
+}
+
+TEST_CASE("channel_tg: a rejected setTdlibParameters is terminal", "[channel_tg][auth][terminal]") {
+    Fixture f;
+    f.auth(td_api::make_object<td_api::authorizationStateWaitTdlibParameters>());
+    f.td->respond<td_api::setTdlibParameters>(td_api::make_object<td_api::error>(
+        400, "Valid api_id must be provided. Can be obtained at https://my.telegram.org"));
+    REQUIRE(f.wait_for_errors(1));
+    REQUIRE(f.reported_errors().at(0).code == ErrorCode::channel_auth_fail);
+    f.settle();
+    /* The parameters come from config.json: sending them again could only fail the same way. */
+    REQUIRE(f.count_sent(td_api::setTdlibParameters::ID) == 1);
+    REQUIRE(f.telemetry->auth() == std::vector<bool>{false});
 }
 
 /* A provider that never answers until stop is requested: the same shape as a console with nobody typing. */

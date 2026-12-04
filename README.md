@@ -72,6 +72,7 @@ All settings live in `config.json` (copy `config.json.example`). Environment var
 | `telegram.phone` | Account phone number for login |
 | `telegram.husband_user_id` | Owner user ID (full access, including NSFW via ComfyUI); required, must be > 0 |
 | `telegram.tdlib_db_path` | TDLib session directory |
+| `telegram.auth_max_attempts` | How many times a rejected login code or 2FA password may be entered before the channel fails (default `3`) |
 | `telegram.contact_rate`, `husband_rate`, `outbound_rate` | Token buckets `{burst, refill_per_sec}`: per-contact, husband, and global outbound |
 | `llm`, `tts`, `image` | Endpoints and `timeout_ms` for llama.cpp, TTS and ComfyUI |
 | `storage.path` | SQLite path |
@@ -79,13 +80,13 @@ All settings live in `config.json` (copy `config.json.example`). Environment var
 | `telemetry_enabled` | Serve `/metrics` and `/health` (default `true`); `false` also fails the container health check |
 | `metrics_bind` | `host:port` of the HTTP endpoint (default `127.0.0.1:9090`); an unusable address aborts startup |
 
-Omitted keys keep built-in defaults. `telegram.api_id` must be > 0, `telegram.api_hash` exactly 32 hexadecimal characters, `telegram.husband_user_id` > 0 and `telegram.tdlib_db_path` non-empty; the placeholders in `config.json.example` are rejected on purpose, so fill them in before starting. A missing `./config.json` aborts startup the same way, because the built-in defaults carry no credentials. A `metrics_bind` that is not `host:port` with port 1-65535 is rejected while telemetry is enabled. Invalid JSON, wrong types, or out-of-range values (`burst <= 0`, `refill_per_sec <= 0`, `timeout_ms <= 0`, unknown `log_level`) abort startup. Each rate limit must give both `burst` and `refill_per_sec`. The config path is `--config <path>`, else `SMLQ_CONFIG_PATH`, else `./config.json`. The example uses container paths (`/var/lib/smlq/...`); change them for local runs.
+Omitted keys keep built-in defaults. `telegram.api_id` must be > 0, `telegram.api_hash` exactly 32 hexadecimal characters, `telegram.husband_user_id` > 0 and `telegram.tdlib_db_path` non-empty; the placeholders in `config.json.example` are rejected on purpose, so fill them in before starting. A missing `./config.json` aborts startup the same way, because the built-in defaults carry no credentials. A `metrics_bind` that is not `host:port` with port 1-65535 is rejected while telemetry is enabled. Invalid JSON, wrong types, or out-of-range values (`burst <= 0`, `refill_per_sec <= 0`, `timeout_ms <= 0`, `auth_max_attempts <= 0`, unknown `log_level`) abort startup. Each rate limit must give both `burst` and `refill_per_sec`. The config path is `--config <path>`, else `SMLQ_CONFIG_PATH`, else `./config.json`. The example uses container paths (`/var/lib/smlq/...`); change them for local runs.
 
 Access control: only the husband (`telegram.husband_user_id`) and saved Telegram contacts can message the bot. Everyone else is silently blocked.
 
 ## First-time login
 
-The session lives in `telegram.tdlib_db_path` (the `db_data` volume in compose), so authentication happens once. Login is QR-first: the bot prints a QR code to the terminal (or the `tg://login?token=…` link as a fallback) and waits, up to the 300 s health-check start period, for you to scan it with Telegram → Settings → Devices → Link Desktop Device. If the account has 2FA, a password prompt follows; it reads a whole line without echoing it.
+The session lives in `telegram.tdlib_db_path` (the `db_data` volume in compose), so authentication happens once. Login is QR-first: the bot prints a QR code to the terminal (or the `tg://login?token=…` link as a fallback) and waits, up to the 300 s health-check start period, for you to scan it with Telegram → Settings → Devices → Link Desktop Device. If the account has 2FA, a password prompt follows; it reads a whole line without echoing it. A rejected code or password is asked again, up to `telegram.auth_max_attempts` times; an expired code, a rejected `setTdlibParameters` or an authorization state this build cannot satisfy (login by e-mail code, registration) is not retried.
 
 The service itself runs without a TTY or stdin, so it can complete a QR login only when the session already exists or no password is needed. Do the first login interactively instead, with the service stopped so two TDLib instances never share the session directory:
 
@@ -95,7 +96,7 @@ docker compose run --rm --no-deps -it smlq_sfw   # scan the QR code, enter the 2
 docker compose up -d
 ```
 
-If the service ever needs a credential it cannot read — no stdin, EOF, or an empty answer — it logs `channel_auth_fail` at `Error`, exits with code `2` and is restarted by `restart: unless-stopped`. That loop is the signal to run the interactive login above; `docker compose logs smlq_sfw` shows the auth state. Neither the code nor the password is ever logged.
+If the service ever needs a credential it cannot read — no stdin, EOF, or an empty answer — or the attempt limit is reached, it logs `channel_auth_fail` at `Error`, exits with code `2` and is restarted by `restart: unless-stopped`. That loop is the signal to run the interactive login above; `docker compose logs smlq_sfw` shows the auth state. Neither the code nor the password is ever logged.
 
 ## Exit codes
 

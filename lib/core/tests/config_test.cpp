@@ -33,6 +33,7 @@ TEST_CASE("config: valid full JSON is parsed", "[core][config]") {
             "phone": "+100",
             "husband_user_id": 5000000000,
             "tdlib_db_path": "/db",
+            "auth_max_attempts": 5,
             "contact_rate": {"burst": 5, "refill_per_sec": 0.5},
             "outbound_rate": {"burst": 9, "refill_per_sec": 3}
         },
@@ -46,6 +47,7 @@ TEST_CASE("config: valid full JSON is parsed", "[core][config]") {
     REQUIRE(cfg->telegram.phone == "+100");
     REQUIRE(cfg->telegram.husband_user_id == 5000000000);
     REQUIRE(cfg->telegram.tdlib_db_path == "/db");
+    REQUIRE(cfg->telegram.auth_max_attempts == 5);
     REQUIRE(cfg->telegram.contact_rate.burst == 5.0);
     REQUIRE(cfg->telegram.contact_rate.refill_per_sec == 0.5);
     REQUIRE(cfg->telegram.outbound_rate.burst == 9.0);
@@ -148,6 +150,10 @@ TEST_CASE("config: out-of-range values are rejected", "[core][config]") {
     cfg = valid_config();
     cfg.image.timeout_ms = 0;
     REQUIRE(validate_config(cfg) == "image.timeout_ms must be > 0");
+
+    cfg = valid_config();
+    cfg.telegram.auth_max_attempts = 0;
+    REQUIRE(validate_config(cfg) == "telegram.auth_max_attempts must be > 0");
 
     cfg = valid_config();
     cfg.log_level = "LOUD";

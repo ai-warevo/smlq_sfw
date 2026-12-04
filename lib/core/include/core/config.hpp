@@ -32,6 +32,8 @@ struct TelegramConfig : ChannelConfig {
     std::string tdlib_db_path = "data/tdlib_db";
     UserId husband_user_id = 0;
     std::vector<ChatId> allowed_chats;
+    /* How many times a rejected login code or 2FA password may be entered before the channel fails. */
+    int auth_max_attempts = 3;
     /* Inbound per-sender quotas: strict for contacts, generous for the husband. */
     RateLimit contact_rate{3.0, 1.0 / 3.0};
     RateLimit husband_rate{20.0, 2.0};

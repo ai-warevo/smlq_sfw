@@ -18,6 +18,7 @@
 #include <optional>
 #include <ranges>
 #include <stop_token>
+#include <unordered_set>
 #include <utility>
 #include <vector>
 
@@ -57,15 +58,17 @@ public:
         push(TdResponse{request_id, std::move(result)});
     }
 
-    /* Answers the first sent request of type Request under that request's id, as TDLib would. */
+    /* Answers the oldest request of type Request that has no answer yet, under that request's id, as TDLib would:
+       calling it again answers the next one, which is how a re-prompted request is rejected in turn. */
     template <typename Request>
     void respond(td::td_api::object_ptr<td::td_api::Object> result) {
         std::optional<std::uint64_t> id;
         {
             std::scoped_lock lock(m_);
             for (const auto& s : sent_) {
-                if (s.request->get_id() == Request::ID) {
+                if (s.request->get_id() == Request::ID && !answered_.contains(s.request_id)) {
                     id = s.request_id;
+                    answered_.insert(*id);
                     break;
                 }
             }
@@ -87,6 +90,7 @@ public:
     void clear_sent() {
         std::scoped_lock lock(m_);
         sent_.clear();
+        answered_.clear();
     }
 
     /* Runs `inspect` on the first sent request of type Request; returns false when there is none. Runs under the
@@ -102,11 +106,13 @@ public:
         return false;
     }
 
-    /* Blocks until a request with this function id was sent, or the timeout passes. */
-    [[nodiscard]] bool wait_for_function(std::int32_t function_id, std::chrono::milliseconds timeout) {
+    /* Blocks until `count` requests with this function id were sent, or the timeout passes. */
+    [[nodiscard]] bool wait_for_function(std::int32_t function_id, std::chrono::milliseconds timeout,
+                                         std::size_t count = 1) {
         std::unique_lock lock(m_);
         return cv_.wait_for(lock, timeout, [&]() {
-            return std::ranges::any_of(sent_, [&](const Sent& s) { return s.request->get_id() == function_id; });
+            const auto sent = std::ranges::count(sent_, function_id, [](const Sent& s) { return s.request->get_id(); });
+            return std::cmp_greater_equal(sent, count);
         });
     }
 
@@ -133,6 +139,7 @@ private:
     std::condition_variable cv_;
     std::deque<TdResponse> inbox_;
     std::vector<Sent> sent_;
+    std::unordered_set<std::uint64_t> answered_;
     bool waiting_ = false;
 };
 

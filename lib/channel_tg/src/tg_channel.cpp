@@ -114,6 +114,13 @@ std::chrono::seconds parse_retry_after(const std::string& message) {
     return std::chrono::seconds(seconds);
 }
 
+/* Telegram's answers to a mistyped credential, plus a flood wait, which only means the operator has to let the
+   prompt sit until the cooldown in the log has passed. An expired code or anything else needs a restart, not a
+   retyping. */
+bool is_retryable_auth_error(const td_api::error& err) {
+    return err.code_ == 429 || err.message_ == "PHONE_CODE_INVALID" || err.message_ == "PASSWORD_HASH_INVALID";
+}
+
 /* Exact match for ^tg://login\?token=[A-Za-z0-9_-]+$ (ctre::match is a full match). The link is network input that
    ends up in another program's argument vector, so the token is the only part allowed to vary and only in base64url.
    The dash is escaped because ctre, unlike PCRE, rejects a bare "-" right before "]" at compile time. */
@@ -442,16 +449,74 @@ private:
         send_request_unthrottled(std::move(request));
     }
 
+    /* Every auth request is remembered by query id, so a rejection can be told from any other TDLib error: TDLib
+       answers a wrong code or password with an error and then sends nothing more. */
+    enum class AuthRequest : std::uint8_t { parameters, qr_code, code, password };
+
+    static constexpr std::string_view name(AuthRequest r) noexcept {
+        switch (r) {
+        case AuthRequest::parameters:
+            return "setTdlibParameters";
+        case AuthRequest::qr_code:
+            return "requestQrCodeAuthentication";
+        case AuthRequest::code:
+            return "checkAuthenticationCode";
+        case AuthRequest::password:
+            return "checkAuthenticationPassword";
+        }
+        return "unknown";
+    }
+
+    /* What the operator types in for this request; parameters and the QR code are not entered. */
+    static constexpr std::optional<AuthCredential> credential(AuthRequest r) noexcept {
+        switch (r) {
+        case AuthRequest::code:
+            return AuthCredential::code;
+        case AuthRequest::password:
+            return AuthCredential::password;
+        case AuthRequest::parameters:
+        case AuthRequest::qr_code:
+            return std::nullopt;
+        }
+        return std::nullopt;
+    }
+
+    /* Every caller runs after start(); a missing client is a lifecycle bug, and login must not sit on a request
+       that was never sent. */
+    [[nodiscard]] bool have_client(std::int32_t function_id) const {
+        if (client_) return true;
+        tel::Error("channel_tg: request dropped — client not started (programming error) function_id={}", function_id);
+        return false;
+    }
+
     /* Auth/bootstrap requests must never be dropped or login would deadlock. */
     template <typename Function>
     void send_request_unthrottled(td_api::object_ptr<Function> request) {
-        if (!client_) {
-            /* Every caller runs after start(); reaching this means a lifecycle bug, not a runtime condition. */
-            tel::Error("channel_tg: request dropped — client not started (programming error) function_id={}",
-                       Function::ID);
-            return;
-        }
+        if (!have_client(Function::ID)) return;
         client_->send(next_query_id_++, std::move(request));
+    }
+
+    /* Same, but remembered as an auth request so its answer can be attributed. Registered before it is sent: the
+       receive thread must never see a response to a request it cannot look up yet. */
+    template <typename Function>
+    void send_auth_request(AuthRequest kind, td_api::object_ptr<Function> request) {
+        if (!have_client(Function::ID)) return;
+        const auto id = next_query_id_++;
+        {
+            std::scoped_lock lock(auth_mutex_);
+            auth_requests_[id] = kind;
+        }
+        client_->send(id, std::move(request));
+    }
+
+    /* Forgets the entry, so a repeated or stale id is just any other TDLib error. */
+    [[nodiscard]] std::optional<AuthRequest> take_auth_request(std::uint64_t req_id) {
+        std::scoped_lock lock(auth_mutex_);
+        const auto it = auth_requests_.find(req_id);
+        if (it == auth_requests_.end()) return std::nullopt;
+        const auto request = it->second;
+        auth_requests_.erase(it);
+        return request;
     }
 
     [[nodiscard]] SteadyClock::time_point now() const { return now_fn_ ? now_fn_() : SteadyClock::now(); }
@@ -507,13 +572,26 @@ private:
         p->system_language_code_ = "en";
         p->device_model_ = "Desktop";
         p->application_version_ = "1.0";
-        send_request_unthrottled(std::move(p));
+        send_auth_request(AuthRequest::parameters, std::move(p));
     }
 
     /* ----- authorization state machine ----- */
 
+    /* A state this build cannot satisfy is a dead end — TDLib sends nothing more until it is answered — so the
+       session fails once, naming what the operator has to do. */
+    void reject_auth_state(std::string_view state, std::string action) {
+        const core::Error err(core::ErrorCode::channel_auth_fail,
+                              fmt::format("cannot handle authorization state {}: {}", state, action));
+        tel::Error("channel_tg: auth — error_code={} ({}) — {}", static_cast<int>(err.code), err.code_name(),
+                   err.message);
+        mark_authorized(false);
+        report_terminal(err.code, err.message);
+    }
+
     void handle_auth_state(td_api::object_ptr<td_api::AuthorizationState> state) {
         if (!state) return;
+        /* A new state means TDLib moved on or asked afresh: the rejection count starts over. */
+        auth_failures_ = 0;
 
         switch (state->get_id()) {
         case td_api::authorizationStateWaitTdlibParameters::ID:
@@ -524,18 +602,21 @@ private:
         case td_api::authorizationStateWaitPhoneNumber::ID:
             /* QR first; fall back to phone only if TDLib re-requests it */
             tel::Info("channel_tg: auth — wait_phone_number, requesting QR");
-            send_request_unthrottled(td_api::make_object<td_api::requestQrCodeAuthentication>());
+            send_auth_request(AuthRequest::qr_code, td_api::make_object<td_api::requestQrCodeAuthentication>());
             break;
 
         case td_api::authorizationStateWaitOtherDeviceConfirmation::ID: {
             // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
             auto& s = static_cast<td_api::authorizationStateWaitOtherDeviceConfirmation&>(*state);
             /* The link arrives from the network: anything but a well-formed tg://login URL stops here,
-               before it can reach the renderer or the log. */
+               before it can reach the renderer or the log. Nobody can scan such a link, so waiting would be a
+               hang: the operator restarts for a fresh one. */
             if (!is_valid_tg_login_link(s.link_)) {
-                tel::Error("channel_tg: auth — QR link rejected: expected tg://login?token=<base64url>, got len={}, "
-                           "content withheld",
-                           s.link_.size());
+                reject_auth_state("wait_other_device_confirmation",
+                                  fmt::format("TDLib produced a malformed QR login link (expected "
+                                              "tg://login?token=<base64url>, got len={}, content withheld); restart "
+                                              "the service to request a new one",
+                                              s.link_.size()));
                 break;
             }
             tel::Info("channel_tg: auth — QR ready, link={}", s.link_);
@@ -579,10 +660,55 @@ private:
             report_terminal(core::ErrorCode::channel_connection_fail, "TDLib client closed");
             break;
 
+        case td_api::authorizationStateWaitEmailAddress::ID:
+        case td_api::authorizationStateWaitEmailCode::ID:
+            /* Sign-in by e-mail code: there is no prompt for it, and the QR flow does not pass through here. */
+            reject_auth_state("wait_email_address/wait_email_code",
+                              "the account signs in with an e-mail code, which this build cannot enter; sign in from "
+                              "a Telegram app, then link this device with its QR code (Settings → Devices → Link "
+                              "Desktop Device)");
+            break;
+
+        case td_api::authorizationStateWaitRegistration::ID:
+            reject_auth_state("wait_registration",
+                              "the phone number is not registered yet; register the account in a Telegram app first, "
+                              "then link this device with its QR code");
+            break;
+
         default:
-            tel::Warn("channel_tg: auth — unhandled state id={}", state->get_id());
+            reject_auth_state(fmt::format("id={}", state->get_id()),
+                              "this build has no handler for it; link the device with a QR code from a signed-in "
+                              "Telegram app (Settings → Devices → Link Desktop Device)");
             break;
         }
+    }
+
+    /* TDLib answers a rejected code or password with an error and stays in the same authorization state, so no new
+       prompt would ever arrive: ask again, at most auth_max_attempts times in a row. Everything else needs the
+       operator, and so does a limit that was reached: the session is dead and the supervisor's restart is the next
+       attempt. */
+    void handle_auth_error(AuthRequest request, const td_api::error& err) {
+        core::Error failure(core::ErrorCode::channel_auth_fail,
+                            fmt::format("{} rejected: tdlib code {} {}", name(request), err.code_, err.message_));
+        const auto prompt = credential(request);
+        bool again = false;
+        if (prompt) {
+            ++auth_failures_;
+            again = is_retryable_auth_error(err) && auth_failures_ < config_.auth_max_attempts;
+        }
+        const auto attempts = prompt ? fmt::format(" attempt {}/{}:", auth_failures_, config_.auth_max_attempts) : ":";
+        tel::Error("channel_tg: auth — error_code={} ({}){} {}{}", static_cast<int>(failure.code), failure.code_name(),
+                   attempts, failure.message, again ? " — asking again" : "");
+        if (again) {
+            request_prompt(*prompt);
+            return;
+        }
+        failure.message += request == AuthRequest::parameters
+                               ? " — check telegram.api_id, telegram.api_hash and that no other instance uses the "
+                                 "session directory"
+                               : " — restart the service to log in again";
+        mark_authorized(false);
+        report_terminal(failure.code, failure.message);
     }
 
     /* ----- credential prompts ----- */
@@ -633,9 +759,10 @@ private:
         if (!stopping && value && !value->empty()) {
             tel::Info("channel_tg: auth — {} submitted", what);
             if (kind == AuthCredential::code) {
-                send_request_unthrottled(td_api::make_object<td_api::checkAuthenticationCode>(*value));
+                send_auth_request(AuthRequest::code, td_api::make_object<td_api::checkAuthenticationCode>(*value));
             } else {
-                send_request_unthrottled(td_api::make_object<td_api::checkAuthenticationPassword>(*value));
+                send_auth_request(AuthRequest::password,
+                                  td_api::make_object<td_api::checkAuthenticationPassword>(*value));
             }
         } else if (!stopping) {
             /* Without a credential the session can never become ready: fail closed so the supervisor and the health
@@ -802,6 +929,8 @@ private:
 
     void handle_query_response(std::uint64_t req_id, td_api::object_ptr<td_api::Object> result) {
         if (!result) return;
+        /* Whatever the answer says, the auth request is over; only a rejection needs to know which one it was. */
+        const auto auth_request = take_auth_request(req_id);
 
         /* getMe response — capture own user id */
         if (result->get_id() == td_api::user::ID) {
@@ -831,7 +960,9 @@ private:
                 tel::Warn("channel_tg: flood-wait req={} msg='{}' — pausing outbound for {}s", req_id, err.message_,
                           cooldown.count());
             }
-            if (req_id == contacts_request_id_) {
+            if (auth_request) {
+                handle_auth_error(*auth_request, err);
+            } else if (req_id == contacts_request_id_) {
                 const core::Error failure(core::ErrorCode::channel_connection_fail, err.message_);
                 tel::Error("channel_tg: getContacts failed error_code={} ({}) tdlib_code={} msg={}",
                            static_cast<int>(failure.code), failure.code_name(), err.code_, err.message_);
@@ -942,6 +1073,11 @@ private:
     std::atomic<bool> terminal_reported_{false};
     std::atomic<bool> is_authorized_{false};
     std::atomic<std::uint64_t> next_query_id_{1};
+    /* Auth requests in flight, by query id: sent from the receive thread (parameters, QR) and the prompt thread
+       (code, password), answered on the receive thread. auth_failures_ counts rejections since the last state. */
+    std::mutex auth_mutex_;
+    std::unordered_map<std::uint64_t, AuthRequest> auth_requests_;
+    int auth_failures_ = 0;
     UserId self_user_id_ = 0;
     std::chrono::system_clock::time_point startup_time_;
     /* Allowlist: husband from construction, contacts added once getContacts resolves.
