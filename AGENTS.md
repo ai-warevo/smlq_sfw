@@ -22,6 +22,8 @@ reference/      TDLib integration reference — not a build target
 
 - `../tpl` (`aw::tpl`) and `../tobus` (`aw::tobus`) are editable sibling repositories. The agent may read and modify their source files when the task requires it.
 - Commits and pushes to `../tpl` or `../tobus` require explicit user approval immediately before the operation.
+- `../.github` (`ai-warevo/.github`) holds the reusable workflows this repository's CI calls (`reusable__common__build_cpp23.yml`, `reusable__common__sanitizers_cpp23.yml`, …). The agent may read it freely and modify it when a CI change needs a new reusable input or step; prefer what the existing inputs already do (`test_cmd: make test && make smoke` needs no change). It is shared by every ai-warevo repository: a new input keeps a backward-compatible default, and it must be on its `main` before a workflow here references it.
+- Commits and pushes to `../.github` require explicit user approval immediately before the operation.
 - `../td` is a foreign repository. The agent may read its source while working on Telegram TD/TDLib integration, but must never edit, commit, or push changes there.
 
 ## Commands
@@ -30,6 +32,7 @@ reference/      TDLib integration reference — not a build target
 make quick DOMAIN=brain PRESET=clang-22-libcxx-debug   # inner loop: build and run one domain's tests
 make gate  PRESET=clang-22-libcxx-debug                # commit gate: format, build, all tests, lint
 make format | build | test | lint                      # the gate's steps, one by one
+make smoke                                             # start the installed binary with --version (no credentials)
 make asan && make tsan                                 # sanitizer trees (gcc-15)
 ```
 

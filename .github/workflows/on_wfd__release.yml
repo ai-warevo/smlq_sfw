@@ -58,7 +58,8 @@ jobs:
       new_version_number: ${{ needs.resolve_version.outputs.version || needs.resolve_from_catalog.outputs.version }}
       lint_cmd: make lint
       build_cmd: make build
-      test_cmd: make test
+      # `make test` builds and installs dist/<preset>/; `make smoke` then starts that binary with --version.
+      test_cmd: make test && make smoke
       version_file_path: VERSION
       enable_code_signing: false
 
@@ -70,7 +71,8 @@ jobs:
       apt_packages: pkg-config gperf zlib1g-dev libssl-dev ccache ca-certificates
       setup_cmd: make ext-deps
       build_cmd: make build CONAN_DEPS_BUILD=missing
-      test_cmd: make test
+      # Runs inside `setarch -R bash -c '...'` in the reusable job: a `&&` chain is plain bash there.
+      test_cmd: make test && make smoke
       working_directory: .
 
   docker:

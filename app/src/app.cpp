@@ -1,5 +1,6 @@
 #include "app/app.hpp"
 
+#include "app/cli.hpp"
 #include "app/config_loader.hpp"
 #include "app/env.hpp"
 
@@ -14,6 +15,8 @@
 #include <aw/tpl/threading/tasks/spawn.hpp>
 #include <aw/tobus/event_bus.hpp>
 #include <aw/tobus/transports/in_process_bus.hpp>
+
+#include <fmt/core.h>
 
 #include <atomic>
 #include <chrono>
@@ -172,6 +175,11 @@ int run_with_signals(const core::Config& config, ChannelFactory channel_factory)
 }
 
 int run(int /*argc*/, std::span<char*> argv) {
+    /* --version / --help need neither the logger nor a config: answer and leave before anything is initialised. */
+    if (auto text = cli_text(argv)) {
+        fmt::print("{}\n", *text);
+        return 0;
+    }
     int code = kExitFatal;
     try {
         telemetry::Logger::Init("smlq_sfw");

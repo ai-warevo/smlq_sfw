@@ -44,8 +44,11 @@ CPP_SOURCE_FILES = $(shell find $(CPP_DIRS) -type f \( -name '*.cpp' -o -name '*
 OTHER_OS_SRC     := $(if $(filter Windows_NT,$(OS)),posix,win32)
 LINT_SOURCE_FILES = $(shell find $(CPP_DIRS) -type f \( -name '*.cpp' -o -name '*.cxx' -o -name '*.c' \) \
                         -not -path '*/src/$(OTHER_OS_SRC)/*' -not -name '$(OTHER_OS_SRC)_test.cpp' 2>/dev/null)
+# The installed executable of the current preset (relative to the repository root; `./` so a shell never
+# consults PATH).
+SMLQ_BIN         := $(if $(filter Windows_NT,$(OS)),,./)dist/$(PRESET)/bin/smlq_sfw$(if $(filter Windows_NT,$(OS)),.exe)
 
-.PHONY: help deps ext-deps format lint configure build test asan tsan coverage clean install update-deps create-deps ctest-only quick gate run
+.PHONY: help deps ext-deps format lint configure build test asan tsan coverage clean install update-deps create-deps ctest-only quick gate smoke run
 
 help:
 	@echo "smlq_sfw Makefile (v$(VERSION), default PRESET=$(PRESET))"
@@ -60,6 +63,7 @@ help:
 	@echo "  make lint      clang-format check, then clang-tidy through the lint tree ($(LINT_PRESET))"
 	@echo "  make build     Configure, build, and install into dist/<preset>"
 	@echo "  make test      Run ctest suite (uses PRESET)"
+	@echo "  make smoke     Start the installed dist/<preset>/bin/smlq_sfw with --version and --help (no credentials)"
 	@echo "  make asan      Build and run tests with ASan + UBSan ($(ASAN_PRESET))"
 	@echo "  make tsan      Build and run tests with TSan ($(TSAN_PRESET))"
 	@echo "  make coverage  Build, test, and generate coverage report ($(COVERAGE_PRESET))"
@@ -125,10 +129,13 @@ lint:
 		[ -f "$$o" ] || { echo "ERROR: $$o was not built, add its target to LINT_TARGETS"; exit 1; }; \
 	done
 
-# Stamp keeps build/test/lint from re-running cmake; Ninja re-runs CMake by itself when a CMakeLists.txt changes.
+# Stamp keeps build/test/lint from re-running cmake. Ninja re-runs CMake by itself when a CMakeLists.txt changes,
+# but `lint` reads compile_commands.json before it builds, so the stamp also depends on the CMake sources: a new
+# translation unit is then visible to the "in a CMake target" check the first time.
 CONFIGURE_STAMP := build/$(PRESET)/.configure.stamp
+CMAKE_SOURCES   := CMakeLists.txt $(wildcard */CMakeLists.txt */*/CMakeLists.txt)
 
-$(CONFIGURE_STAMP): $(DEPS_STAMP) CMakePresets.json
+$(CONFIGURE_STAMP): $(DEPS_STAMP) CMakePresets.json $(CMAKE_SOURCES)
 	rm -f CMakeUserPresets.json
 	cmake --preset $(PRESET)
 	@touch $@
@@ -186,8 +193,14 @@ clean:
 	cmake -E rm -rf build dist $(COVERAGE_HTML) $(COVERAGE_XML)
 
 run: build
-	@if [ "$$OS" = "Windows_NT" ]; then \
-		./dist/$(PRESET)/bin/smlq_sfw.exe; \
-	else \
-		./dist/$(PRESET)/bin/smlq_sfw; \
-	fi
+	$(SMLQ_BIN)
+
+# Startup smoke check for CI: the installed binary must answer --version with ./VERSION and document --config,
+# with no config.json, no credentials and no logger. The recipe shell is dash, which has no reliable pipefail,
+# and `binary | grep` would report grep's status — so the binary's own exit status is captured first; a binary
+# that prints the right line and then crashes, or that the loader cannot start, fails here with its message.
+# ponytail: POSIX-only recipe (grep -F, -q); CI builds no Windows (todo 055).
+smoke: build
+	@out=$$($(SMLQ_BIN) --version) && printf '%s\n' "$$out" | grep -Fx "smlq_sfw $(VERSION)"
+	@out=$$($(SMLQ_BIN) --help) && printf '%s\n' "$$out" | grep -q -- "--config"
+	@echo "SMOKE PASSED ($(SMLQ_BIN))"

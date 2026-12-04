@@ -1,5 +1,20 @@
+# Build metadata for --version and the CI smoke check: ./VERSION plus the configure-time toolchain. Generated
+# into the build tree so nothing lands in the source directory; VERSION is already a CMAKE_CONFIGURE_DEPENDS.
+set(SMLQ_SFW_VERSION "${PROJECT_VERSION}")
+if(CMAKE_BUILD_TYPE)
+    set(SMLQ_SFW_BUILD_TYPE "${CMAKE_BUILD_TYPE}")
+else()
+    set(SMLQ_SFW_BUILD_TYPE "Unspecified")
+endif()
+set(SMLQ_SFW_COMPILER_ID "${CMAKE_CXX_COMPILER_ID}")
+set(SMLQ_SFW_COMPILER_VERSION "${CMAKE_CXX_COMPILER_VERSION}")
+set(SMLQ_SFW_SYSTEM_NAME "${CMAKE_SYSTEM_NAME}")
+set(SMLQ_SFW_SYSTEM_PROCESSOR "${CMAKE_SYSTEM_PROCESSOR}")
+configure_file(build_info.hpp.in "${CMAKE_BINARY_DIR}/generated/app/build_info.hpp" @ONLY)
+
 add_library(${PROJECT_NAME}_app STATIC
     src/app.cpp
+    src/cli.cpp
     src/config_loader.cpp
     src/env.cpp
 )
@@ -7,6 +22,7 @@ add_library(${PROJECT_NAME}_app STATIC
 target_include_directories(${PROJECT_NAME}_app
     PUBLIC
         "${CMAKE_CURRENT_SOURCE_DIR}/include"
+        "${CMAKE_BINARY_DIR}/generated"
 )
 
 target_link_libraries(${PROJECT_NAME}_app
@@ -35,7 +51,12 @@ install(TARGETS ${PROJECT_NAME}
 )
 
 if(BUILD_TESTING)
-    add_executable(${PROJECT_NAME}_app_tests tests/app_test.cpp tests/env_test.cpp tests/config_loader_test.cpp)
+    add_executable(${PROJECT_NAME}_app_tests
+        tests/app_test.cpp
+        tests/cli_test.cpp
+        tests/config_loader_test.cpp
+        tests/env_test.cpp
+    )
     target_link_libraries(${PROJECT_NAME}_app_tests
         PRIVATE
             ${PROJECT_NAME}_app
@@ -54,5 +75,14 @@ if(BUILD_TESTING)
     )
     add_test(NAME tdlib_headers_are_private_to_channel_tg
         COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target ${PROJECT_NAME}_tdlib_leak_probe --config $<CONFIG>
+    )
+
+    # The real executable must start with no config.json and no credentials: a missing runtime library or a
+    # crash before main's first line fails here instead of in the production container. TDLib's static
+    # initialiser prints a banner on exit, so only the first line is anchored, with no `$` (end of string).
+    add_test(NAME ${PROJECT_NAME}_version_smoke COMMAND ${PROJECT_NAME} --version)
+    set_tests_properties(${PROJECT_NAME}_version_smoke PROPERTIES
+        PASS_REGULAR_EXPRESSION "^smlq_sfw ${PROJECT_VERSION}"
+        LABELS app
     )
 endif()

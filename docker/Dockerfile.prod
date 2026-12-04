@@ -16,6 +16,10 @@ RUN apt-get update && \
 
 COPY --chmod=755 bin/smlq_sfw /usr/local/bin/smlq_sfw
 
+# The runtime image carries none of the build-time dependencies: starting the binary here fails the image build
+# when a library it needs did not make it into the base image.
+RUN /usr/local/bin/smlq_sfw --version
+
 WORKDIR /app
 
 USER smlq

@@ -36,7 +36,8 @@ jobs:
       setup_cmd: make ext-deps
       lint_cmd: make lint
       build_cmd: make build
-      test_cmd: make test
+      # `make test` builds and installs dist/<preset>/; `make smoke` then starts that binary with --version.
+      test_cmd: make test && make smoke
       enable_code_signing: false
       code_sign_presets: msvc-release
     secrets:

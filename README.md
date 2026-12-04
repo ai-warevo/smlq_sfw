@@ -107,11 +107,30 @@ docker compose up -d
 
 If the service ever needs a credential it cannot read — no stdin, EOF, or an empty answer — or the attempt limit is reached, it logs `channel_auth_fail` at `Error`, exits with code `2` and is restarted by `restart: unless-stopped`. That loop is the signal to run the interactive login above; `docker compose logs smlq_sfw` shows the auth state. Neither the code nor the password is ever logged.
 
+## Command line
+
+| Flag | Effect |
+|---|---|
+| `--config <path>`, `--config=<path>` | Location of `config.json` (else `SMLQ_CONFIG_PATH`, else `./config.json`) |
+| `-v`, `--version` | Print the version and the build metadata below, then exit `0` |
+| `-h`, `--help` | Print the usage, then exit `0` |
+
+`--version` and `--help` are answered before the logger, `config.json` or TDLib are touched, so they work in an empty directory and without credentials — that is what CI's `make smoke` runs against the installed `dist/<preset>/bin/smlq_sfw`:
+
+```
+smlq_sfw 0.0.9
+build_type=Debug
+compiler=GNU 15.3.0
+system=Linux x86_64
+```
+
+The values are baked in by CMake at configure time from `VERSION` and the preset (`build_type`, compiler, OS/arch); no git revision, so two builds of one revision print the same.
+
 ## Exit codes
 
 | Code | Meaning |
 |---|---|
-| `0` | Requested shutdown (SIGINT/SIGTERM) |
+| `0` | Requested shutdown (SIGINT/SIGTERM), or `--version` / `--help` |
 | `1` | Configuration error, or `metrics_bind` cannot be bound |
 | `2` | The Telegram channel terminated on its own (logged out, TDLib closed, credential input unavailable) |
 | `3` | Start-up failure (e.g. unwritable `telegram.tdlib_db_path`) or an unexpected exception; logged at `Critical` |
@@ -137,6 +156,7 @@ make ext-deps PRESET=gcc-15-debug
 make deps PRESET=gcc-15-debug
 make build PRESET=gcc-15-debug
 make test PRESET=gcc-15-debug
+make smoke PRESET=gcc-15-debug
 make run PRESET=gcc-15-debug
 ```
 
