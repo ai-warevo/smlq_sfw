@@ -28,12 +28,13 @@ TEST_CASE("core: error codes have names", "[core]") {
 }
 
 TEST_CASE("core: every error code has a stable name", "[core]") {
-    const std::array<std::pair<ErrorCode, std::string_view>, 17> table{{
+    const std::array<std::pair<ErrorCode, std::string_view>, 18> table{{
         {ErrorCode::success, "success"},
         {ErrorCode::channel_auth_fail, "channel_auth_fail"},
         {ErrorCode::channel_connection_fail, "channel_connection_fail"},
         {ErrorCode::channel_filter_rejected, "channel_filter_rejected"},
         {ErrorCode::channel_rate_limit, "channel_rate_limit"},
+        {ErrorCode::channel_send_fail, "channel_send_fail"},
         {ErrorCode::bus_handler_fail, "bus_handler_fail"},
         {ErrorCode::bus_publish_fail, "bus_publish_fail"},
         {ErrorCode::llm_unavailable, "llm_unavailable"},

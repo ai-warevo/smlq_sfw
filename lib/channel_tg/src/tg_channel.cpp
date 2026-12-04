@@ -22,10 +22,12 @@
 #include <condition_variable>
 #include <ctre.hpp>
 #include <cstdint>
+#include <deque>
 #include <filesystem>
 #include <fmt/core.h>
 
 #include <iostream>
+#include <map>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -36,6 +38,7 @@
 #include <string_view>
 #include <system_error>
 #include <thread>
+#include <utility>
 #include <unordered_map>
 #include <unordered_set>
 
@@ -315,7 +318,7 @@ public:
             msg->reply_to_ = std::move(reply_obj);
         }
 
-        send_request(std::move(msg));
+        send_request(RequestKind::send_message, trace_id, message.chat_id, std::move(msg));
     }
 
     void send_typing(ChatId chat_id, TraceId trace_id) {
@@ -328,7 +331,7 @@ public:
         auto action = td_api::make_object<td_api::sendChatAction>();
         action->chat_id_ = chat_id;
         action->action_ = td_api::make_object<td_api::chatActionTyping>();
-        send_request(std::move(action));
+        send_request(RequestKind::typing, trace_id, chat_id, std::move(action));
     }
 
 private:
@@ -411,7 +414,8 @@ private:
         if (!client_) client_ = td_client_factory_();
 
         /* Kickstart TDLib auth flow — without an initial request, no updates arrive */
-        send_request_unthrottled(td_api::make_object<td_api::getAuthorizationState>());
+        send_tracked_request(RequestKind::authorization_state, {}, 0,
+                             td_api::make_object<td_api::getAuthorizationState>());
         tel::Debug("channel_tg: sent getAuthorizationState to kickstart TDLib");
 
         /* Start receive loop in a dedicated thread — TDLib requires single-threaded receive() */
@@ -464,81 +468,143 @@ private:
         });
     }
 
-    /* Outbound path for user-driven traffic (send, typing, read receipts): throttled globally and
-       paused entirely while a TDLib 429 cooldown is active. Drops are fire-and-forget by design. */
-    template <typename Function>
-    void send_request(td_api::object_ptr<Function> request) {
-        if (!allow_outbound(fmt::format("tdlib_id={}", Function::ID))) return;
-        send_request_unthrottled(std::move(request));
-    }
+    /* What a request to TDLib is for. Every request is remembered by query id under this, with the chat and trace it
+        belongs to, so its answer is attributed to what was asked — never guessed from the type of what came back,
+        which would hand the first future call that also answers `user` or `users` the own id or the allowlist. */
+    enum class RequestKind : std::uint8_t {
+        authorization_state, /* getAuthorizationState: the kickstart */
+        parameters,          /* setTdlibParameters */
+        qr_code,             /* requestQrCodeAuthentication */
+        code,                /* checkAuthenticationCode */
+        password,            /* checkAuthenticationPassword */
+        me,                  /* getMe */
+        contacts,            /* getContacts */
+        send_message,        /* sendMessage */
+        typing,              /* sendChatAction */
+        view_messages,       /* viewMessages */
+    };
 
-    /* Every auth request is remembered by query id, so a rejection can be told from any other TDLib error: TDLib
-       answers a wrong code or password with an error and then sends nothing more. */
-    enum class AuthRequest : std::uint8_t { parameters, qr_code, code, password };
+    struct PendingRequest {
+        RequestKind kind;
+        TraceId trace_id;
+        ChatId chat_id = 0;
+    };
 
-    static constexpr std::string_view name(AuthRequest r) noexcept {
+    static constexpr std::string_view name(RequestKind r) noexcept {
         switch (r) {
-        case AuthRequest::parameters:
+        case RequestKind::authorization_state:
+            return "getAuthorizationState";
+        case RequestKind::parameters:
             return "setTdlibParameters";
-        case AuthRequest::qr_code:
+        case RequestKind::qr_code:
             return "requestQrCodeAuthentication";
-        case AuthRequest::code:
+        case RequestKind::code:
             return "checkAuthenticationCode";
-        case AuthRequest::password:
+        case RequestKind::password:
             return "checkAuthenticationPassword";
+        case RequestKind::me:
+            return "getMe";
+        case RequestKind::contacts:
+            return "getContacts";
+        case RequestKind::send_message:
+            return "sendMessage";
+        case RequestKind::typing:
+            return "sendChatAction";
+        case RequestKind::view_messages:
+            return "viewMessages";
         }
         return "unknown";
     }
 
-    /* What the operator types in for this request; parameters and the QR code are not entered. */
-    static constexpr std::optional<AuthCredential> credential(AuthRequest r) noexcept {
+    /* The login requests: TDLib answers a refused credential with an error and stays in the state, which only a new
+        prompt can fix; everything else needs the operator. */
+    static constexpr bool is_login(RequestKind r) noexcept {
+        return r == RequestKind::parameters || r == RequestKind::qr_code || r == RequestKind::code ||
+               r == RequestKind::password;
+    }
+
+    /* What the operator types in for a login request; the QR code and the parameters are not entered. */
+    static constexpr std::optional<AuthCredential> credential(RequestKind r) noexcept {
         switch (r) {
-        case AuthRequest::code:
+        case RequestKind::code:
             return AuthCredential::code;
-        case AuthRequest::password:
+        case RequestKind::password:
             return AuthCredential::password;
-        case AuthRequest::parameters:
-        case AuthRequest::qr_code:
+        default:
             return std::nullopt;
         }
-        return std::nullopt;
+    }
+
+    /* The core code a rejected request is reported under: a failed lookup of the session or the contacts is a
+        connection problem, a refused outbound call a send failure (login requests go through handle_auth_error). A
+        flood wait is named as such whatever the request was. */
+    static constexpr core::ErrorCode error_code(RequestKind r) noexcept {
+        switch (r) {
+        case RequestKind::authorization_state:
+        case RequestKind::contacts:
+            return core::ErrorCode::channel_connection_fail;
+        case RequestKind::me:
+        case RequestKind::send_message:
+        case RequestKind::typing:
+        case RequestKind::view_messages:
+            return core::ErrorCode::channel_send_fail;
+        case RequestKind::parameters:
+        case RequestKind::qr_code:
+        case RequestKind::code:
+        case RequestKind::password:
+            return core::ErrorCode::channel_auth_fail;
+        }
+        return core::ErrorCode::channel_send_fail;
+    }
+
+    /* Outbound path for user-driven traffic (send, typing, read receipts): throttled globally and
+        paused entirely while a TDLib 429 cooldown is active. Drops are fire-and-forget by design. */
+    template <typename Function>
+    void send_request(RequestKind kind, const TraceId& trace_id, ChatId chat_id, td_api::object_ptr<Function> request) {
+        if (!allow_outbound(name(kind))) return;
+        send_tracked_request(kind, trace_id, chat_id, std::move(request));
     }
 
     /* Every caller runs after start(); a missing client is a lifecycle bug, and login must not sit on a request
-       that was never sent. */
+        that was never sent. */
     [[nodiscard]] bool have_client(std::int32_t function_id) const {
         if (client_) return true;
         tel::Error("channel_tg: request dropped — client not started (programming error) function_id={}", function_id);
         return false;
     }
 
-    /* Auth/bootstrap requests must never be dropped or login would deadlock. */
+    /* Every request goes through here and is registered before it is sent: the receive thread must never see a
+        response to a request it cannot look up yet. Bounded — the oldest entry is forgotten once the cap is hit — so
+        a TDLib that stops answering cannot grow the table without end; the forgotten entry's answer is then logged
+        as untracked. */
     template <typename Function>
-    void send_request_unthrottled(td_api::object_ptr<Function> request) {
-        if (!have_client(Function::ID)) return;
-        client_->send(next_query_id_++, std::move(request));
-    }
-
-    /* Same, but remembered as an auth request so its answer can be attributed. Registered before it is sent: the
-       receive thread must never see a response to a request it cannot look up yet. */
-    template <typename Function>
-    void send_auth_request(AuthRequest kind, td_api::object_ptr<Function> request) {
+    void send_tracked_request(RequestKind kind, const TraceId& trace_id, ChatId chat_id,
+                              td_api::object_ptr<Function> request) {
         if (!have_client(Function::ID)) return;
         const auto id = next_query_id_++;
+        std::uint64_t forgotten = 0;
         {
-            std::scoped_lock lock(auth_mutex_);
-            auth_requests_[id] = kind;
+            std::scoped_lock lock(requests_mutex_);
+            if (requests_.size() >= kMaxPendingRequests) {
+                forgotten = requests_.begin()->first;
+                requests_.erase(requests_.begin());
+            }
+            requests_.emplace(id, PendingRequest{kind, trace_id, chat_id});
+        }
+        if (forgotten) {
+            tel::Warn("channel_tg: {} requests in flight — req={} is forgotten and its answer will be untracked",
+                      kMaxPendingRequests, forgotten);
         }
         client_->send(id, std::move(request));
     }
 
-    /* Forgets the entry, so a repeated or stale id is just any other TDLib error. */
-    [[nodiscard]] std::optional<AuthRequest> take_auth_request(std::uint64_t req_id) {
-        std::scoped_lock lock(auth_mutex_);
-        const auto it = auth_requests_.find(req_id);
-        if (it == auth_requests_.end()) return std::nullopt;
-        const auto request = it->second;
-        auth_requests_.erase(it);
+    /* Forgets the entry, so a repeated or stale id is just any other untracked response. */
+    [[nodiscard]] std::optional<PendingRequest> take_request(std::uint64_t req_id) {
+        std::scoped_lock lock(requests_mutex_);
+        const auto it = requests_.find(req_id);
+        if (it == requests_.end()) return std::nullopt;
+        auto request = it->second;
+        requests_.erase(it);
         return request;
     }
 
@@ -547,7 +613,7 @@ private:
         return system_now_fn_ ? system_now_fn_() : std::chrono::system_clock::now();
     }
 
-    bool allow_outbound(const std::string& what) {
+    bool allow_outbound(std::string_view what) {
         std::scoped_lock lock(limit_mutex_);
         const auto t = now();
         if (flood_until_ && t < *flood_until_) {
@@ -598,7 +664,7 @@ private:
         p->system_language_code_ = "en";
         p->device_model_ = "Desktop";
         p->application_version_ = "1.0";
-        send_auth_request(AuthRequest::parameters, std::move(p));
+        send_tracked_request(RequestKind::parameters, {}, 0, std::move(p));
     }
 
     /* ----- authorization state machine ----- */
@@ -628,7 +694,8 @@ private:
         case td_api::authorizationStateWaitPhoneNumber::ID:
             /* QR first; fall back to phone only if TDLib re-requests it */
             tel::Info("channel_tg: auth — wait_phone_number, requesting QR");
-            send_auth_request(AuthRequest::qr_code, td_api::make_object<td_api::requestQrCodeAuthentication>());
+            send_tracked_request(RequestKind::qr_code, {}, 0,
+                                 td_api::make_object<td_api::requestQrCodeAuthentication>());
             break;
 
         case td_api::authorizationStateWaitOtherDeviceConfirmation::ID: {
@@ -665,7 +732,7 @@ private:
         case td_api::authorizationStateReady::ID:
             tel::Info("channel_tg: auth — ready, fetching own user id");
             mark_authorized(true);
-            send_request_unthrottled(td_api::make_object<td_api::getMe>());
+            send_tracked_request(RequestKind::me, {}, 0, td_api::make_object<td_api::getMe>());
             load_contacts();
             break;
 
@@ -713,10 +780,10 @@ private:
        prompt would ever arrive: ask again, at most auth_max_attempts times in a row. Everything else needs the
        operator, and so does a limit that was reached: the session is dead and the supervisor's restart is the next
        attempt. */
-    void handle_auth_error(AuthRequest request, const td_api::error& err) {
+    void handle_auth_error(RequestKind kind, const td_api::error& err) {
         core::Error failure(core::ErrorCode::channel_auth_fail,
-                            fmt::format("{} rejected: tdlib code {} {}", name(request), err.code_, err.message_));
-        const auto prompt = credential(request);
+                            fmt::format("{} rejected: tdlib code {} {}", name(kind), err.code_, err.message_));
+        const auto prompt = credential(kind);
         bool again = false;
         if (prompt) {
             ++auth_failures_;
@@ -729,7 +796,7 @@ private:
             request_prompt(*prompt);
             return;
         }
-        failure.message += request == AuthRequest::parameters
+        failure.message += kind == RequestKind::parameters
                                ? " — check telegram.api_id, telegram.api_hash and that no other instance uses the "
                                  "session directory"
                                : " — restart the service to log in again";
@@ -785,10 +852,11 @@ private:
         if (!stopping && value && !value->empty()) {
             tel::Info("channel_tg: auth — {} submitted", what);
             if (kind == AuthCredential::code) {
-                send_auth_request(AuthRequest::code, td_api::make_object<td_api::checkAuthenticationCode>(*value));
+                send_tracked_request(RequestKind::code, {}, 0,
+                                     td_api::make_object<td_api::checkAuthenticationCode>(*value));
             } else {
-                send_auth_request(AuthRequest::password,
-                                  td_api::make_object<td_api::checkAuthenticationPassword>(*value));
+                send_tracked_request(RequestKind::password, {}, 0,
+                                     td_api::make_object<td_api::checkAuthenticationPassword>(*value));
             }
         } else if (!stopping) {
             /* Without a credential the session can never become ready: fail closed so the supervisor and the health
@@ -945,17 +1013,17 @@ private:
             break;
         }
 
-        case td_api::updateMessageSendSucceeded::ID:
-            tel::Debug("channel_tg: message send succeeded");
-            telemetry_->message_sent(core::SendStatus::ok);
+        case td_api::updateMessageSendSucceeded::ID: {
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+            const auto& u = static_cast<const td_api::updateMessageSendSucceeded&>(*update);
+            handle_send_outcome(u.message_, u.old_message_id_, nullptr);
             break;
+        }
 
         case td_api::updateMessageSendFailed::ID: {
             // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
-            auto& u = static_cast<td_api::updateMessageSendFailed&>(*update);
-            tel::Error("channel_tg: message send failed old_msg={} code={} msg={}", u.old_message_id_,
-                       u.error_ ? u.error_->code_ : 0, u.error_ ? u.error_->message_ : "");
-            telemetry_->message_sent(core::SendStatus::error);
+            const auto& u = static_cast<const td_api::updateMessageSendFailed&>(*update);
+            handle_send_outcome(u.message_, u.old_message_id_, u.error_.get());
             break;
         }
 
@@ -973,8 +1041,7 @@ private:
 
     void load_contacts() {
         tel::Debug("channel_tg: requesting contacts attempt={}", contacts_attempts_);
-        contacts_request_id_ = next_query_id_.load();
-        send_request_unthrottled(td_api::make_object<td_api::getContacts>());
+        send_tracked_request(RequestKind::contacts, {}, 0, td_api::make_object<td_api::getContacts>());
     }
 
     /* Filter stays closed on failure; retry with capped exponential backoff (2s, 4s, ... 60s) */
@@ -987,48 +1054,141 @@ private:
 
     void handle_query_response(std::uint64_t req_id, td_api::object_ptr<td_api::Object> result) {
         if (!result) return;
-        /* Whatever the answer says, the auth request is over; only a rejection needs to know which one it was. */
-        const auto auth_request = take_auth_request(req_id);
-
-        /* getMe response — capture own user id */
-        if (result->get_id() == td_api::user::ID) {
-            auto& user = static_cast<td_api::user&>(*result); // NOLINT(cppcoreguidelines-pro-type-static-cast-downcast)
-            self_user_id_ = user.id_;
-            tel::Info("channel_tg: own user_id={}", self_user_id_);
-            /* getContacts response — build allowed contact set */
-        } else if (result->get_id() == td_api::users::ID) {
-            auto& contacts =
-                static_cast<td_api::users&>(*result); // NOLINT(cppcoreguidelines-pro-type-static-cast-downcast)
-            /* Husband is already in the set from construction; add contacts on top */
-            for (const auto uid : contacts.user_ids_) {
-                contact_user_ids_.insert(uid);
-            }
-            contacts_loaded_ = true;
-            contacts_attempts_ = 0;
-            tel::Info("channel_tg: loaded {} contacts, husband_user_id={}", contacts.user_ids_.size(),
-                      config_.husband_user_id);
-        } else if (result->get_id() == td_api::error::ID) {
-            auto& err = static_cast<td_api::error&>(*result); // NOLINT(cppcoreguidelines-pro-type-static-cast-downcast)
-            if (err.code_ == 429) {
-                const auto cooldown = parse_retry_after(err.message_);
-                {
-                    std::scoped_lock lock(limit_mutex_);
-                    flood_until_ = now() + cooldown;
-                }
-                tel::Warn("channel_tg: flood-wait req={} msg='{}' — pausing outbound for {}s", req_id, err.message_,
-                          cooldown.count());
-            }
-            if (auth_request) {
-                handle_auth_error(*auth_request, err);
-            } else if (req_id == contacts_request_id_) {
-                const core::Error failure(core::ErrorCode::channel_connection_fail, err.message_);
-                tel::Error("channel_tg: getContacts failed error_code={} ({}) tdlib_code={} msg={}",
-                           static_cast<int>(failure.code), failure.code_name(), err.code_, err.message_);
-                schedule_contacts_retry();
-            } else {
-                tel::Error("channel_tg: TDLib error req={} code={} msg={}", req_id, err.code_, err.message_);
-            }
+        /* Whatever the answer says, the request is over; taken first so no entry outlives its response. */
+        const auto request = take_request(req_id);
+        if (result->get_id() == td_api::error::ID) {
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+            handle_request_error(req_id, request, static_cast<const td_api::error&>(*result));
+            return;
         }
+        if (!request) {
+            tel::Debug("channel_tg: ignoring success for an untracked request req={} result_id={}", req_id,
+                       result->get_id());
+            return;
+        }
+        handle_request_success(*request, *result);
+    }
+
+    /* A rejection names the call, the chat and the trace it belonged to, under a core code: the log alone shows what
+        failed, for which conversation and why. */
+    void handle_request_error(std::uint64_t req_id, const std::optional<PendingRequest>& request,
+                              const td_api::error& err) {
+        if (err.code_ == 429) pause_outbound(err.message_, request ? name(request->kind) : "untracked");
+        if (!request) {
+            tel::Error("channel_tg: TDLib error for an untracked request req={} code={} msg={}", req_id, err.code_,
+                       err.message_);
+            return;
+        }
+        if (is_login(request->kind)) {
+            handle_auth_error(request->kind, err);
+            return;
+        }
+        const core::Error failure(err.code_ == 429 ? core::ErrorCode::channel_rate_limit : error_code(request->kind),
+                                  err.message_, request->trace_id);
+        tel::Error("channel_tg: {} rejected trace_id={} chat_id={} error_code={} ({}) tdlib code {} {}",
+                   name(request->kind), failure.trace_id, request->chat_id, static_cast<int>(failure.code),
+                   failure.code_name(), err.code_, err.message_);
+        if (request->kind == RequestKind::contacts) schedule_contacts_retry();
+    }
+
+    /* A flood wait throttles the whole account: every outbound request waits for the stated time. */
+    void pause_outbound(const std::string& message, std::string_view what) {
+        const auto cooldown = parse_retry_after(message);
+        {
+            std::scoped_lock lock(limit_mutex_);
+            flood_until_ = now() + cooldown;
+        }
+        tel::Warn("channel_tg: flood-wait on {} msg='{}' — pausing outbound for {}s", what, message, cooldown.count());
+    }
+
+    /* Success payloads are applied by what was asked, never by what came back. Login and kickstart requests need
+        nothing here: the authorization state that follows is their answer. */
+    void handle_request_success(const PendingRequest& request, td_api::Object& result) {
+        switch (request.kind) {
+        case RequestKind::me:
+            if (const auto* user = expect<td_api::user>(result, request)) {
+                self_user_id_ = user->id_;
+                tel::Info("channel_tg: own user_id={}", self_user_id_);
+            }
+            break;
+        case RequestKind::contacts:
+            if (const auto* contacts = expect<td_api::users>(result, request)) {
+                /* Husband is already in the set from construction; add contacts on top */
+                for (const auto uid : contacts->user_ids_) {
+                    contact_user_ids_.insert(uid);
+                }
+                contacts_loaded_ = true;
+                contacts_attempts_ = 0;
+                tel::Info("channel_tg: loaded {} contacts, husband_user_id={}", contacts->user_ids_.size(),
+                          config_.husband_user_id);
+            }
+            break;
+        case RequestKind::send_message:
+            /* The answer is the provisional message; the real outcome arrives later as an update keyed by its id. */
+            if (const auto* provisional = expect<td_api::message>(result, request)) {
+                remember_send(*provisional, request.trace_id);
+            }
+            break;
+        case RequestKind::authorization_state:
+        case RequestKind::parameters:
+        case RequestKind::qr_code:
+        case RequestKind::code:
+        case RequestKind::password:
+        case RequestKind::typing:
+        case RequestKind::view_messages:
+            break;
+        }
+    }
+
+    /* TDLib answers a request with one fixed type; anything else is a protocol surprise and is dropped, never cast. */
+    template <typename Result>
+    [[nodiscard]] const Result* expect(const td_api::Object& result, const PendingRequest& request) const {
+        if (result.get_id() == Result::ID) {
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+            return &static_cast<const Result&>(result);
+        }
+        tel::Error("channel_tg: {} answered with result_id={} instead of {} — ignored trace_id={} chat_id={}",
+                   name(request.kind), result.get_id(), Result::ID, request.trace_id, request.chat_id);
+        return nullptr;
+    }
+
+    /* The outcome of a sent message arrives as an update keyed by the provisional message sendMessage answered with;
+        its trace id waits here for that update. Receive thread only. Bounded like the request table: a message whose
+        outcome never arrives must not keep its entry forever, and past the cap the oldest loses its trace id. */
+    void remember_send(const td_api::message& provisional, const TraceId& trace_id) {
+        if (inflight_sends_.size() >= kMaxInflightSends) inflight_sends_.pop_front();
+        inflight_sends_.push_back(InflightSend{provisional.chat_id_, provisional.id_, trace_id});
+    }
+
+    [[nodiscard]] TraceId take_send_trace(ChatId chat_id, MessageId provisional_id) {
+        const auto it = std::ranges::find_if(inflight_sends_, [&](const InflightSend& s) {
+            return s.chat_id == chat_id && s.provisional_id == provisional_id;
+        });
+        if (it == inflight_sends_.end()) return {};
+        auto trace_id = std::move(it->trace_id);
+        inflight_sends_.erase(it);
+        return trace_id;
+    }
+
+    /* The real outcome of a sendMessage, by the provisional id it answered with (TDLib reports 0 when the id never
+        changed). Counted whatever TDLib says; the trace id is in the log when the entry still exists. */
+    void handle_send_outcome(const td_api::object_ptr<td_api::message>& message, MessageId old_message_id,
+                             const td_api::error* error) {
+        const ChatId chat_id = message ? message->chat_id_ : 0;
+        const MessageId message_id = message ? message->id_ : old_message_id;
+        const auto provisional_id = old_message_id != 0 ? old_message_id : message_id;
+        const auto trace_id = message ? take_send_trace(chat_id, provisional_id) : TraceId{};
+        if (error == nullptr) {
+            tel::Debug("channel_tg: message send succeeded chat_id={} msg={} trace_id={}", chat_id, message_id,
+                       trace_id);
+            telemetry_->message_sent(core::SendStatus::ok);
+            return;
+        }
+        const core::Error failure(core::ErrorCode::channel_send_fail, error->message_, trace_id);
+        tel::Error("channel_tg: message send failed chat_id={} msg={} trace_id={} error_code={} ({}) tdlib code {} {}",
+                   chat_id, message_id, failure.trace_id, static_cast<int>(failure.code), failure.code_name(),
+                   error->code_, error->message_);
+        telemetry_->message_sent(core::SendStatus::error);
     }
 
     /* Filtered counts every inbound drop: allowlist, dedupe, backlog, empty text, rate limit.
@@ -1079,7 +1239,7 @@ private:
         view_req->chat_id_ = msg->chat_id_;
         view_req->message_ids_.push_back(msg->id_);
         view_req->force_read_ = true;
-        send_request(std::move(view_req));
+        send_request(RequestKind::view_messages, tid, msg->chat_id_, std::move(view_req));
 
         bus_->publish(evt);
         telemetry_->message_received(core::ReceiveStatus::accepted);
@@ -1137,10 +1297,12 @@ private:
     std::atomic<bool> terminal_reported_{false};
     std::atomic<bool> is_authorized_{false};
     std::atomic<std::uint64_t> next_query_id_{1};
-    /* Auth requests in flight, by query id: sent from the receive thread (parameters, QR) and the prompt thread
-       (code, password), answered on the receive thread. auth_failures_ counts rejections since the last state. */
-    std::mutex auth_mutex_;
-    std::unordered_map<std::uint64_t, AuthRequest> auth_requests_;
+    /* Requests in flight by query id, oldest first: sent from the receive thread (kickstart, getMe, getContacts),
+       the prompt thread (code, password) and the bus pool (send, typing, viewMessages); answered on the receive
+       thread. auth_failures_ counts rejections since the last authorization state. */
+    static constexpr std::size_t kMaxPendingRequests = 1024;
+    std::mutex requests_mutex_;
+    std::map<std::uint64_t, PendingRequest> requests_;
     int auth_failures_ = 0;
     UserId self_user_id_ = 0;
     std::chrono::system_clock::time_point startup_time_;
@@ -1148,9 +1310,17 @@ private:
        Written only from the receive thread (and tests); reads happen on the same thread. */
     std::unordered_set<UserId> contact_user_ids_;
     std::atomic<bool> contacts_loaded_{false};
-    std::uint64_t contacts_request_id_ = 0;
     int contacts_attempts_ = 0;
     std::chrono::steady_clock::time_point contacts_retry_at_;
+    /* Sent messages waiting for their outcome update, oldest first, keyed by the provisional message sendMessage
+       answered with. Receive thread only. */
+    static constexpr std::size_t kMaxInflightSends = 256;
+    struct InflightSend {
+        ChatId chat_id;
+        MessageId provisional_id;
+        TraceId trace_id;
+    };
+    std::deque<InflightSend> inflight_sends_;
     /* Deadline for reaching connectionStateReady, armed in open() and re-armed on every non-ready state; empty
        once ready, after it fired, or when disarmed. Receive thread only. */
     std::chrono::steady_clock::time_point connect_deadline_at_;

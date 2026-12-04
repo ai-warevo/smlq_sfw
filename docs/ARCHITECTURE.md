@@ -153,7 +153,7 @@ No circular dependencies; `core` defines contracts, the other domains implement 
    - Publish `SendTypingCommand{trace_id, chat_id}`
    - Sleep 1.5–3s (random)
    - Publish `SendMessageCommand{trace_id, chat_id, text}`
-4. **TgChannel** subscribes to `SendMessageCommand` and `SendTypingCommand` in `start()` and turns them into TDLib `sendMessage` / `sendChatAction`; `IChannel` is lifecycle-only (`start` / `stop`), so the composition root holds no channel pointer it could call
+4. **TgChannel** subscribes to `SendMessageCommand` and `SendTypingCommand` in `start()` and turns them into TDLib `sendMessage` / `sendChatAction`; every request is tracked by query id with its kind, chat and `trace_id`, so a response is dispatched by what was asked (never by the result's type) and `updateMessageSendSucceeded` / `updateMessageSendFailed` are logged under the trace the message was sent with; `IChannel` is lifecycle-only (`start` / `stop`), so the composition root holds no channel pointer it could call
 5. **TgChannel** publishes `ChannelErrorEvent` when it cannot recover; **app** subscribes, sets exit code 2 and stops the process
 
 Every arrow between domains in this flow is a bus event; `app` wires lifecycles and owns the exit code only.

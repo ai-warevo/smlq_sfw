@@ -16,6 +16,7 @@ enum class ErrorCode : std::uint16_t {
     channel_connection_fail = 101,
     channel_filter_rejected = 102,
     channel_rate_limit = 103,
+    channel_send_fail = 104,
 
     // Bus errors (2xx)
     bus_handler_fail = 200,

@@ -17,6 +17,8 @@ std::string_view Error::code_name() const noexcept {
         return "channel_filter_rejected";
     case ErrorCode::channel_rate_limit:
         return "channel_rate_limit";
+    case ErrorCode::channel_send_fail:
+        return "channel_send_fail";
     case ErrorCode::bus_handler_fail:
         return "bus_handler_fail";
     case ErrorCode::bus_publish_fail:

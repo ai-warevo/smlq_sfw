@@ -5,6 +5,8 @@
 #include <aw/tobus/transports/in_process_bus.hpp>
 #include <aw/tpl/threading/tasks/task.hpp>
 #include <catch2/catch_test_macros.hpp>
+#include <spdlog/sinks/base_sink.h>
+#include <spdlog/spdlog.h>
 #include <td/telegram/td_api.h>
 #include <td/telegram/td_api.hpp>
 
@@ -20,6 +22,7 @@
 #include <stdexcept>
 #include <stop_token>
 #include <string>
+#include <string_view>
 #include <thread>
 #include <vector>
 
@@ -105,6 +108,59 @@ private:
 bool is_lower_hex(const std::string& id) {
     return std::ranges::all_of(id, [](char c) { return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'); });
 }
+
+td_api::object_ptr<td_api::user> make_user(std::int64_t id) {
+    auto u = td_api::make_object<td_api::user>();
+    u->id_ = id;
+    return u;
+}
+
+/* Captures what the channel logs for one test: telemetry::Logger writes to spdlog's default logger, so a logger
+   with this sink installed as the default sees every line. Declare it before the Fixture, so the channel is stopped
+   before the sink goes away. */
+class LogCapture final {
+public:
+    LogCapture()
+        : sink_(std::make_shared<Sink>()),
+          previous_(spdlog::default_logger()) {
+        auto logger = std::make_shared<spdlog::logger>("capture", sink_);
+        logger->set_level(spdlog::level::trace);
+        spdlog::set_default_logger(std::move(logger));
+    }
+    ~LogCapture() { spdlog::set_default_logger(previous_); }
+
+    /* Every line logged since construction, as "[level] message". */
+    [[nodiscard]] std::vector<std::string> lines() const { return sink_->lines(); }
+
+    /* The first line containing `what`, or empty: assert on it with `.contains(...)` so a missing line fails visibly. */
+    [[nodiscard]] std::string line_containing(std::string_view what) const {
+        for (const auto& line : lines())
+            if (line.contains(what)) return line;
+        return {};
+    }
+
+private:
+    class Sink final : public spdlog::sinks::base_sink<std::mutex> {
+    public:
+        [[nodiscard]] std::vector<std::string> lines() {
+            std::scoped_lock lock(mutex_);
+            return lines_;
+        }
+
+    protected:
+        /* Runs under base_sink's mutex_, the one lines() takes. */
+        void sink_it_(const spdlog::details::log_msg& msg) override {
+            lines_.push_back(fmt::format("[{}] {}", spdlog::level::to_string_view(msg.level), msg.payload));
+        }
+        void flush_() override {}
+
+    private:
+        std::vector<std::string> lines_;
+    };
+
+    std::shared_ptr<Sink> sink_;
+    std::shared_ptr<spdlog::logger> previous_;
+};
 
 /* A started channel driven through its real receive loop. Everything a test queues goes into the fake client;
    settle() returns once the loop has acted on all of it. */
@@ -251,9 +307,7 @@ struct Fixture {
 
     void set_self(std::int64_t id) {
         authorize();
-        auto u = td_api::make_object<td_api::user>();
-        u->id_ = id;
-        td->respond<td_api::getMe>(std::move(u));
+        td->respond<td_api::getMe>(make_user(id));
         settle();
     }
 
@@ -464,6 +518,19 @@ TEST_CASE("channel_tg: query responses", "[channel_tg][response]") {
         f.td->respond<td_api::getMe>(td_api::make_object<td_api::error>(400, "bad"));
         f.settle();
         REQUIRE(f.feed_accepts(kChat, kHusband, "hi"));
+    }
+    /* Dispatch is by what was asked: a payload of the right type for some other request is dropped, not applied. */
+    SECTION("a user object answering getContacts does not become the own id") {
+        f.authorize();
+        f.td->respond<td_api::getContacts>(make_user(kHusband));
+        f.settle();
+        REQUIRE(f.feed_accepts(kChat, kHusband, "hi"));
+    }
+    SECTION("a users object answering getMe does not open the allowlist") {
+        f.authorize();
+        f.td->respond<td_api::getMe>(td_api::make_object<td_api::users>(1, std::vector<std::int64_t>{kFriend}));
+        f.settle();
+        REQUIRE_FALSE(f.feed_accepts(kChat, kFriend, "hi"));
     }
     SECTION("unknown result type ignored") {
         f.td->push_response(4, td_api::make_object<td_api::ok>());
@@ -831,6 +898,79 @@ TEST_CASE("channel_tg: inbound messages are counted accepted or filtered", "[cha
     f.feed(f.make_msg(kChat, kFriend, "mine", true)); /* own echo: not inbound traffic */
     REQUIRE(f.telemetry->received() ==
             std::vector<ReceiveStatus>{ReceiveStatus::accepted, ReceiveStatus::filtered, ReceiveStatus::filtered});
+}
+
+/* A rejected request is attributed to the command that caused it: kind, trace, chat and the core code are in one
+   Error line, and a flood wait is named as such. */
+TEST_CASE("channel_tg: a rejected sendMessage is logged with its trace, chat and code", "[channel_tg][send][log]") {
+    LogCapture logs;
+    Fixture f;
+    f.authorize();
+
+    SECTION("a refused send") {
+        f.send_x(); /* trace 0123456789abcdef to kChat */
+        f.td->respond<td_api::sendMessage>(td_api::make_object<td_api::error>(403, "CHAT_WRITE_FORBIDDEN"));
+        f.settle();
+        const auto line = logs.line_containing("sendMessage rejected");
+        REQUIRE(line.contains("trace_id=0123456789abcdef"));
+        REQUIRE(line.contains(fmt::format("chat_id={}", kChat)));
+        REQUIRE(line.contains("error_code=104 (channel_send_fail)"));
+        REQUIRE(line.contains("tdlib code 403 CHAT_WRITE_FORBIDDEN"));
+    }
+    SECTION("a flood wait on a send") {
+        f.send_x();
+        f.td->respond<td_api::sendMessage>(td_api::make_object<td_api::error>(429, "Too Many Requests: retry after 7"));
+        f.settle();
+        REQUIRE(logs.line_containing("sendMessage rejected").contains("error_code=103 (channel_rate_limit)"));
+        REQUIRE(logs.line_containing("flood-wait on sendMessage").contains("retry after 7"));
+    }
+}
+
+/* The outcome of a sent message arrives later as an update keyed by the provisional message sendMessage answered
+   with; the trace the command carried is what the outcome is logged under, for success and failure alike. */
+TEST_CASE("channel_tg: a delivery outcome is logged under the trace it was sent with", "[channel_tg][send][log]") {
+    LogCapture logs;
+    Fixture f;
+    f.authorize();
+    /* Sends one message under `trace` and answers the sendMessage with a provisional message, as TDLib does. */
+    const auto send_and_answer = [&](TraceId trace, std::int64_t provisional_id) {
+        OutgoingMessage m;
+        m.chat_id = kChat;
+        m.text = "x";
+        f.send(std::move(m), std::move(trace));
+        auto provisional = f.make_msg(kChat, kSelf, "x", true);
+        provisional->id_ = provisional_id;
+        f.td->respond<td_api::sendMessage>(std::move(provisional));
+        f.settle();
+    };
+
+    SECTION("updateMessageSendFailed") {
+        send_and_answer("feedfacefeedface", -1);
+        f.td->push_update(td_api::make_object<td_api::updateMessageSendFailed>(
+            f.make_msg(kChat, kSelf, "x", true), -1, td_api::make_object<td_api::error>(400, "SEND_FAILED")));
+        f.settle();
+        const auto line = logs.line_containing("message send failed");
+        REQUIRE(line.contains("trace_id=feedfacefeedface"));
+        REQUIRE(line.contains(fmt::format("chat_id={}", kChat)));
+        REQUIRE(line.contains("error_code=104 (channel_send_fail)"));
+        REQUIRE(line.contains("tdlib code 400 SEND_FAILED"));
+        REQUIRE(f.telemetry->sent() == std::vector<SendStatus>{SendStatus::error});
+    }
+    SECTION("updateMessageSendSucceeded") {
+        send_and_answer("feedfacefeedface", -1);
+        f.td->push_update(
+            td_api::make_object<td_api::updateMessageSendSucceeded>(f.make_msg(kChat, kSelf, "x", true), -1));
+        f.settle();
+        REQUIRE(logs.line_containing("message send succeeded").contains("trace_id=feedfacefeedface"));
+        REQUIRE(f.telemetry->sent() == std::vector<SendStatus>{SendStatus::ok});
+    }
+    SECTION("an outcome without a provisional answer has no trace, but is counted") {
+        f.td->push_update(td_api::make_object<td_api::updateMessageSendFailed>(
+            f.make_msg(kChat, kSelf, "x", true), -5, td_api::make_object<td_api::error>(400, "SEND_FAILED")));
+        f.settle();
+        REQUIRE(logs.line_containing("message send failed").contains("trace_id= error_code="));
+        REQUIRE(f.telemetry->sent() == std::vector<SendStatus>{SendStatus::error});
+    }
 }
 
 TEST_CASE("channel_tg: send outcomes are counted", "[channel_tg][telemetry]") {
