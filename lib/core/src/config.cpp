@@ -1,5 +1,6 @@
 #include "core/config.hpp"
 
+#include <ctre.hpp>
 #include <fmt/core.h>
 #include <nlohmann/json.hpp>
 
@@ -40,15 +41,20 @@ std::string check_rate(const char* name, const RateLimit& limit) {
     return {};
 }
 
-/* Returns the first violation, or an empty string. */
-std::string validate(const Config& cfg) {
+} // namespace
+
+std::string validate_config(const Config& cfg) {
     const auto& tg = cfg.telegram;
+    /* Credentials first: config.json.example's placeholders must be named before any derived check fires. */
+    if (tg.api_id <= 0) return "telegram.api_id must be > 0";
+    if (!ctre::match<R"([0-9a-fA-F]{32})">(tg.api_hash)) return "telegram.api_hash must be 32 hexadecimal characters";
+    if (tg.husband_user_id <= 0) return "telegram.husband_user_id must be > 0";
+    if (tg.tdlib_db_path.empty()) return "telegram.tdlib_db_path must be non-empty";
     for (const auto& [name, limit] :
          {std::pair{"contact_rate", tg.contact_rate}, std::pair{"husband_rate", tg.husband_rate},
           std::pair{"outbound_rate", tg.outbound_rate}}) {
         if (auto msg = check_rate(name, limit); !msg.empty()) return msg;
     }
-    if (tg.husband_user_id < 0) return "telegram.husband_user_id must be >= 0";
     if (std::ranges::find(kLogLevels, cfg.log_level) == kLogLevels.end()) {
         return fmt::format("log_level must be one of TRACE, DEBUG, INFO, WARN, ERROR, CRITICAL, got '{}'",
                            cfg.log_level);
@@ -69,8 +75,6 @@ std::string validate(const Config& cfg) {
     return {};
 }
 
-} // namespace
-
 std::expected<Config, Error> parse_config(std::string_view json_text) {
     using nlohmann::json;
     const json doc = json::parse(json_text, nullptr, /*allow_exceptions=*/false);
@@ -87,7 +91,7 @@ std::expected<Config, Error> parse_config(std::string_view json_text) {
     } catch (const json::exception& e) {
         return std::unexpected(Error(ErrorCode::config_invalid, fmt::format("wrong field type: {}", e.what())));
     }
-    if (auto msg = validate(cfg); !msg.empty()) {
+    if (auto msg = validate_config(cfg); !msg.empty()) {
         return std::unexpected(Error(ErrorCode::config_invalid, std::move(msg)));
     }
     return cfg;

@@ -79,6 +79,9 @@ struct Config {
  */
 std::expected<Config, Error> parse_config(std::string_view json_text);
 
+/** Returns the message of the first violated rule, or an empty string. parse_config() and load_config_file() apply it. */
+std::string validate_config(const Config& cfg);
+
 /** Reads and parses a config file; config_read_fail when it cannot be read. */
 std::expected<Config, Error> load_config_file(const std::filesystem::path& path);
 

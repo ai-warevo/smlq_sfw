@@ -53,6 +53,10 @@ std::expected<core::Config, core::Error> load_config(std::span<char*> argv) {
         return std::unexpected(std::move(loaded.error()));
     }
 
+    /* Built-in defaults carry no credentials: the missing-file path must fail closed exactly like a bad file. */
+    if (auto msg = core::validate_config(cfg); !msg.empty()) {
+        return std::unexpected(core::Error(core::ErrorCode::config_invalid, msg));
+    }
     return cfg;
 }
 

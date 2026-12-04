@@ -9,4 +9,11 @@ aw_smlq_sfw__add_domain(core
         aw::aw_tpl
         nlohmann_json::nlohmann_json
         fmt::fmt
+        ctre::ctre
 )
+
+if(BUILD_TESTING)
+    # The example file is the user-facing template; the tests read the real one so it cannot drift from validate_config().
+    get_filename_component(SMLQ_SFW_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../.." ABSOLUTE)
+    target_compile_definitions(core_tests PRIVATE SMLQ_SFW_CONFIG_EXAMPLE="${SMLQ_SFW_ROOT}/config.json.example")
+endif()

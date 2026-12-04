@@ -11,7 +11,8 @@ namespace aw::smlq_sfw::app {
 /**
  * Loads config.json (`--config <path>` > SMLQ_CONFIG_PATH > ./config.json). The path is the only bootstrap
  * input outside the file; every other setting, secrets included, comes from the JSON.
- * A missing default path yields defaults; a missing explicit path is an error.
+ * A missing default path yields defaults, which are then validated and rejected for lacking credentials;
+ * a missing explicit path is an error.
  */
 std::expected<core::Config, core::Error> load_config(std::span<char*> argv);
 

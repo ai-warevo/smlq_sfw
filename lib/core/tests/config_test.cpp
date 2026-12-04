@@ -3,15 +3,33 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <filesystem>
+#include <fstream>
+#include <iterator>
+#include <string>
 
 namespace aw::smlq_sfw::core {
+
+namespace {
+
+constexpr const char* kValidHash = "abcdef0123456789abcdef0123456789";
+
+/* Valid credentials only; every other field keeps its default. Tests flip one field and call validate_config(). */
+Config valid_config() {
+    Config cfg;
+    cfg.telegram.api_id = 12345;
+    cfg.telegram.api_hash = kValidHash;
+    cfg.telegram.husband_user_id = 1;
+    return cfg;
+}
+
+} // namespace
 
 TEST_CASE("config: valid full JSON is parsed", "[core][config]") {
     auto cfg = parse_config(R"({
         "log_level": "DEBUG",
         "telegram": {
             "api_id": 12345,
-            "api_hash": "hash",
+            "api_hash": "abcdef0123456789abcdef0123456789",
             "phone": "+100",
             "husband_user_id": 5000000000,
             "tdlib_db_path": "/db",
@@ -24,7 +42,7 @@ TEST_CASE("config: valid full JSON is parsed", "[core][config]") {
     REQUIRE(cfg);
     REQUIRE(cfg->log_level == "DEBUG");
     REQUIRE(cfg->telegram.api_id == 12345);
-    REQUIRE(cfg->telegram.api_hash == "hash");
+    REQUIRE(cfg->telegram.api_hash == kValidHash);
     REQUIRE(cfg->telegram.phone == "+100");
     REQUIRE(cfg->telegram.husband_user_id == 5000000000);
     REQUIRE(cfg->telegram.tdlib_db_path == "/db");
@@ -37,14 +55,14 @@ TEST_CASE("config: valid full JSON is parsed", "[core][config]") {
 
 TEST_CASE("config: omitted keys keep defaults", "[core][config]") {
     const Config def;
-    for (const char* text : {"{}", R"({"telegram": {"husband_user_id": 7}})"}) {
-        auto cfg = parse_config(text);
-        REQUIRE(cfg);
-        REQUIRE(cfg->telegram.husband_rate.burst == def.telegram.husband_rate.burst);
-        REQUIRE(cfg->telegram.outbound_rate.refill_per_sec == def.telegram.outbound_rate.refill_per_sec);
-        REQUIRE(cfg->llm.timeout_ms == def.llm.timeout_ms);
-        REQUIRE(cfg->storage.path == def.storage.path);
-    }
+    auto cfg = parse_config(
+        R"({"telegram": {"api_id": 1, "api_hash": "abcdef0123456789abcdef0123456789", "husband_user_id": 7}})");
+    REQUIRE(cfg);
+    REQUIRE(cfg->telegram.husband_user_id == 7);
+    REQUIRE(cfg->telegram.husband_rate.burst == def.telegram.husband_rate.burst);
+    REQUIRE(cfg->telegram.outbound_rate.refill_per_sec == def.telegram.outbound_rate.refill_per_sec);
+    REQUIRE(cfg->llm.timeout_ms == def.llm.timeout_ms);
+    REQUIRE(cfg->storage.path == def.storage.path);
 }
 
 TEST_CASE("config: malformed JSON is config_parse_fail", "[core][config]") {
@@ -55,24 +73,14 @@ TEST_CASE("config: malformed JSON is config_parse_fail", "[core][config]") {
     }
 }
 
-TEST_CASE("config: wrong types and out-of-range values are config_invalid", "[core][config]") {
+TEST_CASE("config: wrong types are config_invalid", "[core][config]") {
+    /* nlohmann rejects these before validation runs, so no credentials are needed. */
     for (const char* text : {
              "[]",
              R"({"telegram": 5})",
              R"({"telegram": {"contact_rate": {"burst": "x", "refill_per_sec": 1}}})",
              R"({"telegram": {"contact_rate": {"burst": 7}}})", /* incomplete pair */
-             R"({"telegram": {"contact_rate": {"burst": 0, "refill_per_sec": 1}}})",
-             R"({"telegram": {"husband_rate": {"burst": 1, "refill_per_sec": -1}}})",
-             R"({"telegram": {"outbound_rate": {"burst": 1, "refill_per_sec": 0}}})",
-             R"({"telegram": {"husband_user_id": -1}})",
-             R"({"llm": {"timeout_ms": 0}})",
              R"({"telemetry_enabled": "yes"})",
-             R"({"log_level": "LOUD"})",
-             R"({"metrics_bind": "9090"})",
-             R"({"metrics_bind": ":9090"})",
-             R"({"metrics_bind": "127.0.0.1:0"})",
-             R"({"metrics_bind": "127.0.0.1:99999"})",
-             R"({"metrics_bind": "127.0.0.1:80x"})",
              R"({"telegram": {"api_id": "abc"}})",
          }) {
         INFO(text);
@@ -82,9 +90,97 @@ TEST_CASE("config: wrong types and out-of-range values are config_invalid", "[co
     }
 }
 
+TEST_CASE("config: api_id must be > 0", "[core][config]") {
+    for (const int api_id : {0, -1}) {
+        auto cfg = valid_config();
+        cfg.telegram.api_id = api_id;
+        REQUIRE(validate_config(cfg) == "telegram.api_id must be > 0");
+    }
+}
+
+TEST_CASE("config: api_hash must be 32 hexadecimal characters", "[core][config]") {
+    for (const char* hash : {"", "abcd1234", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" /* 31 */, "YOUR_API_HASH",
+                             "abcdef0123456789abcdef01234567890" /* 33 */}) {
+        auto cfg = valid_config();
+        cfg.telegram.api_hash = hash;
+        REQUIRE(validate_config(cfg) == "telegram.api_hash must be 32 hexadecimal characters");
+    }
+    auto cfg = valid_config();
+    cfg.telegram.api_hash = "ABCDEF0123456789ABCDEF0123456789";
+    REQUIRE(validate_config(cfg).empty());
+}
+
+TEST_CASE("config: husband_user_id must be > 0", "[core][config]") {
+    for (const UserId id : {UserId{0}, UserId{-1}}) {
+        auto cfg = valid_config();
+        cfg.telegram.husband_user_id = id;
+        REQUIRE(validate_config(cfg) == "telegram.husband_user_id must be > 0");
+    }
+}
+
+TEST_CASE("config: tdlib_db_path must be non-empty", "[core][config]") {
+    auto cfg = valid_config();
+    cfg.telegram.tdlib_db_path = "";
+    REQUIRE(validate_config(cfg) == "telegram.tdlib_db_path must be non-empty");
+}
+
+TEST_CASE("config: out-of-range values are rejected", "[core][config]") {
+    auto cfg = valid_config();
+    cfg.telegram.contact_rate.burst = 0;
+    REQUIRE(validate_config(cfg) == "telegram.contact_rate.burst must be > 0");
+
+    cfg = valid_config();
+    cfg.telegram.husband_rate.refill_per_sec = -1;
+    REQUIRE(validate_config(cfg) == "telegram.husband_rate.refill_per_sec must be > 0");
+
+    cfg = valid_config();
+    cfg.telegram.outbound_rate.refill_per_sec = 0;
+    REQUIRE(validate_config(cfg) == "telegram.outbound_rate.refill_per_sec must be > 0");
+
+    cfg = valid_config();
+    cfg.llm.timeout_ms = 0;
+    REQUIRE(validate_config(cfg) == "llm.timeout_ms must be > 0");
+
+    cfg = valid_config();
+    cfg.tts.timeout_ms = 0;
+    REQUIRE(validate_config(cfg) == "tts.timeout_ms must be > 0");
+
+    cfg = valid_config();
+    cfg.image.timeout_ms = 0;
+    REQUIRE(validate_config(cfg) == "image.timeout_ms must be > 0");
+
+    cfg = valid_config();
+    cfg.log_level = "LOUD";
+    REQUIRE(validate_config(cfg).contains("log_level"));
+}
+
 TEST_CASE("config: metrics_bind is only checked while telemetry is enabled", "[core][config]") {
-    REQUIRE(parse_config(R"({"telemetry_enabled": false, "metrics_bind": "garbage"})"));
-    REQUIRE(parse_config(R"({"metrics_bind": "[::1]:9090"})"));
+    auto cfg = valid_config();
+    cfg.telemetry_enabled = false;
+    cfg.metrics_bind = "garbage";
+    REQUIRE(validate_config(cfg).empty());
+
+    for (const char* bind : {"9090", ":9090", "127.0.0.1:0", "127.0.0.1:99999", "127.0.0.1:80x"}) {
+        cfg = valid_config();
+        cfg.metrics_bind = bind;
+        REQUIRE(validate_config(cfg).contains("metrics_bind"));
+    }
+
+    cfg = valid_config();
+    cfg.metrics_bind = "[::1]:9090";
+    REQUIRE(validate_config(cfg).empty());
+}
+
+TEST_CASE("config: config.json.example is rejected by name without echoing the placeholder", "[core][config]") {
+    std::ifstream in(SMLQ_SFW_CONFIG_EXAMPLE);
+    REQUIRE(in.is_open());
+    const std::string text{std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
+
+    auto cfg = parse_config(text);
+    REQUIRE_FALSE(cfg);
+    REQUIRE(cfg.error().code == ErrorCode::config_invalid);
+    REQUIRE(cfg.error().message == "telegram.api_id must be > 0");
+    REQUIRE_FALSE(cfg.error().message.contains("YOUR_API_HASH"));
 }
 
 TEST_CASE("config: missing file is config_read_fail", "[core][config]") {

@@ -137,10 +137,12 @@ struct FakeChannel final : aw::smlq_sfw::core::channel::IChannel {
 
 TEST_CASE("app: unwritable tdlib dir fails start-up with a non-zero code and a Critical record", "[app][run]") {
     ScratchCwd cwd;
-    /* A path below a regular file can never become a directory. */
+    /* A path below a regular file can never become a directory. Valid credentials keep exit 3 (not the config exit 1). */
     std::ofstream(cwd.dir / "blocker") << "x";
+    constexpr const char* kCredentials =
+        R"(, "api_id": 1, "api_hash": "abcdef0123456789abcdef0123456789", "husband_user_id": 1)";
     std::ofstream(cwd.dir / "config.json") << R"({"telemetry_enabled": false, "telegram": {"tdlib_db_path": ")"
-                                           << (cwd.dir / "blocker" / "db").string() << R"("}})";
+                                           << (cwd.dir / "blocker" / "db").string() << '"' << kCredentials << "}}";
 
     REQUIRE(run_app((cwd.dir / "config.json").string()) == 3);
 
@@ -160,8 +162,14 @@ TEST_CASE("app: an exception escaping start-up is caught, logged and mapped to a
 
 TEST_CASE("app: a config error returns its own exit code", "[app][run]") {
     ScratchCwd cwd;
-    std::ofstream(cwd.dir / "config.json") << R"({"log_level": "LOUD"})";
+    /* Placeholders from config.json.example: fail closed before any domain object exists. */
+    std::ofstream(cwd.dir / "config.json") << R"({"telegram": {"api_id": 0, "api_hash": "YOUR_API_HASH"}})";
     REQUIRE(run_app((cwd.dir / "config.json").string()) == 1);
+
+    const auto log = slurp(cwd.dir / "smlq_sfw.log");
+    REQUIRE(log.contains("[critical]"));
+    REQUIRE(log.contains("telegram.api_id must be > 0"));
+    REQUIRE_FALSE(log.contains("YOUR_API_HASH"));
 }
 
 TEST_CASE("app: configured graph dispatches commands and stops brain before channel", "[app][run]") {

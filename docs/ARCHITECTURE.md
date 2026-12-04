@@ -101,7 +101,7 @@ storage ───> core + telemetry + SQLite (future)
 llm ───> core + telemetry + net
 net ───> telemetry + libcurl
 telemetry ───> spdlog
-core ───> aw::tpl + aw::tobus
+core ───> aw::tpl + nlohmann_json + fmt + ctre
 ```
 
 No circular dependencies; core defines contracts, domains implement them.

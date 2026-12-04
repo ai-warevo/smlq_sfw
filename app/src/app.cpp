@@ -118,6 +118,17 @@ int run_configured(const core::Config& config, ChannelFactory channel_factory, S
     telemetry::Logger::SetLevel(parse_log_level(config.log_level));
     tel::Info("app: starting smlq_sfw log_level={}", config.log_level);
 
+    /* Resolved configuration at Debug for reproducibility. Secrets (api_hash, phone) are never logged. */
+    const auto& tg = config.telegram;
+    tel::Debug("config: telegram api_id={} husband_user_id={} tdlib_db_path='{}' enabled={}", tg.api_id,
+               tg.husband_user_id, tg.tdlib_db_path, tg.enabled);
+    tel::Debug("config: rates contact={}/{} husband={}/{} outbound={}/{}", tg.contact_rate.burst,
+               tg.contact_rate.refill_per_sec, tg.husband_rate.burst, tg.husband_rate.refill_per_sec,
+               tg.outbound_rate.burst, tg.outbound_rate.refill_per_sec);
+    tel::Debug("config: llm='{}' tts='{}' image='{}' storage='{}' telemetry={} metrics_bind='{}'", config.llm.endpoint,
+               config.tts.endpoint, config.image.endpoint, config.storage.path, config.telemetry_enabled,
+               config.metrics_bind);
+
     std::shared_ptr<core::ITelemetry> telemetry = std::make_shared<core::ITelemetry>();
     if (config.telemetry_enabled) {
         auto metrics = telemetry::Telemetry::create(config.metrics_bind);

@@ -70,7 +70,7 @@ All settings live in `config.json` (copy `config.json.example`). Environment var
 |---|---|
 | `telegram.api_id`, `telegram.api_hash` | Telegram API credentials from [my.telegram.org](https://my.telegram.org/apps) (required) |
 | `telegram.phone` | Account phone number for login |
-| `telegram.husband_user_id` | Owner user ID (full access, including NSFW via ComfyUI) |
+| `telegram.husband_user_id` | Owner user ID (full access, including NSFW via ComfyUI); required, must be > 0 |
 | `telegram.tdlib_db_path` | TDLib session directory |
 | `telegram.contact_rate`, `husband_rate`, `outbound_rate` | Token buckets `{burst, refill_per_sec}`: per-contact, husband, and global outbound |
 | `llm`, `tts`, `image` | Endpoints and `timeout_ms` for llama.cpp, TTS and ComfyUI |
@@ -79,7 +79,7 @@ All settings live in `config.json` (copy `config.json.example`). Environment var
 | `telemetry_enabled` | Serve `/metrics` and `/health` (default `true`); `false` also fails the container health check |
 | `metrics_bind` | `host:port` of the HTTP endpoint (default `127.0.0.1:9090`); an unusable address aborts startup |
 
-Omitted keys keep built-in defaults. A `metrics_bind` that is not `host:port` with port 1-65535 is rejected while telemetry is enabled. Invalid JSON, wrong types, or out-of-range values (`burst <= 0`, `refill_per_sec <= 0`, `timeout_ms <= 0`, unknown `log_level`) abort startup. Each rate limit must give both `burst` and `refill_per_sec`. The config path is `--config <path>`, else `SMLQ_CONFIG_PATH`, else `./config.json`. The example uses container paths (`/var/lib/smlq/...`); change them for local runs.
+Omitted keys keep built-in defaults. `telegram.api_id` must be > 0, `telegram.api_hash` exactly 32 hexadecimal characters, `telegram.husband_user_id` > 0 and `telegram.tdlib_db_path` non-empty; the placeholders in `config.json.example` are rejected on purpose, so fill them in before starting. A missing `./config.json` aborts startup the same way, because the built-in defaults carry no credentials. A `metrics_bind` that is not `host:port` with port 1-65535 is rejected while telemetry is enabled. Invalid JSON, wrong types, or out-of-range values (`burst <= 0`, `refill_per_sec <= 0`, `timeout_ms <= 0`, unknown `log_level`) abort startup. Each rate limit must give both `burst` and `refill_per_sec`. The config path is `--config <path>`, else `SMLQ_CONFIG_PATH`, else `./config.json`. The example uses container paths (`/var/lib/smlq/...`); change them for local runs.
 
 Access control: only the husband (`telegram.husband_user_id`) and saved Telegram contacts can message the bot. Everyone else is silently blocked.
 
