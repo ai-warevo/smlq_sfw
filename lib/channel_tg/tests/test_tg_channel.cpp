@@ -9,8 +9,10 @@
 #include <td/telegram/td_api.hpp>
 
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <filesystem>
+#include <future>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -18,6 +20,7 @@
 #include <stdexcept>
 #include <stop_token>
 #include <string>
+#include <thread>
 #include <vector>
 
 namespace td_api = td::td_api;
@@ -607,12 +610,6 @@ TEST_CASE("channel_tg: an accepted message is marked read with viewMessages", "[
     }));
 }
 
-TEST_CASE("channel_tg: stop without start is safe", "[channel_tg][lifecycle]") {
-    auto channel = testing::make_test_channel(std::make_shared<aw::tobus::InProcessBus>(), TelegramConfig{});
-    channel->stop().wait();
-    SUCCEED();
-}
-
 TEST_CASE("channel_tg: contact burst is throttled", "[channel_tg][ratelimit]") {
     Fixture f;
     f.load_contacts({kFriend});
@@ -877,12 +874,18 @@ TEST_CASE("channel_tg: stop() during a pending prompt is bounded and not an erro
     REQUIRE(f.reported_errors().empty()); /* voluntary shutdown: no terminal event */
 }
 
+/* A channel that is never started: the directory is only touched by start(). */
+TelegramConfig lifecycle_config(const char* name) {
+    TelegramConfig cfg;
+    cfg.tdlib_db_path = (std::filesystem::temp_directory_path() / name).string();
+    std::filesystem::remove_all(cfg.tdlib_db_path);
+    return cfg;
+}
+
 TEST_CASE("channel_tg: start() opens the client and kicks off auth; stop() joins the receive loop",
           "[channel_tg][lifecycle]") {
-    const auto db_path = std::filesystem::temp_directory_path() / "smlq_channel_tg_lifecycle_test";
-    std::filesystem::remove_all(db_path);
-    TelegramConfig cfg;
-    cfg.tdlib_db_path = db_path.string();
+    const auto cfg = lifecycle_config("smlq_channel_tg_lifecycle_test");
+    const auto db_path = std::filesystem::path{cfg.tdlib_db_path};
     auto fake = std::make_shared<testing::FakeTdClient>();
     auto channel = testing::make_test_channel(
         std::make_shared<aw::tobus::InProcessBus>(), cfg, std::make_shared<aw::smlq_sfw::core::ITelemetry>(),
@@ -903,4 +906,114 @@ TEST_CASE("channel_tg: start() opens the client and kicks off auth; stop() joins
 
     REQUIRE_FALSE(fake->wait_idle(std::chrono::milliseconds{100})); /* the loop is gone */
     std::filesystem::remove_all(db_path);
+}
+
+TEST_CASE("channel_tg: stop() without start() leaves a channel that start() refuses", "[channel_tg][lifecycle]") {
+    int clients = 0;
+    auto channel = testing::make_test_channel(
+        std::make_shared<aw::tobus::InProcessBus>(), lifecycle_config("smlq_channel_tg_never_started_test"),
+        std::make_shared<aw::smlq_sfw::core::ITelemetry>(), [](const std::string&) -> int { return 0; }, no_console(),
+        [&clients]() -> std::shared_ptr<ctg::ITdClient> {
+            ++clients;
+            return std::make_shared<testing::FakeTdClient>();
+        });
+
+    channel->stop().wait();
+    channel->start().wait();
+
+    REQUIRE(clients == 0);
+}
+
+TEST_CASE("channel_tg: repeated start() and stop() are no-ops", "[channel_tg][lifecycle]") {
+    Fixture f;
+
+    SECTION("second start() keeps the first receive loop") {
+        f.channel->start().wait();
+        REQUIRE(f.td->sent_function_ids().empty()); /* no second kick */
+        REQUIRE(f.td->wait_idle(kWait));            /* the original loop is still receiving */
+    }
+    SECTION("second stop() leaves the channel stopped") {
+        f.channel->stop().wait();
+        REQUIRE(f.telemetry->auth() == std::vector<bool>{false}); /* one loop exit, one report */
+        f.channel->stop().wait();
+        REQUIRE(f.telemetry->auth() == std::vector<bool>{false});
+        REQUIRE_FALSE(f.td->wait_idle(std::chrono::milliseconds{100}));
+    }
+    SECTION("start() after stop() does not reopen the client") {
+        f.channel->stop().wait();
+        f.channel->start().wait();
+        REQUIRE(f.td->sent_function_ids().empty());
+        REQUIRE_FALSE(f.td->wait_idle(std::chrono::milliseconds{100}));
+    }
+}
+
+/* Holds start() inside the client factory until released, so a test can call stop() while start() is in flight. */
+struct StartGate {
+    std::mutex m;
+    std::condition_variable cv;
+    bool entered = false;
+    bool open = false;
+
+    /* Runs inside the td_client_fn, i.e. in the middle of start(). */
+    void hold() {
+        std::unique_lock lock(m);
+        entered = true;
+        cv.notify_all();
+        cv.wait(lock, [this]() { return open; });
+    }
+    void wait_entered() {
+        std::unique_lock lock(m);
+        cv.wait(lock, [this]() { return entered; });
+    }
+    void release() {
+        {
+            std::scoped_lock lock(m);
+            open = true;
+        }
+        cv.notify_all();
+    }
+};
+
+TEST_CASE("channel_tg: stop() during start() waits for it and leaves no thread behind", "[channel_tg][lifecycle]") {
+    StartGate gate;
+    auto fake = std::make_shared<testing::FakeTdClient>();
+    auto channel = testing::make_test_channel(
+        std::make_shared<aw::tobus::InProcessBus>(), lifecycle_config("smlq_channel_tg_stop_during_start_test"),
+        std::make_shared<aw::smlq_sfw::core::ITelemetry>(), [](const std::string&) -> int { return 0; }, no_console(),
+        [&gate, fake]() -> std::shared_ptr<ctg::ITdClient> {
+            gate.hold();
+            return fake;
+        });
+
+    std::thread starter([&]() { channel->start().wait(); });
+    gate.wait_entered(); /* the lifecycle is `starting` and will stay so until the gate opens */
+
+    std::atomic<bool> stopped{false};
+    std::thread stopper([&]() {
+        channel->stop().wait();
+        stopped = true;
+    });
+    /* Negative check, so the sleep cannot cause a false failure: while start() is held, stop() has no way back. */
+    std::this_thread::sleep_for(std::chrono::milliseconds{100});
+    REQUIRE_FALSE(stopped.load());
+    gate.release();
+    starter.join();
+    stopper.join();
+
+    REQUIRE(stopped);
+    REQUIRE(fake->sent_function_ids() == std::vector<std::int32_t>{td_api::getAuthorizationState::ID});
+    REQUIRE_FALSE(fake->wait_idle(std::chrono::milliseconds{100})); /* the receive loop is gone */
+}
+
+TEST_CASE("channel_tg: a failed start() leaves a channel that stop() closes without hanging",
+          "[channel_tg][lifecycle]") {
+    auto channel = testing::make_test_channel(
+        std::make_shared<aw::tobus::InProcessBus>(), lifecycle_config("smlq_channel_tg_failed_start_test"),
+        std::make_shared<aw::smlq_sfw::core::ITelemetry>(), [](const std::string&) -> int { return 0; }, no_console(),
+        []() -> std::shared_ptr<ctg::ITdClient> { throw std::runtime_error("tdlib unavailable"); });
+
+    REQUIRE_THROWS_AS(channel->start().wait(), std::runtime_error);
+    /* The timeout turns a lifecycle deadlock into a failure instead of a hung suite. */
+    auto stopped = std::async(std::launch::async, [&]() { channel->stop().wait(); });
+    REQUIRE(stopped.wait_for(kWait) == std::future_status::ready);
 }

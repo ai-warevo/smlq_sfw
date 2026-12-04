@@ -151,6 +151,8 @@ receive_thread_ = std::thread([this]() {
 
 Stop the thread before destroying the client: set `is_running_ = false` then `receive_thread_.join()`.
 
+`start()`/`stop()` follow the `Lifecycle` state machine in `TgChannel` (`idle → starting → running → stopping → stopped`, guarded by `lifecycle_mutex_`): repeated calls are logged no-ops, `stop()` waits for a `start()` still in flight so no thread outlives it, and a stopped channel is not restartable (TDLib needs a fresh client) — build a new one. Never hold `lifecycle_mutex_` across a `co_await`.
+
 `TgChannel` never touches `td::ClientManager` directly: it talks to the `ITdClient` seam ([src/td_client.hpp](lib/channel_tg/src/td_client.hpp)), created by the injected `td_client_fn` in `start()`. `src/td_client.cpp` is the only translation unit that includes `td/telegram/Client.h`; keep it that way. `Td::TdStatic` sits in `channel_tg`'s `PRIVATE_DEPS`, so no other domain can even include TDLib — `app/tests/tdlib_leak_probe.cpp` stops compiling if that ever changes. A request issued before the client exists is a programming error and is logged at `Error`.
 
 **Never read the console from the receive thread.** `WaitCode`/`WaitPassword` only call `TgChannel::request_prompt()`, which hands the request to the channel's prompt thread; that thread calls the injected `auth_input_fn` (console provider in production, fake in tests) and sends the TDLib request. A provider receives the channel's `std::stop_token` and must return promptly once stop is requested — `stop()` joins the prompt thread and is expected to stay bounded.

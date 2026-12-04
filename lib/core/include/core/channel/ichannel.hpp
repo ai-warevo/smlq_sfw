@@ -11,6 +11,9 @@ class IChannel {
 public:
     virtual ~IChannel() = default;
 
+    /* Both are single-shot and safe to call from any thread, repeatedly and concurrently: a repeated call is a
+       logged no-op, and stop() waits for a start() still in flight. A channel cannot be started again once it
+       stopped. */
     virtual aw::tpl::threading::tasks::Task<void> start() = 0;
     virtual aw::tpl::threading::tasks::Task<void> stop() = 0;
 

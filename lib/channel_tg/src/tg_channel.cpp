@@ -18,6 +18,7 @@
 #include <chrono>
 #include <condition_variable>
 #include <ctre.hpp>
+#include <cstdint>
 #include <filesystem>
 #include <fmt/core.h>
 #include <iostream>
@@ -263,52 +264,43 @@ public:
         }
     }
 
+    /* Single-shot: a channel starts once and is not restartable after stop(), because TDLib needs a fresh client for
+       that. Repeated or concurrent calls are still safe: a repeated call is a logged no-op, and a stop() that arrives
+       while start() is still building the client waits for it, so the channel never keeps running after stop()
+       returned. */
     aw::tpl::threading::tasks::Task<void> start() override {
-        is_running_ = true;
-        startup_time_ = std::chrono::system_clock::now();
-
-        tel::Info("channel_tg: starting, db={}", config_.tdlib_db_path);
-
-        /* Create tdlib_db directory if missing to prevent TDLib error 400 */
-        std::filesystem::create_directories(config_.tdlib_db_path);
-        tel::Debug("channel_tg: ensured directory exists: {}", config_.tdlib_db_path);
-
-        if (!client_) client_ = td_client_factory_();
-
-        /* Kickstart TDLib auth flow — without an initial request, no updates arrive */
-        send_request_unthrottled(td_api::make_object<td_api::getAuthorizationState>());
-        tel::Debug("channel_tg: sent getAuthorizationState to kickstart TDLib");
-
-        /* Start receive loop in a dedicated thread — TDLib requires single-threaded receive() */
-        receive_thread_ = std::thread([this]() {
-            tel::Debug("channel_tg: receive_loop started thread_id={}",
-                       std::hash<std::thread::id>{}(std::this_thread::get_id()));
-            while (is_running_) {
-                if (contacts_retry_at_ != std::chrono::steady_clock::time_point{} &&
-                    std::chrono::steady_clock::now() >= contacts_retry_at_) {
-                    contacts_retry_at_ = {};
-                    load_contacts();
-                }
-
-                /* receive() blocks up to 0.1s — keeps the loop responsive without spin */
-                auto response = client_->receive(0.1);
-                if (!response.object) continue;
-
-                if (response.request_id == 0) {
-                    handle_update_impl(std::move(response.object));
-                } else {
-                    handle_query_response(response.request_id, std::move(response.object));
-                }
+        {
+            std::scoped_lock lock(lifecycle_mutex_);
+            if (lifecycle_ != Lifecycle::idle) {
+                tel::Warn("channel_tg: start() ignored — channel is {}; a channel starts once", name(lifecycle_));
+                co_return;
             }
-            tel::Debug("channel_tg: receive_loop exited");
-            /* A dead receive loop can no longer serve the session, whatever TDLib last reported. */
-            mark_authorized(false);
-        });
-
+            lifecycle_ = Lifecycle::starting;
+        }
+        try {
+            open();
+        } catch (...) {
+            /* Nothing is running: back to idle, so a stop() never waits for a start that will not complete. */
+            set_lifecycle(Lifecycle::idle);
+            throw;
+        }
+        set_lifecycle(Lifecycle::running);
         co_return;
     }
 
     aw::tpl::threading::tasks::Task<void> stop() override {
+        {
+            std::unique_lock lock(lifecycle_mutex_);
+            /* A start() in flight owns the thread handle until it returns; a stop() in flight does the teardown. */
+            lifecycle_cv_.wait(
+                lock, [this]() { return lifecycle_ != Lifecycle::starting && lifecycle_ != Lifecycle::stopping; });
+            if (lifecycle_ == Lifecycle::stopped) {
+                tel::Warn("channel_tg: stop() ignored — channel is already stopped");
+                co_return;
+            }
+            lifecycle_ = Lifecycle::stopping;
+        }
+
         tel::Info("channel_tg: stopping");
         stop_requested_ = true;
         is_running_ = false;
@@ -319,6 +311,7 @@ public:
             tel::Debug("channel_tg: joining receive_thread");
             receive_thread_.join();
         }
+        set_lifecycle(Lifecycle::stopped);
 
         co_await bus_->drain();
         tel::Info("channel_tg: stopped");
@@ -368,6 +361,79 @@ public:
     }
 
 private:
+    /* ----- lifecycle ----- */
+
+    enum class Lifecycle : std::uint8_t { idle, starting, running, stopping, stopped };
+
+    static constexpr std::string_view name(Lifecycle s) noexcept {
+        switch (s) {
+        case Lifecycle::idle:
+            return "idle";
+        case Lifecycle::starting:
+            return "starting";
+        case Lifecycle::running:
+            return "running";
+        case Lifecycle::stopping:
+            return "stopping";
+        case Lifecycle::stopped:
+            return "stopped";
+        }
+        return "unknown";
+    }
+
+    void set_lifecycle(Lifecycle s) {
+        {
+            std::scoped_lock lock(lifecycle_mutex_);
+            lifecycle_ = s;
+        }
+        lifecycle_cv_.notify_all();
+    }
+
+    /* Runs with lifecycle_ == starting. Anything here may throw: nothing is left running behind, the thread being
+       the last thing created. */
+    void open() {
+        is_running_ = true;
+        startup_time_ = std::chrono::system_clock::now();
+
+        tel::Info("channel_tg: starting, db={}", config_.tdlib_db_path);
+
+        /* Create tdlib_db directory if missing to prevent TDLib error 400 */
+        std::filesystem::create_directories(config_.tdlib_db_path);
+        tel::Debug("channel_tg: ensured directory exists: {}", config_.tdlib_db_path);
+
+        if (!client_) client_ = td_client_factory_();
+
+        /* Kickstart TDLib auth flow — without an initial request, no updates arrive */
+        send_request_unthrottled(td_api::make_object<td_api::getAuthorizationState>());
+        tel::Debug("channel_tg: sent getAuthorizationState to kickstart TDLib");
+
+        /* Start receive loop in a dedicated thread — TDLib requires single-threaded receive() */
+        receive_thread_ = std::thread([this]() {
+            tel::Debug("channel_tg: receive_loop started thread_id={}",
+                       std::hash<std::thread::id>{}(std::this_thread::get_id()));
+            while (is_running_) {
+                if (contacts_retry_at_ != std::chrono::steady_clock::time_point{} &&
+                    std::chrono::steady_clock::now() >= contacts_retry_at_) {
+                    contacts_retry_at_ = {};
+                    load_contacts();
+                }
+
+                /* receive() blocks up to 0.1s — keeps the loop responsive without spin */
+                auto response = client_->receive(0.1);
+                if (!response.object) continue;
+
+                if (response.request_id == 0) {
+                    handle_update_impl(std::move(response.object));
+                } else {
+                    handle_query_response(response.request_id, std::move(response.object));
+                }
+            }
+            tel::Debug("channel_tg: receive_loop exited");
+            /* A dead receive loop can no longer serve the session, whatever TDLib last reported. */
+            mark_authorized(false);
+        });
+    }
+
     /* Outbound path for user-driven traffic (send, typing, read receipts): throttled globally and
        paused entirely while a TDLib 429 cooldown is active. Drops are fire-and-forget by design. */
     template <typename Function>
@@ -860,6 +926,10 @@ private:
     /* Created by start(); outlives both threads because they are joined before destruction. */
     std::shared_ptr<ITdClient> client_;
     std::thread receive_thread_;
+    /* Lifecycle protocol of start()/stop(); see Lifecycle. lifecycle_mutex_ is never held across a co_await. */
+    std::mutex lifecycle_mutex_;
+    std::condition_variable lifecycle_cv_;
+    Lifecycle lifecycle_ = Lifecycle::idle;
     /* Credential prompts: one lazy thread, woken by request_prompt() and joined by stop(). prompt_mutex_ guards
        pending_prompt_ and the thread handle; the provider is called without it. */
     std::thread prompt_thread_;
