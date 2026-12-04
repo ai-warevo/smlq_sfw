@@ -51,12 +51,15 @@ services:
       test: ["CMD-SHELL", "curl -fsS http://localhost:6969/health || exit 1"]
 
   comfyui:
-    image: ghcr.io/ai-warevo/comfyui:latest
+    image: ghcr.io/ai-dock/comfyui:latest-cuda
     container_name: comfyui
-    expose:
-      - "8188"
+    environment:
+      COMFYUI_ARGS: "--listen 0.0.0.0"
+      WEB_ENABLE_AUTH: "false"
+    ports:
+      - "127.0.0.1:8188:8188"
     volumes:
-      - comfyui-shared:/var/lib/comfyui/shared
+      - comfyui-shared:/workspace
     networks:
       - smlq-net
     healthcheck:
@@ -64,15 +67,15 @@ services:
       test: ["CMD-SHELL", "curl -fsS http://localhost:8188/system_stats || exit 1"]
 
   tts:
-    image: ghcr.io/ai-warevo/piper-http:latest
+    image: rhasspy/wyoming-piper:latest
     container_name: tts
+    command: ["--voice", "ru_RU-dmitri-medium", "--uri", "tcp://0.0.0.0:10200", "--data-dir", "/data", "--download-dir", "/data"]
     expose:
-      - "8080"
+      - "10200"
+    volumes:
+      - piper-data:/data
     networks:
       - smlq-net
-    healthcheck:
-      <<: *service-healthcheck
-      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/health || exit 1"]
 
 networks:
   smlq-net:
@@ -83,3 +86,4 @@ volumes:
   db_data:
   models:
   comfyui-shared:
+  piper-data:

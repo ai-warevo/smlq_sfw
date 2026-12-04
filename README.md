@@ -62,6 +62,15 @@ All MVP phases run in one process. Scaling path: split into Docker containers wi
 - **Memory:** SQLite (future: PostgreSQL)
 - **Containerization:** Docker
 
+### External service containers
+
+Compose uses published upstream images:
+
+- **ComfyUI:** `ghcr.io/ai-dock/comfyui:latest-cuda`, available to the bot at `http://comfyui:8188` and on the host at `http://127.0.0.1:8188`. The image serves ComfyUI's HTTP API, including `POST /prompt`, `GET /history/{prompt_id}`, and `GET /view`. Its `/workspace` is persisted in `comfyui-shared` (or `./ComfyUI-Shared` in the dev override); models are not bundled in the image, so add the required model files to the workspace. The API is unauthenticated on the Compose network; host binding is restricted to loopback.
+- **Piper:** `rhasspy/wyoming-piper:latest`, available to clients on the Compose network at `tts:10200` using the Wyoming TCP protocol. The service starts with the `ru_RU-dmitri-medium` voice and stores downloaded voice data in `piper-data`. Change the voice in `compose.yml` if needed.
+
+The Piper container is a Wyoming TCP service, not an HTTP service. The current application configuration still contains the planned HTTP TTS endpoint; an HTTP-to-Wyoming adapter is required before the application can call Piper directly.
+
 ## Configuration
 
 All settings live in `config.json` (copy `config.json.example`). Environment variables and `.env` are not used. In compose the file is mounted read-only at `/app/config.json`; it contains secrets, so it is git-ignored and excluded from the Docker image.

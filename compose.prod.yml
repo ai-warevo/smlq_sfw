@@ -29,13 +29,16 @@ services:
   comfyui:
     restart: unless-stopped
     volumes:
-      - comfyui-shared:/var/lib/comfyui/shared
+      - comfyui-shared:/workspace
 
   tts:
     restart: unless-stopped
+    volumes:
+      - piper-data:/data
 
 volumes:
   data:
   db_data:
   models:
   comfyui-shared:
+  piper-data:

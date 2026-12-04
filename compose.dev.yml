@@ -31,11 +31,12 @@ services:
 
   comfyui:
     volumes:
-      - ./ComfyUI-Shared:/var/lib/comfyui/shared
+      - ./ComfyUI-Shared:/workspace
 
   tts:
     ports:
-      - "8080:8080"
+      - "127.0.0.1:10200:10200"
 
 volumes:
   ccache:
+  piper-data:
