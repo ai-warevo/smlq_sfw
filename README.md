@@ -82,6 +82,7 @@ All settings live in `config.json` (copy `config.json.example`). Environment var
 | `telegram.husband_user_id` | Owner user ID (full access, including NSFW via ComfyUI); required, must be > 0 |
 | `telegram.tdlib_db_path` | TDLib session directory |
 | `telegram.auth_max_attempts` | How many times a rejected login code or 2FA password may be entered before the channel fails (default `3`) |
+| `telegram.connect_timeout_sec` | Seconds the transport may stay short of `ready` before the channel fails with exit 2 (default `60`). A session authorised from disk but blocked on the network is caught here |
 | `telegram.contact_rate`, `husband_rate`, `outbound_rate` | Token buckets `{burst, refill_per_sec}`: per-contact, husband, and global outbound |
 | `llm`, `tts`, `image` | Endpoints and `timeout_ms` for llama.cpp, TTS and ComfyUI |
 | `storage.path` | SQLite path |
@@ -132,7 +133,7 @@ The values are baked in by CMake at configure time from `VERSION` and the preset
 |---|---|
 | `0` | Requested shutdown (SIGINT/SIGTERM), or `--version` / `--help` |
 | `1` | Configuration error, or `metrics_bind` cannot be bound |
-| `2` | The Telegram channel terminated on its own (logged out, TDLib closed, credential input unavailable) |
+| `2` | The Telegram channel terminated on its own (logged out, TDLib closed, credential input unavailable), or Telegram stayed unreachable for `telegram.connect_timeout_sec` — the log names the network as the suspect and the remedy |
 | `3` | Start-up failure (e.g. unwritable `telegram.tdlib_db_path`) or an unexpected exception; logged at `Critical` |
 
 A non-zero exit lets `restart:` policies and supervisors take over.
@@ -143,10 +144,10 @@ One mechanism: HTTP on `metrics_bind`.
 
 | Path | Content |
 |---|---|
-| `/health` | Gauges only: `tg_health_authorized` (1 = Telegram session authorized), `tg_health_uptime_seconds`, `tg_health_last_received_timestamp_seconds`, `tg_health_last_sent_timestamp_seconds` (Unix time, 0 = never) |
+| `/health` | Gauges only: `tg_health_authorized` (1 = Telegram session authorized), `tg_health_connected` (1 = the transport can reach Telegram), `tg_health_uptime_seconds`, `tg_health_last_received_timestamp_seconds`, `tg_health_last_sent_timestamp_seconds` (Unix time, 0 = never) |
 | `/metrics` | Everything in `/health` plus `tg_messages_received_total{status="accepted\|filtered"}`, `tg_messages_sent_total{status="ok\|error\|dropped"}` and the histogram `tg_message_processing_seconds` (message received to reply published) |
 
-Labels are fixed enums; chat and user ids are never used. `/health` always answers HTTP 200, so the check inspects the value: `curl -fsS http://127.0.0.1:9090/health | grep -qx 'tg_health_authorized 1'`. `compose.yml` and `docker/Dockerfile.prod` run exactly that (300 s start period for the QR login) and report `unhealthy` while the channel is unauthorized, logged out or closed. The check assumes the default port; if you change `metrics_bind`, edit both. To scrape from the host set `"metrics_bind": "0.0.0.0:9090"` and publish the port (`compose.dev.yml` publishes `127.0.0.1:9090`); keep it off public interfaces, the endpoint is unauthenticated.
+Labels are fixed enums; chat and user ids are never used. `/health` always answers HTTP 200, so the check inspects the values: `curl -fsS http://127.0.0.1:9090/health | grep -c -x -e 'tg_health_authorized 1' -e 'tg_health_connected 1' | grep -qx 2`. Both gauges are required on purpose: where Telegram is blocked, TDLib reuses the authorised session from disk, answers `getMe` from cache and sits in `connecting` forever — authorized, and unable to receive a single message. `tg_health_connected` turns 1 only once TDLib reports `connectionStateReady`; the channel logs every state change and, if `ready` does not arrive within `telegram.connect_timeout_sec`, fails with exit `2` and the operator action in the message. `compose.yml` and `docker/Dockerfile.prod` run exactly that check (300 s start period for the QR login) and report `unhealthy` while the channel is unauthorized, unreachable, logged out or closed. The check assumes the default port; if you change `metrics_bind`, edit both. To scrape from the host set `"metrics_bind": "0.0.0.0:9090"` and publish the port (`compose.dev.yml` publishes `127.0.0.1:9090`); keep it off public interfaces, the endpoint is unauthenticated.
 
 ## Quick Start
 

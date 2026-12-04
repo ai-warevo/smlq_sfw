@@ -39,6 +39,8 @@ public:
         };
         gauge("tg_health_authorized", "1 when the Telegram session is authorized, else 0",
               state_.authorized() ? 1.0 : 0.0);
+        gauge("tg_health_connected", "1 when the transport can reach Telegram, else 0 (authorized alone is not enough)",
+              state_.connected() ? 1.0 : 0.0);
         gauge("tg_health_uptime_seconds", "Seconds since process start", state_.uptime_seconds());
         gauge("tg_health_last_received_timestamp_seconds", "Unix time of the last accepted message, 0 = never",
               static_cast<double>(state_.last_received()));
@@ -129,6 +131,10 @@ Telemetry::~Telemetry() = default;
 
 void Telemetry::set_authorized(bool authorized) {
     impl_->health.set_authorized(authorized);
+}
+
+void Telemetry::set_connection_state(core::ConnectionState state) {
+    impl_->health.set_connected(state == core::ConnectionState::ready);
 }
 
 void Telemetry::message_received(core::ReceiveStatus status) {

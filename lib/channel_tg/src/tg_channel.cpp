@@ -149,6 +149,12 @@ std::string_view connection_state_name(const td_api::ConnectionState& state) {
     }
 }
 
+/* `ready` and `updating` both mean the socket to Telegram is established: updating is "connected, downloading
+   the delta". Messages flow in both, and a healthy connection flips between them constantly. */
+bool connection_is_established(std::int32_t state_id) {
+    return state_id == td_api::connectionStateReady::ID || state_id == td_api::connectionStateUpdating::ID;
+}
+
 /* Starts qrencode with a fixed argument vector — no shell — and lets it inherit the terminal, because the QR is
    meant for the operator sitting at it. Returns the exit code (negative when qrencode could not run or was
    signalled), after printing the plain link as the operator's fallback in every failure case. */
@@ -379,6 +385,10 @@ private:
     void open() {
         is_running_ = true;
         startup_time_ = system_now();
+        /* Armed before the first update: a TDLib that never reports a connection state is as unreachable as one
+           that reports `connecting` forever. */
+        connect_deadline_at_ = now() + std::chrono::seconds(config_.connect_timeout_sec);
+        telemetry_->set_connection_state(core::ConnectionState::connecting);
 
         tel::Info("channel_tg: starting, db={}", config_.tdlib_db_path);
 
@@ -411,6 +421,19 @@ private:
                 if (contacts_retry_at_ != SteadyClock::time_point{} && now() >= contacts_retry_at_) {
                     contacts_retry_at_ = {};
                     load_contacts();
+                }
+                /* Checked on the receive thread, against the injected clock: a blocked network is terminal, with
+                   the operator action in the message, instead of a bot that looks alive and never answers. */
+                if (connect_deadline_at_ != SteadyClock::time_point{} && now() >= connect_deadline_at_) {
+                    connect_deadline_at_ = {};
+                    tel::Critical("channel_tg: Telegram unreachable — not connected {}s after the last state change "
+                                  "(authorized from disk; the socket never reached ready)",
+                                  config_.connect_timeout_sec);
+                    report_terminal(core::ErrorCode::channel_connection_fail,
+                                    fmt::format("Telegram unreachable from this network: not connected {}s after the "
+                                                "last state change. The session is authorized, so the network is the "
+                                                "suspect (blocked? DNS?). Use a VPN or a proxy and restart",
+                                                config_.connect_timeout_sec));
                 }
 
                 /* receive() blocks up to 0.1s — keeps the loop responsive without spin */
@@ -884,6 +907,27 @@ private:
             // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
             const auto& cs = static_cast<const td_api::updateConnectionState&>(*update);
             tel::Info("channel_tg: connection state={}", connection_state_name(*cs.state_));
+
+            /* `ready` and `updating` both mean an established connection (updating = downloading the delta);
+               messages flow in both. Anything else arms a deadline; reaching an established state cancels it.
+               A state reported again while unchanged must not re-arm: a blocked TDLib re-sends `connecting`
+               periodically, and a window that moved with every report would never close. */
+            switch (cs.state_->get_id()) {
+            case td_api::connectionStateReady::ID:
+            case td_api::connectionStateUpdating::ID:
+                telemetry_->set_connection_state(core::ConnectionState::ready);
+                connect_deadline_at_ = {};
+                break;
+            case td_api::connectionStateWaitingForNetwork::ID:
+                telemetry_->set_connection_state(core::ConnectionState::waiting);
+                break;
+            default:
+                telemetry_->set_connection_state(core::ConnectionState::connecting);
+                break;
+            }
+            if (connect_deadline_at_ == SteadyClock::time_point{} && !connection_is_established(cs.state_->get_id())) {
+                connect_deadline_at_ = now() + std::chrono::seconds(config_.connect_timeout_sec);
+            }
             break;
         }
 
@@ -1090,6 +1134,9 @@ private:
     std::uint64_t contacts_request_id_ = 0;
     int contacts_attempts_ = 0;
     std::chrono::steady_clock::time_point contacts_retry_at_;
+    /* Deadline for reaching connectionStateReady, armed in open() and re-armed on every non-ready state; empty
+       once ready, after it fired, or when disarmed. Receive thread only. */
+    std::chrono::steady_clock::time_point connect_deadline_at_;
 
     /* Rate limiting: guarded by limit_mutex_ (inbound on receive thread, outbound on coroutine threads). */
     std::mutex limit_mutex_;

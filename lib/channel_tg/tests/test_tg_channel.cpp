@@ -27,6 +27,7 @@ namespace td_api = td::td_api;
 namespace ctg = aw::smlq_sfw::channel_tg;
 namespace testing = aw::smlq_sfw::channel_tg::testing;
 using aw::smlq_sfw::core::ChatId;
+using aw::smlq_sfw::core::ConnectionState;
 using aw::smlq_sfw::core::ErrorCode;
 using aw::smlq_sfw::core::ReceiveStatus;
 using aw::smlq_sfw::core::SendStatus;
@@ -64,6 +65,10 @@ struct RecordingTelemetry final : aw::smlq_sfw::core::ITelemetry {
         std::scoped_lock lock(m_);
         auth_.push_back(value);
     }
+    void set_connection_state(ConnectionState s) override {
+        std::scoped_lock lock(m_);
+        connection_.push_back(s);
+    }
     void message_received(ReceiveStatus s) override {
         std::scoped_lock lock(m_);
         received_.push_back(s);
@@ -75,6 +80,10 @@ struct RecordingTelemetry final : aw::smlq_sfw::core::ITelemetry {
     [[nodiscard]] std::vector<bool> auth() const {
         std::scoped_lock lock(m_);
         return auth_;
+    }
+    [[nodiscard]] std::vector<ConnectionState> connection() const {
+        std::scoped_lock lock(m_);
+        return connection_;
     }
     [[nodiscard]] std::vector<ReceiveStatus> received() const {
         std::scoped_lock lock(m_);
@@ -88,6 +97,7 @@ struct RecordingTelemetry final : aw::smlq_sfw::core::ITelemetry {
 private:
     mutable std::mutex m_;
     std::vector<bool> auth_;
+    std::vector<ConnectionState> connection_;
     std::vector<ReceiveStatus> received_;
     std::vector<SendStatus> sent_;
 };
@@ -1171,4 +1181,118 @@ TEST_CASE("channel_tg: a failed start() leaves a channel that stop() closes with
     /* The timeout turns a lifecycle deadlock into a failure instead of a hung suite. */
     auto stopped = std::async(std::launch::async, [&]() { channel->stop().wait(); });
     REQUIRE(stopped.wait_for(kWait) == std::future_status::ready);
+}
+
+/* A blocked network: TDLib reuses the authorised session from disk and reports `connecting` forever. The channel
+   must turn that into a terminal, actionable failure — the operator action in the message — instead of a bot that
+   looks alive and never answers. The deadline reads the injected clock, so the test advances it rather than sleeping. */
+TEST_CASE("channel_tg: a socket that never reaches ready fails terminally with the operator action",
+          "[channel_tg][terminal][connection]") {
+    TelegramConfig config = husband_config();
+    config.connect_timeout_sec = 5;
+    Fixture f{config};
+    f.auth(td_api::make_object<td_api::authorizationStateReady>());
+    f.td->push_update(
+        td_api::make_object<td_api::updateConnectionState>(td_api::make_object<td_api::connectionStateConnecting>()));
+    f.settle();
+    REQUIRE(f.reported_errors().empty());
+    /* Not connected: the gauge that the container health check reads is 0 even though authorized is 1. */
+    REQUIRE(f.telemetry->connection().back() == ConnectionState::connecting);
+
+    /* One tick short of the deadline: nothing fires. */
+    f.clock->advance(std::chrono::seconds(4));
+    f.td->push_update(
+        td_api::make_object<td_api::updateConnectionState>(td_api::make_object<td_api::connectionStateConnecting>()));
+    f.settle();
+    REQUIRE(f.reported_errors().empty());
+
+    /* Past it: terminal, exactly once, naming the network and the remedy. */
+    f.clock->advance(std::chrono::seconds(2));
+    f.td->push_update(
+        td_api::make_object<td_api::updateConnectionState>(td_api::make_object<td_api::connectionStateConnecting>()));
+    REQUIRE(f.wait_for_errors(1));
+    f.settle();
+    REQUIRE(f.reported_errors().size() == 1);
+    REQUIRE(f.reported_errors().at(0).code == ErrorCode::channel_connection_fail);
+    REQUIRE(f.reported_errors().at(0).message.contains("unreachable"));
+    REQUIRE(f.reported_errors().at(0).message.contains("VPN"));
+    f.channel->stop().wait();
+}
+
+TEST_CASE("channel_tg: reaching ready reports connected and cancels the connect deadline", "[channel_tg][connection]") {
+    TelegramConfig config = husband_config();
+    config.connect_timeout_sec = 5;
+    Fixture f{config};
+    f.auth(td_api::make_object<td_api::authorizationStateReady>());
+    f.td->push_update(
+        td_api::make_object<td_api::updateConnectionState>(td_api::make_object<td_api::connectionStateReady>()));
+    f.settle();
+    REQUIRE(f.reported_errors().empty());
+    REQUIRE(f.telemetry->connection().back() == ConnectionState::ready);
+
+    /* Long past the deadline: it was cancelled by `ready`, so still nothing. */
+    f.clock->advance(std::chrono::seconds(60));
+    f.td->push_update(
+        td_api::make_object<td_api::updateConnectionState>(td_api::make_object<td_api::connectionStateReady>()));
+    f.settle();
+    REQUIRE(f.reported_errors().empty());
+    f.channel->stop().wait();
+}
+
+TEST_CASE("channel_tg: a socket that drops after ready gets a fresh deadline and fails if it stays down",
+          "[channel_tg][terminal][connection]") {
+    TelegramConfig config = husband_config();
+    config.connect_timeout_sec = 5;
+    Fixture f{config};
+    f.auth(td_api::make_object<td_api::authorizationStateReady>());
+    f.td->push_update(
+        td_api::make_object<td_api::updateConnectionState>(td_api::make_object<td_api::connectionStateReady>()));
+    f.settle();
+    REQUIRE(f.reported_errors().empty());
+
+    /* The drop re-arms from now, not from start-up: 4 s later it is still within the window. */
+    f.clock->advance(std::chrono::seconds(30));
+    f.td->push_update(td_api::make_object<td_api::updateConnectionState>(
+        td_api::make_object<td_api::connectionStateWaitingForNetwork>()));
+    f.settle();
+    REQUIRE(f.reported_errors().empty());
+    REQUIRE(f.telemetry->connection().back() == ConnectionState::waiting);
+
+    f.clock->advance(std::chrono::seconds(6));
+    f.td->push_update(td_api::make_object<td_api::updateConnectionState>(
+        td_api::make_object<td_api::connectionStateWaitingForNetwork>()));
+    REQUIRE(f.wait_for_errors(1));
+    f.settle();
+    REQUIRE(f.reported_errors().at(0).code == ErrorCode::channel_connection_fail);
+    f.channel->stop().wait();
+}
+
+/* A healthy connection flips ready -> updating -> ready constantly (updating = connected, downloading the delta).
+   Both are established: the gauge must stay 1 and the deadline must never arm, or every flip would make the
+   container health check flicker and re-open the connect window. */
+TEST_CASE("channel_tg: updating counts as connected and never re-arms the deadline", "[channel_tg][connection]") {
+    TelegramConfig config = husband_config();
+    config.connect_timeout_sec = 5;
+    Fixture f{config};
+    f.auth(td_api::make_object<td_api::authorizationStateReady>());
+    f.td->push_update(
+        td_api::make_object<td_api::updateConnectionState>(td_api::make_object<td_api::connectionStateReady>()));
+    f.settle();
+
+    for (int i = 0; i < 3; ++i) {
+        f.clock->advance(std::chrono::seconds(4));
+        f.td->push_update(
+            td_api::make_object<td_api::updateConnectionState>(td_api::make_object<td_api::connectionStateUpdating>()));
+        f.settle();
+        REQUIRE(f.telemetry->connection().back() == ConnectionState::ready);
+
+        f.clock->advance(std::chrono::seconds(4));
+        f.td->push_update(
+            td_api::make_object<td_api::updateConnectionState>(td_api::make_object<td_api::connectionStateReady>()));
+        f.settle();
+        REQUIRE(f.telemetry->connection().back() == ConnectionState::ready);
+    }
+    /* 24 s of flipping on a 5 s window: a re-arm on any flip would have fired by now. */
+    REQUIRE(f.reported_errors().empty());
+    f.channel->stop().wait();
 }

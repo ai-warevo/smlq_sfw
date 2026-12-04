@@ -19,8 +19,8 @@ namespace aw::smlq_sfw::core {
    tier's default (e.g. contact_rate's 1/3), so the pair is all-or-nothing. */
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(RateLimit, burst, refill_per_sec)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(TelegramConfig, name, enabled, api_id, api_hash, phone, tdlib_db_path,
-                                                husband_user_id, allowed_chats, auth_max_attempts, contact_rate,
-                                                husband_rate, outbound_rate)
+                                                husband_user_id, allowed_chats, auth_max_attempts, connect_timeout_sec,
+                                                contact_rate, husband_rate, outbound_rate)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(LLMConfig, endpoint, timeout_ms, model)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(TTSConfig, endpoint, timeout_ms, voice)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(ImageConfig, endpoint, timeout_ms)
@@ -51,6 +51,7 @@ std::string validate_config(const Config& cfg) {
     if (tg.husband_user_id <= 0) return "telegram.husband_user_id must be > 0";
     if (tg.tdlib_db_path.empty()) return "telegram.tdlib_db_path must be non-empty";
     if (tg.auth_max_attempts <= 0) return "telegram.auth_max_attempts must be > 0";
+    if (tg.connect_timeout_sec <= 0) return "telegram.connect_timeout_sec must be > 0";
     for (const auto& [name, limit] :
          {std::pair{"contact_rate", tg.contact_rate}, std::pair{"husband_rate", tg.husband_rate},
           std::pair{"outbound_rate", tg.outbound_rate}}) {

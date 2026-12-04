@@ -9,6 +9,7 @@
     "tdlib_db_path": "/var/lib/smlq/tdlib_db",
     "husband_user_id": 0,
     "auth_max_attempts": 3,
+    "connect_timeout_sec": 60,
     "allowed_chats": [],
     "contact_rate": { "burst": 3, "refill_per_sec": 0.3333 },
     "husband_rate": { "burst": 20, "refill_per_sec": 2 },

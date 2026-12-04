@@ -34,6 +34,9 @@ struct TelegramConfig : ChannelConfig {
     std::vector<ChatId> allowed_chats;
     /* How many times a rejected login code or 2FA password may be entered before the channel fails. */
     int auth_max_attempts = 3;
+    /* Seconds the transport may stay short of `ready` before the channel gives up. A session that is authorised
+       from disk but cannot reach Telegram (blocked network) must fail loudly, not sit in silence. */
+    int connect_timeout_sec = 60;
     /* Inbound per-sender quotas: strict for contacts, generous for the husband. */
     RateLimit contact_rate{3.0, 1.0 / 3.0};
     RateLimit husband_rate{20.0, 2.0};

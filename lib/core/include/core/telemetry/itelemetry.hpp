@@ -11,6 +11,9 @@ namespace aw::smlq_sfw::core {
 enum class ReceiveStatus : std::uint8_t { accepted, filtered };
 /* `dropped` = skipped before reaching Telegram (not authorized). */
 enum class SendStatus : std::uint8_t { ok, error, dropped };
+/* The transport's reachability, independent of the session: an authorised session whose socket cannot reach
+   Telegram is `connecting` (or `waiting`), never `ready`. Only `ready` means messages can flow. */
+enum class ConnectionState : std::uint8_t { waiting, connecting, ready };
 
 /**
  * Domains report health and metrics through this interface; telemetry implements it. Every method is a no-op by
@@ -25,6 +28,7 @@ public:
     ITelemetry& operator=(const ITelemetry&) = delete;
 
     virtual void set_authorized(bool /*authorized*/) {}
+    virtual void set_connection_state(ConnectionState /*state*/) {}
     /* `accepted` also stamps the last-received time. */
     virtual void message_received(ReceiveStatus /*status*/) {}
     /* `ok` also stamps the last-sent time. */

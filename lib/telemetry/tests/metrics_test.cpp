@@ -42,6 +42,7 @@ TEST_CASE("telemetry: metrics expose bounded status labels and health gauges", "
         REQUIRE(has(text, R"(tg_messages_sent_total{status="error"} 0)"));
         REQUIRE(has(text, R"(tg_messages_sent_total{status="dropped"} 0)"));
         REQUIRE(has(text, "tg_health_authorized 0\n"));
+        REQUIRE(has(text, "tg_health_connected 0\n"));
         REQUIRE(has(text, "tg_health_last_received_timestamp_seconds 0\n"));
     }
 
@@ -69,12 +70,34 @@ TEST_CASE("telemetry: metrics expose bounded status labels and health gauges", "
         REQUIRE(has(telemetry.render(), "tg_health_authorized 0\n"));
     }
 
+    SECTION("the transport reports connected only once it is ready") {
+        REQUIRE(has(telemetry.render(), "tg_health_connected 0\n"));
+        telemetry.set_connection_state(core::ConnectionState::connecting);
+        REQUIRE(has(telemetry.render(), "tg_health_connected 0\n"));
+        telemetry.set_connection_state(core::ConnectionState::ready);
+        REQUIRE(has(telemetry.render(), "tg_health_connected 1\n"));
+        telemetry.set_connection_state(core::ConnectionState::waiting);
+        REQUIRE(has(telemetry.render(), "tg_health_connected 0\n"));
+    }
+
     SECTION("no chat or user identifiers appear in any label") {
         telemetry.message_received(core::ReceiveStatus::accepted);
         const auto text = telemetry.render();
         REQUIRE_FALSE(has(text, "chat"));
         REQUIRE_FALSE(has(text, "user"));
     }
+}
+
+TEST_CASE("telemetry: connection state is exposed as tg_health_connected, independent of authorization",
+          "[telemetry][health]") {
+    /* The session can be authorized while the network is blocked: authorized alone must not read as healthy. */
+    tel::HealthState health;
+    health.set_authorized(true);
+    REQUIRE(health.authorized());
+    REQUIRE_FALSE(health.connected());
+
+    health.set_connected(true);
+    REQUIRE(health.connected());
 }
 
 TEST_CASE("telemetry: unusable bind address is a config error", "[telemetry][metrics]") {

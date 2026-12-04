@@ -224,7 +224,7 @@ The one remaining direct environment access in a domain is `std::filesystem::cre
 - **Logs**: spdlog console (colored) + file (`smlq_sfw.log`), JSON structured output
 - **Metrics and health**: prometheus-cpp HTTP server on `metrics_bind` (config.json, default `127.0.0.1:9090`, disabled by `telemetry_enabled=false`). Domains report through `core::ITelemetry`; `telemetry::Telemetry` implements it.
   - `/metrics`: all metrics and the health gauges
-  - `/health`: `tg_health_authorized`, `tg_health_uptime_seconds`, `tg_health_last_received_timestamp_seconds`, `tg_health_last_sent_timestamp_seconds`; container health checks grep `tg_health_authorized 1`
+  - `/health`: `tg_health_authorized`, `tg_health_connected` (1 only once TDLib reports `connectionStateReady`), `tg_health_uptime_seconds`, `tg_health_last_received_timestamp_seconds`, `tg_health_last_sent_timestamp_seconds`; container health checks require both `tg_health_authorized 1` and `tg_health_connected 1`
   - `tg_messages_received_total{status="accepted|filtered"}`
   - `tg_messages_sent_total{status="ok|error|dropped"}`
   - `tg_message_processing_seconds` (histogram, message received → reply published)
