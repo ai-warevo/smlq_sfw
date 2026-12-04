@@ -26,13 +26,17 @@
 namespace td_api = td::td_api;
 namespace ctg = aw::smlq_sfw::channel_tg;
 namespace testing = aw::smlq_sfw::channel_tg::testing;
+using aw::smlq_sfw::core::ChatId;
 using aw::smlq_sfw::core::ErrorCode;
 using aw::smlq_sfw::core::ReceiveStatus;
 using aw::smlq_sfw::core::SendStatus;
 using aw::smlq_sfw::core::TelegramConfig;
+using aw::smlq_sfw::core::TraceId;
 using aw::smlq_sfw::core::channel::ChannelErrorEvent;
 using aw::smlq_sfw::core::channel::MessageReceivedEvent;
 using aw::smlq_sfw::core::channel::OutgoingMessage;
+using aw::smlq_sfw::core::channel::SendMessageCommand;
+using aw::smlq_sfw::core::channel::SendTypingCommand;
 
 namespace {
 
@@ -243,11 +247,29 @@ struct Fixture {
         settle();
     }
 
+    /* Outbound traffic reaches the channel the way it does in production: as a command on the bus. settle() lets
+       the handler run to completion before the test reads the fake client. */
+    void send(OutgoingMessage m, TraceId trace = "0123456789abcdef") const {
+        SendMessageCommand cmd;
+        cmd.trace_id = std::move(trace);
+        cmd.message = std::move(m);
+        bus->publish(std::move(cmd));
+        settle();
+    }
+
+    void send_typing(ChatId chat, TraceId trace = "0123456789abcdef") const {
+        SendTypingCommand cmd;
+        cmd.trace_id = std::move(trace);
+        cmd.chat_id = chat;
+        bus->publish(std::move(cmd));
+        settle();
+    }
+
     void send_x() const {
         OutgoingMessage m;
         m.chat_id = kChat;
         m.text = "x";
-        channel->send(m, "0123456789abcdef").wait();
+        send(std::move(m));
     }
 
     [[nodiscard]] std::size_t count_sent(std::int32_t function_id) const {
@@ -545,8 +567,8 @@ TEST_CASE("channel_tg: send paths are no-ops while unauthorized", "[channel_tg][
     OutgoingMessage m;
     m.chat_id = kChat;
     m.text = "x";
-    f.channel->send(m, "0123456789abcdef").wait();
-    f.channel->send_typing(kChat, "0123456789abcdef").wait();
+    f.send(std::move(m));
+    f.send_typing(kChat);
     REQUIRE(f.td->sent_function_ids().empty());
     REQUIRE(f.telemetry->sent() == std::vector<SendStatus>{SendStatus::dropped});
 }
@@ -560,7 +582,7 @@ TEST_CASE("channel_tg: send builds sendMessage with chat and text, no reply", "[
     OutgoingMessage m;
     m.chat_id = kChat;
     m.text = "plain";
-    f.channel->send(m, "0123456789abcdef").wait();
+    f.send(std::move(m));
 
     REQUIRE(f.td->sent_function_ids() == std::vector<std::int32_t>{td_api::sendMessage::ID});
     REQUIRE(f.td->with_request<td_api::sendMessage>([&](const td_api::sendMessage& s) {
@@ -578,7 +600,7 @@ TEST_CASE("channel_tg: send with reply_to_message_id targets that message", "[ch
     m.chat_id = kChat;
     m.text = "answer";
     m.reply_to_message_id = 9;
-    f.channel->send(m, "0123456789abcdef").wait();
+    f.send(std::move(m));
 
     REQUIRE(f.td->with_request<td_api::sendMessage>([&](const td_api::sendMessage& s) {
         if (!s.reply_to_ || s.reply_to_->get_id() != td_api::inputMessageReplyToMessage::ID) return false;
@@ -591,11 +613,26 @@ TEST_CASE("channel_tg: send_typing sends a typing action to the chat", "[channel
     Fixture f;
     f.authorize();
 
-    f.channel->send_typing(kChat, "0123456789abcdef").wait();
+    f.send_typing(kChat);
 
     REQUIRE(f.td->with_request<td_api::sendChatAction>([&](const td_api::sendChatAction& a) {
         return a.chat_id_ == kChat && a.action_ && a.action_->get_id() == td_api::chatActionTyping::ID;
     }));
+}
+
+/* The subscriptions are the only way in, and stop() cancels them before anything else: a command that a late Brain
+   task publishes during shutdown must not be queued on a client whose receive loop is already gone. */
+TEST_CASE("channel_tg: a command published after stop() began never reaches the client", "[channel_tg][send]") {
+    Fixture f;
+    f.authorize();
+    f.td->clear_sent();
+
+    f.channel->stop().wait();
+    f.bus->publish(SendMessageCommand{"0123456789abcdef", OutgoingMessage{.chat_id = kChat, .text = "late"}});
+    f.bus->drain().wait();
+
+    REQUIRE(f.td->sent_function_ids().empty());
+    /* The destructor's stop() is a logged no-op; the channel is already down. */
 }
 
 TEST_CASE("channel_tg: an accepted message is marked read with viewMessages", "[channel_tg][dispatch]") {

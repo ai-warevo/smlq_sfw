@@ -74,22 +74,13 @@ struct ManualStop final : aw::smlq_sfw::app::StopSource {
     void brain_stopped() noexcept override { brain_stop_observed.store(true); }
 };
 
+/* Lifecycle-only like the real IChannel: it receives outbound traffic as bus commands, subscribed in start() and
+   cancelled in stop(), which is also how the production graph reaches a channel. */
 struct FakeChannel final : aw::smlq_sfw::core::channel::IChannel {
-    FakeChannel(std::atomic<bool>& started_value, std::atomic<bool>& stopped_value, std::atomic<int>& sends_value,
-                std::atomic<int>& typings_value, std::mutex& mutex_value, std::vector<std::string>& order_value,
-                bool throw_value = false)
-        : started(started_value),
-          stopped(stopped_value),
-          sends(sends_value),
-          typings(typings_value),
-          mutex(mutex_value),
-          order(order_value),
-          throw_on_start(throw_value) {}
-
-    FakeChannel(ManualStop& stop_value, std::atomic<bool>& started_value, std::atomic<bool>& stopped_value,
-                std::atomic<int>& sends_value, std::atomic<int>& typings_value, std::mutex& mutex_value,
-                std::vector<std::string>& order_value, bool throw_value = false)
-        : stop_source(&stop_value),
+    FakeChannel(std::shared_ptr<aw::tobus::IEventBus> event_bus, std::atomic<bool>& started_value,
+                std::atomic<bool>& stopped_value, std::atomic<int>& sends_value, std::atomic<int>& typings_value,
+                std::mutex& mutex_value, std::vector<std::string>& order_value, bool throw_value = false)
+        : bus(std::move(event_bus)),
           started(started_value),
           stopped(stopped_value),
           sends(sends_value),
@@ -98,6 +89,21 @@ struct FakeChannel final : aw::smlq_sfw::core::channel::IChannel {
           order(order_value),
           throw_on_start(throw_value) {}
 
+    FakeChannel(std::shared_ptr<aw::tobus::IEventBus> event_bus, ManualStop& stop_value,
+                std::atomic<bool>& started_value, std::atomic<bool>& stopped_value, std::atomic<int>& sends_value,
+                std::atomic<int>& typings_value, std::mutex& mutex_value, std::vector<std::string>& order_value,
+                bool throw_value = false)
+        : bus(std::move(event_bus)),
+          stop_source(&stop_value),
+          started(started_value),
+          stopped(stopped_value),
+          sends(sends_value),
+          typings(typings_value),
+          mutex(mutex_value),
+          order(order_value),
+          throw_on_start(throw_value) {}
+
+    std::shared_ptr<aw::tobus::IEventBus> bus;
     ManualStop* stop_source = nullptr;
     std::atomic<bool>& started;
     std::atomic<bool>& stopped;
@@ -106,29 +112,33 @@ struct FakeChannel final : aw::smlq_sfw::core::channel::IChannel {
     std::mutex& mutex;
     std::vector<std::string>& order;
     bool throw_on_start = false;
+    std::vector<aw::tobus::Subscription> subscriptions;
 
     aw::tpl::threading::tasks::Task<void> start() override {
         if (throw_on_start) throw std::runtime_error("fake start");
+        subscriptions.push_back(bus->subscribe<aw::smlq_sfw::core::channel::SendMessageCommand>(
+            // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines)
+            [this](aw::smlq_sfw::core::channel::SendMessageCommand) -> aw::tpl::threading::tasks::Task<void> {
+                sends.fetch_add(1);
+                co_return;
+            }));
+        subscriptions.push_back(bus->subscribe<aw::smlq_sfw::core::channel::SendTypingCommand>(
+            // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines)
+            [this](aw::smlq_sfw::core::channel::SendTypingCommand) -> aw::tpl::threading::tasks::Task<void> {
+                typings.fetch_add(1);
+                co_return;
+            }));
         started.store(true);
         co_return;
     }
     aw::tpl::threading::tasks::Task<void> stop() override {
         if (stop_source != nullptr && !stop_source->brain_stop_observed.load()) order.emplace_back("invalid");
+        subscriptions.clear();
         stopped.store(true);
         {
             std::scoped_lock lock(mutex);
             order.emplace_back("channel");
         }
-        co_return;
-    }
-    aw::tpl::threading::tasks::Task<void> send(aw::smlq_sfw::core::channel::OutgoingMessage,
-                                               aw::smlq_sfw::core::TraceId) override {
-        sends.fetch_add(1);
-        co_return;
-    }
-    aw::tpl::threading::tasks::Task<void> send_typing(aw::smlq_sfw::core::ChatId,
-                                                      aw::smlq_sfw::core::TraceId) override {
-        typings.fetch_add(1);
         co_return;
     }
 };
@@ -191,7 +201,7 @@ TEST_CASE("app: configured graph dispatches commands and stops brain before chan
                                                               const aw::smlq_sfw::core::TelegramConfig&,
                                                               std::shared_ptr<aw::smlq_sfw::core::ITelemetry>) {
             captured_bus = bus;
-            auto channel = std::make_unique<FakeChannel>(stop, started, stopped, sends, typings, mutex, order);
+            auto channel = std::make_unique<FakeChannel>(bus, stop, started, stopped, sends, typings, mutex, order);
             return std::unique_ptr<aw::smlq_sfw::core::channel::IChannel>(std::move(channel));
         };
         result.store(aw::smlq_sfw::app::run_configured(config, factory, stop));
@@ -228,10 +238,11 @@ TEST_CASE("app: configured graph maps channel start failure", "[app][run]") {
     std::vector<std::string> order;
     std::atomic<int> result{0};
     std::thread worker([&] {
-        const aw::smlq_sfw::app::ChannelFactory factory = [&](std::shared_ptr<aw::tobus::IEventBus>,
+        const aw::smlq_sfw::app::ChannelFactory factory = [&](std::shared_ptr<aw::tobus::IEventBus> bus,
                                                               const aw::smlq_sfw::core::TelegramConfig&,
                                                               std::shared_ptr<aw::smlq_sfw::core::ITelemetry>) {
-            auto channel = std::make_unique<FakeChannel>(stop, started, stopped, sends, typings, mutex, order, true);
+            auto channel =
+                std::make_unique<FakeChannel>(bus, stop, started, stopped, sends, typings, mutex, order, true);
             return std::unique_ptr<aw::smlq_sfw::core::channel::IChannel>(std::move(channel));
         };
         result.store(aw::smlq_sfw::app::run_configured(config, factory, stop));
@@ -257,10 +268,10 @@ TEST_CASE("app: SIGTERM stops configured application within bounded time", "[app
 
     aw::smlq_sfw::telemetry::Logger::Init("signal-test");
     std::thread worker([&] {
-        const aw::smlq_sfw::app::ChannelFactory factory = [&](std::shared_ptr<aw::tobus::IEventBus>,
+        const aw::smlq_sfw::app::ChannelFactory factory = [&](std::shared_ptr<aw::tobus::IEventBus> bus,
                                                               const aw::smlq_sfw::core::TelegramConfig&,
                                                               std::shared_ptr<aw::smlq_sfw::core::ITelemetry>) {
-            auto channel = std::make_unique<FakeChannel>(stop, started, stopped, sends, typings, mutex, order);
+            auto channel = std::make_unique<FakeChannel>(bus, stop, started, stopped, sends, typings, mutex, order);
             return std::unique_ptr<aw::smlq_sfw::core::channel::IChannel>(std::move(channel));
         };
         result_promise.set_value(aw::smlq_sfw::app::run_with_signals(config, factory));

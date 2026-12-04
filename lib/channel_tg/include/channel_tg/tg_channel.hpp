@@ -11,8 +11,9 @@
 
 namespace aw::smlq_sfw::channel_tg {
 
-/** Creates a TgChannel backed by TDLib. Publishes MessageReceivedEvent, subscribes to SendMessageCommand.
- *  `telemetry` receives auth state and message counters; the default is a no-op. */
+/** Creates a TgChannel backed by TDLib. It is a full bus participant: start() subscribes it to SendMessageCommand
+ *  and SendTypingCommand, and it publishes MessageReceivedEvent and ChannelErrorEvent. `telemetry` receives auth
+ *  state and message counters; the default is a no-op. */
 std::unique_ptr<aw::smlq_sfw::core::channel::IChannel> create_channel(
     std::shared_ptr<aw::tobus::IEventBus> bus, const aw::smlq_sfw::core::TelegramConfig& config,
     std::shared_ptr<aw::smlq_sfw::core::ITelemetry> telemetry = std::make_shared<aw::smlq_sfw::core::ITelemetry>());

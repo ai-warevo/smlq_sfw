@@ -20,7 +20,6 @@
 #include <span>
 #include <string>
 #include <thread>
-#include <vector>
 
 #ifndef _WIN32
 #include <signal.h> // NOLINT(hicpp-deprecated-headers,modernize-deprecated-headers)
@@ -150,26 +149,15 @@ int run_configured(const core::Config& config, ChannelFactory channel_factory, S
         if (ep) tel::Error("app: bus handler error: {}", describe(ep));
     };
     auto bus = std::make_shared<aw::tobus::InProcessBus>(bus_cfg);
-    std::vector<aw::tobus::Subscription> subs;
     auto channel = channel_factory(bus, config.telegram, telemetry);
     if (!channel) {
         tel::Critical("app: channel factory returned null");
         return kExitFatal;
     }
 
-    subs.push_back(bus->subscribe<core::channel::SendMessageCommand>(
-        // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines)
-        [&channel](core::channel::SendMessageCommand cmd) -> aw::tpl::threading::tasks::Task<void> {
-            tel::Debug("app: SendMessageCommand trace={} chat={}", cmd.trace_id, cmd.message.chat_id);
-            co_await channel->send(std::move(cmd.message), std::move(cmd.trace_id));
-        }));
-    subs.push_back(bus->subscribe<core::channel::SendTypingCommand>(
-        // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines)
-        [&channel](core::channel::SendTypingCommand cmd) -> aw::tpl::threading::tasks::Task<void> {
-            tel::Trace("app: SendTypingCommand trace={} chat={}", cmd.trace_id, cmd.chat_id);
-            co_await channel->send_typing(cmd.chat_id, std::move(cmd.trace_id));
-        }));
-    subs.push_back(bus->subscribe<core::channel::ChannelErrorEvent>(
+    /* The channel subscribes to the outbound commands itself; the composition root only owns the process-level
+       reaction to a dead channel. */
+    auto error_sub = bus->subscribe<core::channel::ChannelErrorEvent>(
         // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines)
         [&exit_code, &stop_source](core::channel::ChannelErrorEvent evt) -> aw::tpl::threading::tasks::Task<void> {
             tel::Critical("app: channel terminated error_code={}: {} — shutting down", static_cast<int>(evt.code),
@@ -178,7 +166,7 @@ int run_configured(const core::Config& config, ChannelFactory channel_factory, S
             exit_code.compare_exchange_strong(expected, kExitChannelTerminated);
             stop_source.request_stop();
             co_return;
-        }));
+        });
 
     auto brain = std::make_unique<brain::Orchestrator>(bus, telemetry);
     brain->start();

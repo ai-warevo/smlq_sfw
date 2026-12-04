@@ -133,10 +133,10 @@ No circular dependencies; `core` defines contracts, the other domains implement 
    - Publish `SendTypingCommand{trace_id, chat_id}`
    - Sleep 1.5–3s (random)
    - Publish `SendMessageCommand{trace_id, chat_id, text}`
-4. **app** subscribes to `SendMessageCommand` and `SendTypingCommand` and forwards each one to the channel through `IChannel::send` / `IChannel::send_typing` ([app/src/app.cpp](../app/src/app.cpp)); **TgChannel** turns them into TDLib `sendMessage` / `sendChatAction`
+4. **TgChannel** subscribes to `SendMessageCommand` and `SendTypingCommand` in `start()` and turns them into TDLib `sendMessage` / `sendChatAction`; `IChannel` is lifecycle-only (`start` / `stop`), so the composition root holds no channel pointer it could call
 5. **TgChannel** publishes `ChannelErrorEvent` when it cannot recover; **app** subscribes, sets exit code 2 and stops the process
 
-Step 4 is the one boundary that is not on the bus end to end: `TgChannel` publishes events but does not subscribe to commands, and `app` owns the bridge. [todo/057](../todo/057-make-the-channel-a-complete-bus-participant.md) moves those two subscriptions into `TgChannel::start()` and reduces `IChannel` to `start`/`stop`.
+Every arrow between domains in this flow is a bus event; `app` wires lifecycles and owns the exit code only.
 
 ---
 

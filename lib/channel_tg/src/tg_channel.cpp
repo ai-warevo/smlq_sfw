@@ -261,7 +261,10 @@ public:
     }
 
     ~TgChannel() override {
-        /* Ensure threads are stopped if stop() was not called */
+        /* Ensure threads are stopped if stop() was not called. Subscriptions go first: a handler must never run
+           against a member being destroyed, and the bus may deliver until the handle is gone. */
+        send_sub_.reset();
+        typing_sub_.reset();
         stop_requested_ = true;
         is_running_ = false;
         stop_prompt_thread();
@@ -291,6 +294,7 @@ public:
             set_lifecycle(Lifecycle::idle);
             throw;
         }
+        subscribe_to_commands();
         set_lifecycle(Lifecycle::running);
         co_return;
     }
@@ -312,6 +316,11 @@ public:
         stop_requested_ = true;
         is_running_ = false;
 
+        /* First, so no handler enters send() while the client below is being torn down. Handlers already inside
+           finish before the drain at the end of stop(). */
+        send_sub_.reset();
+        typing_sub_.reset();
+
         /* Wait for the threads to exit; both poll their stop flag, so this is bounded */
         stop_prompt_thread();
         if (receive_thread_.joinable()) {
@@ -325,11 +334,12 @@ public:
         co_return;
     }
 
-    aw::tpl::threading::tasks::Task<void> send(core::channel::OutgoingMessage message, TraceId trace_id) override {
+    /* Outbound half of the bus contract; reached only through the subscriptions start() registers. */
+    void send(core::channel::OutgoingMessage message, TraceId trace_id) {
         if (!is_authorized_) {
             tel::Warn("channel_tg: send skipped — not authorized trace_id={}", trace_id);
             telemetry_->message_sent(core::SendStatus::dropped);
-            co_return;
+            return;
         }
 
         tel::Debug("channel_tg: sending text chat_id={} trace_id={} len={}", message.chat_id, trace_id,
@@ -350,12 +360,11 @@ public:
         }
 
         send_request(std::move(msg));
-        co_return;
     }
 
-    aw::tpl::threading::tasks::Task<void> send_typing(ChatId chat_id, TraceId trace_id) override {
+    void send_typing(ChatId chat_id, TraceId trace_id) {
         if (!is_authorized_) {
-            co_return;
+            return;
         }
 
         tel::Trace("channel_tg: send_typing chat_id={} trace_id={}", chat_id, trace_id);
@@ -364,11 +373,30 @@ public:
         action->chat_id_ = chat_id;
         action->action_ = td_api::make_object<td_api::chatActionTyping>();
         send_request(std::move(action));
-        co_return;
     }
 
 private:
     /* ----- lifecycle ----- */
+
+    /* The channel is a full bus participant: it consumes the commands other domains publish instead of exposing
+       a send method, so outbound traffic has exactly one path and the composition root holds no channel pointer
+       it could call. Registered after open() so a command can never reach a client that does not exist. */
+    void subscribe_to_commands() {
+        send_sub_ = bus_->subscribe<core::channel::SendMessageCommand>(
+            // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines)
+            [this](core::channel::SendMessageCommand cmd) -> aw::tpl::threading::tasks::Task<void> {
+                tel::Debug("channel_tg: SendMessageCommand trace={} chat={}", cmd.trace_id, cmd.message.chat_id);
+                send(std::move(cmd.message), std::move(cmd.trace_id));
+                co_return;
+            });
+        typing_sub_ = bus_->subscribe<core::channel::SendTypingCommand>(
+            // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines)
+            [this](core::channel::SendTypingCommand cmd) -> aw::tpl::threading::tasks::Task<void> {
+                tel::Trace("channel_tg: SendTypingCommand trace={} chat={}", cmd.trace_id, cmd.chat_id);
+                send_typing(cmd.chat_id, std::move(cmd.trace_id));
+                co_return;
+            });
+    }
 
     enum class Lifecycle : std::uint8_t { idle, starting, running, stopping, stopped };
 
@@ -1049,6 +1077,9 @@ private:
 
     std::shared_ptr<aw::tobus::IEventBus> bus_;
     std::shared_ptr<core::ITelemetry> telemetry_;
+    /* Created by start(); cancelled first thing in stop(). */
+    std::optional<aw::tobus::Subscription> send_sub_;
+    std::optional<aw::tobus::Subscription> typing_sub_;
     aw::smlq_sfw::core::TelegramConfig config_;
     qr_renderer_fn qr_renderer_;
     auth_input_fn auth_input_;
