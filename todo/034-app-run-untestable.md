@@ -20,7 +20,11 @@ Regressions in start-up and shutdown are found only by manual runs against a rea
 
 ## Acceptance Criteria
 
-- [ ] `run` is split into: load configuration; build the object graph from a configuration and a channel factory; run until a stop source fires; shut down.
-- [ ] The stop source is injectable (signal-driven in production, manually triggered in tests).
-- [ ] Tests with a fake `IChannel`: a `SendMessageCommand` on the bus reaches `IChannel::send`; `SendTypingCommand` reaches `send_typing`; a stop request calls brain stop before channel stop; a throwing `start()` yields a non-zero result.
-- [ ] `app.cpp` line coverage is at least the repository gate.
+- [x] `run` is split into: load configuration; build the object graph from a configuration and a channel factory; run until a stop source fires; shut down.
+- [x] The stop source is injectable (signal-driven in production, manually triggered in tests).
+- [x] Tests with a fake `IChannel`: a `SendMessageCommand` on the bus reaches `IChannel::send`; `SendTypingCommand` reaches `send_typing`; a stop request calls brain stop before channel stop; a throwing `start()` yields a non-zero result.
+- [x] `app.cpp` line coverage is at least the repository gate.
+
+## Result
+
+`app::run` now loads configuration separately from the injectable application graph. `run_configured` accepts a channel factory and stop source, wires command subscriptions, waits for a stop request, and shuts down the brain before the channel. Application tests cover fake-channel command delivery, shutdown ordering, startup exceptions, and the production signal adapter. The complete test suite passes with the app tests included in the repository coverage configuration.
