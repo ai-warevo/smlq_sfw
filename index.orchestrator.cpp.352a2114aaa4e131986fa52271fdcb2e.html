@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-04 04:07:21</td>
+      <td>2026-12-05 06:20:33</td>
     </tr>
   </table>
 </div>
@@ -41,21 +41,21 @@
     </tr>
     <tr>
       <th scope="row">Lines:</th>
-      <td>22</td>
-      <td>28</td>
-      <td class="coverage-medium">78.6%</td>
+      <td>29</td>
+      <td>35</td>
+      <td class="coverage-medium">82.9%</td>
     </tr>
     <tr>
       <th scope="row">Functions:</th>
-      <td>6</td>
       <td>7</td>
-      <td class="coverage-medium">85.7%</td>
+      <td>8</td>
+      <td class="coverage-medium">87.5%</td>
     </tr>
     <tr>
       <th scope="row">Branches:</th>
-      <td>21</td>
-      <td>47</td>
-      <td class="coverage-low">44.7%</td>
+      <td>23</td>
+      <td>49</td>
+      <td class="coverage-low">46.9%</td>
     </tr>
   </table>
 </div>
@@ -73,13 +73,14 @@
       <th>Call count</th>
       <th>Block coverage</th>
     </tr>
-    <tr><td><a href="#l20">aw::smlq_sfw::brain::Orchestrator::Orchestrator(std::shared_ptr&lt;aw::tobus::IEventBus&gt;) (line 20)</a></td><td>called 4 times, returned 4 times</td><td>73.0%</td></tr>
-    <tr><td><a href="#l66">aw::smlq_sfw::brain::Orchestrator::echo_task(aw::smlq_sfw::core::channel::MessageReceivedEvent, aw::tpl::threading::CancellationToken) (line 66)</a></td><td>called 2 times, returned 2 times</td><td>44.0%</td></tr>
-    <tr><td><a href="#l27">aw::smlq_sfw::brain::Orchestrator::start() (line 27)</a></td><td>called 3 times, returned 3 times</td><td>56.0%</td></tr>
-    <tr><td><a href="#l34">aw::smlq_sfw::brain::Orchestrator::start()::{lambda(aw::smlq_sfw::core::channel::MessageReceivedEvent)#1}::operator()(aw::smlq_sfw::core::channel::MessageReceivedEvent) const (line 34)</a></td><td>called 2 times, returned 2 times</td><td>46.0%</td></tr>
-    <tr><td><a href="#l39">aw::smlq_sfw::brain::Orchestrator::start()::{lambda(aw::smlq_sfw::core::channel::MessageReceivedEvent)#1}::operator()(aw::smlq_sfw::core::channel::MessageReceivedEvent) const::{lambda(std::__exception_ptr::exception_ptr)#1}::operator()(std::__exception_ptr::exception_ptr) const (line 39)</a></td><td>not called</td><td>0.0%</td></tr>
-    <tr><td><a href="#l53">aw::smlq_sfw::brain::Orchestrator::stop() (line 53)</a></td><td>called 8 times, returned 8 times</td><td>62.0%</td></tr>
-    <tr><td><a href="#l23">aw::smlq_sfw::brain::Orchestrator::~Orchestrator() (line 23)</a></td><td>called 4 times, returned 4 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l19">aw::smlq_sfw::brain::Orchestrator::Orchestrator(std::shared_ptr&lt;aw::tobus::IEventBus&gt;, std::shared_ptr&lt;aw::smlq_sfw::core::ITelemetry&gt;, std::shared_ptr&lt;aw::smlq_sfw::brain::EchoDelayPolicy&gt;, std::function&lt;aw::tpl::threading::tasks::detail::CancelableSleepAwaiter (std::chrono::duration&lt;long, std::ratio&lt;1l, 1000l&gt; &gt;, aw::tpl::threading::CancellationToken)&gt;, std::function&lt;std::chrono::time_point&lt;std::chrono::_V2::steady_clock, std::chrono::duration&lt;long, std::ratio&lt;1l, 1000000000l&gt; &gt; &gt; ()&gt;) (line 19)</a></td><td>called 10 times, returned 10 times</td><td>65.0%</td></tr>
+    <tr><td><a href="#l74">aw::smlq_sfw::brain::Orchestrator::echo_task(aw::smlq_sfw::core::channel::MessageReceivedEvent, aw::tpl::threading::CancellationToken) (line 74)</a></td><td>called 4 times, returned 4 times</td><td>44.0%</td></tr>
+    <tr><td><a href="#l31">aw::smlq_sfw::brain::Orchestrator::now() const (line 31)</a></td><td>called 7 times, returned 7 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l35">aw::smlq_sfw::brain::Orchestrator::start() (line 35)</a></td><td>called 9 times, returned 9 times</td><td>56.0%</td></tr>
+    <tr><td><a href="#l42">aw::smlq_sfw::brain::Orchestrator::start()::{lambda(aw::smlq_sfw::core::channel::MessageReceivedEvent)#1}::operator()(aw::smlq_sfw::core::channel::MessageReceivedEvent) const (line 42)</a></td><td>called 4 times, returned 4 times</td><td>46.0%</td></tr>
+    <tr><td><a href="#l47">aw::smlq_sfw::brain::Orchestrator::start()::{lambda(aw::smlq_sfw::core::channel::MessageReceivedEvent)#1}::operator()(aw::smlq_sfw::core::channel::MessageReceivedEvent) const::{lambda(std::__exception_ptr::exception_ptr)#1}::operator()(std::__exception_ptr::exception_ptr) const (line 47)</a></td><td>not called</td><td>0.0%</td></tr>
+    <tr><td><a href="#l61">aw::smlq_sfw::brain::Orchestrator::stop() (line 61)</a></td><td>called 21 times, returned 21 times</td><td>62.0%</td></tr>
+    <tr><td><a href="#l27">aw::smlq_sfw::brain::Orchestrator::~Orchestrator() (line 27)</a></td><td>called 10 times, returned 10 times</td><td>100.0%</td></tr>
   </table>
 </details>
 
@@ -190,90 +191,90 @@
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;random&gt;</span></td>
+      <td class="src "></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l15" href="#l15">15</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "></td>
+      <td class="src "><span class="k">namespace</span><span class="w"> </span><span class="nn">tel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nn">aw</span><span class="o">::</span><span class="nn">smlq_sfw</span><span class="o">::</span><span class="nn">telemetry</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l16" href="#l16">16</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="k">namespace</span><span class="w"> </span><span class="nn">tel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nn">aw</span><span class="o">::</span><span class="nn">smlq_sfw</span><span class="o">::</span><span class="nn">telemetry</span><span class="p">;</span></td>
+      <td class="src "></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l17" href="#l17">17</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "></td>
+      <td class="src "><span class="k">namespace</span><span class="w"> </span><span class="nn">aw</span><span class="o">::</span><span class="nn">smlq_sfw</span><span class="o">::</span><span class="nn">brain</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l18" href="#l18">18</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="k">namespace</span><span class="w"> </span><span class="nn">aw</span><span class="o">::</span><span class="nn">smlq_sfw</span><span class="o">::</span><span class="nn">brain</span><span class="w"> </span><span class="p">{</span></td>
+      <td class="src "></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l19" href="#l19">19</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount "></td>
-      <td class="src "></td>
+      <td class="linecount coveredLine">10</td>
+      <td class="src coveredLine"><span class="n">Orchestrator</span><span class="o">::</span><span class="n">Orchestrator</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">shared_ptr</span><span class="o">&lt;</span><span class="n">aw</span><span class="o">::</span><span class="n">tobus</span><span class="o">::</span><span class="n">IEventBus</span><span class="o">&gt;</span><span class="w"> </span><span class="n">bus</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">shared_ptr</span><span class="o">&lt;</span><span class="n">core</span><span class="o">::</span><span class="n">ITelemetry</span><span class="o">&gt;</span><span class="w"> </span><span class="n">telemetry</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l20" href="#l20">20</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">4</td>
-      <td class="src coveredLine"><span class="n">Orchestrator</span><span class="o">::</span><span class="n">Orchestrator</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">shared_ptr</span><span class="o">&lt;</span><span class="n">aw</span><span class="o">::</span><span class="n">tobus</span><span class="o">::</span><span class="n">IEventBus</span><span class="o">&gt;</span><span class="w"> </span><span class="n">bus</span><span class="p">)</span></td>
+      <td class="linecount coveredLine">10</td>
+      <td class="src coveredLine"><span class="w">                           </span><span class="n">std</span><span class="o">::</span><span class="n">shared_ptr</span><span class="o">&lt;</span><span class="n">EchoDelayPolicy</span><span class="o">&gt;</span><span class="w"> </span><span class="n">delay_policy</span><span class="p">,</span><span class="w"> </span><span class="n">sleep_fn</span><span class="w"> </span><span class="n">sleep</span><span class="p">,</span><span class="w"> </span><span class="n">steady_clock_fn</span><span class="w"> </span><span class="n">clock</span><span class="p">)</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l21" href="#l21">21</a></td>
       <td class="linebranch">
-        <details class="linebranchDetails">
-        <summary class="linebranchSummary">1/1</summary>
-        <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 3 taken 4 times.</div>
-        </div>
-        </details>
       </td>
-      <td class="linecount coveredLine">8</td>
-      <td class="src coveredLine"><span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="n">bus_</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">move</span><span class="p">(</span><span class="n">bus</span><span class="p">))</span><span class="w"> </span><span class="p">{}</span></td>
+      <td class="linecount coveredLine">20</td>
+      <td class="src coveredLine"><span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="n">bus_</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">move</span><span class="p">(</span><span class="n">bus</span><span class="p">)),</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l22" href="#l22">22</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount "></td>
-      <td class="src "></td>
+      <td class="linecount coveredLine">20</td>
+      <td class="src coveredLine"><span class="w">      </span><span class="n">telemetry_</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">move</span><span class="p">(</span><span class="n">telemetry</span><span class="p">)),</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l23" href="#l23">23</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">4</td>
-      <td class="src coveredLine"><span class="n">Orchestrator</span><span class="o">::~</span><span class="n">Orchestrator</span><span class="p">()</span><span class="w"> </span><span class="p">{</span></td>
+      <td class="linecount coveredLine">20</td>
+      <td class="src coveredLine"><span class="w">      </span><span class="n">delay_policy_</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">move</span><span class="p">(</span><span class="n">delay_policy</span><span class="p">)),</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l24" href="#l24">24</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">4</td>
-      <td class="src coveredLine"><span class="w">    </span><span class="n">stop</span><span class="p">();</span></td>
+      <td class="linecount coveredLine">20</td>
+      <td class="src coveredLine"><span class="w">      </span><span class="n">sleep_</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">move</span><span class="p">(</span><span class="n">sleep</span><span class="p">)),</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l25" href="#l25">25</a></td>
       <td class="linebranch">
+        <details class="linebranchDetails">
+        <summary class="linebranchSummary">1/1</summary>
+        <div class="linebranchContents">
+          <div class="takenBranch">&check; Branch 3 taken 10 times.</div>
+        </div>
+        </details>
       </td>
-      <td class="linecount coveredLine">4</td>
-      <td class="src coveredLine"><span class="p">}</span></td>
+      <td class="linecount coveredLine">20</td>
+      <td class="src coveredLine"><span class="w">      </span><span class="n">clock_</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">move</span><span class="p">(</span><span class="n">clock</span><span class="p">))</span><span class="w"> </span><span class="p">{}</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l26" href="#l26">26</a></td>
@@ -286,102 +287,84 @@
       <td class="lineno"><a id="l27" href="#l27">27</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">3</td>
-      <td class="src coveredLine"><span class="kt">void</span><span class="w"> </span><span class="n">Orchestrator</span><span class="o">::</span><span class="n">start</span><span class="p">()</span><span class="w"> </span><span class="p">{</span></td>
+      <td class="linecount coveredLine">10</td>
+      <td class="src coveredLine"><span class="n">Orchestrator</span><span class="o">::~</span><span class="n">Orchestrator</span><span class="p">()</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l28" href="#l28">28</a></td>
       <td class="linebranch">
-        <details class="linebranchDetails">
-        <summary class="linebranchSummary">1/1</summary>
-        <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 1 taken 3 times.</div>
-        </div>
-        </details>
       </td>
-      <td class="linecount coveredLine">3</td>
-      <td class="src coveredLine"><span class="w">    </span><span class="n">tel</span><span class="o">::</span><span class="n">Info</span><span class="p">(</span><span class="s">&quot;brain: starting orchestrator&quot;</span><span class="p">);</span></td>
+      <td class="linecount coveredLine">10</td>
+      <td class="src coveredLine"><span class="w">    </span><span class="n">stop</span><span class="p">();</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l29" href="#l29">29</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount "></td>
-      <td class="src "></td>
+      <td class="linecount coveredLine">10</td>
+      <td class="src coveredLine"><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l30" href="#l30">30</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* Handler must return Task&lt;void&gt; — tobus requires the coroutine signature.</span></td>
+      <td class="src "></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l31" href="#l31">31</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount "></td>
-      <td class="src "><span class="cm">       `this` capture is safe: Orchestrator owns the subscription, destroyed on stop(). */</span></td>
+      <td class="linecount coveredLine">7</td>
+      <td class="src coveredLine"><span class="p">[[</span><span class="n">nodiscard</span><span class="p">]]</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">chrono</span><span class="o">::</span><span class="n">steady_clock</span><span class="o">::</span><span class="n">time_point</span><span class="w"> </span><span class="n">Orchestrator</span><span class="o">::</span><span class="n">now</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l32" href="#l32">32</a></td>
       <td class="linebranch">
         <details class="linebranchDetails">
-        <summary class="linebranchSummary">1/1</summary>
+        <summary class="linebranchSummary">2/2</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 2 taken 3 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 6 times.</div>
+          <div class="takenBranch">&check; Branch 2 taken 1 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">9</td>
-      <td class="src coveredLine"><span class="w">    </span><span class="n">subscription_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">bus_</span><span class="o">-&gt;</span><span class="n">subscribe</span><span class="o">&lt;</span><span class="n">core</span><span class="o">::</span><span class="n">channel</span><span class="o">::</span><span class="n">MessageReceivedEvent</span><span class="o">&gt;</span><span class="p">(</span></td>
+      <td class="linecount coveredLine">7</td>
+      <td class="src coveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">clock_</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">clock_</span><span class="p">()</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">chrono</span><span class="o">::</span><span class="n">steady_clock</span><span class="o">::</span><span class="n">now</span><span class="p">();</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l33" href="#l33">33</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">        </span><span class="c1">// NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines)</span></td>
+      <td class="src "><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l34" href="#l34">34</a></td>
       <td class="linebranch">
-        <details class="linebranchDetails">
-        <summary class="linebranchSummary">5/14</summary>
-        <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 6 taken 2 times.</div>
-          <div class="takenBranch">&check; Branch 10 taken 2 times.</div>
-          <div class="notTakenBranch">&cross; Branch 12 not taken.</div>
-          <div class="takenBranch">&check; Branch 13 taken 2 times.</div>
-          <div class="notTakenBranch">&cross; Branch 15 not taken.</div>
-          <div class="takenBranch">&check; Branch 16 taken 2 times.</div>
-          <div class="notTakenBranch">&cross; Branch 18 not taken.</div>
-          <div class="takenBranch">&check; Branch 19 taken 2 times.</div>
-          <div class="notTakenBranch">&cross; Branch 22 not taken.</div>
-          <div class="notTakenBranch">&cross; Branch 23 not taken.</div>
-          <div class="notTakenBranch">&cross; Branch 25 not taken.</div>
-          <div class="notTakenBranch">&cross; Branch 26 not taken.</div>
-          <div class="notTakenBranch">&cross; Branch 28 not taken.</div>
-          <div class="notTakenBranch">&cross; Branch 29 not taken.</div>
-        </div>
-        </details>
       </td>
-      <td class="linecount partialCoveredLine">10</td>
-      <td class="src partialCoveredLine"><span class="w">        </span><span class="p">[</span><span class="k">this</span><span class="p">](</span><span class="n">core</span><span class="o">::</span><span class="n">channel</span><span class="o">::</span><span class="n">MessageReceivedEvent</span><span class="w"> </span><span class="n">evt</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">aw</span><span class="o">::</span><span class="n">tpl</span><span class="o">::</span><span class="n">threading</span><span class="o">::</span><span class="n">tasks</span><span class="o">::</span><span class="n">Task</span><span class="o">&lt;</span><span class="kt">void</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span></td>
+      <td class="linecount "></td>
+      <td class="src "></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l35" href="#l35">35</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount "></td>
-      <td class="src "><span class="w">            </span><span class="n">tel</span><span class="o">::</span><span class="n">Debug</span><span class="p">(</span><span class="s">&quot;brain: MessageReceivedEvent trace={} chat={} text_len={}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">evt</span><span class="p">.</span><span class="n">trace_id</span><span class="p">,</span><span class="w"> </span><span class="n">evt</span><span class="p">.</span><span class="n">message</span><span class="p">.</span><span class="n">chat_id</span><span class="p">,</span></td>
+      <td class="linecount coveredLine">9</td>
+      <td class="src coveredLine"><span class="kt">void</span><span class="w"> </span><span class="n">Orchestrator</span><span class="o">::</span><span class="n">start</span><span class="p">()</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l36" href="#l36">36</a></td>
       <td class="linebranch">
+        <details class="linebranchDetails">
+        <summary class="linebranchSummary">1/1</summary>
+        <div class="linebranchContents">
+          <div class="takenBranch">&check; Branch 1 taken 9 times.</div>
+        </div>
+        </details>
       </td>
-      <td class="linecount "></td>
-      <td class="src "><span class="w">                       </span><span class="n">evt</span><span class="p">.</span><span class="n">message</span><span class="p">.</span><span class="n">text</span><span class="p">.</span><span class="n">size</span><span class="p">());</span></td>
+      <td class="linecount coveredLine">9</td>
+      <td class="src coveredLine"><span class="w">    </span><span class="n">tel</span><span class="o">::</span><span class="n">Info</span><span class="p">(</span><span class="s">&quot;brain: starting orchestrator&quot;</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l37" href="#l37">37</a></td>
@@ -395,245 +378,326 @@
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">            </span><span class="n">aw</span><span class="o">::</span><span class="n">tpl</span><span class="o">::</span><span class="n">threading</span><span class="o">::</span><span class="n">tasks</span><span class="o">::</span><span class="n">co_spawn</span><span class="p">(</span><span class="n">tasks_</span><span class="p">,</span><span class="w"> </span><span class="n">echo_task</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">move</span><span class="p">(</span><span class="n">evt</span><span class="p">),</span><span class="w"> </span><span class="n">cancel_</span><span class="p">.</span><span class="n">token</span><span class="p">()),</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* Handler must return Task&lt;void&gt; — tobus requires the coroutine signature.</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l39" href="#l39">39</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="w">                                                </span><span class="p">[](</span><span class="n">std</span><span class="o">::</span><span class="n">exception_ptr</span><span class="w"> </span><span class="n">ep</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
+      <td class="linecount "></td>
+      <td class="src "><span class="cm">       `this` capture is safe: Orchestrator owns the subscription, destroyed on stop(). */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l40" href="#l40">40</a></td>
       <td class="linebranch">
+        <details class="linebranchDetails">
+        <summary class="linebranchSummary">1/1</summary>
+        <div class="linebranchContents">
+          <div class="takenBranch">&check; Branch 2 taken 9 times.</div>
+        </div>
+        </details>
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="w">                                                    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">ep</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span></td>
+      <td class="linecount coveredLine">27</td>
+      <td class="src coveredLine"><span class="w">    </span><span class="n">subscription_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">bus_</span><span class="o">-&gt;</span><span class="n">subscribe</span><span class="o">&lt;</span><span class="n">core</span><span class="o">::</span><span class="n">channel</span><span class="o">::</span><span class="n">MessageReceivedEvent</span><span class="o">&gt;</span><span class="p">(</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l41" href="#l41">41</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">                                                    </span><span class="k">try</span><span class="w"> </span><span class="p">{</span></td>
+      <td class="src "><span class="w">        </span><span class="c1">// NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines)</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l42" href="#l42">42</a></td>
       <td class="linebranch">
+        <details class="linebranchDetails">
+        <summary class="linebranchSummary">5/14</summary>
+        <div class="linebranchContents">
+          <div class="takenBranch">&check; Branch 6 taken 4 times.</div>
+          <div class="takenBranch">&check; Branch 10 taken 4 times.</div>
+          <div class="notTakenBranch">&cross; Branch 12 not taken.</div>
+          <div class="takenBranch">&check; Branch 13 taken 4 times.</div>
+          <div class="notTakenBranch">&cross; Branch 15 not taken.</div>
+          <div class="takenBranch">&check; Branch 16 taken 4 times.</div>
+          <div class="notTakenBranch">&cross; Branch 18 not taken.</div>
+          <div class="takenBranch">&check; Branch 19 taken 4 times.</div>
+          <div class="notTakenBranch">&cross; Branch 22 not taken.</div>
+          <div class="notTakenBranch">&cross; Branch 23 not taken.</div>
+          <div class="notTakenBranch">&cross; Branch 25 not taken.</div>
+          <div class="notTakenBranch">&cross; Branch 26 not taken.</div>
+          <div class="notTakenBranch">&cross; Branch 28 not taken.</div>
+          <div class="notTakenBranch">&cross; Branch 29 not taken.</div>
+        </div>
+        </details>
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="w">                                                        </span><span class="n">std</span><span class="o">::</span><span class="n">rethrow_exception</span><span class="p">(</span><span class="n">ep</span><span class="p">);</span></td>
+      <td class="linecount partialCoveredLine">26</td>
+      <td class="src partialCoveredLine"><span class="w">        </span><span class="p">[</span><span class="k">this</span><span class="p">](</span><span class="n">core</span><span class="o">::</span><span class="n">channel</span><span class="o">::</span><span class="n">MessageReceivedEvent</span><span class="w"> </span><span class="n">evt</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">aw</span><span class="o">::</span><span class="n">tpl</span><span class="o">::</span><span class="n">threading</span><span class="o">::</span><span class="n">tasks</span><span class="o">::</span><span class="n">Task</span><span class="o">&lt;</span><span class="kt">void</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l43" href="#l43">43</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="w">                                                    </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">exception</span><span class="o">&amp;</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">            </span><span class="n">tel</span><span class="o">::</span><span class="n">Debug</span><span class="p">(</span><span class="s">&quot;brain: MessageReceivedEvent trace={} chat={} text_len={}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">evt</span><span class="p">.</span><span class="n">trace_id</span><span class="p">,</span><span class="w"> </span><span class="n">evt</span><span class="p">.</span><span class="n">message</span><span class="p">.</span><span class="n">chat_id</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l44" href="#l44">44</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="w">                                                        </span><span class="n">tel</span><span class="o">::</span><span class="n">Error</span><span class="p">(</span><span class="s">&quot;brain: echo_task failed: {}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">what</span><span class="p">());</span></td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">                       </span><span class="n">evt</span><span class="p">.</span><span class="n">message</span><span class="p">.</span><span class="n">text</span><span class="p">.</span><span class="n">size</span><span class="p">());</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l45" href="#l45">45</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="w">                                                    </span><span class="p">}</span></td>
+      <td class="linecount "></td>
+      <td class="src "></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l46" href="#l46">46</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">                                                </span><span class="p">});</span></td>
+      <td class="src "><span class="w">            </span><span class="n">aw</span><span class="o">::</span><span class="n">tpl</span><span class="o">::</span><span class="n">threading</span><span class="o">::</span><span class="n">tasks</span><span class="o">::</span><span class="n">co_spawn</span><span class="p">(</span><span class="n">tasks_</span><span class="p">,</span><span class="w"> </span><span class="n">echo_task</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">move</span><span class="p">(</span><span class="n">evt</span><span class="p">),</span><span class="w"> </span><span class="n">cancel_</span><span class="p">.</span><span class="n">token</span><span class="p">()),</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l47" href="#l47">47</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount "></td>
-      <td class="src "><span class="w">            </span><span class="k">co_return</span><span class="p">;</span></td>
+      <td class="linecount uncoveredLine">&cross;</td>
+      <td class="src uncoveredLine"><span class="w">                                                </span><span class="p">[](</span><span class="n">std</span><span class="o">::</span><span class="n">exception_ptr</span><span class="w"> </span><span class="n">ep</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l48" href="#l48">48</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">3</td>
-      <td class="src coveredLine"><span class="w">        </span><span class="p">});</span></td>
+      <td class="linecount uncoveredLine">&cross;</td>
+      <td class="src uncoveredLine"><span class="w">                                                    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">ep</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l49" href="#l49">49</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "></td>
+      <td class="src "><span class="w">                                                    </span><span class="k">try</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l50" href="#l50">50</a></td>
       <td class="linebranch">
-        <details class="linebranchDetails">
-        <summary class="linebranchSummary">1/1</summary>
-        <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 1 taken 3 times.</div>
-        </div>
-        </details>
       </td>
-      <td class="linecount coveredLine">3</td>
-      <td class="src coveredLine"><span class="w">    </span><span class="n">tel</span><span class="o">::</span><span class="n">Info</span><span class="p">(</span><span class="s">&quot;brain: orchestrator started&quot;</span><span class="p">);</span></td>
+      <td class="linecount uncoveredLine">&cross;</td>
+      <td class="src uncoveredLine"><span class="w">                                                        </span><span class="n">std</span><span class="o">::</span><span class="n">rethrow_exception</span><span class="p">(</span><span class="n">ep</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l51" href="#l51">51</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">3</td>
-      <td class="src coveredLine"><span class="p">}</span></td>
+      <td class="linecount uncoveredLine">&cross;</td>
+      <td class="src uncoveredLine"><span class="w">                                                    </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">exception</span><span class="o">&amp;</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l52" href="#l52">52</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount "></td>
-      <td class="src "></td>
+      <td class="linecount uncoveredLine">&cross;</td>
+      <td class="src uncoveredLine"><span class="w">                                                        </span><span class="n">tel</span><span class="o">::</span><span class="n">Error</span><span class="p">(</span><span class="s">&quot;brain: echo_task failed: {}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">what</span><span class="p">());</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l53" href="#l53">53</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">8</td>
-      <td class="src coveredLine"><span class="kt">void</span><span class="w"> </span><span class="n">Orchestrator</span><span class="o">::</span><span class="n">stop</span><span class="p">()</span><span class="w"> </span><span class="p">{</span></td>
+      <td class="linecount uncoveredLine">&cross;</td>
+      <td class="src uncoveredLine"><span class="w">                                                    </span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l54" href="#l54">54</a></td>
       <td class="linebranch">
-        <details class="linebranchDetails">
-        <summary class="linebranchSummary">1/1</summary>
-        <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 1 taken 8 times.</div>
-        </div>
-        </details>
       </td>
-      <td class="linecount coveredLine">8</td>
-      <td class="src coveredLine"><span class="w">    </span><span class="n">tel</span><span class="o">::</span><span class="n">Info</span><span class="p">(</span><span class="s">&quot;brain: stopping orchestrator&quot;</span><span class="p">);</span></td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">                                                </span><span class="p">});</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l55" href="#l55">55</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">8</td>
-      <td class="src coveredLine"><span class="w">    </span><span class="n">subscription_</span><span class="p">.</span><span class="n">reset</span><span class="p">();</span></td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">            </span><span class="k">co_return</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l56" href="#l56">56</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* Handlers already past the snapshot may still spawn: drain them before cancelling,</span></td>
+      <td class="linecount coveredLine">9</td>
+      <td class="src coveredLine"><span class="w">        </span><span class="p">});</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l57" href="#l57">57</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       otherwise a task could join the group after wait() returned. */</span></td>
+      <td class="src "></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l58" href="#l58">58</a></td>
       <td class="linebranch">
         <details class="linebranchDetails">
-        <summary class="linebranchSummary">2/2</summary>
+        <summary class="linebranchSummary">1/1</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 2 taken 8 times.</div>
-          <div class="takenBranch">&check; Branch 5 taken 8 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 9 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">8</td>
-      <td class="src coveredLine"><span class="w">    </span><span class="n">bus_</span><span class="o">-&gt;</span><span class="n">drain</span><span class="p">().</span><span class="n">wait</span><span class="p">();</span></td>
+      <td class="linecount coveredLine">9</td>
+      <td class="src coveredLine"><span class="w">    </span><span class="n">tel</span><span class="o">::</span><span class="n">Info</span><span class="p">(</span><span class="s">&quot;brain: orchestrator started&quot;</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l59" href="#l59">59</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">8</td>
-      <td class="src coveredLine"><span class="w">    </span><span class="n">cancel_</span><span class="p">.</span><span class="n">cancel</span><span class="p">();</span></td>
-    </tr>
-    <tr class="source-line">
-      <td class="lineno"><a id="l60" href="#l60">60</a></td>
-      <td class="linebranch">
-      </td>
-      <td class="linecount coveredLine">8</td>
-      <td class="src coveredLine"><span class="w">    </span><span class="n">tasks_</span><span class="p">.</span><span class="n">wait</span><span class="p">();</span></td>
-    </tr>
-    <tr class="source-line">
-      <td class="lineno"><a id="l61" href="#l61">61</a></td>
-      <td class="linebranch">
-      </td>
-      <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* Commands published just before cancellation must finish delivery while their consumers still exist. */</span></td>
-    </tr>
-    <tr class="source-line">
-      <td class="lineno"><a id="l62" href="#l62">62</a></td>
-      <td class="linebranch">
-        <details class="linebranchDetails">
-        <summary class="linebranchSummary">2/2</summary>
-        <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 2 taken 8 times.</div>
-          <div class="takenBranch">&check; Branch 5 taken 8 times.</div>
-        </div>
-        </details>
-      </td>
-      <td class="linecount coveredLine">8</td>
-      <td class="src coveredLine"><span class="w">    </span><span class="n">bus_</span><span class="o">-&gt;</span><span class="n">drain</span><span class="p">().</span><span class="n">wait</span><span class="p">();</span></td>
-    </tr>
-    <tr class="source-line">
-      <td class="lineno"><a id="l63" href="#l63">63</a></td>
-      <td class="linebranch">
-        <details class="linebranchDetails">
-        <summary class="linebranchSummary">1/1</summary>
-        <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 1 taken 8 times.</div>
-        </div>
-        </details>
-      </td>
-      <td class="linecount coveredLine">8</td>
-      <td class="src coveredLine"><span class="w">    </span><span class="n">tel</span><span class="o">::</span><span class="n">Info</span><span class="p">(</span><span class="s">&quot;brain: orchestrator stopped&quot;</span><span class="p">);</span></td>
-    </tr>
-    <tr class="source-line">
-      <td class="lineno"><a id="l64" href="#l64">64</a></td>
-      <td class="linebranch">
-      </td>
-      <td class="linecount coveredLine">8</td>
+      <td class="linecount coveredLine">9</td>
       <td class="src coveredLine"><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l65" href="#l65">65</a></td>
+      <td class="lineno"><a id="l60" href="#l60">60</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
       <td class="src "></td>
     </tr>
     <tr class="source-line">
+      <td class="lineno"><a id="l61" href="#l61">61</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount coveredLine">21</td>
+      <td class="src coveredLine"><span class="kt">void</span><span class="w"> </span><span class="n">Orchestrator</span><span class="o">::</span><span class="n">stop</span><span class="p">()</span><span class="w"> </span><span class="p">{</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l62" href="#l62">62</a></td>
+      <td class="linebranch">
+        <details class="linebranchDetails">
+        <summary class="linebranchSummary">1/1</summary>
+        <div class="linebranchContents">
+          <div class="takenBranch">&check; Branch 1 taken 21 times.</div>
+        </div>
+        </details>
+      </td>
+      <td class="linecount coveredLine">21</td>
+      <td class="src coveredLine"><span class="w">    </span><span class="n">tel</span><span class="o">::</span><span class="n">Info</span><span class="p">(</span><span class="s">&quot;brain: stopping orchestrator&quot;</span><span class="p">);</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l63" href="#l63">63</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount coveredLine">21</td>
+      <td class="src coveredLine"><span class="w">    </span><span class="n">subscription_</span><span class="p">.</span><span class="n">reset</span><span class="p">();</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l64" href="#l64">64</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* Handlers already past the snapshot may still spawn: drain them before cancelling,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l65" href="#l65">65</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="cm">       otherwise a task could join the group after wait() returned. */</span></td>
+    </tr>
+    <tr class="source-line">
       <td class="lineno"><a id="l66" href="#l66">66</a></td>
+      <td class="linebranch">
+        <details class="linebranchDetails">
+        <summary class="linebranchSummary">2/2</summary>
+        <div class="linebranchContents">
+          <div class="takenBranch">&check; Branch 2 taken 21 times.</div>
+          <div class="takenBranch">&check; Branch 5 taken 21 times.</div>
+        </div>
+        </details>
+      </td>
+      <td class="linecount coveredLine">21</td>
+      <td class="src coveredLine"><span class="w">    </span><span class="n">bus_</span><span class="o">-&gt;</span><span class="n">drain</span><span class="p">().</span><span class="n">wait</span><span class="p">();</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l67" href="#l67">67</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount coveredLine">21</td>
+      <td class="src coveredLine"><span class="w">    </span><span class="n">cancel_</span><span class="p">.</span><span class="n">cancel</span><span class="p">();</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l68" href="#l68">68</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount coveredLine">21</td>
+      <td class="src coveredLine"><span class="w">    </span><span class="n">tasks_</span><span class="p">.</span><span class="n">wait</span><span class="p">();</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l69" href="#l69">69</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* Commands published just before cancellation must finish delivery while their consumers still exist. */</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l70" href="#l70">70</a></td>
+      <td class="linebranch">
+        <details class="linebranchDetails">
+        <summary class="linebranchSummary">2/2</summary>
+        <div class="linebranchContents">
+          <div class="takenBranch">&check; Branch 2 taken 21 times.</div>
+          <div class="takenBranch">&check; Branch 5 taken 21 times.</div>
+        </div>
+        </details>
+      </td>
+      <td class="linecount coveredLine">21</td>
+      <td class="src coveredLine"><span class="w">    </span><span class="n">bus_</span><span class="o">-&gt;</span><span class="n">drain</span><span class="p">().</span><span class="n">wait</span><span class="p">();</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l71" href="#l71">71</a></td>
+      <td class="linebranch">
+        <details class="linebranchDetails">
+        <summary class="linebranchSummary">1/1</summary>
+        <div class="linebranchContents">
+          <div class="takenBranch">&check; Branch 1 taken 21 times.</div>
+        </div>
+        </details>
+      </td>
+      <td class="linecount coveredLine">21</td>
+      <td class="src coveredLine"><span class="w">    </span><span class="n">tel</span><span class="o">::</span><span class="n">Info</span><span class="p">(</span><span class="s">&quot;brain: orchestrator stopped&quot;</span><span class="p">);</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l72" href="#l72">72</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount coveredLine">21</td>
+      <td class="src coveredLine"><span class="p">}</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l73" href="#l73">73</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l74" href="#l74">74</a></td>
       <td class="linebranch">
         <details class="linebranchDetails">
         <summary class="linebranchSummary">6/18</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 4 taken 2 times.</div>
-          <div class="takenBranch">&check; Branch 8 taken 2 times.</div>
+          <div class="takenBranch">&check; Branch 4 taken 4 times.</div>
+          <div class="takenBranch">&check; Branch 8 taken 4 times.</div>
           <div class="notTakenBranch">&cross; Branch 10 not taken.</div>
-          <div class="takenBranch">&check; Branch 11 taken 2 times.</div>
+          <div class="takenBranch">&check; Branch 11 taken 4 times.</div>
           <div class="notTakenBranch">&cross; Branch 13 not taken.</div>
-          <div class="takenBranch">&check; Branch 14 taken 2 times.</div>
+          <div class="takenBranch">&check; Branch 14 taken 4 times.</div>
           <div class="notTakenBranch">&cross; Branch 16 not taken.</div>
-          <div class="takenBranch">&check; Branch 17 taken 2 times.</div>
+          <div class="takenBranch">&check; Branch 17 taken 4 times.</div>
           <div class="notTakenBranch">&cross; Branch 19 not taken.</div>
-          <div class="takenBranch">&check; Branch 20 taken 2 times.</div>
+          <div class="takenBranch">&check; Branch 20 taken 4 times.</div>
           <div class="notTakenBranch">&cross; Branch 23 not taken.</div>
           <div class="notTakenBranch">&cross; Branch 24 not taken.</div>
           <div class="notTakenBranch">&cross; Branch 26 not taken.</div>
@@ -645,302 +709,246 @@
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">4</td>
+      <td class="linecount partialCoveredLine">8</td>
       <td class="src partialCoveredLine"><span class="n">aw</span><span class="o">::</span><span class="n">tpl</span><span class="o">::</span><span class="n">threading</span><span class="o">::</span><span class="n">tasks</span><span class="o">::</span><span class="n">Task</span><span class="o">&lt;</span><span class="kt">void</span><span class="o">&gt;</span><span class="w"> </span><span class="n">Orchestrator</span><span class="o">::</span><span class="n">echo_task</span><span class="p">(</span><span class="n">core</span><span class="o">::</span><span class="n">channel</span><span class="o">::</span><span class="n">MessageReceivedEvent</span><span class="w"> </span><span class="n">evt</span><span class="p">,</span></td>
-    </tr>
-    <tr class="source-line">
-      <td class="lineno"><a id="l67" href="#l67">67</a></td>
-      <td class="linebranch">
-      </td>
-      <td class="linecount "></td>
-      <td class="src "><span class="w">                                                              </span><span class="n">aw</span><span class="o">::</span><span class="n">tpl</span><span class="o">::</span><span class="n">threading</span><span class="o">::</span><span class="n">CancellationToken</span><span class="w"> </span><span class="n">token</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
-    </tr>
-    <tr class="source-line">
-      <td class="lineno"><a id="l68" href="#l68">68</a></td>
-      <td class="linebranch">
-      </td>
-      <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">trace</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">evt</span><span class="p">.</span><span class="n">trace_id</span><span class="p">;</span></td>
-    </tr>
-    <tr class="source-line">
-      <td class="lineno"><a id="l69" href="#l69">69</a></td>
-      <td class="linebranch">
-      </td>
-      <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">chat_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">evt</span><span class="p">.</span><span class="n">message</span><span class="p">.</span><span class="n">chat_id</span><span class="p">;</span></td>
-    </tr>
-    <tr class="source-line">
-      <td class="lineno"><a id="l70" href="#l70">70</a></td>
-      <td class="linebranch">
-      </td>
-      <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">message_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">evt</span><span class="p">.</span><span class="n">message</span><span class="p">.</span><span class="n">message_id</span><span class="p">;</span></td>
-    </tr>
-    <tr class="source-line">
-      <td class="lineno"><a id="l71" href="#l71">71</a></td>
-      <td class="linebranch">
-      </td>
-      <td class="linecount "></td>
-      <td class="src "></td>
-    </tr>
-    <tr class="source-line">
-      <td class="lineno"><a id="l72" href="#l72">72</a></td>
-      <td class="linebranch">
-      </td>
-      <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">token</span><span class="p">.</span><span class="n">is_cancellation_requested</span><span class="p">())</span><span class="w"> </span><span class="k">co_return</span><span class="p">;</span></td>
-    </tr>
-    <tr class="source-line">
-      <td class="lineno"><a id="l73" href="#l73">73</a></td>
-      <td class="linebranch">
-      </td>
-      <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">tel</span><span class="o">::</span><span class="n">Trace</span><span class="p">(</span><span class="s">&quot;brain: echo_task start trace={} chat={}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">trace</span><span class="p">,</span><span class="w"> </span><span class="n">chat_id</span><span class="p">);</span></td>
-    </tr>
-    <tr class="source-line">
-      <td class="lineno"><a id="l74" href="#l74">74</a></td>
-      <td class="linebranch">
-      </td>
-      <td class="linecount "></td>
-      <td class="src "></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l75" href="#l75">75</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* Typing indicator before delay */</span></td>
+      <td class="src "><span class="w">                                                              </span><span class="n">aw</span><span class="o">::</span><span class="n">tpl</span><span class="o">::</span><span class="n">threading</span><span class="o">::</span><span class="n">CancellationToken</span><span class="w"> </span><span class="n">token</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l76" href="#l76">76</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">core</span><span class="o">::</span><span class="n">channel</span><span class="o">::</span><span class="n">SendTypingCommand</span><span class="w"> </span><span class="n">typing</span><span class="p">;</span></td>
+      <td class="src "><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">trace</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">evt</span><span class="p">.</span><span class="n">trace_id</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l77" href="#l77">77</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">typing</span><span class="p">.</span><span class="n">trace_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">trace</span><span class="p">;</span></td>
+      <td class="src "><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">chat_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">evt</span><span class="p">.</span><span class="n">message</span><span class="p">.</span><span class="n">chat_id</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l78" href="#l78">78</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">typing</span><span class="p">.</span><span class="n">chat_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">chat_id</span><span class="p">;</span></td>
+      <td class="src "><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">message_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">evt</span><span class="p">.</span><span class="n">message</span><span class="p">.</span><span class="n">message_id</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l79" href="#l79">79</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">bus_</span><span class="o">-&gt;</span><span class="n">publish</span><span class="p">(</span><span class="n">typing</span><span class="p">);</span></td>
+      <td class="src "></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l80" href="#l80">80</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">tel</span><span class="o">::</span><span class="n">Debug</span><span class="p">(</span><span class="s">&quot;brain: published SendTypingCommand trace={}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">trace</span><span class="p">);</span></td>
+      <td class="src "><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">started</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">now</span><span class="p">();</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l81" href="#l81">81</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "></td>
+      <td class="src "><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">token</span><span class="p">.</span><span class="n">is_cancellation_requested</span><span class="p">())</span><span class="w"> </span><span class="k">co_return</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l82" href="#l82">82</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* Random natural-feeling delay 1.5–3.0s without blocking the receive loop */</span></td>
+      <td class="src "><span class="w">    </span><span class="n">tel</span><span class="o">::</span><span class="n">Trace</span><span class="p">(</span><span class="s">&quot;brain: echo_task start trace={} chat={}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">trace</span><span class="p">,</span><span class="w"> </span><span class="n">chat_id</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l83" href="#l83">83</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="k">static</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">mt19937</span><span class="w"> </span><span class="n">gen</span><span class="p">{</span><span class="n">std</span><span class="o">::</span><span class="n">random_device</span><span class="p">{}()};</span><span class="w"> </span><span class="c1">// NOLINT(cert-msc32-c,cert-msc51-cpp)</span></td>
+      <td class="src "></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l84" href="#l84">84</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="k">static</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">uniform_int_distribution</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">dist</span><span class="p">{</span><span class="mi">1500</span><span class="p">,</span><span class="w"> </span><span class="mi">3000</span><span class="p">};</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* Typing indicator before delay */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l85" href="#l85">85</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">delay_ms</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dist</span><span class="p">(</span><span class="n">gen</span><span class="p">);</span></td>
+      <td class="src "><span class="w">    </span><span class="n">core</span><span class="o">::</span><span class="n">channel</span><span class="o">::</span><span class="n">SendTypingCommand</span><span class="w"> </span><span class="n">typing</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l86" href="#l86">86</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "></td>
+      <td class="src "><span class="w">    </span><span class="n">typing</span><span class="p">.</span><span class="n">trace_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">trace</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l87" href="#l87">87</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">tel</span><span class="o">::</span><span class="n">Trace</span><span class="p">(</span><span class="s">&quot;brain: delay {}ms trace={}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">delay_ms</span><span class="p">,</span><span class="w"> </span><span class="n">trace</span><span class="p">);</span></td>
+      <td class="src "><span class="w">    </span><span class="n">typing</span><span class="p">.</span><span class="n">chat_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">chat_id</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l88" href="#l88">88</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="k">try</span><span class="w"> </span><span class="p">{</span></td>
+      <td class="src "><span class="w">    </span><span class="n">bus_</span><span class="o">-&gt;</span><span class="n">publish</span><span class="p">(</span><span class="n">typing</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l89" href="#l89">89</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">        </span><span class="k">co_await</span><span class="w"> </span><span class="n">aw</span><span class="o">::</span><span class="n">tpl</span><span class="o">::</span><span class="n">threading</span><span class="o">::</span><span class="n">tasks</span><span class="o">::</span><span class="n">async_sleep</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">chrono</span><span class="o">::</span><span class="n">milliseconds</span><span class="p">(</span><span class="n">delay_ms</span><span class="p">),</span><span class="w"> </span><span class="n">token</span><span class="p">);</span></td>
+      <td class="src "><span class="w">    </span><span class="n">tel</span><span class="o">::</span><span class="n">Debug</span><span class="p">(</span><span class="s">&quot;brain: published SendTypingCommand trace={}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">trace</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l90" href="#l90">90</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">aw</span><span class="o">::</span><span class="n">tpl</span><span class="o">::</span><span class="n">OperationCanceledException</span><span class="o">&amp;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
+      <td class="src "></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l91" href="#l91">91</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">        </span><span class="n">tel</span><span class="o">::</span><span class="n">Debug</span><span class="p">(</span><span class="s">&quot;brain: echo_task cancelled trace={}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">trace</span><span class="p">);</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* Random natural-feeling delay without blocking the receive loop; the policy owns range and randomness */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l92" href="#l92">92</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">        </span><span class="k">co_return</span><span class="p">;</span></td>
+      <td class="src "><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">delay_ms</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">delay_policy_</span><span class="o">-&gt;</span><span class="n">pick</span><span class="p">();</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l93" href="#l93">93</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="p">}</span></td>
+      <td class="src "><span class="w">    </span><span class="n">tel</span><span class="o">::</span><span class="n">Trace</span><span class="p">(</span><span class="s">&quot;brain: delay {}ms trace={}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">delay_ms</span><span class="p">,</span><span class="w"> </span><span class="n">trace</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l94" href="#l94">94</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* The timer may have fired just as stop() cancelled; never publish once shutdown began. */</span></td>
+      <td class="src "><span class="w">    </span><span class="k">try</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l95" href="#l95">95</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">token</span><span class="p">.</span><span class="n">is_cancellation_requested</span><span class="p">())</span><span class="w"> </span><span class="k">co_return</span><span class="p">;</span></td>
+      <td class="src "><span class="w">        </span><span class="k">co_await</span><span class="w"> </span><span class="n">sleep_</span><span class="p">(</span><span class="n">delay_ms</span><span class="p">,</span><span class="w"> </span><span class="n">token</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l96" href="#l96">96</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "></td>
+      <td class="src "><span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">aw</span><span class="o">::</span><span class="n">tpl</span><span class="o">::</span><span class="n">OperationCanceledException</span><span class="o">&amp;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l97" href="#l97">97</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* Echo reply */</span></td>
+      <td class="src "><span class="w">        </span><span class="n">tel</span><span class="o">::</span><span class="n">Debug</span><span class="p">(</span><span class="s">&quot;brain: echo_task cancelled trace={}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">trace</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l98" href="#l98">98</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">core</span><span class="o">::</span><span class="n">channel</span><span class="o">::</span><span class="n">SendMessageCommand</span><span class="w"> </span><span class="n">cmd</span><span class="p">;</span></td>
+      <td class="src "><span class="w">        </span><span class="k">co_return</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l99" href="#l99">99</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">cmd</span><span class="p">.</span><span class="n">trace_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">trace</span><span class="p">;</span></td>
+      <td class="src "><span class="w">    </span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l100" href="#l100">100</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">cmd</span><span class="p">.</span><span class="n">message</span><span class="p">.</span><span class="n">chat_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">chat_id</span><span class="p">;</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* The timer may have fired just as stop() cancelled; never publish once shutdown began. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l101" href="#l101">101</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">cmd</span><span class="p">.</span><span class="n">message</span><span class="p">.</span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fmt</span><span class="o">::</span><span class="n">format</span><span class="p">(</span><span class="s">&quot;Echo: {}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">evt</span><span class="p">.</span><span class="n">message</span><span class="p">.</span><span class="n">text</span><span class="p">);</span></td>
+      <td class="src "><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">token</span><span class="p">.</span><span class="n">is_cancellation_requested</span><span class="p">())</span><span class="w"> </span><span class="k">co_return</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l102" href="#l102">102</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">cmd</span><span class="p">.</span><span class="n">message</span><span class="p">.</span><span class="n">reply_to_message_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">message_id</span><span class="p">;</span></td>
+      <td class="src "></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l103" href="#l103">103</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* Echo reply */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l104" href="#l104">104</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">bus_</span><span class="o">-&gt;</span><span class="n">publish</span><span class="p">(</span><span class="n">cmd</span><span class="p">);</span></td>
+      <td class="src "><span class="w">    </span><span class="n">core</span><span class="o">::</span><span class="n">channel</span><span class="o">::</span><span class="n">SendMessageCommand</span><span class="w"> </span><span class="n">cmd</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l105" href="#l105">105</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">tel</span><span class="o">::</span><span class="n">Info</span><span class="p">(</span><span class="s">&quot;brain: echo sent trace={} chat={} reply_len={}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">trace</span><span class="p">,</span><span class="w"> </span><span class="n">chat_id</span><span class="p">,</span><span class="w"> </span><span class="n">cmd</span><span class="p">.</span><span class="n">message</span><span class="p">.</span><span class="n">text</span><span class="p">.</span><span class="n">size</span><span class="p">());</span></td>
+      <td class="src "><span class="w">    </span><span class="n">cmd</span><span class="p">.</span><span class="n">trace_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">trace</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l106" href="#l106">106</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "></td>
+      <td class="src "><span class="w">    </span><span class="n">cmd</span><span class="p">.</span><span class="n">message</span><span class="p">.</span><span class="n">chat_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">chat_id</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l107" href="#l107">107</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="k">co_return</span><span class="p">;</span></td>
+      <td class="src "><span class="w">    </span><span class="n">cmd</span><span class="p">.</span><span class="n">message</span><span class="p">.</span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fmt</span><span class="o">::</span><span class="n">format</span><span class="p">(</span><span class="s">&quot;Echo: {}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">evt</span><span class="p">.</span><span class="n">message</span><span class="p">.</span><span class="n">text</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l108" href="#l108">108</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="p">}</span></td>
+      <td class="src "><span class="w">    </span><span class="n">cmd</span><span class="p">.</span><span class="n">message</span><span class="p">.</span><span class="n">reply_to_message_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">message_id</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l109" href="#l109">109</a></td>
@@ -954,10 +962,59 @@
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="p">}</span><span class="w"> </span><span class="c1">// namespace aw::smlq_sfw::brain</span></td>
+      <td class="src "><span class="w">    </span><span class="n">bus_</span><span class="o">-&gt;</span><span class="n">publish</span><span class="p">(</span><span class="n">cmd</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l111" href="#l111">111</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="n">telemetry_</span><span class="o">-&gt;</span><span class="n">observe_processing</span><span class="p">(</span><span class="n">now</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">started</span><span class="p">);</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l112" href="#l112">112</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="n">tel</span><span class="o">::</span><span class="n">Info</span><span class="p">(</span><span class="s">&quot;brain: echo sent trace={} chat={} reply_len={}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">trace</span><span class="p">,</span><span class="w"> </span><span class="n">chat_id</span><span class="p">,</span><span class="w"> </span><span class="n">cmd</span><span class="p">.</span><span class="n">message</span><span class="p">.</span><span class="n">text</span><span class="p">.</span><span class="n">size</span><span class="p">());</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l113" href="#l113">113</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l114" href="#l114">114</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="k">co_return</span><span class="p">;</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l115" href="#l115">115</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="p">}</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l116" href="#l116">116</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l117" href="#l117">117</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="p">}</span><span class="w"> </span><span class="c1">// namespace aw::smlq_sfw::brain</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l118" href="#l118">118</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
