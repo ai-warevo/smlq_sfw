@@ -12,6 +12,8 @@ namespace {
    CommandLineToArgvW) reverses: backslashes are literal unless they run into a quote, and a quote doubles
    them. No shell is involved, so this is the only quoting there is. */
 std::wstring quote_argument(const std::wstring& arg) {
+    if (!arg.empty() && arg.find_first_of(L" \t\n\v\"") == std::wstring::npos) return arg;
+
     std::wstring quoted;
     quoted.reserve(arg.size() + 2);
     quoted.push_back(L'"');

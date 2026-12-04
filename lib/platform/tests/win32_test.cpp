@@ -11,9 +11,9 @@
 namespace plat = aw::smlq_sfw::platform;
 
 TEST_CASE("platform: run_command returns the exit code of the program it started", "[platform][process]") {
-    /* `cmd /c exit N` is the standard way to get a known exit code without any extra tool. */
-    REQUIRE(plat::run_command({"cmd", "/c", "exit", "7"}) == 7);
-    REQUIRE(plat::run_command({"cmd", "/c", "exit", "0"}) == 0);
+    /* `cmd /c` consumes the remaining command line as one command string. */
+    REQUIRE(plat::run_command({"cmd", "/c", "exit 7"}) == 7);
+    REQUIRE(plat::run_command({"cmd", "/c", "exit 0"}) == 0);
 }
 
 TEST_CASE("platform: run_command passes arguments with spaces and quotes through intact", "[platform][process]") {
