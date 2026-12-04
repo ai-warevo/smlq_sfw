@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-05 06:20:33</td>
+      <td>2026-12-05 06:41:51</td>
     </tr>
   </table>
 </div>
@@ -79,7 +79,7 @@
     <tr><td><a href="#l35">aw::smlq_sfw::brain::Orchestrator::start() (line 35)</a></td><td>called 9 times, returned 9 times</td><td>56.0%</td></tr>
     <tr><td><a href="#l42">aw::smlq_sfw::brain::Orchestrator::start()::{lambda(aw::smlq_sfw::core::channel::MessageReceivedEvent)#1}::operator()(aw::smlq_sfw::core::channel::MessageReceivedEvent) const (line 42)</a></td><td>called 4 times, returned 4 times</td><td>46.0%</td></tr>
     <tr><td><a href="#l47">aw::smlq_sfw::brain::Orchestrator::start()::{lambda(aw::smlq_sfw::core::channel::MessageReceivedEvent)#1}::operator()(aw::smlq_sfw::core::channel::MessageReceivedEvent) const::{lambda(std::__exception_ptr::exception_ptr)#1}::operator()(std::__exception_ptr::exception_ptr) const (line 47)</a></td><td>not called</td><td>0.0%</td></tr>
-    <tr><td><a href="#l61">aw::smlq_sfw::brain::Orchestrator::stop() (line 61)</a></td><td>called 21 times, returned 21 times</td><td>62.0%</td></tr>
+    <tr><td><a href="#l61">aw::smlq_sfw::brain::Orchestrator::stop() (line 61)</a></td><td>called 20 times, returned 20 times</td><td>62.0%</td></tr>
     <tr><td><a href="#l27">aw::smlq_sfw::brain::Orchestrator::~Orchestrator() (line 27)</a></td><td>called 10 times, returned 10 times</td><td>100.0%</td></tr>
   </table>
 </details>
@@ -569,7 +569,7 @@
       <td class="lineno"><a id="l61" href="#l61">61</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">21</td>
+      <td class="linecount coveredLine">20</td>
       <td class="src coveredLine"><span class="kt">void</span><span class="w"> </span><span class="n">Orchestrator</span><span class="o">::</span><span class="n">stop</span><span class="p">()</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -578,18 +578,18 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">1/1</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 1 taken 21 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 20 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">21</td>
+      <td class="linecount coveredLine">20</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">tel</span><span class="o">::</span><span class="n">Info</span><span class="p">(</span><span class="s">&quot;brain: stopping orchestrator&quot;</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l63" href="#l63">63</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">21</td>
+      <td class="linecount coveredLine">20</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">subscription_</span><span class="p">.</span><span class="n">reset</span><span class="p">();</span></td>
     </tr>
     <tr class="source-line">
@@ -612,26 +612,26 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">2/2</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 2 taken 21 times.</div>
-          <div class="takenBranch">&check; Branch 5 taken 21 times.</div>
+          <div class="takenBranch">&check; Branch 2 taken 20 times.</div>
+          <div class="takenBranch">&check; Branch 5 taken 20 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">21</td>
+      <td class="linecount coveredLine">20</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">bus_</span><span class="o">-&gt;</span><span class="n">drain</span><span class="p">().</span><span class="n">wait</span><span class="p">();</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l67" href="#l67">67</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">21</td>
+      <td class="linecount coveredLine">20</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">cancel_</span><span class="p">.</span><span class="n">cancel</span><span class="p">();</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l68" href="#l68">68</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">21</td>
+      <td class="linecount coveredLine">20</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">tasks_</span><span class="p">.</span><span class="n">wait</span><span class="p">();</span></td>
     </tr>
     <tr class="source-line">
@@ -647,12 +647,12 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">2/2</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 2 taken 21 times.</div>
-          <div class="takenBranch">&check; Branch 5 taken 21 times.</div>
+          <div class="takenBranch">&check; Branch 2 taken 20 times.</div>
+          <div class="takenBranch">&check; Branch 5 taken 20 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">21</td>
+      <td class="linecount coveredLine">20</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">bus_</span><span class="o">-&gt;</span><span class="n">drain</span><span class="p">().</span><span class="n">wait</span><span class="p">();</span></td>
     </tr>
     <tr class="source-line">
@@ -661,18 +661,18 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">1/1</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 1 taken 21 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 20 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">21</td>
+      <td class="linecount coveredLine">20</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">tel</span><span class="o">::</span><span class="n">Info</span><span class="p">(</span><span class="s">&quot;brain: orchestrator stopped&quot;</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l72" href="#l72">72</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">21</td>
+      <td class="linecount coveredLine">20</td>
       <td class="src coveredLine"><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
