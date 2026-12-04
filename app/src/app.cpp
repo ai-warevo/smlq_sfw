@@ -34,10 +34,12 @@ constexpr int kExitConfig = 1;
 constexpr int kExitChannelTerminated = 2;
 constexpr int kExitFatal = 3;
 
-volatile std::sig_atomic_t g_signal_number = 0; // NOLINT(cppcoreguidelines-avoid-non-const-global-variables)
+/* A plain lock-free atomic is signal-safe and visible to ThreadSanitizer; volatile sig_atomic_t is not instrumented. */
+std::atomic<int> g_signal_number{0}; // NOLINT(cppcoreguidelines-avoid-non-const-global-variables)
+static_assert(std::atomic<int>::is_always_lock_free, "on_signal may only use lock-free atomics");
 
 void on_signal(int sig) noexcept {
-    g_signal_number = static_cast<std::sig_atomic_t>(sig);
+    g_signal_number.store(sig, std::memory_order_relaxed);
 }
 
 #ifdef _WIN32
@@ -89,12 +91,14 @@ std::string describe(const std::exception_ptr& ep) {
 class SignalStopSource final : public aw::smlq_sfw::app::StopSource {
 public:
     [[nodiscard]] bool stop_requested() const noexcept override {
-        return requested_.load(std::memory_order_acquire) || g_signal_number != 0;
+        return requested_.load(std::memory_order_acquire) || g_signal_number.load(std::memory_order_relaxed) != 0;
     }
 
     void request_stop() noexcept override { requested_.store(true, std::memory_order_release); }
 
-    [[nodiscard]] int signal_number() const noexcept override { return g_signal_number; }
+    [[nodiscard]] int signal_number() const noexcept override {
+        return g_signal_number.load(std::memory_order_relaxed);
+    }
 
     void reset_to_defaults() const noexcept {
 #ifdef _WIN32
@@ -209,7 +213,7 @@ int run_configured(const core::Config& config, ChannelFactory channel_factory, S
 }
 
 int run_with_signals(const core::Config& config, ChannelFactory channel_factory) {
-    g_signal_number = 0;
+    g_signal_number.store(0, std::memory_order_relaxed);
 #ifndef _WIN32
     const auto old_handlers = install_signal_handlers();
 #else
