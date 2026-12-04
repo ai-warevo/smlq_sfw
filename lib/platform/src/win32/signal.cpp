@@ -4,9 +4,14 @@
 
 namespace aw::smlq_sfw::platform {
 
+namespace {
+/* std::signal's return type, spelled portably: `sig_t` is a glibc extension that MSVC's <csignal> lacks. */
+using SavedHandler = void (*)(int);
+} // namespace
+
 struct ScopedSignalHandlers::State {
-    sig_t old_int = SIG_DFL;
-    sig_t old_term = SIG_DFL;
+    SavedHandler old_int = SIG_DFL;
+    SavedHandler old_term = SIG_DFL;
 };
 
 ScopedSignalHandlers::ScopedSignalHandlers(SignalHandler handler)

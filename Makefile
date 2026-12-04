@@ -13,6 +13,7 @@ EXT_RECIPES   := $(patsubst %/,%,$(dir $(wildcard conan/recipes/*/conanfile.py))
 # ── Format & Lint ──
 CLANG_FORMAT ?= clang-format-22
 CLANG_TIDY   ?= clang-tidy-22
+CLANGXX      ?= clang++-22
 LINT_PRESET  ?= clang-22-libcxx-lint
 # EXCLUDE_FROM_ALL targets must be listed here or their sources are never linted; the lint recipe checks it.
 LINT_TARGETS ?= all smlq_sfw_tdlib_leak_probe
@@ -41,7 +42,12 @@ CPP_FIND_ARGS    := $(patsubst %,-o -name '*.%',$(CPP_EXTS))
 CPP_FILES        = $(shell find $(CPP_DIRS) -type f \( -false $(CPP_FIND_ARGS) \) 2>/dev/null)
 CPP_SOURCE_FILES = $(shell find $(CPP_DIRS) -type f \( -name '*.cpp' -o -name '*.cxx' -o -name '*.c' \) 2>/dev/null)
 # The other OS's halves of lib/platform are in no CMake target on this host, so clang-tidy cannot see them.
+# lint still syntax-checks the ones that include only standard headers: that catches the incomplete-type pimpl
+# destructor and plain typos in the twins CI never builds (two shipped that way). A twin including its own OS's
+# headers (windows.h, termios.h, …) cannot be checked here and is skipped; todo 055 owns the real Windows build.
 OTHER_OS_SRC     := $(if $(filter Windows_NT,$(OS)),posix,win32)
+OTHER_OS_TWIN_SOURCES := $(wildcard lib/platform/src/$(OTHER_OS_SRC)/*.cpp)
+OS_HEADER_PATTERN := '<(windows|winsock2|ws2tcpip|conio|termios|unistd|signal|sys/)[^>]*>'
 LINT_SOURCE_FILES = $(shell find $(CPP_DIRS) -type f \( -name '*.cpp' -o -name '*.cxx' -o -name '*.c' \) \
                         -not -path '*/src/$(OTHER_OS_SRC)/*' -not -name '$(OTHER_OS_SRC)_test.cpp' 2>/dev/null)
 # The installed executable of the current preset (relative to the repository root; `./` so a shell never
@@ -123,6 +129,10 @@ lint:
 	db=build/$(LINT_PRESET)/compile_commands.json; \
 	for f in $(LINT_SOURCE_FILES); do \
 		grep -qF "$(CURDIR)/$$f\"" $$db || { echo "ERROR: $$f is in no CMake target, clang-tidy cannot see it"; exit 1; }; \
+	done; \
+	for f in $(OTHER_OS_TWIN_SOURCES); do \
+		grep -qE $(OS_HEADER_PATTERN) $$f && continue; \
+		$(CLANGXX) -std=c++23 -stdlib=libc++ -fsyntax-only -I lib/platform/include $$f || { echo "ERROR: $$f (the other OS's half, in no target here) does not compile"; exit 1; }; \
 	done; \
 	cmake --build --preset $(LINT_PRESET) --parallel --target $(LINT_TARGETS) -- -k 0; \
 	for o in $$(grep -o '"output": "[^"]*"' $$db | cut -d'"' -f4); do \
