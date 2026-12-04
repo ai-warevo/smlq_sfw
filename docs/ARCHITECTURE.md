@@ -299,7 +299,7 @@ make -y` to the reusable workflow, which runs it on every build (never cache-gat
 without `#ifdef` blocks of their own: OS-only scaffolding lives in a test header (`app/tests/test_env.hpp`
 spells `_putenv_s` / `_dup` against `setenv` / `dup`), and a test that can only exist on one OS is added to
 its target under `if(NOT WIN32)` (`platform/tests/posix_test.cpp`, `telemetry/tests/metrics_http_test.cpp`)
-rather than given an unverifiable twin.
+rather than given an unverifiable twin. `run_command` exists on both halves (`posix_spawnp` / `CreateProcessW` with CRT-compatible argument quoting, never a shell) and is asserted on both, so the QR login renders on Windows too; `qrencode` must be on `PATH` there (MSYS2 or `choco install qrencode`).
 
 ---
 

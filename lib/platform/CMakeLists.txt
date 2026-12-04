@@ -12,4 +12,7 @@ aw_smlq_sfw__add_domain(platform
 if(BUILD_TESTING AND NOT WIN32)
     # Helpers backed by poll()/posix_spawnp() are fail-closed stubs on Win32; their real behaviour is asserted here.
     target_sources(platform_tests PRIVATE tests/posix_test.cpp)
+elseif(BUILD_TESTING)
+    # The Win32 run_command (CreateProcessW) is asserted here with programs every Windows image has.
+    target_sources(platform_tests PRIVATE tests/win32_test.cpp)
 endif()
