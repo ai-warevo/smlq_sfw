@@ -13,3 +13,8 @@ aw_smlq_sfw__add_domain(telemetry
     PRIVATE_DEPS
         smlq_sfw::platform
 )
+
+if(BUILD_TESTING AND NOT WIN32)
+    # The HTTP server is driven over a POSIX socket client; a Winsock twin could not be verified (todo 055).
+    target_sources(telemetry_tests PRIVATE tests/metrics_http_test.cpp)
+endif()

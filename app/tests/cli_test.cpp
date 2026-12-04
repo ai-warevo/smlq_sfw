@@ -2,20 +2,17 @@
 #include "app/build_info.hpp"
 #include "app/cli.hpp"
 
+#include "test_env.hpp"
+
 #include <catch2/catch_test_macros.hpp>
 
 #include <ctre.hpp>
 #include <fmt/core.h>
 
-#include <cstdio>
 #include <filesystem>
-#include <fstream>
-#include <memory>
 #include <string>
 #include <string_view>
 #include <vector>
-
-#include <unistd.h>
 
 /*
  * The flags must answer before the logger and the config exist, so every case here drives the production
@@ -43,36 +40,6 @@ struct ScratchCwd {
     ScratchCwd& operator=(const ScratchCwd&) = delete;
 };
 
-/* fmt::print writes to C stdout, not std::cout, so the capture swaps fd 1 for a file descriptor for the
-   object's lifetime and puts the terminal back afterwards; Catch2's own output must keep reaching it. */
-struct CaptureStdout {
-    std::filesystem::path file = std::filesystem::temp_directory_path() / "smlq_cli_capture.txt";
-    int saved = ::dup(STDOUT_FILENO);
-
-    CaptureStdout() {
-        REQUIRE(saved >= 0);
-        /* A unique_ptr owns the FILE (unique_ptr's deleter is the only fclose), then fd 1 points at it. */
-        const std::unique_ptr<std::FILE, int (*)(std::FILE*)> handle(std::fopen(file.string().c_str(), "w"),
-                                                                     &std::fclose);
-        REQUIRE(handle != nullptr);
-        REQUIRE(::dup2(::fileno(handle.get()), STDOUT_FILENO) >= 0);
-    }
-    ~CaptureStdout() {
-        std::fflush(stdout);
-        ::dup2(saved, STDOUT_FILENO);
-        ::close(saved);
-        std::filesystem::remove(file);
-    }
-    CaptureStdout(const CaptureStdout&) = delete;
-    CaptureStdout& operator=(const CaptureStdout&) = delete;
-
-    [[nodiscard]] std::string str() const {
-        std::fflush(stdout);
-        std::ifstream in(file);
-        return {std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
-    }
-};
-
 std::string run_app(const std::vector<std::string>& args) {
     std::vector<std::string> storage{"smlq_sfw"};
     storage.insert(storage.end(), args.begin(), args.end());
@@ -80,7 +47,7 @@ std::string run_app(const std::vector<std::string>& args) {
     argv.reserve(storage.size());
     for (auto& a : storage)
         argv.push_back(a.data());
-    CaptureStdout capture;
+    smlq_test::CaptureStdout capture;
     const int code = app::run(static_cast<int>(argv.size()), std::span<char*>{argv});
     REQUIRE(code == 0);
     return capture.str();

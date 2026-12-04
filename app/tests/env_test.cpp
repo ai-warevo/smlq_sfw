@@ -1,8 +1,8 @@
 #include "app/env.hpp"
 
-#include <catch2/catch_test_macros.hpp>
+#include "test_env.hpp"
 
-#include <cstdlib>
+#include <catch2/catch_test_macros.hpp>
 
 namespace app = aw::smlq_sfw::app;
 using aw::smlq_sfw::telemetry::LogLevel;
@@ -12,11 +12,11 @@ constexpr const char* kKey = "SMLQ_TEST_ENV_KEY";
 } // namespace
 
 TEST_CASE("app: get_env_or", "[app][env]") {
-    ::unsetenv(kKey);
+    smlq_test::unset_env(kKey);
     REQUIRE(app::get_env_or(kKey, "fb") == "fb");
-    ::setenv(kKey, "value", 1);
+    smlq_test::set_env(kKey, "value");
     REQUIRE(app::get_env_or(kKey, "fb") == "value");
-    ::unsetenv(kKey);
+    smlq_test::unset_env(kKey);
 }
 
 TEST_CASE("app: parse_log_level", "[app][env]") {

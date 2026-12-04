@@ -24,3 +24,7 @@ The default `make build` configuration is the one most likely to be broken.
 
 - [ ] Either Windows is supported: tests use a portable environment helper (`_putenv_s` on Windows), CI enables the Windows job, and all tests pass there; or Windows is dropped: the MSVC presets, the MSVC Conan profile, the `_WIN32` blocks, and the default preset are removed and the README says so.
 - [ ] The decision is recorded in `docs/ARCHITECTURE.md`.
+
+## Progress
+
+- The POSIX-only test scaffolding is gone: `app/tests/test_env.hpp` spells set/unset env and the stdout capture for both hosts, and the one socket-driven telemetry case lives in `tests/metrics_http_test.cpp`, compiled only where `NOT WIN32` (like `platform/tests/posix_test.cpp`). The two broken Win32 halves in `lib/platform` (`sig_t`, an undefined pimpl `State`) compile. What remains is the decision above: a Windows CI job that would verify the Win32 branches, or dropping the presets.

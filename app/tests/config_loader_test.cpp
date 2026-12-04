@@ -1,9 +1,10 @@
 #include "app/config_loader.hpp"
 
+#include "test_env.hpp"
+
 #include <catch2/catch_test_macros.hpp>
 
 #include <algorithm>
-#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <string>
@@ -21,8 +22,8 @@ constexpr const char* kCredentials =
 
 /* Unsets the only env var the loader reads so tests are independent of the host environment. */
 struct CleanEnv {
-    CleanEnv() { ::unsetenv(kPathEnv); }
-    ~CleanEnv() { ::unsetenv(kPathEnv); }
+    CleanEnv() { smlq_test::unset_env(kPathEnv); }
+    ~CleanEnv() { smlq_test::unset_env(kPathEnv); }
 };
 
 std::string write_file(const char* name, const std::string& body) {
@@ -47,7 +48,7 @@ TEST_CASE("config_loader: --config flag beats SMLQ_CONFIG_PATH", "[app][config]"
         "smlq_cfg_flag.json", std::string{R"({"llm": {"model": "from-flag"}, "telegram": {)"} + kCredentials + "}}");
     const auto env_file = write_file(
         "smlq_cfg_env.json", std::string{R"({"llm": {"model": "from-env"}, "telegram": {)"} + kCredentials + "}}");
-    ::setenv(kPathEnv, env_file.c_str(), 1);
+    smlq_test::set_env(kPathEnv, env_file.c_str());
 
     REQUIRE(load({})->llm.model == "from-env");
     REQUIRE(load({"--config", flag_file})->llm.model == "from-flag");
