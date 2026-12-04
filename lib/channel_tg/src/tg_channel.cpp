@@ -131,6 +131,24 @@ bool is_valid_tg_login_link(std::string_view link) {
     return static_cast<bool>(ctre::match<R"(tg://login\?token=[A-Za-z0-9_\-]+)">(link));
 }
 
+/* TDLib's connection state for the log: the five states of connectionState, by name. */
+std::string_view connection_state_name(const td_api::ConnectionState& state) {
+    switch (state.get_id()) {
+    case td_api::connectionStateWaitingForNetwork::ID:
+        return "waitingForNetwork";
+    case td_api::connectionStateConnectingToProxy::ID:
+        return "connectingToProxy";
+    case td_api::connectionStateConnecting::ID:
+        return "connecting";
+    case td_api::connectionStateUpdating::ID:
+        return "updating";
+    case td_api::connectionStateReady::ID:
+        return "ready";
+    default:
+        return "unknown";
+    }
+}
+
 /* Starts qrencode with a fixed argument vector — no shell — and lets it inherit the terminal, because the QR is
    meant for the operator sitting at it. Returns the exit code (negative when qrencode could not run or was
    signalled), after printing the plain link as the operator's fallback in every failure case. */
@@ -857,6 +875,15 @@ private:
                            u.message_->id_, u.message_->is_outgoing_);
                 handle_new_message(std::move(u.message_));
             }
+            break;
+        }
+
+        case td_api::updateConnectionState::ID: {
+            /* The socket's state decides whether TDLib can deliver anything at all; without this line a
+               session that is authorised but WaitingForNetwork looks identical to a working one. */
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+            const auto& cs = static_cast<const td_api::updateConnectionState&>(*update);
+            tel::Info("channel_tg: connection state={}", connection_state_name(*cs.state_));
             break;
         }
 
