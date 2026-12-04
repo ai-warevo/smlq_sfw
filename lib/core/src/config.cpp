@@ -20,7 +20,8 @@ namespace aw::smlq_sfw::core {
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(RateLimit, burst, refill_per_sec)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(TelegramConfig, name, enabled, api_id, api_hash, phone, tdlib_db_path,
                                                 husband_user_id, allowed_chats, auth_max_attempts, connect_timeout_sec,
-                                                connect_attempts, proxy, contact_rate, husband_rate, outbound_rate)
+                                                connect_attempts, proxy, contact_rate, husband_rate, message_rate,
+                                                outbound_rate)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(LLMConfig, endpoint, timeout_ms, model)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(TTSConfig, endpoint, timeout_ms, voice)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(ImageConfig, endpoint, timeout_ms)
@@ -130,7 +131,7 @@ std::string validate_config(const Config& cfg) {
     }
     for (const auto& [name, limit] :
          {std::pair{"contact_rate", tg.contact_rate}, std::pair{"husband_rate", tg.husband_rate},
-          std::pair{"outbound_rate", tg.outbound_rate}}) {
+          std::pair{"message_rate", tg.message_rate}, std::pair{"outbound_rate", tg.outbound_rate}}) {
         if (auto msg = check_rate(name, limit); !msg.empty()) return msg;
     }
     if (std::ranges::find(kLogLevels, cfg.log_level) == kLogLevels.end()) {

@@ -80,9 +80,10 @@ int run_configured(const core::Config& config, ChannelFactory channel_factory, S
     const auto& tg = config.telegram;
     tel::Debug("config: telegram api_id={} husband_user_id={} tdlib_db_path='{}' enabled={}", tg.api_id,
                tg.husband_user_id, tg.tdlib_db_path, tg.enabled);
-    tel::Debug("config: rates contact={}/{} husband={}/{} outbound={}/{}", tg.contact_rate.burst,
+    tel::Debug("config: rates contact={}/{} husband={}/{} message={}/{} outbound={}/{}", tg.contact_rate.burst,
                tg.contact_rate.refill_per_sec, tg.husband_rate.burst, tg.husband_rate.refill_per_sec,
-               tg.outbound_rate.burst, tg.outbound_rate.refill_per_sec);
+               tg.message_rate.burst, tg.message_rate.refill_per_sec, tg.outbound_rate.burst,
+               tg.outbound_rate.refill_per_sec);
     tel::Debug("config: llm='{}' tts='{}' image='{}' storage='{}' telemetry={} metrics_bind='{}'", config.llm.endpoint,
                config.tts.endpoint, config.image.endpoint, config.storage.path, config.telemetry_enabled,
                config.metrics_bind);

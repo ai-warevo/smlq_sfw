@@ -337,6 +337,18 @@ struct Fixture {
         send(std::move(m));
     }
 
+    /* One "x" to any chat, under the given trace. */
+    void send_to(std::int64_t chat, TraceId trace = "0123456789abcdef") const {
+        OutgoingMessage m;
+        m.chat_id = chat;
+        m.text = "x";
+        send(std::move(m), std::move(trace));
+    }
+
+    [[nodiscard]] std::size_t sends_to(std::int64_t chat) const {
+        return td->count_where<td_api::sendMessage>([&](const td_api::sendMessage& s) { return s.chat_id_ == chat; });
+    }
+
     [[nodiscard]] std::size_t count_sent(std::int32_t function_id) const {
         return static_cast<std::size_t>(std::ranges::count(td->sent_function_ids(), function_id));
     }
@@ -813,17 +825,22 @@ TEST_CASE("channel_tg: sender buckets are independent", "[channel_tg][ratelimit]
 }
 
 TEST_CASE("channel_tg: throttled messages emit no read receipt", "[channel_tg][ratelimit]") {
+    LogCapture logs;
     Fixture f;
     f.load_contacts({kFriend});
     f.feed_n(kFriend, 8); /* 3 accepted, 5 throttled: only the accepted ones ask for a receipt */
     REQUIRE(f.published().size() == 3);
     REQUIRE(f.count_sent(td_api::viewMessages::ID) == 3);
 
-    /* Receipts and sends share the global ceiling: 20 tokens, 3 spent above. */
+    /* Receipts share the global ceiling with sends: 20 tokens, 3 spent above. Two sends to each of eight chats
+       (the per-chat burst) and one more spend the rest. */
     f.authorize();
     f.td->clear_sent();
-    for (int i = 0; i < 100; ++i)
-        f.send_x();
+    for (std::int64_t chat = 1000; chat < 1008; ++chat) {
+        f.send_to(chat);
+        f.send_to(chat);
+    }
+    f.send_to(1008);
     REQUIRE(f.count_sent(td_api::sendMessage::ID) == 17);
 
     /* Out of tokens, an accepted message is still published; only its receipt is skipped (fire-and-forget). */
@@ -831,24 +848,96 @@ TEST_CASE("channel_tg: throttled messages emit no read receipt", "[channel_tg][r
     f.feed(f.make_msg(kChat, kHusband, "no token"));
     REQUIRE(f.published().size() == 4);
     REQUIRE(f.td->sent_function_ids().empty());
+    const auto line = logs.line_containing("viewMessages dropped");
+    REQUIRE(line.contains("error_code=103 (channel_rate_limit)"));
+    REQUIRE(line.contains("global ceiling"));
 
-    f.clock->advance(std::chrono::seconds(1));
+    /* One token every 3 s: the next receipt goes through. */
+    f.clock->advance(std::chrono::seconds(3));
     f.feed(f.make_msg(kChat, kHusband, "again"));
     REQUIRE(f.td->sent_function_ids() == std::vector<std::int32_t>{td_api::viewMessages::ID});
 }
 
+/* The per-chat bucket: two replies at once, then one every 3 s, independent per chat. A drop is logged under the
+   command's trace with the stable rate-limit code and counted as a dropped send. */
+TEST_CASE("channel_tg: sendMessage is limited per chat", "[channel_tg][ratelimit][log]") {
+    LogCapture logs;
+    Fixture f;
+    f.authorize();
+    f.td->clear_sent();
+
+    SECTION("burst 2, then one token every 3 s") {
+        f.send_to(kChat);
+        f.send_to(kChat);
+        f.send_to(kChat, "feedfacefeedface");
+        REQUIRE(f.count_sent(td_api::sendMessage::ID) == 2);
+        REQUIRE(f.telemetry->sent() == std::vector<SendStatus>{SendStatus::dropped});
+        const auto line = logs.line_containing("sendMessage dropped");
+        REQUIRE(line.contains("trace_id=feedfacefeedface"));
+        REQUIRE(line.contains(fmt::format("chat_id={}", kChat)));
+        REQUIRE(line.contains("error_code=103 (channel_rate_limit)"));
+        REQUIRE(line.contains("chat quota"));
+
+        f.clock->advance(std::chrono::milliseconds(2900)); /* just under one refill period */
+        f.send_to(kChat);
+        REQUIRE(f.count_sent(td_api::sendMessage::ID) == 2);
+        f.clock->advance(std::chrono::milliseconds(200));
+        f.send_to(kChat);
+        REQUIRE(f.count_sent(td_api::sendMessage::ID) == 3);
+    }
+
+    SECTION("chats have independent quotas") {
+        f.send_to(kChat);
+        f.send_to(kChat);
+        f.send_to(kChat); /* over its own quota */
+        f.send_to(kChat + 1);
+        f.send_to(kChat + 1);
+        f.send_to(kChat + 1); /* so is this one */
+        REQUIRE(f.sends_to(kChat) == 2);
+        REQUIRE(f.sends_to(kChat + 1) == 2);
+        REQUIRE(f.count_sent(td_api::sendMessage::ID) == 4);
+    }
+}
+
+TEST_CASE("channel_tg: the per-chat quota comes from telegram.message_rate", "[channel_tg][ratelimit]") {
+    TelegramConfig config = husband_config();
+    config.message_rate = {5.0, 1.0};
+    Fixture f{std::move(config)};
+    f.authorize();
+    f.td->clear_sent();
+    for (int i = 0; i < 10; ++i)
+        f.send_x();
+    REQUIRE(f.count_sent(td_api::sendMessage::ID) == 5);
+    f.clock->advance(std::chrono::milliseconds(999));
+    f.send_x();
+    REQUIRE(f.count_sent(td_api::sendMessage::ID) == 5);
+    f.clock->advance(std::chrono::milliseconds(2));
+    f.send_x();
+    REQUIRE(f.count_sent(td_api::sendMessage::ID) == 6);
+}
+
 TEST_CASE("channel_tg: global outbound ceiling and 429 cooldown", "[channel_tg][ratelimit]") {
+    LogCapture logs;
     Fixture f;
     f.authorize();
     f.td->clear_sent();
     const auto sends = [&]() { return f.count_sent(td_api::sendMessage::ID); };
+    constexpr std::int64_t kFirst = 1000; /* one send per chat: only the ceiling, never a chat's burst, can refuse */
 
-    SECTION("ceiling blocks after burst and refills") {
-        for (int i = 0; i < 100; ++i)
-            f.send_x();
+    SECTION("ceiling blocks after burst and refills one token every 3 s") {
+        for (std::int64_t chat = kFirst; chat < kFirst + 25; ++chat)
+            f.send_to(chat);
         REQUIRE(sends() == 20);
-        f.clock->advance(std::chrono::seconds(1));
-        f.send_x();
+        /* A chat that still has its own quota is held back by the ceiling alone. */
+        f.send_to(kFirst);
+        REQUIRE(sends() == 20);
+        REQUIRE(logs.line_containing("sendMessage dropped").contains("global ceiling"));
+
+        f.clock->advance(std::chrono::milliseconds(2999));
+        f.send_to(kFirst);
+        REQUIRE(sends() == 20);
+        f.clock->advance(std::chrono::milliseconds(2));
+        f.send_to(kFirst);
         REQUIRE(sends() == 21);
     }
     SECTION("429 retry-after pauses outbound until it elapses") {
@@ -864,6 +953,20 @@ TEST_CASE("channel_tg: global outbound ceiling and 429 cooldown", "[channel_tg][
         f.clock->advance(std::chrono::seconds(2));
         f.send_x();
         REQUIRE(sends() == 2);
+    }
+    SECTION("a shorter 429 answering an earlier request never lifts a longer wait") {
+        f.send_to(kFirst);
+        f.send_to(kFirst + 1);
+        f.td->respond<td_api::sendMessage>(
+            td_api::make_object<td_api::error>(429, "Too Many Requests: retry after 10"));
+        f.td->respond<td_api::sendMessage>(td_api::make_object<td_api::error>(429, "Too Many Requests: retry after 2"));
+        f.settle();
+        f.clock->advance(std::chrono::seconds(9));
+        f.send_to(kFirst + 2);
+        REQUIRE(sends() == 2);
+        f.clock->advance(std::chrono::seconds(2));
+        f.send_to(kFirst + 2);
+        REQUIRE(sends() == 3);
     }
     SECTION("429 without a number falls back to a default cooldown") {
         f.send_x();

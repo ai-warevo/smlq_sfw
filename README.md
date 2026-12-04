@@ -85,7 +85,9 @@ All settings live in `config.json` (copy `config.json.example`). Environment var
 | `telegram.connect_timeout_sec` | Length of one connect window: seconds the transport may stay short of `ready` before that window expires (default `60`). TDLib reconnects on its own, so an expired window simply opens another; a short blip costs one window, nothing more |
 | `telegram.connect_attempts` | How many connect windows are tolerated before the failure is terminal (default `5`, i.e. 5 minutes in total). Each expired window is a `Warn`; the last is `Critical` with exit 2. Reaching `ready` resets the count, so a link that drops after working gets the full budget again |
 | `telegram.proxy` | A Telegram proxy share link — `tg://proxy?server=…&port=…&secret=…` (MTProto), `tg://socks?server=…&port=…` with optional `user=`/`pass=` (SOCKS5), or the same under `https://t.me/` — through which TDLib reaches Telegram (default empty: a direct connection). See [Proxy](#proxy) |
-| `telegram.contact_rate`, `husband_rate`, `outbound_rate` | Token buckets `{burst, refill_per_sec}`: per-contact, husband, and global outbound |
+| `telegram.contact_rate`, `husband_rate` | Token buckets `{burst, refill_per_sec}` for inbound messages per contact and per the husband (default `3`/`0.33`, `20`/`2`) |
+| `telegram.message_rate` | Per-chat token bucket for outgoing `sendMessage` requests (default `burst=2`, `refill_per_sec=0.33`: two replies at once, then one every 3 s) |
+| `telegram.outbound_rate` | Process-wide token bucket every throttled outbound TDLib request shares — messages, typing, read receipts (default `burst=20`, `refill_per_sec=0.33`, i.e. 20 a minute). A TDLib `429` pauses all of them for the stated retry-after (30 s when none is given); nothing is retried |
 | `llm`, `tts`, `image` | Endpoints and `timeout_ms` for llama.cpp, TTS and ComfyUI |
 | `storage.path` | SQLite path |
 | `log_level` | TRACE, DEBUG, INFO (default), WARN, ERROR, CRITICAL |

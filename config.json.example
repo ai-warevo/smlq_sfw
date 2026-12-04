@@ -23,9 +23,13 @@
             "burst":20,
             "refill_per_sec":2
         },
+        "message_rate":{
+            "burst":2,
+            "refill_per_sec":0.3333
+        },
         "outbound_rate":{
             "burst":20,
-            "refill_per_sec":20
+            "refill_per_sec":0.3333
         }
     },
     "llm":{

@@ -10,6 +10,7 @@
 #include <fmt/core.h>
 
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <condition_variable>
 #include <cstddef>
@@ -88,6 +89,17 @@ public:
         return ids;
     }
 
+    /* Number of sent requests of type Request whose fields satisfy `pred`, e.g. the sends to one chat. */
+    template <typename Request, typename Pred>
+    [[nodiscard]] std::size_t count_where(Pred&& pred) const {
+        std::scoped_lock lock(m_);
+        return static_cast<std::size_t>(std::ranges::count_if(sent_, [&](const Sent& s) {
+            if (s.request->get_id() != Request::ID) return false;
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+            return std::forward<Pred>(pred)(static_cast<const Request&>(*s.request));
+        }));
+    }
+
     /* Forgets the recorded requests so a test can assert on exactly what a later step sends. */
     void clear_sent() {
         std::scoped_lock lock(m_);
@@ -145,11 +157,12 @@ private:
     bool waiting_ = false;
 };
 
-/* Deterministic steady clock for the token buckets: tests advance it instead of sleeping. */
+/* Deterministic steady clock for the token buckets: tests advance it instead of sleeping. The receive loop reads it
+   on its own thread while the test advances it, so the time is atomic. */
 struct FakeClock {
-    std::chrono::steady_clock::time_point t = std::chrono::steady_clock::now();
-    [[nodiscard]] std::chrono::steady_clock::time_point operator()() const { return t; }
-    void advance(std::chrono::milliseconds d) { t += d; }
+    std::atomic<std::chrono::steady_clock::time_point> t{std::chrono::steady_clock::now()};
+    [[nodiscard]] std::chrono::steady_clock::time_point operator()() const { return t.load(); }
+    void advance(std::chrono::milliseconds d) { t.store(t.load() + d); }
 };
 
 /* Every default is inert, so no test ever starts a process, reads stdin or builds the real client: a prompt reached

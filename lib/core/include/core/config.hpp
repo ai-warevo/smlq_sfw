@@ -61,8 +61,10 @@ struct TelegramConfig : ChannelConfig {
     /* Inbound per-sender quotas: strict for contacts, generous for the husband. */
     RateLimit contact_rate{3.0, 1.0 / 3.0};
     RateLimit husband_rate{20.0, 2.0};
-    /* Global ceiling on throttled outbound TDLib requests across all chats. */
-    RateLimit outbound_rate{20.0, 20.0};
+    /* Per-chat ceiling on sendMessage: two replies at once, then one every 3 seconds. */
+    RateLimit message_rate{2.0, 1.0 / 3.0};
+    /* Process-wide ceiling on every throttled outbound TDLib request (messages, typing, read receipts): 20 a minute. */
+    RateLimit outbound_rate{20.0, 20.0 / 60.0};
 };
 
 struct LLMConfig {

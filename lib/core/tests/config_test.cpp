@@ -1,5 +1,6 @@
 #include "core/config.hpp"
 
+#include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
 #include <filesystem>
@@ -35,6 +36,7 @@ TEST_CASE("config: valid full JSON is parsed", "[core][config]") {
             "tdlib_db_path": "/db",
             "auth_max_attempts": 5,
             "contact_rate": {"burst": 5, "refill_per_sec": 0.5},
+            "message_rate": {"burst": 4, "refill_per_sec": 2},
             "outbound_rate": {"burst": 9, "refill_per_sec": 3}
         },
         "llm": {"endpoint": "http://x:1", "timeout_ms": 100},
@@ -50,6 +52,8 @@ TEST_CASE("config: valid full JSON is parsed", "[core][config]") {
     REQUIRE(cfg->telegram.auth_max_attempts == 5);
     REQUIRE(cfg->telegram.contact_rate.burst == 5.0);
     REQUIRE(cfg->telegram.contact_rate.refill_per_sec == 0.5);
+    REQUIRE(cfg->telegram.message_rate.burst == 4.0);
+    REQUIRE(cfg->telegram.message_rate.refill_per_sec == 2.0);
     REQUIRE(cfg->telegram.outbound_rate.burst == 9.0);
     REQUIRE(cfg->llm.endpoint == "http://x:1");
     REQUIRE(cfg->metrics_bind == "0.0.0.0:1");
@@ -65,6 +69,12 @@ TEST_CASE("config: omitted keys keep defaults", "[core][config]") {
     REQUIRE(cfg->telegram.outbound_rate.refill_per_sec == def.telegram.outbound_rate.refill_per_sec);
     REQUIRE(cfg->llm.timeout_ms == def.llm.timeout_ms);
     REQUIRE(cfg->storage.path == def.storage.path);
+
+    /* The documented quotas: one reply per chat every 3 s with a burst of 2, 20 outbound requests a minute. */
+    REQUIRE(cfg->telegram.message_rate.burst == 2.0);
+    REQUIRE(cfg->telegram.message_rate.refill_per_sec == Catch::Approx(1.0 / 3.0));
+    REQUIRE(cfg->telegram.outbound_rate.burst == 20.0);
+    REQUIRE(cfg->telegram.outbound_rate.refill_per_sec == Catch::Approx(20.0 / 60.0));
 }
 
 TEST_CASE("config: malformed JSON is config_parse_fail", "[core][config]") {
@@ -134,6 +144,10 @@ TEST_CASE("config: out-of-range values are rejected", "[core][config]") {
     cfg = valid_config();
     cfg.telegram.husband_rate.refill_per_sec = -1;
     REQUIRE(validate_config(cfg) == "telegram.husband_rate.refill_per_sec must be > 0");
+
+    cfg = valid_config();
+    cfg.telegram.message_rate.burst = 0;
+    REQUIRE(validate_config(cfg) == "telegram.message_rate.burst must be > 0");
 
     cfg = valid_config();
     cfg.telegram.outbound_rate.refill_per_sec = 0;
