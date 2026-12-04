@@ -184,7 +184,8 @@ struct Fixture {
 
     explicit Fixture(
         TelegramConfig config = husband_config(), ctg::auth_input_fn provider = no_console(),
-        ctg::qr_renderer_fn qr_renderer = [](const std::string&) -> int { return 0; }) {
+        ctg::qr_renderer_fn qr_renderer = [](const std::string&) -> int { return 0; },
+        bool keep_start_traffic = false) {
         config.tdlib_db_path = db_path.string();
         channel = testing::make_test_channel(
             bus, config, telemetry, std::move(qr_renderer),
@@ -220,8 +221,8 @@ struct Fixture {
             });
         channel->start().wait();
         settle();
-        /* Forget start()'s kick so every test asserts on exactly its own traffic. */
-        td->clear_sent();
+        /* Forget start()'s kick so every test asserts on exactly its own traffic — unless the test is about it. */
+        if (!keep_start_traffic) td->clear_sent();
     }
 
     ~Fixture() {
@@ -1204,8 +1205,10 @@ TEST_CASE("channel_tg: start() opens the client and kicks off auth; stop() joins
 
     REQUIRE(std::filesystem::is_directory(db_path));
     REQUIRE(fake->wait_for_function(td_api::setTdlibParameters::ID, kWait));
-    REQUIRE(fake->sent_function_ids() ==
-            std::vector<std::int32_t>{td_api::getAuthorizationState::ID, td_api::setTdlibParameters::ID});
+    /* No proxy configured: start() disables whatever TDLib remembers, then kicks off auth. */
+    REQUIRE(fake->sent_function_ids() == std::vector<std::int32_t>{td_api::disableProxy::ID,
+                                                                   td_api::getAuthorizationState::ID,
+                                                                   td_api::setTdlibParameters::ID});
 
     channel->stop().wait();
 
@@ -1306,7 +1309,8 @@ TEST_CASE("channel_tg: stop() during start() waits for it and leaves no thread b
     stopper.join();
 
     REQUIRE(stopped);
-    REQUIRE(fake->sent_function_ids() == std::vector<std::int32_t>{td_api::getAuthorizationState::ID});
+    REQUIRE(fake->sent_function_ids() ==
+            std::vector<std::int32_t>{td_api::disableProxy::ID, td_api::getAuthorizationState::ID});
     REQUIRE_FALSE(fake->wait_idle(std::chrono::milliseconds{100})); /* the receive loop is gone */
 }
 
@@ -1464,5 +1468,86 @@ TEST_CASE("channel_tg: updating counts as connected and never re-arms the deadli
     }
     /* 24 s of flipping on a 5 s window: a re-arm on any flip would have fired by now. */
     REQUIRE(f.reported_errors().empty());
+    f.channel->stop().wait();
+}
+
+/* Where Telegram is blocked, telegram.proxy carries a share link and TDLib routes through it. The link is the single
+   source of truth: TDLib remembers the enabled proxy in its session directory, so a channel started without one must
+   disable what an earlier link left behind. The secret never reaches the log in either case. */
+constexpr const char* kProxyLink = "tg://proxy?server=127.0.0.1&port=1042&secret=dd00112233445566778899aabbccddeeff";
+
+TEST_CASE("channel_tg: a configured proxy is added and enabled before auth starts", "[channel_tg][proxy]") {
+    LogCapture log;
+    TelegramConfig config = husband_config();
+    config.proxy = kProxyLink;
+    Fixture f{config, no_console(), [](const std::string&) -> int { return 0; }, /*keep_start_traffic=*/true};
+    REQUIRE(f.td->sent_function_ids() ==
+            std::vector<std::int32_t>{td_api::addProxy::ID, td_api::getAuthorizationState::ID});
+    bool checked = false;
+    checked = f.td->with_request<td_api::addProxy>([](const td_api::addProxy& request) {
+        REQUIRE(request.enable_);
+        REQUIRE(request.proxy_->server_ == "127.0.0.1");
+        REQUIRE(request.proxy_->port_ == 1042);
+        REQUIRE(request.proxy_->type_->get_id() == td_api::proxyTypeMtproto::ID);
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+        const auto& type = static_cast<const td_api::proxyTypeMtproto&>(*request.proxy_->type_);
+        REQUIRE(type.secret_ == "dd00112233445566778899aabbccddeeff");
+        return true;
+    });
+    REQUIRE(checked);
+
+    /* TDLib's answer confirms the route by proxy id; the log names the proxy, never its secret. */
+    f.td->respond<td_api::addProxy>(td_api::make_object<td_api::addedProxy>(7, 0, true, "", nullptr));
+    f.settle();
+    REQUIRE(f.reported_errors().empty());
+    REQUIRE_FALSE(log.line_containing("proxy enabled by TDLib id=7").empty());
+    REQUIRE(log.line_containing("proxy enabled").contains("127.0.0.1:1042 (mtproto)"));
+    for (const auto& line : log.lines())
+        REQUIRE_FALSE(line.contains("dd00112233"));
+}
+
+TEST_CASE("channel_tg: without a proxy the channel disables whatever TDLib remembers", "[channel_tg][proxy]") {
+    Fixture f{husband_config(), no_console(), [](const std::string&) -> int { return 0; }, /*keep_start_traffic=*/true};
+    REQUIRE(f.td->sent_function_ids() ==
+            std::vector<std::int32_t>{td_api::disableProxy::ID, td_api::getAuthorizationState::ID});
+    f.td->respond<td_api::disableProxy>(td_api::make_object<td_api::ok>());
+    f.settle();
+    REQUIRE(f.reported_errors().empty());
+}
+
+TEST_CASE("channel_tg: a proxy TDLib rejects is terminal config_invalid and its secret is never logged",
+          "[channel_tg][proxy][terminal]") {
+    LogCapture log;
+    TelegramConfig config = husband_config();
+    config.proxy = "tg://proxy?server=127.0.0.1&port=1042&secret=topsecret";
+    Fixture f{config, no_console(), [](const std::string&) -> int { return 0; }, /*keep_start_traffic=*/true};
+    f.td->respond<td_api::addProxy>(td_api::make_object<td_api::error>(400, "Wrong proxy secret"));
+    REQUIRE(f.wait_for_errors(1));
+    f.settle();
+    REQUIRE(f.reported_errors().size() == 1);
+    REQUIRE(f.reported_errors().at(0).code == ErrorCode::config_invalid);
+    REQUIRE(f.reported_errors().at(0).message.contains("telegram.proxy"));
+    REQUIRE(f.reported_errors().at(0).message.contains("Wrong proxy secret"));
+    REQUIRE(f.telemetry->auth().back() == false);
+    f.channel->stop().wait();
+    REQUIRE_FALSE(log.line_containing("addProxy rejected").empty());
+    for (const auto& line : log.lines())
+        REQUIRE_FALSE(line.contains("topsecret"));
+}
+
+TEST_CASE("channel_tg: a socket that never reaches ready behind a proxy blames the proxy, not a missing VPN",
+          "[channel_tg][proxy][terminal]") {
+    TelegramConfig config = husband_config();
+    config.connect_timeout_sec = 5;
+    config.connect_attempts = 1;
+    config.proxy = "tg://socks?server=10.0.0.1&port=1080";
+    Fixture f{config};
+    f.auth(td_api::make_object<td_api::authorizationStateReady>());
+    spend_a_window(f, std::chrono::seconds(5));
+    REQUIRE(f.wait_for_errors(1));
+    f.settle();
+    const auto message = f.reported_errors().at(0).message;
+    REQUIRE(message.contains("10.0.0.1:1080 (socks5)"));
+    REQUIRE_FALSE(message.contains("VPN"));
     f.channel->stop().wait();
 }

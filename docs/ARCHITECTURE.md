@@ -38,7 +38,7 @@ smlq_sfw/
 │   │   │   └── imemory_store.hpp # IMemoryStore interface (future SQLite/pgvector)
 │   │   ├── llm/
 │   │   │   └── illm_client.hpp   # ILlmClient, ITtsClient, IImageGen (future)
-│   │   ├── config.hpp            # Config, TelegramConfig, OwnerConfig structs
+│   │   ├── config.hpp            # Config, TelegramConfig (proxy share link -> ProxyConfig), OwnerConfig structs
 │   │   ├── error.hpp             # ErrorCode enum, Error struct, std::expected
 │   │   └── types.hpp             # UserId, ChatId, MessageId, TraceId (strong types)
 │   └── tests/
@@ -79,7 +79,7 @@ smlq_sfw/
 │   │   ├── td_client.hpp         # ITdClient seam: send(request_id, function), receive(timeout)
 │   │   ├── td_client.cpp         # td::ClientManager behind ITdClient — the only TU including td/telegram/Client.h
 │   │   ├── tg_channel_factory.hpp # Injected environment (QR renderer, console input, client, clock) + make_channel
-│   │   └── tg_channel.cpp        # TDLib auth, receive loop, message filtering (talks to ITdClient only)
+│   │   └── tg_channel.cpp        # TDLib auth, proxy from telegram.proxy, receive loop, message filtering (talks to ITdClient only)
 │   └── tests/
 │       ├── testing.hpp           # FakeTdClient, FakeClock, make_test_channel — test support, never public
 │       ├── channel_tg_test.cpp   # Factory creates TgChannel

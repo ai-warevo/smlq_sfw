@@ -84,6 +84,7 @@ All settings live in `config.json` (copy `config.json.example`). Environment var
 | `telegram.auth_max_attempts` | How many times a rejected login code or 2FA password may be entered before the channel fails (default `3`) |
 | `telegram.connect_timeout_sec` | Length of one connect window: seconds the transport may stay short of `ready` before that window expires (default `60`). TDLib reconnects on its own, so an expired window simply opens another; a short blip costs one window, nothing more |
 | `telegram.connect_attempts` | How many connect windows are tolerated before the failure is terminal (default `5`, i.e. 5 minutes in total). Each expired window is a `Warn`; the last is `Critical` with exit 2. Reaching `ready` resets the count, so a link that drops after working gets the full budget again |
+| `telegram.proxy` | A Telegram proxy share link — `tg://proxy?server=…&port=…&secret=…` (MTProto), `tg://socks?server=…&port=…` with optional `user=`/`pass=` (SOCKS5), or the same under `https://t.me/` — through which TDLib reaches Telegram (default empty: a direct connection). See [Proxy](#proxy) |
 | `telegram.contact_rate`, `husband_rate`, `outbound_rate` | Token buckets `{burst, refill_per_sec}`: per-contact, husband, and global outbound |
 | `llm`, `tts`, `image` | Endpoints and `timeout_ms` for llama.cpp, TTS and ComfyUI |
 | `storage.path` | SQLite path |
@@ -91,9 +92,21 @@ All settings live in `config.json` (copy `config.json.example`). Environment var
 | `telemetry_enabled` | Serve `/metrics` and `/health` (default `true`); `false` also fails the container health check |
 | `metrics_bind` | `host:port` of the HTTP endpoint (default `127.0.0.1:9090`); an unusable address aborts startup |
 
-Omitted keys keep built-in defaults. `telegram.api_id` must be > 0, `telegram.api_hash` exactly 32 hexadecimal characters, `telegram.husband_user_id` > 0 and `telegram.tdlib_db_path` non-empty; the placeholders in `config.json.example` are rejected on purpose, so fill them in before starting. A missing `./config.json` aborts startup the same way, because the built-in defaults carry no credentials. A `metrics_bind` that is not `host:port` with port 1-65535 is rejected while telemetry is enabled. Invalid JSON, wrong types, or out-of-range values (`burst <= 0`, `refill_per_sec <= 0`, `timeout_ms <= 0`, `auth_max_attempts <= 0`, unknown `log_level`) abort startup. Each rate limit must give both `burst` and `refill_per_sec`. The config path is `--config <path>`, else `SMLQ_CONFIG_PATH`, else `./config.json`. The example uses container paths (`/var/lib/smlq/...`); change them for local runs.
+Omitted keys keep built-in defaults. `telegram.api_id` must be > 0, `telegram.api_hash` exactly 32 hexadecimal characters, `telegram.husband_user_id` > 0 and `telegram.tdlib_db_path` non-empty; the placeholders in `config.json.example` are rejected on purpose, so fill them in before starting. A missing `./config.json` aborts startup the same way, because the built-in defaults carry no credentials. A `metrics_bind` that is not `host:port` with port 1-65535 is rejected while telemetry is enabled. Invalid JSON, wrong types, or out-of-range values (`burst <= 0`, `refill_per_sec <= 0`, `timeout_ms <= 0`, `auth_max_attempts <= 0`, unknown `log_level`) abort startup. Each rate limit must give both `burst` and `refill_per_sec`. A `telegram.proxy` that is not a share link with `server=` and `port=` (port 1-65535; `secret=` for MTProto) is rejected by name, without echoing the link. The config path is `--config <path>`, else `SMLQ_CONFIG_PATH`, else `./config.json`. The example uses container paths (`/var/lib/smlq/...`); change them for local runs.
 
 Access control: only the husband (`telegram.husband_user_id`) and saved Telegram contacts can message the bot. Everyone else is silently blocked.
+
+## Proxy
+
+Where Telegram is blocked, paste the proxy's share link into `telegram.proxy`:
+
+```json
+"proxy": "tg://proxy?server=127.0.0.1&port=1042&secret=dd00112233445566778899aabbccddeeff"
+```
+
+Telegram apps produce these links under Settings → Data and Storage → Proxy settings (add the proxy, then share or copy its link). MTProto proxies come as `tg://proxy?…` or `https://t.me/proxy?…` with `server`, `port` and `secret`; SOCKS5 as `tg://socks?…` or `https://t.me/socks?…` with `server`, `port` and optional `user`/`pass`. The secret is passed to TDLib untouched — it accepts hex or base64url, including the `dd`/`ee`-prefixed secure forms — and a secret TDLib refuses fails startup with TDLib's message, because the direct route is what the proxy was configured to avoid. The secret and the SOCKS5 credentials are never logged; the log names the proxy as `server:port (kind)`.
+
+The setting is the single source of truth: TDLib remembers the enabled proxy in the session directory, so a start without a link disables whatever an earlier one left behind. In a container, `127.0.0.1` is the container itself — give an address the bot can reach from where it runs.
 
 ## First-time login
 
@@ -134,7 +147,7 @@ The values are baked in by CMake at configure time from `VERSION` and the preset
 |---|---|
 | `0` | Requested shutdown (SIGINT/SIGTERM), or `--version` / `--help` |
 | `1` | Configuration error, or `metrics_bind` cannot be bound |
-| `2` | The Telegram channel terminated on its own (logged out, TDLib closed, credential input unavailable), or Telegram stayed unreachable for `connect_attempts × connect_timeout_sec` (default 5 min) — the log names the network as the suspect and the remedy |
+| `2` | The Telegram channel terminated on its own (logged out, TDLib closed, credential input unavailable, TDLib rejected `telegram.proxy`), or Telegram stayed unreachable for `connect_attempts × connect_timeout_sec` (default 5 min) — the log names the network, or the configured proxy, as the suspect and the remedy |
 | `3` | Start-up failure (e.g. unwritable `telegram.tdlib_db_path`) or an unexpected exception; logged at `Critical` |
 
 A non-zero exit lets `restart:` policies and supervisors take over.

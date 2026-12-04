@@ -25,6 +25,21 @@ struct RateLimit {
     double refill_per_sec = 1.0;
 };
 
+/* A Telegram proxy share link, parsed: tg://proxy?server=…&port=…&secret=… is MTProto, tg://socks?server=…&port=…
+   is SOCKS5 (with optional user= and pass=), and the same two paths under https://t.me/ are accepted too. */
+struct ProxyConfig {
+    enum class Kind : std::uint8_t { mtproto, socks5 };
+    Kind kind = Kind::mtproto;
+    std::string server;
+    int port = 0;
+    /* MTProto: hex or base64url, the dd/ee-prefixed secure forms included. TDLib validates the bytes, the link only
+       has to carry the value. Never logged. */
+    std::string secret;
+    /* SOCKS5 credentials; either may be empty. Never logged. */
+    std::string username;
+    std::string password;
+};
+
 struct TelegramConfig : ChannelConfig {
     int api_id = 0;
     std::string api_hash;
@@ -40,6 +55,9 @@ struct TelegramConfig : ChannelConfig {
        costs all of them. Reaching ready resets the count. A session authorised from disk but unable to reach
        Telegram must fail loudly, not sit in silence — just not on the first hiccup. */
     int connect_attempts = 5;
+    /* Proxy share link (see ProxyConfig); empty connects directly. TDLib remembers the enabled proxy in its session
+       directory, so the channel disables whatever an earlier link left behind whenever this is empty. */
+    std::string proxy;
     /* Inbound per-sender quotas: strict for contacts, generous for the husband. */
     RateLimit contact_rate{3.0, 1.0 / 3.0};
     RateLimit husband_rate{20.0, 2.0};
@@ -86,6 +104,10 @@ struct Config {
  * Errors: config_parse_fail (bad syntax), config_invalid (wrong type, out-of-range value).
  */
 std::expected<Config, Error> parse_config(std::string_view json_text);
+
+/** Parses a proxy share link: tg://proxy?…, tg://socks?…, or the same paths under https://t.me/. The error names the
+ *  rule broken and never echoes the link, which carries the secret. */
+std::expected<ProxyConfig, std::string> parse_proxy_link(std::string_view link);
 
 /** Returns the message of the first violated rule, or an empty string. parse_config() and load_config_file() apply it. */
 std::string validate_config(const Config& cfg);

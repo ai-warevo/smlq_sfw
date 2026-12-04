@@ -20,7 +20,7 @@ namespace aw::smlq_sfw::core {
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(RateLimit, burst, refill_per_sec)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(TelegramConfig, name, enabled, api_id, api_hash, phone, tdlib_db_path,
                                                 husband_user_id, allowed_chats, auth_max_attempts, connect_timeout_sec,
-                                                connect_attempts, contact_rate, husband_rate, outbound_rate)
+                                                connect_attempts, proxy, contact_rate, husband_rate, outbound_rate)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(LLMConfig, endpoint, timeout_ms, model)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(TTSConfig, endpoint, timeout_ms, voice)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(ImageConfig, endpoint, timeout_ms)
@@ -41,7 +41,79 @@ std::string check_rate(const char* name, const RateLimit& limit) {
     return {};
 }
 
+constexpr std::string_view kProxyHelp =
+    "telegram.proxy must be a tg://proxy?server=…&port=…&secret=… or "
+    "tg://socks?server=…&port=… link (https://t.me/proxy?… and https://t.me/socks?… "
+    "work too)";
+
+/* Percent-decoding for query values, the encoding Telegram's link generator uses for user and pass. A malformed
+   escape is kept as written: whether the value is acceptable is TDLib's call. */
+std::string url_decode(std::string_view text) {
+    std::string out;
+    out.reserve(text.size());
+    for (std::size_t i = 0; i < text.size(); ++i) {
+        if (text.at(i) == '%' && i + 2 < text.size()) {
+            int value = 0;
+            const auto [end, ec] = std::from_chars(text.data() + i + 1, text.data() + i + 3, value, 16);
+            if (ec == std::errc{} && end == text.data() + i + 3) {
+                out.push_back(static_cast<char>(value));
+                i += 2;
+                continue;
+            }
+        }
+        out.push_back(text.at(i));
+    }
+    return out;
+}
+
+/* Value of `key` in an `a=1&b=2` query, percent-decoded; empty when absent. */
+std::string query_arg(std::string_view query, std::string_view key) {
+    for (auto rest = query; !rest.empty();) {
+        const auto separator = rest.find('&');
+        const auto pair = rest.substr(0, separator);
+        rest = separator == std::string_view::npos ? std::string_view{} : rest.substr(separator + 1);
+        if (pair.starts_with(key) && pair.size() > key.size() && pair.at(key.size()) == '=') {
+            return url_decode(pair.substr(key.size() + 1));
+        }
+    }
+    return {};
+}
+
 } // namespace
+
+std::expected<ProxyConfig, std::string> parse_proxy_link(std::string_view link) {
+    /* Telegram apps share the https://t.me/… form as readily as the tg:// one; the path and the query are the same. */
+    if (link.starts_with("https://t.me/")) {
+        link.remove_prefix(std::string_view{"https://t.me/"}.size());
+    } else if (link.starts_with("tg://")) {
+        link.remove_prefix(std::string_view{"tg://"}.size());
+    } else {
+        return std::unexpected(std::string{kProxyHelp});
+    }
+    const bool mtproto = link.starts_with("proxy?");
+    if (!mtproto && !link.starts_with("socks?")) return std::unexpected(std::string{kProxyHelp});
+    link.remove_prefix(std::string_view{"proxy?"}.size());
+
+    ProxyConfig proxy;
+    proxy.kind = mtproto ? ProxyConfig::Kind::mtproto : ProxyConfig::Kind::socks5;
+    proxy.server = query_arg(link, "server");
+    const auto port = query_arg(link, "port");
+    if (proxy.server.empty() || port.empty())
+        return std::unexpected(std::string{"telegram.proxy needs server= and port="});
+    const auto [end, ec] = std::from_chars(port.data(), port.data() + port.size(), proxy.port);
+    if (ec != std::errc{} || end != port.data() + port.size() || proxy.port < 1 || proxy.port > 65535) {
+        return std::unexpected(std::string{"telegram.proxy port must be 1-65535"});
+    }
+    if (mtproto) {
+        proxy.secret = query_arg(link, "secret");
+        if (proxy.secret.empty())
+            return std::unexpected(std::string{"telegram.proxy: a tg://proxy link needs secret="});
+    } else {
+        proxy.username = query_arg(link, "user");
+        proxy.password = query_arg(link, "pass");
+    }
+    return proxy;
+}
 
 std::string validate_config(const Config& cfg) {
     const auto& tg = cfg.telegram;
@@ -53,6 +125,9 @@ std::string validate_config(const Config& cfg) {
     if (tg.auth_max_attempts <= 0) return "telegram.auth_max_attempts must be > 0";
     if (tg.connect_timeout_sec <= 0) return "telegram.connect_timeout_sec must be > 0";
     if (tg.connect_attempts <= 0) return "telegram.connect_attempts must be > 0";
+    if (!tg.proxy.empty()) {
+        if (auto proxy = parse_proxy_link(tg.proxy); !proxy) return proxy.error();
+    }
     for (const auto& [name, limit] :
          {std::pair{"contact_rate", tg.contact_rate}, std::pair{"husband_rate", tg.husband_rate},
           std::pair{"outbound_rate", tg.outbound_rate}}) {

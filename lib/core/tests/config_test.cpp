@@ -177,6 +177,55 @@ TEST_CASE("config: metrics_bind is only checked while telemetry is enabled", "[c
     REQUIRE(validate_config(cfg).empty());
 }
 
+TEST_CASE("config: proxy share links parse into server, port and type", "[core][config]") {
+    const auto mtproto =
+        parse_proxy_link("tg://proxy?server=127.0.0.1&port=1042&secret=dd00112233445566778899aabbccddeeff");
+    REQUIRE(mtproto);
+    REQUIRE(mtproto->kind == ProxyConfig::Kind::mtproto);
+    REQUIRE(mtproto->server == "127.0.0.1");
+    REQUIRE(mtproto->port == 1042);
+    REQUIRE(mtproto->secret == "dd00112233445566778899aabbccddeeff");
+
+    /* The https://t.me/ form Telegram apps share, percent-encoded credentials, and arguments in another order. */
+    const auto socks = parse_proxy_link("https://t.me/socks?port=1080&pass=p%3Ass&user=a%20b&server=proxy.example.com");
+    REQUIRE(socks);
+    REQUIRE(socks->kind == ProxyConfig::Kind::socks5);
+    REQUIRE(socks->server == "proxy.example.com");
+    REQUIRE(socks->port == 1080);
+    REQUIRE(socks->username == "a b");
+    REQUIRE(socks->password == "p:ss");
+
+    const auto anonymous = parse_proxy_link("tg://socks?server=proxy.example.com&port=1080");
+    REQUIRE(anonymous);
+    REQUIRE(anonymous->username.empty());
+    REQUIRE(anonymous->password.empty());
+}
+
+TEST_CASE("config: a malformed proxy link is rejected by name without echoing it", "[core][config]") {
+    for (const char* link : {
+             "127.0.0.1:1042",
+             "socks5://server?secret=topsecret", /* not a Telegram link */
+             "tg://prox?server=x&port=1&secret=topsecret",
+             "tg://proxy?server=127.0.0.1&secret=topsecret", /* no port */
+             "tg://proxy?port=1042&secret=topsecret",        /* no server */
+             "tg://proxy?server=127.0.0.1&port=0&secret=topsecret",
+             "tg://proxy?server=127.0.0.1&port=65536&secret=topsecret",
+             "tg://proxy?server=127.0.0.1&port=1042", /* MTProto without a secret */
+             "tg://socks?server=x&port=topsecret",
+         }) {
+        INFO(link);
+        auto cfg = valid_config();
+        cfg.telegram.proxy = link;
+        const auto message = validate_config(cfg);
+        REQUIRE(message.starts_with("telegram.proxy"));
+        REQUIRE_FALSE(message.contains("topsecret"));
+    }
+
+    auto cfg = valid_config();
+    cfg.telegram.proxy = "";
+    REQUIRE(validate_config(cfg).empty()); /* empty is a direct connection */
+}
+
 TEST_CASE("config: config.json.example is rejected by name without echoing the placeholder", "[core][config]") {
     std::ifstream in(SMLQ_SFW_CONFIG_EXAMPLE);
     REQUIRE(in.is_open());

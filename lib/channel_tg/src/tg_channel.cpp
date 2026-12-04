@@ -158,6 +158,18 @@ bool connection_is_established(std::int32_t state_id) {
     return state_id == td_api::connectionStateReady::ID || state_id == td_api::connectionStateUpdating::ID;
 }
 
+/* The configured proxy as TDLib wants it. core validated the link's shape; TDLib validates what it means (the
+   secret's bytes, the server name) when it answers addProxy. */
+td_api::object_ptr<td_api::proxy> make_td_proxy(const core::ProxyConfig& proxy) {
+    td_api::object_ptr<td_api::ProxyType> type;
+    if (proxy.kind == core::ProxyConfig::Kind::mtproto) {
+        type = td_api::make_object<td_api::proxyTypeMtproto>(proxy.secret);
+    } else {
+        type = td_api::make_object<td_api::proxyTypeSocks5>(proxy.username, proxy.password);
+    }
+    return td_api::make_object<td_api::proxy>(proxy.server, proxy.port, std::move(type));
+}
+
 /* Starts qrencode with a fixed argument vector — no shell — and lets it inherit the terminal, because the QR is
    meant for the operator sitting at it. Returns the exit code (negative when qrencode could not run or was
    signalled), after printing the plain link as the operator's fallback in every failure case. */
@@ -413,6 +425,8 @@ private:
 
         if (!client_) client_ = td_client_factory_();
 
+        setup_proxy();
+
         /* Kickstart TDLib auth flow — without an initial request, no updates arrive */
         send_tracked_request(RequestKind::authorization_state, {}, 0,
                              td_api::make_object<td_api::getAuthorizationState>());
@@ -438,12 +452,11 @@ private:
                         tel::Critical("channel_tg: Telegram unreachable — not connected {}s after the last state "
                                       "change, {} windows spent (authorized from disk; the socket never reached ready)",
                                       config_.connect_timeout_sec, config_.connect_attempts);
-                        report_terminal(core::ErrorCode::channel_connection_fail,
-                                        fmt::format("Telegram unreachable from this network: not connected {}s after "
-                                                    "the last state change, {} attempts. The session is authorized, so "
-                                                    "the network is the suspect (blocked? DNS?). Use a VPN or a proxy "
-                                                    "and restart",
-                                                    config_.connect_timeout_sec, config_.connect_attempts));
+                        report_terminal(
+                            core::ErrorCode::channel_connection_fail,
+                            fmt::format("Telegram unreachable from this network: not connected {}s after "
+                                        "the last state change, {} attempts. The session is authorized, so {}",
+                                        config_.connect_timeout_sec, config_.connect_attempts, unreachable_hint()));
                     } else {
                         tel::Warn("channel_tg: not connected after {}s, attempt {}/{} — giving the socket another "
                                   "window",
@@ -482,6 +495,8 @@ private:
         send_message,        /* sendMessage */
         typing,              /* sendChatAction */
         view_messages,       /* viewMessages */
+        proxy_add,           /* addProxy, enabled */
+        proxy_disable,       /* disableProxy: no proxy is configured */
     };
 
     struct PendingRequest {
@@ -512,6 +527,10 @@ private:
             return "sendChatAction";
         case RequestKind::view_messages:
             return "viewMessages";
+        case RequestKind::proxy_add:
+            return "addProxy";
+        case RequestKind::proxy_disable:
+            return "disableProxy";
         }
         return "unknown";
     }
@@ -548,6 +567,9 @@ private:
         case RequestKind::typing:
         case RequestKind::view_messages:
             return core::ErrorCode::channel_send_fail;
+        case RequestKind::proxy_add:
+        case RequestKind::proxy_disable:
+            return core::ErrorCode::config_invalid;
         case RequestKind::parameters:
         case RequestKind::qr_code:
         case RequestKind::code:
@@ -649,6 +671,42 @@ private:
     }
 
     /* ----- auth helpers ----- */
+
+    /* The config link is the single source of truth for the proxy. TDLib remembers the enabled proxy in its session
+       directory, so an empty link actively disables whatever an earlier one left behind — a removed proxy must not
+       outlive the setting. TDLib answers both before authorization. */
+    void setup_proxy() {
+        if (config_.proxy.empty()) {
+            tel::Debug("channel_tg: no proxy configured — disabling any TDLib remembered");
+            send_tracked_request(RequestKind::proxy_disable, {}, 0, td_api::make_object<td_api::disableProxy>());
+            return;
+        }
+        /* Unreachable after core's validation; fail closed like any other start failure. */
+        auto proxy = core::parse_proxy_link(config_.proxy);
+        if (!proxy) {
+            tel::Critical("channel_tg: telegram.proxy is not a valid link: {}", proxy.error());
+            throw std::runtime_error(proxy.error());
+        }
+        /* The label is what the log may show: never the secret or the credentials. */
+        proxy_label_ = fmt::format("{}:{} ({})", proxy->server, proxy->port,
+                                   proxy->kind == core::ProxyConfig::Kind::mtproto ? "mtproto" : "socks5");
+        tel::Info("channel_tg: enabling proxy {}", proxy_label_);
+        auto request = td_api::make_object<td_api::addProxy>();
+        request->proxy_ = make_td_proxy(*proxy);
+        request->enable_ = true;
+        send_tracked_request(RequestKind::proxy_add, {}, 0, std::move(request));
+    }
+
+    /* Whom the operator should look at when the socket never reaches ready: the network, or the proxy the traffic
+       goes through. */
+    [[nodiscard]] std::string unreachable_hint() const {
+        if (proxy_label_.empty()) {
+            return "the network is the suspect (blocked? DNS?). Use a VPN or a proxy and restart";
+        }
+        return fmt::format("the proxy {} is the suspect (running? reachable from here? link still valid?) — fix "
+                           "telegram.proxy and restart",
+                           proxy_label_);
+    }
 
     void send_params() {
         tel::Debug("channel_tg: auth — sending TDLib parameters");
@@ -1083,6 +1141,21 @@ private:
             handle_auth_error(request->kind, err);
             return;
         }
+        if (request->kind == RequestKind::proxy_add) {
+            /* Rejected over what the link means (the secret's bytes, the server name): core checked its shape.
+               Terminal — the direct route is what the proxy was configured to avoid, and it would sit in
+               `connecting` for the whole connect budget. */
+            const core::Error failure(
+                core::ErrorCode::config_invalid,
+                fmt::format("telegram.proxy rejected by TDLib: code {} {} — check the link; TDLib would otherwise "
+                            "connect directly and stay unreachable",
+                            err.code_, err.message_));
+            tel::Error("channel_tg: addProxy rejected error_code={} ({}) tdlib code {} {}",
+                       static_cast<int>(failure.code), failure.code_name(), err.code_, err.message_);
+            mark_authorized(false);
+            report_terminal(failure.code, failure.message);
+            return;
+        }
         const core::Error failure(err.code_ == 429 ? core::ErrorCode::channel_rate_limit : error_code(request->kind),
                                   err.message_, request->trace_id);
         tel::Error("channel_tg: {} rejected trace_id={} chat_id={} error_code={} ({}) tdlib code {} {}",
@@ -1136,6 +1209,16 @@ private:
         case RequestKind::password:
         case RequestKind::typing:
         case RequestKind::view_messages:
+            break;
+        case RequestKind::proxy_add:
+            if (const auto* added = expect<td_api::addedProxy>(result, request)) {
+                tel::Info("channel_tg: proxy enabled by TDLib id={} {}", added->id_, proxy_label_);
+            }
+            break;
+        case RequestKind::proxy_disable:
+            if (expect<td_api::ok>(result, request) != nullptr) {
+                tel::Debug("channel_tg: direct connection — no proxy is configured");
+            }
             break;
         }
     }
@@ -1326,6 +1409,9 @@ private:
     std::chrono::steady_clock::time_point connect_deadline_at_;
     /* Windows of connect_timeout_sec spent without reaching an established state; reset on ready. */
     int connect_windows_spent_ = 0;
+    /* "server:port (kind)" of the configured proxy, empty when none: what the log may name. Written in open() before
+       the receive thread exists; read on the receive thread only. */
+    std::string proxy_label_;
 
     /* Rate limiting: guarded by limit_mutex_ (inbound on receive thread, outbound on coroutine threads). */
     std::mutex limit_mutex_;

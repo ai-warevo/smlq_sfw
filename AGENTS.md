@@ -194,7 +194,7 @@ Stop the thread before destroying the client: set `is_running_ = false` then `re
 
 ### Configuration
 
-All settings, secrets included, live in `config.json` (parsed by `core::parse_config`, nlohmann `..._WITH_DEFAULT`; defaults are the struct initialisers in `core/config.hpp`). No `.env`, no env-var settings; the only env input is `SMLQ_CONFIG_PATH` (config file location). Never log `telegram.api_hash`/`phone`, login codes or 2FA passwords. New setting: add the field to the struct, the macro, `validate()`, `config.json.example`, and the README.
+All settings, secrets included, live in `config.json` (parsed by `core::parse_config`, nlohmann `..._WITH_DEFAULT`; defaults are the struct initialisers in `core/config.hpp`). No `.env`, no env-var settings; the only env input is `SMLQ_CONFIG_PATH` (config file location). Never log `telegram.api_hash`/`phone`, login codes, 2FA passwords or the secret and credentials inside `telegram.proxy` — the channel logs a proxy as `server:port (kind)`. New setting: add the field to the struct, the macro, `validate()`, `config.json.example`, and the README.
 
 ### Dependencies
 
