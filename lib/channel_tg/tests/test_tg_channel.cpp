@@ -13,7 +13,6 @@
 #include <chrono>
 #include <condition_variable>
 #include <filesystem>
-#include <fmt/core.h>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -29,6 +28,11 @@ using aw::smlq_sfw::core::TelegramConfig;
 using aw::smlq_sfw::core::channel::MessageReceivedEvent;
 
 namespace {
+
+/* Same behaviour as make_test_channel's default: a prompt reached by accident fails closed. */
+ctg::auth_input_fn no_console() {
+    return [](ctg::AuthCredential, std::stop_token) -> std::optional<std::string> { return std::nullopt; };
+}
 
 constexpr std::int64_t kSelf = 1;
 constexpr std::int64_t kHusband = 50;
@@ -50,15 +54,21 @@ using aw::smlq_sfw::core::SendStatus;
 struct Fixture {
     std::shared_ptr<RecordingTelemetry> telemetry = std::make_shared<RecordingTelemetry>();
     std::shared_ptr<aw::tobus::InProcessBus> bus = std::make_shared<aw::tobus::InProcessBus>();
+    std::shared_ptr<testing::FakeTdClient> td = std::make_shared<testing::FakeTdClient>();
     TelegramConfig cfg;
     testing::TestChannel tc;
     std::vector<MessageReceivedEvent> got;
     std::optional<aw::tobus::Subscription> sub;
     std::int64_t next_id = 1000;
 
-    Fixture() {
+    explicit Fixture(TelegramConfig config = TelegramConfig{})
+        : cfg(std::move(config)) {
         cfg.husband_user_id = kHusband;
-        tc = testing::make_test_channel(bus, cfg, telemetry);
+        tc = testing::make_test_channel(
+            bus, cfg, telemetry, [](const std::string&) -> int { return 0; }, no_console(),
+            [td = td]() -> std::shared_ptr<ctg::ITdClient> { return td; });
+        /* The fake client is open but no thread runs: hooks drive the dispatcher synchronously. */
+        tc.hooks->open_client();
         /* Backlog filter compares against startup; push it into the past so "now" messages pass. */
         tc.hooks->set_startup_time(std::chrono::system_clock::now() - std::chrono::hours(1));
         sub = bus->subscribe<MessageReceivedEvent>(
@@ -256,37 +266,48 @@ TEST_CASE("channel_tg: query responses", "[channel_tg][response]") {
 }
 
 TEST_CASE("channel_tg: authorization state transitions", "[channel_tg][auth]") {
-    Fixture f;
+    TelegramConfig configured;
+    configured.api_id = 94575;
+    configured.api_hash = "abcdef0123456789abcdef0123456789";
+    Fixture f{configured};
     auto auth = [&](td_api::object_ptr<td_api::AuthorizationState> s) {
         f.tc.hooks->handle_update(td_api::make_object<td_api::updateAuthorizationState>(std::move(s)));
     };
+    auto no_requests = [&] { return f.td->sent_function_ids().empty(); };
 
-    /* No ClientManager exists here, so requests are dropped; the state machine must still advance. */
-    SECTION("wait parameters / phone number drop their requests safely") {
+    /* Every state is driven through the real dispatcher; the fake client records exactly what TDLib would get. */
+    SECTION("wait parameters sends setTdlibParameters with the configured credentials") {
         auth(td_api::make_object<td_api::authorizationStateWaitTdlibParameters>());
-        auth(td_api::make_object<td_api::authorizationStateWaitPhoneNumber>());
-        SUCCEED();
+        REQUIRE(f.td->sent_function_ids() == std::vector<std::int32_t>{td_api::setTdlibParameters::ID});
+        REQUIRE(f.td->with_request<td_api::setTdlibParameters>([&](const td_api::setTdlibParameters& p) {
+            return p.api_id_ == 94575 && p.api_hash_ == "abcdef0123456789abcdef0123456789" &&
+                   p.database_directory_ == configured.tdlib_db_path && p.use_message_database_ && !p.use_test_dc_;
+        }));
     }
-    SECTION("ready marks channel authorized") {
+    SECTION("wait phone number asks for a QR code, nothing else") {
+        auth(td_api::make_object<td_api::authorizationStateWaitPhoneNumber>());
+        REQUIRE(f.td->sent_function_ids() == std::vector<std::int32_t>{td_api::requestQrCodeAuthentication::ID});
+    }
+    SECTION("ready marks channel authorized and fetches own id and contacts") {
         auth(td_api::make_object<td_api::authorizationStateReady>());
         REQUIRE(f.tc.hooks->authorized());
+        REQUIRE(f.td->sent_function_ids() == std::vector<std::int32_t>{td_api::getMe::ID, td_api::getContacts::ID});
     }
-    SECTION("closing / logging out / closed") {
-        f.tc.hooks->set_authorized(true);
+    SECTION("closing / logging out / closed send nothing") {
         auth(td_api::make_object<td_api::authorizationStateClosing>());
-        REQUIRE(f.tc.hooks->authorized());
         auth(td_api::make_object<td_api::authorizationStateLoggingOut>());
-        REQUIRE_FALSE(f.tc.hooks->authorized());
         auth(td_api::make_object<td_api::authorizationStateClosed>());
+        REQUIRE(no_requests());
+        REQUIRE_FALSE(f.tc.hooks->authorized());
         REQUIRE_FALSE(f.tc.hooks->running());
     }
     SECTION("unhandled state") {
         auth(td_api::make_object<td_api::authorizationStateWaitEmailAddress>(false, false));
-        SUCCEED();
+        REQUIRE(no_requests());
     }
     SECTION("null state ignored") {
         auth(nullptr);
-        SUCCEED();
+        REQUIRE(no_requests());
     }
 }
 
@@ -352,10 +373,12 @@ TEST_CASE("channel_tg: send paths are no-ops while unauthorized", "[channel_tg][
     m.text = "x";
     f.tc.channel->send(m, "0123456789abcdef").wait();
     f.tc.channel->send_typing(kChat, "0123456789abcdef").wait();
-    SUCCEED();
+    REQUIRE(f.td->sent_function_ids().empty());
+    REQUIRE(f.telemetry->sent == std::vector<SendStatus>{SendStatus::dropped});
 }
 
-TEST_CASE("channel_tg: authorized send paths build requests without a client", "[channel_tg][send]") {
+/* The outbound half of the adapter acts on a real account: chat, text and reply target are asserted exactly. */
+TEST_CASE("channel_tg: send builds sendMessage with chat and text, no reply", "[channel_tg][send]") {
     Fixture f;
     f.tc.hooks->set_authorized(true);
 
@@ -364,10 +387,66 @@ TEST_CASE("channel_tg: authorized send paths build requests without a client", "
     m.text = "plain";
     f.tc.channel->send(m, "0123456789abcdef").wait();
 
+    REQUIRE(f.td->sent_function_ids() == std::vector<std::int32_t>{td_api::sendMessage::ID});
+    REQUIRE(f.td->with_request<td_api::sendMessage>([&](const td_api::sendMessage& s) {
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+        const auto& text = static_cast<const td_api::inputMessageText&>(*s.input_message_content_);
+        return s.chat_id_ == kChat && text.text_->text_ == "plain" && s.reply_to_ == nullptr;
+    }));
+}
+
+TEST_CASE("channel_tg: send with reply_to_message_id targets that message", "[channel_tg][send]") {
+    Fixture f;
+    f.tc.hooks->set_authorized(true);
+
+    aw::smlq_sfw::core::channel::OutgoingMessage m;
+    m.chat_id = kChat;
+    m.text = "answer";
     m.reply_to_message_id = 9;
     f.tc.channel->send(m, "0123456789abcdef").wait();
 
+    REQUIRE(f.td->with_request<td_api::sendMessage>([&](const td_api::sendMessage& s) {
+        if (!s.reply_to_ || s.reply_to_->get_id() != td_api::inputMessageReplyToMessage::ID) return false;
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+        return static_cast<const td_api::inputMessageReplyToMessage&>(*s.reply_to_).message_id_ == 9;
+    }));
+}
+
+TEST_CASE("channel_tg: send_typing sends a typing action to the chat", "[channel_tg][send]") {
+    Fixture f;
+    f.tc.hooks->set_authorized(true);
+
     f.tc.channel->send_typing(kChat, "0123456789abcdef").wait();
+
+    REQUIRE(f.td->sent_function_ids() == std::vector<std::int32_t>{td_api::sendChatAction::ID});
+    REQUIRE(f.td->with_request<td_api::sendChatAction>([&](const td_api::sendChatAction& a) {
+        return a.chat_id_ == kChat && a.action_ && a.action_->get_id() == td_api::chatActionTyping::ID;
+    }));
+}
+
+TEST_CASE("channel_tg: an accepted message is marked read with viewMessages", "[channel_tg][dispatch]") {
+    Fixture f;
+    f.load_contacts({kFriend});
+    f.feed(f.make_msg(kChat, kFriend, "hello"));
+
+    REQUIRE(f.got.size() == 1);
+    REQUIRE(f.td->sent_function_ids() == std::vector<std::int32_t>{td_api::viewMessages::ID});
+    REQUIRE(f.td->with_request<td_api::viewMessages>([&](const td_api::viewMessages& v) {
+        return v.chat_id_ == kChat && v.message_ids_ == std::vector<std::int64_t>{f.got.at(0).message.message_id} &&
+               v.force_read_;
+    }));
+}
+
+TEST_CASE("channel_tg: a request before the client exists is dropped, not fatal", "[channel_tg][lifecycle]") {
+    /* No open_client(): every send path must survive a channel that was never started. */
+    auto tc = testing::make_test_channel(std::make_shared<aw::tobus::InProcessBus>(), TelegramConfig{});
+    tc.hooks->handle_update(td_api::make_object<td_api::updateAuthorizationState>(
+        td_api::make_object<td_api::authorizationStateWaitPhoneNumber>()));
+    tc.hooks->set_authorized(true);
+    aw::smlq_sfw::core::channel::OutgoingMessage m;
+    m.chat_id = kChat;
+    m.text = "x";
+    tc.channel->send(m, "0123456789abcdef").wait();
     SUCCEED();
 }
 
@@ -572,12 +651,12 @@ namespace {
 
 constexpr auto kPromptTimeout = std::chrono::seconds{2};
 
-/* Drives WaitCode / WaitPassword through the real prompt thread: the provider is scripted per test, the sink records
-   every auth request TDLib would receive. Everything the threads produce is read under `m` after `wait_for`. */
+/* Drives WaitCode / WaitPassword through the real prompt thread: the provider is scripted per test, the fake client
+   records every auth request TDLib would receive. Everything the threads produce is read under `m` after `wait_for`. */
 struct PromptFixture {
     std::shared_ptr<aw::tobus::InProcessBus> bus = std::make_shared<aw::tobus::InProcessBus>();
+    std::shared_ptr<testing::FakeTdClient> td = std::make_shared<testing::FakeTdClient>();
     std::vector<ctg::AuthCredential> asked;
-    std::vector<std::string> sent; /* "<function id>=<credential>" */
     std::vector<aw::smlq_sfw::core::channel::ChannelErrorEvent> errors;
     std::optional<aw::tobus::Subscription> error_sub;
     testing::TestChannel tc;
@@ -597,19 +676,8 @@ struct PromptFixture {
                 cv.notify_all();
                 return provider(kind, stop);
             },
-            [this](td_api::object_ptr<td_api::Function> f) {
-                std::string value;
-                if (f->get_id() == td_api::checkAuthenticationCode::ID) {
-                    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
-                    value = static_cast<td_api::checkAuthenticationCode&>(*f).code_;
-                } else if (f->get_id() == td_api::checkAuthenticationPassword::ID) {
-                    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
-                    value = static_cast<td_api::checkAuthenticationPassword&>(*f).password_;
-                }
-                std::scoped_lock lock(m);
-                sent.push_back(fmt::format("{}={}", f->get_id(), value));
-                cv.notify_all();
-            });
+            [td = td]() -> std::shared_ptr<ctg::ITdClient> { return td; });
+        tc.hooks->open_client();
         error_sub = bus->subscribe<aw::smlq_sfw::core::channel::ChannelErrorEvent>(
             // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines)
             [this](aw::smlq_sfw::core::channel::ChannelErrorEvent evt) -> aw::tpl::threading::tasks::Task<void> {
@@ -626,6 +694,13 @@ struct PromptFixture {
         tc.hooks->handle_update(td_api::make_object<td_api::updateAuthorizationState>(std::move(state)));
     }
 
+    /* Waits until the prompt thread sent a request of this kind, then inspects it. */
+    template <typename Request, typename Inspect>
+    bool sent_auth_request(Inspect&& inspect) {
+        return td->wait_for_function(Request::ID, kPromptTimeout) &&
+               td->with_request<Request>(std::forward<Inspect>(inspect));
+    }
+
     template <typename Predicate>
     bool wait_for(Predicate done) {
         std::unique_lock lock(m);
@@ -639,10 +714,10 @@ TEST_CASE("channel_tg: WaitCode asks the provider and sends checkAuthenticationC
     PromptFixture f{[](ctg::AuthCredential, std::stop_token) -> std::optional<std::string> { return "12345"; }};
     PromptFixture::auth(f.tc, td_api::make_object<td_api::authorizationStateWaitCode>());
 
-    REQUIRE(f.wait_for([&] { return f.sent.size() == 1; }));
+    REQUIRE(f.sent_auth_request<td_api::checkAuthenticationCode>(
+        [](const td_api::checkAuthenticationCode& r) { return r.code_ == "12345"; }));
     std::scoped_lock lock(f.m);
     REQUIRE(f.asked == std::vector<ctg::AuthCredential>{ctg::AuthCredential::code});
-    REQUIRE(f.sent.at(0) == fmt::format("{}=12345", td_api::checkAuthenticationCode::ID));
     f.tc.channel->stop().wait();
 }
 
@@ -651,10 +726,10 @@ TEST_CASE("channel_tg: WaitPassword sends the whole line, spaces included", "[ch
         [](ctg::AuthCredential, std::stop_token) -> std::optional<std::string> { return "two words and more"; }};
     PromptFixture::auth(f.tc, td_api::make_object<td_api::authorizationStateWaitPassword>());
 
-    REQUIRE(f.wait_for([&] { return f.sent.size() == 1; }));
+    REQUIRE(f.sent_auth_request<td_api::checkAuthenticationPassword>(
+        [](const td_api::checkAuthenticationPassword& r) { return r.password_ == "two words and more"; }));
     std::scoped_lock lock(f.m);
     REQUIRE(f.asked == std::vector<ctg::AuthCredential>{ctg::AuthCredential::password});
-    REQUIRE(f.sent.at(0) == fmt::format("{}=two words and more", td_api::checkAuthenticationPassword::ID));
     f.tc.channel->stop().wait();
 }
 
@@ -669,7 +744,7 @@ TEST_CASE("channel_tg: unavailable credential input is a terminal auth failure",
     REQUIRE(f.errors.at(0).code == ErrorCode::channel_auth_fail);
     REQUIRE_FALSE(f.errors.at(0).message.empty());
     REQUIRE_FALSE(f.tc.hooks->authorized());
-    REQUIRE(f.sent.empty());
+    REQUIRE(f.td->sent_function_ids().empty());
     f.tc.channel->stop().wait();
 }
 
@@ -682,7 +757,7 @@ TEST_CASE("channel_tg: a throwing provider fails closed instead of terminating",
     REQUIRE(f.wait_for([&] { return f.errors.size() == 1; }));
     std::scoped_lock lock(f.m);
     REQUIRE(f.errors.at(0).code == aw::smlq_sfw::core::ErrorCode::channel_auth_fail);
-    REQUIRE(f.sent.empty());
+    REQUIRE(f.td->sent_function_ids().empty());
     f.tc.channel->stop().wait();
 }
 
@@ -719,6 +794,35 @@ TEST_CASE("channel_tg: stop() during a pending prompt is bounded and not an erro
 
     REQUIRE(elapsed < kPromptTimeout);
     REQUIRE(provider.stop_seen);
-    REQUIRE(f.sent.empty());
+    REQUIRE(f.td->sent_function_ids().empty());
     REQUIRE(f.errors.empty()); /* voluntary shutdown: no terminal event */
+}
+
+TEST_CASE("channel_tg: start() opens the client and kicks off auth; stop() joins the receive loop",
+          "[channel_tg][lifecycle]") {
+    const auto db_path = std::filesystem::temp_directory_path() / "smlq_channel_tg_lifecycle_test";
+    std::filesystem::remove_all(db_path);
+    TelegramConfig cfg;
+    cfg.tdlib_db_path = db_path.string();
+    auto fake = std::make_shared<testing::FakeTdClient>();
+    auto tc = testing::make_test_channel(
+        std::make_shared<aw::tobus::InProcessBus>(), cfg, std::make_shared<aw::smlq_sfw::core::ITelemetry>(),
+        [](const std::string&) -> int { return 0; }, no_console(),
+        [fake]() -> std::shared_ptr<ctg::ITdClient> { return fake; });
+    /* Scripted before start(): the receive thread picks it up as soon as it spins, exactly like a TDLib update. */
+    fake->push_update(td_api::make_object<td_api::updateAuthorizationState>(
+        td_api::make_object<td_api::authorizationStateWaitTdlibParameters>()));
+
+    tc.channel->start().wait();
+
+    REQUIRE(tc.hooks->running());
+    REQUIRE(std::filesystem::is_directory(db_path));
+    REQUIRE(fake->wait_for_function(td_api::setTdlibParameters::ID, kPromptTimeout));
+    REQUIRE(fake->sent_function_ids() ==
+            std::vector<std::int32_t>{td_api::getAuthorizationState::ID, td_api::setTdlibParameters::ID});
+
+    tc.channel->stop().wait();
+
+    REQUIRE_FALSE(tc.hooks->running());
+    std::filesystem::remove_all(db_path);
 }

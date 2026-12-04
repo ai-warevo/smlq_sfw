@@ -1,5 +1,6 @@
 #include "channel_tg/tg_channel.hpp"
 
+#include "channel_tg/td_client.hpp"
 #include "channel_tg/testing.hpp"
 
 #include "core/channel/events.hpp"
@@ -8,7 +9,6 @@
 
 #include <aw/tpl/threading/tasks/task.hpp>
 #include <aw/tobus/event_bus.hpp>
-#include <td/telegram/Client.h>
 #include <td/telegram/td_api.h>
 #include <td/telegram/td_api.hpp>
 
@@ -240,13 +240,13 @@ class TgChannel : public aw::smlq_sfw::core::channel::IChannel, public testing::
 public:
     TgChannel(std::shared_ptr<aw::tobus::IEventBus> bus, aw::smlq_sfw::core::TelegramConfig config,
               std::shared_ptr<core::ITelemetry> telemetry, qr_renderer_fn qr_renderer, auth_input_fn auth_input,
-              td_sink_fn td_sink)
+              td_client_fn td_client_factory)
         : bus_(std::move(bus)),
           telemetry_(std::move(telemetry)),
           config_(std::move(config)),
           qr_renderer_(std::move(qr_renderer)),
           auth_input_(std::move(auth_input)),
-          td_sink_(std::move(td_sink)),
+          td_client_factory_(std::move(td_client_factory)),
           outbound_bucket_(config_.outbound_rate, SteadyClock::now()) {
         if (config_.husband_user_id != 0) {
             contact_user_ids_.insert(config_.husband_user_id);
@@ -274,9 +274,7 @@ public:
         std::filesystem::create_directories(config_.tdlib_db_path);
         tel::Debug("channel_tg: ensured directory exists: {}", config_.tdlib_db_path);
 
-        td::ClientManager::execute(td_api::make_object<td_api::setLogVerbosityLevel>(1));
-        client_manager_ = std::make_unique<td::ClientManager>();
-        client_id_ = client_manager_->create_client_id();
+        open_client();
 
         /* Kickstart TDLib auth flow — without an initial request, no updates arrive */
         send_request_unthrottled(td_api::make_object<td_api::getAuthorizationState>());
@@ -294,7 +292,7 @@ public:
                 }
 
                 /* receive() blocks up to 0.1s — keeps the loop responsive without spin */
-                auto response = client_manager_->receive(0.1);
+                auto response = client_->receive(0.1);
                 if (!response.object) continue;
 
                 if (response.request_id == 0) {
@@ -371,6 +369,9 @@ public:
     }
 
     /* IChannelTestHooks — see channel_tg/testing.hpp */
+    void open_client() override {
+        if (!client_) client_ = td_client_factory_();
+    }
     void set_self_user_id(UserId id) override { self_user_id_ = id; }
     void set_startup_time(std::chrono::system_clock::time_point tp) override { startup_time_ = tp; }
     void set_authorized(bool value) override { mark_authorized(value); }
@@ -406,15 +407,13 @@ private:
     /* Auth/bootstrap requests must never be dropped or login would deadlock. */
     template <typename Function>
     void send_request_unthrottled(td_api::object_ptr<Function> request) {
-        if (td_sink_) {
-            td_sink_(std::move(request));
+        if (!client_) {
+            /* Every caller runs after start(); reaching this means a lifecycle bug, not a runtime condition. */
+            tel::Error("channel_tg: request dropped — client not started (programming error) function_id={}",
+                       Function::ID);
             return;
         }
-        if (!client_manager_) {
-            tel::Warn("channel_tg: request dropped — client not started");
-            return;
-        }
-        client_manager_->send(client_id_, next_query_id_++, std::move(request));
+        client_->send(next_query_id_++, std::move(request));
     }
 
     [[nodiscard]] SteadyClock::time_point now() const { return now_fn_ ? now_fn_() : SteadyClock::now(); }
@@ -886,9 +885,10 @@ private:
     aw::smlq_sfw::core::TelegramConfig config_;
     qr_renderer_fn qr_renderer_;
     auth_input_fn auth_input_;
-    td_sink_fn td_sink_;
+    td_client_fn td_client_factory_;
 
-    std::unique_ptr<td::ClientManager> client_manager_;
+    /* Created by start() (or the test hook); outlives both threads because they are joined before destruction. */
+    std::shared_ptr<ITdClient> client_;
     std::thread receive_thread_;
     /* Credential prompts: one lazy thread, woken by request_prompt() and joined by stop(). prompt_mutex_ guards
        pending_prompt_ and the thread handle; the provider is called without it. */
@@ -897,7 +897,6 @@ private:
     std::condition_variable prompt_cv_;
     std::optional<AuthCredential> pending_prompt_;
     std::stop_source prompt_stop_;
-    std::int32_t client_id_ = 0;
     std::atomic<bool> is_running_{false};
     std::atomic<bool> stop_requested_{false};
     std::atomic<bool> terminal_reported_{false};
@@ -931,7 +930,7 @@ std::unique_ptr<aw::smlq_sfw::core::channel::IChannel> create_channel(std::share
                                                                       const aw::smlq_sfw::core::TelegramConfig& config,
                                                                       std::shared_ptr<core::ITelemetry> telemetry) {
     auto* ptr = new TgChannel(bus, config, std::move(telemetry), render_qr_code, console_auth_input,
-                              nullptr); // NOLINT(cppcoreguidelines-owning-memory)
+                              make_td_client); // NOLINT(cppcoreguidelines-owning-memory)
     return std::unique_ptr<aw::smlq_sfw::core::channel::IChannel>(
         static_cast<aw::smlq_sfw::core::channel::IChannel*>(ptr));
 }
@@ -940,9 +939,9 @@ namespace testing {
 
 TestChannel make_test_channel(std::shared_ptr<aw::tobus::IEventBus> bus, const core::TelegramConfig& config,
                               std::shared_ptr<core::ITelemetry> telemetry, qr_renderer_fn qr_renderer,
-                              auth_input_fn auth_input, td_sink_fn td_sink) {
+                              auth_input_fn auth_input, td_client_fn td_client) {
     auto channel = std::make_unique<TgChannel>(std::move(bus), config, std::move(telemetry), std::move(qr_renderer),
-                                               std::move(auth_input), std::move(td_sink));
+                                               std::move(auth_input), std::move(td_client));
     auto* hooks = static_cast<IChannelTestHooks*>(channel.get());
     return TestChannel{std::move(channel), hooks};
 }

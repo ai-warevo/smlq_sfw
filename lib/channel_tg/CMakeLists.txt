@@ -1,5 +1,6 @@
 aw_smlq_sfw__add_domain(channel_tg
     SOURCES
+        src/td_client.cpp
         src/tg_channel.cpp
     TEST_SOURCES
         tests/channel_tg_test.cpp

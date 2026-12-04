@@ -55,9 +55,11 @@ smlq_sfw/
 │
 ├── lib/channel_tg/               # smlq_sfw::channel_tg — TDLib integration
 │   ├── include/channel_tg/
-│   │   └── tg_channel.hpp        # TgChannel : public core::IChannel
+│   │   ├── tg_channel.hpp        # TgChannel : public core::IChannel
+│   │   └── td_client.hpp         # ITdClient seam: send(query_id, function), receive(timeout)
 │   ├── src/
-│   │   └── tg_channel.cpp        # TDLib auth, receive loop, message filtering
+│   │   ├── td_client.cpp         # td::ClientManager behind ITdClient — the only TU including td/telegram/Client.h
+│   │   └── tg_channel.cpp        # TDLib auth, receive loop, message filtering (talks to ITdClient only)
 │   └── tests/
 │       └── channel_tg_test.cpp   # Factory creates TgChannel
 │
