@@ -13,8 +13,11 @@ EXT_RECIPES   := $(patsubst %/,%,$(dir $(wildcard conan/recipes/*/conanfile.py))
 # ── Format & Lint ──
 CLANG_FORMAT ?= clang-format-22
 CLANG_TIDY   ?= clang-tidy-22
-LINT_PRESET  ?= clang-22-libcxx-debug
-CLANG_TIDY_WARNINGS_AS_ERRORS ?= --warnings-as-errors='*'
+LINT_PRESET  ?= clang-22-libcxx-lint
+# EXCLUDE_FROM_ALL targets must be listed here or their sources are never linted; the lint recipe checks it.
+LINT_TARGETS ?= all smlq_sfw_tdlib_leak_probe
+# Empty means serial. Test cases of one binary never overlap (RESOURCE_LOCK); binaries run side by side.
+CTEST_JOBS   ?= --parallel
 
 # ── Sanitizers & Coverage ──
 ASAN_PRESET     ?= gcc-15-asan
@@ -38,7 +41,7 @@ CPP_FIND_ARGS    := $(patsubst %,-o -name '*.%',$(CPP_EXTS))
 CPP_FILES        = $(shell find $(CPP_DIRS) -type f \( -false $(CPP_FIND_ARGS) \) 2>/dev/null)
 CPP_SOURCE_FILES = $(shell find $(CPP_DIRS) -type f \( -name '*.cpp' -o -name '*.cxx' -o -name '*.c' \) 2>/dev/null)
 
-.PHONY: help deps ext-deps format lint build test asan tsan coverage clean install update-deps create-deps ctest-only run
+.PHONY: help deps ext-deps format lint configure build test asan tsan coverage clean install update-deps create-deps ctest-only quick gate run
 
 help:
 	@echo "smlq_sfw Makefile (v$(VERSION), default PRESET=$(PRESET))"
@@ -48,7 +51,9 @@ help:
 	@echo "  make deps      Install cached Conan dependencies for PRESET"
 	@echo "  make ext-deps  Build local external Conan recipes for PRESET"
 	@echo "  make format    Format all C/C++ files with clang-format"
-	@echo "  make lint      Run clang-format check and clang-tidy ($(LINT_PRESET))"
+	@echo "  make quick     Build and run one domain's tests: DOMAIN=<core|telemetry|net|channel_tg|storage|llm|brain|app>"
+	@echo "  make gate      Commit gate: format, test, lint ($(PRESET) + $(LINT_PRESET))"
+	@echo "  make lint      clang-format check, then clang-tidy through the lint tree ($(LINT_PRESET))"
 	@echo "  make build     Configure, build, and install into dist/<preset>"
 	@echo "  make test      Run ctest suite (uses PRESET)"
 	@echo "  make asan      Build and run tests with ASan + UBSan ($(ASAN_PRESET))"
@@ -105,13 +110,28 @@ lint:
 		echo "SKIP: lint tools not found"; \
 		exit 0; \
 	fi; \
-	"$(MAKE)" build PRESET=$(LINT_PRESET); \
 	if [ -n "$(CPP_FILES)" ]; then $(CLANG_FORMAT) --dry-run --Werror $(CPP_FILES); fi; \
-	if [ -n "$(CPP_SOURCE_FILES)" ]; then $(CLANG_TIDY) -p build/$(LINT_PRESET) $(CLANG_TIDY_WARNINGS_AS_ERRORS) $(CPP_SOURCE_FILES); fi
+	"$(MAKE)" configure PRESET=$(LINT_PRESET); \
+	db=build/$(LINT_PRESET)/compile_commands.json; \
+	for f in $(CPP_SOURCE_FILES); do \
+		grep -qF "$(CURDIR)/$$f\"" $$db || { echo "ERROR: $$f is in no CMake target, clang-tidy cannot see it"; exit 1; }; \
+	done; \
+	cmake --build --preset $(LINT_PRESET) --parallel --target $(LINT_TARGETS) -- -k 0; \
+	for o in $$(grep -o '"output": "[^"]*"' $$db | cut -d'"' -f4); do \
+		[ -f "$$o" ] || { echo "ERROR: $$o was not built, add its target to LINT_TARGETS"; exit 1; }; \
+	done
 
-build: $(DEPS_STAMP)
+# Stamp keeps build/test/lint from re-running cmake; Ninja re-runs CMake by itself when a CMakeLists.txt changes.
+CONFIGURE_STAMP := build/$(PRESET)/.configure.stamp
+
+$(CONFIGURE_STAMP): $(DEPS_STAMP) CMakePresets.json
 	rm -f CMakeUserPresets.json
 	cmake --preset $(PRESET)
+	@touch $@
+
+configure: $(CONFIGURE_STAMP)
+
+build: $(CONFIGURE_STAMP)
 	cmake --build --preset $(PRESET) --config $(BUILD_TYPE) --parallel
 	cmake --install build/$(PRESET) --config $(BUILD_TYPE) --prefix dist/$(PRESET)
 
@@ -119,7 +139,22 @@ test: build
 	@"$(MAKE)" ctest-only
 
 ctest-only:
-	ctest --preset $(PRESET) -C $(BUILD_TYPE) --output-on-failure
+	ctest --preset $(PRESET) -C $(BUILD_TYPE) --output-on-failure --no-tests=error $(CTEST_JOBS) $(CTEST_ARGS)
+
+QUICK_TARGET = $(if $(filter app,$(DOMAIN)),smlq_sfw_app_tests,$(DOMAIN)_tests)
+
+# Inner loop: one domain's test binary. Never a substitute for `make gate`.
+quick: $(CONFIGURE_STAMP)
+	@test -n "$(DOMAIN)" || { echo "usage: make quick DOMAIN=<core|telemetry|net|channel_tg|storage|llm|brain|app> [CTEST_ARGS='-R <regex>']"; exit 2; }
+	cmake --build --preset $(PRESET) --config $(BUILD_TYPE) --parallel --target $(QUICK_TARGET)
+	ctest --preset $(PRESET) -C $(BUILD_TYPE) --output-on-failure --no-tests=error $(CTEST_JOBS) -L '^$(DOMAIN)$$' $(CTEST_ARGS)
+
+# Commit gate: everything AGENTS.md requires, fail-fast.
+gate:
+	"$(MAKE)" format
+	"$(MAKE)" test
+	"$(MAKE)" lint
+	@echo "GATE PASSED ($(PRESET))"
 
 asan:
 	"$(MAKE)" test PRESET=$(ASAN_PRESET)
@@ -137,7 +172,7 @@ coverage:
 	@command -v $(GCOV) >/dev/null 2>&1 || { echo "ERROR: $(GCOV) not found"; exit 1; }
 	"$(MAKE)" build PRESET=$(COVERAGE_PRESET)
 	find build/$(COVERAGE_PRESET) -name '*.gcda' -delete
-	"$(MAKE)" ctest-only PRESET=$(COVERAGE_PRESET)
+	"$(MAKE)" ctest-only PRESET=$(COVERAGE_PRESET) CTEST_JOBS=
 	cmake -E rm -rf $(COVERAGE_HTML) $(COVERAGE_XML)
 	cmake -E make_directory $(COVERAGE_HTML)
 	gcovr -r . build/$(COVERAGE_PRESET) --gcov-executable $(GCOV) $(GCOVR_FILTER_ARGS) $(GCOVR_EXCLUDE_ARGS) $(GCOVR_OPTS) --xml $(COVERAGE_XML) --html-details $(COVERAGE_HTML)/index.html

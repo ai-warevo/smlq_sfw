@@ -39,6 +39,7 @@ function(aw_smlq_sfw__add_domain DOMAIN_NAME)
                 ${ARG_PRIVATE_DEPS}
                 Catch2::Catch2WithMain
         )
-        catch_discover_tests(${DOMAIN_NAME}_tests)
+        # One RESOURCE_LOCK per binary: its cases share fixed temp directories, so they never overlap, but binaries run side by side.
+        catch_discover_tests(${DOMAIN_NAME}_tests PROPERTIES RESOURCE_LOCK ${DOMAIN_NAME}_tests LABELS ${DOMAIN_NAME})
     endif()
 endfunction()

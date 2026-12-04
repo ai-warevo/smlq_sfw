@@ -170,20 +170,14 @@ Parsed into `core::Config` struct, validated at startup.
 
 ## Build and Test
 
-```bash
-# Full pipeline (format, build debug+release, test, lint)
-make
-
-# Individual steps
-make format                        # clang-format
-make build PRESET=clang-22-libcxx-debug
-make test PRESET=clang-22-libcxx-debug
-make lint                          # clang-tidy
-
-# Docker workflow
-make docker-build                  # Build container
-make docker-make TARGET=test       # Run tests in container
+```sh
+make quick DOMAIN=brain PRESET=clang-22-libcxx-debug   # inner loop: build and run one domain's tests
+make gate  PRESET=clang-22-libcxx-debug                # commit gate: format, build, all tests, lint
+make format | build | test | lint                      # the gate's steps, one by one
+make asan && make tsan                                 # sanitizer trees (gcc-15)
 ```
+
+Test cases of one binary share fixed temp directories, so each test executable gets its own `RESOURCE_LOCK` and runs serially while different binaries run side by side (`ctest --parallel`). `make lint` builds its own tree, `build/clang-22-libcxx-lint`, with clang-tidy on every translation unit.
 
 Every domain registers through `aw_smlq_sfw__add_domain` ([cmake/aw_smlq_sfw__add_domain.cmake](../cmake/aw_smlq_sfw__add_domain.cmake)):
 `DEPS` are public (their headers reach every consumer), `PRIVATE_DEPS` are implementation-only — `Td::TdStatic` is

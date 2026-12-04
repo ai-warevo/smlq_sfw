@@ -39,7 +39,7 @@ if(BUILD_TESTING)
             ${PROJECT_NAME}_app
             Catch2::Catch2WithMain
     )
-    catch_discover_tests(${PROJECT_NAME}_app_tests)
+    catch_discover_tests(${PROJECT_NAME}_app_tests PROPERTIES RESOURCE_LOCK ${PROJECT_NAME}_app_tests LABELS app)
 
     # TDLib headers are private to channel_tg (PRIVATE_DEPS). This probe sees only the app and brain interfaces: it
     # compiles as long as td_api.h is out of their reach and stops with #error the moment a dependency leaks it, so

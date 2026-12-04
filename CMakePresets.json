@@ -55,6 +55,14 @@
             "inherits": "base-release"
         },
         {
+            "name": "clang-22-libcxx-lint",
+            "displayName": "Clang 22 (libc++) Debug, clang-tidy on every TU",
+            "inherits": "clang-22-libcxx-debug",
+            "cacheVariables": {
+                "CMAKE_CXX_CLANG_TIDY": "clang-tidy-22;--warnings-as-errors=*"
+            }
+        },
+        {
             "name": "gcc-15-debug",
             "displayName": "GCC 15 Debug",
             "inherits": "base-debug"
@@ -142,6 +150,10 @@
         {
             "name": "clang-22-libstdcxx-release",
             "configurePreset": "clang-22-libstdcxx-release"
+        },
+        {
+            "name": "clang-22-libcxx-lint",
+            "configurePreset": "clang-22-libcxx-lint"
         },
         {
             "name": "gcc-15-debug",

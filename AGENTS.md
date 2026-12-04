@@ -26,11 +26,34 @@ reference/      TDLib integration reference — not a build target
 ## Commands
 
 ```sh
-make format                           # clang-format all sources
-make build PRESET=clang-22-libcxx-debug
-make test  PRESET=clang-22-libcxx-debug
-make lint                             # clang-format check + clang-tidy
+make quick DOMAIN=brain PRESET=clang-22-libcxx-debug   # inner loop: build and run one domain's tests
+make gate  PRESET=clang-22-libcxx-debug                # commit gate: format, build, all tests, lint
+make format | build | test | lint                      # the gate's steps, one by one
+make asan && make tsan                                 # sanitizer trees (gcc-15)
 ```
+
+## Task loop
+
+Backlog tasks are `todo/NNN-*.md`. One task = one commit; never batch tasks and never commit half a task.
+
+1. Start from a clean tree (`git status --short` prints nothing). The task's Acceptance Criteria are the definition of done.
+2. Iterate with `make quick DOMAIN=<domain> PRESET=clang-22-libcxx-debug`; add `CTEST_ARGS='-R "<regex>"'` for one case.
+3. Before committing, run `make gate PRESET=clang-22-libcxx-debug`. The gate always covers the whole repository: Ninja rebuilds, relinks and re-lints exactly what the diff reaches. Never narrow it by hand, never replace it with `make quick`, never skip it for a docs-only change (an unchanged tree passes in about 20 s).
+4. Run the extra checks the diff calls for, in addition to the gate:
+
+   | The diff… | Also run |
+   |---|---|
+   | touches threads, mutexes, coroutines, shutdown or lifetime order, or the task names a sanitizer | `make asan && make tsan` |
+   | touches `CMakeLists.txt`, `cmake/`, `CMakePresets.json`, `conan/`, `Makefile` or compiler-specific code | `make test PRESET=gcc-15-debug` |
+   | the task names coverage | `make coverage` |
+
+5. Fix a failure at its cause. Do not silence it (new `NOLINT`, relaxed `.clang-tidy`, deleted or loosened test, raised timeout) unless the task itself asks for that. If a criterion cannot be met, stop and report.
+6. Commit once: the change, its tests, the doc updates and the deletion of the task file, with a Conventional Commit message.
+7. Before any push: `make test PRESET=gcc-15-debug && make asan && make tsan`.
+
+`make tsan` failing with `failed to set personality` or `unable to disable ASLR` means the container blocks TSan: stop and report, it is not a pass.
+
+A gate that runs longer than five minutes is a defect, not something to wait out: check for the `ld.lld not found` CMake warning and for `.ddi` steps in the build output.
 
 ## Conventions
 
@@ -178,6 +201,6 @@ Available to any domain: `ctre::ctre` (compile-time regex, `#include <ctre.hpp>`
 
 ## Testing
 
-- **Always test locally** before claiming it works: run `make format && make build && make test && make lint` on every change. CI is a gate, not a debugger.
+- **Always test locally** before claiming it works: `make gate PRESET=clang-22-libcxx-debug` must end with `GATE PASSED`. CI is a gate, not a debugger.
 - **No test hooks in production classes:** `TgChannel` is file-local and has no test interface. Tests build it with `make_channel` ([src/tg_channel_factory.hpp](lib/channel_tg/src/tg_channel_factory.hpp)), where every environment dependency (QR renderer, console input, TDLib client, steady clock) is a constructor injection, and drive the real `start()`, receive loop and `stop()` through `testing::FakeTdClient` in `tests/testing.hpp`: queue an update, then `FakeTdClient::wait_idle()` and `bus->drain()` before asserting on sent requests, bus events or the recording telemetry. Test support lives under a domain's `tests/`, never under `include/`. Never add a setter, flag or second interface to a production class to make a test easier — add an injection or assert through a surface that already exists.
 - **Keep this file up-to-date:** When introducing new rules, patterns, or libraries, update AGENTS.md in the same commit.

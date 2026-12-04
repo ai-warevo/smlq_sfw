@@ -142,6 +142,10 @@ make run PRESET=gcc-15-debug
 
 `make build`/`make test` do not re-package dependencies. `make deps` writes `build/<preset>/.deps.stamp` and re-runs automatically when `conan/conanfile.py`, `conan/conan.lock` or the preset's Conan profile change. Re-run `make deps` manually (after `make update-deps`, or by deleting the stamp) when `../tpl` or `../tobus` change, or after `make clean`.
 
+Configuration runs once per preset and is cached in `build/<preset>/.configure.stamp`; Ninja re-runs CMake by itself when a `CMakeLists.txt` changes. `make lint` builds its own tree, `build/clang-22-libcxx-lint`, where clang-tidy runs as part of each compile, so only the sources a change reaches are re-linted.
+
+For day-to-day work use `make quick DOMAIN=<domain> PRESET=clang-22-libcxx-debug` to build and run one domain's tests, and `make gate PRESET=clang-22-libcxx-debug` (format, build, all tests, lint) before every commit.
+
 ## License
 
 MIT

@@ -10,6 +10,26 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+# No first-party C++ modules: without this CMake runs a dependency scan on every TU and doubles compile time.
+set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
+
+# GNU ld needs minutes per TDLib-linked binary, lld under a second. Debug only: release artifacts keep their linker.
+# GCC finds ld.lld only through -B.
+find_program(SMLQ_SFW_LLD ld.lld HINTS /usr/lib/llvm-22/bin)
+if(SMLQ_SFW_LLD AND NOT MSVC)
+    cmake_path(GET SMLQ_SFW_LLD PARENT_PATH SMLQ_SFW_LLD_DIR)
+    add_link_options("$<$<CONFIG:Debug>:-fuse-ld=lld>" "$<$<CONFIG:Debug>:-B${SMLQ_SFW_LLD_DIR}>")
+elseif(NOT MSVC)
+    message(WARNING "ld.lld not found: Debug links fall back to the default linker (minutes per TDLib binary)")
+endif()
+
+# Ninja does not know clang-tidy reads .clang-tidy. Putting its hash on the command line re-lints every TU when it changes.
+if(CMAKE_CXX_CLANG_TIDY)
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/.clang-tidy")
+    file(SHA256 "${CMAKE_CURRENT_SOURCE_DIR}/.clang-tidy" SMLQ_SFW_TIDY_HASH)
+    add_compile_definitions(SMLQ_SFW_CLANG_TIDY_CONFIG=${SMLQ_SFW_TIDY_HASH})
+endif()
+
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
 include(CTest)
