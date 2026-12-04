@@ -3,8 +3,8 @@
 namespace aw::smlq_sfw::platform {
 int run_command(std::initializer_list<std::string_view> argv) noexcept {
     (void)argv;
-    /* ponytail: Windows is not built by CI (todo 055), so there is no unverified CreateProcess call here; add
-       one once that platform is a tested target. Callers print their own fallback on a negative return. */
+    /* ponytail: never exercised on a real Windows desktop, so there is no unverified CreateProcess call
+       here; add one when a test can drive it. Callers print their own fallback on a negative return. */
     return -1;
 }
 

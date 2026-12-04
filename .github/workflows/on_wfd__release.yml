@@ -53,7 +53,9 @@ jobs:
     with:
       docker_image_prefix: ghcr.io/ai-warevo/smlq_sfw/ci-cpp23
       upload_artifacts: true
-      enable_windows: false
+      # windows-latest has no GNU Make; windows_setup_cmd runs on every build (never cache-gated).
+      enable_windows: true
+      windows_setup_cmd: choco install make -y
       artifacts_base_path: dist
       new_version_number: ${{ needs.resolve_version.outputs.version || needs.resolve_from_catalog.outputs.version }}
       lint_cmd: make lint

@@ -4,7 +4,6 @@
 #include <catch2/catch_test_macros.hpp>
 #include <algorithm>
 #include <string>
-#include <vector>
 
 /* Tests that do NOT require a real TDLib session or real updates. */
 
@@ -16,12 +15,6 @@ bool is_valid_trace_id(const std::string& id) {
     return std::ranges::all_of(id, [](char c) { return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'); });
 }
 
-/* Replicate allowlist filter logic */
-bool chat_in_allowlist(aw::smlq_sfw::core::ChatId chat_id, const std::vector<aw::smlq_sfw::core::ChatId>& allowed) {
-    if (allowed.empty()) return true; // empty = accept all
-    return std::ranges::contains(allowed, chat_id);
-}
-
 } // namespace
 
 TEST_CASE("channel_tg: trace_id format contract", "[channel_tg][trace]") {
@@ -31,24 +24,6 @@ TEST_CASE("channel_tg: trace_id format contract", "[channel_tg][trace]") {
     REQUIRE_FALSE(is_valid_trace_id("0123456789abcde"));   // too short
     REQUIRE_FALSE(is_valid_trace_id("0123456789abcdef0")); // too long
     REQUIRE_FALSE(is_valid_trace_id("0123456789abcdeg"));  // invalid char
-}
-
-TEST_CASE("channel_tg: allowlist filter — empty allows all", "[channel_tg][filter]") {
-    std::vector<aw::smlq_sfw::core::ChatId> empty;
-    REQUIRE(chat_in_allowlist(123456, empty));
-    REQUIRE(chat_in_allowlist(-999, empty));
-}
-
-TEST_CASE("channel_tg: allowlist filter — non-empty rejects unlisted", "[channel_tg][filter]") {
-    std::vector<aw::smlq_sfw::core::ChatId> allowed{111, 222, 333};
-    REQUIRE(chat_in_allowlist(111, allowed));
-    REQUIRE_FALSE(chat_in_allowlist(444, allowed));
-}
-
-TEST_CASE("channel_tg: private chat detection — positive ids only", "[channel_tg][filter]") {
-    /* TDLib convention: private chat ids are positive; groups/channels are negative */
-    REQUIRE(100LL > 0);   // private
-    REQUIRE(-100LL <= 0); // group/channel — rejected
 }
 
 TEST_CASE("channel_tg: MessageReceivedEvent trace propagation", "[channel_tg][events]") {

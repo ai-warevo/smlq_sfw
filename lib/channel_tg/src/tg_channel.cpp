@@ -24,14 +24,17 @@
 #include <cstdint>
 #include <filesystem>
 #include <fmt/core.h>
+
 #include <iostream>
 #include <memory>
 #include <mutex>
 #include <optional>
 #include <random>
 #include <set>
+#include <stdexcept>
 #include <string>
 #include <string_view>
+#include <system_error>
 #include <thread>
 #include <unordered_map>
 #include <unordered_set>
@@ -361,8 +364,19 @@ private:
 
         tel::Info("channel_tg: starting, db={}", config_.tdlib_db_path);
 
-        /* Create tdlib_db directory if missing to prevent TDLib error 400 */
-        std::filesystem::create_directories(config_.tdlib_db_path);
+        /* TDLib refuses to start without the directory. create_directories reports failure through the error
+         * code without throwing on this overload (a path below a regular file, a read-only parent): check it,
+         * or the start would continue and fail later inside TDLib with a message that names neither the path
+         * nor the cause. Anything here may throw; app maps it to exit 3. */
+        std::error_code dir_ec;
+        std::filesystem::create_directories(config_.tdlib_db_path, dir_ec);
+        if (dir_ec) {
+            constexpr core::ErrorCode kCode = core::ErrorCode::storage_unavailable;
+            tel::Critical("channel_tg: cannot create tdlib db directory '{}' [{}]: {}", config_.tdlib_db_path,
+                          core::Error{kCode, ""}.code_name(), dir_ec.message());
+            throw std::runtime_error(
+                fmt::format("tdlib db directory '{}' cannot be created: {}", config_.tdlib_db_path, dir_ec.message()));
+        }
         tel::Debug("channel_tg: ensured directory exists: {}", config_.tdlib_db_path);
 
         if (!client_) client_ = td_client_factory_();

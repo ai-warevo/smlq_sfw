@@ -53,7 +53,7 @@ smlq_sfw/
 │   │   └── terminal_echo.hpp     # ScopedEchoOff
 │   ├── src/
 │   │   ├── posix/<name>.cpp      # the half this host compiles
-│   │   └── win32/<name>.cpp      # the other half; a fail-closed stub where CI cannot verify it (todo 055)
+│   │   └── win32/<name>.cpp      # the other half; a fail-closed stub where it has never run on the real OS
 │   └── tests/
 │       ├── platform_test.cpp     # On every host
 │       └── posix_test.cpp        # Only where the POSIX half is compiled
@@ -287,8 +287,19 @@ OS primitives are the one thing a domain never implements inline. Each lives in 
 otherwise) and fails the configure when the twin it picked is missing. No `.cpp` outside `src/posix/` and
 `src/win32/` contains a platform `#if`; `app.cpp` installs signal handlers through `ScopedSignalHandlers` and
 `tg_channel.cpp` starts `qrencode` through `run_command` like any other call. The Win32 halves are fail-closed
-stubs wherever CI cannot verify them ([todo/055](../todo/055-posix-only-tests.md)), and the Makefile's lint step
-skips the half the host does not compile, since clang-tidy cannot see a source that is in no target.
+stubs wherever they cannot do what the POSIX half does (no `SA_RESETHAND`, no echo suppression), and the
+Makefile's lint step skips the half the host does not compile, since clang-tidy cannot see a source that is in
+no target — but it syntax-checks the other OS's twins that use only standard headers, which is how two
+compile errors in the Win32 halves were caught.
+
+**Windows is a supported, CI-verified target**:
+every workflow builds `msvc-debug` and `msvc-release` on `windows-latest` and runs the same `make test &&
+make smoke`. The runner image ships no GNU Make, so the build job passes `windows_setup_cmd: choco install
+make -y` to the reusable workflow, which runs it on every build (never cache-gated). Tests stay portable
+without `#ifdef` blocks of their own: OS-only scaffolding lives in a test header (`app/tests/test_env.hpp`
+spells `_putenv_s` / `_dup` against `setenv` / `dup`), and a test that can only exist on one OS is added to
+its target under `if(NOT WIN32)` (`platform/tests/posix_test.cpp`, `telemetry/tests/metrics_http_test.cpp`)
+rather than given an unverifiable twin.
 
 ---
 

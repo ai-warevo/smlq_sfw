@@ -44,7 +44,7 @@ CPP_SOURCE_FILES = $(shell find $(CPP_DIRS) -type f \( -name '*.cpp' -o -name '*
 # The other OS's halves of lib/platform are in no CMake target on this host, so clang-tidy cannot see them.
 # lint still syntax-checks the ones that include only standard headers: that catches the incomplete-type pimpl
 # destructor and plain typos in the twins CI never builds (two shipped that way). A twin including its own OS's
-# headers (windows.h, termios.h, …) cannot be checked here and is skipped; todo 055 owns the real Windows build.
+# headers (windows.h, termios.h, …) cannot be checked here and is skipped; the Windows CI job compiles those.
 OTHER_OS_SRC     := $(if $(filter Windows_NT,$(OS)),posix,win32)
 OTHER_OS_TWIN_SOURCES := $(wildcard lib/platform/src/$(OTHER_OS_SRC)/*.cpp)
 OS_HEADER_PATTERN := '<(windows|winsock2|ws2tcpip|conio|termios|unistd|signal|sys/)[^>]*>'
@@ -209,7 +209,7 @@ run: build
 # with no config.json, no credentials and no logger. The recipe shell is dash, which has no reliable pipefail,
 # and `binary | grep` would report grep's status — so the binary's own exit status is captured first; a binary
 # that prints the right line and then crashes, or that the loader cannot start, fails here with its message.
-# ponytail: POSIX-only recipe (grep -F, -q); CI builds no Windows (todo 055).
+# ponytail: POSIX-only recipe (grep -F, -q); on Windows it runs under the CI job's Git Bash, which has grep.
 smoke: build
 	@out=$$($(SMLQ_BIN) --version) && printf '%s\n' "$$out" | grep -Fx "smlq_sfw $(VERSION)"
 	@out=$$($(SMLQ_BIN) --help) && printf '%s\n' "$$out" | grep -q -- "--config"

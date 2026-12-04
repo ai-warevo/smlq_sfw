@@ -1,6 +1,6 @@
-/* The one telemetry test that talks to the HTTP server over a real socket. POSIX-only, like the rest of the
-   suite's socket users; CMake compiles it only where the POSIX half of lib/platform is built, so a Windows
-   build carries no Winsock copy of this client it could never verify (todo 055). */
+/* The one telemetry test that talks to the HTTP server over a real socket. POSIX-only: CMake compiles it only
+   where the POSIX half of lib/platform is built, so a Windows build carries no Winsock copy of this client
+   that no test run has ever exercised. The three portable cases in metrics_test.cpp run on both hosts. */
 #include "telemetry/metrics.hpp"
 
 #include <catch2/catch_test_macros.hpp>
