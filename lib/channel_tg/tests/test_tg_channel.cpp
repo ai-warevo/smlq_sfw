@@ -1185,11 +1185,25 @@ TEST_CASE("channel_tg: a failed start() leaves a channel that stop() closes with
 
 /* A blocked network: TDLib reuses the authorised session from disk and reports `connecting` forever. The channel
    must turn that into a terminal, actionable failure — the operator action in the message — instead of a bot that
-   looks alive and never answers. The deadline reads the injected clock, so the test advances it rather than sleeping. */
-TEST_CASE("channel_tg: a socket that never reaches ready fails terminally with the operator action",
+   looks alive and never answers, but only after giving a blip a chance to pass. The deadline reads the injected
+   clock, so the tests advance it rather than sleeping. */
+namespace {
+
+/* One connect window passes with the socket still `connecting`: advance past the window and let the loop notice. */
+void spend_a_window(Fixture& f, std::chrono::seconds window) {
+    f.clock->advance(window);
+    f.td->push_update(
+        td_api::make_object<td_api::updateConnectionState>(td_api::make_object<td_api::connectionStateConnecting>()));
+    f.settle();
+}
+
+} // namespace
+
+TEST_CASE("channel_tg: a socket that never reaches ready spends every window, then fails terminally",
           "[channel_tg][terminal][connection]") {
     TelegramConfig config = husband_config();
     config.connect_timeout_sec = 5;
+    config.connect_attempts = 3;
     Fixture f{config};
     f.auth(td_api::make_object<td_api::authorizationStateReady>());
     f.td->push_update(
@@ -1199,23 +1213,28 @@ TEST_CASE("channel_tg: a socket that never reaches ready fails terminally with t
     /* Not connected: the gauge that the container health check reads is 0 even though authorized is 1. */
     REQUIRE(f.telemetry->connection().back() == ConnectionState::connecting);
 
-    /* One tick short of the deadline: nothing fires. */
+    /* One tick short of the first window: nothing fires. */
     f.clock->advance(std::chrono::seconds(4));
     f.td->push_update(
         td_api::make_object<td_api::updateConnectionState>(td_api::make_object<td_api::connectionStateConnecting>()));
     f.settle();
     REQUIRE(f.reported_errors().empty());
 
-    /* Past it: terminal, exactly once, naming the network and the remedy. */
-    f.clock->advance(std::chrono::seconds(2));
-    f.td->push_update(
-        td_api::make_object<td_api::updateConnectionState>(td_api::make_object<td_api::connectionStateConnecting>()));
+    /* Windows 1 and 2 expire: a blip gets more chances, nothing is terminal yet. */
+    spend_a_window(f, std::chrono::seconds(2));
+    REQUIRE(f.reported_errors().empty());
+    spend_a_window(f, std::chrono::seconds(5));
+    REQUIRE(f.reported_errors().empty());
+
+    /* The third expiry is the last window: terminal, exactly once, naming the network, the remedy and the count. */
+    spend_a_window(f, std::chrono::seconds(5));
     REQUIRE(f.wait_for_errors(1));
     f.settle();
     REQUIRE(f.reported_errors().size() == 1);
     REQUIRE(f.reported_errors().at(0).code == ErrorCode::channel_connection_fail);
     REQUIRE(f.reported_errors().at(0).message.contains("unreachable"));
     REQUIRE(f.reported_errors().at(0).message.contains("VPN"));
+    REQUIRE(f.reported_errors().at(0).message.contains("3 attempts"));
     f.channel->stop().wait();
 }
 
@@ -1239,10 +1258,11 @@ TEST_CASE("channel_tg: reaching ready reports connected and cancels the connect 
     f.channel->stop().wait();
 }
 
-TEST_CASE("channel_tg: a socket that drops after ready gets a fresh deadline and fails if it stays down",
+TEST_CASE("channel_tg: a socket that drops after ready gets the full budget again",
           "[channel_tg][terminal][connection]") {
     TelegramConfig config = husband_config();
     config.connect_timeout_sec = 5;
+    config.connect_attempts = 2;
     Fixture f{config};
     f.auth(td_api::make_object<td_api::authorizationStateReady>());
     f.td->push_update(
@@ -1250,7 +1270,16 @@ TEST_CASE("channel_tg: a socket that drops after ready gets a fresh deadline and
     f.settle();
     REQUIRE(f.reported_errors().empty());
 
-    /* The drop re-arms from now, not from start-up: 4 s later it is still within the window. */
+    /* Spend one window while `connecting`, then recover: the count resets on ready. */
+    spend_a_window(f, std::chrono::seconds(6));
+    REQUIRE(f.reported_errors().empty());
+    f.clock->advance(std::chrono::seconds(30));
+    f.td->push_update(
+        td_api::make_object<td_api::updateConnectionState>(td_api::make_object<td_api::connectionStateReady>()));
+    f.settle();
+    REQUIRE(f.reported_errors().empty());
+
+    /* The drop re-arms from now, not from start-up, with a fresh budget: 4 s in, nothing. */
     f.clock->advance(std::chrono::seconds(30));
     f.td->push_update(td_api::make_object<td_api::updateConnectionState>(
         td_api::make_object<td_api::connectionStateWaitingForNetwork>()));
@@ -1258,9 +1287,10 @@ TEST_CASE("channel_tg: a socket that drops after ready gets a fresh deadline and
     REQUIRE(f.reported_errors().empty());
     REQUIRE(f.telemetry->connection().back() == ConnectionState::waiting);
 
-    f.clock->advance(std::chrono::seconds(6));
-    f.td->push_update(td_api::make_object<td_api::updateConnectionState>(
-        td_api::make_object<td_api::connectionStateWaitingForNetwork>()));
+    /* Two full windows after the drop — the budget was reset, so the first one is survived. */
+    spend_a_window(f, std::chrono::seconds(6));
+    REQUIRE(f.reported_errors().empty());
+    spend_a_window(f, std::chrono::seconds(5));
     REQUIRE(f.wait_for_errors(1));
     f.settle();
     REQUIRE(f.reported_errors().at(0).code == ErrorCode::channel_connection_fail);

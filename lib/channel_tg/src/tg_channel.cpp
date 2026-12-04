@@ -388,6 +388,7 @@ private:
         /* Armed before the first update: a TDLib that never reports a connection state is as unreachable as one
            that reports `connecting` forever. */
         connect_deadline_at_ = now() + std::chrono::seconds(config_.connect_timeout_sec);
+        connect_windows_spent_ = 0;
         telemetry_->set_connection_state(core::ConnectionState::connecting);
 
         tel::Info("channel_tg: starting, db={}", config_.tdlib_db_path);
@@ -425,15 +426,26 @@ private:
                 /* Checked on the receive thread, against the injected clock: a blocked network is terminal, with
                    the operator action in the message, instead of a bot that looks alive and never answers. */
                 if (connect_deadline_at_ != SteadyClock::time_point{} && now() >= connect_deadline_at_) {
-                    connect_deadline_at_ = {};
-                    tel::Critical("channel_tg: Telegram unreachable — not connected {}s after the last state change "
-                                  "(authorized from disk; the socket never reached ready)",
-                                  config_.connect_timeout_sec);
-                    report_terminal(core::ErrorCode::channel_connection_fail,
-                                    fmt::format("Telegram unreachable from this network: not connected {}s after the "
-                                                "last state change. The session is authorized, so the network is the "
-                                                "suspect (blocked? DNS?). Use a VPN or a proxy and restart",
-                                                config_.connect_timeout_sec));
+                    /* One window expired. TDLib reconnects on its own, so a retry is simply another window; a blip
+                       costs one, a blocked network spends the whole budget. The last window is terminal. */
+                    ++connect_windows_spent_;
+                    if (connect_windows_spent_ >= config_.connect_attempts) {
+                        connect_deadline_at_ = {};
+                        tel::Critical("channel_tg: Telegram unreachable — not connected {}s after the last state "
+                                      "change, {} windows spent (authorized from disk; the socket never reached ready)",
+                                      config_.connect_timeout_sec, config_.connect_attempts);
+                        report_terminal(core::ErrorCode::channel_connection_fail,
+                                        fmt::format("Telegram unreachable from this network: not connected {}s after "
+                                                    "the last state change, {} attempts. The session is authorized, so "
+                                                    "the network is the suspect (blocked? DNS?). Use a VPN or a proxy "
+                                                    "and restart",
+                                                    config_.connect_timeout_sec, config_.connect_attempts));
+                    } else {
+                        tel::Warn("channel_tg: not connected after {}s, attempt {}/{} — giving the socket another "
+                                  "window",
+                                  config_.connect_timeout_sec, connect_windows_spent_, config_.connect_attempts);
+                        arm_connect_deadline();
+                    }
                 }
 
                 /* receive() blocks up to 0.1s — keeps the loop responsive without spin */
@@ -917,6 +929,8 @@ private:
             case td_api::connectionStateUpdating::ID:
                 telemetry_->set_connection_state(core::ConnectionState::ready);
                 connect_deadline_at_ = {};
+                /* Established: the link works, so a later drop starts with the full budget again. */
+                connect_windows_spent_ = 0;
                 break;
             case td_api::connectionStateWaitingForNetwork::ID:
                 telemetry_->set_connection_state(core::ConnectionState::waiting);
@@ -926,7 +940,7 @@ private:
                 break;
             }
             if (connect_deadline_at_ == SteadyClock::time_point{} && !connection_is_established(cs.state_->get_id())) {
-                connect_deadline_at_ = now() + std::chrono::seconds(config_.connect_timeout_sec);
+                arm_connect_deadline();
             }
             break;
         }
@@ -1091,6 +1105,9 @@ private:
         telemetry_->set_authorized(value);
     }
 
+    /* Opens a fresh connect window of connect_timeout_sec. Receive thread only. */
+    void arm_connect_deadline() { connect_deadline_at_ = now() + std::chrono::seconds(config_.connect_timeout_sec); }
+
     std::shared_ptr<aw::tobus::IEventBus> bus_;
     std::shared_ptr<core::ITelemetry> telemetry_;
     /* Created by start(); cancelled first thing in stop(). */
@@ -1137,6 +1154,8 @@ private:
     /* Deadline for reaching connectionStateReady, armed in open() and re-armed on every non-ready state; empty
        once ready, after it fired, or when disarmed. Receive thread only. */
     std::chrono::steady_clock::time_point connect_deadline_at_;
+    /* Windows of connect_timeout_sec spent without reaching an established state; reset on ready. */
+    int connect_windows_spent_ = 0;
 
     /* Rate limiting: guarded by limit_mutex_ (inbound on receive thread, outbound on coroutine threads). */
     std::mutex limit_mutex_;

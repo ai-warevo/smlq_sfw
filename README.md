@@ -82,7 +82,8 @@ All settings live in `config.json` (copy `config.json.example`). Environment var
 | `telegram.husband_user_id` | Owner user ID (full access, including NSFW via ComfyUI); required, must be > 0 |
 | `telegram.tdlib_db_path` | TDLib session directory |
 | `telegram.auth_max_attempts` | How many times a rejected login code or 2FA password may be entered before the channel fails (default `3`) |
-| `telegram.connect_timeout_sec` | Seconds the transport may stay short of `ready` before the channel fails with exit 2 (default `60`). A session authorised from disk but blocked on the network is caught here |
+| `telegram.connect_timeout_sec` | Length of one connect window: seconds the transport may stay short of `ready` before that window expires (default `60`). TDLib reconnects on its own, so an expired window simply opens another; a short blip costs one window, nothing more |
+| `telegram.connect_attempts` | How many connect windows are tolerated before the failure is terminal (default `5`, i.e. 5 minutes in total). Each expired window is a `Warn`; the last is `Critical` with exit 2. Reaching `ready` resets the count, so a link that drops after working gets the full budget again |
 | `telegram.contact_rate`, `husband_rate`, `outbound_rate` | Token buckets `{burst, refill_per_sec}`: per-contact, husband, and global outbound |
 | `llm`, `tts`, `image` | Endpoints and `timeout_ms` for llama.cpp, TTS and ComfyUI |
 | `storage.path` | SQLite path |
@@ -133,7 +134,7 @@ The values are baked in by CMake at configure time from `VERSION` and the preset
 |---|---|
 | `0` | Requested shutdown (SIGINT/SIGTERM), or `--version` / `--help` |
 | `1` | Configuration error, or `metrics_bind` cannot be bound |
-| `2` | The Telegram channel terminated on its own (logged out, TDLib closed, credential input unavailable), or Telegram stayed unreachable for `telegram.connect_timeout_sec` — the log names the network as the suspect and the remedy |
+| `2` | The Telegram channel terminated on its own (logged out, TDLib closed, credential input unavailable), or Telegram stayed unreachable for `connect_attempts × connect_timeout_sec` (default 5 min) — the log names the network as the suspect and the remedy |
 | `3` | Start-up failure (e.g. unwritable `telegram.tdlib_db_path`) or an unexpected exception; logged at `Critical` |
 
 A non-zero exit lets `restart:` policies and supervisors take over.
