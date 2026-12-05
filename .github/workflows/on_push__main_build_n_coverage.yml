@@ -17,6 +17,7 @@ on:
       - 'CMakeLists.txt'
       - 'CMakePresets.json'
       - 'Makefile'
+      - 'scripts/**'
 
 permissions:
   contents: write

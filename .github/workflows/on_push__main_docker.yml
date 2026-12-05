@@ -8,6 +8,8 @@ on:
     paths:
       - 'docker/**'
       - 'conan/**'
+      - 'Makefile'
+      - 'scripts/**'
       - '.dockerignore'
       - 'compose*.yml'
       - 'config.json.example'

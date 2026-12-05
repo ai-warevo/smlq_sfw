@@ -1,9 +1,15 @@
 VERSION := $(shell cat VERSION)
 PRESET  ?= msvc-debug
 
+# ── Helpers ──
+# The multi-step recipes (deps, lint, lock, coverage, smoke) are Python 3 standard-library scripts under scripts/.
+# This is the interpreter that runs them: python3 on Linux, python on Windows, where python3 does not exist.
+PYTHON ?= $(if $(filter Windows_NT,$(OS)),python,python3)
+
 # ── Toolchains & Conan ──
 CONAN_PROFILE := $(subst .,-,$(basename $(subst -,.,$(PRESET))))
 CONAN_PROFILE_PATH := conan/profiles/$(CONAN_PROFILE)
+CONAN_ARGS    = --profile=$(CONAN_PROFILE_PATH) --build-type=$(BUILD_TYPE)
 BUILD_TYPE    := $(if $(filter %-release,$(PRESET)),Release,Debug)
 CONAN_DEPS_BUILD ?= missing # or never
 CONAN_FILE       ?= conan/conanfile.py
@@ -39,26 +45,16 @@ GCOVR_EXCLUDES  ?= lib/.*/tests/ app/tests/ app/main.cpp
 GCOVR_OPTS      ?= --gcov-ignore-errors=no_working_dir_found --gcov-ignore-parse-errors=negative_hits.warn_once_per_file \
                    --exclude-unreachable-branches --exclude-throw-branches --print-summary
 
-GCOVR_FILTER_ARGS  := $(foreach f,$(GCOVR_FILTERS),--filter '$(CURDIR)/$(f)')
-GCOVR_EXCLUDE_ARGS := $(foreach e,$(GCOVR_EXCLUDES),--exclude '$(CURDIR)/$(e)')
-
 # ── File discovery (deferred evaluation) ──
 CPP_DIRS         := app lib
 CPP_EXTS         := cpp cxx c hpp hxx h
 CPP_FIND_ARGS    := $(patsubst %,-o -name '*.%',$(CPP_EXTS))
 CPP_FILES        = $(shell find $(CPP_DIRS) -type f \( -false $(CPP_FIND_ARGS) \) 2>/dev/null)
 CPP_SOURCE_FILES = $(shell find $(CPP_DIRS) -type f \( -name '*.cpp' -o -name '*.cxx' -o -name '*.c' \) 2>/dev/null)
-# The other OS's halves of lib/shared/platform are in no CMake target on this host, so clang-tidy cannot see them.
-# lint still syntax-checks the ones that include only standard headers: that catches the incomplete-type pimpl
-# destructor and plain typos in the twins CI never builds (two shipped that way). A twin including its own OS's
-# headers (windows.h, termios.h, …) cannot be checked here and is skipped; the Windows CI job compiles those.
-# So is a twin that calls the MSVC CRT's secure API (getenv_s, _putenv_s, _wsopen_s, …): those names exist only
-# in the UCRT, so a check against glibc headers would fail on the declaration, not on the code.
+# The other OS's halves of lib/shared/platform are in no CMake target on this host, so clang-tidy cannot see
+# them; scripts/lint.py syntax-checks the ones that need no OS headers (which ones it skips is decided there).
 OTHER_OS_SRC     := $(if $(filter Windows_NT,$(OS)),posix,win32)
 OTHER_OS_TWIN_SOURCES := $(wildcard lib/shared/platform/src/$(OTHER_OS_SRC)/*.cpp)
-# The MSVC CRT's own headers (<io.h>, <share.h>) exist only on Windows, like <windows.h>.
-OS_HEADER_PATTERN := '<(windows|winsock2|ws2tcpip|conio|termios|unistd|signal|sys/)[^>]*>|<io\.h>|<share\.h>'
-MSVC_CRT_PATTERN := '\b(getenv_s|_putenv_s|_wputenv_s|_wsopen_s|_sopen_s|_wopen_s)\b'
 LINT_SOURCE_FILES = $(shell find $(CPP_DIRS) -type f \( -name '*.cpp' -o -name '*.cxx' -o -name '*.c' \) \
                         -not -path '*/src/$(OTHER_OS_SRC)/*' -not -name '$(OTHER_OS_SRC)_test.cpp' 2>/dev/null)
 # The installed executable of the current preset (relative to the repository root; `./` so a shell never
@@ -89,23 +85,15 @@ help:
 	@echo "  make clean     Remove build/, dist/, and coverage artifacts"
 
 create-deps:
-	conan create ../tpl -pr:a=$(CONAN_PROFILE_PATH) -s build_type=$(BUILD_TYPE) --build=missing
-	conan create ../tobus -pr:a=$(CONAN_PROFILE_PATH) -s build_type=$(BUILD_TYPE) --build=missing
+	$(PYTHON) scripts/deps.py create $(CONAN_ARGS) ../tpl ../tobus
 
 ext-deps:
-	@if [ -z "$(EXT_RECIPES)" ]; then echo "No local Conan recipes found"; exit 0; fi
-	@set -e; for recipe in $(EXT_RECIPES); do \
-		conan create $$recipe -pr:a=$(CONAN_PROFILE_PATH) -s build_type=$(BUILD_TYPE) --build=missing; \
-	done
+	@$(if $(EXT_RECIPES),$(PYTHON) scripts/deps.py create $(CONAN_ARGS) $(EXT_RECIPES),echo "No local Conan recipes found")
 
-# The sibling libraries float on their default branch by owner decision (docs/ARCHITECTURE.md § Build and Test),
-# so the one record of what a build linked is this line: `conan create` packages whatever is checked out, and a
-# release is rebuilt from the commit it names. --dirty marks a tree with uncommitted changes, which is not a
-# rebuildable source.
+# The sibling libraries float on their default branch by owner decision (docs/ARCHITECTURE.md § Build and Test);
+# scripts/siblings.py clones a missing one and names the commit each is at.
 install:
-	@if [ ! -d "../tpl" ]; then git clone https://github.com/ai-warevo/tpl.git ../tpl; fi
-	@if [ ! -d "../tobus" ]; then git clone https://github.com/ai-warevo/tobus.git ../tobus; fi
-	@echo "siblings: tpl=$$(git -C ../tpl describe --always --dirty) tobus=$$(git -C ../tobus describe --always --dirty)"
+	@$(PYTHON) scripts/siblings.py
 	"$(MAKE)" create-deps
 
 DEPS_STAMP := build/$(PRESET)/.deps.stamp
@@ -115,10 +103,9 @@ deps: $(DEPS_STAMP)
 # Stamp keeps build/test from re-running conan create/install; re-run `make deps` (or touch inputs) to refresh.
 $(DEPS_STAMP): $(CONAN_FILE) $(CONAN_LOCK) $(CONAN_PROFILE_PATH)
 	@"$(MAKE)" install
-	@mkdir -p build/$(PRESET)
-	@conan install $(CONAN_FILE) --lockfile=$(CONAN_LOCK) --lockfile-partial -pr:a=$(CONAN_PROFILE_PATH) -s build_type=$(BUILD_TYPE) --output-folder=build/$(PRESET) --build=$(CONAN_DEPS_BUILD) || \
-	(echo ""; echo "Package installation failed for PRESET=$(PRESET). If the remote has no matching binary, use --build=missing or build the dependency recipe explicitly."; exit 1)
-	@touch $(DEPS_STAMP)
+	@$(PYTHON) scripts/deps.py install $(CONAN_ARGS) --file=$(CONAN_FILE) --lockfile=$(CONAN_LOCK) \
+		--build=$(CONAN_DEPS_BUILD) --output=build/$(PRESET) --preset=$(PRESET)
+	@touch $@
 
 update-deps:
 	rm -f $(DEPS_STAMP)
@@ -144,69 +131,32 @@ update-deps:
 # lock is the Linux one.
 # ponytail: Linux-only lock; when a Windows lock is wanted, key conan.lock per OS and lock on both.
 FIRST_PARTY_REQUIRES := aw_tpl/* aw_tobus/* tdlib/*
-LOCK_NAMES := python3 conan/lock_names.py
+LOCK_ARGS = --file=$(CONAN_FILE) --profile=$(CONAN_PROFILE_PATH) --build-type=$(BUILD_TYPE) \
+            --out=build/$(PRESET)/conan.lock.fresh --committed=$(CONAN_LOCK) --preset=$(PRESET) \
+            $(foreach req,$(FIRST_PARTY_REQUIRES),--strip="$(req)")
 
-# Regenerates the closure of $(CONAN_FILE) into $(1) without the first-party recipes. --lockfile="" stops Conan
-# from seeding the result with the committed conan/conan.lock it finds next to the conanfile: without it a
-# recipe dropped from conanfile.py would survive every regeneration. The graph must be resolvable — the aw_*
-# packages in the cache and tdlib built, which `make deps` does on a development box and the CI image bakes in
-# (its lint job runs this without a `make deps`) — and Conan's own error names the recipe that is missing.
-define REGENERATE_LOCK
-	conan lock create $(CONAN_FILE) --lockfile="" --lockfile-out=$(1) -pr:a=$(CONAN_PROFILE_PATH) -s build_type=$(BUILD_TYPE) && \
-	for req in $(FIRST_PARTY_REQUIRES); do \
-		conan lock remove --lockfile=$(1) --lockfile-out=$(1) --requires=$$req >/dev/null || exit 1; \
-	done
-endef
-
+# The graph must be resolvable — the aw_* packages in the cache and tdlib built, which `make deps` does on a
+# development box and the CI image bakes in (its lint job runs lock-check without a `make deps`) — and Conan's
+# own error names the recipe that is missing.
 lock: $(DEPS_STAMP)
-	@if [ "$(OS)" = "Windows_NT" ]; then echo "SKIP: the committed lock is the Linux closure (tdlib adds openssl/zlib/gperf on Windows)"; exit 0; fi
-	@mkdir -p build/$(PRESET)
-	$(call REGENERATE_LOCK,build/$(PRESET)/conan.lock.fresh)
-	cp build/$(PRESET)/conan.lock.fresh $(CONAN_LOCK)
-	@echo "wrote $(CONAN_LOCK) ($(PRESET), $(BUILD_TYPE)); commit it"
+	$(PYTHON) scripts/lock.py create $(LOCK_ARGS)
 
 # No prerequisite on purpose: $(DEPS_STAMP) lists conanfile.py as a prerequisite, so hanging off it would rebuild
 # the stamp first and let `conan install`, not this check, report (or pass) the drift. lock-check reads a
 # conanfile.py that has drifted from the lock; it only needs the graph to resolve.
 lock-check:
-	@if [ "$(OS)" = "Windows_NT" ]; then echo "SKIP: the committed lock is the Linux closure"; exit 0; fi
-	@mkdir -p build/$(PRESET)
-	@$(call REGENERATE_LOCK,build/$(PRESET)/conan.lock.fresh) || \
-	{ echo "ERROR: the dependency graph of $(CONAN_FILE) does not resolve (see above). On a development box run"; \
-	  echo "       'make deps PRESET=$(PRESET)' first; a version conflicting with a locked transitive entry is another"; \
-	  echo "       cause — then 'make lock PRESET=$(PRESET)' and commit the result"; exit 1; }
-	@$(LOCK_NAMES) $(CONAN_LOCK) > build/$(PRESET)/conan.lock.committed.names
-	@$(LOCK_NAMES) build/$(PRESET)/conan.lock.fresh > build/$(PRESET)/conan.lock.fresh.names
-	@diff build/$(PRESET)/conan.lock.committed.names build/$(PRESET)/conan.lock.fresh.names || \
-	{ echo "ERROR: $(CONAN_LOCK) is out of date with $(CONAN_FILE) (recipe name/version above: < committed, > fresh)"; \
-	  echo "       run 'make lock PRESET=$(PRESET)' and commit the result"; exit 1; }
-	@echo "LOCK OK ($(PRESET))"
+	@$(PYTHON) scripts/lock.py check $(LOCK_ARGS)
 
 format:
 	@if [ -n "$(CPP_FILES)" ]; then $(CLANG_FORMAT) -i $(CPP_FILES); fi
 
+# One invocation on purpose: LINT_SKIP=1 with a missing tool must end the whole target, not one step of it.
+# MAKE_COMMAND, not MAKE: GNU make executes a recipe line that contains $(MAKE) even under `make -n`.
 lint:
-	@set -e; \
-	missing=$$(for t in $(CLANG_FORMAT) $(CLANG_TIDY); do command -v $$t >/dev/null 2>&1 || printf '%s ' "$$t"; done); \
-	if [ -n "$$missing" ]; then \
-		if [ "$(LINT_SKIP)" = "1" ]; then echo "SKIP: lint tools not found: $$missing(LINT_SKIP=1)"; exit 0; fi; \
-		echo "ERROR: lint tools not found: $$missing-- install them, or pass LINT_SKIP=1 to skip lint explicitly."; \
-		exit 1; \
-	fi; \
-	if [ -n "$(CPP_FILES)" ]; then $(CLANG_FORMAT) --dry-run --Werror $(CPP_FILES); fi; \
-	"$(MAKE)" configure PRESET=$(LINT_PRESET); \
-	db=build/$(LINT_PRESET)/compile_commands.json; \
-	for f in $(LINT_SOURCE_FILES); do \
-		grep -qF "$(CURDIR)/$$f\"" $$db || { echo "ERROR: $$f is in no CMake target, clang-tidy cannot see it"; exit 1; }; \
-	done; \
-	for f in $(OTHER_OS_TWIN_SOURCES); do \
-		{ grep -qE $(OS_HEADER_PATTERN) $$f || grep -qE $(MSVC_CRT_PATTERN) $$f; } && continue; \
-		$(CLANGXX) -std=c++23 -stdlib=libc++ -fsyntax-only -I lib/shared/platform/include $$f || { echo "ERROR: $$f (the other OS's half, in no target here) does not compile"; exit 1; }; \
-	done; \
-	cmake --build --preset $(LINT_PRESET) --parallel --target $(LINT_TARGETS) -- -k 0; \
-	for o in $$(grep -o '"output": "[^"]*"' $$db | cut -d'"' -f4); do \
-		[ -f "$$o" ] || { echo "ERROR: $$o was not built, add its target to LINT_TARGETS"; exit 1; }; \
-	done
+	@$(PYTHON) scripts/lint.py --make="$(MAKE_COMMAND)" --preset=$(LINT_PRESET) --targets $(LINT_TARGETS) \
+		--clang-format=$(CLANG_FORMAT) --clang-tidy=$(CLANG_TIDY) --clangxx=$(CLANGXX) \
+		$(if $(filter 1,$(LINT_SKIP)),--skip-if-missing) \
+		--format-files $(CPP_FILES) --sources $(LINT_SOURCE_FILES) --twins $(OTHER_OS_TWIN_SOURCES)
 
 # Stamp keeps build/test/lint from re-running cmake. Ninja re-runs CMake by itself when a CMakeLists.txt changes,
 # but `lint` reads compile_commands.json before it builds, so the stamp also depends on the CMake sources: a new
@@ -261,15 +211,9 @@ tsan:
 	fi
 
 coverage:
-	@command -v gcovr >/dev/null 2>&1 || { echo "ERROR: gcovr not found"; exit 1; }
-	@command -v $(GCOV) >/dev/null 2>&1 || { echo "ERROR: $(GCOV) not found"; exit 1; }
-	"$(MAKE)" build PRESET=$(COVERAGE_PRESET)
-	find build/$(COVERAGE_PRESET) -name '*.gcda' -delete
-	"$(MAKE)" ctest-only PRESET=$(COVERAGE_PRESET) CTEST_JOBS=
-	cmake -E rm -rf $(COVERAGE_HTML) $(COVERAGE_XML)
-	cmake -E make_directory $(COVERAGE_HTML)
-	gcovr -r . build/$(COVERAGE_PRESET) --gcov-executable $(GCOV) $(GCOVR_FILTER_ARGS) $(GCOVR_EXCLUDE_ARGS) $(GCOVR_OPTS) --xml $(COVERAGE_XML) --html-details $(COVERAGE_HTML)/index.html
-	@echo "✓ Coverage report: $(COVERAGE_HTML)/index.html"
+	$(PYTHON) scripts/coverage.py --make="$(MAKE_COMMAND)" --preset=$(COVERAGE_PRESET) --gcov=$(GCOV) \
+		--filters $(GCOVR_FILTERS) --excludes $(GCOVR_EXCLUDES) --xml=$(COVERAGE_XML) --html=$(COVERAGE_HTML) \
+		$(if $(GCOVR_OPTS),-- $(GCOVR_OPTS))
 
 clean:
 	cmake -E rm -rf build dist $(COVERAGE_HTML) $(COVERAGE_XML)
@@ -278,11 +222,6 @@ run: build
 	$(SMLQ_BIN)
 
 # Startup smoke check for CI: the installed binary must answer --version with ./VERSION and document --config,
-# with no config.json, no credentials and no logger. The recipe shell is dash, which has no reliable pipefail,
-# and `binary | grep` would report grep's status — so the binary's own exit status is captured first; a binary
-# that prints the right line and then crashes, or that the loader cannot start, fails here with its message.
-# ponytail: POSIX-only recipe (grep -F, -q); on Windows it runs under the CI job's Git Bash, which has grep.
+# with no config.json, no credentials and no logger.
 smoke: build
-	@out=$$($(SMLQ_BIN) --version) && printf '%s\n' "$$out" | grep -Fx "smlq_sfw $(VERSION)"
-	@out=$$($(SMLQ_BIN) --help) && printf '%s\n' "$$out" | grep -q -- "--config"
-	@echo "SMOKE PASSED ($(SMLQ_BIN))"
+	@$(PYTHON) scripts/smoke.py $(SMLQ_BIN) $(VERSION)

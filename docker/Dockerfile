@@ -59,6 +59,7 @@ RUN curl -sSL -o /tmp/cmake.tar.gz \
 
 # Copy only dependency metadata so source edits do not invalidate this layer.
 COPY Makefile VERSION ./
+COPY scripts/ scripts/
 COPY conan/ conan/
 
 # TDLib is built Release under every preset (`tdlib/*:build_type=Release` in the Conan profiles), so one build per

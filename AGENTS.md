@@ -15,6 +15,7 @@ lib/infra/        implementations behind a core interface, never on the bus: tel
 lib/domains/      event-bus participants, isolated from one another: channel_tg (TDLib ↔ IChannel), brain
                   (business logic orchestrator)
 docs/             architecture, MVP phase docs
+scripts/          Python 3 standard-library helpers for the Makefile's multi-step targets (deps, lint, lock, coverage, smoke)
 reference/        TDLib integration reference — not a build target
 ```
 
@@ -87,6 +88,7 @@ Backlog tasks are `todo/NNN-*.md`. One task = one commit; never batch tasks and 
    |---|---|
    | touches threads, mutexes, coroutines, shutdown or lifetime order, or the task names a sanitizer | `make asan && make tsan` (Linux only) |
    | touches `CMakeLists.txt`, `cmake/`, `CMakePresets.json`, `conan/`, `Makefile` or compiler-specific code | `make test PRESET=gcc-15-debug`, and on Windows `make test PRESET=msvc-debug` on the other OS too |
+   | touches `scripts/` | every target that calls the script changed: the gate covers only `lint` of them (`make lock-check`, `make smoke`, `make coverage`, `make deps`), so a broken script can sit under a green gate |
    | the task names coverage | `make coverage` (Linux only) |
 
 5. Fix a failure at its cause. Do not silence it (new `NOLINT`, relaxed `.clang-tidy`, deleted or loosened test, raised timeout) unless the task itself asks for that. If a criterion cannot be met, stop and report.
@@ -254,7 +256,7 @@ Available to any domain: `ctre::ctre` (compile-time regex, `#include <ctre.hpp>`
 
 ### Compose
 
-`compose.yml` is the whole service graph; `compose.dev.yml` and `compose.prod.yml` only override it. A service no code calls yet sits behind a profile (`--profile cpu|gpu|comfyui|tts`), and `depends_on` is declared only by the feature that calls the service — Alpha 1 declares none, so `docker compose up` starts the bot alone and an absent or loading model server never holds its start. The CPU and GPU llama.cpp servers are two services (`llama-server-cpu`, `llama-server-gpu`) in the `cpu` and `gpu` profiles, never one service with two: Compose merges `profiles` by appending. Every image is pinned by version tag, or by digest where upstream publishes none (`comfyui`); `smlq_sfw`'s tag is the release `VERSION` names — bump both in the release commit. Verify a change with `docker compose -f compose.yml config` with no profile and with each profile, for the dev and prod combinations too. The dev image (`docker/Dockerfile`, built by `compose.dev.yml`) carries every tool the task loop names — both toolchains, `gperf` for TDLib's configure, `gcovr`, CMake ≥ 4.3 — and bakes TDLib for both toolchains; a tool the Makefile gains is added there in the same change.
+`compose.yml` is the whole service graph; `compose.dev.yml` and `compose.prod.yml` only override it. A service no code calls yet sits behind a profile (`--profile cpu|gpu|comfyui|tts`), and `depends_on` is declared only by the feature that calls the service — Alpha 1 declares none, so `docker compose up` starts the bot alone and an absent or loading model server never holds its start. The CPU and GPU llama.cpp servers are two services (`llama-server-cpu`, `llama-server-gpu`) in the `cpu` and `gpu` profiles, never one service with two: Compose merges `profiles` by appending. Every image is pinned by version tag, or by digest where upstream publishes none (`comfyui`); `smlq_sfw`'s tag is the release `VERSION` names — bump both in the release commit. Verify a change with `docker compose -f compose.yml config` with no profile and with each profile, for the dev and prod combinations too. The dev image (`docker/Dockerfile`, built by `compose.dev.yml`) carries every tool the task loop names — both toolchains, `gperf` for TDLib's configure, `gcovr`, CMake ≥ 4.3, and Python 3 for the `scripts/` helpers — and bakes TDLib for both toolchains; a tool the Makefile gains is added there in the same change.
 
 ## Comments
 

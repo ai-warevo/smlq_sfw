@@ -7,6 +7,7 @@ FROM ${BASE_IMAGE}
 WORKDIR /workspace/smlq_sfw
 
 COPY VERSION Makefile ./
+COPY scripts/ scripts/
 COPY conan/profiles/clang-22-libcxx /opt/conan2/profiles/default
 COPY conan/recipes/ conan/recipes/
 

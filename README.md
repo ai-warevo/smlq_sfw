@@ -207,6 +207,8 @@ make run      PRESET=<preset>    # Linux: dist/<preset>/bin/smlq_sfw, Windows: d
 
 `make build`/`make test` do not re-package dependencies. `make deps` writes `build/<preset>/.deps.stamp` and re-runs automatically when `conan/conanfile.py`, `conan/conan.lock` or the preset's Conan profile change. Re-run `make deps` manually (after `make update-deps`, or by deleting the stamp) when `../tpl` or `../tobus` change, or after `make clean`.
 
+The multi-step targets — `deps`, `lint`, `lock`/`lock-check`, `coverage` and `smoke` — are Python 3 standard-library scripts under `scripts/` (Python is already there: Conan runs on it), started with `python3` on Linux and `python` on Windows; `PYTHON=<executable>` overrides the interpreter.
+
 After changing `conan/conanfile.py`, run `make lock PRESET=gcc-15-debug` and commit the regenerated `conan/conan.lock`; CI runs `make lock-check` on every pull request and fails it while the lock is out of date. The lock pins every ConanCenter recipe, transitive ones included; `aw_tpl`, `aw_tobus` and `tdlib` stay out of it on purpose ([ARCHITECTURE § Build and Test](docs/ARCHITECTURE.md#build-and-test)) — the siblings float on their default branch, and `make install` logs the commit of each that it packaged.
 
 Configuration runs once per preset and is cached in `build/<preset>/.configure.stamp`; Ninja re-runs CMake by itself when a `CMakeLists.txt` changes. `make lint` builds its own tree, `build/clang-22-libcxx-lint`, where clang-tidy runs as part of each compile, so only the sources a change reaches are re-linted.
