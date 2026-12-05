@@ -5,19 +5,28 @@ smlq_sfw is a modular C++23 Telegram bot. Read [docs/ARCHITECTURE.md](docs/ARCHI
 ## Repository layout
 
 ```
-app/            executable, composition root
-lib/core/       contracts: interfaces, types, error codes, config
-lib/platform/   OS primitives: one trio per feature, include/platform/<name>.hpp + src/{posix,win32}/<name>.cpp
-lib/qr/         QR Code encoder: a leaf any domain may link (links only fmt, no smlq_sfw:: domain)
-lib/telemetry/  logging (spdlog), metrics + health (prometheus-cpp), tracing
-lib/net/        HTTP client (libcurl)
-lib/channel_tg/ TDLib ↔ IChannel adapter
-lib/storage/    SQLite memory store
-lib/llm/        llama.cpp, ComfyUI, TTS adapters
-lib/brain/      business logic orchestrator
-docs/           architecture, MVP phase docs
-reference/      TDLib integration reference — not a build target
+app/              executable, composition root
+lib/core/         contracts: interfaces, events, types, error codes, config. Links nothing smlq_sfw::.
+lib/shared/       leaf utilities, link nothing smlq_sfw::: platform (OS primitives, one trio per feature,
+                  include/platform/<name>.hpp + src/{posix,win32}/<name>.cpp), qr (QR Code encoder)
+lib/infra/        implementations behind a core interface, never on the bus: telemetry (logging, metrics,
+                  health), storage (SQLite memory store), llm (llama.cpp, ComfyUI, TTS), net (HTTP client)
+lib/domains/      event-bus participants, isolated from one another: channel_tg (TDLib ↔ IChannel), brain
+                  (business logic orchestrator)
+docs/             architecture, MVP phase docs
+reference/        TDLib integration reference — not a build target
 ```
+
+The folder under `lib/` **is** the layer, and the layer **is** the dependency rule:
+
+| Layer | Module | May link (`smlq_sfw::`) |
+|---|---|---|
+| `core` | `core` | nothing |
+| `shared` | `platform`, `qr` | nothing |
+| `infra` | `telemetry`, `storage`, `llm`, `net` | `core`, `shared`, `infra` |
+| `domains` | `channel_tg`, `brain` | `core`, `shared`, `infra` — **never another `domains/` module** |
+
+Where new code goes: a contract another module implements → `core/`; a dependency-free capability → `shared/`; an implementation of a `core` interface → `infra/`; anything that publishes or subscribes on `IEventBus` → `domains/`. `aw_smlq_sfw__check_domain_graph()` (root `CMakeLists.txt`) fails the configure on any edge outside this table, so the rule is enforced, not remembered.
 
 ## Repository access boundaries
 
@@ -68,7 +77,7 @@ A gate that runs longer than five minutes is a defect, not something to wait out
 
 ### Logging
 
-**Use `Trace/Debug/Info/Warn/Error/Critical` from `lib/telemetry/include/telemetry/logger.hpp`.**
+**Use `Trace/Debug/Info/Warn/Error/Critical` from `lib/infra/telemetry/include/telemetry/logger.hpp`.**
 The struct-based API captures `std::source_location` automatically; calling it needs no macros or `using namespace`.
 
 **Log aggressively.** Do not be afraid to log everything that could help diagnose state and reproduce a bug. A log line costs nanoseconds; debugging without context costs hours. When in doubt, log it.
@@ -160,13 +169,13 @@ telemetry::Logger::Shutdown();  // flush all sinks before exit
 
 ### No direct cross-domain calls
 
-Events cross module boundaries through `aw::tobus::IEventBus` only; a domain takes it as `std::shared_ptr`, never names `InProcessBus` (only `app/src/app.cpp` constructs the transport), and a domain's `DEPS` may contain `smlq_sfw::core`, `smlq_sfw::platform`, `smlq_sfw::qr`, `aw::aw_tobus`, `telemetry/logger.hpp`'s library and infrastructure — nothing else `smlq_sfw::*`. A shared capability with no domain knowledge (the QR encoder) is a leaf like `qr` — it links no `smlq_sfw::` domain — never a `core` header: `core` is contracts. `core` links no domain and no bus. The graph and the rules are in [docs/ARCHITECTURE.md § Domain Boundaries](docs/ARCHITECTURE.md#domain-boundaries).
+Events cross module boundaries through `aw::tobus::IEventBus` only; a domain takes it as `std::shared_ptr`, never names `InProcessBus` (only `app/src/app.cpp` constructs the transport), and a module's `DEPS` may link only the layers its own layer allows (table above), plus `aw::aw_tobus` and the infrastructure libraries. Two things the folder cannot say: `telemetry/logger.hpp` is the one `infra` header every layer includes directly (diagnostics never ride the bus), and a `shared/` capability with no domain knowledge (the QR encoder) is a leaf, never a `core` header — `core` is contracts. `core` links no domain and no bus. The graph and the rules are in [docs/ARCHITECTURE.md § Domain Boundaries](docs/ARCHITECTURE.md#domain-boundaries).
 
 Channels publish `core::channel::MessageReceivedEvent`; Brain publishes `core::channel::SendMessageCommand`. Brain has no direct dependency on `channel_tg` and no TDLib include. A new interaction is a struct in `core/<area>/events.hpp` plus `publish<T>` / `subscribe<T>` with the `Subscription` cancelled in the consumer's `stop()`, never a method on another domain's interface. Queries that need a result and metric observations stay on injected `core` interfaces (`ILlmClient`, `IMemoryStore`, `ITelemetry`).
 
 ### OS-specific code
 
-Every line of code that needs a POSIX or Win32 header lives in `lib/platform`, never behind an `#ifdef _WIN32` anywhere else. One OS primitive per trio: `include/platform/<name>.hpp` declares it in `aw::smlq_sfw::platform`, `src/posix/<name>.cpp` and `src/win32/<name>.cpp` each implement it whole, and `PLATFORM_SOURCES` in `lib/platform/CMakeLists.txt` names the feature; CMake compiles exactly one twin per host and fails the configure when the other is missing. Common code calls the declared function and stays free of preprocessor branches. `platform` links nothing (`DEPS` empty) and never logs — `telemetry` itself depends on it — so a primitive returns what happened and its caller logs it. Both halves are compiled by CI (Linux and Windows jobs) and `run_command` is asserted on both (`posix_test.cpp` / `win32_test.cpp`), but a Windows half that has never been exercised against the real OS — interactive console, echo suppression — is a fail-closed stub with a `ponytail:` note, never an untested implementation.
+Every line of code that needs a POSIX or Win32 header lives in `lib/shared/platform`, never behind an `#ifdef _WIN32` anywhere else. One OS primitive per trio: `include/platform/<name>.hpp` declares it in `aw::smlq_sfw::platform`, `src/posix/<name>.cpp` and `src/win32/<name>.cpp` each implement it whole, and `PLATFORM_SOURCES` in `lib/shared/platform/CMakeLists.txt` names the feature; CMake compiles exactly one twin per host and fails the configure when the other is missing. Common code calls the declared function and stays free of preprocessor branches. `platform` links nothing (`DEPS` empty) and never logs — `telemetry` itself depends on it — so a primitive returns what happened and its caller logs it. Both halves are compiled by CI (Linux and Windows jobs) and `run_command` is asserted on both (`posix_test.cpp` / `win32_test.cpp`), but a Windows half that has never been exercised against the real OS — interactive console, echo suppression — is a fail-closed stub with a `ponytail:` note, never an untested implementation.
 
 ### Constructor injection and the composition root
 
@@ -195,7 +204,7 @@ Stop the thread before destroying the client: set `is_running_ = false` then `re
 
 `start()`/`stop()` follow the `Lifecycle` state machine in `TgChannel` (`idle → starting → running → stopping → stopped`, guarded by `lifecycle_mutex_`): repeated calls are logged no-ops, `stop()` waits for a `start()` still in flight so no thread outlives it, and a stopped channel is not restartable (TDLib needs a fresh client) — build a new one. Never hold `lifecycle_mutex_` across a `co_await`.
 
-`TgChannel` never touches `td::ClientManager` directly: it talks to the `ITdClient` seam ([src/td_client.hpp](lib/channel_tg/src/td_client.hpp)), created by the injected `td_client_fn` in `start()`. `src/td_client.cpp` is the only translation unit that includes `td/telegram/Client.h`; keep it that way. `Td::TdStatic` sits in `channel_tg`'s `PRIVATE_DEPS`, so no other domain can even include TDLib — `app/tests/tdlib_leak_probe.cpp` stops compiling if that ever changes. A request issued before the client exists is a programming error and is logged at `Error`.
+`TgChannel` never touches `td::ClientManager` directly: it talks to the `ITdClient` seam ([src/td_client.hpp](lib/domains/channel_tg/src/td_client.hpp)), created by the injected `td_client_fn` in `start()`. `src/td_client.cpp` is the only translation unit that includes `td/telegram/Client.h`; keep it that way. `Td::TdStatic` sits in `channel_tg`'s `PRIVATE_DEPS`, so no other domain can even include TDLib — `app/tests/tdlib_leak_probe.cpp` stops compiling if that ever changes. A request issued before the client exists is a programming error and is logged at `Error`.
 
 **Never read the console from the receive thread.** `WaitCode`/`WaitPassword` only call `TgChannel::request_prompt()`, which hands the request to the channel's prompt thread; that thread calls the injected `auth_input_fn` (console provider in production, fake in tests) and sends the TDLib request. A provider receives the channel's `std::stop_token` and must return promptly once stop is requested — `stop()` joins the prompt thread and is expected to stay bounded. Every request is tracked by query id with its kind, chat and `trace_id` in one bounded table, and a response is applied by what was asked — never by the result's type, which would hand the first future call that also answers `user` or `users` the own id or the allowlist. A rejection is one `Error` line naming the request kind, `trace_id`, chat id, TDLib code and message under a `core::ErrorCode` (`channel_send_fail` for a refused send, `channel_rate_limit` for a 429); a request the channel's own limiter drops (`sendMessage` behind `telegram.message_rate` per chat, everything outbound behind `telegram.outbound_rate`, anything during a 429 pause) is a `Warn` line with the same trace, chat and `channel_rate_limit`, never a silent return; `sendMessage`'s provisional answer is remembered by message id, so `updateMessageSendSucceeded` / `updateMessageSendFailed` are logged under the trace the message was sent with. TDLib answers a wrong code or password with an error and stays in the state, so a rejected code or password is asked again up to `telegram.auth_max_attempts` times, while anything a retry cannot fix (rejected `setTdlibParameters` or QR request, expired code, a state with no handler) is terminal `channel_auth_fail` with the operator action in the message.
 
@@ -221,5 +230,5 @@ Available to any domain: `ctre::ctre` (compile-time regex, `#include <ctre.hpp>`
 ## Testing
 
 - **Always test locally** before claiming it works: `make gate PRESET=clang-22-libcxx-debug` must end with `GATE PASSED`. CI is a gate, not a debugger.
-- **No test hooks in production classes:** `TgChannel` is file-local and has no test interface. Tests build it with `make_channel` ([src/tg_channel_factory.hpp](lib/channel_tg/src/tg_channel_factory.hpp)), where every environment dependency (QR renderer, console input, TDLib client, steady and wall clock, trace-id source) is a constructor injection, and drive the real `start()`, receive loop and `stop()` through `testing::FakeTdClient` in `tests/testing.hpp`: queue an update, then `FakeTdClient::wait_idle()` and `bus->drain()` before asserting on sent requests, bus events or the recording telemetry. Test support lives under a domain's `tests/`, never under `include/`. Never add a setter, flag or second interface to a production class to make a test easier — add an injection or assert through a surface that already exists.
+- **No test hooks in production classes:** `TgChannel` is file-local and has no test interface. Tests build it with `make_channel` ([src/tg_channel_factory.hpp](lib/domains/channel_tg/src/tg_channel_factory.hpp)), where every environment dependency (QR renderer, console input, TDLib client, steady and wall clock, trace-id source) is a constructor injection, and drive the real `start()`, receive loop and `stop()` through `testing::FakeTdClient` in `tests/testing.hpp`: queue an update, then `FakeTdClient::wait_idle()` and `bus->drain()` before asserting on sent requests, bus events or the recording telemetry. Test support lives under a domain's `tests/`, never under `include/`. Never add a setter, flag or second interface to a production class to make a test easier — add an injection or assert through a surface that already exists.
 - **Keep this file up-to-date:** When introducing new rules, patterns, or libraries, update AGENTS.md in the same commit.

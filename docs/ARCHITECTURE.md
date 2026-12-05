@@ -28,89 +28,93 @@ smlq_sfw/
 │       ├── cli_test.cpp          # --version / --help exit 0 with the baked build metadata
 │       └── tdlib_leak_probe.cpp  # Compile-time guard: TDLib headers stay private to channel_tg
 │
-├── lib/core/                     # smlq_sfw::core — domain contracts
-│   ├── include/core/
-│   │   ├── channel/
-│   │   │   ├── ichannel.hpp      # IChannel interface
-│   │   │   ├── message.hpp       # IncomingMessage, OutgoingMessage, Attachment
-│   │   │   └── events.hpp        # MessageReceivedEvent, SendMessageCommand
-│   │   ├── storage/
-│   │   │   └── imemory_store.hpp # IMemoryStore interface (future SQLite/pgvector)
-│   │   ├── llm/
-│   │   │   └── illm_client.hpp   # ILlmClient, ITtsClient, IImageGen (future)
-│   │   ├── config.hpp            # Config, TelegramConfig (proxy share link -> ProxyConfig), OwnerConfig structs
-│   │   ├── error.hpp             # ErrorCode enum, Error struct, std::expected
-│   │   └── types.hpp             # UserId, ChatId, MessageId, TraceId (strong types)
-│   └── tests/
-│       └── core_test.cpp         # Smoke test for types and config
+├── lib/core/                        # contracts: interfaces, events, types, config, errors — links nothing smlq_sfw::
+│   └── core/                        # smlq_sfw::core — domain contracts
+│   │   ├── include/core/
+│   │   │   ├── channel/
+│   │   │   │   ├── ichannel.hpp      # IChannel interface
+│   │   │   │   ├── message.hpp       # IncomingMessage, OutgoingMessage, Attachment
+│   │   │   │   └── events.hpp        # MessageReceivedEvent, SendMessageCommand
+│   │   │   ├── storage/
+│   │   │   │   └── imemory_store.hpp # IMemoryStore interface (future SQLite/pgvector)
+│   │   │   ├── llm/
+│   │   │   │   └── illm_client.hpp   # ILlmClient, ITtsClient, IImageGen (future)
+│   │   │   ├── config.hpp            # Config, TelegramConfig (proxy share link -> ProxyConfig), OwnerConfig structs
+│   │   │   ├── error.hpp             # ErrorCode enum, Error struct, std::expected
+│   │   │   └── types.hpp             # UserId, ChatId, MessageId, TraceId (strong types)
+│   │   └── tests/
+│   │       └── core_test.cpp         # Smoke test for types and config
 │
-├── lib/platform/                 # smlq_sfw::platform — OS primitives, one trio per feature
-│   ├── include/platform/
-│   │   ├── signal.hpp            # ScopedSignalHandlers (SIGINT/SIGTERM), reset_signal_handlers_to_default
-│   │   ├── console_utf8.hpp      # enable_utf8_console
-│   │   ├── process.hpp           # run_command (argument vector, PATH lookup, never a shell)
-│   │   ├── console_line.hpp      # read_console_line (stop-aware line from stdin)
-│   │   └── terminal_echo.hpp     # ScopedEchoOff
-│   ├── src/
-│   │   ├── posix/<name>.cpp      # the half this host compiles
-│   │   └── win32/<name>.cpp      # the other half; a fail-closed stub where it has never run on the real OS
-│   └── tests/
-│       ├── platform_test.cpp     # On every host
-│       └── posix_test.cpp        # Only where the POSIX half is compiled
+├── lib/shared/                      # leaf utilities — link nothing smlq_sfw::, so any layer may use them
+│   ├── platform/                    # smlq_sfw::platform — OS primitives, one trio per feature
+│   │   ├── include/platform/
+│   │   │   ├── signal.hpp            # ScopedSignalHandlers (SIGINT/SIGTERM), reset_signal_handlers_to_default
+│   │   │   ├── console_utf8.hpp      # enable_utf8_console
+│   │   │   ├── process.hpp           # run_command (argument vector, PATH lookup, never a shell)
+│   │   │   ├── console_line.hpp      # read_console_line (stop-aware line from stdin)
+│   │   │   └── terminal_echo.hpp     # ScopedEchoOff
+│   │   ├── src/
+│   │   │   ├── posix/<name>.cpp      # the half this host compiles
+│   │   │   └── win32/<name>.cpp      # the other half; a fail-closed stub where it has never run on the real OS
+│   │   └── tests/
+│   │       ├── platform_test.cpp     # On every host
+│   │       └── posix_test.cpp        # Only where the POSIX half is compiled
 │
-├── lib/qr/                       # smlq_sfw::qr — QR Code encoder, a leaf any domain may link
-│   ├── include/qr/qr_code.hpp    # encode_qr (byte mode, level M, v1-10), render_qr (Unicode half blocks)
-│   ├── src/qr_code.cpp           # Reed-Solomon, masking, zigzag placement; verified against the reference encoder
-│   └── tests/qr_test.cpp         # version selection, fixed patterns, determinism, render shape
+│   └── qr/                          # smlq_sfw::qr — QR Code encoder, a leaf any domain may link
+│   │   ├── include/qr/qr_code.hpp    # encode_qr (byte mode, level M, v1-10), render_qr (Unicode half blocks)
+│   │   ├── src/qr_code.cpp           # Reed-Solomon, masking, zigzag placement; verified against the reference encoder
+│   │   └── tests/qr_test.cpp         # version selection, fixed patterns, determinism, render shape
 │
-├── lib/telemetry/                # smlq_sfw::telemetry — logging, metrics, tracing
-│   ├── include/telemetry/
-│   │   └── logger.hpp            # Logger (spdlog) + Trace/Debug/Info/Warn/Error/Critical
-│   ├── src/
-│   │   └── logger.cpp            # Init/Shutdown, console+file sinks
-│   └── tests/
-│       └── telemetry_test.cpp    # Logger initialization and level filtering
+├── lib/infra/                       # implementations behind a core interface, never on the bus — link core, shared, infra
+│   ├── telemetry/                   # smlq_sfw::telemetry — logging, metrics, tracing
+│   │   ├── include/telemetry/
+│   │   │   └── logger.hpp            # Logger (spdlog) + Trace/Debug/Info/Warn/Error/Critical
+│   │   ├── src/
+│   │   │   └── logger.cpp            # Init/Shutdown, console+file sinks
+│   │   └── tests/
+│   │       └── telemetry_test.cpp    # Logger initialization and level filtering
 │
-├── lib/net/                      # smlq_sfw::net — HTTP client (libcurl wrapper)
-│   ├── include/net/
-│   │   └── http_client.hpp       # HttpClient (future: for llama/comfy/tts)
-│   └── tests/
-│       └── net_test.cpp          # Stub test (implementation deferred)
+│   ├── net/                         # smlq_sfw::net — HTTP client (libcurl wrapper)
+│   │   ├── include/net/
+│   │   │   └── http_client.hpp       # HttpClient (future: for llama/comfy/tts)
+│   │   └── tests/
+│   │       └── net_test.cpp          # Stub test (implementation deferred)
 │
-├── lib/channel_tg/               # smlq_sfw::channel_tg — TDLib integration
-│   ├── include/channel_tg/
-│   │   └── tg_channel.hpp        # create_channel — the only public header, and it is TDLib-free
-│   ├── src/                      # private: TDLib types stop here
-│   │   ├── td_client.hpp         # ITdClient seam: send(request_id, function), receive(timeout)
-│   │   ├── td_client.cpp         # td::ClientManager behind ITdClient — the only TU including td/telegram/Client.h
-│   │   ├── tg_channel_factory.hpp # Injected environment (QR renderer, console input, client, clock) + make_channel
-│   │   └── tg_channel.cpp        # TDLib auth, proxy from telegram.proxy, receive loop, message filtering (talks to ITdClient only)
-│   └── tests/
-│       ├── testing.hpp           # FakeTdClient, FakeClock, make_test_channel — test support, never public
-│       ├── channel_tg_test.cpp   # Factory creates TgChannel
-│       └── test_tg_channel.cpp   # Drives start(), the receive loop and stop() through the fake client
+│   ├── storage/                     # smlq_sfw::storage — persistence
+│   │   ├── include/storage/
+│   │   │   └── sqlite_memory_store.hpp # SqliteMemoryStore : public core::IMemoryStore
+│   │   └── tests/
+│   │       └── storage_test.cpp      # Stub test (SQLite integration deferred)
 │
-├── lib/storage/                  # smlq_sfw::storage — persistence
-│   ├── include/storage/
-│   │   └── sqlite_memory_store.hpp # SqliteMemoryStore : public core::IMemoryStore
-│   └── tests/
-│       └── storage_test.cpp      # Stub test (SQLite integration deferred)
+│   └── llm/                         # smlq_sfw::llm — AI service clients
+│   │   ├── include/llm/
+│   │   │   ├── llama_client.hpp      # LlamaClient : public core::ILlmClient
+│   │   │   ├── comfy_client.hpp      # ComfyClient : public core::IImageGen
+│   │   │   └── tts_client.hpp        # TtsClient : public core::ITtsClient
+│   │   └── tests/
+│   │       └── llm_test.cpp          # Stub test (AI integrations deferred)
 │
-├── lib/llm/                      # smlq_sfw::llm — AI service clients
-│   ├── include/llm/
-│   │   ├── llama_client.hpp      # LlamaClient : public core::ILlmClient
-│   │   ├── comfy_client.hpp      # ComfyClient : public core::IImageGen
-│   │   └── tts_client.hpp        # TtsClient : public core::ITtsClient
-│   └── tests/
-│       └── llm_test.cpp          # Stub test (AI integrations deferred)
+└── lib/domains/                     # event-bus participants, isolated from one another — link core, shared, infra, never domains
+│   ├── channel_tg/                  # smlq_sfw::channel_tg — TDLib integration
+│   │   ├── include/channel_tg/
+│   │   │   └── tg_channel.hpp        # create_channel — the only public header, and it is TDLib-free
+│   │   ├── src/                      # private: TDLib types stop here
+│   │   │   ├── td_client.hpp         # ITdClient seam: send(request_id, function), receive(timeout)
+│   │   │   ├── td_client.cpp         # td::ClientManager behind ITdClient — the only TU including td/telegram/Client.h
+│   │   │   ├── tg_channel_factory.hpp # Injected environment (QR renderer, console input, client, clock) + make_channel
+│   │   │   └── tg_channel.cpp        # TDLib auth, proxy from telegram.proxy, receive loop, message filtering (talks to ITdClient only)
+│   │   └── tests/
+│   │       ├── testing.hpp           # FakeTdClient, FakeClock, make_test_channel — test support, never public
+│   │       ├── channel_tg_test.cpp   # Factory creates TgChannel
+│   │       └── test_tg_channel.cpp   # Drives start(), the receive loop and stop() through the fake client
 │
-└── lib/brain/                    # smlq_sfw::brain — business logic orchestrator
-    ├── include/brain/
-    │   └── orchestrator.hpp      # Orchestrator subscribes to MessageReceivedEvent
-    ├── src/
-    │   └── orchestrator.cpp      # Echo handler: typing + 1.5-3s delay + reply
-    └── tests/
-        └── brain_test.cpp        # Stub test (echo handler implementation pending)
+│   └── brain/                       # smlq_sfw::brain — business logic orchestrator
+│       ├── include/brain/
+│       │   └── orchestrator.hpp      # Orchestrator subscribes to MessageReceivedEvent
+│       ├── src/
+│       │   └── orchestrator.cpp      # Echo handler: typing + 1.5-3s delay + reply
+│       └── tests/
+│           └── brain_test.cpp        # Stub test (echo handler implementation pending)
 ```
 
 ---
@@ -119,20 +123,31 @@ smlq_sfw/
 
 The table mirrors the `DEPS` / `PRIVATE_DEPS` lists of every [CMakeLists.txt](../lib/core/CMakeLists.txt) one to one; `cmake/aw_smlq_sfw__add_domain.cmake` turns `DEPS` into public links (their headers reach every consumer of the domain) and `PRIVATE_DEPS` into private ones (the include path stops at the domain's own `src/` and `tests/`).
 
-| Target | Public `DEPS` | `PRIVATE_DEPS` |
-|---|---|---|
-| `core` | `aw::aw_tpl`, `nlohmann_json`, `fmt`, `ctre` | — |
-| `platform` | — | — |
-| `qr` | `fmt` | — |
-| `telemetry` | `core`, `spdlog`, `fmt`, `prometheus-cpp::pull` | `platform` |
-| `net` | `core` | — |
-| `storage` | `core` | — |
-| `llm` | `core` | `net` |
-| `channel_tg` | `core`, `aw::aw_tpl`, `aw::aw_tobus`, `fmt`, `ctre` | `qr`, `telemetry`, `platform`, `Td::TdStatic` |
-| `brain` | `core`, `aw::aw_tobus`, `aw::aw_tpl`, `fmt` | `telemetry` |
-| `app` | `core`, `telemetry`, `channel_tg`, `brain`, `fmt`, `aw::aw_tpl`, `aw::aw_tobus` | `platform` |
+| Layer | Target | Public `DEPS` | `PRIVATE_DEPS` |
+|---|---|---|---|
+| `core` | `core` | `aw::aw_tpl`, `nlohmann_json`, `fmt`, `ctre` | — |
+| `shared` | `platform` | — | — |
+| `shared` | `qr` | `fmt` | — |
+| `infra` | `telemetry` | `core`, `spdlog`, `fmt`, `prometheus-cpp::pull` | `platform` |
+| `infra` | `net` | `core` | — |
+| `infra` | `storage` | `core` | — |
+| `infra` | `llm` | `core` | `net` |
+| `domains` | `channel_tg` | `core`, `aw::aw_tpl`, `aw::aw_tobus`, `fmt`, `ctre` | `qr`, `telemetry`, `platform`, `Td::TdStatic` |
+| `domains` | `brain` | `core`, `aw::aw_tobus`, `aw::aw_tpl`, `fmt` | `telemetry` |
+| — | `app` | `core`, `telemetry`, `channel_tg`, `brain`, `fmt`, `aw::aw_tpl`, `aw::aw_tobus` | `platform` |
 
-Domain-to-domain edges only (infrastructure omitted):
+Every row satisfies the layer rule by inspection: a `shared/` module links no `smlq_sfw::` target, an `infra/` one only `core`/`shared`/`infra`, a `domains/` one only `core`/`shared`/`infra`. The third-party columns are outside the rule, as before.
+
+Module-to-module edges only (infrastructure omitted). The folder under `lib/` is the layer, and the layer is the rule — a module may link only its own layer or one above it:
+
+```
+core     → nothing smlq_sfw::
+shared   → nothing smlq_sfw::
+infra    → core, shared, infra
+domains  → core, shared, infra      never domains: siblings talk through IEventBus on events declared in core
+```
+
+The edges as they exist today:
 
 ```
 app ─────────> channel_tg, brain, telemetry, core, platform   composition root: may link every domain
@@ -143,9 +158,11 @@ net ─────────> core
 storage ─────> core
 telemetry ───> core, platform                                implements core::ITelemetry
 platform ────> nothing                                       links no domain and no library
-qr ───────────> nothing (fmt only)                             a leaf: any domain may link it, it links none
+qr ───────────> nothing (fmt only)                             a leaf: any layer may link it, it links none
 core ─────────> no domain, no aw::tobus
 ```
+
+`aw_smlq_sfw__check_domain_graph()` (end of the root `CMakeLists.txt`) reads each module's layer from its directory and fails the configure on any edge outside the rule — a one-way `domains/brain → domains/channel_tg` or a `shared/qr → core` is caught, not only cycles.
 
 No circular dependencies; `core` defines contracts, the other domains implement or consume them. `telemetry` in `channel_tg` / `brain` and `net` in `llm` are private: only the domains' `.cpp` files include them, so their headers stop at the domain. `aw_smlq_sfw__check_domain_graph()` (end of the root `CMakeLists.txt`) enforces this shape at configure time: it fails on a cycle between domains and on any `smlq_sfw::` link in `core`, because CMake itself links cyclic static libraries without complaint.
 
@@ -171,16 +188,12 @@ Every arrow between domains in this flow is a bus event; `app` wires lifecycles 
 
 Every domain is a static library that talks to the others through two seams only: the contracts in `core` and `aw::tobus::IEventBus`.
 
-**Allowed edges of a domain in `lib/`:**
-
-- `smlq_sfw::core` — contracts (`IChannel`, `ITelemetry`, events, types, config, errors).
-- `smlq_sfw::platform` — OS primitives: signals, console, process start-up. It links no domain and never logs, so it can never close a cycle; `telemetry` itself depends on it.
-- `smlq_sfw::qr` — the QR Code encoder (`qr/qr_code.hpp`: `encode_qr`, `render_qr`). A leaf that links only `fmt` and no `smlq_sfw::` domain, so any domain may use it — a channel's QR login today, another one tomorrow — and it can never close a cycle. It knows no channel's vocabulary: the banner, the instructions and the output stream belong to the caller. Put a shared, dependency-free capability here rather than in `core`, which is contracts only.
+**Allowed edges in `lib/` — the layer rule.** The folder is the layer, and the layer is the rule: `core/` links nothing `smlq_sfw::`; `shared/` (`platform` the OS primitives, `qr` the encoder) links nothing `smlq_sfw::`, so any layer may use it; `infra/` (`telemetry`, `storage`, `llm`, `net`) links `core`, `shared`, `infra`; `domains/` (`channel_tg`, `brain`) links `core`, `shared`, `infra` and **never another `domains/` module**. A `shared/` module knows no domain's vocabulary — the QR encoder's banner, instructions and output stream belong to the caller — so a dependency-free capability goes there, never into `core`, which is contracts only.
 - `aw::aw_tobus` — as `std::shared_ptr<aw::tobus::IEventBus>`; a domain never names `InProcessBus`. Only `app/src/app.cpp` constructs the transport, so swapping in a network transport later is a one-file change.
 - `telemetry/logger.hpp` — the logging functions are a sanctioned direct include in every domain. Diagnostics never travel on the bus.
 - Infrastructure: `aw::aw_tpl`, `fmt`, `ctre`, and per-domain libraries such as `Td::TdStatic` in `channel_tg`.
 
-Any other `smlq_sfw::` link in a `DEPS` list is a defect. `core` links no domain and no bus; `app` is the composition root and the only component that decides the process exit code.
+Any `smlq_sfw::` link outside the layer rule is a defect, and `aw_smlq_sfw__check_domain_graph()` fails the configure on it. `telemetry/logger.hpp` is the one `infra` header every layer includes directly: diagnostics never ride the bus. `core` links no domain and no bus; `app` is the composition root and the only component that decides the process exit code.
 
 **Adding an interaction:** declare the struct next to the other events of its area (`lib/core/include/core/<area>/events.hpp`, strong types from `core/types.hpp`, `TraceId` first), `publish<T>(...)` from the producer, `subscribe<T>(...)` in the consumer's `start()` and keep the returned `aw::tobus::Subscription` as a member that the consumer's `stop()` cancels. Never add a method to another domain's interface for a notification.
 
@@ -289,12 +302,12 @@ proof: the CTest case `tdlib_headers_are_private_to_channel_tg` builds it agains
 and fails the moment TDLib's include path leaks. Domain unit tests may include their own `src/` and `tests/`
 headers; that is where test support such as `FakeTdClient` lives, never in `include/`.
 
-OS primitives are the one thing a domain never implements inline. Each lives in `lib/platform` as a trio —
+OS primitives are the one thing a domain never implements inline. Each lives in `lib/shared/platform` as a trio —
 `include/platform/<name>.hpp`, `src/posix/<name>.cpp`, `src/win32/<name>.cpp` — listed by its `<name>` in
 `PLATFORM_SOURCES`, and CMake compiles exactly one twin for the host (`src/win32/` under `WIN32`, `src/posix/`
 otherwise) and fails the configure when the twin it picked is missing. No `.cpp` outside `src/posix/` and
 `src/win32/` contains a platform `#if`; `app.cpp` installs signal handlers through `ScopedSignalHandlers`. The QR login is drawn in-process by the `qr`
-domain (`lib/qr`, byte mode, level M, versions 1-10, rendered as Unicode half blocks), and `channel_tg` prints it
+domain (`lib/shared/qr`, byte mode, level M, versions 1-10, rendered as Unicode half blocks), and `channel_tg` prints it
 to stderr with its own `[AUTH]` wording, so it needs no external program on `PATH`;
 `platform::run_command` stays as the primitive for launching one and is asserted on both halves. The Win32 halves are fail-closed
 stubs wherever they cannot do what the POSIX half does (no `SA_RESETHAND`, no echo suppression), and the

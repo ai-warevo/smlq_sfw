@@ -328,7 +328,7 @@ smlq_sfw/
 - `docker/` contains image definitions and CI runtime support. Runtime state is mounted from `data/` and `db_data/`, never committed.
 - `reference/` documents TDLib integration patterns and is excluded from the production build.
 
-Feature ownership maps onto the existing layout: `lib/channel` for Telegram, `lib/brain` for orchestration and prompt logic, `lib/memory` for SQLite/search, `lib/services` for LLM/ComfyUI/TTS/web adapters, and `lib/infrastructure` for events, bus, configuration, HTTP, and observability. These are additions under `lib/`, not a replacement of `app/` and `lib/`.
+Feature ownership maps onto the layout: a channel such as Telegram or a future Discord is a `lib/domains/` module, orchestration and prompt logic is `lib/domains/brain`, SQLite/search is `lib/infra/storage`, the LLM/ComfyUI/TTS/web adapters are `lib/infra/llm` and `lib/infra/net`, and events, configuration and observability are the contracts in `lib/core/` plus `lib/infra/telemetry`. The folder is the layer and the layer is the dependency rule ([ARCHITECTURE § Domain Boundaries](ARCHITECTURE.md#domain-boundaries)); these are additions under `lib/`, not a replacement of `app/` and `lib/`.
 
 The current root target is `smlq_sfw`; the application library is `smlq_sfw_app`; domain aliases use the `smlq_sfw::<domain>` namespace. New documentation and implementation plans must use these actual target names and preserve this `app/` + `lib/<domain>/` layout.
 
