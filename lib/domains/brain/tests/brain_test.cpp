@@ -23,13 +23,13 @@ TEST_CASE("brain: create_orchestrator wires the production set onto a real bus",
     std::promise<void> typing_sent;
     std::atomic<int> replies{0};
     auto typing_sub = bus->subscribe<core::channel::SendTypingCommand>(
-        // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines)
+        // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines) — never suspends
         [&typing_sent](core::channel::SendTypingCommand) -> aw::tpl::threading::tasks::Task<void> {
             typing_sent.set_value();
             co_return;
         });
     auto reply_sub = bus->subscribe<core::channel::SendMessageCommand>(
-        // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines)
+        // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines) — never suspends
         [&replies](core::channel::SendMessageCommand) -> aw::tpl::threading::tasks::Task<void> {
             replies.fetch_add(1);
             co_return;

@@ -1,6 +1,7 @@
 #include "platform/signal.hpp"
 
 #include <csignal>
+/* sigaction is POSIX; <csignal> does not declare it, so the C header is the only spelling. */
 #include <signal.h> // NOLINT(hicpp-deprecated-headers,modernize-deprecated-headers)
 
 namespace aw::smlq_sfw::platform {

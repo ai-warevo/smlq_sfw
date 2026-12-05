@@ -33,14 +33,17 @@ CaptureStream::CaptureStream(std::FILE* stream, std::filesystem::path file)
 
 CaptureStream::~CaptureStream() {
     if (saved_fd_ < 0) return;
-    std::fflush(stream_);
+    /* A failed flush leaves the file short; a destructor has nowhere to say so, and the caller's assertion on
+       the content is where it shows. */
+    static_cast<void>(std::fflush(stream_));
     ::dup2(saved_fd_, ::fileno(stream_));
     ::close(saved_fd_);
     std::filesystem::remove(file_);
 }
 
 std::string CaptureStream::contents() const {
-    std::fflush(stream_);
+    /* Same discard as in the destructor: what reached the file is what the caller gets to see. */
+    static_cast<void>(std::fflush(stream_));
     std::ifstream in(file_);
     return {std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
 }

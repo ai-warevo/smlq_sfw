@@ -48,34 +48,40 @@ std::wstring to_wide(std::string_view utf8) {
 } // namespace
 
 int run_command(std::initializer_list<std::string_view> argv) noexcept {
-    if (argv.size() == 0) return -1;
+    try {
+        if (argv.size() == 0) return -1;
 
-    /* Build the command line with CRT-compatible quoting (quote_argument) so the child's argv parser reverses
-     * it exactly. argv[0] stays as given: CreateProcess resolves a bare name through the application directory,
-     * cwd, system dirs and PATH, like posix_spawnp. */
-    std::wstring command_line;
-    for (const auto arg : argv) {
-        if (!command_line.empty()) command_line.push_back(L' ');
-        command_line += quote_argument(to_wide(arg));
+        /* Build the command line with CRT-compatible quoting (quote_argument) so the child's argv parser reverses
+         * it exactly. argv[0] stays as given: CreateProcess resolves a bare name through the application directory,
+         * cwd, system dirs and PATH, like posix_spawnp. */
+        std::wstring command_line;
+        for (const auto arg : argv) {
+            if (!command_line.empty()) command_line.push_back(L' ');
+            command_line += quote_argument(to_wide(arg));
+        }
+
+        STARTUPINFOW startup{};
+        startup.cb = sizeof(startup);
+        /* bInheritHandles = TRUE and no STARTF_USESTDHANDLES: the child shares this console, so the QR code
+         * reaches the operator's terminal exactly as on POSIX. */
+        PROCESS_INFORMATION process{};
+        const BOOL ok = CreateProcessW(nullptr, command_line.data(), nullptr, nullptr, TRUE, 0, nullptr, nullptr,
+                                       &startup, &process);
+        if (!ok) return -1;
+
+        /* ponytail: no timeout — a child that never exits blocks the caller, as waitpid does on POSIX. The only
+           caller renders a QR and qrencode exits on its own; revisit if run_command ever launches a daemon. */
+        WaitForSingleObject(process.hProcess, INFINITE);
+        DWORD exit_code = static_cast<DWORD>(-1);
+        const BOOL got = GetExitCodeProcess(process.hProcess, &exit_code);
+        CloseHandle(process.hThread);
+        CloseHandle(process.hProcess);
+        return got ? static_cast<int>(exit_code) : -1;
+    } catch (...) {
+        /* Building the command line allocates. The contract is a negative exit code and noexcept, so an allocation
+           failure is reported as -1 rather than terminating the process; the caller logs the failure. */
+        return -1;
     }
-
-    STARTUPINFOW startup{};
-    startup.cb = sizeof(startup);
-    /* bInheritHandles = TRUE and no STARTF_USESTDHANDLES: the child shares this console, so the QR code
-     * reaches the operator's terminal exactly as on POSIX. */
-    PROCESS_INFORMATION process{};
-    const BOOL ok =
-        CreateProcessW(nullptr, command_line.data(), nullptr, nullptr, TRUE, 0, nullptr, nullptr, &startup, &process);
-    if (!ok) return -1;
-
-    /* ponytail: no timeout — a child that never exits blocks the caller, as waitpid does on POSIX. The only
-       caller renders a QR and qrencode exits on its own; revisit if run_command ever launches a daemon. */
-    WaitForSingleObject(process.hProcess, INFINITE);
-    DWORD exit_code = static_cast<DWORD>(-1);
-    const BOOL got = GetExitCodeProcess(process.hProcess, &exit_code);
-    CloseHandle(process.hThread);
-    CloseHandle(process.hProcess);
-    return got ? static_cast<int>(exit_code) : -1;
 }
 
 } // namespace aw::smlq_sfw::platform

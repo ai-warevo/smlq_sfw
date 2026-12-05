@@ -58,14 +58,14 @@ struct Rig {
         /* A copy, not this: the handlers outlive the Rig that subscribed them. */
         const auto capture = cap;
         sub_msg = bus->subscribe<ch::SendMessageCommand>(
-            // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines)
+            // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines) — never suspends
             [capture](ch::SendMessageCommand cmd) -> aw::tpl::threading::tasks::Task<void> {
                 std::scoped_lock lk(capture->mu);
                 capture->msgs.push_back(std::move(cmd));
                 co_return;
             });
         sub_typing = bus->subscribe<ch::SendTypingCommand>(
-            // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines)
+            // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines) — never suspends
             [capture](ch::SendTypingCommand cmd) -> aw::tpl::threading::tasks::Task<void> {
                 std::scoped_lock lk(capture->mu);
                 capture->typing.push_back(std::move(cmd));
@@ -112,7 +112,7 @@ TEST_CASE("brain: orchestrator echoes with typing indicator and reply_to", "[bra
     REQUIRE(r.cap->msgs.size() == 1);
     REQUIRE(r.cap->msgs.at(0).message.text == "Echo: hello");
     REQUIRE(r.cap->msgs.at(0).message.chat_id == 77);
-    REQUIRE(r.cap->msgs.at(0).message.reply_to_message_id.value() == 5);
+    REQUIRE(r.cap->msgs.at(0).message.reply_to_message_id == 5); /* an empty optional fails too */
     REQUIRE(r.cap->msgs.at(0).trace_id == "0123456789abcdef");
     REQUIRE(r.telemetry->observed == 1);
 }

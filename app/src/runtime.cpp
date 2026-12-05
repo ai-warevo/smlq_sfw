@@ -115,7 +115,7 @@ int run_configured(const core::Config& config, ChannelFactory channel_factory, S
     /* The channel subscribes to the outbound commands itself; the composition root only owns the process-level
        reaction to a dead channel. */
     auto error_sub = bus->subscribe<core::channel::ChannelErrorEvent>(
-        // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines)
+        // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines) — never suspends
         [&exit_code, &stop_source](core::channel::ChannelErrorEvent evt) -> aw::tpl::threading::tasks::Task<void> {
             tel::Critical("app: channel terminated trace_id={} error_code={}: {} — shutting down", evt.trace_id,
                           static_cast<int>(evt.code), evt.message);

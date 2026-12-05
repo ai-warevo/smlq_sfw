@@ -29,7 +29,7 @@ TEST_CASE("brain: stop() cancels an echo that is parked in its delay", "[brain][
     auto delivered = std::make_shared<std::atomic<int>>(0);
 
     auto sub = bus->subscribe<aw::smlq_sfw::core::channel::SendMessageCommand>(
-        // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines)
+        // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines) — never suspends
         [delivered](aw::smlq_sfw::core::channel::SendMessageCommand) -> aw::tpl::threading::tasks::Task<void> {
             delivered->fetch_add(1);
             co_return;
@@ -120,7 +120,7 @@ TEST_CASE("brain: stop() cancels parked handlers, joins them, then delivers the 
     auto bus = std::make_shared<aw::tobus::InProcessBus>(cfg);
     auto order = std::make_shared<OrderLog>();
     auto sub = bus->subscribe<aw::smlq_sfw::core::channel::SendTypingCommand>(
-        // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines)
+        // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines) — never suspends
         [order](aw::smlq_sfw::core::channel::SendTypingCommand) -> aw::tpl::threading::tasks::Task<void> {
             order->push("reply-delivered");
             co_return;
@@ -347,6 +347,7 @@ TEST_CASE("brain: stop() returns while a drain loop is parked on the bus barrier
     auto probe_done = std::make_shared<std::atomic<int>>(0);
     /* A slow sibling subscriber: its delivery is what keeps the dispatcher's in-flight count above zero. */
     auto probe = bus->subscribe<aw::smlq_sfw::core::channel::MessageReceivedEvent>(
+        /* The capture is a shared_ptr copy and the subscription owns the callable for the whole co_await inside. */
         // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines)
         [probe_done](aw::smlq_sfw::core::channel::MessageReceivedEvent) -> aw::tpl::threading::tasks::Task<void> {
             co_await aw::tpl::threading::tasks::async_sleep(std::chrono::milliseconds{300});

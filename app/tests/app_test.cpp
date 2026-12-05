@@ -145,13 +145,13 @@ struct FakeChannel final : aw::smlq_sfw::core::channel::IChannel {
     aw::tpl::threading::tasks::Task<void> start() override {
         if (throw_on_start) throw std::runtime_error("fake start");
         subscriptions.push_back(bus->subscribe<aw::smlq_sfw::core::channel::SendMessageCommand>(
-            // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines)
+            // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines) — never suspends
             [this](aw::smlq_sfw::core::channel::SendMessageCommand) -> aw::tpl::threading::tasks::Task<void> {
                 sends.fetch_add(1);
                 co_return;
             }));
         subscriptions.push_back(bus->subscribe<aw::smlq_sfw::core::channel::SendTypingCommand>(
-            // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines)
+            // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines) — never suspends
             [this](aw::smlq_sfw::core::channel::SendTypingCommand) -> aw::tpl::threading::tasks::Task<void> {
                 typings.fetch_add(1);
                 co_return;

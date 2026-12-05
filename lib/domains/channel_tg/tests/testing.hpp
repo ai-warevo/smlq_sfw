@@ -1,5 +1,5 @@
 /* Hand-written guard: llvm-header-guard only derives guards from include/ paths, which a test header does not have. */
-#ifndef CHANNEL_TG_TESTS_TESTING_HPP // NOLINT(llvm-header-guard)
+#ifndef CHANNEL_TG_TESTS_TESTING_HPP
 #define CHANNEL_TG_TESTS_TESTING_HPP
 
 /* Test support for channel_tg. Lives in tests/, not include/: it pulls TDLib in through the private client seam,
@@ -115,7 +115,7 @@ public:
         std::scoped_lock lock(m_);
         return static_cast<std::size_t>(std::ranges::count_if(sent_, [&](const Sent& s) {
             if (s.request->get_id() != Request::ID) return false;
-            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
             return std::forward<Pred>(pred)(static_cast<const Request&>(*s.request));
         }));
     }
@@ -128,7 +128,7 @@ public:
         std::vector<decltype(map(std::declval<const Request&>()))> out;
         for (const auto& s : sent_) {
             if (s.request->get_id() != Request::ID) continue;
-            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
             out.push_back(map(static_cast<const Request&>(*s.request)));
         }
         return out;
@@ -148,7 +148,7 @@ public:
         std::scoped_lock lock(m_);
         for (const auto& s : sent_) {
             if (s.request->get_id() != Request::ID) continue;
-            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
             return std::forward<Inspect>(inspect)(static_cast<const Request&>(*s.request));
         }
         return false;

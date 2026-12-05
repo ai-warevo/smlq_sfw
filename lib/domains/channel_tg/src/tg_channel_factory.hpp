@@ -1,5 +1,5 @@
-/* Private to channel_tg; hand-written guard because llvm-header-guard only derives guards from include/ paths. */
-#ifndef CHANNEL_TG_SRC_TG_CHANNEL_FACTORY_HPP // NOLINT(llvm-header-guard)
+/* Private to channel_tg. Guards here are module-relative; see llvm-header-guard in .clang-tidy. */
+#ifndef CHANNEL_TG_SRC_TG_CHANNEL_FACTORY_HPP
 #define CHANNEL_TG_SRC_TG_CHANNEL_FACTORY_HPP
 
 #include "td_client.hpp"

@@ -1,4 +1,4 @@
-#ifndef BRAIN_SRC_ECHO_HANDLER_HPP // NOLINT(llvm-header-guard)
+#ifndef BRAIN_SRC_ECHO_HANDLER_HPP
 #define BRAIN_SRC_ECHO_HANDLER_HPP
 /* Private to brain; hand-written guard because llvm-header-guard only derives guards from include/ paths. */
 

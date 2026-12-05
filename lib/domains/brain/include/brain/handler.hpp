@@ -110,12 +110,13 @@ public:
 
     void start() override {
         if (subscription_) return;
-        subscription_ = bus_->subscribe<T>(/* NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines) */
-                                           [this](T message) -> aw::tpl::threading::tasks::Task<void> {
-                                               if (stopping_.load(std::memory_order_acquire)) co_return;
-                                               enqueue(std::move(message));
-                                               co_return;
-                                           });
+        subscription_ = bus_->subscribe<T>(
+            /* NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines) — never suspends */
+            [this](T message) -> aw::tpl::threading::tasks::Task<void> {
+                if (stopping_.load(std::memory_order_acquire)) co_return;
+                enqueue(std::move(message));
+                co_return;
+            });
     }
 
     void stop() override {
@@ -218,6 +219,7 @@ private:
             std::rethrow_exception(ep);
         } catch (const aw::tpl::OperationCanceledException&) {
             /* stop() cancelled a handler mid-co_await: the normal shutdown path, not a failure. */
+            telemetry::Trace("brain: handler cancelled by stop()");
         } catch (const std::exception& e) {
             telemetry::Error("brain: handler failed: {}", e.what());
         } catch (...) {

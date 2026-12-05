@@ -1,5 +1,5 @@
 /* Hand-written guard: llvm-header-guard only derives guards from include/ paths, which a test header does not have. */
-#ifndef BRAIN_TESTS_TESTING_HPP // NOLINT(llvm-header-guard)
+#ifndef BRAIN_TESTS_TESTING_HPP
 #define BRAIN_TESTS_TESTING_HPP
 
 /* Test support for brain. Lives in tests/, not include/: it is the production set of injected collaborators with

@@ -254,6 +254,9 @@ std::optional<std::string> console_auth_input(AuthCredential kind, std::stop_tok
 /* TgChannel                                                            */
 /* ------------------------------------------------------------------ */
 
+/* File-local on purpose: tests reach the channel through make_channel, never the class. */
+namespace {
+
 class TgChannel : public aw::smlq_sfw::core::channel::IChannel {
 public:
     TgChannel(std::shared_ptr<aw::tobus::IEventBus> bus, aw::smlq_sfw::core::TelegramConfig config,
@@ -454,14 +457,14 @@ private:
        it could call. Registered after open() so a command can never reach a client that does not exist. */
     void subscribe_to_commands() {
         send_sub_ = bus_->subscribe<core::channel::SendMessageCommand>(
-            // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines)
+            // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines) — never suspends
             [this](core::channel::SendMessageCommand cmd) -> aw::tpl::threading::tasks::Task<void> {
                 tel::Debug("channel_tg: SendMessageCommand trace={} chat={}", cmd.trace_id, cmd.message.chat_id);
                 send(std::move(cmd.message), std::move(cmd.trace_id));
                 co_return;
             });
         typing_sub_ = bus_->subscribe<core::channel::SendTypingCommand>(
-            // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines)
+            // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines) — never suspends
             [this](core::channel::SendTypingCommand cmd) -> aw::tpl::threading::tasks::Task<void> {
                 tel::Trace("channel_tg: SendTypingCommand trace={} chat={}", cmd.trace_id, cmd.chat_id);
                 send_typing(cmd.chat_id, std::move(cmd.trace_id));
@@ -818,7 +821,7 @@ private:
         told through the log, with the code that distinguishes "not logged in yet" from a refused send. Typing is
         the same failure for the same reason, which is why both paths share this line; the caller counts what the
         metric means — a dropped message, not a dropped indicator. */
-    void reject_unauthorized(std::string_view what, const TraceId& trace_id, ChatId chat_id) {
+    static void reject_unauthorized(std::string_view what, const TraceId& trace_id, ChatId chat_id) {
         const core::Error err(core::ErrorCode::channel_auth_fail, "not authorized", trace_id);
         tel::Error("channel_tg: {} rejected trace_id={} chat_id={} error_code={} ({}) — {}", what, err.trace_id,
                    chat_id, static_cast<int>(err.code), err.code_name(), err.message);
@@ -1061,7 +1064,7 @@ private:
         }
 
         case td_api::authorizationStateWaitOtherDeviceConfirmation::ID: {
-            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
             auto& s = static_cast<td_api::authorizationStateWaitOtherDeviceConfirmation&>(*state);
             /* The link arrives from the network: anything but a well-formed tg://login URL stops here,
                before it can reach the renderer or the log. Nobody can scan such a link, so waiting would be a
@@ -1162,9 +1165,13 @@ private:
             request_prompt(*prompt);
             return;
         }
-        failure.message += kind == RequestKind::parameters     ? parameters_remedy(err)
-                           : kind == RequestKind::phone_number ? " — check telegram.phone and restart the service"
-                                                               : " — restart the service to log in again";
+        if (kind == RequestKind::parameters) {
+            failure.message += parameters_remedy(err);
+        } else if (kind == RequestKind::phone_number) {
+            failure.message += " — check telegram.phone and restart the service";
+        } else {
+            failure.message += " — restart the service to log in again";
+        }
         mark_authorized(false);
         report_terminal(failure.code, failure.message);
     }
@@ -1207,6 +1214,8 @@ private:
         while (!prompt_stop_.stop_requested()) {
             prompt_cv_.wait(lock, [this]() { return prompt_stop_.stop_requested() || pending_prompt_.has_value(); });
             if (prompt_stop_.stop_requested()) break;
+            /* The wait's predicate returns with a prompt pending or stop requested; the break above took the latter. */
+            // NOLINTNEXTLINE(bugprone-unchecked-optional-access) — guaranteed by the predicate, see above
             const auto kind = *pending_prompt_;
             pending_prompt_.reset();
             lock.unlock();
@@ -1272,7 +1281,7 @@ private:
 
         /* Drop messages sent by our own account from another TDLib session or device */
         if (self_user_id_ != 0 && msg.sender_id_ && msg.sender_id_->get_id() == td_api::messageSenderUser::ID) {
-            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
             const auto sender_uid = static_cast<const td_api::messageSenderUser&>(*msg.sender_id_).user_id_;
             if (sender_uid == self_user_id_) {
                 tel::Trace("channel_tg: filter drop — self-sent chat={} msg={}", msg.chat_id_, msg.id_);
@@ -1300,7 +1309,7 @@ private:
             tel::Debug("channel_tg: filter drop — non-user sender chat={} msg={}", msg.chat_id_, msg.id_);
             return false;
         }
-        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
         const auto sender_uid = static_cast<const td_api::messageSenderUser&>(*msg.sender_id_).user_id_;
         /* A bot or a deleted account is never answered, allowlist or not: a bot that is a contact would answer
            every reply with a message of its own, and the loop would never end. Like the chat, a sender TDLib has
@@ -1375,14 +1384,14 @@ private:
 
         switch (update->get_id()) {
         case td_api::updateAuthorizationState::ID: {
-            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
             auto& u = static_cast<td_api::updateAuthorizationState&>(*update);
             handle_auth_state(std::move(u.authorization_state_));
             break;
         }
 
         case td_api::updateNewMessage::ID: {
-            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
             auto& u = static_cast<td_api::updateNewMessage&>(*update);
             if (u.message_) {
                 tel::Debug("channel_tg: updateNewMessage chat={} msg={} outgoing={}", u.message_->chat_id_,
@@ -1395,7 +1404,7 @@ private:
         case td_api::updateConnectionState::ID: {
             /* The socket's state decides whether TDLib can deliver anything at all; without this line a
                session that is authorised but WaitingForNetwork looks identical to a working one. */
-            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
             const auto& cs = static_cast<const td_api::updateConnectionState&>(*update);
             tel::Info("channel_tg: connection state={}", connection_state_name(*cs.state_));
 
@@ -1425,14 +1434,14 @@ private:
         }
 
         case td_api::updateMessageSendSucceeded::ID: {
-            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
             const auto& u = static_cast<const td_api::updateMessageSendSucceeded&>(*update);
             handle_send_outcome(u.message_, u.old_message_id_, nullptr);
             break;
         }
 
         case td_api::updateMessageSendFailed::ID: {
-            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
             const auto& u = static_cast<const td_api::updateMessageSendFailed&>(*update);
             handle_send_outcome(u.message_, u.old_message_id_, u.error_.get());
             break;
@@ -1441,7 +1450,7 @@ private:
         case td_api::updateNewChat::ID: {
             /* Where the filter learns a chat's type. TDLib guarantees this update before the chat id is returned
                anywhere, so a message from a chat missing here is a protocol violation, dropped by the filter. */
-            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
             const auto& u = static_cast<const td_api::updateNewChat&>(*update);
             if (u.chat_) remember_chat(*u.chat_);
             break;
@@ -1450,7 +1459,7 @@ private:
         case td_api::updateUser::ID: {
             /* How Telegram reports a contact added or removed; the allowlist follows it live, so revoking
                access takes effect without a restart. The same update is where the filter learns the user's type. */
-            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
             const auto& u = static_cast<const td_api::updateUser&>(*update);
             if (u.user_) {
                 remember_user(*u.user_);
@@ -1518,7 +1527,7 @@ private:
         /* Whatever the answer says, the request is over; taken first so no entry outlives its response. */
         const auto request = take_request(req_id);
         if (result->get_id() == td_api::error::ID) {
-            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
             handle_request_error(req_id, request, static_cast<const td_api::error&>(*result));
             return;
         }
@@ -1635,7 +1644,7 @@ private:
     template <typename Result>
     [[nodiscard]] const Result* expect(const td_api::Object& result, const PendingRequest& request) const {
         if (result.get_id() == Result::ID) {
-            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
             return &static_cast<const Result&>(result);
         }
         tel::Error("channel_tg: {} answered with result_id={} instead of {} — ignored trace_id={} chat_id={}",
@@ -1697,7 +1706,7 @@ private:
             return;
         }
 
-        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
         const auto& text_content = static_cast<const td_api::messageText&>(*msg->content_);
         const std::string text = text_content.text_ ? text_content.text_->text_ : "";
 
@@ -1708,7 +1717,7 @@ private:
         }
 
         /* Throttle before any side effect: no read receipt, no bus event, no reply for flooders. */
-        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
         const auto sender_uid = static_cast<const td_api::messageSenderUser&>(*msg->sender_id_).user_id_;
         if (!allow_sender(sender_uid)) {
             telemetry_->message_received(core::ReceiveStatus::filtered);
@@ -1870,6 +1879,8 @@ private:
     };
     std::deque<SeenMessage> seen_messages_;
 };
+
+} // namespace
 
 /* ------------------------------------------------------------------ */
 

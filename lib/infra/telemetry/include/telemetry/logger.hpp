@@ -34,7 +34,8 @@ public:
 
 template <LogLevel Level, typename... Args>
 struct Log {
-    Log(std::format_string<Args...> fmt, Args&&... args, std::source_location loc = std::source_location::current()) {
+    explicit Log(std::format_string<Args...> fmt, Args&&... args,
+                 std::source_location loc = std::source_location::current()) {
         if (Logger::ShouldLog(Level)) {
             Logger::LogImpl(Level, loc, std::format(fmt, std::forward<Args>(args)...));
         }

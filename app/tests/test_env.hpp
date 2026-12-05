@@ -1,5 +1,5 @@
 /* Hand-written guard: llvm-header-guard only derives guards from include/ paths, which a test header does not have. */
-#ifndef APP_TESTS_TEST_ENV_HPP // NOLINT(llvm-header-guard)
+#ifndef APP_TESTS_TEST_ENV_HPP
 #define APP_TESTS_TEST_ENV_HPP
 
 /* Test support for app/tests: the two OS seams the tests need — the environment and a captured stdout — each

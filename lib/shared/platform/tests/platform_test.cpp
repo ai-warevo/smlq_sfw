@@ -23,7 +23,8 @@ namespace plat = aw::smlq_sfw::platform;
 
 namespace {
 
-std::atomic<int> g_received{0};
+/* A signal handler can only reach a global lock-free atomic: this is the one it writes. */
+std::atomic<int> g_received{0}; // NOLINT(cppcoreguidelines-avoid-non-const-global-variables)
 
 void record(int sig) noexcept {
     g_received.store(sig, std::memory_order_relaxed);
@@ -50,12 +51,12 @@ TEST_CASE("platform: ScopedSignalHandlers routes SIGINT and SIGTERM to the handl
     }
     /* Out of the scope, the disposition we had before is back. */
     REQUIRE(std::signal(SIGTERM, SIG_IGN) == SIG_IGN);
-    std::signal(SIGTERM, previous);
-    std::signal(SIGINT, SIG_DFL);
+    REQUIRE(std::signal(SIGTERM, previous) != SIG_ERR);
+    REQUIRE(std::signal(SIGINT, SIG_DFL) != SIG_ERR);
 }
 
 TEST_CASE("platform: reset_signal_handlers_to_default installs SIG_DFL", "[platform][signal]") {
-    std::signal(SIGTERM, SIG_IGN);
+    REQUIRE(std::signal(SIGTERM, SIG_IGN) != SIG_ERR);
     plat::reset_signal_handlers_to_default();
     REQUIRE(std::signal(SIGTERM, SIG_DFL) == SIG_DFL);
 }
@@ -111,7 +112,7 @@ TEST_CASE("platform: CaptureStream reads what the C stream wrote and restores it
     {
         const plat::CaptureStream capture(stdout, file);
         REQUIRE(capture.valid());
-        std::fputs("through the descriptor\n", stdout);
+        REQUIRE(std::fputs("through the descriptor\n", stdout) >= 0);
         seen = capture.contents();
     }
     REQUIRE(seen == "through the descriptor\n");

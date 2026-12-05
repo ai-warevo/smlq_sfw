@@ -22,6 +22,12 @@ bool has(const std::string& text, const std::string& needle) {
     return text.contains(needle);
 }
 
+/* bind and connect take a sockaddr*: the POSIX API has no typed way to pass a sockaddr_in. */
+sockaddr* as_sockaddr(sockaddr_in& addr) {
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast) — the cast the POSIX socket API requires
+    return reinterpret_cast<sockaddr*>(&addr);
+}
+
 /* Asks the kernel for a free loopback port. */
 int free_port() {
     const int fd = ::socket(AF_INET, SOCK_STREAM, 0);
@@ -30,8 +36,8 @@ int free_port() {
     addr.sin_family = AF_INET;
     addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
     socklen_t len = sizeof(addr);
-    REQUIRE(::bind(fd, reinterpret_cast<sockaddr*>(&addr), len) == 0);
-    REQUIRE(::getsockname(fd, reinterpret_cast<sockaddr*>(&addr), &len) == 0);
+    REQUIRE(::bind(fd, as_sockaddr(addr), len) == 0);
+    REQUIRE(::getsockname(fd, as_sockaddr(addr), &len) == 0);
     ::close(fd);
     return ntohs(addr.sin_port);
 }
@@ -44,7 +50,7 @@ std::string http_get(int port, const std::string& path) {
     addr.sin_family = AF_INET;
     addr.sin_port = htons(static_cast<std::uint16_t>(port));
     addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
-    REQUIRE(::connect(fd, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) == 0);
+    REQUIRE(::connect(fd, as_sockaddr(addr), sizeof(addr)) == 0);
     const std::string req = "GET " + path + " HTTP/1.0\r\nHost: x\r\n\r\n";
     REQUIRE(::send(fd, req.data(), req.size(), 0) == static_cast<ssize_t>(req.size()));
     std::string out;

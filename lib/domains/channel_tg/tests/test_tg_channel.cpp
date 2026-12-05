@@ -128,13 +128,13 @@ td_api::object_ptr<td_api::user> make_user(std::int64_t id) {
 
 /* What the channel built for a sent sendMessage: its text, and the message it replies to. */
 std::string text_of(const td_api::sendMessage& s) {
-    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI; other content fails
     return static_cast<const td_api::inputMessageText&>(*s.input_message_content_).text_->text_;
 }
 
 std::optional<std::int64_t> reply_of(const td_api::sendMessage& s) {
     if (!s.reply_to_ || s.reply_to_->get_id() != td_api::inputMessageReplyToMessage::ID) return std::nullopt;
-    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
     return static_cast<const td_api::inputMessageReplyToMessage&>(*s.reply_to_).message_id_;
 }
 
@@ -197,7 +197,7 @@ struct Fixture {
             /* The factory's default, spelled out because the budget after it is positional. */
             core::make_trace_id_fn(std::make_shared<core::SequentialTraceIdSource>()), shutdown_step_timeout);
         message_sub = bus->subscribe<MessageReceivedEvent>(
-            // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines)
+            // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines) — never suspends
             [this](MessageReceivedEvent evt) -> aw::tpl::threading::tasks::Task<void> {
                 {
                     std::scoped_lock lock(mutex);
@@ -206,7 +206,7 @@ struct Fixture {
                 co_return;
             });
         error_sub = bus->subscribe<ChannelErrorEvent>(
-            // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines)
+            // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines) — never suspends
             [this](ChannelErrorEvent evt) -> aw::tpl::threading::tasks::Task<void> {
                 {
                     std::scoped_lock lock(mutex);
@@ -1059,7 +1059,7 @@ TEST_CASE("channel_tg: send builds sendMessage with chat and text, no reply", "[
 
     REQUIRE(f.td->sent_function_ids() == std::vector<std::int32_t>{td_api::sendMessage::ID});
     REQUIRE(f.td->with_request<td_api::sendMessage>([&](const td_api::sendMessage& s) {
-        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI; other content fails
         const auto& text = static_cast<const td_api::inputMessageText&>(*s.input_message_content_);
         return s.chat_id_ == kChat && text.text_->text_ == "plain" && s.reply_to_ == nullptr;
     }));
@@ -1077,7 +1077,7 @@ TEST_CASE("channel_tg: send with reply_to_message_id targets that message", "[ch
 
     REQUIRE(f.td->with_request<td_api::sendMessage>([&](const td_api::sendMessage& s) {
         if (!s.reply_to_ || s.reply_to_->get_id() != td_api::inputMessageReplyToMessage::ID) return false;
-        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
         return static_cast<const td_api::inputMessageReplyToMessage&>(*s.reply_to_).message_id_ == 9;
     }));
 }
@@ -1953,6 +1953,8 @@ TEST_CASE("channel_tg: a session made under another key is terminal and names th
     REQUIRE(err.message.contains("move the directory aside"));
 }
 
+namespace {
+
 /* A provider that never answers until stop is requested: the same shape as a console with nobody typing. */
 struct BlockingProvider {
     std::mutex m;
@@ -1974,6 +1976,8 @@ struct BlockingProvider {
     }
 };
 
+} // namespace
+
 TEST_CASE("channel_tg: stop() during a pending prompt is bounded and not an error", "[channel_tg][auth][prompt]") {
     BlockingProvider provider;
     Fixture f{TelegramConfig{}, [&provider](ctg::AuthCredential k, std::stop_token s) { return provider(k, s); }};
@@ -1990,6 +1994,8 @@ TEST_CASE("channel_tg: stop() during a pending prompt is bounded and not an erro
     REQUIRE(f.reported_errors().empty()); /* voluntary shutdown: no terminal event */
 }
 
+namespace {
+
 /* A channel that is never started: the directory is only touched by start(). */
 TelegramConfig lifecycle_config(const char* name) {
     TelegramConfig cfg;
@@ -1997,6 +2003,8 @@ TelegramConfig lifecycle_config(const char* name) {
     std::filesystem::remove_all(cfg.tdlib_db_path);
     return cfg;
 }
+
+} // namespace
 
 TEST_CASE("channel_tg: start() opens the client and kicks off auth; stop() joins the receive loop",
           "[channel_tg][lifecycle]") {
@@ -2065,6 +2073,8 @@ TEST_CASE("channel_tg: repeated start() and stop() are no-ops", "[channel_tg][li
     }
 }
 
+namespace {
+
 /* Holds start() inside the client factory until released, so a test can call stop() while start() is in flight. */
 struct StartGate {
     std::mutex m;
@@ -2091,6 +2101,8 @@ struct StartGate {
         cv.notify_all();
     }
 };
+
+} // namespace
 
 TEST_CASE("channel_tg: stop() during start() waits for it and leaves no thread behind", "[channel_tg][lifecycle]") {
     StartGate gate;
@@ -2299,7 +2311,7 @@ TEST_CASE("channel_tg: a configured proxy is added and enabled before auth start
         REQUIRE(request.proxy_->server_ == "127.0.0.1");
         REQUIRE(request.proxy_->port_ == 1042);
         REQUIRE(request.proxy_->type_->get_id() == td_api::proxyTypeMtproto::ID);
-        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
         const auto& type = static_cast<const td_api::proxyTypeMtproto&>(*request.proxy_->type_);
         REQUIRE(type.secret_ == "dd00112233445566778899aabbccddeeff");
         return true;

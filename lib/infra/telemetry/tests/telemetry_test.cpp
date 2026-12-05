@@ -199,7 +199,7 @@ TEST_CASE("telemetry: the file sink appends across restarts, rotates within its 
     Logger::SetLevel(LogLevel::Trace);
 
     /* Records of 400 KB exceed 1 MB at the third, which rotates the first two away; the fifth rotates again. */
-    const std::string bulk(400 * 1024, 'x');
+    const std::string bulk(std::size_t{400} * 1024, 'x');
     for (const auto* marker : {"one", "two", "three", "four", "five"}) {
         Info("{} {}", marker, bulk);
     }
