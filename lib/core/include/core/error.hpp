@@ -1,10 +1,10 @@
 #ifndef CORE_ERROR_HPP
 #define CORE_ERROR_HPP
 
-#include <cstdint>
 #include <string>
 #include <string_view>
-#include <system_error>
+
+#include "core/types.hpp"
 
 namespace aw::smlq_sfw::core {
 
@@ -40,13 +40,16 @@ enum class ErrorCode : std::uint16_t {
     config_invalid = 602,
 };
 
+/* The one failure value of every std::expected-returning contract and of every terminal ChannelErrorEvent: a
+   stable code a caller can branch on, the message a log shows, and the trace the failure belongs to (empty only
+   where no request is behind it — start-up, parsing a file). Logged at Error or above before it is returned. */
 class Error {
 public:
     ErrorCode code;
     std::string message;
-    std::string trace_id;
+    TraceId trace_id;
 
-    Error(ErrorCode code, std::string message, std::string trace_id = "")
+    Error(ErrorCode code, std::string message, TraceId trace_id = TraceId{})
         : code(code),
           message(std::move(message)),
           trace_id(std::move(trace_id)) {}

@@ -69,6 +69,8 @@ TEST_CASE("core: Error keeps message and trace id", "[core]") {
     REQUIRE(with_trace.message == "slow");
     REQUIRE(with_trace.trace_id == "0123456789abcdef");
     REQUIRE(Error(ErrorCode::success, "ok").trace_id.empty());
+    /* The failure carries the same trace type as the event it belongs to, so it can be handed back unchanged. */
+    STATIC_REQUIRE(std::same_as<decltype(Error::trace_id), TraceId>);
 }
 
 /* The discriminators a feature branches on are enums, not strings (AGENTS.md: no raw strings at boundaries).

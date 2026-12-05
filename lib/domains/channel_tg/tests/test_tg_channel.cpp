@@ -804,15 +804,30 @@ TEST_CASE("channel_tg: the QR login link never reaches the log", "[channel_tg][a
     }
 }
 
-TEST_CASE("channel_tg: send paths are no-ops while unauthorized", "[channel_tg][send]") {
+/* Every outbound refusal carries the trace, the chat and a stable code: the publisher of a command has no
+   return value to read, so this line is the only answer it gets. Unauthorized is channel_auth_fail, distinct
+   from a refused send (channel_send_fail) and from a limiter drop (channel_rate_limit). */
+TEST_CASE("channel_tg: a command to an unauthorized channel is rejected with its trace and code",
+          "[channel_tg][send][log]") {
+    LogCapture logs;
     Fixture f;
     REQUIRE(f.telemetry->auth().empty());
 
     OutgoingMessage m;
     m.chat_id = kChat;
     m.text = "x";
-    f.send(std::move(m));
-    f.send_typing(kChat);
+    f.send(std::move(m), "feedfacefeedface");
+    const auto line = logs.line_containing("send rejected");
+    REQUIRE(line.contains("trace_id=feedfacefeedface"));
+    REQUIRE(line.contains(fmt::format("chat_id={}", kChat)));
+    REQUIRE(line.contains("error_code=100 (channel_auth_fail)"));
+
+    f.send_typing(kChat, "cafef00dcafef00d");
+    const auto typing = logs.line_containing("send_typing rejected");
+    REQUIRE(typing.contains("trace_id=cafef00dcafef00d"));
+    REQUIRE(typing.contains(fmt::format("chat_id={}", kChat)));
+    REQUIRE(typing.contains("error_code=100 (channel_auth_fail)"));
+
     REQUIRE(f.td->sent_function_ids().empty());
     REQUIRE(f.telemetry->sent() == std::vector<SendStatus>{SendStatus::dropped});
 }

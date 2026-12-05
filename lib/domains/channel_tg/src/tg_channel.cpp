@@ -369,7 +369,7 @@ public:
             return;
         }
         if (!is_authorized_) {
-            tel::Warn("channel_tg: send skipped — not authorized trace_id={}", trace_id);
+            reject_unauthorized("send", trace_id, message.chat_id);
             telemetry_->message_sent(core::SendStatus::dropped);
             return;
         }
@@ -405,6 +405,7 @@ public:
 
     void send_typing(ChatId chat_id, TraceId trace_id) {
         if (!is_authorized_) {
+            reject_unauthorized("send_typing", trace_id, chat_id);
             return;
         }
 
@@ -780,6 +781,16 @@ private:
         telemetry_->message_sent(core::SendStatus::dropped);
     }
 
+    /* A command that reached a channel not yet authorised cannot be executed and is not retried: the publisher is
+        told through the log, with the code that distinguishes "not logged in yet" from a refused send. Typing is
+        the same failure for the same reason, which is why both paths share this line; the caller counts what the
+        metric means — a dropped message, not a dropped indicator. */
+    void reject_unauthorized(std::string_view what, const TraceId& trace_id, ChatId chat_id) {
+        const core::Error err(core::ErrorCode::channel_auth_fail, "not authorized", trace_id);
+        tel::Error("channel_tg: {} rejected trace_id={} chat_id={} error_code={} ({}) — {}", what, err.trace_id,
+                   chat_id, static_cast<int>(err.code), err.code_name(), err.message);
+    }
+
     /* Outbound path for user-driven traffic (send, typing, read receipts). sendMessage draws on its chat's quota
         as well as the global ceiling. Drops are fire-and-forget by design, never silent: the trace and the stable
         code are logged. */
@@ -795,10 +806,15 @@ private:
     }
 
     /* Every caller runs after start(); a missing client is a lifecycle bug, and login must not sit on a request
-        that was never sent. */
-    [[nodiscard]] bool have_client(std::int32_t function_id) const {
+        that was never sent. The trace travels with the request so the dropped command can be found in the log. */
+    [[nodiscard]] bool have_client(std::int32_t function_id, const TraceId& trace_id) const {
         if (client_) return true;
-        tel::Error("channel_tg: request dropped — client not started (programming error) function_id={}", function_id);
+        const core::Error err(
+            core::ErrorCode::channel_send_fail,
+            fmt::format("request dropped — client not started (programming error) function_id={}", function_id),
+            trace_id);
+        tel::Error("channel_tg: request rejected trace_id={} error_code={} ({}) — {}", err.trace_id,
+                   static_cast<int>(err.code), err.code_name(), err.message);
         return false;
     }
 
@@ -809,7 +825,7 @@ private:
     template <typename Function>
     void send_tracked_request(RequestKind kind, const TraceId& trace_id, ChatId chat_id,
                               td_api::object_ptr<Function> request) {
-        if (!have_client(Function::ID)) return;
+        if (!have_client(Function::ID, trace_id)) return;
         const auto id = next_query_id_++;
         std::uint64_t forgotten = 0;
         {
