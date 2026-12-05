@@ -480,52 +480,95 @@ private:
             tel::Debug("channel_tg: receive_loop started thread_id={}",
                        std::hash<std::thread::id>{}(std::this_thread::get_id()));
             while (is_running_) {
-                if (contacts_retry_at_ != SteadyClock::time_point{} && now() >= contacts_retry_at_) {
-                    contacts_retry_at_ = {};
-                    load_contacts();
+                /* What the failure log names when the iteration throws: the response being handled, 0 and 0
+                   between two responses. */
+                std::uint64_t req_id = 0;
+                std::int32_t object_id = 0;
+                /* The thread's exception boundary. Nothing a handler or the bus throws may leave this thread: that
+                   would end the process without a log line, without closing TDLib, and before the next update. */
+                try {
+                    receive_one(req_id, object_id);
+                } catch (const std::exception& e) {
+                    iteration_failed(req_id, object_id, e.what());
+                } catch (...) {
+                    iteration_failed(req_id, object_id, "unknown exception");
                 }
-                /* Checked on the receive thread, against the injected clock: a blocked network is terminal, with
-                   the operator action in the message, instead of a bot that looks alive and never answers. Not once
-                   inbound traffic has ended: the socket is about to be closed on purpose. */
-                if (accepting_ && connect_deadline_at_ != SteadyClock::time_point{} && now() >= connect_deadline_at_) {
-                    /* One window expired. TDLib reconnects on its own, so a retry is simply another window; a blip
-                       costs one, a blocked network spends the whole budget. The last window is terminal. */
-                    ++connect_windows_spent_;
-                    if (connect_windows_spent_ >= config_.connect_attempts) {
-                        connect_deadline_at_ = {};
-                        tel::Critical("channel_tg: Telegram unreachable — not connected {}s after the last state "
-                                      "change, {} windows spent (authorized from disk; the socket never reached ready)",
-                                      config_.connect_timeout_sec, config_.connect_attempts);
-                        report_terminal(
-                            core::ErrorCode::channel_connection_fail,
-                            fmt::format("Telegram unreachable from this network: not connected {}s after "
-                                        "the last state change, {} attempts. The session is authorized, so {}",
-                                        config_.connect_timeout_sec, config_.connect_attempts, unreachable_hint()));
-                    } else {
-                        tel::Warn("channel_tg: not connected after {}s, attempt {}/{} — giving the socket another "
-                                  "window",
-                                  config_.connect_timeout_sec, connect_windows_spent_, config_.connect_attempts);
-                        arm_connect_deadline();
-                    }
-                }
-
-                /* receive() blocks up to 0.1s — keeps the loop responsive without spin */
-                auto response = client_->receive(0.1);
-                if (response.object) {
-                    if (response.request_id == 0) {
-                        handle_update_impl(std::move(response.object));
-                    } else {
-                        handle_query_response(response.request_id, std::move(response.object));
-                    }
-                }
-                /* Last thing in the iteration, so everything received has been applied to the pending sends and
-                   the auth state before the shutdown decides on them. */
+                /* Last thing in the iteration, and outside the boundary on purpose: everything received has been
+                applied to the pending sends and the auth state before the shutdown decides on them, and whatever the
+                iteration did — threw included — the shutdown must progress, or stop() would join a loop that never
+                exits. */
                 shutdown_step();
             }
             tel::Debug("channel_tg: receive_loop exited");
             /* A dead receive loop can no longer serve the session, whatever TDLib last reported. */
             mark_authorized(false);
         });
+    }
+
+    /* One iteration of the receive loop, without its exception boundary and without shutdown_step(): the
+       housekeeping checks, then one receive and the dispatch of what it brought. Reports the id of the response being
+       handled so that a failure can name it. Receive thread only. */
+    void receive_one(std::uint64_t& req_id, std::int32_t& object_id) {
+        if (contacts_retry_at_ != SteadyClock::time_point{} && now() >= contacts_retry_at_) {
+            contacts_retry_at_ = {};
+            load_contacts();
+        }
+        /* Checked on the receive thread, against the injected clock: a blocked network is terminal, with
+           the operator action in the message, instead of a bot that looks alive and never answers. Not once
+           inbound traffic has ended: the socket is about to be closed on purpose. */
+        if (accepting_ && connect_deadline_at_ != SteadyClock::time_point{} && now() >= connect_deadline_at_) {
+            /* One window expired. TDLib reconnects on its own, so a retry is simply another window; a blip
+               costs one, a blocked network spends the whole budget. The last window is terminal. */
+            ++connect_windows_spent_;
+            if (connect_windows_spent_ >= config_.connect_attempts) {
+                connect_deadline_at_ = {};
+                tel::Critical("channel_tg: Telegram unreachable — not connected {}s after the last state "
+                              "change, {} windows spent (authorized from disk; the socket never reached ready)",
+                              config_.connect_timeout_sec, config_.connect_attempts);
+                report_terminal(core::ErrorCode::channel_connection_fail,
+                                fmt::format("Telegram unreachable from this network: not connected {}s after "
+                                            "the last state change, {} attempts. The session is authorized, so {}",
+                                            config_.connect_timeout_sec, config_.connect_attempts, unreachable_hint()));
+            } else {
+                tel::Warn("channel_tg: not connected after {}s, attempt {}/{} — giving the socket another "
+                          "window",
+                          config_.connect_timeout_sec, connect_windows_spent_, config_.connect_attempts);
+                arm_connect_deadline();
+            }
+        }
+
+        /* receive() blocks up to 0.1s — keeps the loop responsive without spin */
+        auto response = client_->receive(0.1);
+        if (!response.object) return;
+        req_id = response.request_id;
+        object_id = response.object->get_id();
+        if (req_id == 0) {
+            handle_update_impl(std::move(response.object));
+        } else {
+            handle_query_response(req_id, std::move(response.object));
+        }
+        /* Handled cleanly, so the next failure starts a new streak. An idle receive deliberately does not count as
+           success: a bus that refuses every event must reach the limit however sparse the traffic is. */
+        receive_failures_ = 0;
+    }
+
+    /* The catch side of the boundary: one failure is logged and forgiven, the loop goes on. Reaching
+       telegram.receive_failure_limit in a row — a bus that refuses every event, memory that will not allocate — means
+       nothing the loop does succeeds, so the streak ends as a terminal ChannelErrorEvent, like a session TDLib closed;
+       the root then stops the channel, and a failure past the limit is logged like the first. A bus that refuses that
+       event too is the one failure the boundary leaves alone: nothing else could tell the process to stop, and the
+       Critical line is flushed before the publish. */
+    void iteration_failed(std::uint64_t req_id, std::int32_t object_id, std::string_view what) {
+        constexpr core::ErrorCode kCode = core::ErrorCode::bus_publish_fail;
+        ++receive_failures_;
+        tel::Error("channel_tg: receive iteration failed error_code={} ({}) req={} object_id={} failure {}/{}: {}",
+                   static_cast<int>(kCode), core::Error{kCode, ""}.code_name(), req_id, object_id, receive_failures_,
+                   config_.receive_failure_limit, what);
+        if (receive_failures_ != config_.receive_failure_limit) return;
+        report_terminal(kCode, fmt::format("{} receive iterations in a row failed, the last while handling req={} "
+                                           "object_id={}: {} — the channel cannot deliver Telegram traffic; the "
+                                           "process exits so the supervisor's restart is the next attempt",
+                                           config_.receive_failure_limit, req_id, object_id, what));
     }
 
     /* Sends whose outcome TDLib has not reported yet: sendMessage requests still to be answered, plus the provisional
@@ -1580,6 +1623,8 @@ private:
     std::chrono::steady_clock::time_point connect_deadline_at_;
     /* Windows of connect_timeout_sec spent without reaching an established state; reset on ready. */
     int connect_windows_spent_ = 0;
+    /* Receive iterations in a row that threw; a response handled cleanly resets it. Receive thread only. */
+    int receive_failures_ = 0;
     /* "server:port (kind)" of the configured proxy, empty when none: what the log may name. Written in open() before
        the receive thread exists; read on the receive thread only. */
     std::string proxy_label_;

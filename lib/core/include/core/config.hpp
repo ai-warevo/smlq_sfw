@@ -57,6 +57,10 @@ struct TelegramConfig : ChannelConfig {
        costs all of them. Reaching ready resets the count. A session authorised from disk but unable to reach
        Telegram must fail loudly, not sit in silence — just not on the first hiccup. */
     int connect_attempts = 5;
+    /* Receive iterations in a row that may throw — a handler, or the bus refusing the event — before the channel
+       fails terminally. A response handled cleanly starts the count over; an idle receive does not, so a bus that
+       refuses every event reaches the limit however sparse the traffic is. */
+    int receive_failure_limit = 3;
     /* Proxy share link (see ProxyConfig); empty connects directly. TDLib remembers the enabled proxy in its session
        directory, so the channel disables whatever an earlier link left behind whenever this is empty. */
     std::string proxy;

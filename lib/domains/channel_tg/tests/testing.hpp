@@ -23,6 +23,7 @@
 #include <optional>
 #include <ranges>
 #include <stop_token>
+#include <stdexcept>
 #include <string>
 #include <string_view>
 #include <thread>
@@ -183,6 +184,83 @@ struct FakeClock {
     std::atomic<std::chrono::steady_clock::time_point> t{std::chrono::steady_clock::now()};
     [[nodiscard]] std::chrono::steady_clock::time_point operator()() const { return t.load(); }
     void advance(std::chrono::milliseconds d) { t.store(t.load() + d); }
+};
+
+/* A bus with a switch, for the receive loop's exception boundary. Publishing the type it refuses throws the way
+   InProcessBus does for two event types that share an id (std::logic_error), or an exception that is not a
+   std::exception; every other event is handed to its subscribers synchronously on the publisher's thread, which is
+   enough for handlers that only record, and leaves drain() nothing to wait for. */
+class RefusingBus final : public aw::tobus::IEventBus {
+public:
+    enum class Refusal : std::uint8_t { none, logic_error, unknown };
+
+    /* From now on, publishing E throws as `kind` says; allow() ends it. */
+    template <typename E>
+    void refuse(Refusal kind) {
+        std::scoped_lock lock(state_->m);
+        state_->refused_id = aw::tobus::event_type_info<E>().id;
+        state_->refusal = kind;
+    }
+    void allow() {
+        std::scoped_lock lock(state_->m);
+        state_->refusal = Refusal::none;
+    }
+
+    [[nodiscard]] aw::tpl::threading::tasks::Task<void> drain() override { co_return; }
+    [[nodiscard]] std::string_view transport_name() const noexcept override { return "test_refusing"; }
+
+protected:
+    void publish_raw(const aw::tobus::EventTypeInfo& type, std::shared_ptr<const void> event) override {
+        std::vector<aw::tobus::RawEventHandler> handlers;
+        Refusal refusal = Refusal::none;
+        {
+            std::scoped_lock lock(state_->m);
+            if (state_->refused_id == type.id) refusal = state_->refusal;
+            for (const auto& h : state_->handlers) {
+                if (*h.alive && h.id == type.id) handlers.push_back(h.handler);
+            }
+        }
+        if (refusal == Refusal::logic_error) throw std::logic_error("RefusingBus: publish refused by the test");
+        /* Not derived from std::exception on purpose: this is the boundary's catch-all branch under test. */
+        // NOLINTNEXTLINE(hicpp-exception-baseclass)
+        if (refusal == Refusal::unknown) throw NotStd{};
+        for (auto& handler : handlers)
+            handler(event.get()).wait();
+    }
+
+    aw::tobus::Subscription subscribe_raw(const aw::tobus::EventTypeInfo& type,
+                                          aw::tobus::RawEventHandler handler) override {
+        auto alive = std::make_shared<bool>(true);
+        std::scoped_lock lock(state_->m);
+        state_->handlers.push_back(Handler{type.id, std::move(handler), alive});
+        /* The state is captured, not this: a handle may outlive the bus, and cancelling it is then a no-op. */
+        return aw::tobus::Subscription([state = state_, alive] {
+            if (!*alive) return;
+            *alive = false;
+            std::scoped_lock lock(state->m);
+            std::erase_if(state->handlers, [&](const Handler& h) { return h.alive == alive; });
+        });
+    }
+
+private:
+    /* Not a std::exception: the boundary's catch-all branch. */
+    struct NotStd {};
+
+    struct Handler {
+        aw::tobus::EventTypeId id;
+        aw::tobus::RawEventHandler handler;
+        std::shared_ptr<bool> alive;
+    };
+    /* Shared with the subscription handles, which may outlive the bus. */
+    struct State {
+        std::mutex m;
+        std::vector<Handler> handlers;
+        /* What publish throws for one event type; written by the test, read on the receive thread, both under m. */
+        Refusal refusal = Refusal::none;
+        aw::tobus::EventTypeId refused_id;
+    };
+
+    std::shared_ptr<State> state_ = std::make_shared<State>();
 };
 
 /* Every default is inert, so no test ever starts a process, reads stdin or builds the real client: a prompt reached

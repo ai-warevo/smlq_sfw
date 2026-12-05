@@ -12,6 +12,7 @@
         "auth_max_attempts":3,
         "connect_timeout_sec":60,
         "connect_attempts":5,
+        "receive_failure_limit":3,
         "proxy":"tg://proxy?server=127.0.0.1&port=1042&secret=ddeadb33f0420690110",
         "allowed_chats":[
 
