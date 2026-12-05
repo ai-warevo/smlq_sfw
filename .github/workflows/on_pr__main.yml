@@ -1,4 +1,4 @@
-# Pull request CI — lint, build, test, and coverage using the shared C++23 workflows.
+# Pull request CI — lint, build, test, coverage, and sanitizers using the shared C++23 workflows.
 name: on_pr__main
 
 on:
@@ -40,6 +40,20 @@ jobs:
       build_cmd: make build
       # `make test` builds and installs dist/<preset>/; `make smoke` then starts that binary with --version.
       test_cmd: make test && make smoke
+
+  # Memory and threading defects belong in the PR that introduces them, not in a release: the receive thread, the
+  # pool and the shutdown paths are multi-threaded by construction, and the audit found a race (task 012) and a
+  # use-after-free (task 003) that only a sanitizer run can catch before merge. Same reusable and inputs as the
+  # release's `sanitizers` job, so a PR exercises exactly what a release would.
+  sanitizers:
+    uses: ai-warevo/.github/.github/workflows/reusable__common__sanitizers_cpp23.yml@main
+    with:
+      apt_packages: pkg-config gperf zlib1g-dev libssl-dev ccache ca-certificates
+      setup_cmd: make ext-deps
+      build_cmd: make build
+      # The sanitizer's subject is the test suite; `make smoke` is the build job's.
+      test_cmd: make test
+      working_directory: .
 
   coverage:
     uses: ai-warevo/.github/.github/workflows/reusable__common__coverage_cpp23.yml@main

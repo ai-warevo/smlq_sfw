@@ -74,7 +74,7 @@
         },
         {
             "name": "gcc-15-asan",
-            "displayName": "GCC 15 ASan + UBSan",
+            "displayName": "GCC 15 ASan + UBSan (vptr checks off: TDLib is built without RTTI, so a downcast's typeinfo would not link)",
             "inherits": "gcc-15-debug",
             "cacheVariables": {
                 "CMAKE_CXX_FLAGS": "-fsanitize=address,undefined -fno-sanitize=vptr -fno-omit-frame-pointer",

@@ -46,6 +46,18 @@ jobs:
       code_sign_certificate_base64: ${{ secrets.SIGNING_CERTIFICATE }}
       code_sign_certificate_password: ${{ secrets.CERTIFICATE_PASSWORD }}
 
+  # The same sanitizer jobs the PR ran, on the merged result: a PR is tested on its own merge of main, and main can
+  # have moved by the time it lands, so the pushed commit is the one that has to be clean. Same reusable and inputs
+  # as on_pr__main and the release.
+  sanitizers:
+    uses: ai-warevo/.github/.github/workflows/reusable__common__sanitizers_cpp23.yml@main
+    with:
+      apt_packages: pkg-config gperf zlib1g-dev libssl-dev ccache ca-certificates
+      setup_cmd: make ext-deps
+      build_cmd: make build
+      test_cmd: make test
+      working_directory: .
+
   coverage:
     uses: ai-warevo/.github/.github/workflows/reusable__common__coverage_cpp23.yml@main
     with:

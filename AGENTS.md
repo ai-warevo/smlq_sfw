@@ -61,7 +61,7 @@ make asan && make tsan                                 # sanitizer trees (gcc-15
 
 Lint (`clang-format-22`, `clang-tidy-22`) runs on the Linux clang-22 toolchain only; CI's lint job is Linux-only and the Windows job runs build and test. On a host without those tools `make lint` prints `SKIP: lint tools not found` and `make gate` therefore passes with lint skipped — so a change made on Windows is linted for the first time in CI, and a lint failure there is a Windows-side gap, not a flaky check. Format the code (`make format`, if `clang-format-22` is installed) or run the gate on Linux before pushing.
 
-`make asan`, `make tsan` and `make coverage` are `gcc-15-*` presets and do not exist on Windows; the sanitizer step of the task loop is skipped there and is covered by CI's Linux jobs.
+`make asan`, `make tsan` and `make coverage` are `gcc-15-*` presets and do not exist on Windows; the sanitizer step of the task loop is skipped there and is covered by CI's Linux jobs. Sanitizers run on every pull request and on every push to `main` (`sanitizers` in `on_pr__main.yml` and `on_push__main_build_n_coverage.yml`, the same shared reusable the release calls), so a sanitizer failure fails the PR that caused it. The ASan preset keeps `-fno-sanitize=vptr` on purpose: TDLib is built without RTTI, so the `typeinfo` the check would reference for every downcast does not link ([ARCHITECTURE § Build and Test](docs/ARCHITECTURE.md#build-and-test)).
 
 ### Compiler warnings
 
