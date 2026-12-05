@@ -39,6 +39,7 @@
 #include <utility>
 #include <unordered_map>
 #include <unordered_set>
+#include <vector>
 
 namespace td_api = td::td_api;
 namespace tel = aw::smlq_sfw::telemetry;
@@ -100,6 +101,33 @@ std::chrono::seconds parse_retry_after(const std::string& message) {
         }
     }
     return std::chrono::seconds(seconds);
+}
+
+/* Telegram's per-message text limit: TDLib's message_text_length_max option. */
+constexpr std::size_t kMaxMessageTextLength = 4096;
+
+/* Cuts text into consecutive parts of at most kMaxMessageTextLength characters, never inside a code point. Telegram
+   counts UTF-16 code units (its entity offsets are in them), so that is what is counted here: the same as code
+   points for everything but emoji and other astral characters, and where the two differ this cuts earlier, never
+   later. Text within the limit is one part. */
+std::vector<std::string> split_message_text(std::string_view text) {
+    std::vector<std::string> parts;
+    const auto* bytes = text.data();
+    std::size_t begin = 0;
+    std::size_t length = 0;
+    for (std::size_t i = 0; i < text.size(); ++i) {
+        const auto byte = static_cast<unsigned char>(bytes[i]);
+        if ((byte & 0xC0) == 0x80) continue; /* a continuation byte belongs to the code point before it */
+        const std::size_t units = (byte & 0xF8) == 0xF0 ? 2 : 1; /* astral: a surrogate pair in UTF-16 */
+        if (length + units > kMaxMessageTextLength) {
+            parts.emplace_back(text.substr(begin, i - begin));
+            begin = i;
+            length = 0;
+        }
+        length += units;
+    }
+    parts.emplace_back(text.substr(begin));
+    return parts;
 }
 
 /* Telegram's answers to a mistyped credential, plus a flood wait, which only means the operator has to let the
@@ -323,32 +351,56 @@ public:
         co_return;
     }
 
-    /* Outbound half of the bus contract; reached only through the subscriptions start() registers. */
+    /* Outbound half of the bus contract; reached only through the subscriptions start() registers. The command is
+       validated before anything else — its validity does not depend on the channel's state — and Telegram's text
+       limit is applied here, the one place that knows it: a longer text goes out as consecutive messages, the first
+       of them the reply. Each part is a normal sendMessage and draws on the chat's quota like any message, so the
+       limiter drops a part beyond the burst with its usual Warn instead of queuing it.
+       ponytail: no send is queued, so a third part inside the chat's burst window is lost — the echo is at most two
+       parts and the LLM schema caps a reply at the limit; a queued send is the upgrade path if a feature needs more. */
     void send(core::channel::OutgoingMessage message, TraceId trace_id) {
+        if (message.text.empty()) {
+            reject_send(message, trace_id, "empty text");
+            return;
+        }
+        if (!message.attachments.empty()) {
+            reject_send(message, trace_id,
+                        fmt::format("{} attachment(s) — this build sends text only", message.attachments.size()));
+            return;
+        }
         if (!is_authorized_) {
             tel::Warn("channel_tg: send skipped — not authorized trace_id={}", trace_id);
             telemetry_->message_sent(core::SendStatus::dropped);
             return;
         }
 
-        tel::Debug("channel_tg: sending text chat_id={} trace_id={} len={}", message.chat_id, trace_id,
-                   message.text.size());
-
-        auto content = td_api::make_object<td_api::inputMessageText>();
-        content->text_ = td_api::make_object<td_api::formattedText>();
-        content->text_->text_ = message.text;
-
-        auto msg = td_api::make_object<td_api::sendMessage>();
-        msg->chat_id_ = message.chat_id;
-        msg->input_message_content_ = std::move(content);
-
-        if (message.reply_to_message_id) {
-            auto reply_obj = td_api::make_object<td_api::inputMessageReplyToMessage>();
-            reply_obj->message_id_ = *message.reply_to_message_id;
-            msg->reply_to_ = std::move(reply_obj);
+        const auto parts = split_message_text(message.text);
+        if (parts.size() > 1) {
+            tel::Debug("channel_tg: text over Telegram's limit — sending in {} parts chat_id={} trace_id={}",
+                       parts.size(), message.chat_id, trace_id);
         }
+        for (std::size_t i = 0; i < parts.size(); ++i) {
+            const auto& part = parts.at(i);
+            tel::Debug("channel_tg: sending text chat_id={} trace_id={} len={}", message.chat_id, trace_id,
+                       part.size());
 
-        send_request(RequestKind::send_message, trace_id, message.chat_id, std::move(msg));
+            auto content = td_api::make_object<td_api::inputMessageText>();
+            content->text_ = td_api::make_object<td_api::formattedText>();
+            content->text_->text_ = part;
+
+            auto msg = td_api::make_object<td_api::sendMessage>();
+            msg->chat_id_ = message.chat_id;
+            msg->input_message_content_ = std::move(content);
+
+            /* Only the first part is the reply; the rest follow as plain messages of the chat. */
+            if (i == 0 && message.reply_to_message_id) {
+                auto reply_obj = td_api::make_object<td_api::inputMessageReplyToMessage>();
+                reply_obj->message_id_ = *message.reply_to_message_id;
+                msg->reply_to_ = std::move(reply_obj);
+            }
+
+            send_request(RequestKind::send_message, trace_id, message.chat_id, std::move(msg));
+        }
     }
 
     void send_typing(ChatId chat_id, TraceId trace_id) {
@@ -716,6 +768,16 @@ private:
             return core::ErrorCode::channel_auth_fail;
         }
         return core::ErrorCode::channel_send_fail;
+    }
+
+    /* A command that cannot be sent as asked is rejected whole, never sent in part: the text without its media
+       would be an execution the publisher could not see. One Error line with the trace and the stable code, and
+       counted like every other outbound drop. */
+    void reject_send(const core::channel::OutgoingMessage& message, const TraceId& trace_id, std::string reason) {
+        const core::Error err(core::ErrorCode::channel_send_fail, std::move(reason), trace_id);
+        tel::Error("channel_tg: sendMessage rejected trace_id={} chat_id={} error_code={} ({}) — {}", err.trace_id,
+                   message.chat_id, static_cast<int>(err.code), err.code_name(), err.message);
+        telemetry_->message_sent(core::SendStatus::dropped);
     }
 
     /* Outbound path for user-driven traffic (send, typing, read receipts). sendMessage draws on its chat's quota

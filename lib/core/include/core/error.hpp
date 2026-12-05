@@ -32,7 +32,6 @@ enum class ErrorCode : std::uint16_t {
     storage_query_fail = 401,
 
     // Brain errors (5xx)
-    echo_empty_message = 500,
     brain_processing_fail = 501,
 
     // Config errors (6xx)

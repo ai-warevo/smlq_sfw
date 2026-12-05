@@ -120,6 +120,20 @@ public:
         }));
     }
 
+    /* What `map` returns for every sent request of type Request, oldest first — the texts of the parts a long
+       message was split into, for instance; with_request sees the first only. */
+    template <typename Request, typename Map>
+    [[nodiscard]] auto collect(Map map) const {
+        std::scoped_lock lock(m_);
+        std::vector<decltype(map(std::declval<const Request&>()))> out;
+        for (const auto& s : sent_) {
+            if (s.request->get_id() != Request::ID) continue;
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+            out.push_back(map(static_cast<const Request&>(*s.request)));
+        }
+        return out;
+    }
+
     /* Forgets the recorded requests so a test can assert on exactly what a later step sends. */
     void clear_sent() {
         std::scoped_lock lock(m_);

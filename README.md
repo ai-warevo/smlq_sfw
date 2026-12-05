@@ -102,6 +102,8 @@ The container's state root is `/var/lib/smlq`, created in the image for uid 1000
 
 Access control: only the husband (`telegram.husband_user_id`) and saved Telegram contacts can message the bot. Everyone else is silently blocked. The list follows Telegram live — a contact removed on the phone loses access without a restart, a contact added gains it — and is rebuilt from scratch whenever the session re-authorises.
 
+Outgoing text: the channel is the one place that knows Telegram's limit of 4096 characters per message. A longer reply — the echo of a message at the limit, for instance — goes out as consecutive messages, the first of them the reply, each cut on a character boundary and each drawing on `telegram.message_rate` like any message. A command with empty text or with attachments is rejected whole, with an `Error` line naming the trace, the chat and `channel_send_fail`; it is never sent in part.
+
 ## Proxy
 
 Where Telegram is blocked, paste the proxy's share link into `telegram.proxy`:

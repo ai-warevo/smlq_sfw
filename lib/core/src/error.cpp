@@ -33,8 +33,6 @@ std::string_view Error::code_name() const noexcept {
         return "storage_unavailable";
     case ErrorCode::storage_query_fail:
         return "storage_query_fail";
-    case ErrorCode::echo_empty_message:
-        return "echo_empty_message";
     case ErrorCode::brain_processing_fail:
         return "brain_processing_fail";
     case ErrorCode::config_read_fail:

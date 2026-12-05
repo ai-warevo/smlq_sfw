@@ -35,7 +35,9 @@ using aw::smlq_sfw::core::ReceiveStatus;
 using aw::smlq_sfw::core::SendStatus;
 using aw::smlq_sfw::core::TelegramConfig;
 using aw::smlq_sfw::core::TraceId;
+using aw::smlq_sfw::core::channel::Attachment;
 using aw::smlq_sfw::core::channel::ChannelErrorEvent;
+using aw::smlq_sfw::core::channel::MediaKind;
 using aw::smlq_sfw::core::channel::MessageReceivedEvent;
 using aw::smlq_sfw::core::channel::OutgoingMessage;
 using aw::smlq_sfw::core::channel::SendMessageCommand;
@@ -49,6 +51,8 @@ constexpr std::int64_t kSelf = 1;
 constexpr std::int64_t kHusband = 50;
 constexpr std::int64_t kFriend = 60;
 constexpr std::int64_t kChat = 500;
+/* Telegram's per-message text limit, in characters. */
+constexpr std::size_t kLimit = 4096;
 
 ctg::auth_input_fn no_console() {
     return [](ctg::AuthCredential, std::stop_token) -> std::optional<std::string> { return std::nullopt; };
@@ -120,6 +124,29 @@ td_api::object_ptr<td_api::user> make_user(std::int64_t id) {
     u->id_ = id;
     return u;
 }
+
+/* What the channel built for a sent sendMessage: its text, and the message it replies to. */
+std::string text_of(const td_api::sendMessage& s) {
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+    return static_cast<const td_api::inputMessageText&>(*s.input_message_content_).text_->text_;
+}
+
+std::optional<std::int64_t> reply_of(const td_api::sendMessage& s) {
+    if (!s.reply_to_ || s.reply_to_->get_id() != td_api::inputMessageReplyToMessage::ID) return std::nullopt;
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+    return static_cast<const td_api::inputMessageReplyToMessage&>(*s.reply_to_).message_id_;
+}
+
+/* Code points of a UTF-8 text, to assert that every part stays within Telegram's limit. */
+std::size_t code_points(std::string_view text) {
+    return static_cast<std::size_t>(
+        std::ranges::count_if(text, [](char c) { return (static_cast<unsigned char>(c) & 0xC0) != 0x80; }));
+}
+
+/* U+00E9 (LATIN SMALL LETTER E WITH ACUTE): two bytes, one UTF-16 unit. */
+constexpr std::string_view kTwoByte = "\xC3\xA9";
+/* U+1F600: four bytes, two UTF-16 units — the character that makes the two counts differ. */
+constexpr std::string_view kAstral = "\xF0\x9F\x98\x80";
 
 /* Captures what the channel logs for one test (testing.hpp). Declare it before the Fixture, so the channel is
     stopped before the sink goes away. */
@@ -868,6 +895,143 @@ TEST_CASE("channel_tg: send with reply_to_message_id targets that message", "[ch
         // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
         return static_cast<const td_api::inputMessageReplyToMessage&>(*s.reply_to_).message_id_ == 9;
     }));
+}
+
+/* Telegram's limits are enforced where they are known, at the send boundary, for every publisher — and a command
+   that cannot be sent as asked never reaches TDLib in part. */
+TEST_CASE("channel_tg: an empty text is rejected before it reaches TDLib", "[channel_tg][send][log]") {
+    LogCapture logs;
+    Fixture f;
+
+    OutgoingMessage m;
+    m.chat_id = kChat;
+    m.reply_to_message_id = 9;
+    f.send(std::move(m));
+    REQUIRE(f.td->sent_function_ids().empty());
+    REQUIRE(f.telemetry->sent() == std::vector<SendStatus>{SendStatus::dropped});
+    const auto line = logs.line_containing(spdlog::level::err, "sendMessage rejected");
+    REQUIRE(line.contains("trace_id=0123456789abcdef"));
+    REQUIRE(line.contains(fmt::format("chat_id={}", kChat)));
+    REQUIRE(line.contains("error_code=104 (channel_send_fail)"));
+    REQUIRE(line.contains("empty text"));
+
+    SECTION("also once authorized") {
+        f.authorize();
+        f.td->clear_sent();
+        OutgoingMessage again;
+        again.chat_id = kChat;
+        again.text = "";
+        f.send(std::move(again));
+        REQUIRE(f.td->sent_function_ids().empty());
+        REQUIRE(f.telemetry->sent() == std::vector<SendStatus>{SendStatus::dropped, SendStatus::dropped});
+    }
+}
+
+TEST_CASE("channel_tg: a send with attachments is rejected whole, never sent without them", "[channel_tg][send][log]") {
+    LogCapture logs;
+    Fixture f;
+    f.authorize();
+    f.td->clear_sent();
+
+    OutgoingMessage m;
+    m.chat_id = kChat;
+    m.text = "look";
+    m.attachments.push_back(Attachment{MediaKind::photo, "/tmp/cat.jpg"});
+    f.send(std::move(m));
+    REQUIRE(f.td->sent_function_ids().empty());
+    REQUIRE(f.telemetry->sent() == std::vector<SendStatus>{SendStatus::dropped});
+    const auto line = logs.line_containing(spdlog::level::err, "sendMessage rejected");
+    REQUIRE(line.contains("trace_id=0123456789abcdef"));
+    REQUIRE(line.contains("error_code=104 (channel_send_fail)"));
+    REQUIRE(line.contains("1 attachment(s)"));
+}
+
+/* A text within Telegram's limit is one message, untouched. */
+TEST_CASE("channel_tg: a text of exactly 4096 characters is sent as one message", "[channel_tg][send]") {
+    Fixture f;
+    f.authorize();
+    f.td->clear_sent();
+
+    OutgoingMessage m;
+    m.chat_id = kChat;
+    m.text = std::string(kLimit, 'a');
+    f.send(std::move(m));
+    REQUIRE(f.td->sent_function_ids() == std::vector<std::int32_t>{td_api::sendMessage::ID});
+    REQUIRE(f.td->collect<td_api::sendMessage>(text_of) == std::vector<std::string>{std::string(kLimit, 'a')});
+}
+
+/* Over the limit the text goes out as consecutive messages: nothing lost, nothing repeated, every part within the
+   limit, and the cut never inside a character. */
+TEST_CASE("channel_tg: a text over Telegram's limit is split into consecutive messages", "[channel_tg][send]") {
+    Fixture f;
+    f.authorize();
+    f.td->clear_sent();
+
+    /* Sends `text` and returns the parts, after checking what every split must preserve. */
+    const auto parts_of = [&](std::string text) {
+        OutgoingMessage m;
+        m.chat_id = kChat;
+        m.text = text;
+        f.send(std::move(m));
+        auto parts = f.td->collect<td_api::sendMessage>(text_of);
+        std::string joined;
+        for (const auto& part : parts) {
+            REQUIRE(!part.empty());
+            REQUIRE(code_points(part) <= kLimit);
+            joined += part;
+        }
+        REQUIRE(joined == text);
+        REQUIRE(std::ranges::all_of(
+            f.td->collect<td_api::sendMessage>([](const td_api::sendMessage& s) { return s.chat_id_; }),
+            [](std::int64_t chat) { return chat == kChat; }));
+        return parts;
+    };
+
+    SECTION("4097 characters: 4096 and 1") {
+        REQUIRE(parts_of(std::string(kLimit + 1, 'a')) ==
+                std::vector<std::string>{std::string(kLimit, 'a'), std::string(1, 'a')});
+    }
+    SECTION("a two-byte character at the cut stays whole") {
+        /* 4095 a's and é make exactly 4096 characters — 4097 bytes; the cut falls after é, not inside it. */
+        REQUIRE(parts_of(std::string(kLimit - 1, 'a') + std::string(kTwoByte) + "b") ==
+                std::vector<std::string>{std::string(kLimit - 1, 'a') + std::string(kTwoByte), "b"});
+    }
+    SECTION("an astral character counts as the two UTF-16 units Telegram counts") {
+        /* 4095 a's and U+1F600 would be 4097 units, so the emoji opens the second part. */
+        REQUIRE(parts_of(std::string(kLimit - 1, 'a') + std::string(kAstral) + "b") ==
+                std::vector<std::string>{std::string(kLimit - 1, 'a'), std::string(kAstral) + "b"});
+    }
+    SECTION("all multi-byte: 4096 of them, then one more") {
+        std::string text;
+        for (std::size_t i = 0; i <= kLimit; ++i)
+            text += kTwoByte;
+        std::string full;
+        for (std::size_t i = 0; i < kLimit; ++i)
+            full += kTwoByte;
+        REQUIRE(parts_of(text) == std::vector<std::string>{full, std::string(kTwoByte)});
+    }
+}
+
+/* The echo of a message at the limit is "Echo: " plus 4096 characters — the shape Telegram refused every time.
+   It goes out as two messages, the first the reply, and the husband reads it whole. */
+TEST_CASE("channel_tg: the echo of a 4096-character message is delivered whole", "[channel_tg][send][log]") {
+    LogCapture logs;
+    Fixture f;
+    f.authorize();
+    f.td->clear_sent();
+
+    OutgoingMessage m;
+    m.chat_id = kChat;
+    m.text = "Echo: " + std::string(kLimit, 'a');
+    m.reply_to_message_id = 9;
+    f.send(std::move(m));
+
+    REQUIRE(f.td->collect<td_api::sendMessage>(text_of) ==
+            std::vector<std::string>{"Echo: " + std::string(kLimit - 6, 'a'), std::string(6, 'a')});
+    REQUIRE(f.td->collect<td_api::sendMessage>(reply_of) == std::vector<std::optional<std::int64_t>>{9, std::nullopt});
+    const auto line = logs.line_containing(spdlog::level::debug, "sending in 2 parts");
+    REQUIRE(line.contains("trace_id=0123456789abcdef"));
+    REQUIRE(line.contains(fmt::format("chat_id={}", kChat)));
 }
 
 TEST_CASE("channel_tg: send_typing sends a typing action to the chat", "[channel_tg][send]") {
