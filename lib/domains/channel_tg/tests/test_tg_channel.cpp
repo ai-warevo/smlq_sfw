@@ -698,7 +698,7 @@ TEST_CASE("channel_tg: authorization state transitions", "[channel_tg][auth]") {
                    p.database_directory_ == f.db_path.string() && p.use_message_database_ && !p.use_test_dc_;
         }));
     }
-    SECTION("wait phone number asks for a QR code, nothing else") {
+    SECTION("wait phone number without telegram.phone asks for a QR code, nothing else") {
         f.auth(td_api::make_object<td_api::authorizationStateWaitPhoneNumber>());
         REQUIRE(f.td->sent_function_ids() == std::vector<std::int32_t>{td_api::requestQrCodeAuthentication::ID});
     }
@@ -801,6 +801,81 @@ TEST_CASE("channel_tg: the QR login link never reaches the log", "[channel_tg][a
         INFO("line: " << line);
         REQUIRE_FALSE(line.contains(token));
         REQUIRE_FALSE(line.contains("tg://login"));
+    }
+}
+
+/* The login by code. The configured number goes where the QR request would go, and from there TDLib drives the
+ * states: the code and the 2FA password are asked for through the input provider and sent as typed. Each login
+ * request is answered the way TDLib answers it, so the success path is proved to leave the state machine alone. */
+TEST_CASE("channel_tg: a configured phone number logs in by code and 2FA through the provider",
+          "[channel_tg][auth][phone]") {
+    LogCapture log;
+    TelegramConfig config = husband_config();
+    config.phone = "+15551234567";
+    Fixture f{config, [](ctg::AuthCredential kind, std::stop_token) -> std::optional<std::string> {
+                  return kind == ctg::AuthCredential::code ? "12345" : "two words";
+              }};
+
+    f.auth(td_api::make_object<td_api::authorizationStateWaitPhoneNumber>());
+    REQUIRE(f.td->sent_function_ids() == std::vector<std::int32_t>{td_api::setAuthenticationPhoneNumber::ID});
+    REQUIRE(f.td->with_request<td_api::setAuthenticationPhoneNumber>([](const td_api::setAuthenticationPhoneNumber& r) {
+        return r.phone_number_ == "+15551234567" && r.settings_ != nullptr && !r.settings_->allow_flash_call_ &&
+               !r.settings_->is_current_phone_number_;
+    }));
+    f.td->respond<td_api::setAuthenticationPhoneNumber>(td_api::make_object<td_api::ok>());
+
+    f.push_state(td_api::make_object<td_api::authorizationStateWaitCode>());
+    REQUIRE(f.td->wait_for_function(td_api::checkAuthenticationCode::ID, kWait));
+    f.td->respond<td_api::checkAuthenticationCode>(td_api::make_object<td_api::ok>());
+
+    f.push_state(td_api::make_object<td_api::authorizationStateWaitPassword>());
+    REQUIRE(f.td->wait_for_function(td_api::checkAuthenticationPassword::ID, kWait));
+    f.td->respond<td_api::checkAuthenticationPassword>(td_api::make_object<td_api::ok>());
+
+    f.auth(td_api::make_object<td_api::authorizationStateReady>());
+
+    REQUIRE(f.td->sent_function_ids() == std::vector<std::int32_t>{td_api::setAuthenticationPhoneNumber::ID,
+                                                                   td_api::checkAuthenticationCode::ID,
+                                                                   td_api::checkAuthenticationPassword::ID,
+                                                                   td_api::getMe::ID, td_api::getContacts::ID});
+    REQUIRE(f.td->with_request<td_api::checkAuthenticationCode>(
+        [](const td_api::checkAuthenticationCode& r) { return r.code_ == "12345"; }));
+    REQUIRE(f.td->with_request<td_api::checkAuthenticationPassword>(
+        [](const td_api::checkAuthenticationPassword& r) { return r.password_ == "two words"; }));
+    REQUIRE(f.telemetry->auth() == std::vector<bool>{true});
+    REQUIRE(f.reported_errors().empty());
+    /* The number is a secret like api_hash: the log says which login this is, never to whom. */
+    REQUIRE_FALSE(log.line_containing(spdlog::level::info, "logging in with telegram.phone").empty());
+    for (const auto& line : log.lines()) {
+        INFO("line: " << line);
+        REQUIRE_FALSE(line.contains("15551234567"));
+    }
+    std::scoped_lock lock(f.m);
+    REQUIRE(f.asked == std::vector<ctg::AuthCredential>{ctg::AuthCredential::code, ctg::AuthCredential::password});
+}
+
+/* The choice is the setting, not what goes wrong: a number Telegram will not take is terminal with the operator
+ * action, and no QR is requested behind the operator's back — in a container log nobody could scan it. */
+TEST_CASE("channel_tg: a phone number Telegram rejects is terminal, names telegram.phone and never echoes the number",
+          "[channel_tg][auth][phone][terminal]") {
+    LogCapture log;
+    TelegramConfig config = husband_config();
+    config.phone = "+15551234567";
+    Fixture f{config};
+    f.auth(td_api::make_object<td_api::authorizationStateWaitPhoneNumber>());
+    f.td->respond<td_api::setAuthenticationPhoneNumber>(
+        td_api::make_object<td_api::error>(400, "PHONE_NUMBER_INVALID"));
+    REQUIRE(f.wait_for_errors(1));
+    const auto err = f.reported_errors().at(0);
+    REQUIRE(err.code == ErrorCode::channel_auth_fail);
+    REQUIRE(err.message.contains("PHONE_NUMBER_INVALID"));
+    REQUIRE(err.message.contains("telegram.phone"));
+    f.settle();
+    REQUIRE(f.count_sent(td_api::setAuthenticationPhoneNumber::ID) == 1);
+    REQUIRE(f.count_sent(td_api::requestQrCodeAuthentication::ID) == 0);
+    for (const auto& line : log.lines()) {
+        INFO("line: " << line);
+        REQUIRE_FALSE(line.contains("15551234567"));
     }
 }
 

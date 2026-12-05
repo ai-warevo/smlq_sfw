@@ -675,6 +675,7 @@ private:
         authorization_state, /* getAuthorizationState: the kickstart */
         parameters,          /* setTdlibParameters */
         qr_code,             /* requestQrCodeAuthentication */
+        phone_number,        /* setAuthenticationPhoneNumber, when telegram.phone is set */
         code,                /* checkAuthenticationCode */
         password,            /* checkAuthenticationPassword */
         me,                  /* getMe */
@@ -701,6 +702,8 @@ private:
             return "setTdlibParameters";
         case RequestKind::qr_code:
             return "requestQrCodeAuthentication";
+        case RequestKind::phone_number:
+            return "setAuthenticationPhoneNumber";
         case RequestKind::code:
             return "checkAuthenticationCode";
         case RequestKind::password:
@@ -728,11 +731,11 @@ private:
     /* The login requests: TDLib answers a refused credential with an error and stays in the state, which only a new
         prompt can fix; everything else needs the operator. */
     static constexpr bool is_login(RequestKind r) noexcept {
-        return r == RequestKind::parameters || r == RequestKind::qr_code || r == RequestKind::code ||
-               r == RequestKind::password;
+        return r == RequestKind::parameters || r == RequestKind::qr_code || r == RequestKind::phone_number ||
+               r == RequestKind::code || r == RequestKind::password;
     }
 
-    /* What the operator types in for a login request; the QR code and the parameters are not entered. */
+    /* What the operator types in for a login request; the QR code, the parameters and the phone number are not entered. */
     static constexpr std::optional<AuthCredential> credential(RequestKind r) noexcept {
         switch (r) {
         case RequestKind::code:
@@ -764,6 +767,7 @@ private:
             return core::ErrorCode::channel_connection_fail;
         case RequestKind::parameters:
         case RequestKind::qr_code:
+        case RequestKind::phone_number:
         case RequestKind::code:
         case RequestKind::password:
             return core::ErrorCode::channel_auth_fail;
@@ -1004,12 +1008,28 @@ private:
             send_params();
             break;
 
-        case td_api::authorizationStateWaitPhoneNumber::ID:
-            /* QR first; fall back to phone only if TDLib re-requests it */
-            tel::Info("channel_tg: auth — wait_phone_number, requesting QR");
-            send_tracked_request(RequestKind::qr_code, {}, 0,
-                                 td_api::make_object<td_api::requestQrCodeAuthentication>());
+        case td_api::authorizationStateWaitPhoneNumber::ID: {
+            /* The login is chosen in config.json, not by what goes wrong at runtime: a set telegram.phone logs in by
+               the code Telegram sends to it, an empty one by QR. There is no fallback from one to the other — a
+               rejected number is terminal, naming the setting, instead of a QR printed where nobody can scan it. The
+               number is a secret for the log like api_hash: the line says which login this is, never to whom. */
+            if (config_.phone.empty()) {
+                tel::Info("channel_tg: auth — wait_phone_number, requesting QR (telegram.phone is not set)");
+                send_tracked_request(RequestKind::qr_code, {}, 0,
+                                     td_api::make_object<td_api::requestQrCodeAuthentication>());
+                break;
+            }
+            tel::Info(
+                "channel_tg: auth — wait_phone_number, logging in with telegram.phone; Telegram sends the code to "
+                "the account's apps or by SMS");
+            /* Flash calls, missed calls and the Android SMS retriever need the phone in hand; the number is the
+               operator's, not this machine's. Defaults say exactly that. */
+            auto settings = td_api::make_object<td_api::phoneNumberAuthenticationSettings>();
+            send_tracked_request(
+                RequestKind::phone_number, {}, 0,
+                td_api::make_object<td_api::setAuthenticationPhoneNumber>(config_.phone, std::move(settings)));
             break;
+        }
 
         case td_api::authorizationStateWaitOtherDeviceConfirmation::ID: {
             // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
@@ -1113,8 +1133,9 @@ private:
             request_prompt(*prompt);
             return;
         }
-        failure.message +=
-            kind == RequestKind::parameters ? parameters_remedy(err) : " — restart the service to log in again";
+        failure.message += kind == RequestKind::parameters     ? parameters_remedy(err)
+                           : kind == RequestKind::phone_number ? " — check telegram.phone and restart the service"
+                                                               : " — restart the service to log in again";
         mark_authorized(false);
         report_terminal(failure.code, failure.message);
     }
@@ -1513,6 +1534,7 @@ private:
         case RequestKind::authorization_state:
         case RequestKind::parameters:
         case RequestKind::qr_code:
+        case RequestKind::phone_number:
         case RequestKind::code:
         case RequestKind::password:
         case RequestKind::typing:

@@ -155,6 +155,13 @@ std::string validate_config(const Config& cfg) {
     /* Credentials first: config.json.example's placeholders must be named before any derived check fires. */
     if (tg.api_id <= 0) return "telegram.api_id must be > 0";
     if (!ctre::match<R"([0-9a-fA-F]{32})">(tg.api_hash)) return "telegram.api_hash must be 32 hexadecimal characters";
+    /* The number goes to Telegram as written, and Telegram answers a malformed one only at login time — after the
+     * session directory, the proxy and the key were already handled. E.164: a country code never starts with 0, and
+     * the number has at most 15 digits. The message names the rule, never the number. */
+    if (!tg.phone.empty() && !ctre::match<R"(\+[1-9][0-9]{4,14})">(tg.phone)) {
+        return "telegram.phone must be an international number — '+' followed by 5-15 digits — or empty to log in by "
+               "QR";
+    }
     if (tg.husband_user_id <= 0) return "telegram.husband_user_id must be > 0";
     if (tg.tdlib_db_path.empty()) return "telegram.tdlib_db_path must be non-empty";
     if (tg.auth_max_attempts <= 0) return "telegram.auth_max_attempts must be > 0";

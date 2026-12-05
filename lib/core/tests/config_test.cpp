@@ -31,7 +31,7 @@ TEST_CASE("config: valid full JSON is parsed", "[core][config]") {
         "telegram": {
             "api_id": 12345,
             "api_hash": "abcdef0123456789abcdef0123456789",
-            "phone": "+100",
+            "phone": "+15551234567",
             "husband_user_id": 5000000000,
             "tdlib_db_path": "/db",
             "auth_max_attempts": 5,
@@ -46,7 +46,7 @@ TEST_CASE("config: valid full JSON is parsed", "[core][config]") {
     REQUIRE(cfg->log_level == "DEBUG");
     REQUIRE(cfg->telegram.api_id == 12345);
     REQUIRE(cfg->telegram.api_hash == kValidHash);
-    REQUIRE(cfg->telegram.phone == "+100");
+    REQUIRE(cfg->telegram.phone == "+15551234567");
     REQUIRE(cfg->telegram.husband_user_id == 5000000000);
     REQUIRE(cfg->telegram.tdlib_db_path == "/db");
     REQUIRE(cfg->telegram.auth_max_attempts == 5);
@@ -120,6 +120,37 @@ TEST_CASE("config: api_hash must be 32 hexadecimal characters", "[core][config]"
     auto cfg = valid_config();
     cfg.telegram.api_hash = "ABCDEF0123456789ABCDEF0123456789";
     REQUIRE(validate_config(cfg).empty());
+}
+
+/* The number is the login choice as much as a credential: empty means QR, and a set one must be in the shape Telegram
+ * takes as written. Rejected by name, never by value. */
+TEST_CASE("config: telegram.phone is an international number or empty, never echoed", "[core][config]") {
+    for (const char* phone : {"+15551234567", "+7123456", "+123456789012345" /* 15 digits, the E.164 ceiling */}) {
+        auto cfg = valid_config();
+        cfg.telegram.phone = phone;
+        INFO(phone);
+        REQUIRE(validate_config(cfg).empty());
+    }
+
+    auto cfg = valid_config();
+    cfg.telegram.phone = ""; /* empty is the default: log in by QR */
+    REQUIRE(validate_config(cfg).empty());
+
+    for (const char* phone : {
+             "15551234567",       /* no country-code sign */
+             "+1 555 123 4567",   /* separators: the number is sent as written */
+             "+04915551234567",   /* a trunk prefix inside the country code */
+             "+1555",             /* too short to be a number */
+             "+1555123456789012", /* 16 digits */
+             "+1555call",         /* not a number */
+         }) {
+        INFO(phone);
+        cfg = valid_config();
+        cfg.telegram.phone = phone;
+        const auto message = validate_config(cfg);
+        REQUIRE(message.starts_with("telegram.phone"));
+        REQUIRE_FALSE(message.contains("555"));
+    }
 }
 
 TEST_CASE("config: husband_user_id must be > 0", "[core][config]") {

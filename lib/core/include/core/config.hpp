@@ -43,6 +43,8 @@ struct ProxyConfig {
 struct TelegramConfig : ChannelConfig {
     int api_id = 0;
     std::string api_hash;
+    /* The account's number in international form (+15551234567): when set, the channel logs in by the code Telegram
+     * sends to it instead of by QR. Never logged. */
     std::string phone;
     /* The container path (same as config.json.example): a container that omits the key keeps its session on the
        state volume instead of the image's read-only working directory. Local runs set their own. */

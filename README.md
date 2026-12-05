@@ -56,7 +56,7 @@ All MVP phases run in one process. Scaling path: split into Docker containers wi
 
 - **Language:** C++23
 - **Build:** Make, CMake, Ninja, Conan
-- **Telegram:** TDLib (userbot, QR-first auth)
+- **Telegram:** TDLib (userbot, QR or phone-code auth)
 - **LLM:** Qwen3-VL-8B via llama.cpp (port 6969)
 - **Photos:** ComfyUI (Flux 2 Klein, Krea2)
 - **Memory:** SQLite (future: PostgreSQL)
@@ -78,7 +78,7 @@ All settings live in `config.json` (copy `config.json.example`). Environment var
 | Key | Description |
 |---|---|
 | `telegram.api_id`, `telegram.api_hash` | Telegram API credentials from [my.telegram.org](https://my.telegram.org/apps) (required) |
-| `telegram.phone` | Account phone number for login |
+| `telegram.phone` | The account's number in international form (`+15551234567`), to log in by the code Telegram sends to it instead of by QR. Default empty, which is QR login. Never logged. See [First-time login](#first-time-login) |
 | `telegram.husband_user_id` | Owner user ID (full access, including NSFW via ComfyUI); required, must be > 0 |
 | `telegram.tdlib_db_path` | TDLib session directory. Created with mode `0700`; one already open to group or others is restricted, with a `Warn` naming it |
 | `telegram.tdlib_db_key` | Hex-encoded key TDLib encrypts the session database with — make one with `openssl rand -hex 32` (default empty, which leaves the session protected by the file mode alone and logs a `Warn` at start). At least 16 bytes (32 hex characters); anything that is not even-length hex is rejected by name, without echoing the key. See [Session at rest](#session-at-rest) |
@@ -96,7 +96,7 @@ All settings live in `config.json` (copy `config.json.example`). Environment var
 | `telemetry_enabled` | Serve `/metrics` and `/health` (default `true`); `false` also fails the container health check |
 | `metrics_bind` | `host:port` of the HTTP endpoint (default `127.0.0.1:9090`); an unusable address aborts startup |
 
-Omitted keys keep built-in defaults. `telegram.api_id` must be > 0, `telegram.api_hash` exactly 32 hexadecimal characters, `telegram.husband_user_id` > 0 and `telegram.tdlib_db_path` non-empty; the placeholders in `config.json.example` are rejected on purpose, so fill them in before starting. A missing `./config.json` aborts startup the same way, because the built-in defaults carry no credentials. A `metrics_bind` that is not `host:port` with port 1-65535 is rejected while telemetry is enabled. Invalid JSON, wrong types, or out-of-range values (`burst <= 0`, `refill_per_sec <= 0`, `timeout_ms <= 0`, `auth_max_attempts <= 0`, `receive_failure_limit <= 0`, unknown `log_level`) abort startup. Each rate limit must give both `burst` and `refill_per_sec`. A `telegram.proxy` that is not a share link with `server=` and `port=` (port 1-65535; `secret=` for MTProto) is rejected by name, without echoing the link. A `telegram.tdlib_db_key` that is not even-length hex, or is under 16 bytes, is rejected by name, without echoing the key. The config path is `--config <path>`, else `SMLQ_CONFIG_PATH`, else `./config.json`. The example uses container paths (`/var/lib/smlq/...`); change them for local runs. `telegram.tdlib_db_path` defaults to the example's `/var/lib/smlq/tdlib_db`, so a container that omits the key keeps its session on the state volume.
+Omitted keys keep built-in defaults. `telegram.api_id` must be > 0, `telegram.api_hash` exactly 32 hexadecimal characters, a non-empty `telegram.phone` `+` followed by 5 to 15 digits, `telegram.husband_user_id` > 0 and `telegram.tdlib_db_path` non-empty; the placeholders in `config.json.example` are rejected on purpose, so fill them in before starting. A missing `./config.json` aborts startup the same way, because the built-in defaults carry no credentials. A `metrics_bind` that is not `host:port` with port 1-65535 is rejected while telemetry is enabled. Invalid JSON, wrong types, or out-of-range values (`burst <= 0`, `refill_per_sec <= 0`, `timeout_ms <= 0`, `auth_max_attempts <= 0`, `receive_failure_limit <= 0`, unknown `log_level`) abort startup. Each rate limit must give both `burst` and `refill_per_sec`. A `telegram.proxy` that is not a share link with `server=` and `port=` (port 1-65535; `secret=` for MTProto) is rejected by name, without echoing the link. A `telegram.tdlib_db_key` that is not even-length hex, or is under 16 bytes, is rejected by name, without echoing the key; so is a `telegram.phone` of another shape (no spaces or dashes: the number is sent to Telegram as written). The config path is `--config <path>`, else `SMLQ_CONFIG_PATH`, else `./config.json`. The example uses container paths (`/var/lib/smlq/...`); change them for local runs. `telegram.tdlib_db_path` defaults to the example's `/var/lib/smlq/tdlib_db`, so a container that omits the key keeps its session on the state volume.
 
 The container's state root is `/var/lib/smlq`, created in the image for uid 10001 with mode `0700`: compose mounts the `data` volume there and `db_data` on `/var/lib/smlq/db`, and a fresh named volume takes the image's directory, so both are writable by the service. The process logs to stdout; the `smlq_sfw.log` file sink is added only when the working directory is writable, which under `compose.prod.yml` (`read_only: true`) it is not — there, `docker compose logs smlq_sfw` is the log.
 
@@ -118,17 +118,23 @@ The setting is the single source of truth: TDLib remembers the enabled proxy in 
 
 ## First-time login
 
-The session lives in `telegram.tdlib_db_path` (the `data` volume in compose), so authentication happens once. Login is QR-first: the bot prints a QR code to the terminal and waits, up to the 300 s health-check start period, for you to scan it with Telegram → Settings → Devices → Link Desktop Device. The QR is drawn in-process with Unicode half blocks (no external tool; it needs a font that can show `█ ▀ ▄`, which every mainstream terminal has), and the `tg://login?token=…` link is printed under it as the fallback for a terminal or a scanner that will not read it. The link is a bearer credential — whoever opens it first is the account the bot runs as — so it is never written to the log; the log only says `auth — QR ready`. If the account has 2FA, a password prompt follows; it reads a whole line without echoing it. A rejected code or password is asked again, up to `telegram.auth_max_attempts` times; an expired code, a rejected `setTdlibParameters` or an authorization state this build cannot satisfy (login by e-mail code, registration) is not retried.
+The session lives in `telegram.tdlib_db_path` (the `data` volume in compose), so authentication happens once. Which login runs is decided by `telegram.phone`.
 
-The service itself runs without a TTY or stdin, so it can complete a QR login only when the session already exists or no password is needed. Do the first login interactively instead, with the service stopped so two TDLib instances never share the session directory:
+Left empty (the default), login is by QR: the bot prints a QR code to the terminal and waits, up to the 300 s health-check start period, for you to scan it with Telegram — Settings → Devices → Link Desktop Device. The QR is drawn in-process with Unicode half blocks (no external tool; it needs a font that can show `█ ▀ ▄`, which every mainstream terminal has), and the `tg://login?token=…` link is printed under it as the fallback for a terminal or a scanner that will not read it. The link is a bearer credential — whoever opens it first is the account the bot runs as — so it is never written to the log; the log only says `auth — QR ready`.
+
+Set to the account's number (`+15551234567`), login is by code instead: the bot sends the number to Telegram, Telegram sends a login code to the account's Telegram apps or by SMS, and the bot prompts `[AUTH] Enter SMS/Telegram code:` on the terminal. That path needs neither a terminal that can show the QR nor a second device with a camera: the code is read off the phone the account is already on and typed in, which suits an SSH session. The number is never logged either; the log only says `auth — wait_phone_number, logging in with telegram.phone`. A number Telegram rejects is terminal with `telegram.phone` named; there is no fallback from one login to the other.
+
+In both cases, if the account has 2FA, a password prompt follows; it reads a whole line without echoing it. A rejected code or password is asked again, up to `telegram.auth_max_attempts` times; an expired code, a rejected `setTdlibParameters` or an authorization state this build cannot satisfy (login by e-mail code, registration) is not retried.
+
+The service itself runs without a TTY or stdin, so it can complete a first login only when nothing has to be typed: a QR that needs no 2FA password. A phone-code login always has a code to type. Do the first login interactively instead, whichever login is configured, with the service stopped so two TDLib instances never share the session directory:
 
 ```bash
 docker compose stop smlq_sfw
-docker compose run --rm --no-deps -it smlq_sfw   # scan the QR code, enter the 2FA password if asked, Ctrl+C when "auth — ready"
+docker compose run --rm --no-deps -it smlq_sfw   # scan the QR, or type the code Telegram sent when telegram.phone is set; the 2FA password if asked; Ctrl+C at "auth — ready"
 docker compose up -d
 ```
 
-If the service ever needs a credential it cannot read — no stdin, EOF, or an empty answer — or the attempt limit is reached, it logs `channel_auth_fail` at `Error`, exits with code `2` and is restarted by `restart: unless-stopped`. That loop is the signal to run the interactive login above; `docker compose logs smlq_sfw` shows the auth state. Neither the code nor the password is ever logged.
+If the service ever needs a credential it cannot read — no stdin, EOF, or an empty answer — or the attempt limit is reached, it logs `channel_auth_fail` at `Error`, exits with code `2` and is restarted by `restart: unless-stopped`. That loop is the signal to run the interactive login above; `docker compose logs smlq_sfw` shows the auth state. Neither the number, the code nor the password is ever logged.
 
 ### Session at rest
 
