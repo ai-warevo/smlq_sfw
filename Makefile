@@ -15,6 +15,9 @@ CLANG_FORMAT ?= clang-format-22
 CLANG_TIDY   ?= clang-tidy-22
 CLANGXX      ?= clang++-22
 LINT_PRESET  ?= clang-22-libcxx-lint
+# The one way to run `make gate` on a host without the clang-22 tools (Windows): LINT_SKIP=1. Without it a missing
+# tool fails the lint; a skip that reads as success is how an unlinted change reaches CI.
+LINT_SKIP    ?=
 # EXCLUDE_FROM_ALL targets must be listed here or their sources are never linted; the lint recipe checks it.
 LINT_TARGETS ?= all smlq_sfw_tdlib_leak_probe
 # Empty means serial. Test cases of one binary never overlap (RESOURCE_LOCK); binaries run side by side.
@@ -74,7 +77,7 @@ help:
 	@echo "  make format    Format all C/C++ files with clang-format"
 	@echo "  make quick     Build and run one domain's tests: DOMAIN=<core|platform|qr|telemetry|channel_tg|brain|app>"
 	@echo "  make gate      Commit gate: format, test, lint ($(PRESET) + $(LINT_PRESET))"
-	@echo "  make lint      clang-format check, then clang-tidy through the lint tree ($(LINT_PRESET))"
+	@echo "  make lint      clang-format check, then clang-tidy through the lint tree ($(LINT_PRESET)); LINT_SKIP=1 when the tools are missing"
 	@echo "  make build     Configure, build, and install into dist/<preset>"
 	@echo "  make test      Run ctest suite (uses PRESET)"
 	@echo "  make smoke     Start the installed dist/<preset>/bin/smlq_sfw with --version and --help (no credentials)"
@@ -184,13 +187,11 @@ format:
 
 lint:
 	@set -e; \
-	if ! command -v $(CLANG_FORMAT) >/dev/null 2>&1 || ! command -v $(CLANG_TIDY) >/dev/null 2>&1; then \
-		if [ "$$CI" = "true" ]; then \
-			echo "ERROR: $(CLANG_FORMAT) or $(CLANG_TIDY) not found in CI"; \
-			exit 1; \
-		fi; \
-		echo "SKIP: lint tools not found"; \
-		exit 0; \
+	missing=$$(for t in $(CLANG_FORMAT) $(CLANG_TIDY); do command -v $$t >/dev/null 2>&1 || printf '%s ' "$$t"; done); \
+	if [ -n "$$missing" ]; then \
+		if [ "$(LINT_SKIP)" = "1" ]; then echo "SKIP: lint tools not found: $$missing(LINT_SKIP=1)"; exit 0; fi; \
+		echo "ERROR: lint tools not found: $$missing-- install them, or pass LINT_SKIP=1 to skip lint explicitly."; \
+		exit 1; \
 	fi; \
 	if [ -n "$(CPP_FILES)" ]; then $(CLANG_FORMAT) --dry-run --Werror $(CPP_FILES); fi; \
 	"$(MAKE)" configure PRESET=$(LINT_PRESET); \

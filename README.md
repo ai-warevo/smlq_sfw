@@ -193,6 +193,8 @@ Labels are fixed enums; chat and user ids are never used. `/health` always answe
 
 Every `make` command takes `PRESET=<preset>`. On Linux use `clang-22-libcxx-debug` (the toolchain CI lints) or `gcc-15-debug`; on Windows use `msvc-debug` (`msvc-release` for a release build; the Makefile's default is `msvc-debug`, so it may be omitted there). The presets are in `CMakePresets.json`; `make asan`, `make tsan` and `make coverage` are `gcc-15-*` and Linux only. CI runs the sanitizers on every pull request and on every push to `main`, so a memory or threading defect fails the change that introduces it. Every build compiles with `-Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion` (`/W4 /permissive-` on MSVC); in CI a warning fails the build (`SMLQ_WARNINGS_AS_ERRORS`, `OFF` locally).
 
+A Linux host needs CMake 4.3 or newer, the preset's toolchain packages (`clang-22`, `libc++-22-dev`, `libc++abi-22-dev`, `clang-format-22`, `clang-tidy-22`, `lld-22`; `gcc-15` and `gcovr` for the `gcc-15-*` presets) and `gperf`, without which `make ext-deps` stops in TDLib's configure. `docker/Dockerfile` builds a development image with all of them and TDLib built for both toolchains, so `make deps`, the gate and `make coverage` run in it as on a Linux host; `compose.dev.yml` builds it for the `smlq_sfw` service. It pins `ubuntu:26.04` by digest, and the bump command is in the Dockerfile.
+
 ```bash
 cp config.json.example config.json
 make ext-deps PRESET=<preset>
@@ -209,7 +211,7 @@ After changing `conan/conanfile.py`, run `make lock PRESET=gcc-15-debug` and com
 
 Configuration runs once per preset and is cached in `build/<preset>/.configure.stamp`; Ninja re-runs CMake by itself when a `CMakeLists.txt` changes. `make lint` builds its own tree, `build/clang-22-libcxx-lint`, where clang-tidy runs as part of each compile, so only the sources a change reaches are re-linted.
 
-For day-to-day work use `make quick DOMAIN=<domain> PRESET=<preset>` to build and run one domain's tests, and `make gate PRESET=<preset>` (format, build, all tests, lint) before every commit. Lint runs on the clang-22 toolchain only — CI lints on Linux and the Windows job builds and tests — so on Windows the gate passes with lint skipped (`SKIP: lint tools not found`) and the change is first linted by CI; run the gate on Linux before pushing.
+For day-to-day work use `make quick DOMAIN=<domain> PRESET=<preset>` to build and run one domain's tests, and `make gate PRESET=<preset>` (format, build, all tests, lint) before every commit. Lint runs on the clang-22 toolchain only — CI lints on Linux and the Windows job builds and tests — and a missing tool fails `make lint` instead of skipping, so a container or host without them cannot report "lint passed"; on Windows pass `LINT_SKIP=1` to run the gate without lint, knowing the change is first linted by CI. Run the gate on Linux before pushing.
 
 ## License
 

@@ -1,7 +1,9 @@
 # syntax=docker/dockerfile:1.7
-# Multi-stage: base (cacheable toolchain) and dev (interactive development).
+# Multi-stage: base (cacheable toolchains and Conan cache) and dev (interactive development).
 
-FROM ubuntu:26.04 AS base
+# Pinned by index digest, not by the moving tag. To move to a newer point release:
+#   docker pull ubuntu:26.04 && docker image inspect --format '{{index .RepoDigests 0}}' ubuntu:26.04
+FROM ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd AS base
 
 ENV DEBIAN_FRONTEND=noninteractive \
     CC=gcc-15 \
@@ -10,30 +12,59 @@ ENV DEBIAN_FRONTEND=noninteractive \
 
 WORKDIR /workspace/smlq_sfw
 
+# Every toolchain the task loop in AGENTS.md names: gcc-15 (the coverage and sanitizer presets, the release binary)
+# and clang-22 with libc++ (the gate's preset, `make format`, `make lint`). The clang packages are the CI image's
+# (template_cpp/docker/Dockerfile.clang-22-libcxx), so the container lints with CI's clang-tidy. gperf: TDLib's
+# configure stops without it and the Conan recipe leaves it to the host on Linux. The symlink: CMake 4.3+ synthesizes
+# `import std` for every C++23 try_compile and expects libc++'s module sources two levels above the library it links,
+# /lib/share/libc++ on Ubuntu — without them `make deps` fails building fmt from source (same link as the CI image).
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
         build-essential \
         ca-certificates \
         ccache \
-        cmake \
+        clang-22 \
+        clang-format-22 \
+        clang-tidy-22 \
+        curl \
         g++-15 \
         gcc-15 \
+        gcovr \
         git \
+        gperf \
+        libc++-22-dev \
+        libc++abi-22-dev \
         libssl-dev \
         libxml2-dev \
+        lld-22 \
         ninja-build \
         pkg-config \
         python3 \
         python3-pip \
         zlib1g-dev && \
+    mkdir -p /lib/share && \
+    ln -sfn /usr/lib/llvm-22/share/libc++ /lib/share/libc++ && \
     python3 -m pip install --break-system-packages --no-cache-dir 'conan>=2,<3' && \
     rm -rf /var/lib/apt/lists/*
+
+# CMakeLists.txt requires CMake 4.3 and the Ubuntu package is older, so, like the CI images
+# (template_cpp/docker/Dockerfile.base), Kitware's release tarball, checked against its published SHA-256.
+RUN curl -sSL -o /tmp/cmake.tar.gz \
+        https://github.com/Kitware/CMake/releases/download/v4.5.0/cmake-4.5.0-linux-x86_64.tar.gz && \
+    echo '81f0d5b0960fb6adc8197030ffc827fba937640d51e73e39e0e9e40d88c66f6f  /tmp/cmake.tar.gz' | sha256sum -c - && \
+    tar -xzf /tmp/cmake.tar.gz -C /opt && rm /tmp/cmake.tar.gz && \
+    ln -s /opt/cmake-4.5.0-linux-x86_64/bin/cmake /usr/local/bin/cmake && \
+    ln -s /opt/cmake-4.5.0-linux-x86_64/bin/ctest /usr/local/bin/ctest && \
+    ln -s /opt/cmake-4.5.0-linux-x86_64/bin/cpack /usr/local/bin/cpack
 
 # Copy only dependency metadata so source edits do not invalidate this layer.
 COPY Makefile VERSION ./
 COPY conan/ conan/
 
+# TDLib is built Release under every preset (`tdlib/*:build_type=Release` in the Conan profiles), so one build per
+# toolchain serves all of them; a preset's first `make deps` then finds the package in the cache.
 RUN make ext-deps PRESET=gcc-15-release CONAN_PROFILE_PATH=conan/profiles/gcc-15 && \
+    make ext-deps PRESET=clang-22-libcxx-release CONAN_PROFILE_PATH=conan/profiles/clang-22-libcxx && \
     rm -rf /root/.conan2/p/*/b /root/.conan2/p/*/s
 
 # Development stage inherits the base.
