@@ -58,6 +58,7 @@ jobs:
       windows_setup_cmd: choco install make -y
       artifacts_base_path: dist
       new_version_number: ${{ needs.resolve_version.outputs.version || needs.resolve_from_catalog.outputs.version }}
+      setup_cmd: make ext-deps
       lint_cmd: make lint
       build_cmd: make build
       # `make test` builds and installs dist/<preset>/; `make smoke` then starts that binary with --version.
@@ -72,7 +73,7 @@ jobs:
     with:
       apt_packages: pkg-config gperf zlib1g-dev libssl-dev ccache ca-certificates
       setup_cmd: make ext-deps
-      build_cmd: make build CONAN_DEPS_BUILD=missing
+      build_cmd: make build
       # Runs inside `setarch -R bash -c '...'` in the reusable job: a `&&` chain is plain bash there.
       test_cmd: make test && make smoke
       working_directory: .

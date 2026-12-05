@@ -1,47 +1,41 @@
-# MVP 1 Release — Echo Bot
+# Release 0.1.0 — MVP 1 Echo Bot
 
-> **Status**: Shipped
+> **Status**: Released
+> **Release date**: 2026-12-05
 > **Phase**: Alpha 1
 > **Spec**: [mvp_alpha1.md](mvp_alpha1.md)
 
-## Goal
+## Summary
 
-The bot connects to Telegram, authenticates, and replies with the same text it receives. This is the first working end-to-end path from TDLib update to typed command and back to TDLib.
+The first 0.1.0 release delivers an end-to-end Telegram echo bot. It authenticates through TDLib, accepts permitted private text messages, simulates typing, and replies with the same text. It also adds production-facing configuration, health reporting, connection recovery, proxy support, and command-line build identification.
 
-## What shipped
+## Included
 
-### Telegram Channel (`lib/channel_tg`)
+### Telegram and echo flow
 
-- TDLib `td::ClientManager` wrapped behind `TgChannel`, running a single-threaded `receive()` loop on a dedicated `std::thread`.
-- Authorization state machine: QR code first (`requestQrCodeAuthentication`), then phone code, then 2FA. Session persisted in `data/tdlib_db/`.
-- `IChannel` interface with `start()`, `stop()`, `send()`, `send_typing()` — Brain never touches TDLib directly.
-- Message filter: drops outgoing messages, service messages, non-text content, startup backlog, and duplicates (128-entry `(chat_id, message_id)` cache).
+- TDLib authorization supports QR login, phone code, and 2FA; rejected codes and passwords can be retried, and the session is persisted in the configured TDLib directory.
+- A dedicated receive thread handles TDLib updates. Authorization prompts run separately, and start/stop follow a single-shot lifecycle.
+- Private messages are filtered by the owner/contact allowlist. Outgoing messages, service messages, non-text content, startup backlog, and duplicates are ignored.
+- The Brain echoes non-empty text through typed bus events, preserving trace, chat, and reply-to identifiers. Typing status and bounded asynchronous delays are included.
+- Per-sender and global inbound limits, per-chat message limits, and a shared outbound limit protect Telegram operations. TDLib flood waits pause outbound requests.
+- Optional MTProto and SOCKS5 proxy share links configure Telegram connectivity.
 
-### Event Bus (`aw::tobus`)
+### Configuration and operation
 
-- `InProcessBus` via `EventBusConfig`/`EventBusFactory`.
-- `MessageReceivedEvent` published by Channel; Brain subscribes and publishes `SendMessageCommand`.
-- Handlers return `Task<void>` via `EventHandler<T>`.
-- Subscriptions retained for module lifetime; `bus.drain()` called during shutdown.
+- All settings, including credentials, are loaded from `config.json`; invalid or missing required values fail at startup. `SMLQ_CONFIG_PATH` and `--config` select an alternate file.
+- `--version` and `--help` work without loading configuration. Version output includes build type, compiler, and platform metadata.
+- Distinct exit codes report configuration, startup, and Telegram channel failures.
+- `/health` and `/metrics` report authorization, connectivity, uptime, message counters, and processing latency. Container health checks require both authorization and a ready Telegram connection.
+- Telegram connection attempts tolerate brief outages and fail with an operator-facing error when the configured retry budget expires.
 
-### Brain (`lib/brain`)
+### Platform and build
 
-- Echo handler subscribes to `MessageReceivedEvent`.
-- Echoes non-empty text, preserves `trace_id`, `chat_id`, and `reply_to_message_id`.
-- Publishes `SendMessageCommand` — no direct Channel calls.
+- OS-specific operations are isolated in the platform library, with Windows build support alongside POSIX.
+- The CI pipeline builds, tests, lints, and starts the installed executable as a smoke check.
 
-### Presence
+## Configuration reference
 
-- Sends `sendChatAction` / `chatActionTyping` before reply.
-- Random delay 1.5–3 seconds via `async_sleep` (no thread sleep in receive loop).
-- Bounded response-length delay capped at 2 seconds.
-
-### Observability
-
-- Structured JSON logs via `spdlog` + `nlohmann/json`: level, module, timestamp, `trace_id`, context.
-- One 16-character hex `trace_id` per accepted message, propagated through bus.
-- Error codes: `CHANNEL_AUTH_FAIL`, `CHANNEL_CONNECTION_FAIL`, `CHANNEL_FILTER_REJECTED`, `BUS_HANDLER_FAIL`, `ECHO_EMPTY_MESSAGE`.
-- Prometheus metrics: uptime, channel errors, incoming/outgoing success/failure counters, Channel→Brain→Channel latency histogram. Labels bounded, never include user IDs.
+Settings live in `config.json`; see [README.md](../README.md#configuration) for the full key list, defaults, validation rules, and proxy setup. Copy `config.json.example`, fill in the Telegram credentials and owner ID, then build and run with the repository's Make targets.
 
 ## Architecture
 
@@ -58,52 +52,8 @@ graph TB
     end
 ```
 
-## Configuration
+Channel and Brain communicate through shared typed events on the event bus. Brain has no direct TDLib dependency; the channel owns Telegram operations and its dedicated receive thread.
 
-| Env var | Required | Description |
-|---|---|---|
-| `TG_API_ID` | Yes | Telegram API ID from my.telegram.org |
-| `TG_API_HASH` | Yes | Telegram API hash from my.telegram.org |
-| `TDLIB_DATABASE_DIR` | No | TDLib session directory (default: `data/tdlib_db`) |
-| `LOG_LEVEL` | No | TRACE, DEBUG, INFO (default), WARN, ERROR, CRITICAL |
+## Verification
 
-## Build & Run
-
-```sh
-make build PRESET=clang-22-libcxx-debug
-make test  PRESET=clang-22-libcxx-debug
-```
-
-All 19 tests pass. CI gates: format, clang-tidy, Debug build, tests.
-
-## Technical decisions
-
-1. **QR-first auth** — TDLib's `requestQrCodeAuthentication` is the primary path; phone code and 2FA are fallbacks when TDLib reports those states.
-2. **Single-threaded receive** — `receive()` runs on a dedicated `std::thread`. `co_spawn` hops threads on resume and is never used for the receive loop.
-3. **Self-loop protection** — Both `is_outgoing_`/own user ID check and a 128-entry `(chat_id, message_id)` dedup cache.
-4. **Rate limiting** — Per-chat token bucket: 1 message / 3 seconds, burst 2. TDLib flood-wait durations pause the bucket.
-5. **Async delays** — `aw::tpl::threading::tasks::Task` and `async_sleep` for presence delays; no thread sleeps in the receive loop.
-6. **Event-driven boundaries** — `InProcessBus` delivers asynchronously without ordering guarantees. Brain has no TDLib dependency.
-
-## Tests
-
-| Test | Coverage |
-|---|---|
-| `trace_id format contract` | 16-char lowercase hex validation |
-| `allowlist filter — empty allows all` | Default-open behavior |
-| `allowlist filter — non-empty rejects unlisted` | Whitelist enforcement |
-| `private chat detection` | Positive IDs only |
-| `MessageReceivedEvent trace propagation` | Struct copy preserves fields |
-| `SendMessageCommand carries reply_to` | Optional reply-to message ID |
-
-## Success criteria
-
-- [x] Bot authenticates through QR, phone code, or 2FA.
-- [x] Session is persisted across restarts.
-- [x] Incoming private messages from the owner allowlist are processed.
-- [x] Outgoing messages are ignored and no self-reply loop occurs.
-- [x] Old startup messages are ignored.
-- [x] Bot replies with the same text.
-- [x] Typing status is shown before reply.
-- [x] Pauses before replies remain within the natural 1.5–3 second target.
-- [x] Bot runs stably without crashing and emits the required logs, errors, health, and metrics.
+The release pipeline runs formatting, builds, tests, lint, installed-binary smoke checks, and Windows compilation. See the repository CI workflow for the current matrix and results.
