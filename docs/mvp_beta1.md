@@ -65,7 +65,7 @@ The bot remembers conversations between sessions, imports Telegram history, and 
 
 - **Memory**: `IMemoryStore`, `ISemanticRouter`, `IHistoryImporter`, `MemoryMessage`, `UserFact`, `SearchHit`.
 - **LLM**: `ILLMClient::embed`, `EmbeddingRequest`, `EmbeddingResponse`.
-- **Events**: `SearchMemoryRequest`, `SearchMemoryResponse`, `HistoryImportedEvent`, `MemoryErrorEvent`.
+- **Events**: `HistoryImportedEvent`, `MemoryErrorEvent`. Memory search is a query on `IMemoryStore` (decision 7), not a bus round trip.
 - **Brain**: context provider extending `IPromptBuilder` with facts/recent/semantic sections.
 - **Tables**: `conversation_messages`, `facts`, `embeddings`, `import_cursor`; indexes and constraints are in `PROJECT_CONTEXT.md`.
 - **Metrics**: memory operation counters, search latency, SQLite errors, import records, and Alpha metrics.

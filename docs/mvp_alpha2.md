@@ -25,12 +25,12 @@ The bot replies meaningfully through the local Qwen3-VL-8B model served by llama
 
 - Build a prompt from system/personality text, the current user message, and a bounded recent context.
 - Request `reply` plus `actions` JSON; reject unknown fields, empty replies, overlong strings, and invalid action kinds.
-- Normalize the validated response into `GenerateReplyResponse`; arbitrary prose around JSON is invalid.
+- Normalize the validated response into `GenerateResponse` (the return value of `ILLMClient::generate`); arbitrary prose around JSON is invalid.
 
 ### Brain
 
 - Subscribe to `MessageReceivedEvent`.
-- Build a prompt, publish or invoke the typed LLM request adapter, and process `GenerateReplyResponse`.
+- Build a prompt, `co_await` the typed LLM interface, and process the returned `GenerateResponse` (a query on a core interface — decision 7, never a bus round trip).
 - Publish `SendMessageCommand` with the same `trace_id` and reply target.
 - Preserve per-chat serial ordering while allowing limited parallelism across chats.
 
@@ -58,10 +58,10 @@ The bot replies meaningfully through the local Qwen3-VL-8B model served by llama
 
 ## Target Modules & Interfaces
 
-- **LLM service**: `ILLMClient::generate(GenerateReplyRequest, CancellationToken) -> Task<GenerateReplyResponse>` and `embed(EmbeddingRequest, CancellationToken) -> Task<EmbeddingResponse>`.
+- **LLM service**: `ILLMClient::generate(GenerateRequest, CancellationToken) -> Task<std::expected<GenerateResponse, Error>>` and `embed(EmbeddingRequest, CancellationToken) -> Task<std::expected<EmbeddingResponse, Error>>`. These are queries on a core interface, not bus messages (decision 7).
 - **HTTP**: `IHttpClient`, `HttpRequest`, `HttpResponse`, deadline and retry policy.
 - **Brain**: `IPromptBuilder::build`, `IResponseValidator`, `IConversationOrchestrator`.
-- **Events**: `GenerateReplyRequest`, `GenerateReplyResponse`, `ExternalServiceErrorEvent`, `SendMessageCommand`.
+- **Events/commands**: `ExternalServiceErrorEvent` (event), `SendMessageCommand` (command). The LLM request/response is not on the bus.
 - **Tables**: none; prompts and responses are not persisted until Beta 1.
 - **Metrics**: `llm_requests_total`, `llm_errors_total`, `llm_timeouts_total`, `llm_generation_latency_seconds`, plus Alpha 1 metrics.
 

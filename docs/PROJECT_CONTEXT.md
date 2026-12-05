@@ -68,7 +68,7 @@ These decisions replace the former open-question list. Limits are defaults for M
 4. **Message filters** — drop updates without `updateNewMessage`/`message`, outgoing messages (`message::is_outgoing_`), non-text content until its phase, service messages, chats outside the owner/private allowlist, and messages older than the startup watermark. Media is extracted only when the phase explicitly enables it.
 5. **Loop detection** — the Channel records the account's own user id from `getMe`; it drops `is_outgoing_` and sender-self messages. Brain also keeps a 128-entry `(chat_id, message_id)` idempotency cache with a 10-minute TTL. Both guards are required because TDLib can deliver an update through more than one path.
 6. **Startup backlog** — establish a UTC startup watermark before subscribing to business handlers. Existing updates are acknowledged and stored only when historical ingestion is enabled; Alpha 1 never replies to them. `getChats(nullptr, 5)` is a diagnostic call from the reference, not a backlog-processing mechanism.
-7. **Container transport** — use `aw::tobus::InProcessBus` for every MVP phase. Its `publish` is fire-and-forget, handlers receive `Task<void>` and run on the `aw::tpl` pool, and `drain()` is the shutdown/test quiescence point. Do not enable network transports before measured need.
+7. **Container transport** — use `aw::tobus::InProcessBus` for every MVP phase. Its `publish` is fire-and-forget, handlers receive `Task<void>` and run on the `aw::tpl` pool, and `drain()` is the shutdown/test quiescence point. Do not enable network transports before measured need. **Kinds of interaction (override, 2026-12):** the bus carries exactly two kinds — an *event* (a fact; `…Event`, any number of consumers, the publisher does not wait) and a *command* (an order; `…Command`, exactly one executor). A *query* — anything whose caller needs the answer — is a coroutine method on a `core` interface that the owning domain implements (`Task<std::expected<Response, Error>>`, cancellation token, `trace_id` in the request), never a `…Request`/`…Response` pair on the bus: a one-way bus would need a correlation map and a promise per call to answer, which is an RPC mechanism built where `co_await` already gives one. The `…Request`/`…Response` structs earlier drafts of this document and the phase docs listed as events (`GenerateReplyRequest/Response`, `SearchMemoryRequest/Response`, `GenerateImageRequest/Response`, `SynthesizeSpeechRequest/Response`) are method parameters, not bus messages. `ExternalServiceErrorEvent` stays an event: "the TTS was down at 12:03" is a fact worth metrics and a log without a caller waiting on it.
 8. **Scaling trigger** — keep one process until either sustained CPU/memory isolation or deployment availability requires a split: 70% CPU or 80% memory for 15 minutes, or one bounded context needs an independent restart/deployment. The event types and interfaces stay unchanged; select a compiled `aw::tobus` transport through `EventBusConfig`/`EventBusFactory` only after an ADR.
 9. **CMake style** — keep the existing root CMake project and its `add_subdirectory(lib/<domain>)` / `add_subdirectory(app)` structure. Use `aw_smlq_sfw__add_domain` for domain static libraries and their Catch2 tests. Add `tpl`/`tobus` as sibling subdirectories when available, with pinned FetchContent/Conan fallback for clean CI. The actual targets are `smlq_sfw`, `smlq_sfw_app`, and `smlq_sfw::<domain>`.
 10. **Testing** — reuse the existing root CMake/Conan Catch2 v3 setup and `Catch2::Catch2WithMain` targets. Unit-test filters, event traits, prompt/schema validation, storage queries, and rate limits; integration-test a fake TDLib update stream and fake HTTP services. A real TDLib/ComfyUI/LLM smoke test is a separately labelled, secret-bearing job.
@@ -134,21 +134,9 @@ struct SendMessageCommand {
     std::optional<MessageId> reply_to_message_id;
 };
 
-struct GenerateReplyRequest {
-    std::string trace_id;
-    ChatId chat_id;
-    std::string prompt;
-    std::uint32_t max_output_tokens = 1024;
-};
-
-struct GenerateReplyResponse {
-    std::string trace_id;
-    ChatId chat_id;
-    std::string reply;
-    std::vector<std::string> action_kinds;
-    std::uint32_t prompt_tokens = 0;
-    std::uint32_t completion_tokens = 0;
-};
+/* The LLM call is a query, not a bus message (decision 7): ILLMClient::generate(GenerateRequest, CancellationToken)
+   -> Task<std::expected<GenerateResponse, Error>>, declared in core/llm/illm_client.hpp. Its request and response
+   structs are the method's parameters and never appear on the bus. */
 
 struct ProactiveIntentEvent {
     std::string trace_id;

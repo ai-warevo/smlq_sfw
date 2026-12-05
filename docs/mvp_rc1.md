@@ -60,7 +60,7 @@ The bot generates and sends photos, synthesizes voice messages, and analyzes con
 - **ComfyUI**: `IImageGenerator::generate`, `ImageGenerationRequest`, `ImageGenerationResponse`.
 - **TTS**: `ITTSClient::synthesize`, `SpeechRequest`, `SpeechResponse`.
 - **Web**: `IWebContentSource::fetch`, `WebContentEvent`, `ContentDocument`.
-- **HTTP/events**: `IHttpClient`, `GenerateImageRequest/Response`, `SynthesizeSpeechRequest/Response`, `ExternalServiceErrorEvent`.
+- **HTTP/events**: `IHttpClient`; `ExternalServiceErrorEvent` (event). Image and speech calls are queries on `IImageGenerator` / `ITTSClient` (decision 7), their request/response structs are method parameters.
 - **Channel**: media-send methods/commands for photo and voice files; upload uses TDLib `uploadFile`, then message input media functions in the implementation boundary.
 - **Tables/files**: optional `web_documents` metadata and content hashes; generated audio/image files under `data/user`.
 - **Metrics/tests**: fake HTTP/Comfy/TTS responses, cache eviction, workflow validation, URL filtering, and timeout/retry tests.
