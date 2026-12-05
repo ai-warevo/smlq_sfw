@@ -789,7 +789,11 @@ private:
                                               s.link_.size()));
                 break;
             }
-            tel::Info("channel_tg: auth — QR ready, link={}", s.link_);
+            /* The link is a bearer credential: whoever opens it first is the account this client is authorized as.
+               It goes to the operator's terminal only — never to tel::*, which persists it in the log file and in
+               log shipping. */
+            tel::Info("channel_tg: auth — QR ready, link printed to the terminal; scan it with Telegram (Settings → "
+                      "Devices → Link Desktop Device)");
             if (const int rc = qr_renderer_(s.link_); rc != 0) {
                 tel::Warn("channel_tg: auth — QR renderer failed rc={}, link printed as fallback", rc);
             }

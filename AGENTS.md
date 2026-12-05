@@ -109,6 +109,8 @@ spdlog::info(...)      // ❌ bypasses our sink configuration
 
 Log enough that a bug is reproducible from the log alone without attaching a debugger.
 
+**Never log a secret at any level** — the log is persisted to the file and shipped, and `Trace` is one restart away: `tg://login?token=…` QR login links (whoever opens one first owns the session — it goes to the operator's terminal through the QR renderer or its stderr fallback only), login codes, 2FA passwords, `telegram.api_hash`, `telegram.phone`, and the secret and credentials inside `telegram.proxy` (log a proxy as `server:port (kind)`). A rejected credential is logged by its kind and TDLib's error code, never by its value. A test that feeds a known secret asserts it is absent from every captured line (`LogCapture` in `channel_tg`'s tests).
+
 ### String formatting
 
 **Always use `fmt::format` for string construction.**

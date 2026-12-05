@@ -651,6 +651,34 @@ TEST_CASE("channel_tg: QR login link is validated before it reaches the renderer
     }
 }
 
+/* The QR link is a bearer credential: whichever signed-in account opens it first owns the session. The renderer is
+   the operator's channel (QR on the terminal, the plain link on stderr as its fallback); the log must only say that
+   a QR is ready — never carry the token, which would persist it in the log file and in log shipping. */
+TEST_CASE("channel_tg: the QR login link never reaches the log", "[channel_tg][auth][qr][secrets]") {
+    LogCapture log;
+    int renderer_rc = 0;
+    Fixture f{husband_config(), no_console(), [&](const std::string&) -> int { return renderer_rc; }};
+    const std::string token = "s3cr3tToken0123456789_-";
+
+    SECTION("rendered QR") {
+        f.auth(td_api::make_object<td_api::authorizationStateWaitOtherDeviceConfirmation>("tg://login?token=" + token));
+        REQUIRE_FALSE(log.line_containing("QR ready").empty());
+    }
+
+    SECTION("renderer failure prints the link to stderr, not to the log") {
+        renderer_rc = 1;
+        f.auth(td_api::make_object<td_api::authorizationStateWaitOtherDeviceConfirmation>("tg://login?token=" + token));
+        REQUIRE_FALSE(log.line_containing("QR renderer failed").empty());
+    }
+
+    REQUIRE(log.line_containing("QR ready").contains("Settings → Devices → Link Desktop Device"));
+    for (const auto& line : log.lines()) {
+        INFO("line: " << line);
+        REQUIRE_FALSE(line.contains(token));
+        REQUIRE_FALSE(line.contains("tg://login"));
+    }
+}
+
 TEST_CASE("channel_tg: send paths are no-ops while unauthorized", "[channel_tg][send]") {
     Fixture f;
     REQUIRE(f.telemetry->auth().empty());
