@@ -6,9 +6,17 @@ x-service-healthcheck: &service-healthcheck
   retries: 12
   start_period: 20s
 
+# One model file for both servers; it must be in the `models` volume (README, External service containers).
+x-llama-command: &llama-command ["--host", "0.0.0.0", "--port", "6969", "--model", "/models/qwen3-vl-8b.gguf"]
+
+x-llama-healthcheck: &llama-healthcheck
+  <<: *service-healthcheck
+  test: ["CMD-SHELL", "curl -fsS http://localhost:6969/health || exit 1"]
+
 services:
   smlq_sfw:
-    image: ghcr.io/ai-warevo/smlq_sfw:latest
+    # The release that VERSION names; bump both in the release commit.
+    image: ghcr.io/ai-warevo/smlq_sfw:1.0.0
     container_name: smlq_sfw
     restart: unless-stopped
     environment:
@@ -18,9 +26,8 @@ services:
       - data:/var/lib/smlq
       - db_data:/var/lib/smlq/db
       - models:/var/lib/smlq/models:ro
-    depends_on:
-      llama-server:
-        condition: service_healthy
+    # No depends_on: Alpha 1 makes no HTTP call. The feature that first calls a service adds the dependency
+    # together with its client, so a model server that is absent or still loading never holds the bot's start.
     networks:
       - smlq-net
     healthcheck:
@@ -35,23 +42,49 @@ services:
           cpus: "1.0"
           memory: 2G
 
-  llama-server:
-    image: ghcr.io/ggerganov/llama.cpp:server
+  # One service per profile, not one service with two: Compose merges `profiles` by appending, so a shared
+  # name would end up in both profiles with whichever image merged last.
+  llama-server-cpu:
+    image: ghcr.io/ggml-org/llama.cpp:server-v1.1.1
     profiles: ["cpu"]
-    container_name: llama-server
-    command: ["--host", "0.0.0.0", "--port", "6969"]
+    container_name: llama-server-cpu
+    command: *llama-command
     expose:
       - "6969"
     volumes:
       - models:/models:ro
     networks:
       - smlq-net
-    healthcheck:
-      <<: *service-healthcheck
-      test: ["CMD-SHELL", "curl -fsS http://localhost:6969/health || exit 1"]
+    healthcheck: *llama-healthcheck
 
+  llama-server-gpu:
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda-v1.1.1
+    profiles: ["gpu"]
+    container_name: llama-server-gpu
+    runtime: nvidia
+    environment:
+      NVIDIA_VISIBLE_DEVICES: ${NVIDIA_VISIBLE_DEVICES:-all}
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    command: *llama-command
+    expose:
+      - "6969"
+    volumes:
+      - models:/models:ro
+    networks:
+      - smlq-net
+    healthcheck: *llama-healthcheck
+
+  # Behind a profile until a feature calls it. The image publishes no version tags, so it is pinned by digest;
+  # the tag is kept for readability.
   comfyui:
-    image: ghcr.io/ai-dock/comfyui:latest-cuda
+    image: ghcr.io/ai-dock/comfyui:latest-cuda@sha256:9f99d5383690f85f3f8eb8ccdde41ca3edfbfaecf41dcf53291741c1e8db297e
+    profiles: ["comfyui"]
     container_name: comfyui
     environment:
       COMFYUI_ARGS: "--listen 0.0.0.0"
@@ -66,8 +99,10 @@ services:
       <<: *service-healthcheck
       test: ["CMD-SHELL", "curl -fsS http://localhost:8188/system_stats || exit 1"]
 
+  # Behind a profile until a feature calls it.
   tts:
-    image: rhasspy/wyoming-piper:latest
+    image: rhasspy/wyoming-piper:2.5.5
+    profiles: ["tts"]
     container_name: tts
     command: ["--voice", "ru_RU-dmitri-medium", "--uri", "tcp://0.0.0.0:10200", "--data-dir", "/data", "--download-dir", "/data"]
     expose:

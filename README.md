@@ -64,12 +64,15 @@ All MVP phases run in one process. Scaling path: split into Docker containers wi
 
 ### External service containers
 
+`docker compose up` starts the bot alone. Alpha 1 makes no HTTP call, so `smlq_sfw` declares no `depends_on`, and every service no code calls yet sits behind a profile: `--profile cpu` or `--profile gpu` for the llama.cpp server, `--profile comfyui`, `--profile tts`. The feature that first calls a service adds the dependency together with its client. Every image is pinned — by version tag, or by digest where upstream publishes none — and the bot's own tag is the release `VERSION` names, bumped with it (override `services.smlq_sfw.image` in a local override file to run another release).
+
 Compose uses published upstream images:
 
-- **ComfyUI:** `ghcr.io/ai-dock/comfyui:latest-cuda`, available to the bot at `http://comfyui:8188` and on the host at `http://127.0.0.1:8188`. The image serves ComfyUI's HTTP API, including `POST /prompt`, `GET /history/{prompt_id}`, and `GET /view`. Its `/workspace` is persisted in `comfyui-shared` (or `./ComfyUI-Shared` in the dev override); models are not bundled in the image, so add the required model files to the workspace. The API is unauthenticated on the Compose network; host binding is restricted to loopback.
-- **Piper:** `rhasspy/wyoming-piper:latest`, available to clients on the Compose network at `tts:10200` using the Wyoming TCP protocol. The service starts with the `ru_RU-dmitri-medium` voice and stores downloaded voice data in `piper-data`. Change the voice in `compose.yml` if needed.
+- **llama.cpp:** `ghcr.io/ggml-org/llama.cpp:server-v1.1.1` as `llama-server-cpu` (profile `cpu`) and `ghcr.io/ggml-org/llama.cpp:server-cuda-v1.1.1` as `llama-server-gpu` (profile `gpu`, NVIDIA runtime); both listen on `6969` with `--model /models/qwen3-vl-8b.gguf`. They are two services rather than one with two profiles because Compose merges `profiles` by appending, so a shared name would belong to both. The GGUF file comes from the `models` volume (`smlq_models`), which no image bundles: `docker run --rm -v smlq_models:/m -v "$PWD":/src:ro alpine cp /src/qwen3-vl-8b.gguf /m/`
+- **ComfyUI:** `ghcr.io/ai-dock/comfyui:latest-cuda`, pinned by digest in `compose.yml` because upstream publishes no version tags (and its repository has been idle since November 2024); profile `comfyui`. Available to the bot at `http://comfyui:8188` and on the host at `http://127.0.0.1:8188`. The image serves ComfyUI's HTTP API, including `POST /prompt`, `GET /history/{prompt_id}`, and `GET /view`. Its `/workspace` is persisted in `comfyui-shared` (or `./ComfyUI-Shared` in the dev override); models are not bundled in the image, so add the required model files to the workspace. The API is unauthenticated on the Compose network; host binding is restricted to loopback.
+- **Piper:** `rhasspy/wyoming-piper:2.5.5` (profile `tts`), available to clients on the Compose network at `tts:10200` using the Wyoming TCP protocol. The service starts with the `ru_RU-dmitri-medium` voice and stores downloaded voice data in `piper-data`. Change the voice in `compose.yml` if needed.
 
-The Piper container is a Wyoming TCP service, not an HTTP service, and no application code talks to it yet: the TTS client and its settings arrive together with the feature that uses them (Alpha 1 reads none of the `llm`, `tts` or `image` settings), and will either speak Wyoming directly or sit behind an HTTP-to-Wyoming adapter.
+The Piper container is a Wyoming TCP service, not an HTTP service, and no application code talks to it yet: the TTS client and its settings arrive together with the feature that uses them, and will either speak Wyoming directly or sit behind an HTTP-to-Wyoming adapter.
 
 ## Configuration
 

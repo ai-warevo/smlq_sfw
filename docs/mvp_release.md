@@ -62,7 +62,7 @@ Deliver the complete AI character as one stable production deployment: Telegram 
 - **External services**: `IImageGenerator`, `ITTSClient`, `IWebContentSource`, and common `IHttpClient`.
 - **Persistence**: all memory/mood/management tables, schema migrations, backup/restore utility, and integrity check.
 - **Observability**: `ILogger`, `IMetrics`, `IHealth`, Prometheus exporter, trace propagation, and audit sink.
-- **Deployment**: Compose files, `.env.example`, model/workflow mounts, health checks, resource limits, and CI artifacts.
+- **Deployment**: Compose files, `config.json.example`, model/workflow mounts, health checks, resource limits, and CI artifacts.
 - **Tests**: end-to-end fake-service pipeline, restart/session persistence, migration/backup restore, readiness transitions, graceful drain, rate limits, and Release smoke tests.
 
 ## Success Criteria

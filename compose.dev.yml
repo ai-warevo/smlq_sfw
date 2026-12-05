@@ -17,17 +17,10 @@ services:
       - ./data:/var/lib/smlq
       - ./db_data:/var/lib/smlq/db
       - ccache:/root/.cache/ccache
-    depends_on:
-      llama-server:
-        condition: service_healthy
     healthcheck:
       disable: true # dev container runs bash, not the bot
     ports:
       - "127.0.0.1:9090:9090" # needs "metrics_bind": "0.0.0.0:9090" in config.json to be reachable from the host
-
-  llama-server:
-    profiles: ["cpu"]
-    command: ["--host", "0.0.0.0", "--port", "6969", "--model", "/models/qwen3-vl-8b.gguf"]
 
   comfyui:
     volumes:

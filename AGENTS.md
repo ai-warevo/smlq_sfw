@@ -252,6 +252,10 @@ Never start an external program through a shell (`std::system`, `popen`): build 
 
 Available to any domain: `ctre::ctre` (compile-time regex, `#include <ctre.hpp>`). A malformed regex fails the build; note that ctre, unlike PCRE, rejects a bare `-` before `]` — write `\-` — and reads a `]` right after `[^` as an empty class, not as a literal — write `[^\]]`.
 
+### Compose
+
+`compose.yml` is the whole service graph; `compose.dev.yml` and `compose.prod.yml` only override it. A service no code calls yet sits behind a profile (`--profile cpu|gpu|comfyui|tts`), and `depends_on` is declared only by the feature that calls the service — Alpha 1 declares none, so `docker compose up` starts the bot alone and an absent or loading model server never holds its start. The CPU and GPU llama.cpp servers are two services (`llama-server-cpu`, `llama-server-gpu`) in the `cpu` and `gpu` profiles, never one service with two: Compose merges `profiles` by appending. Every image is pinned by version tag, or by digest where upstream publishes none (`comfyui`); `smlq_sfw`'s tag is the release `VERSION` names — bump both in the release commit. Verify a change with `docker compose -f compose.yml config` with no profile and with each profile, for the dev and prod combinations too.
+
 ## Comments
 
 - **English only:** All comments, commit messages, and documentation must be in English.

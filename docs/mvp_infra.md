@@ -73,11 +73,11 @@ The development workflow mounts the repository at `/workspace`, `./build` at `/w
 
 Commit three Compose documents:
 
-- **`compose.yml`**: common anchors, networks, health checks, environment file, `smlq`, `llama-server`, `comfyui`, `tts`, and named volumes. The application depends on service health, not mere container start order.
-- **`compose.dev.yml`**: development override with source/build mounts, debug symbols, ccache, exposed health/metrics ports, and `llama-server` CPU profile by default. GPU access is opt-in.
+- **`compose.yml`**: the whole service graph — common anchors, networks, health checks, `smlq_sfw`, `llama-server-cpu`, `llama-server-gpu`, `comfyui`, `tts`, and named volumes. A service declares `depends_on` only once the binary calls that service, with `condition: service_healthy` (start order alone is not readiness), and the dependency is added together with the client that makes the call; until then `docker compose up` starts the bot alone.
+- **`compose.dev.yml`**: development override with source/build mounts, debug symbols, ccache, and the exposed health/metrics port. The LLM profiles are selected explicitly, as in production; GPU access is opt-in.
 - **`compose.prod.yml`**: immutable Release image, restart policy, resource limits, read-only root filesystems where compatible, no source mounts, and backup-compatible `db_data`/`data` volumes.
 
-Profiles are mutually exclusive for the LLM service: `cpu` runs llama.cpp's `llama-server` with the GGUF model mounted read-only; `gpu` uses the CUDA-capable image/runtime and the same HTTP contract on port 6969. Never start both profiles. ComfyUI receives `ComfyUI-Shared/workflows/` and output storage; TTS runs the selected Piper voice sidecar. SQLite remains inside the `smlq` container in MVP, so no database container is required. If the later PostgreSQL/pgvector migration is approved, add a separate profile and preserve `IMemoryStore`.
+The LLM has one service per profile: `cpu` runs llama.cpp's `llama-server` with the GGUF model mounted read-only, `gpu` the CUDA image on the NVIDIA runtime with the same HTTP contract on port 6969. Two services rather than one with two profiles, because Compose merges `profiles` by appending — a shared name would join both profiles with whichever image merged last. Enable one. A service no code calls yet (`comfyui`, `tts`) sits behind its own profile until the feature that uses it. Every image is pinned by version tag, or by digest where upstream publishes none (`comfyui`); `smlq_sfw` carries the release `VERSION` names and is bumped with it. ComfyUI receives `ComfyUI-Shared/workflows/` and output storage; TTS runs the selected Piper voice sidecar. SQLite remains inside the `smlq` container in MVP, so no database container is required. If the later PostgreSQL/pgvector migration is approved, add a separate profile and preserve `IMemoryStore`.
 
 Persistent mounts:
 
@@ -138,7 +138,7 @@ Phase 0 introduces contracts and build seams, not feature implementations:
 - [ ] `tpl` and `tobus` resolve to their real targets `aw::tpl` and `aw::tobus`; Catch2 tests are discoverable through CTest.
 - [ ] The base image builds TDLib once and preserves compiler, FetchContent, and ccache layers across source edits.
 - [ ] Dev Compose mounts source, `build/`, `data/`, and `db_data/`; an incremental source edit rebuilds without image/package installation.
-- [ ] CPU and GPU llama-server profiles are mutually exclusive; ComfyUI and TTS have health checks and persistent storage.
+- [ ] CPU and GPU llama-server variants are separate services in the `cpu` and `gpu` profiles; every image is pinned; ComfyUI and TTS have health checks and persistent storage.
 - [ ] `config.json.example`, `.gitignore`, `.clang-format`, and `.clang-tidy` are specified and secrets/session/model files are excluded from Git.
 - [ ] CI runs format, clang-tidy, Debug build, tests, and Release smoke build using the cached base image.
 - [ ] No Telegram credentials, model files, or production data are required by CI.
