@@ -120,7 +120,7 @@ spdlog::info(...)      // ❌ bypasses our sink configuration
 
 Log enough that a bug is reproducible from the log alone without attaching a debugger.
 
-**Never log a secret at any level** — the log is persisted to the file and shipped, and `Trace` is one restart away: `tg://login?token=…` QR login links (whoever opens one first owns the session — it goes to the operator's terminal through the QR renderer or its stderr fallback only), login codes, 2FA passwords, `telegram.api_hash`, `telegram.phone`, and the secret and credentials inside `telegram.proxy` (log a proxy as `server:port (kind)`). A rejected credential is logged by its kind and TDLib's error code, never by its value. A test that feeds a known secret asserts it is absent from every captured line (`LogCapture` in `channel_tg`'s tests).
+**Never log a secret at any level** — the log is persisted to the file and shipped, and `Trace` is one restart away: `tg://login?token=…` QR login links (whoever opens one first owns the session — it goes to the operator's terminal through the QR renderer or its stderr fallback only), login codes, 2FA passwords, `telegram.api_hash`, `telegram.phone`, `telegram.tdlib_db_key` (the session database key: the log may state its length and whether one is set), and the secret and credentials inside `telegram.proxy` (log a proxy as `server:port (kind)`). A rejected credential is logged by its kind and TDLib's error code, never by its value. A test that feeds a known secret asserts it is absent from every captured line (`LogCapture` in `channel_tg`'s tests).
 
 ### String formatting
 
@@ -211,7 +211,7 @@ Stop the thread before destroying the client: set `is_running_ = false` then `re
 
 ### Configuration
 
-All settings, secrets included, live in `config.json` (parsed by `core::parse_config`, nlohmann `..._WITH_DEFAULT`; defaults are the struct initialisers in `core/config.hpp`). No `.env`, no env-var settings; the only env input is `SMLQ_CONFIG_PATH` (config file location). Never log `telegram.api_hash`/`phone`, login codes, 2FA passwords or the secret and credentials inside `telegram.proxy` — the channel logs a proxy as `server:port (kind)`. New setting: add the field to the struct, the macro, `validate()`, `config.json.example`, and the README.
+All settings, secrets included, live in `config.json` (parsed by `core::parse_config`, nlohmann `..._WITH_DEFAULT`; defaults are the struct initialisers in `core/config.hpp`). No `.env`, no env-var settings; the only env input is `SMLQ_CONFIG_PATH` (config file location). Never log `telegram.api_hash`/`phone`, login codes, 2FA passwords or the secret and credentials inside `telegram.proxy` — the channel logs a proxy as `server:port (kind)`. The TDLib session database key is `telegram.tdlib_db_key` (hex, decoded by `core::parse_tdlib_db_key`; empty means TDLib's published default key, which the channel warns about). The session directory itself is made owner-only through `platform::ensure_private_directory`, never `std::filesystem::create_directories` directly. New setting: add the field to the struct, the macro, `validate()`, `config.json.example`, and the README.
 
 ### Dependencies
 

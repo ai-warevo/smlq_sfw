@@ -8,6 +8,8 @@
 #include "tg_channel_factory.hpp"
 
 #include <fmt/core.h>
+#include <spdlog/sinks/base_sink.h>
+#include <spdlog/spdlog.h>
 
 #include <algorithm>
 #include <atomic>
@@ -21,6 +23,8 @@
 #include <optional>
 #include <ranges>
 #include <stop_token>
+#include <string>
+#include <string_view>
 #include <unordered_set>
 #include <utility>
 #include <vector>
@@ -182,6 +186,58 @@ inline std::unique_ptr<aw::smlq_sfw::core::channel::IChannel> make_test_channel(
                         std::move(td_client), std::move(clock), std::move(system_clock), std::move(trace_id));
 }
 
+/* Captures what the channel logs for one test: telemetry::Logger writes to spdlog's default logger, so a logger
+   with this sink installed as the default sees every line. Declare it before the Fixture, so the channel is stopped
+   before the sink goes away. */
+class LogCapture final {
+public:
+    LogCapture()
+        : sink_(std::make_shared<Sink>()),
+          previous_(spdlog::default_logger()) {
+        auto logger = std::make_shared<spdlog::logger>("capture", sink_);
+        logger->set_level(spdlog::level::trace);
+        spdlog::set_default_logger(std::move(logger));
+    }
+    ~LogCapture() { spdlog::set_default_logger(previous_); }
+
+    /* Every line logged since construction, as "[level] message". */
+    [[nodiscard]] std::vector<std::string> lines() const { return sink_->lines(); }
+
+    /* The first line containing `what`, or empty: assert on it with `.contains(...)` so a missing line fails visibly. */
+    [[nodiscard]] std::string line_containing(std::string_view what) const {
+        for (const auto& line : lines())
+            if (line.contains(what)) return line;
+        return {};
+    }
+
+    /* The same, but only a line logged at `level`: a Warn is asserted as a Warn, not merely as some line. */
+    [[nodiscard]] std::string line_containing(spdlog::level::level_enum level, std::string_view what) const {
+        const auto line = line_containing(what);
+        return line.starts_with(fmt::format("[{}] ", spdlog::level::to_string_view(level))) ? line : std::string{};
+    }
+
+private:
+    class Sink final : public spdlog::sinks::base_sink<std::mutex> {
+    public:
+        [[nodiscard]] std::vector<std::string> lines() {
+            std::scoped_lock lock(mutex_);
+            return lines_;
+        }
+
+    protected:
+        /* Runs under base_sink's mutex_, the one lines() takes. */
+        void sink_it_(const spdlog::details::log_msg& msg) override {
+            lines_.push_back(fmt::format("[{}] {}", spdlog::level::to_string_view(msg.level), msg.payload));
+        }
+        void flush_() override {}
+
+    private:
+        std::vector<std::string> lines_;
+    };
+
+    std::shared_ptr<Sink> sink_;
+    std::shared_ptr<spdlog::logger> previous_;
+};
 } // namespace aw::smlq_sfw::channel_tg::testing
 
 #endif // CHANNEL_TG_TESTS_TESTING_HPP

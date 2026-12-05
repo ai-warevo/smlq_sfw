@@ -60,6 +60,12 @@ struct TelegramConfig : ChannelConfig {
     /* Proxy share link (see ProxyConfig); empty connects directly. TDLib remembers the enabled proxy in its session
        directory, so the channel disables whatever an earlier link left behind whenever this is empty. */
     std::string proxy;
+    /* Hex-encoded key TDLib encrypts its session database with (database_encryption_key); make one with
+       `openssl rand -hex 32`. The database holds the account's authorisation key, and an empty key here means
+       TDLib's own default — a fixed string published in its source — so anyone who can read the directory is the
+       account. A session made under another key cannot be opened (TDLib answers 401) and is never re-keyed: the
+       channel fails with the migration step. Never logged. */
+    std::string tdlib_db_key;
     /* Inbound per-sender quotas: strict for contacts, generous for the husband. */
     RateLimit contact_rate{3.0, 1.0 / 3.0};
     RateLimit husband_rate{20.0, 2.0};
@@ -120,6 +126,10 @@ std::expected<Config, Error> parse_config(std::string_view json_text);
 /** Parses a proxy share link: tg://proxy?…, tg://socks?…, or the same paths under https://t.me/. The error names the
  *  rule broken and never echoes the link, which carries the secret. */
 std::expected<ProxyConfig, std::string> parse_proxy_link(std::string_view link);
+
+/** Decodes telegram.tdlib_db_key (hex, at least 16 bytes) to the bytes TDLib takes. The error names the rule
+ *  broken and never echoes the key. */
+std::expected<std::string, std::string> parse_tdlib_db_key(std::string_view hex);
 
 /** Returns the message of the first violated rule, or an empty string. parse_config() and load_config_file() apply it. */
 std::string validate_config(const Config& cfg);

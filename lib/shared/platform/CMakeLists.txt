@@ -5,6 +5,7 @@ aw_smlq_sfw__add_domain(platform
         process
         console_line
         terminal_echo
+        private_dir
     TEST_SOURCES
         tests/platform_test.cpp
 )

@@ -21,8 +21,8 @@ namespace aw::smlq_sfw::core {
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(RateLimit, burst, refill_per_sec)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(TelegramConfig, name, enabled, api_id, api_hash, phone, tdlib_db_path,
                                                 husband_user_id, allowed_chats, auth_max_attempts, connect_timeout_sec,
-                                                connect_attempts, proxy, contact_rate, husband_rate, message_rate,
-                                                outbound_rate)
+                                                connect_attempts, proxy, tdlib_db_key, contact_rate, husband_rate,
+                                                message_rate, outbound_rate)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(LLMConfig, endpoint, timeout_ms, model)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(TTSConfig, endpoint, timeout_ms, voice)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(ImageConfig, endpoint, timeout_ms)
@@ -125,6 +125,31 @@ std::expected<ProxyConfig, std::string> parse_proxy_link(std::string_view link) 
     return proxy;
 }
 
+/* TDLib stretches a database key with two PBKDF2 rounds only, on the assumption that it is already random: a
+   passphrase would be guessed from the file in hand. Hence hex — the shape `openssl rand -hex` prints — and a
+   floor that rules out a few bytes of it. */
+constexpr std::size_t kMinTdlibDbKeyBytes = 16;
+constexpr std::string_view kDbKeyHelp =
+    "telegram.tdlib_db_key must be hex-encoded (make one with `openssl rand -hex 32`)";
+
+std::expected<std::string, std::string> parse_tdlib_db_key(std::string_view hex) {
+    if (hex.size() % 2 != 0) return std::unexpected(std::string{kDbKeyHelp});
+    std::string bytes(hex.size() / 2, '\0');
+    for (std::size_t i = 0; i < bytes.size(); ++i) {
+        /* Exactly two hex digits per byte: from_chars takes no sign and no prefix, and a short read is a bad digit. */
+        const char* first = hex.data() + (2 * i);
+        unsigned value = 0;
+        const auto [end, ec] = std::from_chars(first, first + 2, value, 16);
+        if (ec != std::errc{} || end != first + 2) return std::unexpected(std::string{kDbKeyHelp});
+        bytes.at(i) = static_cast<char>(value);
+    }
+    if (bytes.size() < kMinTdlibDbKeyBytes) {
+        return std::unexpected(fmt::format("telegram.tdlib_db_key must be at least {} bytes ({} hex characters): {}",
+                                           kMinTdlibDbKeyBytes, 2 * kMinTdlibDbKeyBytes, kDbKeyHelp));
+    }
+    return bytes;
+}
+
 std::string validate_config(const Config& cfg) {
     const auto& tg = cfg.telegram;
     /* Credentials first: config.json.example's placeholders must be named before any derived check fires. */
@@ -137,6 +162,9 @@ std::string validate_config(const Config& cfg) {
     if (tg.connect_attempts <= 0) return "telegram.connect_attempts must be > 0";
     if (!tg.proxy.empty()) {
         if (auto proxy = parse_proxy_link(tg.proxy); !proxy) return proxy.error();
+    }
+    if (!tg.tdlib_db_key.empty()) {
+        if (auto key = parse_tdlib_db_key(tg.tdlib_db_key); !key) return key.error();
     }
     for (const auto& [name, limit] :
          {std::pair{"contact_rate", tg.contact_rate}, std::pair{"husband_rate", tg.husband_rate},

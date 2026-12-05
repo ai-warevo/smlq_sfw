@@ -6,8 +6,6 @@
 #include <aw/tobus/transports/in_process_bus.hpp>
 #include <aw/tpl/threading/tasks/task.hpp>
 #include <catch2/catch_test_macros.hpp>
-#include <spdlog/sinks/base_sink.h>
-#include <spdlog/spdlog.h>
 #include <td/telegram/td_api.h>
 #include <td/telegram/td_api.hpp>
 
@@ -116,52 +114,9 @@ td_api::object_ptr<td_api::user> make_user(std::int64_t id) {
     return u;
 }
 
-/* Captures what the channel logs for one test: telemetry::Logger writes to spdlog's default logger, so a logger
-   with this sink installed as the default sees every line. Declare it before the Fixture, so the channel is stopped
-   before the sink goes away. */
-class LogCapture final {
-public:
-    LogCapture()
-        : sink_(std::make_shared<Sink>()),
-          previous_(spdlog::default_logger()) {
-        auto logger = std::make_shared<spdlog::logger>("capture", sink_);
-        logger->set_level(spdlog::level::trace);
-        spdlog::set_default_logger(std::move(logger));
-    }
-    ~LogCapture() { spdlog::set_default_logger(previous_); }
-
-    /* Every line logged since construction, as "[level] message". */
-    [[nodiscard]] std::vector<std::string> lines() const { return sink_->lines(); }
-
-    /* The first line containing `what`, or empty: assert on it with `.contains(...)` so a missing line fails visibly. */
-    [[nodiscard]] std::string line_containing(std::string_view what) const {
-        for (const auto& line : lines())
-            if (line.contains(what)) return line;
-        return {};
-    }
-
-private:
-    class Sink final : public spdlog::sinks::base_sink<std::mutex> {
-    public:
-        [[nodiscard]] std::vector<std::string> lines() {
-            std::scoped_lock lock(mutex_);
-            return lines_;
-        }
-
-    protected:
-        /* Runs under base_sink's mutex_, the one lines() takes. */
-        void sink_it_(const spdlog::details::log_msg& msg) override {
-            lines_.push_back(fmt::format("[{}] {}", spdlog::level::to_string_view(msg.level), msg.payload));
-        }
-        void flush_() override {}
-
-    private:
-        std::vector<std::string> lines_;
-    };
-
-    std::shared_ptr<Sink> sink_;
-    std::shared_ptr<spdlog::logger> previous_;
-};
+/* Captures what the channel logs for one test (testing.hpp). Declare it before the Fixture, so the channel is
+    stopped before the sink goes away. */
+using testing::LogCapture;
 
 /* A started channel driven through its real receive loop. Everything a test queues goes into the fake client;
    settle() returns once the loop has acted on all of it. */
@@ -1269,10 +1224,59 @@ TEST_CASE("channel_tg: a rejected setTdlibParameters is terminal", "[channel_tg]
         400, "Valid api_id must be provided. Can be obtained at https://my.telegram.org"));
     REQUIRE(f.wait_for_errors(1));
     REQUIRE(f.reported_errors().at(0).code == ErrorCode::channel_auth_fail);
+    REQUIRE_FALSE(
+        f.reported_errors().at(0).message.contains("tdlib_db_key")); /* the credentials remedy, not the key's */
     f.settle();
     /* The parameters come from config.json: sending them again could only fail the same way. */
     REQUIRE(f.count_sent(td_api::setTdlibParameters::ID) == 1);
     REQUIRE(f.telemetry->auth() == std::vector<bool>{false});
+}
+
+/* The session database key: hex in config.json, bytes to TDLib, never a log line. TDLib stretches a key with two
+   PBKDF2 rounds only, so the README asks for `openssl rand -hex 32`. */
+constexpr const char* kDbKeyHex = "0a1b2c3d4e5f60718293a4b5c6d7e8f9";
+constexpr std::string_view kDbKeyBytes = "\x0a\x1b\x2c\x3d\x4e\x5f\x60\x71\x82\x93\xa4\xb5\xc6\xd7\xe8\xf9";
+
+TEST_CASE("channel_tg: a configured tdlib_db_key reaches setTdlibParameters as bytes and never the log",
+          "[channel_tg][auth][dbkey]") {
+    LogCapture log;
+    TelegramConfig config = husband_config();
+    config.tdlib_db_key = kDbKeyHex;
+    Fixture f{config};
+    f.auth(td_api::make_object<td_api::authorizationStateWaitTdlibParameters>());
+    REQUIRE(f.td->with_request<td_api::setTdlibParameters>(
+        [](const td_api::setTdlibParameters& p) { return p.database_encryption_key_ == kDbKeyBytes; }));
+    REQUIRE_FALSE(log.line_containing("tdlib session database encrypted (16-byte key)").empty());
+    for (const auto& line : log.lines())
+        REQUIRE_FALSE(line.contains(kDbKeyHex));
+}
+
+TEST_CASE("channel_tg: without tdlib_db_key the session goes to TDLib unencrypted and the start says so",
+          "[channel_tg][auth][dbkey]") {
+    LogCapture log;
+    Fixture f;
+    f.auth(td_api::make_object<td_api::authorizationStateWaitTdlibParameters>());
+    REQUIRE(f.td->with_request<td_api::setTdlibParameters>(
+        [](const td_api::setTdlibParameters& p) { return p.database_encryption_key_.empty(); }));
+    const auto line = log.line_containing(spdlog::level::warn, "telegram.tdlib_db_key is empty");
+    INFO(line);
+    REQUIRE(line.contains(f.db_path.string()));
+}
+
+/* TDLib never re-keys a session: one made under another key (or none, which is TDLib's published default key)
+   answers setTdlibParameters with 401, and the operator has to be told what to do about it. */
+TEST_CASE("channel_tg: a session made under another key is terminal and names the migration",
+          "[channel_tg][auth][dbkey]") {
+    Fixture f;
+    f.auth(td_api::make_object<td_api::authorizationStateWaitTdlibParameters>());
+    f.td->respond<td_api::setTdlibParameters>(td_api::make_object<td_api::error>(401, "Wrong database encryption key"));
+    REQUIRE(f.wait_for_errors(1));
+    const auto err = f.reported_errors().at(0);
+    REQUIRE(err.code == ErrorCode::channel_auth_fail);
+    REQUIRE(err.message.contains("Wrong database encryption key"));
+    REQUIRE(err.message.contains("telegram.tdlib_db_key"));
+    REQUIRE(err.message.contains(f.db_path.string()));
+    REQUIRE(err.message.contains("move the directory aside"));
 }
 
 /* A provider that never answers until stop is requested: the same shape as a console with nobody typing. */

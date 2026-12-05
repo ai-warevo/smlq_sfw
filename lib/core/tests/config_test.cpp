@@ -278,6 +278,45 @@ TEST_CASE("config: a malformed proxy link is rejected by name without echoing it
     REQUIRE(validate_config(cfg).empty()); /* empty is a direct connection */
 }
 
+TEST_CASE("config: tdlib_db_key is hex-decoded to the bytes TDLib takes, upper case included", "[core][config]") {
+    /* 16 bytes: 0x00..0x0f, so every nibble and the NUL byte go through. */
+    auto key = parse_tdlib_db_key("000102030405060708090a0b0c0d0e0f");
+    REQUIRE(key);
+    REQUIRE(key->size() == 16);
+    REQUIRE(*key == std::string("\x00\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0e\x0f", 16));
+    auto upper = parse_tdlib_db_key("0A1B2C3D4E5F60718293A4B5C6D7E8F9");
+    REQUIRE(upper);
+    REQUIRE(*upper == std::string("\x0a\x1b\x2c\x3d\x4e\x5f\x60\x71\x82\x93\xa4\xb5\xc6\xd7\xe8\xf9", 16));
+
+    /* The JSON carries the hex text as written; the channel decodes it. */
+    auto cfg = parse_config(R"({"telegram": {"api_id": 1, "api_hash": "abcdef0123456789abcdef0123456789",
+                                   "husband_user_id": 7, "tdlib_db_key": "000102030405060708090a0b0c0d0e0f"}})");
+    REQUIRE(cfg);
+    REQUIRE(cfg->telegram.tdlib_db_key == "000102030405060708090a0b0c0d0e0f");
+}
+
+TEST_CASE("config: a malformed tdlib_db_key is rejected by name without echoing it", "[core][config]") {
+    for (const char* key : {
+             "leaky0a1b2c3d4e5f60718293a4b5c6d7e8", /* odd length */
+             "leakyzz3d4e5f60718293a4b5c6d7e8f9",   /* not a digit */
+             "leaky",                               /* too short */
+             "0x0a1b2c3d4e5f60718293a4b5c6d7e8f9",  /* a prefix is not hex */
+         }) {
+        INFO(key);
+        auto cfg = valid_config();
+        cfg.telegram.tdlib_db_key = key;
+        const auto message = validate_config(cfg);
+        REQUIRE(message.starts_with("telegram.tdlib_db_key"));
+        REQUIRE_FALSE(message.contains("leaky"));
+    }
+
+    auto cfg = valid_config();
+    cfg.telegram.tdlib_db_key = ""; /* empty: TDLib's default key, the channel warns about it */
+    REQUIRE(validate_config(cfg).empty());
+    cfg.telegram.tdlib_db_key = "0a1b2c3d4e5f60718293a4b5c6d7e8f9"; /* exactly the floor */
+    REQUIRE(validate_config(cfg).empty());
+}
+
 TEST_CASE("config: config.json.example is rejected by name without echoing the placeholder", "[core][config]") {
     std::ifstream in(SMLQ_SFW_CONFIG_EXAMPLE);
     REQUIRE(in.is_open());

@@ -6,6 +6,7 @@
 #include "core/events/messaging.hpp"
 #include "core/error.hpp"
 #include "platform/console_line.hpp"
+#include "platform/private_dir.hpp"
 #include "platform/terminal_echo.hpp"
 #include "qr/qr_code.hpp"
 #include "telemetry/logger.hpp"
@@ -24,7 +25,6 @@
 #include <ctre.hpp>
 #include <cstdint>
 #include <deque>
-#include <filesystem>
 #include <fmt/core.h>
 
 #include <iostream>
@@ -36,7 +36,6 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
-#include <system_error>
 #include <thread>
 #include <utility>
 #include <unordered_map>
@@ -399,20 +398,40 @@ private:
 
         tel::Info("channel_tg: starting, db={}", config_.tdlib_db_path);
 
-        /* TDLib refuses to start without the directory. create_directories reports failure through the error
-         * code without throwing on this overload (a path below a regular file, a read-only parent): check it,
-         * or the start would continue and fail later inside TDLib with a message that names neither the path
-         * nor the cause. Anything here may throw; app maps it to exit 3. */
-        std::error_code dir_ec;
-        std::filesystem::create_directories(config_.tdlib_db_path, dir_ec);
-        if (dir_ec) {
+        /* The directory holds the account's authorisation key, so it is the owner's alone — create_directories by
+         * itself would leave it at the umask's 0755. Failure is reported through the error code (a path below a
+         * regular file, a read-only parent): check it, or the start would continue and fail later inside TDLib
+         * with a message that names neither the path nor the cause. Anything here may throw; app maps it to
+         * exit 3. */
+        auto dir = platform::ensure_private_directory(config_.tdlib_db_path);
+        if (!dir) {
             constexpr core::ErrorCode kCode = core::ErrorCode::storage_unavailable;
-            tel::Critical("channel_tg: cannot create tdlib db directory '{}' [{}]: {}", config_.tdlib_db_path,
-                          core::Error{kCode, ""}.code_name(), dir_ec.message());
-            throw std::runtime_error(
-                fmt::format("tdlib db directory '{}' cannot be created: {}", config_.tdlib_db_path, dir_ec.message()));
+            tel::Critical("channel_tg: cannot prepare tdlib db directory '{}' [{}]: {}", config_.tdlib_db_path,
+                          core::Error{kCode, ""}.code_name(), dir.error().message());
+            throw std::runtime_error(fmt::format("tdlib db directory '{}' cannot be prepared: {}",
+                                                 config_.tdlib_db_path, dir.error().message()));
         }
-        tel::Debug("channel_tg: ensured directory exists: {}", config_.tdlib_db_path);
+        if (dir->tightened) {
+            tel::Warn("channel_tg: tdlib db directory '{}' was accessible by group or others — restricted to 0700",
+                      config_.tdlib_db_path);
+        }
+        tel::Debug("channel_tg: tdlib db directory ready created={} path={}", dir->created, config_.tdlib_db_path);
+
+        /* The key TDLib encrypts the session with, decoded once here and sent with the parameters. Unreachable
+         * after core's validation; fail closed like any other start failure. The key itself is never logged, only
+         * its length. */
+        if (config_.tdlib_db_key.empty()) {
+            tel::Warn("channel_tg: telegram.tdlib_db_key is empty — the session in '{}' is protected by the file "
+                      "mode alone, since TDLib then encrypts with a key published in its source; set a key from "
+                      "`openssl rand -hex 32` before the first login",
+                      config_.tdlib_db_path);
+        } else if (auto key = core::parse_tdlib_db_key(config_.tdlib_db_key); !key) {
+            tel::Critical("channel_tg: telegram.tdlib_db_key is invalid: {}", key.error());
+            throw std::runtime_error(key.error());
+        } else {
+            db_key_ = std::move(*key);
+            tel::Info("channel_tg: tdlib session database encrypted ({}-byte key)", db_key_.size());
+        }
 
         if (!client_) client_ = td_client_factory_();
 
@@ -740,6 +759,8 @@ private:
         auto p = td_api::make_object<td_api::setTdlibParameters>();
         p->use_test_dc_ = false;
         p->database_directory_ = config_.tdlib_db_path;
+        /* Empty means TDLib's own default key; whatever is here was decoded in open(). */
+        p->database_encryption_key_ = db_key_;
         p->use_file_database_ = false;
         p->use_chat_info_database_ = false;
         p->use_message_database_ = true;
@@ -885,12 +906,22 @@ private:
             request_prompt(*prompt);
             return;
         }
-        failure.message += kind == RequestKind::parameters
-                               ? " — check telegram.api_id, telegram.api_hash and that no other instance uses the "
-                                 "session directory"
-                               : " — restart the service to log in again";
+        failure.message +=
+            kind == RequestKind::parameters ? parameters_remedy(err) : " — restart the service to log in again";
         mark_authorized(false);
         report_terminal(failure.code, failure.message);
+    }
+
+    /* What the operator does about a rejected setTdlibParameters. A session made under another key — or under
+       none, which in TDLib is a key too, one published in its source — cannot be opened and is never re-keyed:
+       TdDb answers it with 401 "Wrong database encryption key", the only 401 on this path. */
+    [[nodiscard]] std::string parameters_remedy(const td_api::error& err) const {
+        if (err.code_ == 401) {
+            return fmt::format(" — the session in '{}' was created with a different telegram.tdlib_db_key (or with "
+                               "none): restore that key, or move the directory aside and start again to log in by QR",
+                               config_.tdlib_db_path);
+        }
+        return " — check telegram.api_id, telegram.api_hash and that no other instance uses the session directory";
     }
 
     /* ----- credential prompts ----- */
@@ -1446,6 +1477,9 @@ private:
     /* "server:port (kind)" of the configured proxy, empty when none: what the log may name. Written in open() before
        the receive thread exists; read on the receive thread only. */
     std::string proxy_label_;
+    /* The session database key as bytes TDLib takes; empty when none is configured. Same lifetime as
+       proxy_label_: written in open() before the receive thread exists, read by send_params() on that thread. */
+    std::string db_key_;
 
     /* Rate limiting: guarded by limit_mutex_ (inbound on receive thread, outbound on coroutine threads). */
     std::mutex limit_mutex_;

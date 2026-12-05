@@ -18,3 +18,8 @@ aw_smlq_sfw__add_domain(channel_tg
         smlq_sfw::platform
         Td::TdStatic
 )
+
+if(BUILD_TESTING AND NOT WIN32)
+    # The session directory's mode is a POSIX fact; the Win32 half of platform::ensure_private_directory leaves ACLs alone.
+    target_sources(channel_tg_tests PRIVATE tests/posix_test.cpp)
+endif()

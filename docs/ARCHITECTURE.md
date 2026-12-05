@@ -61,6 +61,7 @@ smlq_sfw/
 │   │   │   ├── console_utf8.hpp      # enable_utf8_console
 │   │   │   ├── process.hpp           # run_command (argument vector, PATH lookup, never a shell)
 │   │   │   ├── console_line.hpp      # read_console_line (stop-aware line from stdin)
+│   │   │   ├── private_dir.hpp       # ensure_private_directory (session directory, owner-only on POSIX)
 │   │   │   └── terminal_echo.hpp     # ScopedEchoOff
 │   │   ├── src/
 │   │   │   ├── posix/<name>.cpp      # the half this host compiles
@@ -260,7 +261,7 @@ the one place that spawns. Alpha 2's reply pipeline is a `Handler<MessageReceive
 | `telemetry::Logger` | none — process-wide sinks by design (`Logger::Init` / `Shutdown`) |
 | `core::parse_config` / `load_config_file` | pure functions over a string / a path (`load_config_file` opens the file itself; it is called from `app` only) |
 
-The one remaining direct environment access in a domain is `std::filesystem::create_directories(tdlib_db_path)` in `TgChannel::open()`: TDLib refuses to start without the directory, the path comes from config, and the channel tests run it against a temp directory — a `mkdir_fn` seam would be one more parameter to test a one-line call. Add it only if a test ever needs to make the call fail.
+The one remaining direct environment access in a domain is `platform::ensure_private_directory(tdlib_db_path)` in `TgChannel::open()` (mode `0700`; a pre-existing directory open to others is restricted, with a `Warn`): TDLib refuses to start without the directory, the path comes from config, and the channel tests run it against a temp directory — a `mkdir_fn` seam would be one more parameter to test a one-line call. Add it only if a test ever needs to make the call fail. The session key (`telegram.tdlib_db_key`: hex in config, bytes to TDLib) is decoded in `open()` like the proxy link and never logged; a session made under another key is TDLib's 401 on `setTdlibParameters`, and the terminal message carries the migration step (README § Session at rest).
 
 `net`, `storage` and `llm` are stubs ([todo/046](../todo/046-stub-libs-and-commented-out-api.md)); when they gain code, their clients take `HttpClient` / `IMemoryStore` / `ILLMClient` through the constructor like the table above.
 
@@ -338,7 +339,10 @@ otherwise) and fails the configure when the twin it picked is missing. No `.cpp`
 domain (`lib/shared/qr`, byte mode, level M, versions 1-10, rendered as Unicode half blocks), and `channel_tg` prints it
 to stderr with its own `[AUTH]` wording, so it needs no external program on `PATH`;
 `platform::run_command` stays as the primitive for launching one and is asserted on both halves. The Win32 halves are fail-closed
-stubs wherever they cannot do what the POSIX half does (no `SA_RESETHAND`, no echo suppression), and the
+stubs wherever they cannot do what the POSIX half does (no `SA_RESETHAND`, no echo suppression); the Win32 half
+of `ensure_private_directory` creates the directory under its parent's ACL and never reports `tightened`, since a
+DACL restricting it to the current user has not been exercised on a real Windows (a `ponytail:` note in the twin).
+The
 Makefile's lint step skips the half the host does not compile, since clang-tidy cannot see a source that is in
 no target — but it syntax-checks the other OS's twins that use only standard headers, which is how two
 compile errors in the Win32 halves were caught.

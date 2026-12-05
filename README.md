@@ -80,7 +80,8 @@ All settings live in `config.json` (copy `config.json.example`). Environment var
 | `telegram.api_id`, `telegram.api_hash` | Telegram API credentials from [my.telegram.org](https://my.telegram.org/apps) (required) |
 | `telegram.phone` | Account phone number for login |
 | `telegram.husband_user_id` | Owner user ID (full access, including NSFW via ComfyUI); required, must be > 0 |
-| `telegram.tdlib_db_path` | TDLib session directory |
+| `telegram.tdlib_db_path` | TDLib session directory. Created with mode `0700`; one already open to group or others is restricted, with a `Warn` naming it |
+| `telegram.tdlib_db_key` | Hex-encoded key TDLib encrypts the session database with — make one with `openssl rand -hex 32` (default empty, which leaves the session protected by the file mode alone and logs a `Warn` at start). At least 16 bytes (32 hex characters); anything that is not even-length hex is rejected by name, without echoing the key. See [Session at rest](#session-at-rest) |
 | `telegram.auth_max_attempts` | How many times a rejected login code or 2FA password may be entered before the channel fails (default `3`) |
 | `telegram.connect_timeout_sec` | Length of one connect window: seconds the transport may stay short of `ready` before that window expires (default `60`). TDLib reconnects on its own, so an expired window simply opens another; a short blip costs one window, nothing more |
 | `telegram.connect_attempts` | How many connect windows are tolerated before the failure is terminal (default `5`, i.e. 5 minutes in total). Each expired window is a `Warn`; the last is `Critical` with exit 2. Reaching `ready` resets the count, so a link that drops after working gets the full budget again |
@@ -94,7 +95,7 @@ All settings live in `config.json` (copy `config.json.example`). Environment var
 | `telemetry_enabled` | Serve `/metrics` and `/health` (default `true`); `false` also fails the container health check |
 | `metrics_bind` | `host:port` of the HTTP endpoint (default `127.0.0.1:9090`); an unusable address aborts startup |
 
-Omitted keys keep built-in defaults. `telegram.api_id` must be > 0, `telegram.api_hash` exactly 32 hexadecimal characters, `telegram.husband_user_id` > 0 and `telegram.tdlib_db_path` non-empty; the placeholders in `config.json.example` are rejected on purpose, so fill them in before starting. A missing `./config.json` aborts startup the same way, because the built-in defaults carry no credentials. A `metrics_bind` that is not `host:port` with port 1-65535 is rejected while telemetry is enabled. Invalid JSON, wrong types, or out-of-range values (`burst <= 0`, `refill_per_sec <= 0`, `timeout_ms <= 0`, `auth_max_attempts <= 0`, unknown `log_level`) abort startup. Each rate limit must give both `burst` and `refill_per_sec`. A `telegram.proxy` that is not a share link with `server=` and `port=` (port 1-65535; `secret=` for MTProto) is rejected by name, without echoing the link. The config path is `--config <path>`, else `SMLQ_CONFIG_PATH`, else `./config.json`. The example uses container paths (`/var/lib/smlq/...`); change them for local runs. `telegram.tdlib_db_path` defaults to the example's `/var/lib/smlq/tdlib_db`, so a container that omits the key keeps its session on the state volume.
+Omitted keys keep built-in defaults. `telegram.api_id` must be > 0, `telegram.api_hash` exactly 32 hexadecimal characters, `telegram.husband_user_id` > 0 and `telegram.tdlib_db_path` non-empty; the placeholders in `config.json.example` are rejected on purpose, so fill them in before starting. A missing `./config.json` aborts startup the same way, because the built-in defaults carry no credentials. A `metrics_bind` that is not `host:port` with port 1-65535 is rejected while telemetry is enabled. Invalid JSON, wrong types, or out-of-range values (`burst <= 0`, `refill_per_sec <= 0`, `timeout_ms <= 0`, `auth_max_attempts <= 0`, unknown `log_level`) abort startup. Each rate limit must give both `burst` and `refill_per_sec`. A `telegram.proxy` that is not a share link with `server=` and `port=` (port 1-65535; `secret=` for MTProto) is rejected by name, without echoing the link. A `telegram.tdlib_db_key` that is not even-length hex, or is under 16 bytes, is rejected by name, without echoing the key. The config path is `--config <path>`, else `SMLQ_CONFIG_PATH`, else `./config.json`. The example uses container paths (`/var/lib/smlq/...`); change them for local runs. `telegram.tdlib_db_path` defaults to the example's `/var/lib/smlq/tdlib_db`, so a container that omits the key keeps its session on the state volume.
 
 The container's state root is `/var/lib/smlq`, created in the image for uid 10001 with mode `0700`: compose mounts the `data` volume there and `db_data` on `/var/lib/smlq/db`, and a fresh named volume takes the image's directory, so both are writable by the service. The process logs to stdout; the `smlq_sfw.log` file sink is added only when the working directory is writable, which under `compose.prod.yml` (`read_only: true`) it is not — there, `docker compose logs smlq_sfw` is the log.
 
@@ -126,6 +127,15 @@ docker compose up -d
 
 If the service ever needs a credential it cannot read — no stdin, EOF, or an empty answer — or the attempt limit is reached, it logs `channel_auth_fail` at `Error`, exits with code `2` and is restarted by `restart: unless-stopped`. That loop is the signal to run the interactive login above; `docker compose logs smlq_sfw` shows the auth state. Neither the code nor the password is ever logged.
 
+### Session at rest
+
+The session directory (`telegram.tdlib_db_path`, the `data` volume in compose) holds `td.binlog`, and with it the account's authorisation key: whoever can read it is the account, with no code and no 2FA. Two things keep it to the service.
+
+- **Permissions.** The channel creates the directory with mode `0700`; finding it already open to group or others, it restricts the directory and logs a `Warn` naming it. On Windows the directory inherits its parent's ACL — the restriction is not implemented on that half.
+- **Encryption.** `telegram.tdlib_db_key` reaches TDLib as `database_encryption_key`, hex-decoded to bytes; `openssl rand -hex 32` prints a good one. TDLib stretches a database key with two PBKDF2 rounds only, so it has to be random rather than a passphrase, which is why the setting is hex. Without a key TDLib still encrypts — with a fixed string published in its source — so the file mode is the only protection, and the start says so with a `Warn`. The key is never logged.
+
+TDLib never re-keys a session. Starting against a directory made with another key — or with none, which is TDLib's published default — fails with exit `2` and a message naming the directory and the migration step. To migrate (to add a key to an existing deployment, or to change one), move the directory aside and start again: the QR login runs once more and the new session is written under the new key; the old directory stays readable under the old key until you delete it.
+
 ## Command line
 
 | Flag | Effect |
@@ -151,7 +161,7 @@ The values are baked in by CMake at configure time from `VERSION` and the preset
 |---|---|
 | `0` | Requested shutdown (SIGINT/SIGTERM), or `--version` / `--help` |
 | `1` | Configuration error, or `metrics_bind` cannot be bound |
-| `2` | The Telegram channel terminated on its own (logged out, TDLib closed, credential input unavailable, TDLib rejected `telegram.proxy`), or Telegram stayed unreachable for `connect_attempts × connect_timeout_sec` (default 5 min) — the log names the network, or the configured proxy, as the suspect and the remedy |
+| `2` | The Telegram channel terminated on its own (logged out, TDLib closed, credential input unavailable, TDLib rejected `telegram.proxy`, the session directory was made under another `telegram.tdlib_db_key`), or Telegram stayed unreachable for `connect_attempts × connect_timeout_sec` (default 5 min) — the log names the network, or the configured proxy, as the suspect and the remedy |
 | `3` | Start-up failure (e.g. unwritable `telegram.tdlib_db_path`) or an unexpected exception; logged at `Critical` |
 
 A non-zero exit lets `restart:` policies and supervisors take over.

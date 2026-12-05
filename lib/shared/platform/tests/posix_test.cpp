@@ -1,18 +1,22 @@
 #include "platform/console_line.hpp"
+#include "platform/private_dir.hpp"
 #include "platform/process.hpp"
 
 #include <catch2/catch_test_macros.hpp>
 
 #include <array>
+#include <filesystem>
+#include <fstream>
 #include <optional>
 #include <stop_token>
 #include <string>
 #include <unistd.h>
 
-/* POSIX-only behaviour: these helpers are backed by poll()/posix_spawnp() here and are fail-closed stubs on
+/* POSIX-only behaviour: these helpers are backed by poll()/posix_spawnp()/chmod() here and are fail-closed stubs on
  * Win32, so the assertions that need a real implementation live in this file, which CMake builds only on POSIX. */
 
 namespace plat = aw::smlq_sfw::platform;
+namespace fs = std::filesystem;
 
 TEST_CASE("platform: run_command returns the exit code of the program it started", "[platform][process]") {
     REQUIRE(plat::run_command({"true"}) == 0);
@@ -21,6 +25,70 @@ TEST_CASE("platform: run_command returns the exit code of the program it started
 
 TEST_CASE("platform: run_command rejects an empty argument vector", "[platform][process]") {
     REQUIRE(plat::run_command({}) < 0);
+}
+
+namespace {
+
+fs::path private_dir_scratch(const char* name) {
+    const auto dir = fs::temp_directory_path() / name;
+    fs::remove_all(dir);
+    return dir;
+}
+
+/* The permission bits of `dir` as a mode, without the type bits status() may carry. */
+fs::perms mode_of(const fs::path& dir) {
+    return fs::status(dir).permissions() & fs::perms::mask;
+}
+
+constexpr auto kOpenToAll = fs::perms::owner_all | fs::perms::group_all | fs::perms::others_all;
+
+} // namespace
+
+TEST_CASE("platform: ensure_private_directory creates the directory as 0700", "[platform][private_dir]") {
+    const auto dir = private_dir_scratch("smlq_platform_private_dir_test");
+
+    const auto result = plat::ensure_private_directory(dir / "inner");
+
+    REQUIRE(result);
+    REQUIRE(result->created);
+    REQUIRE_FALSE(result->tightened);
+    REQUIRE(mode_of(dir / "inner") == fs::perms::owner_all);
+    fs::remove_all(dir);
+}
+
+TEST_CASE("platform: ensure_private_directory restricts an existing directory open to others",
+          "[platform][private_dir]") {
+    const auto dir = private_dir_scratch("smlq_platform_private_dir_test");
+    REQUIRE(fs::create_directory(dir));
+    std::error_code ec;
+    fs::permissions(dir, kOpenToAll, fs::perm_options::replace, ec);
+    REQUIRE(ec == std::error_code{});
+    REQUIRE(mode_of(dir) == kOpenToAll);
+
+    const auto result = plat::ensure_private_directory(dir);
+
+    REQUIRE(result);
+    REQUIRE_FALSE(result->created);
+    REQUIRE(result->tightened);
+    REQUIRE(mode_of(dir) == fs::perms::owner_all);
+
+    /* Private already: the second pass has nothing to report. */
+    const auto again = plat::ensure_private_directory(dir);
+    REQUIRE(again);
+    REQUIRE_FALSE(again->created);
+    REQUIRE_FALSE(again->tightened);
+    fs::remove_all(dir);
+}
+
+TEST_CASE("platform: ensure_private_directory reports a regular file in its place", "[platform][private_dir]") {
+    const auto file = private_dir_scratch("smlq_platform_private_dir_file_test");
+    std::ofstream{file} << "not a directory";
+
+    const auto result = plat::ensure_private_directory(file);
+
+    REQUIRE_FALSE(result);
+    REQUIRE(fs::is_regular_file(file)); /* nothing was replaced or removed */
+    fs::remove_all(file);
 }
 
 namespace {

@@ -7,6 +7,7 @@
         "name":"",
         "enabled":true,
         "tdlib_db_path":"/var/lib/smlq/tdlib_db",
+        "tdlib_db_key":"",
         "husband_user_id":0,
         "auth_max_attempts":3,
         "connect_timeout_sec":60,
