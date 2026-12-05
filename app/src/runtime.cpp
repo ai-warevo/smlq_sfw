@@ -66,9 +66,9 @@ int run_configured(const core::Config& config, ChannelFactory channel_factory, S
     std::atomic<int> exit_code{0};
     /* validate_config() has already rejected an unrecognised level by name; a missing value here would mean the
        config bypassed validation, which is a programming error rather than an operator one. */
-    const auto level = core::parse_log_level(config.log_level);
+    const auto level = core::parse_log_level(config.logging.level);
     if (!level) {
-        tel::Critical("app: log_level '{}' is not a level; the config was not validated", config.log_level);
+        tel::Critical("app: logging.level '{}' is not a level; the config was not validated", config.logging.level);
         return kExitConfig;
     }
     telemetry::Logger::SetLevel(*level);

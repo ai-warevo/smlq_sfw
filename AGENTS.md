@@ -186,10 +186,14 @@ Domains report through `core::ITelemetry` (injected `shared_ptr`; a plain `core:
 Call once per process, in `app::run()`:
 
 ```cpp
-telemetry::Logger::Init("smlq_sfw");
+telemetry::Logger::Init("smlq_sfw");  // console sink; before config.json, so a config error has a console
+// ... load_config ...
+telemetry::Logger::OpenFile(cfg.logging.file, cfg.logging.max_size_mb, cfg.logging.max_files);  // "" = stdout only
 // ... event loop ...
 telemetry::Logger::Shutdown();  // flush all sinks before exit
 ```
+
+`Init` is the console sink and the flush policy: `Warn` and above are written through before the call returns, the rest once a second. `OpenFile` attaches the rotating file sink from `config.json` — appended to on every start, never truncated, rotated into `smlq_sfw.1.log`, `.2.log`, … with `logging.max_files` kept — or leaves the logger console-only when the path is empty or the file cannot be opened (a `Warn`, never a failed start). A host that calls `run_configured()` directly makes both calls itself. Every record carries the thread id: lines from the receive thread and the pool threads interleave, and a record that cannot be attributed to a thread cannot be put back in order.
 
 ### No direct cross-domain calls
 
@@ -242,7 +246,7 @@ Third-party libraries are Conan requirements in `conan/conanfile.py`. To add one
 
 Never start an external program through a shell (`std::system`, `popen`): build an argument vector and pass it to `platform::run_command`, and inject the launcher so tests use a fake and spawn nothing.
 
-Available to any domain: `ctre::ctre` (compile-time regex, `#include <ctre.hpp>`). A malformed regex fails the build; note that ctre, unlike PCRE, rejects a bare `-` before `]` — write `\-`.
+Available to any domain: `ctre::ctre` (compile-time regex, `#include <ctre.hpp>`). A malformed regex fails the build; note that ctre, unlike PCRE, rejects a bare `-` before `]` — write `\-` — and reads a `]` right after `[^` as an empty class, not as a literal — write `[^\]]`.
 
 ## Comments
 

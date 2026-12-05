@@ -95,7 +95,8 @@ TEST_CASE("cli: flags are honoured anywhere in argv", "[app][cli]") {
 
 TEST_CASE("cli: --version exits 0 where the logger could not initialise", "[app][cli]") {
     ScratchCwd cwd;
-    /* Logger::Init throws on this path (app_test.cpp maps it to exit 3): returning before it is the proof. */
+    /* The file sink cannot open this (app_test.cpp: a Warn on the console, never an exit): returning before the
+       logger is the proof. */
     std::filesystem::create_directory(cwd.dir / "smlq_sfw.log");
     REQUIRE(run_app({"--version"}) == app::version_text() + "\n");
     REQUIRE(std::filesystem::is_directory(cwd.dir / "smlq_sfw.log"));

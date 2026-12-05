@@ -27,8 +27,9 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(LLMConfig, endpoint, timeout_ms,
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(TTSConfig, endpoint, timeout_ms, voice)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(ImageConfig, endpoint, timeout_ms)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(StorageConfig, path, enable_wal)
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Config, telegram, llm, tts, image, storage, log_level,
-                                                telemetry_enabled, metrics_bind)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(LoggingConfig, level, file, max_size_mb, max_files)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Config, telegram, llm, tts, image, storage, logging, telemetry_enabled,
+                                                metrics_bind)
 
 namespace {
 
@@ -179,10 +180,14 @@ std::string validate_config(const Config& cfg) {
           std::pair{"message_rate", tg.message_rate}, std::pair{"outbound_rate", tg.outbound_rate}}) {
         if (auto msg = check_rate(name, limit); !msg.empty()) return msg;
     }
-    if (!parse_log_level(cfg.log_level)) {
-        return fmt::format("log_level must be one of TRACE, DEBUG, INFO, WARN, ERROR, CRITICAL, got '{}'",
-                           cfg.log_level);
+    if (!parse_log_level(cfg.logging.level)) {
+        return fmt::format("logging.level must be one of TRACE, DEBUG, INFO, WARN, ERROR, CRITICAL, got '{}'",
+                           cfg.logging.level);
     }
+    /* Rejected here by name rather than by the sink: a zero size makes spdlog refuse the file (dropped with a Warn),
+       a zero count makes it truncate the file at every rotation. */
+    if (cfg.logging.max_size_mb <= 0) return "logging.max_size_mb must be > 0";
+    if (cfg.logging.max_files <= 0) return "logging.max_files must be > 0";
     if (cfg.telemetry_enabled) {
         const auto colon = cfg.metrics_bind.rfind(':');
         const auto port =

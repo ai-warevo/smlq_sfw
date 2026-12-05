@@ -8,6 +8,7 @@
 #include "channel_tg/tg_channel.hpp"
 #include "telemetry/logger.hpp"
 
+#include <cstddef>
 #include <exception>
 #include <fmt/core.h>
 
@@ -23,12 +24,16 @@ int run(int /*argc*/, std::span<char*> argv) {
     }
     int code = kExitFatal;
     try {
+        /* The console first: a config error has to be reported somewhere before any setting in the file can be
+           trusted. The file comes from the config once it is validated. */
         telemetry::Logger::Init("smlq_sfw");
         auto cfg = load_config(argv);
         if (!cfg) {
             tel::Critical("app: config error [{}]: {}", cfg.error().code_name(), cfg.error().message);
             code = kExitConfig;
         } else {
+            telemetry::Logger::OpenFile(cfg->logging.file, static_cast<std::size_t>(cfg->logging.max_size_mb),
+                                        static_cast<std::size_t>(cfg->logging.max_files));
             code = run_with_signals(*cfg, channel_tg::create_channel);
         }
     } catch (const std::exception& e) {

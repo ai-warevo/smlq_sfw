@@ -5,11 +5,14 @@
 #include "core/events/messaging.hpp"
 #include "telemetry/logger.hpp"
 
+#include "test_env.hpp"
+
 #include <array>
 #include <atomic>
 #include <catch2/catch_test_macros.hpp>
 #include <chrono>
 #include <condition_variable>
+#include <cstddef>
 #include <filesystem>
 #include <fstream>
 #include <future>
@@ -19,6 +22,7 @@
 #include <nlohmann/json.hpp>
 #include <span>
 #include <string>
+#include <string_view>
 #include <stdexcept>
 #include <thread>
 #include <vector>
@@ -31,7 +35,8 @@
 
 /*
  * app::run loops until a signal or a fatal condition; the tests below drive the fatal paths, which end by themselves.
- * Each run works in a scratch directory because Logger::Init writes smlq_sfw.log into the cwd.
+ * Each run works in a scratch directory because run() opens the configured log file, smlq_sfw.log in the cwd by
+ * default.
  */
 
 namespace {
@@ -65,6 +70,29 @@ int run_app(const std::string& config_path) {
 std::string slurp(const fs::path& path) {
     std::ifstream in(path);
     return {std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
+}
+
+std::size_t count(const std::string& text, std::string_view needle) {
+    std::size_t n = 0;
+    for (auto pos = text.find(needle); pos != std::string::npos; pos = text.find(needle, pos + needle.size())) {
+        ++n;
+    }
+    return n;
+}
+
+/* A valid config whose tdlib_db_path lies below a regular file named `blocker` in `dir`, so it can never become a
+   directory and the channel's start() fails: exit 3, not the config exit 1. Built with nlohmann, not by string
+   concatenation: a Windows temp path contains backslashes, which an unescaped JSON literal turns into invalid
+   escapes and the loader then rejects with exit 1. */
+nlohmann::json unwritable_tdlib_config(const fs::path& dir) {
+    return {
+        {"telemetry_enabled", false},
+        {"telegram",
+         {{"tdlib_db_path", (dir / "blocker" / "db").string()},
+          {"api_id", 1},
+          {"api_hash", "abcdef0123456789abcdef0123456789"},
+          {"husband_user_id", 1}}},
+    };
 }
 
 struct ManualStop final : aw::smlq_sfw::app::StopSource {
@@ -156,17 +184,7 @@ TEST_CASE("app: unwritable tdlib dir fails start-up with a non-zero code and a C
     ScratchCwd cwd;
     /* A path below a regular file can never become a directory. Valid credentials keep exit 3 (not the config exit 1). */
     std::ofstream(cwd.dir / "blocker") << "x";
-    /* Built with nlohmann, not by string concatenation: a Windows temp path contains backslashes, which an
-       unescaped JSON literal turns into invalid escapes and the loader then rejects with exit 1. */
-    const nlohmann::json config{
-        {"telemetry_enabled", false},
-        {"telegram",
-         {{"tdlib_db_path", (cwd.dir / "blocker" / "db").string()},
-          {"api_id", 1},
-          {"api_hash", "abcdef0123456789abcdef0123456789"},
-          {"husband_user_id", 1}}},
-    };
-    std::ofstream(cwd.dir / "config.json") << config.dump();
+    std::ofstream(cwd.dir / "config.json") << unwritable_tdlib_config(cwd.dir).dump();
 
     REQUIRE(run_app((cwd.dir / "config.json").string()) == 3);
 
@@ -175,14 +193,39 @@ TEST_CASE("app: unwritable tdlib dir fails start-up with a non-zero code and a C
     REQUIRE(log.contains("channel start failed"));
 }
 
-/* The container's read-only rootfs (compose.prod.yml) makes smlq_sfw.log unopenable: the logger keeps its console
-   sink and start-up goes on far enough to report the real problem — here the config error with its own exit code. */
-TEST_CASE("app: an unopenable log file does not fail start-up", "[app][run]") {
+/* The container's read-only rootfs (compose.prod.yml) makes smlq_sfw.log unopenable. That is a Warn on the console
+   sink, not the failure: start-up goes on to the real outcome, here the channel's exit 3. */
+TEST_CASE("app: an unopenable log file is a Warn on the console, never the failure", "[app][run]") {
     ScratchCwd cwd;
     fs::create_directory(cwd.dir / "smlq_sfw.log");
-    std::ofstream(cwd.dir / "config.json") << "{}";
+    std::ofstream(cwd.dir / "blocker") << "x";
+    std::ofstream(cwd.dir / "config.json") << unwritable_tdlib_config(cwd.dir).dump();
 
-    REQUIRE(run_app((cwd.dir / "config.json").string()) == 1);
+    smlq_test::CaptureStdout capture;
+    REQUIRE(run_app((cwd.dir / "config.json").string()) == 3);
+    const auto console = capture.str();
+    CHECK(console.contains("no file sink"));
+    CHECK(console.contains("channel start failed"));
+}
+
+/* logging.file in config.json is where the run is written: the parent directory is made, nothing lands in the
+   cwd, and a restart appends — the previous run's last records are what explains it. */
+TEST_CASE("app: logging.file names the file the run is logged to, and the next run appends to it", "[app][run]") {
+    ScratchCwd cwd;
+    std::ofstream(cwd.dir / "blocker") << "x";
+    auto config = unwritable_tdlib_config(cwd.dir);
+    config.emplace("logging", nlohmann::json{{"file", (cwd.dir / "logs" / "service.log").string()}});
+    std::ofstream(cwd.dir / "config.json") << config.dump();
+
+    REQUIRE(run_app((cwd.dir / "config.json").string()) == 3);
+    REQUIRE(run_app((cwd.dir / "config.json").string()) == 3);
+    REQUIRE_FALSE(fs::exists(cwd.dir / "smlq_sfw.log"));
+
+    const auto log = slurp(cwd.dir / "logs" / "service.log");
+    REQUIRE(log.contains("[critical]"));
+    /* Both runs are in the one file: each logged its start and its failure once. */
+    REQUIRE(count(log, "app: starting smlq_sfw") == 2);
+    REQUIRE(count(log, "channel start failed") == 2);
 }
 
 TEST_CASE("app: an exception escaping start-up is caught, logged and mapped to a non-zero code", "[app][run]") {
@@ -191,6 +234,8 @@ TEST_CASE("app: an exception escaping start-up is caught, logged and mapped to a
     aw::smlq_sfw::core::Config config;
     config.telemetry_enabled = false;
     aw::smlq_sfw::telemetry::Logger::Init("exception-test");
+    /* run_with_signals() does no logger setup: a host that calls it directly attaches the file sink itself. */
+    aw::smlq_sfw::telemetry::Logger::OpenFile(cwd.dir / "smlq_sfw.log", 16, 3);
     const aw::smlq_sfw::app::ChannelFactory factory =
         [](std::shared_ptr<aw::tobus::IEventBus>, const aw::smlq_sfw::core::TelegramConfig&,
            std::shared_ptr<aw::smlq_sfw::core::ITelemetry>) -> std::unique_ptr<aw::smlq_sfw::core::channel::IChannel> {
@@ -206,14 +251,16 @@ TEST_CASE("app: an exception escaping start-up is caught, logged and mapped to a
 
 TEST_CASE("app: a config error returns its own exit code", "[app][run]") {
     ScratchCwd cwd;
-    /* Placeholders from config.json.example: fail closed before any domain object exists. */
+    /* Placeholders from config.json.example: fail closed before any domain object exists. The record goes to the
+       console only: a config that failed validation is not trusted for a log path either. */
     std::ofstream(cwd.dir / "config.json") << R"({"telegram": {"api_id": 0, "api_hash": "YOUR_API_HASH"}})";
+    smlq_test::CaptureStdout capture;
     REQUIRE(run_app((cwd.dir / "config.json").string()) == 1);
 
-    const auto log = slurp(cwd.dir / "smlq_sfw.log");
-    REQUIRE(log.contains("[critical]"));
-    REQUIRE(log.contains("telegram.api_id must be > 0"));
-    REQUIRE_FALSE(log.contains("YOUR_API_HASH"));
+    const auto console = capture.str();
+    CHECK(console.contains("app: config error"));
+    CHECK(console.contains("telegram.api_id must be > 0"));
+    CHECK_FALSE(console.contains("YOUR_API_HASH"));
 }
 
 TEST_CASE("app: configured graph dispatches commands and stops brain between the channel's two shutdown steps",

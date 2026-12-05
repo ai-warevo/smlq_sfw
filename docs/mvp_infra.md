@@ -46,7 +46,7 @@ Selected third-party libraries:
 
 | Need | Choice | Build decision |
 |---|---|---|
-| Formatting/logging | Existing Conan `fmt/12.1.0` + `spdlog/1.17.0` | Reuse the locked packages; JSON sink receives structured fields |
+| Formatting/logging | Existing Conan `fmt/12.1.0` + `spdlog/1.17.0` | Reuse the locked packages; the sinks take a text pattern, there is no JSON formatter |
 | JSON/schema | Existing Conan `nlohmann_json/3.12.0` | Also enables `TOBUS_ENABLE_JSON` when network event codecs are compiled |
 | HTTP | `libcurl` 8.x | Add to Conan or the image; one shared client wrapper owns deadlines/status mapping |
 | Database | SQLite 3.45+ amalgamation or system package | Add to Conan/image; WAL, foreign keys, busy timeout; no ORM |

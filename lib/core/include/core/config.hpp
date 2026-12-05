@@ -111,14 +111,23 @@ struct StorageConfig {
 /* The canonical upper-case name of a level, for records that state the level in effect. */
 [[nodiscard]] std::string_view log_level_name(LogLevel level);
 
+struct LoggingConfig {
+    /* TRACE, DEBUG, INFO, WARN, ERROR or CRITICAL. */
+    std::string level = "INFO";
+    /* The file sink: appended to on every start, and at max_size_mb renamed to smlq_sfw.1.log, .2.log, …
+       (max_files of them kept). Relative to the working directory; empty logs to stdout only. */
+    std::string file = "smlq_sfw.log";
+    int max_size_mb = 16;
+    int max_files = 3;
+};
+
 struct Config {
     TelegramConfig telegram;
     LLMConfig llm;
     TTSConfig tts;
     ImageConfig image;
     StorageConfig storage;
-    /* TRACE, DEBUG, INFO, WARN, ERROR or CRITICAL. */
-    std::string log_level = "INFO";
+    LoggingConfig logging;
     bool telemetry_enabled = true;
     std::string metrics_bind = "127.0.0.1:9090";
 };

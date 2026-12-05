@@ -1,5 +1,10 @@
 {
-    "log_level":"INFO",
+    "logging":{
+        "level":"INFO",
+        "file":"/var/lib/smlq/smlq_sfw.log",
+        "max_size_mb":16,
+        "max_files":3
+    },
     "telegram":{
         "api_id":0,
         "api_hash":"YOUR_API_HASH",

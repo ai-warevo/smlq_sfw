@@ -27,7 +27,7 @@ Config valid_config() {
 
 TEST_CASE("config: valid full JSON is parsed", "[core][config]") {
     auto cfg = parse_config(R"({
-        "log_level": "DEBUG",
+        "logging": {"level": "DEBUG", "file": "/var/log/smlq/service.log", "max_size_mb": 8, "max_files": 5},
         "telegram": {
             "api_id": 12345,
             "api_hash": "abcdef0123456789abcdef0123456789",
@@ -43,7 +43,10 @@ TEST_CASE("config: valid full JSON is parsed", "[core][config]") {
         "metrics_bind": "0.0.0.0:1"
     })");
     REQUIRE(cfg);
-    REQUIRE(cfg->log_level == "DEBUG");
+    REQUIRE(cfg->logging.level == "DEBUG");
+    REQUIRE(cfg->logging.file == "/var/log/smlq/service.log");
+    REQUIRE(cfg->logging.max_size_mb == 8);
+    REQUIRE(cfg->logging.max_files == 5);
     REQUIRE(cfg->telegram.api_id == 12345);
     REQUIRE(cfg->telegram.api_hash == kValidHash);
     REQUIRE(cfg->telegram.phone == "+15551234567");
@@ -69,6 +72,11 @@ TEST_CASE("config: omitted keys keep defaults", "[core][config]") {
     REQUIRE(cfg->telegram.outbound_rate.refill_per_sec == def.telegram.outbound_rate.refill_per_sec);
     REQUIRE(cfg->llm.timeout_ms == def.llm.timeout_ms);
     REQUIRE(cfg->storage.path == def.storage.path);
+    /* The log file: smlq_sfw.log in the working directory, 16 MB, three rotated files kept. */
+    REQUIRE(cfg->logging.level == "INFO");
+    REQUIRE(cfg->logging.file == "smlq_sfw.log");
+    REQUIRE(cfg->logging.max_size_mb == 16);
+    REQUIRE(cfg->logging.max_files == 3);
 
     /* The documented quotas: one reply per chat every 3 s with a burst of 2, 20 outbound requests a minute. */
     REQUIRE(cfg->telegram.message_rate.burst == 2.0);
@@ -201,8 +209,16 @@ TEST_CASE("config: out-of-range values are rejected", "[core][config]") {
     REQUIRE(validate_config(cfg) == "telegram.auth_max_attempts must be > 0");
 
     cfg = valid_config();
-    cfg.log_level = "LOUD";
-    REQUIRE(validate_config(cfg).contains("log_level"));
+    cfg.logging.level = "LOUD";
+    REQUIRE(validate_config(cfg).contains("logging.level"));
+
+    cfg = valid_config();
+    cfg.logging.max_size_mb = 0;
+    REQUIRE(validate_config(cfg) == "logging.max_size_mb must be > 0");
+
+    cfg = valid_config();
+    cfg.logging.max_files = -1;
+    REQUIRE(validate_config(cfg) == "logging.max_files must be > 0");
 }
 
 /* The one table of level names. Parsing is case-insensitive so `debug`, `Debug` and `TRACE` all take effect; an
@@ -230,10 +246,10 @@ TEST_CASE("config: log level parses case-insensitively and unknown text is rejec
     }
     SECTION("validation follows the parser: mixed case passes, WARNING is an error naming the value") {
         auto cfg = valid_config();
-        cfg.log_level = "debug";
+        cfg.logging.level = "debug";
         REQUIRE(validate_config(cfg).empty());
-        cfg.log_level = "WARNING";
-        REQUIRE(validate_config(cfg).contains("log_level"));
+        cfg.logging.level = "WARNING";
+        REQUIRE(validate_config(cfg).contains("logging.level"));
         REQUIRE(validate_config(cfg).contains("WARNING"));
     }
     SECTION("the canonical name is what a record of the effective level prints") {

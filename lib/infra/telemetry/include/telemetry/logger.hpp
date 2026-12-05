@@ -3,6 +3,8 @@
 
 #include "core/types.hpp"
 
+#include <cstddef>
+#include <filesystem>
 #include <format>
 #include <source_location>
 #include <string_view>
@@ -14,7 +16,16 @@ using LogLevel = core::LogLevel;
 
 class Logger {
 public:
+    /* The console sink and the flush policy of every sink: Warn and above are written through before the call
+       returns, the rest once a second. Called before config.json is loaded — a config error needs a console to be
+       reported on — so the file sink is attached afterwards, from the config, by OpenFile(). */
     static void Init(std::string_view appName = "smlq_sfw");
+    /* Attaches the file sink: `file` is appended to (a missing parent directory is created) and, whenever it
+       reaches `max_size_mb`, renamed to `<name>.1<ext>`, then `.2<ext>`, …, keeping `max_files` rotated files. An
+       empty path leaves the logger console-only; so does a file that cannot be opened (read-only rootfs, unwritable
+       directory) — a Warn, never a failed start. The level in effect is kept. */
+    static void OpenFile(const std::filesystem::path& file, std::size_t max_size_mb, std::size_t max_files);
+    /* Flushes every sink, then tears the registry down. Safe to call again; late callers are dropped. */
     static void Shutdown();
     static void SetLevel(LogLevel level);
     static bool ShouldLog(LogLevel level) noexcept;

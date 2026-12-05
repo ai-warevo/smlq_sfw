@@ -49,7 +49,7 @@ The bot connects to Telegram, authenticates, and replies with the same text it r
 
 ## Observability
 
-- Structured JSON logs use `spdlog` + `nlohmann/json` with level, module, timestamp, `trace_id`, and context.
+- Text logs through `spdlog`: one record per line with timestamp, thread id, level, source location and `trace_id` in the message, on the console and in a rotating file (`logging.file` in config.json). No JSON formatter — nothing consumes the records structurally.
 - One 16-character hex trace id is created per accepted message and propagated through the bus.
 - Error records include a stable code and `chat_id`, `message_id`, and `user_id`; critical errors include captured exception context. Alpha 1 codes include `CHANNEL_AUTH_FAIL`, `CHANNEL_CONNECTION_FAIL`, `CHANNEL_FILTER_REJECTED`, `CHANNEL_SEND_FAIL`, and `BUS_HANDLER_FAIL`.
 - Health reports uptime, last message time, active chats, and readiness/auth state.
