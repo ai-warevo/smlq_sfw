@@ -40,7 +40,7 @@ Use `add_subdirectory` for sibling checkouts when the directories are available 
 - `../tobus` provides static target `aw::tobus`, depends on `aw::tpl`, and exposes `InProcessBus` plus optional transport stubs.
 - TDLib is a pinned external build dependency and is consumed as `Td::TdStatic`, matching `reference/tdlib-stub/src/CMakeLists.txt`. The checked-in reference directory currently contains no Dockerfile; its README and CMake files are the authoritative local evidence for the TDLib integration pattern, while the Phase 0 image design below adds the missing cacheable build layer.
 
-For clean CI or a distribution checkout, use the template's `aw_fetch_dependency`/FetchContent path with commit or release pins. Do not use floating `main` for application dependencies in release builds. Keep a dependency manifest in CMake and a lock/checksum record for model and image artifacts.
+For clean CI or a distribution checkout, use the template's `aw_fetch_dependency`/FetchContent path with commit or release pins. Do not use floating `main` for application dependencies in release builds. Keep a dependency manifest in CMake and a lock/checksum record for model and image artifacts. The first-party siblings are the one exception, by owner decision: `tpl` and `tobus` are written alongside this project and float on their default branch, and `make install` records the commit each build packaged; the reasoning is in [ARCHITECTURE § Build and Test](ARCHITECTURE.md#build-and-test).
 
 Selected third-party libraries:
 
@@ -127,7 +127,7 @@ The Clang 22/libc++ profile is the primary CI path; Clang 22/libstdc++, GCC 15, 
 ## Technical Decisions
 
 - The existing `smlq_sfw`, `smlq_sfw_app`, and `smlq_sfw::<domain>` targets remain the stable foundation.
-- `tpl` and `tobus` are local sibling dependencies first and FetchContent dependencies second; all release resolutions are pinned.
+- `tpl` and `tobus` are local sibling dependencies first and FetchContent dependencies second; every third-party resolution is pinned (the first-party siblings float — see above).
 - `InProcessBus` is the only enabled transport in Phase 0. `TOBUS_ENABLE_JSON` may be enabled for future network-compatible event traits, but no network broker is deployed.
 - TDLib is built in the cacheable base layer because its compile cost dominates iterative builds. The reference's QR/phone/2FA flow is used as a behavioral reference, while production code remains event-driven.
 - SQLite is a file volume in MVP; a database container is deliberately omitted until the PostgreSQL/pgvector scaling decision is approved.

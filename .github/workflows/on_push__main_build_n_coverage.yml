@@ -36,7 +36,8 @@ jobs:
       windows_setup_cmd: choco install make -y
       upload_artifacts: false
       setup_cmd: make ext-deps
-      lint_cmd: make lint
+      # lock-check first: the same staleness check the PR ran, on the merged result.
+      lint_cmd: make lock-check lint PRESET=clang-22-libcxx-debug
       build_cmd: make build
       # `make test` builds and installs dist/<preset>/; `make smoke` then starts that binary with --version.
       test_cmd: make test && make smoke

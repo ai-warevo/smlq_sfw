@@ -58,7 +58,7 @@ LINT_SOURCE_FILES = $(shell find $(CPP_DIRS) -type f \( -name '*.cpp' -o -name '
 # consults PATH).
 SMLQ_BIN         := $(if $(filter Windows_NT,$(OS)),,./)dist/$(PRESET)/bin/smlq_sfw$(if $(filter Windows_NT,$(OS)),.exe)
 
-.PHONY: help deps ext-deps format lint configure build test asan tsan coverage clean install update-deps create-deps ctest-only quick gate smoke run
+.PHONY: help deps ext-deps format lint configure build test asan tsan coverage clean install update-deps create-deps ctest-only quick gate smoke run lock lock-check
 
 help:
 	@echo "smlq_sfw Makefile (v$(VERSION), default PRESET=$(PRESET))"
@@ -77,6 +77,8 @@ help:
 	@echo "  make asan      Build and run tests with ASan + UBSan ($(ASAN_PRESET))"
 	@echo "  make tsan      Build and run tests with TSan ($(TSAN_PRESET))"
 	@echo "  make coverage  Build, test, and generate coverage report ($(COVERAGE_PRESET))"
+	@echo "  make lock      Regenerate conan/conan.lock from conanfile.py for PRESET (run make deps first); commit the result"
+	@echo "  make lock-check  Fail when conan/conan.lock is out of date with conanfile.py (CI's lint job runs it)"
 	@echo "  make clean     Remove build/, dist/, and coverage artifacts"
 
 create-deps:
@@ -89,9 +91,14 @@ ext-deps:
 		conan create $$recipe -pr:a=$(CONAN_PROFILE_PATH) -s build_type=$(BUILD_TYPE) --build=missing; \
 	done
 
+# The sibling libraries float on their default branch by owner decision (docs/ARCHITECTURE.md § Build and Test),
+# so the one record of what a build linked is this line: `conan create` packages whatever is checked out, and a
+# release is rebuilt from the commit it names. --dirty marks a tree with uncommitted changes, which is not a
+# rebuildable source.
 install:
 	@if [ ! -d "../tpl" ]; then git clone https://github.com/ai-warevo/tpl.git ../tpl; fi
 	@if [ ! -d "../tobus" ]; then git clone https://github.com/ai-warevo/tobus.git ../tobus; fi
+	@echo "siblings: tpl=$$(git -C ../tpl describe --always --dirty) tobus=$$(git -C ../tobus describe --always --dirty)"
 	"$(MAKE)" create-deps
 
 DEPS_STAMP := build/$(PRESET)/.deps.stamp
@@ -114,6 +121,59 @@ update-deps:
 	conan remove "aw_tpl/*" -c
 	conan remove "aw_tobus/*" -c
 	"$(MAKE)" deps
+
+# ── Lockfile ──
+# conan.lock pins every ConanCenter recipe of the closure, the transitive ones included (openssl and zlib arrive
+# through prometheus-cpp). The first-party recipes stay out on purpose: aw_tpl/aw_tobus are packaged from a
+# sibling checkout whose VERSION many commits share, and tdlib is pinned by the commit and sha256 in its own
+# recipe. A locked first-party recipe would not be reproducible, only harder to update: a new sibling commit
+# under the same VERSION makes `conan install` fail on a package id the lock no longer matches, and a VERSION
+# bump would be overridden by the stale lock. Hence --lockfile-partial in `deps`, and hence `lock-check`: the
+# partial lock controls version ranges, and `conan install` refuses an exact version that conflicts with a
+# locked transitive entry (fmt, which spdlog also requires), but a direct-only recipe whose exact version in
+# conanfile.py moved, or a newly added requirement, passes silently. So the two files are compared by recipe
+# name/version. Package ids and timestamps are per configuration and are not compared. Both targets SKIP on
+# Windows: the tdlib recipe adds openssl, zlib and gperf there, so the closure differs by OS and the committed
+# lock is the Linux one.
+# ponytail: Linux-only lock; when a Windows lock is wanted, key conan.lock per OS and lock on both.
+FIRST_PARTY_REQUIRES := aw_tpl/* aw_tobus/* tdlib/*
+LOCK_NAMES := python3 conan/lock_names.py
+
+# Regenerates the closure of $(CONAN_FILE) into $(1) without the first-party recipes. --lockfile="" stops Conan
+# from seeding the result with the committed conan/conan.lock it finds next to the conanfile: without it a
+# recipe dropped from conanfile.py would survive every regeneration. The graph must be resolvable — the aw_*
+# packages in the cache and tdlib built, which `make deps` does on a development box and the CI image bakes in
+# (its lint job runs this without a `make deps`) — and Conan's own error names the recipe that is missing.
+define REGENERATE_LOCK
+	conan lock create $(CONAN_FILE) --lockfile="" --lockfile-out=$(1) -pr:a=$(CONAN_PROFILE_PATH) -s build_type=$(BUILD_TYPE) && \
+	for req in $(FIRST_PARTY_REQUIRES); do \
+		conan lock remove --lockfile=$(1) --lockfile-out=$(1) --requires=$$req >/dev/null || exit 1; \
+	done
+endef
+
+lock: $(DEPS_STAMP)
+	@if [ "$(OS)" = "Windows_NT" ]; then echo "SKIP: the committed lock is the Linux closure (tdlib adds openssl/zlib/gperf on Windows)"; exit 0; fi
+	@mkdir -p build/$(PRESET)
+	$(call REGENERATE_LOCK,build/$(PRESET)/conan.lock.fresh)
+	cp build/$(PRESET)/conan.lock.fresh $(CONAN_LOCK)
+	@echo "wrote $(CONAN_LOCK) ($(PRESET), $(BUILD_TYPE)); commit it"
+
+# No prerequisite on purpose: $(DEPS_STAMP) lists conanfile.py as a prerequisite, so hanging off it would rebuild
+# the stamp first and let `conan install`, not this check, report (or pass) the drift. lock-check reads a
+# conanfile.py that has drifted from the lock; it only needs the graph to resolve.
+lock-check:
+	@if [ "$(OS)" = "Windows_NT" ]; then echo "SKIP: the committed lock is the Linux closure"; exit 0; fi
+	@mkdir -p build/$(PRESET)
+	@$(call REGENERATE_LOCK,build/$(PRESET)/conan.lock.fresh) || \
+	{ echo "ERROR: the dependency graph of $(CONAN_FILE) does not resolve (see above). On a development box run"; \
+	  echo "       'make deps PRESET=$(PRESET)' first; a version conflicting with a locked transitive entry is another"; \
+	  echo "       cause — then 'make lock PRESET=$(PRESET)' and commit the result"; exit 1; }
+	@$(LOCK_NAMES) $(CONAN_LOCK) > build/$(PRESET)/conan.lock.committed.names
+	@$(LOCK_NAMES) build/$(PRESET)/conan.lock.fresh > build/$(PRESET)/conan.lock.fresh.names
+	@diff build/$(PRESET)/conan.lock.committed.names build/$(PRESET)/conan.lock.fresh.names || \
+	{ echo "ERROR: $(CONAN_LOCK) is out of date with $(CONAN_FILE) (recipe name/version above: < committed, > fresh)"; \
+	  echo "       run 'make lock PRESET=$(PRESET)' and commit the result"; exit 1; }
+	@echo "LOCK OK ($(PRESET))"
 
 format:
 	@if [ -n "$(CPP_FILES)" ]; then $(CLANG_FORMAT) -i $(CPP_FILES); fi
