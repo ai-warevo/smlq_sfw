@@ -38,9 +38,12 @@ smlq_sfw/
 │   └── core/                        # smlq_sfw::core — domain contracts
 │   │   ├── include/core/
 │   │   │   ├── channel/
-│   │   │   │   ├── ichannel.hpp      # IChannel interface
-│   │   │   │   ├── message.hpp       # IncomingMessage, OutgoingMessage, Attachment
-│   │   │   │   └── events.hpp        # MessageReceivedEvent, SendMessageCommand
+│   │   │   │   ├── ichannel.hpp      # IChannel interface (lifecycle only)
+│   │   │   │   └── message.hpp       # IncomingMessage, OutgoingMessage, Attachment (MediaKind), OutgoingMessage
+│   │   │   ├── events/               # the bus vocabulary, split by kind (decision 7: events and commands only)
+│   │   │   │   ├── envelope.hpp      # Envelope + HasTraceFirst<T>: every message starts with trace_id
+│   │   │   │   ├── channel.hpp       # events a channel publishes: MessageReceivedEvent, ChannelErrorEvent, ChannelStoppedEvent
+│   │   │   │   └── messaging.hpp     # commands a channel executes: SendMessageCommand, SendTypingCommand
 │   │   │   ├── storage/
 │   │   │   │   └── imemory_store.hpp # IMemoryStore interface (future SQLite/pgvector)
 │   │   │   ├── llm/
@@ -201,7 +204,7 @@ Every domain is a static library that talks to the others through two seams only
 
 Any `smlq_sfw::` link outside the layer rule is a defect, and `aw_smlq_sfw__check_domain_graph()` fails the configure on it. `telemetry/logger.hpp` is the one `infra` header every layer includes directly: diagnostics never ride the bus. `core` links no domain and no bus; `app` is the composition root and the only component that decides the process exit code.
 
-**Adding an interaction:** declare the struct next to the other events of its area (`lib/core/include/core/<area>/events.hpp`, strong types from `core/types.hpp`, `TraceId` first), `publish<T>(...)` from the producer, `subscribe<T>(...)` in the consumer's `start()` and keep the returned `aw::tobus::Subscription` as a member that the consumer's `stop()` cancels. Never add a method to another domain's interface for a notification. A struct whose name ends in `Request` or `Response` is a method's parameter or return value, not a bus message: a caller that needs the answer is a query (next paragraph), and a one-way bus has no way to hand it back.
+**Adding an interaction:** declare the struct in `lib/core/include/core/events/<kind>.hpp` — `channel.hpp` for a fact a channel publishes, `messaging.hpp` for an order a channel executes, a new `<context>.hpp` for a new area — starting with `TraceId` (the `static_assert(events::HasTraceFirst<T>)` in those files is the check), strong types from `core/types.hpp`, then `publish<T>(...)` from the producer and `subscribe<T>(...)` in the consumer's `start()`, keeping the returned `aw::tobus::Subscription` as a member that the consumer's `stop()` cancels. Never add a method to another domain's interface for a notification. A struct whose name ends in `Request` or `Response` is a method's parameter or return value, not a bus message: a caller that needs the answer is a query (next paragraph), and a one-way bus has no way to hand it back.
 
 **When not to use the bus:** a query that needs a result (store and load memory, generate a completion) stays a coroutine method on a `core` interface that the implementing domain provides; a metric or health observation goes through the injected `core::ITelemetry`. `publish` is fire-and-forget and never returns a value; routing counters through the pool would queue them under load and make `drain()` wait on a counter.
 

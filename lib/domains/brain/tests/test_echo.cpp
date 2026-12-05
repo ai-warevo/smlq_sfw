@@ -1,5 +1,6 @@
 #include "brain/orchestrator.hpp"
-#include "core/channel/events.hpp"
+#include "core/events/channel.hpp"
+#include "core/events/messaging.hpp"
 
 #include "testing.hpp"
 

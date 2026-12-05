@@ -2,7 +2,8 @@
 
 #include "tg_channel_factory.hpp"
 
-#include "core/channel/events.hpp"
+#include "core/events/channel.hpp"
+#include "core/events/messaging.hpp"
 #include "core/error.hpp"
 #include "platform/console_line.hpp"
 #include "platform/terminal_echo.hpp"
@@ -286,6 +287,9 @@ public:
             receive_thread_.join();
         }
         set_lifecycle(Lifecycle::stopped);
+        /* Nothing more can arrive or be sent: an orderly fact for consumers, distinct from ChannelErrorEvent.
+           Before the drain below, so it is delivered while the subscribers still exist. */
+        bus_->publish(core::channel::ChannelStoppedEvent{});
 
         co_await bus_->drain();
         tel::Info("channel_tg: stopped");
@@ -1366,6 +1370,7 @@ private:
         tel::Critical("channel_tg: terminal state error_code={} ({}): {}", static_cast<int>(err.code), err.code_name(),
                       err.message);
         core::channel::ChannelErrorEvent evt;
+        evt.trace_id = err.trace_id;
         evt.code = err.code;
         evt.message = err.message;
         bus_->publish(evt);

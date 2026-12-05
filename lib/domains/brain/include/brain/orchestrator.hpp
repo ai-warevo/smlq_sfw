@@ -2,7 +2,7 @@
 #define BRAIN_ORCHESTRATOR_HPP
 
 #include "brain/echo_delay.hpp"
-#include "core/channel/events.hpp"
+#include "core/events/channel.hpp"
 #include "core/telemetry/itelemetry.hpp"
 
 #include <aw/tpl/threading/cancellation_token.hpp>

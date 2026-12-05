@@ -1,7 +1,8 @@
 #include "app/app.hpp"
 #include "app/runtime.hpp"
 
-#include "core/channel/events.hpp"
+#include "core/events/channel.hpp"
+#include "core/events/messaging.hpp"
 #include "telemetry/logger.hpp"
 
 #include <array>

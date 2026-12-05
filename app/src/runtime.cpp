@@ -5,7 +5,7 @@
 
 #include "brain/orchestrator.hpp"
 #include "channel_tg/tg_channel.hpp"
-#include "core/channel/events.hpp"
+#include "core/events/channel.hpp"
 #include "platform/signal.hpp"
 #include "telemetry/logger.hpp"
 #include "telemetry/metrics.hpp"
@@ -114,8 +114,8 @@ int run_configured(const core::Config& config, ChannelFactory channel_factory, S
     auto error_sub = bus->subscribe<core::channel::ChannelErrorEvent>(
         // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines)
         [&exit_code, &stop_source](core::channel::ChannelErrorEvent evt) -> aw::tpl::threading::tasks::Task<void> {
-            tel::Critical("app: channel terminated error_code={}: {} — shutting down", static_cast<int>(evt.code),
-                          evt.message);
+            tel::Critical("app: channel terminated trace_id={} error_code={}: {} — shutting down", evt.trace_id,
+                          static_cast<int>(evt.code), evt.message);
             int expected = 0;
             exit_code.compare_exchange_strong(expected, kExitChannelTerminated);
             stop_source.request_stop();
