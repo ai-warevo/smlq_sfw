@@ -596,14 +596,19 @@ TEST_CASE("channel_tg: contact changes are logged at debug", "[channel_tg][filte
 TEST_CASE("channel_tg: updateNewMessage publishes MessageReceivedEvent", "[channel_tg][dispatch]") {
     Fixture f;
     f.load_contacts({kFriend});
-    f.feed(f.make_msg(kChat, kFriend, "hello"));
+    /* Dated tomorrow, in Unix seconds like TDLib's int32 date_, so the backlog filter passes it; the event must carry
+       that date, not the epoch default a subscriber could not tell from a real one. */
+    const auto sent = std::chrono::system_clock::to_time_t(std::chrono::system_clock::now() + std::chrono::hours{24});
+    auto first = f.make_msg(kChat, kFriend, "hello");
+    first->date_ = static_cast<std::int32_t>(sent);
+    f.feed(std::move(first));
     f.feed(f.make_msg(kChat, kFriend, "again"));
 
     REQUIRE(f.published().size() == 2);
     REQUIRE(f.published().at(0).message.text == "hello");
     REQUIRE(f.published().at(0).message.chat_id == kChat);
     REQUIRE(f.published().at(0).message.sender_user_id == kFriend);
-    REQUIRE(f.published().at(0).message.is_private_chat);
+    REQUIRE(f.published().at(0).message.received_at == std::chrono::sys_seconds{std::chrono::seconds{sent}});
     /* Inbound trace ids follow the core::TraceId contract: 16 lowercase hex chars. */
     for (const auto& evt : f.published()) {
         REQUIRE(evt.trace_id.size() == 16);

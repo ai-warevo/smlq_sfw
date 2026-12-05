@@ -1646,13 +1646,10 @@ private:
         evt.trace_id = tid;
         evt.message.chat_id = msg->chat_id_;
         evt.message.message_id = msg->id_;
-        /* sender_id is a MessageSender union; extract UserId if applicable */
-        if (msg->sender_id_ && msg->sender_id_->get_id() == td_api::messageSenderUser::ID) {
-            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
-            evt.message.sender_user_id = static_cast<const td_api::messageSenderUser&>(*msg->sender_id_).user_id_;
-        }
+        /* Unconditional: accept_message() dropped every sender that is not a user, so sender_uid is a UserId. */
+        evt.message.sender_user_id = sender_uid;
+        evt.message.received_at = std::chrono::sys_seconds{std::chrono::seconds{msg->date_}};
         evt.message.text = text;
-        evt.message.is_private_chat = true;
 
         /* Mark as viewed — tells Telegram we've read the message; fire-and-forget */
         tel::Trace("channel_tg: view_messages chat={} msg={}", msg->chat_id_, msg->id_);

@@ -25,15 +25,16 @@ struct Attachment {
     std::string data; /* path or URL, as the channel resolved it */
 };
 
+/* Exactly what a channel publishes: its filter has already made every message private, not self-sent, text-only
+   and from a user sender, so the struct carries no flag or list for what never varies — a phase that lifts one of
+   those rules adds the field with its producer. received_at is the message's own date (TDLib date_, UTC), not the
+   moment of delivery: it is the ordering and retention key, and must never be the epoch default. */
 struct IncomingMessage {
     ChatId chat_id{};
     MessageId message_id{};
     UserId sender_user_id{};
     Timestamp received_at;
     std::string text;
-    std::vector<Attachment> attachments;
-    bool is_private_chat{};
-    bool is_self{};
 };
 
 struct OutgoingMessage {
