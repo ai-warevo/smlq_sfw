@@ -31,7 +31,6 @@
 #include <memory>
 #include <mutex>
 #include <optional>
-#include <random>
 #include <set>
 #include <stdexcept>
 #include <string>
@@ -55,22 +54,6 @@ using aw::smlq_sfw::core::UserId;
 namespace {
 
 namespace platform = aw::smlq_sfw::platform;
-
-/* 16 random lowercase hex chars; see core::TraceId contract. One engine for the process behind a mutex: the
-   channel's receive thread is the only caller today, but a trace-id helper is exactly what gets reused from a pool
-   thread, and std::mt19937_64 is not thread-safe. Injected as trace_id_fn, so a test can pin the ids. */
-std::string make_random_trace_id() {
-    static std::mutex mutex;
-    static std::random_device rd;
-    static std::mt19937_64 gen(rd());
-    static std::uniform_int_distribution<> dis(0, 15);
-    std::scoped_lock lock(mutex);
-    std::string out(16, '0');
-    for (auto& c : out) {
-        c = "0123456789abcdef"[dis(gen)];
-    }
-    return out;
-}
 
 using SteadyClock = std::chrono::steady_clock;
 
@@ -1473,7 +1456,10 @@ std::unique_ptr<aw::smlq_sfw::core::channel::IChannel> create_channel(std::share
                                                                       const aw::smlq_sfw::core::TelegramConfig& config,
                                                                       std::shared_ptr<core::ITelemetry> telemetry) {
     return make_channel(std::move(bus), config, std::move(telemetry), render_qr_code, console_auth_input,
-                        make_td_client, {}, {}, make_random_trace_id);
+                        make_td_client, {}, {},
+                        /* std::function needs a copyable callable; a mutex is neither, so the source sits behind a
+                           shared_ptr and one instance stamps every trace id of the process. */
+                        [src = std::make_shared<RandomTraceIdSource>()] { return (*src)(); });
 }
 
 std::unique_ptr<aw::smlq_sfw::core::channel::IChannel>

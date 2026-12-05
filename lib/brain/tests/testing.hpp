@@ -11,6 +11,7 @@
 
 #include <chrono>
 #include <memory>
+#include <mutex>
 
 namespace aw::smlq_sfw::brain::testing {
 
@@ -23,13 +24,16 @@ struct FixedDelay final : EchoDelayPolicy {
 };
 
 /* Records the durations the handler asked for and returns an already-ready awaiter: await_ready() is true for a
-   zero duration, so the coroutine never suspends and a test never waits. */
+   zero duration, so the coroutine never suspends and a test never waits. Echo tasks run on pool threads at the same
+   time, so the record is guarded; the lock is shared because sleep_fn requires a copyable callable. */
 struct RecordingSleep {
     std::shared_ptr<std::vector<std::chrono::milliseconds>> asked =
         std::make_shared<std::vector<std::chrono::milliseconds>>();
+    std::shared_ptr<std::mutex> mu = std::make_shared<std::mutex>();
 
     [[nodiscard]] aw::tpl::threading::tasks::detail::CancelableSleepAwaiter
     operator()(std::chrono::milliseconds d, aw::tpl::threading::CancellationToken token) const {
+        std::scoped_lock lock(*mu);
         asked->push_back(d);
         return {std::chrono::milliseconds{0}, token};
     }

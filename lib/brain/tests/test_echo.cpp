@@ -8,10 +8,15 @@
 #include <aw/tpl/threading/tasks/task.hpp>
 #include <catch2/catch_test_macros.hpp>
 
+#include <algorithm>
 #include <chrono>
+#include <fmt/core.h>
 #include <future>
 #include <memory>
 #include <mutex>
+#include <set>
+#include <thread>
+#include <utility>
 #include <vector>
 
 namespace ch = aw::smlq_sfw::core::channel;
@@ -150,6 +155,65 @@ TEST_CASE("brain: the production delay policy stays inside the documented range"
     /* Uniform over the range, not stuck on one value. */
     REQUIRE(saw_low);
     REQUIRE(saw_high);
+}
+
+/* Every delivery is its own pool task (the tobus dispatcher spawns one per subscriber) and every echo_task is
+   another, so a burst of publishes from one thread puts many handlers on several workers at once. With the production
+   policy in the slot its engine is the shared state under test: this is the race the old function-local static lost.
+   The no-op telemetry is deliberate: the recording one in this file is single-shot. */
+TEST_CASE("brain: 1000 messages published back-to-back all echo under the production delay policy",
+          "[brain][echo][concurrency]") {
+    constexpr int kMessages = 1000;
+    Rig r;
+    auto brain = std::make_unique<Orchestrator>(r.bus, std::make_shared<aw::smlq_sfw::core::ITelemetry>(),
+                                                std::make_shared<aw::smlq_sfw::brain::NaturalEchoDelay>(), r.sleep,
+                                                [c = r.clock]() { return c->t; });
+    brain->start();
+    for (int i = 0; i < kMessages; ++i) {
+        ch::MessageReceivedEvent evt;
+        evt.trace_id = fmt::format("{:016x}", i);
+        evt.message.chat_id = i;
+        evt.message.message_id = i;
+        evt.message.text = fmt::format("m{}", i);
+        r.bus->publish(std::move(evt));
+    }
+
+    /* bus->drain() joins the subscribers, not the echoes they spawned: wait for the replies themselves. */
+    const auto replied = [&]() {
+        std::scoped_lock lk(r.cap->mu);
+        return r.cap->msgs.size();
+    };
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds{5};
+    while (replied() < kMessages && std::chrono::steady_clock::now() < deadline) {
+        std::this_thread::sleep_for(std::chrono::milliseconds{1});
+    }
+    brain->stop(); /* joins every echo and the delivery of its reply */
+
+    std::set<std::pair<std::string, std::string>> seen;
+    std::vector<std::chrono::milliseconds> asked;
+    std::size_t typing_count = 0;
+    std::size_t reply_count = 0;
+    {
+        std::scoped_lock lk(r.cap->mu, *r.sleep.mu);
+        typing_count = r.cap->typing.size();
+        reply_count = r.cap->msgs.size();
+        for (const auto& cmd : r.cap->msgs) {
+            seen.emplace(cmd.trace_id, cmd.message.text);
+        }
+        asked = *r.sleep.asked;
+    }
+    REQUIRE(typing_count == kMessages);
+    REQUIRE(reply_count == kMessages);
+    std::set<std::pair<std::string, std::string>> expected;
+    for (int i = 0; i < kMessages; ++i) {
+        expected.emplace(fmt::format("{:016x}", i), fmt::format("Echo: m{}", i));
+    }
+    /* Every reply carries its own request's trace: nothing was crossed or duplicated under contention. */
+    REQUIRE(seen == expected);
+    REQUIRE(asked.size() == kMessages);
+    REQUIRE(std::ranges::all_of(asked, [](std::chrono::milliseconds d) {
+        return d >= std::chrono::milliseconds{1500} && d <= std::chrono::milliseconds{3000};
+    }));
 }
 
 TEST_CASE("brain: stop() unsubscribes, later events are ignored", "[brain][lifecycle]") {
