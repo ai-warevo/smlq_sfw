@@ -6,6 +6,8 @@ aw_smlq_sfw__add_domain(platform
         console_line
         terminal_echo
         private_dir
+        env
+        fd_stream
     TEST_SOURCES
         tests/platform_test.cpp
 )

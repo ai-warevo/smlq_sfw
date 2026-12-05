@@ -18,6 +18,7 @@ add_library(${PROJECT_NAME}_app STATIC
     src/config_loader.cpp
     src/runtime.cpp
 )
+aw_smlq_sfw__warn(${PROJECT_NAME}_app)
 
 target_include_directories(${PROJECT_NAME}_app
     PUBLIC
@@ -39,6 +40,7 @@ target_link_libraries(${PROJECT_NAME}_app
 )
 
 add_executable(${PROJECT_NAME} main.cpp)
+aw_smlq_sfw__warn(${PROJECT_NAME})
 target_link_libraries(${PROJECT_NAME}
     PRIVATE
         ${PROJECT_NAME}_app
@@ -56,9 +58,12 @@ if(BUILD_TESTING)
         tests/cli_test.cpp
         tests/config_loader_test.cpp
     )
+    aw_smlq_sfw__warn(${PROJECT_NAME}_app_tests)
+    # platform is PRIVATE to the library, so the test header's two OS seams (env, captured stdout) need it here.
     target_link_libraries(${PROJECT_NAME}_app_tests
         PRIVATE
             ${PROJECT_NAME}_app
+            smlq_sfw::platform
             Catch2::Catch2WithMain
     )
     catch_discover_tests(${PROJECT_NAME}_app_tests PROPERTIES RESOURCE_LOCK ${PROJECT_NAME}_app_tests LABELS app)
@@ -67,6 +72,7 @@ if(BUILD_TESTING)
     # compiles as long as td_api.h is out of their reach and stops with #error the moment a dependency leaks it, so
     # the build, the test below and clang-tidy all catch a regression. EXCLUDE_FROM_ALL keeps the normal build green.
     add_executable(${PROJECT_NAME}_tdlib_leak_probe EXCLUDE_FROM_ALL tests/tdlib_leak_probe.cpp)
+    aw_smlq_sfw__warn(${PROJECT_NAME}_tdlib_leak_probe)
     target_link_libraries(${PROJECT_NAME}_tdlib_leak_probe
         PRIVATE
             ${PROJECT_NAME}_app

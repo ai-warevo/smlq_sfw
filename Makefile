@@ -45,9 +45,13 @@ CPP_SOURCE_FILES = $(shell find $(CPP_DIRS) -type f \( -name '*.cpp' -o -name '*
 # lint still syntax-checks the ones that include only standard headers: that catches the incomplete-type pimpl
 # destructor and plain typos in the twins CI never builds (two shipped that way). A twin including its own OS's
 # headers (windows.h, termios.h, …) cannot be checked here and is skipped; the Windows CI job compiles those.
+# So is a twin that calls the MSVC CRT's secure API (getenv_s, _putenv_s, _wsopen_s, …): those names exist only
+# in the UCRT, so a check against glibc headers would fail on the declaration, not on the code.
 OTHER_OS_SRC     := $(if $(filter Windows_NT,$(OS)),posix,win32)
 OTHER_OS_TWIN_SOURCES := $(wildcard lib/shared/platform/src/$(OTHER_OS_SRC)/*.cpp)
-OS_HEADER_PATTERN := '<(windows|winsock2|ws2tcpip|conio|termios|unistd|signal|sys/)[^>]*>'
+# The MSVC CRT's own headers (<io.h>, <share.h>) exist only on Windows, like <windows.h>.
+OS_HEADER_PATTERN := '<(windows|winsock2|ws2tcpip|conio|termios|unistd|signal|sys/)[^>]*>|<io\.h>|<share\.h>'
+MSVC_CRT_PATTERN := '\b(getenv_s|_putenv_s|_wputenv_s|_wsopen_s|_sopen_s|_wopen_s)\b'
 LINT_SOURCE_FILES = $(shell find $(CPP_DIRS) -type f \( -name '*.cpp' -o -name '*.cxx' -o -name '*.c' \) \
                         -not -path '*/src/$(OTHER_OS_SRC)/*' -not -name '$(OTHER_OS_SRC)_test.cpp' 2>/dev/null)
 # The installed executable of the current preset (relative to the repository root; `./` so a shell never
@@ -131,7 +135,7 @@ lint:
 		grep -qF "$(CURDIR)/$$f\"" $$db || { echo "ERROR: $$f is in no CMake target, clang-tidy cannot see it"; exit 1; }; \
 	done; \
 	for f in $(OTHER_OS_TWIN_SOURCES); do \
-		grep -qE $(OS_HEADER_PATTERN) $$f && continue; \
+		{ grep -qE $(OS_HEADER_PATTERN) $$f || grep -qE $(MSVC_CRT_PATTERN) $$f; } && continue; \
 		$(CLANGXX) -std=c++23 -stdlib=libc++ -fsyntax-only -I lib/shared/platform/include $$f || { echo "ERROR: $$f (the other OS's half, in no target here) does not compile"; exit 1; }; \
 	done; \
 	cmake --build --preset $(LINT_PRESET) --parallel --target $(LINT_TARGETS) -- -k 0; \

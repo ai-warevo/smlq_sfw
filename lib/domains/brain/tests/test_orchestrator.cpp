@@ -23,21 +23,6 @@
 
 namespace btesting = aw::smlq_sfw::brain::testing;
 
-namespace {
-
-/* Direct handler test: verify that subscribing to MessageReceivedEvent
-   and publishing a SendMessageCommand works through the real InProcessBus. */
-aw::tpl::threading::tasks::Task<void>
-capture_event(std::shared_ptr<std::atomic<int>> counter,
-              std::shared_ptr<aw::smlq_sfw::core::channel::SendMessageCommand> out,
-              aw::smlq_sfw::core::channel::SendMessageCommand cmd) {
-    *out = std::move(cmd);
-    counter->fetch_add(1);
-    co_return;
-}
-
-} // namespace
-
 TEST_CASE("brain: echo handler contract", "[brain][echo]") {
     /* The contract:
      * 1. Subscribe to MessageReceivedEvent

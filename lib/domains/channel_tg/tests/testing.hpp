@@ -251,7 +251,7 @@ protected:
         return aw::tobus::Subscription([state = state_, alive] {
             if (!*alive) return;
             *alive = false;
-            std::scoped_lock lock(state->m);
+            std::scoped_lock inner_lock(state->m);
             std::erase_if(state->handlers, [&](const Handler& h) { return h.alive == alive; });
         });
     }

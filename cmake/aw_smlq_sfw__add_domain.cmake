@@ -1,5 +1,20 @@
 include_guard(GLOBAL)
 
+# Project warning flags for one first-party target. GCC/Clang get the classes the task loop decided on; MSVC gets
+# the equivalent /W4 with /permissive- (non-standard extensions are errors, which is what C++23 needs on cl).
+#
+# Nothing here marks third-party includes SYSTEM on purpose: CMake treats the INTERFACE_INCLUDE_DIRECTORIES of every
+# IMPORTED target as system by default (the SYSTEM property is true for imported targets, false for ours), and each
+# dependency is an imported target — fmt::fmt, Catch2::Catch2, Td::TdStatic, aw::aw_tpl, … — so their headers never
+# produce a warning under -Werror. A NO_SYSTEM_FROM_IMPORTED on a consumer would undo that; none is set.
+function(aw_smlq_sfw__warn TARGET)
+    if(MSVC)
+        target_compile_options(${TARGET} PRIVATE /W4 /permissive-)
+    else()
+        target_compile_options(${TARGET} PRIVATE -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion)
+    endif()
+endfunction()
+
 # Register a domain static library and its Catch2 unit tests
 #   DEPS             public dependencies: their headers are part of this domain's interface
 #   PRIVATE_DEPS     implementation-only: linked, but their include paths stop at this domain
@@ -25,6 +40,7 @@ function(aw_smlq_sfw__add_domain DOMAIN_NAME)
 
     add_library(${DOMAIN_NAME} STATIC ${domain_sources})
     add_library(${PROJECT_NAME}::${DOMAIN_NAME} ALIAS ${DOMAIN_NAME})
+    aw_smlq_sfw__warn(${DOMAIN_NAME})
 
     target_include_directories(${DOMAIN_NAME}
         PUBLIC
@@ -47,6 +63,7 @@ function(aw_smlq_sfw__add_domain DOMAIN_NAME)
 
     if(BUILD_TESTING AND ARG_TEST_SOURCES)
         add_executable(${DOMAIN_NAME}_tests ${ARG_TEST_SOURCES})
+        aw_smlq_sfw__warn(${DOMAIN_NAME}_tests)
         # Unit tests exercise the domain's private headers (src/, tests/), which need the private deps' headers.
         target_include_directories(${DOMAIN_NAME}_tests
             PRIVATE

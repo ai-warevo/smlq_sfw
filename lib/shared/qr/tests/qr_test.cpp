@@ -35,11 +35,6 @@ bool has_finder(const qr::QrCode& c, int ox, int oy, bool with_separator = false
     return true;
 }
 
-/* Unicode code points per line: the half blocks are three bytes each in UTF-8, so bytes are not width. */
-std::size_t code_points(std::string_view line) {
-    return static_cast<std::size_t>(std::ranges::count_if(line, [](char c) { return (c & 0xC0) != 0x80; }));
-}
-
 } // namespace
 
 TEST_CASE("qr: encoder picks the version by capacity and refuses what does not fit", "[qr]") {
@@ -117,7 +112,7 @@ TEST_CASE("qr: render is a square of half blocks with a one-module quiet zone", 
 
     /* One quiet line, then one line per row pair (an odd size gives (size + 1) / 2 pairs), then one quiet line. */
     const std::size_t lines = 1 + static_cast<std::size_t>((code.size + 1) / 2) + 1;
-    REQUIRE(std::ranges::count(out, '\n') == lines);
+    REQUIRE(static_cast<std::size_t>(std::ranges::count(out, '\n')) == lines);
     /* Every line is size + 2 code points wide: the symbol plus a light column either side. */
     std::size_t width = 0;
     for (const char c : out) {
@@ -131,7 +126,7 @@ TEST_CASE("qr: render is a square of half blocks with a one-module quiet zone", 
     /* Both quiet lines are light; the first drawn line pairs the quiet zone (light) with row 0, whose finder
        tops are dark, so it reads as lower half blocks under the three finders. */
     const auto first_nl = out.find('\n');
-    REQUIRE(out.substr(0, first_nl) == std::string(code.size + 2, ' '));
+    REQUIRE(out.substr(0, first_nl) == std::string(static_cast<std::size_t>(code.size + 2), ' '));
     const auto second = out.substr(first_nl + 1, out.find('\n', first_nl + 1) - first_nl - 1);
     REQUIRE(second.starts_with(" ▄▄▄▄▄▄▄"));
     REQUIRE(second.contains("▄▄▄▄▄▄▄"));

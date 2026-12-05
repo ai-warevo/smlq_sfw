@@ -54,19 +54,20 @@ struct Rig {
     aw::tobus::Subscription sub_typing;
 
     Rig() {
-        const auto cap = this->cap;
+        /* A copy, not this: the handlers outlive the Rig that subscribed them. */
+        const auto capture = cap;
         sub_msg = bus->subscribe<ch::SendMessageCommand>(
             // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines)
-            [cap](ch::SendMessageCommand cmd) -> aw::tpl::threading::tasks::Task<void> {
-                std::scoped_lock lk(cap->mu);
-                cap->msgs.push_back(std::move(cmd));
+            [capture](ch::SendMessageCommand cmd) -> aw::tpl::threading::tasks::Task<void> {
+                std::scoped_lock lk(capture->mu);
+                capture->msgs.push_back(std::move(cmd));
                 co_return;
             });
         sub_typing = bus->subscribe<ch::SendTypingCommand>(
             // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines)
-            [cap](ch::SendTypingCommand cmd) -> aw::tpl::threading::tasks::Task<void> {
-                std::scoped_lock lk(cap->mu);
-                cap->typing.push_back(std::move(cmd));
+            [capture](ch::SendTypingCommand cmd) -> aw::tpl::threading::tasks::Task<void> {
+                std::scoped_lock lk(capture->mu);
+                capture->typing.push_back(std::move(cmd));
                 co_return;
             });
     }

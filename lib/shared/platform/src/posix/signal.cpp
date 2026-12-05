@@ -15,7 +15,7 @@ ScopedSignalHandlers::ScopedSignalHandlers(SignalHandler handler)
     struct sigaction action{};
     action.sa_handler = handler;
     sigemptyset(&action.sa_mask);
-    action.sa_flags = SA_RESETHAND;
+    action.sa_flags = static_cast<int>(SA_RESETHAND);
     sigaction(SIGINT, &action, &state_->old_int);
     sigaction(SIGTERM, &action, &state_->old_term);
 }

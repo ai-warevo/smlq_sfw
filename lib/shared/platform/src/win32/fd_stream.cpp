@@ -1,0 +1,55 @@
+#include "platform/fd_stream.hpp"
+
+#include <fcntl.h>
+#include <io.h>
+#include <share.h>
+#include <sys/stat.h>
+
+#include <cstdio>
+#include <fstream>
+#include <utility>
+
+namespace aw::smlq_sfw::platform {
+
+/* fopen, _wopen and open are all C4996 under /W4; _wsopen_s is the one descriptor open the CRT offers without
+ * that warning. The descriptor comes back through the pointer and the error code is the return, with -1 written
+ * through the pointer on failure. */
+
+CaptureStream::CaptureStream(std::FILE* stream, std::filesystem::path file)
+    : stream_(stream),
+      file_(std::move(file)) {
+    int fd = -1;
+    if (_wsopen_s(&fd, file_.c_str(), _O_WRONLY | _O_CREAT | _O_TRUNC, _SH_DENYNO, _S_IREAD | _S_IWRITE) != 0 ||
+        fd < 0) {
+        return;
+    }
+    const int target = _fileno(stream_);
+    saved_fd_ = _dup(target);
+    if (saved_fd_ < 0) {
+        _close(fd);
+        return;
+    }
+    if (_dup2(fd, target) < 0) {
+        _close(saved_fd_);
+        saved_fd_ = -1;
+        _close(fd);
+        return;
+    }
+    _close(fd);
+}
+
+CaptureStream::~CaptureStream() {
+    if (saved_fd_ < 0) return;
+    std::fflush(stream_);
+    _dup2(saved_fd_, _fileno(stream_));
+    _close(saved_fd_);
+    std::filesystem::remove(file_);
+}
+
+std::string CaptureStream::contents() const {
+    std::fflush(stream_);
+    std::ifstream in(file_);
+    return {std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
+}
+
+} // namespace aw::smlq_sfw::platform

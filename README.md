@@ -190,7 +190,7 @@ Labels are fixed enums; chat and user ids are never used. `/health` always answe
 
 ## Quick Start
 
-Every `make` command takes `PRESET=<preset>`. On Linux use `clang-22-libcxx-debug` (the toolchain CI lints) or `gcc-15-debug`; on Windows use `msvc-debug` (`msvc-release` for a release build; the Makefile's default is `msvc-debug`, so it may be omitted there). The presets are in `CMakePresets.json`; `make asan`, `make tsan` and `make coverage` are `gcc-15-*` and Linux only.
+Every `make` command takes `PRESET=<preset>`. On Linux use `clang-22-libcxx-debug` (the toolchain CI lints) or `gcc-15-debug`; on Windows use `msvc-debug` (`msvc-release` for a release build; the Makefile's default is `msvc-debug`, so it may be omitted there). The presets are in `CMakePresets.json`; `make asan`, `make tsan` and `make coverage` are `gcc-15-*` and Linux only. Every build compiles with `-Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion` (`/W4 /permissive-` on MSVC); in CI a warning fails the build (`SMLQ_WARNINGS_AS_ERRORS`, `OFF` locally).
 
 ```bash
 cp config.json.example config.json

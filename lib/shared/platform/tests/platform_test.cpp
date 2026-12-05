@@ -1,5 +1,7 @@
 #include "platform/console_line.hpp"
 #include "platform/console_utf8.hpp"
+#include "platform/env.hpp"
+#include "platform/fd_stream.hpp"
 #include "platform/process.hpp"
 #include "platform/signal.hpp"
 #include "platform/terminal_echo.hpp"
@@ -8,6 +10,9 @@
 
 #include <atomic>
 #include <csignal>
+#include <cstdio>
+#include <filesystem>
+#include <fstream>
 #include <latch>
 #include <optional>
 #include <stop_token>
@@ -88,4 +93,41 @@ TEST_CASE("platform: read_console_line is interrupted by stop while waiting for 
     stop.request_stop();
     reader.join();
     REQUIRE_FALSE(result.has_value());
+}
+
+TEST_CASE("platform: the environment is set, read back and removed", "[platform][env]") {
+    /* A name no other test or host sets, so an absent value means absent. */
+    constexpr std::string_view key = "SMLQ_SFW_PLATFORM_TEST_VALUE";
+    REQUIRE_FALSE(plat::get_env(key).has_value());
+    REQUIRE(plat::set_env(key, "present"));
+    REQUIRE(plat::get_env(key) == std::optional<std::string>{"present"});
+    REQUIRE(plat::unset_env(key));
+    REQUIRE_FALSE(plat::get_env(key).has_value());
+}
+
+TEST_CASE("platform: CaptureStream reads what the C stream wrote and restores it on destruction", "[platform][fd]") {
+    const auto file = std::filesystem::temp_directory_path() / "smlq_platform_capture.txt";
+    std::string seen;
+    {
+        const plat::CaptureStream capture(stdout, file);
+        REQUIRE(capture.valid());
+        std::fputs("through the descriptor\n", stdout);
+        seen = capture.contents();
+    }
+    REQUIRE(seen == "through the descriptor\n");
+    /* The temporary file went with the capture, and stdout is itself again: the fd count is back to one. */
+    REQUIRE_FALSE(std::filesystem::exists(file));
+    REQUIRE(std::fflush(stdout) == 0);
+}
+
+TEST_CASE("platform: CaptureStream on an unopenable path is invalid and leaves the stream alone", "[platform][fd]") {
+    /* A path under a regular file cannot be created: the capture reports it instead of redirecting anything. */
+    const auto blocker = std::filesystem::temp_directory_path() / "smlq_platform_blocker.txt";
+    {
+        std::ofstream out(blocker);
+    }
+    const plat::CaptureStream capture(stdout, blocker / "capture.txt");
+    REQUIRE_FALSE(capture.valid());
+    REQUIRE(capture.contents().empty());
+    std::filesystem::remove(blocker);
 }

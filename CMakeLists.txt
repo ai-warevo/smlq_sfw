@@ -13,6 +13,22 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # No first-party C++ modules: without this CMake runs a dependency scan on every TU and doubles compile time.
 set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 
+# Warnings are errors where a warning must fail the build rather than scroll past: in CI (the same $CI signal
+# make lint reads). Locally they stay warnings so a half-finished edit still configures and compiles; a preset
+# or -D pins it either way. The default is computed before option() so an explicit value wins over $CI: option()
+# creates the cache entry only when absent, so what it reads below is the operator's -D, never a stale default.
+if(DEFINED ENV{CI})
+    set(_smlq_warnings_default ON)
+else()
+    set(_smlq_warnings_default OFF)
+endif()
+option(SMLQ_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" ${_smlq_warnings_default})
+if(SMLQ_WARNINGS_AS_ERRORS)
+    # Initialises COMPILE_WARNING_AS_ERROR on every target defined afterwards: -Werror on GCC/Clang, /WX on MSVC.
+    set(CMAKE_COMPILE_WARNING_AS_ERROR ON)
+endif()
+unset(_smlq_warnings_default)
+
 # GNU ld needs minutes per TDLib-linked binary, lld under a second. Debug only: release artifacts keep their linker.
 # GCC finds ld.lld only through -B.
 find_program(SMLQ_SFW_LLD ld.lld HINTS /usr/lib/llvm-22/bin)

@@ -119,8 +119,7 @@ std::vector<std::uint8_t> encode_segments(std::string_view text, int version) {
 class Grid {
 public:
     explicit Grid(int version)
-        : version_(version),
-          size_((version * 4) + 17),
+        : size_((version * 4) + 17),
           modules_(static_cast<std::size_t>(size_ * size_)),
           is_function_(static_cast<std::size_t>(size_ * size_)) {}
 
@@ -175,7 +174,6 @@ private:
         }
     }
 
-    int version_;
     int size_;
     std::vector<bool> modules_;
     std::vector<bool> is_function_;

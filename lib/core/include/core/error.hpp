@@ -49,10 +49,12 @@ public:
     std::string message;
     TraceId trace_id;
 
-    Error(ErrorCode code, std::string message, TraceId trace_id = TraceId{})
-        : code(code),
-          message(std::move(message)),
-          trace_id(std::move(trace_id)) {}
+    /* The parameters cannot reuse the member names: GCC's -Wshadow flags a constructor parameter that hides a
+       field, and this header is in every translation unit. */
+    Error(ErrorCode error_code, std::string text, TraceId trace = TraceId{})
+        : code(error_code),
+          message(std::move(text)),
+          trace_id(std::move(trace)) {}
 
     [[nodiscard]] std::string_view code_name() const noexcept;
 };

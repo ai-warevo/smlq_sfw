@@ -26,7 +26,7 @@ smlq_sfw/
 │   │   ├── app.cpp               # run(): cli_text → Logger::Init → load_config → Logger::OpenFile → run_with_signals → exit code
 │   │   ├── runtime.cpp           # the composition root: bus, channel factory, brain factory, shutdown order
 │   │   ├── cli.cpp               # version_text / help_text / cli_text (fmt::print output, exit 0)
-│   │   └── config_loader.cpp     # path policy + the one getenv (SMLQ_CONFIG_PATH) + core::validate_config
+│   │   └── config_loader.cpp     # path policy + the one env read (SMLQ_CONFIG_PATH via platform::get_env) + core::validate_config
 │   └── tests/
 │       ├── app_test.cpp          # drives run(), run_configured() and run_with_signals() through the seams
 │       ├── cli_test.cpp          # --version / --help exit 0 with the baked build metadata
@@ -62,6 +62,8 @@ smlq_sfw/
 │   │   │   ├── process.hpp           # run_command (argument vector, PATH lookup, never a shell)
 │   │   │   ├── console_line.hpp      # read_console_line (stop-aware line from stdin)
 │   │   │   ├── private_dir.hpp       # ensure_private_directory (session directory, owner-only on POSIX)
+│   │   │   ├── env.hpp               # get_env / set_env / unset_env (the only environment access)
+│   │   │   ├── fd_stream.hpp         # CaptureStream (a C stream redirected into a file for a scope)
 │   │   │   └── terminal_echo.hpp     # ScopedEchoOff
 │   │   ├── src/
 │   │   │   ├── posix/<name>.cpp      # the half this host compiles

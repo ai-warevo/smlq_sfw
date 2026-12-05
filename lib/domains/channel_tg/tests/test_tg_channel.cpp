@@ -170,7 +170,7 @@ struct Fixture {
     std::vector<ctg::AuthCredential> asked;
     bool is_authorized = false;
     std::int64_t next_id = 1000;
-    std::mutex m;
+    std::mutex mutex;
     std::condition_variable cv;
 
     explicit Fixture(
@@ -185,7 +185,7 @@ struct Fixture {
             [this, provider = std::move(provider)](ctg::AuthCredential kind,
                                                    std::stop_token stop) -> std::optional<std::string> {
                 {
-                    std::scoped_lock lock(m);
+                    std::scoped_lock lock(mutex);
                     asked.push_back(kind);
                 }
                 cv.notify_all();
@@ -199,7 +199,7 @@ struct Fixture {
             // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines)
             [this](MessageReceivedEvent evt) -> aw::tpl::threading::tasks::Task<void> {
                 {
-                    std::scoped_lock lock(m);
+                    std::scoped_lock lock(mutex);
                     got_.push_back(std::move(evt));
                 }
                 co_return;
@@ -208,7 +208,7 @@ struct Fixture {
             // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines)
             [this](ChannelErrorEvent evt) -> aw::tpl::threading::tasks::Task<void> {
                 {
-                    std::scoped_lock lock(m);
+                    std::scoped_lock lock(mutex);
                     errors_.push_back(std::move(evt));
                 }
                 cv.notify_all();
@@ -227,12 +227,12 @@ struct Fixture {
     }
 
     [[nodiscard]] std::vector<MessageReceivedEvent> published() {
-        std::scoped_lock lock(m);
+        std::scoped_lock lock(mutex);
         return got_;
     }
 
     [[nodiscard]] std::vector<ChannelErrorEvent> reported_errors() {
-        std::scoped_lock lock(m);
+        std::scoped_lock lock(mutex);
         return errors_;
     }
 
@@ -364,12 +364,12 @@ struct Fixture {
     }
 
     bool wait_for_errors(std::size_t n) {
-        std::unique_lock lock(m);
+        std::unique_lock lock(mutex);
         return cv.wait_for(lock, kWait, [&]() { return errors_.size() >= n; });
     }
 
     bool wait_for_asked(std::size_t n, std::chrono::milliseconds timeout = kWait) {
-        std::unique_lock lock(m);
+        std::unique_lock lock(mutex);
         return cv.wait_for(lock, timeout, [&]() { return asked.size() >= n; });
     }
 };
@@ -850,7 +850,7 @@ TEST_CASE("channel_tg: a configured phone number logs in by code and 2FA through
         INFO("line: " << line);
         REQUIRE_FALSE(line.contains("15551234567"));
     }
-    std::scoped_lock lock(f.m);
+    std::scoped_lock lock(f.mutex);
     REQUIRE(f.asked == std::vector<ctg::AuthCredential>{ctg::AuthCredential::code, ctg::AuthCredential::password});
 }
 
@@ -1144,7 +1144,9 @@ TEST_CASE("channel_tg: a command published after stop() began never reaches the 
     f.td->clear_sent();
 
     f.channel->stop().wait();
-    f.bus->publish(SendMessageCommand{"0123456789abcdef", OutgoingMessage{.chat_id = kChat, .text = "late"}});
+    f.bus->publish(SendMessageCommand{
+        "0123456789abcdef",
+        OutgoingMessage{.chat_id = kChat, .text = "late", .reply_to_message_id = std::nullopt, .attachments = {}}});
     f.bus->drain().wait();
 
     REQUIRE(f.td->sent_function_ids() == std::vector<std::int32_t>{td_api::close::ID});
@@ -1618,7 +1620,9 @@ TEST_CASE("channel_tg: a command published just before stop() is sent before clo
        handler runs to completion and publishes its command on the way out, the root drains — and only then does
        the channel stop. The command is delivered but not yet answered by TDLib when stop() begins. */
     f.channel->stop_accepting();
-    f.bus->publish(SendMessageCommand{"0123456789abcdef", OutgoingMessage{.chat_id = kChat, .text = "last"}});
+    f.bus->publish(SendMessageCommand{
+        "0123456789abcdef",
+        OutgoingMessage{.chat_id = kChat, .text = "last", .reply_to_message_id = std::nullopt, .attachments = {}}});
     f.bus->drain().wait();
     REQUIRE(f.sends_to(kChat) == 1);
 
@@ -1692,7 +1696,7 @@ TEST_CASE("channel_tg: WaitCode asks the provider and sends checkAuthenticationC
     REQUIRE(f.td->wait_for_function(td_api::checkAuthenticationCode::ID, kWait));
     REQUIRE(f.td->with_request<td_api::checkAuthenticationCode>(
         [](const td_api::checkAuthenticationCode& r) { return r.code_ == "12345"; }));
-    std::scoped_lock lock(f.m);
+    std::scoped_lock lock(f.mutex);
     REQUIRE(f.asked == std::vector<ctg::AuthCredential>{ctg::AuthCredential::code});
 }
 
@@ -1704,7 +1708,7 @@ TEST_CASE("channel_tg: WaitPassword sends the whole line, spaces included", "[ch
     REQUIRE(f.td->wait_for_function(td_api::checkAuthenticationPassword::ID, kWait));
     REQUIRE(f.td->with_request<td_api::checkAuthenticationPassword>(
         [](const td_api::checkAuthenticationPassword& r) { return r.password_ == "two words and more"; }));
-    std::scoped_lock lock(f.m);
+    std::scoped_lock lock(f.mutex);
     REQUIRE(f.asked == std::vector<ctg::AuthCredential>{ctg::AuthCredential::password});
 }
 
@@ -1753,7 +1757,7 @@ TEST_CASE("channel_tg: a rejected password is asked again until it is accepted",
     REQUIRE(f.reported_errors().empty());
     REQUIRE(f.td->with_request<td_api::checkAuthenticationPassword>(
         [](const td_api::checkAuthenticationPassword& r) { return r.password_ == "wrong"; }));
-    std::scoped_lock lock(f.m);
+    std::scoped_lock lock(f.mutex);
     REQUIRE(f.asked == std::vector<ctg::AuthCredential>{ctg::AuthCredential::password, ctg::AuthCredential::password});
 }
 
