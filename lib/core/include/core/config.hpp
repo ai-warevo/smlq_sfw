@@ -9,15 +9,8 @@
 #include <optional>
 #include <string>
 #include <string_view>
-#include <vector>
 
 namespace aw::smlq_sfw::core {
-
-struct ChannelConfig {
-    std::string kind; // "telegram", "discord", etc.
-    std::string name;
-    bool enabled = true;
-};
 
 /* Token bucket parameters: `burst` tokens max, refilled at `refill_per_sec`. */
 struct RateLimit {
@@ -40,7 +33,7 @@ struct ProxyConfig {
     std::string password;
 };
 
-struct TelegramConfig : ChannelConfig {
+struct TelegramConfig {
     int api_id = 0;
     std::string api_hash;
     /* The account's number in international form (+15551234567): when set, the channel logs in by the code Telegram
@@ -50,7 +43,6 @@ struct TelegramConfig : ChannelConfig {
        state volume instead of the image's read-only working directory. Local runs set their own. */
     std::string tdlib_db_path = "/var/lib/smlq/tdlib_db";
     UserId husband_user_id = 0;
-    std::vector<ChatId> allowed_chats;
     /* How many times a rejected login code or 2FA password may be entered before the channel fails. */
     int auth_max_attempts = 3;
     /* Seconds the transport may stay short of `ready` before one connect window expires. */
@@ -81,28 +73,6 @@ struct TelegramConfig : ChannelConfig {
     RateLimit outbound_rate{20.0, 20.0 / 60.0};
 };
 
-struct LLMConfig {
-    std::string endpoint = "http://localhost:6969";
-    int timeout_ms = 45000;
-    std::string model = "qwen3-vl-8b";
-};
-
-struct TTSConfig {
-    std::string endpoint = "http://localhost:5002";
-    int timeout_ms = 10000;
-    std::string voice = "default";
-};
-
-struct ImageConfig {
-    std::string endpoint = "http://localhost:7860";
-    int timeout_ms = 60000;
-};
-
-struct StorageConfig {
-    std::string path = "db_data/memory.sqlite3";
-    bool enable_wal = true;
-};
-
 /* Maps TRACE/DEBUG/INFO/WARN/ERROR/CRITICAL, in any letter case, to the level; nullopt for anything else. The one
    spelling of the table: validate_config() rejects an unrecognised config value by name instead of falling back
    silently, so the operator's `debug` is never quietly run as INFO. */
@@ -121,12 +91,10 @@ struct LoggingConfig {
     int max_files = 3;
 };
 
+/* Only what the current phase reads. A setting for a later feature is added here, with its validation and its
+   line in README and config.json.example, by the change that implements the feature — never ahead of it. */
 struct Config {
     TelegramConfig telegram;
-    LLMConfig llm;
-    TTSConfig tts;
-    ImageConfig image;
-    StorageConfig storage;
     LoggingConfig logging;
     bool telemetry_enabled = true;
     std::string metrics_bind = "127.0.0.1:9090";

@@ -74,16 +74,19 @@ int run_configured(const core::Config& config, ChannelFactory channel_factory, S
     telemetry::Logger::SetLevel(*level);
     tel::Info("app: starting smlq_sfw log_level={}", core::log_level_name(*level));
 
-    /* Resolved configuration at Debug for reproducibility. Secrets (api_hash, phone) are never logged. */
+    /* Resolved configuration at Debug for reproducibility. Secrets (api_hash, phone, proxy, tdlib_db_key) are never
+       logged; the proxy, when set, is named as server:port (kind) by the channel that opens it. */
     const auto& tg = config.telegram;
-    tel::Debug("config: telegram api_id={} husband_user_id={} tdlib_db_path='{}' enabled={}", tg.api_id,
-               tg.husband_user_id, tg.tdlib_db_path, tg.enabled);
+    tel::Debug("config: telegram api_id={} husband_user_id={} tdlib_db_path='{}' auth_max_attempts={} "
+               "connect_timeout_sec={} connect_attempts={} receive_failure_limit={} phone={}",
+               tg.api_id, tg.husband_user_id, tg.tdlib_db_path, tg.auth_max_attempts, tg.connect_timeout_sec,
+               tg.connect_attempts, tg.receive_failure_limit, tg.phone.empty() ? "unset" : "set");
     tel::Debug("config: rates contact={}/{} husband={}/{} message={}/{} outbound={}/{}", tg.contact_rate.burst,
                tg.contact_rate.refill_per_sec, tg.husband_rate.burst, tg.husband_rate.refill_per_sec,
                tg.message_rate.burst, tg.message_rate.refill_per_sec, tg.outbound_rate.burst,
                tg.outbound_rate.refill_per_sec);
-    tel::Debug("config: llm='{}' tts='{}' image='{}' storage='{}' telemetry={} metrics_bind='{}'", config.llm.endpoint,
-               config.tts.endpoint, config.image.endpoint, config.storage.path, config.telemetry_enabled,
+    tel::Debug("config: logging.file='{}' max_size_mb={} max_files={} telemetry={} metrics_bind='{}'",
+               config.logging.file, config.logging.max_size_mb, config.logging.max_files, config.telemetry_enabled,
                config.metrics_bind);
 
     std::shared_ptr<core::ITelemetry> telemetry = std::make_shared<core::ITelemetry>();

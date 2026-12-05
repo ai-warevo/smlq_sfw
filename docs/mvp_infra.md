@@ -91,24 +91,9 @@ Persistent mounts:
 
 ### Configuration and secrets
 
-Add `.env.example` with non-secret defaults and required names:
+All settings, Telegram credentials included, live in `config.json` (copy `config.json.example`); the README's [Configuration](../README.md#configuration) table is the reference and `docs/ARCHITECTURE.md` § Configuration describes the loader. There are no environment-variable settings and no `.env`: the one environment input is `SMLQ_CONFIG_PATH`, the location of the file, and `--config <path>` takes precedence over it. The loader (`core::parse_config` + `validate_config`) fails closed before starting TDLib when credentials are absent or invalid, and rejects an unknown key by name instead of ignoring it. A setting for a later phase (LLM, embeddings, ComfyUI, TTS, memory) is added with the feature that reads it, not before.
 
-```text
-TG_API_ID=
-TG_API_HASH=
-TG_PHONE_NUMBER=
-TDLIB_DATABASE_DIR=/var/lib/smlq/tdlib_db
-LLM_BASE_URL=http://llama-server:6969
-LLM_MODEL=/var/lib/smlq/models/qwen3-vl-8b.gguf
-EMBEDDING_MODEL=/var/lib/smlq/models/nomic-embed-text-v1.5.gguf
-COMFYUI_BASE_URL=http://comfyui:8188
-TTS_BASE_URL=http://tts:8080
-MEMORY_DATABASE=/var/lib/smlq/db/memory.sqlite3
-METRICS_BIND=127.0.0.1:9090
-MEMORY_RETENTION_DAYS=365
-```
-
-The loader reads environment variables first, validates required values and numeric ranges, and fails closed before starting TDLib if API credentials or model paths are absent. `.env` is ignored; `.env.example` is tracked. Ignore `build/`, `data/`, `db_data/`, model files, TDLib session files, generated media, Compose overrides containing secrets, and compiler caches. Production secrets come from the deployment secret store or injected environment, never from the image.
+Ignore `build/`, `data/`, `db_data/`, model files, TDLib session files, generated media, Compose overrides containing secrets, and compiler caches. `config.json` contains secrets: it is git-ignored, mounted read-only into the container, and excluded from the image. Production secrets come from a mounted file or the deployment secret store, never from the image.
 
 ### Code quality and CI
 
@@ -154,6 +139,6 @@ Phase 0 introduces contracts and build seams, not feature implementations:
 - [ ] The base image builds TDLib once and preserves compiler, FetchContent, and ccache layers across source edits.
 - [ ] Dev Compose mounts source, `build/`, `data/`, and `db_data/`; an incremental source edit rebuilds without image/package installation.
 - [ ] CPU and GPU llama-server profiles are mutually exclusive; ComfyUI and TTS have health checks and persistent storage.
-- [ ] `.env.example`, `.gitignore`, `.clang-format`, and `.clang-tidy` are specified and secrets/session/model files are excluded from Git.
+- [ ] `config.json.example`, `.gitignore`, `.clang-format`, and `.clang-tidy` are specified and secrets/session/model files are excluded from Git.
 - [ ] CI runs format, clang-tidy, Debug build, tests, and Release smoke build using the cached base image.
 - [ ] No Telegram credentials, model files, or production data are required by CI.

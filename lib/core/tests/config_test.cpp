@@ -1,12 +1,16 @@
 #include "core/config.hpp"
 
-#include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
+
+#include <fmt/core.h>
+#include <nlohmann/json.hpp>
 
 #include <filesystem>
 #include <fstream>
 #include <iterator>
 #include <string>
+#include <utility>
+#include <vector>
 
 namespace aw::smlq_sfw::core {
 
@@ -39,7 +43,6 @@ TEST_CASE("config: valid full JSON is parsed", "[core][config]") {
             "message_rate": {"burst": 4, "refill_per_sec": 2},
             "outbound_rate": {"burst": 9, "refill_per_sec": 3}
         },
-        "llm": {"endpoint": "http://x:1", "timeout_ms": 100},
         "metrics_bind": "0.0.0.0:1"
     })");
     REQUIRE(cfg);
@@ -58,31 +61,112 @@ TEST_CASE("config: valid full JSON is parsed", "[core][config]") {
     REQUIRE(cfg->telegram.message_rate.burst == 4.0);
     REQUIRE(cfg->telegram.message_rate.refill_per_sec == 2.0);
     REQUIRE(cfg->telegram.outbound_rate.burst == 9.0);
-    REQUIRE(cfg->llm.endpoint == "http://x:1");
     REQUIRE(cfg->metrics_bind == "0.0.0.0:1");
 }
 
-TEST_CASE("config: omitted keys keep defaults", "[core][config]") {
-    const Config def;
+/* Every default, against the literals README documents rather than against Config{} itself: this is the test that
+   fails when a default changes without the README, config.json.example and this table changing with it. */
+TEST_CASE("config: omitted keys keep the documented defaults", "[core][config]") {
     auto cfg = parse_config(
         R"({"telegram": {"api_id": 1, "api_hash": "abcdef0123456789abcdef0123456789", "husband_user_id": 7}})");
     REQUIRE(cfg);
-    REQUIRE(cfg->telegram.husband_user_id == 7);
-    REQUIRE(cfg->telegram.husband_rate.burst == def.telegram.husband_rate.burst);
-    REQUIRE(cfg->telegram.outbound_rate.refill_per_sec == def.telegram.outbound_rate.refill_per_sec);
-    REQUIRE(cfg->llm.timeout_ms == def.llm.timeout_ms);
-    REQUIRE(cfg->storage.path == def.storage.path);
-    /* The log file: smlq_sfw.log in the working directory, 16 MB, three rotated files kept. */
+    const auto& tg = cfg->telegram;
+    REQUIRE(tg.husband_user_id == 7);
+    REQUIRE(tg.phone.empty());                             /* QR login */
+    REQUIRE(tg.proxy.empty());                             /* a direct connection */
+    REQUIRE(tg.tdlib_db_key.empty());                      /* TDLib's published default key, with a Warn at start */
+    REQUIRE(tg.tdlib_db_path == "/var/lib/smlq/tdlib_db"); /* the example's container path, on the state volume */
+    REQUIRE(tg.auth_max_attempts == 3);
+    REQUIRE(tg.connect_timeout_sec == 60);
+    REQUIRE(tg.connect_attempts == 5);
+    REQUIRE(tg.receive_failure_limit == 3);
+
+    /* The documented quotas: a contact 3 then one every 3 s, the husband 20 then 2 a second; one reply per chat every
+       3 s with a burst of 2; 20 outbound requests a minute. */
+    REQUIRE(tg.contact_rate.burst == 3.0);
+    REQUIRE(tg.contact_rate.refill_per_sec == 1.0 / 3.0);
+    REQUIRE(tg.husband_rate.burst == 20.0);
+    REQUIRE(tg.husband_rate.refill_per_sec == 2.0);
+    REQUIRE(tg.message_rate.burst == 2.0);
+    REQUIRE(tg.message_rate.refill_per_sec == 1.0 / 3.0);
+    REQUIRE(tg.outbound_rate.burst == 20.0);
+    REQUIRE(tg.outbound_rate.refill_per_sec == 20.0 / 60.0);
+
     REQUIRE(cfg->logging.level == "INFO");
-    REQUIRE(cfg->logging.file == "smlq_sfw.log");
+    REQUIRE(cfg->logging.file == "smlq_sfw.log"); /* the working directory; the example moves it to the state volume */
     REQUIRE(cfg->logging.max_size_mb == 16);
     REQUIRE(cfg->logging.max_files == 3);
+    REQUIRE(cfg->telemetry_enabled);
+    REQUIRE(cfg->metrics_bind == "127.0.0.1:9090");
+}
 
-    /* The documented quotas: one reply per chat every 3 s with a burst of 2, 20 outbound requests a minute. */
-    REQUIRE(cfg->telegram.message_rate.burst == 2.0);
-    REQUIRE(cfg->telegram.message_rate.refill_per_sec == Catch::Approx(1.0 / 3.0));
-    REQUIRE(cfg->telegram.outbound_rate.burst == 20.0);
-    REQUIRE(cfg->telegram.outbound_rate.refill_per_sec == Catch::Approx(20.0 / 60.0));
+/* The example is the template an operator copies, so its values are the defaults, key for key — checked through the
+   parser, so a value edited in the file without the struct (or the reverse) fails here. The three placeholders are
+   the exception: they must be filled in, and logging.file is the one documented difference (the state volume instead
+   of the working directory, README § Configuration). */
+TEST_CASE("config: config.json.example carries the defaults", "[core][config]") {
+    std::ifstream in(SMLQ_SFW_CONFIG_EXAMPLE);
+    REQUIRE(in.is_open());
+    nlohmann::json doc =
+        nlohmann::json::parse(std::string{std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()});
+    doc.at("telegram").at("api_id") = 12345;
+    doc.at("telegram").at("api_hash") = kValidHash;
+    doc.at("telegram").at("husband_user_id") = 1;
+    auto cfg = parse_config(doc.dump());
+    REQUIRE(cfg);
+    auto filled = valid_config();
+    filled.logging.file = cfg->logging.file;
+    REQUIRE(cfg->telegram.api_id == filled.telegram.api_id);
+    REQUIRE(cfg->telegram.api_hash == filled.telegram.api_hash);
+    REQUIRE(cfg->telegram.husband_user_id == filled.telegram.husband_user_id);
+    REQUIRE(cfg->telegram.phone == filled.telegram.phone);
+    REQUIRE(cfg->telegram.tdlib_db_path == filled.telegram.tdlib_db_path);
+    REQUIRE(cfg->telegram.tdlib_db_key == filled.telegram.tdlib_db_key);
+    REQUIRE(cfg->telegram.auth_max_attempts == filled.telegram.auth_max_attempts);
+    REQUIRE(cfg->telegram.connect_timeout_sec == filled.telegram.connect_timeout_sec);
+    REQUIRE(cfg->telegram.connect_attempts == filled.telegram.connect_attempts);
+    REQUIRE(cfg->telegram.receive_failure_limit == filled.telegram.receive_failure_limit);
+    REQUIRE(cfg->telegram.proxy == filled.telegram.proxy);
+    REQUIRE(cfg->telegram.contact_rate.burst == filled.telegram.contact_rate.burst);
+    REQUIRE(cfg->telegram.contact_rate.refill_per_sec == filled.telegram.contact_rate.refill_per_sec);
+    REQUIRE(cfg->telegram.husband_rate.burst == filled.telegram.husband_rate.burst);
+    REQUIRE(cfg->telegram.husband_rate.refill_per_sec == filled.telegram.husband_rate.refill_per_sec);
+    REQUIRE(cfg->telegram.message_rate.burst == filled.telegram.message_rate.burst);
+    REQUIRE(cfg->telegram.message_rate.refill_per_sec == filled.telegram.message_rate.refill_per_sec);
+    REQUIRE(cfg->telegram.outbound_rate.burst == filled.telegram.outbound_rate.burst);
+    REQUIRE(cfg->telegram.outbound_rate.refill_per_sec == filled.telegram.outbound_rate.refill_per_sec);
+    REQUIRE(cfg->logging.level == filled.logging.level);
+    REQUIRE(cfg->logging.max_size_mb == filled.logging.max_size_mb);
+    REQUIRE(cfg->logging.max_files == filled.logging.max_files);
+    REQUIRE(cfg->telemetry_enabled == filled.telemetry_enabled);
+    REQUIRE(cfg->metrics_bind == filled.metrics_bind);
+}
+
+/* nlohmann skips a key it is not told to read, which would turn a typo or a setting this build no longer has into
+   the default, in silence. Every object is checked against the keys its macro parses; the message names the key by
+   its dot path and never echoes the value, which may be a secret. */
+TEST_CASE("config: an unknown key is rejected by name, never ignored", "[core][config]") {
+    const std::string creds = R"("api_id": 1, "api_hash": "abcdef0123456789abcdef0123456789", "husband_user_id": 1)";
+    const std::string telegram = R"({"telegram": {)" + creds + "}}";
+    const std::vector<std::pair<std::string, std::string>> cases{
+        {R"({"llm": {"endpoint": "http://x"}})", "llm"}, /* a section an earlier build read */
+        {R"({"telegram": {"nmae": "x", )" + creds + "}}", "telegram.nmae"},
+        {R"({"telegram": {"contact_rate": {"burst": 1, "refill_per_sec": 1, "burts": 2}, )" + creds + "}}",
+         "telegram.contact_rate.burts"},
+        {R"({"logging": {"level": "INFO", "flie": "x"}, "telegram": {)" + creds + "}}", "logging.flie"},
+        {R"({"metrcs_bind": "127.0.0.1:9090", "telegram": {)" + creds + "}}", "metrcs_bind"},
+        /* A secret in an unknown key is named by the key, never by its value. */
+        {R"({"telegram": {"api_hash_secret_backup": "topsecret", )" + creds + "}}", "telegram.api_hash_secret_backup"},
+    };
+    for (const auto& [json, key] : cases) {
+        INFO(json);
+        auto cfg = parse_config(json);
+        REQUIRE_FALSE(cfg);
+        REQUIRE(cfg.error().code == ErrorCode::config_invalid);
+        REQUIRE(cfg.error().message == fmt::format("unknown key '{}'", key));
+        REQUIRE_FALSE(cfg.error().message.contains("topsecret"));
+    }
+    REQUIRE(parse_config(telegram)); /* the same document without the stray key is valid */
 }
 
 TEST_CASE("config: malformed JSON is config_parse_fail", "[core][config]") {
@@ -191,18 +275,6 @@ TEST_CASE("config: out-of-range values are rejected", "[core][config]") {
     cfg = valid_config();
     cfg.telegram.outbound_rate.refill_per_sec = 0;
     REQUIRE(validate_config(cfg) == "telegram.outbound_rate.refill_per_sec must be > 0");
-
-    cfg = valid_config();
-    cfg.llm.timeout_ms = 0;
-    REQUIRE(validate_config(cfg) == "llm.timeout_ms must be > 0");
-
-    cfg = valid_config();
-    cfg.tts.timeout_ms = 0;
-    REQUIRE(validate_config(cfg) == "tts.timeout_ms must be > 0");
-
-    cfg = valid_config();
-    cfg.image.timeout_ms = 0;
-    REQUIRE(validate_config(cfg) == "image.timeout_ms must be > 0");
 
     cfg = valid_config();
     cfg.telegram.auth_max_attempts = 0;
@@ -372,6 +444,8 @@ TEST_CASE("config: config.json.example is rejected by name without echoing the p
     auto cfg = parse_config(text);
     REQUIRE_FALSE(cfg);
     REQUIRE(cfg.error().code == ErrorCode::config_invalid);
+    /* The credential rule, not an unknown-key error: the key check runs first, so a key left in the example after
+       its field left the struct is reported here, by the test that reads the real file. */
     REQUIRE(cfg.error().message == "telegram.api_id must be > 0");
     REQUIRE_FALSE(cfg.error().message.contains("YOUR_API_HASH"));
 }

@@ -44,15 +44,17 @@ std::expected<aw::smlq_sfw::core::Config, aw::smlq_sfw::core::Error> load(std::v
 
 TEST_CASE("config_loader: --config flag beats SMLQ_CONFIG_PATH", "[app][config]") {
     CleanEnv env;
-    const auto flag_file = write_file(
-        "smlq_cfg_flag.json", std::string{R"({"llm": {"model": "from-flag"}, "telegram": {)"} + kCredentials + "}}");
-    const auto env_file = write_file(
-        "smlq_cfg_env.json", std::string{R"({"llm": {"model": "from-env"}, "telegram": {)"} + kCredentials + "}}");
+    const auto flag_file =
+        write_file("smlq_cfg_flag.json",
+                   std::string{R"({"logging": {"file": "from-flag.log"}, "telegram": {)"} + kCredentials + "}}");
+    const auto env_file =
+        write_file("smlq_cfg_env.json",
+                   std::string{R"({"logging": {"file": "from-env.log"}, "telegram": {)"} + kCredentials + "}}");
     smlq_test::set_env(kPathEnv, env_file);
 
-    REQUIRE(load({})->llm.model == "from-env");
-    REQUIRE(load({"--config", flag_file})->llm.model == "from-flag");
-    REQUIRE(load({"--config=" + flag_file})->llm.model == "from-flag");
+    REQUIRE(load({})->logging.file == "from-env.log");
+    REQUIRE(load({"--config", flag_file})->logging.file == "from-flag.log");
+    REQUIRE(load({"--config=" + flag_file})->logging.file == "from-flag.log");
 }
 
 TEST_CASE("config_loader: explicit missing path fails, missing default path fails closed", "[app][config]") {

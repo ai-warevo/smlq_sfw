@@ -9,8 +9,6 @@
         "api_id":0,
         "api_hash":"YOUR_API_HASH",
         "phone":"",
-        "name":"",
-        "enabled":true,
         "tdlib_db_path":"/var/lib/smlq/tdlib_db",
         "tdlib_db_key":"",
         "husband_user_id":0,
@@ -18,13 +16,10 @@
         "connect_timeout_sec":60,
         "connect_attempts":5,
         "receive_failure_limit":3,
-        "proxy":"tg://proxy?server=127.0.0.1&port=1042&secret=ddeadb33f0420690110",
-        "allowed_chats":[
-
-        ],
+        "proxy":"",
         "contact_rate":{
             "burst":3,
-            "refill_per_sec":0.3333
+            "refill_per_sec":0.3333333333333333
         },
         "husband_rate":{
             "burst":20,
@@ -32,30 +27,12 @@
         },
         "message_rate":{
             "burst":2,
-            "refill_per_sec":0.3333
+            "refill_per_sec":0.3333333333333333
         },
         "outbound_rate":{
             "burst":20,
-            "refill_per_sec":0.3333
+            "refill_per_sec":0.3333333333333333
         }
-    },
-    "llm":{
-        "endpoint":"http://llama-server:6969",
-        "timeout_ms":45000,
-        "model":"qwen3-vl-8b"
-    },
-    "tts":{
-        "endpoint":"http://tts:8080",
-        "timeout_ms":10000,
-        "voice":"default"
-    },
-    "image":{
-        "endpoint":"http://comfyui:8188",
-        "timeout_ms":60000
-    },
-    "storage":{
-        "path":"/var/lib/smlq/db/memory.sqlite3",
-        "enable_wal":true
     },
     "telemetry_enabled":true,
     "metrics_bind":"127.0.0.1:9090"

@@ -48,7 +48,7 @@ smlq_sfw/
 │   │   │   │   └── imemory_store.hpp # IMemoryStore interface (future SQLite/pgvector)
 │   │   │   ├── llm/
 │   │   │   │   └── illm_client.hpp   # ILlmClient, ITtsClient, IImageGen (future)
-│   │   │   ├── config.hpp            # Config, TelegramConfig (proxy share link -> ProxyConfig), OwnerConfig structs
+│   │   │   ├── config.hpp            # Config, TelegramConfig (proxy share link -> ProxyConfig), LoggingConfig; only what the phase reads
 │   │   │   ├── error.hpp             # ErrorCode enum, Error struct, std::expected
 │   │   │   └── types.hpp             # UserId, ChatId, MessageId, TraceId (strong types)
 │   │   └── tests/
@@ -288,28 +288,11 @@ The one remaining direct environment access in a domain is `platform::ensure_pri
 
 ## Configuration
 
-`config.toml`:
+All settings, secrets included, live in one JSON file. `app::load_config(argv)` finds it — `--config <path>`, else `SMLQ_CONFIG_PATH` (the one environment variable the process reads, through `platform::get_env`), else `./config.json` — and `core::load_config_file` reads it into `core::Config` ([lib/core/include/core/config.hpp](../lib/core/include/core/config.hpp)): `telegram` (credentials, session directory and key, login, connect budgets, proxy, the four token buckets), `logging`, `telemetry_enabled` and `metrics_bind`. That is the whole surface. A setting for a later feature (`llm`, `tts`, `image`, `storage`) is added by the change that implements it — with its validation, its line in the README table and its key in `config.json.example` — never ahead of it.
 
-```toml
-[telegram]
-api_id = 12345
-api_hash = "abc123..."
-phone = "+1234567890"
-db_path = "data/tdlib_db"
+`core::parse_config` uses nlohmann's `..._WITH_DEFAULT`, so the defaults are the struct initialisers, and does two more things before the graph is built. It rejects an unknown key by its dot path (`unknown key 'telegram.nmae'`, `config_invalid`) instead of letting nlohmann skip it into a silent default — which also covers a key an earlier build read, so a removed setting fails the start by name. And it runs `validate_config`, whose messages name the setting and never the value (credentials, `telegram.phone`, `telegram.proxy`, `telegram.tdlib_db_key`). `app::load_config` validates even the built-in defaults, so a missing `./config.json` fails closed on `telegram.api_id` instead of starting without credentials. A config error is reported on the console at `Critical` with exit code 1, before the file sink is trusted.
 
-[owner]
-user_ids = [123456789]
-
-[logging]
-level = "info"
-file = "smlq_sfw.log"
-
-[metrics]
-enabled = true
-bind = "127.0.0.1:9090"   # config.json keys: telemetry_enabled, metrics_bind
-```
-
-Parsed into `core::Config` struct, validated at startup.
+The defaults are pinned by tests, not by convention: `config_test.cpp` asserts every default against the literals the README documents, and asserts that `config.json.example` carries those defaults key for key (the three placeholders and `logging.file`, which the example moves to the state volume, aside). The README's table is the operator's reference; `config.json.example` is the template.
 
 ---
 

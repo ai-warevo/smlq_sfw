@@ -11,6 +11,7 @@
 #include <cmath>
 #include <fstream>
 #include <iterator>
+#include <span>
 #include <string>
 
 namespace aw::smlq_sfw::core {
@@ -19,17 +20,24 @@ namespace aw::smlq_sfw::core {
 /* A rate object must be complete: a lone key would silently take RateLimit{}'s default instead of the
    tier's default (e.g. contact_rate's 1/3), so the pair is all-or-nothing. */
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(RateLimit, burst, refill_per_sec)
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(TelegramConfig, name, enabled, api_id, api_hash, phone, tdlib_db_path,
-                                                husband_user_id, allowed_chats, auth_max_attempts, connect_timeout_sec,
-                                                connect_attempts, receive_failure_limit, proxy, tdlib_db_key,
-                                                contact_rate, husband_rate, message_rate, outbound_rate)
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(LLMConfig, endpoint, timeout_ms, model)
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(TTSConfig, endpoint, timeout_ms, voice)
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(ImageConfig, endpoint, timeout_ms)
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(StorageConfig, path, enable_wal)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(TelegramConfig, api_id, api_hash, phone, tdlib_db_path, husband_user_id,
+                                                auth_max_attempts, connect_timeout_sec, connect_attempts,
+                                                receive_failure_limit, proxy, tdlib_db_key, contact_rate, husband_rate,
+                                                message_rate, outbound_rate)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(LoggingConfig, level, file, max_size_mb, max_files)
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Config, telegram, llm, tts, image, storage, logging, telemetry_enabled,
-                                                metrics_bind)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Config, telegram, logging, telemetry_enabled, metrics_bind)
+
+/* The keys of each object, in the order of the macro directly above: parse_config() rejects any other key by name
+   instead of ignoring it. nlohmann's from_json skips what it is not told to read, so a typo or a setting this build
+   no longer has would otherwise take a default in silence. */
+constexpr auto kRateLimitKeys = std::to_array<std::string_view>({"burst", "refill_per_sec"});
+constexpr auto kTelegramKeys = std::to_array<std::string_view>(
+    {"api_id", "api_hash", "phone", "tdlib_db_path", "husband_user_id", "auth_max_attempts", "connect_timeout_sec",
+     "connect_attempts", "receive_failure_limit", "proxy", "tdlib_db_key", "contact_rate", "husband_rate",
+     "message_rate", "outbound_rate"});
+constexpr auto kLoggingKeys = std::to_array<std::string_view>({"level", "file", "max_size_mb", "max_files"});
+constexpr auto kRootKeys =
+    std::to_array<std::string_view>({"telegram", "logging", "telemetry_enabled", "metrics_bind"});
 
 namespace {
 
@@ -88,6 +96,39 @@ std::string query_arg(std::string_view query, std::string_view key) {
         }
     }
     return {};
+}
+
+/* The first key of `object` that is not in `keys`, as a dot path under `prefix`; empty when every key is known. The
+   value is never part of the message: an unknown key may carry a secret. A section that is absent or not an object
+   is left to the macros, which report its type. */
+std::string first_unknown_key(const nlohmann::json& object, std::string_view prefix,
+                              std::span<const std::string_view> keys) {
+    for (auto entry = object.begin(); entry != object.end(); ++entry) {
+        if (std::ranges::find(keys, entry.key()) == keys.end()) return fmt::format("{}{}", prefix, entry.key());
+    }
+    return {};
+}
+
+std::string first_unknown_key_in(const nlohmann::json& parent, const char* section, std::string_view prefix,
+                                 std::span<const std::string_view> keys) {
+    const auto entry = parent.find(section);
+    if (entry == parent.end() || !entry->is_object()) return {};
+    return first_unknown_key(*entry, prefix, keys);
+}
+
+/* Every object of the schema: the root, telegram, its four rate limits and logging. */
+std::string first_unknown_key(const nlohmann::json& root) {
+    auto unknown = first_unknown_key(root, "", kRootKeys);
+    if (unknown.empty()) unknown = first_unknown_key_in(root, "telegram", "telegram.", kTelegramKeys);
+    if (const auto telegram = root.find("telegram");
+        unknown.empty() && telegram != root.end() && telegram->is_object()) {
+        for (const char* rate : {"contact_rate", "husband_rate", "message_rate", "outbound_rate"}) {
+            unknown = first_unknown_key_in(*telegram, rate, fmt::format("telegram.{}.", rate), kRateLimitKeys);
+            if (!unknown.empty()) break;
+        }
+    }
+    if (unknown.empty()) unknown = first_unknown_key_in(root, "logging", "logging.", kLoggingKeys);
+    return unknown;
 }
 
 } // namespace
@@ -198,9 +239,6 @@ std::string validate_config(const Config& cfg) {
             return fmt::format("metrics_bind must be host:port with port 1-65535, got '{}'", cfg.metrics_bind);
         }
     }
-    if (cfg.llm.timeout_ms <= 0) return "llm.timeout_ms must be > 0";
-    if (cfg.tts.timeout_ms <= 0) return "tts.timeout_ms must be > 0";
-    if (cfg.image.timeout_ms <= 0) return "image.timeout_ms must be > 0";
     return {};
 }
 
@@ -212,6 +250,9 @@ std::expected<Config, Error> parse_config(std::string_view json_text) {
     }
     if (!doc.is_object()) {
         return std::unexpected(Error(ErrorCode::config_invalid, "config root must be a JSON object"));
+    }
+    if (auto unknown = first_unknown_key(doc); !unknown.empty()) {
+        return std::unexpected(Error(ErrorCode::config_invalid, fmt::format("unknown key '{}'", unknown)));
     }
 
     Config cfg;
