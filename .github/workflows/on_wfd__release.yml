@@ -110,16 +110,44 @@ jobs:
             type=raw,value=latest
             type=raw,value=${{ needs.resolve_version.outputs.version || needs.resolve_from_catalog.outputs.version }}
 
-      - name: Build and push
-        uses: docker/build-push-action@v5
+      - name: Build (loaded locally; pushed only after the smoke test below)
+        uses: docker/build-push-action@v6
         with:
           context: dist
           file: docker/Dockerfile.prod
-          push: true
+          load: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           provenance: false
           sbom: false
+
+      - name: Smoke test the image the way compose runs it
+        run: |
+          image=$(echo "${{ steps.meta.outputs.tags }}" | head -1)
+          data=smlq_smoke_data_$$
+          db=smlq_smoke_db_$$
+          trap 'docker volume rm -f "$data" "$db" >/dev/null' EXIT
+          docker volume create "$data" >/dev/null
+          docker volume create "$db" >/dev/null
+          # Fresh named volumes take the image's directories: the service user must own the state root and its db/
+          # subdirectory, or the session directory could never be created under them.
+          docker run --rm -v "$data":/var/lib/smlq -v "$db":/var/lib/smlq/db --entrypoint sh "$image" -c '
+              test "$(id -u)" = 10001 && mkdir /var/lib/smlq/tdlib_db && touch /var/lib/smlq/db/probe \
+                  && stat -c "%u:%a" /var/lib/smlq /var/lib/smlq/db' | grep -c '10001:700' | grep -qx 2
+          # compose.prod.yml shape: read-only rootfs and no config mounted. The logger must survive the unwritable
+          # working directory and the process must reach configuration validation: exit code 1 (README "Exit codes"),
+          # never the 3 of a start-up failure.
+          set +e
+          out=$(docker run --rm --read-only --tmpfs /tmp --tmpfs /var/run -v "$data":/var/lib/smlq -v "$db":/var/lib/smlq/db "$image" 2>&1)
+          code=$?
+          set -e
+          echo "$out"
+          test "$code" = 1
+          echo "$out" | grep -q 'config error'
+          ! echo "$out" | grep -q 'fatal error'
+
+      - name: Push
+        run: echo "${{ steps.meta.outputs.tags }}" | xargs -n1 docker push
 
   publish:
     needs: [resolve_version, resolve_from_catalog, build, sanitizers, docker]

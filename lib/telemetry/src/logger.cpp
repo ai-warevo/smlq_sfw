@@ -6,8 +6,6 @@
 #include <spdlog/sinks/stdout_color_sinks.h>
 #include <spdlog/spdlog.h>
 
-#include <vector>
-
 namespace aw::smlq_sfw::telemetry {
 
 namespace {
@@ -34,18 +32,22 @@ void Logger::Init(std::string_view appName) {
     platform::enable_utf8_console();
 
     auto consoleSink = std::make_shared<spdlog::sinks::stdout_color_sink_mt>();
-    auto fileSink = std::make_shared<spdlog::sinks::basic_file_sink_mt>("smlq_sfw.log", true);
-
     consoleSink->set_pattern("[%H:%M:%S.%e] [%^%l%$] [%s:%#] %v");
-    fileSink->set_pattern("[%Y-%m-%d %H:%M:%S.%e] [%l] [%s:%#] %v");
 
-    std::vector<spdlog::sink_ptr> sinks{consoleSink, fileSink};
-    auto logger = std::make_shared<spdlog::logger>(std::string(appName), sinks.begin(), sinks.end());
-
+    auto logger = std::make_shared<spdlog::logger>(std::string(appName), consoleSink);
     logger->set_level(spdlog::level::trace);
     logger->flush_on(spdlog::level::err);
-
     spdlog::set_default_logger(logger);
+
+    try {
+        auto fileSink = std::make_shared<spdlog::sinks::basic_file_sink_mt>("smlq_sfw.log", true);
+        fileSink->set_pattern("[%Y-%m-%d %H:%M:%S.%e] [%l] [%s:%#] %v");
+        logger->sinks().push_back(fileSink);
+    } catch (const spdlog::spdlog_ex& e) {
+        /* The file is a convenience, not a precondition: a read-only rootfs (compose.prod.yml) or an unwritable
+           working directory must leave a console-logged process, never a dead one. */
+        Warn("logger: no file sink ({}); logging to the console only", e.what());
+    }
 }
 
 void Logger::Shutdown() {

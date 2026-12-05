@@ -1,6 +1,9 @@
 #include "telemetry/logger.hpp"
 
 #include <catch2/catch_test_macros.hpp>
+#include <spdlog/spdlog.h>
+
+#include <filesystem>
 
 namespace aw::smlq_sfw::telemetry {
 
@@ -99,6 +102,27 @@ TEST_CASE("telemetry: logging after Shutdown is dropped, never a crash", "[telem
     Logger::Init("test");
     REQUIRE(Logger::ShouldLog(LogLevel::Critical));
     Logger::Shutdown();
+}
+
+/* A read-only rootfs (compose.prod.yml) or an unwritable working directory fails the file sink. Init must then
+   still install a console-only logger: the container's first failure used to be the log file, before any line
+   that could have explained it. The working directory is switched to a temp one where `smlq_sfw.log` is a
+   directory, which can never be opened for writing on any platform. */
+TEST_CASE("telemetry: an unopenable log file leaves a console-only logger instead of throwing", "[telemetry]") {
+    const auto back = std::filesystem::current_path();
+    const auto dir = std::filesystem::temp_directory_path() / "smlq_sfw_logger_test";
+    std::filesystem::remove_all(dir);
+    std::filesystem::create_directories(dir / "smlq_sfw.log");
+    std::filesystem::current_path(dir);
+
+    Logger::Init("test");
+    const auto sinks = spdlog::default_logger()->sinks().size();
+    REQUIRE(Logger::ShouldLog(LogLevel::Warn));
+    Logger::Shutdown();
+
+    std::filesystem::current_path(back);
+    std::filesystem::remove_all(dir);
+    REQUIRE(sinks == 1);
 }
 
 } // namespace aw::smlq_sfw::telemetry

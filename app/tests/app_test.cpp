@@ -167,13 +167,33 @@ TEST_CASE("app: unwritable tdlib dir fails start-up with a non-zero code and a C
     REQUIRE(log.contains("channel start failed"));
 }
 
-TEST_CASE("app: an exception escaping start-up is caught, logged and mapped to a non-zero code", "[app][run]") {
+/* The container's read-only rootfs (compose.prod.yml) makes smlq_sfw.log unopenable: the logger keeps its console
+   sink and start-up goes on far enough to report the real problem — here the config error with its own exit code. */
+TEST_CASE("app: an unopenable log file does not fail start-up", "[app][run]") {
     ScratchCwd cwd;
-    /* Logger::Init throws when the log file path is a directory. */
     fs::create_directory(cwd.dir / "smlq_sfw.log");
     std::ofstream(cwd.dir / "config.json") << "{}";
 
-    REQUIRE(run_app((cwd.dir / "config.json").string()) == 3);
+    REQUIRE(run_app((cwd.dir / "config.json").string()) == 1);
+}
+
+TEST_CASE("app: an exception escaping start-up is caught, logged and mapped to a non-zero code", "[app][run]") {
+    ScratchCwd cwd;
+    /* The factory stands in for any collaborator that throws while the graph is built. */
+    aw::smlq_sfw::core::Config config;
+    config.telemetry_enabled = false;
+    aw::smlq_sfw::telemetry::Logger::Init("exception-test");
+    const aw::smlq_sfw::app::ChannelFactory factory =
+        [](std::shared_ptr<aw::tobus::IEventBus>, const aw::smlq_sfw::core::TelegramConfig&,
+           std::shared_ptr<aw::smlq_sfw::core::ITelemetry>) -> std::unique_ptr<aw::smlq_sfw::core::channel::IChannel> {
+        throw std::runtime_error("factory exploded");
+    };
+    REQUIRE(aw::smlq_sfw::app::run_with_signals(config, factory) == 3);
+    aw::smlq_sfw::telemetry::Logger::Shutdown();
+
+    const auto log = slurp(cwd.dir / "smlq_sfw.log");
+    REQUIRE(log.contains("[critical]"));
+    REQUIRE(log.contains("factory exploded"));
 }
 
 TEST_CASE("app: a config error returns its own exit code", "[app][run]") {

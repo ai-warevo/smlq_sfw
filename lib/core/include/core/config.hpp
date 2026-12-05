@@ -44,7 +44,9 @@ struct TelegramConfig : ChannelConfig {
     int api_id = 0;
     std::string api_hash;
     std::string phone;
-    std::string tdlib_db_path = "data/tdlib_db";
+    /* The container path (same as config.json.example): a container that omits the key keeps its session on the
+       state volume instead of the image's read-only working directory. Local runs set their own. */
+    std::string tdlib_db_path = "/var/lib/smlq/tdlib_db";
     UserId husband_user_id = 0;
     std::vector<ChatId> allowed_chats;
     /* How many times a rejected login code or 2FA password may be entered before the channel fails. */

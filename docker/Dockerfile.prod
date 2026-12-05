@@ -10,8 +10,7 @@ RUN apt-get update && \
     apt-get install -y --no-install-recommends qrencode ca-certificates curl tzdata && \
     groupadd --gid 10001 smlq && \
     useradd --no-create-home --uid 10001 --gid 10001 smlq && \
-    mkdir -p /app/tdlib_db /app/userdata && \
-    chown -R smlq:smlq /app && \
+    install -d -o smlq -g smlq -m 0700 /var/lib/smlq /var/lib/smlq/db && \
     rm -rf /var/lib/apt/lists/*
 
 COPY --chmod=755 bin/smlq_sfw /usr/local/bin/smlq_sfw
@@ -24,8 +23,10 @@ WORKDIR /app
 
 USER smlq
 
-VOLUME /app/tdlib_db
-VOLUME /app/userdata
+# The one state root (session, database); compose mounts `data` on it and `db_data` on its db/ subdirectory. Both
+# must exist here owned by the service user: a fresh named volume takes the image's directory, and a path the image
+# lacks is mounted root-owned, so the service could never create its session directory under it.
+VOLUME /var/lib/smlq
 
 # Healthy only while the Telegram session is authorized AND the transport can reach Telegram: an authorized
 # session whose network is blocked serves /health fine and would otherwise read as healthy while no message can
