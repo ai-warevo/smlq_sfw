@@ -179,21 +179,23 @@ Labels are fixed enums; chat and user ids are never used. `/health` always answe
 
 ## Quick Start
 
+Every `make` command takes `PRESET=<preset>`. On Linux use `clang-22-libcxx-debug` (the toolchain CI lints) or `gcc-15-debug`; on Windows use `msvc-debug` (`msvc-release` for a release build; the Makefile's default is `msvc-debug`, so it may be omitted there). The presets are in `CMakePresets.json`; `make asan`, `make tsan` and `make coverage` are `gcc-15-*` and Linux only.
+
 ```bash
 cp config.json.example config.json
-make ext-deps PRESET=gcc-15-debug
-make deps PRESET=gcc-15-debug
-make build PRESET=gcc-15-debug
-make test PRESET=gcc-15-debug
-make smoke PRESET=gcc-15-debug
-make run PRESET=gcc-15-debug
+make ext-deps PRESET=<preset>
+make deps     PRESET=<preset>
+make build    PRESET=<preset>
+make test     PRESET=<preset>
+make smoke    PRESET=<preset>
+make run      PRESET=<preset>    # Linux: dist/<preset>/bin/smlq_sfw, Windows: dist\<preset>\bin\smlq_sfw.exe
 ```
 
 `make build`/`make test` do not re-package dependencies. `make deps` writes `build/<preset>/.deps.stamp` and re-runs automatically when `conan/conanfile.py`, `conan/conan.lock` or the preset's Conan profile change. Re-run `make deps` manually (after `make update-deps`, or by deleting the stamp) when `../tpl` or `../tobus` change, or after `make clean`.
 
 Configuration runs once per preset and is cached in `build/<preset>/.configure.stamp`; Ninja re-runs CMake by itself when a `CMakeLists.txt` changes. `make lint` builds its own tree, `build/clang-22-libcxx-lint`, where clang-tidy runs as part of each compile, so only the sources a change reaches are re-linted.
 
-For day-to-day work use `make quick DOMAIN=<domain> PRESET=clang-22-libcxx-debug` to build and run one domain's tests, and `make gate PRESET=clang-22-libcxx-debug` (format, build, all tests, lint) before every commit.
+For day-to-day work use `make quick DOMAIN=<domain> PRESET=<preset>` to build and run one domain's tests, and `make gate PRESET=<preset>` (format, build, all tests, lint) before every commit. Lint runs on the clang-22 toolchain only — CI lints on Linux and the Windows job builds and tests — so on Windows the gate passes with lint skipped (`SKIP: lint tools not found`) and the change is first linted by CI; run the gate on Linux before pushing.
 
 ## License
 

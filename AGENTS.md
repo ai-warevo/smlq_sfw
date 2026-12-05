@@ -39,32 +39,55 @@ Where new code goes: a contract another module implements → `core/`; a depende
 
 ## Commands
 
+Pass `PRESET=<preset>` explicitly on every command. The Makefile's default is `msvc-debug`, so only Windows may omit it; on Linux the default names a preset that does not exist there.
+
 ```sh
 make quick DOMAIN=brain PRESET=clang-22-libcxx-debug   # inner loop: build and run one domain's tests
 make gate  PRESET=clang-22-libcxx-debug                # commit gate: format, build, all tests, lint
 make format | build | test | lint                      # the gate's steps, one by one
+make run PRESET=<preset>                                 # deps → build → install to dist/<preset>/ → start that binary
 make smoke                                             # start the installed binary with --version (no credentials)
-make asan && make tsan                                 # sanitizer trees (gcc-15)
+make asan && make tsan                                 # sanitizer trees (gcc-15; Linux only)
 ```
+
+### Toolchains
+
+| Host | `PRESET` | Compiler | Build | Test | Lint |
+|---|---|---|---|---|---|
+| Linux | `clang-22-libcxx-debug` | clang 22, libc++ | ✓ | ✓ | ✓ (`make lint`, `clang-22-libcxx-lint`) |
+| Linux | `gcc-15-debug` | GCC 15 | ✓ | ✓ | — |
+| Linux | `gcc-15-asan` / `gcc-15-tsan` | GCC 15 + sanitizer | ✓ | ✓ | — |
+| Windows | `msvc-debug` / `msvc-release` | MSVC 19.5 (`cl`), VS 18 generator | ✓ | ✓ | — (see below) |
+
+Lint (`clang-format-22`, `clang-tidy-22`) runs on the Linux clang-22 toolchain only; CI's lint job is Linux-only and the Windows job runs build and test. On a host without those tools `make lint` prints `SKIP: lint tools not found` and `make gate` therefore passes with lint skipped — so a change made on Windows is linted for the first time in CI, and a lint failure there is a Windows-side gap, not a flaky check. Format the code (`make format`, if `clang-format-22` is installed) or run the gate on Linux before pushing.
+
+`make asan`, `make tsan` and `make coverage` are `gcc-15-*` presets and do not exist on Windows; the sanitizer step of the task loop is skipped there and is covered by CI's Linux jobs.
+
+### Platform rules that the toolchain enforces
+
+- **`std::is_standard_layout_v` is false on MSVC Debug for any struct holding a standard container**, `std::string` included: the Debug STL keeps iterator-debug bookkeeping in a base class. `offsetof` on such a type is ill-formed. `core::events::HasTraceFirst<T>` therefore checks the `trace_id` member everywhere but its position only for a standard-layout type — on MSVC Debug a misplaced `trace_id` compiles, and the clang/gcc gates catch it. Do not write `offsetof` on a message type outside that concept.
+- **`std::is_standard_layout_v` is true for the same types on MSVC Release** (the Debug-only iterator bookkeeping is the cause; the Release STL has no such base class — expected from the STL's design, not yet observed on a real `msvc-release` build). A check that passes in `msvc-release` therefore says nothing about `msvc-debug`; when a change is compiler-specific, build both.
+- **Tests must not carry `#ifndef _WIN32`.** A test that needs POSIX goes in a POSIX-only test source (`tests/posix_test.cpp`, added under `if(BUILD_TESTING AND NOT WIN32)`), so it is compiled on Linux and simply absent from the Windows build rather than skipped by a preprocessor branch.
+- **The other OS's `platform` halves are compiled by the Windows and Linux CI jobs**, not by the host: `make lint` syntax-checks the twin the host cannot build, and `app/tests/tdlib_leak_probe.cpp` guards the TDLib include boundary on both. A Windows half that has never run on real Windows is a fail-closed stub with a `ponytail:` note.
 
 ## Task loop
 
 Backlog tasks are `todo/NNN-*.md`. One task = one commit; never batch tasks and never commit half a task.
 
 1. Start from a clean tree (`git status --short` prints nothing). The task's Acceptance Criteria are the definition of done.
-2. Iterate with `make quick DOMAIN=<domain> PRESET=clang-22-libcxx-debug`; add `CTEST_ARGS='-R "<regex>"'` for one case.
-3. Before committing, run `make gate PRESET=clang-22-libcxx-debug`. The gate always covers the whole repository: Ninja rebuilds, relinks and re-lints exactly what the diff reaches. Never narrow it by hand, never replace it with `make quick`, never skip it for a docs-only change (an unchanged tree passes in about 20 s).
+2. Iterate with `make quick DOMAIN=<domain> PRESET=<preset>` (`clang-22-libcxx-debug` on Linux, `msvc-debug` on Windows); add `CTEST_ARGS='-R "<regex>"'` for one case.
+3. Before committing, run `make gate PRESET=<preset>`. The gate always covers the whole repository: Ninja rebuilds, relinks and re-lints exactly what the diff reaches. Never narrow it by hand, never replace it with `make quick`, never skip it for a docs-only change (an unchanged tree passes in about 20 s). On Windows the gate cannot lint (see § Toolchains): run `make gate PRESET=clang-22-libcxx-debug` on Linux before pushing, so the change is linted before CI does it.
 4. Run the extra checks the diff calls for, in addition to the gate:
 
    | The diff… | Also run |
    |---|---|
-   | touches threads, mutexes, coroutines, shutdown or lifetime order, or the task names a sanitizer | `make asan && make tsan` |
-   | touches `CMakeLists.txt`, `cmake/`, `CMakePresets.json`, `conan/`, `Makefile` or compiler-specific code | `make test PRESET=gcc-15-debug` |
-   | the task names coverage | `make coverage` |
+   | touches threads, mutexes, coroutines, shutdown or lifetime order, or the task names a sanitizer | `make asan && make tsan` (Linux only) |
+   | touches `CMakeLists.txt`, `cmake/`, `CMakePresets.json`, `conan/`, `Makefile` or compiler-specific code | `make test PRESET=gcc-15-debug`, and on Windows `make test PRESET=msvc-debug` on the other OS too |
+   | the task names coverage | `make coverage` (Linux only) |
 
 5. Fix a failure at its cause. Do not silence it (new `NOLINT`, relaxed `.clang-tidy`, deleted or loosened test, raised timeout) unless the task itself asks for that. If a criterion cannot be met, stop and report.
 6. Commit once: the change, its tests, the doc updates and the deletion of the task file, with a Conventional Commit message.
-7. Before any push: `make test PRESET=gcc-15-debug && make asan && make tsan`.
+7. Before any push: `make test PRESET=gcc-15-debug && make asan && make tsan` on Linux, and `make test` on Windows when the diff touches compiler-specific code or the build.
 
 `make tsan` failing with `failed to set personality` or `unable to disable ASLR` means the container blocks TSan: stop and report, it is not a pass.
 
@@ -230,6 +253,6 @@ Available to any domain: `ctre::ctre` (compile-time regex, `#include <ctre.hpp>`
 
 ## Testing
 
-- **Always test locally** before claiming it works: `make gate PRESET=clang-22-libcxx-debug` must end with `GATE PASSED`. CI is a gate, not a debugger.
+- **Always test locally** before claiming it works: `make gate PRESET=<preset>` must end with `GATE PASSED` on the host's toolchain (`clang-22-libcxx-debug` on Linux, `msvc-debug` on Windows). CI is a gate, not a debugger.
 - **No test hooks in production classes:** `TgChannel` is file-local and has no test interface. Tests build it with `make_channel` ([src/tg_channel_factory.hpp](lib/domains/channel_tg/src/tg_channel_factory.hpp)), where every environment dependency (QR renderer, console input, TDLib client, steady and wall clock, trace-id source) is a constructor injection, and drive the real `start()`, receive loop and `stop()` through `testing::FakeTdClient` in `tests/testing.hpp`: queue an update, then `FakeTdClient::wait_idle()` and `bus->drain()` before asserting on sent requests, bus events or the recording telemetry. Test support lives under a domain's `tests/`, never under `include/`. Never add a setter, flag or second interface to a production class to make a test easier — add an injection or assert through a surface that already exists.
 - **Keep this file up-to-date:** When introducing new rules, patterns, or libraries, update AGENTS.md in the same commit.
