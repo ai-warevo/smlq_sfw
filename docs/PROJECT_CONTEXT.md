@@ -62,15 +62,15 @@ The event suffixes remain semantic: `Event` is a fact, `Request` expects a respo
 
 These decisions replace the former open-question list. Limits are defaults for MVP and are configuration values only where stated.
 
-1. **Authentication** — use TDLib's authorization state machine. On `authorizationStateWaitPhoneNumber`, first call `requestQrCodeAuthentication`; fall back to `setAuthenticationPhoneNumber`, `checkAuthenticationCode`, and `checkAuthenticationPassword` for phone/SMS/2FA. Persist TDLib state under `data/tdlib_db`. The reference's `TdClient::send_query(object_ptr<Function>)`, `set_update_handler`, and `ClientManager::receive(10)` are the integration pattern, while the production adapter owns input and secrets. **Implemented (2026-12):** the choice is `config.json`, not a runtime fallback. An empty `telegram.phone` (the default) answers `WaitPhoneNumber` with `requestQrCodeAuthentication`; a set one sends `setAuthenticationPhoneNumber`, and `WaitCode → WaitPassword → Ready` run through the injected input provider, covered by one test. A number Telegram rejects is terminal with the setting named; a malformed one is rejected at load by name, never by value.
+1. **Authentication** — use TDLib's authorization state machine. On `authorizationStateWaitPhoneNumber`, first call `requestQrCodeAuthentication`; fall back to `setAuthenticationPhoneNumber`, `checkAuthenticationCode`, and `checkAuthenticationPassword` for phone/SMS/2FA. Persist TDLib state under `data/tdlib_db`. The integration pattern is TDLib's own — `ClientManager::send(function)` with a client id and a blocking `receive(timeout)` on one thread — while the production adapter owns input and secrets behind the `ITdClient` seam. **Implemented (2026-12):** the choice is `config.json`, not a runtime fallback. An empty `telegram.phone` (the default) answers `WaitPhoneNumber` with `requestQrCodeAuthentication`; a set one sends `setAuthenticationPhoneNumber`, and `WaitCode → WaitPassword → Ready` run through the injected input provider, covered by one test. A number Telegram rejects is terminal with the setting named; a malformed one is rejected at load by name, never by value.
 2. **Chat scope** — Alpha 1 accepts direct private chats only (`chatTypePrivate`), and only messages from the configured owner allowlist: the husband, plus the Telegram contacts, which are kept current through `updateUser` (`is_contact`) and rebuilt on every re-authorisation, so a removed contact loses access without a restart. Groups and channels remain disabled until RC 2; this prevents accidental broadcasts during the userbot bootstrap.
 3. **Rate limiting** — use a per-chat token bucket of 1 message per 3 seconds with burst 2, plus a process-wide outgoing ceiling of 20 messages per minute. TDLib flood-wait errors pause the affected bucket for the returned wait duration and are never retried in a tight loop.
 4. **Message filters** — drop updates without `updateNewMessage`/`message`, outgoing messages (`message::is_outgoing_`), non-text content until its phase, service messages, chats outside the owner/private allowlist, and messages older than the startup watermark. Media is extracted only when the phase explicitly enables it. **Outgoing text** (override, 2026-12): the channel owns Telegram's 4096-character limit for every publisher — a longer text is sent as consecutive messages cut on a character boundary, the first carrying the reply; a command with empty text or with attachments is rejected whole with `channel_send_fail`, never sent in part. The echo of a message at the limit is therefore delivered in two messages, and an LLM reply (decision 25, capped at 4096) never needs splitting. **Refusals** (override, 2026-12): a command on the bus has no return value, so every outbound refusal is one log line with `trace_id`, `chat_id` and a stable `core::ErrorCode` — `channel_auth_fail` for a channel not yet authorised, `channel_send_fail` for a command rejected as unsendable or issued before the client exists, `channel_rate_limit` for a limiter drop — and a function that can fail returns `std::expected<T, core::Error>` with the same `trace_id`; the mechanism is in [ARCHITECTURE § Event Flow](ARCHITECTURE.md#event-flow-alpha-1).
 5. **Loop detection** — the Channel records the account's own user id from `getMe`; it drops `is_outgoing_` and sender-self messages, and remembers the last 128 `(chat_id, message_id)` pairs it published for 10 minutes (oldest evicted first, on the injected steady clock), dropping a duplicate before it is published. **The channel cache is the only idempotency guard (override, 2026-12):** every path TDLib can deliver an update through ends in that one filter ahead of the publish, and the bus hands each `MessageReceivedEvent` to Brain once, so a second cache in Brain would guard an input it does not have.
-6. **Startup backlog** — establish a UTC startup watermark before subscribing to business handlers. Existing updates are acknowledged and stored only when historical ingestion is enabled; Alpha 1 never replies to them. `getChats(nullptr, 5)` is a diagnostic call from the reference, not a backlog-processing mechanism.
+6. **Startup backlog** — establish a UTC startup watermark before subscribing to business handlers. Existing updates are acknowledged and stored only when historical ingestion is enabled; Alpha 1 never replies to them. The channel stamps `startup_time_` in `start()` and drops any update dated before it; it issues no `getChats` at all, which is a diagnostic call, not a backlog-processing mechanism.
 7. **Container transport** — use `aw::tobus::InProcessBus` for every MVP phase. Its `publish` is fire-and-forget, handlers receive `Task<void>` and run on the `aw::tpl` pool, and `drain()` is the shutdown/test quiescence point. Do not enable network transports before measured need. **Kinds of interaction (override, 2026-12):** the bus carries exactly two kinds — an *event* (a fact; `…Event`, any number of consumers, the publisher does not wait) and a *command* (an order; `…Command`, exactly one executor). A *query* — anything whose caller needs the answer — is a coroutine method on a `core` interface that the owning domain implements (`Task<std::expected<Response, Error>>`, cancellation token, `trace_id` in the request), never a `…Request`/`…Response` pair on the bus: a one-way bus would need a correlation map and a promise per call to answer, which is an RPC mechanism built where `co_await` already gives one. The `…Request`/`…Response` structs earlier drafts of this document and the phase docs listed as events (`GenerateReplyRequest/Response`, `SearchMemoryRequest/Response`, `GenerateImageRequest/Response`, `SynthesizeSpeechRequest/Response`) are method parameters, not bus messages. `ExternalServiceErrorEvent` stays an event: "the TTS was down at 12:03" is a fact worth metrics and a log without a caller waiting on it.
 8. **Scaling trigger** — keep one process until either sustained CPU/memory isolation or deployment availability requires a split: 70% CPU or 80% memory for 15 minutes, or one bounded context needs an independent restart/deployment. The event types and interfaces stay unchanged; select a compiled `aw::tobus` transport through `EventBusConfig`/`EventBusFactory` only after an ADR.
-9. **CMake style** — keep the existing root CMake project and its `add_subdirectory(lib/<domain>)` / `add_subdirectory(app)` structure. Use `aw_smlq_sfw__add_domain` for domain static libraries and their Catch2 tests. Add `tpl`/`tobus` as sibling subdirectories when available, with pinned FetchContent/Conan fallback for clean CI. The actual targets are `smlq_sfw`, `smlq_sfw_app`, and `smlq_sfw::<domain>`.
+9. **CMake style** — keep the root CMake project and its `add_subdirectory(lib/...)` / `add_subdirectory(app)` structure. Use `aw_smlq_sfw__add_domain` for module static libraries and their Catch2 tests. Every dependency, `tpl` and `tobus` included, is a Conan requirement that `make deps` turns into an imported target (`aw::aw_tpl`, `aw::aw_tobus`, `Td::TdStatic`, …) — never `add_subdirectory` or FetchContent — so the siblings' headers are system headers and a consumer never rebuilds them. The actual targets are `smlq_sfw`, `smlq_sfw_app`, and `smlq_sfw::<module>`.
 10. **Testing** — reuse the existing root CMake/Conan Catch2 v3 setup and `Catch2::Catch2WithMain` targets. Unit-test filters, event traits, prompt/schema validation, storage queries, and rate limits; integration-test a fake TDLib update stream and fake HTTP services. A real TDLib/ComfyUI/LLM smoke test is a separately labelled, secret-bearing job.
 11. **CI/CD** — use the existing shared GitHub Actions PR workflows with the repository's current `make lint`, `make build`, `make test`, and coverage commands. Keep Clang 22/libc++, Clang 22/libstdc++, GCC 15, and MSVC presets; add no Clang 18 job. Deployment remains manual after review, with no automatic Telegram session migration.
 12. **Repository structure** — choose between the two options below during review. Until then, contracts are path-independent and no implementation path is normative.
@@ -102,90 +102,81 @@ These decisions replace the former open-question list. Limits are defaults for M
 
 ### Event types
 
-All event structures are C++23 value types. They contain only standard-library data and are therefore usable by `InProcessBus`; network transports add `aw::tobus::EventTraits` with a stable name and JSON codec. `trace_id` is exactly 16 lowercase hexadecimal characters.
+All event structures are C++23 value types under `aw::smlq_sfw::core::channel` ([lib/core/include/core/events/](../lib/core/include/core/events/)). They contain only standard-library data and are therefore usable by `InProcessBus`; network transports add `aw::tobus::EventTraits` with a stable name and JSON codec. Every one starts with `trace_id`, checked by `static_assert(events::HasTraceFirst<T>)`. The snippets below mirror the headers; a later phase that changes one changes the header and this block together.
 
 ```cpp
-#include <chrono>
-#include <cstdint>
-#include <optional>
-#include <string>
-#include <vector>
+#include "core/channel/message.hpp"
+#include "core/events/envelope.hpp"
 
-using TraceId = std::string; // exactly 16 lowercase hexadecimal characters
-using ChatId = std::int64_t;
+namespace aw::smlq_sfw::core {
+
+using UserId    = std::int64_t;
+using ChatId    = std::int64_t;
 using MessageId = std::int64_t;
+using TraceId   = std::string;         // exactly 16 lowercase hexadecimal characters
 using Timestamp = std::chrono::sys_time<std::chrono::milliseconds>;
 
-struct MessageReceivedEvent {
-    std::string trace_id;                 // validated 16-char hex
-    ChatId chat_id;
-    MessageId message_id;
-    std::int64_t sender_user_id;
+/* A message that passed the channel's filter: private, not self-sent, text-only, from a user sender. The struct
+   carries no flag or list for what never varies — a phase that lifts one of those rules adds the field with its
+   producer. received_at is the message's own TDLib date (UTC), the ordering and retention key. */
+struct IncomingMessage {
+    ChatId chat_id{};
+    MessageId message_id{};
+    UserId sender_user_id{};
     Timestamp received_at;
     std::string text;
-    std::string media_kind;              // "none", "voice", or "photo"
-    bool is_private_chat;
 };
 
-struct SendMessageCommand {
-    std::string trace_id;
-    ChatId chat_id;
+struct OutgoingMessage {
+    ChatId chat_id{};
     std::string text;
     std::optional<MessageId> reply_to_message_id;
+    std::vector<Attachment> attachments;   /* MediaKind + path/URL; the channel rejects a command carrying any */
 };
 
-/* The LLM call is a query, not a bus message (decision 7): ILLMClient::generate(GenerateRequest, CancellationToken)
-   -> Task<std::expected<GenerateResponse, Error>>, declared in core/llm/illm_client.hpp. Its request and response
-   structs are the method's parameters and never appear on the bus. */
+} // namespace aw::smlq_sfw::core
 
-struct ProactiveIntentEvent {
-    std::string trace_id;
-    ChatId chat_id;
-    std::string reason;
-    Timestamp due_at;
-};
+namespace aw::smlq_sfw::core::channel {
+
+/* Events — facts a channel publishes; any number of consumers. */
+struct MessageReceivedEvent { TraceId trace_id; IncomingMessage message; };
+struct ChannelErrorEvent   { TraceId trace_id; ErrorCode code; std::string message; };  // terminal, once per channel
+struct ChannelStoppedEvent { TraceId trace_id; };                                       // orderly: publishes and accepts nothing more
+
+/* Commands — orders Brain publishes for the channel to execute; exactly one subscriber each. */
+struct SendMessageCommand { TraceId trace_id; OutgoingMessage message; };
+struct SendTypingCommand  { TraceId trace_id; ChatId chat_id{}; };
+
+} // namespace aw::smlq_sfw::core::channel
 ```
 
-A handler has the real `tobus` signature `aw::tobus::EventHandler<T>`, which is `std::function<aw::tpl::threading::tasks::Task<void>(const T&)>`. Publishing uses `IEventBus::publish(event)`, subscribing uses `bus.subscribe<T>(handler)` and retains the move-only RAII `Subscription`. `InProcessBus` delivers asynchronously, gives no ordering guarantee, and reports handler failures through `EventBusConfig::on_error`; callers use `co_await bus.drain()` for quiescence.
+`ProactiveIntentEvent` (Beta 2, `reason` + `due_at`) does not exist yet; it is added to `events/channel.hpp` by the phase that publishes it, with the same `trace_id`-first shape.
 
 ### Interfaces
 
 ```cpp
+/* Lifecycle only. Traffic crosses the boundary on the event bus: a channel publishes MessageReceivedEvent and
+   ChannelErrorEvent and subscribes to SendMessageCommand / SendTypingCommand, so every outbound message is visible
+   on the bus exactly once. The shutdown order is the composition root's: stop_accepting() → (root stops every
+   consumer and drains the bus) → stop(). */
 class IChannel {
 public:
     virtual ~IChannel() = default;
     virtual aw::tpl::threading::tasks::Task<void> start() = 0;
     virtual aw::tpl::threading::tasks::Task<void> stop() = 0;
-    virtual aw::tpl::threading::tasks::Task<void> send_text(
-        ChatId, std::string_view text, std::optional<MessageId> reply_to,
-        std::string_view trace_id) = 0;
-    virtual aw::tpl::threading::tasks::Task<void> send_typing(
-        ChatId, std::string_view trace_id) = 0;
-};
-
-struct ExternalRequest {
-    std::string trace_id;
-    std::string operation;
-    nlohmann::json payload;
-};
-struct ExternalResponse {
-    long http_status = 0;
-    nlohmann::json payload;
-};
-
-class IExternalService {
-public:
-    virtual ~IExternalService() = default;
-    virtual aw::tpl::threading::tasks::Task<ExternalResponse> request(
-        ExternalRequest, aw::tpl::threading::CancellationToken) = 0;
+    virtual void stop_accepting() = 0;
 };
 ```
+
+A handler has the real `tobus` signature `aw::tobus::EventHandler<T>`, which is `std::function<aw::tpl::threading::tasks::Task<void>(const T&)>`. Publishing uses `IEventBus::publish(event)`, subscribing uses `bus.subscribe<T>(handler)` and retains the move-only RAII `Subscription`. `InProcessBus` delivers asynchronously, gives no ordering guarantee, and reports handler failures through `EventBusConfig::on_error`; callers use `co_await bus.drain()` for quiescence. In Brain a feature never subscribes by hand: it is a `Handler<T>` added to the `Orchestrator`, which owns the subscription and the ordered `stop()`.
+
+**Target design (RC 1, not yet in `core/`).** External HTTP calls (llama.cpp, ComfyUI, TTS, web) are queries on injected interfaces, never `…Request`/`…Response` pairs on the bus (decision 7). The LLM one is declared: `core::llm::ILLMClient::generate(GenerateRequest) -> Task<GenerateResponse>` ([core/llm/illm_client.hpp](../lib/core/include/core/llm/illm_client.hpp), a TODO until Alpha 2). There is no generic `IExternalService` with a JSON payload: each service gets its own typed interface, as `ILLMClient`, `ITTSClient` and `IImageClient` already are.
 
 The cancellation types live in `aw::tpl::threading`: `CancellationToken` observes cancellation and `CancellationTokenSource` owns `cancel()`/`cancel_after()`; both are real public types in `aw/tpl/threading/cancellation_token*.hpp`. Channel implementations wrap TDLib `td_api::Function` calls and never expose `td::ClientManager` to Brain.
 
 ### TDLib boundary
 
-The production adapter follows the reference's valid calls: `setTdlibParameters`, `requestQrCodeAuthentication`, `setAuthenticationPhoneNumber`, `checkAuthenticationCode`, `checkAuthenticationPassword`, `getMe`, `getChats`, `sendChatAction` with `chatActionTyping`, and `sendMessage`. TDLib updates are dispatched by `td::move_tl_object_as<td_api::...>` before publication. The reference is deliberately not copied as a production architecture: its raw callback wiring is replaced by typed bus events.
+The production adapter follows the valid calls as TDLib documents them: `setTdlibParameters`, `requestQrCodeAuthentication`, `setAuthenticationPhoneNumber`, `checkAuthenticationCode`, `checkAuthenticationPassword`, `getMe`, `sendChatAction` with `chatActionTyping`, and `sendMessage`. TDLib updates are dispatched by `td::move_tl_object_as<td_api::...>` before publication. The pinned TDLib source (`conan/recipes/tdlib`, built as `Td::TdStatic`) is read for its API and its `td_api` schema; its example clients are deliberately not copied as a production architecture: raw callback wiring is replaced by typed bus events, and only `channel_tg/src/td_client.cpp` includes `td/telegram/Client.h`.
 
 For later Telegram management, use the pinned TDLib release's generated function names and verify them at build time; the reviewed operations are contact import/delete, block-list updates, new basic/supergroup creation, member status updates, pin/delete/edit/forward, upload/download, profile photo/settings, public-chat search, and chat-message search. Each call is isolated behind a Channel management command and remains subject to TDLib flood-wait handling.
 
@@ -277,31 +268,30 @@ The default 8,192-token context is allocated as follows: system/personality 1,20
 
 ## Repo Structure (accepted baseline)
 
-The repository keeps the structure produced by the existing bootstrap. It is the accepted layout for the MVP; no migration to a generated `include/smlq/...` + `src/...` layout is planned.
+The repository keeps the `app/` + `lib/<layer>/<module>/` layout. The per-file map is [ARCHITECTURE § Directory Structure](ARCHITECTURE.md#directory-structure); this is the shape:
 
 ```text
 smlq_sfw/
-├── CMakeLists.txt                 # root project, C++23, dependencies, subdirectories
-├── CMakePresets.json              # dev/release/compiler presets
-├── Makefile                       # build, test, lint, format helpers
+├── CMakeLists.txt                 # root project, C++23, dependencies, subdirectories, the domain-graph check
+├── CMakePresets.json              # clang-22-libcxx-debug, gcc-15-*, msvc-debug/release
+├── Makefile                       # the public targets (quick, gate, test, lint, lock, coverage, smoke, …)
+├── scripts/                       # Python 3 standard-library helpers behind the Makefile's multi-step targets
 ├── cmake/
 │   └── aw_smlq_sfw__add_domain.cmake
 ├── app/
 │   ├── CMakeLists.txt             # smlq_sfw_app, executable, app tests
-│   ├── app.hpp                    # application-facing header
-│   ├── app.cpp                    # application library implementation
-│   ├── main.cpp                   # executable entry point
-│   └── tests/app_test.cpp
+│   ├── main.cpp                   # the whole executable: return app::run(argc, argv)
+│   ├── include/app/               # app.hpp, runtime.hpp, cli.hpp, config_loader.hpp
+│   ├── src/                       # app.cpp, runtime.cpp (composition root), cli.cpp, config_loader.cpp
+│   └── tests/
 ├── lib/
-│   └── domain1/                   # current template domain; first real domain replaces/renames it
-│       ├── CMakeLists.txt
-│       ├── include/domain1/domain1.hpp
-│       ├── src/domain1.cpp
-│       └── tests/domain1_test.cpp
-├── conan/                         # dependency manifest, lock, and compiler profiles
+│   ├── core/                      # contracts: events, channel, llm, storage, telemetry, config, error, types
+│   ├── shared/                    # platform (OS trios), qr (QR Code encoder) — link nothing smlq_sfw::
+│   ├── infra/                     # telemetry, net, storage, llm — implementations behind a core interface
+│   └── domains/                   # channel_tg, brain — event-bus participants, never linked to each other
+├── conan/                         # conanfile.py, conan.lock, profiles/, recipes/tdlib
 ├── docker/                        # CI and production image definitions
-├── docs/                          # architecture and MVP phase design
-├── reference/                     # TDLib reference only; not a production target
+├── docs/                          # architecture and MVP phase docs
 ├── data/                          # runtime TDLib/session, models, user media (ignored)
 └── db_data/                       # runtime SQLite data (ignored)
 ```
@@ -309,16 +299,15 @@ smlq_sfw/
 ### Structure rules
 
 - `app/` owns composition, process lifecycle, signal handling, and the executable. It may link domain libraries but domain code must not depend on `app/`.
-- `lib/<domain>/` is the unit of business code and its tests. Each domain is registered through `cmake/aw_smlq_sfw__add_domain.cmake`, which creates a static target and namespaced alias such as `smlq_sfw::domain1`.
-- `lib/<domain>/include/<domain>/` contains the public boundary for that domain. Private implementation details stay under `src/` and are not included from `app/` or another domain.
+- `lib/<layer>/<module>/` is the unit of business code and its tests. Each module is registered through `cmake/aw_smlq_sfw__add_domain.cmake`, which creates a static target and a namespaced alias such as `smlq_sfw::brain`; `DEPS` are public links, `PRIVATE_DEPS` private ones. The folder is the layer and the layer is the dependency rule.
+- `lib/<module>/include/<module>/` contains the public boundary for that module. Private implementation details stay under `src/` and are not included from `app/` or another domain.
 - `cmake/` contains only reusable project build helpers; feature logic does not go there.
 - `conan/` is the source of truth for third-party dependency versions and compiler profiles. CMake target wiring remains in the root and module `CMakeLists.txt` files.
 - `docker/` contains image definitions and CI runtime support. Runtime state is mounted from `data/` and `db_data/`, never committed.
-- `reference/` documents TDLib integration patterns and is excluded from the production build.
 
 Feature ownership maps onto the layout: a channel such as Telegram or a future Discord is a `lib/domains/` module, orchestration and prompt logic is `lib/domains/brain`, SQLite/search is `lib/infra/storage`, the LLM/ComfyUI/TTS/web adapters are `lib/infra/llm` and `lib/infra/net`, and events, configuration and observability are the contracts in `lib/core/` plus `lib/infra/telemetry`. The folder is the layer and the layer is the dependency rule ([ARCHITECTURE § Domain Boundaries](ARCHITECTURE.md#domain-boundaries)); these are additions under `lib/`, not a replacement of `app/` and `lib/`.
 
-The current root target is `smlq_sfw`; the application library is `smlq_sfw_app`; domain aliases use the `smlq_sfw::<domain>` namespace. New documentation and implementation plans must use these actual target names and preserve this `app/` + `lib/<domain>/` layout.
+The current root target is `smlq_sfw`; the application library is `smlq_sfw_app`; domain aliases use the `smlq_sfw::<module>` namespace. New documentation and implementation plans must use these actual target names and preserve this `app/` + `lib/<layer>/<module>/` layout.
 
 ## Tech Stack and existing tooling
 

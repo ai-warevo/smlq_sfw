@@ -18,7 +18,7 @@ The bot connects to Telegram, authenticates, and replies with the same text it r
 - Wrap TDLib `td::ClientManager` behind a Channel-owned `TdClient` boundary.
 - Use the authorization state machine: `setTdlibParameters`, `requestQrCodeAuthentication`, `setAuthenticationPhoneNumber`, `checkAuthenticationCode`, `checkAuthenticationPassword`, and `authorizationStateReady`.
 - Persist the session in `data/tdlib_db`; load API id/hash and phone settings from environment configuration.
-- Run the reference's `receive(10)` loop, but dispatch accepted updates to the Event Bus instead of raw callbacks.
+- Run a `receive(timeout)` loop on one dedicated thread, but dispatch accepted updates to the Event Bus instead of raw callbacks.
 - Filter `updateNewMessage` to owner-allowed private chats, remove outgoing/service/old messages, and extract text plus a media kind for later phases.
 - Send echo text with `sendMessage` and presence with `sendChatAction` using `chatActionTyping`.
 
@@ -57,22 +57,22 @@ The bot connects to Telegram, authenticates, and replies with the same text it r
 
 ## Technical Decisions
 
-1. QR is the first interactive path, followed by phone code and 2FA when TDLib reports those states. The reference's `AuthManager` demonstrates the valid calls; production input is supplied by a controlled configuration/console adapter.
+1. QR is the first interactive path, followed by phone code and 2FA when TDLib reports those states. The valid calls are the ones TDLib's authorization state machine documents; production input is supplied by a controlled configuration/console adapter.
 2. `chatTypePrivate`, owner allowlist, non-outgoing text, and a startup watermark are the initial filter contract. Voice/photo payloads are classified but not answered until RC 1.
 3. Self-loop protection uses both TDLib `message::is_outgoing_`/own user id and a 128-entry `(chat_id, message_id)` cache with a 10-minute TTL.
 4. A per-chat token bucket allows 1 outgoing message every 3 seconds with burst 2; TDLib flood-wait durations pause the bucket.
 5. `InProcessBus` delivers asynchronously without ordering guarantees. Tests use `drain()` as the quiescence point and configure `EventBusConfig::on_error` to record handler failures.
 6. `aw::tpl::threading::tasks::Task<void>` and `async_sleep` implement presence delays; no thread sleeps in the TDLib receive loop.
 
-## Target Modules & Interfaces
+## Modules & Interfaces (as delivered)
 
-- **Channel**: `IChannel`; Telegram implementation with `TdClient`, `AuthManager`, update filter, and `DataCache`-style user/chat cache.
-- **Events**: `MessageReceivedEvent`, `SendMessageCommand`, `ChannelErrorEvent`.
+- **Channel**: `core::channel::IChannel` — lifecycle only. The Telegram implementation is `channel_tg::TgChannel` (file-local, built through `make_channel`) behind the `ITdClient` seam; auth states, the update filter and the `(chat_id, message_id)` dedupe cache live in it, with every environment dependency injected.
+- **Events**: `MessageReceivedEvent`, `SendMessageCommand`, `SendTypingCommand`, `ChannelErrorEvent`, `ChannelStoppedEvent` — the real structs in [PROJECT_CONTEXT § Core contracts](PROJECT_CONTEXT.md#core-contracts).
 - **Bus**: `std::shared_ptr<aw::tobus::IEventBus>`, `aw::tobus::InProcessBus`, retained `aw::tobus::Subscription` values.
-- **Brain**: `IEchoHandler` returning `aw::tpl::threading::tasks::Task<void>`.
-- **Observability**: `ILogger`, `IErrorReporter`, `IMetrics`, `IHealth`.
+- **Brain**: `brain::EchoHandler`, a `Handler<MessageReceivedEvent>` added to the `Orchestrator` by `create_orchestrator`; no `IEchoHandler` interface — the runner is the seam.
+- **Observability**: one `core::ITelemetry` (the planned `ILogger` / `IErrorReporter` / `IMetrics` / `IHealth` collapsed into it), implemented by `telemetry::Telemetry`; log lines go through `telemetry/logger.hpp`.
 - **Tables**: none beyond the TDLib session directory; application memory starts in Beta 1.
-- **Tests**: filter/backlog/loop guards, auth-state mapping, trace propagation, echo command, and bus drain.
+- **Tests**: `channel_tg/tests` drive the real `start()` / receive loop / `stop()` through `FakeTdClient` (filter, backlog, loop guards, auth states, trace propagation); `brain/tests` cover the echo rule, per-chat ordering and the stop order; `app/tests` cover the CLI, config loading and the bounded signal path.
 
 ## Success Criteria
 

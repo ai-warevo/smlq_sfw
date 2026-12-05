@@ -15,14 +15,14 @@ Modular C++23 Telegram bot with TDLib — clean domain boundaries, Event Bus (aw
 ```
 smlq_sfw/
 ├── app/                          # Executable entry point and composition root
+│   ├── main.cpp                  # return app::run(argc, std::span<char*>{argv, argc}) — the whole executable
 │   ├── include/app/
-│   │   ├── app.hpp               # int run(argc, argv) — the CLI bootstrap, nothing else
+│   │   ├── app.hpp               # int run(int argc, std::span<char*> argv) — the CLI bootstrap, nothing else
 │   │   ├── runtime.hpp           # run_configured / run_with_signals, StopSource, ChannelFactory, exit codes
 │   │   ├── cli.hpp               # --version / --help text, detected before logger and config
 │   │   └── config_loader.hpp     # load_config(argv): --config > SMLQ_CONFIG_PATH > ./config.json, then validate
 │   ├── build_info.hpp.in         # CMake configure_file → build/<preset>/generated/app/build_info.hpp
 │   ├── src/
-│   │   ├── main.cpp              # return app::run(argc, argv)
 │   │   ├── app.cpp               # run(): cli_text → Logger::Init → load_config → Logger::OpenFile → run_with_signals → exit code
 │   │   ├── runtime.cpp           # the composition root: bus, channel factory, brain factory, shutdown order
 │   │   ├── cli.cpp               # version_text / help_text / cli_text (fmt::print output, exit 0)
@@ -38,8 +38,8 @@ smlq_sfw/
 │   └── core/                        # smlq_sfw::core — domain contracts
 │   │   ├── include/core/
 │   │   │   ├── channel/
-│   │   │   │   ├── ichannel.hpp      # IChannel interface (lifecycle only)
-│   │   │   │   └── message.hpp       # IncomingMessage, OutgoingMessage, Attachment (MediaKind), OutgoingMessage
+│   │   │   │   ├── ichannel.hpp      # IChannel interface (lifecycle only: start / stop / stop_accepting)
+│   │   │   │   └── message.hpp       # IncomingMessage, OutgoingMessage, Attachment (MediaKind)
 │   │   │   ├── events/               # the bus vocabulary, split by kind (decision 7: events and commands only)
 │   │   │   │   ├── envelope.hpp      # Envelope + HasTraceFirst<T>: every message starts with trace_id
 │   │   │   │   ├── channel.hpp       # events a channel publishes: MessageReceivedEvent, ChannelErrorEvent, ChannelStoppedEvent
@@ -47,7 +47,8 @@ smlq_sfw/
 │   │   │   ├── storage/
 │   │   │   │   └── imemory_store.hpp # IMemoryStore interface (future SQLite/pgvector)
 │   │   │   ├── llm/
-│   │   │   │   └── illm_client.hpp   # ILlmClient, ITtsClient, IImageGen (future)
+│   │   │   │   └── illm_client.hpp   # ILLMClient, ITTSClient, IImageClient — empty contracts whose one method each is
+│   │   │   │                         # a TODO for the phase that implements it; GenerateRequest/Response are here
 │   │   │   ├── config.hpp            # Config, TelegramConfig (proxy share link -> ProxyConfig), LoggingConfig; only what the phase reads
 │   │   │   ├── error.hpp             # ErrorCode enum, Error struct, std::expected
 │   │   │   └── types.hpp             # UserId, ChatId, MessageId, TraceId (strong types)
@@ -97,9 +98,9 @@ smlq_sfw/
 │
 │   └── llm/                         # smlq_sfw::llm — AI service clients; no behaviour yet, so no tests
 │   │   └── include/llm/
-│   │       ├── llama_client.hpp      # LlamaClient : public core::ILlmClient
-│   │       ├── comfy_client.hpp      # ComfyClient : public core::IImageGen
-│   │       └── tts_client.hpp        # TtsClient : public core::ITtsClient
+│   │       ├── llama_client.hpp      # LlamaClient : public core::llm::ILLMClient (stubs, todo/046)
+│   │       ├── comfy_client.hpp      # ComfyClient : public core::llm::IImageClient
+│   │       └── tts_client.hpp        # TtsClient : public core::llm::ITTSClient
 │
 └── lib/domains/                     # event-bus participants, isolated from one another — link core, shared, infra, never domains
 │   ├── channel_tg/                  # smlq_sfw::channel_tg — TDLib integration
@@ -235,7 +236,7 @@ A domain class never builds a collaborator. Everything it needs to touch the out
 **Rules**
 
 1. **Constructor only.** Collaborators are `std::shared_ptr<Interface>` or `std::function` parameters, stored as members. No `std::make_shared` / `std::make_unique` of a service inside a domain class, no member of a concrete IO type (`std::thread`, `prometheus::Registry`, `td::ClientManager`, a socket, a file stream), no default argument that constructs a collaborator (`telemetry = std::make_shared<core::ITelemetry>()` hides the decision — `app` passes it).
-2. **Abstractions live where they are consumed.** A seam that another domain also implements is a `core` interface (`ITelemetry`, `IChannel`, `ILlmClient`, `IMemoryStore`). A seam only the owning domain swaps — QR renderer, console input, TDLib client, steady clock, sleeper, delay policy — is a `std::function` alias or a tiny interface in that domain's `src/`, next to the class that calls it; it never widens `core`'s public contract.
+2. **Abstractions live where they are consumed.** A seam that another domain also implements is a `core` interface (`ITelemetry`, `IChannel`, `ILLMClient`, `IMemoryStore`). A seam only the owning domain swaps — QR renderer, console input, TDLib client, steady clock, sleeper, delay policy — is a `std::function` alias or a tiny interface in that domain's `src/`, next to the class that calls it; it never widens `core`'s public contract.
 3. **Concrete types are created in exactly two places:** the composition root (`app/src/runtime.cpp`, `app/src/config_loader.cpp`) and a domain's own public factory that *is* the production wiring for that domain (`channel_tg::create_channel`, `brain::create_orchestrator`), which `app` calls. `make_channel(...)` in `src/tg_channel_factory.hpp` is the injected constructor; `create_channel` is the one function allowed to fill it with `make_td_client`, `print_login_qr`, `console_auth_input`, and `create_orchestrator` the one that fills the Orchestrator with `NaturalEchoDelay`, `async_sleep` and the real clock — so the composition root names neither. The production set lives in the domain because it is the only place that knows those types exist, not because the domain may decide dependencies.
 **Handlers.** A feature's reaction to one bus message is a `Handler<T>` (`brain/handler.hpp`): one class, one
 `handle(T message, CancellationToken)` coroutine, the business rule and nothing else. `HandlerRunner<T>` owns
@@ -358,16 +359,12 @@ rather than given an unverifiable twin. `run_command` exists on both halves (`po
 
 ---
 
-## Next Steps (Task 06 Alpha 1)
+## Next Steps
 
-1. ✅ Modular structure — `lib/{core,telemetry,net,channel_tg,storage,llm,brain}`
-2. ✅ Production logger — spdlog with C++23 std::format + std::source_location
-3. **TODO**: TDLib auth (QR → phone → 2FA)
-4. **TODO**: TDLib receive loop → `MessageReceivedEvent`
-5. **TODO**: Message filtering (owner, private, text, dedupe)
-6. **TODO**: Brain echo handler with typing + delay
-7. ✅ Graceful shutdown (SIGINT/SIGTERM) — the composition root's ordered stop (§ Domain Boundaries, `drain()`)
-8. ✅ Health state and metrics baseline — `core::ITelemetry`, `telemetry::Telemetry`, `/health` + `/metrics`
-9. **TODO**: End-to-end fake tests (MockChannel, MockBus)
+Alpha 1 — QR / phone / 2FA login, the receive loop, the husband + contacts filter, the echo handler with typing + natural delay, the ordered shutdown and the `/health` + `/metrics` baseline — is implemented and described above (§ Event Flow, § Domain Boundaries, § Observability). The phase documents under `docs/` carry the plan for what is not built yet:
 
-**Status**: Foundation ready. Auth and echo implementation next.
+- **Alpha 2 ([mvp_alpha2.md](mvp_alpha2.md))** — LLM replies. `core::llm::ILLMClient` is an empty contract whose `generate` is a TODO in the header; the reply pipeline is a `Handler<MessageReceivedEvent>` composing `ILLMClient` (a query, not a bus round trip — § Domain Boundaries), and `lib/infra/llm` is a stub.
+- **Beta 1** — memory: `core::storage::IMemoryStore` and `lib/infra/storage` are stubs.
+- **RC 1** — voice, image, web: `ITTSClient`, `IImageClient`, `lib/infra/net::HttpClient` are stubs.
+
+The stubs are tracked in [todo/046](../todo/046-stub-libs-and-commented-out-api.md): a stub links nothing and has no `TEST_SOURCES` until it has behaviour, so it cannot be mistaken for a working client, and it is implemented by the phase that first calls it — never ahead of it.
