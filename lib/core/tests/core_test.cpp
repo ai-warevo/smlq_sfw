@@ -1,4 +1,7 @@
+#include "core/channel/message.hpp"
 #include "core/error.hpp"
+#include "core/llm/illm_client.hpp"
+#include "core/storage/imemory_store.hpp"
 #include "core/types.hpp"
 
 #include <catch2/catch_test_macros.hpp>
@@ -64,6 +67,30 @@ TEST_CASE("core: Error keeps message and trace id", "[core]") {
     REQUIRE(with_trace.message == "slow");
     REQUIRE(with_trace.trace_id == "0123456789abcdef");
     REQUIRE(Error(ErrorCode::success, "ok").trace_id.empty());
+}
+
+/* The discriminators a feature branches on are enums, not strings (AGENTS.md: no raw strings at boundaries).
+   Their values are part of the contract — the LLM schema's "none"/"image"/"voice", the channel's media kinds —
+   so a rename is a deliberate change caught here, not a silent miss in a distant switch. */
+TEST_CASE("core: message, memory and LLM discriminators are enums with their documented values", "[core][types]") {
+    using channel::Attachment;
+    using channel::MediaKind;
+    using llm::Action;
+    using llm::ActionKind;
+    using llm::GenerateResponse;
+    using storage::ConversationMessage;
+    using storage::MessageDirection;
+
+    REQUIRE(std::uint8_t(MediaKind::photo) == 1);
+    REQUIRE(std::uint8_t(MediaKind::voice) == 2);
+    REQUIRE(Attachment{}.kind == MediaKind::unknown); /* an attachment is untyped until a channel says otherwise */
+
+    REQUIRE(MessageDirection::in != MessageDirection::out);
+    REQUIRE(ConversationMessage{}.direction == MessageDirection::in);
+
+    REQUIRE(Action{}.kind == ActionKind::none);
+    REQUIRE_FALSE(Action{}.prompt.has_value());
+    REQUIRE(GenerateResponse{}.actions.empty());
 }
 
 } // namespace aw::smlq_sfw::core

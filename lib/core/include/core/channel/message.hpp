@@ -15,9 +15,14 @@ using core::Timestamp;
 using core::TraceId;
 using core::UserId;
 
+/* What a message carries beyond text. An enum, not a string: the first media feature branches on this, and a
+   typo in a string discriminator compiles and silently misses its branch. Values are the kinds Telegram sends
+   and the channel can produce; a kind this build cannot handle is carried as Unknown, never dropped. */
+enum class MediaKind : std::uint8_t { unknown, photo, voice, video, document };
+
 struct Attachment {
-    std::string kind; // "photo", "voice", "video", ...
-    std::string data; // path or URL
+    MediaKind kind = MediaKind::unknown;
+    std::string data; /* path or URL, as the channel resolved it */
 };
 
 struct IncomingMessage {

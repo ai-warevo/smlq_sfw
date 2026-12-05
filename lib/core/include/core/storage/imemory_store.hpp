@@ -3,16 +3,20 @@
 
 #include "core/types.hpp"
 
+#include <cstdint>
 #include <string>
 #include <vector>
 
 namespace aw::smlq_sfw::core::storage {
 
+/* Which way a stored message travelled, relative to the account. */
+enum class MessageDirection : std::uint8_t { in, out };
+
 struct ConversationMessage {
     ChatId chat_id;
     MessageId message_id;
     UserId sender_user_id;
-    std::string direction; // "in" or "out"
+    MessageDirection direction = MessageDirection::in;
     std::string text;
     Timestamp created_at;
 };
