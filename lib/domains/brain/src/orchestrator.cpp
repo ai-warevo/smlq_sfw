@@ -114,4 +114,12 @@ aw::tpl::threading::tasks::Task<void> Orchestrator::echo_task(core::channel::Mes
     co_return;
 }
 
+std::unique_ptr<Orchestrator> create_orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus,
+                                                  std::shared_ptr<core::ITelemetry> telemetry) {
+    return std::make_unique<Orchestrator>(std::move(bus), std::move(telemetry), std::make_shared<NaturalEchoDelay>(),
+                                          [](std::chrono::milliseconds d, aw::tpl::threading::CancellationToken t) {
+                                              return aw::tpl::threading::tasks::async_sleep(d, t);
+                                          });
+}
+
 } // namespace aw::smlq_sfw::brain

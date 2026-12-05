@@ -63,6 +63,12 @@ private:
     aw::tpl::threading::tasks::TaskGroup tasks_;
 };
 
+/** Creates the production Orchestrator: NaturalEchoDelay, async_sleep and the real steady clock — the set only
+ *  this domain knows. The composition root calls it and never names the policy or the sleeper, exactly as it
+ *  calls channel_tg::create_channel. Tests keep building the injected constructor by hand with fakes. */
+[[nodiscard]] std::unique_ptr<Orchestrator> create_orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus,
+                                                                std::shared_ptr<core::ITelemetry> telemetry);
+
 } // namespace aw::smlq_sfw::brain
 
 #endif // BRAIN_ORCHESTRATOR_HPP
