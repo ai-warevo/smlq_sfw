@@ -146,8 +146,16 @@ int run_configured(const core::Config& config, ChannelFactory channel_factory, S
         tel::Info("app: signal {} received, initiating shutdown", stop_source.signal_number());
     }
     tel::Info("app: shutdown initiated");
+    /* The order is the point, and each step depends on the one before: the channel stops adding to the bus, so
+       Brain can stop without a later event going unhandled; Brain's stop() joins its handlers and delivers what they
+       published on the way out; the drain is the root's own quiescence point, so no command delivery is in flight
+       when the channel tears down. The channel's stop() then settles pending sends, closes TDLib and destroys the
+       client, each bounded and logged. */
+    channel->stop_accepting();
     brain->stop();
     stop_source.brain_stopped();
+    bus->drain().wait();
+    tel::Info("app: bus drained");
     channel->stop().wait();
     tel::Info("app: shutdown complete");
     return exit_code.load(std::memory_order_acquire);

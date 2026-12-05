@@ -61,14 +61,21 @@ private:
     std::uniform_int_distribution<> dist_{0, 15};
 };
 
+/* The budget of each bounded step of stop(): waiting for pending sends to settle, and waiting for TDLib to confirm
+   close. A step that runs out of it logs at Error and shutdown goes on, so a stop() takes at most twice this.
+   ponytail: a fixed value; make it a telegram.* setting only if an operator has to tune it against the container's
+   stop timeout. Zero means do not wait at all, which is what the tests pass. */
+inline constexpr std::chrono::milliseconds kShutdownStepTimeout{3000};
+
 /** Builds the channel with every environment dependency injected and no defaults that decide one: create_channel()
  *  passes the production set, tests pass fakes. Nothing here reaches the console, the network or TDLib until
- *  start() is called. */
+ *  start() is called. The shutdown steps are measured on the injected steady clock like every other deadline. */
 std::unique_ptr<aw::smlq_sfw::core::channel::IChannel>
 make_channel(std::shared_ptr<aw::tobus::IEventBus> bus, const aw::smlq_sfw::core::TelegramConfig& config,
              std::shared_ptr<aw::smlq_sfw::core::ITelemetry> telemetry, qr_renderer_fn qr_renderer,
              auth_input_fn auth_input, td_client_fn td_client, steady_clock_fn clock = {},
-             system_clock_fn system_clock = {}, trace_id_fn trace_id = {});
+             system_clock_fn system_clock = {}, trace_id_fn trace_id = {},
+             std::chrono::milliseconds shutdown_step_timeout = kShutdownStepTimeout);
 
 } // namespace aw::smlq_sfw::channel_tg
 

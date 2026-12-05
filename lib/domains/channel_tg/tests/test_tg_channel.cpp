@@ -140,8 +140,8 @@ struct Fixture {
 
     explicit Fixture(
         TelegramConfig config = husband_config(), ctg::auth_input_fn provider = no_console(),
-        ctg::qr_renderer_fn qr_renderer = [](const std::string&) -> int { return 0; },
-        bool keep_start_traffic = false) {
+        ctg::qr_renderer_fn qr_renderer = [](const std::string&) -> int { return 0; }, bool keep_start_traffic = false,
+        std::chrono::milliseconds shutdown_step_timeout = std::chrono::milliseconds{0}) {
         config.tdlib_db_path = db_path.string();
         channel = testing::make_test_channel(
             bus, config, telemetry, std::move(qr_renderer),
@@ -155,7 +155,9 @@ struct Fixture {
                 return provider(kind, stop);
             },
             [td = td]() -> std::shared_ptr<ctg::ITdClient> { return td; },
-            [c = clock]() -> std::chrono::steady_clock::time_point { return c->t; });
+            [c = clock]() -> std::chrono::steady_clock::time_point { return c->t; }, {},
+            /* The factory's default, spelled out because the budget after it is positional. */
+            [n = 0]() mutable -> std::string { return fmt::format("{:016x}", ++n); }, shutdown_step_timeout);
         message_sub = bus->subscribe<MessageReceivedEvent>(
             // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines)
             [this](MessageReceivedEvent evt) -> aw::tpl::threading::tasks::Task<void> {
@@ -740,7 +742,8 @@ TEST_CASE("channel_tg: send_typing sends a typing action to the chat", "[channel
 }
 
 /* The subscriptions are the only way in, and stop() cancels them before anything else: a command that a late Brain
-   task publishes during shutdown must not be queued on a client whose receive loop is already gone. */
+   task publishes during shutdown must not be queued on a client whose receive loop is already gone. The close is
+   the one request stop() itself makes. */
 TEST_CASE("channel_tg: a command published after stop() began never reaches the client", "[channel_tg][send]") {
     Fixture f;
     f.authorize();
@@ -750,7 +753,7 @@ TEST_CASE("channel_tg: a command published after stop() began never reaches the 
     f.bus->publish(SendMessageCommand{"0123456789abcdef", OutgoingMessage{.chat_id = kChat, .text = "late"}});
     f.bus->drain().wait();
 
-    REQUIRE(f.td->sent_function_ids().empty());
+    REQUIRE(f.td->sent_function_ids() == std::vector<std::int32_t>{td_api::close::ID});
     /* The destructor's stop() is a logged no-op; the channel is already down. */
 }
 
@@ -1109,6 +1112,111 @@ TEST_CASE("channel_tg: late auth states after a voluntary stop() raise no error 
     REQUIRE(f.reported_errors().empty());
 }
 
+/* ------ the shutdown order: stop_accepting(), then the two bounded steps of stop() ------ */
+
+/* Inbound traffic ends at stop_accepting() — no event, no read receipt, counted like any other message not
+   accepted — while the command path stays open for what the root's drain still delivers. */
+TEST_CASE("channel_tg: stop_accepting() ends inbound traffic and keeps the command path", "[channel_tg][lifecycle]") {
+    LogCapture logs;
+    Fixture f;
+    f.load_contacts({kFriend});
+
+    f.channel->stop_accepting();
+    REQUIRE_FALSE(logs.line_containing(spdlog::level::info, "quiescing").empty());
+
+    f.feed(f.make_msg(kChat, kFriend, "too late"));
+    REQUIRE(f.published().empty());
+    REQUIRE(f.telemetry->received() == std::vector<ReceiveStatus>{ReceiveStatus::filtered});
+    REQUIRE_FALSE(logs.line_containing(spdlog::level::info, "dropped — shutting down").empty());
+    REQUIRE(f.count_sent(td_api::viewMessages::ID) == 0);
+
+    f.send_x();
+    REQUIRE(f.sends_to(kChat) == 1);
+
+    f.channel->stop_accepting();
+    REQUIRE_FALSE(logs.line_containing(spdlog::level::warn, "stop_accepting() ignored — channel is quiescing").empty());
+}
+
+/* The criterion of the order: a command published just before stop() — the root drains the bus after Brain stops —
+   reaches the client before close, and close waits for the send's outcome. The receive loop's steps have no handle
+   to wait on, so each step's Info line is what tells the test it has begun. */
+TEST_CASE("channel_tg: a command published just before stop() is sent before close, and its outcome is awaited",
+          "[channel_tg][lifecycle][send]") {
+    LogCapture logs;
+    const auto budget = std::chrono::seconds{5};
+    Fixture f{husband_config(), no_console(), [](const std::string&) -> int { return 0; }, false, budget};
+    f.authorize();
+
+    /* The root's order, with the test standing in for Brain's last handler: the channel stops accepting, the
+       handler runs to completion and publishes its command on the way out, the root drains — and only then does
+       the channel stop. The command is delivered but not yet answered by TDLib when stop() begins. */
+    f.channel->stop_accepting();
+    f.bus->publish(SendMessageCommand{"0123456789abcdef", OutgoingMessage{.chat_id = kChat, .text = "last"}});
+    f.bus->drain().wait();
+    REQUIRE(f.sends_to(kChat) == 1);
+
+    std::thread stopper([&] { f.channel->stop().wait(); });
+    CHECK(logs.wait_for_line(spdlog::level::info, "1 send(s) pending"));
+    CHECK(f.count_sent(td_api::close::ID) == 0); /* the send's outcome is what close waits for */
+
+    /* TDLib's provisional answer moves the send to the outcome queue; it is still pending. */
+    auto provisional = f.make_msg(kChat, kSelf, "last", true);
+    provisional->id_ = -1;
+    f.td->respond<td_api::sendMessage>(std::move(provisional));
+    CHECK(f.td->wait_idle(kWait));
+    CHECK(f.count_sent(td_api::close::ID) == 0);
+
+    /* The outcome arrives: settled, and only now the close. */
+    f.td->push_update(
+        td_api::make_object<td_api::updateMessageSendSucceeded>(f.make_msg(kChat, kSelf, "last", true), -1));
+    stopper.join();
+
+    const auto ids = f.td->sent_function_ids();
+    REQUIRE(std::ranges::find(ids, td_api::sendMessage::ID) < std::ranges::find(ids, td_api::close::ID));
+    REQUIRE(logs.line_containing("message send succeeded").contains("trace_id=0123456789abcdef"));
+    REQUIRE_FALSE(logs.line_containing(spdlog::level::info, "closing TDLib").empty());
+    REQUIRE_FALSE(logs.line_containing(spdlog::level::info, "TDLib client destroyed").empty());
+    REQUIRE(f.telemetry->sent() == std::vector<SendStatus>{SendStatus::ok});
+}
+
+/* A step that runs out of its budget logs at Error and the shutdown goes on; the budget is measured on the
+   injected clock, so the test spends it. */
+TEST_CASE("channel_tg: a send TDLib never answers is abandoned at the deadline and close is sent anyway",
+          "[channel_tg][lifecycle][send][log]") {
+    LogCapture logs;
+    const auto budget = std::chrono::seconds{3};
+    Fixture f{husband_config(), no_console(), [](const std::string&) -> int { return 0; }, false, budget};
+    f.authorize();
+    f.send_x();
+
+    std::thread stopper([&] { f.channel->stop().wait(); });
+    CHECK(logs.wait_for_line(spdlog::level::info, "1 send(s) pending"));
+    f.clock->advance(budget);
+    stopper.join();
+
+    REQUIRE_FALSE(logs.line_containing(spdlog::level::err, "1 send(s) still without an outcome after 3000ms").empty());
+    REQUIRE(f.count_sent(td_api::close::ID) == 1);
+    REQUIRE_FALSE(logs.line_containing(spdlog::level::info, "TDLib client destroyed").empty());
+}
+
+TEST_CASE("channel_tg: a close TDLib never confirms ends at the deadline", "[channel_tg][lifecycle][log]") {
+    LogCapture logs;
+    const auto budget = std::chrono::seconds{3};
+    Fixture f{husband_config(), no_console(), [](const std::string&) -> int { return 0; }, false, budget};
+    f.td->set_auto_close(false);
+
+    std::thread stopper([&] { f.channel->stop().wait(); });
+    CHECK(logs.wait_for_line(spdlog::level::info, "closing TDLib"));
+    CHECK(f.td->wait_for_function(td_api::close::ID, kWait));
+    f.clock->advance(budget);
+    stopper.join();
+
+    REQUIRE_FALSE(logs.line_containing(spdlog::level::err, "did not confirm close within 3000ms").empty());
+    REQUIRE_FALSE(logs.line_containing(spdlog::level::info, "TDLib client destroyed").empty());
+    REQUIRE_FALSE(f.td->wait_idle(std::chrono::milliseconds{100})); /* the loop is gone */
+    REQUIRE(f.reported_errors().empty()); /* a voluntary close, even an unconfirmed one, is not an error */
+}
+
 TEST_CASE("channel_tg: WaitCode asks the provider and sends checkAuthenticationCode", "[channel_tg][auth][prompt]") {
     Fixture f{TelegramConfig{},
               [](ctg::AuthCredential, std::stop_token) -> std::optional<std::string> { return "12345"; }};
@@ -1312,7 +1420,7 @@ TEST_CASE("channel_tg: stop() during a pending prompt is bounded and not an erro
 
     REQUIRE(elapsed < kWait);
     REQUIRE(provider.stop_seen);
-    REQUIRE(f.td->sent_function_ids().empty());
+    REQUIRE(f.td->sent_function_ids() == std::vector<std::int32_t>{td_api::close::ID});
     REQUIRE(f.reported_errors().empty()); /* voluntary shutdown: no terminal event */
 }
 
@@ -1386,7 +1494,7 @@ TEST_CASE("channel_tg: repeated start() and stop() are no-ops", "[channel_tg][li
     SECTION("start() after stop() does not reopen the client") {
         f.channel->stop().wait();
         f.channel->start().wait();
-        REQUIRE(f.td->sent_function_ids().empty());
+        REQUIRE(f.td->sent_function_ids() == std::vector<std::int32_t>{td_api::close::ID});
         REQUIRE_FALSE(f.td->wait_idle(std::chrono::milliseconds{100}));
     }
 }
@@ -1446,7 +1554,7 @@ TEST_CASE("channel_tg: stop() during start() waits for it and leaves no thread b
 
     REQUIRE(stopped);
     REQUIRE(fake->sent_function_ids() ==
-            std::vector<std::int32_t>{td_api::disableProxy::ID, td_api::getAuthorizationState::ID});
+            std::vector<std::int32_t>{td_api::disableProxy::ID, td_api::getAuthorizationState::ID, td_api::close::ID});
     REQUIRE_FALSE(fake->wait_idle(std::chrono::milliseconds{100})); /* the receive loop is gone */
 }
 

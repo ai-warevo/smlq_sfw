@@ -217,8 +217,8 @@ Any `smlq_sfw::` link outside the layer rule is a defect, and `aw_smlq_sfw__chec
 **Semantics that shape the code:**
 
 - `publish` returns before any handler runs: handlers execute concurrently on the `aw::tpl` pool, with no ordering between handlers or between two events delivered to one handler. Ordering per chat is the consumer's concern ([todo/024](../todo/024-per-chat-ordering-and-unbounded-concurrency.md)).
-- Cancelling a `Subscription` stops new deliveries only; handlers already running are not awaited. A consumer's `stop()` therefore cancels its subscriptions, then `co_await bus_->drain()` before touching any state a handler reads.
-- `drain()` is the quiescence point and is idempotent; the composition root is the component that knows when every publisher has stopped ([todo/017](../todo/017-shutdown-order-loses-pending-sends.md)).
+- Cancelling a `Subscription` stops new deliveries only; a delivery already spawned runs to completion. A consumer that tears down state a handler reads therefore cancels its subscriptions and then `co_await bus_->drain()` before touching it — Brain's `stop()` does exactly that — or is stopped by the composition root after the root's own drain, which is the channel's contract: `IChannel::stop()` assumes no command delivery is in flight and never drains a bus it does not own.
+- `drain()` is the quiescence point and is idempotent; the composition root is the component that knows when every publisher has stopped, so the shutdown order is its sequence in [runtime.cpp](../app/src/runtime.cpp): `channel->stop_accepting()` (no new `MessageReceivedEvent`) → `brain->stop()` (joins every handler) → `bus->drain()` (the handlers' last commands reach the channel) → `channel->stop()`. The last step is the receive loop's, on its own thread: settle the sends still pending, send TDLib's `close`, keep receiving until `authorizationStateClosed`, each within `kShutdownStepTimeout` on the injected clock, and only then destroy the client — a step that runs out of time logs at `Error` and the shutdown goes on. Destroying a client TDLib has not confirmed makes `~ClientManager` close it in a loop with no bound, which is why the close is explicit and logged.
 - A handler's exception goes to `EventBusConfig::on_error`, never to the publisher.
 
 **Future network transport:** `InProcessBus` hands every subscriber a reference to the published object and never serialises, so no event needs a codec today. When a transport splits the domains across processes, specialise `aw::tobus::EventTraits<T>` next to the event in `core` (`name = "smlq_sfw.<area>.<Event>"` plus `serialize` / `deserialize`, or `JsonEventTraits<T>`), add `aw::aw_tobus` to `core`'s `DEPS` at that point, and give every event type a distinct name — `EventTypeId` is the FNV-1a hash of that name and only detects clashes within one process.
@@ -366,7 +366,7 @@ rather than given an unverifiable twin. `run_command` exists on both halves (`po
 4. **TODO**: TDLib receive loop → `MessageReceivedEvent`
 5. **TODO**: Message filtering (owner, private, text, dedupe)
 6. **TODO**: Brain echo handler with typing + delay
-7. **TODO**: Graceful shutdown (SIGINT/SIGTERM)
+7. ✅ Graceful shutdown (SIGINT/SIGTERM) — the composition root's ordered stop (§ Domain Boundaries, `drain()`)
 8. ✅ Health state and metrics baseline — `core::ITelemetry`, `telemetry::Telemetry`, `/health` + `/metrics`
 9. **TODO**: End-to-end fake tests (MockChannel, MockBus)
 

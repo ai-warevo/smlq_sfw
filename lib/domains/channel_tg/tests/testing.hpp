@@ -25,6 +25,7 @@
 #include <stop_token>
 #include <string>
 #include <string_view>
+#include <thread>
 #include <unordered_set>
 #include <utility>
 #include <vector>
@@ -32,14 +33,28 @@
 namespace aw::smlq_sfw::channel_tg::testing {
 
 /* Records every function the channel sends and replays scripted updates/responses; receive() blocks like the real
-   client, so the receive loop runs unchanged. Thread-safe: the channel sends and receives from its own threads. */
+   client, so the receive loop runs unchanged. Thread-safe: the channel sends and receives from its own threads.
+   close is answered the way TDLib answers it — authorizationStateClosing, then authorizationStateClosed — unless a
+   test turns that off to exercise the close deadline. */
 class FakeTdClient final : public ITdClient {
 public:
     void send(std::uint64_t request_id, td::td_api::object_ptr<td::td_api::Function> request) override {
-        std::scoped_lock lock(m_);
-        sent_.push_back(Sent{request_id, std::move(request)});
+        const bool is_close = request->get_id() == td::td_api::close::ID;
+        {
+            std::scoped_lock lock(m_);
+            sent_.push_back(Sent{request_id, std::move(request)});
+        }
         cv_.notify_all();
+        if (is_close && auto_close_) {
+            push_update(td::td_api::make_object<td::td_api::updateAuthorizationState>(
+                td::td_api::make_object<td::td_api::authorizationStateClosing>()));
+            push_update(td::td_api::make_object<td::td_api::updateAuthorizationState>(
+                td::td_api::make_object<td::td_api::authorizationStateClosed>()));
+        }
     }
+
+    /* Whether a sent close is confirmed; on by default. */
+    void set_auto_close(bool enabled) { auto_close_ = enabled; }
 
     /* Blocks like the real client, but for at most 10ms: the loop re-enters receive() that often, so stop() in a test
        is quick. While it waits it reports itself idle, so wait_idle() can tell that the loop has consumed everything
@@ -159,6 +174,7 @@ private:
     std::vector<Sent> sent_;
     std::unordered_set<std::uint64_t> answered_;
     bool waiting_ = false;
+    std::atomic<bool> auto_close_{true};
 };
 
 /* Deterministic steady clock for the token buckets: tests advance it instead of sleeping. The receive loop reads it
@@ -171,7 +187,8 @@ struct FakeClock {
 
 /* Every default is inert, so no test ever starts a process, reads stdin or builds the real client: a prompt reached
    by accident fails closed instead of hanging. Pass a shared FakeTdClient to observe what the channel sends and a
-   FakeClock to drive the rate limits; start() is what makes the channel open its client. */
+   FakeClock to drive the rate limits; start() is what makes the channel open its client. The shutdown steps wait for
+   nothing unless a test passes a budget — a frozen FakeClock would never let one pass. */
 inline std::unique_ptr<aw::smlq_sfw::core::channel::IChannel> make_test_channel(
     std::shared_ptr<aw::tobus::IEventBus> bus, const aw::smlq_sfw::core::TelegramConfig& config,
     std::shared_ptr<aw::smlq_sfw::core::ITelemetry> telemetry,
@@ -181,9 +198,11 @@ inline std::unique_ptr<aw::smlq_sfw::core::channel::IChannel> make_test_channel(
     },
     td_client_fn td_client = []() -> std::shared_ptr<ITdClient> { return std::make_shared<FakeTdClient>(); },
     steady_clock_fn clock = {}, system_clock_fn system_clock = {},
-    trace_id_fn trace_id = [n = 0]() mutable -> std::string { return fmt::format("{:016x}", ++n); }) {
+    trace_id_fn trace_id = [n = 0]() mutable -> std::string { return fmt::format("{:016x}", ++n); },
+    std::chrono::milliseconds shutdown_step_timeout = std::chrono::milliseconds{0}) {
     return make_channel(std::move(bus), config, std::move(telemetry), std::move(qr_renderer), std::move(auth_input),
-                        std::move(td_client), std::move(clock), std::move(system_clock), std::move(trace_id));
+                        std::move(td_client), std::move(clock), std::move(system_clock), std::move(trace_id),
+                        shutdown_step_timeout);
 }
 
 /* Captures what the channel logs for one test: telemetry::Logger writes to spdlog's default logger, so a logger
@@ -214,6 +233,18 @@ public:
     [[nodiscard]] std::string line_containing(spdlog::level::level_enum level, std::string_view what) const {
         const auto line = line_containing(what);
         return line.starts_with(fmt::format("[{}] ", spdlog::level::to_string_view(level))) ? line : std::string{};
+    }
+
+    /* Polls until a line at `level` containing `what` was logged. The receive loop's steps have no handle a test
+       could wait on, so the line each step logs is what tells the test the step has begun. */
+    [[nodiscard]] bool wait_for_line(spdlog::level::level_enum level, std::string_view what,
+                                     std::chrono::milliseconds timeout = std::chrono::seconds{2}) const {
+        const auto until = std::chrono::steady_clock::now() + timeout;
+        while (std::chrono::steady_clock::now() < until) {
+            if (!line_containing(level, what).empty()) return true;
+            std::this_thread::sleep_for(std::chrono::milliseconds{1});
+        }
+        return false;
     }
 
 private:

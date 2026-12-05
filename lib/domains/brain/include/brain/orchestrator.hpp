@@ -41,9 +41,10 @@ public:
 
     /* Subscribes every handler. Idempotent. */
     void start();
-    /* The shutdown order, which todo/017 made load-bearing and test_orchestrator pins: unsubscribe all handlers,
-       let deliveries in flight finish, cancel what they spawned, join it, then drain once more so commands
-       published just before cancellation are delivered while their consumers still exist. Idempotent. */
+    /* The shutdown order, which the composition root's sequence made load-bearing and test_orchestrator pins:
+       unsubscribe all handlers, let deliveries in flight finish, cancel what they spawned, join it, then drain once
+       more so commands published just before cancellation are delivered while their consumers still exist.
+       Idempotent. The root still drains again after this: the quiescence point is its decision, not Brain's. */
     void stop();
 
 private:

@@ -202,13 +202,15 @@ class TgChannel : public aw::smlq_sfw::core::channel::IChannel {
 public:
     TgChannel(std::shared_ptr<aw::tobus::IEventBus> bus, aw::smlq_sfw::core::TelegramConfig config,
               std::shared_ptr<core::ITelemetry> telemetry, qr_renderer_fn qr_renderer, auth_input_fn auth_input,
-              td_client_fn td_client_factory, steady_clock_fn clock, system_clock_fn system_clock, trace_id_fn trace_id)
+              td_client_fn td_client_factory, steady_clock_fn clock, system_clock_fn system_clock, trace_id_fn trace_id,
+              std::chrono::milliseconds shutdown_step_timeout)
         : bus_(std::move(bus)),
           telemetry_(std::move(telemetry)),
           config_(std::move(config)),
           qr_renderer_(std::move(qr_renderer)),
           auth_input_(std::move(auth_input)),
           td_client_factory_(std::move(td_client_factory)),
+          shutdown_step_timeout_(shutdown_step_timeout),
           now_fn_(std::move(clock)),
           system_now_fn_(std::move(system_clock)),
           trace_id_fn_(std::move(trace_id)),
@@ -220,15 +222,20 @@ public:
 
     ~TgChannel() override {
         /* Ensure threads are stopped if stop() was not called. Subscriptions go first: a handler must never run
-           against a member being destroyed, and the bus may deliver until the handle is gone. */
+           against a member being destroyed, and the bus may deliver until the handle is gone. The loop then closes
+           TDLib within its budgets as it would for stop(), without the lifecycle bookkeeping. */
         send_sub_.reset();
         typing_sub_.reset();
-        stop_requested_ = true;
-        is_running_ = false;
+        accepting_ = false;
+        closing_ = true;
         stop_prompt_thread();
         if (receive_thread_.joinable()) {
             tel::Debug("channel_tg: destructor joining receive_thread");
             receive_thread_.join();
+        }
+        if (client_) {
+            tel::Warn("channel_tg: stop() was never called — TDLib client destroyed by the destructor");
+            client_.reset();
         }
     }
 
@@ -257,6 +264,26 @@ public:
         co_return;
     }
 
+    /* The composition root's first shutdown step. Inbound traffic ends here; outbound goes on, because the root
+        stops the consumers next and drains the bus, and the commands that delivers must still reach TDLib. */
+    void stop_accepting() override {
+        {
+            std::scoped_lock lock(lifecycle_mutex_);
+            if (lifecycle_ != Lifecycle::running) {
+                tel::Warn("channel_tg: stop_accepting() ignored — channel is {}", name(lifecycle_));
+                return;
+            }
+            lifecycle_ = Lifecycle::quiescing;
+        }
+        tel::Info("channel_tg: quiescing — no new message is accepted; commands still are");
+        accepting_ = false;
+    }
+
+    /* The composition root's last shutdown step, called after it drained the bus: no command delivery is in flight,
+        and the channel never drains a bus it does not own. What remains is the receive loop's, started by closing_:
+        it settles the sends still pending, sends TDLib's close and keeps receiving until TDLib confirms it, each
+        within shutdown_step_timeout_, and only then is the client destroyed here — never implicitly, never after
+        the log is shut down. The join is bounded by those two budgets. */
     aw::tpl::threading::tasks::Task<void> stop() override {
         {
             std::unique_lock lock(lifecycle_mutex_);
@@ -271,26 +298,28 @@ public:
         }
 
         tel::Info("channel_tg: stopping");
-        stop_requested_ = true;
-        is_running_ = false;
+        /* From here on TDLib closing is on purpose: report_terminal() stays silent. */
+        accepting_ = false;
 
-        /* First, so no handler enters send() while the client below is being torn down. Handlers already inside
-           finish before the drain at the end of stop(). */
+        /* First, so no new delivery enters send() while the client is being torn down. */
         send_sub_.reset();
         typing_sub_.reset();
 
-        /* Wait for the threads to exit; both poll their stop flag, so this is bounded */
+        /* Before closing_, so a prompt still waiting for the operator cannot send a code after the close. */
         stop_prompt_thread();
+
+        closing_ = true;
         if (receive_thread_.joinable()) {
             tel::Debug("channel_tg: joining receive_thread");
             receive_thread_.join();
         }
+        if (client_) {
+            tel::Info("channel_tg: TDLib client destroyed");
+            client_.reset();
+        }
         set_lifecycle(Lifecycle::stopped);
-        /* Nothing more can arrive or be sent: an orderly fact for consumers, distinct from ChannelErrorEvent.
-           Before the drain below, so it is delivered while the subscribers still exist. */
+        /* Nothing more can arrive or be sent: an orderly fact for consumers, distinct from ChannelErrorEvent. */
         bus_->publish(core::channel::ChannelStoppedEvent{});
-
-        co_await bus_->drain();
         tel::Info("channel_tg: stopped");
         co_return;
     }
@@ -359,7 +388,9 @@ private:
             });
     }
 
-    enum class Lifecycle : std::uint8_t { idle, starting, running, stopping, stopped };
+    /* idle → starting → running → quiescing → stopping → stopped. quiescing is stop_accepting(): inbound traffic
+        has ended, commands still run; stop() accepts running or quiescing alike. */
+    enum class Lifecycle : std::uint8_t { idle, starting, running, quiescing, stopping, stopped };
 
     static constexpr std::string_view name(Lifecycle s) noexcept {
         switch (s) {
@@ -369,6 +400,8 @@ private:
             return "starting";
         case Lifecycle::running:
             return "running";
+        case Lifecycle::quiescing:
+            return "quiescing";
         case Lifecycle::stopping:
             return "stopping";
         case Lifecycle::stopped:
@@ -452,8 +485,9 @@ private:
                     load_contacts();
                 }
                 /* Checked on the receive thread, against the injected clock: a blocked network is terminal, with
-                   the operator action in the message, instead of a bot that looks alive and never answers. */
-                if (connect_deadline_at_ != SteadyClock::time_point{} && now() >= connect_deadline_at_) {
+                   the operator action in the message, instead of a bot that looks alive and never answers. Not once
+                   inbound traffic has ended: the socket is about to be closed on purpose. */
+                if (accepting_ && connect_deadline_at_ != SteadyClock::time_point{} && now() >= connect_deadline_at_) {
                     /* One window expired. TDLib reconnects on its own, so a retry is simply another window; a blip
                        costs one, a blocked network spends the whole budget. The last window is terminal. */
                     ++connect_windows_spent_;
@@ -477,18 +511,66 @@ private:
 
                 /* receive() blocks up to 0.1s — keeps the loop responsive without spin */
                 auto response = client_->receive(0.1);
-                if (!response.object) continue;
-
-                if (response.request_id == 0) {
-                    handle_update_impl(std::move(response.object));
-                } else {
-                    handle_query_response(response.request_id, std::move(response.object));
+                if (response.object) {
+                    if (response.request_id == 0) {
+                        handle_update_impl(std::move(response.object));
+                    } else {
+                        handle_query_response(response.request_id, std::move(response.object));
+                    }
                 }
+                /* Last thing in the iteration, so everything received has been applied to the pending sends and
+                   the auth state before the shutdown decides on them. */
+                shutdown_step();
             }
             tel::Debug("channel_tg: receive_loop exited");
             /* A dead receive loop can no longer serve the session, whatever TDLib last reported. */
             mark_authorized(false);
         });
+    }
+
+    /* Sends whose outcome TDLib has not reported yet: sendMessage requests still to be answered, plus the provisional
+       messages waiting for updateMessageSendSucceeded / Failed. Receive thread only. */
+    [[nodiscard]] std::size_t pending_sends() {
+        std::scoped_lock lock(requests_mutex_);
+        const auto unanswered = std::ranges::count_if(
+            requests_, [](const auto& entry) { return entry.second.kind == RequestKind::send_message; });
+        return static_cast<std::size_t>(unanswered) + inflight_sends_.size();
+    }
+
+    /* The tail of stop(), run by the thread that alone knows which sends are pending — stop() only sets closing_
+       and joins. Two bounded steps on the injected clock, each within shutdown_step_timeout_: wait for the pending
+       sends to settle, then send close and keep receiving until TDLib reports authorizationStateClosed. A step that
+       runs out of time logs at Error and the shutdown goes on; the loop's exit is what stop() joins. Receive thread
+       only, once per iteration. */
+    void shutdown_step() {
+        if (!closing_ || !is_running_) return;
+        const auto t = now();
+        if (!close_sent_) {
+            if (!closing_seen_) {
+                closing_seen_ = true;
+                sends_deadline_at_ = t + shutdown_step_timeout_;
+                if (const auto n = pending_sends(); n > 0) {
+                    tel::Info("channel_tg: {} send(s) pending — waiting up to {}ms before the close", n,
+                              shutdown_step_timeout_.count());
+                }
+            }
+            const auto n = pending_sends();
+            if (n > 0 && t < sends_deadline_at_) return;
+            if (n > 0) {
+                tel::Error("channel_tg: {} send(s) still without an outcome after {}ms — closing TDLib anyway", n,
+                           shutdown_step_timeout_.count());
+            }
+            tel::Info("channel_tg: closing TDLib");
+            close_sent_ = true;
+            close_deadline_at_ = t + shutdown_step_timeout_;
+            send_tracked_request(RequestKind::close, {}, 0, td_api::make_object<td_api::close>());
+            return;
+        }
+        if (t >= close_deadline_at_) {
+            tel::Error("channel_tg: TDLib did not confirm close within {}ms — stopping the receive loop anyway",
+                       shutdown_step_timeout_.count());
+            is_running_ = false;
+        }
     }
 
     /* What a request to TDLib is for. Every request is remembered by query id under this, with the chat and trace it
@@ -507,6 +589,7 @@ private:
         view_messages,       /* viewMessages */
         proxy_add,           /* addProxy, enabled */
         proxy_disable,       /* disableProxy: no proxy is configured */
+        close,               /* close: the end of stop(), answered by authorizationStateClosed */
     };
 
     struct PendingRequest {
@@ -541,6 +624,8 @@ private:
             return "addProxy";
         case RequestKind::proxy_disable:
             return "disableProxy";
+        case RequestKind::close:
+            return "close";
         }
         return "unknown";
     }
@@ -580,6 +665,8 @@ private:
         case RequestKind::proxy_add:
         case RequestKind::proxy_disable:
             return core::ErrorCode::config_invalid;
+        case RequestKind::close:
+            return core::ErrorCode::channel_connection_fail;
         case RequestKind::parameters:
         case RequestKind::qr_code:
         case RequestKind::code:
@@ -1273,6 +1360,7 @@ private:
         case RequestKind::password:
         case RequestKind::typing:
         case RequestKind::view_messages:
+        case RequestKind::close:
             break;
         case RequestKind::proxy_add:
             if (const auto* added = expect<td_api::addedProxy>(result, request)) {
@@ -1341,6 +1429,13 @@ private:
     /* Filtered counts every inbound drop: allowlist, dedupe, backlog, empty text, rate limit.
        Our own sent messages echo back as updateNewMessage; they are not inbound traffic. */
     void handle_new_message(td_api::object_ptr<td_api::message> msg) {
+        /* Inbound traffic has ended (stop_accepting()): counted like any other message that was not accepted, so
+           the operator sees in the log and the metric what the shutdown cost. */
+        if (!accepting_) {
+            tel::Info("channel_tg: dropped — shutting down chat={} msg={}", msg->chat_id_, msg->id_);
+            if (!msg->is_outgoing_) telemetry_->message_received(core::ReceiveStatus::filtered);
+            return;
+        }
         if (!accept_message(*msg)) {
             if (!msg->is_outgoing_) telemetry_->message_received(core::ReceiveStatus::filtered);
             return;
@@ -1394,9 +1489,10 @@ private:
     }
 
     /* The channel is permanently dead: tell the app once, through the bus, so it can exit and let the supervisor
-       restart it. A voluntary stop() closes TDLib on purpose and is not an error. */
+       restart it. Once inbound traffic has ended the process is already stopping, and TDLib closing is on purpose:
+       neither is an error. */
     void report_terminal(core::ErrorCode code, std::string message) {
-        if (stop_requested_ || terminal_reported_.exchange(true)) return;
+        if (!accepting_ || terminal_reported_.exchange(true)) return;
         const core::Error err(code, std::move(message));
         tel::Critical("channel_tg: terminal state error_code={} ({}): {}", static_cast<int>(err.code), err.code_name(),
                       err.message);
@@ -1441,10 +1537,20 @@ private:
     std::optional<AuthCredential> pending_prompt_;
     std::stop_source prompt_stop_;
     std::atomic<bool> is_running_{false};
-    std::atomic<bool> stop_requested_{false};
+    /* The shutdown, in order: accepting_ false ends inbound traffic and silences report_terminal() (stop_accepting()
+        or stop()); closing_ true makes the receive loop run shutdown_step() until it exits (stop()). */
+    std::atomic<bool> accepting_{true};
+    std::atomic<bool> closing_{false};
     std::atomic<bool> terminal_reported_{false};
     std::atomic<bool> is_authorized_{false};
     std::atomic<std::uint64_t> next_query_id_{1};
+    /* Budget of each bounded shutdown step; zero skips the waiting. */
+    const std::chrono::milliseconds shutdown_step_timeout_;
+    /* shutdown_step()'s progress, receive thread only. */
+    bool closing_seen_ = false;
+    bool close_sent_ = false;
+    SteadyClock::time_point sends_deadline_at_;
+    SteadyClock::time_point close_deadline_at_;
     /* Requests in flight by query id, oldest first: sent from the receive thread (kickstart, getMe, getContacts),
        the prompt thread (code, password) and the bus pool (send, typing, viewMessages); answered on the receive
        thread. auth_failures_ counts rejections since the last authorization state. */
@@ -1512,10 +1618,11 @@ std::unique_ptr<aw::smlq_sfw::core::channel::IChannel> create_channel(std::share
 std::unique_ptr<aw::smlq_sfw::core::channel::IChannel>
 make_channel(std::shared_ptr<aw::tobus::IEventBus> bus, const aw::smlq_sfw::core::TelegramConfig& config,
              std::shared_ptr<core::ITelemetry> telemetry, qr_renderer_fn qr_renderer, auth_input_fn auth_input,
-             td_client_fn td_client, steady_clock_fn clock, system_clock_fn system_clock, trace_id_fn trace_id) {
+             td_client_fn td_client, steady_clock_fn clock, system_clock_fn system_clock, trace_id_fn trace_id,
+             std::chrono::milliseconds shutdown_step_timeout) {
     return std::make_unique<TgChannel>(std::move(bus), config, std::move(telemetry), std::move(qr_renderer),
                                        std::move(auth_input), std::move(td_client), std::move(clock),
-                                       std::move(system_clock), std::move(trace_id));
+                                       std::move(system_clock), std::move(trace_id), shutdown_step_timeout);
 }
 
 } // namespace aw::smlq_sfw::channel_tg

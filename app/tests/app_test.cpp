@@ -133,14 +133,20 @@ struct FakeChannel final : aw::smlq_sfw::core::channel::IChannel {
         co_return;
     }
     aw::tpl::threading::tasks::Task<void> stop() override {
-        if (stop_source != nullptr && !stop_source->brain_stop_observed.load()) order.emplace_back("invalid");
-        subscriptions.clear();
-        stopped.store(true);
         {
             std::scoped_lock lock(mutex);
-            order.emplace_back("channel");
+            order.emplace_back(stop_source != nullptr && !stop_source->brain_stop_observed.load() ? "invalid"
+                                                                                                  : "channel stopped");
         }
+        subscriptions.clear();
+        stopped.store(true);
         co_return;
+    }
+    /* The first step of the shutdown order: recorded before Brain's stop() can have been observed. */
+    void stop_accepting() override {
+        std::scoped_lock lock(mutex);
+        order.emplace_back(stop_source != nullptr && stop_source->brain_stop_observed.load() ? "invalid"
+                                                                                             : "accepting stopped");
     }
 };
 
@@ -210,7 +216,8 @@ TEST_CASE("app: a config error returns its own exit code", "[app][run]") {
     REQUIRE_FALSE(log.contains("YOUR_API_HASH"));
 }
 
-TEST_CASE("app: configured graph dispatches commands and stops brain before channel", "[app][run]") {
+TEST_CASE("app: configured graph dispatches commands and stops brain between the channel's two shutdown steps",
+          "[app][run]") {
     ScratchCwd cwd;
     aw::smlq_sfw::core::Config config;
     config.telemetry_enabled = false;
@@ -252,6 +259,11 @@ TEST_CASE("app: configured graph dispatches commands and stops brain before chan
     stop.request_stop();
     worker.join();
     REQUIRE(stopped.load());
+    /* stop_accepting() before brain_stopped(), stop() after it: neither call may land on the wrong side of Brain. */
+    {
+        std::scoped_lock lock(mutex);
+        REQUIRE(order == std::vector<std::string>{"accepting stopped", "channel stopped"});
+    }
 }
 
 TEST_CASE("app: configured graph maps channel start failure", "[app][run]") {
