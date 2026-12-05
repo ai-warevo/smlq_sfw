@@ -1,12 +1,10 @@
 aw_smlq_sfw__add_domain(channel_tg
     SOURCES
-        src/qr_code.cpp
         src/td_client.cpp
         src/tg_channel.cpp
     TEST_SOURCES
         tests/channel_tg_test.cpp
         tests/test_message_filter.cpp
-        tests/test_qr_code.cpp
         tests/test_tg_channel.cpp
     DEPS
         smlq_sfw::core
@@ -15,6 +13,7 @@ aw_smlq_sfw__add_domain(channel_tg
         fmt::fmt
         ctre::ctre
     PRIVATE_DEPS
+        smlq_sfw::qr
         smlq_sfw::telemetry
         smlq_sfw::platform
         Td::TdStatic

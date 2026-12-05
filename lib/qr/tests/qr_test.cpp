@@ -1,14 +1,12 @@
-#include "qr_code.hpp"
+#include "qr/qr_code.hpp"
 
 #include <catch2/catch_test_macros.hpp>
 
 #include <algorithm>
-#include <iostream>
-#include <sstream>
 #include <string>
 #include <string_view>
 
-namespace ctg = aw::smlq_sfw::channel_tg;
+namespace qr = aw::smlq_sfw::qr;
 
 namespace {
 
@@ -18,14 +16,14 @@ constexpr int kCapacityV1 = 14;
 constexpr int kCapacityV2 = 26;
 constexpr int kCapacityV10 = 213;
 
-bool module(const ctg::QrCode& c, int x, int y) {
+bool module(const qr::QrCode& c, int x, int y) {
     return c.modules.at((static_cast<std::size_t>(y) * static_cast<std::size_t>(c.size)) + static_cast<std::size_t>(x));
 }
 
 /* A 7x7 finder pattern as seen from its top-left corner: rings at Chebyshev distance 3 (dark), 2 (light), 1 (dark)
    and the dark 3x3 centre. `with_separator` additionally checks the light one-module ring at distance 4, which only
    the top-left corner has on all four sides; elsewhere data and format modules sit right next to the finder. */
-bool has_finder(const ctg::QrCode& c, int ox, int oy, bool with_separator = false) {
+bool has_finder(const qr::QrCode& c, int ox, int oy, bool with_separator = false) {
     const int span = with_separator ? 8 : 7;
     for (int dy = 0; dy < span; ++dy) {
         for (int dx = 0; dx < span; ++dx) {
@@ -44,36 +42,36 @@ std::size_t code_points(std::string_view line) {
 
 } // namespace
 
-TEST_CASE("channel_tg: QR encoder picks the version by capacity and refuses what does not fit", "[channel_tg][qr]") {
+TEST_CASE("qr: encoder picks the version by capacity and refuses what does not fit", "[qr]") {
     SECTION("a short text is version 1 (21x21)") {
-        const auto code = ctg::encode_qr("token=abc");
+        const auto code = qr::encode_qr("token=abc");
         REQUIRE(code.size == 21);
         REQUIRE(code.modules.size() == 21 * 21);
     }
     SECTION("a login link lands in the smallest version that holds it") {
         /* 23 bytes: past version 1's 14, within version 2's 26. */
-        const auto code = ctg::encode_qr("tg://login?token=abc");
+        const auto code = qr::encode_qr("tg://login?token=abc");
         REQUIRE(code.size == 25);
     }
     SECTION("every version boundary is where the standard's capacity table puts it") {
-        REQUIRE(ctg::encode_qr(std::string(kCapacityV1, 'x')).size == 21);
-        REQUIRE(ctg::encode_qr(std::string(kCapacityV1 + 1, 'x')).size == 25);
-        REQUIRE(ctg::encode_qr(std::string(kCapacityV2, 'x')).size == 25);
-        REQUIRE(ctg::encode_qr(std::string(kCapacityV2 + 1, 'x')).size == 29);
-        REQUIRE(ctg::encode_qr(std::string(kCapacityV10, 'x')).size == 57);
+        REQUIRE(qr::encode_qr(std::string(kCapacityV1, 'x')).size == 21);
+        REQUIRE(qr::encode_qr(std::string(kCapacityV1 + 1, 'x')).size == 25);
+        REQUIRE(qr::encode_qr(std::string(kCapacityV2, 'x')).size == 25);
+        REQUIRE(qr::encode_qr(std::string(kCapacityV2 + 1, 'x')).size == 29);
+        REQUIRE(qr::encode_qr(std::string(kCapacityV10, 'x')).size == 57);
     }
     SECTION("the exact v10 capacity fits, one byte more is refused") {
-        REQUIRE(ctg::encode_qr(std::string(kCapacityV10, 'x')).size == 57);
-        REQUIRE(ctg::encode_qr(std::string(kCapacityV10 + 1, 'x')).size == 0);
+        REQUIRE(qr::encode_qr(std::string(kCapacityV10, 'x')).size == 57);
+        REQUIRE(qr::encode_qr(std::string(kCapacityV10 + 1, 'x')).size == 0);
     }
     SECTION("empty text is still a valid QR") {
-        REQUIRE(ctg::encode_qr("").size == 21);
+        REQUIRE(qr::encode_qr("").size == 21);
     }
 }
 
-TEST_CASE("channel_tg: QR encoder draws the standard's fixed patterns", "[channel_tg][qr]") {
+TEST_CASE("qr: encoder draws the standard's fixed patterns", "[qr]") {
     SECTION("version 1: finders with separators, timing, dark module") {
-        const auto code = ctg::encode_qr("token=abc");
+        const auto code = qr::encode_qr("token=abc");
         REQUIRE(code.size == 21);
         REQUIRE(has_finder(code, 0, 0, /*with_separator=*/true));
         REQUIRE(has_finder(code, 14, 0));
@@ -87,7 +85,7 @@ TEST_CASE("channel_tg: QR encoder draws the standard's fixed patterns", "[channe
         REQUIRE(module(code, 8, code.size - 8));
     }
     SECTION("alignment patterns appear from version 2 on, between the finder corners") {
-        const auto code = ctg::encode_qr(std::string(30, 'x')); /* version 3: 29x29 */
+        const auto code = qr::encode_qr(std::string(30, 'x')); /* version 3: 29x29 */
         REQUIRE(code.size == 29);
         for (int dy = -2; dy <= 2; ++dy) {
             for (int dx = -2; dx <= 2; ++dx) {
@@ -98,10 +96,10 @@ TEST_CASE("channel_tg: QR encoder draws the standard's fixed patterns", "[channe
     }
 }
 
-TEST_CASE("channel_tg: QR encoder is deterministic and passes every byte value through", "[channel_tg][qr]") {
+TEST_CASE("qr: encoder is deterministic and passes every byte value through", "[qr]") {
     const std::string text = "tg://login?token=abcDEF012_-xyz";
-    const auto a = ctg::encode_qr(text);
-    const auto b = ctg::encode_qr(text);
+    const auto a = qr::encode_qr(text);
+    const auto b = qr::encode_qr(text);
     REQUIRE(a.size == b.size);
     REQUIRE(a.modules == b.modules);
 
@@ -109,13 +107,13 @@ TEST_CASE("channel_tg: QR encoder is deterministic and passes every byte value t
     std::string all_bytes;
     for (int i = 0; i < 256; ++i)
         all_bytes.push_back(static_cast<char>(i));
-    REQUIRE(ctg::encode_qr(all_bytes).size == 0);                 /* 256 bytes exceed version 10's 213 */
-    REQUIRE(ctg::encode_qr(all_bytes.substr(0, 200)).size == 57); /* and 200 fit in version 10 */
+    REQUIRE(qr::encode_qr(all_bytes).size == 0);                 /* 256 bytes exceed version 10's 213 */
+    REQUIRE(qr::encode_qr(all_bytes.substr(0, 200)).size == 57); /* and 200 fit in version 10 */
 }
 
-TEST_CASE("channel_tg: QR render is a square of half blocks with a one-module quiet zone", "[channel_tg][qr]") {
-    const auto code = ctg::encode_qr("token=abc");
-    const auto out = ctg::render_qr(code);
+TEST_CASE("qr: render is a square of half blocks with a one-module quiet zone", "[qr]") {
+    const auto code = qr::encode_qr("token=abc");
+    const auto out = qr::render_qr(code);
 
     /* One quiet line, then one line per row pair (an odd size gives (size + 1) / 2 pairs), then one quiet line. */
     const std::size_t lines = 1 + static_cast<std::size_t>((code.size + 1) / 2) + 1;
@@ -139,33 +137,6 @@ TEST_CASE("channel_tg: QR render is a square of half blocks with a one-module qu
     REQUIRE(second.contains("▄▄▄▄▄▄▄"));
 
     SECTION("an empty code renders nothing") {
-        REQUIRE(ctg::render_qr({}).empty());
-    }
-}
-
-/* The operator's channel: the QR and the plain link go to stderr — the terminal — and the function reports
-   whether a QR could be drawn. The link is never the log's business (see the TgChannel test on that). */
-TEST_CASE("channel_tg: the login QR is printed to stderr with the link under it", "[channel_tg][qr]") {
-    std::ostringstream captured;
-    auto* previous = std::cerr.rdbuf(captured.rdbuf());
-    struct Restore {
-        std::streambuf* previous;
-        ~Restore() { std::cerr.rdbuf(previous); }
-    } restore{previous};
-
-    SECTION("a login link prints banner, QR and link, and returns 0") {
-        REQUIRE(ctg::print_login_qr("tg://login?token=abcDEF012_-xyz") == 0);
-        const auto out = captured.str();
-        REQUIRE(out.contains("[AUTH] Scan this QR in Telegram"));
-        REQUIRE(out.contains("█")); /* at least one full block: the finders guarantee it */
-        REQUIRE(out.contains("[AUTH] Or open: tg://login?token=abcDEF012_-xyz"));
-    }
-
-    SECTION("a link no QR version holds still prints the link, and returns 1") {
-        const std::string too_long = "tg://login?token=" + std::string(300, 'A');
-        REQUIRE(ctg::print_login_qr(too_long) == 1);
-        const auto out = captured.str();
-        REQUIRE(out.contains("[AUTH] Or open: " + too_long));
-        REQUIRE_FALSE(out.contains("█"));
+        REQUIRE(qr::render_qr({}).empty());
     }
 }

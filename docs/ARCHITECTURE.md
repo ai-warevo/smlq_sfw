@@ -58,6 +58,11 @@ smlq_sfw/
 │       ├── platform_test.cpp     # On every host
 │       └── posix_test.cpp        # Only where the POSIX half is compiled
 │
+├── lib/qr/                       # smlq_sfw::qr — QR Code encoder, a leaf any domain may link
+│   ├── include/qr/qr_code.hpp    # encode_qr (byte mode, level M, v1-10), render_qr (Unicode half blocks)
+│   ├── src/qr_code.cpp           # Reed-Solomon, masking, zigzag placement; verified against the reference encoder
+│   └── tests/qr_test.cpp         # version selection, fixed patterns, determinism, render shape
+│
 ├── lib/telemetry/                # smlq_sfw::telemetry — logging, metrics, tracing
 │   ├── include/telemetry/
 │   │   └── logger.hpp            # Logger (spdlog) + Trace/Debug/Info/Warn/Error/Critical
@@ -118,11 +123,12 @@ The table mirrors the `DEPS` / `PRIVATE_DEPS` lists of every [CMakeLists.txt](..
 |---|---|---|
 | `core` | `aw::aw_tpl`, `nlohmann_json`, `fmt`, `ctre` | — |
 | `platform` | — | — |
+| `qr` | `fmt` | — |
 | `telemetry` | `core`, `spdlog`, `fmt`, `prometheus-cpp::pull` | `platform` |
 | `net` | `core` | — |
 | `storage` | `core` | — |
 | `llm` | `core` | `net` |
-| `channel_tg` | `core`, `aw::aw_tpl`, `aw::aw_tobus`, `fmt`, `ctre` | `telemetry`, `platform`, `Td::TdStatic` |
+| `channel_tg` | `core`, `aw::aw_tpl`, `aw::aw_tobus`, `fmt`, `ctre` | `qr`, `telemetry`, `platform`, `Td::TdStatic` |
 | `brain` | `core`, `aw::aw_tobus`, `aw::aw_tpl`, `fmt` | `telemetry` |
 | `app` | `core`, `telemetry`, `channel_tg`, `brain`, `fmt`, `aw::aw_tpl`, `aw::aw_tobus` | `platform` |
 
@@ -130,13 +136,14 @@ Domain-to-domain edges only (infrastructure omitted):
 
 ```
 app ─────────> channel_tg, brain, telemetry, core, platform   composition root: may link every domain
-channel_tg ──> core, telemetry, platform                     telemetry for telemetry/logger.hpp only
+channel_tg ──> core, telemetry, platform, qr                 telemetry for telemetry/logger.hpp only; qr for the login QR
 brain ───────> core, telemetry                               telemetry for telemetry/logger.hpp only
 llm ─────────> core, net
 net ─────────> core
 storage ─────> core
 telemetry ───> core, platform                                implements core::ITelemetry
 platform ────> nothing                                       links no domain and no library
+qr ───────────> nothing (fmt only)                             a leaf: any domain may link it, it links none
 core ─────────> no domain, no aw::tobus
 ```
 
@@ -168,6 +175,7 @@ Every domain is a static library that talks to the others through two seams only
 
 - `smlq_sfw::core` — contracts (`IChannel`, `ITelemetry`, events, types, config, errors).
 - `smlq_sfw::platform` — OS primitives: signals, console, process start-up. It links no domain and never logs, so it can never close a cycle; `telemetry` itself depends on it.
+- `smlq_sfw::qr` — the QR Code encoder (`qr/qr_code.hpp`: `encode_qr`, `render_qr`). A leaf that links only `fmt` and no `smlq_sfw::` domain, so any domain may use it — a channel's QR login today, another one tomorrow — and it can never close a cycle. It knows no channel's vocabulary: the banner, the instructions and the output stream belong to the caller. Put a shared, dependency-free capability here rather than in `core`, which is contracts only.
 - `aw::aw_tobus` — as `std::shared_ptr<aw::tobus::IEventBus>`; a domain never names `InProcessBus`. Only `app/src/app.cpp` constructs the transport, so swapping in a network transport later is a one-file change.
 - `telemetry/logger.hpp` — the logging functions are a sanctioned direct include in every domain. Diagnostics never travel on the bus.
 - Infrastructure: `aw::aw_tpl`, `fmt`, `ctre`, and per-domain libraries such as `Td::TdStatic` in `channel_tg`.
@@ -285,10 +293,10 @@ OS primitives are the one thing a domain never implements inline. Each lives in 
 `include/platform/<name>.hpp`, `src/posix/<name>.cpp`, `src/win32/<name>.cpp` — listed by its `<name>` in
 `PLATFORM_SOURCES`, and CMake compiles exactly one twin for the host (`src/win32/` under `WIN32`, `src/posix/`
 otherwise) and fails the configure when the twin it picked is missing. No `.cpp` outside `src/posix/` and
-`src/win32/` contains a platform `#if`; `app.cpp` installs signal handlers through `ScopedSignalHandlers`. The QR login is drawn in-process
-(`channel_tg/src/qr_code.cpp`, byte mode, level M, versions 1-10, rendered as Unicode half blocks to stderr), so
-it needs no external program on `PATH`; `platform::run_command` stays as the primitive for launching one and is
-asserted on both halves. The Win32 halves are fail-closed
+`src/win32/` contains a platform `#if`; `app.cpp` installs signal handlers through `ScopedSignalHandlers`. The QR login is drawn in-process by the `qr`
+domain (`lib/qr`, byte mode, level M, versions 1-10, rendered as Unicode half blocks), and `channel_tg` prints it
+to stderr with its own `[AUTH]` wording, so it needs no external program on `PATH`;
+`platform::run_command` stays as the primitive for launching one and is asserted on both halves. The Win32 halves are fail-closed
 stubs wherever they cannot do what the POSIX half does (no `SA_RESETHAND`, no echo suppression), and the
 Makefile's lint step skips the half the host does not compile, since clang-tidy cannot see a source that is in
 no target — but it syntax-checks the other OS's twins that use only standard headers, which is how two

@@ -8,6 +8,7 @@ smlq_sfw is a modular C++23 Telegram bot. Read [docs/ARCHITECTURE.md](docs/ARCHI
 app/            executable, composition root
 lib/core/       contracts: interfaces, types, error codes, config
 lib/platform/   OS primitives: one trio per feature, include/platform/<name>.hpp + src/{posix,win32}/<name>.cpp
+lib/qr/         QR Code encoder: a leaf any domain may link (links only fmt, no smlq_sfw:: domain)
 lib/telemetry/  logging (spdlog), metrics + health (prometheus-cpp), tracing
 lib/net/        HTTP client (libcurl)
 lib/channel_tg/ TDLib ↔ IChannel adapter
@@ -159,7 +160,7 @@ telemetry::Logger::Shutdown();  // flush all sinks before exit
 
 ### No direct cross-domain calls
 
-Events cross module boundaries through `aw::tobus::IEventBus` only; a domain takes it as `std::shared_ptr`, never names `InProcessBus` (only `app/src/app.cpp` constructs the transport), and a domain's `DEPS` may contain `smlq_sfw::core`, `smlq_sfw::platform`, `aw::aw_tobus`, `telemetry/logger.hpp`'s library and infrastructure — nothing else `smlq_sfw::*`. `core` links no domain and no bus. The graph and the rules are in [docs/ARCHITECTURE.md § Domain Boundaries](docs/ARCHITECTURE.md#domain-boundaries).
+Events cross module boundaries through `aw::tobus::IEventBus` only; a domain takes it as `std::shared_ptr`, never names `InProcessBus` (only `app/src/app.cpp` constructs the transport), and a domain's `DEPS` may contain `smlq_sfw::core`, `smlq_sfw::platform`, `smlq_sfw::qr`, `aw::aw_tobus`, `telemetry/logger.hpp`'s library and infrastructure — nothing else `smlq_sfw::*`. A shared capability with no domain knowledge (the QR encoder) is a leaf like `qr` — it links no `smlq_sfw::` domain — never a `core` header: `core` is contracts. `core` links no domain and no bus. The graph and the rules are in [docs/ARCHITECTURE.md § Domain Boundaries](docs/ARCHITECTURE.md#domain-boundaries).
 
 Channels publish `core::channel::MessageReceivedEvent`; Brain publishes `core::channel::SendMessageCommand`. Brain has no direct dependency on `channel_tg` and no TDLib include. A new interaction is a struct in `core/<area>/events.hpp` plus `publish<T>` / `subscribe<T>` with the `Subscription` cancelled in the consumer's `stop()`, never a method on another domain's interface. Queries that need a result and metric observations stay on injected `core` interfaces (`ILlmClient`, `IMemoryStore`, `ITelemetry`).
 

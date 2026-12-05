@@ -1,14 +1,14 @@
-#include "qr_code.hpp"
+#include "qr/qr_code.hpp"
 
 #include <algorithm>
 #include <array>
 #include <cstdlib>
 #include <fmt/format.h>
-#include <iostream>
 #include <limits>
+#include <span>
 #include <utility>
 
-namespace aw::smlq_sfw::channel_tg {
+namespace aw::smlq_sfw::qr {
 namespace {
 
 /* ----- the standard's tables, restricted to what this encoder emits: byte mode at level M, versions 1-10 ----- */
@@ -499,15 +499,4 @@ std::string render_qr(const QrCode& code) {
     return out;
 }
 
-int print_login_qr(const std::string& link) {
-    const auto code = encode_qr(link);
-    std::cerr << "\n[AUTH] Scan this QR in Telegram: Settings → Devices → Link Desktop Device\n";
-    if (code.size == 0) {
-        std::cerr << "[AUTH] Or open: " << link << "\n\n";
-        return 1;
-    }
-    std::cerr << render_qr(code) << "\n[AUTH] Or open: " << link << "\n\n";
-    return 0;
-}
-
-} // namespace aw::smlq_sfw::channel_tg
+} // namespace aw::smlq_sfw::qr

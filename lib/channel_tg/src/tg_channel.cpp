@@ -1,12 +1,12 @@
 #include "channel_tg/tg_channel.hpp"
 
 #include "tg_channel_factory.hpp"
-#include "qr_code.hpp"
 
 #include "core/channel/events.hpp"
 #include "core/error.hpp"
 #include "platform/console_line.hpp"
 #include "platform/terminal_echo.hpp"
+#include "qr/qr_code.hpp"
 #include "telemetry/logger.hpp"
 
 #include <aw/tpl/threading/tasks/task.hpp>
@@ -151,6 +151,22 @@ td_api::object_ptr<td_api::proxy> make_td_proxy(const core::ProxyConfig& proxy) 
         type = td_api::make_object<td_api::proxyTypeSocks5>(proxy.username, proxy.password);
     }
     return td_api::make_object<td_api::proxy>(proxy.server, proxy.port, std::move(type));
+}
+
+/* The operator's QR: the code, then the plain link under it as the fallback for a terminal that cannot show the
+   half blocks or a scanner that will not read them. Both go to stderr — the operator's channel — and never to
+   tel::*: the link is a bearer credential, whoever opens it first is the account this client is authorized as,
+   and the log is persisted and shipped. The encoder is the qr domain's; the wording here is Telegram's.
+   Returns 0 when a QR was drawn, 1 when only the link could be printed (no QR version holds it). */
+int print_login_qr(const std::string& link) {
+    const auto code = qr::encode_qr(link);
+    std::cerr << "\n[AUTH] Scan this QR in Telegram: Settings → Devices → Link Desktop Device\n";
+    if (code.size == 0) {
+        std::cerr << "[AUTH] Or open: " << link << "\n\n";
+        return 1;
+    }
+    std::cerr << qr::render_qr(code) << "\n[AUTH] Or open: " << link << "\n\n";
+    return 0;
 }
 
 /* Zeroes a buffer we own before releasing it. Volatile stores are the portable way to keep the optimizer from
