@@ -1,5 +1,6 @@
 #include "core/channel/message.hpp"
 #include "core/error.hpp"
+#include "core/events/envelope.hpp"
 #include "core/llm/illm_client.hpp"
 #include "core/storage/imemory_store.hpp"
 #include "core/types.hpp"
@@ -7,8 +8,10 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <string_view>
+#include <type_traits>
 #include <utility>
 
 namespace aw::smlq_sfw::core {
@@ -91,6 +94,32 @@ TEST_CASE("core: message, memory and LLM discriminators are enums with their doc
     REQUIRE(Action{}.kind == ActionKind::none);
     REQUIRE_FALSE(Action{}.prompt.has_value());
     REQUIRE(GenerateResponse{}.actions.empty());
+}
+
+/* What the concept rejects, as far as every toolchain enforces it. The member check is unconditional. The
+   position check runs only for a standard-layout message (envelope.hpp), which excludes any struct holding
+   TraceId on MSVC Debug — so `Shifted` is asserted under exactly the concept's own condition, and a toolchain
+   where it is standard-layout must reject it. */
+TEST_CASE("core: HasTraceFirst rejects a message without a usable leading trace_id", "[core][events]") {
+    struct Shifted {
+        std::int64_t before{};
+        TraceId trace_id;
+    };
+    struct Missing {
+        std::string text;
+    };
+    struct WrongType {
+        std::int64_t trace_id{};
+    };
+    struct Accessor {
+        TraceId trace_id_;
+        [[nodiscard]] const TraceId& trace_id() const { return trace_id_; }
+    };
+
+    STATIC_REQUIRE_FALSE(events::HasTraceFirst<Missing>);
+    STATIC_REQUIRE_FALSE(events::HasTraceFirst<WrongType>);
+    STATIC_REQUIRE_FALSE(events::HasTraceFirst<Accessor>);
+    STATIC_REQUIRE(events::HasTraceFirst<Shifted> == !std::is_standard_layout_v<Shifted>);
 }
 
 } // namespace aw::smlq_sfw::core
