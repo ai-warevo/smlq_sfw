@@ -10,11 +10,65 @@
 
 #include <aw/tpl/threading/tasks/async_sleep.hpp>
 
+#include <fmt/core.h>
+#include <spdlog/sinks/base_sink.h>
+#include <spdlog/spdlog.h>
+
 #include <chrono>
 #include <memory>
 #include <mutex>
+#include <string>
+#include <string_view>
+#include <vector>
 
 namespace aw::smlq_sfw::brain::testing {
+
+/* Captures what a handler or the runner logs for one test: telemetry::Logger writes to spdlog's default logger, so
+   a logger with this sink installed as the default sees every line. Declare it before the Orchestrator, so the
+   runner is stopped before the sink goes away. */
+class LogCapture final {
+public:
+    LogCapture()
+        : sink_(std::make_shared<Sink>()),
+          previous_(spdlog::default_logger()) {
+        auto logger = std::make_shared<spdlog::logger>("capture", sink_);
+        logger->set_level(spdlog::level::trace);
+        spdlog::set_default_logger(std::move(logger));
+    }
+    ~LogCapture() { spdlog::set_default_logger(previous_); }
+
+    /* The first line logged at `level` that contains `what`, or empty: a Warn is asserted as a Warn, not merely as
+       some line. */
+    [[nodiscard]] std::string line_containing(spdlog::level::level_enum level, std::string_view what) {
+        for (const auto& line : sink_->lines()) {
+            if (line.contains(what) && line.starts_with(fmt::format("[{}] ", spdlog::level::to_string_view(level))))
+                return line;
+        }
+        return {};
+    }
+
+private:
+    class Sink final : public spdlog::sinks::base_sink<std::mutex> {
+    public:
+        [[nodiscard]] std::vector<std::string> lines() {
+            std::scoped_lock lock(mutex_);
+            return lines_;
+        }
+
+    protected:
+        /* Runs under base_sink's mutex_, the one lines() takes. */
+        void sink_it_(const spdlog::details::log_msg& msg) override {
+            lines_.push_back(fmt::format("[{}] {}", spdlog::level::to_string_view(msg.level), msg.payload));
+        }
+        void flush_() override {}
+
+    private:
+        std::vector<std::string> lines_;
+    };
+
+    std::shared_ptr<Sink> sink_;
+    std::shared_ptr<spdlog::logger> previous_;
+};
 
 /* Every pick returns the same delay; zero makes the sleeper below never suspend. */
 struct FixedDelay final : EchoDelayPolicy {
@@ -53,10 +107,12 @@ struct FakeClock {
 inline std::unique_ptr<Orchestrator> make_echo_orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus,
                                                             std::shared_ptr<core::ITelemetry> telemetry,
                                                             std::shared_ptr<EchoDelayPolicy> delay, sleep_fn sleep,
-                                                            steady_clock_fn clock) {
+                                                            steady_clock_fn clock, HandlerLimits limits = {}) {
     auto orchestrator = std::make_unique<Orchestrator>(bus);
-    orchestrator->add_handler<core::channel::MessageReceivedEvent>(std::make_unique<EchoHandler>(
-        std::move(bus), std::move(telemetry), std::move(delay), std::move(sleep), std::move(clock)));
+    orchestrator->add_handler<core::channel::MessageReceivedEvent>(
+        std::make_unique<EchoHandler>(std::move(bus), std::move(telemetry), std::move(delay), std::move(sleep),
+                                      std::move(clock)),
+        limits);
     return orchestrator;
 }
 

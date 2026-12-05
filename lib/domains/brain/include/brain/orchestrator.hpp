@@ -35,9 +35,10 @@ public:
     Orchestrator(const Orchestrator&) = delete;
     Orchestrator& operator=(const Orchestrator&) = delete;
 
-    /* Adds a handler before start(). The orchestrator takes ownership and binds it to the shared lifetime. */
+    /* Adds a handler before start(). The orchestrator takes ownership and binds it to the shared lifetime. The
+        handler's work is ordered per chat and bounded by `limits`. */
     template <class T>
-    void add_handler(std::unique_ptr<Handler<T>> handler);
+    void add_handler(std::unique_ptr<Handler<T>> handler, HandlerLimits limits = {});
 
     /* Subscribes every handler. Idempotent. */
     void start();
@@ -58,9 +59,10 @@ private:
     bool started_{false};
 };
 
+/* `limits` bound the handler's work and order it per chat (HandlerLimits); the default is the production bound. */
 template <class T>
-void Orchestrator::add_handler(std::unique_ptr<Handler<T>> handler) {
-    add_runner(std::make_unique<HandlerRunner<T>>(bus_, std::move(handler), cancel_, tasks_));
+void Orchestrator::add_handler(std::unique_ptr<Handler<T>> handler, HandlerLimits limits) {
+    add_runner(std::make_unique<HandlerRunner<T>>(bus_, std::move(handler), cancel_, tasks_, limits));
 }
 
 /** Creates the production Orchestrator with its production handler set — today the echo — wired with the

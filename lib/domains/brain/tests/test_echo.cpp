@@ -158,17 +158,20 @@ TEST_CASE("brain: the production delay policy stays inside the documented range"
     REQUIRE(saw_high);
 }
 
-/* Every delivery is its own pool task (the tobus dispatcher spawns one per subscriber) and every echo_task is
-   another, so a burst of publishes from one thread puts many handlers on several workers at once. With the production
-   policy in the slot its engine is the shared state under test: this is the race the old function-local static lost.
-   The no-op telemetry is deliberate: the recording one in this file is single-shot. */
+/* Every delivery is its own pool task (the tobus dispatcher spawns one per subscriber) and every chat's drain loop
+   is another, so a burst of publishes from one thread puts many handlers on several workers at once. With the
+   production policy in the slot its engine is the shared state under test: this is the race the old function-local
+   static lost. The runner's cap is raised out of the way — 1000 chats, one message each — because this test is
+   about contention, not the budget; the cap has its own test in test_orchestrator. The no-op telemetry is
+   deliberate: the recording one in this file is single-shot. */
 TEST_CASE("brain: 1000 messages published back-to-back all echo under the production delay policy",
           "[brain][echo][concurrency]") {
     constexpr int kMessages = 1000;
     Rig r;
-    auto brain = btesting::make_echo_orchestrator(r.bus, std::make_shared<aw::smlq_sfw::core::ITelemetry>(),
-                                                  std::make_shared<aw::smlq_sfw::brain::NaturalEchoDelay>(), r.sleep,
-                                                  [c = r.clock]() { return c->t; });
+    auto brain = btesting::make_echo_orchestrator(
+        r.bus, std::make_shared<aw::smlq_sfw::core::ITelemetry>(),
+        std::make_shared<aw::smlq_sfw::brain::NaturalEchoDelay>(), r.sleep, [c = r.clock]() { return c->t; },
+        aw::smlq_sfw::brain::HandlerLimits{.max_inflight = 1000, .max_queue_per_chat = 1});
     brain->start();
     for (int i = 0; i < kMessages; ++i) {
         ch::MessageReceivedEvent evt;
