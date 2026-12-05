@@ -1,11 +1,11 @@
 #include "channel_tg/tg_channel.hpp"
 
 #include "tg_channel_factory.hpp"
+#include "qr_code.hpp"
 
 #include "core/channel/events.hpp"
 #include "core/error.hpp"
 #include "platform/console_line.hpp"
-#include "platform/process.hpp"
 #include "platform/terminal_echo.hpp"
 #include "telemetry/logger.hpp"
 
@@ -151,18 +151,6 @@ td_api::object_ptr<td_api::proxy> make_td_proxy(const core::ProxyConfig& proxy) 
         type = td_api::make_object<td_api::proxyTypeSocks5>(proxy.username, proxy.password);
     }
     return td_api::make_object<td_api::proxy>(proxy.server, proxy.port, std::move(type));
-}
-
-/* Starts qrencode with a fixed argument vector — no shell — and lets it inherit the terminal, because the QR is
-   meant for the operator sitting at it. Returns the exit code (negative when qrencode could not run or was
-   signalled), after printing the plain link as the operator's fallback in every failure case. */
-int render_qr_code(const std::string& link) {
-    const int rc = platform::run_command({"qrencode", "-t", "ANSIUTF8", link});
-    if (rc != 0) {
-        std::cerr << "\n[AUTH] Scan this QR in Telegram: Settings → Devices → Link Desktop Device\n"
-                  << "[AUTH] Or open: " << link << "\n\n";
-    }
-    return rc;
 }
 
 /* Zeroes a buffer we own before releasing it. Volatile stores are the portable way to keep the optimizer from
@@ -1459,7 +1447,7 @@ private:
 std::unique_ptr<aw::smlq_sfw::core::channel::IChannel> create_channel(std::shared_ptr<aw::tobus::IEventBus> bus,
                                                                       const aw::smlq_sfw::core::TelegramConfig& config,
                                                                       std::shared_ptr<core::ITelemetry> telemetry) {
-    return make_channel(std::move(bus), config, std::move(telemetry), render_qr_code, console_auth_input,
+    return make_channel(std::move(bus), config, std::move(telemetry), print_login_qr, console_auth_input,
                         make_td_client, {}, {},
                         /* std::function needs a copyable callable; a mutex is neither, so the source sits behind a
                            shared_ptr and one instance stamps every trace id of the process. */

@@ -285,8 +285,10 @@ OS primitives are the one thing a domain never implements inline. Each lives in 
 `include/platform/<name>.hpp`, `src/posix/<name>.cpp`, `src/win32/<name>.cpp` — listed by its `<name>` in
 `PLATFORM_SOURCES`, and CMake compiles exactly one twin for the host (`src/win32/` under `WIN32`, `src/posix/`
 otherwise) and fails the configure when the twin it picked is missing. No `.cpp` outside `src/posix/` and
-`src/win32/` contains a platform `#if`; `app.cpp` installs signal handlers through `ScopedSignalHandlers` and
-`tg_channel.cpp` starts `qrencode` through `run_command` like any other call. The Win32 halves are fail-closed
+`src/win32/` contains a platform `#if`; `app.cpp` installs signal handlers through `ScopedSignalHandlers`. The QR login is drawn in-process
+(`channel_tg/src/qr_code.cpp`, byte mode, level M, versions 1-10, rendered as Unicode half blocks to stderr), so
+it needs no external program on `PATH`; `platform::run_command` stays as the primitive for launching one and is
+asserted on both halves. The Win32 halves are fail-closed
 stubs wherever they cannot do what the POSIX half does (no `SA_RESETHAND`, no echo suppression), and the
 Makefile's lint step skips the half the host does not compile, since clang-tidy cannot see a source that is in
 no target — but it syntax-checks the other OS's twins that use only standard headers, which is how two
@@ -299,7 +301,7 @@ make -y` to the reusable workflow, which runs it on every build (never cache-gat
 without `#ifdef` blocks of their own: OS-only scaffolding lives in a test header (`app/tests/test_env.hpp`
 spells `_putenv_s` / `_dup` against `setenv` / `dup`), and a test that can only exist on one OS is added to
 its target under `if(NOT WIN32)` (`platform/tests/posix_test.cpp`, `telemetry/tests/metrics_http_test.cpp`)
-rather than given an unverifiable twin. `run_command` exists on both halves (`posix_spawnp` / `CreateProcessW` with CRT-compatible argument quoting, never a shell) and is asserted on both, so the QR login renders on Windows too; `qrencode` must be on `PATH` there (MSYS2 or `choco install qrencode`).
+rather than given an unverifiable twin. `run_command` exists on both halves (`posix_spawnp` / `CreateProcessW` with CRT-compatible argument quoting, never a shell) and is asserted on both. The QR login no longer depends on it: the encoder is in-process and renders identically on Windows, where `qrencode` was the one install the operator had to make by hand.
 
 ---
 

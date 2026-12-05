@@ -7,7 +7,7 @@ ENV TZ=Asia/Krasnoyarsk
 ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends qrencode ca-certificates curl tzdata && \
+    apt-get install -y --no-install-recommends ca-certificates curl tzdata && \
     groupadd --gid 10001 smlq && \
     useradd --no-create-home --uid 10001 --gid 10001 smlq && \
     install -d -o smlq -g smlq -m 0700 /var/lib/smlq /var/lib/smlq/db && \

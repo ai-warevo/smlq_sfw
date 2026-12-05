@@ -25,7 +25,6 @@ RUN apt-get update && \
         pkg-config \
         python3 \
         python3-pip \
-        qrencode \
         zlib1g-dev && \
     python3 -m pip install --break-system-packages --no-cache-dir 'conan>=2,<3' && \
     rm -rf /var/lib/apt/lists/*

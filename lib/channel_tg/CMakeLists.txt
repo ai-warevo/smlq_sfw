@@ -1,10 +1,12 @@
 aw_smlq_sfw__add_domain(channel_tg
     SOURCES
+        src/qr_code.cpp
         src/td_client.cpp
         src/tg_channel.cpp
     TEST_SOURCES
         tests/channel_tg_test.cpp
         tests/test_message_filter.cpp
+        tests/test_qr_code.cpp
         tests/test_tg_channel.cpp
     DEPS
         smlq_sfw::core
