@@ -1,5 +1,8 @@
 VERSION := $(shell cat VERSION)
-PRESET  ?= msvc-debug
+# The default follows the host, like PYTHON below: msvc-debug needs cl and the msvc Conan profile, which do not exist
+# on Linux, and clang-22-libcxx-debug needs clang-22, which does not exist on Windows. Every command still takes
+# PRESET=<preset>; this is what a bare `make build` resolves to.
+PRESET  ?= $(if $(filter Windows_NT,$(OS)),msvc-debug,clang-22-libcxx-debug)
 
 # ── Helpers ──
 # The multi-step recipes (deps, lint, lock, coverage, smoke) are Python 3 standard-library scripts under scripts/.
@@ -168,7 +171,6 @@ CONFIGURE_STAMP := build/$(PRESET)/.configure.stamp
 CMAKE_SOURCES   := CMakeLists.txt $(shell find lib app -name CMakeLists.txt 2>/dev/null)
 
 $(CONFIGURE_STAMP): $(DEPS_STAMP) CMakePresets.json $(CMAKE_SOURCES)
-	rm -f CMakeUserPresets.json
 	cmake --preset $(PRESET)
 	@touch $@
 

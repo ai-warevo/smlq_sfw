@@ -39,7 +39,7 @@ Where new code goes: a contract another module implements → `core/`; a depende
 
 ## Commands
 
-Pass `PRESET=<preset>` explicitly on every command. The Makefile's default is `msvc-debug`, so only Windows may omit it; on Linux the default names a preset that does not exist there.
+Pass `PRESET=<preset>` explicitly on every command. The Makefile's default follows the host — `msvc-debug` on Windows, `clang-22-libcxx-debug` elsewhere — so a bare `make build` resolves to a preset that exists on the machine that runs it; the explicit form is still what the examples use, because a shell's history outlives the machine.
 
 ```sh
 make quick DOMAIN=brain PRESET=clang-22-libcxx-debug   # inner loop: build and run one domain's tests

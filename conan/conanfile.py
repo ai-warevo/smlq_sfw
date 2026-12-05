@@ -24,5 +24,10 @@ class SmlqSfwConan(ConanFile):
 
     def generate(self):
         tc = CMakeToolchain(self)
+        # No root CMakeUserPresets.json: CMakePresets.json's base preset loads conan_toolchain.cmake from
+        # build/<preset>/ directly, so nothing reads Conan's include of its own "conan-debug" preset. Left in place,
+        # that file names whichever build/<preset>/ was installed last, and CMake refuses every `cmake --preset`
+        # while the file it includes is missing (scripts/deps.py removes one left over from before this).
+        tc.user_presets_path = None
         tc.generate()
         CMakeDeps(self).generate()
