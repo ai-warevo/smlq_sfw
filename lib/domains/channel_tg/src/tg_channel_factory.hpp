@@ -7,6 +7,7 @@
 #include "core/channel/ichannel.hpp"
 #include "core/config.hpp"
 #include "core/telemetry/itelemetry.hpp"
+#include "core/trace_id.hpp"
 
 #include <aw/tobus/event_bus.hpp>
 
@@ -14,9 +15,7 @@
 #include <cstdint>
 #include <functional>
 #include <memory>
-#include <mutex>
 #include <optional>
-#include <random>
 #include <stop_token>
 #include <string>
 
@@ -39,28 +38,9 @@ using auth_input_fn = std::function<std::optional<std::string>(AuthCredential, s
 using steady_clock_fn = std::function<std::chrono::steady_clock::time_point()>;
 using system_clock_fn = std::function<std::chrono::system_clock::time_point()>;
 
-/* Source of the 16-hex-char trace id stamped on every accepted message; create_channel() passes the random one. */
-using trace_id_fn = std::function<std::string()>;
-
-/* Production trace-id source: 16 random lowercase hex chars (core::TraceId contract). One engine per instance
-   behind a mutex: std::mt19937_64 is not thread-safe, and a trace-id helper is exactly what gets reused from a pool
-   thread. create_channel() owns one and injects it as trace_id_fn; tests construct it directly. */
-class RandomTraceIdSource {
-public:
-    std::string operator()() {
-        std::scoped_lock lock(mutex_);
-        std::string out(16, '0');
-        for (auto& c : out) {
-            c = "0123456789abcdef"[dist_(gen_)];
-        }
-        return out;
-    }
-
-private:
-    std::mutex mutex_;
-    std::mt19937_64 gen_{std::random_device{}()};
-    std::uniform_int_distribution<> dist_{0, 15};
-};
+/* Source of the trace id stamped on every accepted message. create_channel() passes core's random one; tests pass
+   core's sequential one or their own. */
+using trace_id_fn = std::function<aw::smlq_sfw::core::TraceId()>;
 
 /* The budget of each bounded step of stop(): waiting for pending sends to settle, and waiting for TDLib to confirm
    close. A step that runs out of it logs at Error and shutdown goes on, so a stop() takes at most twice this.

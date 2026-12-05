@@ -1638,7 +1638,7 @@ private:
             return;
         }
 
-        const std::string tid = trace_id_fn_();
+        const TraceId tid = trace_id_fn_();
         tel::Info("channel_tg: accepted msg chat={} msg={} trace={} text_len={}", msg->chat_id_, msg->id_, tid,
                   text.size());
 
@@ -1796,10 +1796,7 @@ std::unique_ptr<aw::smlq_sfw::core::channel::IChannel> create_channel(std::share
                                                                       const aw::smlq_sfw::core::TelegramConfig& config,
                                                                       std::shared_ptr<core::ITelemetry> telemetry) {
     return make_channel(std::move(bus), config, std::move(telemetry), print_login_qr, console_auth_input,
-                        make_td_client, {}, {},
-                        /* std::function needs a copyable callable; a mutex is neither, so the source sits behind a
-                           shared_ptr and one instance stamps every trace id of the process. */
-                        [src = std::make_shared<RandomTraceIdSource>()] { return (*src)(); });
+                        make_td_client, {}, {}, core::make_random_trace_id_fn());
 }
 
 std::unique_ptr<aw::smlq_sfw::core::channel::IChannel>

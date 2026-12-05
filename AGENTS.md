@@ -179,8 +179,8 @@ std::ostringstream     // ❌
 
 ### Types
 
-- Use strong aliases: `core::UserId`, `core::ChatId`, `core::MessageId`, `core::TraceId`.
-- Never use raw `int64_t` or `std::string` for IDs at module boundaries.
+- Name ids with the core aliases — `core::UserId`, `core::ChatId`, `core::MessageId`, `core::TraceId` — and never with a raw `int64_t` or `std::string` at a module boundary. They are aliases, not distinct types (`types.hpp`): a `ChatId` passed where a `MessageId` is expected compiles, so the compiler does not check argument order — the names are for the reader, and a signature that takes two ids of different kinds is where to look twice.
+- A trace id is never built by hand. It comes from a source in `core/trace_id.hpp`: `make_random_trace_id_fn()` in production, `SequentialTraceIdSource` (or its `for_index(n)`) in tests. That is where the 16-lowercase-hex format is enforced; `core::is_trace_id` is the oracle a test checks a producer with.
 
 ### Metrics and health
 

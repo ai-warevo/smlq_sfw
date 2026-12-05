@@ -4,7 +4,6 @@ aw_smlq_sfw__add_domain(channel_tg
         src/tg_channel.cpp
     TEST_SOURCES
         tests/test_tg_channel.cpp
-        tests/test_trace_id.cpp
     DEPS
         smlq_sfw::core
         aw::aw_tpl

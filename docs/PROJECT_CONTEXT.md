@@ -113,7 +113,7 @@ namespace aw::smlq_sfw::core {
 using UserId    = std::int64_t;
 using ChatId    = std::int64_t;
 using MessageId = std::int64_t;
-using TraceId   = std::string;         // exactly 16 lowercase hexadecimal characters
+using TraceId   = std::string;         /* exactly 16 lowercase hex; produced only by the sources in core/trace_id.hpp */
 using Timestamp = std::chrono::sys_time<std::chrono::milliseconds>;
 
 /* A message that passed the channel's filter: private, not self-sent, text-only, from a user sender. The struct

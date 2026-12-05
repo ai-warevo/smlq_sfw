@@ -5,6 +5,7 @@ aw_smlq_sfw__add_domain(core
     TEST_SOURCES
         tests/config_test.cpp
         tests/core_test.cpp
+        tests/test_trace_id.cpp
     DEPS
         aw::aw_tpl
         nlohmann_json::nlohmann_json

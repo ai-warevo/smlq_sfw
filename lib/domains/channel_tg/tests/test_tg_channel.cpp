@@ -1,6 +1,7 @@
 #include "channel_tg/tg_channel.hpp"
 #include "core/events/channel.hpp"
 #include "core/events/messaging.hpp"
+#include "core/trace_id.hpp"
 #include "testing.hpp"
 
 #include <aw/tobus/transports/in_process_bus.hpp>
@@ -26,6 +27,7 @@
 #include <vector>
 
 namespace td_api = td::td_api;
+namespace core = aw::smlq_sfw::core;
 namespace ctg = aw::smlq_sfw::channel_tg;
 namespace testing = aw::smlq_sfw::channel_tg::testing;
 using aw::smlq_sfw::core::ChatId;
@@ -115,10 +117,6 @@ private:
     std::vector<SendStatus> sent_;
 };
 
-bool is_lower_hex(const std::string& id) {
-    return std::ranges::all_of(id, [](char c) { return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'); });
-}
-
 td_api::object_ptr<td_api::user> make_user(std::int64_t id) {
     auto u = td_api::make_object<td_api::user>();
     u->id_ = id;
@@ -194,7 +192,7 @@ struct Fixture {
             [td = td]() -> std::shared_ptr<ctg::ITdClient> { return td; },
             [c = clock]() -> std::chrono::steady_clock::time_point { return c->t; }, {},
             /* The factory's default, spelled out because the budget after it is positional. */
-            [n = 0]() mutable -> std::string { return fmt::format("{:016x}", ++n); }, shutdown_step_timeout);
+            core::make_trace_id_fn(std::make_shared<core::SequentialTraceIdSource>()), shutdown_step_timeout);
         message_sub = bus->subscribe<MessageReceivedEvent>(
             // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines)
             [this](MessageReceivedEvent evt) -> aw::tpl::threading::tasks::Task<void> {
@@ -609,10 +607,9 @@ TEST_CASE("channel_tg: updateNewMessage publishes MessageReceivedEvent", "[chann
     REQUIRE(f.published().at(0).message.chat_id == kChat);
     REQUIRE(f.published().at(0).message.sender_user_id == kFriend);
     REQUIRE(f.published().at(0).message.received_at == std::chrono::sys_seconds{std::chrono::seconds{sent}});
-    /* Inbound trace ids follow the core::TraceId contract: 16 lowercase hex chars. */
+    /* Inbound trace ids come from the injected source and follow the core::TraceId contract. */
     for (const auto& evt : f.published()) {
-        REQUIRE(evt.trace_id.size() == 16);
-        REQUIRE(is_lower_hex(evt.trace_id));
+        REQUIRE(core::is_trace_id(evt.trace_id));
     }
 }
 

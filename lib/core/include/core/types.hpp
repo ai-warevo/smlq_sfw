@@ -10,7 +10,9 @@ namespace aw::smlq_sfw::core {
 using UserId = std::int64_t;
 using ChatId = std::int64_t;
 using MessageId = std::int64_t;
-using TraceId = std::string; // exactly 16 lowercase hexadecimal characters
+/* Exactly 16 lowercase hexadecimal characters. The alias cannot enforce that, so every trace id is produced by a
+   source in core/trace_id.hpp, which is where the format is checked. */
+using TraceId = std::string;
 
 using Timestamp = std::chrono::sys_time<std::chrono::milliseconds>;
 

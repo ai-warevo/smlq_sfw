@@ -1,6 +1,7 @@
 #include "brain/orchestrator.hpp"
 #include "core/events/channel.hpp"
 #include "core/events/messaging.hpp"
+#include "core/trace_id.hpp"
 
 #include "testing.hpp"
 
@@ -174,9 +175,11 @@ TEST_CASE("brain: 1000 messages published back-to-back all echo under the produc
         std::make_shared<aw::smlq_sfw::brain::NaturalEchoDelay>(), r.sleep, [c = r.clock]() { return c->t; },
         aw::smlq_sfw::brain::HandlerLimits{.max_inflight = 1000, .max_queue_per_chat = 1});
     brain->start();
-    for (int i = 0; i < kMessages; ++i) {
+    /* Trace ids from core's sequential source, keyed by the message's own number, so each reply can be paired
+       with its request; for_index takes a uint, and i is a non-negative int, hence the one explicit widening. */
+    for (int i = 1; i <= kMessages; ++i) {
         ch::MessageReceivedEvent evt;
-        evt.trace_id = fmt::format("{:016x}", i);
+        evt.trace_id = aw::smlq_sfw::core::SequentialTraceIdSource::for_index(static_cast<std::uint64_t>(i));
         evt.message.chat_id = i;
         evt.message.message_id = i;
         evt.message.text = fmt::format("m{}", i);
@@ -210,8 +213,9 @@ TEST_CASE("brain: 1000 messages published back-to-back all echo under the produc
     REQUIRE(typing_count == kMessages);
     REQUIRE(reply_count == kMessages);
     std::set<std::pair<std::string, std::string>> expected;
-    for (int i = 0; i < kMessages; ++i) {
-        expected.emplace(fmt::format("{:016x}", i), fmt::format("Echo: m{}", i));
+    for (int i = 1; i <= kMessages; ++i) {
+        expected.emplace(aw::smlq_sfw::core::SequentialTraceIdSource::for_index(static_cast<std::uint64_t>(i)),
+                         fmt::format("Echo: m{}", i));
     }
     /* Every reply carries its own request's trace: nothing was crossed or duplicated under contention. */
     REQUIRE(seen == expected);
