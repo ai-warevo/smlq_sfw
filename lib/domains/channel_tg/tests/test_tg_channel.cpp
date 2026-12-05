@@ -24,6 +24,7 @@
 #include <string>
 #include <string_view>
 #include <thread>
+#include <unordered_set>
 #include <vector>
 
 namespace td_api = td::td_api;
@@ -117,9 +118,11 @@ private:
     std::vector<SendStatus> sent_;
 };
 
+/* A regular user: what a test user is unless the test says otherwise. */
 td_api::object_ptr<td_api::user> make_user(std::int64_t id) {
     auto u = td_api::make_object<td_api::user>();
     u->id_ = id;
+    u->type_ = td_api::make_object<td_api::userTypeRegular>();
     return u;
 }
 
@@ -213,6 +216,11 @@ struct Fixture {
                 co_return;
             });
         channel->start().wait();
+        /* TDLib names every chat and user before any message can; the standard ids are known from the start. */
+        know_chat(kChat, td_api::make_object<td_api::chatTypePrivate>());
+        know_user(kHusband);
+        know_user(kFriend);
+        know_user(kSelf);
         settle();
         /* Forget start()'s kick so every test asserts on exactly its own traffic — unless the test is about it. */
         if (!keep_start_traffic) td->clear_sent();
@@ -240,9 +248,34 @@ struct Fixture {
         bus->drain().wait();
     }
 
-    /* Dated after start(), so the backlog filter cannot drop it. */
+    /* What TDLib promises before any message names a chat or a user: updateNewChat with the chat's type,
+       updateUser with the user's. Each chat is announced once, as TDLib does: make_msg announces a chat it has
+       not yet as private, so a test about the filter's use of these facts announces another type — or nothing,
+       through announce_chat = false — itself. */
+    std::unordered_set<std::int64_t> announced_chats;
+
+    void know_chat(std::int64_t chat, td_api::object_ptr<td_api::ChatType> type) {
+        announced_chats.insert(chat);
+        auto c = td_api::make_object<td_api::chat>();
+        c->id_ = chat;
+        c->type_ = std::move(type);
+        td->push_update(td_api::make_object<td_api::updateNewChat>(std::move(c)));
+    }
+
+    /* A regular user unless told otherwise; never a contact — that fact is the getContacts answer's. */
+    void know_user(std::int64_t user, td_api::object_ptr<td_api::UserType> type = nullptr) const {
+        auto u = make_user(user);
+        if (type) u->type_ = std::move(type);
+        td->push_update(td_api::make_object<td_api::updateUser>(std::move(u)));
+    }
+
+    /* Dated after start(), so the backlog filter cannot drop it. Unless told not to, a chat the channel has not
+       heard of is announced first as a private chat — what TDLib did before any message named it. */
     td_api::object_ptr<td_api::message> make_msg(std::int64_t chat, std::int64_t sender, const std::string& text,
-                                                 bool outgoing = false) {
+                                                 bool outgoing = false, bool announce_chat = true) {
+        if (announce_chat && !announced_chats.contains(chat)) {
+            know_chat(chat, td_api::make_object<td_api::chatTypePrivate>());
+        }
         auto m = td_api::make_object<td_api::message>();
         m->id_ = next_id++;
         m->chat_id_ = chat;
@@ -260,6 +293,11 @@ struct Fixture {
     void feed(td_api::object_ptr<td_api::message> m) const {
         td->push_update(td_api::make_object<td_api::updateNewMessage>(std::move(m)));
         settle();
+    }
+
+    /* A message from a chat the channel has heard nothing about: what the filter does with it is the test. */
+    void feed_unannounced(std::int64_t chat, std::int64_t sender, const std::string& text) {
+        feed(make_msg(chat, sender, text, false, false));
     }
 
     /* Feeds n messages from one sender before settling. */
@@ -299,8 +337,11 @@ struct Fixture {
         is_authorized = true;
     }
 
+    /* TDLib has named every user it answers with before the answer; the fixture says so first. */
     void load_contacts(std::vector<std::int64_t> ids) {
         authorize();
+        for (const auto id : ids)
+            know_user(id);
         td->respond<td_api::getContacts>(
             td_api::make_object<td_api::users>(static_cast<std::int32_t>(ids.size()), std::move(ids)));
         settle();
@@ -412,10 +453,6 @@ TEST_CASE("channel_tg: accept filter", "[channel_tg][filter]") {
         f.set_self(kSelf);
         REQUIRE_FALSE(f.feed_accepts(k, kSelf, "hi"));
     }
-    SECTION("group / channel chat dropped") {
-        REQUIRE_FALSE(f.feed_accepts(-100, kHusband, "hi"));
-        REQUIRE_FALSE(f.feed_accepts(0, kHusband, "hi"));
-    }
     SECTION("non-contact dropped once contacts are loaded") {
         f.load_contacts({kFriend});
         REQUIRE(f.feed_accepts(k, kFriend, "hi"));
@@ -506,6 +543,61 @@ TEST_CASE("channel_tg: husband id 0 is not an implicit contact", "[channel_tg][f
     f.load_contacts({9});
     REQUIRE(f.feed_accepts(kChat, 9, "hi"));
     REQUIRE_FALSE(f.feed_accepts(kChat, 0, "hi"));
+}
+
+/* The filter infers nothing from an id: a chat is what updateNewChat said, a sender what updateUser said, and
+   TDLib guarantees both before any message names them — so what it has not said is dropped, not guessed. */
+TEST_CASE("channel_tg: chat and sender types come from TDLib, never from the id", "[channel_tg][filter][log]") {
+    /* Declared before the Fixture, so the channel is stopped before the sink goes away. */
+    LogCapture logs;
+    const auto k = kChat;
+
+    SECTION("a basic group, a supergroup and a secret chat are dropped by the type TDLib gave them") {
+        Fixture f;
+        f.know_chat(-100, td_api::make_object<td_api::chatTypeBasicGroup>());
+        f.know_chat(-200, td_api::make_object<td_api::chatTypeSupergroup>());
+        f.know_chat(-300, td_api::make_object<td_api::chatTypeSecret>());
+        f.feed_unannounced(-100, kHusband, "hi");
+        f.feed_unannounced(-200, kHusband, "hi");
+        f.feed_unannounced(-300, kHusband, "hi");
+        REQUIRE(f.published().empty());
+        REQUIRE(f.telemetry->received() == std::vector<ReceiveStatus>(3, ReceiveStatus::filtered));
+        REQUIRE(logs.line_containing(spdlog::level::debug, "not a private chat chat=-200 msg=")
+                    .contains("chat_type=supergroup"));
+    }
+    SECTION("a chat TDLib has not named is dropped until updateNewChat says it is private") {
+        Fixture f;
+        f.feed_unannounced(700, kHusband, "hi");
+        REQUIRE(f.published().empty());
+        REQUIRE(f.telemetry->received() == std::vector<ReceiveStatus>{ReceiveStatus::filtered});
+        f.know_chat(700, td_api::make_object<td_api::chatTypePrivate>());
+        f.feed_unannounced(700, kHusband, "hi");
+        REQUIRE(f.published().size() == 1);
+    }
+    SECTION("a bot contact and a deleted husband are dropped, allowlist or not, and the drop names the type") {
+        Fixture f;
+        f.load_contacts({kFriend});
+        f.know_user(kFriend, td_api::make_object<td_api::userTypeBot>());
+        f.feed_unannounced(k, kFriend, "hi");
+        f.know_user(kHusband, td_api::make_object<td_api::userTypeDeleted>());
+        f.feed_unannounced(k, kHusband, "hi");
+        REQUIRE(f.published().empty());
+        REQUIRE(f.telemetry->received() == std::vector<ReceiveStatus>(2, ReceiveStatus::filtered));
+        REQUIRE(logs.line_containing(spdlog::level::debug, "sender is not a regular user").contains("user_type=bot"));
+        /* By sender, so the line is the drop and not the Trace of updateUser that reported the type. */
+        REQUIRE_FALSE(
+            logs.line_containing(spdlog::level::debug, fmt::format("sender={} user_type=deleted", kHusband)).empty());
+    }
+    SECTION("a pinned husband is dropped until updateUser names him, then accepted") {
+        TelegramConfig config = husband_config();
+        config.husband_user_id = 77;
+        Fixture f{config};
+        f.feed_unannounced(k, 77, "hi");
+        REQUIRE(f.published().empty());
+        REQUIRE(logs.line_containing(spdlog::level::debug, "sender type not known yet").contains("sender=77"));
+        f.know_user(77);
+        REQUIRE(f.feed_accepts(k, 77, "hi"));
+    }
 }
 
 /* The allowlist is access control, so it follows Telegram live: updateUser is how a contact added or removed
@@ -617,6 +709,7 @@ TEST_CASE("channel_tg: rejected / empty messages are not published", "[channel_t
     Fixture f;
     /* The last message is accepted, so the loop provably processed the three before it and carried on. */
     f.feed(f.make_msg(kChat, kHusband, "", false));
+    f.know_chat(-5, td_api::make_object<td_api::chatTypeBasicGroup>());
     f.feed(f.make_msg(-5, kHusband, "group"));
     f.feed(f.make_msg(kChat, kHusband, "mine", true));
     f.feed(f.make_msg(kChat, kHusband, "good"));

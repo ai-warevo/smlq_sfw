@@ -58,7 +58,7 @@ The bot connects to Telegram, authenticates, and replies with the same text it r
 ## Technical Decisions
 
 1. QR is the first interactive path, followed by phone code and 2FA when TDLib reports those states. The valid calls are the ones TDLib's authorization state machine documents; production input is supplied by a controlled configuration/console adapter.
-2. `chatTypePrivate`, owner allowlist, non-outgoing text, and a startup watermark are the initial filter contract. Voice/photo payloads are classified but not answered until RC 1.
+2. `chatTypePrivate` (the type `updateNewChat` gave the chat) from a `userTypeRegular` sender (the type `updateUser` gave them), owner allowlist, non-outgoing text, and a startup watermark are the initial filter contract. Voice/photo payloads are classified but not answered until RC 1.
 3. Self-loop protection uses both TDLib `message::is_outgoing_`/own user id and a 128-entry `(chat_id, message_id)` cache with a 10-minute TTL.
 4. A per-chat token bucket allows 1 outgoing message every 3 seconds with burst 2; TDLib flood-wait durations pause the bucket.
 5. `InProcessBus` delivers asynchronously without ordering guarantees. Tests use `drain()` as the quiescence point and configure `EventBusConfig::on_error` to record handler failures.

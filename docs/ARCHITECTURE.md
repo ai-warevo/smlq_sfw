@@ -185,8 +185,8 @@ No circular dependencies; `core` defines contracts, the other domains implement 
 
 ## Event Flow (Alpha 1)
 
-1. **TgChannel** receives TDLib update → filters (husband + contacts, private, text, dedupe)
-2. **TgChannel** publishes `MessageReceivedEvent{trace_id, message: IncomingMessage{chat_id, message_id, sender_user_id, received_at, text}}` to `aw::tobus::InProcessBus`; `received_at` is the message's TDLib `date` (UTC) and `sender_user_id` is always a user, because the filter in step 1 has already dropped everything else — so the message carries no `is_self` / `is_private_chat` flag and no attachment list: a published message is private, not self-sent and text-only by construction, and the phase that lifts a rule adds the field with its producer
+1. **TgChannel** receives TDLib update → filters (private chat by `updateNewChat`, regular sender by `updateUser` — never the id's sign; husband + contacts, text, dedupe)
+2. **TgChannel** publishes `MessageReceivedEvent{trace_id, message: IncomingMessage{chat_id, message_id, sender_user_id, received_at, text}}` to `aw::tobus::InProcessBus`; `received_at` is the message's TDLib `date` (UTC) and `sender_user_id` is always a regular user, because the filter in step 1 has already dropped everything else — so the message carries no `is_self` / `is_private_chat` flag and no attachment list: a published message is from a person in a private chat, not self-sent and text-only by construction, and the phase that lifts a rule adds the field with its producer
 3. **Brain::Orchestrator** subscribes to events → echo handler:
    - Log received message
    - Publish `SendTypingCommand{trace_id, chat_id}`

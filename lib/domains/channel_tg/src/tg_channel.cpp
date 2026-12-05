@@ -162,6 +162,35 @@ std::string_view connection_state_name(const td_api::ConnectionState& state) {
     }
 }
 
+/* The four chat types and the three user types of td_api for the log: what the filter drops by is named. */
+std::string_view chat_type_name(std::int32_t type_id) {
+    switch (type_id) {
+    case td_api::chatTypePrivate::ID:
+        return "private";
+    case td_api::chatTypeBasicGroup::ID:
+        return "basicGroup";
+    case td_api::chatTypeSupergroup::ID:
+        return "supergroup";
+    case td_api::chatTypeSecret::ID:
+        return "secret";
+    default:
+        return "unknown";
+    }
+}
+
+std::string_view user_type_name(std::int32_t type_id) {
+    switch (type_id) {
+    case td_api::userTypeRegular::ID:
+        return "regular";
+    case td_api::userTypeBot::ID:
+        return "bot";
+    case td_api::userTypeDeleted::ID:
+        return "deleted";
+    default:
+        return "unknown";
+    }
+}
+
 /* `ready` and `updating` both mean the socket to Telegram is established: updating is "connected, downloading
    the delta". Messages flow in both, and a healthy connection flips between them constantly. */
 bool connection_is_established(std::int32_t state_id) {
@@ -1251,10 +1280,17 @@ private:
             }
         }
 
-        /* Private chats — private chat_ids are positive and belong to individual users;
-           supergroups, channels, and basic groups use negative ids */
-        if (msg.chat_id_ <= 0) {
-            tel::Trace("channel_tg: filter drop — not private chat={}", msg.chat_id_);
+        /* A chat is what TDLib said it is in updateNewChat, which it guarantees to send before the chat id appears
+           in any message; a chat it has not named is dropped, never guessed at from the id. Only a private chat
+           is answered: a reply in a group or a channel is a broadcast, and a secret chat is not Alpha 1's scope. */
+        const auto chat_type = chat_types_.find(msg.chat_id_);
+        if (chat_type == chat_types_.end()) {
+            tel::Debug("channel_tg: filter drop — chat type not known yet chat={} msg={}", msg.chat_id_, msg.id_);
+            return false;
+        }
+        if (chat_type->second != td_api::chatTypePrivate::ID) {
+            tel::Debug("channel_tg: filter drop — not a private chat chat={} msg={} chat_type={}", msg.chat_id_,
+                       msg.id_, chat_type_name(chat_type->second));
             return false;
         }
 
@@ -1266,6 +1302,20 @@ private:
         }
         // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
         const auto sender_uid = static_cast<const td_api::messageSenderUser&>(*msg.sender_id_).user_id_;
+        /* A bot or a deleted account is never answered, allowlist or not: a bot that is a contact would answer
+           every reply with a message of its own, and the loop would never end. Like the chat, a sender TDLib has
+           not named in updateUser is dropped rather than assumed to be a person — the same guarantee covers it. */
+        const auto sender_type = user_types_.find(sender_uid);
+        if (sender_type == user_types_.end()) {
+            tel::Debug("channel_tg: filter drop — sender type not known yet chat={} msg={} sender={}", msg.chat_id_,
+                       msg.id_, sender_uid);
+            return false;
+        }
+        if (sender_type->second != td_api::userTypeRegular::ID) {
+            tel::Debug("channel_tg: filter drop — sender is not a regular user chat={} msg={} sender={} user_type={}",
+                       msg.chat_id_, msg.id_, sender_uid, user_type_name(sender_type->second));
+            return false;
+        }
         if (!contact_user_ids_.contains(sender_uid)) {
             tel::Debug("channel_tg: filter drop — sender not allowed chat={} sender={} contacts_loaded={}",
                        msg.chat_id_, sender_uid, contacts_loaded_.load());
@@ -1388,12 +1438,24 @@ private:
             break;
         }
 
+        case td_api::updateNewChat::ID: {
+            /* Where the filter learns a chat's type. TDLib guarantees this update before the chat id is returned
+               anywhere, so a message from a chat missing here is a protocol violation, dropped by the filter. */
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+            const auto& u = static_cast<const td_api::updateNewChat&>(*update);
+            if (u.chat_) remember_chat(*u.chat_);
+            break;
+        }
+
         case td_api::updateUser::ID: {
             /* How Telegram reports a contact added or removed; the allowlist follows it live, so revoking
-               access takes effect without a restart. */
+               access takes effect without a restart. The same update is where the filter learns the user's type. */
             // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
             const auto& u = static_cast<const td_api::updateUser&>(*update);
-            if (u.user_) apply_contact(*u.user_);
+            if (u.user_) {
+                remember_user(*u.user_);
+                apply_contact(*u.user_);
+            }
             break;
         }
 
@@ -1412,6 +1474,21 @@ private:
     void load_contacts() {
         tel::Debug("channel_tg: requesting contacts attempt={}", contacts_attempts_);
         send_tracked_request(RequestKind::contacts, {}, 0, td_api::make_object<td_api::getContacts>());
+    }
+
+    /* Receive thread only. Unbounded on purpose: each mirrors what TDLib has named — every chat and user it
+       loads, each named once before any message can cite it — and an evicted entry would leave that chat or
+       sender rejected for the rest of the session, because TDLib does not repeat itself. */
+    void remember_chat(const td_api::chat& chat) {
+        const auto type_id = chat.type_ ? chat.type_->get_id() : 0;
+        chat_types_[chat.id_] = type_id;
+        tel::Trace("channel_tg: updateNewChat chat={} chat_type={}", chat.id_, chat_type_name(type_id));
+    }
+
+    void remember_user(const td_api::user& user) {
+        const auto type_id = user.type_ ? user.type_->get_id() : 0;
+        user_types_[user.id_] = type_id;
+        tel::Trace("channel_tg: updateUser user={} user_type={}", user.id_, user_type_name(type_id));
     }
 
     /* One user's is_contact, as updateUser reports it: added or removed, never a silent change. The husband is
@@ -1743,6 +1820,10 @@ private:
     std::atomic<bool> contacts_loaded_{false};
     int contacts_attempts_ = 0;
     std::chrono::steady_clock::time_point contacts_retry_at_;
+    /* The td_api ChatType / UserType id by chat id and user id, as updateNewChat and updateUser reported them.
+       Receive thread only; see remember_chat for why neither is bounded. */
+    std::unordered_map<ChatId, std::int32_t> chat_types_;
+    std::unordered_map<UserId, std::int32_t> user_types_;
     /* Sent messages waiting for their outcome update, oldest first, keyed by the provisional message sendMessage
        answered with. Receive thread only. */
     static constexpr std::size_t kMaxInflightSends = 256;
