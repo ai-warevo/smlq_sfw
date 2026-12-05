@@ -100,7 +100,7 @@ Omitted keys keep built-in defaults. `telegram.api_id` must be > 0, `telegram.ap
 
 The container's state root is `/var/lib/smlq`, created in the image for uid 10001 with mode `0700`: compose mounts the `data` volume there and `db_data` on `/var/lib/smlq/db`, and a fresh named volume takes the image's directory, so both are writable by the service. The process logs to stdout; the `smlq_sfw.log` file sink is added only when the working directory is writable, which under `compose.prod.yml` (`read_only: true`) it is not — there, `docker compose logs smlq_sfw` is the log.
 
-Access control: only the husband (`telegram.husband_user_id`) and saved Telegram contacts can message the bot. Everyone else is silently blocked.
+Access control: only the husband (`telegram.husband_user_id`) and saved Telegram contacts can message the bot. Everyone else is silently blocked. The list follows Telegram live — a contact removed on the phone loses access without a restart, a contact added gains it — and is rebuilt from scratch whenever the session re-authorises.
 
 ## Proxy
 

@@ -281,6 +281,14 @@ struct Fixture {
         settle();
     }
 
+    /* A contact added or removed, the way TDLib reports it. */
+    void contact_change(std::int64_t id, bool is_contact) const {
+        auto u = make_user(id);
+        u->is_contact_ = is_contact;
+        td->push_update(td_api::make_object<td_api::updateUser>(std::move(u)));
+        settle();
+    }
+
     void set_self(std::int64_t id) {
         authorize();
         td->respond<td_api::getMe>(make_user(id));
@@ -473,6 +481,89 @@ TEST_CASE("channel_tg: husband id 0 is not an implicit contact", "[channel_tg][f
     f.load_contacts({9});
     REQUIRE(f.feed_accepts(kChat, 9, "hi"));
     REQUIRE_FALSE(f.feed_accepts(kChat, 0, "hi"));
+}
+
+/* The allowlist is access control, so it follows Telegram live: updateUser is how a contact added or removed
+   reaches the client, and a re-authorisation must not carry ids from the previous session's set. */
+TEST_CASE("channel_tg: the allowlist follows updateUser", "[channel_tg][filter][contacts]") {
+    const auto k = kChat;
+
+    SECTION("a contact removed via updateUser is rejected afterwards") {
+        Fixture f;
+        f.load_contacts({kFriend});
+        REQUIRE(f.feed_accepts(k, kFriend, "hi"));
+        f.contact_change(kFriend, false);
+        REQUIRE_FALSE(f.feed_accepts(k, kFriend, "hi"));
+        /* The filter closed for that one id, not for everyone. */
+        REQUIRE(f.feed_accepts(k, kHusband, "hi"));
+    }
+    SECTION("a contact added via updateUser is accepted") {
+        Fixture f;
+        f.load_contacts({});
+        REQUIRE_FALSE(f.feed_accepts(k, kFriend, "hi"));
+        f.contact_change(kFriend, true);
+        REQUIRE(f.feed_accepts(k, kFriend, "hi"));
+    }
+    SECTION("the husband survives an is_contact = false update") {
+        Fixture f;
+        f.contact_change(kHusband, false);
+        REQUIRE(f.feed_accepts(k, kHusband, "hi"));
+    }
+    SECTION("the husband stays when he was a loaded contact too") {
+        Fixture f;
+        f.load_contacts({kHusband, kFriend});
+        f.contact_change(kHusband, false);
+        REQUIRE(f.feed_accepts(k, kHusband, "hi"));
+        /* Only the husband was reported; the other contact is untouched. */
+        REQUIRE(f.feed_accepts(k, kFriend, "hi"));
+    }
+    SECTION("the allowlist is rebuilt from scratch on every authorizationStateReady") {
+        Fixture f;
+        f.load_contacts({kFriend});
+        REQUIRE(f.feed_accepts(k, kFriend, "hi"));
+        /* A second ready state: the answer no longer names kFriend. */
+        f.auth(td_api::make_object<td_api::authorizationStateReady>());
+        f.td->respond<td_api::getContacts>(td_api::make_object<td_api::users>(0, std::vector<std::int64_t>{}));
+        f.settle();
+        REQUIRE_FALSE(f.feed_accepts(k, kFriend, "hi"));
+        REQUIRE(f.feed_accepts(k, kHusband, "hi"));
+        /* The fresh set is live again: the same id can still be added and removed through updateUser. */
+        f.contact_change(kFriend, true);
+        REQUIRE(f.feed_accepts(k, kFriend, "hi"));
+        f.contact_change(kFriend, false);
+        REQUIRE_FALSE(f.feed_accepts(k, kFriend, "hi"));
+    }
+    SECTION("an update that changes nothing changes nothing") {
+        Fixture f;
+        f.load_contacts({kFriend});
+        f.contact_change(kFriend, true); /* already a contact */
+        f.contact_change(999, false);    /* never was one */
+        REQUIRE(f.feed_accepts(k, kFriend, "hi"));
+        REQUIRE_FALSE(f.feed_accepts(k, 999, "hi"));
+    }
+    SECTION("a null user payload is ignored") {
+        Fixture f;
+        f.td->push_update(td_api::make_object<td_api::updateUser>(nullptr));
+        f.settle();
+        REQUIRE(f.feed_accepts(k, kHusband, "hi"));
+    }
+}
+
+TEST_CASE("channel_tg: contact changes are logged at debug", "[channel_tg][filter][contacts][log]") {
+    /* Declared before the Fixture, so the channel is stopped before the sink goes away. */
+    LogCapture logs;
+    Fixture f;
+    f.load_contacts({kFriend});
+    f.contact_change(kFriend, false);
+    f.contact_change(kFriend, true);
+
+    /* The level is asserted, not just the text: a change is a Debug line, with the id and the new size. */
+    const auto removed = logs.line_containing(spdlog::level::debug, "contact removed");
+    REQUIRE(removed.contains(fmt::format("user={}", kFriend)));
+    REQUIRE(removed.contains("allowlist_size=1")); /* the husband alone */
+    const auto added = logs.line_containing(spdlog::level::debug, "contact added");
+    REQUIRE(added.contains(fmt::format("user={}", kFriend)));
+    REQUIRE(added.contains("allowlist_size=2"));
 }
 
 TEST_CASE("channel_tg: updateNewMessage publishes MessageReceivedEvent", "[channel_tg][dispatch]") {

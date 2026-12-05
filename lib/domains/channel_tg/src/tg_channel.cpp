@@ -1289,6 +1289,15 @@ private:
             break;
         }
 
+        case td_api::updateUser::ID: {
+            /* How Telegram reports a contact added or removed; the allowlist follows it live, so revoking
+               access takes effect without a restart. */
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
+            const auto& u = static_cast<const td_api::updateUser&>(*update);
+            if (u.user_) apply_contact(*u.user_);
+            break;
+        }
+
         default:
             /* updateOption and updateAnimationSearchParameters are TDLib internals — expected, not errors */
             if (update->get_id() == td_api::updateOption::ID ||
@@ -1304,6 +1313,20 @@ private:
     void load_contacts() {
         tel::Debug("channel_tg: requesting contacts attempt={}", contacts_attempts_);
         send_tracked_request(RequestKind::contacts, {}, 0, td_api::make_object<td_api::getContacts>());
+    }
+
+    /* One user's is_contact, as updateUser reports it: added or removed, never a silent change. The husband is
+       pinned — he is in the set from construction and stays whatever Telegram says about him.
+       Receive thread only. */
+    void apply_contact(const td_api::user& user) {
+        if (user.id_ == config_.husband_user_id) return;
+        if (user.is_contact_) {
+            if (contact_user_ids_.insert(user.id_).second) {
+                tel::Debug("channel_tg: contact added user={} allowlist_size={}", user.id_, contact_user_ids_.size());
+            }
+        } else if (contact_user_ids_.erase(user.id_) > 0) {
+            tel::Debug("channel_tg: contact removed user={} allowlist_size={}", user.id_, contact_user_ids_.size());
+        }
     }
 
     /* Filter stays closed on failure; retry with capped exponential backoff (2s, 4s, ... 60s) */
@@ -1392,14 +1415,15 @@ private:
             break;
         case RequestKind::contacts:
             if (const auto* contacts = expect<td_api::users>(result, request)) {
-                /* Husband is already in the set from construction; add contacts on top */
-                for (const auto uid : contacts->user_ids_) {
-                    contact_user_ids_.insert(uid);
-                }
+                /* Rebuilt from scratch: an id admitted by an earlier authorisation has no claim on this one, so
+                   nothing from the previous set survives the load. The husband goes back first. */
+                contact_user_ids_.clear();
+                if (config_.husband_user_id != 0) contact_user_ids_.insert(config_.husband_user_id);
+                contact_user_ids_.insert(contacts->user_ids_.begin(), contacts->user_ids_.end());
                 contacts_loaded_ = true;
                 contacts_attempts_ = 0;
-                tel::Info("channel_tg: loaded {} contacts, husband_user_id={}", contacts->user_ids_.size(),
-                          config_.husband_user_id);
+                tel::Info("channel_tg: loaded {} contacts, allowlist_size={} husband_user_id={}",
+                          contacts->user_ids_.size(), contact_user_ids_.size(), config_.husband_user_id);
             }
             break;
         case RequestKind::send_message:
@@ -1616,7 +1640,7 @@ private:
     int auth_failures_ = 0;
     UserId self_user_id_ = 0;
     std::chrono::system_clock::time_point startup_time_;
-    /* Allowlist: husband from construction, contacts added once getContacts resolves.
+    /* Allowlist: the husband and the contacts, rebuilt on every getContacts answer and kept current by updateUser.
        Written only from the receive thread (and tests); reads happen on the same thread. */
     std::unordered_set<UserId> contact_user_ids_;
     std::atomic<bool> contacts_loaded_{false};
