@@ -72,9 +72,9 @@ struct Rig {
     }
 
     [[nodiscard]] std::unique_ptr<Orchestrator> make_brain(std::chrono::milliseconds delay = std::chrono::milliseconds{
-                                                               0}) {
-        return std::make_unique<Orchestrator>(bus, telemetry, std::make_shared<btesting::FixedDelay>(delay), sleep,
-                                              [c = clock]() { return c->t; });
+                                                               0}) const {
+        return btesting::make_echo_orchestrator(bus, telemetry, std::make_shared<btesting::FixedDelay>(delay), sleep,
+                                                [c = clock]() { return c->t; });
     }
 
     /* Bus drain does not join the spawned echo; stop() cancels it. Wait for its observation before shutdown. */
@@ -128,13 +128,13 @@ TEST_CASE("brain: echo sleeps for the delay the injected policy picks", "[brain]
 /* Processing time is measured on the injected clock, so the observation is the test's to assert. */
 TEST_CASE("brain: processing time is observed on the injected clock", "[brain][echo]") {
     Rig r;
-    auto brain = std::make_unique<Orchestrator>(r.bus, r.telemetry,
-                                                std::make_shared<btesting::FixedDelay>(std::chrono::milliseconds{0}),
-                                                r.sleep, [clock = r.clock]() {
-                                                    const auto before = clock->t;
-                                                    clock->advance(std::chrono::milliseconds{125});
-                                                    return before;
-                                                });
+    auto brain = btesting::make_echo_orchestrator(r.bus, r.telemetry,
+                                                  std::make_shared<btesting::FixedDelay>(std::chrono::milliseconds{0}),
+                                                  r.sleep, [clock = r.clock]() {
+                                                      const auto before = clock->t;
+                                                      clock->advance(std::chrono::milliseconds{125});
+                                                      return before;
+                                                  });
     brain->start();
 
     r.publish_and_settle(*brain, ping());
@@ -166,9 +166,9 @@ TEST_CASE("brain: 1000 messages published back-to-back all echo under the produc
           "[brain][echo][concurrency]") {
     constexpr int kMessages = 1000;
     Rig r;
-    auto brain = std::make_unique<Orchestrator>(r.bus, std::make_shared<aw::smlq_sfw::core::ITelemetry>(),
-                                                std::make_shared<aw::smlq_sfw::brain::NaturalEchoDelay>(), r.sleep,
-                                                [c = r.clock]() { return c->t; });
+    auto brain = btesting::make_echo_orchestrator(r.bus, std::make_shared<aw::smlq_sfw::core::ITelemetry>(),
+                                                  std::make_shared<aw::smlq_sfw::brain::NaturalEchoDelay>(), r.sleep,
+                                                  [c = r.clock]() { return c->t; });
     brain->start();
     for (int i = 0; i < kMessages; ++i) {
         ch::MessageReceivedEvent evt;

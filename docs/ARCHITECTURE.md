@@ -119,11 +119,16 @@ smlq_sfw/
 │
 │   └── brain/                       # smlq_sfw::brain — business logic orchestrator
 │       ├── include/brain/
-│       │   └── orchestrator.hpp      # Orchestrator subscribes to MessageReceivedEvent
+│       │   ├── handler.hpp           # Handler<T> (a feature's reaction to one message) + HandlerRunner<T>
+│       │   ├── orchestrator.hpp      # Orchestrator: owns the handlers and one ordered stop(); create_orchestrator
+│       │   └── echo_delay.hpp        # EchoDelayPolicy, NaturalEchoDelay, sleep_fn
 │       ├── src/
-│       │   └── orchestrator.cpp      # Echo handler: typing + 1.5-3s delay + reply
+│       │   ├── echo_handler.{hpp,cpp} # Alpha 1's rule: typing + natural delay + "Echo: " reply
+│       │   └── orchestrator.cpp      # the registry: start()/stop() over the runner set; the production factory
 │       └── tests/
-│           └── brain_test.cpp        # Stub test (echo handler implementation pending)
+│           ├── testing.hpp           # FixedDelay, RecordingSleep, FakeClock, make_echo_orchestrator
+│           ├── test_echo.cpp         # the rule, the processing-time observation, 1000-message contention
+│           └── test_orchestrator.cpp # the runner: delivery, cancellation, the stop() order
 ```
 
 ---
@@ -230,6 +235,17 @@ A domain class never builds a collaborator. Everything it needs to touch the out
 1. **Constructor only.** Collaborators are `std::shared_ptr<Interface>` or `std::function` parameters, stored as members. No `std::make_shared` / `std::make_unique` of a service inside a domain class, no member of a concrete IO type (`std::thread`, `prometheus::Registry`, `td::ClientManager`, a socket, a file stream), no default argument that constructs a collaborator (`telemetry = std::make_shared<core::ITelemetry>()` hides the decision — `app` passes it).
 2. **Abstractions live where they are consumed.** A seam that another domain also implements is a `core` interface (`ITelemetry`, `IChannel`, `ILlmClient`, `IMemoryStore`). A seam only the owning domain swaps — QR renderer, console input, TDLib client, steady clock, sleeper, delay policy — is a `std::function` alias or a tiny interface in that domain's `src/`, next to the class that calls it; it never widens `core`'s public contract.
 3. **Concrete types are created in exactly two places:** the composition root (`app/src/runtime.cpp`, `app/src/config_loader.cpp`) and a domain's own public factory that *is* the production wiring for that domain (`channel_tg::create_channel`, `brain::create_orchestrator`), which `app` calls. `make_channel(...)` in `src/tg_channel_factory.hpp` is the injected constructor; `create_channel` is the one function allowed to fill it with `make_td_client`, `print_login_qr`, `console_auth_input`, and `create_orchestrator` the one that fills the Orchestrator with `NaturalEchoDelay`, `async_sleep` and the real clock — so the composition root names neither. The production set lives in the domain because it is the only place that knows those types exist, not because the domain may decide dependencies.
+**Handlers.** A feature's reaction to one bus message is a `Handler<T>` (`brain/handler.hpp`): one class, one
+`handle(T message, CancellationToken)` coroutine, the business rule and nothing else. `HandlerRunner<T>` owns
+everything else once for every handler — the subscription, running each delivery as a tracked task, skipping
+deliveries once stopping began, routing exceptions to the log, and the ordered `stop()`: unsubscribe, drain,
+cancel, join, final drain (pinned by `test_orchestrator`). `Orchestrator` holds a set of runners and one shared
+cancellation source and task group, so shutdown is a single sequence; it subscribes to nothing and holds no rule.
+The message is passed **by value** into `handle`: the coroutine runs after the bus's delivery frame is gone, and a
+reference there read a reused frame under contention. Per-chat ordering (todo/024) belongs in `HandlerRunner`,
+the one place that spawns. Alpha 2's reply pipeline is a `Handler<MessageReceivedEvent>` of its own, composing
+`IPromptBuilder`, `ILLMClient` (a query, not a bus round trip) and `IResponseValidator`, added by the factory.
+
 4. **No ambient state.** A domain class reads no global clock (`std::chrono::*::now()`), no global RNG (`std::random_device`, a `static std::mt19937`), no environment variable, no process singleton. `telemetry/logger.hpp` is the one sanctioned global: logging is fire-and-forget diagnostics, never a collaborator whose behaviour a test needs to observe. `telemetry::Logger` itself is a process-wide sink setup and is initialised once by `app::run()`.
 5. **Factories over statics.** Where a domain needs a collaborator *later* than construction (TDLib's client must exist only after `start()`), the constructor takes a factory (`td_client_fn = std::function<std::shared_ptr<ITdClient>()>`), not a static accessor.
 
@@ -237,7 +253,8 @@ A domain class never builds a collaborator. Everything it needs to touch the out
 
 | Domain class | Injected |
 |---|---|
-| `brain::Orchestrator` (via `make_shared` with fakes, or `create_orchestrator` for production) | `IEventBus`, `ITelemetry`, `EchoDelayPolicy` (`NaturalEchoDelay`, chosen by the factory), `sleep_fn` (`async_sleep`, chosen by the factory), `steady_clock_fn` |
+| `brain::EchoHandler` (via `Handler<T>`) | `IEventBus`, `ITelemetry`, `EchoDelayPolicy` (`NaturalEchoDelay`, chosen by the factory), `sleep_fn` (`async_sleep`, chosen by the factory), `steady_clock_fn` |
+| `brain::Orchestrator` | `IEventBus`; the handler set (`create_orchestrator` adds the production one, tests add fakes through `add_handler<T>`) |
 | `channel_tg::TgChannel` (via `make_channel`) | `IEventBus`, `ITelemetry`, `td_client_fn` (`ITdClient` factory), `qr_renderer_fn`, `auth_input_fn`, `steady_clock_fn` (rate limits, contacts back-off), `system_clock_fn` (backlog cutoff), `trace_id_fn` |
 | `telemetry::Telemetry` | none — it *is* the `ITelemetry` implementation; `create(bind)` is its factory (prometheus types are private to `metrics.cpp`; `HealthState` reading the real clock is correct for an uptime gauge) |
 | `telemetry::Logger` | none — process-wide sinks by design (`Logger::Init` / `Shutdown`) |

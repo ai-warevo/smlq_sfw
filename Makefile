@@ -143,7 +143,10 @@ lint:
 # but `lint` reads compile_commands.json before it builds, so the stamp also depends on the CMake sources: a new
 # translation unit is then visible to the "in a CMake target" check the first time.
 CONFIGURE_STAMP := build/$(PRESET)/.configure.stamp
-CMAKE_SOURCES   := CMakeLists.txt $(wildcard */CMakeLists.txt */*/CMakeLists.txt)
+# Every CMakeLists.txt at any depth: lib/<layer>/<module>/CMakeLists.txt is three levels down since the layer
+# move, and a two-level wildcard silently missed all of them — a source added to a domain's list then never
+# reconfigured a preset, and clang-tidy read a stale compile_commands.json.
+CMAKE_SOURCES   := CMakeLists.txt $(shell find lib app -name CMakeLists.txt 2>/dev/null)
 
 $(CONFIGURE_STAMP): $(DEPS_STAMP) CMakePresets.json $(CMAKE_SOURCES)
 	rm -f CMakeUserPresets.json

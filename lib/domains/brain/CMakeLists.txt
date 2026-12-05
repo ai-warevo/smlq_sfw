@@ -1,5 +1,6 @@
 aw_smlq_sfw__add_domain(brain
     SOURCES
+        src/echo_handler.cpp
         src/orchestrator.cpp
     TEST_SOURCES
         tests/brain_test.cpp

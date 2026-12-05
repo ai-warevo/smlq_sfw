@@ -6,6 +6,7 @@
    every real-time and random element replaced by a deterministic one. */
 
 #include "brain/orchestrator.hpp"
+#include "echo_handler.hpp"
 
 #include <aw/tpl/threading/tasks/async_sleep.hpp>
 
@@ -45,6 +46,19 @@ struct FakeClock {
     [[nodiscard]] std::chrono::steady_clock::time_point operator()() const { return t; }
     void advance(std::chrono::milliseconds d) { t += d; }
 };
+
+/* The production shape with every seam in the test's hands: an Orchestrator whose one handler is the real
+   EchoHandler, built with the rig's delay policy, sleeper and clock. What the old Orchestrator constructor hid in
+   one call is now two injected pieces, which is the point of the split. */
+inline std::unique_ptr<Orchestrator> make_echo_orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus,
+                                                            std::shared_ptr<core::ITelemetry> telemetry,
+                                                            std::shared_ptr<EchoDelayPolicy> delay, sleep_fn sleep,
+                                                            steady_clock_fn clock) {
+    auto orchestrator = std::make_unique<Orchestrator>(bus);
+    orchestrator->add_handler<core::channel::MessageReceivedEvent>(std::make_unique<EchoHandler>(
+        std::move(bus), std::move(telemetry), std::move(delay), std::move(sleep), std::move(clock)));
+    return orchestrator;
+}
 
 } // namespace aw::smlq_sfw::brain::testing
 
