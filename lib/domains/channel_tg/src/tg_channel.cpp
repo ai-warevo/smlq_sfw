@@ -32,7 +32,6 @@
 #include <memory>
 #include <mutex>
 #include <optional>
-#include <set>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -1190,21 +1189,34 @@ private:
         }
 
         /* Deduplication */
-        const std::pair<ChatId, MessageId> key{msg.chat_id_, msg.id_};
-        {
-            std::scoped_lock lock(seen_mutex_);
-            auto [iter, inserted] = seen_messages_.insert(key);
-            if (!inserted) {
-                tel::Trace("channel_tg: filter drop — duplicate chat={} msg={}", msg.chat_id_, msg.id_);
-                return false;
-            }
-            /* Bound the dedup cache to 128 entries */
-            if (seen_messages_.size() > 128) {
-                seen_messages_.erase(seen_messages_.begin());
-            }
+        if (is_duplicate(msg)) {
+            tel::Trace("channel_tg: filter drop — duplicate chat={} msg={}", msg.chat_id_, msg.id_);
+            return false;
         }
 
         return true;
+    }
+
+    /* A copy of a message published within kSeenTtl: TDLib can deliver one update through more than one path,
+       and a duplicate must not be answered twice. A pure lookup — remembering is record_seen()'s, so this filter
+       leaves no state behind that the next call would see. */
+    [[nodiscard]] bool is_duplicate(const td_api::message& msg) const {
+        const auto t = now();
+        return std::ranges::any_of(seen_messages_, [&](const SeenMessage& seen) {
+            return seen.chat_id == msg.chat_id_ && seen.message_id == msg.id_ && t < seen.expires_at;
+        });
+    }
+
+    /* Remembered with the publish, not at the filter: the cache then holds exactly the messages that were
+       answered, so a flood the limiter drops cannot push them out. Insertion order is steady-clock order, so
+       the front is both the oldest and the first to expire; past the bound, or once expired, the front goes.
+       Receive thread only. */
+    void record_seen(const td_api::message& msg) {
+        const auto t = now();
+        seen_messages_.push_back({msg.chat_id_, msg.id_, t + kSeenTtl});
+        while (seen_messages_.size() > kMaxSeenMessages || t >= seen_messages_.front().expires_at) {
+            seen_messages_.pop_front();
+        }
     }
 
     /* ----- update dispatcher ----- */
@@ -1526,6 +1538,7 @@ private:
         view_req->force_read_ = true;
         send_request(RequestKind::view_messages, tid, msg->chat_id_, std::move(view_req));
 
+        record_seen(*msg);
         bus_->publish(evt);
         telemetry_->message_received(core::ReceiveStatus::accepted);
         tel::Debug("channel_tg: published MessageReceivedEvent trace={}", tid);
@@ -1644,8 +1657,16 @@ private:
     std::unordered_map<UserId, TokenBucket> sender_buckets_;
     std::optional<SteadyClock::time_point> flood_until_;
 
-    mutable std::mutex seen_mutex_;
-    mutable std::set<std::pair<ChatId, MessageId>> seen_messages_;
+    /* The messages published in the last kSeenTtl, at most kMaxSeenMessages, oldest first: what is_duplicate()
+       consults and record_seen() maintains. Receive thread only. */
+    static constexpr std::size_t kMaxSeenMessages = 128;
+    static constexpr std::chrono::minutes kSeenTtl{10};
+    struct SeenMessage {
+        ChatId chat_id;
+        MessageId message_id;
+        SteadyClock::time_point expires_at;
+    };
+    std::deque<SeenMessage> seen_messages_;
 };
 
 /* ------------------------------------------------------------------ */

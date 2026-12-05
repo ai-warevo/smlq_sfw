@@ -251,6 +251,13 @@ struct Fixture {
         return published().size() == before + 1;
     }
 
+    /* The same message delivered again, as TDLib does through more than one path. */
+    void feed_duplicate(std::int64_t chat, std::int64_t sender, std::int64_t id) {
+        auto m = make_msg(chat, sender, "again");
+        m->id_ = id;
+        feed(std::move(m));
+    }
+
     void push_state(td_api::object_ptr<td_api::AuthorizationState> state) const {
         td->push_update(td_api::make_object<td_api::updateAuthorizationState>(std::move(state)));
     }
@@ -405,9 +412,7 @@ TEST_CASE("channel_tg: accept filter", "[channel_tg][filter]") {
         auto m = f.make_msg(k, kHusband, "dup");
         const auto id = m->id_;
         f.feed(std::move(m));
-        m = f.make_msg(k, kHusband, "dup");
-        m->id_ = id;
-        f.feed(std::move(m));
+        f.feed_duplicate(k, kHusband, id);
         REQUIRE(f.published().size() == 1);
         REQUIRE(f.telemetry->received() ==
                 std::vector<ReceiveStatus>{ReceiveStatus::accepted, ReceiveStatus::filtered});
@@ -419,6 +424,40 @@ TEST_CASE("channel_tg: accept filter", "[channel_tg][filter]") {
             f.clock->advance(std::chrono::milliseconds(600));
         }
         REQUIRE(f.published().size() == 130);
+    }
+    SECTION("dedup cache evicts the oldest entry, not the smallest key") {
+        /* 128 messages from eight chats fill the cache, spaced so the husband bucket refills. */
+        std::vector<std::int64_t> ids;
+        for (int i = 0; i < 128; ++i) {
+            auto m = f.make_msg(500 + (i % 8), kHusband, "n");
+            ids.push_back(m->id_);
+            f.feed(std::move(m));
+            f.clock->advance(std::chrono::milliseconds(600));
+        }
+        REQUIRE(f.published().size() == 128);
+        /* Chat 100 with id 1 sorts below every cached pair: the former std::set erased this very insertion. */
+        auto m = f.make_msg(100, kHusband, "small");
+        m->id_ = 1;
+        f.feed(std::move(m));
+        REQUIRE(f.published().size() == 129);
+        f.feed_duplicate(100, kHusband, 1);
+        REQUIRE(f.published().size() == 129);
+        /* What went is the first message cached, not the one with the smallest key. */
+        f.clock->advance(std::chrono::milliseconds(600));
+        f.feed_duplicate(500, kHusband, ids.at(0));
+        REQUIRE(f.published().size() == 130);
+    }
+    SECTION("a message is remembered for ten minutes on the injected clock") {
+        auto m = f.make_msg(k, kHusband, "ttl");
+        const auto id = m->id_;
+        f.feed(std::move(m));
+        REQUIRE(f.published().size() == 1);
+        f.clock->advance(std::chrono::minutes(10) - std::chrono::seconds{1});
+        f.feed_duplicate(k, kHusband, id);
+        REQUIRE(f.published().size() == 1);
+        f.clock->advance(std::chrono::seconds{2});
+        f.feed_duplicate(k, kHusband, id);
+        REQUIRE(f.published().size() == 2);
     }
     SECTION("non-user sender is rejected") {
         auto m = f.make_msg(k, kHusband, "x");

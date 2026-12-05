@@ -33,8 +33,9 @@ enum class AuthCredential : std::uint8_t { code, password };
  *  joins the thread that is blocked in this call. The value is never logged by the caller. */
 using auth_input_fn = std::function<std::optional<std::string>(AuthCredential, std::stop_token)>;
 
-/* Clocks. The steady one drives every rate-limit decision and the contacts back-off; the wall clock stamps the
-   backlog cutoff that message dates are compared against. An empty function means the real clock. */
+/* Clocks. The steady one drives every rate-limit decision, the contacts back-off and the ten-minute expiry of
+   the dedup cache; the wall clock stamps the backlog cutoff that message dates are compared against. An empty
+   function means the real clock. */
 using steady_clock_fn = std::function<std::chrono::steady_clock::time_point()>;
 using system_clock_fn = std::function<std::chrono::system_clock::time_point()>;
 
