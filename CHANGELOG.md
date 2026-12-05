@@ -14,6 +14,52 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 - Health state and Prometheus metrics (`/health`, `/metrics` on `metrics_bind`); Compose and `Dockerfile.prod` health checks fail while the channel is not authorized.
 - `telegram.proxy`: connect through an MTProto or SOCKS5 proxy given as a Telegram share link (`tg://proxy?…`, `tg://socks?…`, or the same under `https://t.me/`). The link is the single source of truth: with none, the channel disables the proxy TDLib remembered from an earlier start.
 
+## [1.0.0] - 2026-12-05
+
+### Breaking
+
+- replace .env to config.json
+
+### Added
+
+- limit sendMessage per chat and log limiter drops
+- connect through a Telegram proxy from a share link
+- tolerate connect blips with telegram.connect_attempts windows
+- fail loudly when Telegram is unreachable; expose connected health
+- implement run_command on Win32 so the QR login renders there
+- add --version and --help with a CI startup smoke check
+- make app run graph testable
+- expose /metrics and /health endpoints with Prometheus metrics
+- enforce per-sender and global rate limits
+
+### Changed
+
+- move every OS-specific block into lib/platform
+- inject the echo delay, sleeper, clocks and trace-id source
+- make the channel a complete bus participant
+- fable 5.2
+- drop test hooks, keep TDLib private to the adapter
+- wrap td::ClientManager behind the ITdClient seam
+
+### Fixed
+
+- wait for echo completion before stopping test orchestrator
+- track requests by query id; trace send outcomes
+- log TDLib connection state changes
+- fail start when the tdlib directory cannot be created; CI builds Windows
+- make the Win32 signal and terminal_echo halves compile
+- make the signal flag a lock-free atomic so TSan sees the handoff
+- ask again for a rejected code or password, fail dead ends
+- make start()/stop() a single-shot lifecycle state machine
+- move auth prompts off the TDLib receive thread
+- Missing or invalid credentials are not rejected at startup
+- start qrencode without a shell and validate the QR login link
+- make signal handling async-signal-safe
+- make logging after Logger::Shutdown a no-op
+- return distinct exit codes and catch all startup exceptions
+- prevent use-after-free by draining TaskGroup in Orchestrator::stop
+- make sender allowlist fail closed
+
 ## [0.0.9] - 2026-12-03
 
 ### Changed
