@@ -7,21 +7,78 @@
 
 #include <cstddef>
 #include <filesystem>
+#include <format>
 #include <fstream>
 #include <iterator>
 #include <string>
+#include <string_view>
 
 namespace aw::smlq_sfw::telemetry {
 
-TEST_CASE("telemetry: logger initializes and logs", "[telemetry]") {
-    Logger::Init("test");
+namespace {
 
-    // Template-struct syntax: instantiates struct, runs in constructor
+namespace fs = std::filesystem;
+
+/* A scratch directory per test: the tests in this file share fixed paths and run serially (RESOURCE_LOCK). */
+struct ScratchLog {
+    fs::path dir = fs::temp_directory_path() / "smlq_sfw_logger_test";
+    fs::path file = dir / "service.log";
+    /* spdlog keeps the extension: the rotated files are service.1.log, service.2.log, … */
+    [[nodiscard]] fs::path rotated(std::size_t index) const { return dir / fmt::format("service.{}.log", index); }
+    ScratchLog() {
+        fs::remove_all(dir);
+        fs::create_directories(dir);
+    }
+    ~ScratchLog() { fs::remove_all(dir); }
+    ScratchLog(const ScratchLog&) = delete;
+    ScratchLog& operator=(const ScratchLog&) = delete;
+};
+
+std::string slurp(const fs::path& path) {
+    std::ifstream in(path);
+    return {std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
+}
+
+std::size_t sink_count() {
+    return spdlog::default_logger()->sinks().size();
+}
+
+/* A formatting probe: the record's argument is formatted only when the level passes, so a filtered-out record never
+   sets the flag while a kept one does — the second half is what proves the probe would have noticed. */
+struct Probe {
+    bool* formatted;
+};
+
+} // namespace
+
+} // namespace aw::smlq_sfw::telemetry
+
+template <>
+struct std::formatter<aw::smlq_sfw::telemetry::Probe> : std::formatter<std::string_view> {
+    auto format(aw::smlq_sfw::telemetry::Probe p, std::format_context& ctx) const -> std::format_context::iterator {
+        *p.formatted = true;
+        return std::formatter<std::string_view>::format("probe", ctx);
+    }
+};
+
+namespace aw::smlq_sfw::telemetry {
+
+/* Init() gives the process a console logger that filters nothing until a config sets the level, and the file sink
+   OpenFile() attaches receives what is logged after it, with the level and the source location in the record. */
+TEST_CASE("telemetry: a fresh logger writes every level down to Trace to the file sink it is given", "[telemetry]") {
+    ScratchLog scratch;
+    Logger::Init("test");
+    Logger::OpenFile(scratch.file, 1, 1);
     Info("test message {}", 42);
     Debug("debug {}", "hello");
-
     Logger::Shutdown();
-    SUCCEED();
+
+    const auto log = slurp(scratch.file);
+    /* Catch2 cannot print a ctre result, so each match is a bool before it is asserted. */
+    const bool info_line = ctre::search<R"re(\[info\] \[\S+:\d+\] test message 42\n)re">(log);
+    const bool debug_line = ctre::search<R"re(\[debug\] \[\S+:\d+\] debug hello\n)re">(log);
+    REQUIRE(info_line);
+    REQUIRE(debug_line);
 }
 
 TEST_CASE("telemetry: ShouldLog respects level", "[telemetry]") {
@@ -74,21 +131,23 @@ TEST_CASE("telemetry: SetLevel filters lower levels for each threshold", "[telem
     Logger::Shutdown();
 }
 
-TEST_CASE("telemetry: filtered-out messages skip formatting", "[telemetry]") {
+/* The drop happens before std::format runs, so a Trace line with an expensive argument costs nothing at Info. */
+TEST_CASE("telemetry: a filtered-out record is never formatted", "[telemetry]") {
     Logger::Init("test");
     Logger::SetLevel(LogLevel::Critical);
-    Trace("dropped {}", 1);
-    Debug("dropped {}", 2);
-    Info("dropped {}", 3);
-    Warn("dropped {}", 4);
-    Error("dropped {}", 5);
+    bool formatted = false;
+
+    Trace("dropped {}", Probe{&formatted});
+    Debug("dropped {}", Probe{&formatted});
+    Info("dropped {}", Probe{&formatted});
+    Warn("dropped {}", Probe{&formatted});
+    Error("dropped {}", Probe{&formatted});
+    REQUIRE_FALSE(formatted);
+
+    Critical("kept {}", Probe{&formatted});
+    REQUIRE(formatted);
     Logger::Shutdown();
-    SUCCEED();
 }
-
-} // namespace aw::smlq_sfw::telemetry
-
-namespace aw::smlq_sfw::telemetry {
 
 TEST_CASE("telemetry: logging after Shutdown is dropped, never a crash", "[telemetry][shutdown]") {
     Logger::Init("test");
@@ -109,36 +168,6 @@ TEST_CASE("telemetry: logging after Shutdown is dropped, never a crash", "[telem
     REQUIRE(Logger::ShouldLog(LogLevel::Critical));
     Logger::Shutdown();
 }
-
-namespace {
-
-namespace fs = std::filesystem;
-
-/* A scratch directory per test: the tests in this file share fixed paths and run serially (RESOURCE_LOCK). */
-struct ScratchLog {
-    fs::path dir = fs::temp_directory_path() / "smlq_sfw_logger_test";
-    fs::path file = dir / "service.log";
-    /* spdlog keeps the extension: the rotated files are service.1.log, service.2.log, … */
-    [[nodiscard]] fs::path rotated(std::size_t index) const { return dir / fmt::format("service.{}.log", index); }
-    ScratchLog() {
-        fs::remove_all(dir);
-        fs::create_directories(dir);
-    }
-    ~ScratchLog() { fs::remove_all(dir); }
-    ScratchLog(const ScratchLog&) = delete;
-    ScratchLog& operator=(const ScratchLog&) = delete;
-};
-
-std::string slurp(const fs::path& path) {
-    std::ifstream in(path);
-    return {std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
-}
-
-std::size_t sink_count() {
-    return spdlog::default_logger()->sinks().size();
-}
-
-} // namespace
 
 /* An empty path is stdout only by configuration; a file that cannot be opened — here a directory, which no
    platform opens for writing — is the read-only-rootfs case of compose.prod.yml: a Warn on the console sink, and

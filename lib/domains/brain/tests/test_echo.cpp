@@ -239,9 +239,17 @@ TEST_CASE("brain: stop() unsubscribes, later events are ignored", "[brain][lifec
     REQUIRE(r.cap->msgs.empty());
 }
 
-TEST_CASE("brain: stop() before start() is safe", "[brain][lifecycle]") {
+/* stop() on a never-started orchestrator is a no-op, not a shutdown: the start() that follows still wires the
+   handlers and a message is echoed. The composition root never does this in that order, but every orchestrator that
+   is built and destroyed without start() (a test's, a graph whose channel failed first) goes through this path. */
+TEST_CASE("brain: stop() before start() is a no-op: a later start() still echoes", "[brain][lifecycle]") {
     Rig r;
     auto brain = r.make_brain();
     brain->stop();
-    SUCCEED();
+    brain->start();
+    r.publish_and_settle(*brain, ping());
+
+    std::scoped_lock lk(r.cap->mu);
+    REQUIRE(r.cap->typing.size() == 1);
+    REQUIRE(r.cap->msgs.size() == 1);
 }

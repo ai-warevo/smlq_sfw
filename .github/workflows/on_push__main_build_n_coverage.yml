@@ -63,7 +63,9 @@ jobs:
     uses: ai-warevo/.github/.github/workflows/reusable__common__coverage_cpp23.yml@main
     with:
       docker_image_prefix: ghcr.io/ai-warevo/smlq_sfw/ci-cpp23
-      min_coverage: 42
+      # The gate sits 5 points under the measured line coverage (`make coverage`: 88 % once the tests that asserted
+      # nothing were gone), so a 5-point drop is noticed. Raise it with the measurement, never lower it.
+      min_coverage: 83
       deploy_pages: true
       deploy_badge: true
       coverage_cmd: make coverage

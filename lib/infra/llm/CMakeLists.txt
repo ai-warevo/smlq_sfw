@@ -1,8 +1,6 @@
 aw_smlq_sfw__add_domain(llm
     SOURCES
         src/stub.cpp
-    TEST_SOURCES
-        tests/llm_test.cpp
     DEPS
         smlq_sfw::core
     PRIVATE_DEPS

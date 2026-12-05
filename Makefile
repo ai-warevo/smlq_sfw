@@ -30,7 +30,11 @@ COVERAGE_HTML   ?= htmlcov
 GCOV            ?= gcov-15
 GCOVR_FILTERS   ?= app/ lib/
 GCOVR_EXCLUDES  ?= lib/.*/tests/ app/tests/ app/main.cpp
-GCOVR_OPTS      ?= --gcov-ignore-errors=no_working_dir_found --exclude-unreachable-branches --exclude-throw-branches --print-summary
+# gcov-15 reports a negative hit count on the unreachable return after an exhaustive switch (GCC PR 68080): the
+# case counts it sums exceed the function's entry count, and the remainder lands on the line after the switch.
+# gcovr treats that as a parse error and produces no report at all, so the one known bug is a warning, not fatal.
+GCOVR_OPTS      ?= --gcov-ignore-errors=no_working_dir_found --gcov-ignore-parse-errors=negative_hits.warn_once_per_file \
+                   --exclude-unreachable-branches --exclude-throw-branches --print-summary
 
 GCOVR_FILTER_ARGS  := $(foreach f,$(GCOVR_FILTERS),--filter '$(CURDIR)/$(f)')
 GCOVR_EXCLUDE_ARGS := $(foreach e,$(GCOVR_EXCLUDES),--exclude '$(CURDIR)/$(e)')
@@ -68,7 +72,7 @@ help:
 	@echo "  make deps      Install cached Conan dependencies for PRESET"
 	@echo "  make ext-deps  Build local external Conan recipes for PRESET"
 	@echo "  make format    Format all C/C++ files with clang-format"
-	@echo "  make quick     Build and run one domain's tests: DOMAIN=<core|platform|telemetry|net|channel_tg|storage|llm|brain|app>"
+	@echo "  make quick     Build and run one domain's tests: DOMAIN=<core|platform|qr|telemetry|channel_tg|brain|app>"
 	@echo "  make gate      Commit gate: format, test, lint ($(PRESET) + $(LINT_PRESET))"
 	@echo "  make lint      clang-format check, then clang-tidy through the lint tree ($(LINT_PRESET))"
 	@echo "  make build     Configure, build, and install into dist/<preset>"
@@ -233,7 +237,7 @@ QUICK_TARGET = $(if $(filter app,$(DOMAIN)),smlq_sfw_app_tests,$(DOMAIN)_tests)
 
 # Inner loop: one domain's test binary. Never a substitute for `make gate`.
 quick: $(CONFIGURE_STAMP)
-	@test -n "$(DOMAIN)" || { echo "usage: make quick DOMAIN=<core|platform|telemetry|net|channel_tg|storage|llm|brain|app> [CTEST_ARGS='-R <regex>']"; exit 2; }
+	@test -n "$(DOMAIN)" || { echo "usage: make quick DOMAIN=<core|platform|qr|telemetry|channel_tg|brain|app> [CTEST_ARGS='-R <regex>']"; exit 2; }
 	cmake --build --preset $(PRESET) --config $(BUILD_TYPE) --parallel --target $(QUICK_TARGET)
 	ctest --preset $(PRESET) -C $(BUILD_TYPE) --output-on-failure --no-tests=error $(CTEST_JOBS) -L '^$(DOMAIN)$$' $(CTEST_ARGS)
 

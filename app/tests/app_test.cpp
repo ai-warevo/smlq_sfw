@@ -28,7 +28,6 @@
 #include <vector>
 
 #include <aw/tobus/tobus.hpp>
-#include <aw/tobus/transports/in_process_bus.hpp>
 #include <aw/tpl/threading/tasks/task.hpp>
 
 #include <csignal>
@@ -371,25 +370,4 @@ TEST_CASE("app: SIGTERM stops configured application within bounded time", "[app
     worker.join();
     REQUIRE(stopped.load());
     aw::smlq_sfw::telemetry::Logger::Shutdown();
-}
-
-TEST_CASE("InProcessBus publish, subscribe, and drain work", "[tobus]") {
-    struct TestEvent {
-        int value = 0;
-    };
-
-    aw::tobus::InProcessBus bus;
-    auto received = std::make_shared<std::atomic<int>>(0);
-
-    auto sub = bus.subscribe<TestEvent>(
-        // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines)
-        [received_ptr = received](TestEvent event) -> aw::tpl::threading::tasks::Task<void> {
-            received_ptr->store(event.value, std::memory_order_release);
-            co_return;
-        });
-
-    bus.publish(TestEvent{42});
-    bus.drain().wait();
-
-    REQUIRE(received->load(std::memory_order_acquire) == 42);
 }

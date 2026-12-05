@@ -684,7 +684,7 @@ TEST_CASE("channel_tg: query responses", "[channel_tg][response]") {
 
 TEST_CASE("channel_tg: authorization state transitions", "[channel_tg][auth]") {
     TelegramConfig configured;
-    configured.api_id = 94575;
+    configured.api_id = 12345; /* obviously fake: never the sample pair from Telegram's docs */
     configured.api_hash = "abcdef0123456789abcdef0123456789";
     Fixture f{configured};
     auto no_requests = [&]() { return f.td->sent_function_ids().empty(); };
@@ -694,7 +694,7 @@ TEST_CASE("channel_tg: authorization state transitions", "[channel_tg][auth]") {
         f.auth(td_api::make_object<td_api::authorizationStateWaitTdlibParameters>());
         REQUIRE(f.td->sent_function_ids() == std::vector<std::int32_t>{td_api::setTdlibParameters::ID});
         REQUIRE(f.td->with_request<td_api::setTdlibParameters>([&](const td_api::setTdlibParameters& p) {
-            return p.api_id_ == 94575 && p.api_hash_ == "abcdef0123456789abcdef0123456789" &&
+            return p.api_id_ == 12345 && p.api_hash_ == "abcdef0123456789abcdef0123456789" &&
                    p.database_directory_ == f.db_path.string() && p.use_message_database_ && !p.use_test_dc_;
         }));
     }

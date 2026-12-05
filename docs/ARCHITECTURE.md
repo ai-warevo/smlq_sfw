@@ -52,7 +52,8 @@ smlq_sfw/
 │   │   │   ├── error.hpp             # ErrorCode enum, Error struct, std::expected
 │   │   │   └── types.hpp             # UserId, ChatId, MessageId, TraceId (strong types)
 │   │   └── tests/
-│   │       └── core_test.cpp         # Smoke test for types and config
+│   │       ├── config_test.cpp        # parse_config / validate_config, the defaults, config.json.example as the template
+│   │       └── core_test.cpp         # error-code names, enum discriminators, the HasTraceFirst concept
 │
 ├── lib/shared/                      # leaf utilities — link nothing smlq_sfw::, so any layer may use them
 │   ├── platform/                    # smlq_sfw::platform — OS primitives, one trio per feature
@@ -86,25 +87,19 @@ smlq_sfw/
 │   │   └── tests/
 │   │       └── telemetry_test.cpp    # Logger initialization and level filtering
 │
-│   ├── net/                         # smlq_sfw::net — HTTP client (libcurl wrapper)
-│   │   ├── include/net/
-│   │   │   └── http_client.hpp       # HttpClient (future: for llama/comfy/tts)
-│   │   └── tests/
-│   │       └── net_test.cpp          # Stub test (implementation deferred)
+│   ├── net/                         # smlq_sfw::net — HTTP client (libcurl wrapper); no behaviour yet, so no tests
+│   │   └── include/net/
+│   │       └── http_client.hpp       # HttpClient (future: for llama/comfy/tts)
 │
-│   ├── storage/                     # smlq_sfw::storage — persistence
-│   │   ├── include/storage/
-│   │   │   └── sqlite_memory_store.hpp # SqliteMemoryStore : public core::IMemoryStore
-│   │   └── tests/
-│   │       └── storage_test.cpp      # Stub test (SQLite integration deferred)
+│   ├── storage/                     # smlq_sfw::storage — persistence; no behaviour yet, so no tests
+│   │   └── include/storage/
+│   │       └── sqlite_memory_store.hpp # SqliteMemoryStore : public core::IMemoryStore
 │
-│   └── llm/                         # smlq_sfw::llm — AI service clients
-│   │   ├── include/llm/
-│   │   │   ├── llama_client.hpp      # LlamaClient : public core::ILlmClient
-│   │   │   ├── comfy_client.hpp      # ComfyClient : public core::IImageGen
-│   │   │   └── tts_client.hpp        # TtsClient : public core::ITtsClient
-│   │   └── tests/
-│   │       └── llm_test.cpp          # Stub test (AI integrations deferred)
+│   └── llm/                         # smlq_sfw::llm — AI service clients; no behaviour yet, so no tests
+│   │   └── include/llm/
+│   │       ├── llama_client.hpp      # LlamaClient : public core::ILlmClient
+│   │       ├── comfy_client.hpp      # ComfyClient : public core::IImageGen
+│   │       └── tts_client.hpp        # TtsClient : public core::ITtsClient
 │
 └── lib/domains/                     # event-bus participants, isolated from one another — link core, shared, infra, never domains
 │   ├── channel_tg/                  # smlq_sfw::channel_tg — TDLib integration
@@ -117,8 +112,9 @@ smlq_sfw/
 │   │   │   └── tg_channel.cpp        # TDLib auth, proxy from telegram.proxy, receive loop, message filtering (talks to ITdClient only)
 │   │   └── tests/
 │   │       ├── testing.hpp           # FakeTdClient, FakeClock, make_test_channel — test support, never public
-│   │       ├── channel_tg_test.cpp   # Factory creates TgChannel
-│   │       └── test_tg_channel.cpp   # Drives start(), the receive loop and stop() through the fake client
+│   │       ├── test_tg_channel.cpp   # Drives start(), the receive loop and stop() through the fake client
+│   │       ├── test_trace_id.cpp     # The production trace-id source under eight threads: unique, 16 lowercase hex
+│   │       └── posix_test.cpp        # Only where the POSIX half is compiled: the session directory is owner-only
 │
 │   └── brain/                       # smlq_sfw::brain — business logic orchestrator
 │       ├── include/brain/
@@ -332,6 +328,8 @@ Test cases of one binary share fixed temp directories, so each test executable g
 Two layers start the real executable. The CTest case `smlq_sfw_version_smoke` runs the built binary with `--version` in every preset; `make smoke` (CI's `test_cmd` after `make test`) runs the *installed* `dist/<preset>/bin/smlq_sfw`, so a library missing from the installed tree or the runtime image fails CI instead of the production container. Both need no `config.json`: `app::run` answers `--version` / `--help` before `Logger::Init`, and the metadata comes from `app/build_info.hpp.in`, which `configure_file` fills from `VERSION` and the configure-time `CMAKE_BUILD_TYPE` / compiler / system — no git SHA, so builds stay deterministic.
 
 Sanitizers run on every pull request and on every push to `main`, not only in a release: both workflows call the shared `reusable__common__sanitizers_cpp23` with the same inputs as the release, so a PR exercises exactly what a release would, and a memory or threading defect fails the PR that introduces it. The ASan preset disables UBSan's `vptr` check (`-fno-sanitize=vptr`) for a build reason, not a runtime one: the check makes the compiler emit a `typeinfo` reference for every type that is downcast — every `static_cast<td_api::…&>(*object)` in `channel_tg` — and TDLib is a prebuilt Conan package compiled without RTTI, whose archives carry the vtables but no `typeinfo` symbols, so those references do not link. Removing the flag fails the link of `smlq_sfw` on `typeinfo for td::td_api::message` and the other downcast types.
+
+**Coverage is measured, then gated five points under.** `make coverage` builds `gcc-15-coverage`, runs the suite serially and reports the line coverage of `app/` and `lib/` (tests and `main.cpp` excluded) with gcovr — 88 % once the tests that asserted nothing were gone — and `min_coverage` in both workflows (83) stays within five points of that measurement, so a real drop fails CI instead of going unnoticed under a stale floor. Raise the gate with the number; never lower it to pass. The percentage means something only because every test case asserts something production code did ([AGENTS.md § Testing](../AGENTS.md#testing)): a case that is `SUCCEED()` alone, or a copy of production logic the test file defines and then checks against literals, covers nothing, so it is deleted rather than counted — and a module with no behaviour (`net`, `storage`, `llm`) lists no `TEST_SOURCES` until there is something to assert.
 
 **What is pinned, and what floats.** `conan/conan.lock` pins every ConanCenter recipe of the closure, transitive ones included (`openssl` and `zlib` arrive through `prometheus-cpp`); `make lock PRESET=gcc-15-debug` regenerates it after `conanfile.py` changes, and `make lock-check` — which CI's lint job runs on every pull request and push — regenerates the closure to a scratch file and fails while the two disagree on any recipe's `name/version`, the identity the two must share (package ids and timestamps are per configuration, so one lock serves every preset). The first-party recipes are deliberately **not** in the lock:
 
