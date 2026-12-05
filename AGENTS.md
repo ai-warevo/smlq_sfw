@@ -5,7 +5,8 @@ smlq_sfw is a modular C++23 Telegram bot. Read [docs/ARCHITECTURE.md](docs/ARCHI
 ## Repository layout
 
 ```
-app/              executable, composition root
+app/              executable: app.cpp = CLI bootstrap (run(argc, argv)); runtime.cpp = the composition root
+     (run_configured, host-agnostic: a TUI/GUI/library host calls it with its own StopSource)
 lib/core/         contracts: interfaces, events, types, error codes, config. Links nothing smlq_sfw::.
 lib/shared/       leaf utilities, link nothing smlq_sfw::: platform (OS primitives, one trio per feature,
                   include/platform/<name>.hpp + src/{posix,win32}/<name>.cpp), qr (QR Code encoder)
@@ -169,7 +170,7 @@ telemetry::Logger::Shutdown();  // flush all sinks before exit
 
 ### No direct cross-domain calls
 
-Events cross module boundaries through `aw::tobus::IEventBus` only; a domain takes it as `std::shared_ptr`, never names `InProcessBus` (only `app/src/app.cpp` constructs the transport), and a module's `DEPS` may link only the layers its own layer allows (table above), plus `aw::aw_tobus` and the infrastructure libraries. Two things the folder cannot say: `telemetry/logger.hpp` is the one `infra` header every layer includes directly (diagnostics never ride the bus), and a `shared/` capability with no domain knowledge (the QR encoder) is a leaf, never a `core` header — `core` is contracts. `core` links no domain and no bus. The graph and the rules are in [docs/ARCHITECTURE.md § Domain Boundaries](docs/ARCHITECTURE.md#domain-boundaries).
+Events cross module boundaries through `aw::tobus::IEventBus` only; a domain takes it as `std::shared_ptr`, never names `InProcessBus` (only `app/src/runtime.cpp` constructs the transport), and a module's `DEPS` may link only the layers its own layer allows (table above), plus `aw::aw_tobus` and the infrastructure libraries. Two things the folder cannot say: `telemetry/logger.hpp` is the one `infra` header every layer includes directly (diagnostics never ride the bus), and a `shared/` capability with no domain knowledge (the QR encoder) is a leaf, never a `core` header — `core` is contracts. `core` links no domain and no bus. The graph and the rules are in [docs/ARCHITECTURE.md § Domain Boundaries](docs/ARCHITECTURE.md#domain-boundaries).
 
 Channels publish `core::channel::MessageReceivedEvent`; Brain publishes `core::channel::SendMessageCommand`. Brain has no direct dependency on `channel_tg` and no TDLib include. A new interaction is a struct in `core/<area>/events.hpp` plus `publish<T>` / `subscribe<T>` with the `Subscription` cancelled in the consumer's `stop()`, never a method on another domain's interface. Queries that need a result and metric observations stay on injected `core` interfaces (`ILlmClient`, `IMemoryStore`, `ITelemetry`).
 

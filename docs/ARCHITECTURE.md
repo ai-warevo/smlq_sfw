@@ -14,18 +14,24 @@ Modular C++23 Telegram bot with TDLib — clean domain boundaries, Event Bus (aw
 
 ```
 smlq_sfw/
-├── app/                          # Executable entry point
+├── app/                          # Executable entry point and composition root
 │   ├── include/app/
-│   │   ├── app.hpp               # int run(Config)
-│   │   └── cli.hpp               # --version / --help text, detected before logger and config
+│   │   ├── app.hpp               # int run(argc, argv) — the CLI bootstrap, nothing else
+│   │   ├── runtime.hpp           # run_configured / run_with_signals, StopSource, ChannelFactory, exit codes
+│   │   ├── cli.hpp               # --version / --help text, detected before logger and config
+│   │   └── config_loader.hpp     # load_config(argv): --config > SMLQ_CONFIG_PATH > ./config.json, then validate
 │   ├── build_info.hpp.in         # CMake configure_file → build/<preset>/generated/app/build_info.hpp
 │   ├── src/
-│   │   ├── main.cpp              # CLI args → config → app::run
+│   │   ├── main.cpp              # return app::run(argc, argv)
+│   │   ├── app.cpp               # run(): cli_text → Logger::Init → load_config → run_with_signals → exit code
+│   │   ├── runtime.cpp           # the composition root: bus, channel factory, brain factory, shutdown order
 │   │   ├── cli.cpp               # version_text / help_text / cli_text (fmt::print output, exit 0)
-│   │   └── app.cpp               # Wiring: logger, bus, channel, brain, shutdown
+│   │   └── config_loader.cpp     # path policy + the one getenv (SMLQ_CONFIG_PATH) + core::validate_config
 │   └── tests/
-│       ├── app_test.cpp          # app::run smoke test
+│       ├── app_test.cpp          # drives run(), run_configured() and run_with_signals() through the seams
 │       ├── cli_test.cpp          # --version / --help exit 0 with the baked build metadata
+│       ├── config_loader_test.cpp
+│       ├── test_env.hpp          # set_env / unset_env for each host; test support only
 │       └── tdlib_leak_probe.cpp  # Compile-time guard: TDLib headers stay private to channel_tg
 │
 ├── lib/core/                        # contracts: interfaces, events, types, config, errors — links nothing smlq_sfw::
@@ -189,7 +195,7 @@ Every arrow between domains in this flow is a bus event; `app` wires lifecycles 
 Every domain is a static library that talks to the others through two seams only: the contracts in `core` and `aw::tobus::IEventBus`.
 
 **Allowed edges in `lib/` — the layer rule.** The folder is the layer, and the layer is the rule: `core/` links nothing `smlq_sfw::`; `shared/` (`platform` the OS primitives, `qr` the encoder) links nothing `smlq_sfw::`, so any layer may use it; `infra/` (`telemetry`, `storage`, `llm`, `net`) links `core`, `shared`, `infra`; `domains/` (`channel_tg`, `brain`) links `core`, `shared`, `infra` and **never another `domains/` module**. A `shared/` module knows no domain's vocabulary — the QR encoder's banner, instructions and output stream belong to the caller — so a dependency-free capability goes there, never into `core`, which is contracts only.
-- `aw::aw_tobus` — as `std::shared_ptr<aw::tobus::IEventBus>`; a domain never names `InProcessBus`. Only `app/src/app.cpp` constructs the transport, so swapping in a network transport later is a one-file change.
+- `aw::aw_tobus` — as `std::shared_ptr<aw::tobus::IEventBus>`; a domain never names `InProcessBus`. Only `app/src/runtime.cpp` constructs the transport, so swapping in a network transport later is a one-file change.
 - `telemetry/logger.hpp` — the logging functions are a sanctioned direct include in every domain. Diagnostics never travel on the bus.
 - Infrastructure: `aw::aw_tpl`, `fmt`, `ctre`, and per-domain libraries such as `Td::TdStatic` in `channel_tg`.
 
@@ -208,6 +214,8 @@ Any `smlq_sfw::` link outside the layer rule is a defect, and `aw_smlq_sfw__chec
 
 **Future network transport:** `InProcessBus` hands every subscriber a reference to the published object and never serialises, so no event needs a codec today. When a transport splits the domains across processes, specialise `aw::tobus::EventTraits<T>` next to the event in `core` (`name = "smlq_sfw.<area>.<Event>"` plus `serialize` / `deserialize`, or `JsonEventTraits<T>`), add `aw::aw_tobus` to `core`'s `DEPS` at that point, and give every event type a distinct name — `EventTypeId` is the FNV-1a hash of that name and only detects clashes within one process.
 
+**`app/` is two things under one roof.** `app.hpp` / `app.cpp` is the CLI bootstrap: `run(argc, argv)` answers `--version`/`--help`, initialises the process logger, loads the config and maps the outcome to the README's exit codes. `runtime.hpp` / `runtime.cpp` is the host-agnostic half: `run_configured(const Config&, ChannelFactory, StopSource&)` builds the graph, runs it until the host's `StopSource` says stop (or a signal, a dead channel or a failed start does) and returns an exit code — no argv, no logger setup, no process side effect. A TUI, a GUI or a library host includes `app/runtime.hpp` and calls `run_configured` with its own `StopSource`; the bounded-signal test's `ManualStop` is the existence proof that the seam works. The composition root is `runtime.cpp`: it is the one file that links both domains, which the layer rule forbids anywhere under `lib/`.
+
 ---
 
 ## Constructor Injection and the Composition Root
@@ -218,7 +226,7 @@ A domain class never builds a collaborator. Everything it needs to touch the out
 
 1. **Constructor only.** Collaborators are `std::shared_ptr<Interface>` or `std::function` parameters, stored as members. No `std::make_shared` / `std::make_unique` of a service inside a domain class, no member of a concrete IO type (`std::thread`, `prometheus::Registry`, `td::ClientManager`, a socket, a file stream), no default argument that constructs a collaborator (`telemetry = std::make_shared<core::ITelemetry>()` hides the decision — `app` passes it).
 2. **Abstractions live where they are consumed.** A seam that another domain also implements is a `core` interface (`ITelemetry`, `IChannel`, `ILlmClient`, `IMemoryStore`). A seam only the owning domain swaps — QR renderer, console input, TDLib client, steady clock, sleeper, delay policy — is a `std::function` alias or a tiny interface in that domain's `src/`, next to the class that calls it; it never widens `core`'s public contract.
-3. **Concrete types are created in exactly two places:** the composition root (`app/src/app.cpp`, `app/src/config_loader.cpp`) and a domain's own public factory that *is* the production wiring for that domain (`channel_tg::create_channel`, `brain::create_orchestrator`), which `app` calls. `make_channel(...)` in `src/tg_channel_factory.hpp` is the injected constructor; `create_channel` is the one function allowed to fill it with `make_td_client`, `print_login_qr`, `console_auth_input`, and `create_orchestrator` the one that fills the Orchestrator with `NaturalEchoDelay`, `async_sleep` and the real clock — so the composition root names neither. The production set lives in the domain because it is the only place that knows those types exist, not because the domain may decide dependencies.
+3. **Concrete types are created in exactly two places:** the composition root (`app/src/runtime.cpp`, `app/src/config_loader.cpp`) and a domain's own public factory that *is* the production wiring for that domain (`channel_tg::create_channel`, `brain::create_orchestrator`), which `app` calls. `make_channel(...)` in `src/tg_channel_factory.hpp` is the injected constructor; `create_channel` is the one function allowed to fill it with `make_td_client`, `print_login_qr`, `console_auth_input`, and `create_orchestrator` the one that fills the Orchestrator with `NaturalEchoDelay`, `async_sleep` and the real clock — so the composition root names neither. The production set lives in the domain because it is the only place that knows those types exist, not because the domain may decide dependencies.
 4. **No ambient state.** A domain class reads no global clock (`std::chrono::*::now()`), no global RNG (`std::random_device`, a `static std::mt19937`), no environment variable, no process singleton. `telemetry/logger.hpp` is the one sanctioned global: logging is fire-and-forget diagnostics, never a collaborator whose behaviour a test needs to observe. `telemetry::Logger` itself is a process-wide sink setup and is initialised once by `app::run()`.
 5. **Factories over statics.** Where a domain needs a collaborator *later* than construction (TDLib's client must exist only after `start()`), the constructor takes a factory (`td_client_fn = std::function<std::shared_ptr<ITdClient>()>`), not a static accessor.
 

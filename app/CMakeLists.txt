@@ -16,7 +16,7 @@ add_library(${PROJECT_NAME}_app STATIC
     src/app.cpp
     src/cli.cpp
     src/config_loader.cpp
-    src/env.cpp
+    src/runtime.cpp
 )
 
 target_include_directories(${PROJECT_NAME}_app
@@ -55,7 +55,6 @@ if(BUILD_TESTING)
         tests/app_test.cpp
         tests/cli_test.cpp
         tests/config_loader_test.cpp
-        tests/env_test.cpp
     )
     target_link_libraries(${PROJECT_NAME}_app_tests
         PRIVATE

@@ -1,10 +1,8 @@
 #include "app/config_loader.hpp"
 
-#include "app/env.hpp"
 #include "telemetry/logger.hpp"
 
-#include <fmt/core.h>
-
+#include <cstdlib>
 #include <filesystem>
 #include <optional>
 #include <string>
@@ -17,6 +15,13 @@ namespace aw::smlq_sfw::app {
 namespace {
 
 constexpr std::string_view kDefaultPath = "config.json";
+
+/* The one environment variable the process reads: where config.json lives. A setting it is not — every setting,
+   secrets included, comes from the file. */
+std::string_view config_path_env() {
+    const char* val = std::getenv("SMLQ_CONFIG_PATH"); // NOLINT(concurrency-mt-unsafe)
+    return val != nullptr ? std::string_view{val} : std::string_view{};
+}
 
 /* Returns the --config value if present; a trailing `--config` without value yields an empty string. */
 std::optional<std::string> config_flag(std::span<char*> argv) {
@@ -35,7 +40,7 @@ std::expected<core::Config, core::Error> load_config(std::span<char*> argv) {
     bool explicit_path = true;
     if (auto flag = config_flag(argv)) {
         path = *flag;
-    } else if (path = get_env_or("SMLQ_CONFIG_PATH", ""); path.empty()) {
+    } else if (path = config_path_env(); path.empty()) {
         path = kDefaultPath;
         explicit_path = false;
     }
