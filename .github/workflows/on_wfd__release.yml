@@ -112,6 +112,8 @@ jobs:
 
       - name: Build (loaded locally; pushed only after the smoke test below)
         uses: docker/build-push-action@v6
+        env:
+          DOCKER_BUILD_RECORD_UPLOAD: false
         with:
           context: dist
           file: docker/Dockerfile.prod
