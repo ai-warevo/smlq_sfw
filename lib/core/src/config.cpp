@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cctype>
 #include <charconv>
 #include <cmath>
 #include <fstream>
@@ -31,7 +32,15 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Config, telegram, llm, tts, imag
 
 namespace {
 
-constexpr std::array<std::string_view, 6> kLogLevels{"TRACE", "DEBUG", "INFO", "WARN", "ERROR", "CRITICAL"};
+/* The one table of level names, in LogLevel order: parse_log_level() and log_level_name() both read it. */
+constexpr std::array<std::string_view, 6> kLogLevelNames{"TRACE", "DEBUG", "INFO", "WARN", "ERROR", "CRITICAL"};
+
+/* `text` in any letter case against an upper-case name. */
+bool iequals_upper(std::string_view text, std::string_view upper) {
+    return text.size() == upper.size() && std::ranges::equal(text, upper, [](char x, char y) {
+               return std::toupper(static_cast<unsigned char>(x)) == y;
+           });
+}
 
 /* Zero refill would lock a bucket forever, so it is rejected along with burst <= 0. */
 std::string check_rate(const char* name, const RateLimit& limit) {
@@ -134,7 +143,7 @@ std::string validate_config(const Config& cfg) {
           std::pair{"message_rate", tg.message_rate}, std::pair{"outbound_rate", tg.outbound_rate}}) {
         if (auto msg = check_rate(name, limit); !msg.empty()) return msg;
     }
-    if (std::ranges::find(kLogLevels, cfg.log_level) == kLogLevels.end()) {
+    if (!parse_log_level(cfg.log_level)) {
         return fmt::format("log_level must be one of TRACE, DEBUG, INFO, WARN, ERROR, CRITICAL, got '{}'",
                            cfg.log_level);
     }
@@ -186,6 +195,17 @@ std::expected<Config, Error> load_config_file(const std::filesystem::path& path)
     auto cfg = parse_config(text);
     if (!cfg) cfg.error().message = fmt::format("{}: {}", path.string(), cfg.error().message);
     return cfg;
+}
+
+std::optional<LogLevel> parse_log_level(std::string_view text) {
+    for (std::size_t i = 0; i < kLogLevelNames.size(); ++i) {
+        if (iequals_upper(text, kLogLevelNames.at(i))) return static_cast<LogLevel>(i);
+    }
+    return std::nullopt;
+}
+
+std::string_view log_level_name(LogLevel level) {
+    return kLogLevelNames.at(static_cast<std::size_t>(level));
 }
 
 } // namespace aw::smlq_sfw::core

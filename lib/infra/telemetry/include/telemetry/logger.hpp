@@ -1,14 +1,16 @@
 #ifndef TELEMETRY_LOGGER_HPP
 #define TELEMETRY_LOGGER_HPP
 
-#include <cstdint>
+#include "core/types.hpp"
+
 #include <format>
 #include <source_location>
 #include <string_view>
 
 namespace aw::smlq_sfw::telemetry {
 
-enum class LogLevel : std::uint8_t { Trace, Debug, Info, Warn, Error, Critical };
+/* One ladder for config and the logger: the enum is core's, validated there from config.json. */
+using LogLevel = core::LogLevel;
 
 class Logger {
 public:

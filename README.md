@@ -90,7 +90,7 @@ All settings live in `config.json` (copy `config.json.example`). Environment var
 | `telegram.outbound_rate` | Process-wide token bucket every throttled outbound TDLib request shares — messages, typing, read receipts (default `burst=20`, `refill_per_sec=0.33`, i.e. 20 a minute). A TDLib `429` pauses all of them for the stated retry-after (30 s when none is given); nothing is retried |
 | `llm`, `tts`, `image` | Endpoints and `timeout_ms` for llama.cpp, TTS and ComfyUI |
 | `storage.path` | SQLite path |
-| `log_level` | TRACE, DEBUG, INFO (default), WARN, ERROR, CRITICAL |
+| `log_level` | TRACE, DEBUG, INFO (default), WARN, ERROR, CRITICAL — in any letter case (`debug`, `Debug`); anything else is rejected by name, never silently run as INFO |
 | `telemetry_enabled` | Serve `/metrics` and `/health` (default `true`); `false` also fails the container health check |
 | `metrics_bind` | `host:port` of the HTTP endpoint (default `127.0.0.1:9090`); an unusable address aborts startup |
 

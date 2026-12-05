@@ -174,6 +174,44 @@ TEST_CASE("config: out-of-range values are rejected", "[core][config]") {
     REQUIRE(validate_config(cfg).contains("log_level"));
 }
 
+/* The one table of level names. Parsing is case-insensitive so `debug`, `Debug` and `TRACE` all take effect; an
+   unrecognised value is rejected by validate_config() by name instead of falling back to Info, which would run
+   the operator's DEBUG as INFO and lose the reproduction they were after. */
+TEST_CASE("config: log level parses case-insensitively and unknown text is rejected, never defaulted",
+          "[core][config]") {
+    SECTION("the six names, in any case") {
+        REQUIRE(parse_log_level("TRACE") == LogLevel::Trace);
+        REQUIRE(parse_log_level("debug") == LogLevel::Debug);
+        REQUIRE(parse_log_level("Debug") == LogLevel::Debug);
+        REQUIRE(parse_log_level("INFO") == LogLevel::Info);
+        REQUIRE(parse_log_level("warn") == LogLevel::Warn);
+        REQUIRE(parse_log_level("WaRn") == LogLevel::Warn);
+        REQUIRE(parse_log_level("error") == LogLevel::Error);
+        REQUIRE(parse_log_level("CRITICAL") == LogLevel::Critical);
+        REQUIRE(parse_log_level("critical") == LogLevel::Critical);
+    }
+    SECTION("the names an operator might reasonably type, and emptiness") {
+        REQUIRE_FALSE(parse_log_level("WARNING").has_value());
+        REQUIRE_FALSE(parse_log_level("FATAL").has_value());
+        REQUIRE_FALSE(parse_log_level("verbose").has_value());
+        REQUIRE_FALSE(parse_log_level("").has_value());
+        REQUIRE_FALSE(parse_log_level(" INFO").has_value()); /* no trimming: the config value is exact */
+    }
+    SECTION("validation follows the parser: mixed case passes, WARNING is an error naming the value") {
+        auto cfg = valid_config();
+        cfg.log_level = "debug";
+        REQUIRE(validate_config(cfg).empty());
+        cfg.log_level = "WARNING";
+        REQUIRE(validate_config(cfg).contains("log_level"));
+        REQUIRE(validate_config(cfg).contains("WARNING"));
+    }
+    SECTION("the canonical name is what a record of the effective level prints") {
+        REQUIRE(log_level_name(LogLevel::Trace) == "TRACE");
+        REQUIRE(log_level_name(LogLevel::Info) == "INFO");
+        REQUIRE(log_level_name(LogLevel::Critical) == "CRITICAL");
+    }
+}
+
 TEST_CASE("config: metrics_bind is only checked while telemetry is enabled", "[core][config]") {
     auto cfg = valid_config();
     cfg.telemetry_enabled = false;

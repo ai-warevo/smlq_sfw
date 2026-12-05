@@ -14,6 +14,10 @@ using TraceId = std::string; // exactly 16 lowercase hexadecimal characters
 
 using Timestamp = std::chrono::sys_time<std::chrono::milliseconds>;
 
+/* The severity ladder the logger filters on. It lives here, in the shared vocabulary, because config validates it
+   and telemetry filters on it, and telemetry links core: telemetry::LogLevel is an alias of this type. */
+enum class LogLevel : std::uint8_t { Trace, Debug, Info, Warn, Error, Critical };
+
 } // namespace aw::smlq_sfw::core
 
 #endif // CORE_TYPES_HPP

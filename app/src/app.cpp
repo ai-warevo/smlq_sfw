@@ -73,8 +73,15 @@ namespace aw::smlq_sfw::app {
 
 int run_configured(const core::Config& config, ChannelFactory channel_factory, StopSource& stop_source) {
     std::atomic<int> exit_code{0};
-    telemetry::Logger::SetLevel(parse_log_level(config.log_level));
-    tel::Info("app: starting smlq_sfw log_level={}", config.log_level);
+    /* validate_config() has already rejected an unrecognised level by name; a missing value here would mean the
+       config bypassed validation, which is a programming error rather than an operator one. */
+    const auto level = core::parse_log_level(config.log_level);
+    if (!level) {
+        tel::Critical("app: log_level '{}' is not a level; the config was not validated", config.log_level);
+        return kExitConfig;
+    }
+    telemetry::Logger::SetLevel(*level);
+    tel::Info("app: starting smlq_sfw log_level={}", core::log_level_name(*level));
 
     /* Resolved configuration at Debug for reproducibility. Secrets (api_hash, phone) are never logged. */
     const auto& tg = config.telegram;
