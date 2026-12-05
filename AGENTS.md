@@ -59,6 +59,10 @@ Backlog tasks are `todo/NNN-*.md`. One task = one commit; never batch tasks and 
 
 A gate that runs longer than five minutes is a defect, not something to wait out: check for the `ld.lld not found` CMake warning and for `.ddi` steps in the build output.
 
+## Generated release artifacts
+
+`CHANGELOG.md` is generated and owned by the GitHub Actions release pipeline. Agents must not edit it or add entries to it in feature, fix, refactor, test, or documentation commits. Change the release workflow or its inputs when the generated content needs to change; edit `CHANGELOG.md` only when explicitly changing the generator or when the user explicitly requests a generated-output update.
+
 ## Conventions
 
 ### Logging

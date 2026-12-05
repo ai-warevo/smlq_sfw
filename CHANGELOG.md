@@ -1,3 +1,5 @@
+<!-- AUTO-GENERATED — DO NOT EDIT MANUALLY. Updated by the GitHub Actions release pipeline. -->
+
 # Changelog
 
 All notable changes to this project will be documented in this file.
@@ -5,20 +7,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com),
 and this project adheres to [Semantic Versioning](https://semver.org).
 
-## [Unreleased]
-
-### Added
-
-- `--version` / `-v` and `--help` / `-h`: print the version and configure-time build metadata (build type, compiler, OS/arch) or the usage, and exit `0` without touching `config.json` or the logger.
-- CI starts the installed binary in every preset: the CTest case `smlq_sfw_version_smoke`, `make smoke` after `make test`, and `smlq_sfw --version` in `Dockerfile.prod`.
-- Health state and Prometheus metrics (`/health`, `/metrics` on `metrics_bind`); Compose and `Dockerfile.prod` health checks fail while the channel is not authorized.
-- `telegram.proxy`: connect through an MTProto or SOCKS5 proxy given as a Telegram share link (`tg://proxy?…`, `tg://socks?…`, or the same under `https://t.me/`). The link is the single source of truth: with none, the channel disables the proxy TDLib remembered from an earlier start.
-
 ## [1.0.0] - 2026-12-05
 
 ### Breaking
 
-- replace .env to config.json
+- replace `.env` with `config.json`
 
 ### Added
 
@@ -27,17 +20,20 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 - tolerate connect blips with telegram.connect_attempts windows
 - fail loudly when Telegram is unreachable; expose connected health
 - implement run_command on Win32 so the QR login renders there
-- add --version and --help with a CI startup smoke check
+- `--version` / `-v` and `--help` / `-h`: print the version and configure-time build metadata (build type, compiler, OS/arch) or the usage, and exit `0` without touching `config.json` or the logger
+- CI starts the installed binary in every preset: the CTest case `smlq_sfw_version_smoke`, `make smoke` after `make test`, and `smlq_sfw --version` in `Dockerfile.prod`
 - make app run graph testable
 - expose /metrics and /health endpoints with Prometheus metrics
+- Health state and Prometheus metrics (`/health`, `/metrics` on `metrics_bind`); Compose and `Dockerfile.prod` health checks fail while the channel is not authorized
 - enforce per-sender and global rate limits
+- `telegram.proxy`: connect through an MTProto or SOCKS5 proxy given as a Telegram share link (`tg://proxy?…`, `tg://socks?…`, or the same under `https://t.me/`). The link is the single source of truth: with none, the channel disables the proxy TDLib remembered from an earlier start
 
 ### Changed
 
 - move every OS-specific block into lib/platform
 - inject the echo delay, sleeper, clocks and trace-id source
 - make the channel a complete bus participant
-- fable 5.2
+- run the Fable 5.2 audit
 - drop test hooks, keep TDLib private to the adapter
 - wrap td::ClientManager behind the ITdClient seam
 
