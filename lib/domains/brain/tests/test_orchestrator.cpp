@@ -219,7 +219,7 @@ bool wait_until(const std::function<bool()>& pred) {
    nothing contends, so the deliveries reach the runner as C, B, A: a queue that merely kept arrival order would
    answer C first. The runner keeps the messages' own order instead and answers A, B, C. */
 TEST_CASE("brain: three events for one chat are handled in arrival order regardless of their delays",
-          "[brain][ordering]") {
+          "[brain][ordering][RULE-RATE-09]") {
     auto bus = std::make_shared<aw::tobus::InProcessBus>();
     auto order = std::make_shared<OrderLog>();
     {
@@ -241,7 +241,8 @@ TEST_CASE("brain: three events for one chat are handled in arrival order regardl
 /* Serial per chat, concurrent across chats: both messages are gated and each must be inside handle() at the same
    time. A globally serial runner would hold the second outside while the first waits for it to enter — and never
    let it in. */
-TEST_CASE("brain: events for two different chats are handled concurrently", "[brain][ordering][concurrency]") {
+TEST_CASE("brain: events for two different chats are handled concurrently",
+          "[brain][ordering][concurrency][RULE-RATE-09]") {
     auto bus = std::make_shared<aw::tobus::InProcessBus>();
     auto order = std::make_shared<OrderLog>();
     /* Shared with the handler, which the orchestrator owns: the probes outlive the move into add_handler. */
@@ -269,7 +270,8 @@ TEST_CASE("brain: events for two different chats are handled concurrently", "[br
 
 /* The cap bounds work in progress. With `max_inflight` = 1 the first message spends the whole budget while it is
    parked in handle(); the second does not fit, is never handled, and is logged at Warn under its own trace. */
-TEST_CASE("brain: a message over the process-wide cap is dropped with its trace at Warn", "[brain][limits]") {
+TEST_CASE("brain: a message over the process-wide cap is dropped with its trace at Warn",
+          "[brain][limits][RULE-RATE-08]") {
     btesting::LogCapture logs;
     auto bus = std::make_shared<aw::tobus::InProcessBus>();
     auto order = std::make_shared<OrderLog>();
@@ -304,7 +306,8 @@ TEST_CASE("brain: a message over the process-wide cap is dropped with its trace 
 /* The other bound: one chat's backlog. With `max_queue_per_chat` = 1 the first message parks in handle(), the second
    takes the single queue slot, and the third finds the chat full — dropped at Warn under its own trace, while the
    process-wide budget still has room (so this is the per-chat branch, not the one above). */
-TEST_CASE("brain: a message over a chat's backlog limit is dropped with its trace at Warn", "[brain][limits]") {
+TEST_CASE("brain: a message over a chat's backlog limit is dropped with its trace at Warn",
+          "[brain][limits][RULE-RATE-08]") {
     btesting::LogCapture logs;
     auto bus = std::make_shared<aw::tobus::InProcessBus>();
     auto order = std::make_shared<OrderLog>();

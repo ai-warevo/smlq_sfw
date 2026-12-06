@@ -102,7 +102,8 @@ smlq_sfw/
 │   │       ├── test_auth_prompt.cpp   # The prompt thread: asking, retrying, failing closed, stopping mid-prompt
 │   │       ├── test_outbound.cpp        # What the channel sends: sendMessage, the 4096 split, refusals, outcomes
 │   │       ├── test_ratelimit.cpp       # Every bucket: per sender, per chat, process-wide, the 429 pause
-│   │       ├── test_tg_channel.cpp   # Lifecycle, connection and proxy cases until 066 splits them
+│   │       ├── test_lifecycle.cpp       # start/stop races, the ordered shutdown, its bounded steps, terminal events, the receive boundary
+│   │       ├── test_connection.cpp     # The connect windows and the proxy setup
 │   │       └── posix_test.cpp        # Only where the POSIX half is compiled: the session directory is owner-only
 │
 │   └── brain/                       # smlq_sfw::brain — business logic orchestrator
