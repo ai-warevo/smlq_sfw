@@ -43,7 +43,8 @@ FLAVOUR ?= # dev | prod; empty is the bare graph
 SERVICE ?= smlq_sfw
 COMPOSE = $(PYTHON) scripts/compose.py run --llm=$(LLM) --flavour=$(FLAVOUR)
 
-# ── Sanitizers & Coverage ──ASAN_PRESET     ?= gcc-15-asan
+# ── Sanitizers & Coverage ──
+ASAN_PRESET     ?= gcc-15-asan
 TSAN_PRESET     ?= gcc-15-tsan
 TSAN_SETARCH    ?= setarch $$(uname -m) -R
 COVERAGE_PRESET ?= gcc-15-coverage

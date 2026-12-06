@@ -8,6 +8,7 @@ code, the diagnostics — never on a copy of its logic.
 import contextlib
 import importlib.util
 import io
+import re
 import shlex
 import subprocess
 import unittest
@@ -188,6 +189,31 @@ class MakeTargetTests(unittest.TestCase):
         argv = self.argv_of("docker-wiremock")
         self.assertEqual(argv[-3:], ["up", "-d", "http-mock"])
         self.assertEqual(argv[-4], "--flavour=dev")  # the last --flavour wins; the empty one from COMPOSE is first
+
+
+class MakefileTests(unittest.TestCase):
+    """The Makefile against make's own database. A `?=` line glued onto the comment above it is accepted silently
+    and the target that reads the variable runs with it empty — `make asan` once became `make test PRESET=`, a
+    plain build that passes while sanitising nothing. The gate never invokes asan, so nothing caught it."""
+
+    # Inputs the user sets on the command line, and make's own built-ins: never defined in the file, on purpose.
+    INPUTS = {"CTEST_ARGS", "DOMAIN", "GPU", "OS"}
+
+    def test_every_variable_the_recipes_reference_is_defined(self) -> None:
+        makefile = (compose.ROOT / "Makefile").read_text(encoding="utf-8")
+        referenced = set(re.findall(r"\$\(([A-Z][A-Z0-9_]*)\)", makefile))
+        database = subprocess.run(["make", "-pn"], stdout=subprocess.PIPE, encoding="utf-8", cwd=compose.ROOT,
+                                  check=True).stdout
+        defined = set(re.findall(r"^([A-Z][A-Z0-9_]*)\s*[:?+]?=", database, re.MULTILINE))
+        undefined = sorted(referenced - defined - self.INPUTS)
+        self.assertEqual(undefined, [], f"referenced but never defined (a definition swallowed by a comment?)")
+
+    def test_the_input_list_names_only_really_undefined_variables(self) -> None:
+        """Otherwise the allow-list could hide the next swallowed definition."""
+        database = subprocess.run(["make", "-pn"], stdout=subprocess.PIPE, encoding="utf-8", cwd=compose.ROOT,
+                                  check=True).stdout
+        defined = set(re.findall(r"^([A-Z][A-Z0-9_]*)\s*[:?+]?=", database, re.MULTILINE))
+        self.assertEqual(sorted(self.INPUTS & defined), [], "an INPUTS entry is defined — remove it from the list")
 
 
 if __name__ == "__main__":
