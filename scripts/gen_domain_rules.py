@@ -230,15 +230,17 @@ ROWS += [
 ROWS += [
     ("CONTENT", "01",
      "A `SendMessageCommand` with empty text is rejected whole before it reaches TDLib (`sendMessage rejected "
-     "trace_id={t} chat_id={c} error_code=102 (channel_send_fail) — empty text`) and counts "
+     "trace_id={t} chat_id={c} error_code=104 (channel_send_fail) — empty text`) and counts "
      "`telegram.message_sent{status=\"dropped\"}`.",
-     "`send` / `reject_send`", "implemented",
-     [("channel_tg: an empty text is rejected before it reaches TDLib", None)]),
+     "`validate_outbound`; `send` / `reject_send`", "implemented",
+     [("channel_tg: an empty text is rejected before it reaches TDLib", None),
+      ("outbound_policy: an empty text is rejected first, before attachments and authorization", None)]),
     ("CONTENT", "02",
      "A command with attachments is rejected whole, never sent without them — the text without its media would be an "
      "execution the publisher could not see (`… {n} attachment(s) — this build sends text only`).",
-     "`send` / `reject_send`", "implemented",
-     [("channel_tg: a send with attachments is rejected whole, never sent without them", None)]),
+     "`validate_outbound`; `send` / `reject_send`", "implemented",
+     [("channel_tg: a send with attachments is rejected whole, never sent without them", None),
+      ("outbound_policy: attachments are rejected second, before authorization", None)]),
     ("CONTENT", "03",
      "**Telegram's text limit.** A text over 4096 UTF-16 code units goes out as consecutive messages cut on a "
      "code-point boundary, the first part the reply and the rest plain messages of the chat; each part is a normal "
@@ -247,12 +249,15 @@ ROWS += [
      "`split_message_text`; `send`", "implemented",
      [("channel_tg: a text of exactly 4096 characters is sent as one message", None),
       ("channel_tg: a text over Telegram's limit is split into consecutive messages", None),
-      ("channel_tg: the echo of a 4096-character message is delivered whole", None)]),
+      ("channel_tg: the echo of a 4096-character message is delivered whole", None),
+      ("outbound_text: an astral character straddling the boundary is never split — the cut comes earlier", None),
+      ("outbound_text: the limit is counted in UTF-16 units, so 2048 emoji are one part and 2049 are two", None)]),
     ("CONTENT", "04",
      "A command that reaches a channel not yet authorised is not executed and not retried: one `Error` line with the "
      "trace, the chat and `error_code=100 (channel_auth_fail)`, for `send` and `send_typing` alike.",
-     "`reject_unauthorized`", "implemented",
-     [("channel_tg: a command to an unauthorized channel is rejected with its trace and code", None)]),
+     "`validate_outbound`; `reject_unauthorized`", "implemented",
+     [("channel_tg: a command to an unauthorized channel is rejected with its trace and code", None),
+      ("outbound_policy: a send to an unauthorized channel is refused, an authorized one passes", None)]),
     ("CONTENT", "05",
      "A request issued before the client exists is a programming error: logged at `Error` as `request dropped — "
      "client not started` under `channel_send_fail`, never sent.",
@@ -307,7 +312,8 @@ KINDS = {
              "`channel_tg: inbound messages are counted accepted or filtered`."),
     "RATE": ("Rate — how much",
              "Every bucket is a classic token bucket on the injected steady clock (`steady_clock_fn`), so a test "
-             "advances time instead of sleeping. A limiter drop is never silent: one `Warn` with the trace, the chat "
+             "advances time instead of sleeping; the bucket's own arithmetic — burst, refill, cap, the reported wait — "
+             "is pinned by the `token_bucket:` unit cases. A limiter drop is never silent: one `Warn` with the trace, the chat "
              "and `error_code=103 (channel_rate_limit)`, naming the gate that refused."),
     "CONTENT": ("Content — what may be sent, and how a refusal is reported", None),
 }

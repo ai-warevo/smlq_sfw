@@ -1,6 +1,9 @@
 #include "channel_tg/tg_channel.hpp"
 
+#include "outbound_policy.hpp"
+#include "outbound_text.hpp"
 #include "tg_channel_factory.hpp"
+#include "token_bucket.hpp"
 
 #include "core/events/channel.hpp"
 #include "core/events/messaging.hpp"
@@ -58,36 +61,6 @@ namespace platform = aw::smlq_sfw::platform;
 
 using SteadyClock = std::chrono::steady_clock;
 
-/* Classic token bucket; time is injected so tests stay deterministic. Not thread-safe by itself. */
-class TokenBucket {
-public:
-    explicit TokenBucket(core::RateLimit limit, SteadyClock::time_point now)
-        : limit_(limit),
-          tokens_(limit.burst),
-          last_(now) {}
-
-    /* Returns std::nullopt when a token was taken, otherwise the wait until one is available. */
-    std::optional<std::chrono::milliseconds> try_acquire(SteadyClock::time_point now) {
-        const double elapsed = std::chrono::duration<double>(now - last_).count();
-        if (elapsed > 0) {
-            tokens_ = std::min(limit_.burst, tokens_ + (elapsed * limit_.refill_per_sec));
-            last_ = now;
-        }
-        if (tokens_ >= 1.0) {
-            tokens_ -= 1.0;
-            return std::nullopt;
-        }
-        if (limit_.refill_per_sec <= 0) return std::chrono::milliseconds::max();
-        return std::chrono::milliseconds(static_cast<std::int64_t>((1.0 - tokens_) / limit_.refill_per_sec * 1000.0) +
-                                         1);
-    }
-
-private:
-    core::RateLimit limit_;
-    double tokens_;
-    SteadyClock::time_point last_;
-};
-
 /* Parses "Too Many Requests: retry after N"; falls back to 30s when the number is missing. */
 std::chrono::seconds parse_retry_after(const std::string& message) {
     constexpr std::string_view kMarker = "retry after ";
@@ -102,33 +75,6 @@ std::chrono::seconds parse_retry_after(const std::string& message) {
         }
     }
     return std::chrono::seconds(seconds);
-}
-
-/* Telegram's per-message text limit: TDLib's message_text_length_max option. */
-constexpr std::size_t kMaxMessageTextLength = 4096;
-
-/* Cuts text into consecutive parts of at most kMaxMessageTextLength characters, never inside a code point. Telegram
-   counts UTF-16 code units (its entity offsets are in them), so that is what is counted here: the same as code
-   points for everything but emoji and other astral characters, and where the two differ this cuts earlier, never
-   later. Text within the limit is one part. */
-std::vector<std::string> split_message_text(std::string_view text) {
-    std::vector<std::string> parts;
-    const auto* bytes = text.data();
-    std::size_t begin = 0;
-    std::size_t length = 0;
-    for (std::size_t i = 0; i < text.size(); ++i) {
-        const auto byte = static_cast<unsigned char>(bytes[i]);
-        if ((byte & 0xC0) == 0x80) continue; /* a continuation byte belongs to the code point before it */
-        const std::size_t units = (byte & 0xF8) == 0xF0 ? 2 : 1; /* astral: a surrogate pair in UTF-16 */
-        if (length + units > kMaxMessageTextLength) {
-            parts.emplace_back(text.substr(begin, i - begin));
-            begin = i;
-            length = 0;
-        }
-        length += units;
-    }
-    parts.emplace_back(text.substr(begin));
-    return parts;
 }
 
 /* Telegram's answers to a mistyped credential, plus a flood wait, which only means the operator has to let the
@@ -391,19 +337,20 @@ public:
        ponytail: no send is queued, so a third part inside the chat's burst window is lost — the echo is at most two
        parts and the LLM schema caps a reply at the limit; a queued send is the upgrade path if a feature needs more. */
     void send(core::channel::OutgoingMessage message, TraceId trace_id) {
-        if (message.text.empty()) {
-            reject_send(message, trace_id, "empty text");
-            return;
-        }
-        if (!message.attachments.empty()) {
-            reject_send(message, trace_id,
-                        fmt::format("{} attachment(s) — this build sends text only", message.attachments.size()));
-            return;
-        }
-        if (!is_authorized_) {
-            reject_unauthorized("send", trace_id, message.chat_id);
-            telemetry_->message_sent(core::SendStatus::dropped);
-            return;
+        if (const auto rejection = validate_outbound(message, is_authorized_)) {
+            switch (*rejection) {
+            case SendRejection::empty_text:
+                reject_send(message, trace_id, "empty text");
+                return;
+            case SendRejection::attachments:
+                reject_send(message, trace_id,
+                            fmt::format("{} attachment(s) — this build sends text only", message.attachments.size()));
+                return;
+            case SendRejection::not_authorized:
+                reject_unauthorized("send", trace_id, message.chat_id);
+                telemetry_->message_sent(core::SendStatus::dropped);
+                return;
+            }
         }
 
         const auto parts = split_message_text(message.text);
