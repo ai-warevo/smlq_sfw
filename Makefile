@@ -76,15 +76,15 @@ help:
 	@echo "  make format    Format all C/C++ files with clang-format"
 	@echo "  make quick     Build and run one domain's tests: DOMAIN=<core|platform|qr|telemetry|channel_tg|brain|app>"
 	@echo "  make gate      Commit gate: format, test, lint ($(PRESET) + $(LINT_PRESET))"
-	@echo "  make lint      clang-format check, then clang-tidy through the lint tree ($(LINT_PRESET)); LINT_SKIP=1 when the tools are missing"
+	@echo "  make lint      scripts' unit tests, then clang-format check and clang-tidy through the lint tree ($(LINT_PRESET)); LINT_SKIP=1 when the tools are missing"
 	@echo "  make build     Configure, build, and install into dist/<preset>"
 	@echo "  make test      Run ctest suite (uses PRESET)"
 	@echo "  make smoke     Start the installed dist/<preset>/bin/smlq_sfw with --version and --help (no credentials)"
 	@echo "  make asan      Build and run tests with ASan + UBSan ($(ASAN_PRESET))"
 	@echo "  make tsan      Build and run tests with TSan ($(TSAN_PRESET))"
 	@echo "  make coverage  Build, test, and generate coverage report ($(COVERAGE_PRESET))"
-	@echo "  make lock      Regenerate conan/conan.lock from conanfile.py for PRESET (run make deps first); commit the result"
-	@echo "  make lock-check  Fail when conan/conan.lock is out of date with conanfile.py (CI's lint job runs it)"
+	@echo "  make lock      Refresh conan/conan.lock from conanfile.py for PRESET with Conan --update (run make deps first); commit the result"
+	@echo "  make lock-check  Fail when conan/conan.lock is out of date with conanfile.py, resolved against the committed lock (CI's lint job runs it)"
 	@echo "  make rules-check  Fail when docs/DOMAIN_RULES.md is stale or cites a test case that no longer exists"
 	@echo "  make clean     Remove build/, dist/, and coverage artifacts"
 
@@ -126,28 +126,30 @@ update-deps:
 # sibling checkout whose VERSION many commits share, and tdlib is pinned by the commit and sha256 in its own
 # recipe. A locked first-party recipe would not be reproducible, only harder to update: a new sibling commit
 # under the same VERSION makes `conan install` fail on a package id the lock no longer matches, and a VERSION
-# bump would be overridden by the stale lock. Hence --lockfile-partial in `deps`, and hence `lock-check`: the
-# partial lock controls version ranges, and `conan install` refuses an exact version that conflicts with a
-# locked transitive entry (fmt, which spdlog also requires), but a direct-only recipe whose exact version in
-# conanfile.py moved, or a newly added requirement, passes silently. So the two files are compared by recipe
-# name/version. Package ids and timestamps are per configuration and are not compared. Both targets SKIP on
-# Windows: the tdlib recipe adds openssl, zlib and gperf there, so the closure differs by OS and the committed
-# lock is the Linux one.
-# ponytail: Linux-only lock; when a Windows lock is wanted, key conan.lock per OS and lock on both.
+# bump would be overridden by the stale lock. Hence --lockfile-partial in `deps`.
+# The two targets resolve the graph from different seeds, and that is the point. lock-check feeds Conan the
+# committed lock (--lockfile-partial --lockfile-clean, never --update), so a ConanCenter range resolves to the
+# version it was locked at — in CI as on the box that wrote the lock — and the check is the two files compared
+# by recipe name/version, the identity they must share (package ids and timestamps are per configuration and
+# are not compared). `make lock` is the one explicit refresh: an empty --lockfile= so a recipe dropped from
+# conanfile.py cannot survive from the lock next to it, plus --update.
+# ponytail: a direct requirement added or removed while another package still provides it (civetweb through
+# prometheus-cpp, fmt through spdlog) leaves the closure — and so the lock — unchanged and is not reported;
+# when that matters, have `make lock` write the root's direct refs from `conan graph info` and compare them here.
+# Both targets SKIP on Windows: the tdlib recipe adds openssl, zlib and gperf there, so the closure differs by OS
+# and the committed lock is the Linux one.
 FIRST_PARTY_REQUIRES := aw_tpl/* aw_tobus/* tdlib/*
 LOCK_ARGS = --file=$(CONAN_FILE) --profile=$(CONAN_PROFILE_PATH) --build-type=$(BUILD_TYPE) \
             --out=build/$(PRESET)/conan.lock.fresh --committed=$(CONAN_LOCK) --preset=$(PRESET) \
             $(foreach req,$(FIRST_PARTY_REQUIRES),--strip="$(req)")
 
-# The graph must be resolvable — the aw_* packages in the cache and tdlib built, which `make deps` does on a
-# development box and the CI image bakes in (its lint job runs lock-check without a `make deps`) — and Conan's
-# own error names the recipe that is missing.
 lock: $(DEPS_STAMP)
 	$(PYTHON) scripts/lock.py create $(LOCK_ARGS)
 
 # No prerequisite on purpose: $(DEPS_STAMP) lists conanfile.py as a prerequisite, so hanging off it would rebuild
 # the stamp first and let `conan install`, not this check, report (or pass) the drift. lock-check reads a
-# conanfile.py that has drifted from the lock; it only needs the graph to resolve.
+# conanfile.py that has drifted from the lock; it only needs the graph to resolve. It never refreshes the lock
+# from ConanCenter: the graph it builds is the committed one.
 lock-check:
 	@$(PYTHON) scripts/lock.py check $(LOCK_ARGS)
 
@@ -162,7 +164,11 @@ format:
 
 # One invocation on purpose: LINT_SKIP=1 with a missing tool must end the whole target, not one step of it.
 # MAKE_COMMAND, not MAKE: GNU make executes a recipe line that contains $(MAKE) even under `make -n`.
+# The scripts' own tests run first, unconditionally: the gate covers nothing else under scripts/, so a broken
+# helper (deps, lock, coverage, smoke) can otherwise sit under a green gate. They are pure Python — no compiler —
+# so they run on Windows too, where the lint tools are skipped.
 lint:
+	@$(PYTHON) -m unittest discover -s scripts/tests
 	@$(PYTHON) scripts/lint.py --make="$(MAKE_COMMAND)" --preset=$(LINT_PRESET) --targets $(LINT_TARGETS) \
 		--clang-format=$(CLANG_FORMAT) --clang-tidy=$(CLANG_TIDY) --clangxx=$(CLANGXX) \
 		$(if $(filter 1,$(LINT_SKIP)),--skip-if-missing) \

@@ -3,9 +3,14 @@
 conan.lock pins every ConanCenter recipe of the closure, transitive ones included. The first-party recipes are
 removed from the fresh closure so they stay out of the committed lock (the reasons are in the Makefile, next to
 FIRST_PARTY_REQUIRES), and `check` compares the two files by recipe name/version: the identity the two must share,
-because package ids, recipe revisions and timestamps differ per configuration. --lockfile="" stops Conan from
-seeding the result with the committed conan.lock it finds next to the conanfile: without it a recipe dropped from
-conanfile.py would survive every regeneration.
+because package ids, recipe revisions and timestamps differ per configuration.
+
+The two modes seed Conan differently on purpose. `check` resolves against the committed lock (`--lockfile=<it>`,
+partial and clean, never --update), so a ConanCenter range cannot resolve to a newer release in CI than it did
+when the lock was written; a conanfile.py that disagrees with the lock still shows as drift. `create` is the
+explicit refresh: an empty `--lockfile=` stops Conan from seeding the result with the committed conan.lock it finds
+next to the conanfile (without it a recipe dropped from conanfile.py would survive every regeneration), and
+`--update` asks ConanCenter what is newest today.
 """
 
 import argparse
@@ -28,10 +33,14 @@ def run(cmd: list[str]) -> int:
 
 def regenerate(args: argparse.Namespace) -> int:
     """Write the closure of the conanfile to args.out, without the first-party recipes."""
-    status = run([
-        "conan", "lock", "create", args.file, "--lockfile=", f"--lockfile-out={args.out}",
-        f"-pr:a={args.profile}", "-s", f"build_type={args.build_type}",
-    ])
+    cmd = ["conan", "lock", "create", args.file]
+    cmd.extend(
+        [f"--lockfile={args.committed}", "--lockfile-partial", "--lockfile-clean"]
+        if args.mode == "check"
+        else ["--lockfile=", "--update"]
+    )
+    cmd.extend([f"--lockfile-out={args.out}", f"-pr:a={args.profile}", "-s", f"build_type={args.build_type}"])
+    status = run(cmd)
     if status:
         return status
     for pattern in args.strip:
@@ -75,21 +84,24 @@ def main() -> int:
         )
         return 0
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+
     status = regenerate(args)
+    if status:
+        if args.mode == "check":
+            print(
+                f"ERROR: the dependency graph of {args.file} does not resolve against {args.committed} (see above). "
+                f"On a development box run\n"
+                f"       'make deps PRESET={args.preset}' first; a version conflicting with a locked or transitive\n"
+                f"       entry is another cause — then 'make lock PRESET={args.preset}' and commit the result",
+                file=sys.stderr,
+            )
+        return status
+
     if args.mode == "create":
-        if status:
-            return status
         shutil.copyfile(args.out, args.committed)
         print(f"wrote {args.committed} ({args.preset}, {args.build_type}); commit it")
         return 0
-    if status:
-        print(
-            f"ERROR: the dependency graph of {args.file} does not resolve (see above). On a development box run\n"
-            f"       'make deps PRESET={args.preset}' first; a version conflicting with a locked transitive entry\n"
-            f"       is another cause — then 'make lock PRESET={args.preset}' and commit the result",
-            file=sys.stderr,
-        )
-        return status
+
     committed, fresh = names(args.committed), names(args.out)
     if committed != fresh:
         # All of it on stderr: a reader of the merged CI log sees the drift before the line that says "above".
