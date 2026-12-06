@@ -223,20 +223,33 @@ class MakefileTests(unittest.TestCase):
     # Inputs the user sets on the command line, and make's own built-ins: never defined in the file, on purpose.
     INPUTS = {"CTEST_ARGS", "DOMAIN", "OS"}
 
+    @staticmethod
+    def defined_in_database() -> set:
+        """Every variable `make -pn` names, minus the environment's. The database lists inherited variables too,
+        each under a `# environment` origin line, and `OS` is always inherited on Windows — an INPUTS entry that
+        counts as defined there fails the oracle below for a reason the Makefile cannot change."""
+        database = subprocess.run(["make", "-pn"], stdout=subprocess.PIPE, encoding="utf-8", cwd=compose.ROOT,
+                                  check=True).stdout
+        defined = set()
+        origin = ""
+        for line in database.splitlines():
+            if line.startswith("# "):
+                origin = line
+                continue
+            match = re.match(r"^([A-Z][A-Z0-9_]*)\s*[:?+]?=", line)
+            if match and origin != "# environment":
+                defined.add(match.group(1))
+        return defined
+
     def test_every_variable_the_recipes_reference_is_defined(self) -> None:
         makefile = (compose.ROOT / "Makefile").read_text(encoding="utf-8")
         referenced = set(re.findall(r"\$\(([A-Z][A-Z0-9_]*)\)", makefile))
-        database = subprocess.run(["make", "-pn"], stdout=subprocess.PIPE, encoding="utf-8", cwd=compose.ROOT,
-                                  check=True).stdout
-        defined = set(re.findall(r"^([A-Z][A-Z0-9_]*)\s*[:?+]?=", database, re.MULTILINE))
-        undefined = sorted(referenced - defined - self.INPUTS)
+        undefined = sorted(referenced - self.defined_in_database() - self.INPUTS)
         self.assertEqual(undefined, [], f"referenced but never defined (a definition swallowed by a comment?)")
 
     def test_the_input_list_names_only_really_undefined_variables(self) -> None:
         """Otherwise the allow-list could hide the next swallowed definition."""
-        database = subprocess.run(["make", "-pn"], stdout=subprocess.PIPE, encoding="utf-8", cwd=compose.ROOT,
-                                  check=True).stdout
-        defined = set(re.findall(r"^([A-Z][A-Z0-9_]*)\s*[:?+]?=", database, re.MULTILINE))
+        defined = self.defined_in_database()
         self.assertEqual(sorted(self.INPUTS & defined), [], "an INPUTS entry is defined — remove it from the list")
 
 
