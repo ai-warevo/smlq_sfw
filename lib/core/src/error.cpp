@@ -1,6 +1,5 @@
 #include "core/error.hpp"
 
-#include <array>
 #include <string_view>
 
 namespace aw::smlq_sfw::core {

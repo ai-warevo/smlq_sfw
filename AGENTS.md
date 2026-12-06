@@ -5,7 +5,7 @@ smlq_sfw is a modular C++23 Telegram bot. Read [docs/ARCHITECTURE.md](docs/ARCHI
 ## Repository layout
 
 ```
-app/              executable: app.cpp = CLI bootstrap (run(argc, argv)); runtime.cpp = the composition root
+app/              executable: app.cpp = CLI bootstrap (run(argv)); runtime.cpp = the composition root
      (run_configured, host-agnostic: a TUI/GUI/library host calls it with its own StopSource)
 lib/core/         contracts: interfaces, events, types, error codes, config. Links nothing smlq_sfw::.
 lib/shared/       leaf utilities, link nothing smlq_sfw::: platform (OS primitives, one trio per feature,

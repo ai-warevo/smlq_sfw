@@ -1,5 +1,4 @@
 #include "app/app.hpp"
-#include "app/build_info.hpp"
 #include "app/cli.hpp"
 
 #include "smlq_sfw/build_info.hpp"
@@ -51,7 +50,7 @@ std::string run_app(const std::vector<std::string>& args) {
     for (auto& a : storage)
         argv.push_back(a.data());
     smlq_test::CaptureStdout capture;
-    const int code = app::run(static_cast<int>(argv.size()), std::span<char*>{argv});
+    const int code = app::run(std::span<char*>{argv});
     REQUIRE(code == 0);
     return capture.str();
 }

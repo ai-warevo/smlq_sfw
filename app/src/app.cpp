@@ -16,7 +16,7 @@ namespace tel = aw::smlq_sfw::telemetry;
 
 namespace aw::smlq_sfw::app {
 
-int run(int /*argc*/, std::span<char*> argv) {
+int run(std::span<char*> argv) {
     /* --version / --help need neither the logger nor a config: answer and leave before anything is initialised. */
     if (auto text = cli_text(argv)) {
         fmt::print("{}\n", *text);

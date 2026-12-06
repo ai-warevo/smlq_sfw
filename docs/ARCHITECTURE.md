@@ -15,9 +15,9 @@ Modular C++23 Telegram bot with TDLib — clean domain boundaries, Event Bus (aw
 ```
 smlq_sfw/
 ├── app/                          # Executable entry point and composition root
-│   ├── main.cpp                  # return app::run(argc, std::span<char*>{argv, argc}) — the whole executable
+│   ├── main.cpp                  # return app::run(std::span<char*>{argv, argc}) — the whole executable
 │   ├── include/app/
-│   │   ├── app.hpp               # int run(int argc, std::span<char*> argv) — the CLI bootstrap, nothing else
+│   │   ├── app.hpp               # int run(std::span<char*> argv) — the CLI bootstrap, nothing else
 │   │   ├── runtime.hpp           # run_configured / run_with_signals, StopSource, ChannelFactory, exit codes
 │   │   ├── cli.hpp               # --version / --help text, detected before logger and config
 │   │   └── config_loader.hpp     # load_config(argv): --config > SMLQ_CONFIG_PATH > ./config.json, then validate
@@ -200,7 +200,7 @@ Any `smlq_sfw::` link outside the layer rule is a defect, and `aw_smlq_sfw__chec
 
 **Future network transport:** `InProcessBus` hands every subscriber a reference to the published object and never serialises, so no event needs a codec today. When a transport splits the domains across processes, specialise `aw::tobus::EventTraits<T>` next to the event in `core` (`name = "smlq_sfw.<area>.<Event>"` plus `serialize` / `deserialize`, or `JsonEventTraits<T>`), add `aw::aw_tobus` to `core`'s `DEPS` at that point, and give every event type a distinct name — `EventTypeId` is the FNV-1a hash of that name and only detects clashes within one process.
 
-**`app/` is two things under one roof.** `app.hpp` / `app.cpp` is the CLI bootstrap: `run(argc, argv)` answers `--version`/`--help`, initialises the process logger, loads the config and maps the outcome to the README's exit codes. `runtime.hpp` / `runtime.cpp` is the host-agnostic half: `run_configured(const Config&, ChannelFactory, StopSource&)` builds the graph, runs it until the host's `StopSource` says stop (or a signal, a dead channel or a failed start does) and returns an exit code — no argv, no logger setup, no process side effect. A TUI, a GUI or a library host includes `app/runtime.hpp` and calls `run_configured` with its own `StopSource`; the bounded-signal test's `ManualStop` is the existence proof that the seam works. The composition root is `runtime.cpp`: it is the one file that links both domains, which the layer rule forbids anywhere under `lib/`.
+**`app/` is two things under one roof.** `app.hpp` / `app.cpp` is the CLI bootstrap: `run(argv)` answers `--version`/`--help`, initialises the process logger, loads the config and maps the outcome to the README's exit codes. `runtime.hpp` / `runtime.cpp` is the host-agnostic half: `run_configured(const Config&, ChannelFactory, StopSource&)` builds the graph, runs it until the host's `StopSource` says stop (or a signal, a dead channel or a failed start does) and returns an exit code — no argv, no logger setup, no process side effect. A TUI, a GUI or a library host includes `app/runtime.hpp` and calls `run_configured` with its own `StopSource`; the bounded-signal test's `ManualStop` is the existence proof that the seam works. The composition root is `runtime.cpp`: it is the one file that links both domains, which the layer rule forbids anywhere under `lib/`.
 
 ---
 

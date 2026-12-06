@@ -56,8 +56,8 @@ Thumbs.db
 # Ambiguous name — conflicts with C++20 <version> header when project root
 # is in the include path (target_include_directories adds CMAKE_CURRENT_SOURCE_DIR).
 version
-# ...but the project's own VERSION file (read by aw_project_config) must be tracked: with core.ignorecase=true the
-# pattern above would otherwise hide it, and FetchContent / git clone consumers would fail at configure time.
+# ...but the project's own VERSION file, which the root CMakeLists.txt reads the release from, must be tracked: with
+# core.ignorecase=true the pattern above would otherwise hide it and every build would fail at configure time.
 !/VERSION
 
 CMakeUserPresets.json

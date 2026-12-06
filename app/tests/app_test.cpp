@@ -63,7 +63,7 @@ struct ScratchCwd {
 int run_app(const std::string& config_path) {
     std::vector<std::string> storage{"smlq_sfw", "--config", config_path};
     std::vector<char*> argv{storage.at(0).data(), storage.at(1).data(), storage.at(2).data()};
-    return aw::smlq_sfw::app::run(static_cast<int>(argv.size()), std::span<char*>{argv});
+    return aw::smlq_sfw::app::run(std::span<char*>{argv});
 }
 
 std::string slurp(const fs::path& path) {

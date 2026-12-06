@@ -3,5 +3,5 @@
 #include <span>
 
 int main(int argc, char* argv[]) {
-    return aw::smlq_sfw::app::run(argc, std::span<char*>{argv, static_cast<std::size_t>(argc)});
+    return aw::smlq_sfw::app::run(std::span<char*>{argv, static_cast<std::size_t>(argc)});
 }

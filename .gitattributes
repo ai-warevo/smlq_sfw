@@ -1,4 +1,2 @@
-# Keep shell scripts and the generator LF so shebangs and rendering work after a Windows checkout.
-*.sh text eol=lf
+# A CRLF Makefile breaks make's recipe parsing: force LF whatever the checkout's autocrlf does.
 Makefile text eol=lf
-/templates/** text eol=lf
