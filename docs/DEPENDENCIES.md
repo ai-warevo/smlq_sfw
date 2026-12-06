@@ -18,10 +18,11 @@ Versions below follow [`conan/conanfile.py`](../conan/conanfile.py), the pinned 
 | prometheus-cpp | 1.3.0 | MIT | Metrics library. Preserve the copyright and permission notice. |
 | ctre | 3.11.0 | Apache-2.0 | Compile-time regular-expression library. Preserve its Apache license and any required NOTICE text when distributing it. |
 | zlib | 1.3.1 | Zlib | TDLib/other transitive compression dependency. Preserve the zlib notice and do not misrepresent the origin of modified versions. |
-| libcurl | 8.23.0 | curl (MIT-style) | HTTP client behind `core::llm::ILLMClient` (`infra/llm`). Built HTTP-only: every other protocol is compiled out through the recipe's `with_*` options. Preserve the copyright notice and permission statement. |
+| libcurl | 8.23.0 | curl (MIT-style) | HTTP client behind `core::llm::ILLMClient` (`infra/llm`). Every other protocol is compiled out through the recipe's `with_*` options — on the autotools builds, which is every Linux preset and the release binary; the recipe's CMake path (`msvc-debug`) ignores those options, so a Windows binary carries the full protocol set. Preserve the copyright notice and permission statement. |
 | OpenSSL | 3.3.2 | Apache-2.0 | TLS dependency (TDLib and libcurl). Pinned as a direct requirement so libcurl's `openssl/[>=3 <4]` range resolves to the one copy TDLib links. Preserve the Apache license and any upstream NOTICE material in redistributed binaries or source bundles. |
 | civetweb | 1.16 | MIT | HTTP server dependency used by the metrics stack. Preserve its MIT notice. |
 | CMake | 4.5.1 | BSD-3-Clause | Conan build requirement, not a runtime dependency. Its license applies to the build tool, not to `smlq_sfw` binaries. |
+| libcurl's build toolchain: libtool 2.4.7, automake 1.16.5, autoconf 2.71, m4 1.4.19, gnu-config cci.20210814, pkgconf 2.5.1, meson 1.12.1, ninja 1.13.2 | as the lock pins | GPL-2.0-or-later / GPL-3.0 (the GNU four), ISC (pkgconf), Apache-2.0 (meson, ninja) | Conan `build_requires` of libcurl's recipe, which builds it with `configure` on every non-MSVC platform and offers no CMake switch ([ARCHITECTURE § What is pinned](ARCHITECTURE.md#build-and-test)). Build-time only, downloaded prebuilt, never linked into `smlq_sfw` — the same class as the compiler, so the GPL ones impose nothing on the binary. The Ninja this project builds with is the system's, not this one. |
 
 The exact dependency graph can include additional transitive packages selected by Conan. Treat the generated lockfile as the authoritative version inventory and check each newly introduced package before release.
 
@@ -31,7 +32,6 @@ These are not current project dependencies until they are added to Conan and CMa
 
 | Dependency | Planned license | Integration note |
 |---|---|---|
-| libcurl | curl license (`curl`, SPDX) | The curl license is MIT-like but is not identical to MIT. Preserve its copyright/permission notice and the restriction on using copyright holders’ names for promotion. Check the TLS backend’s separate license too. |
 | SQLite | Public domain; optional warranty disclaimer/blessing | SQLite is released into the public domain where possible. Preserve the SQLite notice/blessing in source or distribution documentation, and track any separately bundled extensions or compression/TLS components. |
 
 ## License policy
