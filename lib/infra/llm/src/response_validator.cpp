@@ -5,9 +5,11 @@
 #include <fmt/core.h>
 #include <nlohmann/json.hpp>
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <string>
+#include <string_view>
 #include <utility>
 
 namespace tel = aw::smlq_sfw::telemetry;
@@ -29,9 +31,18 @@ core::ErrorCode status_code(std::int64_t status) {
     return core::ErrorCode::llm_invalid_response;
 }
 
-constexpr std::size_t kMaxReplyBytes = 16384; /* 4096 UTF-8 characters, the schema's maxLength, in bytes */
+/* The schema's maxLength values, counted as JSON Schema counts them: characters. In bytes, 16,384 would let a
+   16,384-character ASCII reply through, and 512 would reject a 300-character Cyrillic prompt. */
+constexpr std::size_t kMaxReplyChars = 4096;
 constexpr std::size_t kMaxActions = 4;
-constexpr std::size_t kMaxPromptBytes = 512;
+constexpr std::size_t kMaxPromptChars = 512;
+
+/* Code points of a string json::parse produced (so the UTF-8 is valid): every byte that does not continue a
+   sequence starts one. */
+std::size_t code_points(std::string_view text) {
+    return static_cast<std::size_t>(
+        std::ranges::count_if(text, [](char byte) { return (static_cast<unsigned char>(byte) & 0xC0) != 0x80; }));
+}
 
 /* `kind` as the schema names it, or empty for a value the schema does not have. */
 std::optional<core::llm::ActionKind> action_kind(const std::string& kind) {
@@ -58,7 +69,11 @@ std::expected<core::llm::GenerateResponse, core::Error> validate_completion(cons
         return reject(trace_id, "completion envelope has no choices[0]");
     }
     const auto& choice = envelope.at("choices").at(0);
-    const auto finish = choice.value("finish_reason", std::string{});
+    /* A null is not a missing key to nlohmann's value(): it throws. Only "length" is consulted, so anything but
+       a string reads as "not cut". */
+    const auto finish = choice.contains("finish_reason") && choice.at("finish_reason").is_string()
+                            ? choice.at("finish_reason").get<std::string>()
+                            : std::string{};
     if (!choice.contains("message") || !choice.at("message").is_object()) {
         return reject(trace_id, "completion has no message object");
     }
@@ -77,7 +92,7 @@ std::expected<core::llm::GenerateResponse, core::Error> validate_completion(cons
     }
     if (!payload.at("reply").is_string()) return reject(trace_id, "reply is not a string");
     std::string reply_text = payload.at("reply").get<std::string>();
-    if (reply_text.empty() || reply_text.size() > kMaxReplyBytes)
+    if (reply_text.empty() || code_points(reply_text) > kMaxReplyChars)
         return reject(trace_id, "reply length is out of range");
     const auto& actions = payload.at("actions");
     if (!actions.is_array() || actions.size() > kMaxActions) {
@@ -91,12 +106,17 @@ std::expected<core::llm::GenerateResponse, core::Error> validate_completion(cons
             !action.at("kind").is_string()) {
             return reject(trace_id, "action is not an object with a string kind");
         }
+        /* additionalProperties is false in the schema: a second key is the prompt or nothing. */
+        if (action.size() == 2 && !action.contains("prompt")) {
+            return reject(trace_id, "action has a key other than kind and prompt");
+        }
         const auto kind = action_kind(action.at("kind").get<std::string>());
         if (!kind) return reject(trace_id, "action kind is not none, image or voice");
         std::string prompt;
         if (action.contains("prompt")) {
-            if (!action.at("prompt").is_string() || action.at("prompt").get<std::string>().size() > kMaxPromptBytes) {
-                return reject(trace_id, "action prompt is not a string of at most 512 bytes");
+            if (!action.at("prompt").is_string() ||
+                code_points(action.at("prompt").get<std::string>()) > kMaxPromptChars) {
+                return reject(trace_id, "action prompt is not a string of at most 512 characters");
             }
             prompt = action.at("prompt").get<std::string>();
         }
@@ -106,9 +126,14 @@ std::expected<core::llm::GenerateResponse, core::Error> validate_completion(cons
     core::llm::GenerateResponse out;
     out.reply = std::move(reply_text);
     out.actions = std::move(parsed);
+    /* The usage block feeds the log and the metrics; a missing or null count reads as zero, never as a reason to
+       throw the reply away. */
+    const auto count = [](const json& usage, const char* key) -> std::int32_t {
+        return usage.contains(key) && usage.at(key).is_number_integer() ? usage.at(key).get<std::int32_t>() : 0;
+    };
     if (envelope.contains("usage") && envelope.at("usage").is_object()) {
-        out.prompt_tokens = envelope.at("usage").value("prompt_tokens", 0);
-        out.completion_tokens = envelope.at("usage").value("completion_tokens", 0);
+        out.prompt_tokens = count(envelope.at("usage"), "prompt_tokens");
+        out.completion_tokens = count(envelope.at("usage"), "completion_tokens");
     }
     tel::Debug("llm: completion ok trace_id={} prompt_tokens={} completion_tokens={} actions={}", trace_id,
                out.prompt_tokens, out.completion_tokens, out.actions.size());

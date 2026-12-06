@@ -63,6 +63,19 @@ HttpResponse ok(std::string content) {
     return {200, envelope(std::move(content))};
 }
 
+/* The content object with one image action whose prompt is `prompt`: the shape that exercises the prompt limit. */
+std::string with_prompt(std::string prompt) {
+    return nlohmann::json{
+        {"reply", "hi"},
+        {"actions", nlohmann::json::array({nlohmann::json{{"kind", "image"}, {"prompt", std::move(prompt)}}})}}
+        .dump();
+}
+
+/* The content object with reply `reply` and no actions: the shape that exercises the reply limit. */
+std::string with_reply(std::string reply) {
+    return nlohmann::json{{"reply", std::move(reply)}, {"actions", nlohmann::json::array()}}.dump();
+}
+
 LlamaClientOptions options() {
     LlamaClientOptions o;
     o.endpoint = "http://llama-server-cpu:6969";
@@ -211,6 +224,9 @@ TEST_CASE("llm: malformed and empty completions are invalid responses", "[llm]")
         {"extra key", ok(R"({"reply":"hi","actions":[],"extra":1})")},
         {"empty reply", ok(R"({"reply":"","actions":[]}")},
         {"unknown kind", ok(R"({"reply":"hi","actions":[{"kind":"dance"}]})")},
+        {"a key the schema does not have", ok(R"({"reply":"hi","actions":[{"kind":"image","other":"x"}]})")},
+        {"reply over 4096 characters", ok(with_reply(std::string(4097, 'a')))},
+        {"action prompt over 512 characters", ok(with_prompt(std::string(513, 'a')))},
         {"too many actions",
          ok(R"({"reply":"hi","actions":[{"kind":"none"},{"kind":"none"},{"kind":"none"},{"kind":"none"},{"kind":"none"}]})")},
         {"cut by max_tokens, empty content", {200, envelope("", "length")}},
@@ -231,6 +247,31 @@ TEST_CASE("llm: an empty actions list is a valid reply", "[llm]") {
     REQUIRE(result);
     CHECK(result->reply == "Привет!");
     CHECK(result->actions.empty());
+}
+
+/* The limits are the schema's, in characters: 300 Cyrillic characters are 600 bytes and well inside 512. And a
+   null on the wire is a missing field, not a rejection — nlohmann's value() throws on it, and an exception out
+   of the validator would leave the question without even the fallback. */
+TEST_CASE("llm: limits count characters as the schema does, and a null field is a missing one", "[llm]") {
+    std::string cyrillic;
+    for (int i = 0; i < 300; ++i)
+        cyrillic += "я";
+    REQUIRE(cyrillic.size() == 600);
+    auto accepted = validate_completion(ok(with_prompt(cyrillic)), std::string{kTrace});
+    REQUIRE(accepted);
+    CHECK(accepted->actions.front().prompt == cyrillic);
+    auto at_limit = validate_completion(ok(with_reply(std::string(4096, 'a'))), std::string{kTrace});
+    REQUIRE(at_limit);
+    CHECK(at_limit->reply.size() == 4096);
+
+    auto nulls = nlohmann::json::parse(envelope(R"({"reply":"hi","actions":[]})"));
+    nulls.at("choices").at(0).at("finish_reason") = nullptr;
+    nulls.at("usage") = {{"prompt_tokens", nullptr}, {"completion_tokens", 3}};
+    auto tolerates = validate_completion({200, nulls.dump()}, std::string{kTrace});
+    REQUIRE(tolerates);
+    CHECK(tolerates->reply == "hi");
+    CHECK(tolerates->prompt_tokens == 0);
+    CHECK(tolerates->completion_tokens == 3);
 }
 
 /* The concurrency cap is the number of worker threads: a third request waits until one of two finishes. */
