@@ -2,6 +2,7 @@ aw_smlq_sfw__add_domain(channel_tg
     SOURCES
         src/outbound_policy.cpp
         src/outbound_text.cpp
+        src/request_tracker.cpp
         src/td_client.cpp
         src/tg_channel.cpp
         src/token_bucket.cpp
@@ -13,6 +14,7 @@ aw_smlq_sfw__add_domain(channel_tg
         tests/test_outbound.cpp
         tests/test_outbound_policy.cpp
         tests/test_ratelimit.cpp
+        tests/test_request_tracker.cpp
         tests/test_lifecycle.cpp
         tests/test_connection.cpp
     DEPS

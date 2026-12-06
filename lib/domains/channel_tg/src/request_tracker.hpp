@@ -1,0 +1,166 @@
+/* Private to channel_tg. The guard is hand-written: llvm-header-guard derives guards from include/ paths, which a
+   header outside include/ does not have. */
+#ifndef CHANNEL_TG_SRC_REQUEST_TRACKER_HPP
+#define CHANNEL_TG_SRC_REQUEST_TRACKER_HPP
+
+#include "tg_channel_factory.hpp"
+
+#include "core/error.hpp"
+#include "core/types.hpp"
+
+#include <cstddef>
+#include <cstdint>
+#include <map>
+#include <mutex>
+#include <optional>
+#include <string_view>
+
+namespace aw::smlq_sfw::channel_tg {
+
+/* What a request to TDLib is for. Every request is remembered by query id under this, with the chat and trace it
+   belongs to, so its answer is attributed to what was asked — never guessed from the type of what came back, which
+   would hand the first future call that also answers `user` or `users` the own id or the allowlist. */
+enum class RequestKind : std::uint8_t {
+    authorization_state, /* getAuthorizationState: the kickstart */
+    parameters,          /* setTdlibParameters */
+    qr_code,             /* requestQrCodeAuthentication */
+    phone_number,        /* setAuthenticationPhoneNumber, when telegram.phone is set */
+    code,                /* checkAuthenticationCode */
+    password,            /* checkAuthenticationPassword */
+    me,                  /* getMe */
+    contacts,            /* getContacts */
+    send_message,        /* sendMessage */
+    typing,              /* sendChatAction */
+    view_messages,       /* viewMessages */
+    proxy_add,           /* addProxy, enabled */
+    proxy_disable,       /* disableProxy: no proxy is configured */
+    close,               /* close: the end of stop(), answered by authorizationStateClosed */
+};
+
+struct PendingRequest {
+    RequestKind kind;
+    core::TraceId trace_id;
+    core::ChatId chat_id = 0;
+
+    [[nodiscard]] bool operator==(const PendingRequest&) const = default;
+};
+
+/* The four tables of a kind: what a request is called, whether a refusal can be fixed by a new prompt, what that
+   prompt asks for, and the core code its rejection is reported under. Pure — no state, no logger. */
+
+[[nodiscard]] constexpr std::string_view request_name(RequestKind r) noexcept {
+    switch (r) {
+    case RequestKind::authorization_state:
+        return "getAuthorizationState";
+    case RequestKind::parameters:
+        return "setTdlibParameters";
+    case RequestKind::qr_code:
+        return "requestQrCodeAuthentication";
+    case RequestKind::phone_number:
+        return "setAuthenticationPhoneNumber";
+    case RequestKind::code:
+        return "checkAuthenticationCode";
+    case RequestKind::password:
+        return "checkAuthenticationPassword";
+    case RequestKind::me:
+        return "getMe";
+    case RequestKind::contacts:
+        return "getContacts";
+    case RequestKind::send_message:
+        return "sendMessage";
+    case RequestKind::typing:
+        return "sendChatAction";
+    case RequestKind::view_messages:
+        return "viewMessages";
+    case RequestKind::proxy_add:
+        return "addProxy";
+    case RequestKind::proxy_disable:
+        return "disableProxy";
+    case RequestKind::close:
+        return "close";
+    }
+    return "unknown";
+}
+
+/* The login requests: TDLib answers a refused credential with an error and stays in the state, which only a new
+   prompt can fix; everything else needs the operator. */
+[[nodiscard]] constexpr bool is_login_request(RequestKind r) noexcept {
+    return r == RequestKind::parameters || r == RequestKind::qr_code || r == RequestKind::phone_number ||
+           r == RequestKind::code || r == RequestKind::password;
+}
+
+/* What the operator types in for a login request; the QR code, the parameters and the phone number are not entered. */
+[[nodiscard]] constexpr std::optional<AuthCredential> request_credential(RequestKind r) noexcept {
+    switch (r) {
+    case RequestKind::code:
+        return AuthCredential::code;
+    case RequestKind::password:
+        return AuthCredential::password;
+    default:
+        return std::nullopt;
+    }
+}
+
+/* The core code a rejected request is reported under: a failed lookup of the session or the contacts is a
+   connection problem, a refused outbound call a send failure (login requests go through handle_auth_error). A
+   flood wait is named as such whatever the request was. */
+[[nodiscard]] constexpr core::ErrorCode request_error_code(RequestKind r) noexcept {
+    switch (r) {
+    case RequestKind::authorization_state:
+    case RequestKind::contacts:
+        return core::ErrorCode::channel_connection_fail;
+    case RequestKind::me:
+    case RequestKind::send_message:
+    case RequestKind::typing:
+    case RequestKind::view_messages:
+        return core::ErrorCode::channel_send_fail;
+    case RequestKind::proxy_add:
+    case RequestKind::proxy_disable:
+        return core::ErrorCode::config_invalid;
+    case RequestKind::close:
+        return core::ErrorCode::channel_connection_fail;
+    case RequestKind::parameters:
+    case RequestKind::qr_code:
+    case RequestKind::phone_number:
+    case RequestKind::code:
+    case RequestKind::password:
+        return core::ErrorCode::channel_auth_fail;
+    }
+    return core::ErrorCode::channel_send_fail;
+}
+
+/* Every request is registered here before it is sent and taken here before its answer is applied, so the receive
+   thread never sees a response to a request it cannot look up. Bounded: past kMaxPendingRequests the oldest entry
+   is forgotten and its id handed back, so a TDLib that stops answering cannot grow the table without end; that
+   entry's answer is then logged as untracked. Thread-safe on its own: the receive thread (kickstart, getMe,
+   getContacts), the prompt thread (code, password) and the bus pool (send, typing, viewMessages) all register,
+   the receive thread takes. Never logs — the Warn for a forgotten entry is the caller's. */
+class RequestTracker {
+public:
+    static constexpr std::size_t kMaxPendingRequests = 1024;
+
+    /* forgotten_id is 0 when the table had room, else the id of the entry evicted to make room. */
+    struct Registration {
+        std::uint64_t id;
+        std::uint64_t forgotten_id;
+    };
+
+    [[nodiscard]] Registration register_request(RequestKind kind, core::TraceId trace_id, core::ChatId chat_id);
+
+    /* Forgets the entry, so a repeated or stale id is just any other untracked response. */
+    [[nodiscard]] std::optional<PendingRequest> take(std::uint64_t req_id);
+
+    /* The entries of one kind still in the table. */
+    [[nodiscard]] std::size_t count(RequestKind kind) const;
+
+private:
+    /* mutable: count() locks it too, and a read must not race an eviction. */
+    mutable std::mutex mutex_;
+    /* In flight by query id, oldest first. */
+    std::map<std::uint64_t, PendingRequest> requests_;
+    std::uint64_t next_id_ = 1;
+};
+
+} // namespace aw::smlq_sfw::channel_tg
+
+#endif // CHANNEL_TG_SRC_REQUEST_TRACKER_HPP

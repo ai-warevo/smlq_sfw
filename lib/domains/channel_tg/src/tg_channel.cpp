@@ -1,7 +1,9 @@
 #include "channel_tg/tg_channel.hpp"
 
+#include "inflight_sends.hpp"
 #include "outbound_policy.hpp"
 #include "outbound_text.hpp"
+#include "request_tracker.hpp"
 #include "tg_channel_factory.hpp"
 #include "token_bucket.hpp"
 
@@ -32,7 +34,6 @@
 #include <fmt/core.h>
 
 #include <iostream>
-#include <map>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -604,10 +605,7 @@ private:
     /* Sends whose outcome TDLib has not reported yet: sendMessage requests still to be answered, plus the provisional
        messages waiting for updateMessageSendSucceeded / Failed. Receive thread only. */
     [[nodiscard]] std::size_t pending_sends() {
-        std::scoped_lock lock(requests_mutex_);
-        const auto unanswered = std::ranges::count_if(
-            requests_, [](const auto& entry) { return entry.second.kind == RequestKind::send_message; });
-        return static_cast<std::size_t>(unanswered) + inflight_sends_.size();
+        return request_tracker_.count(RequestKind::send_message) + inflight_sends_.size();
     }
 
     /* The tail of stop(), run by the thread that alone knows which sends are pending — stop() only sets closing_
@@ -646,113 +644,6 @@ private:
         }
     }
 
-    /* What a request to TDLib is for. Every request is remembered by query id under this, with the chat and trace it
-        belongs to, so its answer is attributed to what was asked — never guessed from the type of what came back,
-        which would hand the first future call that also answers `user` or `users` the own id or the allowlist. */
-    enum class RequestKind : std::uint8_t {
-        authorization_state, /* getAuthorizationState: the kickstart */
-        parameters,          /* setTdlibParameters */
-        qr_code,             /* requestQrCodeAuthentication */
-        phone_number,        /* setAuthenticationPhoneNumber, when telegram.phone is set */
-        code,                /* checkAuthenticationCode */
-        password,            /* checkAuthenticationPassword */
-        me,                  /* getMe */
-        contacts,            /* getContacts */
-        send_message,        /* sendMessage */
-        typing,              /* sendChatAction */
-        view_messages,       /* viewMessages */
-        proxy_add,           /* addProxy, enabled */
-        proxy_disable,       /* disableProxy: no proxy is configured */
-        close,               /* close: the end of stop(), answered by authorizationStateClosed */
-    };
-
-    struct PendingRequest {
-        RequestKind kind;
-        TraceId trace_id;
-        ChatId chat_id = 0;
-    };
-
-    static constexpr std::string_view name(RequestKind r) noexcept {
-        switch (r) {
-        case RequestKind::authorization_state:
-            return "getAuthorizationState";
-        case RequestKind::parameters:
-            return "setTdlibParameters";
-        case RequestKind::qr_code:
-            return "requestQrCodeAuthentication";
-        case RequestKind::phone_number:
-            return "setAuthenticationPhoneNumber";
-        case RequestKind::code:
-            return "checkAuthenticationCode";
-        case RequestKind::password:
-            return "checkAuthenticationPassword";
-        case RequestKind::me:
-            return "getMe";
-        case RequestKind::contacts:
-            return "getContacts";
-        case RequestKind::send_message:
-            return "sendMessage";
-        case RequestKind::typing:
-            return "sendChatAction";
-        case RequestKind::view_messages:
-            return "viewMessages";
-        case RequestKind::proxy_add:
-            return "addProxy";
-        case RequestKind::proxy_disable:
-            return "disableProxy";
-        case RequestKind::close:
-            return "close";
-        }
-        return "unknown";
-    }
-
-    /* The login requests: TDLib answers a refused credential with an error and stays in the state, which only a new
-        prompt can fix; everything else needs the operator. */
-    static constexpr bool is_login(RequestKind r) noexcept {
-        return r == RequestKind::parameters || r == RequestKind::qr_code || r == RequestKind::phone_number ||
-               r == RequestKind::code || r == RequestKind::password;
-    }
-
-    /* What the operator types in for a login request; the QR code, the parameters and the phone number are not entered. */
-    static constexpr std::optional<AuthCredential> credential(RequestKind r) noexcept {
-        switch (r) {
-        case RequestKind::code:
-            return AuthCredential::code;
-        case RequestKind::password:
-            return AuthCredential::password;
-        default:
-            return std::nullopt;
-        }
-    }
-
-    /* The core code a rejected request is reported under: a failed lookup of the session or the contacts is a
-        connection problem, a refused outbound call a send failure (login requests go through handle_auth_error). A
-        flood wait is named as such whatever the request was. */
-    static constexpr core::ErrorCode error_code(RequestKind r) noexcept {
-        switch (r) {
-        case RequestKind::authorization_state:
-        case RequestKind::contacts:
-            return core::ErrorCode::channel_connection_fail;
-        case RequestKind::me:
-        case RequestKind::send_message:
-        case RequestKind::typing:
-        case RequestKind::view_messages:
-            return core::ErrorCode::channel_send_fail;
-        case RequestKind::proxy_add:
-        case RequestKind::proxy_disable:
-            return core::ErrorCode::config_invalid;
-        case RequestKind::close:
-            return core::ErrorCode::channel_connection_fail;
-        case RequestKind::parameters:
-        case RequestKind::qr_code:
-        case RequestKind::phone_number:
-        case RequestKind::code:
-        case RequestKind::password:
-            return core::ErrorCode::channel_auth_fail;
-        }
-        return core::ErrorCode::channel_send_fail;
-    }
-
     /* A command that cannot be sent as asked is rejected whole, never sent in part: the text without its media
        would be an execution the publisher could not see. One Error line with the trace and the stable code, and
        counted like every other outbound drop. */
@@ -780,7 +671,7 @@ private:
     void send_request(RequestKind kind, const TraceId& trace_id, ChatId chat_id, td_api::object_ptr<Function> request) {
         const auto refusal = allow_outbound(kind == RequestKind::send_message ? std::optional{chat_id} : std::nullopt);
         if (refusal) {
-            log_rate_limited(name(kind), trace_id, chat_id, *refusal);
+            log_rate_limited(request_name(kind), trace_id, chat_id, *refusal);
             if (kind == RequestKind::send_message) telemetry_->message_sent(core::SendStatus::dropped);
             return;
         }
@@ -801,38 +692,18 @@ private:
     }
 
     /* Every request goes through here and is registered before it is sent: the receive thread must never see a
-        response to a request it cannot look up yet. Bounded — the oldest entry is forgotten once the cap is hit — so
-        a TDLib that stops answering cannot grow the table without end; the forgotten entry's answer is then logged
-        as untracked. */
+       response to a request it cannot look up yet. The table's bound is the tracker's; the Warn that names a
+       forgotten entry is here, where every log line of the channel lives. */
     template <typename Function>
     void send_tracked_request(RequestKind kind, const TraceId& trace_id, ChatId chat_id,
                               td_api::object_ptr<Function> request) {
         if (!have_client(Function::ID, trace_id)) return;
-        const auto id = next_query_id_++;
-        std::uint64_t forgotten = 0;
-        {
-            std::scoped_lock lock(requests_mutex_);
-            if (requests_.size() >= kMaxPendingRequests) {
-                forgotten = requests_.begin()->first;
-                requests_.erase(requests_.begin());
-            }
-            requests_.emplace(id, PendingRequest{kind, trace_id, chat_id});
-        }
-        if (forgotten) {
+        const auto registration = request_tracker_.register_request(kind, trace_id, chat_id);
+        if (registration.forgotten_id != 0) {
             tel::Warn("channel_tg: {} requests in flight — req={} is forgotten and its answer will be untracked",
-                      kMaxPendingRequests, forgotten);
+                      RequestTracker::kMaxPendingRequests, registration.forgotten_id);
         }
-        client_->send(id, std::move(request));
-    }
-
-    /* Forgets the entry, so a repeated or stale id is just any other untracked response. */
-    [[nodiscard]] std::optional<PendingRequest> take_request(std::uint64_t req_id) {
-        std::scoped_lock lock(requests_mutex_);
-        const auto it = requests_.find(req_id);
-        if (it == requests_.end()) return std::nullopt;
-        auto request = it->second;
-        requests_.erase(it);
-        return request;
+        client_->send(registration.id, std::move(request));
     }
 
     [[nodiscard]] SteadyClock::time_point now() const { return now_fn_ ? now_fn_() : SteadyClock::now(); }
@@ -1124,8 +995,8 @@ private:
        attempt. */
     void handle_auth_error(RequestKind kind, const td_api::error& err) {
         core::Error failure(core::ErrorCode::channel_auth_fail,
-                            fmt::format("{} rejected: tdlib code {} {}", name(kind), err.code_, err.message_));
-        const auto prompt = credential(kind);
+                            fmt::format("{} rejected: tdlib code {} {}", request_name(kind), err.code_, err.message_));
+        const auto prompt = request_credential(kind);
         bool again = false;
         if (prompt) {
             ++auth_failures_;
@@ -1515,7 +1386,7 @@ private:
     void handle_query_response(std::uint64_t req_id, td_api::object_ptr<td_api::Object> result) {
         if (!result) return;
         /* Whatever the answer says, the request is over; taken first so no entry outlives its response. */
-        const auto request = take_request(req_id);
+        const auto request = request_tracker_.take(req_id);
         if (result->get_id() == td_api::error::ID) {
             // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
             handle_request_error(req_id, request, static_cast<const td_api::error&>(*result));
@@ -1533,13 +1404,13 @@ private:
         failed, for which conversation and why. */
     void handle_request_error(std::uint64_t req_id, const std::optional<PendingRequest>& request,
                               const td_api::error& err) {
-        if (err.code_ == 429) pause_outbound(err.message_, request ? name(request->kind) : "untracked");
+        if (err.code_ == 429) pause_outbound(err.message_, request ? request_name(request->kind) : "untracked");
         if (!request) {
             tel::Error("channel_tg: TDLib error for an untracked request req={} code={} msg={}", req_id, err.code_,
                        err.message_);
             return;
         }
-        if (is_login(request->kind)) {
+        if (is_login_request(request->kind)) {
             handle_auth_error(request->kind, err);
             return;
         }
@@ -1558,10 +1429,11 @@ private:
             report_terminal(failure.code, failure.message);
             return;
         }
-        const core::Error failure(err.code_ == 429 ? core::ErrorCode::channel_rate_limit : error_code(request->kind),
+        const core::Error failure(err.code_ == 429 ? core::ErrorCode::channel_rate_limit
+                                                   : request_error_code(request->kind),
                                   err.message_, request->trace_id);
         tel::Error("channel_tg: {} rejected trace_id={} chat_id={} error_code={} ({}) tdlib code {} {}",
-                   name(request->kind), failure.trace_id, request->chat_id, static_cast<int>(failure.code),
+                   request_name(request->kind), failure.trace_id, request->chat_id, static_cast<int>(failure.code),
                    failure.code_name(), err.code_, err.message_);
         if (request->kind == RequestKind::contacts) schedule_contacts_retry();
     }
@@ -1604,7 +1476,7 @@ private:
         case RequestKind::send_message:
             /* The answer is the provisional message; the real outcome arrives later as an update keyed by its id. */
             if (const auto* provisional = expect<td_api::message>(result, request)) {
-                remember_send(*provisional, request.trace_id);
+                inflight_sends_.remember(provisional->chat_id_, provisional->id_, request.trace_id);
             }
             break;
         case RequestKind::authorization_state:
@@ -1638,26 +1510,8 @@ private:
             return &static_cast<const Result&>(result);
         }
         tel::Error("channel_tg: {} answered with result_id={} instead of {} — ignored trace_id={} chat_id={}",
-                   name(request.kind), result.get_id(), Result::ID, request.trace_id, request.chat_id);
+                   request_name(request.kind), result.get_id(), Result::ID, request.trace_id, request.chat_id);
         return nullptr;
-    }
-
-    /* The outcome of a sent message arrives as an update keyed by the provisional message sendMessage answered with;
-        its trace id waits here for that update. Receive thread only. Bounded like the request table: a message whose
-        outcome never arrives must not keep its entry forever, and past the cap the oldest loses its trace id. */
-    void remember_send(const td_api::message& provisional, const TraceId& trace_id) {
-        if (inflight_sends_.size() >= kMaxInflightSends) inflight_sends_.pop_front();
-        inflight_sends_.push_back(InflightSend{provisional.chat_id_, provisional.id_, trace_id});
-    }
-
-    [[nodiscard]] TraceId take_send_trace(ChatId chat_id, MessageId provisional_id) {
-        const auto it = std::ranges::find_if(inflight_sends_, [&](const InflightSend& s) {
-            return s.chat_id == chat_id && s.provisional_id == provisional_id;
-        });
-        if (it == inflight_sends_.end()) return {};
-        auto trace_id = std::move(it->trace_id);
-        inflight_sends_.erase(it);
-        return trace_id;
     }
 
     /* The real outcome of a sendMessage, by the provisional id it answered with (TDLib reports 0 when the id never
@@ -1667,7 +1521,7 @@ private:
         const ChatId chat_id = message ? message->chat_id_ : 0;
         const MessageId message_id = message ? message->id_ : old_message_id;
         const auto provisional_id = old_message_id != 0 ? old_message_id : message_id;
-        const auto trace_id = message ? take_send_trace(chat_id, provisional_id) : TraceId{};
+        const auto trace_id = message ? inflight_sends_.take_trace(chat_id, provisional_id) : TraceId{};
         if (error == nullptr) {
             tel::Debug("channel_tg: message send succeeded chat_id={} msg={} trace_id={}", chat_id, message_id,
                        trace_id);
@@ -1796,7 +1650,6 @@ private:
     std::atomic<bool> closing_{false};
     std::atomic<bool> terminal_reported_{false};
     std::atomic<bool> is_authorized_{false};
-    std::atomic<std::uint64_t> next_query_id_{1};
     /* Budget of each bounded shutdown step; zero skips the waiting. */
     const std::chrono::milliseconds shutdown_step_timeout_;
     /* shutdown_step()'s progress, receive thread only. */
@@ -1804,12 +1657,10 @@ private:
     bool close_sent_ = false;
     SteadyClock::time_point sends_deadline_at_;
     SteadyClock::time_point close_deadline_at_;
-    /* Requests in flight by query id, oldest first: sent from the receive thread (kickstart, getMe, getContacts),
-       the prompt thread (code, password) and the bus pool (send, typing, viewMessages); answered on the receive
-       thread. auth_failures_ counts rejections since the last authorization state. */
-    static constexpr std::size_t kMaxPendingRequests = 1024;
-    std::mutex requests_mutex_;
-    std::map<std::uint64_t, PendingRequest> requests_;
+    /* Requests in flight by query id: registered from the receive thread (kickstart, getMe, getContacts), the prompt
+       thread (code, password) and the bus pool (send, typing, viewMessages); taken on the receive thread.
+       auth_failures_ counts rejections since the last authorization state. */
+    RequestTracker request_tracker_;
     int auth_failures_ = 0;
     UserId self_user_id_ = 0;
     /* Allowlist: the husband and the contacts, rebuilt on every getContacts answer and kept current by updateUser.
@@ -1822,15 +1673,9 @@ private:
        Receive thread only; see remember_chat for why neither is bounded. */
     std::unordered_map<ChatId, std::int32_t> chat_types_;
     std::unordered_map<UserId, std::int32_t> user_types_;
-    /* Sent messages waiting for their outcome update, oldest first, keyed by the provisional message sendMessage
-       answered with. Receive thread only. */
-    static constexpr std::size_t kMaxInflightSends = 256;
-    struct InflightSend {
-        ChatId chat_id;
-        MessageId provisional_id;
-        TraceId trace_id;
-    };
-    std::deque<InflightSend> inflight_sends_;
+    /* Sent messages waiting for their outcome update, keyed by the provisional message sendMessage answered with.
+       Receive thread only. */
+    InflightSends inflight_sends_;
     /* Deadline for reaching connectionStateReady, armed in open() and re-armed on every non-ready state; empty
        once ready, after it fired, or when disarmed. Receive thread only. */
     std::chrono::steady_clock::time_point connect_deadline_at_;

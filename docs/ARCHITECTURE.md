@@ -95,6 +95,8 @@ smlq_sfw/
 │   │   │   ├── token_bucket.hpp/.cpp # Classic token bucket on an injected clock; the arithmetic every RATE bucket stands on
 │   │   │   ├── outbound_text.hpp/.cpp # Telegram's 4096-unit limit and the code-point-safe split
 │   │   │   ├── outbound_policy.hpp/.cpp # validate_outbound: empty text, attachments, authorization — decides, never logs
+│   │   │   ├── request_tracker.hpp/.cpp # RequestKind's tables and the bounded request table: registered before send, taken before apply
+│   │   │   ├── inflight_sends.hpp    # Provisional sendMessage answers holding their trace until the outcome update
 │   │   │   └── tg_channel.cpp        # TDLib auth, proxy from telegram.proxy, receive loop, message filtering (talks to ITdClient only)
 │   │   └── tests/
 │   │       ├── testing.hpp           # FakeTdClient, FakeClock, make_test_channel — test support, never public
@@ -105,6 +107,7 @@ smlq_sfw/
 │   │       ├── test_auth_prompt.cpp   # The prompt thread: asking, retrying, failing closed, stopping mid-prompt
 │   │       ├── test_outbound.cpp        # What the channel sends: sendMessage, the 4096 split, refusals, outcomes
 │   │       ├── test_outbound_policy.cpp # The pure units on their own: validate_outbound's order, TokenBucket's arithmetic, the cut
+│   │       ├── test_request_tracker.cpp # The bookkeeping on its own: the 1,024 bound, take-once, RequestKind's tables, the inflight trace
 │   │       ├── test_ratelimit.cpp       # Every bucket: per sender, per chat, process-wide, the 429 pause
 │   │       ├── test_lifecycle.cpp       # start/stop races, the ordered shutdown, its bounded steps, terminal events, the receive boundary
 │   │       ├── test_connection.cpp     # The connect windows and the proxy setup

@@ -211,7 +211,7 @@ ROWS += [
     ("RATE", "07",
      "The bucket maps are bounded to 1,024 rows (chats, pending requests); past the bound the oldest row is forgotten. "
      "A message the limiter drops is never recorded in the dedup cache, so it can be answered when the sender retries.",
-     "`chat_limit`; `send_tracked_request`", "implemented",
+     "`chat_limit`; `RequestTracker::register_request`", "implemented",
      []),  # gap: no case fills a bucket map past 1,024; 069's limiter unit tests pin it
     ("RATE", "08",
      "**Brain queue bounds.** `HandlerLimits{max_inflight = 32, max_queue_per_chat = 8}` cap what a runner holds; a "
@@ -268,9 +268,11 @@ ROWS += [
      "`channel_auth_fail` for not authorised, `channel_send_fail` for unsendable or before the client exists, "
      "`channel_rate_limit` for a limiter drop (a `Warn`) or TDLib's 429. Terminal failures are "
      "`ChannelErrorEvent{trace_id, code, message}` to the composition root, once.",
-     "`reject_send`; `log_rate_limited`; `report_terminal`", "implemented",
+     "`reject_send`; `log_rate_limited`; `request_error_code`; `report_terminal`", "implemented",
      [("channel_tg: a rejected sendMessage is logged with its trace, chat and code", None),
-      ("channel_tg: a delivery outcome is logged under the trace it was sent with", None)]),
+      ("channel_tg: a delivery outcome is logged under the trace it was sent with", None),
+      ("request_kind: a rejected request is reported under a stable core code, by what was asked", None),
+      ("inflight_sends: a provisional message keeps its trace until the outcome takes it, once", None)]),
     ("CONTENT", "07",
      "**Secrets never reach the log** at any level: the QR login link (validated against "
      "`^tg://login\\?token=[A-Za-z0-9_-]+$` before it reaches the renderer or the log), login codes, 2FA passwords, "
@@ -295,11 +297,16 @@ ROWS += [
 GAPS = {
     "RULE-CHAT-09": "the `!backlog_boundary_` branch of the filter runs only for a message TDLib delivers before ready, "
                     "which the fake never does; task 071's InboundPolicy unit test pins it with facts alone",
-    "RULE-RATE-07": "no case fills a bucket map or the request table past 1,024 rows; task 069's limiter unit test "
-                    "and 068's RequestTracker unit test pin the bound with a loop",
-    "RULE-CONTENT-05": "a request before `start()` cannot be published: the subscriptions do not exist yet, so the "
-                       "branch is unreachable through the bus and is asserted by no unit; task 068's RequestTracker "
-                       "unit test covers the `have_client` guard it sits behind",
+    "RULE-RATE-07": "the bucket-map half — no case fills a chat or sender bucket map past 1,024 rows; task 069's "
+                    "limiter unit test pins it with a loop. The request-table half is pinned today by `request_tracker: "
+                    "the table holds 1,024 requests; the 1,025th forgets the oldest and reports its id`, which the row "
+                    "cannot cite while a rule is pinned whole or listed here whole",
+    "RULE-CONTENT-05": "the `have_client` guard stays in `TgChannel` beside `client_` (068 moved the request table, not "
+                       "the client), and the lifecycle makes its false branch unreachable: `client_` is created in "
+                       "`start()` before the subscriptions exist and destroyed in `stop()` after they are gone, so "
+                       "neither the bus nor a unit can produce it; task 073, which places the guard in "
+                       "`tg_channel_traffic.cpp`, decides it — a seam a test can produce and the pin, or the guard "
+                       "and the rule retired together",
 }
 
 KINDS = {
