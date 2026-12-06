@@ -29,28 +29,7 @@ Config valid_config() {
 
 } // namespace
 
-TEST_CASE("config: llm accepts selected endpoint and model", "[core][config]") {
-    auto parsed = parse_config(
-        R"({"llm":{"endpoint":"http://llama-server-gpu:6969","model":"gemma-model.gguf","system_prompt":"Ты — тест."},"telegram":{"api_id":1,"api_hash":"abcdef0123456789abcdef0123456789","husband_user_id":1}})");
-    REQUIRE(parsed);
-    CHECK(parsed->llm.endpoint == "http://llama-server-gpu:6969");
-    CHECK(parsed->llm.model == "gemma-model.gguf");
-    CHECK(parsed->llm.system_prompt == "Ты — тест.");
-}
-
-TEST_CASE("config: llm.endpoint is an HTTP(S) base URL, model and system_prompt are non-empty", "[core][config]") {
-    auto cfg = valid_config();
-    for (const std::string endpoint : {"", "llama-server:6969", "http://server/path?token=x", "http://server/"}) {
-        cfg.llm.endpoint = endpoint;
-        REQUIRE(validate_config(cfg).starts_with("llm.endpoint"));
-    }
-    cfg.llm.endpoint = "https://llama-server:6969";
-    cfg.llm.model.clear();
-    REQUIRE(validate_config(cfg) == "llm.model must be non-empty");
-    cfg.llm.model = "m.gguf";
-    cfg.llm.system_prompt.clear();
-    REQUIRE(validate_config(cfg) == "llm.system_prompt must be non-empty");
-}
+/* The llm section has its own file, config_llm_test.cpp. */
 
 TEST_CASE("config: valid full JSON is parsed", "[core][config]") {
     auto cfg = parse_config(R"({
@@ -168,6 +147,8 @@ TEST_CASE("config: config.json.example carries the defaults", "[core][config]") 
     REQUIRE(cfg->telegram.outbound_rate.burst == filled.telegram.outbound_rate.burst);
     REQUIRE(cfg->telegram.outbound_rate.refill_per_sec == filled.telegram.outbound_rate.refill_per_sec);
     CHECK(cfg->llm.endpoint == filled.llm.endpoint);
+    CHECK(cfg->llm.use_mock == filled.llm.use_mock);
+    CHECK(cfg->http_mock.endpoint == filled.http_mock.endpoint);
     CHECK(cfg->llm.model == filled.llm.model);
     /* The example carries the persona as one JSON string with \n escapes; parsed, it must be the default byte for
        byte — a typo in either copy fails here rather than silently changing the character. */
@@ -189,6 +170,7 @@ TEST_CASE("config: an unknown key is rejected by name, never ignored", "[core][c
         {R"({"memory": {"db_path": "x"}})", "memory"},              /* a section this build does not read */
         {R"({"llm": {"endpoints": "http://x"}})", "llm.endpoints"}, /* a typo inside a known section */
         {R"({"llm": {"system_promt": "x"}})", "llm.system_promt"},
+        {R"({"http_mock": {"endpint": "http://x"}})", "http_mock.endpint"},
         {R"({"telegram": {"nmae": "x", )" + creds + "}}", "telegram.nmae"},
         {R"({"telegram": {"contact_rate": {"burst": 1, "refill_per_sec": 1, "burts": 2}, )" + creds + "}}",
          "telegram.contact_rate.burts"},

@@ -93,8 +93,13 @@ int run_configured(const core::Config& config, ChannelFactory channel_factory, S
     tel::Debug("config: logging.file='{}' max_size_mb={} max_files={} telemetry={} metrics_bind='{}'",
                config.logging.file, config.logging.max_size_mb, config.logging.max_files, config.telemetry_enabled,
                config.metrics_bind);
-    tel::Debug("config: llm.endpoint='{}' model='{}' system_prompt_bytes={}", config.llm.endpoint, config.llm.model,
-               config.llm.system_prompt.size());
+    tel::Debug("config: llm.endpoint='{}' model='{}' system_prompt_bytes={} use_mock={} http_mock.endpoint='{}'",
+               config.llm.endpoint, config.llm.model, config.llm.system_prompt.size(), config.llm.use_mock,
+               config.http_mock.endpoint);
+    if (config.llm.use_mock) {
+        tel::Warn("app: llm.use_mock=true — replies come from the WireMock double at '{}', not from a model",
+                  config.http_mock.endpoint);
+    }
 
     std::shared_ptr<core::ITelemetry> telemetry = std::make_shared<core::ITelemetry>();
     if (config.telemetry_enabled) {
@@ -140,7 +145,7 @@ int run_configured(const core::Config& config, ChannelFactory channel_factory, S
         return kExitConfig;
     }
     infra::llm::LlamaClientOptions llm_options;
-    llm_options.endpoint = config.llm.endpoint;
+    llm_options.endpoint = config.llm.use_mock ? config.http_mock.endpoint : config.llm.endpoint;
     llm_options.model = config.llm.model;
     auto orchestrator = brain::create_orchestrator(
         bus, telemetry, std::make_shared<infra::llm::LlamaClient>(std::move(transport), std::move(llm_options)),

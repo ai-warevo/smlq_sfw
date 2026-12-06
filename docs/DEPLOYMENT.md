@@ -13,7 +13,7 @@ make docker-up DOCKER_LLM=integration                # the WireMock double, no m
 make docker-up DOCKER_LLM=cpu DOCKER_FLAVOUR=prod           # plus the production override (below); DOCKER_FLAVOUR=dev for the development one
 ```
 
-Without `DOCKER_LLM=` the bot starts at once and its first LLM request fails and retries until the server is up; with it, Compose orders the start. `llm.endpoint` in `config.json` must name the server the profile starts — the CPU and GPU servers have two names, so one `config.json` cannot address both ([Configuration](CONFIGURATION.md#keys)). `make docker-down` stops every service of every profile (a plain `docker compose down` leaves the profiled servers running); `make docker-logs [DOCKER_SERVICE=<name>]` follows a container's logs; `make docker-shell` opens a bash in the bot container under `DOCKER_FLAVOUR=dev`.
+Without `DOCKER_LLM=` the bot starts at once and its first LLM request fails and retries until the server is up; with it, Compose orders the start. `llm.endpoint` in `config.json` must name the server the profile starts — the CPU and GPU servers have two names, so one `config.json` cannot address both; the `integration` profile is the exception, reached by `llm.use_mock: true` with `endpoint` left alone ([Configuration](CONFIGURATION.md#keys)). `make docker-down` stops every service of every profile (a plain `docker compose down` leaves the profiled servers running); `make docker-logs [DOCKER_SERVICE=<name>]` follows a container's logs; `make docker-shell` opens a bash in the bot container under `DOCKER_FLAVOUR=dev`.
 
 ### One service alone, for running the bot on the host
 
@@ -21,7 +21,7 @@ Without `DOCKER_LLM=` the bot starts at once and its first LLM request fails and
 
 ```bash
 make docker-wiremock                 # http-mock on 127.0.0.1:8080 (DOCKER_FLAVOUR=dev by default: the override that publishes it)
-make run PRESET=gcc-15-debug         # with "llm": {"endpoint": "http://127.0.0.1:8080"} in config.json
+make run PRESET=gcc-15-debug         # with "llm": {"use_mock": true} and "http_mock": {"endpoint": "http://127.0.0.1:8080"} in config.json
 curl -s http://127.0.0.1:8080/__admin/requests   # what the bot sent
 
 make docker-llm DOCKER_GPU=1 DOCKER_FLAVOUR=dev   # the GPU server; under dev the GGUFs are read from ./data/llm
@@ -63,7 +63,7 @@ make docker-config DOCKER_LLM=integration  # the merged model, without starting 
 curl -s http://127.0.0.1:8080/__admin/mappings | head
 ```
 
-`http-mock` runs `wiremock/wiremock:3.13.2` with no model, GPU or ComfyUI. It is reachable on the Compose network at `http://http-mock:8080`; the development override publishes it on `127.0.0.1:8080` so the mappings can be curled from the host. The bot always connects to the service name: set `llm.endpoint` to `http://http-mock:8080` and start with `make docker-up DOCKER_LLM=integration` so the bot waits for the double's health check. The real servers are `http://llama-server-cpu:6969` and `http://llama-server-gpu:6969`, each started with its own `make docker-up DOCKER_LLM=cpu` or `LLM=gpu`.
+`http-mock` runs `wiremock/wiremock:3.13.2` with no model, GPU or ComfyUI. It is reachable on the Compose network at `http://http-mock:8080`; the development override publishes it on `127.0.0.1:8080` so the mappings can be curled from the host. The bot always connects to the service name: set `llm.use_mock` to `true` and start with `make docker-up DOCKER_LLM=integration` so the bot waits for the double's health check. That is the whole switch: `llm.endpoint` keeps naming the real server (`http://llama-server-cpu:6969` or `http://llama-server-gpu:6969`, each started with its own `make docker-up DOCKER_LLM=cpu` or `LLM=gpu`), so going back to a model is `use_mock: false` and nothing else. The bot logs a `Warn` at start while the double is in play. A bot run on the host sets `http_mock.endpoint` to `http://127.0.0.1:8080` instead.
 
 Mappings live in `tools/wiremock/mappings/` and bodies in `tools/wiremock/__files/`, both mounted read-only, and are loaded at start — restart the service after editing one. A chat case is selected by a marker in the **last `user` message** of the request, never by a header, so the same path a Telegram message takes drives every case; a marker that appears only in earlier context does not match. Markers are a test input and never enter `config.json`.
 

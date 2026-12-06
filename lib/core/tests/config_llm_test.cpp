@@ -1,0 +1,86 @@
+/* The llm section of config.json, the http_mock section it can switch to, and the switch itself. Every case goes
+   through parse_config(), so the key names, their types and validate_config() are exercised together. */
+
+#include "core/config.hpp"
+
+#include <catch2/catch_test_macros.hpp>
+
+#include <fmt/core.h>
+
+#include <string>
+
+namespace aw::smlq_sfw::core {
+
+namespace {
+
+/* REQUIRE(!x), never REQUIRE_FALSE(x), in this file: the latter ORs ResultDisposition::FalseTest into Normal, and
+   clang-analyzer-optin.core.EnumCastOutOfRange reports the static_cast back to Flags inside Catch2's
+   catch_result_type.hpp — a system header, which HeaderFilterRegex does not cover for analyzer diagnostics. */
+
+constexpr const char* kCredentials = R"("api_id":1,"api_hash":"abcdef0123456789abcdef0123456789","husband_user_id":1)";
+
+/* A document whose `section` object holds exactly `fields` (for example `"use_mock":true`), over valid credentials. */
+std::string config_json(const std::string& section, const std::string& fields) {
+    return R"({")" + section + R"(":{)" + fields + R"(},"telegram":{)" + kCredentials + "}}";
+}
+
+} // namespace
+
+TEST_CASE("config: llm accepts selected endpoint and model", "[core][config]") {
+    auto parsed = parse_config(config_json(
+        "llm", R"("endpoint":"http://llama-server-gpu:6969","model":"gemma-model.gguf","system_prompt":"Ты — тест.")"));
+    REQUIRE(parsed);
+    CHECK(parsed->llm.endpoint == "http://llama-server-gpu:6969");
+    CHECK(parsed->llm.model == "gemma-model.gguf");
+    CHECK(parsed->llm.system_prompt == "Ты — тест.");
+}
+
+/* The switch behind the `integration` profile: use_mock routes the reply pipeline to the double and leaves `endpoint`
+   naming the real server, so switching back is one boolean instead of a URL to remember. */
+TEST_CASE("config: llm.use_mock is a boolean switch, off by default", "[core][config]") {
+    auto off = parse_config(config_json("llm", ""));
+    REQUIRE(off);
+    CHECK(!off->llm.use_mock);
+    CHECK(off->llm.endpoint == "http://llama-server-cpu:6969");
+    CHECK(off->http_mock.endpoint == "http://http-mock:8080"); /* the Compose service name, by default */
+
+    auto on = parse_config(config_json("llm", R"("use_mock":true)"));
+    REQUIRE(on);
+    CHECK(on->llm.use_mock);
+    CHECK(on->llm.endpoint == "http://llama-server-cpu:6969"); /* the real server is still named */
+
+    /* A bot run on the host reaches the double through the loopback port the development override publishes. Its
+       address is the root section the image and voice features will share, not an llm key. */
+    auto host = parse_config(config_json("http_mock", R"("endpoint":"http://127.0.0.1:8080")"));
+    REQUIRE(host);
+    CHECK(host->http_mock.endpoint == "http://127.0.0.1:8080");
+    CHECK(!host->llm.use_mock); /* the address alone switches nothing */
+
+    /* The switch is a boolean, not a truthy string: nlohmann rejects the type before validation runs. */
+    auto mistyped = parse_config(config_json("llm", R"("use_mock":"yes")"));
+    REQUIRE(!mistyped);
+    REQUIRE(mistyped.error().code == ErrorCode::config_invalid);
+}
+
+TEST_CASE("config: llm.endpoint and http_mock.endpoint are HTTP(S) base URLs; model and system_prompt are non-empty",
+          "[core][config]") {
+    for (const char* section : {"llm", "http_mock"}) {
+        for (const std::string url : {"", "llama-server:6969", "http://server/path?token=x", "http://server/"}) {
+            INFO(section << ".endpoint = " << url);
+            auto cfg = parse_config(config_json(section, fmt::format(R"("endpoint":"{}")", url)));
+            REQUIRE(!cfg);
+            REQUIRE(cfg.error().message ==
+                    fmt::format("{}.endpoint must be an HTTP(S) base URL without query, fragment, whitespace, or "
+                                "trailing slash",
+                                section));
+        }
+    }
+    auto cfg = parse_config(config_json("llm", R"("model":"")"));
+    REQUIRE(!cfg);
+    REQUIRE(cfg.error().message == "llm.model must be non-empty");
+    cfg = parse_config(config_json("llm", R"("system_prompt":"")"));
+    REQUIRE(!cfg);
+    REQUIRE(cfg.error().message == "llm.system_prompt must be non-empty");
+}
+
+} // namespace aw::smlq_sfw::core

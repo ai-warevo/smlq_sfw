@@ -112,6 +112,17 @@ struct LlmConfig {
     std::string model = "gemma-3-12b-it-abliterated.q4_k_m.gguf";
     /* Non-empty; kDefaultSystemPrompt unless config.json overrides it. */
     std::string system_prompt{kDefaultSystemPrompt};
+    /* Routes every chat completion to the test double at http_mock.endpoint instead of the model server, so
+       `endpoint` keeps naming the real server while a profile is switched. The double speaks the llama.cpp protocol,
+       so nothing downstream of the composition root knows the difference — the Warn at start is what tells a canned
+       reply from a generated one. */
+    bool use_mock = false;
+};
+
+/* The one WireMock double every HTTP service is mocked by (DEPLOYMENT § Test double for HTTP services): the LLM now,
+   the image and voice features with their phases, each through its own `use_mock` switch and this shared address. */
+struct HttpMockConfig {
+    std::string endpoint = "http://http-mock:8080";
 };
 
 struct LoggingConfig {
@@ -129,6 +140,7 @@ struct LoggingConfig {
 struct Config {
     TelegramConfig telegram;
     LlmConfig llm;
+    HttpMockConfig http_mock;
     LoggingConfig logging;
     bool telemetry_enabled = true;
     std::string metrics_bind = "127.0.0.1:9090";

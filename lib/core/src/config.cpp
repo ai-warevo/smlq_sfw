@@ -24,9 +24,11 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(TelegramConfig, api_id, api_hash
                                                 auth_max_attempts, connect_timeout_sec, connect_attempts,
                                                 receive_failure_limit, proxy, tdlib_db_key, contact_rate, husband_rate,
                                                 message_rate, outbound_rate)
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(LlmConfig, endpoint, model, system_prompt)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(LlmConfig, endpoint, model, system_prompt, use_mock)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(HttpMockConfig, endpoint)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(LoggingConfig, level, file, max_size_mb, max_files)
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Config, telegram, llm, logging, telemetry_enabled, metrics_bind)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Config, telegram, llm, http_mock, logging, telemetry_enabled,
+                                                metrics_bind)
 
 /* The keys of each object, in the order of the macro directly above: parse_config() rejects any other key by name
    instead of ignoring it. nlohmann's from_json skips what it is not told to read, so a typo or a setting this build
@@ -36,10 +38,11 @@ constexpr auto kTelegramKeys = std::to_array<std::string_view>(
     {"api_id", "api_hash", "phone", "tdlib_db_path", "husband_user_id", "auth_max_attempts", "connect_timeout_sec",
      "connect_attempts", "receive_failure_limit", "proxy", "tdlib_db_key", "contact_rate", "husband_rate",
      "message_rate", "outbound_rate"});
-constexpr auto kLlmKeys = std::to_array<std::string_view>({"endpoint", "model", "system_prompt"});
+constexpr auto kLlmKeys = std::to_array<std::string_view>({"endpoint", "model", "system_prompt", "use_mock"});
+constexpr auto kHttpMockKeys = std::to_array<std::string_view>({"endpoint"});
 constexpr auto kLoggingKeys = std::to_array<std::string_view>({"level", "file", "max_size_mb", "max_files"});
 constexpr auto kRootKeys =
-    std::to_array<std::string_view>({"telegram", "llm", "logging", "telemetry_enabled", "metrics_bind"});
+    std::to_array<std::string_view>({"telegram", "llm", "http_mock", "logging", "telemetry_enabled", "metrics_bind"});
 
 namespace {
 
@@ -58,6 +61,17 @@ std::string check_rate(const char* name, const RateLimit& limit) {
     if (!std::isfinite(limit.burst) || limit.burst <= 0.0) return fmt::format("telegram.{}.burst must be > 0", name);
     if (!std::isfinite(limit.refill_per_sec) || limit.refill_per_sec <= 0.0) {
         return fmt::format("telegram.{}.refill_per_sec must be > 0", name);
+    }
+    return {};
+}
+
+/* An HTTP(S) base URL the client appends its paths to: a query, a fragment, whitespace or a trailing slash would all
+   land inside the request line. */
+std::string check_base_url(const char* name, const std::string& url) {
+    if (url.empty() || !(url.starts_with("http://") || url.starts_with("https://")) ||
+        url.find_first_of("?# ") != std::string::npos || url.ends_with('/')) {
+        return fmt::format("{} must be an HTTP(S) base URL without query, fragment, whitespace, or trailing slash",
+                           name);
     }
     return {};
 }
@@ -118,7 +132,7 @@ std::string first_unknown_key_in(const nlohmann::json& parent, const char* secti
     return first_unknown_key(*entry, prefix, keys);
 }
 
-/* Every object of the schema: the root, telegram, its four rate limits and logging. */
+/* Every object of the schema: the root, telegram, its four rate limits, llm, http_mock and logging. */
 std::string first_unknown_key(const nlohmann::json& root) {
     auto unknown = first_unknown_key(root, "", kRootKeys);
     if (unknown.empty()) unknown = first_unknown_key_in(root, "telegram", "telegram.", kTelegramKeys);
@@ -130,6 +144,7 @@ std::string first_unknown_key(const nlohmann::json& root) {
         }
     }
     if (unknown.empty()) unknown = first_unknown_key_in(root, "llm", "llm.", kLlmKeys);
+    if (unknown.empty()) unknown = first_unknown_key_in(root, "http_mock", "http_mock.", kHttpMockKeys);
     if (unknown.empty()) unknown = first_unknown_key_in(root, "logging", "logging.", kLoggingKeys);
     return unknown;
 }
@@ -224,11 +239,8 @@ std::string validate_config(const Config& cfg) {
           std::pair{"message_rate", tg.message_rate}, std::pair{"outbound_rate", tg.outbound_rate}}) {
         if (auto msg = check_rate(name, limit); !msg.empty()) return msg;
     }
-    if (cfg.llm.endpoint.empty() ||
-        !(cfg.llm.endpoint.starts_with("http://") || cfg.llm.endpoint.starts_with("https://")) ||
-        cfg.llm.endpoint.find_first_of("?# ") != std::string::npos || cfg.llm.endpoint.ends_with('/')) {
-        return "llm.endpoint must be an HTTP(S) base URL without query, fragment, whitespace, or trailing slash";
-    }
+    if (auto msg = check_base_url("llm.endpoint", cfg.llm.endpoint); !msg.empty()) return msg;
+    if (auto msg = check_base_url("http_mock.endpoint", cfg.http_mock.endpoint); !msg.empty()) return msg;
     if (cfg.llm.model.empty()) return "llm.model must be non-empty";
     /* An empty prompt would make the model a bare completions endpoint with no character — the one reply the product
      * cannot give. Whitespace is not second-guessed: an operator who wants a minimal prompt may write one. */
