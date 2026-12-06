@@ -177,6 +177,20 @@ struct FakeChannel final : aw::smlq_sfw::core::channel::IChannel {
     }
 };
 
+/* What run_configured owns while the fake itself stays the test's: the fake's stop() runs on a pool thread and
+   reads its members, so its deletion is the test's, on the test thread, after worker.join() and the stopped.load()
+   every case ends with — an acquire that pairs with stop()'s own stopped.store(true), the pool thread's last touch
+   of the object. Deleted on the worker inside run_configured instead, that free is the one ordering TSan could not
+   see (a race report in one of six full tsan runs). */
+struct ChannelOwner final : aw::smlq_sfw::core::channel::IChannel {
+    std::shared_ptr<FakeChannel> fake;
+    explicit ChannelOwner(std::shared_ptr<FakeChannel> owned)
+        : fake(std::move(owned)) {}
+    aw::tpl::threading::tasks::Task<void> start() override { return fake->start(); }
+    aw::tpl::threading::tasks::Task<void> stop() override { return fake->stop(); }
+    void stop_accepting() override { fake->stop_accepting(); }
+};
+
 } // namespace
 
 TEST_CASE("app: unwritable tdlib dir fails start-up with a non-zero code and a Critical record", "[app][run]") {
@@ -274,6 +288,7 @@ TEST_CASE("app: configured graph dispatches commands and stops brain between the
     std::atomic<int> typings{0};
     std::mutex mutex;
     std::vector<std::string> order;
+    std::shared_ptr<FakeChannel> keep;
     std::shared_ptr<aw::tobus::IEventBus> captured_bus;
     std::atomic<int> result{0};
 
@@ -282,8 +297,8 @@ TEST_CASE("app: configured graph dispatches commands and stops brain between the
                                                               const aw::smlq_sfw::core::TelegramConfig&,
                                                               std::shared_ptr<aw::smlq_sfw::core::ITelemetry>) {
             captured_bus = bus;
-            auto channel = std::make_unique<FakeChannel>(bus, stop, started, stopped, sends, typings, mutex, order);
-            return std::unique_ptr<aw::smlq_sfw::core::channel::IChannel>(std::move(channel));
+            keep = std::make_shared<FakeChannel>(bus, stop, started, stopped, sends, typings, mutex, order);
+            return std::make_unique<ChannelOwner>(keep);
         };
         result.store(aw::smlq_sfw::app::run_configured(config, factory, stop));
     });
@@ -322,14 +337,14 @@ TEST_CASE("app: configured graph maps channel start failure", "[app][run]") {
     std::atomic<int> typings{0};
     std::mutex mutex;
     std::vector<std::string> order;
+    std::shared_ptr<FakeChannel> keep;
     std::atomic<int> result{0};
     std::thread worker([&] {
         const aw::smlq_sfw::app::ChannelFactory factory = [&](std::shared_ptr<aw::tobus::IEventBus> bus,
                                                               const aw::smlq_sfw::core::TelegramConfig&,
                                                               std::shared_ptr<aw::smlq_sfw::core::ITelemetry>) {
-            auto channel =
-                std::make_unique<FakeChannel>(bus, stop, started, stopped, sends, typings, mutex, order, true);
-            return std::unique_ptr<aw::smlq_sfw::core::channel::IChannel>(std::move(channel));
+            keep = std::make_shared<FakeChannel>(bus, stop, started, stopped, sends, typings, mutex, order, true);
+            return std::make_unique<ChannelOwner>(keep);
         };
         result.store(aw::smlq_sfw::app::run_configured(config, factory, stop));
     });
@@ -347,6 +362,7 @@ TEST_CASE("app: SIGTERM stops configured application within bounded time", "[app
     std::atomic<int> typings{0};
     std::mutex mutex;
     std::vector<std::string> order;
+    std::shared_ptr<FakeChannel> keep;
     ManualStop stop;
     std::promise<int> result_promise;
     auto result = result_promise.get_future();
@@ -356,8 +372,8 @@ TEST_CASE("app: SIGTERM stops configured application within bounded time", "[app
         const aw::smlq_sfw::app::ChannelFactory factory = [&](std::shared_ptr<aw::tobus::IEventBus> bus,
                                                               const aw::smlq_sfw::core::TelegramConfig&,
                                                               std::shared_ptr<aw::smlq_sfw::core::ITelemetry>) {
-            auto channel = std::make_unique<FakeChannel>(bus, stop, started, stopped, sends, typings, mutex, order);
-            return std::unique_ptr<aw::smlq_sfw::core::channel::IChannel>(std::move(channel));
+            keep = std::make_shared<FakeChannel>(bus, stop, started, stopped, sends, typings, mutex, order);
+            return std::make_unique<ChannelOwner>(keep);
         };
         result_promise.set_value(aw::smlq_sfw::app::run_with_signals(config, factory));
     });
