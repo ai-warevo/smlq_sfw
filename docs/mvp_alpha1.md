@@ -38,8 +38,9 @@ The bot connects to Telegram, authenticates, and replies with the same text it r
 ### Presence Simulator
 
 - Send typing before the command is executed.
-- Wait a random 1.5–3 seconds before an echo.
-- Add a bounded response-length delay, capped at 2 seconds, without blocking the TDLib receive loop.
+- Wait a random 1.5–3 seconds before an echo, on `async_sleep` — never a blocking sleep on the TDLib receive loop.
+
+The response-length component an earlier draft listed here — a further delay capped at 2 seconds — is not built and is withdrawn: no rate was ever specified, the success criterion below reads 1.5–3 seconds, and an echo returns the owner's own text rather than typing out an answer. The pause is `brain::EchoDelayPolicy`'s decision (`NaturalEchoDelay` by default; the range is a tested contract), which is where a phase that sends replies someone reads as typed — Alpha 2's — adds a length component, with a rate it can name.
 
 ### Brain (stub)
 
