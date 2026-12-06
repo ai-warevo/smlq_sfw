@@ -29,6 +29,7 @@ using channel_tg_test::kFriend;
 using channel_tg_test::kHusband;
 using channel_tg_test::kSelf;
 using channel_tg_test::kServerTime;
+using channel_tg_test::kWait;
 using channel_tg_test::LogCapture;
 
 TEST_CASE("channel_tg: accept filter", "[channel_tg][filter][RULE-ACCESS-01][RULE-ACCESS-03][RULE-CHAT-01][RULE-CHAT-"
@@ -328,6 +329,38 @@ TEST_CASE("channel_tg: contact changes are logged at debug", "[channel_tg][filte
     const auto added = logs.line_containing(spdlog::level::debug, "contact added");
     REQUIRE(added.contains(fmt::format("user={}", kFriend)));
     REQUIRE(added.contains("allowlist_size=2"));
+}
+
+/* The contacts back-off runs on the injected steady clock: the retry fires exactly when the test says time has
+   passed, and not before — no wall-clock sleep anywhere in the case. */
+TEST_CASE("channel_tg: a failed getContacts is retried on the injected clock with capped back-off",
+          "[channel_tg][filter][contacts][RULE-ACCESS-06]") {
+    Fixture f;
+    f.authorize();
+    /* authorize() already sent the first getContacts; the fake answers it with the error below. */
+    REQUIRE(f.count_sent(td_api::getContacts::ID) == 1);
+
+    f.td->respond<td_api::getContacts>(td_api::make_object<td_api::error>(500, "network"));
+    f.settle();
+
+    /* Back-off is 2s after the first failure: not yet. */
+    f.clock->advance(std::chrono::milliseconds{1999});
+    f.settle();
+    REQUIRE(f.count_sent(td_api::getContacts::ID) == 1);
+
+    f.clock->advance(std::chrono::milliseconds{1});
+    REQUIRE(f.td->wait_for_function(td_api::getContacts::ID, kWait, 2));
+    f.settle();
+    REQUIRE(f.count_sent(td_api::getContacts::ID) == 2);
+
+    /* Second failure doubles the delay to 4s. */
+    f.td->respond<td_api::getContacts>(td_api::make_object<td_api::error>(500, "network"));
+    f.settle();
+    f.clock->advance(std::chrono::milliseconds{3999});
+    f.settle();
+    REQUIRE(f.count_sent(td_api::getContacts::ID) == 2);
+    f.clock->advance(std::chrono::milliseconds{1});
+    REQUIRE(f.td->wait_for_function(td_api::getContacts::ID, kWait, 3));
 }
 
 } // namespace
