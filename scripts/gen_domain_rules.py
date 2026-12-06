@@ -35,7 +35,7 @@ ROWS += [
      [("channel_tg: husband id 0 is not an implicit contact", None),
       ("sender_limiter: the husband's tier is the configured id's alone, and nobody's while husband_user_id is 0",
        None),
-       ("roster: husband_user_id = 0 pins nobody — a contact is admitted only by being named", None)]),
+       ("roster: husband_user_id = 0 pins nobody: a contact is admitted only by being named", None)]),
     ("ACCESS", "03",
      "Default deny: a sender passes only if it is the husband or a contact TDLib named — in a `getContacts` answer or "
      "in `updateUser.is_contact`. Everything else is dropped with `filter drop — sender not allowed chat={chat} "
@@ -257,10 +257,12 @@ ROWS += [
      [("brain: a message over the process-wide cap is dropped with its trace at Warn", None),
       ("brain: a message over a chat's backlog limit is dropped with its trace at Warn", None)]),
     ("RATE", "09",
-     "**Brain per-chat order.** A handler's messages for one chat are taken in `message_id` order, after the bus's "
-     "`drain()` says the whole burst is queued; two chats run concurrently.",
+     "**Brain per-chat order.** A handler's messages for one chat are taken in `message_id` order, not arrival "
+     "order: the queue is sorted, and the first take waits for the bus's `drain()` so that the burst published so far "
+     "is queued. The channel publishes a chat's messages in `message_id` order (TDLib delivers them so), which is "
+     "what makes that snapshot barrier sufficient; two chats run concurrently.",
      "`HandlerRunner<T>`", "implemented",
-     [("brain: three events for one chat are handled in arrival order regardless of their delays", None),
+     [("brain: three events for one chat are taken in message_id order, not arrival order", None),
       ("brain: events for two different chats are handled concurrently", None)]),
 ]
 
@@ -287,7 +289,7 @@ ROWS += [
      [("channel_tg: a text of exactly 4096 characters is sent as one message", None),
       ("channel_tg: a text over Telegram's limit is split into consecutive messages", None),
       ("channel_tg: the echo of a 4096-character message is delivered whole", None),
-      ("outbound_text: an astral character straddling the boundary is never split — the cut comes earlier", None),
+      ("outbound_text: an astral character straddling the boundary is never split: the cut comes earlier", None),
       ("outbound_text: the limit is counted in UTF-16 units, so 2048 emoji are one part and 2049 are two", None)]),
     ("CONTENT", "04",
      "A command that reaches a channel not yet authorised is not executed and not retried: one `Error` line with the "

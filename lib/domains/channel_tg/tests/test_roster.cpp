@@ -52,7 +52,7 @@ TEST_CASE("roster: the husband is admitted from construction, and pinned against
     REQUIRE(roster.allowlist_size() == 1);
 }
 
-TEST_CASE("roster: husband_user_id = 0 pins nobody — a contact is admitted only by being named",
+TEST_CASE("roster: husband_user_id = 0 pins nobody: a contact is admitted only by being named",
           "[channel_tg][unit][RULE-ACCESS-02]") {
     Roster roster(TelegramConfig{});
 

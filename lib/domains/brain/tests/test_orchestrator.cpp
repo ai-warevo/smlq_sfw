@@ -16,7 +16,6 @@
 #include <memory>
 #include <chrono>
 #include <mutex>
-#include <optional>
 #include <thread>
 #include <string>
 #include <vector>
@@ -169,8 +168,6 @@ public:
     std::shared_ptr<OrderLog> order;
     std::shared_ptr<std::atomic<int>> entered = std::make_shared<std::atomic<int>>(0);
     std::shared_ptr<Gate> gate = std::make_shared<Gate>();
-    /* A fixed sleep instead of a gate: the ordering test gives every message its own delay. */
-    std::optional<std::function<int(const std::string&)>> delay_of;
 
     explicit GatedHandler(std::shared_ptr<OrderLog> o)
         : order(std::move(o)) {}
@@ -179,13 +176,8 @@ public:
                                                                aw::tpl::threading::CancellationToken cancel) override {
         entered->fetch_add(1);
         try {
-            if (delay_of) {
-                co_await aw::tpl::threading::tasks::async_sleep(
-                    std::chrono::milliseconds{(*delay_of)(evt.message.text)}, cancel);
-            } else {
-                while (!gate->passed())
-                    co_await aw::tpl::threading::tasks::async_sleep(std::chrono::milliseconds{1}, cancel);
-            }
+            while (!gate->passed())
+                co_await aw::tpl::threading::tasks::async_sleep(std::chrono::milliseconds{1}, cancel);
         } catch (const aw::tpl::OperationCanceledException&) {
             co_return;
         }
@@ -214,23 +206,39 @@ bool wait_until(const std::function<bool()>& pred) {
 
 } // namespace
 
-/* Three messages for one chat, published in reverse id order (C=3, B=2, A=1) with delays that invert them further —
-   A slowest, C quickest. The bus delivers each on its own pool task and the pool dequeues in publish order when
-   nothing contends, so the deliveries reach the runner as C, B, A: a queue that merely kept arrival order would
-   answer C first. The runner keeps the messages' own order instead and answers A, B, C. */
-TEST_CASE("brain: three events for one chat are handled in arrival order regardless of their delays",
+/* Three messages for one chat, and the queue must yield them by message id, not by arrival. A (id 1) is published
+   first and parked in the gated handler, so the chat's drain loop is busy inside handle() and no barrier is
+   involved; C (id 3) and then B (id 2) are published while it is parked, each followed by bus->drain().wait(),
+   so both are queued before the loop looks again, and C arrived before B. The sorted queue hands the loop B, then
+   C: a queue that merely kept arrival order would answer C first. The gate stands in for any delay — the loop is
+   serial, so delays cannot reorder a chat by construction.
+
+   This is also where the runner's one precondition shows: the first take waits for drain() so that the burst
+   published so far is queued, which orders a chat correctly only when its messages are published in message_id
+   order — what the channel does, since TDLib delivers a chat's messages in order. An earlier version published in
+   reverse id order and relied on the three publishes outrunning the first delivery callback; on a loaded CI runner
+   main was preempted after the second publish, the barrier saw only {C, B} and took B. That was the test violating
+   the contract, not the runner. */
+TEST_CASE("brain: three events for one chat are taken in message_id order, not arrival order",
           "[brain][ordering][RULE-RATE-09]") {
     auto bus = std::make_shared<aw::tobus::InProcessBus>();
     auto order = std::make_shared<OrderLog>();
+    std::shared_ptr<std::atomic<int>> entered;
+    std::shared_ptr<Gate> gate;
     {
         aw::smlq_sfw::brain::Orchestrator brain(bus);
         auto handler = std::make_unique<GatedHandler>(order);
-        handler->delay_of = [](const std::string& text) { return std::stoi(text); };
+        entered = handler->entered;
+        gate = handler->gate;
         brain.add_handler<aw::smlq_sfw::core::channel::MessageReceivedEvent>(std::move(handler));
         brain.start();
-        bus->publish(event_for("C", 100, 3, "1"));
-        bus->publish(event_for("B", 100, 2, "20"));
-        bus->publish(event_for("A", 100, 1, "60"));
+        bus->publish(event_for("A", 100, 1, "first"));
+        REQUIRE(wait_until([&] { return entered->load() == 1; })); /* A is inside handle(): the loop is busy */
+        bus->publish(event_for("C", 100, 3, "third"));
+        bus->drain().wait(); /* C is in the queue */
+        bus->publish(event_for("B", 100, 2, "second"));
+        bus->drain().wait(); /* B is in the queue, behind C by arrival */
+        gate->release();
         REQUIRE(wait_until([&] { return order->size() == 3; }));
         brain.stop();
     }

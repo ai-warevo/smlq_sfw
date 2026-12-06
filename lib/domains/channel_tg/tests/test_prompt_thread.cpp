@@ -123,7 +123,7 @@ struct ReleaseOnExit {
 
 /* The thread takes a prompt the moment it is free, so "pending" is only ever a request that arrived while the
    thread was still in the previous prompt's seam — the shape of handle_auth_error's re-ask. */
-TEST_CASE("prompt_thread: one prompt is pending at a time — a second request is dropped with a Warn naming both",
+TEST_CASE("prompt_thread: one prompt is pending at a time: a second request is dropped with a Warn naming both",
           "[channel_tg][unit][prompt]") {
     LogCapture log;
     CountingProvider provider;

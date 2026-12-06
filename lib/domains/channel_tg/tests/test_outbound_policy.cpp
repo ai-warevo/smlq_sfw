@@ -114,7 +114,7 @@ TEST_CASE("outbound_text: one over the limit is two parts cut at 4096 units", "[
     REQUIRE(parts.at(1) == "a");
 }
 
-TEST_CASE("outbound_text: an astral character straddling the boundary is never split — the cut comes earlier",
+TEST_CASE("outbound_text: an astral character straddling the boundary is never split: the cut comes earlier",
           "[channel_tg][unit][RULE-CONTENT-03]") {
     /* 4095 ASCII + one emoji = 4097 UTF-16 units: the emoji does not fit in the first part, so the first part is
        the 4095 ASCII and the emoji opens the second. */

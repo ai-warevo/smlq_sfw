@@ -88,14 +88,18 @@ public:
     exception routed to the log, and sees cancellation through `cancel`.
  *
  * The bus runs each delivery as its own pool task and promises no ordering, so two messages a second apart would
-    race on their delays and could be answered in either order. The order is the message's own: Telegram assigns
-    message ids in sequence within a chat, and the channel publishes them in that order. So the delivery callback
-    inserts each message into its chat's queue sorted by id, under `mutex_`, spawning that chat's drain loop if
- * none is running. Workers race for the mutex, so the burst can reach the queue in any order and the loop can be
- * spawned by the burst's last message: the loop therefore first awaits the bus's drain(), which completes once
- * every delivery started before it has run its (enqueue-only) callback, and only then takes the lowest id. Each
- * handle() runs to completion before the next starts: strict order within a chat, concurrency across chats. The
- * loop exits when the queue empties, so an idle chat holds no coroutine. */
+ * race on their delays and could be answered in either order. The order is the message's own: Telegram assigns
+ * message ids in sequence within a chat, and the channel publishes them in that order — the one precondition.
+ * So the delivery callback inserts each message into its chat's queue sorted by id, under `mutex_`, spawning that
+ * chat's drain loop if none is running. Workers race for the mutex, so the burst can reach the queue in any order
+ * and the loop can be spawned by the burst's first message: the loop therefore first awaits the bus's drain(),
+ * which completes once every delivery started before it has run its (enqueue-only) callback, and only then takes
+ * the lowest id. That barrier is a snapshot — it covers what was published before it, nothing later — and it is
+ * enough precisely because ids are monotonic in publish order: a message published after the barrier has a higher
+ * id than everything already queued, so taking the lowest now is still the chat's order. A publisher that emitted a
+ * lower id after a higher one inside that window would be reordered; the channel never does. Each handle() runs
+ * to completion before the next starts: strict order within a chat, concurrency across chats. The loop exits when
+ * the queue empties, so an idle chat holds no coroutine. */
 template <ChatKeyed T>
 class HandlerRunner final : public HandlerBase {
 public:
