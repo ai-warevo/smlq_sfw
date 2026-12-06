@@ -13,7 +13,7 @@ Every image is pinned by version tag or digest, and the bot image tag follows `V
 - `comfyui` starts ComfyUI.
 - `tts` starts Piper.
 
-The CPU and GPU llama.cpp services both listen on port `6969` and use `/models/qwen3-vl-8b.gguf`. They remain separate because Compose merges profiles by appending; one service name would belong to both profiles. The GGUF file is not bundled in the image and must be copied into the `models` volume:
+The CPU and GPU llama.cpp services both listen on port `6969` and use `/models/qwen3-vl-8b.gguf`. They remain separate because Compose merges profiles by appending; one service name would belong to both profiles. The GGUF file is not bundled in the image and must be copied into the `models` volume. Model files are versioned by SHA-256 and changed only through an explicit deployment — no hot swap inside the process:
 
 ```bash
 docker run --rm -v smlq_models:/m -v "$PWD":/src:ro alpine \

@@ -16,7 +16,7 @@ The bot remembers conversations between sessions, imports Telegram history, and 
 ### Memory
 
 - Implement `IMemoryStore` over SQLite 3.45+ with WAL, foreign keys, `busy_timeout=5000`, and one writer transaction at a time.
-- Store `conversation_messages`, `facts`, `embeddings`, and `import_cursor` as defined in `PROJECT_CONTEXT.md`.
+- Store `conversation_messages`, `facts`, `embeddings`, and `import_cursor` as defined in § Schema.
 - Provide add/read/update/delete operations, newest-message queries, fact upsert, and retention cleanup.
 - Keep the store interface independent of SQLite so PostgreSQL 16 + pgvector remains a later migration seam.
 
@@ -65,11 +65,59 @@ The bot remembers conversations between sessions, imports Telegram history, and 
 
 - **Memory**: `IMemoryStore`, `ISemanticRouter`, `IHistoryImporter`, `MemoryMessage`, `UserFact`, `SearchHit`.
 - **LLM**: `ILLMClient::embed`, `EmbeddingRequest`, `EmbeddingResponse`.
-- **Events**: `HistoryImportedEvent`, `MemoryErrorEvent`. Memory search is a query on `IMemoryStore` (decision 7), not a bus round trip.
+- **Events**: `HistoryImportedEvent`, `MemoryErrorEvent`. Memory search is a query on `IMemoryStore` ([ARCHITECTURE § Domain Boundaries](../docs/ARCHITECTURE.md#domain-boundaries)), not a bus round trip.
 - **Brain**: context provider extending `IPromptBuilder` with facts/recent/semantic sections.
-- **Tables**: `conversation_messages`, `facts`, `embeddings`, `import_cursor`; indexes and constraints are in `PROJECT_CONTEXT.md`.
+- **Tables**: `conversation_messages`, `facts`, `embeddings`, `import_cursor`; indexes and constraints are in § Schema.
 - **Metrics**: memory operation counters, search latency, SQLite errors, import records, and Alpha metrics.
 - **Tests**: SQLite migration/schema tests, idempotent import, cosine ranking, dimension rejection, retention, and token-budget truncation.
+
+## Schema
+
+`db_data/memory.sqlite3` (the Compose `db_data` volume, mounted at `/var/lib/smlq/db`), migrations through `PRAGMA user_version`.
+
+```sql
+CREATE TABLE conversation_messages (
+  id INTEGER PRIMARY KEY,
+  chat_id INTEGER NOT NULL,
+  message_id INTEGER NOT NULL,
+  sender_user_id INTEGER NOT NULL,
+  direction TEXT NOT NULL CHECK (direction IN ('in','out')),
+  text TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  embedding BLOB,
+  embedding_dim INTEGER,
+  source TEXT NOT NULL DEFAULT 'live',
+  UNIQUE(chat_id, message_id)
+);
+CREATE INDEX conversation_messages_chat_time
+  ON conversation_messages(chat_id, created_at DESC);
+
+CREATE TABLE facts (
+  id INTEGER PRIMARY KEY,
+  chat_id INTEGER NOT NULL,
+  key TEXT NOT NULL,
+  value TEXT NOT NULL,
+  confidence REAL NOT NULL CHECK(confidence >= 0 AND confidence <= 1),
+  source_message_id INTEGER,
+  updated_at TEXT NOT NULL,
+  UNIQUE(chat_id, key)
+);
+
+CREATE TABLE embeddings (
+  message_row_id INTEGER PRIMARY KEY REFERENCES conversation_messages(id) ON DELETE CASCADE,
+  model TEXT NOT NULL,
+  dimension INTEGER NOT NULL CHECK(dimension = 768),
+  vector BLOB NOT NULL,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE import_cursor (
+  source TEXT PRIMARY KEY,
+  file_hash TEXT NOT NULL,
+  last_record_key TEXT,
+  updated_at TEXT NOT NULL
+);
+```
 
 ## Success Criteria
 

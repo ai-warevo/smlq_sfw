@@ -57,8 +57,18 @@ The bot takes measured initiative, maintains an explicit emotional state, and sp
 - **Mood**: `IMoodEngine::state(chat_id)`, `update(chat_id, MoodSignal)`, `MoodState`.
 - **Proactive**: `IProactiveEngine::tick`, `on_event`, `allow`, `ProactivePolicy`.
 - **Personality**: `IPersonalityEngine::system_prompt`, `style_examples`, `ProfileVersion`.
-- **Brain/events**: `ProactiveIntentEvent` (event), `SendMessageCommand` (command); the LLM call is a query on `ILLMClient` (decision 7).
-- **Tables**: `mood_state`; the versioned personality profile and approved examples tables are added through the next migration.
+- **Brain/events**: `ProactiveIntentEvent` (event; `reason` + `due_at`, `trace_id` first, added to `events/channel.hpp` by the phase that publishes it as [ARCHITECTURE § Adding an interaction](../docs/ARCHITECTURE.md#domain-boundaries) prescribes), `SendMessageCommand` (command); the LLM call is a query on `ILLMClient`.
+- **Tables**: `mood_state`, in `db_data/memory.sqlite3` (§ Schema of [mvp_beta1.md](mvp_beta1.md)); the versioned personality profile and approved examples tables are added through the next migration.
+
+```sql
+CREATE TABLE mood_state (
+  chat_id INTEGER PRIMARY KEY,
+  valence REAL NOT NULL,
+  arousal REAL NOT NULL,
+  energy REAL NOT NULL,
+  updated_at TEXT NOT NULL
+);
+```
 - **Metrics/tests**: policy boundary tests for cooldown, quiet hours, budgets, mood clamping, redaction, and duplicate suppression.
 
 ## Success Criteria

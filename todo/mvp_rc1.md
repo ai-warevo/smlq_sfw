@@ -6,7 +6,7 @@ The bot generates and sends photos, synthesizes voice messages, and analyzes con
 
 ## Scope
 
-- Character photo generation through ComfyUI.
+- Character photo generation through ComfyUI; the generated look follows the character specification ([tools/ComfyUI/character_spec.md](../tools/ComfyUI/character_spec.md)).
 - Russian-capable voice-message synthesis through a TTS sidecar.
 - RSS/news/public-page ingestion with allowlists and filtering.
 - Bounded HTTP clients with retries, deadlines, caching, and resource protection.
@@ -18,6 +18,7 @@ The bot generates and sends photos, synthesizes voice messages, and analyzes con
 - Submit validated versioned workflow JSON through `POST /prompt`.
 - Poll `/history/{prompt_id}` until completion, then retrieve output with `/view`.
 - Enforce an allowlisted node/input set, 1024×1024 pixel ceiling, one active job per chat, four jobs/hour, and a 10-minute job deadline.
+- Generate only on a user request, an approved proactive intent or an explicit workflow; failed jobs are cancelled and purged where ComfyUI supports it.
 - Send generated files through the Channel's media command path.
 
 ### TTS Client
@@ -35,7 +36,7 @@ The bot generates and sends photos, synthesizes voice messages, and analyzes con
 
 ### External Services Integration
 
-- Reuse `IHttpClient` and `IExternalService` from Alpha 2.
+- Reuse `IHttpClient` from Alpha 2; each service keeps its own typed interface (`IImageGenerator`, `ITTSClient`, `IWebContentSource`) — there is no generic `IExternalService`.
 - Media jobs are asynchronous and retain `trace_id` from request to file retrieval and Channel command.
 - Brain decides when photos or voice are appropriate; service adapters only execute validated requests.
 
@@ -49,18 +50,19 @@ The bot generates and sends photos, synthesizes voice messages, and analyzes con
 ## Technical Decisions
 
 1. Use a common libcurl-based HTTP adapter with per-service deadlines and bounded retries: two retries for connect/408/429/5xx, none for schema/validation 4xx errors.
-2. ComfyUI workflows are JSON templates stored and versioned under the shared workflow volume. The adapter checks prompt id, status, output filename, subfolder, and type before downloading.
+2. ComfyUI workflows are JSON templates stored and versioned under the shared workflow volume (`ComfyUI-Shared/workflows/`). The adapter checks prompt id, status, output filename, subfolder, and type before downloading.
 3. Piper is the MVP TTS engine because it is lightweight, local, and has Russian voices; `ITTSClient` keeps replacement possible without changing Brain.
 4. TTS cache writes use an atomic temporary file and rename. Cache keys include engine version but never trace ids or secrets.
 5. Web sources are configured allowlisted RSS/public hosts. Content is treated as untrusted input and receives a duplicate/relevance filter before memory or Brain ingestion.
 6. Photos and voice are represented by typed requests/responses and sent through Channel media commands; no direct TDLib calls from service clients.
+7. **Explicit media is the husband's alone.** Explicit/NSFW photo generation is authorised on the husband's request only — never a contact's, never a proactive intent — and is refused otherwise with the rule named (RULE-CONTENT-08). It lands behind a `core` seam that receives the sender's identity from the message.
 
 ## Target Modules & Interfaces
 
 - **ComfyUI**: `IImageGenerator::generate`, `ImageGenerationRequest`, `ImageGenerationResponse`.
 - **TTS**: `ITTSClient::synthesize`, `SpeechRequest`, `SpeechResponse`.
 - **Web**: `IWebContentSource::fetch`, `WebContentEvent`, `ContentDocument`.
-- **HTTP/events**: `IHttpClient`; `ExternalServiceErrorEvent` (event). Image and speech calls are queries on `IImageGenerator` / `ITTSClient` (decision 7), their request/response structs are method parameters.
+- **HTTP/events**: `IHttpClient`; `ExternalServiceErrorEvent` (event). Image and speech calls are queries on `IImageGenerator` / `ITTSClient` ([ARCHITECTURE § Domain Boundaries](../docs/ARCHITECTURE.md#domain-boundaries)), their request/response structs are method parameters.
 - **Channel**: media-send methods/commands for photo and voice files; upload uses TDLib `uploadFile`, then message input media functions in the implementation boundary.
 - **Tables/files**: optional `web_documents` metadata and content hashes; generated audio/image files under `data/user`.
 - **Metrics/tests**: fake HTTP/Comfy/TTS responses, cache eviction, workflow validation, URL filtering, and timeout/retry tests.

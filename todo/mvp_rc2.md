@@ -49,6 +49,7 @@ The bot can manage contacts, groups, channels, and moderated content through exp
 4. Contacts, joins, profile changes, message deletion, moderation, and file operations require an owner command; destructive/privileged operations require a second explicit confirmation.
 5. TDLib session files remain in the 0700 `data/tdlib_db` volume. Credentials and QR links never enter logs or audit records.
 6. Management commands carry `trace_id`, actor id, target id, and an idempotency key so retries cannot repeat a destructive operation.
+7. Groups and channels are *answered* only behind an explicit `telegram.*` setting that is off by default: a reply in a group is a broadcast and never an accident (RULE-CHAT-12). Management operations on them (decisions 1–6) are owner commands regardless of that setting.
 
 ## Target Modules & Interfaces
 

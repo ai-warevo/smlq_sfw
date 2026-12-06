@@ -233,8 +233,7 @@ private:
 
     /* Backlog boundary in server seconds: the unix_time TDLib last reported when the session became ready — after
        any-length QR login, so the login's own backlog lies behind it. A message dated more than
-       kBacklogToleranceSec (inbound_policy.hpp) before it is backlog: acknowledged, never answered (PROJECT_CONTEXT
-       decision 6). */
+       kBacklogToleranceSec (inbound_policy.hpp) before it is backlog: acknowledged, never answered (RULE-CHAT-08/09). */
     std::optional<std::int64_t> backlog_boundary_;
 
     /* A limiter drop is never silent: the request, its trace, the chat and the stable code are in one Warn line. */

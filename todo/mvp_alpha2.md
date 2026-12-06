@@ -2,7 +2,7 @@
 
 ## Goal
 
-The bot replies meaningfully through the local Qwen3-VL-8B model served by llama.cpp. The Alpha 1 echo path becomes a context-aware response path while Telegram typing and delay behavior remain intact.
+The bot replies meaningfully through the local Qwen3-VL-8B model served by llama.cpp. The Alpha 1 echo path becomes a context-aware response path while Telegram typing and delay behavior remain intact. Local inference is an MVP contract: no hosted LLM API is part of it.
 
 ## Scope
 
@@ -16,8 +16,8 @@ The bot replies meaningfully through the local Qwen3-VL-8B model served by llama
 ### LLM Client
 
 - Use an HTTP client based on libcurl and `POST /v1/chat/completions`.
-- Use the configured Qwen3-VL-8B GGUF model and the JSON Schema defined in `PROJECT_CONTEXT.md`.
-- Keep a separate `/v1/embeddings` method for the later `nomic-embed-text-v1.5` model.
+- Use the configured Qwen3-VL-8B GGUF model and the JSON Schema in § LLM response schema.
+- Keep a separate `/v1/embeddings` method for the later `nomic-embed-text-v1.5` model (mean pooling, dimension 768). Generation stays on Qwen3-VL-8B, so generation quality and embedding-index compatibility never couple.
 - Apply a 2-second connect deadline, 45-second total deadline, and at most two retries (250 ms, 1 s) for connect/408/429/5xx failures.
 - Convert HTTP, JSON, empty-output, and timeout failures into stable error codes.
 
@@ -30,7 +30,7 @@ The bot replies meaningfully through the local Qwen3-VL-8B model served by llama
 ### Brain
 
 - Subscribe to `MessageReceivedEvent`.
-- Build a prompt, `co_await` the typed LLM interface, and process the returned `GenerateResponse` (a query on a core interface — decision 7, never a bus round trip).
+- Build a prompt, `co_await` the typed LLM interface, and process the returned `GenerateResponse` (a query on a core interface, never a bus round trip).
 - Publish `SendMessageCommand` with the same `trace_id` and reply target.
 - Preserve per-chat serial ordering while allowing limited parallelism across chats.
 
@@ -53,7 +53,7 @@ The Alpha 1 pause is `brain::EchoDelayPolicy`'s decision (`NaturalEchoDelay` by 
 
 ## Technical Decisions
 
-1. Use llama.cpp's `/v1/chat/completions` endpoint and JSON Schema response format. The accepted response is the exact schema in `PROJECT_CONTEXT.md`, with `max_tokens=1024`, `temperature=0.7`, and `top_p=0.9`.
+1. Use llama.cpp's `/v1/chat/completions` endpoint and JSON Schema response format. The accepted response is the exact schema in § LLM response schema, with `max_tokens=1024`, `temperature=0.7`, and `top_p=0.9`.
 2. Keep an 8,192-token context allocation: system/personality 1,200, current message 800, recent context 2,000, task instructions 700, and output reserve 1,100; unused future memory budget remains available to Beta 1.
 3. Serialize requests per `chat_id` and cap process-wide generation at two concurrent requests. Use `aw::tpl::threading::tasks::Task`, `TaskGroup`, `co_spawn` with an error handler, `CancellationTokenSource`, and `when_all` where needed.
 4. Retry only transient failures. Never retry schema errors or other 4xx responses; publish a short fallback `SendMessageCommand` after an exhausted transient failure.
@@ -62,12 +62,38 @@ The Alpha 1 pause is `brain::EchoDelayPolicy`'s decision (`NaturalEchoDelay` by 
 
 ## Target Modules & Interfaces
 
-- **LLM service**: `ILLMClient::generate(GenerateRequest, CancellationToken) -> Task<std::expected<GenerateResponse, Error>>` and `embed(EmbeddingRequest, CancellationToken) -> Task<std::expected<EmbeddingResponse, Error>>`. These are queries on a core interface, not bus messages (decision 7).
+- **LLM service**: `ILLMClient::generate(GenerateRequest, CancellationToken) -> Task<std::expected<GenerateResponse, Error>>` and `embed(EmbeddingRequest, CancellationToken) -> Task<std::expected<EmbeddingResponse, Error>>`. These are queries on a core interface, not bus messages ([ARCHITECTURE § Domain Boundaries](../docs/ARCHITECTURE.md#domain-boundaries)); there is no generic `IExternalService`, each external service gets its own typed interface.
 - **HTTP**: `IHttpClient`, `HttpRequest`, `HttpResponse`, deadline and retry policy.
 - **Brain**: `IPromptBuilder::build`, `IResponseValidator`, `IConversationOrchestrator`.
 - **Events/commands**: `ExternalServiceErrorEvent` (event), `SendMessageCommand` (command). The LLM request/response is not on the bus.
 - **Tables**: none; prompts and responses are not persisted until Beta 1.
 - **Metrics**: `llm_requests_total`, `llm_errors_total`, `llm_timeouts_total`, `llm_generation_latency_seconds`, plus Alpha 1 metrics.
+
+## LLM response schema
+
+`/v1/chat/completions` asks for this schema with `temperature=0.7`, `top_p=0.9`, `max_tokens=1024`. The accepted object is `{reply: string, actions: [{kind: "none"|"image"|"voice", prompt?: string}]}`: `reply` is 1–4096 UTF-8 characters, `actions` at most 4 items, additional properties rejected, no prose around the JSON.
+
+```json
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["reply", "actions"],
+  "properties": {
+    "reply": {"type": "string", "minLength": 1, "maxLength": 4096},
+    "actions": {
+      "type": "array", "maxItems": 4,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["kind"],
+        "properties": {
+          "kind": {"type": "string", "enum": ["none", "image", "voice"]},
+          "prompt": {"type": "string", "maxLength": 512}
+        }
+      }
+    }
+  }
+}
+```
 
 ## Success Criteria
 

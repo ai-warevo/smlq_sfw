@@ -80,7 +80,7 @@ ROWS += [
     ("ACCESS", "08",
      "Telegram management operations (contacts, joins, profile, deletion, moderation, media) require an owner command, "
      "and a destructive or privileged operation additionally a second explicit confirmation "
-     "(PROJECT_CONTEXT decision 33 and mvp_rc2.md).",
+     "(mvp_rc2.md, Technical Decisions 4–6).",
      "—", "planned (RC 2)", []),
 ]
 
@@ -177,7 +177,7 @@ ROWS += [
      [("channel_tg: stop_accepting() ends inbound traffic and keeps the command path", None)]),
     ("CHAT", "12",
      "Groups and channels are answered only behind an explicit `telegram.*` setting that is off by default; a reply in "
-     "a group is a broadcast and never an accident (PROJECT_CONTEXT decision 2).",
+     "a group is a broadcast and never an accident (mvp_rc2.md, Technical Decision 7).",
      "—", "planned (RC 2)", []),
 ]
 
@@ -325,7 +325,7 @@ ROWS += [
      "**Explicit media is the husband's alone.** Explicit/NSFW photo generation is authorised on the husband's "
      "request only — never a contact's, never a proactive intent — and is refused otherwise with the rule named. "
      "Lands with RC 1's image flow, behind a `core` seam that receives the sender's identity from the message "
-     "(PROJECT_CONTEXT decision 36).",
+     "(mvp_rc1.md, Technical Decision 7).",
      "—", "planned (RC 1)", []),
 ]
 
@@ -375,8 +375,8 @@ README's literal.
 Scope: the rules `channel_tg`, `brain` and the `core` configuration contract decide today, plus the `planned` rules a
 reader could otherwise violate by omission — a feature that is off until its phase, or a rule decided for a phase
 that has not started. The limits a future phase will impose on a module that does not exist yet (the LLM retry
-budget, the proactive cooldowns, the image-job caps) stay in [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) and the phase
-documents, and enter this catalog with the module that first implements them.
+budget, the proactive cooldowns, the image-job caps) stay in the phase plans under `todo/` and enter this catalog
+with the module that first implements them.
 """
 
 

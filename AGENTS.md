@@ -14,7 +14,7 @@ smlq_sfw is a modular C++23 Telegram bot. This file routes: it keeps the rules t
 | touches logging, metrics, `/health`, `/metrics`, CLI flags, exit codes | [docs/CODING_CONVENTIONS.md](docs/CODING_CONVENTIONS.md) § Logging / Metrics, [docs/ARCHITECTURE.md § Observability](docs/ARCHITECTURE.md#observability), [docs/RUNTIME.md](docs/RUNTIME.md) |
 | touches `lib/shared/platform` or anything that needs a POSIX/Win32 header | [docs/CODING_CONVENTIONS.md § Compiler-specific behaviour](docs/CODING_CONVENTIONS.md#compiler-specific-behaviour), [docs/ARCHITECTURE.md § Build and Test](docs/ARCHITECTURE.md#build-and-test) (OS primitives) |
 | touches `channel_tg` (TDLib) | [docs/ARCHITECTURE.md § Domain Boundaries](docs/ARCHITECTURE.md#domain-boundaries) and the non-negotiables below |
-| concerns the product, a phase, a planned module | [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md), the `docs/mvp_*.md` phase document |
+| concerns a phase, a planned module, or a limit a future phase will impose | that phase's plan `todo/mvp_<phase>.md` — [docs/ARCHITECTURE.md § Next Steps](docs/ARCHITECTURE.md#next-steps) indexes them |
 | is a task, a commit or a pull request | § Task loop below, [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) |
 | touches `../tpl`, `../tobus`, `../.github` or `../td` | § Repository access boundaries below |
 
@@ -30,7 +30,8 @@ lib/infra/        implementations behind a core interface, never on the bus: tel
                   health). A module arrives with the phase that first calls it, never ahead of it as a stub
 lib/domains/      event-bus participants, isolated from one another: channel_tg (TDLib ↔ IChannel), brain
                   (business logic orchestrator)
-docs/             architecture, conventions, MVP phase docs
+docs/             architecture, conventions, rules — what is built and binding
+todo/             what is next: backlog tasks `NNN-*.md` (one commit each) and phase plans `mvp_<phase>.md`
 scripts/          Python 3 standard-library helpers for the Makefile's multi-step targets (deps, lint, lock, coverage, smoke,
                   rules — the generator and checker behind docs/DOMAIN_RULES.md)
 ```
@@ -122,7 +123,7 @@ Each line is the whole rule in short; the link is the full text. The rule catalo
 - **English only:** All comments, commit messages, and documentation must be in English.
 - **Explain "Why", not "What":** Delete comments that narrate code (e.g., `// increment i`, `// null check`); keep only those explaining intent, business logic, non-obvious edge cases, or architectural constraints.
 - **Prefer block comments:** Use `/* ... */` for multi-line or standalone comments; use `//` only for rare, ultra-short inline notes or tool directives (`// NOLINT`, `// clang-format off`).
-- **No commented-out code:** a commented-out declaration is a contract the compiler does not check, and one that drifts from the design documents unnoticed. Planned API is described in `docs/` (the phase documents' Target Modules & Interfaces) and lands as compiling code with its first caller.
+- **No commented-out code:** a commented-out declaration is a contract the compiler does not check, and one that drifts from the design documents unnoticed. Planned API is described in the phase plans under `todo/` (each plan's Target Modules & Interfaces) and lands as compiling code with its first caller.
 - **A `NOLINT` names an enabled check and states its reason:** clang-tidy ignores the text after `NOLINT(check)`, so `// NOLINTNEXTLINE(check) — why` keeps the marker one line (within 120 columns; a longer reason goes in a block comment above, `NOLINTBEGIN`/`NOLINTEND` fences a region). A marker for a check `.clang-tidy` disables is deleted, not kept as documentation: it suppresses nothing.
 - **Doxygen headers:** Use `/** ... */` only for public API, classes, or functions that need external documentation.
 

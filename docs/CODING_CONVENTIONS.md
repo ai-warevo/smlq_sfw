@@ -106,7 +106,7 @@ Available to any domain: `ctre::ctre` (compile-time regex, `#include <ctre.hpp>`
 - **English only:** All comments, commit messages, and documentation must be in English.
 - **Explain "Why", not "What":** Delete comments that narrate code (e.g., `// increment i`, `// null check`); keep only those explaining intent, business logic, non-obvious edge cases, or architectural constraints.
 - **Prefer block comments:** Use `/* ... */` for multi-line or standalone comments; use `//` only for rare, ultra-short inline notes or tool directives (`// NOLINT`, `// clang-format off`).
-- **No commented-out code:** a commented-out declaration is a contract the compiler does not check, and one that drifts from the design documents unnoticed. Planned API is described in `docs/` (the phase documents' Target Modules & Interfaces) and lands as compiling code with its first caller.
+- **No commented-out code:** a commented-out declaration is a contract the compiler does not check, and one that drifts from the design documents unnoticed. Planned API is described in the phase plans under `todo/` (each plan's Target Modules & Interfaces) and lands as compiling code with its first caller.
 - **A `NOLINT` names an enabled check and states its reason:** clang-tidy ignores the text after `NOLINT(check)`, so `// NOLINTNEXTLINE(check) — why` keeps the marker one line (within 120 columns; a longer reason goes in a block comment above, `NOLINTBEGIN`/`NOLINTEND` fences a region). A marker for a check `.clang-tidy` disables is deleted, not kept as documentation: it suppresses nothing.
 - **Doxygen headers:** Use `/** ... */` only for public API, classes, or functions that need external documentation.
 
