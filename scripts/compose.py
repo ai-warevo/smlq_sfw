@@ -47,8 +47,12 @@ def compose_argv(llm: str, flavour: str, profiles_all: bool, rest: list[str]) ->
 
 
 def render(llm: str, flavour: str) -> tuple[int, dict]:
-    """`config --format json` of one combination: its exit status and the model ({} when docker failed)."""
-    argv = compose_argv(llm, flavour, profiles_all=False, rest=["config", "--format", "json"])
+    """`config --format json` of one combination: its exit status and the model ({} when docker failed).
+
+    Every profile is on: a render lists only the services its profiles select, so comparing a bare render
+    (profiled services absent) with an overlay one (its server present) would report the profile as a
+    difference. With all profiles on, the only thing that varies between the twelve renders is the -f files."""
+    argv = compose_argv(llm, flavour, profiles_all=True, rest=["config", "--format", "json"])
     try:
         proc = subprocess.run(argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE, encoding="utf-8", errors="replace")
     except OSError as error:
@@ -88,8 +92,10 @@ def check() -> int:
                 image = service.get("image", "")
                 if not image or not pinned(image):
                     failures.append(f"{label}: {name} image {image!r} is not pinned by digest or a tag other than latest")
-            depends = services.get(BOT, {}).get("depends_on", {})
-            expected = {} if not llm else {LLM_SERVER[llm]: {"condition": "service_healthy"}}
+            # Compose fills in `required: true` for every dependency; compare the condition, which is what the
+            # files state.
+            depends = {name: spec.get("condition") for name, spec in services.get(BOT, {}).get("depends_on", {}).items()}
+            expected = {} if not llm else {LLM_SERVER[llm]: "service_healthy"}
             if depends != expected:
                 failures.append(f"{label}: {BOT} depends_on {json.dumps(depends, sort_keys=True)}, expected {json.dumps(expected, sort_keys=True)}")
     if failures:
@@ -109,6 +115,7 @@ def run(args: argparse.Namespace, rest: list[str]) -> int:
         return 127
 
 
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -121,10 +128,10 @@ def main() -> int:
     runner.add_argument("rest", nargs=argparse.REMAINDER, help="the compose subcommand and its arguments")
     commands.add_parser("check", help="render every combination and assert the rules; make docker-check")
     args = parser.parse_args()
-    args.llm = choice(args.llm, LLM_PROFILES, "DOCKER_LLM")
-    args.flavour = choice(args.flavour, FLAVOURS, "DOCKER_FLAVOUR")
     if args.command == "check":
         return check()
+    args.llm = choice(args.llm, LLM_PROFILES, "DOCKER_LLM")
+    args.flavour = choice(args.flavour, FLAVOURS, "DOCKER_FLAVOUR")
     return run(args, args.rest)
 
 

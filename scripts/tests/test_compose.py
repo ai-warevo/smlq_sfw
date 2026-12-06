@@ -34,9 +34,12 @@ PINNED = {
 
 
 def model(depends_on: dict | None = None, images: dict | None = None) -> dict:
-    """A rendered model shaped like the real one: every service pinned, the bot's depends_on as given."""
+    """A rendered model shaped like the real one (every profile on, so every service is listed): every service
+    pinned, the bot's depends_on as Compose normalises it — a condition plus the `required: true` it fills in."""
     services = {name: {"image": image} for name, image in (images or PINNED).items()}
-    services[compose.BOT] = {"image": PINNED[compose.BOT], **({"depends_on": depends_on} if depends_on else {})}
+    services[compose.BOT] = {"image": PINNED[compose.BOT]}
+    if depends_on:
+        services[compose.BOT]["depends_on"] = {name: {"condition": cond, "required": True} for name, cond in depends_on.items()}
     return {"services": services}
 
 
@@ -109,13 +112,26 @@ class ChoiceTests(unittest.TestCase):
         self.assertEqual(compose.choice("integration", compose.LLM_PROFILES, "DOCKER_LLM"), "integration")
 
 
+class RenderTests(unittest.TestCase):
+    def test_render_enables_every_profile_so_the_twelve_renders_are_comparable(self) -> None:
+        seen: list[list[str]] = []
+
+        def fake_run(argv, stdout=None, stderr=None, encoding=None, errors=None):
+            seen.append(argv)
+            return Namespace(returncode=0, stdout='{"services": {}}', stderr="")
+
+        with patch.object(compose.subprocess, "run", fake_run):
+            self.assertEqual(compose.render("", ""), (0, {"services": {}}))
+        self.assertEqual(seen[0][-5:], ["--profile", "*", "config", "--format", "json"])
+
+
 class CheckTests(unittest.TestCase):
     def test_a_conforming_graph_passes_and_renders_every_combination(self) -> None:
         render, calls = fake_docker({})
 
         def render_m(llm: str, flavour: str) -> tuple[int, dict]:
             calls.append((llm, flavour))
-            return 0, model({compose.LLM_SERVER[llm]: {"condition": "service_healthy"}} if llm else None)
+            return 0, model({compose.LLM_SERVER[llm]: "service_healthy"} if llm else None)
 
         with patch.object(compose, "render", render_m), contextlib.redirect_stdout(io.StringIO()) as out:
             self.assertEqual(compose.check(), 0)
@@ -123,7 +139,7 @@ class CheckTests(unittest.TestCase):
         self.assertIn("COMPOSE OK (12 combinations)", out.getvalue())
 
     def test_a_depends_on_in_the_base_graph_fails_naming_the_combination(self) -> None:
-        with patch.object(compose, "render", lambda l, f: (0, model({"llama-server-cpu": {"condition": "service_healthy"}}))), \
+        with patch.object(compose, "render", lambda l, f: (0, model({"llama-server-cpu": "service_healthy"}))), \
                 contextlib.redirect_stderr(io.StringIO()) as err:
             self.assertEqual(compose.check(), 1)
         self.assertIn("flavour=none llm=none: smlq_sfw depends_on", err.getvalue())
@@ -135,9 +151,15 @@ class CheckTests(unittest.TestCase):
             self.assertEqual(compose.check(), 1)
         self.assertIn("comfyui image 'ghcr.io/ai-dock/comfyui:latest' is not pinned", err.getvalue())
 
+    def test_the_right_server_with_the_wrong_condition_fails(self) -> None:
+        with patch.object(compose, "render", lambda l, f: (0, model({compose.LLM_SERVER[l]: "service_started"} if l else None))), \
+                contextlib.redirect_stderr(io.StringIO()) as err:
+            self.assertEqual(compose.check(), 1)
+        self.assertIn('smlq_sfw depends_on {"llama-server-cpu": "service_started"}, expected {"llama-server-cpu": "service_healthy"}', err.getvalue())
+
     def test_an_overlay_that_adds_a_service_fails(self) -> None:
         def render_m(llm: str, flavour: str) -> tuple[int, dict]:
-            answer = model({compose.LLM_SERVER[llm]: {"condition": "service_healthy"}} if llm else None)
+            answer = model({compose.LLM_SERVER[llm]: "service_healthy"} if llm else None)
             if flavour == "prod":
                 answer["services"]["sidecar"] = {"image": "x:1"}
             return 0, answer

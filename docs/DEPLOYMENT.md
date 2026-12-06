@@ -29,6 +29,8 @@ make docker-llm DOCKER_GPU=1 DOCKER_FLAVOUR=dev   # the GPU server; under dev th
 
 Under the bare graph `docker-llm` publishes nothing on the host — the bot reaches `llama-server-cpu:6969` only over `smlq-net`. `DOCKER_FLAVOUR=dev` adds the loopback publication (`127.0.0.1:6969`, as it already does for `http-mock` and Piper), so a host-run bot sets `llm.endpoint` to `http://127.0.0.1:6969`. Both servers map the same host port, so start one at a time; `make docker-down` stops them.
 
+`DOCKER_FLAVOUR=dev` binds `./data/llm` into the container, and a bind mount is resolved by the **Docker daemon**, not by the shell: the directory must exist on a filesystem the daemon can read. It cannot when the checkout is on a network share the daemon is not mounted into (a 9p/VirtualBox share from a Windows or macOS host, a remote Docker context) — the container then starts, finds `/models` empty, exits at once, and `make docker-llm` has already returned 0. `make docker-logs DOCKER_SERVICE=llama-server-gpu` shows `failed to open GGUF file`; the fix is the production path: load the files into the `models` volume, which lives on the daemon's own disk, and start on the bare graph (`make docker-llm DOCKER_GPU=1`). `docker cp` or a `tar | docker run -i -v smlq_models:/m` pipe reaches the volume through the API whatever the daemon can see of the host.
+
 ### Profiles
 
 - `cpu` starts `llama-server-cpu` from `ghcr.io/ggml-org/llama.cpp:server-v1.1.1`.
