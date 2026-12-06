@@ -7,6 +7,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com),
 and this project adheres to [Semantic Versioning](https://semver.org).
 
+## [1.2.0] - 2026-12-06
+
+### Added
+
+- [79feb79](https://github.com/ai-warevo/smlq_sfw/commit/79feb7906501d02004513d533fb31e3f38675dac) compile the version and git revision into the binary
+
+### Changed
+
+- [4c3d060](https://github.com/ai-warevo/smlq_sfw/commit/4c3d060d0f378e43b103c0024900250b35cf7c4c) drop the unused ZLIB find_package, the ignored argc and the stale git rules
+- [fad53cb](https://github.com/ai-warevo/smlq_sfw/commit/fad53cbf496d963d2207f3e4599d94e6edb55aa2) the logger formats with fmt, and a log call never throws
+- [dd3cb7e](https://github.com/ai-warevo/smlq_sfw/commit/dd3cb7e918a65b3131430eb6f638738dceffef99) remove the placeholder modules and their commented-out contracts
+
+### Fixed
+
+- [dd488a7](https://github.com/ai-warevo/smlq_sfw/commit/dd488a74a99a7a00e2bbfb9b5f39f8599206ef35) cut the startup backlog boundary from Telegram's clock, not the host's
+
 ## [1.1.0] - 2026-12-06
 
 ### Added
