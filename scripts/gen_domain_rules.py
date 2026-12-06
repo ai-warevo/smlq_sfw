@@ -24,39 +24,45 @@ ROWS += [
     ("ACCESS", "01",
      "The husband (`telegram.husband_user_id`, when set) is admitted from construction, before any `getContacts` "
      "answer: the filter is never open while contacts load.",
-     "`TgChannel` constructor", "implemented",
+     "`Roster` constructor", "implemented",
      [("channel_tg: accept filter", "husband accepted before contacts load"),
-      ("channel_tg: accept filter", "stranger rejected after a getContacts error")]),
+      ("channel_tg: accept filter", "stranger rejected after a getContacts error"),
+       ("roster: the husband is admitted from construction, and pinned against removal", None)]),
     ("ACCESS", "02",
      "`husband_user_id = 0` pins nobody: no id is admitted implicitly, and the husband tier of RULE-RATE-01 is never "
      "selected.",
-     "constructor; `SenderLimiter::tier_for`", "implemented",
+     "`Roster` constructor; `SenderLimiter::tier_for`", "implemented",
      [("channel_tg: husband id 0 is not an implicit contact", None),
       ("sender_limiter: the husband's tier is the configured id's alone, and nobody's while husband_user_id is 0",
-       None)]),
+       None),
+       ("roster: husband_user_id = 0 pins nobody — a contact is admitted only by being named", None)]),
     ("ACCESS", "03",
      "Default deny: a sender passes only if it is the husband or a contact TDLib named — in a `getContacts` answer or "
      "in `updateUser.is_contact`. Everything else is dropped with `filter drop — sender not allowed chat={chat} "
      "sender={sender} contacts_loaded={loaded}`.",
-     "`accept_message`", "implemented",
+     "`accept_message` (`Roster::is_admitted`)", "implemented",
      [("channel_tg: accept filter", "stranger rejected before contacts load"),
-      ("channel_tg: accept filter", "non-contact dropped once contacts are loaded")]),
+      ("channel_tg: accept filter", "non-contact dropped once contacts are loaded"),
+       ("roster: default deny; a contact added or removed live is reported once per change", None)]),
     ("ACCESS", "04",
      "A `getContacts` answer rebuilds the allowlist from scratch — nothing from the previous authorisation survives — "
      "with the husband back first.",
-     "`handle_request_success` (`RequestKind::contacts`)", "implemented",
+     "`handle_request_success` (`RequestKind::contacts`); `Roster::rebuild_contacts`", "implemented",
      [("channel_tg: the allowlist follows updateUser",
-       "the allowlist is rebuilt from scratch on every authorizationStateReady")]),
+       "the allowlist is rebuilt from scratch on every authorizationStateReady"),
+       ("roster: a getContacts answer rebuilds the allowlist from scratch with the husband back first", None)]),
     ("ACCESS", "05",
      "The allowlist follows `updateUser`: `is_contact = true` adds the user, `false` removes them, each with one "
      "`Debug` line (`contact added user={u} allowlist_size={n}` / `contact removed …`). The husband is pinned: "
      "Telegram's opinion of him changes nothing.",
-     "`apply_contact`", "implemented",
+     "`Roster::apply_contact`; the channel's `Debug` line", "implemented",
      [("channel_tg: the allowlist follows updateUser", "a contact removed via updateUser is rejected afterwards"),
       ("channel_tg: the allowlist follows updateUser", "a contact added via updateUser is accepted"),
       ("channel_tg: the allowlist follows updateUser", "the husband survives an is_contact = false update"),
       ("channel_tg: the allowlist follows updateUser", "the husband stays when he was a loaded contact too"),
-      ("channel_tg: contact changes are logged at debug", None)]),
+      ("channel_tg: contact changes are logged at debug", None),
+       ("roster: default deny; a contact added or removed live is reported once per change", None),
+       ("roster: the husband is admitted from construction, and pinned against removal", None)]),
     ("ACCESS", "06",
      "A failed `getContacts` leaves the filter closed (only the husband is admitted) and is retried with capped "
      "exponential back-off: 2 s, 4 s, … capped at 60 s, on the injected steady clock.",
@@ -90,21 +96,23 @@ ROWS += [
      "A chat's kind is what TDLib said in `updateNewChat`, never a guess from the id; a chat not yet named is dropped "
      "until it is, and only `chatTypePrivate` is answered (`filter drop — not a private chat chat={c} msg={m} "
      "chat_type={kind}`). Groups, supergroups, secret chats and channels are not answered in Alpha 1.",
-     "`accept_message`", "implemented",
+     "`accept_message` (`Roster::chat_kind`)", "implemented",
      [("channel_tg: chat and sender types come from TDLib, never from the id",
        "a basic group, a supergroup and a secret chat are dropped by the type TDLib gave them"),
       ("channel_tg: chat and sender types come from TDLib, never from the id",
-       "a chat TDLib has not named is dropped until updateNewChat says it is private")]),
+       "a chat TDLib has not named is dropped until updateNewChat says it is private"),
+       ("roster: a chat's or sender's kind is what TDLib last said it was, and nothing until then", None)]),
     ("CHAT", "04",
      "A sender's kind is what TDLib said in `updateUser`; a sender not yet named is dropped until it is (`sender type "
      "not known yet … sender={u}`), and only `userTypeRegular` is answered: a bot or a deleted account is dropped even "
      "where the allowlist admits it, the husband included (`filter drop — sender is not a regular user … "
      "user_type={kind}`).",
-     "`accept_message`", "implemented",
+     "`accept_message` (`Roster::sender_kind`)", "implemented",
      [("channel_tg: chat and sender types come from TDLib, never from the id",
        "a bot contact and a deleted husband are dropped, allowlist or not, and the drop names the type"),
       ("channel_tg: chat and sender types come from TDLib, never from the id",
-       "a pinned husband is dropped until updateUser names him, then accepted")]),
+       "a pinned husband is dropped until updateUser names him, then accepted"),
+       ("roster: a chat's or sender's kind is what TDLib last said it was, and nothing until then", None)]),
     ("CHAT", "05",
      "A message whose sender is not a user at all (`messageSenderChat`) is dropped (`filter drop — non-user sender`).",
      "`accept_message`", "implemented",
@@ -143,11 +151,12 @@ ROWS += [
      "clock) is a duplicate and is dropped. The cache holds at most 128 entries, oldest evicted first (never the "
      "smallest key), and is written at the publish — not at the filter — so it holds exactly the messages that were "
      "answered and a flood the limiter drops cannot push them out.",
-     "`is_duplicate` / `record_seen`", "implemented",
+"`SeenMessages::contains` / `SeenMessages::record`", "implemented",
      [("channel_tg: accept filter", "duplicates dropped"),
       ("channel_tg: accept filter", "dedup cache stays bounded and still accepts fresh ids"),
       ("channel_tg: accept filter", "dedup cache evicts the oldest entry, not the smallest key"),
-      ("channel_tg: accept filter", "a message is remembered for ten minutes on the injected clock")]),
+      ("channel_tg: accept filter", "a message is remembered for ten minutes on the injected clock"),
+       ("seen_messages: a pair is a duplicate for ten minutes on the clock; the 129th evicts the oldest", None)]),
     ("CHAT", "11",
      "After `stop_accepting()` every message is dropped with one `Info` line (`dropped — shutting down`) and counts "
      "`filtered`; commands still run.",

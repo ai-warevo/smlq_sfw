@@ -5,6 +5,8 @@
 #include "outbound_text.hpp"
 #include "outbound_limiter.hpp"
 #include "request_tracker.hpp"
+#include "roster.hpp"
+#include "seen_messages.hpp"
 #include "sender_limiter.hpp"
 #include "tg_channel_factory.hpp"
 
@@ -30,7 +32,6 @@
 #include <condition_variable>
 #include <ctre.hpp>
 #include <cstdint>
-#include <deque>
 #include <fmt/core.h>
 
 #include <iostream>
@@ -42,8 +43,6 @@
 #include <string_view>
 #include <thread>
 #include <utility>
-#include <unordered_map>
-#include <unordered_set>
 #include <vector>
 
 namespace td_api = td::td_api;
@@ -54,7 +53,6 @@ namespace aw::smlq_sfw::channel_tg {
 using aw::smlq_sfw::core::ChatId;
 using aw::smlq_sfw::core::MessageId;
 using aw::smlq_sfw::core::TraceId;
-using aw::smlq_sfw::core::UserId;
 
 namespace {
 
@@ -94,32 +92,34 @@ std::string_view connection_state_name(const td_api::ConnectionState& state) {
     }
 }
 
-/* The four chat types and the three user types of td_api for the log: what the filter drops by is named. */
-std::string_view chat_type_name(std::int32_t type_id) {
-    switch (type_id) {
+/* The td_api type TDLib gave a chat or a user, as the roster's kind: the one place the roster's vocabulary meets
+   TDLib's, so the roster itself needs no TDLib header. Anything outside these switches is unknown, which the filter
+   drops. */
+ChatKind chat_kind_of(const td_api::ChatType& type) {
+    switch (type.get_id()) {
     case td_api::chatTypePrivate::ID:
-        return "private";
+        return ChatKind::private_chat;
     case td_api::chatTypeBasicGroup::ID:
-        return "basicGroup";
+        return ChatKind::basic_group;
     case td_api::chatTypeSupergroup::ID:
-        return "supergroup";
+        return ChatKind::supergroup;
     case td_api::chatTypeSecret::ID:
-        return "secret";
+        return ChatKind::secret;
     default:
-        return "unknown";
+        return ChatKind::unknown;
     }
 }
 
-std::string_view user_type_name(std::int32_t type_id) {
-    switch (type_id) {
+SenderKind sender_kind_of(const td_api::UserType& type) {
+    switch (type.get_id()) {
     case td_api::userTypeRegular::ID:
-        return "regular";
+        return SenderKind::regular;
     case td_api::userTypeBot::ID:
-        return "bot";
+        return SenderKind::bot;
     case td_api::userTypeDeleted::ID:
-        return "deleted";
+        return SenderKind::deleted;
     default:
-        return "unknown";
+        return SenderKind::unknown;
     }
 }
 
@@ -205,11 +205,8 @@ public:
           now_fn_(std::move(clock)),
           trace_id_fn_(std::move(trace_id)),
           outbound_limiter_(config_, now_fn_),
-          sender_limiter_(config_, now_fn_) {
-        if (config_.husband_user_id != 0) {
-            contact_user_ids_.insert(config_.husband_user_id);
-        }
-    }
+          sender_limiter_(config_, now_fn_),
+          roster_(config_) {}
 
     ~TgChannel() override {
         /* Ensure threads are stopped if stop() was not called. Subscriptions go first: a handler must never run
@@ -1054,10 +1051,10 @@ private:
         }
 
         /* Drop messages sent by our own account from another TDLib session or device */
-        if (self_user_id_ != 0 && msg.sender_id_ && msg.sender_id_->get_id() == td_api::messageSenderUser::ID) {
+        if (roster_.self() != 0 && msg.sender_id_ && msg.sender_id_->get_id() == td_api::messageSenderUser::ID) {
             // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
             const auto sender_uid = static_cast<const td_api::messageSenderUser&>(*msg.sender_id_).user_id_;
-            if (sender_uid == self_user_id_) {
+            if (sender_uid == roster_.self()) {
                 tel::Trace("channel_tg: filter drop — self-sent chat={} msg={}", msg.chat_id_, msg.id_);
                 return false;
             }
@@ -1066,14 +1063,14 @@ private:
         /* A chat is what TDLib said it is in updateNewChat, which it guarantees to send before the chat id appears
            in any message; a chat it has not named is dropped, never guessed at from the id. Only a private chat
            is answered: a reply in a group or a channel is a broadcast, and a secret chat is not Alpha 1's scope. */
-        const auto chat_type = chat_types_.find(msg.chat_id_);
-        if (chat_type == chat_types_.end()) {
+        const auto chat_kind = roster_.chat_kind(msg.chat_id_);
+        if (!chat_kind) {
             tel::Debug("channel_tg: filter drop — chat type not known yet chat={} msg={}", msg.chat_id_, msg.id_);
             return false;
         }
-        if (chat_type->second != td_api::chatTypePrivate::ID) {
+        if (*chat_kind != ChatKind::private_chat) {
             tel::Debug("channel_tg: filter drop — not a private chat chat={} msg={} chat_type={}", msg.chat_id_,
-                       msg.id_, chat_type_name(chat_type->second));
+                       msg.id_, kind_name(*chat_kind));
             return false;
         }
 
@@ -1088,18 +1085,18 @@ private:
         /* A bot or a deleted account is never answered, allowlist or not: a bot that is a contact would answer
            every reply with a message of its own, and the loop would never end. Like the chat, a sender TDLib has
            not named in updateUser is dropped rather than assumed to be a person — the same guarantee covers it. */
-        const auto sender_type = user_types_.find(sender_uid);
-        if (sender_type == user_types_.end()) {
+        const auto sender_kind = roster_.sender_kind(sender_uid);
+        if (!sender_kind) {
             tel::Debug("channel_tg: filter drop — sender type not known yet chat={} msg={} sender={}", msg.chat_id_,
                        msg.id_, sender_uid);
             return false;
         }
-        if (sender_type->second != td_api::userTypeRegular::ID) {
+        if (*sender_kind != SenderKind::regular) {
             tel::Debug("channel_tg: filter drop — sender is not a regular user chat={} msg={} sender={} user_type={}",
-                       msg.chat_id_, msg.id_, sender_uid, user_type_name(sender_type->second));
+                       msg.chat_id_, msg.id_, sender_uid, kind_name(*sender_kind));
             return false;
         }
-        if (!contact_user_ids_.contains(sender_uid)) {
+        if (!roster_.is_admitted(sender_uid)) {
             tel::Debug("channel_tg: filter drop — sender not allowed chat={} sender={} contacts_loaded={}",
                        msg.chat_id_, sender_uid, contacts_loaded_.load());
             return false;
@@ -1127,34 +1124,12 @@ private:
         }
 
         /* Deduplication */
-        if (is_duplicate(msg)) {
+        if (seen_.contains(msg.chat_id_, msg.id_, now())) {
             tel::Trace("channel_tg: filter drop — duplicate chat={} msg={}", msg.chat_id_, msg.id_);
             return false;
         }
 
         return true;
-    }
-
-    /* A copy of a message published within kSeenTtl: TDLib can deliver one update through more than one path,
-       and a duplicate must not be answered twice. A pure lookup — remembering is record_seen()'s, so this filter
-       leaves no state behind that the next call would see. */
-    [[nodiscard]] bool is_duplicate(const td_api::message& msg) const {
-        const auto t = now();
-        return std::ranges::any_of(seen_messages_, [&](const SeenMessage& seen) {
-            return seen.chat_id == msg.chat_id_ && seen.message_id == msg.id_ && t < seen.expires_at;
-        });
-    }
-
-    /* Remembered with the publish, not at the filter: the cache then holds exactly the messages that were
-       answered, so a flood the limiter drops cannot push them out. Insertion order is steady-clock order, so
-       the front is both the oldest and the first to expire; past the bound, or once expired, the front goes.
-       Receive thread only. */
-    void record_seen(const td_api::message& msg) {
-        const auto t = now();
-        seen_messages_.push_back({msg.chat_id_, msg.id_, t + kSeenTtl});
-        while (seen_messages_.size() > kMaxSeenMessages || t >= seen_messages_.front().expires_at) {
-            seen_messages_.pop_front();
-        }
     }
 
     /* ----- update dispatcher ----- */
@@ -1232,7 +1207,11 @@ private:
                anywhere, so a message from a chat missing here is a protocol violation, dropped by the filter. */
             // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
             const auto& u = static_cast<const td_api::updateNewChat&>(*update);
-            if (u.chat_) remember_chat(*u.chat_);
+            if (u.chat_) {
+                const auto kind = u.chat_->type_ ? chat_kind_of(*u.chat_->type_) : ChatKind::unknown;
+                roster_.remember_chat(u.chat_->id_, kind);
+                tel::Trace("channel_tg: updateNewChat chat={} chat_type={}", u.chat_->id_, kind_name(kind));
+            }
             break;
         }
 
@@ -1242,8 +1221,17 @@ private:
             // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
             const auto& u = static_cast<const td_api::updateUser&>(*update);
             if (u.user_) {
-                remember_user(*u.user_);
-                apply_contact(*u.user_);
+                const auto kind = u.user_->type_ ? sender_kind_of(*u.user_->type_) : SenderKind::unknown;
+                roster_.remember_user(u.user_->id_, kind);
+                tel::Trace("channel_tg: updateUser user={} user_type={}", u.user_->id_, kind_name(kind));
+                const auto change = roster_.apply_contact(u.user_->id_, u.user_->is_contact_);
+                if (change == Roster::ContactChange::added) {
+                    tel::Debug("channel_tg: contact added user={} allowlist_size={}", u.user_->id_,
+                               roster_.allowlist_size());
+                } else if (change == Roster::ContactChange::removed) {
+                    tel::Debug("channel_tg: contact removed user={} allowlist_size={}", u.user_->id_,
+                               roster_.allowlist_size());
+                }
             }
             break;
         }
@@ -1274,35 +1262,6 @@ private:
     void load_contacts() {
         tel::Debug("channel_tg: requesting contacts attempt={}", contacts_attempts_);
         send_tracked_request(RequestKind::contacts, {}, 0, td_api::make_object<td_api::getContacts>());
-    }
-
-    /* Receive thread only. Unbounded on purpose: each mirrors what TDLib has named — every chat and user it
-       loads, each named once before any message can cite it — and an evicted entry would leave that chat or
-       sender rejected for the rest of the session, because TDLib does not repeat itself. */
-    void remember_chat(const td_api::chat& chat) {
-        const auto type_id = chat.type_ ? chat.type_->get_id() : 0;
-        chat_types_[chat.id_] = type_id;
-        tel::Trace("channel_tg: updateNewChat chat={} chat_type={}", chat.id_, chat_type_name(type_id));
-    }
-
-    void remember_user(const td_api::user& user) {
-        const auto type_id = user.type_ ? user.type_->get_id() : 0;
-        user_types_[user.id_] = type_id;
-        tel::Trace("channel_tg: updateUser user={} user_type={}", user.id_, user_type_name(type_id));
-    }
-
-    /* One user's is_contact, as updateUser reports it: added or removed, never a silent change. The husband is
-       pinned — he is in the set from construction and stays whatever Telegram says about him.
-       Receive thread only. */
-    void apply_contact(const td_api::user& user) {
-        if (user.id_ == config_.husband_user_id) return;
-        if (user.is_contact_) {
-            if (contact_user_ids_.insert(user.id_).second) {
-                tel::Debug("channel_tg: contact added user={} allowlist_size={}", user.id_, contact_user_ids_.size());
-            }
-        } else if (contact_user_ids_.erase(user.id_) > 0) {
-            tel::Debug("channel_tg: contact removed user={} allowlist_size={}", user.id_, contact_user_ids_.size());
-        }
     }
 
     /* Filter stays closed on failure; retry with capped exponential backoff (2s, 4s, ... 60s) */
@@ -1378,21 +1337,19 @@ private:
         switch (request.kind) {
         case RequestKind::me:
             if (const auto* user = expect<td_api::user>(result, request)) {
-                self_user_id_ = user->id_;
-                tel::Info("channel_tg: own user_id={}", self_user_id_);
+                roster_.set_self(user->id_);
+                tel::Info("channel_tg: own user_id={}", roster_.self());
             }
             break;
         case RequestKind::contacts:
             if (const auto* contacts = expect<td_api::users>(result, request)) {
                 /* Rebuilt from scratch: an id admitted by an earlier authorisation has no claim on this one, so
                    nothing from the previous set survives the load. The husband goes back first. */
-                contact_user_ids_.clear();
-                if (config_.husband_user_id != 0) contact_user_ids_.insert(config_.husband_user_id);
-                contact_user_ids_.insert(contacts->user_ids_.begin(), contacts->user_ids_.end());
+                roster_.rebuild_contacts(contacts->user_ids_);
                 contacts_loaded_ = true;
                 contacts_attempts_ = 0;
                 tel::Info("channel_tg: loaded {} contacts, allowlist_size={} husband_user_id={}",
-                          contacts->user_ids_.size(), contact_user_ids_.size(), config_.husband_user_id);
+                          contacts->user_ids_.size(), roster_.allowlist_size(), config_.husband_user_id);
             }
             break;
         case RequestKind::send_message:
@@ -1513,7 +1470,7 @@ private:
         view_req->force_read_ = true;
         send_request(RequestKind::view_messages, tid, msg->chat_id_, std::move(view_req));
 
-        record_seen(*msg);
+        seen_.record(msg->chat_id_, msg->id_, now());
         bus_->publish(evt);
         telemetry_->message_received(core::ReceiveStatus::accepted);
         tel::Debug("channel_tg: published MessageReceivedEvent trace={}", tid);
@@ -1586,17 +1543,9 @@ private:
        auth_failures_ counts rejections since the last authorization state. */
     RequestTracker request_tracker_;
     int auth_failures_ = 0;
-    UserId self_user_id_ = 0;
-    /* Allowlist: the husband and the contacts, rebuilt on every getContacts answer and kept current by updateUser.
-       Written only from the receive thread (and tests); reads happen on the same thread. */
-    std::unordered_set<UserId> contact_user_ids_;
     std::atomic<bool> contacts_loaded_{false};
     int contacts_attempts_ = 0;
     std::chrono::steady_clock::time_point contacts_retry_at_;
-    /* The td_api ChatType / UserType id by chat id and user id, as updateNewChat and updateUser reported them.
-       Receive thread only; see remember_chat for why neither is bounded. */
-    std::unordered_map<ChatId, std::int32_t> chat_types_;
-    std::unordered_map<UserId, std::int32_t> user_types_;
     /* Sent messages waiting for their outcome update, keyed by the provisional message sendMessage answered with.
        Receive thread only. */
     InflightSends inflight_sends_;
@@ -1618,17 +1567,9 @@ private:
     trace_id_fn trace_id_fn_;
     OutboundLimiter outbound_limiter_;
     SenderLimiter sender_limiter_;
-
-    /* The messages published in the last kSeenTtl, at most kMaxSeenMessages, oldest first: what is_duplicate()
-       consults and record_seen() maintains. Receive thread only. */
-    static constexpr std::size_t kMaxSeenMessages = 128;
-    static constexpr std::chrono::minutes kSeenTtl{10};
-    struct SeenMessage {
-        ChatId chat_id;
-        MessageId message_id;
-        SteadyClock::time_point expires_at;
-    };
-    std::deque<SeenMessage> seen_messages_;
+    /* Receive thread only: what TDLib said about who is who, and the dedup cache. Neither logs. */
+    Roster roster_;
+    SeenMessages seen_;
 };
 
 } // namespace

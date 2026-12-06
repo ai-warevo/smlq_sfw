@@ -99,6 +99,8 @@ smlq_sfw/
 │   │   │   ├── inflight_sends.hpp    # Provisional sendMessage answers holding their trace until the outcome update
 │   │   │   ├── outbound_limiter.hpp/.cpp # The outbound gate: flood pause, per-chat quota, process-wide ceiling — on one lock, never logging
 │   │   │   ├── sender_limiter.hpp/.cpp # The inbound per-sender buckets and the husband/contact tier selection — never logging
+│   │   │   ├── roster.hpp/.cpp     # What TDLib said about who is who: chat and sender kinds, the allowlist with the husband pinned, own id — never logging
+│   │   │   ├── seen_messages.hpp    # The dedup cache: the last 128 (chat, message) pairs for ten minutes on the injected clock
 │   │   │   └── tg_channel.cpp        # TDLib auth, proxy from telegram.proxy, receive loop, message filtering (talks to ITdClient only)
 │   │   └── tests/
 │   │       ├── testing.hpp           # FakeTdClient, FakeClock, make_test_channel — test support, never public
@@ -112,6 +114,7 @@ smlq_sfw/
 │   │       ├── test_request_tracker.cpp # The bookkeeping on its own: the 1,024 bound, take-once, RequestKind's tables, the inflight trace
 │   │       ├── test_ratelimit.cpp       # Every bucket: per sender, per chat, process-wide, the 429 pause
 │   │       ├── test_limiters.cpp       # The limiters on their own: gate order, the 429 pause, chat and ceiling buckets, tiers, the 1,024-row chat map
+│   │       ├── test_roster.cpp         # The roster and the dedup cache on their own: the husband pinned, default deny, the rebuild, the kinds, the TTL and the bound
 │   │       ├── test_lifecycle.cpp       # start/stop races, the ordered shutdown, its bounded steps, terminal events, the receive boundary
 │   │       ├── test_connection.cpp     # The connect windows and the proxy setup
 │   │       └── posix_test.cpp        # Only where the POSIX half is compiled: the session directory is owner-only
