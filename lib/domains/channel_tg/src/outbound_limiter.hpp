@@ -1,0 +1,64 @@
+/* Private to channel_tg. The guard is hand-written: llvm-header-guard derives guards from include/ paths, which a
+   header outside include/ does not have. */
+#ifndef CHANNEL_TG_SRC_OUTBOUND_LIMITER_HPP
+#define CHANNEL_TG_SRC_OUTBOUND_LIMITER_HPP
+
+#include "token_bucket.hpp"
+
+#include "core/config.hpp"
+#include "core/types.hpp"
+
+#include <chrono>
+#include <cstddef>
+#include <functional>
+#include <map>
+#include <mutex>
+#include <optional>
+#include <string>
+#include <string_view>
+
+namespace aw::smlq_sfw::channel_tg {
+
+/* Why the limiter refused a request, and for how long: the gate is named in the log so a drop is attributable. */
+struct Refusal {
+    std::string_view gate;
+    std::chrono::milliseconds wait;
+    [[nodiscard]] bool operator==(const Refusal&) const = default;
+};
+
+/* The limiter behind every throttled outbound request (sendMessage, sendChatAction, viewMessages): the account-wide
+   flood pause, the per-chat sendMessage quota and the process-wide ceiling, in that order, all on the injected clock
+   and under one lock — the bus pool and the receive thread both reach it. Logs nothing: the channel owns every line. */
+class OutboundLimiter {
+public:
+    /* An empty clock means the real steady clock, as the channel's steady_clock_fn. */
+    explicit OutboundLimiter(const core::TelegramConfig& config,
+                             std::function<std::chrono::steady_clock::time_point()> clock = {});
+
+    /* Draws one token for a throttled request — on its chat's quota first when chat_id is set, which a sendMessage
+       does — and returns the gate that refused it, or empty when the request may go. */
+    [[nodiscard]] std::optional<Refusal> allow(std::optional<core::ChatId> chat_id);
+
+    /* A TDLib 429 pauses every outbound request for the stated `retry after N` seconds (30 when the number is
+       missing) and returns the pause so the caller can log it. */
+    std::chrono::seconds pause_for(const std::string& tdlib_message);
+
+    /* sendMessage quotas by chat. Bounded: a command may name any chat, so the map cannot lean on the allowlist. */
+    static constexpr std::size_t kMaxChatBuckets = 1024;
+
+private:
+    [[nodiscard]] std::chrono::steady_clock::time_point now() const;
+
+    std::function<std::chrono::steady_clock::time_point()> clock_;
+    core::RateLimit message_rate_;
+    mutable std::mutex mutex_;
+    TokenBucket outbound_bucket_;
+    /* Ordered by chat id, so "the first row" is a defined chat: past kMaxChatBuckets the smallest id is forgotten and
+       that chat starts over with a full bucket. */
+    std::map<core::ChatId, TokenBucket> chat_buckets_;
+    std::optional<std::chrono::steady_clock::time_point> flood_until_;
+};
+
+} // namespace aw::smlq_sfw::channel_tg
+
+#endif // CHANNEL_TG_SRC_OUTBOUND_LIMITER_HPP

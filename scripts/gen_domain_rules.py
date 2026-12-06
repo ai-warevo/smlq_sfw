@@ -30,8 +30,10 @@ ROWS += [
     ("ACCESS", "02",
      "`husband_user_id = 0` pins nobody: no id is admitted implicitly, and the husband tier of RULE-RATE-01 is never "
      "selected.",
-     "constructor; `allow_sender`", "implemented",
-     [("channel_tg: husband id 0 is not an implicit contact", None)]),
+     "constructor; `SenderLimiter::tier_for`", "implemented",
+     [("channel_tg: husband id 0 is not an implicit contact", None),
+      ("sender_limiter: the husband's tier is the configured id's alone, and nobody's while husband_user_id is 0",
+       None)]),
     ("ACCESS", "03",
      "Default deny: a sender passes only if it is the husband or a contact TDLib named — in a `getContacts` answer or "
      "in `updateUser.is_contact`. Everything else is dropped with `filter drop — sender not allowed chat={chat} "
@@ -168,11 +170,14 @@ ROWS += [
      "husband's (`husband_rate`, default burst 20, refill 2/s) or a contact's (`contact_rate`, default burst 3, "
      "refill 1/3 per s). A bucket is created full on first use; an empty one drops the message with `rate limit — "
      "dropped message sender_uid={u} cooldown={ms}ms`.",
-     "`allow_sender`", "implemented",
+     "`SenderLimiter::allow`", "implemented",
      [("channel_tg: contact burst is throttled", None),
       ("channel_tg: contact quota refills over time", None),
       ("channel_tg: husband gets a high quota but is still bounded", None),
-      ("channel_tg: sender buckets are independent", None)]),
+      ("channel_tg: sender buckets are independent", None),
+      ("sender_limiter: the husband's tier is the configured id's alone, and nobody's while husband_user_id is 0",
+       None),
+      ("sender_limiter: each sender bursts by tier, refills over time, and spends no other sender's tokens", None)]),
     ("RATE", "02",
      "The inbound limiter runs **before any side effect**: a throttled message produces no read receipt, no bus event "
      "and no reply.",
@@ -182,37 +187,47 @@ ROWS += [
      "**`sendMessage` per chat.** Each part of a sent message draws on its chat's `message_rate` bucket (default "
      "burst 2, refill 1/3 per s); an empty chat bucket drops the part with `sendMessage dropped trace_id={t} "
      "chat_id={c} error_code=103 (channel_rate_limit) — chat quota (Nms left)`.",
-     "`allow_outbound`", "implemented",
+     "`OutboundLimiter::allow`", "implemented",
      [("channel_tg: sendMessage is limited per chat", None),
-      ("channel_tg: the per-chat quota comes from telegram.message_rate", None)]),
+      ("channel_tg: the per-chat quota comes from telegram.message_rate", None),
+      ("outbound_limiter: the chat quota and the ceiling each burst and refill on the clock", None)]),
     ("RATE", "04",
      "**Process-wide outbound ceiling.** Every throttled outbound request (`sendMessage`, `sendChatAction`, "
      "`viewMessages`) draws on the shared `outbound_rate` bucket (default burst 20, refill 1/3 per s); a drop is "
      "`… — global ceiling (Nms left)` under `channel_rate_limit`.",
-     "`allow_outbound`", "implemented",
+     "`OutboundLimiter::allow`", "implemented",
      [("channel_tg: global outbound ceiling and 429 cooldown", "ceiling blocks after burst and refills one token every 3 s"),
-      ("channel_tg: an accepted message is marked read with viewMessages", None)]),
+      ("channel_tg: an accepted message is marked read with viewMessages", None),
+      ("outbound_limiter: the chat quota and the ceiling each burst and refill on the clock", None)]),
     ("RATE", "05",
      "**Gate order.** The account-wide flood pause refuses first and costs no token; `sendMessage` then draws on its "
      "chat's quota before the global ceiling, so a chat over its own quota costs the shared bucket nothing.",
-     "`allow_outbound`", "implemented",
-     [("channel_tg: global outbound ceiling and 429 cooldown", "429 retry-after pauses outbound until it elapses")]),
+     "`OutboundLimiter::allow`", "implemented",
+     [("channel_tg: global outbound ceiling and 429 cooldown", "429 retry-after pauses outbound until it elapses"),
+     ("outbound_limiter: the flood pause refuses first, costs no token; a chat over quota spares the ceiling", None)]),
     ("RATE", "06",
      "**TDLib 429.** A `Too Many Requests` answer pauses every outbound request for the stated `retry after N` "
      "seconds — 30 s when the number is missing — and a pause already in force is only ever extended. No request is "
      "retried; a drop during the pause is one `Warn` under `channel_rate_limit` naming the gate "
      "`flood-wait cooldown`.",
-     "`pause_outbound` / `parse_retry_after`", "implemented",
+     "`OutboundLimiter::pause_for`", "implemented",
      [("channel_tg: global outbound ceiling and 429 cooldown", "429 retry-after pauses outbound until it elapses"),
       ("channel_tg: global outbound ceiling and 429 cooldown",
        "a shorter 429 answering an earlier request never lifts a longer wait"),
       ("channel_tg: global outbound ceiling and 429 cooldown", "429 without a number falls back to a default cooldown"),
-      ("channel_tg: a rejected sendMessage is logged with its trace, chat and code", None)]),
+      ("channel_tg: a rejected sendMessage is logged with its trace, chat and code", None),
+      ("outbound_limiter: a 429 pause is only ever extended; a missing number means 30 s", None)]),
     ("RATE", "07",
-     "The bucket maps are bounded to 1,024 rows (chats, pending requests); past the bound the oldest row is forgotten. "
-     "A message the limiter drops is never recorded in the dedup cache, so it can be answered when the sender retries.",
-     "`chat_limit`; `RequestTracker::register_request`", "implemented",
-     []),  # gap: no case fills a bucket map past 1,024; 069's limiter unit tests pin it
+     "The bucket maps are bounded to 1,024 rows (chats, pending requests); past the bound the first row — "
+     "the oldest request, the smallest chat id — is forgotten, and a forgotten chat starts over with a full "
+     "bucket. "
+     "A message the limiter drops is never recorded in the dedup cache, so it can be answered when the sender "
+     "retries.",
+     "`OutboundLimiter::allow`; `RequestTracker::register_request`", "implemented",
+     [("request_tracker: the table holds 1,024 requests; the 1,025th forgets the oldest and reports its id",
+      None),
+      ("outbound_limiter: the chat map holds 1,024 rows; the 1,025th forgets the first, which starts over full",
+       None)]),
     ("RATE", "08",
      "**Brain queue bounds.** `HandlerLimits{max_inflight = 32, max_queue_per_chat = 8}` cap what a runner holds; a "
      "message that does not fit is dropped with its `trace_id` at `Warn`, because the bus is one-way.",
@@ -297,10 +312,6 @@ ROWS += [
 GAPS = {
     "RULE-CHAT-09": "the `!backlog_boundary_` branch of the filter runs only for a message TDLib delivers before ready, "
                     "which the fake never does; task 071's InboundPolicy unit test pins it with facts alone",
-    "RULE-RATE-07": "the bucket-map half — no case fills a chat or sender bucket map past 1,024 rows; task 069's "
-                    "limiter unit test pins it with a loop. The request-table half is pinned today by `request_tracker: "
-                    "the table holds 1,024 requests; the 1,025th forgets the oldest and reports its id`, which the row "
-                    "cannot cite while a rule is pinned whole or listed here whole",
     "RULE-CONTENT-05": "the `have_client` guard stays in `TgChannel` beside `client_` (068 moved the request table, not "
                        "the client), and the lifecycle makes its false branch unreachable: `client_` is created in "
                        "`start()` before the subscriptions exist and destroyed in `stop()` after they are gone, so "

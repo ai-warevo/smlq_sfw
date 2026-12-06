@@ -1,8 +1,10 @@
 aw_smlq_sfw__add_domain(channel_tg
     SOURCES
+        src/outbound_limiter.cpp
         src/outbound_policy.cpp
         src/outbound_text.cpp
         src/request_tracker.cpp
+        src/sender_limiter.cpp
         src/td_client.cpp
         src/tg_channel.cpp
         src/token_bucket.cpp
@@ -11,6 +13,7 @@ aw_smlq_sfw__add_domain(channel_tg
         tests/test_inbound_publish.cpp
         tests/test_auth.cpp
         tests/test_auth_prompt.cpp
+        tests/test_limiters.cpp
         tests/test_outbound.cpp
         tests/test_outbound_policy.cpp
         tests/test_ratelimit.cpp

@@ -3,9 +3,10 @@
 #include "inflight_sends.hpp"
 #include "outbound_policy.hpp"
 #include "outbound_text.hpp"
+#include "outbound_limiter.hpp"
 #include "request_tracker.hpp"
+#include "sender_limiter.hpp"
 #include "tg_channel_factory.hpp"
-#include "token_bucket.hpp"
 
 #include "core/events/channel.hpp"
 #include "core/events/messaging.hpp"
@@ -24,7 +25,6 @@
 
 #include <algorithm>
 #include <atomic>
-#include <charconv>
 #include <cerrno>
 #include <chrono>
 #include <condition_variable>
@@ -61,22 +61,6 @@ namespace {
 namespace platform = aw::smlq_sfw::platform;
 
 using SteadyClock = std::chrono::steady_clock;
-
-/* Parses "Too Many Requests: retry after N"; falls back to 30s when the number is missing. */
-std::chrono::seconds parse_retry_after(const std::string& message) {
-    constexpr std::string_view kMarker = "retry after ";
-    constexpr int kDefaultSeconds = 30;
-    int seconds = kDefaultSeconds;
-    if (const auto pos = message.find(kMarker); pos != std::string::npos) {
-        const char* first = message.data() + pos + kMarker.size();
-        const char* last = message.data() + message.size();
-        int parsed = 0;
-        if (const auto [ptr, ec] = std::from_chars(first, last, parsed); ec == std::errc{} && parsed > 0) {
-            seconds = parsed;
-        }
-    }
-    return std::chrono::seconds(seconds);
-}
 
 /* Telegram's answers to a mistyped credential, plus a flood wait, which only means the operator has to let the
    prompt sit until the cooldown in the log has passed. An expired code or anything else needs a restart, not a
@@ -220,7 +204,8 @@ public:
           shutdown_step_timeout_(shutdown_step_timeout),
           now_fn_(std::move(clock)),
           trace_id_fn_(std::move(trace_id)),
-          outbound_bucket_(config_.outbound_rate, now()) {
+          outbound_limiter_(config_, now_fn_),
+          sender_limiter_(config_, now_fn_) {
         if (config_.husband_user_id != 0) {
             contact_user_ids_.insert(config_.husband_user_id);
         }
@@ -669,7 +654,8 @@ private:
         code are logged. */
     template <typename Function>
     void send_request(RequestKind kind, const TraceId& trace_id, ChatId chat_id, td_api::object_ptr<Function> request) {
-        const auto refusal = allow_outbound(kind == RequestKind::send_message ? std::optional{chat_id} : std::nullopt);
+        const auto refusal =
+            outbound_limiter_.allow(kind == RequestKind::send_message ? std::optional{chat_id} : std::nullopt);
         if (refusal) {
             log_rate_limited(request_name(kind), trace_id, chat_id, *refusal);
             if (kind == RequestKind::send_message) telemetry_->message_sent(core::SendStatus::dropped);
@@ -725,42 +711,6 @@ private:
     static constexpr std::int64_t kBacklogToleranceSec = 0;
     std::optional<std::int64_t> backlog_boundary_;
 
-    /* Why the limiter refused a request, and for how long: the gate is named in the log so a drop is attributable. */
-    struct Refusal {
-        std::string_view gate;
-        std::chrono::milliseconds wait;
-    };
-
-    /* Time left on a flood-wait deadline; none once it has passed. */
-    [[nodiscard]] static std::optional<std::chrono::milliseconds>
-    time_left(const std::optional<SteadyClock::time_point>& until, SteadyClock::time_point t) {
-        if (!until || t >= *until) return std::nullopt;
-        return std::chrono::duration_cast<std::chrono::milliseconds>(*until - t);
-    }
-
-    /* The limiter for one throttled request. The account-wide flood pause refuses first and costs no token;
-        sendMessage then draws on its chat's quota before the global ceiling, so a chat over its own quota costs
-        the shared bucket nothing and one chatty chat cannot starve the others. */
-    [[nodiscard]] std::optional<Refusal> allow_outbound(std::optional<ChatId> chat_id) {
-        std::scoped_lock lock(limit_mutex_);
-        const auto t = now();
-        if (const auto left = time_left(flood_until_, t)) return Refusal{"flood-wait cooldown", *left};
-        if (chat_id) {
-            if (const auto wait = chat_limit(*chat_id, t).try_acquire(t)) return Refusal{"chat quota", *wait};
-        }
-        if (const auto wait = outbound_bucket_.try_acquire(t)) return Refusal{"global ceiling", *wait};
-        return std::nullopt;
-    }
-
-    /* The chat's sendMessage quota, full on first use. Bounded like the request table: past the cap the first row
-        is forgotten and that chat starts over with a full bucket. */
-    [[nodiscard]] TokenBucket& chat_limit(ChatId chat_id, SteadyClock::time_point t) {
-        const auto it = chat_buckets_.find(chat_id);
-        if (it != chat_buckets_.end()) return it->second;
-        if (chat_buckets_.size() >= kMaxChatBuckets) chat_buckets_.erase(chat_buckets_.begin());
-        return chat_buckets_.emplace(chat_id, TokenBucket(config_.message_rate, t)).first->second;
-    }
-
     /* A limiter drop is never silent: the request, its trace, the chat and the stable code are in one Warn line. */
     static void log_rate_limited(std::string_view what, const TraceId& trace_id, ChatId chat_id,
                                  const Refusal& refusal) {
@@ -768,26 +718,6 @@ private:
         tel::Warn("channel_tg: {} dropped trace_id={} chat_id={} error_code={} ({}) — {} ({}ms left)", what,
                   err.trace_id, chat_id, static_cast<int>(err.code), err.code_name(), refusal.gate,
                   refusal.wait.count());
-    }
-
-    /* Per-sender inbound limiter. Called only for senders that already passed the allowlist,
-       so the bucket map is bounded by the contact count. */
-    bool allow_sender(UserId sender_uid) {
-        std::scoped_lock lock(limit_mutex_);
-        const auto t = now();
-        auto iter = sender_buckets_.find(sender_uid);
-        if (iter == sender_buckets_.end()) {
-            const bool is_husband = config_.husband_user_id != 0 && sender_uid == config_.husband_user_id;
-            iter = sender_buckets_
-                       .emplace(sender_uid, TokenBucket(is_husband ? config_.husband_rate : config_.contact_rate, t))
-                       .first;
-        }
-        if (const auto wait = iter->second.try_acquire(t)) {
-            tel::Warn("channel_tg: rate limit — dropped message sender_uid={} cooldown={}ms", sender_uid,
-                      wait->count());
-            return false;
-        }
-        return true;
     }
 
     /* ----- auth helpers ----- */
@@ -1404,7 +1334,11 @@ private:
         failed, for which conversation and why. */
     void handle_request_error(std::uint64_t req_id, const std::optional<PendingRequest>& request,
                               const td_api::error& err) {
-        if (err.code_ == 429) pause_outbound(err.message_, request ? request_name(request->kind) : "untracked");
+        if (err.code_ == 429) {
+            const auto cooldown = outbound_limiter_.pause_for(err.message_);
+            tel::Warn("channel_tg: flood-wait on {} msg='{}' — pausing outbound for {}s",
+                      request ? request_name(request->kind) : "untracked", err.message_, cooldown.count());
+        }
         if (!request) {
             tel::Error("channel_tg: TDLib error for an untracked request req={} code={} msg={}", req_id, err.code_,
                        err.message_);
@@ -1436,18 +1370,6 @@ private:
                    request_name(request->kind), failure.trace_id, request->chat_id, static_cast<int>(failure.code),
                    failure.code_name(), err.code_, err.message_);
         if (request->kind == RequestKind::contacts) schedule_contacts_retry();
-    }
-
-    /* A flood wait throttles the whole account: every outbound request waits for the stated time. A wait already in
-        force is only ever extended — a shorter 429 answering a request sent before the pause must not lift it. */
-    void pause_outbound(const std::string& message, std::string_view what) {
-        const auto cooldown = parse_retry_after(message);
-        {
-            std::scoped_lock lock(limit_mutex_);
-            const auto t = now();
-            flood_until_ = std::max(flood_until_.value_or(t), t + cooldown);
-        }
-        tel::Warn("channel_tg: flood-wait on {} msg='{}' — pausing outbound for {}s", what, message, cooldown.count());
     }
 
     /* Success payloads are applied by what was asked, never by what came back. Login and kickstart requests need
@@ -1563,7 +1485,9 @@ private:
         /* Throttle before any side effect: no read receipt, no bus event, no reply for flooders. */
         // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
         const auto sender_uid = static_cast<const td_api::messageSenderUser&>(*msg->sender_id_).user_id_;
-        if (!allow_sender(sender_uid)) {
+        if (const auto cooldown = sender_limiter_.allow(sender_uid)) {
+            tel::Warn("channel_tg: rate limit — dropped message sender_uid={} cooldown={}ms", sender_uid,
+                      cooldown->count());
             telemetry_->message_received(core::ReceiveStatus::filtered);
             return;
         }
@@ -1690,16 +1614,10 @@ private:
        proxy_label_: written in open() before the receive thread exists, read by send_params() on that thread. */
     std::string db_key_;
 
-    /* Rate limiting: guarded by limit_mutex_ (inbound on receive thread, outbound on coroutine threads). */
-    std::mutex limit_mutex_;
-    steady_clock_fn now_fn_; /* declared before the bucket it seeds */
+    steady_clock_fn now_fn_; /* declared before the limiters it seeds */
     trace_id_fn trace_id_fn_;
-    TokenBucket outbound_bucket_;
-    /* sendMessage quotas by chat. Bounded: a command may name any chat, so the map cannot lean on the allowlist. */
-    static constexpr std::size_t kMaxChatBuckets = 1024;
-    std::unordered_map<ChatId, TokenBucket> chat_buckets_;
-    std::unordered_map<UserId, TokenBucket> sender_buckets_;
-    std::optional<SteadyClock::time_point> flood_until_;
+    OutboundLimiter outbound_limiter_;
+    SenderLimiter sender_limiter_;
 
     /* The messages published in the last kSeenTtl, at most kMaxSeenMessages, oldest first: what is_duplicate()
        consults and record_seen() maintains. Receive thread only. */
