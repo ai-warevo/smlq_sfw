@@ -15,7 +15,8 @@ lib/infra/        implementations behind a core interface, never on the bus: tel
 lib/domains/      event-bus participants, isolated from one another: channel_tg (TDLib ↔ IChannel), brain
                   (business logic orchestrator)
 docs/             architecture, MVP phase docs
-scripts/          Python 3 standard-library helpers for the Makefile's multi-step targets (deps, lint, lock, coverage, smoke)
+scripts/          Python 3 standard-library helpers for the Makefile's multi-step targets (deps, lint, lock, coverage, smoke,
+                  rules — the generator and checker behind docs/DOMAIN_RULES.md)
 ```
 
 The folder under `lib/` **is** the layer, and the layer **is** the dependency rule:
@@ -80,14 +81,14 @@ Backlog tasks are `todo/NNN-*.md`. One task = one commit; never batch tasks and 
 
 1. Start from a clean tree (`git status --short` prints nothing). The task's Acceptance Criteria are the definition of done.
 2. Iterate with `make quick DOMAIN=<domain> PRESET=<preset>` (`clang-22-libcxx-debug` on Linux, `msvc-debug` on Windows); add `CTEST_ARGS='-R "<regex>"'` for one case.
-3. Before committing, run `make gate PRESET=<preset>`. The gate always covers the whole repository: Ninja rebuilds, relinks and re-lints exactly what the diff reaches. Never narrow it by hand, never replace it with `make quick`, never skip it for a docs-only change (an unchanged tree passes in about 20 s). On Windows the gate cannot lint (see § Toolchains): run `make gate PRESET=clang-22-libcxx-debug` on Linux before pushing, so the change is linted before CI does it.
+3. Before committing, run `make gate PRESET=<preset>`. The gate always covers the whole repository: Ninja rebuilds, relinks and re-lints exactly what the diff reaches, and `rules-check` fails it when `docs/DOMAIN_RULES.md` is stale or cites a test case that no longer exists. Never narrow it by hand, never replace it with `make quick`, never skip it for a docs-only change (an unchanged tree passes in about 20 s). On Windows the gate cannot lint (see § Toolchains): run `make gate PRESET=clang-22-libcxx-debug` on Linux before pushing, so the change is linted before CI does it.
 4. Run the extra checks the diff calls for, in addition to the gate:
 
    | The diff… | Also run |
    |---|---|
    | touches threads, mutexes, coroutines, shutdown or lifetime order, or the task names a sanitizer | `make asan && make tsan` (Linux only) |
    | touches `CMakeLists.txt`, `cmake/`, `CMakePresets.json`, `conan/`, `Makefile` or compiler-specific code | `make test PRESET=gcc-15-debug`, and on Windows `make test PRESET=msvc-debug` on the other OS too |
-   | touches `scripts/` | every target that calls the script changed: the gate covers only `lint` of them (`make lock-check`, `make smoke`, `make coverage`, `make deps`), so a broken script can sit under a green gate |
+   | touches `scripts/` | every target that calls the script changed (`make lock-check`, `make smoke`, `make coverage`, `make deps`); the gate covers only `lint` of them and `rules-check`, so a broken script can sit under a green gate |
    | the task names coverage | `make coverage` (Linux only) |
 
 5. Fix a failure at its cause. Do not silence it (new `NOLINT`, relaxed `.clang-tidy`, deleted or loosened test, raised timeout) unless the task itself asks for that. If a criterion cannot be met, stop and report.

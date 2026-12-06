@@ -96,7 +96,9 @@ smlq_sfw/
 │   │   └── tests/
 │   │       ├── testing.hpp           # FakeTdClient, FakeClock, make_test_channel — test support, never public
 │   │       ├── channel_fixture.hpp  # The shared Fixture that drives a started channel through the fake client — test support, never public
-│   │       ├── test_tg_channel.cpp   # Drives start(), the receive loop and stop() through the fake client
+│   │       ├── test_inbound_filter.cpp  # The access and kind rules the filter applies — every case tagged with its RULE-* IDs
+│   │       ├── test_inbound_publish.cpp # What an accepted message becomes: the event, its trace id, the read receipt, the counters
+│   │       ├── test_tg_channel.cpp   # The remaining cases until 064–066 split them by behaviour
 │   │       └── posix_test.cpp        # Only where the POSIX half is compiled: the session directory is owner-only
 │
 │   └── brain/                       # smlq_sfw::brain — business logic orchestrator

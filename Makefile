@@ -64,7 +64,7 @@ LINT_SOURCE_FILES = $(shell find $(CPP_DIRS) -type f \( -name '*.cpp' -o -name '
 # consults PATH).
 SMLQ_BIN         := $(if $(filter Windows_NT,$(OS)),,./)dist/$(PRESET)/bin/smlq_sfw$(if $(filter Windows_NT,$(OS)),.exe)
 
-.PHONY: help deps ext-deps format lint configure build test asan tsan coverage clean install update-deps create-deps ctest-only quick gate smoke run lock lock-check
+.PHONY: help deps ext-deps format lint configure build test asan tsan coverage clean install update-deps create-deps ctest-only quick gate smoke run lock lock-check rules-check
 
 help:
 	@echo "smlq_sfw Makefile (v$(VERSION), default PRESET=$(PRESET))"
@@ -85,6 +85,7 @@ help:
 	@echo "  make coverage  Build, test, and generate coverage report ($(COVERAGE_PRESET))"
 	@echo "  make lock      Regenerate conan/conan.lock from conanfile.py for PRESET (run make deps first); commit the result"
 	@echo "  make lock-check  Fail when conan/conan.lock is out of date with conanfile.py (CI's lint job runs it)"
+	@echo "  make rules-check  Fail when docs/DOMAIN_RULES.md is stale or cites a test case that no longer exists"
 	@echo "  make clean     Remove build/, dist/, and coverage artifacts"
 
 create-deps:
@@ -150,6 +151,12 @@ lock: $(DEPS_STAMP)
 lock-check:
 	@$(PYTHON) scripts/lock.py check $(LOCK_ARGS)
 
+# docs/DOMAIN_RULES.md is generated from the rows in scripts/gen_domain_rules.py, which also resolves every "pinned
+# by" case and section against the test sources. --check writes nothing: a renamed case or an edited row without a
+# regenerated catalog fails here, so the catalog's "binding" claim is something the gate verifies rather than trusts.
+rules-check:
+	@$(PYTHON) scripts/gen_domain_rules.py --check
+
 format:
 	@if [ -n "$(CPP_FILES)" ]; then $(CLANG_FORMAT) -i $(CPP_FILES); fi
 
@@ -199,6 +206,7 @@ gate:
 	"$(MAKE)" format
 	"$(MAKE)" test
 	"$(MAKE)" lint
+	"$(MAKE)" rules-check
 	@echo "GATE PASSED ($(PRESET))"
 
 asan:

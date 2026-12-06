@@ -277,6 +277,7 @@ smlq_sfw/
 ├── CMakePresets.json              # clang-22-libcxx-debug, gcc-15-*, msvc-debug/release
 ├── Makefile                       # the public targets (quick, gate, test, lint, lock, coverage, smoke, …)
 ├── scripts/                       # Python 3 standard-library helpers behind the Makefile's multi-step targets
+│   └── gen_domain_rules.py                   # the rows behind docs/DOMAIN_RULES.md; --check is make rules-check
 ├── cmake/
 │   ├── aw_smlq_sfw__add_domain.cmake          # the facade a domain's CMakeLists.txt reaches for
 │   ├── aw_smlq_sfw__warn.cmake                # warning flags for one first-party target

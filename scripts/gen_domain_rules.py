@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 """Generates docs/DOMAIN_RULES.md from the rows below and checks every "pinned by" reference
 against the real Catch2 case and section names in the test sources. Run from the repo root:
-    python3 scripts/gen_domain_rules.py          # rewrites the doc, fails on a dangling reference
+    python3 scripts/gen_domain_rules.py            # rewrites the doc, fails on a dangling reference
+    python3 scripts/gen_domain_rules.py --check    # make rules-check: never writes; fails on a dangling
+                                                    # reference or when the doc on disk is not what the rows
+                                                    # generate (a stale catalog after a case was renamed)
 """
 from __future__ import annotations
 
+import argparse
 import pathlib
 import re
 import sys
@@ -186,7 +190,8 @@ ROWS += [
      "`viewMessages`) draws on the shared `outbound_rate` bucket (default burst 20, refill 1/3 per s); a drop is "
      "`… — global ceiling (Nms left)` under `channel_rate_limit`.",
      "`allow_outbound`", "implemented",
-     [("channel_tg: global outbound ceiling and 429 cooldown", "ceiling blocks after burst and refills one token every 3 s")]),
+     [("channel_tg: global outbound ceiling and 429 cooldown", "ceiling blocks after burst and refills one token every 3 s"),
+      ("channel_tg: an accepted message is marked read with viewMessages", None)]),
     ("RATE", "05",
      "**Gate order.** The account-wide flood pause refuses first and costs no token; `sendMessage` then draws on its "
      "chat's quota before the global ceiling, so a chat over its own quota costs the shared bucket nothing.",
@@ -298,7 +303,8 @@ KINDS = {
              "Decided in `TgChannel::accept_message` in the order of the table unless the owner says otherwise. Each "
              "drop counts `telegram.message_received{status=\"filtered\"}` and is one log line — `Debug` for the "
              "access and kind checks, `Trace` for outgoing, non-text and duplicate — whose wording the pinned case "
-             "asserts on."),
+             "asserts on. The accounting itself (accepted, filtered, and nothing for an own outgoing echo) is pinned by "
+             "`channel_tg: inbound messages are counted accepted or filtered`."),
     "RATE": ("Rate — how much",
              "Every bucket is a classic token bucket on the injected steady clock (`steady_clock_fn`), so a test "
              "advances time instead of sleeping. A limiter drop is never silent: one `Warn` with the trace, the chat "
@@ -397,10 +403,22 @@ def main() -> int:
     for rid, why in GAPS.items():
         out.append(f"- **{rid}** — {why}.")
     out.append("")
-    OUT.write_text("\n".join(out), encoding="utf-8")
+    text = "\n".join(out)
+    if args.check:
+        on_disk = OUT.read_text(encoding="utf-8") if OUT.exists() else ""
+        if text != on_disk:
+            print(f"{OUT.relative_to(ROOT)}: stale — the rows generate a different document than the one on disk; "
+                  f"run `python3 scripts/{pathlib.Path(__file__).name}` and commit the result", file=sys.stderr)
+            return 1
+        print(f"rules-check: {OUT.relative_to(ROOT)} is current ({len(ROWS)} rules, every reference resolved)")
+        return 0
+    OUT.write_text(text, encoding="utf-8")
     print(f"wrote {OUT.relative_to(ROOT)}: {len(ROWS)} rules, every reference resolved")
     return 0
 
 
 if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--check", action="store_true", help="verify the document matches the rows; write nothing")
+    args = ap.parse_args()
     sys.exit(main())

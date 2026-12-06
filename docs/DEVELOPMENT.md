@@ -21,7 +21,7 @@ make run PRESET=<preset>
 
 `make build` and `make test` do not re-package dependencies. `make deps` writes `build/<preset>/.deps.stamp` and reruns when `conan/conanfile.py`, `conan/conan.lock`, or the preset profile changes. Re-run it after `make update-deps`, changing `../tpl` or `../tobus`, or `make clean`.
 
-The multi-step targets (`deps`, `lint`, `lock`, `lock-check`, `coverage`, and `smoke`) are Python 3 standard-library scripts under `scripts/`. They use `python3` on Linux and `python` on Windows; set `PYTHON=<executable>` to override it.
+The multi-step targets (`deps`, `lint`, `lock`, `lock-check`, `rules-check`, `coverage`, and `smoke`) are Python 3 standard-library scripts under `scripts/`. They use `python3` on Linux and `python` on Windows; set `PYTHON=<executable>` to override it.
 
 For the inner loop, build and run one domain's tests:
 
@@ -35,7 +35,7 @@ Before a code commit, run the complete gate:
 make gate PRESET=<preset>
 ```
 
-The gate formats, builds, tests, and lints. Lint runs on the clang-22 toolchain; CI lints on Linux and builds/tests on Windows. On Windows, `LINT_SKIP=1` is an explicit local opt-out, and CI performs the first lint there.
+The gate formats, builds, tests, lints, and runs `rules-check` (the domain rule catalog must match the rows that generate it and cite only test cases that exist). Lint runs on the clang-22 toolchain; CI lints on Linux and builds/tests on Windows. On Windows, `LINT_SKIP=1` is an explicit local opt-out, and CI performs the first lint there.
 
 ## Conan and lockfiles
 
