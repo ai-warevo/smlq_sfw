@@ -21,7 +21,8 @@ public:
     [[nodiscard]] virtual std::chrono::milliseconds pick() = 0;
 };
 
-/* Production policy: uniformly in [min, max], 1.5–3.0 s by default (docs/mvp_alpha1.md). One engine for the whole
+/* Production policy: uniformly in [min, max], 1.5–3.0 s by default — a tested contract (test_echo.cpp: "the production
+   delay policy stays inside the documented range"). One engine for the whole
    process, guarded by a mutex: echo tasks run concurrently on the pool and std::mt19937 is not thread-safe. */
 class NaturalEchoDelay final : public EchoDelayPolicy {
 public:

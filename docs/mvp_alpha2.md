@@ -40,6 +40,10 @@ The bot replies meaningfully through the local Qwen3-VL-8B model served by llama
 - Send typing with TDLib `sendChatAction` and `chatActionTyping`.
 - Keep Alpha 1 filtering, rate limits, and presence delays.
 
+### Presence delay
+
+The Alpha 1 pause is `brain::EchoDelayPolicy`'s decision (`NaturalEchoDelay` by default; the 1.5–3 second range is a tested contract, pinned by `test_echo.cpp`). Alpha 2 replies are text someone reads as typed, so this is the phase that adds a response-length component to the policy — with a rate it can name. No length component exists before then, and none is to be added without one.
+
 ## Observability
 
 - Extend structured logs with model name, HTTP status, prompt/completion token counts, retry number, and latency.

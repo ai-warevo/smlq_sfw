@@ -84,6 +84,7 @@ See [Configuration](docs/CONFIGURATION.md) before starting the bot with Telegram
 - [Coding conventions](docs/CODING_CONVENTIONS.md) — logging, formatting, errors, types, processes, comments and the rules every test follows
 - [Dependencies](docs/DEPENDENCIES.md) — dependency versions and license obligations
 - [Project context](docs/PROJECT_CONTEXT.md) — product decisions and roadmap phases
+- [Phase plans](docs/mvp_alpha2.md) — Alpha 2 (LLM), Beta 1 (memory), Beta 2 (initiative, emotions), RC 1 (photo, voice, web), RC 2 (user management), Release: the plan for what is not built yet, one document per phase
 - [Domain rules](docs/DOMAIN_RULES.md) — every access, filter, rate and content rule by stable `RULE-*` ID, with the test that pins it
 
 ## License
