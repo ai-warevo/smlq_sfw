@@ -7,6 +7,7 @@
 #include <spdlog/spdlog.h>
 
 #include <chrono>
+#include <iostream>
 #include <memory>
 #include <string>
 #include <utility>
@@ -105,6 +106,13 @@ void Logger::LogImpl(LogLevel level, std::source_location loc, std::string_view 
     if (!logger) return;
     spdlog::source_loc spdLoc{loc.file_name(), static_cast<int>(loc.line()), loc.function_name()};
     logger->log(spdLoc, ToSpdlog(level), msg);
+}
+
+/* std::cerr, not a sink and not fmt: the record's own formatting is what failed, the failure may be a bad_alloc,
+   and cerr has no exception mask — the handler can neither throw nor recurse into the logger. */
+void Logger::ReportFormatFailure(std::source_location loc, const char* what) noexcept {
+    std::cerr << "logger: record dropped — formatting threw at " << loc.file_name() << ':' << loc.line() << ": " << what
+              << '\n';
 }
 
 } // namespace aw::smlq_sfw::telemetry

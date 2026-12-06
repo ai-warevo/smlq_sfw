@@ -1,5 +1,7 @@
 #include "telemetry/logger.hpp"
 
+#include "platform/fd_stream.hpp"
+
 #include <catch2/catch_test_macros.hpp>
 #include <ctre.hpp>
 #include <fmt/core.h>
@@ -7,9 +9,9 @@
 
 #include <cstddef>
 #include <filesystem>
-#include <format>
 #include <fstream>
 #include <iterator>
+#include <stdexcept>
 #include <string>
 #include <string_view>
 
@@ -44,20 +46,33 @@ std::size_t sink_count() {
 }
 
 /* A formatting probe: the record's argument is formatted only when the level passes, so a filtered-out record never
-   sets the flag while a kept one does — the second half is what proves the probe would have noticed. */
+   sets the flag while a kept one does — the second half is what proves the probe would have noticed. Its one
+   specialisation, fmt::formatter, is all a type needs to appear in a log line and in a built string. */
 struct Probe {
     bool* formatted;
 };
+
+/* A type whose formatter throws: formatters are user code, and a log call must survive one that fails. */
+struct Thrower {};
 
 } // namespace
 
 } // namespace aw::smlq_sfw::telemetry
 
 template <>
-struct std::formatter<aw::smlq_sfw::telemetry::Probe> : std::formatter<std::string_view> {
-    auto format(aw::smlq_sfw::telemetry::Probe p, std::format_context& ctx) const -> std::format_context::iterator {
+struct fmt::formatter<aw::smlq_sfw::telemetry::Probe> : fmt::formatter<std::string_view> {
+    auto format(aw::smlq_sfw::telemetry::Probe p, fmt::format_context& ctx) const -> fmt::appender {
         *p.formatted = true;
-        return std::formatter<std::string_view>::format("probe", ctx);
+        return fmt::formatter<std::string_view>::format("probe", ctx);
+    }
+};
+
+/* format() throws and so uses nothing of the formatter, but fmt calls it on the object: it cannot be static. */
+template <>
+struct fmt::formatter<aw::smlq_sfw::telemetry::Thrower> : fmt::formatter<std::string_view> {
+    // NOLINTNEXTLINE(readability-convert-member-functions-to-static)
+    auto format(aw::smlq_sfw::telemetry::Thrower, fmt::format_context&) const -> fmt::appender {
+        throw std::runtime_error("boom");
     }
 };
 
@@ -131,7 +146,8 @@ TEST_CASE("telemetry: SetLevel filters lower levels for each threshold", "[telem
     Logger::Shutdown();
 }
 
-/* The drop happens before std::format runs, so a Trace line with an expensive argument costs nothing at Info. */
+/* The drop happens before fmt::format runs, so a Trace line with an expensive argument costs nothing at Info. The
+   kept half is also the user-defined-type case: Probe reaches the record through its single fmt::formatter. */
 TEST_CASE("telemetry: a filtered-out record is never formatted", "[telemetry]") {
     Logger::Init("test");
     Logger::SetLevel(LogLevel::Critical);
@@ -147,6 +163,29 @@ TEST_CASE("telemetry: a filtered-out record is never formatted", "[telemetry]") 
     Critical("kept {}", Probe{&formatted});
     REQUIRE(formatted);
     Logger::Shutdown();
+}
+
+/* A formatter is user code, and log calls sit in destructors and noexcept paths: one that throws must not escape.
+   The record is dropped, the failure is on stderr, and the logger goes on. */
+TEST_CASE("telemetry: a formatter that throws drops the record and reports it on stderr, never propagates",
+          "[telemetry]") {
+    ScratchLog scratch;
+    Logger::Init("test");
+    Logger::OpenFile(scratch.file, 1, 1);
+    platform::CaptureStream capture(stderr, scratch.dir / "stderr.log");
+    REQUIRE(capture.valid());
+
+    Info("never printed {}", Thrower{});
+    Critical("still logging {}", 7);
+    Logger::Shutdown();
+
+    const auto err = capture.contents();
+    REQUIRE(err.contains("record dropped"));
+    REQUIRE(err.contains("boom"));
+    REQUIRE(err.contains("telemetry_test.cpp"));
+    const auto log = slurp(scratch.file);
+    REQUIRE_FALSE(log.contains("never printed"));
+    REQUIRE(log.contains("still logging 7"));
 }
 
 TEST_CASE("telemetry: logging after Shutdown is dropped, never a crash", "[telemetry][shutdown]") {

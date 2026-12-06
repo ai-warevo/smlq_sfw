@@ -111,6 +111,8 @@ The struct-based API captures `std::source_location` automatically; calling it n
 
 **Log aggressively.** Do not be afraid to log everything that could help diagnose state and reproduce a bug. A log line costs nanoseconds; debugging without context costs hours. When in doubt, log it.
 
+**A log call never throws.** The arguments' formatters are user code, so `Log` catches everything: the record is dropped and the failure is reported on stderr (`logger: record dropped — formatting threw at file:line: …`), never through a sink. A log call is therefore safe in a destructor or a `noexcept` path.
+
 ```cpp
 #include "telemetry/logger.hpp"
 
@@ -152,7 +154,7 @@ Log enough that a bug is reproducible from the log alone without attaching a deb
 
 ### String formatting
 
-**Always use `fmt::format` for string construction.**
+**Always use `fmt::format` for string construction — and the logger formats with the same library** (`telemetry/logger.hpp` takes a `fmt::format_string`), so a type that appears in a log line and in a built string carries one specialisation, `fmt::formatter<T>`; never a `std::formatter` beside it.
 
 ```cpp
 #include <fmt/core.h>

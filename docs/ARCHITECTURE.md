@@ -79,7 +79,7 @@ smlq_sfw/
 ├── lib/infra/                       # implementations behind a core interface, never on the bus — link core, shared, infra
 │   └── telemetry/                   # smlq_sfw::telemetry — logging, metrics, tracing
 │       ├── include/telemetry/
-│       │   └── logger.hpp            # Logger (spdlog) + Trace/Debug/Info/Warn/Error/Critical
+│       │   └── logger.hpp            # Logger (spdlog, formatted with fmt) + Trace/Debug/Info/Warn/Error/Critical
 │       ├── src/
 │       │   └── logger.cpp            # Init/Shutdown/OpenFile: console sink, then the rotating file sink from config
 │       └── tests/
@@ -251,7 +251,7 @@ The one remaining direct environment access in a domain is `platform::ensure_pri
 
 ## Observability
 
-- **Logs**: one text record per line — timestamp, thread id, level, source location, message (`trace_id` in the message) — on the console (colored) and in the rotating file sink (`logging.file`, `logging.max_size_mb`, `logging.max_files` in config.json: appended to, never truncated; empty path = console only). No JSON formatter: nothing consumes the records structurally
+- **Logs**: one text record per line — timestamp, thread id, level, source location, message (`trace_id` in the message) — on the console (colored) and in the rotating file sink (`logging.file`, `logging.max_size_mb`, `logging.max_files` in config.json: appended to, never truncated; empty path = console only). No JSON formatter: nothing consumes the records structurally. Records are formatted with `fmt`, the library every built string uses, so a type carries one `fmt::formatter` for its log lines and its built strings; a log call never throws — a formatter that throws drops the record and reports it on stderr
 - **Metrics and health**: prometheus-cpp HTTP server on `metrics_bind` (config.json, default `127.0.0.1:9090`, disabled by `telemetry_enabled=false`). Domains report through `core::ITelemetry`; `telemetry::Telemetry` implements it.
   - `/metrics`: all metrics and the health gauges
   - `/health`: `tg_health_authorized`, `tg_health_connected` (1 only once TDLib reports `connectionStateReady`), `tg_health_uptime_seconds`, `tg_health_last_received_timestamp_seconds`, `tg_health_last_sent_timestamp_seconds`; container health checks require both `tg_health_authorized 1` and `tg_health_connected 1`

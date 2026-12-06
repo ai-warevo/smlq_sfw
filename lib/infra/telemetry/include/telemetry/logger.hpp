@@ -3,9 +3,10 @@
 
 #include "core/types.hpp"
 
+#include <fmt/core.h>
+
 #include <cstddef>
 #include <filesystem>
-#include <format>
 #include <source_location>
 #include <string_view>
 
@@ -30,14 +31,24 @@ public:
     static void SetLevel(LogLevel level);
     static bool ShouldLog(LogLevel level) noexcept;
     static void LogImpl(LogLevel level, std::source_location loc, std::string_view msg);
+    /* Where a Log() whose formatting threw reports it: stderr, in one line that formats nothing. */
+    static void ReportFormatFailure(std::source_location loc, const char* what) noexcept;
 };
 
+/* The record is formatted with fmt, the library every built string uses, so a type carries one specialisation
+   (fmt::formatter) for its log lines and its built strings alike. The call never throws: a formatter is user
+   code, and log calls sit in destructors and noexcept paths, so a failure drops the record and goes to stderr. */
 template <LogLevel Level, typename... Args>
 struct Log {
-    explicit Log(std::format_string<Args...> fmt, Args&&... args,
-                 std::source_location loc = std::source_location::current()) {
-        if (Logger::ShouldLog(Level)) {
-            Logger::LogImpl(Level, loc, std::format(fmt, std::forward<Args>(args)...));
+    explicit Log(fmt::format_string<Args...> f, Args&&... args,
+                 std::source_location loc = std::source_location::current()) noexcept {
+        if (!Logger::ShouldLog(Level)) return;
+        try {
+            Logger::LogImpl(Level, loc, fmt::format(f, std::forward<Args>(args)...));
+        } catch (const std::exception& e) {
+            Logger::ReportFormatFailure(loc, e.what());
+        } catch (...) {
+            Logger::ReportFormatFailure(loc, "unknown exception");
         }
     }
 };
@@ -68,17 +79,17 @@ struct Critical : Log<LogLevel::Critical, Args...> {
 };
 
 template <typename... Args>
-Trace(std::format_string<Args...>, Args&&...) -> Trace<Args...>;
+Trace(fmt::format_string<Args...>, Args&&...) -> Trace<Args...>;
 template <typename... Args>
-Debug(std::format_string<Args...>, Args&&...) -> Debug<Args...>;
+Debug(fmt::format_string<Args...>, Args&&...) -> Debug<Args...>;
 template <typename... Args>
-Info(std::format_string<Args...>, Args&&...) -> Info<Args...>;
+Info(fmt::format_string<Args...>, Args&&...) -> Info<Args...>;
 template <typename... Args>
-Warn(std::format_string<Args...>, Args&&...) -> Warn<Args...>;
+Warn(fmt::format_string<Args...>, Args&&...) -> Warn<Args...>;
 template <typename... Args>
-Error(std::format_string<Args...>, Args&&...) -> Error<Args...>;
+Error(fmt::format_string<Args...>, Args&&...) -> Error<Args...>;
 template <typename... Args>
-Critical(std::format_string<Args...>, Args&&...) -> Critical<Args...>;
+Critical(fmt::format_string<Args...>, Args&&...) -> Critical<Args...>;
 
 } // namespace aw::smlq_sfw::telemetry
 

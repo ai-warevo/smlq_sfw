@@ -25,7 +25,7 @@ aw::tpl::threading::tasks::Task<void> EchoHandler::handle(core::channel::Message
 
     /* A natural-feeling delay without blocking anything; the policy owns range and randomness. */
     const auto delay_ms = delay_policy_->pick();
-    tel::Trace("brain: delay {}ms trace={}", delay_ms, trace);
+    tel::Trace("brain: delay {}ms trace={}", delay_ms.count(), trace);
     try {
         co_await sleep_(delay_ms, cancel);
     } catch (const aw::tpl::OperationCanceledException&) {
