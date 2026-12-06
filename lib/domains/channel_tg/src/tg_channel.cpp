@@ -5,6 +5,7 @@
 #include "outbound_policy.hpp"
 #include "outbound_text.hpp"
 #include "outbound_limiter.hpp"
+#include "prompt_thread.hpp"
 #include "request_tracker.hpp"
 #include "roster.hpp"
 #include "seen_messages.hpp"
@@ -158,15 +159,6 @@ int print_login_qr(const std::string& link) {
     return 0;
 }
 
-/* Zeroes a buffer we own before releasing it. Volatile stores are the portable way to keep the optimizer from
-   eliding the writes. ponytail: bytes already in the tty buffer and TDLib's copy are out of reach — add
-   explicit_bzero/mlock only if memory scraping enters the threat model. */
-void secure_clear(std::string& secret) noexcept {
-    for (volatile char& c : secret)
-        c = '\0';
-    secret.clear();
-}
-
 /* Production credential source: the operator's terminal. Prompts go to stderr — the operator's channel, same as the
    QR fallback — and the answer goes only to TDLib, never to the log. */
 std::optional<std::string> console_auth_input(AuthCredential kind, std::stop_token stop) {
@@ -200,8 +192,8 @@ public:
           telemetry_(std::move(telemetry)),
           config_(std::move(config)),
           qr_renderer_(std::move(qr_renderer)),
-          auth_input_(std::move(auth_input)),
           td_client_factory_(std::move(td_client_factory)),
+          prompt_thread_(std::move(auth_input)),
           shutdown_step_timeout_(shutdown_step_timeout),
           now_fn_(std::move(clock)),
           trace_id_fn_(std::move(trace_id)),
@@ -217,7 +209,7 @@ public:
         typing_sub_.reset();
         accepting_ = false;
         closing_ = true;
-        stop_prompt_thread();
+        prompt_thread_.stop();
         if (receive_thread_.joinable()) {
             tel::Debug("channel_tg: destructor joining receive_thread");
             receive_thread_.join();
@@ -295,7 +287,7 @@ public:
         typing_sub_.reset();
 
         /* Before closing_, so a prompt still waiting for the operator cannot send a code after the close. */
-        stop_prompt_thread();
+        prompt_thread_.stop();
 
         closing_ = true;
         if (receive_thread_.joinable()) {
@@ -959,61 +951,23 @@ private:
 
     /* ----- credential prompts ----- */
 
-    /* Called on the receive thread: it only hands the request over. The blocking provider call runs on
-       prompt_thread_, so TDLib keeps being received while the operator thinks and stop() stays bounded. */
+    /* Called on the receive thread: it only hands the request over. The blocking provider call runs on the
+       prompt thread, so TDLib keeps being received while the operator thinks and stop() stays bounded. The seam is
+       the channel's half of the unit: what a value sends and what a missing one means, decided here, run there. */
     void request_prompt(AuthCredential kind) {
-        std::scoped_lock lock(prompt_mutex_);
-        if (pending_prompt_) {
-            tel::Warn("channel_tg: auth — prompt for {} already pending, dropping {} request",
-                      credential_name(*pending_prompt_), credential_name(kind));
-            return;
-        }
-        pending_prompt_ = kind;
-        if (!prompt_thread_.joinable()) prompt_thread_ = std::thread([this]() { prompt_loop(); });
-        prompt_cv_.notify_all();
-    }
-
-    static const char* credential_name(AuthCredential kind) noexcept {
-        return kind == AuthCredential::code ? "login code" : "2FA password";
-    }
-
-    void prompt_loop() {
-        tel::Debug("channel_tg: auth prompt thread started");
-        std::unique_lock lock(prompt_mutex_);
-        while (!prompt_stop_.stop_requested()) {
-            prompt_cv_.wait(lock, [this]() { return prompt_stop_.stop_requested() || pending_prompt_.has_value(); });
-            if (prompt_stop_.stop_requested()) break;
-            /* The wait's predicate returns with a prompt pending or stop requested; the break above took the latter. */
-            // NOLINTNEXTLINE(bugprone-unchecked-optional-access) — guaranteed by the predicate, see above
-            const auto kind = *pending_prompt_;
-            pending_prompt_.reset();
-            lock.unlock();
-            run_prompt(kind);
-            lock.lock();
-        }
-        tel::Debug("channel_tg: auth prompt thread exited");
-    }
-
-    /* Runs on the prompt thread, without prompt_mutex_ held. The credential itself is never logged. */
-    void run_prompt(AuthCredential kind) {
-        const char* what = credential_name(kind);
-        std::optional<std::string> value;
-        try {
-            value = auth_input_(kind, prompt_stop_.get_token());
-        } catch (const std::exception& e) {
-            tel::Error("channel_tg: auth input for {} threw: {}", what, e.what());
-        }
-        const bool stopping = prompt_stop_.stop_requested();
-        if (!stopping && value && !value->empty()) {
-            tel::Info("channel_tg: auth — {} submitted", what);
-            if (kind == AuthCredential::code) {
-                send_tracked_request(RequestKind::code, {}, 0,
-                                     td_api::make_object<td_api::checkAuthenticationCode>(*value));
-            } else {
-                send_tracked_request(RequestKind::password, {}, 0,
-                                     td_api::make_object<td_api::checkAuthenticationPassword>(*value));
+        prompt_thread_.request(kind, [this, kind](std::optional<std::string> value) {
+            const char* what = credential_name(kind);
+            if (value && !value->empty()) {
+                tel::Info("channel_tg: auth — {} submitted", what);
+                if (kind == AuthCredential::code) {
+                    send_tracked_request(RequestKind::code, {}, 0,
+                                         td_api::make_object<td_api::checkAuthenticationCode>(*value));
+                } else {
+                    send_tracked_request(RequestKind::password, {}, 0,
+                                         td_api::make_object<td_api::checkAuthenticationPassword>(*value));
+                }
+                return;
             }
-        } else if (!stopping) {
             /* Without a credential the session can never become ready: fail closed so the supervisor and the health
                check see a dead process instead of a silent "authorized=0" that never changes. */
             const core::Error err(
@@ -1025,18 +979,11 @@ private:
                        err.code_name());
             mark_authorized(false);
             report_terminal(err.code, err.message);
-        }
-        if (value) secure_clear(*value);
+        });
     }
 
-    /* Idempotent. prompt_mutex_ must be released before join(): the loop has to re-acquire it to observe the stop. */
-    void stop_prompt_thread() {
-        std::unique_lock lock(prompt_mutex_);
-        prompt_stop_.request_stop();
-        prompt_cv_.notify_all();
-        const bool joinable = prompt_thread_.joinable();
-        lock.unlock();
-        if (joinable) prompt_thread_.join();
+    static const char* credential_name(AuthCredential kind) noexcept {
+        return kind == AuthCredential::code ? "login code" : "2FA password";
     }
 
     /* ----- message filter ----- */
@@ -1509,7 +1456,6 @@ private:
     std::optional<aw::tobus::Subscription> typing_sub_;
     aw::smlq_sfw::core::TelegramConfig config_;
     qr_renderer_fn qr_renderer_;
-    auth_input_fn auth_input_;
     td_client_fn td_client_factory_;
 
     /* Created by start(); outlives both threads because they are joined before destruction. */
@@ -1519,13 +1465,10 @@ private:
     std::mutex lifecycle_mutex_;
     std::condition_variable lifecycle_cv_;
     Lifecycle lifecycle_ = Lifecycle::idle;
-    /* Credential prompts: one lazy thread, woken by request_prompt() and joined by stop(). prompt_mutex_ guards
-       pending_prompt_ and the thread handle; the provider is called without it. */
-    std::thread prompt_thread_;
-    std::mutex prompt_mutex_;
-    std::condition_variable prompt_cv_;
-    std::optional<AuthCredential> pending_prompt_;
-    std::stop_source prompt_stop_;
+    /* Credential prompts: one lazy thread, woken by request_prompt() and joined by stop(). Declared after the client
+       and the receive thread, so it is destroyed before them: its last act is stop(), and a seam still running must
+       find the client it sends to alive. */
+    PromptThread prompt_thread_;
     std::atomic<bool> is_running_{false};
     /* The shutdown, in order: accepting_ false ends inbound traffic and silences report_terminal() (stop_accepting()
         or stop()); closing_ true makes the receive loop run shutdown_step() until it exits (stop()). */

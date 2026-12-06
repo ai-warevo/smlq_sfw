@@ -4,6 +4,7 @@ aw_smlq_sfw__add_domain(channel_tg
         src/outbound_limiter.cpp
         src/outbound_policy.cpp
         src/outbound_text.cpp
+        src/prompt_thread.cpp
         src/request_tracker.cpp
         src/roster.cpp
         src/sender_limiter.cpp
@@ -19,6 +20,7 @@ aw_smlq_sfw__add_domain(channel_tg
         tests/test_limiters.cpp
         tests/test_outbound.cpp
         tests/test_outbound_policy.cpp
+        tests/test_prompt_thread.cpp
         tests/test_ratelimit.cpp
         tests/test_roster.cpp
         tests/test_request_tracker.cpp
