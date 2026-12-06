@@ -1,0 +1,78 @@
+# Deployment
+
+## Compose services
+
+`docker compose up` starts the bot alone. Alpha 1 makes no HTTP call, so `smlq_sfw` has no `depends_on`; services not called by application code stay behind profiles. The feature that first calls a service adds its dependency with its client.
+
+Every image is pinned by version tag or digest, and the bot image tag follows `VERSION` in the release commit. Override `services.smlq_sfw.image` in a local override file to run another release.
+
+### Profiles
+
+- `cpu` starts `llama-server-cpu` from `ghcr.io/ggml-org/llama.cpp:server-v1.1.1`.
+- `gpu` starts `llama-server-gpu` from `ghcr.io/ggml-org/llama.cpp:server-cuda-v1.1.1` with the NVIDIA runtime.
+- `comfyui` starts ComfyUI.
+- `tts` starts Piper.
+
+The CPU and GPU llama.cpp services both listen on port `6969` and use `/models/qwen3-vl-8b.gguf`. They remain separate because Compose merges profiles by appending; one service name would belong to both profiles. The GGUF file is not bundled in the image and must be copied into the `models` volume:
+
+```bash
+docker run --rm -v smlq_models:/m -v "$PWD":/src:ro alpine \
+  cp /src/qwen3-vl-8b.gguf /m/
+```
+
+ComfyUI uses `ghcr.io/ai-dock/comfyui:latest-cuda`, pinned by digest because upstream publishes no version tags. It listens on `http://comfyui:8188` inside Compose and `http://127.0.0.1:8188` on the host. Its HTTP API includes `POST /prompt`, `GET /history/{prompt_id}`, and `GET /view`. `/workspace` persists in `comfyui-shared` (or `./ComfyUI-Shared` in the development override), and models must be added to that workspace. The API is unauthenticated on the Compose network; host binding is loopback-only.
+
+Piper uses `rhasspy/wyoming-piper:2.5.5`, starts with `ru_RU-dmitri-medium`, and serves Wyoming TCP on `tts:10200`. Voice data persists in `piper-data`. Piper is not an HTTP service and no application code uses it yet; the future TTS feature will either speak Wyoming directly or add an adapter.
+
+## Development and production Compose
+
+The development override builds `docker/Dockerfile` with the `dev` target, mounts the source tree, build directory, local state, and ccache, and starts an interactive `bash` container. It publishes metrics on loopback when `metrics_bind` is set to `0.0.0.0:9090` and publishes Piper on loopback.
+
+The production override makes the bot read-only except for `/tmp`, `/var/run`, and the mounted state volumes. It uses `restart: always` for the bot and persistent volumes for state, models, ComfyUI workspace, and Piper data.
+
+The state root is `/var/lib/smlq`, owned by uid 10001 with mode `0700`. Compose mounts `data` there and `db_data` at `/var/lib/smlq/db`. The service always logs to stdout; `logging.file` adds an appended rotating file sink. In production the example puts logs on the state volume. The default relative `smlq_sfw.log` is not writable under the read-only production working directory, so the process warns and stdout remains the log.
+
+## First-time login
+
+The session lives in `telegram.tdlib_db_path`, normally the `data` volume, so authentication happens once. The configured `telegram.phone` selects the login mode.
+
+With an empty phone (the default), login is by QR. The bot prints an in-process Unicode QR code and waits for Telegram → Settings → Devices → Link Desktop Device. It also prints the `tg://login?token=…` fallback for terminals or scanners that cannot read the QR. That link is a bearer credential and is never written to logs.
+
+With `telegram.phone` set, Telegram sends a code to the account's apps or SMS and the bot prompts for it. A rejected number is terminal; there is no runtime fallback from phone login to QR. If 2FA is enabled, a password prompt follows without echo. Rejected codes and passwords are retried up to `telegram.auth_max_attempts`; expired codes, rejected TDLib parameters, registration, and unsupported authorization states are not retried.
+
+The service has no interactive stdin. Run the first login interactively with the service stopped so two TDLib instances never share the session directory:
+
+```bash
+docker compose stop smlq_sfw
+docker compose run --rm --no-deps -it smlq_sfw
+docker compose up -d
+```
+
+If a credential cannot be read or attempts are exhausted, the bot logs `channel_auth_fail`, exits with code `2`, and the restart policy starts it again. Run the interactive command and inspect `docker compose logs smlq_sfw`.
+
+## Proxy
+
+Set `telegram.proxy` to a Telegram share link when direct access is blocked:
+
+```json
+"proxy": "tg://proxy?server=127.0.0.1&port=1042&secret=dd00112233445566778899aabbccddeeff"
+```
+
+MTProto links use `tg://proxy?...` or `https://t.me/proxy?...` with `server`, `port`, and `secret`. SOCKS5 links use `tg://socks?...` or `https://t.me/socks?...` with `server`, `port`, and optional `user`/`pass`. TDLib receives the MTProto secret untouched, including hex and base64url secure forms. A rejected proxy fails startup because the configured route was intended to avoid the direct path. Secrets and SOCKS credentials are never logged.
+
+The setting is authoritative: a start without a link disables a proxy remembered in the TDLib session. In a container, `127.0.0.1` means the container itself.
+
+## Session at rest
+
+The session directory contains `td.binlog` and the Telegram authorization key. Anyone who can read it can use the account without a code or 2FA.
+
+- **Permissions:** POSIX creates the directory with mode `0700` and restricts an existing directory open to group or others. Windows inherits the parent ACL; that restriction is not implemented on the Windows half.
+- **Encryption:** `telegram.tdlib_db_key` is hex-decoded and sent to TDLib as `database_encryption_key`. Use `openssl rand -hex 32` for a random key. Without one, TDLib uses its published fixed default and startup warns that file permissions are the remaining protection.
+
+TDLib never re-keys a session. Starting a directory with another key, or switching between a key and the default, fails with exit `2`. To migrate, move the directory aside, start again, authenticate, and remove the old directory only after verifying the new session.
+
+## Health check
+
+The Compose health check requires both `tg_health_authorized 1` and `tg_health_connected 1`. QR login has a 300-second start period. An authorized cached session can still be unable to receive messages when Telegram is blocked, so authorization alone is not enough. The connected gauge turns on only after TDLib reports `connectionStateReady`.
+
+See [Runtime](RUNTIME.md) for endpoint details and [Configuration](CONFIGURATION.md) for `metrics_bind` and secret handling.
