@@ -2,6 +2,7 @@
 #include "core/events/channel.hpp"
 #include "core/events/messaging.hpp"
 #include "core/llm/illm_client.hpp"
+#include "core/trace_id.hpp"
 
 #include "echo_handler.hpp"
 #include "llm_handler.hpp"
@@ -108,8 +109,9 @@ struct Rig {
     make_brain(std::chrono::milliseconds delay = std::chrono::milliseconds{0},
                std::string system_prompt = "you are a companion") const {
         auto orchestrator = std::make_unique<Orchestrator>(bus);
-        orchestrator->add_handler<ch::MessageReceivedEvent>(std::make_unique<LlmHandler>(
-            bus, telemetry, llm, std::make_shared<btesting::FixedDelay>(delay), sleep, std::move(system_prompt)));
+        orchestrator->add_handler<ch::MessageReceivedEvent>(
+            std::make_unique<LlmHandler>(bus, telemetry, llm, std::make_shared<btesting::FixedDelay>(delay), sleep,
+                                         std::move(system_prompt), btesting::FakeClock{}));
         return orchestrator;
     }
 
@@ -121,9 +123,14 @@ struct Rig {
     }
 };
 
+/* The one trace every ping carries, from the source the convention names — not a hand-built string. */
+core::TraceId ping_trace() {
+    return core::SequentialTraceIdSource::for_index(0x0123456789abcdef);
+}
+
 ch::MessageReceivedEvent ping() {
     ch::MessageReceivedEvent evt;
-    evt.trace_id = "0123456789abcdef";
+    evt.trace_id = ping_trace();
     evt.message.chat_id = 77;
     evt.message.message_id = 5;
     evt.message.text = "hello";
@@ -145,7 +152,7 @@ TEST_CASE("brain: llm reply carries the trace, the chat and reply_to, after the 
     REQUIRE(r.cap->msgs.at(0).message.text == "model says hi");
     REQUIRE(r.cap->msgs.at(0).message.chat_id == 77);
     REQUIRE(r.cap->msgs.at(0).message.reply_to_message_id == 5);
-    REQUIRE(r.cap->msgs.at(0).trace_id == "0123456789abcdef");
+    REQUIRE(r.cap->msgs.at(0).trace_id == ping_trace());
     REQUIRE(r.telemetry->observed == 1);
     REQUIRE(r.telemetry->llm_requests == 1);
     REQUIRE(r.telemetry->last_llm_status.load() == core::LlmStatus::ok);
@@ -163,7 +170,7 @@ TEST_CASE("brain: the model is asked with the system prompt and the message, und
 
     std::scoped_lock lk(r.llm->mu);
     REQUIRE(r.llm->calls.load() == 1);
-    REQUIRE(r.llm->last_trace == "0123456789abcdef");
+    REQUIRE(r.llm->last_trace == ping_trace());
     REQUIRE(r.llm->last_messages.size() == 2);
     REQUIRE(r.llm->last_messages.at(0).role == "system");
     REQUIRE(r.llm->last_messages.at(0).content == "you are SmlqSfw");
@@ -198,7 +205,7 @@ TEST_CASE("brain: a failed generation publishes the fallback reply and logs the 
     std::scoped_lock lk(r.cap->mu);
     REQUIRE(r.cap->msgs.size() == 1);
     REQUIRE(r.cap->msgs.at(0).message.text == LlmHandler::kFallbackReply);
-    REQUIRE(r.cap->msgs.at(0).trace_id == "0123456789abcdef");
+    REQUIRE(r.cap->msgs.at(0).trace_id == ping_trace());
     REQUIRE_FALSE(logs.line_containing(spdlog::level::err, "llm failed").empty());
     /* The completion is counted and timed even though it produced no reply: the fallback must not read as a
        generated answer on /metrics. */

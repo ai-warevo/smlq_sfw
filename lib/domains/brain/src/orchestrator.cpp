@@ -66,7 +66,7 @@ std::unique_ptr<Orchestrator> create_orchestrator(std::shared_ptr<aw::tobus::IEv
         [](std::chrono::milliseconds d, aw::tpl::threading::CancellationToken t) {
             return aw::tpl::threading::tasks::async_sleep(d, t);
         },
-        std::move(system_prompt)));
+        std::move(system_prompt), [] { return std::chrono::steady_clock::now(); }));
     return orchestrator;
 }
 

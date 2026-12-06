@@ -26,7 +26,7 @@ class LlmHandler final : public Handler<core::channel::MessageReceivedEvent> {
 public:
     LlmHandler(std::shared_ptr<aw::tobus::IEventBus> bus, std::shared_ptr<core::ITelemetry> telemetry,
                std::shared_ptr<core::llm::ILLMClient> llm, std::shared_ptr<EchoDelayPolicy> delay_policy,
-               sleep_fn sleep, std::string system_prompt, steady_clock_fn clock = {})
+               sleep_fn sleep, std::string system_prompt, steady_clock_fn clock)
         : bus_(std::move(bus)),
           telemetry_(std::move(telemetry)),
           llm_(std::move(llm)),
@@ -42,9 +42,7 @@ public:
     static constexpr std::string_view kFallbackReply = "Извини, сейчас не могу ответить. Попробуй чуть позже.";
 
 private:
-    [[nodiscard]] std::chrono::steady_clock::time_point now() const {
-        return clock_ ? clock_() : std::chrono::steady_clock::now();
-    }
+    [[nodiscard]] std::chrono::steady_clock::time_point now() const { return clock_(); }
 
     std::shared_ptr<aw::tobus::IEventBus> bus_;
     std::shared_ptr<core::ITelemetry> telemetry_;
