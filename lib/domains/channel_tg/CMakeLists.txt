@@ -7,6 +7,8 @@ aw_smlq_sfw__add_domain(channel_tg
         tests/test_inbound_publish.cpp
         tests/test_auth.cpp
         tests/test_auth_prompt.cpp
+        tests/test_outbound.cpp
+        tests/test_ratelimit.cpp
         tests/test_tg_channel.cpp
     DEPS
         smlq_sfw::core

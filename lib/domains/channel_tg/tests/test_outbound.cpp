@@ -1,0 +1,331 @@
+#include "channel_fixture.hpp"
+
+#include "core/events/channel.hpp"
+#include "core/events/messaging.hpp"
+#include "core/trace_id.hpp"
+
+#include <aw/tpl/threading/tasks/task.hpp>
+#include <catch2/catch_test_macros.hpp>
+#include <td/telegram/td_api.h>
+#include <td/telegram/td_api.hpp>
+#include <fmt/core.h>
+
+#include <chrono>
+#include <memory>
+#include <string>
+
+namespace td_api = td::td_api;
+using aw::smlq_sfw::core::SendStatus;
+using aw::smlq_sfw::core::TraceId;
+using aw::smlq_sfw::core::channel::Attachment;
+using aw::smlq_sfw::core::channel::MediaKind;
+using aw::smlq_sfw::core::channel::OutgoingMessage;
+using aw::smlq_sfw::core::channel::SendMessageCommand;
+
+namespace {
+
+/* The fixture's names, as declarations: the lint forbids a using-directive and the header's namespace keeps them
+   out of every other includer. */
+using channel_tg_test::code_points;
+using channel_tg_test::Fixture;
+using channel_tg_test::kAstral;
+using channel_tg_test::kChat;
+using channel_tg_test::kLimit;
+using channel_tg_test::kSelf;
+using channel_tg_test::kTwoByte;
+using channel_tg_test::LogCapture;
+using channel_tg_test::reply_of;
+using channel_tg_test::text_of;
+
+/* The outbound half of the adapter acts on a real account: chat, text and reply target are asserted exactly. */
+TEST_CASE("channel_tg: send builds sendMessage with chat and text, no reply", "[channel_tg][send]") {
+    Fixture f;
+    f.authorize();
+    f.td->clear_sent();
+
+    OutgoingMessage m;
+    m.chat_id = kChat;
+    m.text = "plain";
+    f.send(std::move(m));
+
+    REQUIRE(f.td->sent_function_ids() == std::vector<std::int32_t>{td_api::sendMessage::ID});
+    REQUIRE(f.td->with_request<td_api::sendMessage>([&](const td_api::sendMessage& s) {
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI; other content fails
+        const auto& text = static_cast<const td_api::inputMessageText&>(*s.input_message_content_);
+        return s.chat_id_ == kChat && text.text_->text_ == "plain" && s.reply_to_ == nullptr;
+    }));
+}
+
+TEST_CASE("channel_tg: send with reply_to_message_id targets that message", "[channel_tg][send]") {
+    Fixture f;
+    f.authorize();
+
+    OutgoingMessage m;
+    m.chat_id = kChat;
+    m.text = "answer";
+    m.reply_to_message_id = 9;
+    f.send(std::move(m));
+
+    REQUIRE(f.td->with_request<td_api::sendMessage>([&](const td_api::sendMessage& s) {
+        if (!s.reply_to_ || s.reply_to_->get_id() != td_api::inputMessageReplyToMessage::ID) return false;
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
+        return static_cast<const td_api::inputMessageReplyToMessage&>(*s.reply_to_).message_id_ == 9;
+    }));
+}
+
+/* Telegram's limits are enforced where they are known, at the send boundary, for every publisher — and a command
+   that cannot be sent as asked never reaches TDLib in part. */
+TEST_CASE("channel_tg: an empty text is rejected before it reaches TDLib", "[channel_tg][send][log][RULE-CONTENT-01]") {
+    LogCapture logs;
+    Fixture f;
+
+    OutgoingMessage m;
+    m.chat_id = kChat;
+    m.reply_to_message_id = 9;
+    f.send(std::move(m));
+    REQUIRE(f.td->sent_function_ids().empty());
+    REQUIRE(f.telemetry->sent() == std::vector<SendStatus>{SendStatus::dropped});
+    const auto line = logs.line_containing(spdlog::level::err, "sendMessage rejected");
+    REQUIRE(line.contains("trace_id=0123456789abcdef"));
+    REQUIRE(line.contains(fmt::format("chat_id={}", kChat)));
+    REQUIRE(line.contains("error_code=104 (channel_send_fail)"));
+    REQUIRE(line.contains("empty text"));
+
+    SECTION("also once authorized") {
+        f.authorize();
+        f.td->clear_sent();
+        OutgoingMessage again;
+        again.chat_id = kChat;
+        again.text = "";
+        f.send(std::move(again));
+        REQUIRE(f.td->sent_function_ids().empty());
+        REQUIRE(f.telemetry->sent() == std::vector<SendStatus>{SendStatus::dropped, SendStatus::dropped});
+    }
+}
+
+TEST_CASE("channel_tg: a send with attachments is rejected whole, never sent without them",
+          "[channel_tg][send][log][RULE-CONTENT-02]") {
+    LogCapture logs;
+    Fixture f;
+    f.authorize();
+    f.td->clear_sent();
+
+    OutgoingMessage m;
+    m.chat_id = kChat;
+    m.text = "look";
+    m.attachments.push_back(Attachment{MediaKind::photo, "/tmp/cat.jpg"});
+    f.send(std::move(m));
+    REQUIRE(f.td->sent_function_ids().empty());
+    REQUIRE(f.telemetry->sent() == std::vector<SendStatus>{SendStatus::dropped});
+    const auto line = logs.line_containing(spdlog::level::err, "sendMessage rejected");
+    REQUIRE(line.contains("trace_id=0123456789abcdef"));
+    REQUIRE(line.contains("error_code=104 (channel_send_fail)"));
+    REQUIRE(line.contains("1 attachment(s)"));
+}
+
+/* A text within Telegram's limit is one message, untouched. */
+TEST_CASE("channel_tg: a text of exactly 4096 characters is sent as one message",
+          "[channel_tg][send][RULE-CONTENT-03]") {
+    Fixture f;
+    f.authorize();
+    f.td->clear_sent();
+
+    OutgoingMessage m;
+    m.chat_id = kChat;
+    m.text = std::string(kLimit, 'a');
+    f.send(std::move(m));
+    REQUIRE(f.td->sent_function_ids() == std::vector<std::int32_t>{td_api::sendMessage::ID});
+    REQUIRE(f.td->collect<td_api::sendMessage>(text_of) == std::vector<std::string>{std::string(kLimit, 'a')});
+}
+
+/* Over the limit the text goes out as consecutive messages: nothing lost, nothing repeated, every part within the
+   limit, and the cut never inside a character. */
+TEST_CASE("channel_tg: a text over Telegram's limit is split into consecutive messages",
+          "[channel_tg][send][RULE-CONTENT-03]") {
+    Fixture f;
+    f.authorize();
+    f.td->clear_sent();
+
+    /* Sends `text` and returns the parts, after checking what every split must preserve. */
+    const auto parts_of = [&](std::string text) {
+        OutgoingMessage m;
+        m.chat_id = kChat;
+        m.text = text;
+        f.send(std::move(m));
+        auto parts = f.td->collect<td_api::sendMessage>(text_of);
+        std::string joined;
+        for (const auto& part : parts) {
+            REQUIRE(!part.empty());
+            REQUIRE(code_points(part) <= kLimit);
+            joined += part;
+        }
+        REQUIRE(joined == text);
+        REQUIRE(std::ranges::all_of(
+            f.td->collect<td_api::sendMessage>([](const td_api::sendMessage& s) { return s.chat_id_; }),
+            [](std::int64_t chat) { return chat == kChat; }));
+        return parts;
+    };
+
+    SECTION("4097 characters: 4096 and 1") {
+        REQUIRE(parts_of(std::string(kLimit + 1, 'a')) ==
+                std::vector<std::string>{std::string(kLimit, 'a'), std::string(1, 'a')});
+    }
+    SECTION("a two-byte character at the cut stays whole") {
+        /* 4095 a's and é make exactly 4096 characters — 4097 bytes; the cut falls after é, not inside it. */
+        REQUIRE(parts_of(std::string(kLimit - 1, 'a') + std::string(kTwoByte) + "b") ==
+                std::vector<std::string>{std::string(kLimit - 1, 'a') + std::string(kTwoByte), "b"});
+    }
+    SECTION("an astral character counts as the two UTF-16 units Telegram counts") {
+        /* 4095 a's and U+1F600 would be 4097 units, so the emoji opens the second part. */
+        REQUIRE(parts_of(std::string(kLimit - 1, 'a') + std::string(kAstral) + "b") ==
+                std::vector<std::string>{std::string(kLimit - 1, 'a'), std::string(kAstral) + "b"});
+    }
+    SECTION("all multi-byte: 4096 of them, then one more") {
+        std::string text;
+        for (std::size_t i = 0; i <= kLimit; ++i)
+            text += kTwoByte;
+        std::string full;
+        for (std::size_t i = 0; i < kLimit; ++i)
+            full += kTwoByte;
+        REQUIRE(parts_of(text) == std::vector<std::string>{full, std::string(kTwoByte)});
+    }
+}
+
+/* The echo of a message at the limit is "Echo: " plus 4096 characters — the shape Telegram refused every time.
+   It goes out as two messages, the first the reply, and the husband reads it whole. */
+TEST_CASE("channel_tg: the echo of a 4096-character message is delivered whole",
+          "[channel_tg][send][log][RULE-CONTENT-03]") {
+    LogCapture logs;
+    Fixture f;
+    f.authorize();
+    f.td->clear_sent();
+
+    OutgoingMessage m;
+    m.chat_id = kChat;
+    m.text = "Echo: " + std::string(kLimit, 'a');
+    m.reply_to_message_id = 9;
+    f.send(std::move(m));
+
+    REQUIRE(f.td->collect<td_api::sendMessage>(text_of) ==
+            std::vector<std::string>{"Echo: " + std::string(kLimit - 6, 'a'), std::string(6, 'a')});
+    REQUIRE(f.td->collect<td_api::sendMessage>(reply_of) == std::vector<std::optional<std::int64_t>>{9, std::nullopt});
+    const auto line = logs.line_containing(spdlog::level::debug, "sending in 2 parts");
+    REQUIRE(line.contains("trace_id=0123456789abcdef"));
+    REQUIRE(line.contains(fmt::format("chat_id={}", kChat)));
+}
+
+TEST_CASE("channel_tg: send_typing sends a typing action to the chat", "[channel_tg][send]") {
+    Fixture f;
+    f.authorize();
+
+    f.send_typing(kChat);
+
+    REQUIRE(f.td->with_request<td_api::sendChatAction>([&](const td_api::sendChatAction& a) {
+        return a.chat_id_ == kChat && a.action_ && a.action_->get_id() == td_api::chatActionTyping::ID;
+    }));
+}
+
+/* The subscriptions are the only way in, and stop() cancels them before anything else: a command that a late Brain
+   task publishes during shutdown must not be queued on a client whose receive loop is already gone. The close is
+   the one request stop() itself makes. */
+TEST_CASE("channel_tg: a command published after stop() began never reaches the client", "[channel_tg][send]") {
+    Fixture f;
+    f.authorize();
+    f.td->clear_sent();
+
+    f.channel->stop().wait();
+    f.bus->publish(SendMessageCommand{
+        "0123456789abcdef",
+        OutgoingMessage{.chat_id = kChat, .text = "late", .reply_to_message_id = std::nullopt, .attachments = {}}});
+    f.bus->drain().wait();
+
+    REQUIRE(f.td->sent_function_ids() == std::vector<std::int32_t>{td_api::close::ID});
+    /* The destructor's stop() is a logged no-op; the channel is already down. */
+}
+
+/* A rejected request is attributed to the command that caused it: kind, trace, chat and the core code are in one
+   Error line, and a flood wait is named as such. */
+TEST_CASE("channel_tg: a rejected sendMessage is logged with its trace, chat and code",
+          "[channel_tg][send][log][RULE-CONTENT-06][RULE-RATE-06]") {
+    LogCapture logs;
+    Fixture f;
+    f.authorize();
+
+    SECTION("a refused send") {
+        f.send_x(); /* trace 0123456789abcdef to kChat */
+        f.td->respond<td_api::sendMessage>(td_api::make_object<td_api::error>(403, "CHAT_WRITE_FORBIDDEN"));
+        f.settle();
+        const auto line = logs.line_containing("sendMessage rejected");
+        REQUIRE(line.contains("trace_id=0123456789abcdef"));
+        REQUIRE(line.contains(fmt::format("chat_id={}", kChat)));
+        REQUIRE(line.contains("error_code=104 (channel_send_fail)"));
+        REQUIRE(line.contains("tdlib code 403 CHAT_WRITE_FORBIDDEN"));
+    }
+    SECTION("a flood wait on a send") {
+        f.send_x();
+        f.td->respond<td_api::sendMessage>(td_api::make_object<td_api::error>(429, "Too Many Requests: retry after 7"));
+        f.settle();
+        REQUIRE(logs.line_containing("sendMessage rejected").contains("error_code=103 (channel_rate_limit)"));
+        REQUIRE(logs.line_containing("flood-wait on sendMessage").contains("retry after 7"));
+    }
+}
+
+/* The outcome of a sent message arrives later as an update keyed by the provisional message sendMessage answered
+   with; the trace the command carried is what the outcome is logged under, for success and failure alike. */
+TEST_CASE("channel_tg: a delivery outcome is logged under the trace it was sent with",
+          "[channel_tg][send][log][RULE-CONTENT-06]") {
+    LogCapture logs;
+    Fixture f;
+    f.authorize();
+    /* Sends one message under `trace` and answers the sendMessage with a provisional message, as TDLib does. */
+    const auto send_and_answer = [&](TraceId trace, std::int64_t provisional_id) {
+        OutgoingMessage m;
+        m.chat_id = kChat;
+        m.text = "x";
+        f.send(std::move(m), std::move(trace));
+        auto provisional = f.make_msg(kChat, kSelf, "x", true);
+        provisional->id_ = provisional_id;
+        f.td->respond<td_api::sendMessage>(std::move(provisional));
+        f.settle();
+    };
+
+    SECTION("updateMessageSendFailed") {
+        send_and_answer("feedfacefeedface", -1);
+        f.td->push_update(td_api::make_object<td_api::updateMessageSendFailed>(
+            f.make_msg(kChat, kSelf, "x", true), -1, td_api::make_object<td_api::error>(400, "SEND_FAILED")));
+        f.settle();
+        const auto line = logs.line_containing("message send failed");
+        REQUIRE(line.contains("trace_id=feedfacefeedface"));
+        REQUIRE(line.contains(fmt::format("chat_id={}", kChat)));
+        REQUIRE(line.contains("error_code=104 (channel_send_fail)"));
+        REQUIRE(line.contains("tdlib code 400 SEND_FAILED"));
+        REQUIRE(f.telemetry->sent() == std::vector<SendStatus>{SendStatus::error});
+    }
+    SECTION("updateMessageSendSucceeded") {
+        send_and_answer("feedfacefeedface", -1);
+        f.td->push_update(
+            td_api::make_object<td_api::updateMessageSendSucceeded>(f.make_msg(kChat, kSelf, "x", true), -1));
+        f.settle();
+        REQUIRE(logs.line_containing("message send succeeded").contains("trace_id=feedfacefeedface"));
+        REQUIRE(f.telemetry->sent() == std::vector<SendStatus>{SendStatus::ok});
+    }
+    SECTION("an outcome without a provisional answer has no trace, but is counted") {
+        f.td->push_update(td_api::make_object<td_api::updateMessageSendFailed>(
+            f.make_msg(kChat, kSelf, "x", true), -5, td_api::make_object<td_api::error>(400, "SEND_FAILED")));
+        f.settle();
+        REQUIRE(logs.line_containing("message send failed").contains("trace_id= error_code="));
+        REQUIRE(f.telemetry->sent() == std::vector<SendStatus>{SendStatus::error});
+    }
+}
+
+TEST_CASE("channel_tg: send outcomes are counted", "[channel_tg][telemetry]") {
+    Fixture f;
+    f.send_x(); /* not authorized */
+    f.td->push_update(td_api::make_object<td_api::updateMessageSendSucceeded>(nullptr, 1));
+    f.td->push_update(td_api::make_object<td_api::updateMessageSendFailed>(
+        nullptr, 2, td_api::make_object<td_api::error>(400, "bad")));
+    f.settle();
+    REQUIRE(f.telemetry->sent() == std::vector<SendStatus>{SendStatus::dropped, SendStatus::ok, SendStatus::error});
+}
+
+} // namespace

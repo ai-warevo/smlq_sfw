@@ -100,7 +100,9 @@ smlq_sfw/
 │   │       ├── test_inbound_publish.cpp # What an accepted message becomes: the event, its trace id, the read receipt, the counters
 │   │       ├── test_auth.cpp           # The login: authorization states, QR, phone, setTdlibParameters, the session key
 │   │       ├── test_auth_prompt.cpp   # The prompt thread: asking, retrying, failing closed, stopping mid-prompt
-│   │       ├── test_tg_channel.cpp   # The remaining cases until 065–066 split them by behaviour
+│   │       ├── test_outbound.cpp        # What the channel sends: sendMessage, the 4096 split, refusals, outcomes
+│   │       ├── test_ratelimit.cpp       # Every bucket: per sender, per chat, process-wide, the 429 pause
+│   │       ├── test_tg_channel.cpp   # Lifecycle, connection and proxy cases until 066 splits them
 │   │       └── posix_test.cpp        # Only where the POSIX half is compiled: the session directory is owner-only
 │
 │   └── brain/                       # smlq_sfw::brain — business logic orchestrator
