@@ -1,12 +1,13 @@
 #include "brain/orchestrator.hpp"
 
-#include "echo_handler.hpp"
+#include "llm_handler.hpp"
 
 #include "telemetry/logger.hpp"
 
 #include <aw/tpl/threading/tasks/async_sleep.hpp>
 #include <aw/tobus/event_bus.hpp>
 
+#include <string>
 #include <utility>
 
 namespace tel = aw::smlq_sfw::telemetry;
@@ -54,15 +55,18 @@ void Orchestrator::stop() {
 }
 
 std::unique_ptr<Orchestrator> create_orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus,
-                                                  std::shared_ptr<core::ITelemetry> telemetry) {
-    /* The production set, and the only place that knows the echo's policy and sleeper: NaturalEchoDelay, the real
+                                                  std::shared_ptr<core::ITelemetry> telemetry,
+                                                  std::shared_ptr<core::llm::ILLMClient> llm,
+                                                  std::string system_prompt) {
+    /* The production set, and the only place that knows the reply's policy and sleeper: NaturalEchoDelay, the real
        async_sleep, the real clock. Everything else is the orchestrator's business. */
     auto orchestrator = std::make_unique<Orchestrator>(bus);
-    orchestrator->add_handler<core::channel::MessageReceivedEvent>(
-        std::make_unique<EchoHandler>(std::move(bus), std::move(telemetry), std::make_shared<NaturalEchoDelay>(),
-                                      [](std::chrono::milliseconds d, aw::tpl::threading::CancellationToken t) {
-                                          return aw::tpl::threading::tasks::async_sleep(d, t);
-                                      }));
+    orchestrator->add_handler<core::channel::MessageReceivedEvent>(std::make_unique<LlmHandler>(
+        std::move(bus), std::move(telemetry), std::move(llm), std::make_shared<NaturalEchoDelay>(),
+        [](std::chrono::milliseconds d, aw::tpl::threading::CancellationToken t) {
+            return aw::tpl::threading::tasks::async_sleep(d, t);
+        },
+        std::move(system_prompt)));
     return orchestrator;
 }
 

@@ -27,6 +27,7 @@ enum class ErrorCode : std::uint16_t {
     llm_unavailable = 300,
     llm_timeout = 301,
     llm_invalid_response = 302,
+    llm_rate_limited = 303,
 
     // Storage errors (4xx)
     storage_unavailable = 400,

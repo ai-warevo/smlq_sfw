@@ -1,4 +1,8 @@
 {
+    "llm": {
+        "endpoint": "http://llama-server-cpu:6969",
+        "model": "gemma-3-12b-it-abliterated.q4_k_m.gguf"
+    },
     "logging":{
         "level":"INFO",
         "file":"/var/lib/smlq/smlq_sfw.log",

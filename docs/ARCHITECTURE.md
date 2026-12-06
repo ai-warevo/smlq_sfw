@@ -6,7 +6,9 @@ Modular C++23 Telegram bot with TDLib — clean domain boundaries, Event Bus (aw
 
 **Alpha 1 scope**: Auth + echo via private chat
 
-**Future**: Discord, LLM, memory (SQLite → pgvector), TTS, image generation
+**Alpha 2 scope**: LLM replies through Gemma 3 12B IT abliterated served by llama.cpp; the echo path is retired from production and kept as a test fixture
+
+**Future**: Discord, memory (SQLite → pgvector), TTS, image generation
 
 ---
 
@@ -43,7 +45,9 @@ smlq_sfw/
 │   │   │   │   ├── envelope.hpp      # Envelope + HasTraceFirst<T>: every message starts with trace_id
 │   │   │   │   ├── channel.hpp       # events a channel publishes: MessageReceivedEvent, ChannelErrorEvent, ChannelStoppedEvent
 │   │   │   │   └── messaging.hpp     # commands a channel executes: SendMessageCommand, SendTypingCommand
-│   │   │   ├── config.hpp            # Config, TelegramConfig (proxy share link -> ProxyConfig), LoggingConfig; only what the phase reads
+│   │   │   ├── llm/
+│   │   │   │   └── illm_client.hpp   # ILLMClient::generate — a query, never a bus message; GenerateRequest/Response, ActionKind
+│   │   │   ├── config.hpp            # Config, TelegramConfig (proxy share link -> ProxyConfig), LlmConfig, LoggingConfig; only what the phase reads
 │   │   │   ├── error.hpp             # ErrorCode enum, Error struct, std::expected
 │   │   │   ├── types.hpp             # UserId, ChatId, MessageId, TraceId — aliases of int64_t / string, named for the reader
 │   │   │   └── trace_id.hpp          # The trace-id sources (random for production, sequential for tests) and is_trace_id, the format oracle
@@ -76,13 +80,25 @@ smlq_sfw/
 │   │   └── tests/qr_test.cpp         # version selection, fixed patterns, determinism, render shape
 │
 ├── lib/infra/                       # implementations behind a core interface, never on the bus — link core, shared, infra
-│   └── telemetry/                   # smlq_sfw::telemetry — logging, metrics, tracing
-│       ├── include/telemetry/
-│       │   └── logger.hpp            # Logger (spdlog, formatted with fmt) + Trace/Debug/Info/Warn/Error/Critical
+│   ├── telemetry/                   # smlq_sfw::telemetry — logging, metrics, tracing
+│   │   ├── include/telemetry/
+│   │   │   └── logger.hpp            # Logger (spdlog, formatted with fmt) + Trace/Debug/Info/Warn/Error/Critical
+│   │   ├── src/
+│   │   │   └── logger.cpp            # Init/Shutdown/OpenFile: console sink, then the rotating file sink from config
+│   │   └── tests/
+│   │       └── telemetry_test.cpp    # Logger initialization and level filtering
+│   └── llm/                          # smlq_sfw::infra::llm — the llama.cpp adapter behind core::llm::ILLMClient
+│       ├── include/llm/
+│       │   ├── http_transport.hpp    # IHttpTransport: one blocking POST; make_curl_transport (libcurl)
+│       │   ├── http_worker.hpp       # HttpWorker: the threads a blocking call runs on, resuming the coroutine on the pool
+│       │   └── llama_client.hpp      # LlamaClient (retry, validation), LlamaClientOptions, make_chat_completion_body
 │       ├── src/
-│       │   └── logger.cpp            # Init/Shutdown/OpenFile: console sink, then the rotating file sink from config
+│       │   ├── http_transport.cpp    # libcurl easy handle per call; NOSIGNAL; deadline -> llm_timeout
+│       │   ├── llama_client.cpp      # the retry loop: connect/408/429/5xx, 250 ms then 1 s; never a timeout or a 4xx
+│       │   ├── llama_request.cpp     # /v1/chat/completions body with the reply JSON Schema
+│       │   └── response_validator.cpp # envelope -> GenerateResponse; finish_reason "length" is a cut reply
 │       └── tests/
-│           └── telemetry_test.cpp    # Logger initialization and level filtering
+│           └── llm_test.cpp          # scripted transport: request shape, every retry path, every malformed shape, the cap
 │
 └── lib/domains/                     # event-bus participants, isolated from one another — link core, shared, infra, never domains
 │   ├── channel_tg/                  # smlq_sfw::channel_tg — TDLib integration
@@ -151,9 +167,10 @@ The table mirrors the `DEPS` / `PRIVATE_DEPS` lists of every [CMakeLists.txt](..
 | `shared` | `platform` | — | — |
 | `shared` | `qr` | `fmt` | — |
 | `infra` | `telemetry` | `core`, `spdlog`, `fmt`, `prometheus-cpp::pull` | `platform` |
+| `infra` | `llm` | `core`, `aw::aw_tpl`, `nlohmann_json`, `fmt` | `telemetry`, `CURL::libcurl` |
 | `domains` | `channel_tg` | `core`, `aw::aw_tpl`, `aw::aw_tobus`, `fmt`, `ctre` | `qr`, `telemetry`, `platform`, `Td::TdStatic` |
 | `domains` | `brain` | `core`, `aw::aw_tobus`, `aw::aw_tpl`, `fmt` | `telemetry` |
-| — | `app` | `core`, `telemetry`, `channel_tg`, `brain`, `fmt`, `aw::aw_tpl`, `aw::aw_tobus` | `platform` |
+| — | `app` | `core`, `telemetry`, `channel_tg`, `brain`, `llm`, `fmt`, `aw::aw_tpl`, `aw::aw_tobus` | `platform` |
 
 Every row satisfies the layer rule by inspection: a `shared/` module links no `smlq_sfw::` target, an `infra/` one only `core`/`shared`/`infra`, a `domains/` one only `core`/`shared`/`infra`. The third-party columns are outside the rule, as before.
 
@@ -206,7 +223,7 @@ Every arrow between domains in this flow is a bus event; `app` wires lifecycles 
 
 Every domain is a static library that talks to the others through two seams only: the contracts in `core` and `aw::tobus::IEventBus`.
 
-**Allowed edges in `lib/` — the layer rule.** The folder is the layer, and the layer is the rule: `core/` links nothing `smlq_sfw::`; `shared/` (`platform` the OS primitives, `qr` the encoder) links nothing `smlq_sfw::`, so any layer may use it; `infra/` (`telemetry`) links `core`, `shared`, `infra`; `domains/` (`channel_tg`, `brain`) links `core`, `shared`, `infra` and **never another `domains/` module**. A `shared/` module knows no domain's vocabulary — the QR encoder's banner, instructions and output stream belong to the caller — so a dependency-free capability goes there, never into `core`, which is contracts only.
+**Allowed edges in `lib/` — the layer rule.** The folder is the layer, and the layer is the rule: `core/` links nothing `smlq_sfw::`; `shared/` (`platform` the OS primitives, `qr` the encoder) links nothing `smlq_sfw::`, so any layer may use it; `infra/` (`telemetry`, `llm`) links `core`, `shared`, `infra`; `domains/` (`channel_tg`, `brain`) links `core`, `shared`, `infra` and **never another `domains/` module**. A `shared/` module knows no domain's vocabulary — the QR encoder's banner, instructions and output stream belong to the caller — so a dependency-free capability goes there, never into `core`, which is contracts only.
 - `aw::aw_tobus` — as `std::shared_ptr<aw::tobus::IEventBus>`; a domain never names `InProcessBus`. Only `app/src/runtime.cpp` constructs the transport, so swapping in a network transport later is a one-file change.
 - `telemetry/logger.hpp` — the logging functions are a sanctioned direct include in every domain. Diagnostics never travel on the bus.
 - Infrastructure: `aw::aw_tpl`, `fmt`, `ctre`, and per-domain libraries such as `Td::TdStatic` in `channel_tg`.
@@ -263,6 +280,8 @@ Alpha 2's reply pipeline will be a `Handler<MessageReceivedEvent>` of its own, c
 | Domain class | Injected |
 |---|---|
 | `brain::EchoHandler` (via `Handler<T>`) | `IEventBus`, `ITelemetry`, `EchoDelayPolicy` (`NaturalEchoDelay`, chosen by the factory), `sleep_fn` (`async_sleep`, chosen by the factory), `steady_clock_fn` |
+| `brain::LlmHandler` (via `Handler<T>`) | `IEventBus`, `ITelemetry`, `ILLMClient` (`infra::llm::LlamaClient`, chosen by the composition root), `EchoDelayPolicy`, `sleep_fn`, `steady_clock_fn`, the system prompt text |
+| `infra::llm::LlamaClient` | `IHttpTransport` (`CurlTransport`, chosen by the composition root), `LlamaClientOptions` (endpoint, model, deadlines, retry delays), the worker thread count |
 | `brain::Orchestrator` | `IEventBus`; the handler set (`create_orchestrator` adds the production one, tests add fakes through `add_handler<T>`) |
 | `channel_tg::TgChannel` (`src/tg_channel_impl.hpp`, via `make_channel`) | `IEventBus`, `ITelemetry`, `td_client_fn` (`ITdClient` factory), `qr_renderer_fn`, `auth_input_fn`, `steady_clock_fn` (rate limits, contacts back-off), `trace_id_fn` |
 | `telemetry::Telemetry` | none — it *is* the `ITelemetry` implementation; `create(bind)` is its factory (prometheus types are private to `metrics.cpp`; `HealthState` reading the real clock is correct for an uptime gauge) |
@@ -271,7 +290,9 @@ Alpha 2's reply pipeline will be a `Handler<MessageReceivedEvent>` of its own, c
 
 The one remaining direct environment access in a domain is `platform::ensure_private_directory(tdlib_db_path)` in `TgChannel::open()` (mode `0700`; a pre-existing directory open to others is restricted, with a `Warn`): TDLib refuses to start without the directory, the path comes from config, and the channel tests run it against a temp directory — a `mkdir_fn` seam would be one more parameter to test a one-line call. Add it only if a test ever needs to make the call fail. The session key (`telegram.tdlib_db_key`: hex in config, bytes to TDLib) is decoded in `open()` like the proxy link and never logged; a session made under another key is TDLib's 401 on `setTdlibParameters`, and the terminal message carries the migration step ([DEPLOYMENT.md § Session at rest](DEPLOYMENT.md#session-at-rest)).
 
-`net`, `storage` and `llm` do not exist yet: a `core` interface and its `infra` implementation land together, by the phase that first calls them (Alpha 2, Beta 1), injected like the table above.
+`net` and `storage` do not exist yet: a `core` interface and its `infra` implementation land together, by the phase that first calls them (Beta 1), injected like the table above. `llm` landed that way with Alpha 2.
+
+**Blocking calls never run on the pool.** `aw::tpl`'s `ThreadPool` executes the channel, the bus and every handler, and `Task::run` would put a blocking callable on one of its workers: a 45-second curl there holds a coroutine's thread hostage. `infra::llm::HttpWorker` is the pattern for any blocking I/O behind a `core` interface — the adapter owns as many threads as the concurrency cap allows, runs the call on one of them, and resumes the awaiting coroutine with `detail::schedule_on_pool`, which lands on the global pool from a foreign thread. The worker joins its threads in its destructor, so a request in flight at shutdown finishes first, bounded by the transport's own timeout.
 
 **Testing consequence:** a domain test never needs a mocking framework. `tests/testing.hpp` of the owning domain provides the fakes (`FakeTdClient`, `FakeClock`), and a test asserts through surfaces that already exist — the bus, the recording `ITelemetry`, the fake client's sent-request log — never through a test hook on the production class ([AGENTS.md § Testing](../AGENTS.md#testing)).
 
@@ -319,7 +340,7 @@ Sanitizers run on every pull request and on every push to `main`, not only in a 
 
 **Coverage is measured, then gated five points under.** `make coverage` builds `gcc-15-coverage`, runs the suite serially and reports the line coverage of `app/` and `lib/` (tests and `main.cpp` excluded) with gcovr — 88 % once the tests that asserted nothing were gone — and `min_coverage` in both workflows (83) stays within five points of that measurement, so a real drop fails CI instead of going unnoticed under a stale floor. Raise the gate with the number; never lower it to pass. The percentage means something only because every test case asserts something production code did ([AGENTS.md § Testing](../AGENTS.md#testing)): a case that is `SUCCEED()` alone, or a copy of production logic the test file defines and then checks against literals, covers nothing, so it is deleted rather than counted — and a module with no behaviour is not in the tree (§ Next Steps).
 
-**What is pinned, and what floats.** `conan/conan.lock` pins every ConanCenter recipe of the closure, transitive ones included (`openssl` and `zlib` arrive through `prometheus-cpp`). The two targets that touch it seed Conan differently, and that is the point. `make lock-check` — which CI's lint job runs on every pull request and push — resolves the graph **against the committed lock** (`--lockfile`, `--lockfile-partial`, `--lockfile-clean`, never `--update`) and fails while the regenerated closure and the lock disagree on any recipe's `name/version`, the identity the two must share (package ids, recipe revisions and timestamps are per configuration, so one lock serves every preset). A ConanCenter range therefore resolves in CI to the version it was locked at, not to the newest release (`openssl/3.6.5` against a locked `3.3.2`); only a `conanfile.py` that disagrees with the lock is drift. `make lock PRESET=gcc-15-debug` is the explicit refresh: it resolves the graph unlocked with Conan `--update` and writes the lock. The one blind spot is structural: a direct requirement added or removed while another package still provides it (`civetweb` through `prometheus-cpp`, `fmt` through `spdlog`) leaves the closure — and so the lock — unchanged, and is not reported. The first-party recipes are deliberately **not** in the lock:
+**What is pinned, and what floats.** `conan/conan.lock` pins every ConanCenter recipe of the closure, transitive ones included. `openssl` and `zlib` are direct requirements at the versions `recipes/tdlib` pins, because `libcurl`'s recipe ranges them: an unlocked resolve would otherwise pick the newest a range allows and link a second OpenSSL beside TDLib's. The two targets that touch it seed Conan differently, and that is the point. `make lock-check` — which CI's lint job runs on every pull request and push — resolves the graph **against the committed lock** (`--lockfile`, `--lockfile-partial`, `--lockfile-clean`, never `--update`) and fails while the regenerated closure and the lock disagree on any recipe's `name/version`, the identity the two must share (package ids, recipe revisions and timestamps are per configuration, so one lock serves every preset). A ConanCenter range therefore resolves in CI to the version it was locked at, not to the newest release (`openssl/3.6.5` against a locked `3.3.2`); only a `conanfile.py` that disagrees with the lock is drift. `make lock PRESET=gcc-15-debug` is the explicit refresh: it resolves the graph unlocked with Conan `--update` and writes the lock. The one blind spot is structural: a direct requirement added or removed while another package still provides it (`civetweb` through `prometheus-cpp`, `fmt` through `spdlog`, `openssl` through `tdlib`) leaves the closure — and so the lock — unchanged, and is not reported. The first-party recipes are deliberately **not** in the lock:
 
 | Recipes | Policy | Why |
 |---|---|---|
@@ -382,7 +403,7 @@ rather than given an unverifiable twin. `run_command` exists on both halves (`po
 
 Alpha 1 — QR / phone / 2FA login, the receive loop, the husband + contacts filter, the echo handler with typing + natural delay, the ordered shutdown and the `/health` + `/metrics` baseline — is delivered: the flow is § Event Flow and its rules are cataloged by `RULE-*` ID in [DOMAIN_RULES.md](DOMAIN_RULES.md). The phase plans under `todo/` carry the product decisions and limits for what is not built yet, one document per phase, and this section is their index:
 
-- **Alpha 2 ([mvp_alpha2.md](../todo/mvp_alpha2.md))** — LLM replies. The phase declares `core::llm::ILLMClient` as a query (§ Target Modules & Interfaces) with its `lib/infra/llm` implementation and fake; the reply pipeline is a `Handler<MessageReceivedEvent>` composing it (not a bus round trip — § Domain Boundaries).
+- **Alpha 2 ([mvp_alpha2.md](../todo/mvp_alpha2.md))** — LLM replies, **in progress**: `core::llm::ILLMClient` as a query, `lib/infra/llm` (libcurl transport, worker threads, retry, validation) and `brain::LlmHandler` are built and wired in `runtime.cpp`; the echo is retired from production. Remaining in the plan: the bounded recent-context prompt (needs Beta 1's storage), the `llm_*` metrics, and `embed`.
 - **Beta 1 ([mvp_beta1.md](../todo/mvp_beta1.md))** — memory: `core::storage::IMemoryStore` and its `lib/infra/storage` implementation, declared by the phase.
 - **Beta 2 ([mvp_beta2.md](../todo/mvp_beta2.md))** — initiative, mood and personality: `IMoodEngine`, `IProactiveEngine`, `IPersonalityEngine` behind `Handler`s, declared by the phase.
 - **RC 1 ([mvp_rc1.md](../todo/mvp_rc1.md))** — voice, image, web: `ITTSClient`, `IImageGenerator` and `IWebContentSource` over `IHttpClient`, declared by the phase.

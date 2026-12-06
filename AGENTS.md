@@ -27,7 +27,8 @@ lib/core/         contracts: interfaces, events, types, error codes, config. Lin
 lib/shared/       leaf utilities, link nothing smlq_sfw::: platform (OS primitives, one trio per feature,
                   include/platform/<name>.hpp + src/{posix,win32}/<name>.cpp), qr (QR Code encoder)
 lib/infra/        implementations behind a core interface, never on the bus: telemetry (logging, metrics,
-                  health). A module arrives with the phase that first calls it, never ahead of it as a stub
+                  health), llm (the llama.cpp HTTP adapter). A module arrives with the phase that first calls it,
+                  never ahead of it as a stub
 lib/domains/      event-bus participants, isolated from one another: channel_tg (TDLib ↔ IChannel), brain
                   (business logic orchestrator)
 docs/             architecture, conventions, rules — what is built and binding

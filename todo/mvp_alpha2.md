@@ -2,7 +2,7 @@
 
 ## Goal
 
-The bot replies meaningfully through the local Qwen3-VL-8B model served by llama.cpp. The Alpha 1 echo path becomes a context-aware response path while Telegram typing and delay behavior remain intact. Local inference is an MVP contract: no hosted LLM API is part of it.
+The bot replies meaningfully through the local Gemma 3 12B IT abliterated model served by llama.cpp. The Alpha 1 echo path becomes a context-aware response path while Telegram typing and delay behavior remain intact. Local inference is an MVP contract: no hosted LLM API is part of it.
 
 ## Scope
 
@@ -16,8 +16,8 @@ The bot replies meaningfully through the local Qwen3-VL-8B model served by llama
 ### LLM Client
 
 - Use an HTTP client based on libcurl and `POST /v1/chat/completions`.
-- Use the configured Qwen3-VL-8B GGUF model and the JSON Schema in § LLM response schema.
-- Keep a separate `/v1/embeddings` method for the later `nomic-embed-text-v1.5` model (mean pooling, dimension 768). Generation stays on Qwen3-VL-8B, so generation quality and embedding-index compatibility never couple.
+- Use the configured Gemma 3 12B IT abliterated GGUF model and the JSON Schema in § LLM response schema.
+- Keep a separate `/v1/embeddings` method for the later `nomic-embed-text-v1.5` model (mean pooling, dimension 768). Generation stays on Gemma 3 12B, so generation quality and embedding-index compatibility never couple.
 - Apply a 2-second connect deadline, 45-second total deadline, and at most two retries (250 ms, 1 s) for connect/408/429/5xx failures.
 - Convert HTTP, JSON, empty-output, and timeout failures into stable error codes.
 
@@ -53,7 +53,7 @@ The Alpha 1 pause is `brain::EchoDelayPolicy`'s decision (`NaturalEchoDelay` by 
 
 ## Technical Decisions
 
-1. Use llama.cpp's `/v1/chat/completions` endpoint and JSON Schema response format. The accepted response is the exact schema in § LLM response schema, with `max_tokens=1024`, `temperature=0.7`, and `top_p=0.9`.
+1. Use llama.cpp's `/v1/chat/completions` endpoint and JSON Schema response format with Gemma 3 12B IT abliterated, `temperature=0.7`, `top_p=0.9`, and `max_tokens=1024`.
 2. Keep an 8,192-token context allocation: system/personality 1,200, current message 800, recent context 2,000, task instructions 700, and output reserve 1,100; unused future memory budget remains available to Beta 1.
 3. Serialize requests per `chat_id` and cap process-wide generation at two concurrent requests. Use `aw::tpl::threading::tasks::Task`, `TaskGroup`, `co_spawn` with an error handler, `CancellationTokenSource`, and `when_all` where needed.
 4. Retry only transient failures. Never retry schema errors or other 4xx responses; publish a short fallback `SendMessageCommand` after an exhausted transient failure.
@@ -97,10 +97,10 @@ The Alpha 1 pause is `brain::EchoDelayPolicy`'s decision (`NaturalEchoDelay` by 
 
 ## Success Criteria
 
-- [ ] Bot connects to the local LLM on port 6969.
-- [ ] Bot replies meaningfully through LLM output.
-- [ ] Prompt contains the current message and bounded context.
-- [ ] Typing status and Alpha 1 delays remain functional.
-- [ ] Multiple chats do not reorder messages within one chat.
-- [ ] LLM timeout, unavailable, rate-limit, malformed JSON, and empty-output cases are handled gracefully.
-- [ ] Bot runs stably over long periods with traceable metrics and logs.
+- [x] Bot connects to the local LLM on port 6969. — `infra::llm::LlamaClient` over libcurl; `llm.endpoint`, `llm.model` in `config.json`; the Compose dependency files in [DEPLOYMENT](../docs/DEPLOYMENT.md#starting-the-bot-with-a-model-server). Not yet exercised against a live server.
+- [x] Bot replies meaningfully through LLM output. — `brain::LlmHandler` asks the model with the system prompt and the message and publishes the reply; the echo is retired from production.
+- [ ] Prompt contains the current message and bounded context. — The message, yes; the recent-context window waits for Beta 1's storage, since nothing persists a conversation yet.
+- [x] Typing status and Alpha 1 delays remain functional. — The handler publishes `SendTypingCommand` and keeps `EchoDelayPolicy`'s pause before asking the model (pinned by `test_llm.cpp`); the length component of § Presence delay is not added.
+- [x] Multiple chats do not reorder messages within one chat. — `HandlerRunner`'s per-chat serial order; the LLM concurrency cap is `LlamaClient`'s worker thread count (2).
+- [x] LLM timeout, unavailable, rate-limit, malformed JSON, and empty-output cases are handled gracefully. — Stable `llm_*` codes, every shape pinned in `llm_test.cpp` against the WireMock double's fixtures, and a fallback reply on failure.
+- [ ] Bot runs stably over long periods with traceable metrics and logs. — The logs carry trace, token counts and error codes; the `llm_*` metrics of § Observability are not built.

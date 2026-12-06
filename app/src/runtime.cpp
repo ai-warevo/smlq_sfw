@@ -6,6 +6,8 @@
 #include "brain/orchestrator.hpp"
 #include "channel_tg/tg_channel.hpp"
 #include "core/events/channel.hpp"
+#include "llm/http_transport.hpp"
+#include "llm/llama_client.hpp"
 #include "platform/signal.hpp"
 #include "smlq_sfw/build_info.hpp"
 #include "telemetry/logger.hpp"
@@ -91,6 +93,7 @@ int run_configured(const core::Config& config, ChannelFactory channel_factory, S
     tel::Debug("config: logging.file='{}' max_size_mb={} max_files={} telemetry={} metrics_bind='{}'",
                config.logging.file, config.logging.max_size_mb, config.logging.max_files, config.telemetry_enabled,
                config.metrics_bind);
+    tel::Debug("config: llm.endpoint='{}' model='{}'", config.llm.endpoint, config.llm.model);
 
     std::shared_ptr<core::ITelemetry> telemetry = std::make_shared<core::ITelemetry>();
     if (config.telemetry_enabled) {
@@ -128,8 +131,20 @@ int run_configured(const core::Config& config, ChannelFactory channel_factory, S
             co_return;
         });
 
-    auto brain = brain::create_orchestrator(bus, telemetry);
-    brain->start();
+    /* The reply path: the LLM client is the one collaborator the composition root picks for Brain (it depends on
+       core::llm::ILLMClient, never on libcurl). libcurl failing to start is a configuration fault, not a crash. */
+    auto transport = infra::llm::make_curl_transport();
+    if (!transport) {
+        tel::Critical("app: libcurl could not be initialised");
+        return kExitConfig;
+    }
+    infra::llm::LlamaClientOptions llm_options;
+    llm_options.endpoint = config.llm.endpoint;
+    llm_options.model = config.llm.model;
+    auto orchestrator = brain::create_orchestrator(
+        bus, telemetry, std::make_shared<infra::llm::LlamaClient>(std::move(transport), std::move(llm_options)),
+        std::string{brain::kSystemPrompt});
+    orchestrator->start();
     std::atomic<bool> start_failed{false};
     aw::tpl::threading::tasks::co_spawn(channel->start(),
                                         [&exit_code, &start_failed, &stop_source](std::exception_ptr ep) {
@@ -158,7 +173,7 @@ int run_configured(const core::Config& config, ChannelFactory channel_factory, S
        when the channel tears down. The channel's stop() then settles pending sends, closes TDLib and destroys the
        client, each bounded and logged. */
     channel->stop_accepting();
-    brain->stop();
+    orchestrator->stop();
     stop_source.brain_stopped();
     bus->drain().wait();
     tel::Info("app: bus drained");

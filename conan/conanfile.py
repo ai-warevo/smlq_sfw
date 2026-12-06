@@ -16,11 +16,23 @@ class SmlqSfwConan(ConanFile):
         self.requires("nlohmann_json/3.12.0")
         self.requires("prometheus-cpp/1.3.0")
         self.requires("ctre/3.11.0")
+        # The HTTP client behind core::llm::ILLMClient (Alpha 2). Its recipe ranges openssl and zlib; pinning them
+        # here to what recipes/tdlib already pins keeps one OpenSSL and one zlib in the binary — an unlocked
+        # resolve would otherwise pick the newest a range allows and link a second copy beside TDLib's.
+        self.requires("libcurl/8.23.0")
+        self.requires("openssl/3.3.2")
+        self.requires("zlib/1.3.1")
 
     def configure(self):
         # Pull-only exposer: no push gateway, no zlib compression.
         self.options["prometheus-cpp"].with_push = False
         self.options["prometheus-cpp"].with_compression = False
+        # libcurl: HTTP(S) only, the one protocol core::llm::ILLMClient's adapter opens. Every other protocol is
+        # compiled out, so a wrong-scheme endpoint cannot be reached even by a misconfiguration, and the binary
+        # carries none of their parsers. The recipe's defaults already give openssl TLS and no HTTP/2.
+        for option in ("with_ftp", "with_file", "with_dict", "with_telnet", "with_tftp", "with_pop3", "with_imap",
+                       "with_smtp", "with_gopher", "with_mqtt", "with_rtsp", "with_docs", "with_misc_docs"):
+            self.options["libcurl"][option] = False
 
     def generate(self):
         tc = CMakeToolchain(self)

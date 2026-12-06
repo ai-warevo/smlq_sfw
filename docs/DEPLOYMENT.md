@@ -2,7 +2,17 @@
 
 ## Compose services
 
-`docker compose up` starts the bot alone. Alpha 1 makes no HTTP call, so `smlq_sfw` has no `depends_on`; services not called by application code stay behind profiles. The feature that first calls a service adds its dependency with its client. `compose.yml` is the whole service graph and the dev and prod files only override it; verify a change with `docker compose -f compose.yml config`, with no profile and with each profile, for the dev and prod combinations too. The CPU and GPU llama.cpp servers are two services (`llama-server-cpu`, `llama-server-gpu`) in the `cpu` and `gpu` profiles, never one service with two — Compose merges `profiles` by appending, so one name would belong to both.
+`docker compose up` starts the bot alone. Alpha 2 makes HTTP calls to a model server, but `smlq_sfw` carries no `depends_on` in `compose.yml` on purpose: Compose would start the named service to satisfy the dependency even under no profile, and the bot must still run without one. Each LLM profile's dependency lives in its own file, `compose.llm-<profile>.yml`, added with a second `-f` (below); services not called by application code stay behind profiles. `compose.yml` is the whole service graph and the dev, prod and `llm-<profile>` files only override it; verify a change with `docker compose -f compose.yml config`, with no profile and with each profile, for the dev and prod combinations too. The CPU and GPU llama.cpp servers are two services (`llama-server-cpu`, `llama-server-gpu`) in the `cpu` and `gpu` profiles, never one service with two — Compose merges `profiles` by appending, so one name would belong to both.
+
+### Starting the bot with a model server
+
+```bash
+docker compose --profile cpu -f compose.yml -f compose.llm-cpu.yml up -d   # the bot waits for llama-server-cpu to be healthy
+docker compose --profile gpu -f compose.yml -f compose.llm-gpu.yml up -d   # same, for llama-server-gpu
+docker compose --profile integration -f compose.yml -f compose.llm-integration.yml up -d   # the WireMock double, no model
+```
+
+Without the second `-f` the bot starts at once and its first LLM request fails and retries until the server is up; with it, Compose orders the start. `llm.endpoint` in `config.json` must name the server the profile starts — the CPU and GPU servers have two names, so one `config.json` cannot address both ([Configuration](CONFIGURATION.md#keys)).
 
 Every image is pinned by version tag or digest, and the bot image tag follows `VERSION` in the release commit. Override `services.smlq_sfw.image` in a local override file to run another release.
 
@@ -14,12 +24,15 @@ Every image is pinned by version tag or digest, and the bot image tag follows `V
 - `tts` starts Piper.
 - `integration` starts `http-mock`, the WireMock test double ([Test double for HTTP services](#test-double-for-http-services)).
 
-The CPU and GPU llama.cpp services both listen on port `6969` and use `/models/qwen3-vl-8b.gguf`. They remain separate because Compose merges profiles by appending; one service name would belong to both profiles. The GGUF file is not bundled in the image and must be copied into the `models` volume. Model files are versioned by SHA-256 and changed only through an explicit deployment — no hot swap inside the process:
+The CPU and GPU llama.cpp services both listen on port `6969` and load Gemma 3 12B at `/models/gemma-3-12b-it-abliterated.q4_k_m.gguf` with its projector at `/models/mmproj-mlabonne_gemma-3-12b-it-abliterated-f16.gguf`. They remain separate because Compose merges profiles by appending; one service name would belong to both profiles. The GGUF files are not bundled in the image. In development, `compose.dev.yml` mounts `./data/llm` read-only at `/models`. For production, copy both files into the `models` volume and verify the hashes before deployment:
 
 ```bash
-docker run --rm -v smlq_models:/m -v "$PWD":/src:ro alpine \
-  cp /src/qwen3-vl-8b.gguf /m/
+sha256sum data/llm/gemma-3-12b-it-abliterated.q4_k_m.gguf data/llm/mmproj-mlabonne_gemma-3-12b-it-abliterated-f16.gguf
+
+docker run --rm -v smlq_models:/m -v "$PWD/data/llm":/src:ro alpine sh -c 'cp /src/gemma-3-12b-it-abliterated.q4_k_m.gguf /src/mmproj-mlabonne_gemma-3-12b-it-abliterated-f16.gguf /m/'
 ```
+
+The current SHA-256 values are `4958a5dfc41390e319418e7e6c317bc74d4fe9c3089ed8880394ed3a051292f6` (model) and `30c02d056410848227001830866e0a269fcc28aaf8ca971bded494003de9f5a5` (projector). Recompute and review them whenever replacing either file. Model files are changed only through an explicit deployment — no hot swap inside the process. The CPU and GPU server profiles use an 8,192-token context; GPU layer placement remains llama.cpp's default until hardware-specific memory use is verified.
 
 ComfyUI uses `ghcr.io/ai-dock/comfyui:latest-cuda`, pinned by digest because upstream publishes no version tags. It listens on `http://comfyui:8188` inside Compose and `http://127.0.0.1:8188` on the host. Its HTTP API includes `POST /prompt`, `GET /history/{prompt_id}`, and `GET /view`. `/workspace` persists in `comfyui-shared` (or `./ComfyUI-Shared` in the development override), and models must be added to that workspace. The API is unauthenticated on the Compose network; host binding is loopback-only.
 
@@ -33,7 +46,7 @@ docker compose --profile integration --profile cpu up -d        # the double and
 curl -s http://127.0.0.1:8080/__admin/mappings | head          # dev override: the loopback port is for curl only
 ```
 
-`http-mock` runs `wiremock/wiremock:3.13.2` with no model, GPU or ComfyUI. It is reachable on the Compose network at `http://http-mock:8080`; the development override publishes it on `127.0.0.1:8080` so the mappings can be curled from the host. The bot always connects to the service name. No application code calls it yet, so `smlq_sfw` has no `depends_on` on it: the feature that first makes an HTTP call declares the dependency on the endpoint it uses — `http://llama-server-cpu:6969` or `http://llama-server-gpu:6969` for the real servers, `http://http-mock:8080` for the double — in the same change as its client, with `condition: service_healthy`. The CPU and GPU servers have two names, so one `config.json` cannot address both.
+`http-mock` runs `wiremock/wiremock:3.13.2` with no model, GPU or ComfyUI. It is reachable on the Compose network at `http://http-mock:8080`; the development override publishes it on `127.0.0.1:8080` so the mappings can be curled from the host. The bot always connects to the service name: set `llm.endpoint` to `http://http-mock:8080` and start with `compose.llm-integration.yml` so the bot waits for the double's health check. The real servers are `http://llama-server-cpu:6969` and `http://llama-server-gpu:6969`, each with its own `compose.llm-<profile>.yml`.
 
 Mappings live in `tools/wiremock/mappings/` and bodies in `tools/wiremock/__files/`, both mounted read-only, and are loaded at start — restart the service after editing one. A chat case is selected by a marker in the **last `user` message** of the request, never by a header, so the same path a Telegram message takes drives every case; a marker that appears only in earlier context does not match. Markers are a test input and never enter `config.json`.
 

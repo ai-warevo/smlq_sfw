@@ -21,6 +21,8 @@ In Compose, the file is mounted read-only at `/app/config.json`. It contains sec
 | `telegram.contact_rate`, `telegram.husband_rate` | Inbound token buckets per contact and owner, each with `burst` and `refill_per_sec`. Defaults are `3`/`1/3` and `20`/`2`. |
 | `telegram.message_rate` | Per-chat outgoing `sendMessage` bucket (default `burst=2`, `refill_per_sec=1/3`). |
 | `telegram.outbound_rate` | Process-wide bucket shared by throttled outbound requests (default `burst=20`, `refill_per_sec=1/3`). A TDLib 429 pauses the bucket for the stated retry-after. |
+| `llm.endpoint` | Base URL of the llama.cpp OpenAI-compatible server, default `http://llama-server-cpu:6969` (the Compose service name). Must be `http://` or `https://`, with no query, fragment, whitespace or trailing slash. Under the `gpu` profile set `http://llama-server-gpu:6969`; under `integration`, `http://http-mock:8080` ([DEPLOYMENT](DEPLOYMENT.md#profiles)). |
+| `llm.model` | The model name sent as `model` in `/v1/chat/completions`, default `gemma-3-12b-it-abliterated.q4_k_m.gguf` (the file the Compose servers load). Non-empty. llama.cpp serves its one loaded model whatever the name, so this is what the request and the log say, not a lookup. |
 | `logging.level` | `TRACE`, `DEBUG`, `INFO`, `WARN`, `ERROR`, or `CRITICAL`, case-insensitive. Default `INFO`. |
 | `logging.file` | Appended rotating log file, default `smlq_sfw.log`; empty means stdout only. A missing parent directory is created. |
 | `logging.max_size_mb`, `logging.max_files` | Rotation size and retained rotated files. Defaults are `16` MiB and `3`. |
@@ -31,7 +33,7 @@ Omitted keys keep built-in defaults, and `config.json.example` carries exactly t
 
 ## Validation
 
-The loader rejects invalid JSON, wrong types, missing required credentials, and out-of-range values. Rate limits require both `burst` and `refill_per_sec`, and both must be positive. A proxy must be a supported share link with `server` and a valid port; MTProto also requires `secret`. Validation messages name the setting and never the value — `telegram.phone` is checked for its shape (`+` then 5–15 digits, the first not zero) and is never echoed.
+The loader rejects invalid JSON, wrong types, missing required credentials, and out-of-range values. Rate limits require both `burst` and `refill_per_sec`, and both must be positive. A proxy must be a supported share link with `server` and a valid port; MTProto also requires `secret`. `llm.endpoint` must be an HTTP(S) base URL without a query, fragment, whitespace or trailing slash, and `llm.model` must be non-empty. Validation messages name the setting and never the value — `telegram.phone` is checked for its shape (`+` then 5–15 digits, the first not zero) and is never echoed.
 
 The config path is selected in this order:
 
@@ -43,7 +45,7 @@ The example uses container paths such as `/var/lib/smlq/tdlib_db`; change them f
 
 ## Adding a setting
 
-A setting is never added before the feature that reads it — the `llm`, `tts`, `image` and `storage` sections an earlier build parsed were removed unread. New setting, all in one change: add the field to the struct in [`core/config.hpp`](../lib/core/include/core/config.hpp) (its initialiser is the default), its entry in the `NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT` macro and its key in the key table next to it (both in `core/config.cpp`), its `validate()` rule, `config.json.example`, the row in the table above, and the default in `config_test.cpp` — which pins every default against this document's literal and asserts that `config.json.example` carries it. The TDLib session database key `telegram.tdlib_db_key` is hex, decoded by `core::parse_tdlib_db_key`; the session directory is made owner-only through `platform::ensure_private_directory`, never `std::filesystem::create_directories` directly.
+A setting is never added before the feature that reads it — the `tts`, `image` and `storage` sections an earlier build parsed were removed unread (`llm` returned with the Alpha 2 client that reads it). New setting, all in one change: add the field to the struct in [`core/config.hpp`](../lib/core/include/core/config.hpp) (its initialiser is the default), its entry in the `NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT` macro and its key in the key table next to it (both in `core/config.cpp`), its `validate()` rule, `config.json.example`, the row in the table above, and the default in `config_test.cpp` — which pins every default against this document's literal and asserts that `config.json.example` carries it. The TDLib session database key `telegram.tdlib_db_key` is hex, decoded by `core::parse_tdlib_db_key`; the session directory is made owner-only through `platform::ensure_private_directory`, never `std::filesystem::create_directories` directly.
 
 ## Security rules
 

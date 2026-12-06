@@ -1,0 +1,59 @@
+#ifndef INFRA_LLM_LLAMA_CLIENT_HPP
+#define INFRA_LLM_LLAMA_CLIENT_HPP
+
+/* The llama.cpp adapter behind core::llm::ILLMClient: builds the /v1/chat/completions request with the reply
+   JSON Schema, retries transient failures, and turns the envelope into a validated GenerateResponse. It owns the
+   HTTP transport and the threads the transport runs on; the composition root is the only place that names it. */
+
+#include "core/llm/illm_client.hpp"
+#include "llm/http_transport.hpp"
+#include "llm/http_worker.hpp"
+
+#include <aw/tpl/threading/cancellation_token.hpp>
+#include <aw/tpl/threading/tasks/task.hpp>
+
+#include <array>
+#include <chrono>
+#include <cstdint>
+#include <expected>
+#include <memory>
+#include <string>
+
+namespace aw::smlq_sfw::infra::llm {
+
+struct LlamaClientOptions {
+    std::string endpoint; /* base URL, no trailing slash: "http://llama-server-cpu:6969" */
+    std::string model;    /* the model name the server was started with, sent as `model` */
+    std::chrono::milliseconds connect_timeout{2000};
+    std::chrono::milliseconds total_timeout{45000};
+    /* At most two retries, after 250 ms and 1 s (todo/mvp_alpha2.md). */
+    std::array<std::chrono::milliseconds, 2> retry_delays{std::chrono::milliseconds{250},
+                                                          std::chrono::milliseconds{1000}};
+    std::int32_t max_tokens = 1024;
+    double temperature = 0.7;
+    double top_p = 0.9;
+};
+
+class LlamaClient final : public core::llm::ILLMClient {
+public:
+    /* `transport` is used from the worker's threads only. `concurrency` is the number of simultaneous requests
+       and so the number of threads: the plan's cap of two. */
+    LlamaClient(std::shared_ptr<IHttpTransport> transport, LlamaClientOptions options, std::size_t concurrency = 2);
+
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<core::llm::GenerateResponse, core::Error>>
+    generate(core::llm::GenerateRequest request, aw::tpl::threading::CancellationToken cancel) override;
+
+private:
+    std::shared_ptr<IHttpTransport> transport_;
+    LlamaClientOptions options_;
+    HttpWorker worker_;
+};
+
+/* The request body of one chat completion, as the server receives it. Separate from the client so the schema
+   has one owner and a test can compare it to todo/mvp_alpha2.md § LLM response schema. */
+[[nodiscard]] std::string make_chat_completion_body(const core::llm::GenerateRequest& request,
+                                                    const LlamaClientOptions& options);
+
+} // namespace aw::smlq_sfw::infra::llm
+
+#endif // INFRA_LLM_LLAMA_CLIENT_HPP

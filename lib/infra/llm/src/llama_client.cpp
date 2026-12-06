@@ -1,0 +1,57 @@
+#include "llm/llama_client.hpp"
+
+#include "response_validator.hpp"
+
+#include "telemetry/logger.hpp"
+
+#include <aw/tpl/operation_canceled_exception.hpp>
+#include <aw/tpl/threading/tasks/async_sleep.hpp>
+
+#include <fmt/format.h>
+#include <nlohmann/json.hpp>
+
+#include <iterator>
+#include <utility>
+
+namespace tel = aw::smlq_sfw::telemetry;
+namespace aw::smlq_sfw::infra::llm {
+
+LlamaClient::LlamaClient(std::shared_ptr<IHttpTransport> transport, LlamaClientOptions options, std::size_t concurrency)
+    : transport_(std::move(transport)),
+      options_(std::move(options)),
+      worker_(concurrency) {}
+
+aw::tpl::threading::tasks::Task<std::expected<core::llm::GenerateResponse, core::Error>>
+LlamaClient::generate(core::llm::GenerateRequest request, aw::tpl::threading::CancellationToken cancel) {
+    /* The body is built once: every retry sends the same bytes. */
+    const auto body = make_chat_completion_body(request, options_);
+    const auto url = options_.endpoint + "/v1/chat/completions";
+    std::expected<HttpResponse, core::Error> response =
+        std::unexpected(core::Error(core::ErrorCode::llm_unavailable, "no request was made", request.trace_id));
+    for (std::size_t attempt = 0; attempt <= std::size(options_.retry_delays); ++attempt) {
+        if (cancel.is_cancellation_requested()) throw aw::tpl::OperationCanceledException{};
+        /* The blocking curl runs on a worker thread; this coroutine is suspended, not the pool. */
+        response = co_await worker_.run([this, &body, &url, trace = request.trace_id] {
+            return transport_->post(url, body, options_.connect_timeout, options_.total_timeout, trace);
+        });
+        /* Transient only: no response at all because the connection failed (reset, refused, DNS — the transport
+           says llm_unavailable), or an HTTP 408, 429 or 5xx. A timeout is not retried — a second 45-second wait is
+           a worse answer than the first — and no 4xx other than 408/429 ever is: a bad request is the client's bug,
+           and repeating it is not a fix. */
+        const bool transient = response
+                                   ? (response->status == 408 || response->status == 429 || response->status >= 500)
+                                   : response.error().code == core::ErrorCode::llm_unavailable;
+        if (!transient) break;
+        if (attempt < std::size(options_.retry_delays)) {
+            const auto what = response ? fmt::format("HTTP {}", response->status) : response.error().message;
+            tel::Warn("llm: transient failure trace_id={} attempt={} {} — retrying in {}ms", request.trace_id,
+                      attempt + 1, what, options_.retry_delays.at(attempt).count());
+            /* Cancellation during the backoff throws OperationCanceledException: the runner's normal shutdown path. */
+            co_await aw::tpl::threading::tasks::async_sleep(options_.retry_delays.at(attempt), cancel);
+        }
+    }
+    if (!response) co_return std::unexpected(std::move(response.error()));
+    co_return validate_completion(*response, request.trace_id);
+}
+
+} // namespace aw::smlq_sfw::infra::llm

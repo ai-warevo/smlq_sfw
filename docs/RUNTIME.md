@@ -27,7 +27,7 @@ CMake writes the values into the binary on every build from `VERSION`, the prese
 | Code | Meaning |
 |---|---|
 | `0` | Requested shutdown by SIGINT/SIGTERM, `--version`, or `--help` |
-| `1` | Configuration error or inability to bind `metrics_bind` |
+| `1` | Configuration error, inability to bind `metrics_bind`, or libcurl failing to initialise |
 | `2` | Telegram channel terminated on its own, TDLib rejected the configured proxy/session, receive failures reached their limit, or Telegram remained unreachable for the configured connection budget |
 | `3` | Startup failure such as an unwritable TDLib path, or an unexpected exception |
 

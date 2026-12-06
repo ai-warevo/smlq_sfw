@@ -53,7 +53,7 @@ All MVP phases run in one process. The scaling path can split them into Docker c
 - **Language:** C++23
 - **Build:** Make, CMake, Ninja, Conan
 - **Telegram:** TDLib (userbot, QR or phone-code auth)
-- **LLM:** Qwen3-VL-8B via llama.cpp (port 6969)
+- **LLM:** Gemma 3 12B IT abliterated via llama.cpp (port 6969; local GGUF + mmproj files)
 - **Photos:** ComfyUI (Flux 2 Klein, Krea2)
 - **Memory:** SQLite (future: PostgreSQL)
 - **Containerization:** Docker

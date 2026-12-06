@@ -81,6 +81,11 @@ struct TelegramConfig {
 /* The canonical upper-case name of a level, for records that state the level in effect. */
 [[nodiscard]] std::string_view log_level_name(LogLevel level);
 
+struct LlmConfig {
+    std::string endpoint = "http://llama-server-cpu:6969";
+    std::string model = "gemma-3-12b-it-abliterated.q4_k_m.gguf";
+};
+
 struct LoggingConfig {
     /* TRACE, DEBUG, INFO, WARN, ERROR or CRITICAL. */
     std::string level = "INFO";
@@ -95,6 +100,7 @@ struct LoggingConfig {
    line in README and config.json.example, by the change that implements the feature — never ahead of it. */
 struct Config {
     TelegramConfig telegram;
+    LlmConfig llm;
     LoggingConfig logging;
     bool telemetry_enabled = true;
     std::string metrics_bind = "127.0.0.1:9090";

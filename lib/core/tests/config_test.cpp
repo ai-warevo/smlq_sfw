@@ -29,6 +29,25 @@ Config valid_config() {
 
 } // namespace
 
+TEST_CASE("config: llm accepts selected endpoint and model", "[core][config]") {
+    auto parsed = parse_config(
+        R"({"llm":{"endpoint":"http://llama-server-gpu:6969","model":"gemma-model.gguf"},"telegram":{"api_id":1,"api_hash":"abcdef0123456789abcdef0123456789","husband_user_id":1}})");
+    REQUIRE(parsed);
+    CHECK(parsed->llm.endpoint == "http://llama-server-gpu:6969");
+    CHECK(parsed->llm.model == "gemma-model.gguf");
+}
+
+TEST_CASE("config: llm.endpoint is an HTTP(S) base URL and model is non-empty", "[core][config]") {
+    auto cfg = valid_config();
+    for (const std::string endpoint : {"", "llama-server:6969", "http://server/path?token=x", "http://server/"}) {
+        cfg.llm.endpoint = endpoint;
+        REQUIRE(validate_config(cfg).starts_with("llm.endpoint"));
+    }
+    cfg.llm.endpoint = "https://llama-server:6969";
+    cfg.llm.model.clear();
+    REQUIRE(validate_config(cfg) == "llm.model must be non-empty");
+}
+
 TEST_CASE("config: valid full JSON is parsed", "[core][config]") {
     auto cfg = parse_config(R"({
         "logging": {"level": "DEBUG", "file": "/var/log/smlq/service.log", "max_size_mb": 8, "max_files": 5},
@@ -92,6 +111,8 @@ TEST_CASE("config: omitted keys keep the documented defaults", "[core][config]")
     REQUIRE(tg.outbound_rate.burst == 20.0);
     REQUIRE(tg.outbound_rate.refill_per_sec == 20.0 / 60.0);
 
+    REQUIRE(cfg->llm.endpoint == "http://llama-server-cpu:6969");
+    REQUIRE(cfg->llm.model == "gemma-3-12b-it-abliterated.q4_k_m.gguf");
     REQUIRE(cfg->logging.level == "INFO");
     REQUIRE(cfg->logging.file == "smlq_sfw.log"); /* the working directory; the example moves it to the state volume */
     REQUIRE(cfg->logging.max_size_mb == 16);
@@ -135,6 +156,8 @@ TEST_CASE("config: config.json.example carries the defaults", "[core][config]") 
     REQUIRE(cfg->telegram.message_rate.refill_per_sec == filled.telegram.message_rate.refill_per_sec);
     REQUIRE(cfg->telegram.outbound_rate.burst == filled.telegram.outbound_rate.burst);
     REQUIRE(cfg->telegram.outbound_rate.refill_per_sec == filled.telegram.outbound_rate.refill_per_sec);
+    CHECK(cfg->llm.endpoint == filled.llm.endpoint);
+    CHECK(cfg->llm.model == filled.llm.model);
     REQUIRE(cfg->logging.level == filled.logging.level);
     REQUIRE(cfg->logging.max_size_mb == filled.logging.max_size_mb);
     REQUIRE(cfg->logging.max_files == filled.logging.max_files);
@@ -149,7 +172,8 @@ TEST_CASE("config: an unknown key is rejected by name, never ignored", "[core][c
     const std::string creds = R"("api_id": 1, "api_hash": "abcdef0123456789abcdef0123456789", "husband_user_id": 1)";
     const std::string telegram = R"({"telegram": {)" + creds + "}}";
     const std::vector<std::pair<std::string, std::string>> cases{
-        {R"({"llm": {"endpoint": "http://x"}})", "llm"}, /* a section an earlier build read */
+        {R"({"memory": {"db_path": "x"}})", "memory"},              /* a section this build does not read */
+        {R"({"llm": {"endpoints": "http://x"}})", "llm.endpoints"}, /* a typo inside a known section */
         {R"({"telegram": {"nmae": "x", )" + creds + "}}", "telegram.nmae"},
         {R"({"telegram": {"contact_rate": {"burst": 1, "refill_per_sec": 1, "burts": 2}, )" + creds + "}}",
          "telegram.contact_rate.burts"},

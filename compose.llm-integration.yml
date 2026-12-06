@@ -1,0 +1,7 @@
+# The dependency of the integration LLM profile: the bot waits for its model server to be healthy. Applied with
+# `-f compose.yml -f compose.llm-integration.yml` (DEPLOYMENT, Profiles); without it the bot starts alone, as in Alpha 1.
+services:
+  smlq_sfw:
+    depends_on:
+      http-mock:
+        condition: service_healthy

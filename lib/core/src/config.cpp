@@ -24,8 +24,9 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(TelegramConfig, api_id, api_hash
                                                 auth_max_attempts, connect_timeout_sec, connect_attempts,
                                                 receive_failure_limit, proxy, tdlib_db_key, contact_rate, husband_rate,
                                                 message_rate, outbound_rate)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(LlmConfig, endpoint, model)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(LoggingConfig, level, file, max_size_mb, max_files)
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Config, telegram, logging, telemetry_enabled, metrics_bind)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Config, telegram, llm, logging, telemetry_enabled, metrics_bind)
 
 /* The keys of each object, in the order of the macro directly above: parse_config() rejects any other key by name
    instead of ignoring it. nlohmann's from_json skips what it is not told to read, so a typo or a setting this build
@@ -35,9 +36,10 @@ constexpr auto kTelegramKeys = std::to_array<std::string_view>(
     {"api_id", "api_hash", "phone", "tdlib_db_path", "husband_user_id", "auth_max_attempts", "connect_timeout_sec",
      "connect_attempts", "receive_failure_limit", "proxy", "tdlib_db_key", "contact_rate", "husband_rate",
      "message_rate", "outbound_rate"});
+constexpr auto kLlmKeys = std::to_array<std::string_view>({"endpoint", "model"});
 constexpr auto kLoggingKeys = std::to_array<std::string_view>({"level", "file", "max_size_mb", "max_files"});
 constexpr auto kRootKeys =
-    std::to_array<std::string_view>({"telegram", "logging", "telemetry_enabled", "metrics_bind"});
+    std::to_array<std::string_view>({"telegram", "llm", "logging", "telemetry_enabled", "metrics_bind"});
 
 namespace {
 
@@ -127,6 +129,7 @@ std::string first_unknown_key(const nlohmann::json& root) {
             if (!unknown.empty()) break;
         }
     }
+    if (unknown.empty()) unknown = first_unknown_key_in(root, "llm", "llm.", kLlmKeys);
     if (unknown.empty()) unknown = first_unknown_key_in(root, "logging", "logging.", kLoggingKeys);
     return unknown;
 }
@@ -221,6 +224,12 @@ std::string validate_config(const Config& cfg) {
           std::pair{"message_rate", tg.message_rate}, std::pair{"outbound_rate", tg.outbound_rate}}) {
         if (auto msg = check_rate(name, limit); !msg.empty()) return msg;
     }
+    if (cfg.llm.endpoint.empty() ||
+        !(cfg.llm.endpoint.starts_with("http://") || cfg.llm.endpoint.starts_with("https://")) ||
+        cfg.llm.endpoint.find_first_of("?# ") != std::string::npos || cfg.llm.endpoint.ends_with('/')) {
+        return "llm.endpoint must be an HTTP(S) base URL without query, fragment, whitespace, or trailing slash";
+    }
+    if (cfg.llm.model.empty()) return "llm.model must be non-empty";
     if (!parse_log_level(cfg.logging.level)) {
         return fmt::format("logging.level must be one of TRACE, DEBUG, INFO, WARN, ERROR, CRITICAL, got '{}'",
                            cfg.logging.level);

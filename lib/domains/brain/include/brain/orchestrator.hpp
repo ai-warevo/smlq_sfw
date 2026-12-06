@@ -4,6 +4,7 @@
 #include "brain/echo_delay.hpp"
 #include "brain/handler.hpp"
 #include "core/events/channel.hpp"
+#include "core/llm/illm_client.hpp"
 #include "core/telemetry/itelemetry.hpp"
 
 #include <aw/tpl/threading/cancellation_token.hpp>
@@ -16,15 +17,25 @@
 #include <chrono>
 #include <functional>
 #include <memory>
+#include <string_view>
 #include <vector>
 
 namespace aw::smlq_sfw::brain {
 
+/* The personality every reply is built on. A product constant, not a setting: the text is what the bot *is*,
+   and the 1,200-token system allocation of todo/mvp_alpha2.md TD 2 is its budget. Russian, because the husband
+   writes Russian; short, because every token of it is paid on each turn. The reply schema is not stated here —
+   the server enforces it. */
+inline constexpr std::string_view kSystemPrompt =
+    "Ты — SmlqSfw, тёплый и лаконичный собеседник в Telegram для мужа. Отвечай по-русски, коротко, живым тоном, "
+    "без списков и без формальностей. Если просят картинку или голосовое — попроси действие (image или voice) и "
+    "кратко опиши, что создать; иначе отвечай только текстом.";
+
 /*
  * Orchestrator owns the handlers and their shared lifetime: one cancellation source and one task group for all of
  * them, so stop() is a single, ordered shutdown. It subscribes to nothing itself and holds no business rule —
- * Alpha 1's echo is EchoHandler, Alpha 2's reply pipeline will be a handler of its own, and neither is a method
- * here. Handlers are injected; the composition root (create_orchestrator) decides which ones make up the product.
+ * Alpha 2's reply pipeline is LlmHandler, and it is not a method here. Handlers are injected; the composition
+ * root (create_orchestrator) decides which ones make up the product.
  */
 class Orchestrator {
 public:
@@ -65,12 +76,14 @@ void Orchestrator::add_handler(std::unique_ptr<Handler<T>> handler, HandlerLimit
     add_runner(std::make_unique<HandlerRunner<T>>(bus_, std::move(handler), cancel_, tasks_, limits));
 }
 
-/** Creates the production Orchestrator with its production handler set — today the echo — wired with the
+/** Creates the production Orchestrator with its production handler set — the Alpha 2 reply path — wired with
  *  NaturalEchoDelay, async_sleep and the real clock, the set only this domain knows. The composition root calls
  *  it and never names a handler, a policy or a sleeper. Tests build the Orchestrator themselves and add handlers
- *  with fakes. */
+ *  with fakes. `system_prompt` is the personality text the reply is built on. */
 [[nodiscard]] std::unique_ptr<Orchestrator> create_orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus,
-                                                                std::shared_ptr<core::ITelemetry> telemetry);
+                                                                std::shared_ptr<core::ITelemetry> telemetry,
+                                                                std::shared_ptr<core::llm::ILLMClient> llm,
+                                                                std::string system_prompt);
 
 } // namespace aw::smlq_sfw::brain
 

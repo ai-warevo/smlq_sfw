@@ -1,22 +1,43 @@
 #include "brain/orchestrator.hpp"
 #include "core/events/channel.hpp"
 #include "core/events/messaging.hpp"
+#include "core/llm/illm_client.hpp"
 
-#include <aw/tobus/transports/in_process_bus.hpp>
 #include <aw/tpl/threading/tasks/task.hpp>
+#include <aw/tobus/transports/in_process_bus.hpp>
 #include <catch2/catch_test_macros.hpp>
 
 #include <atomic>
 #include <chrono>
 #include <future>
 #include <memory>
+#include <string>
 
 namespace aw::smlq_sfw::brain {
+namespace {
+
+/* The production graph with the model replaced: answers at once with a fixed reply, and counts what it was
+   asked. The delay policy and the sleeper are the real ones, so this test pins that the composition root gets
+   the production pause — the reply cannot land before the 1.5 s minimum — and that stop() cancels it. */
+struct FixedLlm final : core::llm::ILLMClient {
+    std::atomic<int> calls{0};
+    std::string last_text;
+
+    aw::tpl::threading::tasks::Task<std::expected<core::llm::GenerateResponse, core::Error>>
+    generate(core::llm::GenerateRequest request, aw::tpl::threading::CancellationToken) override {
+        ++calls;
+        last_text = request.messages.back().content;
+        co_return core::llm::GenerateResponse{
+            .reply = "pong", .actions = {}, .prompt_tokens = 3, .completion_tokens = 1};
+    }
+};
+
+} // namespace
 
 /* create_orchestrator is the production wiring: NaturalEchoDelay, async_sleep and the real clock, the set the
    composition root must not name. Its contract is that it builds an orchestrator that participates in a real bus
-   and shuts down cleanly; the delay policy's range is NaturalEchoDelay's own test, the echo path is test_echo's.
-   What is observable from outside is what the echo puts on the bus: the typing indicator, which precedes the
+   and shuts down cleanly; the delay policy's range is NaturalEchoDelay's own test, the reply path is test_llm's.
+   What is observable from outside is what the handler puts on the bus: the typing indicator, which precedes the
    production delay, and the reply, which follows it — and a stop() that does not wait the delay out. */
 TEST_CASE("brain: create_orchestrator wires the production set onto a real bus", "[brain]") {
     auto bus = std::make_shared<aw::tobus::InProcessBus>();
@@ -34,8 +55,9 @@ TEST_CASE("brain: create_orchestrator wires the production set onto a real bus",
             replies.fetch_add(1);
             co_return;
         });
+    auto llm = std::make_shared<FixedLlm>();
 
-    auto orchestrator = create_orchestrator(bus, std::make_shared<core::ITelemetry>());
+    auto orchestrator = create_orchestrator(bus, std::make_shared<core::ITelemetry>(), llm, "you are a test");
     REQUIRE(orchestrator != nullptr);
     orchestrator->start();
 
@@ -47,8 +69,10 @@ TEST_CASE("brain: create_orchestrator wires the production set onto a real bus",
     auto typed = typing_sent.get_future();
     bus->publish(evt);
     REQUIRE(typed.wait_for(std::chrono::seconds{2}) == std::future_status::ready);
+    /* Still inside the production presence pause: the model has not been asked yet. */
+    REQUIRE(llm->calls.load() == 0);
 
-    /* The echo is now parked in the production 1.5–3.0 s sleep. A stop() under a second means the real sleeper was
+    /* The handler is now parked in the production 1.5–3.0 s sleep. A stop() under a second means the real sleeper was
        cancelled, not waited out — and the handler is joined before stop() returns, so the reply it would have
        published can never arrive afterwards. */
     const auto t0 = std::chrono::steady_clock::now();
@@ -57,6 +81,7 @@ TEST_CASE("brain: create_orchestrator wires the production set onto a real bus",
     orchestrator->stop(); /* idempotent, as the contract promises */
     bus->drain().wait();
     REQUIRE(replies.load() == 0);
+    REQUIRE(llm->calls.load() == 0);
 }
 
 } // namespace aw::smlq_sfw::brain
