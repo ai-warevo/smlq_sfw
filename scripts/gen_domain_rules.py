@@ -270,7 +270,7 @@ ROWS += [
     ("CONTENT", "01",
      "A `SendMessageCommand` with empty text is rejected whole before it reaches TDLib (`sendMessage rejected "
      "trace_id={t} chat_id={c} error_code=104 (channel_send_fail) — empty text`) and counts "
-     "`telegram.message_sent{status=\"dropped\"}`.",
+     "`tg_messages_sent_total{status=\"dropped\"}`.",
      "`validate_outbound`; `TgChannel::send` / `reject_send` (tg_channel_traffic.cpp)", "implemented",
      [("channel_tg: an empty text is rejected before it reaches TDLib", None),
       ("outbound_policy: an empty text is rejected first, before attachments and authorization", None)]),
@@ -340,7 +340,7 @@ KINDS = {
     "CHAT": ("Chat — which inbound messages are answered",
              "Decided by `decide` (inbound_policy) from the `InboundFacts` `TgChannel::accept_message` gathers, in "
              "the order of the table unless the owner says otherwise. Each "
-             "drop counts `telegram.message_received{status=\"filtered\"}` and is one log line — `Debug` for the "
+             "drop counts `tg_messages_received_total{status=\"filtered\"}` and is one log line — `Debug` for the "
              "access and kind checks, `Trace` for outgoing, non-text and duplicate — whose wording the pinned case "
              "asserts on. The accounting itself (accepted, filtered, and nothing for an own outgoing echo) is pinned by "
              "`channel_tg: inbound messages are counted accepted or filtered`."),
