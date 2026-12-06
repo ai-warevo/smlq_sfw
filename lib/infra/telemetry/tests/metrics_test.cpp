@@ -44,6 +44,10 @@ TEST_CASE("telemetry: metrics expose bounded status labels and health gauges", "
         REQUIRE(has(text, "tg_health_authorized 0\n"));
         REQUIRE(has(text, "tg_health_connected 0\n"));
         REQUIRE(has(text, "tg_health_last_received_timestamp_seconds 0\n"));
+        REQUIRE(has(text, R"(llm_requests_total{status="ok"} 0)"));
+        REQUIRE(has(text, R"(llm_requests_total{status="invalid_response"} 0)"));
+        REQUIRE(has(text, "llm_generation_latency_seconds_count 0\n"));
+        REQUIRE(has(text, "llm_health_last_ok_timestamp_seconds 0\n"));
     }
 
     SECTION("events move counters, histogram and health") {
@@ -53,6 +57,9 @@ TEST_CASE("telemetry: metrics expose bounded status labels and health gauges", "
         telemetry.message_sent(core::SendStatus::ok);
         telemetry.message_sent(core::SendStatus::error);
         telemetry.observe_processing(std::chrono::milliseconds(20));
+        telemetry.llm_request(core::LlmStatus::ok);
+        telemetry.llm_request(core::LlmStatus::timeout);
+        telemetry.observe_llm_generation(std::chrono::milliseconds(20));
 
         const auto text = telemetry.render();
         REQUIRE(has(text, R"(tg_messages_received_total{status="accepted"} 1)"));
@@ -65,9 +72,24 @@ TEST_CASE("telemetry: metrics expose bounded status labels and health gauges", "
         REQUIRE_FALSE(has(text, "tg_health_last_received_timestamp_seconds 0\n"));
         REQUIRE_FALSE(has(text, "tg_health_last_sent_timestamp_seconds 0\n"));
         REQUIRE(telemetry.health().authorized());
+        REQUIRE(has(text, R"(llm_requests_total{status="ok"} 1)"));
+        REQUIRE(has(text, R"(llm_requests_total{status="timeout"} 1)"));
+        REQUIRE(has(text, R"(llm_requests_total{status="unavailable"} 0)"));
+        REQUIRE(has(text, "llm_generation_latency_seconds_count 1"));
+        REQUIRE(has(text, R"(llm_generation_latency_seconds_bucket{le="0.05"} 1)"));
+        /* The processing histogram spans the 45-second generation deadline, not the echo's milliseconds. */
+        REQUIRE(has(text, R"(tg_message_processing_seconds_bucket{le="45"} 1)"));
+        REQUIRE_FALSE(has(text, "llm_health_last_ok_timestamp_seconds 0\n"));
 
         telemetry.set_authorized(false);
         REQUIRE(has(telemetry.render(), "tg_health_authorized 0\n"));
+    }
+
+    SECTION("only a successful generation stamps the last-ok time") {
+        telemetry.llm_request(core::LlmStatus::rate_limited);
+        REQUIRE(has(telemetry.render(), "llm_health_last_ok_timestamp_seconds 0\n"));
+        telemetry.llm_request(core::LlmStatus::ok);
+        REQUIRE_FALSE(has(telemetry.render(), "llm_health_last_ok_timestamp_seconds 0\n"));
     }
 
     SECTION("the transport reports connected only once it is ready") {

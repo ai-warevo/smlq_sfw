@@ -12,6 +12,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <spdlog/spdlog.h>
 
+#include <array>
 #include <atomic>
 #include <chrono>
 #include <future>
@@ -31,11 +32,20 @@ namespace {
 
 struct CountingTelemetry final : core::ITelemetry {
     std::atomic<int> observed{0};
+    std::atomic<int> llm_requests{0};
+    std::atomic<int> generations{0};
+    /* Meaningful only next to `llm_requests`: the count is what proves the handler reported. */
+    std::atomic<core::LlmStatus> last_llm_status{core::LlmStatus::ok};
     std::promise<void> completed;
     void observe_processing(std::chrono::duration<double>) override {
         ++observed;
         completed.set_value();
     }
+    void llm_request(core::LlmStatus status) override {
+        ++llm_requests;
+        last_llm_status = status;
+    }
+    void observe_llm_generation(std::chrono::duration<double>) override { ++generations; }
 };
 
 /* The model, scripted: records what it was asked and answers with a fixed reply or a fixed error. The answer is
@@ -137,6 +147,9 @@ TEST_CASE("brain: llm reply carries the trace, the chat and reply_to, after the 
     REQUIRE(r.cap->msgs.at(0).message.reply_to_message_id == 5);
     REQUIRE(r.cap->msgs.at(0).trace_id == "0123456789abcdef");
     REQUIRE(r.telemetry->observed == 1);
+    REQUIRE(r.telemetry->llm_requests == 1);
+    REQUIRE(r.telemetry->last_llm_status.load() == core::LlmStatus::ok);
+    REQUIRE(r.telemetry->generations == 1);
 }
 
 /* The prompt is the system text the composition root chose, then the husband's message — nothing else: no
@@ -187,6 +200,29 @@ TEST_CASE("brain: a failed generation publishes the fallback reply and logs the 
     REQUIRE(r.cap->msgs.at(0).message.text == LlmHandler::kFallbackReply);
     REQUIRE(r.cap->msgs.at(0).trace_id == "0123456789abcdef");
     REQUIRE_FALSE(logs.line_containing(spdlog::level::err, "llm failed").empty());
+    /* The completion is counted and timed even though it produced no reply: the fallback must not read as a
+       generated answer on /metrics. */
+    REQUIRE(r.telemetry->llm_requests == 1);
+    REQUIRE(r.telemetry->last_llm_status.load() == core::LlmStatus::unavailable);
+    REQUIRE(r.telemetry->generations == 1);
+}
+
+/* The status label is the error code the client failed with — the same word the Error line carries — so an
+   operator can take a spike on one series straight to its log lines. */
+TEST_CASE("brain: a failed generation is reported under the code it failed with", "[brain][llm]") {
+    const std::array pairs{std::pair{core::ErrorCode::llm_timeout, core::LlmStatus::timeout},
+                           std::pair{core::ErrorCode::llm_rate_limited, core::LlmStatus::rate_limited},
+                           std::pair{core::ErrorCode::llm_invalid_response, core::LlmStatus::invalid_response}};
+    for (const auto& [code, status] : pairs) {
+        Rig r;
+        r.llm->fail_with = code;
+        auto brain = r.make_brain();
+        brain->start();
+        r.publish_and_settle(*brain, ping());
+
+        REQUIRE(r.telemetry->llm_requests == 1);
+        REQUIRE(r.telemetry->last_llm_status.load() == status);
+    }
 }
 
 } // namespace aw::smlq_sfw::brain

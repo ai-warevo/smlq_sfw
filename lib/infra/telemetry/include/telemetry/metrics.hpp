@@ -21,6 +21,7 @@ public:
     void set_connected(bool value) noexcept { connected_ = value; }
     void stamp_received() noexcept { last_received_ = unix_now(); }
     void stamp_sent() noexcept { last_sent_ = unix_now(); }
+    void stamp_llm_ok() noexcept { last_llm_ok_ = unix_now(); }
 
     [[nodiscard]] bool authorized() const noexcept { return authorized_; }
     [[nodiscard]] bool connected() const noexcept { return connected_; }
@@ -30,6 +31,7 @@ public:
     /* Unix seconds; 0 = never. */
     [[nodiscard]] std::int64_t last_received() const noexcept { return last_received_; }
     [[nodiscard]] std::int64_t last_sent() const noexcept { return last_sent_; }
+    [[nodiscard]] std::int64_t last_llm_ok() const noexcept { return last_llm_ok_; }
 
 private:
     static std::int64_t unix_now() noexcept {
@@ -42,13 +44,16 @@ private:
     std::atomic<bool> connected_{false};
     std::atomic<std::int64_t> last_received_{0};
     std::atomic<std::int64_t> last_sent_{0};
+    std::atomic<std::int64_t> last_llm_ok_{0};
 };
 
 /**
  * Prometheus metrics + health, served over HTTP on `bind` ("host:port"):
  *   /metrics  all metrics and health gauges
  *   /health   health gauges only; container health checks grep `tg_health_authorized 1` and
- *             `tg_health_connected 1` — authorized alone is true for a session whose network is blocked
+ *             `tg_health_connected 1` — authorized alone is true for a session whose network is blocked.
+ *             `llm_health_last_ok_timestamp_seconds` is informational and deliberately outside the check: a failed
+ *             generation degrades to the fallback reply, and an unreachable model must not restart the bot
  */
 class Telemetry final : public core::ITelemetry {
 public:
@@ -61,6 +66,8 @@ public:
     void message_received(core::ReceiveStatus status) override;
     void message_sent(core::SendStatus status) override;
     void observe_processing(std::chrono::duration<double> elapsed) override;
+    void llm_request(core::LlmStatus status) override;
+    void observe_llm_generation(std::chrono::duration<double> elapsed) override;
 
     /* Prometheus text exposition of /metrics; for tests. */
     [[nodiscard]] std::string render() const;

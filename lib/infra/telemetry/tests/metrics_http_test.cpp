@@ -76,9 +76,15 @@ TEST_CASE("telemetry: /health and /metrics are served over HTTP", "[telemetry][h
     REQUIRE(has(http_get(port, "/health"), "tg_health_authorized 1\n"));
 
     telemetry.message_received(core::ReceiveStatus::accepted);
+    telemetry.llm_request(core::LlmStatus::ok);
     const auto metrics = http_get(port, "/metrics");
     REQUIRE(has(metrics, R"(tg_messages_received_total{status="accepted"} 1)"));
+    REQUIRE(has(metrics, R"(llm_requests_total{status="ok"} 1)"));
     REQUIRE(has(metrics, "tg_health_authorized 1\n"));
-    /* /health carries gauges only. */
-    REQUIRE_FALSE(has(http_get(port, "/health"), "tg_messages_received_total"));
+    /* /health carries gauges only — the LLM gauge among them, for an operator who asks since when the model
+       last answered. */
+    const auto health = http_get(port, "/health");
+    REQUIRE_FALSE(has(health, "tg_messages_received_total"));
+    REQUIRE_FALSE(has(health, "llm_requests_total"));
+    REQUIRE_FALSE(has(health, "llm_health_last_ok_timestamp_seconds 0\n"));
 }

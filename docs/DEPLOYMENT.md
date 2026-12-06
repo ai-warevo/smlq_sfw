@@ -138,4 +138,6 @@ TDLib never re-keys a session. Starting a directory with another key, or switchi
 
 The Compose health check requires both `tg_health_authorized 1` and `tg_health_connected 1`. QR login has a 300-second start period. An authorized cached session can still be unable to receive messages when Telegram is blocked, so authorization alone is not enough. The connected gauge turns on only after TDLib reports `connectionStateReady`.
 
+The LLM is deliberately outside the check. A failed generation degrades to the fallback reply, so an unreachable llama-server is not a reason to restart the bot; `llm_health_last_ok_timestamp_seconds` on `/health` tells an operator since when the model last answered, and `llm_requests_total{status}` on `/metrics` says why it stopped.
+
 See [Runtime](RUNTIME.md) for endpoint details and [Configuration](CONFIGURATION.md) for `metrics_bind` and secret handling.

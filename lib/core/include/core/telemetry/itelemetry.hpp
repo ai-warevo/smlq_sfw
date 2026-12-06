@@ -14,6 +14,9 @@ enum class SendStatus : std::uint8_t { ok, error, dropped };
 /* The transport's reachability, independent of the session: an authorised session whose socket cannot reach
    Telegram is `connecting` (or `waiting`), never `ready`. Only `ready` means messages can flow. */
 enum class ConnectionState : std::uint8_t { waiting, connecting, ready };
+/* The outcome of one `ILLMClient::generate` call, by the `core::ErrorCode` it came back with. The client's own
+   retries are one request: the caller sees only the final outcome. */
+enum class LlmStatus : std::uint8_t { ok, unavailable, timeout, rate_limited, invalid_response };
 
 /**
  * Domains report health and metrics through this interface; telemetry implements it. Every method is a no-op by
@@ -35,6 +38,10 @@ public:
     virtual void message_sent(SendStatus /*status*/) {}
     /* Brain handling time: message received -> reply published. */
     virtual void observe_processing(std::chrono::duration<double> /*elapsed*/) {}
+    /* `ok` also stamps the last-ok time. */
+    virtual void llm_request(LlmStatus /*status*/) {}
+    /* The generate call alone: typing indicator and presence pause excluded, the client's retries included. */
+    virtual void observe_llm_generation(std::chrono::duration<double> /*elapsed*/) {}
 };
 
 } // namespace aw::smlq_sfw::core

@@ -11,6 +11,24 @@
 namespace tel = aw::smlq_sfw::telemetry;
 
 namespace aw::smlq_sfw::brain {
+namespace {
+
+/* `llm_unavailable` and any code outside the `ILLMClient` contract (ARCHITECTURE § Event Flow) both mean that no
+   usable reply arrived, which is what the label already says. */
+core::LlmStatus llm_status(core::ErrorCode code) {
+    switch (code) {
+    case core::ErrorCode::llm_timeout:
+        return core::LlmStatus::timeout;
+    case core::ErrorCode::llm_rate_limited:
+        return core::LlmStatus::rate_limited;
+    case core::ErrorCode::llm_invalid_response:
+        return core::LlmStatus::invalid_response;
+    default:
+        return core::LlmStatus::unavailable;
+    }
+}
+
+} // namespace
 
 aw::tpl::threading::tasks::Task<void> LlmHandler::handle(core::channel::MessageReceivedEvent evt,
                                                          aw::tpl::threading::CancellationToken cancel) {
@@ -35,7 +53,11 @@ aw::tpl::threading::tasks::Task<void> LlmHandler::handle(core::channel::MessageR
     core::llm::GenerateRequest request;
     request.trace_id = trace;
     request.messages = {{std::string{"system"}, system_prompt_}, {std::string{"user"}, evt.message.text}};
+    const auto generation_started = now();
     auto result = co_await llm_->generate(std::move(request), cancel);
+    /* Reported before the shutdown check: the completion happened even when its reply must not be published. */
+    telemetry_->observe_llm_generation(now() - generation_started);
+    telemetry_->llm_request(result ? core::LlmStatus::ok : llm_status(result.error().code));
     /* The generation may have returned just as stop() cancelled; never publish once shutdown began. */
     if (cancel.is_cancellation_requested()) co_return;
 

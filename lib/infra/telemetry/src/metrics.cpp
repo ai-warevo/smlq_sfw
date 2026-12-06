@@ -46,6 +46,10 @@ public:
               static_cast<double>(state_.last_received()));
         gauge("tg_health_last_sent_timestamp_seconds", "Unix time of the last delivered message, 0 = never",
               static_cast<double>(state_.last_sent()));
+        gauge("llm_health_last_ok_timestamp_seconds",
+              "Unix time of the last successful completion, 0 = never; informational, not part of the container health "
+              "check",
+              static_cast<double>(state_.last_llm_ok()));
         return families;
     }
 
@@ -57,6 +61,16 @@ constexpr std::array<core::ReceiveStatus, 2> kReceiveStatuses{core::ReceiveStatu
                                                               core::ReceiveStatus::filtered};
 constexpr std::array<core::SendStatus, 3> kSendStatuses{core::SendStatus::ok, core::SendStatus::error,
                                                         core::SendStatus::dropped};
+constexpr std::array<core::LlmStatus, 5> kLlmStatuses{core::LlmStatus::ok, core::LlmStatus::unavailable,
+                                                      core::LlmStatus::timeout, core::LlmStatus::rate_limited,
+                                                      core::LlmStatus::invalid_response};
+/* The processing path is the presence pause plus the generation, and a generation may run to its 45-second
+   deadline: the histogram has to resolve that range, or every slow reply lands in +Inf. */
+constexpr std::array<double, 16> kProcessingBuckets{0.001, 0.005, 0.01, 0.025, 0.05, 0.1,  0.25, 0.5,
+                                                    1.0,   2.5,   5.0,  10.0,  20.0, 30.0, 45.0, 60.0};
+/* Up to the generation deadline, so the top bucket is the timeout itself. */
+constexpr std::array<double, 13> kGenerationBuckets{0.05, 0.1, 0.25, 0.5,  1.0,  2.0, 3.0,
+                                                    5.0,  8.0, 12.0, 20.0, 30.0, 45.0};
 
 const char* label(core::ReceiveStatus status) {
     return status == core::ReceiveStatus::accepted ? "accepted" : "filtered";
@@ -74,6 +88,22 @@ const char* label(core::SendStatus status) {
     return "error";
 }
 
+const char* label(core::LlmStatus status) {
+    switch (status) {
+    case core::LlmStatus::ok:
+        return "ok";
+    case core::LlmStatus::unavailable:
+        return "unavailable";
+    case core::LlmStatus::timeout:
+        return "timeout";
+    case core::LlmStatus::rate_limited:
+        return "rate_limited";
+    case core::LlmStatus::invalid_response:
+        return "invalid_response";
+    }
+    return "unavailable";
+}
+
 } // namespace
 
 struct Telemetry::Impl {
@@ -83,6 +113,8 @@ struct Telemetry::Impl {
     std::array<prometheus::Counter*, kReceiveStatuses.size()> received{};
     std::array<prometheus::Counter*, kSendStatuses.size()> sent{};
     prometheus::Histogram* processing = nullptr;
+    std::array<prometheus::Counter*, kLlmStatuses.size()> llm{};
+    prometheus::Histogram* llm_generation = nullptr;
     /* Declared last: the HTTP server stops first, before anything it reads is destroyed. */
     std::unique_ptr<prometheus::Exposer> exposer;
 };
@@ -104,12 +136,23 @@ std::expected<std::unique_ptr<Telemetry>, core::Error> Telemetry::create(std::st
     for (const auto status : kSendStatuses) {
         impl->sent.at(static_cast<std::size_t>(status)) = &sent.Add({{"status", label(status)}});
     }
-    impl->processing =
-        &prometheus::BuildHistogram()
-             .Name("tg_message_processing_seconds")
-             .Help("Brain handling time: message received to reply published")
-             .Register(*impl->registry)
-             .Add({}, std::vector<double>{0.001, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5, 5.0, 10.0});
+    impl->processing = &prometheus::BuildHistogram()
+                            .Name("tg_message_processing_seconds")
+                            .Help("Brain handling time: message received to reply published")
+                            .Register(*impl->registry)
+                            .Add({}, std::vector<double>(kProcessingBuckets.begin(), kProcessingBuckets.end()));
+    auto& llm = prometheus::BuildCounter()
+                    .Name("llm_requests_total")
+                    .Help("Completions by outcome; the client's retries are one request")
+                    .Register(*impl->registry);
+    for (const auto status : kLlmStatuses) {
+        impl->llm.at(static_cast<std::size_t>(status)) = &llm.Add({{"status", label(status)}});
+    }
+    impl->llm_generation = &prometheus::BuildHistogram()
+                                .Name("llm_generation_latency_seconds")
+                                .Help("Time of one completion, the client's retries included")
+                                .Register(*impl->registry)
+                                .Add({}, std::vector<double>(kGenerationBuckets.begin(), kGenerationBuckets.end()));
 
     try {
         impl->exposer = std::make_unique<prometheus::Exposer>(std::string(bind));
@@ -149,6 +192,15 @@ void Telemetry::message_sent(core::SendStatus status) {
 
 void Telemetry::observe_processing(std::chrono::duration<double> elapsed) {
     impl_->processing->Observe(elapsed.count());
+}
+
+void Telemetry::llm_request(core::LlmStatus status) {
+    impl_->llm.at(static_cast<std::size_t>(status))->Increment();
+    if (status == core::LlmStatus::ok) impl_->health.stamp_llm_ok();
+}
+
+void Telemetry::observe_llm_generation(std::chrono::duration<double> elapsed) {
+    impl_->llm_generation->Observe(elapsed.count());
 }
 
 std::string Telemetry::render() const {

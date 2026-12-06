@@ -86,7 +86,7 @@ How a failure crosses a module boundary — a bus command has no caller to retur
 
 ## Metrics and health
 
-Domains report through `core::ITelemetry` (injected `shared_ptr`; a plain `core::ITelemetry` is the no-op `app` passes when telemetry is disabled), never through prometheus types. Label values are enums (`ReceiveStatus`, `SendStatus`); never label by chat/user id or free text. `telemetry::Telemetry` serves `/metrics` and `/health` on `metrics_bind`; the container health check requires both `tg_health_authorized 1` and `tg_health_connected 1` — authorized alone is true for a session whose network is blocked. A new metric: add a method to `ITelemetry`, implement it in `telemetry/src/metrics.cpp`, document it in [RUNTIME.md](RUNTIME.md) and in [ARCHITECTURE.md § Observability](ARCHITECTURE.md#observability).
+Domains report through `core::ITelemetry` (injected `shared_ptr`; a plain `core::ITelemetry` is the no-op `app` passes when telemetry is disabled), never through prometheus types. Label values are enums (`ReceiveStatus`, `SendStatus`, `LlmStatus`); never label by chat/user id or free text. `telemetry::Telemetry` serves `/metrics` and `/health` on `metrics_bind`; the container health check requires both `tg_health_authorized 1` and `tg_health_connected 1` — authorized alone is true for a session whose network is blocked. A new metric: add a method to `ITelemetry`, implement it in `telemetry/src/metrics.cpp`, document it in [RUNTIME.md](RUNTIME.md) and in [ARCHITECTURE.md § Observability](ARCHITECTURE.md#observability).
 
 ## Processes
 

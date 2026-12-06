@@ -46,7 +46,7 @@ The bot remembers conversations between sessions, imports Telegram history, and 
 
 ## Observability
 
-- Add the LLM metrics Alpha 2 deferred — `llm_requests_total`, `llm_errors_total`, `llm_timeouts_total`, `llm_generation_latency_seconds` — and preserve the Alpha 1 trace/error/log fields and the LLM log lines (trace, status or code, attempt, token counts).
+- Preserve the Alpha 1 trace/error/log fields, the LLM log lines (trace, status or code, attempt, token counts) and the Alpha 2 `llm_*` metrics ([RUNTIME.md](../docs/RUNTIME.md#health-endpoint)); the `embed` calls this phase adds get their own series.
 - Add `memory_save_total`, `memory_read_total`, `memory_delete_total`, `memory_search_latency_seconds`, `sqlite_errors_total`, `embedding_requests_total`, and `history_import_records_total`.
 - Add `MEMORY_DB_BUSY`, `MEMORY_SCHEMA_ERROR`, `MEMORY_IMPORT_INVALID`, and `EMBEDDING_DIMENSION_MISMATCH` codes.
 - Log import source/file hash and batch counts, never message text or user ids at info level.
