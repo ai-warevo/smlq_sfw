@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-06 04:36:11</td>
+      <td>2026-12-06 16:22:42</td>
     </tr>
   </table>
 </div>
@@ -53,9 +53,9 @@
     </tr>
     <tr>
       <th scope="row">Branches:</th>
-      <td>21</td>
-      <td>24</td>
-      <td class="coverage-medium">87.5%</td>
+      <td>17</td>
+      <td>19</td>
+      <td class="coverage-medium">89.5%</td>
     </tr>
   </table>
 </div>
@@ -74,9 +74,9 @@
       <th>Block coverage</th>
     </tr>
     <tr><td><a href="#l16">aw::smlq_sfw::brain::Orchestrator::Orchestrator(std::shared_ptr&lt;aw::tobus::IEventBus&gt;) (line 16)</a></td><td>called 21 times, returned 21 times</td><td>73.0%</td></tr>
-    <tr><td><a href="#l23">aw::smlq_sfw::brain::Orchestrator::add_runner(std::unique_ptr&lt;aw::smlq_sfw::brain::HandlerBase, std::default_delete&lt;aw::smlq_sfw::brain::HandlerBase&gt; &gt;) (line 23)</a></td><td>called 21 times, returned 21 times</td><td>67.0%</td></tr>
-    <tr><td><a href="#l33">aw::smlq_sfw::brain::Orchestrator::start() (line 33)</a></td><td>called 21 times, returned 21 times</td><td>79.0%</td></tr>
-    <tr><td><a href="#l42">aw::smlq_sfw::brain::Orchestrator::stop() (line 42)</a></td><td>called 44 times, returned 44 times</td><td>79.0%</td></tr>
+    <tr><td><a href="#l23">aw::smlq_sfw::brain::Orchestrator::add_runner(std::unique_ptr&lt;aw::smlq_sfw::brain::HandlerBase, std::default_delete&lt;aw::smlq_sfw::brain::HandlerBase&gt; &gt;) (line 23)</a></td><td>called 21 times, returned 21 times</td><td>71.0%</td></tr>
+    <tr><td><a href="#l33">aw::smlq_sfw::brain::Orchestrator::start() (line 33)</a></td><td>called 21 times, returned 21 times</td><td>96.0%</td></tr>
+    <tr><td><a href="#l42">aw::smlq_sfw::brain::Orchestrator::stop() (line 42)</a></td><td>called 44 times, returned 44 times</td><td>90.0%</td></tr>
     <tr><td><a href="#l19">aw::smlq_sfw::brain::Orchestrator::~Orchestrator() (line 19)</a></td><td>called 21 times, returned 21 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l56">aw::smlq_sfw::brain::create_orchestrator(std::shared_ptr&lt;aw::tobus::IEventBus&gt;, std::shared_ptr&lt;aw::smlq_sfw::core::ITelemetry&gt;) (line 56)</a></td><td>called 8 times, returned 8 times</td><td>59.0%</td></tr>
     <tr><td><a href="#l63">aw::smlq_sfw::brain::create_orchestrator(std::shared_ptr&lt;aw::tobus::IEventBus&gt;, std::shared_ptr&lt;aw::smlq_sfw::core::ITelemetry&gt;)::{lambda(std::chrono::duration&lt;long, std::ratio&lt;1l, 1000l&gt; &gt;, aw::tpl::threading::CancellationToken)#1}::operator()(std::chrono::duration&lt;long, std::ratio&lt;1l, 1000l&gt; &gt;, aw::tpl::threading::CancellationToken) const (line 63)</a></td><td>called 1 time, returned 1 time</td><td>78.0%</td></tr>
@@ -362,12 +362,6 @@
     <tr class="source-line">
       <td class="lineno"><a id="l36" href="#l36">36</a></td>
       <td class="linebranch">
-        <details class="linebranchDetails">
-        <summary class="linebranchSummary">1/1</summary>
-        <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 2 taken 21 times.</div>
-        </div>
-        </details>
       </td>
       <td class="linecount coveredLine">21</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">tel</span><span class="o">::</span><span class="n">Info</span><span class="p">(</span><span class="s">&quot;brain: starting orchestrator handlers={}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">runners_</span><span class="p">.</span><span class="n">size</span><span class="p">());</span></td>
@@ -402,12 +396,6 @@
     <tr class="source-line">
       <td class="lineno"><a id="l39" href="#l39">39</a></td>
       <td class="linebranch">
-        <details class="linebranchDetails">
-        <summary class="linebranchSummary">1/1</summary>
-        <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 1 taken 21 times.</div>
-        </div>
-        </details>
       </td>
       <td class="linecount coveredLine">21</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">tel</span><span class="o">::</span><span class="n">Info</span><span class="p">(</span><span class="s">&quot;brain: orchestrator started&quot;</span><span class="p">);</span></td>
@@ -457,12 +445,6 @@
     <tr class="source-line">
       <td class="lineno"><a id="l45" href="#l45">45</a></td>
       <td class="linebranch">
-        <details class="linebranchDetails">
-        <summary class="linebranchSummary">1/1</summary>
-        <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 1 taken 21 times.</div>
-        </div>
-        </details>
       </td>
       <td class="linecount coveredLine">21</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">tel</span><span class="o">::</span><span class="n">Info</span><span class="p">(</span><span class="s">&quot;brain: stopping orchestrator&quot;</span><span class="p">);</span></td>
@@ -539,12 +521,6 @@
     <tr class="source-line">
       <td class="lineno"><a id="l53" href="#l53">53</a></td>
       <td class="linebranch">
-        <details class="linebranchDetails">
-        <summary class="linebranchSummary">1/1</summary>
-        <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 1 taken 21 times.</div>
-        </div>
-        </details>
       </td>
       <td class="linecount coveredLine">21</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">tel</span><span class="o">::</span><span class="n">Info</span><span class="p">(</span><span class="s">&quot;brain: orchestrator stopped&quot;</span><span class="p">);</span></td>
