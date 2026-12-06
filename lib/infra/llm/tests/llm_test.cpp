@@ -1,6 +1,7 @@
 #include "llm/http_worker.hpp"
 #include "llm/llama_client.hpp"
 
+#include "core/trace_id.hpp"
 #include "response_validator.hpp"
 
 #include "telemetry/logger.hpp"
@@ -85,11 +86,14 @@ LlamaClientOptions options() {
     return o;
 }
 
-constexpr std::string_view kTrace = "0123456789abcdef";
+/* The trace every request carries, from the source the convention names — not a hand-built string. */
+core::TraceId trace() {
+    return core::SequentialTraceIdSource::for_index(0x0123456789abcdef);
+}
 
 cllm::GenerateRequest request() {
     cllm::GenerateRequest r;
-    r.trace_id = std::string{kTrace};
+    r.trace_id = trace();
     r.messages = {{"system", "you are a test"}, {"user", "hello"}};
     return r;
 }
@@ -177,7 +181,7 @@ TEST_CASE("llm: a 500 followed by a success stops retrying", "[llm]") {
 TEST_CASE("llm: a timeout is reported at once and never retried", "[llm]") {
     auto transport = std::make_shared<FakeTransport>();
     transport->replies.emplace_back(
-        std::unexpected(core::Error(core::ErrorCode::llm_timeout, "curl: timeout", std::string{kTrace})));
+        std::unexpected(core::Error(core::ErrorCode::llm_timeout, "curl: timeout", trace())));
     LlamaClient client(transport, options(), 1);
     auto result = client.generate(request(), {}).result();
     REQUIRE_FALSE(result);
@@ -188,7 +192,7 @@ TEST_CASE("llm: a timeout is reported at once and never retried", "[llm]") {
 TEST_CASE("llm: a connect failure is retried like a 5xx", "[llm]") {
     auto transport = std::make_shared<FakeTransport>();
     transport->replies.emplace_back(
-        std::unexpected(core::Error(core::ErrorCode::llm_unavailable, "curl: reset", std::string{kTrace})));
+        std::unexpected(core::Error(core::ErrorCode::llm_unavailable, "curl: reset", trace())));
     transport->replies.emplace_back(ok(R"({"reply":"second try","actions":[]})"));
     LlamaClient client(transport, options(), 1);
     auto result = client.generate(request(), {}).result();
@@ -234,7 +238,7 @@ TEST_CASE("llm: malformed and empty completions are invalid responses", "[llm]")
         {"not JSON at all", {200, "<html>oops</html>"}},
     };
     for (const auto& shape : shapes) {
-        auto result = validate_completion(shape.response, std::string{kTrace});
+        auto result = validate_completion(shape.response, trace());
         INFO("shape: " << shape.name);
         REQUIRE_FALSE(result);
         CHECK(result.error().code == core::ErrorCode::llm_invalid_response);
@@ -243,7 +247,7 @@ TEST_CASE("llm: malformed and empty completions are invalid responses", "[llm]")
 
 /* A no-action reply is `actions: []` on the wire, the shape the model actually emits; it is valid. */
 TEST_CASE("llm: an empty actions list is a valid reply", "[llm]") {
-    auto result = validate_completion(ok("{\n  \"reply\": \"Привет!\",\n  \"actions\": []\n}"), std::string{kTrace});
+    auto result = validate_completion(ok("{\n  \"reply\": \"Привет!\",\n  \"actions\": []\n}"), trace());
     REQUIRE(result);
     CHECK(result->reply == "Привет!");
     CHECK(result->actions.empty());
@@ -257,17 +261,17 @@ TEST_CASE("llm: limits count characters as the schema does, and a null field is 
     for (int i = 0; i < 300; ++i)
         cyrillic += "я";
     REQUIRE(cyrillic.size() == 600);
-    auto accepted = validate_completion(ok(with_prompt(cyrillic)), std::string{kTrace});
+    auto accepted = validate_completion(ok(with_prompt(cyrillic)), trace());
     REQUIRE(accepted);
     CHECK(accepted->actions.front().prompt == cyrillic);
-    auto at_limit = validate_completion(ok(with_reply(std::string(4096, 'a'))), std::string{kTrace});
+    auto at_limit = validate_completion(ok(with_reply(std::string(4096, 'a'))), trace());
     REQUIRE(at_limit);
     CHECK(at_limit->reply.size() == 4096);
 
     auto nulls = nlohmann::json::parse(envelope(R"({"reply":"hi","actions":[]})"));
     nulls.at("choices").at(0).at("finish_reason") = nullptr;
     nulls.at("usage") = {{"prompt_tokens", nullptr}, {"completion_tokens", 3}};
-    auto tolerates = validate_completion({200, nulls.dump()}, std::string{kTrace});
+    auto tolerates = validate_completion({200, nulls.dump()}, trace());
     REQUIRE(tolerates);
     CHECK(tolerates->reply == "hi");
     CHECK(tolerates->prompt_tokens == 0);
@@ -307,9 +311,12 @@ TEST_CASE("llm: the worker runs at most `concurrency` calls at once and the rest
     tel::Info("llm test: warm-up");
     for (int i = 0; i < 3; ++i)
         tasks.push_back(client.generate(request(), {}));
-    /* Give the three coroutines time to reach the worker: only two can be inside the transport. */
-    std::this_thread::sleep_for(std::chrono::milliseconds{100});
-    CHECK(transport->peak.load() == 2);
+    /* Wait for the worker to fill — two inside the transport, the third queued — rather than for a fixed time a
+       loaded runner can miss. The cap itself is asserted after the join: a third entry would leave the peak at 3. */
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds{2};
+    while (transport->in_flight.load() < 2 && std::chrono::steady_clock::now() < deadline)
+        std::this_thread::sleep_for(std::chrono::milliseconds{1});
+    CHECK(transport->in_flight.load() == 2);
     transport->released.store(1);
     /* Joined without reading the values: this test asserts the cap through the transport. Waiting here is the one
        path ThreadSanitizer cannot verify on GCC: main blocks in Task::result() on libstdc++'s futex-based

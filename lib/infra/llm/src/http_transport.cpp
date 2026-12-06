@@ -67,7 +67,8 @@ public:
                 result == CURLE_OPERATION_TIMEDOUT ? core::ErrorCode::llm_timeout : core::ErrorCode::llm_unavailable;
             return fail(code, fmt::format("curl: {}", curl_easy_strerror(result)));
         }
-        /* NOLINTNEXTLINE(google-runtime-int) — libcurl's C API writes a long here; a wider type would be written past */
+        /* libcurl's C API writes a long here; a wider type would be written past. */
+        // NOLINTNEXTLINE(google-runtime-int)
         long status = 0;
         curl_easy_getinfo(curl.get(), CURLINFO_RESPONSE_CODE, &status);
         return HttpResponse{status, std::move(response)};
