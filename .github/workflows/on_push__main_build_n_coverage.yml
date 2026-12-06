@@ -11,13 +11,13 @@ on:
       - 'lib/**'
       - 'conan/**'
       - 'cmake/**'
+      - 'scripts/**'
       - '.editorconfig'
       - '.clang-format'
       - '.clang-tidy'
       - 'CMakeLists.txt'
       - 'CMakePresets.json'
       - 'Makefile'
-      - 'scripts/**'
 
 # `contents: write` is the ceiling the coverage reusable's Report & Deploy job needs to push the badge and the
 # Pages branch with GITHUB_TOKEN: a called workflow can only narrow the caller's permissions, never raise them, so

@@ -6,14 +6,20 @@ on:
     branches:
       - main
     paths:
-      - 'docker/**'
       - 'conan/**'
-      - 'Makefile'
+      - 'cmake/**'
+      - 'docker/**'
       - 'scripts/**'
+      - '.clang-format'
+      - '.clang-tidy'
       - '.dockerignore'
+      - '.editorconfig'
+      - '.github/workflows/on_push__main_docker.yml'
       - 'compose*.yml'
       - 'config.json.example'
-      - '.github/workflows/on_push__main_docker.yml'
+      - 'CMakeLists.txt'
+      - 'CMakePresets.json'
+      - 'Makefile'
   workflow_dispatch:
 
 # Third-party actions are pinned to the commit their major tag names; the same commit in every workflow.
