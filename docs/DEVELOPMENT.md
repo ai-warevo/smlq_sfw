@@ -76,6 +76,8 @@ A sanitizer failure blocks the change that introduced it. TSan failures caused b
 
 Read [`ARCHITECTURE.md`](ARCHITECTURE.md) before changing `lib/`. Events cross domain boundaries through `aw::tobus::IEventBus`; domains do not call one another directly. Dependencies are injected from `app/`, and platform-specific code stays in `lib/shared/platform`.
 
-The business rules — who may talk to the bot, what is filtered, rate-limited or refused — are cataloged by stable `RULE-*` ID in [`DOMAIN_RULES.md`](DOMAIN_RULES.md): change one only in a task that names its ID and updates the entry and its tagged test in the same commit.
+The business rules — who may talk to the bot, what is filtered, rate-limited or refused — are cataloged by stable `RULE-*` ID in [`DOMAIN_RULES.md`](DOMAIN_RULES.md): a rule changes only in a task that names its ID and updates the entry and its tagged test in the same commit, a new rule arrives the same way, and every implemented entry is pinned by a Catch2 case tagged with that ID ([AGENTS.md § Domain rules](../AGENTS.md#domain-rules)).
+
+Every `.cpp` under `lib/` and `app/` — production and tests alike — stays at or below 500 physical lines with one cohesive responsibility per file; headers have no ceiling, and an exception is a backlog task that records its rationale ([AGENTS.md § Testing](../AGENTS.md#testing)).
 
 Use [`CONTRIBUTING.md`](CONTRIBUTING.md) for branch, commit, and pull request rules. Use [`DEPENDENCIES.md`](DEPENDENCIES.md) when adding a library or changing its version/license.
