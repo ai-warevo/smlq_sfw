@@ -1,5 +1,6 @@
 #include "channel_tg/tg_channel.hpp"
 
+#include "inbound_policy.hpp"
 #include "inflight_sends.hpp"
 #include "outbound_policy.hpp"
 #include "outbound_text.hpp"
@@ -701,11 +702,8 @@ private:
 
     /* Backlog boundary in server seconds: the unix_time TDLib last reported when the session became ready — after
        any-length QR login, so the login's own backlog lies behind it. A message dated more than
-       kBacklogToleranceSec before it is backlog: acknowledged, never answered (PROJECT_CONTEXT decision 6).
-       The tolerance covers date_'s truncation to whole seconds — a message sent within the start-up second carries
-       the boundary itself and passes under `<` — and nothing wider, because wider slack would answer the last
-       seconds of the backlog. */
-    static constexpr std::int64_t kBacklogToleranceSec = 0;
+       kBacklogToleranceSec (inbound_policy.hpp) before it is backlog: acknowledged, never answered (PROJECT_CONTEXT
+       decision 6). */
     std::optional<std::int64_t> backlog_boundary_;
 
     /* A limiter drop is never silent: the request, its trace, the chat and the stable code are in one Warn line. */
@@ -1043,93 +1041,97 @@ private:
 
     /* ----- message filter ----- */
 
-    [[nodiscard]] bool accept_message(const td_api::message& msg) const {
-        /* Drop outgoing and self-sent */
-        if (msg.is_outgoing_) {
-            tel::Trace("channel_tg: filter drop — is_outgoing chat={} msg={}", msg.chat_id_, msg.id_);
-            return false;
-        }
-
-        /* Drop messages sent by our own account from another TDLib session or device */
-        if (roster_.self() != 0 && msg.sender_id_ && msg.sender_id_->get_id() == td_api::messageSenderUser::ID) {
-            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
-            const auto sender_uid = static_cast<const td_api::messageSenderUser&>(*msg.sender_id_).user_id_;
-            if (sender_uid == roster_.self()) {
-                tel::Trace("channel_tg: filter drop — self-sent chat={} msg={}", msg.chat_id_, msg.id_);
-                return false;
-            }
-        }
-
-        /* A chat is what TDLib said it is in updateNewChat, which it guarantees to send before the chat id appears
-           in any message; a chat it has not named is dropped, never guessed at from the id. Only a private chat
-           is answered: a reply in a group or a channel is a broadcast, and a secret chat is not Alpha 1's scope. */
-        const auto chat_kind = roster_.chat_kind(msg.chat_id_);
-        if (!chat_kind) {
-            tel::Debug("channel_tg: filter drop — chat type not known yet chat={} msg={}", msg.chat_id_, msg.id_);
-            return false;
-        }
-        if (*chat_kind != ChatKind::private_chat) {
-            tel::Debug("channel_tg: filter drop — not a private chat chat={} msg={} chat_type={}", msg.chat_id_,
-                       msg.id_, kind_name(*chat_kind));
-            return false;
-        }
-
-        /* Default-deny: only a user sender that is the husband or a loaded contact passes.
-           The husband is in the set from construction, so the filter is never open while contacts load. */
-        if (!msg.sender_id_ || msg.sender_id_->get_id() != td_api::messageSenderUser::ID) {
-            tel::Debug("channel_tg: filter drop — non-user sender chat={} msg={}", msg.chat_id_, msg.id_);
-            return false;
-        }
+    /* The sender when it is a user, else null: the policy decides on that fact, never on an id's shape. */
+    [[nodiscard]] static const td_api::messageSenderUser* user_sender_of(const td_api::message& msg) {
+        if (!msg.sender_id_ || msg.sender_id_->get_id() != td_api::messageSenderUser::ID) return nullptr;
         // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
-        const auto sender_uid = static_cast<const td_api::messageSenderUser&>(*msg.sender_id_).user_id_;
-        /* A bot or a deleted account is never answered, allowlist or not: a bot that is a contact would answer
-           every reply with a message of its own, and the loop would never end. Like the chat, a sender TDLib has
-           not named in updateUser is dropped rather than assumed to be a person — the same guarantee covers it. */
-        const auto sender_kind = roster_.sender_kind(sender_uid);
-        if (!sender_kind) {
+        return static_cast<const td_api::messageSenderUser*>(msg.sender_id_.get());
+    }
+
+    /* The message as the policy sees it: every fact gathered up front from the message, the roster, the dedup cache
+       and the boundary. The lookups are pure, so gathering a fact an earlier check makes unnecessary costs nothing
+       and keeps the decision in one place. */
+    [[nodiscard]] InboundFacts facts_of(const td_api::message& msg, const td_api::messageSenderUser* sender) const {
+        const auto self = roster_.self();
+        return {
+            .is_outgoing = msg.is_outgoing_,
+            .is_self = sender != nullptr && self != 0 && sender->user_id_ == self,
+            .chat_kind = roster_.chat_kind(msg.chat_id_),
+            .user_sender = sender != nullptr,
+            .sender_kind = sender != nullptr ? roster_.sender_kind(sender->user_id_) : std::nullopt,
+            .admitted = sender != nullptr && roster_.is_admitted(sender->user_id_),
+            .has_text = msg.content_ && msg.content_->get_id() == td_api::messageText::ID,
+            .backlog_boundary = backlog_boundary_,
+            .date = static_cast<std::int64_t>(msg.date_),
+            .duplicate = seen_.contains(msg.chat_id_, msg.id_, now()),
+        };
+    }
+
+    /* One line per drop, in the filter's own words: the reason says which line, the message and the facts carry the
+       fields. sender_uid is 0 when the sender is not a user, and only the user-sender lines name it. Debug for the
+       access and kind checks, Trace for the rest, as DOMAIN_RULES says; the drop itself is counted by the caller. */
+    void log_drop(DropReason reason, const td_api::message& msg, core::UserId sender_uid,
+                  const InboundFacts& facts) const {
+        /* A line names only the facts its reason checked: not_private the chat kind, not_regular the sender kind,
+           backlog the boundary. decide() tested each before choosing the reason, so the access is safe; the checker
+           cannot see that contract from here. */
+        // NOLINTBEGIN(bugprone-unchecked-optional-access)
+        switch (reason) {
+        case DropReason::outgoing:
+            tel::Trace("channel_tg: filter drop — is_outgoing chat={} msg={}", msg.chat_id_, msg.id_);
+            break;
+        case DropReason::self_sent:
+            tel::Trace("channel_tg: filter drop — self-sent chat={} msg={}", msg.chat_id_, msg.id_);
+            break;
+        case DropReason::chat_unknown:
+            tel::Debug("channel_tg: filter drop — chat type not known yet chat={} msg={}", msg.chat_id_, msg.id_);
+            break;
+        case DropReason::not_private:
+            tel::Debug("channel_tg: filter drop — not a private chat chat={} msg={} chat_type={}", msg.chat_id_,
+                       msg.id_, kind_name(facts.chat_kind.value()));
+            break;
+        case DropReason::non_user_sender:
+            tel::Debug("channel_tg: filter drop — non-user sender chat={} msg={}", msg.chat_id_, msg.id_);
+            break;
+        case DropReason::sender_unknown:
             tel::Debug("channel_tg: filter drop — sender type not known yet chat={} msg={} sender={}", msg.chat_id_,
                        msg.id_, sender_uid);
-            return false;
-        }
-        if (*sender_kind != SenderKind::regular) {
+            break;
+        case DropReason::not_regular:
             tel::Debug("channel_tg: filter drop — sender is not a regular user chat={} msg={} sender={} user_type={}",
-                       msg.chat_id_, msg.id_, sender_uid, kind_name(*sender_kind));
-            return false;
-        }
-        if (!roster_.is_admitted(sender_uid)) {
+                       msg.chat_id_, msg.id_, sender_uid, kind_name(facts.sender_kind.value()));
+            break;
+        case DropReason::not_admitted:
             tel::Debug("channel_tg: filter drop — sender not allowed chat={} sender={} contacts_loaded={}",
                        msg.chat_id_, sender_uid, contacts_loaded_.load());
-            return false;
-        }
-
-        /* Drop service messages (no messageText content) */
-        if (!msg.content_ || msg.content_->get_id() != td_api::messageText::ID) {
+            break;
+        case DropReason::non_text:
             tel::Trace("channel_tg: filter drop — non-text content chat={} msg={}", msg.chat_id_, msg.id_);
-            return false;
-        }
-
-        /* Startup backlog, in Telegram's own seconds (see backlog_boundary_). The boundary is cut when the session
-           becomes ready; a message that arrives before that is backlog by definition — TDLib delivers none
-           before ready, so this is the filter's own decision, not an error. */
-        if (!backlog_boundary_) {
+            break;
+        case DropReason::before_ready:
             tel::Debug("channel_tg: filter drop — backlog before the session was ready chat={} msg={}", msg.chat_id_,
                        msg.id_);
-            return false;
-        }
-        const auto msg_time = static_cast<std::int64_t>(msg.date_);
-        if (msg_time < *backlog_boundary_ - kBacklogToleranceSec) {
-            tel::Debug("channel_tg: filter drop — backlog msg age={}s chat={} msg={}", *backlog_boundary_ - msg_time,
-                       msg.chat_id_, msg.id_);
-            return false;
-        }
-
-        /* Deduplication */
-        if (seen_.contains(msg.chat_id_, msg.id_, now())) {
+            break;
+        case DropReason::backlog:
+            tel::Debug("channel_tg: filter drop — backlog msg age={}s chat={} msg={}",
+                       facts.backlog_boundary.value() - facts.date, msg.chat_id_, msg.id_);
+            break;
+        case DropReason::duplicate:
             tel::Trace("channel_tg: filter drop — duplicate chat={} msg={}", msg.chat_id_, msg.id_);
-            return false;
+            break;
         }
+        // NOLINTEND(bugprone-unchecked-optional-access)
+    }
 
-        return true;
+    /* Accept or drop: the policy decides from the facts, a drop is logged here in the filter's words and counted by
+       the caller. */
+    [[nodiscard]] bool accept_message(const td_api::message& msg) const {
+        const auto* sender = user_sender_of(msg);
+        const InboundFacts facts = facts_of(msg, sender);
+        const auto drop = decide(facts);
+        if (!drop) return true;
+        log_drop(*drop, msg, sender != nullptr ? sender->user_id_ : core::UserId{0}, facts);
+        return false;
     }
 
     /* ----- update dispatcher ----- */
@@ -1440,8 +1442,8 @@ private:
         }
 
         /* Throttle before any side effect: no read receipt, no bus event, no reply for flooders. */
-        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
-        const auto sender_uid = static_cast<const td_api::messageSenderUser&>(*msg->sender_id_).user_id_;
+        /* Unconditional: the policy dropped every sender that is not a user, so the sender is a user. */
+        const auto sender_uid = user_sender_of(*msg)->user_id_;
         if (const auto cooldown = sender_limiter_.allow(sender_uid)) {
             tel::Warn("channel_tg: rate limit — dropped message sender_uid={} cooldown={}ms", sender_uid,
                       cooldown->count());
@@ -1457,7 +1459,7 @@ private:
         evt.trace_id = tid;
         evt.message.chat_id = msg->chat_id_;
         evt.message.message_id = msg->id_;
-        /* Unconditional: accept_message() dropped every sender that is not a user, so sender_uid is a UserId. */
+        /* Unconditional: the policy dropped every sender that is not a user, so sender_uid is a UserId. */
         evt.message.sender_user_id = sender_uid;
         evt.message.received_at = std::chrono::sys_seconds{std::chrono::seconds{msg->date_}};
         evt.message.text = text;

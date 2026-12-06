@@ -1,5 +1,6 @@
 aw_smlq_sfw__add_domain(channel_tg
     SOURCES
+        src/inbound_policy.cpp
         src/outbound_limiter.cpp
         src/outbound_policy.cpp
         src/outbound_text.cpp
@@ -11,6 +12,7 @@ aw_smlq_sfw__add_domain(channel_tg
         src/token_bucket.cpp
     TEST_SOURCES
         tests/test_inbound_filter.cpp
+        tests/test_inbound_policy.cpp
         tests/test_inbound_publish.cpp
         tests/test_auth.cpp
         tests/test_auth_prompt.cpp

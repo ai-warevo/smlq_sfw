@@ -101,6 +101,7 @@ smlq_sfw/
 │   │   │   ├── sender_limiter.hpp/.cpp # The inbound per-sender buckets and the husband/contact tier selection — never logging
 │   │   │   ├── roster.hpp/.cpp     # What TDLib said about who is who: chat and sender kinds, the allowlist with the husband pinned, own id — never logging
 │   │   │   ├── seen_messages.hpp    # The dedup cache: the last 128 (chat, message) pairs for ten minutes on the injected clock
+│   │   │   ├── inbound_policy.hpp/.cpp # decide(): the first failing inbound check as a DropReason, over facts the channel gathers — never logging
 │   │   │   └── tg_channel.cpp        # TDLib auth, proxy from telegram.proxy, receive loop, message filtering (talks to ITdClient only)
 │   │   └── tests/
 │   │       ├── testing.hpp           # FakeTdClient, FakeClock, make_test_channel — test support, never public
@@ -115,6 +116,7 @@ smlq_sfw/
 │   │       ├── test_ratelimit.cpp       # Every bucket: per sender, per chat, process-wide, the 429 pause
 │   │       ├── test_limiters.cpp       # The limiters on their own: gate order, the 429 pause, chat and ceiling buckets, tiers, the 1,024-row chat map
 │   │       ├── test_roster.cpp         # The roster and the dedup cache on their own: the husband pinned, default deny, the rebuild, the kinds, the TTL and the bound
+│   │       ├── test_inbound_policy.cpp # The inbound decision on its own: the twelve drop reasons in the filter's fixed order, the strict backlog boundary
 │   │       ├── test_lifecycle.cpp       # start/stop races, the ordered shutdown, its bounded steps, terminal events, the receive boundary
 │   │       ├── test_connection.cpp     # The connect windows and the proxy setup
 │   │       └── posix_test.cpp        # Only where the POSIX half is compiled: the session directory is owner-only

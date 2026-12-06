@@ -40,7 +40,7 @@ ROWS += [
      "Default deny: a sender passes only if it is the husband or a contact TDLib named — in a `getContacts` answer or "
      "in `updateUser.is_contact`. Everything else is dropped with `filter drop — sender not allowed chat={chat} "
      "sender={sender} contacts_loaded={loaded}`.",
-     "`accept_message` (`Roster::is_admitted`)", "implemented",
+     "`decide` (`Roster::is_admitted`)", "implemented",
      [("channel_tg: accept filter", "stranger rejected before contacts load"),
       ("channel_tg: accept filter", "non-contact dropped once contacts are loaded"),
        ("roster: default deny; a contact added or removed live is reported once per change", None)]),
@@ -86,42 +86,50 @@ ROWS += [
 ROWS += [
     ("CHAT", "01",
      "An outgoing message (`is_outgoing`) is dropped and is not counted as inbound traffic at all.",
-     "`accept_message`", "implemented",
-     [("channel_tg: accept filter", "outgoing dropped")]),
+     "`decide` (`DropReason::outgoing`)", "implemented",
+      [("channel_tg: accept filter", "outgoing dropped"),
+       ("inbound_policy: the first failing check names the drop, in the filter's fixed order", "outgoing")]),
     ("CHAT", "02",
      "A message sent by the account itself from another session (sender == own id from `getMe`) is dropped.",
-     "`accept_message`", "implemented",
-     [("channel_tg: accept filter", "self-sent dropped")]),
+     "`decide` (`DropReason::self_sent`)", "implemented",
+      [("channel_tg: accept filter", "self-sent dropped"),
+       ("inbound_policy: the first failing check names the drop, in the filter's fixed order", "self-sent")]),
     ("CHAT", "03",
      "A chat's kind is what TDLib said in `updateNewChat`, never a guess from the id; a chat not yet named is dropped "
      "until it is, and only `chatTypePrivate` is answered (`filter drop — not a private chat chat={c} msg={m} "
      "chat_type={kind}`). Groups, supergroups, secret chats and channels are not answered in Alpha 1.",
-     "`accept_message` (`Roster::chat_kind`)", "implemented",
+     "`decide` (`Roster::chat_kind`)", "implemented",
      [("channel_tg: chat and sender types come from TDLib, never from the id",
        "a basic group, a supergroup and a secret chat are dropped by the type TDLib gave them"),
       ("channel_tg: chat and sender types come from TDLib, never from the id",
        "a chat TDLib has not named is dropped until updateNewChat says it is private"),
-       ("roster: a chat's or sender's kind is what TDLib last said it was, and nothing until then", None)]),
+       ("roster: a chat's or sender's kind is what TDLib last said it was, and nothing until then", None),
+       ("inbound_policy: the first failing check names the drop, in the filter's fixed order", "chat unknown"),
+       ("inbound_policy: the first failing check names the drop, in the filter's fixed order", "not a private chat")]),
     ("CHAT", "04",
      "A sender's kind is what TDLib said in `updateUser`; a sender not yet named is dropped until it is (`sender type "
      "not known yet … sender={u}`), and only `userTypeRegular` is answered: a bot or a deleted account is dropped even "
      "where the allowlist admits it, the husband included (`filter drop — sender is not a regular user … "
      "user_type={kind}`).",
-     "`accept_message` (`Roster::sender_kind`)", "implemented",
+     "`decide` (`Roster::sender_kind`)", "implemented",
      [("channel_tg: chat and sender types come from TDLib, never from the id",
        "a bot contact and a deleted husband are dropped, allowlist or not, and the drop names the type"),
       ("channel_tg: chat and sender types come from TDLib, never from the id",
        "a pinned husband is dropped until updateUser names him, then accepted"),
-       ("roster: a chat's or sender's kind is what TDLib last said it was, and nothing until then", None)]),
+       ("roster: a chat's or sender's kind is what TDLib last said it was, and nothing until then", None),
+       ("inbound_policy: the first failing check names the drop, in the filter's fixed order", "sender unknown"),
+       ("inbound_policy: the first failing check names the drop, in the filter's fixed order", "not a regular user")]),
     ("CHAT", "05",
      "A message whose sender is not a user at all (`messageSenderChat`) is dropped (`filter drop — non-user sender`).",
-     "`accept_message`", "implemented",
-     [("channel_tg: accept filter", "non-user sender is rejected")]),
+     "`decide` (`DropReason::non_user_sender`)", "implemented",
+      [("channel_tg: accept filter", "non-user sender is rejected"),
+       ("inbound_policy: the first failing check names the drop, in the filter's fixed order", "non-user sender")]),
     ("CHAT", "06",
      "Only `messageText` content is answered; a service message or any other content type is dropped (`filter drop — "
      "non-text content`).",
-     "`accept_message`", "implemented",
-     [("channel_tg: accept filter", "non-text content dropped")]),
+     "`decide` (`DropReason::non_text`)", "implemented",
+      [("channel_tg: accept filter", "non-text content dropped"),
+       ("inbound_policy: the first failing check names the drop, in the filter's fixed order", "non-text")]),
     ("CHAT", "07",
      "A text message with empty text is dropped with one `Warn` (`dropped — empty text chat={c} msg={m}`) and counts "
      "`filtered`.",
@@ -134,18 +142,21 @@ ROWS += [
      "and is dropped; one dated at the boundary itself passes. No host clock takes part, so host skew drops nothing "
      "live and answers no backlog. The boundary is held once cut: a later `unix_time` moves it for the next "
      "authorisation only. **Fail closed:** `ready` without a prior `unix_time` is a terminal `channel_connection_fail`.",
-     "`handle_auth_state` (ready); `accept_message` (date)", "implemented",
+     "`handle_auth_state` (ready); `decide` (date)", "implemented",
      [("channel_tg: accept filter", "backlog older than the server-time boundary dropped"),
       ("channel_tg: accept filter",
        "backlog boundary is Telegram's clock, so the host clock's skew is irrelevant: 60 s each way"),
       ("channel_tg: accept filter", "a later unix_time update moves the boundary for the next authorization only"),
       ("channel_tg: authorization state transitions",
-       "ready without a reported clock is terminal: messages could not be dated against anything")]),
+       "ready without a reported clock is terminal: messages could not be dated against anything"),
+      ("inbound_policy: a message dated at the boundary passes and one a second before is backlog",
+       None)]),
     ("CHAT", "09",
      "A message that arrives before the session is ready has no boundary to compare against and is dropped (`backlog "
      "before the session was ready`).",
-     "`accept_message`", "implemented",
-     []),  # gap: the !backlog_boundary_ branch has no case; 071's InboundPolicy unit test pins it
+     "`decide` (`DropReason::before_ready`)", "implemented",
+     [("inbound_policy: the first failing check names the drop, in the filter's fixed order",
+       "backlog before the session was ready")]),
     ("CHAT", "10",
      "**Deduplication.** A `(chat_id, message_id)` published in the last 10 minutes (`kSeenTtl`, on the injected "
      "clock) is a duplicate and is dropped. The cache holds at most 128 entries, oldest evicted first (never the "
@@ -156,7 +167,8 @@ ROWS += [
       ("channel_tg: accept filter", "dedup cache stays bounded and still accepts fresh ids"),
       ("channel_tg: accept filter", "dedup cache evicts the oldest entry, not the smallest key"),
       ("channel_tg: accept filter", "a message is remembered for ten minutes on the injected clock"),
-       ("seen_messages: a pair is a duplicate for ten minutes on the clock; the 129th evicts the oldest", None)]),
+       ("seen_messages: a pair is a duplicate for ten minutes on the clock; the 129th evicts the oldest", None),
+       ("inbound_policy: the first failing check names the drop, in the filter's fixed order", "duplicate")]),
     ("CHAT", "11",
      "After `stop_accepting()` every message is dropped with one `Info` line (`dropped — shutting down`) and counts "
      "`filtered`; commands still run.",
@@ -319,8 +331,6 @@ ROWS += [
 # Implemented rules no Catch2 case asserts today. An entry here is a debt with a named owner in the backlog, never a
 # way to waive the pin: the task that closes the gap removes the line in the same commit.
 GAPS = {
-    "RULE-CHAT-09": "the `!backlog_boundary_` branch of the filter runs only for a message TDLib delivers before ready, "
-                    "which the fake never does; task 071's InboundPolicy unit test pins it with facts alone",
     "RULE-CONTENT-05": "the `have_client` guard stays in `TgChannel` beside `client_` (068 moved the request table, not "
                        "the client), and the lifecycle makes its false branch unreachable: `client_` is created in "
                        "`start()` before the subscriptions exist and destroyed in `stop()` after they are gone, so "
@@ -332,7 +342,8 @@ GAPS = {
 KINDS = {
     "ACCESS": ("Access — who may interact", None),
     "CHAT": ("Chat — which inbound messages are answered",
-             "Decided in `TgChannel::accept_message` in the order of the table unless the owner says otherwise. Each "
+             "Decided by `decide` (inbound_policy) from the `InboundFacts` `TgChannel::accept_message` gathers, in "
+             "the order of the table unless the owner says otherwise. Each "
              "drop counts `telegram.message_received{status=\"filtered\"}` and is one log line — `Debug` for the "
              "access and kind checks, `Trace` for outgoing, non-text and duplicate — whose wording the pinned case "
              "asserts on. The accounting itself (accepted, filtered, and nothing for an own outgoing echo) is pinned by "
