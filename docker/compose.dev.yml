@@ -22,19 +22,18 @@ services:
     ports:
       - "127.0.0.1:9090:9090" # needs "metrics_bind": "0.0.0.0:9090" in config.json to be reachable from the host
 
-  # Loopback publication so a bot run on the host (make docker-llm DOCKER_FLAVOUR=dev + make run) reaches the server;
-  # inside Compose the bot still connects to the service name.
+  # Loopback publication so a bot run on the host (make docker-llm DOCKER_GPU=1 DOCKER_FLAVOUR=dev + make run), or
+  # another container through host.docker.internal, reaches the server; inside Compose the bot still uses the
+  # service name. The GGUFs stay on the named `models` volume: a bind of ./data/llm would be resolved by the
+  # daemon, which cannot see a checkout on a network share (DEPLOYMENT, One service alone). `make docker-models`
+  # loads the files from ./data/llm into the volume through the API, whatever the daemon can see of the host.
   llama-server-cpu:
     ports:
       - "127.0.0.1:6969:6969"
-    volumes:
-      - ./data/llm:/models:ro
 
   llama-server-gpu:
     ports:
       - "127.0.0.1:6969:6969"
-    volumes:
-      - ./data/llm:/models:ro
 
   comfyui:
     volumes:

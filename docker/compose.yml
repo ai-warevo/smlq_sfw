@@ -7,10 +7,14 @@ x-service-healthcheck: &service-healthcheck
   start_period: 20s
 
 # One model and its vision projector for both servers; both must be in the `models` volume (DEPLOYMENT, Profiles).
+# --alias fixes the model id clients send: without it the server advertises the mount path
+# (/models/gemma-3-12b-it-abliterated.q4_k_m.gguf), which changes with the volume layout.
 x-llama-command: &llama-command
   ["--host", "0.0.0.0", "--port", "6969", "--ctx-size", "8192",
    "--model", "/models/gemma-3-12b-it-abliterated.q4_k_m.gguf",
-   "--mmproj", "/models/mmproj-mlabonne_gemma-3-12b-it-abliterated-f16.gguf"]
+   "--mmproj", "/models/mmproj-mlabonne_gemma-3-12b-it-abliterated-f16.gguf",
+   "--alias", "gemma-3-12b-it-abliterated",
+   "--jinja", "--chat-template-file", "/models/gemma-chat-template.jinja"]
 
 x-llama-healthcheck: &llama-healthcheck
   <<: *service-healthcheck

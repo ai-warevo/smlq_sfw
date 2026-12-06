@@ -44,6 +44,8 @@ DOCKER_FLAVOUR ?=
 DOCKER_SERVICE ?= smlq_sfw
 DOCKER_GPU     ?= # 1: the CUDA llama.cpp server instead of the CPU one (docker-llm)
 DOCKER = $(PYTHON) scripts/compose.py run --llm=$(DOCKER_LLM) --flavour=$(DOCKER_FLAVOUR)
+# The `name:` of docker/compose.yml; its volumes are <project>_<name>, which docker-models mounts by hand.
+COMPOSE_PROJECT ?= smlq
 
 # ── Sanitizers & Coverage ──
 ASAN_PRESET     ?= gcc-15-asan
@@ -78,7 +80,7 @@ LINT_SOURCE_FILES = $(shell find $(CPP_DIRS) -type f \( -name '*.cpp' -o -name '
 SMLQ_BIN         := $(if $(filter Windows_NT,$(OS)),,./)dist/$(PRESET)/bin/smlq_sfw$(if $(filter Windows_NT,$(OS)),.exe)
 
 .PHONY: help deps ext-deps format lint configure build test asan tsan coverage clean install update-deps create-deps ctest-only quick gate smoke run lock lock-check rules-check \
-        docker-up docker-down docker-logs docker-shell docker-login docker-config docker-check docker-llm docker-wiremock
+        docker-up docker-down docker-logs docker-shell docker-login docker-config docker-check docker-llm docker-wiremock docker-models
 
 help:
 	@echo "smlq_sfw Makefile (v$(VERSION), default PRESET=$(PRESET))"
@@ -109,6 +111,7 @@ help:
 	@echo "  make docker-check      Fail when a compose file breaks a rule: unpinned image, depends_on outside its overlay, a service an overlay adds"
 	@echo "  make docker-llm        Start only the model server — DOCKER_GPU=1 for CUDA; DOCKER_FLAVOUR=dev mounts ./data/llm"
 	@echo "  make docker-wiremock   Start only the WireMock double on 127.0.0.1:8080 (DOCKER_FLAVOUR=dev by default), to run the bot on the host against it"
+	@echo "  make docker-models    Load the GGUFs from ./data/llm into the models volume (once per host); prints their SHA-256"
 	@echo "  make clean     Remove build/, dist/, and coverage artifacts"
 
 create-deps:
@@ -302,6 +305,21 @@ docker-check:
 # volume, ./data/llm under dev.
 docker-llm:
 	$(DOCKER) up -d $(if $(DOCKER_GPU),llama-server-gpu,llama-server-cpu)
+
+# docker-models: load the GGUFs from ./data/llm into the `models` volume — once per host. Through the Docker API
+# (tar over stdin), not a bind: the daemon resolves binds against its own filesystem and cannot see a checkout on a
+# network share. The volume is what every profile mounts, so this is the one step the servers need before the first
+# `make docker-llm`; verify the hashes it prints against DEPLOYMENT, Profiles.
+# Two streams, one volume: the GGUFs (from MODELS_SRC, several GB, once per host) and the chat template the
+# servers apply (docker/gemma-chat-template.jinja, small — resend it whenever it changes).
+MODELS_SRC ?= data/llm
+docker-models:
+	@ls "$(MODELS_SRC)"/*.gguf >/dev/null 2>&1 || { echo "no .gguf in $(MODELS_SRC)"; exit 2; }
+	tar -C "$(MODELS_SRC)" -cf - -- *.gguf | docker run --rm -i -v ${COMPOSE_PROJECT}_models:/m alpine sh -c \
+		'tar -xf - -C /m && cd /m && sha256sum *.gguf'
+	tar -C docker -cf - -- gemma-chat-template.jinja | docker run --rm -i -v ${COMPOSE_PROJECT}_models:/m alpine \
+		sh -c 'tar -xf - -C /m'
+	@echo "loaded into ${COMPOSE_PROJECT}_models; compare the GGUF hashes with docs/DEPLOYMENT.md (Profiles), then restart the servers"
 
 # docker-wiremock: the WireMock double alone, for driving dist/<preset>/bin/smlq_sfw from the host against it.
 # DOCKER_FLAVOUR defaults to dev because that override is what publishes http-mock on 127.0.0.1:8080 — the bare graph
