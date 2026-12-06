@@ -47,7 +47,8 @@ ROWS += [
     ("ACCESS", "04",
      "A `getContacts` answer rebuilds the allowlist from scratch — nothing from the previous authorisation survives — "
      "with the husband back first.",
-     "`handle_request_success` (`RequestKind::contacts`); `Roster::rebuild_contacts`", "implemented",
+     "`TgChannel::handle_request_success` (`RequestKind::contacts`, tg_channel_traffic.cpp); `Roster::rebuild_contacts`",
+     "implemented",
      [("channel_tg: the allowlist follows updateUser",
        "the allowlist is rebuilt from scratch on every authorizationStateReady"),
        ("roster: a getContacts answer rebuilds the allowlist from scratch with the husband back first", None)]),
@@ -55,7 +56,7 @@ ROWS += [
      "The allowlist follows `updateUser`: `is_contact = true` adds the user, `false` removes them, each with one "
      "`Debug` line (`contact added user={u} allowlist_size={n}` / `contact removed …`). The husband is pinned: "
      "Telegram's opinion of him changes nothing.",
-     "`Roster::apply_contact`; the channel's `Debug` line", "implemented",
+     "`Roster::apply_contact`; `TgChannel::handle_update_impl`'s `Debug` lines (tg_channel_auth.cpp)", "implemented",
      [("channel_tg: the allowlist follows updateUser", "a contact removed via updateUser is rejected afterwards"),
       ("channel_tg: the allowlist follows updateUser", "a contact added via updateUser is accepted"),
       ("channel_tg: the allowlist follows updateUser", "the husband survives an is_contact = false update"),
@@ -66,13 +67,13 @@ ROWS += [
     ("ACCESS", "06",
      "A failed `getContacts` leaves the filter closed (only the husband is admitted) and is retried with capped "
      "exponential back-off: 2 s, 4 s, … capped at 60 s, on the injected steady clock.",
-     "`schedule_contacts_retry`", "implemented",
+     "`TgChannel::schedule_contacts_retry` (tg_channel_traffic.cpp)", "implemented",
      [("channel_tg: a failed getContacts is retried on the injected clock with capped back-off", None)]),
     ("ACCESS", "07",
      "A rejected login code or 2FA password is asked again, at most `telegram.auth_max_attempts` times in a row; past "
      "it the session fails with `channel_auth_fail` and the restart remedy. Everything else needs the operator and is "
      "terminal.",
-     "`handle_auth_error`", "implemented",
+     "`TgChannel::handle_auth_error` (tg_channel_auth.cpp)", "implemented",
      [("channel_tg: a rejected password is asked again until it is accepted", None),
       ("channel_tg: the attempt limit ends the session", None),
       ("channel_tg: an expired code is terminal, not asked again", None)]),
@@ -142,7 +143,7 @@ ROWS += [
      "and is dropped; one dated at the boundary itself passes. No host clock takes part, so host skew drops nothing "
      "live and answers no backlog. The boundary is held once cut: a later `unix_time` moves it for the next "
      "authorisation only. **Fail closed:** `ready` without a prior `unix_time` is a terminal `channel_connection_fail`.",
-     "`handle_auth_state` (ready); `decide` (date)", "implemented",
+     "`TgChannel::handle_auth_state` (ready, tg_channel_auth.cpp); `decide` (date)", "implemented",
      [("channel_tg: accept filter", "backlog older than the server-time boundary dropped"),
       ("channel_tg: accept filter",
        "backlog boundary is Telegram's clock, so the host clock's skew is irrelevant: 60 s each way"),
@@ -268,13 +269,13 @@ ROWS += [
      "A `SendMessageCommand` with empty text is rejected whole before it reaches TDLib (`sendMessage rejected "
      "trace_id={t} chat_id={c} error_code=104 (channel_send_fail) — empty text`) and counts "
      "`telegram.message_sent{status=\"dropped\"}`.",
-     "`validate_outbound`; `send` / `reject_send`", "implemented",
+     "`validate_outbound`; `TgChannel::send` / `reject_send` (tg_channel_traffic.cpp)", "implemented",
      [("channel_tg: an empty text is rejected before it reaches TDLib", None),
       ("outbound_policy: an empty text is rejected first, before attachments and authorization", None)]),
     ("CONTENT", "02",
      "A command with attachments is rejected whole, never sent without them — the text without its media would be an "
      "execution the publisher could not see (`… {n} attachment(s) — this build sends text only`).",
-     "`validate_outbound`; `send` / `reject_send`", "implemented",
+     "`validate_outbound`; `TgChannel::send` / `reject_send` (tg_channel_traffic.cpp)", "implemented",
      [("channel_tg: a send with attachments is rejected whole, never sent without them", None),
       ("outbound_policy: attachments are rejected second, before authorization", None)]),
     ("CONTENT", "03",
@@ -282,7 +283,7 @@ ROWS += [
      "code-point boundary, the first part the reply and the rest plain messages of the chat; each part is a normal "
      "`sendMessage` that draws on the chat's quota. Nothing is queued: a part beyond the burst is lost at the "
      "limiter's `Warn` (ponytail: the echo is at most two parts and the LLM schema caps a reply at the limit).",
-     "`split_message_text`; `send`", "implemented",
+     "`split_message_text`; `TgChannel::send` (tg_channel_traffic.cpp)", "implemented",
      [("channel_tg: a text of exactly 4096 characters is sent as one message", None),
       ("channel_tg: a text over Telegram's limit is split into consecutive messages", None),
       ("channel_tg: the echo of a 4096-character message is delivered whole", None),
@@ -291,20 +292,19 @@ ROWS += [
     ("CONTENT", "04",
      "A command that reaches a channel not yet authorised is not executed and not retried: one `Error` line with the "
      "trace, the chat and `error_code=100 (channel_auth_fail)`, for `send` and `send_typing` alike.",
-     "`validate_outbound`; `reject_unauthorized`", "implemented",
+     "`validate_outbound`; `TgChannel::reject_unauthorized` (tg_channel_traffic.cpp)", "implemented",
      [("channel_tg: a command to an unauthorized channel is rejected with its trace and code", None),
       ("outbound_policy: a send to an unauthorized channel is refused, an authorized one passes", None)]),
-    ("CONTENT", "05",
-     "A request issued before the client exists is a programming error: logged at `Error` as `request dropped — "
-     "client not started` under `channel_send_fail`, never sent.",
-     "`have_client`", "implemented",
-     []),
+    # CONTENT-05 ("a request issued before the client exists is logged and never sent") was retired in task 073 with
+    # its guard: client_ exists from open() until the joins and subscription resets of stop() and the destructor,
+    # so no caller could reach the false branch and no test could produce it. The number is not reused.
     ("CONTENT", "06",
      "**Every outbound refusal is one log line** with `trace_id`, `chat_id` and a stable `error_code=<n> (<name>)`: "
-     "`channel_auth_fail` for not authorised, `channel_send_fail` for unsendable or before the client exists, "
+     "`channel_auth_fail` for not authorised, `channel_send_fail` for unsendable, "
      "`channel_rate_limit` for a limiter drop (a `Warn`) or TDLib's 429. Terminal failures are "
      "`ChannelErrorEvent{trace_id, code, message}` to the composition root, once.",
-     "`reject_send`; `log_rate_limited`; `request_error_code`; `report_terminal`", "implemented",
+     "`TgChannel::reject_send`; `TgChannel::log_rate_limited` (tg_channel_traffic.cpp); `request_error_code`; "
+     "`TgChannel::report_terminal` (tg_channel.cpp)", "implemented",
      [("channel_tg: a rejected sendMessage is logged with its trace, chat and code", None),
       ("channel_tg: a delivery outcome is logged under the trace it was sent with", None),
       ("request_kind: a rejected request is reported under a stable core code, by what was asked", None),
@@ -314,7 +314,8 @@ ROWS += [
      "`^tg://login\\?token=[A-Za-z0-9_-]+$` before it reaches the renderer or the log), login codes, 2FA passwords, "
      "`api_hash`, `phone`, the `tdlib_db_key` bytes, and a proxy's secret and credentials (a proxy is logged as "
      "`server:port (kind)`). A rejected credential is named by kind and TDLib's code, never by value.",
-     "`is_valid_tg_login_link`; the auth path", "implemented",
+     "`is_valid_tg_login_link`; `TgChannel::handle_auth_state` / `request_prompt` (tg_channel_auth.cpp)",
+     "implemented",
      [("channel_tg: QR login link is validated before it reaches the renderer", None),
       ("channel_tg: the QR login link never reaches the log", None),
       ("channel_tg: a configured tdlib_db_key reaches setTdlibParameters as bytes and never the log", None),
@@ -330,14 +331,7 @@ ROWS += [
 
 # Implemented rules no Catch2 case asserts today. An entry here is a debt with a named owner in the backlog, never a
 # way to waive the pin: the task that closes the gap removes the line in the same commit.
-GAPS = {
-    "RULE-CONTENT-05": "the `have_client` guard stays in `TgChannel` beside `client_` (068 moved the request table, not "
-                       "the client), and the lifecycle makes its false branch unreachable: `client_` is created in "
-                       "`start()` before the subscriptions exist and destroyed in `stop()` after they are gone, so "
-                       "neither the bus nor a unit can produce it; task 073, which places the guard in "
-                       "`tg_channel_traffic.cpp`, decides it — a seam a test can produce and the pin, or the guard "
-                       "and the rule retired together",
-}
+GAPS: dict[str, str] = {}
 
 KINDS = {
     "ACCESS": ("Access — who may interact", None),
@@ -443,9 +437,12 @@ def main() -> int:
             out.append(f"| **RULE-{k}-{num}** | {rule} | {owner} | {status} | {pins_md} |")
         out.append("")
     out.append("## Gaps\n")
-    out.append("Implemented rules without a pinning case today, each with the task that closes the gap:\n")
-    for rid, why in GAPS.items():
-        out.append(f"- **{rid}** — {why}.")
+    if GAPS:
+        out.append("Implemented rules without a pinning case today, each with the task that closes the gap:\n")
+        for rid, why in GAPS.items():
+            out.append(f"- **{rid}** — {why}.")
+    else:
+        out.append("None: every implemented rule is pinned by a Catch2 case.\n")
     out.append("")
     text = "\n".join(out)
     if args.check:

@@ -22,11 +22,11 @@ void secure_clear(std::string& secret) noexcept {
     secret.clear();
 }
 
-[[nodiscard]] const char* credential_name(AuthCredential kind) noexcept {
+} // namespace
+
+const char* credential_name(AuthCredential kind) noexcept {
     return kind == AuthCredential::code ? "login code" : "2FA password";
 }
-
-} // namespace
 
 PromptThread::PromptThread(auth_input_fn auth_input)
     : auth_input_(std::move(auth_input)) {}

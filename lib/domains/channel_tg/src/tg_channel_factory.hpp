@@ -27,6 +27,9 @@ using qr_renderer_fn = std::function<int(const std::string&)>;
 /* Which secret TDLib is waiting for; the channel itself never touches the console. */
 enum class AuthCredential : std::uint8_t { code, password };
 
+/* The credential as the log may name it: by kind, never by value. */
+[[nodiscard]] const char* credential_name(AuthCredential kind) noexcept;
+
 /** Asks the operator for a credential. Returns the answer as a whole line, or std::nullopt when no console is
  *  available (no stdin, EOF) or `stop` was requested. Must return promptly once `stop` requests it: TgChannel::stop()
  *  joins the thread that is blocked in this call. The value is never logged by the caller. */

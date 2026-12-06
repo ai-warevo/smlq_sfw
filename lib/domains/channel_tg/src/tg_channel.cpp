@@ -1,147 +1,45 @@
+/* TgChannel's lifecycle and receive loop: start/stop_accepting/stop, open(), the thread and its exception boundary,
+   the bounded shutdown steps, the terminal and authorization marks, the factories and the console sources they wire. */
+
 #include "channel_tg/tg_channel.hpp"
 
-#include "inbound_policy.hpp"
-#include "inflight_sends.hpp"
-#include "outbound_policy.hpp"
-#include "outbound_text.hpp"
-#include "outbound_limiter.hpp"
-#include "prompt_thread.hpp"
-#include "request_tracker.hpp"
 #include "roster.hpp"
-#include "seen_messages.hpp"
-#include "sender_limiter.hpp"
-#include "tg_channel_factory.hpp"
+#include "tg_channel_impl.hpp"
 
+#include "core/error.hpp"
 #include "core/events/channel.hpp"
 #include "core/events/messaging.hpp"
-#include "core/error.hpp"
 #include "platform/console_line.hpp"
 #include "platform/private_dir.hpp"
 #include "platform/terminal_echo.hpp"
 #include "qr/qr_code.hpp"
-#include "smlq_sfw/build_info.hpp"
 #include "telemetry/logger.hpp"
 
 #include <aw/tpl/threading/tasks/task.hpp>
 #include <aw/tobus/event_bus.hpp>
-#include <td/telegram/td_api.h>
-#include <td/telegram/td_api.hpp>
-
-#include <algorithm>
-#include <atomic>
-#include <cerrno>
-#include <chrono>
-#include <condition_variable>
-#include <ctre.hpp>
-#include <cstdint>
 #include <fmt/core.h>
 
+#include <chrono>
+#include <cstdint>
+#include <functional>
 #include <iostream>
 #include <memory>
-#include <mutex>
-#include <optional>
 #include <stdexcept>
 #include <string>
 #include <string_view>
 #include <thread>
 #include <utility>
-#include <vector>
 
-namespace td_api = td::td_api;
 namespace tel = aw::smlq_sfw::telemetry;
 
 namespace aw::smlq_sfw::channel_tg {
 
 using aw::smlq_sfw::core::ChatId;
-using aw::smlq_sfw::core::MessageId;
 using aw::smlq_sfw::core::TraceId;
 
 namespace {
 
 namespace platform = aw::smlq_sfw::platform;
-
-using SteadyClock = std::chrono::steady_clock;
-
-/* Telegram's answers to a mistyped credential, plus a flood wait, which only means the operator has to let the
-   prompt sit until the cooldown in the log has passed. An expired code or anything else needs a restart, not a
-   retyping. */
-bool is_retryable_auth_error(const td_api::error& err) {
-    return err.code_ == 429 || err.message_ == "PHONE_CODE_INVALID" || err.message_ == "PASSWORD_HASH_INVALID";
-}
-
-/* Exact match for ^tg://login\?token=[A-Za-z0-9_-]+$ (ctre::match is a full match). The link is network input that
-   ends up in another program's argument vector, so the token is the only part allowed to vary and only in base64url.
-   The dash is escaped because ctre, unlike PCRE, rejects a bare "-" right before "]" at compile time. */
-bool is_valid_tg_login_link(std::string_view link) {
-    return static_cast<bool>(ctre::match<R"(tg://login\?token=[A-Za-z0-9_\-]+)">(link));
-}
-
-/* TDLib's connection state for the log: the five states of connectionState, by name. */
-std::string_view connection_state_name(const td_api::ConnectionState& state) {
-    switch (state.get_id()) {
-    case td_api::connectionStateWaitingForNetwork::ID:
-        return "waitingForNetwork";
-    case td_api::connectionStateConnectingToProxy::ID:
-        return "connectingToProxy";
-    case td_api::connectionStateConnecting::ID:
-        return "connecting";
-    case td_api::connectionStateUpdating::ID:
-        return "updating";
-    case td_api::connectionStateReady::ID:
-        return "ready";
-    default:
-        return "unknown";
-    }
-}
-
-/* The td_api type TDLib gave a chat or a user, as the roster's kind: the one place the roster's vocabulary meets
-   TDLib's, so the roster itself needs no TDLib header. Anything outside these switches is unknown, which the filter
-   drops. */
-ChatKind chat_kind_of(const td_api::ChatType& type) {
-    switch (type.get_id()) {
-    case td_api::chatTypePrivate::ID:
-        return ChatKind::private_chat;
-    case td_api::chatTypeBasicGroup::ID:
-        return ChatKind::basic_group;
-    case td_api::chatTypeSupergroup::ID:
-        return ChatKind::supergroup;
-    case td_api::chatTypeSecret::ID:
-        return ChatKind::secret;
-    default:
-        return ChatKind::unknown;
-    }
-}
-
-SenderKind sender_kind_of(const td_api::UserType& type) {
-    switch (type.get_id()) {
-    case td_api::userTypeRegular::ID:
-        return SenderKind::regular;
-    case td_api::userTypeBot::ID:
-        return SenderKind::bot;
-    case td_api::userTypeDeleted::ID:
-        return SenderKind::deleted;
-    default:
-        return SenderKind::unknown;
-    }
-}
-
-/* `ready` and `updating` both mean the socket to Telegram is established: updating is "connected, downloading
-   the delta". Messages flow in both, and a healthy connection flips between them constantly. */
-bool connection_is_established(std::int32_t state_id) {
-    return state_id == td_api::connectionStateReady::ID || state_id == td_api::connectionStateUpdating::ID;
-}
-
-/* The configured proxy as TDLib wants it. core validated the link's shape; TDLib validates what it means (the
-   secret's bytes, the server name) when it answers addProxy. */
-td_api::object_ptr<td_api::proxy> make_td_proxy(const core::ProxyConfig& proxy) {
-    td_api::object_ptr<td_api::ProxyType> type;
-    if (proxy.kind == core::ProxyConfig::Kind::mtproto) {
-        type = td_api::make_object<td_api::proxyTypeMtproto>(proxy.secret);
-    } else {
-        type = td_api::make_object<td_api::proxyTypeSocks5>(proxy.username, proxy.password);
-    }
-    return td_api::make_object<td_api::proxy>(proxy.server, proxy.port, std::move(type));
-}
 
 /* The operator's QR: the code, then the plain link under it as the fallback for a terminal that cannot show the
    half blocks or a scanner that will not read them. Both go to stderr — the operator's channel — and never to
@@ -175,1351 +73,336 @@ std::optional<std::string> console_auth_input(AuthCredential kind, std::stop_tok
 
 } // namespace
 
-/* ------------------------------------------------------------------ */
-/* TgChannel                                                            */
-/* ------------------------------------------------------------------ */
+TgChannel::TgChannel(std::shared_ptr<aw::tobus::IEventBus> bus, core::TelegramConfig config,
+                     std::shared_ptr<core::ITelemetry> telemetry, qr_renderer_fn qr_renderer, auth_input_fn auth_input,
+                     td_client_fn td_client_factory, steady_clock_fn clock, trace_id_fn trace_id,
+                     std::chrono::milliseconds shutdown_step_timeout)
+    : bus_(std::move(bus)),
+      telemetry_(std::move(telemetry)),
+      config_(std::move(config)),
+      qr_renderer_(std::move(qr_renderer)),
+      td_client_factory_(std::move(td_client_factory)),
+      prompt_thread_(std::move(auth_input)),
+      shutdown_step_timeout_(shutdown_step_timeout),
+      now_fn_(std::move(clock)),
+      trace_id_fn_(std::move(trace_id)),
+      outbound_limiter_(config_, now_fn_),
+      sender_limiter_(config_, now_fn_),
+      roster_(config_) {}
 
-/* File-local on purpose: tests reach the channel through make_channel, never the class. */
-namespace {
-
-class TgChannel : public aw::smlq_sfw::core::channel::IChannel {
-public:
-    TgChannel(std::shared_ptr<aw::tobus::IEventBus> bus, aw::smlq_sfw::core::TelegramConfig config,
-              std::shared_ptr<core::ITelemetry> telemetry, qr_renderer_fn qr_renderer, auth_input_fn auth_input,
-              td_client_fn td_client_factory, steady_clock_fn clock, trace_id_fn trace_id,
-              std::chrono::milliseconds shutdown_step_timeout)
-        : bus_(std::move(bus)),
-          telemetry_(std::move(telemetry)),
-          config_(std::move(config)),
-          qr_renderer_(std::move(qr_renderer)),
-          td_client_factory_(std::move(td_client_factory)),
-          prompt_thread_(std::move(auth_input)),
-          shutdown_step_timeout_(shutdown_step_timeout),
-          now_fn_(std::move(clock)),
-          trace_id_fn_(std::move(trace_id)),
-          outbound_limiter_(config_, now_fn_),
-          sender_limiter_(config_, now_fn_),
-          roster_(config_) {}
-
-    ~TgChannel() override {
-        /* Ensure threads are stopped if stop() was not called. Subscriptions go first: a handler must never run
-           against a member being destroyed, and the bus may deliver until the handle is gone. The loop then closes
-           TDLib within its budgets as it would for stop(), without the lifecycle bookkeeping. */
-        send_sub_.reset();
-        typing_sub_.reset();
-        accepting_ = false;
-        closing_ = true;
-        prompt_thread_.stop();
-        if (receive_thread_.joinable()) {
-            tel::Debug("channel_tg: destructor joining receive_thread");
-            receive_thread_.join();
-        }
-        if (client_) {
-            tel::Warn("channel_tg: stop() was never called — TDLib client destroyed by the destructor");
-            client_.reset();
-        }
+TgChannel::~TgChannel() {
+    /* Subscriptions go first: a handler must never run against a member being destroyed, and the bus may deliver
+       until the handle is gone. The loop then closes TDLib within its budgets as it would for stop(), without the
+       lifecycle bookkeeping. */
+    send_sub_.reset();
+    typing_sub_.reset();
+    accepting_ = false;
+    closing_ = true;
+    prompt_thread_.stop();
+    if (receive_thread_.joinable()) {
+        tel::Debug("channel_tg: destructor joining receive_thread");
+        receive_thread_.join();
     }
-
-    /* Single-shot: a channel starts once and is not restartable after stop(), because TDLib needs a fresh client for
-       that. Repeated or concurrent calls are still safe: a repeated call is a logged no-op, and a stop() that arrives
-       while start() is still building the client waits for it, so the channel never keeps running after stop()
-       returned. */
-    aw::tpl::threading::tasks::Task<void> start() override {
-        {
-            std::scoped_lock lock(lifecycle_mutex_);
-            if (lifecycle_ != Lifecycle::idle) {
-                tel::Warn("channel_tg: start() ignored — channel is {}; a channel starts once", name(lifecycle_));
-                co_return;
-            }
-            lifecycle_ = Lifecycle::starting;
-        }
-        try {
-            open();
-        } catch (...) {
-            /* Nothing is running: back to idle, so a stop() never waits for a start that will not complete. */
-            set_lifecycle(Lifecycle::idle);
-            throw;
-        }
-        subscribe_to_commands();
-        set_lifecycle(Lifecycle::running);
-        co_return;
+    if (client_) {
+        tel::Warn("channel_tg: stop() was never called — TDLib client destroyed by the destructor");
+        client_.reset();
     }
+}
 
-    /* The composition root's first shutdown step. Inbound traffic ends here; outbound goes on, because the root
-        stops the consumers next and drains the bus, and the commands that delivers must still reach TDLib. */
-    void stop_accepting() override {
-        {
-            std::scoped_lock lock(lifecycle_mutex_);
-            if (lifecycle_ != Lifecycle::running) {
-                tel::Warn("channel_tg: stop_accepting() ignored — channel is {}", name(lifecycle_));
-                return;
-            }
-            lifecycle_ = Lifecycle::quiescing;
+aw::tpl::threading::tasks::Task<void> TgChannel::start() {
+    {
+        std::scoped_lock lock(lifecycle_mutex_);
+        if (lifecycle_ != Lifecycle::idle) {
+            tel::Warn("channel_tg: start() ignored — channel is {}; a channel starts once", name(lifecycle_));
+            co_return;
         }
-        tel::Info("channel_tg: quiescing — no new message is accepted; commands still are");
-        accepting_ = false;
+        lifecycle_ = Lifecycle::starting;
     }
-
-    /* The composition root's last shutdown step, called after it drained the bus: no command delivery is in flight,
-        and the channel never drains a bus it does not own. What remains is the receive loop's, started by closing_:
-        it settles the sends still pending, sends TDLib's close and keeps receiving until TDLib confirms it, each
-        within shutdown_step_timeout_, and only then is the client destroyed here — never implicitly, never after
-        the log is shut down. The join is bounded by those two budgets. */
-    aw::tpl::threading::tasks::Task<void> stop() override {
-        {
-            std::unique_lock lock(lifecycle_mutex_);
-            /* A start() in flight owns the thread handle until it returns; a stop() in flight does the teardown. */
-            lifecycle_cv_.wait(
-                lock, [this]() { return lifecycle_ != Lifecycle::starting && lifecycle_ != Lifecycle::stopping; });
-            if (lifecycle_ == Lifecycle::stopped) {
-                tel::Warn("channel_tg: stop() ignored — channel is already stopped");
-                co_return;
-            }
-            lifecycle_ = Lifecycle::stopping;
-        }
-
-        tel::Info("channel_tg: stopping");
-        /* From here on TDLib closing is on purpose: report_terminal() stays silent. */
-        accepting_ = false;
-
-        /* First, so no new delivery enters send() while the client is being torn down. */
-        send_sub_.reset();
-        typing_sub_.reset();
-
-        /* Before closing_, so a prompt still waiting for the operator cannot send a code after the close. */
-        prompt_thread_.stop();
-
-        closing_ = true;
-        if (receive_thread_.joinable()) {
-            tel::Debug("channel_tg: joining receive_thread");
-            receive_thread_.join();
-        }
-        if (client_) {
-            tel::Info("channel_tg: TDLib client destroyed");
-            client_.reset();
-        }
-        set_lifecycle(Lifecycle::stopped);
-        /* Nothing more can arrive or be sent: an orderly fact for consumers, distinct from ChannelErrorEvent. */
-        bus_->publish(core::channel::ChannelStoppedEvent{});
-        tel::Info("channel_tg: stopped");
-        co_return;
+    try {
+        open();
+    } catch (...) {
+        /* Nothing is running: back to idle, so a stop() never waits for a start that will not complete. */
+        set_lifecycle(Lifecycle::idle);
+        throw;
     }
+    subscribe_to_commands();
+    set_lifecycle(Lifecycle::running);
+    co_return;
+}
 
-    /* Outbound half of the bus contract; reached only through the subscriptions start() registers. The command is
-       validated before anything else — its validity does not depend on the channel's state — and Telegram's text
-       limit is applied here, the one place that knows it: a longer text goes out as consecutive messages, the first
-       of them the reply. Each part is a normal sendMessage and draws on the chat's quota like any message, so the
-       limiter drops a part beyond the burst with its usual Warn instead of queuing it.
-       ponytail: no send is queued, so a third part inside the chat's burst window is lost — the echo is at most two
-       parts and the LLM schema caps a reply at the limit; a queued send is the upgrade path if a feature needs more. */
-    void send(core::channel::OutgoingMessage message, TraceId trace_id) {
-        if (const auto rejection = validate_outbound(message, is_authorized_)) {
-            switch (*rejection) {
-            case SendRejection::empty_text:
-                reject_send(message, trace_id, "empty text");
-                return;
-            case SendRejection::attachments:
-                reject_send(message, trace_id,
-                            fmt::format("{} attachment(s) — this build sends text only", message.attachments.size()));
-                return;
-            case SendRejection::not_authorized:
-                reject_unauthorized("send", trace_id, message.chat_id);
-                telemetry_->message_sent(core::SendStatus::dropped);
-                return;
-            }
-        }
-
-        const auto parts = split_message_text(message.text);
-        if (parts.size() > 1) {
-            tel::Debug("channel_tg: text over Telegram's limit — sending in {} parts chat_id={} trace_id={}",
-                       parts.size(), message.chat_id, trace_id);
-        }
-        for (std::size_t i = 0; i < parts.size(); ++i) {
-            const auto& part = parts.at(i);
-            tel::Debug("channel_tg: sending text chat_id={} trace_id={} len={}", message.chat_id, trace_id,
-                       part.size());
-
-            auto content = td_api::make_object<td_api::inputMessageText>();
-            content->text_ = td_api::make_object<td_api::formattedText>();
-            content->text_->text_ = part;
-
-            auto msg = td_api::make_object<td_api::sendMessage>();
-            msg->chat_id_ = message.chat_id;
-            msg->input_message_content_ = std::move(content);
-
-            /* Only the first part is the reply; the rest follow as plain messages of the chat. */
-            if (i == 0 && message.reply_to_message_id) {
-                auto reply_obj = td_api::make_object<td_api::inputMessageReplyToMessage>();
-                reply_obj->message_id_ = *message.reply_to_message_id;
-                msg->reply_to_ = std::move(reply_obj);
-            }
-
-            send_request(RequestKind::send_message, trace_id, message.chat_id, std::move(msg));
-        }
-    }
-
-    void send_typing(ChatId chat_id, TraceId trace_id) {
-        if (!is_authorized_) {
-            reject_unauthorized("send_typing", trace_id, chat_id);
+void TgChannel::stop_accepting() {
+    {
+        std::scoped_lock lock(lifecycle_mutex_);
+        if (lifecycle_ != Lifecycle::running) {
+            tel::Warn("channel_tg: stop_accepting() ignored — channel is {}", name(lifecycle_));
             return;
         }
+        lifecycle_ = Lifecycle::quiescing;
+    }
+    tel::Info("channel_tg: quiescing — no new message is accepted; commands still are");
+    accepting_ = false;
+}
 
-        tel::Trace("channel_tg: send_typing chat_id={} trace_id={}", chat_id, trace_id);
-
-        auto action = td_api::make_object<td_api::sendChatAction>();
-        action->chat_id_ = chat_id;
-        action->action_ = td_api::make_object<td_api::chatActionTyping>();
-        send_request(RequestKind::typing, trace_id, chat_id, std::move(action));
+aw::tpl::threading::tasks::Task<void> TgChannel::stop() {
+    {
+        std::unique_lock lock(lifecycle_mutex_);
+        /* A start() in flight owns the thread handle until it returns; a stop() in flight does the teardown. */
+        lifecycle_cv_.wait(lock,
+                           [this]() { return lifecycle_ != Lifecycle::starting && lifecycle_ != Lifecycle::stopping; });
+        if (lifecycle_ == Lifecycle::stopped) {
+            tel::Warn("channel_tg: stop() ignored — channel is already stopped");
+            co_return;
+        }
+        lifecycle_ = Lifecycle::stopping;
     }
 
-private:
-    /* ----- lifecycle ----- */
+    tel::Info("channel_tg: stopping");
+    /* From here on TDLib closing is on purpose: report_terminal() stays silent. */
+    accepting_ = false;
 
-    /* The channel is a full bus participant: it consumes the commands other domains publish instead of exposing
-       a send method, so outbound traffic has exactly one path and the composition root holds no channel pointer
-       it could call. Registered after open() so a command can never reach a client that does not exist. */
-    void subscribe_to_commands() {
-        send_sub_ = bus_->subscribe<core::channel::SendMessageCommand>(
-            // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines) — never suspends
-            [this](core::channel::SendMessageCommand cmd) -> aw::tpl::threading::tasks::Task<void> {
-                tel::Debug("channel_tg: SendMessageCommand trace={} chat={}", cmd.trace_id, cmd.message.chat_id);
-                send(std::move(cmd.message), std::move(cmd.trace_id));
-                co_return;
-            });
-        typing_sub_ = bus_->subscribe<core::channel::SendTypingCommand>(
-            // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines) — never suspends
-            [this](core::channel::SendTypingCommand cmd) -> aw::tpl::threading::tasks::Task<void> {
-                tel::Trace("channel_tg: SendTypingCommand trace={} chat={}", cmd.trace_id, cmd.chat_id);
-                send_typing(cmd.chat_id, std::move(cmd.trace_id));
-                co_return;
-            });
+    /* First, so no new delivery enters send() while the client is being torn down. */
+    send_sub_.reset();
+    typing_sub_.reset();
+
+    /* Before closing_, so a prompt still waiting for the operator cannot send a code after the close. */
+    prompt_thread_.stop();
+
+    closing_ = true;
+    if (receive_thread_.joinable()) {
+        tel::Debug("channel_tg: joining receive_thread");
+        receive_thread_.join();
     }
-
-    /* idle → starting → running → quiescing → stopping → stopped. quiescing is stop_accepting(): inbound traffic
-        has ended, commands still run; stop() accepts running or quiescing alike. */
-    enum class Lifecycle : std::uint8_t { idle, starting, running, quiescing, stopping, stopped };
-
-    static constexpr std::string_view name(Lifecycle s) noexcept {
-        switch (s) {
-        case Lifecycle::idle:
-            return "idle";
-        case Lifecycle::starting:
-            return "starting";
-        case Lifecycle::running:
-            return "running";
-        case Lifecycle::quiescing:
-            return "quiescing";
-        case Lifecycle::stopping:
-            return "stopping";
-        case Lifecycle::stopped:
-            return "stopped";
-        }
-        return "unknown";
+    if (client_) {
+        tel::Info("channel_tg: TDLib client destroyed");
+        client_.reset();
     }
+    set_lifecycle(Lifecycle::stopped);
+    /* Nothing more can arrive or be sent: an orderly fact for consumers, distinct from ChannelErrorEvent. */
+    bus_->publish(core::channel::ChannelStoppedEvent{});
+    tel::Info("channel_tg: stopped");
+    co_return;
+}
 
-    void set_lifecycle(Lifecycle s) {
-        {
-            std::scoped_lock lock(lifecycle_mutex_);
-            lifecycle_ = s;
-        }
-        lifecycle_cv_.notify_all();
-    }
-
-    /* Runs with lifecycle_ == starting. Anything here may throw: nothing is left running behind, the thread being
-       the last thing created. */
-    void open() {
-        is_running_ = true;
-        /* Armed before the first update: a TDLib that never reports a connection state is as unreachable as one
-           that reports `connecting` forever. */
-        connect_deadline_at_ = now() + std::chrono::seconds(config_.connect_timeout_sec);
-        connect_windows_spent_ = 0;
-        telemetry_->set_connection_state(core::ConnectionState::connecting);
-
-        tel::Info("channel_tg: starting, db={}", config_.tdlib_db_path);
-
-        /* The directory holds the account's authorisation key, so it is the owner's alone — create_directories by
-         * itself would leave it at the umask's 0755. Failure is reported through the error code (a path below a
-         * regular file, a read-only parent): check it, or the start would continue and fail later inside TDLib
-         * with a message that names neither the path nor the cause. Anything here may throw; app maps it to
-         * exit 3. */
-        auto dir = platform::ensure_private_directory(config_.tdlib_db_path);
-        if (!dir) {
-            constexpr core::ErrorCode kCode = core::ErrorCode::storage_unavailable;
-            tel::Critical("channel_tg: cannot prepare tdlib db directory '{}' [{}]: {}", config_.tdlib_db_path,
-                          core::Error{kCode, ""}.code_name(), dir.error().message());
-            throw std::runtime_error(fmt::format("tdlib db directory '{}' cannot be prepared: {}",
-                                                 config_.tdlib_db_path, dir.error().message()));
-        }
-        if (dir->tightened) {
-            tel::Warn("channel_tg: tdlib db directory '{}' was accessible by group or others — restricted to 0700",
-                      config_.tdlib_db_path);
-        }
-        tel::Debug("channel_tg: tdlib db directory ready created={} path={}", dir->created, config_.tdlib_db_path);
-
-        /* The key TDLib encrypts the session with, decoded once here and sent with the parameters. Unreachable
-         * after core's validation; fail closed like any other start failure. The key itself is never logged, only
-         * its length. */
-        if (config_.tdlib_db_key.empty()) {
-            tel::Warn("channel_tg: telegram.tdlib_db_key is empty — the session in '{}' is protected by the file "
-                      "mode alone, since TDLib then encrypts with a key published in its source; set a key from "
-                      "`openssl rand -hex 32` before the first login",
-                      config_.tdlib_db_path);
-        } else if (auto key = core::parse_tdlib_db_key(config_.tdlib_db_key); !key) {
-            tel::Critical("channel_tg: telegram.tdlib_db_key is invalid: {}", key.error());
-            throw std::runtime_error(key.error());
-        } else {
-            db_key_ = std::move(*key);
-            tel::Info("channel_tg: tdlib session database encrypted ({}-byte key)", db_key_.size());
-        }
-
-        if (!client_) client_ = td_client_factory_();
-
-        setup_proxy();
-
-        /* Kickstart TDLib auth flow — without an initial request, no updates arrive */
-        send_tracked_request(RequestKind::authorization_state, {}, 0,
-                             td_api::make_object<td_api::getAuthorizationState>());
-        tel::Debug("channel_tg: sent getAuthorizationState to kickstart TDLib");
-
-        /* Start receive loop in a dedicated thread — TDLib requires single-threaded receive() */
-        receive_thread_ = std::thread([this]() {
-            tel::Debug("channel_tg: receive_loop started thread_id={}",
-                       std::hash<std::thread::id>{}(std::this_thread::get_id()));
-            while (is_running_) {
-                /* What the failure log names when the iteration throws: the response being handled, 0 and 0
-                   between two responses. */
-                std::uint64_t req_id = 0;
-                std::int32_t object_id = 0;
-                /* The thread's exception boundary. Nothing a handler or the bus throws may leave this thread: that
-                   would end the process without a log line, without closing TDLib, and before the next update. */
-                try {
-                    receive_one(req_id, object_id);
-                } catch (const std::exception& e) {
-                    iteration_failed(req_id, object_id, e.what());
-                } catch (...) {
-                    iteration_failed(req_id, object_id, "unknown exception");
-                }
-                /* Last thing in the iteration, and outside the boundary on purpose: everything received has been
-                applied to the pending sends and the auth state before the shutdown decides on them, and whatever the
-                iteration did — threw included — the shutdown must progress, or stop() would join a loop that never
-                exits. */
-                shutdown_step();
-            }
-            tel::Debug("channel_tg: receive_loop exited");
-            /* A dead receive loop can no longer serve the session, whatever TDLib last reported. */
-            mark_authorized(false);
+void TgChannel::subscribe_to_commands() {
+    send_sub_ = bus_->subscribe<core::channel::SendMessageCommand>(
+        // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines) — never suspends
+        [this](core::channel::SendMessageCommand cmd) -> aw::tpl::threading::tasks::Task<void> {
+            tel::Debug("channel_tg: SendMessageCommand trace={} chat={}", cmd.trace_id, cmd.message.chat_id);
+            send(std::move(cmd.message), std::move(cmd.trace_id));
+            co_return;
         });
+    typing_sub_ = bus_->subscribe<core::channel::SendTypingCommand>(
+        // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines) — never suspends
+        [this](core::channel::SendTypingCommand cmd) -> aw::tpl::threading::tasks::Task<void> {
+            tel::Trace("channel_tg: SendTypingCommand trace={} chat={}", cmd.trace_id, cmd.chat_id);
+            send_typing(cmd.chat_id, std::move(cmd.trace_id));
+            co_return;
+        });
+}
+
+void TgChannel::set_lifecycle(Lifecycle s) {
+    {
+        std::scoped_lock lock(lifecycle_mutex_);
+        lifecycle_ = s;
+    }
+    lifecycle_cv_.notify_all();
+}
+
+void TgChannel::open() {
+    is_running_ = true;
+    /* Armed before the first update: a TDLib that never reports a connection state is as unreachable as one
+       that reports `connecting` forever. */
+    connect_deadline_at_ = now() + std::chrono::seconds(config_.connect_timeout_sec);
+    connect_windows_spent_ = 0;
+    telemetry_->set_connection_state(core::ConnectionState::connecting);
+
+    tel::Info("channel_tg: starting, db={}", config_.tdlib_db_path);
+
+    /* The directory holds the account's authorisation key, so it is the owner's alone — create_directories by
+     * itself would leave it at the umask's 0755. Failure is reported through the error code (a path below a
+     * regular file, a read-only parent): check it, or the start would continue and fail later inside TDLib
+     * with a message that names neither the path nor the cause. Anything here may throw; app maps it to
+     * exit 3. */
+    auto dir = platform::ensure_private_directory(config_.tdlib_db_path);
+    if (!dir) {
+        constexpr core::ErrorCode kCode = core::ErrorCode::storage_unavailable;
+        tel::Critical("channel_tg: cannot prepare tdlib db directory '{}' [{}]: {}", config_.tdlib_db_path,
+                      core::Error{kCode, ""}.code_name(), dir.error().message());
+        throw std::runtime_error(fmt::format("tdlib db directory '{}' cannot be prepared: {}", config_.tdlib_db_path,
+                                             dir.error().message()));
+    }
+    if (dir->tightened) {
+        tel::Warn("channel_tg: tdlib db directory '{}' was accessible by group or others — restricted to 0700",
+                  config_.tdlib_db_path);
+    }
+    tel::Debug("channel_tg: tdlib db directory ready created={} path={}", dir->created, config_.tdlib_db_path);
+
+    /* The key TDLib encrypts the session with, decoded once here and sent with the parameters. Unreachable
+     * after core's validation; fail closed like any other start failure. The key itself is never logged, only
+     * its length. */
+    if (config_.tdlib_db_key.empty()) {
+        tel::Warn("channel_tg: telegram.tdlib_db_key is empty — the session in '{}' is protected by the file "
+                  "mode alone, since TDLib then encrypts with a key published in its source; set a key from "
+                  "`openssl rand -hex 32` before the first login",
+                  config_.tdlib_db_path);
+    } else if (auto key = core::parse_tdlib_db_key(config_.tdlib_db_key); !key) {
+        tel::Critical("channel_tg: telegram.tdlib_db_key is invalid: {}", key.error());
+        throw std::runtime_error(key.error());
+    } else {
+        db_key_ = std::move(*key);
+        tel::Info("channel_tg: tdlib session database encrypted ({}-byte key)", db_key_.size());
     }
 
-    /* One iteration of the receive loop, without its exception boundary and without shutdown_step(): the
-       housekeeping checks, then one receive and the dispatch of what it brought. Reports the id of the response being
-       handled so that a failure can name it. Receive thread only. */
-    void receive_one(std::uint64_t& req_id, std::int32_t& object_id) {
-        if (contacts_retry_at_ != SteadyClock::time_point{} && now() >= contacts_retry_at_) {
-            contacts_retry_at_ = {};
-            load_contacts();
-        }
-        /* Checked on the receive thread, against the injected clock: a blocked network is terminal, with
-           the operator action in the message, instead of a bot that looks alive and never answers. Not once
-           inbound traffic has ended: the socket is about to be closed on purpose. */
-        if (accepting_ && connect_deadline_at_ != SteadyClock::time_point{} && now() >= connect_deadline_at_) {
-            /* One window expired. TDLib reconnects on its own, so a retry is simply another window; a blip
-               costs one, a blocked network spends the whole budget. The last window is terminal. */
-            ++connect_windows_spent_;
-            if (connect_windows_spent_ >= config_.connect_attempts) {
-                connect_deadline_at_ = {};
-                tel::Critical("channel_tg: Telegram unreachable — not connected {}s after the last state "
-                              "change, {} windows spent (authorized from disk; the socket never reached ready)",
-                              config_.connect_timeout_sec, config_.connect_attempts);
-                report_terminal(core::ErrorCode::channel_connection_fail,
-                                fmt::format("Telegram unreachable from this network: not connected {}s after "
-                                            "the last state change, {} attempts. The session is authorized, so {}",
-                                            config_.connect_timeout_sec, config_.connect_attempts, unreachable_hint()));
-            } else {
-                tel::Warn("channel_tg: not connected after {}s, attempt {}/{} — giving the socket another "
-                          "window",
-                          config_.connect_timeout_sec, connect_windows_spent_, config_.connect_attempts);
-                arm_connect_deadline();
-            }
-        }
+    if (!client_) client_ = td_client_factory_();
 
-        /* receive() blocks up to 0.1s — keeps the loop responsive without spin */
-        auto response = client_->receive(0.1);
-        if (!response.object) return;
-        req_id = response.request_id;
-        object_id = response.object->get_id();
-        if (req_id == 0) {
-            handle_update_impl(std::move(response.object));
+    setup_proxy();
+
+    /* Kickstart TDLib auth flow — without an initial request, no updates arrive */
+    send_tracked_request(RequestKind::authorization_state, {}, 0, td_api::make_object<td_api::getAuthorizationState>());
+    tel::Debug("channel_tg: sent getAuthorizationState to kickstart TDLib");
+
+    /* Start receive loop in a dedicated thread — TDLib requires single-threaded receive() */
+    receive_thread_ = std::thread([this]() {
+        tel::Debug("channel_tg: receive_loop started thread_id={}",
+                   std::hash<std::thread::id>{}(std::this_thread::get_id()));
+        while (is_running_) {
+            /* What the failure log names when the iteration throws: the response being handled, 0 and 0
+               between two responses. */
+            std::uint64_t req_id = 0;
+            std::int32_t object_id = 0;
+            /* The thread's exception boundary. Nothing a handler or the bus throws may leave this thread: that
+               would end the process without a log line, without closing TDLib, and before the next update. */
+            try {
+                receive_one(req_id, object_id);
+            } catch (const std::exception& e) {
+                iteration_failed(req_id, object_id, e.what());
+            } catch (...) {
+                iteration_failed(req_id, object_id, "unknown exception");
+            }
+            /* Last thing in the iteration, and outside the boundary on purpose: everything received has been
+               applied to the pending sends and the auth state before the shutdown decides on them, and whatever the
+               iteration did — threw included — the shutdown must progress, or stop() would join a loop that never
+               exits. */
+            shutdown_step();
+        }
+        tel::Debug("channel_tg: receive_loop exited");
+        /* A dead receive loop can no longer serve the session, whatever TDLib last reported. */
+        mark_authorized(false);
+    });
+}
+
+void TgChannel::receive_one(std::uint64_t& req_id, std::int32_t& object_id) {
+    if (contacts_retry_at_ != SteadyClock::time_point{} && now() >= contacts_retry_at_) {
+        contacts_retry_at_ = {};
+        load_contacts();
+    }
+    /* Checked on the receive thread, against the injected clock: a blocked network is terminal, with
+       the operator action in the message, instead of a bot that looks alive and never answers. Not once
+       inbound traffic has ended: the socket is about to be closed on purpose. */
+    if (accepting_ && connect_deadline_at_ != SteadyClock::time_point{} && now() >= connect_deadline_at_) {
+        /* One window expired. TDLib reconnects on its own, so a retry is simply another window; a blip
+           costs one, a blocked network spends the whole budget. The last window is terminal. */
+        ++connect_windows_spent_;
+        if (connect_windows_spent_ >= config_.connect_attempts) {
+            connect_deadline_at_ = {};
+            tel::Critical("channel_tg: Telegram unreachable — not connected {}s after the last state "
+                          "change, {} windows spent (authorized from disk; the socket never reached ready)",
+                          config_.connect_timeout_sec, config_.connect_attempts);
+            report_terminal(core::ErrorCode::channel_connection_fail,
+                            fmt::format("Telegram unreachable from this network: not connected {}s after "
+                                        "the last state change, {} attempts. The session is authorized, so {}",
+                                        config_.connect_timeout_sec, config_.connect_attempts, unreachable_hint()));
         } else {
-            handle_query_response(req_id, std::move(response.object));
+            tel::Warn("channel_tg: not connected after {}s, attempt {}/{} — giving the socket another "
+                      "window",
+                      config_.connect_timeout_sec, connect_windows_spent_, config_.connect_attempts);
+            arm_connect_deadline();
         }
-        /* Handled cleanly, so the next failure starts a new streak. An idle receive deliberately does not count as
-           success: a bus that refuses every event must reach the limit however sparse the traffic is. */
-        receive_failures_ = 0;
     }
 
-    /* The catch side of the boundary: one failure is logged and forgiven, the loop goes on. Reaching
-       telegram.receive_failure_limit in a row — a bus that refuses every event, memory that will not allocate — means
-       nothing the loop does succeeds, so the streak ends as a terminal ChannelErrorEvent, like a session TDLib closed;
-       the root then stops the channel, and a failure past the limit is logged like the first. A bus that refuses that
-       event too is the one failure the boundary leaves alone: nothing else could tell the process to stop, and the
-       Critical line is flushed before the publish. */
-    void iteration_failed(std::uint64_t req_id, std::int32_t object_id, std::string_view what) {
-        constexpr core::ErrorCode kCode = core::ErrorCode::bus_publish_fail;
-        ++receive_failures_;
-        tel::Error("channel_tg: receive iteration failed error_code={} ({}) req={} object_id={} failure {}/{}: {}",
-                   static_cast<int>(kCode), core::Error{kCode, ""}.code_name(), req_id, object_id, receive_failures_,
-                   config_.receive_failure_limit, what);
-        if (receive_failures_ != config_.receive_failure_limit) return;
-        report_terminal(kCode, fmt::format("{} receive iterations in a row failed, the last while handling req={} "
-                                           "object_id={}: {} — the channel cannot deliver Telegram traffic; the "
-                                           "process exits so the supervisor's restart is the next attempt",
-                                           config_.receive_failure_limit, req_id, object_id, what));
+    /* receive() blocks up to 0.1s — keeps the loop responsive without spin */
+    auto response = client_->receive(0.1);
+    if (!response.object) return;
+    req_id = response.request_id;
+    object_id = response.object->get_id();
+    if (req_id == 0) {
+        handle_update_impl(std::move(response.object));
+    } else {
+        handle_query_response(req_id, std::move(response.object));
     }
+    /* Handled cleanly, so the next failure starts a new streak. An idle receive deliberately does not count as
+       success: a bus that refuses every event must reach the limit however sparse the traffic is. */
+    receive_failures_ = 0;
+}
 
-    /* Sends whose outcome TDLib has not reported yet: sendMessage requests still to be answered, plus the provisional
-       messages waiting for updateMessageSendSucceeded / Failed. Receive thread only. */
-    [[nodiscard]] std::size_t pending_sends() {
-        return request_tracker_.count(RequestKind::send_message) + inflight_sends_.size();
-    }
+void TgChannel::iteration_failed(std::uint64_t req_id, std::int32_t object_id, std::string_view what) {
+    constexpr core::ErrorCode kCode = core::ErrorCode::bus_publish_fail;
+    ++receive_failures_;
+    tel::Error("channel_tg: receive iteration failed error_code={} ({}) req={} object_id={} failure {}/{}: {}",
+               static_cast<int>(kCode), core::Error{kCode, ""}.code_name(), req_id, object_id, receive_failures_,
+               config_.receive_failure_limit, what);
+    if (receive_failures_ != config_.receive_failure_limit) return;
+    report_terminal(kCode, fmt::format("{} receive iterations in a row failed, the last while handling req={} "
+                                       "object_id={}: {} — the channel cannot deliver Telegram traffic; the "
+                                       "process exits so the supervisor's restart is the next attempt",
+                                       config_.receive_failure_limit, req_id, object_id, what));
+}
 
-    /* The tail of stop(), run by the thread that alone knows which sends are pending — stop() only sets closing_
-       and joins. Two bounded steps on the injected clock, each within shutdown_step_timeout_: wait for the pending
-       sends to settle, then send close and keep receiving until TDLib reports authorizationStateClosed. A step that
-       runs out of time logs at Error and the shutdown goes on; the loop's exit is what stop() joins. Receive thread
-       only, once per iteration. */
-    void shutdown_step() {
-        if (!closing_ || !is_running_) return;
-        const auto t = now();
-        if (!close_sent_) {
-            if (!closing_seen_) {
-                closing_seen_ = true;
-                sends_deadline_at_ = t + shutdown_step_timeout_;
-                if (const auto n = pending_sends(); n > 0) {
-                    tel::Info("channel_tg: {} send(s) pending — waiting up to {}ms before the close", n,
-                              shutdown_step_timeout_.count());
-                }
+std::size_t TgChannel::pending_sends() {
+    return request_tracker_.count(RequestKind::send_message) + inflight_sends_.size();
+}
+
+void TgChannel::shutdown_step() {
+    if (!closing_ || !is_running_) return;
+    const auto t = now();
+    if (!close_sent_) {
+        if (!closing_seen_) {
+            closing_seen_ = true;
+            sends_deadline_at_ = t + shutdown_step_timeout_;
+            if (const auto n = pending_sends(); n > 0) {
+                tel::Info("channel_tg: {} send(s) pending — waiting up to {}ms before the close", n,
+                          shutdown_step_timeout_.count());
             }
-            const auto n = pending_sends();
-            if (n > 0 && t < sends_deadline_at_) return;
-            if (n > 0) {
-                tel::Error("channel_tg: {} send(s) still without an outcome after {}ms — closing TDLib anyway", n,
-                           shutdown_step_timeout_.count());
-            }
-            tel::Info("channel_tg: closing TDLib");
-            close_sent_ = true;
-            close_deadline_at_ = t + shutdown_step_timeout_;
-            send_tracked_request(RequestKind::close, {}, 0, td_api::make_object<td_api::close>());
-            return;
         }
-        if (t >= close_deadline_at_) {
-            tel::Error("channel_tg: TDLib did not confirm close within {}ms — stopping the receive loop anyway",
+        const auto n = pending_sends();
+        if (n > 0 && t < sends_deadline_at_) return;
+        if (n > 0) {
+            tel::Error("channel_tg: {} send(s) still without an outcome after {}ms — closing TDLib anyway", n,
                        shutdown_step_timeout_.count());
-            is_running_ = false;
         }
+        tel::Info("channel_tg: closing TDLib");
+        close_sent_ = true;
+        close_deadline_at_ = t + shutdown_step_timeout_;
+        send_tracked_request(RequestKind::close, {}, 0, td_api::make_object<td_api::close>());
+        return;
     }
-
-    /* A command that cannot be sent as asked is rejected whole, never sent in part: the text without its media
-       would be an execution the publisher could not see. One Error line with the trace and the stable code, and
-       counted like every other outbound drop. */
-    void reject_send(const core::channel::OutgoingMessage& message, const TraceId& trace_id, std::string reason) {
-        const core::Error err(core::ErrorCode::channel_send_fail, std::move(reason), trace_id);
-        tel::Error("channel_tg: sendMessage rejected trace_id={} chat_id={} error_code={} ({}) — {}", err.trace_id,
-                   message.chat_id, static_cast<int>(err.code), err.code_name(), err.message);
-        telemetry_->message_sent(core::SendStatus::dropped);
+    if (t >= close_deadline_at_) {
+        tel::Error("channel_tg: TDLib did not confirm close within {}ms — stopping the receive loop anyway",
+                   shutdown_step_timeout_.count());
+        is_running_ = false;
     }
-
-    /* A command that reached a channel not yet authorised cannot be executed and is not retried: the publisher is
-        told through the log, with the code that distinguishes "not logged in yet" from a refused send. Typing is
-        the same failure for the same reason, which is why both paths share this line; the caller counts what the
-        metric means — a dropped message, not a dropped indicator. */
-    static void reject_unauthorized(std::string_view what, const TraceId& trace_id, ChatId chat_id) {
-        const core::Error err(core::ErrorCode::channel_auth_fail, "not authorized", trace_id);
-        tel::Error("channel_tg: {} rejected trace_id={} chat_id={} error_code={} ({}) — {}", what, err.trace_id,
-                   chat_id, static_cast<int>(err.code), err.code_name(), err.message);
-    }
-
-    /* Outbound path for user-driven traffic (send, typing, read receipts). sendMessage draws on its chat's quota
-        as well as the global ceiling. Drops are fire-and-forget by design, never silent: the trace and the stable
-        code are logged. */
-    template <typename Function>
-    void send_request(RequestKind kind, const TraceId& trace_id, ChatId chat_id, td_api::object_ptr<Function> request) {
-        const auto refusal =
-            outbound_limiter_.allow(kind == RequestKind::send_message ? std::optional{chat_id} : std::nullopt);
-        if (refusal) {
-            log_rate_limited(request_name(kind), trace_id, chat_id, *refusal);
-            if (kind == RequestKind::send_message) telemetry_->message_sent(core::SendStatus::dropped);
-            return;
-        }
-        send_tracked_request(kind, trace_id, chat_id, std::move(request));
-    }
-
-    /* Every caller runs after start(); a missing client is a lifecycle bug, and login must not sit on a request
-        that was never sent. The trace travels with the request so the dropped command can be found in the log. */
-    [[nodiscard]] bool have_client(std::int32_t function_id, const TraceId& trace_id) const {
-        if (client_) return true;
-        const core::Error err(
-            core::ErrorCode::channel_send_fail,
-            fmt::format("request dropped — client not started (programming error) function_id={}", function_id),
-            trace_id);
-        tel::Error("channel_tg: request rejected trace_id={} error_code={} ({}) — {}", err.trace_id,
-                   static_cast<int>(err.code), err.code_name(), err.message);
-        return false;
-    }
-
-    /* Every request goes through here and is registered before it is sent: the receive thread must never see a
-       response to a request it cannot look up yet. The table's bound is the tracker's; the Warn that names a
-       forgotten entry is here, where every log line of the channel lives. */
-    template <typename Function>
-    void send_tracked_request(RequestKind kind, const TraceId& trace_id, ChatId chat_id,
-                              td_api::object_ptr<Function> request) {
-        if (!have_client(Function::ID, trace_id)) return;
-        const auto registration = request_tracker_.register_request(kind, trace_id, chat_id);
-        if (registration.forgotten_id != 0) {
-            tel::Warn("channel_tg: {} requests in flight — req={} is forgotten and its answer will be untracked",
-                      RequestTracker::kMaxPendingRequests, registration.forgotten_id);
-        }
-        client_->send(registration.id, std::move(request));
-    }
-
-    [[nodiscard]] SteadyClock::time_point now() const { return now_fn_ ? now_fn_() : SteadyClock::now(); }
-
-    /* Telegram's clock, as TDLib reports it: updateOption("unix_time") carries an optionValueInteger of the
-       server time in whole seconds — TDLib's own estimate, the local clock plus the offset it measured against the
-       server, re-sent whenever that offset moves by more than half a second (NTP step, resume from suspend).
-       Every message's date_ is cut from the same clock, so the two compare without the host's wall clock in
-       between: a host that runs minutes ahead or behind no longer drops fresh messages as backlog or answers the
-       backlog as fresh. Receive thread only. */
-    std::optional<std::int64_t> server_unix_time_;
-
-    /* Backlog boundary in server seconds: the unix_time TDLib last reported when the session became ready — after
-       any-length QR login, so the login's own backlog lies behind it. A message dated more than
-       kBacklogToleranceSec (inbound_policy.hpp) before it is backlog: acknowledged, never answered (PROJECT_CONTEXT
-       decision 6). */
-    std::optional<std::int64_t> backlog_boundary_;
-
-    /* A limiter drop is never silent: the request, its trace, the chat and the stable code are in one Warn line. */
-    static void log_rate_limited(std::string_view what, const TraceId& trace_id, ChatId chat_id,
-                                 const Refusal& refusal) {
-        const core::Error err(core::ErrorCode::channel_rate_limit, "", trace_id);
-        tel::Warn("channel_tg: {} dropped trace_id={} chat_id={} error_code={} ({}) — {} ({}ms left)", what,
-                  err.trace_id, chat_id, static_cast<int>(err.code), err.code_name(), refusal.gate,
-                  refusal.wait.count());
-    }
-
-    /* ----- auth helpers ----- */
-
-    /* The config link is the single source of truth for the proxy. TDLib remembers the enabled proxy in its session
-       directory, so an empty link actively disables whatever an earlier one left behind — a removed proxy must not
-       outlive the setting. TDLib answers both before authorization. */
-    void setup_proxy() {
-        if (config_.proxy.empty()) {
-            tel::Debug("channel_tg: no proxy configured — disabling any TDLib remembered");
-            send_tracked_request(RequestKind::proxy_disable, {}, 0, td_api::make_object<td_api::disableProxy>());
-            return;
-        }
-        /* Unreachable after core's validation; fail closed like any other start failure. */
-        auto proxy = core::parse_proxy_link(config_.proxy);
-        if (!proxy) {
-            tel::Critical("channel_tg: telegram.proxy is not a valid link: {}", proxy.error());
-            throw std::runtime_error(proxy.error());
-        }
-        /* The label is what the log may show: never the secret or the credentials. */
-        proxy_label_ = fmt::format("{}:{} ({})", proxy->server, proxy->port,
-                                   proxy->kind == core::ProxyConfig::Kind::mtproto ? "mtproto" : "socks5");
-        tel::Info("channel_tg: enabling proxy {}", proxy_label_);
-        auto request = td_api::make_object<td_api::addProxy>();
-        request->proxy_ = make_td_proxy(*proxy);
-        request->enable_ = true;
-        send_tracked_request(RequestKind::proxy_add, {}, 0, std::move(request));
-    }
-
-    /* Whom the operator should look at when the socket never reaches ready: the network, or the proxy the traffic
-       goes through. */
-    [[nodiscard]] std::string unreachable_hint() const {
-        if (proxy_label_.empty()) {
-            return "the network is the suspect (blocked? DNS?). Use a VPN or a proxy and restart";
-        }
-        return fmt::format("the proxy {} is the suspect (running? reachable from here? link still valid?) — fix "
-                           "telegram.proxy and restart",
-                           proxy_label_);
-    }
-
-    void send_params() {
-        tel::Debug("channel_tg: auth — sending TDLib parameters");
-        auto p = td_api::make_object<td_api::setTdlibParameters>();
-        p->use_test_dc_ = false;
-        p->database_directory_ = config_.tdlib_db_path;
-        /* Empty means TDLib's own default key; whatever is here was decoded in open(). */
-        p->database_encryption_key_ = db_key_;
-        p->use_file_database_ = false;
-        p->use_chat_info_database_ = false;
-        p->use_message_database_ = true;
-        p->use_secret_chats_ = false;
-        p->api_id_ = config_.api_id;
-        p->api_hash_ = config_.api_hash;
-        p->system_language_code_ = "en";
-        p->device_model_ = "Desktop";
-        /* What Telegram's session list shows for this login: the release the binary was built from. */
-        p->application_version_ = std::string(build::kVersion);
-        send_tracked_request(RequestKind::parameters, {}, 0, std::move(p));
-    }
-
-    /* ----- authorization state machine ----- */
-
-    /* A state this build cannot satisfy is a dead end — TDLib sends nothing more until it is answered — so the
-       session fails once, naming what the operator has to do. */
-    void reject_auth_state(std::string_view state, std::string action) {
-        const core::Error err(core::ErrorCode::channel_auth_fail,
-                              fmt::format("cannot handle authorization state {}: {}", state, action));
-        tel::Error("channel_tg: auth — error_code={} ({}) — {}", static_cast<int>(err.code), err.code_name(),
-                   err.message);
-        mark_authorized(false);
-        report_terminal(err.code, err.message);
-    }
-
-    void handle_auth_state(td_api::object_ptr<td_api::AuthorizationState> state) {
-        if (!state) return;
-        /* A new state means TDLib moved on or asked afresh: the rejection count starts over. */
-        auth_failures_ = 0;
-
-        switch (state->get_id()) {
-        case td_api::authorizationStateWaitTdlibParameters::ID:
-            tel::Info("channel_tg: auth — wait_tdlib_parameters");
-            send_params();
-            break;
-
-        case td_api::authorizationStateWaitPhoneNumber::ID: {
-            /* The login is chosen in config.json, not by what goes wrong at runtime: a set telegram.phone logs in by
-               the code Telegram sends to it, an empty one by QR. There is no fallback from one to the other — a
-               rejected number is terminal, naming the setting, instead of a QR printed where nobody can scan it. The
-               number is a secret for the log like api_hash: the line says which login this is, never to whom. */
-            if (config_.phone.empty()) {
-                tel::Info("channel_tg: auth — wait_phone_number, requesting QR (telegram.phone is not set)");
-                send_tracked_request(RequestKind::qr_code, {}, 0,
-                                     td_api::make_object<td_api::requestQrCodeAuthentication>());
-                break;
-            }
-            tel::Info(
-                "channel_tg: auth — wait_phone_number, logging in with telegram.phone; Telegram sends the code to "
-                "the account's apps or by SMS");
-            /* Flash calls, missed calls and the Android SMS retriever need the phone in hand; the number is the
-               operator's, not this machine's. Defaults say exactly that. */
-            auto settings = td_api::make_object<td_api::phoneNumberAuthenticationSettings>();
-            send_tracked_request(
-                RequestKind::phone_number, {}, 0,
-                td_api::make_object<td_api::setAuthenticationPhoneNumber>(config_.phone, std::move(settings)));
-            break;
-        }
-
-        case td_api::authorizationStateWaitOtherDeviceConfirmation::ID: {
-            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
-            auto& s = static_cast<td_api::authorizationStateWaitOtherDeviceConfirmation&>(*state);
-            /* The link arrives from the network: anything but a well-formed tg://login URL stops here,
-               before it can reach the renderer or the log. Nobody can scan such a link, so waiting would be a
-               hang: the operator restarts for a fresh one. */
-            if (!is_valid_tg_login_link(s.link_)) {
-                reject_auth_state("wait_other_device_confirmation",
-                                  fmt::format("TDLib produced a malformed QR login link (expected "
-                                              "tg://login?token=<base64url>, got len={}, content withheld); restart "
-                                              "the service to request a new one",
-                                              s.link_.size()));
-                break;
-            }
-            /* The link is a bearer credential: whoever opens it first is the account this client is authorized as.
-               It goes to the operator's terminal only — never to tel::*, which persists it in the log file and in
-               log shipping. */
-            tel::Info("channel_tg: auth — QR ready, link printed to the terminal; scan it with Telegram (Settings → "
-                      "Devices → Link Desktop Device)");
-            if (const int rc = qr_renderer_(s.link_); rc != 0) {
-                tel::Warn("channel_tg: auth — QR renderer failed rc={}, link printed as fallback", rc);
-            }
-            break;
-        }
-
-        case td_api::authorizationStateWaitCode::ID:
-            tel::Info("channel_tg: auth — wait_code");
-            request_prompt(AuthCredential::code);
-            break;
-
-        case td_api::authorizationStateWaitPassword::ID:
-            tel::Info("channel_tg: auth — wait_password (2FA)");
-            request_prompt(AuthCredential::password);
-            break;
-
-        case td_api::authorizationStateReady::ID:
-            tel::Info("channel_tg: auth — ready, fetching own user id");
-            /* The backlog boundary is cut now, not at start(): the QR login can take minutes and whatever
-               arrived during it is backlog. TDLib sends unix_time with its first updates and again whenever its
-               server offset moves, so a session that reached ready without one came from a TDLib this build
-               cannot date messages against; fail closed rather than answer an undatable backlog. */
-            if (!server_unix_time_) {
-                report_terminal(core::ErrorCode::channel_connection_fail,
-                                "TDLib reported no unix_time option before the session became ready");
-                return;
-            }
-            backlog_boundary_ = server_unix_time_;
-            tel::Debug("channel_tg: backlog boundary set to server time {} (tolerance {}s)", *backlog_boundary_,
-                       kBacklogToleranceSec);
-            mark_authorized(true);
-            send_tracked_request(RequestKind::me, {}, 0, td_api::make_object<td_api::getMe>());
-            load_contacts();
-            break;
-
-        case td_api::authorizationStateLoggingOut::ID:
-            tel::Warn("channel_tg: auth — logging out");
-            mark_authorized(false);
-            report_terminal(core::ErrorCode::channel_auth_fail, "Telegram session logged out");
-            break;
-
-        case td_api::authorizationStateClosing::ID:
-            tel::Warn("channel_tg: auth — closing");
-            break;
-
-        case td_api::authorizationStateClosed::ID:
-            tel::Info("channel_tg: auth — closed, stopping receive loop");
-            mark_authorized(false);
-            is_running_ = false;
-            report_terminal(core::ErrorCode::channel_connection_fail, "TDLib client closed");
-            break;
-
-        case td_api::authorizationStateWaitEmailAddress::ID:
-        case td_api::authorizationStateWaitEmailCode::ID:
-            /* Sign-in by e-mail code: there is no prompt for it, and the QR flow does not pass through here. */
-            reject_auth_state("wait_email_address/wait_email_code",
-                              "the account signs in with an e-mail code, which this build cannot enter; sign in from "
-                              "a Telegram app, then link this device with its QR code (Settings → Devices → Link "
-                              "Desktop Device)");
-            break;
-
-        case td_api::authorizationStateWaitRegistration::ID:
-            reject_auth_state("wait_registration",
-                              "the phone number is not registered yet; register the account in a Telegram app first, "
-                              "then link this device with its QR code");
-            break;
-
-        default:
-            reject_auth_state(fmt::format("id={}", state->get_id()),
-                              "this build has no handler for it; link the device with a QR code from a signed-in "
-                              "Telegram app (Settings → Devices → Link Desktop Device)");
-            break;
-        }
-    }
-
-    /* TDLib answers a rejected code or password with an error and stays in the same authorization state, so no new
-       prompt would ever arrive: ask again, at most auth_max_attempts times in a row. Everything else needs the
-       operator, and so does a limit that was reached: the session is dead and the supervisor's restart is the next
-       attempt. */
-    void handle_auth_error(RequestKind kind, const td_api::error& err) {
-        core::Error failure(core::ErrorCode::channel_auth_fail,
-                            fmt::format("{} rejected: tdlib code {} {}", request_name(kind), err.code_, err.message_));
-        const auto prompt = request_credential(kind);
-        bool again = false;
-        if (prompt) {
-            ++auth_failures_;
-            again = is_retryable_auth_error(err) && auth_failures_ < config_.auth_max_attempts;
-        }
-        const auto attempts = prompt ? fmt::format(" attempt {}/{}:", auth_failures_, config_.auth_max_attempts) : ":";
-        tel::Error("channel_tg: auth — error_code={} ({}){} {}{}", static_cast<int>(failure.code), failure.code_name(),
-                   attempts, failure.message, again ? " — asking again" : "");
-        if (again) {
-            request_prompt(*prompt);
-            return;
-        }
-        if (kind == RequestKind::parameters) {
-            failure.message += parameters_remedy(err);
-        } else if (kind == RequestKind::phone_number) {
-            failure.message += " — check telegram.phone and restart the service";
-        } else {
-            failure.message += " — restart the service to log in again";
-        }
-        mark_authorized(false);
-        report_terminal(failure.code, failure.message);
-    }
-
-    /* What the operator does about a rejected setTdlibParameters. A session made under another key — or under
-       none, which in TDLib is a key too, one published in its source — cannot be opened and is never re-keyed:
-       TdDb answers it with 401 "Wrong database encryption key", the only 401 on this path. */
-    [[nodiscard]] std::string parameters_remedy(const td_api::error& err) const {
-        if (err.code_ == 401) {
-            return fmt::format(" — the session in '{}' was created with a different telegram.tdlib_db_key (or with "
-                               "none): restore that key, or move the directory aside and start again to log in by QR",
-                               config_.tdlib_db_path);
-        }
-        return " — check telegram.api_id, telegram.api_hash and that no other instance uses the session directory";
-    }
-
-    /* ----- credential prompts ----- */
-
-    /* Called on the receive thread: it only hands the request over. The blocking provider call runs on the
-       prompt thread, so TDLib keeps being received while the operator thinks and stop() stays bounded. The seam is
-       the channel's half of the unit: what a value sends and what a missing one means, decided here, run there. */
-    void request_prompt(AuthCredential kind) {
-        prompt_thread_.request(kind, [this, kind](std::optional<std::string> value) {
-            const char* what = credential_name(kind);
-            if (value && !value->empty()) {
-                tel::Info("channel_tg: auth — {} submitted", what);
-                if (kind == AuthCredential::code) {
-                    send_tracked_request(RequestKind::code, {}, 0,
-                                         td_api::make_object<td_api::checkAuthenticationCode>(*value));
-                } else {
-                    send_tracked_request(RequestKind::password, {}, 0,
-                                         td_api::make_object<td_api::checkAuthenticationPassword>(*value));
-                }
-                return;
-            }
-            /* Without a credential the session can never become ready: fail closed so the supervisor and the health
-               check see a dead process instead of a silent "authorized=0" that never changes. */
-            const core::Error err(
-                core::ErrorCode::channel_auth_fail,
-                fmt::format("no {} entered (no console, EOF or empty input) — complete the first login "
-                            "interactively, see README 'First-time login'",
-                            what));
-            tel::Error("channel_tg: auth — input unavailable error_code={} ({})", static_cast<int>(err.code),
-                       err.code_name());
-            mark_authorized(false);
-            report_terminal(err.code, err.message);
-        });
-    }
-
-    static const char* credential_name(AuthCredential kind) noexcept {
-        return kind == AuthCredential::code ? "login code" : "2FA password";
-    }
-
-    /* ----- message filter ----- */
-
-    /* The sender when it is a user, else null: the policy decides on that fact, never on an id's shape. */
-    [[nodiscard]] static const td_api::messageSenderUser* user_sender_of(const td_api::message& msg) {
-        if (!msg.sender_id_ || msg.sender_id_->get_id() != td_api::messageSenderUser::ID) return nullptr;
-        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
-        return static_cast<const td_api::messageSenderUser*>(msg.sender_id_.get());
-    }
-
-    /* The message as the policy sees it: every fact gathered up front from the message, the roster, the dedup cache
-       and the boundary. The lookups are pure, so gathering a fact an earlier check makes unnecessary costs nothing
-       and keeps the decision in one place. */
-    [[nodiscard]] InboundFacts facts_of(const td_api::message& msg, const td_api::messageSenderUser* sender) const {
-        const auto self = roster_.self();
-        return {
-            .is_outgoing = msg.is_outgoing_,
-            .is_self = sender != nullptr && self != 0 && sender->user_id_ == self,
-            .chat_kind = roster_.chat_kind(msg.chat_id_),
-            .user_sender = sender != nullptr,
-            .sender_kind = sender != nullptr ? roster_.sender_kind(sender->user_id_) : std::nullopt,
-            .admitted = sender != nullptr && roster_.is_admitted(sender->user_id_),
-            .has_text = msg.content_ && msg.content_->get_id() == td_api::messageText::ID,
-            .backlog_boundary = backlog_boundary_,
-            .date = static_cast<std::int64_t>(msg.date_),
-            .duplicate = seen_.contains(msg.chat_id_, msg.id_, now()),
-        };
-    }
-
-    /* One line per drop, in the filter's own words: the reason says which line, the message and the facts carry the
-       fields. sender_uid is 0 when the sender is not a user, and only the user-sender lines name it. Debug for the
-       access and kind checks, Trace for the rest, as DOMAIN_RULES says; the drop itself is counted by the caller. */
-    void log_drop(DropReason reason, const td_api::message& msg, core::UserId sender_uid,
-                  const InboundFacts& facts) const {
-        /* A line names only the facts its reason checked: not_private the chat kind, not_regular the sender kind,
-           backlog the boundary. decide() tested each before choosing the reason, so the access is safe; the checker
-           cannot see that contract from here. */
-        // NOLINTBEGIN(bugprone-unchecked-optional-access)
-        switch (reason) {
-        case DropReason::outgoing:
-            tel::Trace("channel_tg: filter drop — is_outgoing chat={} msg={}", msg.chat_id_, msg.id_);
-            break;
-        case DropReason::self_sent:
-            tel::Trace("channel_tg: filter drop — self-sent chat={} msg={}", msg.chat_id_, msg.id_);
-            break;
-        case DropReason::chat_unknown:
-            tel::Debug("channel_tg: filter drop — chat type not known yet chat={} msg={}", msg.chat_id_, msg.id_);
-            break;
-        case DropReason::not_private:
-            tel::Debug("channel_tg: filter drop — not a private chat chat={} msg={} chat_type={}", msg.chat_id_,
-                       msg.id_, kind_name(facts.chat_kind.value()));
-            break;
-        case DropReason::non_user_sender:
-            tel::Debug("channel_tg: filter drop — non-user sender chat={} msg={}", msg.chat_id_, msg.id_);
-            break;
-        case DropReason::sender_unknown:
-            tel::Debug("channel_tg: filter drop — sender type not known yet chat={} msg={} sender={}", msg.chat_id_,
-                       msg.id_, sender_uid);
-            break;
-        case DropReason::not_regular:
-            tel::Debug("channel_tg: filter drop — sender is not a regular user chat={} msg={} sender={} user_type={}",
-                       msg.chat_id_, msg.id_, sender_uid, kind_name(facts.sender_kind.value()));
-            break;
-        case DropReason::not_admitted:
-            tel::Debug("channel_tg: filter drop — sender not allowed chat={} sender={} contacts_loaded={}",
-                       msg.chat_id_, sender_uid, contacts_loaded_.load());
-            break;
-        case DropReason::non_text:
-            tel::Trace("channel_tg: filter drop — non-text content chat={} msg={}", msg.chat_id_, msg.id_);
-            break;
-        case DropReason::before_ready:
-            tel::Debug("channel_tg: filter drop — backlog before the session was ready chat={} msg={}", msg.chat_id_,
-                       msg.id_);
-            break;
-        case DropReason::backlog:
-            tel::Debug("channel_tg: filter drop — backlog msg age={}s chat={} msg={}",
-                       facts.backlog_boundary.value() - facts.date, msg.chat_id_, msg.id_);
-            break;
-        case DropReason::duplicate:
-            tel::Trace("channel_tg: filter drop — duplicate chat={} msg={}", msg.chat_id_, msg.id_);
-            break;
-        }
-        // NOLINTEND(bugprone-unchecked-optional-access)
-    }
-
-    /* Accept or drop: the policy decides from the facts, a drop is logged here in the filter's words and counted by
-       the caller. */
-    [[nodiscard]] bool accept_message(const td_api::message& msg) const {
-        const auto* sender = user_sender_of(msg);
-        const InboundFacts facts = facts_of(msg, sender);
-        const auto drop = decide(facts);
-        if (!drop) return true;
-        log_drop(*drop, msg, sender != nullptr ? sender->user_id_ : core::UserId{0}, facts);
-        return false;
-    }
-
-    /* ----- update dispatcher ----- */
-
-    void handle_update_impl(td_api::object_ptr<td_api::Object> update) {
-        if (!update) return;
-
-        switch (update->get_id()) {
-        case td_api::updateAuthorizationState::ID: {
-            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
-            auto& u = static_cast<td_api::updateAuthorizationState&>(*update);
-            handle_auth_state(std::move(u.authorization_state_));
-            break;
-        }
-
-        case td_api::updateNewMessage::ID: {
-            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
-            auto& u = static_cast<td_api::updateNewMessage&>(*update);
-            if (u.message_) {
-                tel::Debug("channel_tg: updateNewMessage chat={} msg={} outgoing={}", u.message_->chat_id_,
-                           u.message_->id_, u.message_->is_outgoing_);
-                handle_new_message(std::move(u.message_));
-            }
-            break;
-        }
-
-        case td_api::updateConnectionState::ID: {
-            /* The socket's state decides whether TDLib can deliver anything at all; without this line a
-               session that is authorised but WaitingForNetwork looks identical to a working one. */
-            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
-            const auto& cs = static_cast<const td_api::updateConnectionState&>(*update);
-            tel::Info("channel_tg: connection state={}", connection_state_name(*cs.state_));
-
-            /* `ready` and `updating` both mean an established connection (updating = downloading the delta);
-               messages flow in both. Anything else arms a deadline; reaching an established state cancels it.
-               A state reported again while unchanged must not re-arm: a blocked TDLib re-sends `connecting`
-               periodically, and a window that moved with every report would never close. */
-            switch (cs.state_->get_id()) {
-            case td_api::connectionStateReady::ID:
-            case td_api::connectionStateUpdating::ID:
-                telemetry_->set_connection_state(core::ConnectionState::ready);
-                connect_deadline_at_ = {};
-                /* Established: the link works, so a later drop starts with the full budget again. */
-                connect_windows_spent_ = 0;
-                break;
-            case td_api::connectionStateWaitingForNetwork::ID:
-                telemetry_->set_connection_state(core::ConnectionState::waiting);
-                break;
-            default:
-                telemetry_->set_connection_state(core::ConnectionState::connecting);
-                break;
-            }
-            if (connect_deadline_at_ == SteadyClock::time_point{} && !connection_is_established(cs.state_->get_id())) {
-                arm_connect_deadline();
-            }
-            break;
-        }
-
-        case td_api::updateMessageSendSucceeded::ID: {
-            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
-            const auto& u = static_cast<const td_api::updateMessageSendSucceeded&>(*update);
-            handle_send_outcome(u.message_, u.old_message_id_, nullptr);
-            break;
-        }
-
-        case td_api::updateMessageSendFailed::ID: {
-            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
-            const auto& u = static_cast<const td_api::updateMessageSendFailed&>(*update);
-            handle_send_outcome(u.message_, u.old_message_id_, u.error_.get());
-            break;
-        }
-
-        case td_api::updateNewChat::ID: {
-            /* Where the filter learns a chat's type. TDLib guarantees this update before the chat id is returned
-               anywhere, so a message from a chat missing here is a protocol violation, dropped by the filter. */
-            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
-            const auto& u = static_cast<const td_api::updateNewChat&>(*update);
-            if (u.chat_) {
-                const auto kind = u.chat_->type_ ? chat_kind_of(*u.chat_->type_) : ChatKind::unknown;
-                roster_.remember_chat(u.chat_->id_, kind);
-                tel::Trace("channel_tg: updateNewChat chat={} chat_type={}", u.chat_->id_, kind_name(kind));
-            }
-            break;
-        }
-
-        case td_api::updateUser::ID: {
-            /* How Telegram reports a contact added or removed; the allowlist follows it live, so revoking
-               access takes effect without a restart. The same update is where the filter learns the user's type. */
-            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
-            const auto& u = static_cast<const td_api::updateUser&>(*update);
-            if (u.user_) {
-                const auto kind = u.user_->type_ ? sender_kind_of(*u.user_->type_) : SenderKind::unknown;
-                roster_.remember_user(u.user_->id_, kind);
-                tel::Trace("channel_tg: updateUser user={} user_type={}", u.user_->id_, kind_name(kind));
-                const auto change = roster_.apply_contact(u.user_->id_, u.user_->is_contact_);
-                if (change == Roster::ContactChange::added) {
-                    tel::Debug("channel_tg: contact added user={} allowlist_size={}", u.user_->id_,
-                               roster_.allowlist_size());
-                } else if (change == Roster::ContactChange::removed) {
-                    tel::Debug("channel_tg: contact removed user={} allowlist_size={}", u.user_->id_,
-                               roster_.allowlist_size());
-                }
-            }
-            break;
-        }
-
-        default:
-            /* updateOption("unix_time") is Telegram's clock: kept for the backlog boundary (see server_unix_time_).
-               updateAnimationSearchParameters and the other options are TDLib internals — expected, not errors. */
-            if (update->get_id() == td_api::updateOption::ID) {
-                // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
-                const auto& option = static_cast<const td_api::updateOption&>(*update);
-                if (option.name_ == "unix_time" && option.value_ &&
-                    option.value_->get_id() == td_api::optionValueInteger::ID) {
-                    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
-                    server_unix_time_ = static_cast<const td_api::optionValueInteger&>(*option.value_).value_;
-                    tel::Trace("channel_tg: server unix_time={}", *server_unix_time_);
-                } else {
-                    tel::Trace("channel_tg: ignored TDLib option name={}", option.name_);
-                }
-            } else if (update->get_id() == td_api::updateAnimationSearchParameters::ID) {
-                tel::Trace("channel_tg: ignored TDLib internal update id={}", update->get_id());
-            } else {
-                tel::Debug("channel_tg: unhandled update id={}", update->get_id());
-            }
-            break;
-        }
-    }
-
-    void load_contacts() {
-        tel::Debug("channel_tg: requesting contacts attempt={}", contacts_attempts_);
-        send_tracked_request(RequestKind::contacts, {}, 0, td_api::make_object<td_api::getContacts>());
-    }
-
-    /* Filter stays closed on failure; retry with capped exponential backoff (2s, 4s, ... 60s) */
-    void schedule_contacts_retry() {
-        const auto delay = std::chrono::seconds(std::min<std::int64_t>(60, std::int64_t{2} << contacts_attempts_));
-        if (contacts_attempts_ < 16) ++contacts_attempts_;
-        contacts_retry_at_ = now() + delay;
-        tel::Warn("channel_tg: getContacts will be retried in {}s, only husband is allowed meanwhile", delay.count());
-    }
-
-    void handle_query_response(std::uint64_t req_id, td_api::object_ptr<td_api::Object> result) {
-        if (!result) return;
-        /* Whatever the answer says, the request is over; taken first so no entry outlives its response. */
-        const auto request = request_tracker_.take(req_id);
-        if (result->get_id() == td_api::error::ID) {
-            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
-            handle_request_error(req_id, request, static_cast<const td_api::error&>(*result));
-            return;
-        }
-        if (!request) {
-            tel::Debug("channel_tg: ignoring success for an untracked request req={} result_id={}", req_id,
-                       result->get_id());
-            return;
-        }
-        handle_request_success(*request, *result);
-    }
-
-    /* A rejection names the call, the chat and the trace it belonged to, under a core code: the log alone shows what
-        failed, for which conversation and why. */
-    void handle_request_error(std::uint64_t req_id, const std::optional<PendingRequest>& request,
-                              const td_api::error& err) {
-        if (err.code_ == 429) {
-            const auto cooldown = outbound_limiter_.pause_for(err.message_);
-            tel::Warn("channel_tg: flood-wait on {} msg='{}' — pausing outbound for {}s",
-                      request ? request_name(request->kind) : "untracked", err.message_, cooldown.count());
-        }
-        if (!request) {
-            tel::Error("channel_tg: TDLib error for an untracked request req={} code={} msg={}", req_id, err.code_,
-                       err.message_);
-            return;
-        }
-        if (is_login_request(request->kind)) {
-            handle_auth_error(request->kind, err);
-            return;
-        }
-        if (request->kind == RequestKind::proxy_add) {
-            /* Rejected over what the link means (the secret's bytes, the server name): core checked its shape.
-               Terminal — the direct route is what the proxy was configured to avoid, and it would sit in
-               `connecting` for the whole connect budget. */
-            const core::Error failure(
-                core::ErrorCode::config_invalid,
-                fmt::format("telegram.proxy rejected by TDLib: code {} {} — check the link; TDLib would otherwise "
-                            "connect directly and stay unreachable",
-                            err.code_, err.message_));
-            tel::Error("channel_tg: addProxy rejected error_code={} ({}) tdlib code {} {}",
-                       static_cast<int>(failure.code), failure.code_name(), err.code_, err.message_);
-            mark_authorized(false);
-            report_terminal(failure.code, failure.message);
-            return;
-        }
-        const core::Error failure(err.code_ == 429 ? core::ErrorCode::channel_rate_limit
-                                                   : request_error_code(request->kind),
-                                  err.message_, request->trace_id);
-        tel::Error("channel_tg: {} rejected trace_id={} chat_id={} error_code={} ({}) tdlib code {} {}",
-                   request_name(request->kind), failure.trace_id, request->chat_id, static_cast<int>(failure.code),
-                   failure.code_name(), err.code_, err.message_);
-        if (request->kind == RequestKind::contacts) schedule_contacts_retry();
-    }
-
-    /* Success payloads are applied by what was asked, never by what came back. Login and kickstart requests need
-        nothing here: the authorization state that follows is their answer. */
-    void handle_request_success(const PendingRequest& request, td_api::Object& result) {
-        switch (request.kind) {
-        case RequestKind::me:
-            if (const auto* user = expect<td_api::user>(result, request)) {
-                roster_.set_self(user->id_);
-                tel::Info("channel_tg: own user_id={}", roster_.self());
-            }
-            break;
-        case RequestKind::contacts:
-            if (const auto* contacts = expect<td_api::users>(result, request)) {
-                /* Rebuilt from scratch: an id admitted by an earlier authorisation has no claim on this one, so
-                   nothing from the previous set survives the load. The husband goes back first. */
-                roster_.rebuild_contacts(contacts->user_ids_);
-                contacts_loaded_ = true;
-                contacts_attempts_ = 0;
-                tel::Info("channel_tg: loaded {} contacts, allowlist_size={} husband_user_id={}",
-                          contacts->user_ids_.size(), roster_.allowlist_size(), config_.husband_user_id);
-            }
-            break;
-        case RequestKind::send_message:
-            /* The answer is the provisional message; the real outcome arrives later as an update keyed by its id. */
-            if (const auto* provisional = expect<td_api::message>(result, request)) {
-                inflight_sends_.remember(provisional->chat_id_, provisional->id_, request.trace_id);
-            }
-            break;
-        case RequestKind::authorization_state:
-        case RequestKind::parameters:
-        case RequestKind::qr_code:
-        case RequestKind::phone_number:
-        case RequestKind::code:
-        case RequestKind::password:
-        case RequestKind::typing:
-        case RequestKind::view_messages:
-        case RequestKind::close:
-            break;
-        case RequestKind::proxy_add:
-            if (const auto* added = expect<td_api::addedProxy>(result, request)) {
-                tel::Info("channel_tg: proxy enabled by TDLib id={} {}", added->id_, proxy_label_);
-            }
-            break;
-        case RequestKind::proxy_disable:
-            if (expect<td_api::ok>(result, request) != nullptr) {
-                tel::Debug("channel_tg: direct connection — no proxy is configured");
-            }
-            break;
-        }
-    }
-
-    /* TDLib answers a request with one fixed type; anything else is a protocol surprise and is dropped, never cast. */
-    template <typename Result>
-    [[nodiscard]] const Result* expect(const td_api::Object& result, const PendingRequest& request) const {
-        if (result.get_id() == Result::ID) {
-            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
-            return &static_cast<const Result&>(result);
-        }
-        tel::Error("channel_tg: {} answered with result_id={} instead of {} — ignored trace_id={} chat_id={}",
-                   request_name(request.kind), result.get_id(), Result::ID, request.trace_id, request.chat_id);
-        return nullptr;
-    }
-
-    /* The real outcome of a sendMessage, by the provisional id it answered with (TDLib reports 0 when the id never
-        changed). Counted whatever TDLib says; the trace id is in the log when the entry still exists. */
-    void handle_send_outcome(const td_api::object_ptr<td_api::message>& message, MessageId old_message_id,
-                             const td_api::error* error) {
-        const ChatId chat_id = message ? message->chat_id_ : 0;
-        const MessageId message_id = message ? message->id_ : old_message_id;
-        const auto provisional_id = old_message_id != 0 ? old_message_id : message_id;
-        const auto trace_id = message ? inflight_sends_.take_trace(chat_id, provisional_id) : TraceId{};
-        if (error == nullptr) {
-            tel::Debug("channel_tg: message send succeeded chat_id={} msg={} trace_id={}", chat_id, message_id,
-                       trace_id);
-            telemetry_->message_sent(core::SendStatus::ok);
-            return;
-        }
-        const core::Error failure(core::ErrorCode::channel_send_fail, error->message_, trace_id);
-        tel::Error("channel_tg: message send failed chat_id={} msg={} trace_id={} error_code={} ({}) tdlib code {} {}",
-                   chat_id, message_id, failure.trace_id, static_cast<int>(failure.code), failure.code_name(),
-                   error->code_, error->message_);
-        telemetry_->message_sent(core::SendStatus::error);
-    }
-
-    /* Filtered counts every inbound drop: allowlist, dedupe, backlog, empty text, rate limit.
-       Our own sent messages echo back as updateNewMessage; they are not inbound traffic. */
-    void handle_new_message(td_api::object_ptr<td_api::message> msg) {
-        /* Inbound traffic has ended (stop_accepting()): counted like any other message that was not accepted, so
-           the operator sees in the log and the metric what the shutdown cost. */
-        if (!accepting_) {
-            tel::Info("channel_tg: dropped — shutting down chat={} msg={}", msg->chat_id_, msg->id_);
-            if (!msg->is_outgoing_) telemetry_->message_received(core::ReceiveStatus::filtered);
-            return;
-        }
-        if (!accept_message(*msg)) {
-            if (!msg->is_outgoing_) telemetry_->message_received(core::ReceiveStatus::filtered);
-            return;
-        }
-
-        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
-        const auto& text_content = static_cast<const td_api::messageText&>(*msg->content_);
-        const std::string text = text_content.text_ ? text_content.text_->text_ : "";
-
-        if (text.empty()) {
-            tel::Warn("channel_tg: dropped — empty text chat={} msg={}", msg->chat_id_, msg->id_);
-            telemetry_->message_received(core::ReceiveStatus::filtered);
-            return;
-        }
-
-        /* Throttle before any side effect: no read receipt, no bus event, no reply for flooders. */
-        /* Unconditional: the policy dropped every sender that is not a user, so the sender is a user. */
-        const auto sender_uid = user_sender_of(*msg)->user_id_;
-        if (const auto cooldown = sender_limiter_.allow(sender_uid)) {
-            tel::Warn("channel_tg: rate limit — dropped message sender_uid={} cooldown={}ms", sender_uid,
-                      cooldown->count());
-            telemetry_->message_received(core::ReceiveStatus::filtered);
-            return;
-        }
-
-        const TraceId tid = trace_id_fn_();
-        tel::Info("channel_tg: accepted msg chat={} msg={} trace={} text_len={}", msg->chat_id_, msg->id_, tid,
-                  text.size());
-
-        core::channel::MessageReceivedEvent evt;
-        evt.trace_id = tid;
-        evt.message.chat_id = msg->chat_id_;
-        evt.message.message_id = msg->id_;
-        /* Unconditional: the policy dropped every sender that is not a user, so sender_uid is a UserId. */
-        evt.message.sender_user_id = sender_uid;
-        evt.message.received_at = std::chrono::sys_seconds{std::chrono::seconds{msg->date_}};
-        evt.message.text = text;
-
-        /* Mark as viewed — tells Telegram we've read the message; fire-and-forget */
-        tel::Trace("channel_tg: view_messages chat={} msg={}", msg->chat_id_, msg->id_);
-        auto view_req = td_api::make_object<td_api::viewMessages>();
-        view_req->chat_id_ = msg->chat_id_;
-        view_req->message_ids_.push_back(msg->id_);
-        view_req->force_read_ = true;
-        send_request(RequestKind::view_messages, tid, msg->chat_id_, std::move(view_req));
-
-        seen_.record(msg->chat_id_, msg->id_, now());
-        bus_->publish(evt);
-        telemetry_->message_received(core::ReceiveStatus::accepted);
-        tel::Debug("channel_tg: published MessageReceivedEvent trace={}", tid);
-    }
-
-    /* The channel is permanently dead: tell the app once, through the bus, so it can exit and let the supervisor
-       restart it. Once inbound traffic has ended the process is already stopping, and TDLib closing is on purpose:
-       neither is an error. */
-    void report_terminal(core::ErrorCode code, std::string message) {
-        if (!accepting_ || terminal_reported_.exchange(true)) return;
-        const core::Error err(code, std::move(message));
-        tel::Critical("channel_tg: terminal state error_code={} ({}): {}", static_cast<int>(err.code), err.code_name(),
-                      err.message);
-        core::channel::ChannelErrorEvent evt;
-        evt.trace_id = err.trace_id;
-        evt.code = err.code;
-        evt.message = err.message;
-        bus_->publish(evt);
-    }
-
-    /* Single writer of is_authorized_: the health endpoint must never disagree with the send guard. */
-    void mark_authorized(bool value) {
-        is_authorized_ = value;
-        telemetry_->set_authorized(value);
-    }
-
-    /* Opens a fresh connect window of connect_timeout_sec. Receive thread only. */
-    void arm_connect_deadline() { connect_deadline_at_ = now() + std::chrono::seconds(config_.connect_timeout_sec); }
-
-    std::shared_ptr<aw::tobus::IEventBus> bus_;
-    std::shared_ptr<core::ITelemetry> telemetry_;
-    /* Created by start(); cancelled first thing in stop(). */
-    std::optional<aw::tobus::Subscription> send_sub_;
-    std::optional<aw::tobus::Subscription> typing_sub_;
-    aw::smlq_sfw::core::TelegramConfig config_;
-    qr_renderer_fn qr_renderer_;
-    td_client_fn td_client_factory_;
-
-    /* Created by start(); outlives both threads because they are joined before destruction. */
-    std::shared_ptr<ITdClient> client_;
-    std::thread receive_thread_;
-    /* Lifecycle protocol of start()/stop(); see Lifecycle. lifecycle_mutex_ is never held across a co_await. */
-    std::mutex lifecycle_mutex_;
-    std::condition_variable lifecycle_cv_;
-    Lifecycle lifecycle_ = Lifecycle::idle;
-    /* Credential prompts: one lazy thread, woken by request_prompt() and joined by stop(). Declared after the client
-       and the receive thread, so it is destroyed before them: its last act is stop(), and a seam still running must
-       find the client it sends to alive. */
-    PromptThread prompt_thread_;
-    std::atomic<bool> is_running_{false};
-    /* The shutdown, in order: accepting_ false ends inbound traffic and silences report_terminal() (stop_accepting()
-        or stop()); closing_ true makes the receive loop run shutdown_step() until it exits (stop()). */
-    std::atomic<bool> accepting_{true};
-    std::atomic<bool> closing_{false};
-    std::atomic<bool> terminal_reported_{false};
-    std::atomic<bool> is_authorized_{false};
-    /* Budget of each bounded shutdown step; zero skips the waiting. */
-    const std::chrono::milliseconds shutdown_step_timeout_;
-    /* shutdown_step()'s progress, receive thread only. */
-    bool closing_seen_ = false;
-    bool close_sent_ = false;
-    SteadyClock::time_point sends_deadline_at_;
-    SteadyClock::time_point close_deadline_at_;
-    /* Requests in flight by query id: registered from the receive thread (kickstart, getMe, getContacts), the prompt
-       thread (code, password) and the bus pool (send, typing, viewMessages); taken on the receive thread.
-       auth_failures_ counts rejections since the last authorization state. */
-    RequestTracker request_tracker_;
-    int auth_failures_ = 0;
-    std::atomic<bool> contacts_loaded_{false};
-    int contacts_attempts_ = 0;
-    std::chrono::steady_clock::time_point contacts_retry_at_;
-    /* Sent messages waiting for their outcome update, keyed by the provisional message sendMessage answered with.
-       Receive thread only. */
-    InflightSends inflight_sends_;
-    /* Deadline for reaching connectionStateReady, armed in open() and re-armed on every non-ready state; empty
-       once ready, after it fired, or when disarmed. Receive thread only. */
-    std::chrono::steady_clock::time_point connect_deadline_at_;
-    /* Windows of connect_timeout_sec spent without reaching an established state; reset on ready. */
-    int connect_windows_spent_ = 0;
-    /* Receive iterations in a row that threw; a response handled cleanly resets it. Receive thread only. */
-    int receive_failures_ = 0;
-    /* "server:port (kind)" of the configured proxy, empty when none: what the log may name. Written in open() before
-       the receive thread exists; read on the receive thread only. */
-    std::string proxy_label_;
-    /* The session database key as bytes TDLib takes; empty when none is configured. Same lifetime as
-       proxy_label_: written in open() before the receive thread exists, read by send_params() on that thread. */
-    std::string db_key_;
-
-    steady_clock_fn now_fn_; /* declared before the limiters it seeds */
-    trace_id_fn trace_id_fn_;
-    OutboundLimiter outbound_limiter_;
-    SenderLimiter sender_limiter_;
-    /* Receive thread only: what TDLib said about who is who, and the dedup cache. Neither logs. */
-    Roster roster_;
-    SeenMessages seen_;
-};
-
-} // namespace
-
-/* ------------------------------------------------------------------ */
+}
+
+void TgChannel::arm_connect_deadline() {
+    connect_deadline_at_ = now() + std::chrono::seconds(config_.connect_timeout_sec);
+}
+
+void TgChannel::report_terminal(core::ErrorCode code, std::string message) {
+    if (!accepting_ || terminal_reported_.exchange(true)) return;
+    const core::Error err(code, std::move(message));
+    tel::Critical("channel_tg: terminal state error_code={} ({}): {}", static_cast<int>(err.code), err.code_name(),
+                  err.message);
+    core::channel::ChannelErrorEvent evt;
+    evt.trace_id = err.trace_id;
+    evt.code = err.code;
+    evt.message = err.message;
+    bus_->publish(evt);
+}
+
+void TgChannel::mark_authorized(bool value) {
+    is_authorized_ = value;
+    telemetry_->set_authorized(value);
+}
 
 std::unique_ptr<aw::smlq_sfw::core::channel::IChannel> create_channel(std::shared_ptr<aw::tobus::IEventBus> bus,
                                                                       const aw::smlq_sfw::core::TelegramConfig& config,

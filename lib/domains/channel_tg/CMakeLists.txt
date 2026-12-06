@@ -10,6 +10,8 @@ aw_smlq_sfw__add_domain(channel_tg
         src/sender_limiter.cpp
         src/td_client.cpp
         src/tg_channel.cpp
+        src/tg_channel_auth.cpp
+        src/tg_channel_traffic.cpp
         src/token_bucket.cpp
     TEST_SOURCES
         tests/test_inbound_filter.cpp
