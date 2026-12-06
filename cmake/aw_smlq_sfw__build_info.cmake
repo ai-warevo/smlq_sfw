@@ -1,6 +1,7 @@
-# `cmake -P`, run by the root CMakeLists.txt on every build: writes <generated>/smlq_sfw/build_info.hpp from
+# `cmake -P`, run by the root CMakeLists.txt every time CMake configures (which every commit and `git add`
+# trigger through CMAKE_CONFIGURE_DEPENDS): writes <generated>/smlq_sfw/build_info.hpp from
 # cmake/build_info.hpp.in. configure_file rewrites the output only when its content changes, so a revision that did
-# not move recompiles nothing. The SMLQ_SFW_* inputs are the custom target's -D arguments.
+# not move recompiles nothing. The SMLQ_SFW_* inputs are the -D arguments CMakeLists.txt passes.
 #
 # safe.directory: the dev container (compose.dev.yml) runs as root over a bind-mounted checkout, and git refuses a
 # repository owned by someone else. Building the tree already executes its CMake, so reading its git metadata adds

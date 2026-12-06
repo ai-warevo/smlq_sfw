@@ -3,7 +3,7 @@
 
 #include <string_view>
 
-/* Generated on every build by cmake/aw_smlq_sfw__build_info.cmake, which the root CMakeLists.txt runs: what
+/* Generated when CMake configures, by cmake/aw_smlq_sfw__build_info.cmake, which the root CMakeLists.txt runs: what
    `smlq_sfw --version` prints, the start-up record and TDLib's application_version_ name the build by. Every
    value is a function of the source tree alone — VERSION, the configure-time toolchain, the git revision — never
    of the clock or the build host, so two builds of one clean revision print the same. */

@@ -67,35 +67,42 @@ if(BUILD_TESTING)
 endif()
 
 # The build's identity — smlq_sfw/build_info.hpp, reached through smlq_sfw::build_info — is what `--version`, the
-# start-up record and TDLib's application_version_ name the build by. It is written on every build, not at
-# configure time: the revision moves with every commit, and a configure-time SHA would be one commit stale until
-# the next reconfigure. Every consumer links the interface target, which carries the include directory and the
-# ordering (the header exists before any of its includers compile).
+# start-up record and TDLib's application_version_ name the build by. It is written when CMake configures, and CMake
+# configures again whenever git's HEAD or index changes (CMAKE_CONFIGURE_DEPENDS, checked at the start of every
+# `cmake --build`), so the revision follows every commit, `git add` and branch switch without a hand-run reconfigure.
+# The earlier design wrote it from an always-run build target and was one build stale: Ninja decides which includers
+# are dirty before such a target rewrites its output, so a commit that touched nothing else linked `--version` with
+# the previous revision. The one gap left: a plain edit that no git command follows does not reconfigure, so a
+# development build may print a clean revision for a dirty tree until the next commit.
 find_package(Git QUIET)
 if(CMAKE_BUILD_TYPE)
     set(SMLQ_SFW_BUILD_TYPE "${CMAKE_BUILD_TYPE}")
 else()
     set(SMLQ_SFW_BUILD_TYPE "Unspecified")
 endif()
-add_custom_target(smlq_sfw_write_build_info ALL
-    COMMAND ${CMAKE_COMMAND}
-        "-DSMLQ_SFW_SOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}"
-        "-DSMLQ_SFW_GENERATED_DIR=${CMAKE_BINARY_DIR}/generated"
-        "-DSMLQ_SFW_GIT=${GIT_EXECUTABLE}"
-        "-DSMLQ_SFW_VERSION=${PROJECT_VERSION}"
-        "-DSMLQ_SFW_BUILD_TYPE=${SMLQ_SFW_BUILD_TYPE}"
-        "-DSMLQ_SFW_COMPILER_ID=${CMAKE_CXX_COMPILER_ID}"
-        "-DSMLQ_SFW_COMPILER_VERSION=${CMAKE_CXX_COMPILER_VERSION}"
-        "-DSMLQ_SFW_SYSTEM_NAME=${CMAKE_SYSTEM_NAME}"
-        "-DSMLQ_SFW_SYSTEM_PROCESSOR=${CMAKE_SYSTEM_PROCESSOR}"
-        -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/aw_smlq_sfw__build_info.cmake"
-    COMMENT "Writing smlq_sfw/build_info.hpp"
-    VERBATIM
+set(SMLQ_SFW_BUILD_INFO_ARGS
+    "-DSMLQ_SFW_SOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}"
+    "-DSMLQ_SFW_GENERATED_DIR=${CMAKE_BINARY_DIR}/generated"
+    "-DSMLQ_SFW_GIT=${GIT_EXECUTABLE}"
+    "-DSMLQ_SFW_VERSION=${PROJECT_VERSION}"
+    "-DSMLQ_SFW_BUILD_TYPE=${SMLQ_SFW_BUILD_TYPE}"
+    "-DSMLQ_SFW_COMPILER_ID=${CMAKE_CXX_COMPILER_ID}"
+    "-DSMLQ_SFW_COMPILER_VERSION=${CMAKE_CXX_COMPILER_VERSION}"
+    "-DSMLQ_SFW_SYSTEM_NAME=${CMAKE_SYSTEM_NAME}"
+    "-DSMLQ_SFW_SYSTEM_PROCESSOR=${CMAKE_SYSTEM_PROCESSOR}"
 )
+execute_process(COMMAND ${CMAKE_COMMAND} ${SMLQ_SFW_BUILD_INFO_ARGS}
+                        -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/aw_smlq_sfw__build_info.cmake"
+                COMMAND_ERROR_IS_FATAL ANY)
+foreach(git_file IN ITEMS .git/HEAD .git/index)
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${git_file}")
+        set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+                     "${CMAKE_CURRENT_SOURCE_DIR}/${git_file}")
+    endif()
+endforeach()
 add_library(smlq_sfw_build_info INTERFACE)
 add_library(${PROJECT_NAME}::build_info ALIAS smlq_sfw_build_info)
 target_include_directories(smlq_sfw_build_info INTERFACE "${CMAKE_BINARY_DIR}/generated")
-add_dependencies(smlq_sfw_build_info smlq_sfw_write_build_info)
 
 add_subdirectory(lib/core)
 add_subdirectory(lib/shared/platform)
