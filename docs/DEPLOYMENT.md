@@ -38,6 +38,7 @@ Both flavours read the GGUFs from the `models` volume, and `make docker-models` 
 - `comfyui` starts ComfyUI.
 - `tts` starts Piper.
 - `integration` starts `http-mock`, the WireMock test double ([Test double for HTTP services](#test-double-for-http-services)).
+- `observability` starts `prometheus` and `grafana`, dashboards over the bot's `/metrics` ([Observability profile](#observability-profile)).
 
 The CPU and GPU llama.cpp services both listen on port `6969` and load Gemma 3 12B at `/models/gemma-3-12b-it-abliterated.q4_k_m.gguf` with its projector at `/models/mmproj-mlabonne_gemma-3-12b-it-abliterated-f16.gguf`. `--alias` fixes the model id clients send to `gemma-3-12b-it-abliterated` (without it the server advertises the mount path), and `--chat-template-file /models/gemma-chat-template.jinja` applies `docker/gemma-chat-template.jinja`: Gemma's stock template, except that two adjacent messages of the same role — a tool result sent as a second `user`, as agentic clients do — join one turn instead of failing the request with `400 Conversation roles must alternate`. `make docker-models` sends that file to the volume with the GGUFs; resend it after editing it and restart the servers. Verify a template change with `/apply-template` before shipping it. They remain separate because Compose merges profiles by appending; one service name would belong to both profiles. The GGUF files are not bundled in the image, and no flavour mounts `./data/llm`: every profile reads the `models` volume, which `make docker-models` fills once per host from `./data/llm` and `docker/` — both GGUFs and the chat template the servers require. It prints the GGUF hashes; verify them against the ones you trust before the first `make docker-llm`:
 
@@ -53,6 +54,30 @@ ComfyUI uses `ghcr.io/ai-dock/comfyui:latest-cuda`, pinned by digest because ups
 Piper uses `rhasspy/wyoming-piper:2.5.5`, starts with `ru_RU-dmitri-medium`, and serves Wyoming TCP on `tts:10200`. Voice data persists in `piper-data`. Piper is not an HTTP service and no application code uses it yet; the future TTS feature will either speak Wyoming directly or add an adapter.
 
 Every image is pinned by version tag or digest, and the bot image tag follows `VERSION` in the release commit — `make docker-check` fails a file that breaks either rule. Override `services.smlq_sfw.image` in a local override file to run another release.
+
+### Observability profile
+
+```bash
+# 1. config.json: "metrics_bind": "0.0.0.0:9090" — the default 127.0.0.1 is unreachable from another container
+make docker-up DOCKER_OBS=1                                   # the bot + Prometheus + Grafana
+make docker-up DOCKER_OBS=1 DOCKER_LLM=cpu DOCKER_FLAVOUR=prod  # beside the model server, with the production override
+```
+
+Open <http://127.0.0.1:3000/>: Grafana's home page **is** the dashboard — no login (anonymous Viewer, so the UI cannot save over the file), no data source to add, no dashboard to import. `prometheus` scrapes `http://smlq_sfw:9090/metrics` every 5 s and keeps 15 days in the `prometheus-data` volume; `grafana` is provisioned from `tools/grafana/` on every start and keeps no state of its own. Prometheus is capped at 256 MB and Grafana at 384 MB, half a CPU each; measured idle: Prometheus **~35 MB**, Grafana **~220 MB** with **~0.5 % CPU** each (Grafana 13 runs its datasource backends inside the process — a cold start takes some 20 s before the page answers, and under a refreshing dashboard it peaked at 256 MB, which is why its limit is not the bot's). The dashboard refreshes every 5 s:
+
+| Panel | Reads | What it tells you |
+|---|---|---|
+| Metrics endpoint | `up{job="smlq_sfw"}` | `DOWN` until step 1 is done, or while the bot is not running |
+| Telegram session / connection | `tg_health_authorized`, `tg_health_connected` | `Authorized` after the login; `Connected` only once TDLib reports `connectionStateReady` — the same two gauges as the container health check |
+| Uptime | `tg_health_uptime_seconds` | Seconds since the process started; resets on every restart |
+| Since last message received / LLM ok | the `*_timestamp_seconds` gauges as `time() − gauge` | `never` before the first event |
+| Messages received /s, sent /s | `tg_messages_received_total`, `tg_messages_sent_total` by `status` | `filtered` = refused by the inbound filter; **`dropped` = the outbound token bucket (`outbound_rate`) ran dry or the session was unauthorized — the rate-limit signal**; `error` = Telegram rejected the send |
+| Message processing time | `tg_message_processing_seconds` p50/p95/p99 | Received → reply published, the presence pause included |
+| LLM requests /s | `llm_requests_total` by `status` | **`rate_limited` = HTTP 429 from the model server**; `unavailable`, `timeout`, `invalid_response` are the other failure codes |
+| LLM generation latency | `llm_generation_latency_seconds` p50/p95/p99 | One completion, retries included, to the 45 s deadline |
+| LLM failure ratio | share of `llm_requests_total{status!="ok"}` over 5 m | A fallback reply is a sent `ok` **and** a failed completion; the sent counter alone cannot show it |
+
+Change the dashboard by editing `tools/grafana/dashboards/smlq_sfw.json`: Grafana polls the file every 30 s, so a save is live without a restart. The scrape config is `tools/prometheus/prometheus.yml` and needs `docker compose restart prometheus`. Grafana listens on `127.0.0.1:3000` **only** and runs as anonymous Viewer: the dashboards are read-only in the UI, and publishing the port wider still needs an auth provider first (`GF_AUTH_*`, [Grafana › Configure security](https://grafana.com/docs/grafana/latest/setup-grafana/configure-security/)). `make docker-down` stops both, like every profiled service. A bot run on the host (`make run`) is not scraped: the one target is the Compose service name.
 
 ### Test double for HTTP services
 
@@ -81,7 +106,7 @@ Mappings live in `tools/wiremock/mappings/` and bodies in `tools/wiremock/__file
 
 ## Development and production Compose
 
-The development override (`docker/compose.dev.yml`, `make docker-up DOCKER_FLAVOUR=dev`) builds `docker/Dockerfile` with the `dev` target, mounts the source tree, build directory, local state, and ccache, and starts an interactive `bash` container. It publishes metrics on loopback when `metrics_bind` is set to `0.0.0.0:9090` and publishes Piper on loopback.
+The development override (`docker/compose.dev.yml`, `make docker-up DOCKER_FLAVOUR=dev`) builds `docker/Dockerfile` with the `dev` target, mounts the source tree, build directory, local state, and ccache, and starts an interactive `bash` container. It publishes metrics on loopback when `metrics_bind` is set to `0.0.0.0:9090` and publishes Piper on loopback. The bot started from that shell with the same `metrics_bind` is scraped by the [observability profile](#observability-profile) like any other.
 
 The production override (`docker/compose.prod.yml`, `make docker-up DOCKER_FLAVOUR=prod`) makes the bot read-only except for `/tmp`, `/var/run`, and the mounted state volumes. It uses `restart: always` for the bot and persistent volumes for state, models, ComfyUI workspace, and Piper data.
 
@@ -138,6 +163,6 @@ TDLib never re-keys a session. Starting a directory with another key, or switchi
 
 The Compose health check requires both `tg_health_authorized 1` and `tg_health_connected 1`. QR login has a 300-second start period. An authorized cached session can still be unable to receive messages when Telegram is blocked, so authorization alone is not enough. The connected gauge turns on only after TDLib reports `connectionStateReady`.
 
-The LLM is deliberately outside the check. A failed generation degrades to the fallback reply, so an unreachable llama-server is not a reason to restart the bot; `llm_health_last_ok_timestamp_seconds` on `/health` tells an operator since when the model last answered, and `llm_requests_total{status}` on `/metrics` says why it stopped.
+The LLM is deliberately outside the check. A failed generation degrades to the fallback reply, so an unreachable llama-server is not a reason to restart the bot; `llm_health_last_ok_timestamp_seconds` on `/health` tells an operator since when the model last answered, and `llm_requests_total{status}` on `/metrics` says why it stopped. The [observability profile](#observability-profile) graphs both.
 
 See [Runtime](RUNTIME.md) for endpoint details and [Configuration](CONFIGURATION.md) for `metrics_bind` and secret handling.

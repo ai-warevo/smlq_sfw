@@ -77,7 +77,7 @@ See [Configuration](docs/CONFIGURATION.md) before starting the bot with Telegram
 
 - [Architecture](docs/ARCHITECTURE.md) — module boundaries, event flow, and composition rules
 - [Configuration](docs/CONFIGURATION.md) — every `config.json` key, default, validation rule, and secret policy
-- [Deployment](docs/DEPLOYMENT.md) — Docker Compose profiles, external services, first login, proxy, and session storage
+- [Deployment](docs/DEPLOYMENT.md) — Docker Compose profiles, external services, the observability dashboards, first login, proxy, and session storage
 - [Runtime](docs/RUNTIME.md) — CLI flags, build metadata, exit codes, health, and metrics
 - [Development](docs/DEVELOPMENT.md) — toolchains, presets, Make targets, Conan, lint, and local workflow
 - [Contributing](docs/CONTRIBUTING.md) — contribution and pull request expectations

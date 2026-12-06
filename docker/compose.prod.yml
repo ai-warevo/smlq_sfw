@@ -20,6 +20,13 @@ services:
     volumes:
       - piper-data:/data
 
+  # The same policy as the bot's: a reboot brings the dashboards back without an operator.
+  prometheus:
+    restart: unless-stopped
+
+  grafana:
+    restart: unless-stopped
+
 volumes:
   data:
   db_data:

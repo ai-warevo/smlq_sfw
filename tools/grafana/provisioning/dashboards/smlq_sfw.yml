@@ -1,0 +1,19 @@
+# The dashboard of the `observability` profile is a file in this repository (../dashboards/smlq_sfw.json), never a
+# UI edit (DEPLOYMENT, Observability profile). Grafana reloads it from disk, so an edit to the JSON is live within
+# updateIntervalSeconds.
+#
+# 30 s, not the 10 s that switches Grafana to filesystem watching: watch events do not cross the network shares
+# (9p, VirtualBox) a checkout is often on, and a missed event would mean a dashboard that never updates. The
+# dashboard is provisioned on every start, and a 30-second wait after an edit is the price of a poll that always works.
+apiVersion: 1
+
+providers:
+  - name: smlq_sfw
+    orgId: 1
+    folder: smlq_sfw
+    type: file
+    disableDeletion: true
+    updateIntervalSeconds: 30
+    allowUiUpdates: false
+    options:
+      path: /var/lib/grafana/dashboards

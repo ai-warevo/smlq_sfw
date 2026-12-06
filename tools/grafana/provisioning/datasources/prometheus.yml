@@ -1,0 +1,13 @@
+# The data source of the `observability` profile (DEPLOYMENT, Observability profile): the Prometheus of the same
+# profile, reached by service name. uid is fixed because the dashboard's panels reference it; proxy = Grafana's
+# backend makes the calls, so the browser never needs to reach the Compose network.
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: false

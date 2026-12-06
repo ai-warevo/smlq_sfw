@@ -3,6 +3,9 @@
 # Converts images to JPEGs with true Windows EXIF tags.
 # Injects Apple QuickTime metadata safely into video containers.
 # Outputs new copies using Apple's 'IMG_XXXX' layout (Originals Kept).
+# TODO: rewrite to C++
+# FIXME: https://github.com/ai-warevo/spoofiq
+# Fast C++23 desktop & CLI tool to batch-process media files and spoof custom device/camera EXIF and metadata using JSON presets.
 # =====================================================================
 import argparse
 import shutil

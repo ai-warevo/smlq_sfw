@@ -1,0 +1,14 @@
+# The scrape config of the `observability` profile (DEPLOYMENT, Observability profile), mounted by docker/compose.yml.
+# One target: the bot's
+# prometheus-cpp exposer on smlq-net, which needs "metrics_bind": "0.0.0.0:9090" in config.json.
+#
+# 5 s so the dashboard's refresh and $__rate_interval resolve a reply that takes a few seconds; the timeout stays
+# under the interval, as Prometheus requires. The scrape itself is one tiny text page — the cost is negligible.
+global:
+  scrape_interval: 5s
+  scrape_timeout: 4s
+
+scrape_configs:
+  - job_name: smlq_sfw
+    static_configs:
+      - targets: ["smlq_sfw:9090"]

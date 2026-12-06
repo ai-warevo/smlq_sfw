@@ -39,11 +39,13 @@ CTEST_JOBS   ?= --parallel
 # DOCKER_LLM=<cpu|gpu|integration> applies that profile's overlay — the bot's depends_on lives there, not in
 # compose.yml, because a depends_on in the base file would start a model server even under no profile. Empty: the
 # bot alone. DOCKER_FLAVOUR=<dev|prod> the environment override, empty for the bare graph.
+# DOCKER_OBS=1 adds the observability profile (Prometheus + Grafana over the bot's /metrics) beside either of those.
 DOCKER_LLM     ?=
 DOCKER_FLAVOUR ?=
+DOCKER_OBS     ?=
 DOCKER_SERVICE ?= smlq_sfw
 DOCKER_GPU     ?= # 1: the CUDA llama.cpp server instead of the CPU one (docker-llm)
-DOCKER = $(PYTHON) scripts/compose.py run --llm=$(DOCKER_LLM) --flavour=$(DOCKER_FLAVOUR)
+DOCKER = $(PYTHON) scripts/compose.py run --llm=$(DOCKER_LLM) --flavour=$(DOCKER_FLAVOUR) $(if $(DOCKER_OBS),--obs)
 # The `name:` of docker/compose.yml; its volumes are <project>_<name>, which docker-models mounts by hand.
 COMPOSE_PROJECT ?= smlq
 
@@ -102,7 +104,7 @@ help:
 	@echo "  make lock      Refresh conan/conan.lock from conanfile.py for PRESET with Conan --update (run make deps first); commit the result"
 	@echo "  make lock-check  Fail when conan/conan.lock is out of date with conanfile.py, resolved against the committed lock (CI's lint job runs it)"
 	@echo "  make rules-check  Fail when docs/DOMAIN_RULES.md is stale or cites a test case that no longer exists"
-	@echo "  make docker-up         docker compose up -d; DOCKER_LLM=<cpu|gpu|integration> adds the model server, DOCKER_FLAVOUR=<dev|prod> the override"
+	@echo "  make docker-up         docker compose up -d; DOCKER_LLM=<cpu|gpu|integration> adds the model server, DOCKER_FLAVOUR=<dev|prod> the override, DOCKER_OBS=1 Prometheus + Grafana"
 	@echo "  make docker-down       Stop every service of every profile"
 	@echo "  make docker-logs       Follow DOCKER_SERVICE's logs (default smlq_sfw), every profile"
 	@echo "  make docker-shell      bash in the running bot container"

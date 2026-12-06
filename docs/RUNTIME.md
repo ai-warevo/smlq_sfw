@@ -56,6 +56,6 @@ curl -fsS http://127.0.0.1:9090/health \
 
 An authorized cached session can still be stuck in `connecting` when Telegram is blocked. `tg_health_connected` turns on only after TDLib reports `connectionStateReady`; if it does not arrive within `telegram.connect_timeout_sec`, the channel terminates with exit `2` and an operator action in the log.
 
-The endpoint is unauthenticated. Keep `metrics_bind` on loopback unless a protected network needs scraping. To expose it from the development Compose container, set `metrics_bind` to `0.0.0.0:9090`; `docker/compose.dev.yml` publishes it only on `127.0.0.1:9090`.
+The endpoint is unauthenticated. Keep `metrics_bind` on loopback unless a protected network needs scraping — the Compose `observability` profile is that case: its Prometheus reaches the bot over `smlq-net`, which needs `0.0.0.0:9090` ([DEPLOYMENT § Observability profile](DEPLOYMENT.md#observability-profile)). To expose it from the development Compose container, set `metrics_bind` to `0.0.0.0:9090`; `docker/compose.dev.yml` publishes it only on `127.0.0.1:9090`.
 
 See [Configuration](CONFIGURATION.md) for all settings and [Deployment](DEPLOYMENT.md) for the Compose health-check policy.

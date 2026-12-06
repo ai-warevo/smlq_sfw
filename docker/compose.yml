@@ -138,6 +138,57 @@ services:
       <<: *service-healthcheck
       test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/__admin/health || exit 1"]
 
+  # Behind a profile: operator tooling that reads the bot, not a service the bot calls, so nothing depends on it
+  # and a bot that is not running is simply a DOWN target. Prometheus scrapes /metrics over smlq-net, which needs
+  # "metrics_bind": "0.0.0.0:9090" in config.json — the default loopback is unreachable from another container.
+  # No command: the image's defaults already use this config path and keep 15 days in /prometheus (DEPLOYMENT, Observability profile).
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    profiles: ["observability"]
+    container_name: prometheus
+    volumes:
+      - ./tools/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    expose:
+      - "9090"
+    networks:
+      - smlq-net
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
+
+  # Everything Grafana needs is provisioned from tools/grafana on every start, so it keeps no state: anonymous
+  # Viewer on the loopback-published 3000 only (13 deprecates any other anonymous role), no admin account, no
+  # telemetry back to grafana.com.
+  grafana:
+    image: grafana/grafana:13.3.2
+    profiles: ["observability"]
+    container_name: grafana
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_SECURITY_DISABLE_INITIAL_ADMIN_CREATION: "true"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/smlq_sfw.json
+    volumes:
+      - ./tools/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./tools/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "127.0.0.1:3000:3000"
+    networks:
+      - smlq-net
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          # Measured: ~220 MiB idle, 256 MiB peak with the dashboard refreshing (13 datasource backends + sqlite
+          # live in the process; a GOMEMLIMIT changes none of it). 256M here was one step from an OOM kill.
+          memory: 384M
+
 networks:
   smlq-net:
     name: smlq-net
@@ -148,3 +199,4 @@ volumes:
   models:
   comfyui-shared:
   piper-data:
+  prometheus-data:

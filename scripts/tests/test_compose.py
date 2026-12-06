@@ -30,6 +30,8 @@ PINNED = {
     "comfyui": "ghcr.io/ai-dock/comfyui:latest-cuda@sha256:9f99d5383690f85f3f8eb8ccdde41ca3edfbfaecf41dcf53291741c1e8db297e",
     "tts": "rhasspy/wyoming-piper:2.5.5",
     "http-mock": "wiremock/wiremock:3.13.2",
+    "prometheus": "prom/prometheus:v3.16.0",
+    "grafana": "grafana/grafana:13.3.2",
 }
 
 
@@ -70,6 +72,16 @@ class ArgvTests(unittest.TestCase):
         argv = compose.compose_argv("", "", profiles_all=True, rest=["down"])
         self.assertEqual(argv[-3:], ["--profile", "*", "down"])
 
+    def test_obs_adds_its_profile_beside_the_bare_graph_and_beside_an_llm_profile(self) -> None:
+        """Each service group is its own --profile flag: Compose's --profile takes one value, and a profile named
+        twice would start nothing new while the flag for the other group is missing."""
+        self.assertEqual(compose.compose_argv("", "", profiles_all=False, rest=["up", "-d"], obs=True)[-4:],
+                         ["--profile", "observability", "up", "-d"])
+        self.assertEqual(compose.compose_argv("cpu", "", profiles_all=False, rest=["up", "-d"], obs=True)[-6:],
+                         ["--profile", "cpu", "--profile", "observability", "up", "-d"])
+        # '*' already covers the observability services; a second flag would be redundant.
+        self.assertEqual(compose.compose_argv("", "", profiles_all=True, rest=["down"], obs=True)[-3:], ["--profile", "*", "down"])
+
 
 class RunTests(unittest.TestCase):
     def test_run_passes_the_vector_through_and_returns_docker_status(self) -> None:
@@ -80,9 +92,15 @@ class RunTests(unittest.TestCase):
             return Namespace(returncode=3)
 
         with patch.object(compose.subprocess, "run", fake_run):
-            code = compose.run(Namespace(llm="gpu", flavour="dev", profiles_all=False), ["logs", "-f"])
+            code = compose.run(Namespace(llm="gpu", flavour="dev", profiles_all=False, obs=False), ["logs", "-f"])
         self.assertEqual(code, 3)
         self.assertEqual(recorded[0][-4:], ["--profile", "gpu", "logs", "-f"])
+
+    def test_run_passes_obs_through_as_the_profile_flag(self) -> None:
+        recorded: list[list[str]] = []
+        with patch.object(compose.subprocess, "run", lambda argv, cwd=None: recorded.append(argv) or Namespace(returncode=0)):
+            compose.run(Namespace(llm="", flavour="", profiles_all=False, obs=True), ["up", "-d"])
+        self.assertEqual(recorded[0][-4:], ["--profile", "observability", "up", "-d"])
 
     def test_composes_own_flags_reach_compose_verbatim(self) -> None:
         """`up -d` and `exec … bash` carry docker compose's flags; argparse must not read or reject them."""
@@ -93,10 +111,17 @@ class RunTests(unittest.TestCase):
         exit_.assert_not_called()
         self.assertEqual(run_.call_args.args[0][-5:], ["--profile", "cpu", "up", "-d", "--remove-orphans"])
 
+    def test_main_reads_obs_from_the_flag(self) -> None:
+        """The Makefile passes --obs before the subcommand; argparse's REMAINDER keeps it ours, never compose's."""
+        with patch.object(compose.sys, "argv", ["compose.py", "run", "--obs", "config"]), \
+                patch.object(compose.subprocess, "run", return_value=Namespace(returncode=0)) as run_:
+            compose.main()
+        self.assertEqual(run_.call_args.args[0][-3:], ["--profile", "observability", "config"])
+
     def test_run_reports_a_missing_docker_as_127(self) -> None:
         with patch.object(compose.subprocess, "run", side_effect=FileNotFoundError("docker")), \
                 contextlib.redirect_stderr(io.StringIO()):
-            self.assertEqual(compose.run(Namespace(llm="", flavour="", profiles_all=False), ["up"]), 127)
+            self.assertEqual(compose.run(Namespace(llm="", flavour="", profiles_all=False, obs=False), ["up"]), 127)
 
 
 class ChoiceTests(unittest.TestCase):
@@ -213,6 +238,10 @@ class MakeTargetTests(unittest.TestCase):
         argv = self.argv_of("docker-wiremock")
         self.assertEqual(argv[-3:], ["up", "-d", "http-mock"])
         self.assertEqual(argv[-4], "--flavour=dev")  # the last --flavour wins; the empty one from DOCKER is first
+
+    def test_up_adds_obs_only_when_asked_for(self) -> None:
+        self.assertIn("--obs", self.argv_of("docker-up", "DOCKER_OBS=1"))
+        self.assertNotIn("--obs", self.argv_of("docker-up"))
 
 
 class MakefileTests(unittest.TestCase):

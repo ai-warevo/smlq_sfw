@@ -5,7 +5,9 @@ relative paths inside the files (./config.json, ./data, ./build, ./tools/wiremoc
 the root after the files moved under docker/ — Compose would otherwise resolve them against the first -f file's
 directory. DOCKER_LLM=<profile> adds that profile's overlay (the bot's depends_on lives there, not in compose.yml, because
 a depends_on in the base file would start a model server even under no profile), DOCKER_FLAVOUR=<dev|prod> the
-environment override. Nothing is passed through a shell.
+environment override, --obs the observability profile (Prometheus + Grafana, which no bot code calls: it is a
+profile for the same reason, and --profile takes one value per service group, so each group gets its own flag).
+Nothing is passed through a shell.
 
 `check` renders every combination with `config --format json` and asserts on the rendered model the rules
 AGENTS.md states in prose: the base graph has no depends_on and each overlay adds exactly its own server, every
@@ -24,6 +26,7 @@ COMPOSE_DIR = "docker"
 LLM_PROFILES = ("cpu", "gpu", "integration")
 FLAVOURS = ("dev", "prod")
 LLM_SERVER = {"cpu": "llama-server-cpu", "gpu": "llama-server-gpu", "integration": "http-mock"}
+OBS_PROFILE = "observability"
 BOT = "smlq_sfw"
 
 
@@ -35,14 +38,18 @@ def choice(value: str, allowed: tuple[str, ...], name: str) -> str:
     return value
 
 
-def compose_argv(llm: str, flavour: str, profiles_all: bool, rest: list[str]) -> list[str]:
+def compose_argv(llm: str, flavour: str, profiles_all: bool, rest: list[str], obs: bool = False) -> list[str]:
     """The full `docker compose` argument vector for one invocation."""
     argv = ["docker", "compose", f"--project-directory={ROOT}", "-f", f"{COMPOSE_DIR}/compose.yml"]
     if flavour:
         argv += ["-f", f"{COMPOSE_DIR}/compose.{flavour}.yml"]
     if llm:
         argv += ["-f", f"{COMPOSE_DIR}/compose.llm-{llm}.yml"]
-    argv += ["--profile", "*" if profiles_all else llm]
+    # --profile '*' selects every service; otherwise each named group gets its own flag, and the bare graph still
+    # passes an empty one so the vector's shape never depends on the variables (the tests assert on it).
+    profiles = ["*"] if profiles_all else [p for p in (llm, OBS_PROFILE if obs else "") if p] or [""]
+    for profile in profiles:
+        argv += ["--profile", profile]
     return argv + rest
 
 
@@ -107,7 +114,7 @@ def check() -> int:
 
 
 def run(args: argparse.Namespace, rest: list[str]) -> int:
-    argv = compose_argv(args.llm, args.flavour, args.profiles_all, rest)
+    argv = compose_argv(args.llm, args.flavour, args.profiles_all, rest, obs=args.obs)
     try:
         return subprocess.run(argv, cwd=ROOT).returncode
     except FileNotFoundError:
@@ -123,6 +130,7 @@ def main() -> int:
     runner.add_argument("--llm", default="", help="DOCKER_LLM=<cpu|gpu|integration>: the profile whose overlay is applied")
     runner.add_argument("--flavour", default="", help="DOCKER_FLAVOUR=<dev|prod>: the environment override")
     runner.add_argument("--profiles-all", action="store_true", help="--profile '*' instead of the LLM profile: a command that must reach every service")
+    runner.add_argument("--obs", action="store_true", help="DOCKER_OBS=1: add the observability profile (Prometheus + Grafana)")
     # REMAINDER, never parsed: `up -d`, `logs -f`, `exec … bash` carry docker compose's own flags, and argparse
     # would reject them as its own — or read a `-d` meant for compose. Every option goes before the subcommand.
     runner.add_argument("rest", nargs=argparse.REMAINDER, help="the compose subcommand and its arguments")
