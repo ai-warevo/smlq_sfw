@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-07 04:47:03</td>
+      <td>2026-12-07 06:27:21</td>
     </tr>
   </table>
 </div>
@@ -73,9 +73,9 @@
       <th>Call count</th>
       <th>Block coverage</th>
     </tr>
-    <tr><td><a href="#l37">auto aw::smlq_sfw::channel_tg::RequestTracker::count(aw::smlq_sfw::channel_tg::RequestKind) const::{lambda(auto:1 const&amp;)#1}::operator()&lt;std::pair&lt;unsigned long const, aw::smlq_sfw::channel_tg::PendingRequest&gt; &gt;(std::pair&lt;unsigned long const, aw::smlq_sfw::channel_tg::PendingRequest&gt; const&amp;) const (line 37)</a></td><td>called 4364 times, returned 4364 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l34">aw::smlq_sfw::channel_tg::RequestTracker::count(aw::smlq_sfw::channel_tg::RequestKind) const (line 34)</a></td><td>called 253 times, returned 253 times</td><td>78.0%</td></tr>
-    <tr><td><a href="#l13">aw::smlq_sfw::channel_tg::RequestTracker::register_request(aw::smlq_sfw::channel_tg::RequestKind, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, long) (line 13)</a></td><td>called 1849 times, returned 1849 times</td><td>65.0%</td></tr>
+    <tr><td><a href="#l37">auto aw::smlq_sfw::channel_tg::RequestTracker::count(aw::smlq_sfw::channel_tg::RequestKind) const::{lambda(auto:1 const&amp;)#1}::operator()&lt;std::pair&lt;unsigned long const, aw::smlq_sfw::channel_tg::PendingRequest&gt; &gt;(std::pair&lt;unsigned long const, aw::smlq_sfw::channel_tg::PendingRequest&gt; const&amp;) const (line 37)</a></td><td>called 4372 times, returned 4372 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l34">aw::smlq_sfw::channel_tg::RequestTracker::count(aw::smlq_sfw::channel_tg::RequestKind) const (line 34)</a></td><td>called 255 times, returned 255 times</td><td>78.0%</td></tr>
+    <tr><td><a href="#l13">aw::smlq_sfw::channel_tg::RequestTracker::register_request(aw::smlq_sfw::channel_tg::RequestKind, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, long) (line 13)</a></td><td>called 1854 times, returned 1854 times</td><td>65.0%</td></tr>
     <tr><td><a href="#l25">aw::smlq_sfw::channel_tg::RequestTracker::take(unsigned long) (line 25)</a></td><td>called 57 times, returned 57 times</td><td>79.0%</td></tr>
   </table>
 </details>
@@ -179,7 +179,7 @@
       <td class="lineno"><a id="l13" href="#l13">13</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">1849</td>
+      <td class="linecount coveredLine">1854</td>
       <td class="src coveredLine"><span class="n">RequestTracker</span><span class="o">::</span><span class="n">Registration</span><span class="w"> </span><span class="nf">RequestTracker::register_request</span><span class="p">(</span><span class="n">RequestKind</span><span class="w"> </span><span class="n">kind</span><span class="p">,</span><span class="w"> </span><span class="n">core</span><span class="o">::</span><span class="n">TraceId</span><span class="w"> </span><span class="n">trace_id</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
@@ -195,18 +195,18 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">1/1</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 1 taken 1849 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 1854 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">1849</td>
+      <td class="linecount coveredLine">1854</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">scoped_lock</span><span class="w"> </span><span class="n">lock</span><span class="p">(</span><span class="n">mutex_</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l16" href="#l16">16</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">1849</td>
+      <td class="linecount coveredLine">1854</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">Registration</span><span class="w"> </span><span class="n">registration</span><span class="p">{</span><span class="n">next_id_</span><span class="o">++</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">};</span></td>
     </tr>
     <tr class="source-line">
@@ -216,11 +216,11 @@
         <summary class="linebranchSummary">2/2</summary>
         <div class="linebranchContents">
           <div class="takenBranch">&check; Branch 1 taken 1 times.</div>
-          <div class="takenBranch">&check; Branch 2 taken 1848 times.</div>
+          <div class="takenBranch">&check; Branch 2 taken 1853 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">1849</td>
+      <td class="linecount coveredLine">1854</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">requests_</span><span class="p">.</span><span class="n">size</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">kMaxPendingRequests</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -256,29 +256,29 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">2/5</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 2 taken 1849 times.</div>
+          <div class="takenBranch">&check; Branch 2 taken 1854 times.</div>
           <div class="notTakenBranch">&cross; Branch 5 not taken.</div>
-          <div class="takenBranch">&check; Branch 6 taken 1849 times.</div>
+          <div class="takenBranch">&check; Branch 6 taken 1854 times.</div>
           <div class="notTakenBranch">&cross; Branch 9 not taken.</div>
           <div class="notTakenBranch">&cross; Branch 10 not taken.</div>
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">3698</td>
+      <td class="linecount partialCoveredLine">3708</td>
       <td class="src partialCoveredLine"><span class="w">    </span><span class="n">requests_</span><span class="p">.</span><span class="n">emplace</span><span class="p">(</span><span class="n">registration</span><span class="p">.</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">PendingRequest</span><span class="p">{</span><span class="n">kind</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">move</span><span class="p">(</span><span class="n">trace_id</span><span class="p">),</span><span class="w"> </span><span class="n">chat_id</span><span class="p">});</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l22" href="#l22">22</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">1849</td>
+      <td class="linecount coveredLine">1854</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">registration</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l23" href="#l23">23</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">1849</td>
+      <td class="linecount coveredLine">1854</td>
       <td class="src coveredLine"><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
@@ -386,7 +386,7 @@
       <td class="lineno"><a id="l34" href="#l34">34</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">253</td>
+      <td class="linecount coveredLine">255</td>
       <td class="src coveredLine"><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="w"> </span><span class="n">RequestTracker</span><span class="o">::</span><span class="n">count</span><span class="p">(</span><span class="n">RequestKind</span><span class="w"> </span><span class="n">kind</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -395,11 +395,11 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">1/1</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 1 taken 253 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 255 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">253</td>
+      <td class="linecount coveredLine">255</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">scoped_lock</span><span class="w"> </span><span class="nf">lock</span><span class="p">(</span><span class="n">mutex_</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -415,18 +415,18 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">1/1</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 1 taken 253 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 255 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">4870</td>
+      <td class="linecount coveredLine">4882</td>
       <td class="src coveredLine"><span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">ranges</span><span class="o">::</span><span class="n">count_if</span><span class="p">(</span><span class="n">requests_</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">kind</span><span class="p">](</span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">entry</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">entry</span><span class="p">.</span><span class="n">second</span><span class="p">.</span><span class="n">kind</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">kind</span><span class="p">;</span><span class="w"> </span><span class="p">}));</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l38" href="#l38">38</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">253</td>
+      <td class="linecount coveredLine">255</td>
       <td class="src coveredLine"><span class="p">}</span></td>
     </tr>
     <tr class="source-line">

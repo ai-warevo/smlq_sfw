@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-07 04:47:03</td>
+      <td>2026-12-07 06:27:21</td>
     </tr>
   </table>
 </div>
@@ -73,7 +73,7 @@
       <th>Call count</th>
       <th>Block coverage</th>
     </tr>
-    <tr><td><a href="#l66">void aw::smlq_sfw::brain::Orchestrator::add_handler&lt;aw::smlq_sfw::core::channel::MessageReceivedEvent&gt;(std::unique_ptr&lt;aw::smlq_sfw::brain::Handler&lt;aw::smlq_sfw::core::channel::MessageReceivedEvent&gt;, std::default_delete&lt;aw::smlq_sfw::brain::Handler&lt;aw::smlq_sfw::core::channel::MessageReceivedEvent&gt; &gt; &gt;, aw::smlq_sfw::brain::HandlerLimits) (line 66)</a></td><td>called 25 times, returned 25 times</td><td>64.0%</td></tr>
+    <tr><td><a href="#l66">void aw::smlq_sfw::brain::Orchestrator::add_handler&lt;aw::smlq_sfw::core::channel::MessageReceivedEvent&gt;(std::unique_ptr&lt;aw::smlq_sfw::brain::Handler&lt;aw::smlq_sfw::core::channel::MessageReceivedEvent&gt;, std::default_delete&lt;aw::smlq_sfw::brain::Handler&lt;aw::smlq_sfw::core::channel::MessageReceivedEvent&gt; &gt; &gt;, aw::smlq_sfw::brain::HandlerLimits) (line 66)</a></td><td>called 28 times, returned 28 times</td><td>64.0%</td></tr>
   </table>
 </details>
 
@@ -547,7 +547,7 @@
       <td class="lineno"><a id="l66" href="#l66">66</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">25</td>
+      <td class="linecount coveredLine">28</td>
       <td class="src coveredLine"><span class="kt">void</span><span class="w"> </span><span class="n">Orchestrator</span><span class="o">::</span><span class="n">add_handler</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">unique_ptr</span><span class="o">&lt;</span><span class="n">Handler</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">handler</span><span class="p">,</span><span class="w"> </span><span class="n">HandlerLimits</span><span class="w"> </span><span class="n">limits</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -556,19 +556,19 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">2/2</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 1 taken 25 times.</div>
-          <div class="takenBranch">&check; Branch 5 taken 25 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 28 times.</div>
+          <div class="takenBranch">&check; Branch 5 taken 28 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">50</td>
+      <td class="linecount coveredLine">56</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">add_runner</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">make_unique</span><span class="o">&lt;</span><span class="n">HandlerRunner</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;&gt;</span><span class="p">(</span><span class="n">bus_</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">move</span><span class="p">(</span><span class="n">handler</span><span class="p">),</span><span class="w"> </span><span class="n">cancel_</span><span class="p">,</span><span class="w"> </span><span class="n">tasks_</span><span class="p">,</span><span class="w"> </span><span class="n">limits</span><span class="p">));</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l68" href="#l68">68</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">25</td>
+      <td class="linecount coveredLine">28</td>
       <td class="src coveredLine"><span class="p">}</span></td>
     </tr>
     <tr class="source-line">

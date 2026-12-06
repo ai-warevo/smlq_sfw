@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-07 04:47:03</td>
+      <td>2026-12-07 06:27:21</td>
     </tr>
   </table>
 </div>
@@ -73,15 +73,15 @@
       <th>Call count</th>
       <th>Block coverage</th>
     </tr>
-    <tr><td><a href="#l42">aw::smlq_sfw::core::RandomTraceIdSource::operator()[abi:cxx11]() (line 42)</a></td><td>called 2005 times, returned 2045 times</td><td>67.0%</td></tr>
-    <tr><td><a href="#l61">aw::smlq_sfw::core::SequentialTraceIdSource::for_index[abi:cxx11](unsigned long) (line 61)</a></td><td>called 3650 times, returned 3650 times</td><td>82.0%</td></tr>
+    <tr><td><a href="#l42">aw::smlq_sfw::core::RandomTraceIdSource::operator()[abi:cxx11]() (line 42)</a></td><td>called 2025 times, returned 2045 times</td><td>67.0%</td></tr>
+    <tr><td><a href="#l61">aw::smlq_sfw::core::SequentialTraceIdSource::for_index[abi:cxx11](unsigned long) (line 61)</a></td><td>called 3690 times, returned 3690 times</td><td>82.0%</td></tr>
     <tr><td><a href="#l58">aw::smlq_sfw::core::SequentialTraceIdSource::operator()[abi:cxx11]() (line 58)</a></td><td>called 354 times, returned 354 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l27">aw::smlq_sfw::core::is_trace_id(std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;) (line 27)</a></td><td>called 2060 times, returned 2060 times</td><td>94.0%</td></tr>
     <tr><td><a href="#l77">aw::smlq_sfw::core::make_random_trace_id_fn[abi:cxx11]() (line 77)</a></td><td>called 6 times, returned 6 times</td><td>78.0%</td></tr>
     <tr><td><a href="#l73">aw::smlq_sfw::core::make_trace_id_fn&lt;aw::smlq_sfw::core::RandomTraceIdSource&gt;(std::shared_ptr&lt;aw::smlq_sfw::core::RandomTraceIdSource&gt;)::{lambda()#1}::operator()[abi:cxx11]() const (line 73)</a></td><td>not called</td><td>0.0%</td></tr>
     <tr><td><a href="#l73">aw::smlq_sfw::core::make_trace_id_fn&lt;aw::smlq_sfw::core::SequentialTraceIdSource&gt;(std::shared_ptr&lt;aw::smlq_sfw::core::SequentialTraceIdSource&gt;)::{lambda()#1}::operator()[abi:cxx11]() const (line 73)</a></td><td>called 348 times, returned 348 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l72">std::function&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; ()&gt; aw::smlq_sfw::core::make_trace_id_fn&lt;aw::smlq_sfw::core::RandomTraceIdSource&gt;(std::shared_ptr&lt;aw::smlq_sfw::core::RandomTraceIdSource&gt;) (line 72)</a></td><td>called 6 times, returned 6 times</td><td>82.0%</td></tr>
-    <tr><td><a href="#l72">std::function&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; ()&gt; aw::smlq_sfw::core::make_trace_id_fn&lt;aw::smlq_sfw::core::SequentialTraceIdSource&gt;(std::shared_ptr&lt;aw::smlq_sfw::core::SequentialTraceIdSource&gt;) (line 72)</a></td><td>called 128 times, returned 128 times</td><td>82.0%</td></tr>
+    <tr><td><a href="#l72">std::function&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; ()&gt; aw::smlq_sfw::core::make_trace_id_fn&lt;aw::smlq_sfw::core::SequentialTraceIdSource&gt;(std::shared_ptr&lt;aw::smlq_sfw::core::SequentialTraceIdSource&gt;) (line 72)</a></td><td>called 129 times, returned 129 times</td><td>82.0%</td></tr>
   </table>
 </details>
 
@@ -387,7 +387,7 @@
       <td class="lineno"><a id="l42" href="#l42">42</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">2005</td>
+      <td class="linecount coveredLine">2025</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">TraceId</span><span class="w"> </span><span class="k">operator</span><span class="p">()()</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -400,7 +400,7 @@
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">2005</td>
+      <td class="linecount coveredLine">2025</td>
       <td class="src coveredLine"><span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">scoped_lock</span><span class="w"> </span><span class="nf">lock</span><span class="p">(</span><span class="n">mutex_</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -413,7 +413,7 @@
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">4089</td>
+      <td class="linecount coveredLine">4093</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">fmt</span><span class="o">::</span><span class="n">format</span><span class="p">(</span><span class="s">&quot;{:016x}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">dist_</span><span class="p">(</span><span class="n">gen_</span><span class="p">));</span></td>
     </tr>
     <tr class="source-line">
@@ -532,7 +532,7 @@
       <td class="lineno"><a id="l61" href="#l61">61</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">7300</td>
+      <td class="linecount coveredLine">7380</td>
       <td class="src coveredLine"><span class="w">    </span><span class="p">[[</span><span class="n">nodiscard</span><span class="p">]]</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="n">TraceId</span><span class="w"> </span><span class="n">for_index</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="kt">uint64_t</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">fmt</span><span class="o">::</span><span class="n">format</span><span class="p">(</span><span class="s">&quot;{:016x}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">);</span><span class="w"> </span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
@@ -609,7 +609,7 @@
       <td class="lineno"><a id="l72" href="#l72">72</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">136</td>
+      <td class="linecount coveredLine">137</td>
       <td class="src coveredLine"><span class="p">[[</span><span class="n">nodiscard</span><span class="p">]]</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">function</span><span class="o">&lt;</span><span class="n">TraceId</span><span class="p">()</span><span class="o">&gt;</span><span class="w"> </span><span class="n">make_trace_id_fn</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">shared_ptr</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="n">source</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -618,11 +618,11 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">1/1</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 2 taken 134 times.</div>
+          <div class="takenBranch">&check; Branch 2 taken 135 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">488</td>
+      <td class="linecount coveredLine">489</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">[</span><span class="n">source</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">move</span><span class="p">(</span><span class="n">source</span><span class="p">)]</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="n">source</span><span class="p">)();</span><span class="w"> </span><span class="p">};</span></td>
     </tr>
     <tr class="source-line">
