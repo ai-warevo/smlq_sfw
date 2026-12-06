@@ -15,6 +15,20 @@ make up LLM=cpu FLAVOUR=prod           # plus the production override (below); F
 
 Without `LLM=` the bot starts at once and its first LLM request fails and retries until the server is up; with it, Compose orders the start. `llm.endpoint` in `config.json` must name the server the profile starts — the CPU and GPU servers have two names, so one `config.json` cannot address both ([Configuration](CONFIGURATION.md#keys)). `make down` stops every service of every profile (a plain `docker compose down` leaves the profiled servers running); `make logs [SERVICE=<name>]` follows a container's logs; `make shell` opens a bash in the bot container under `FLAVOUR=dev`.
 
+### One service alone, for running the bot on the host
+
+`make docker-llm` starts only the model server — `GPU=1` for the CUDA image, the CPU one by default — and `make docker-wiremock` only the WireMock double. Nothing else is started: Compose enables a named service's profile by itself, so neither the bot nor the other profiled services come up. This is the setup for driving `dist/<preset>/bin/smlq_sfw` from the host against a container:
+
+```bash
+make docker-wiremock                 # http-mock on 127.0.0.1:8080 (FLAVOUR=dev by default: the override that publishes it)
+make run PRESET=gcc-15-debug         # with "llm": {"endpoint": "http://127.0.0.1:8080"} in config.json
+curl -s http://127.0.0.1:8080/__admin/requests   # what the bot sent
+
+make docker-llm GPU=1 FLAVOUR=dev    # the GPU server; under dev the GGUFs are read from ./data/llm
+```
+
+Under the bare graph `docker-llm` publishes nothing on the host — the bot reaches `llama-server-cpu:6969` only over `smlq-net`. `FLAVOUR=dev` adds the loopback publication (`127.0.0.1:6969`, as it already does for `http-mock` and Piper), so a host-run bot sets `llm.endpoint` to `http://127.0.0.1:6969`. Both servers map the same host port, so start one at a time; `make down` stops them.
+
 Every image is pinned by version tag or digest, and the bot image tag follows `VERSION` in the release commit — `make compose-check` fails a file that breaks either rule. Override `services.smlq_sfw.image` in a local override file to run another release.
 
 ### Profiles

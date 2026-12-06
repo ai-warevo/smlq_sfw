@@ -43,8 +43,7 @@ FLAVOUR ?= # dev | prod; empty is the bare graph
 SERVICE ?= smlq_sfw
 COMPOSE = $(PYTHON) scripts/compose.py run --llm=$(LLM) --flavour=$(FLAVOUR)
 
-# ── Sanitizers & Coverage ──
-ASAN_PRESET     ?= gcc-15-asan
+# ── Sanitizers & Coverage ──ASAN_PRESET     ?= gcc-15-asan
 TSAN_PRESET     ?= gcc-15-tsan
 TSAN_SETARCH    ?= setarch $$(uname -m) -R
 COVERAGE_PRESET ?= gcc-15-coverage
@@ -76,7 +75,7 @@ LINT_SOURCE_FILES = $(shell find $(CPP_DIRS) -type f \( -name '*.cpp' -o -name '
 SMLQ_BIN         := $(if $(filter Windows_NT,$(OS)),,./)dist/$(PRESET)/bin/smlq_sfw$(if $(filter Windows_NT,$(OS)),.exe)
 
 .PHONY: help deps ext-deps format lint configure build test asan tsan coverage clean install update-deps create-deps ctest-only quick gate smoke run lock lock-check rules-check \
-        up down logs shell login compose-config compose-check
+        up down logs shell login compose-config compose-check docker-llm docker-wiremock
 
 help:
 	@echo "smlq_sfw Makefile (v$(VERSION), default PRESET=$(PRESET))"
@@ -105,6 +104,8 @@ help:
 	@echo "  make login     Interactive first login: stop the bot, run it once with a TTY, start it again"
 	@echo "  make compose-config   Render the merged model (LLM, FLAVOUR as for up)"
 	@echo "  make compose-check  Fail when a compose file breaks a rule: unpinned image, depends_on outside its overlay, a service an overlay adds"
+	@echo "  make docker-llm     Start only the model server — CPU=1 (default) or GPU=1; FLAVOUR=dev mounts ./data/llm"
+	@echo "  make docker-wiremock  Start only the WireMock double on 127.0.0.1:8080 (FLAVOUR=dev by default), to run the bot on the host against it"
 	@echo "  make clean     Remove build/, dist/, and coverage artifacts"
 
 create-deps:
@@ -289,3 +290,18 @@ compose-config:
 
 compose-check:
 	@$(PYTHON) scripts/compose.py check
+
+# One service alone, for running the bot outside Compose against it. Naming a service on the command line makes
+# Compose enable its profile itself (Docker, Use service profiles), so the bare graph plus the name is enough: no
+# overlay, no depends_on, nothing else started. Under the bare graph neither publishes a port on the host — the
+# bot reaches them over smlq-net by service name; use FLAVOUR=dev when the host must reach them too.
+# docker-llm: CPU=1 (default) or GPU=1 picks the server; the GGUFs come from the `models` volume, ./data/llm under dev.
+docker-llm:
+	$(COMPOSE) up -d $(if $(GPU),llama-server-gpu,llama-server-cpu)
+
+# docker-wiremock: the WireMock double alone, for driving dist/<preset>/bin/smlq_sfw from the host against it.
+# FLAVOUR defaults to dev because that override is what publishes http-mock on 127.0.0.1:8080 — the bare graph
+# only exposes it on the Compose network, where a host binary cannot reach it. Point llm.endpoint at
+# http://127.0.0.1:8080 for the duration.
+docker-wiremock:
+	$(COMPOSE) --flavour=$(or $(FLAVOUR),dev) up -d http-mock

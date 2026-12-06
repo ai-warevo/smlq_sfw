@@ -8,6 +8,8 @@ code, the diagnostics — never on a copy of its logic.
 import contextlib
 import importlib.util
 import io
+import shlex
+import subprocess
 import unittest
 from argparse import Namespace
 from pathlib import Path
@@ -158,6 +160,34 @@ class PinnedTests(unittest.TestCase):
         self.assertFalse(compose.pinned("ghcr.io/o/img"))
         self.assertFalse(compose.pinned("img:latest"))
         self.assertFalse(compose.pinned("img:latest@sha256:abc"))
+
+
+class MakeTargetTests(unittest.TestCase):
+    """The docker-* targets of the Makefile, by the argv they produce: a host-run bot depends on these shapes."""
+
+    def argv_of(self, target: str, *variables: str) -> list[str]:
+        # --no-print-directory: under `make lint` MAKEFLAGS is inherited and the child would print its Entering/
+        # Leaving lines; the recipe line is the one that runs the script, whatever else make prints around it.
+        output = subprocess.run(["make", "--no-print-directory", "-n", target, *variables], stdout=subprocess.PIPE,
+                                encoding="utf-8", cwd=compose.ROOT, check=True).stdout
+        recipe = [line for line in output.splitlines() if "scripts/compose.py" in line]
+        self.assertEqual(len(recipe), 1, output)
+        return shlex.split(recipe[0])
+
+    def test_llm_defaults_to_the_cpu_server_on_the_bare_graph(self) -> None:
+        argv = self.argv_of("docker-llm")
+        self.assertEqual(argv[-3:], ["up", "-d", "llama-server-cpu"])
+        self.assertNotIn("docker/compose.dev.yml", argv)
+
+    def test_llm_gpu_and_dev_override(self) -> None:
+        argv = self.argv_of("docker-llm", "GPU=1", "FLAVOUR=dev")
+        self.assertEqual(argv[-3:], ["up", "-d", "llama-server-gpu"])
+        self.assertIn("--flavour=dev", argv)  # the script maps it to -f docker/compose.dev.yml (ArgvTests)
+
+    def test_wiremock_defaults_to_dev_so_the_host_reaches_it(self) -> None:
+        argv = self.argv_of("docker-wiremock")
+        self.assertEqual(argv[-3:], ["up", "-d", "http-mock"])
+        self.assertEqual(argv[-4], "--flavour=dev")  # the last --flavour wins; the empty one from COMPOSE is first
 
 
 if __name__ == "__main__":
