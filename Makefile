@@ -90,7 +90,7 @@ help:
 	@echo "  make deps      Install cached Conan dependencies for PRESET"
 	@echo "  make ext-deps  Build local external Conan recipes for PRESET"
 	@echo "  make format    Format all C/C++ files with clang-format"
-	@echo "  make quick     Build and run one domain's tests: DOMAIN=<core|platform|qr|telemetry|channel_tg|brain|app>"
+	@echo "  make quick     Build and run one domain's tests: DOMAIN=<core|platform|qr|telemetry|llm|channel_tg|brain|app>"
 	@echo "  make gate      Commit gate: format, test, lint ($(PRESET) + $(LINT_PRESET))"
 	@echo "  make lint      scripts' unit tests, then clang-format check and clang-tidy through the lint tree ($(LINT_PRESET)); LINT_SKIP=1 when the tools are missing"
 	@echo "  make build     Configure, build, and install into dist/<preset>"
@@ -148,7 +148,7 @@ update-deps:
 
 # ── Lockfile ──
 # conan.lock pins every ConanCenter recipe of the closure, the transitive ones included (openssl and zlib arrive
-# through prometheus-cpp). The first-party recipes stay out on purpose: aw_tpl/aw_tobus are packaged from a
+# through libcurl, tdlib and prometheus-cpp alike). The first-party recipes stay out on purpose: aw_tpl/aw_tobus are packaged from a
 # sibling checkout whose VERSION many commits share, and tdlib is pinned by the commit and sha256 in its own
 # recipe. A locked first-party recipe would not be reproducible, only harder to update: a new sibling commit
 # under the same VERSION makes `conan install` fail on a package id the lock no longer matches, and a VERSION
@@ -229,7 +229,7 @@ QUICK_TARGET = $(if $(filter app,$(DOMAIN)),smlq_sfw_app_tests,$(DOMAIN)_tests)
 
 # Inner loop: one domain's test binary. Never a substitute for `make gate`.
 quick: $(CONFIGURE_STAMP)
-	@test -n "$(DOMAIN)" || { echo "usage: make quick DOMAIN=<core|platform|qr|telemetry|channel_tg|brain|app> [CTEST_ARGS='-R <regex>']"; exit 2; }
+	@test -n "$(DOMAIN)" || { echo "usage: make quick DOMAIN=<core|platform|qr|telemetry|llm|channel_tg|brain|app> [CTEST_ARGS='-R <regex>']"; exit 2; }
 	cmake --build --preset $(PRESET) --config $(BUILD_TYPE) --parallel --target $(QUICK_TARGET)
 	ctest --preset $(PRESET) -C $(BUILD_TYPE) --output-on-failure --no-tests=error $(CTEST_JOBS) -L '^$(DOMAIN)$$' $(CTEST_ARGS)
 
@@ -302,7 +302,7 @@ docker-check:
 # overlay, no depends_on, nothing else started. Under the bare graph neither publishes a port on the host — the
 # bot reaches them over smlq-net by service name; use DOCKER_FLAVOUR=dev when the host must reach them too.
 # docker-llm: DOCKER_GPU=1 picks the CUDA server, the CPU one by default; the GGUFs come from the `models`
-# volume, ./data/llm under dev.
+# volume (make docker-models); under dev its port is published on 127.0.0.1:6969.
 docker-llm:
 	$(DOCKER) up -d $(if $(DOCKER_GPU),llama-server-gpu,llama-server-cpu)
 
@@ -315,9 +315,9 @@ docker-llm:
 MODELS_SRC ?= data/llm
 docker-models:
 	@ls "$(MODELS_SRC)"/*.gguf >/dev/null 2>&1 || { echo "no .gguf in $(MODELS_SRC)"; exit 2; }
-	tar -C "$(MODELS_SRC)" -cf - -- *.gguf | docker run --rm -i -v ${COMPOSE_PROJECT}_models:/m alpine sh -c \
+	tar -C "$(MODELS_SRC)" -cf - -- *.gguf | docker run --rm -i -v ${COMPOSE_PROJECT}_models:/m alpine:3.21 sh -c \
 		'tar -xf - -C /m && cd /m && sha256sum *.gguf'
-	tar -C docker -cf - -- gemma-chat-template.jinja | docker run --rm -i -v ${COMPOSE_PROJECT}_models:/m alpine \
+	tar -C docker -cf - -- gemma-chat-template.jinja | docker run --rm -i -v ${COMPOSE_PROJECT}_models:/m alpine:3.21 \
 		sh -c 'tar -xf - -C /m'
 	@echo "loaded into ${COMPOSE_PROJECT}_models; compare the GGUF hashes with docs/DEPLOYMENT.md (Profiles), then restart the servers"
 

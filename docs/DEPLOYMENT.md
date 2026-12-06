@@ -13,7 +13,7 @@ make docker-up DOCKER_LLM=integration                # the WireMock double, no m
 make docker-up DOCKER_LLM=cpu DOCKER_FLAVOUR=prod           # plus the production override (below); DOCKER_FLAVOUR=dev for the development one
 ```
 
-Without `DOCKER_LLM=` the bot starts at once and its first LLM request fails and retries until the server is up; with it, Compose orders the start. `llm.endpoint` in `config.json` must name the server the profile starts — the CPU and GPU servers have two names, so one `config.json` cannot address both; the `integration` profile is the exception, reached by `llm.use_mock: true` with `endpoint` left alone ([Configuration](CONFIGURATION.md#keys)). `make docker-down` stops every service of every profile (a plain `docker compose down` leaves the profiled servers running); `make docker-logs [DOCKER_SERVICE=<name>]` follows a container's logs; `make docker-shell` opens a bash in the bot container under `DOCKER_FLAVOUR=dev`.
+Without `DOCKER_LLM=` the bot starts at once and its first replies are the fallback text until the server is up — the client retries a connect failure twice, then answers with the fallback; with it, Compose orders the start. `llm.endpoint` in `config.json` must name the server the profile starts — the CPU and GPU servers have two names, so one `config.json` cannot address both; the `integration` profile is the exception, reached by `llm.use_mock: true` with `endpoint` left alone ([Configuration](CONFIGURATION.md#keys)). `make docker-down` stops every service of every profile (a plain `docker compose down` leaves the profiled servers running); `make docker-logs [DOCKER_SERVICE=<name>]` follows a container's logs; `make docker-shell` opens a bash in the bot container under `DOCKER_FLAVOUR=dev`.
 
 ### One service alone, for running the bot on the host
 
@@ -24,7 +24,7 @@ make docker-wiremock                 # http-mock on 127.0.0.1:8080 (DOCKER_FLAVO
 make run PRESET=gcc-15-debug         # with "llm": {"use_mock": true} and "http_mock": {"endpoint": "http://127.0.0.1:8080"} in config.json
 curl -s http://127.0.0.1:8080/__admin/requests   # what the bot sent
 
-make docker-llm DOCKER_GPU=1 DOCKER_FLAVOUR=dev   # the GPU server; under dev the GGUFs are read from ./data/llm
+make docker-llm DOCKER_GPU=1 DOCKER_FLAVOUR=dev   # the GPU server; under dev its port is published on 127.0.0.1:6969
 ```
 
 Under the bare graph `docker-llm` publishes nothing on the host — the bot reaches `llama-server-cpu:6969` only over `smlq-net`. `DOCKER_FLAVOUR=dev` adds the loopback publication (`127.0.0.1:6969`, as it already does for `http-mock` and Piper), so a host-run bot sets `llm.endpoint` to `http://127.0.0.1:6969`. Both servers map the same host port, so start one at a time; `make docker-down` stops them.
@@ -39,12 +39,11 @@ Both flavours read the GGUFs from the `models` volume, and `make docker-models` 
 - `tts` starts Piper.
 - `integration` starts `http-mock`, the WireMock test double ([Test double for HTTP services](#test-double-for-http-services)).
 
-The CPU and GPU llama.cpp services both listen on port `6969` and load Gemma 3 12B at `/models/gemma-3-12b-it-abliterated.q4_k_m.gguf` with its projector at `/models/mmproj-mlabonne_gemma-3-12b-it-abliterated-f16.gguf`. `--alias` fixes the model id clients send to `gemma-3-12b-it-abliterated` (without it the server advertises the mount path), and `--chat-template-file /models/gemma-chat-template.jinja` applies `docker/gemma-chat-template.jinja`: Gemma's stock template, except that two adjacent messages of the same role — a tool result sent as a second `user`, as agentic clients do — join one turn instead of failing the request with `400 Conversation roles must alternate`. `make docker-models` sends that file to the volume with the GGUFs; resend it after editing it and restart the servers. Verify a template change with `/apply-template` before shipping it. They remain separate because Compose merges profiles by appending; one service name would belong to both profiles. The GGUF files are not bundled in the image. In development, `docker/compose.dev.yml` mounts `./data/llm` read-only at `/models`. For production, copy both files into the `models` volume and verify the hashes before deployment:
+The CPU and GPU llama.cpp services both listen on port `6969` and load Gemma 3 12B at `/models/gemma-3-12b-it-abliterated.q4_k_m.gguf` with its projector at `/models/mmproj-mlabonne_gemma-3-12b-it-abliterated-f16.gguf`. `--alias` fixes the model id clients send to `gemma-3-12b-it-abliterated` (without it the server advertises the mount path), and `--chat-template-file /models/gemma-chat-template.jinja` applies `docker/gemma-chat-template.jinja`: Gemma's stock template, except that two adjacent messages of the same role — a tool result sent as a second `user`, as agentic clients do — join one turn instead of failing the request with `400 Conversation roles must alternate`. `make docker-models` sends that file to the volume with the GGUFs; resend it after editing it and restart the servers. Verify a template change with `/apply-template` before shipping it. They remain separate because Compose merges profiles by appending; one service name would belong to both profiles. The GGUF files are not bundled in the image, and no flavour mounts `./data/llm`: every profile reads the `models` volume, which `make docker-models` fills once per host from `./data/llm` and `docker/` — both GGUFs and the chat template the servers require. It prints the GGUF hashes; verify them against the ones you trust before the first `make docker-llm`:
 
 ```bash
-sha256sum data/llm/gemma-3-12b-it-abliterated.q4_k_m.gguf data/llm/mmproj-mlabonne_gemma-3-12b-it-abliterated-f16.gguf
-
-docker run --rm -v smlq_models:/m -v "$PWD/data/llm":/src:ro alpine sh -c 'cp /src/gemma-3-12b-it-abliterated.q4_k_m.gguf /src/mmproj-mlabonne_gemma-3-12b-it-abliterated-f16.gguf /m/'
+sha256sum data/llm/*.gguf   # the source of truth
+make docker-models      # prints the same hashes, read back from the volume
 ```
 
 The current SHA-256 values are `4958a5dfc41390e319418e7e6c317bc74d4fe9c3089ed8880394ed3a051292f6` (model) and `30c02d056410848227001830866e0a269fcc28aaf8ca971bded494003de9f5a5` (projector). Recompute and review them whenever replacing either file. Model files are changed only through an explicit deployment — no hot swap inside the process. The CPU and GPU server profiles use an 8,192-token context. GPU layer placement is llama.cpp's default — every layer offloaded — and it fits: measured on an RTX 4080 (16 GB) with `server-cuda-v1.1.1`, all 49 layers plus the vision projector go to CUDA0 (a 6.96 GB model buffer, 4.6 + 1.4 GB of KV cache, ~0.2 GB of compute), and the card's ~1.2 GB of host overhead still leaves the full 8,192-token context in 4 slots. The server reports the placement at verbosity 4 (`-lv 4`): `load_tensors: offloaded 49/49 layers to GPU`. A card with less memory than that would see llama.cpp shrink the context to fit, silently at the default verbosity — check the `-lv 4` line above when the hardware changes.
@@ -58,12 +57,13 @@ Every image is pinned by version tag or digest, and the bot image tag follows `V
 ### Test double for HTTP services
 
 ```bash
-make docker-up DOCKER_LLM=integration DOCKER_FLAVOUR=dev        # the double alone, published on the loopback port for curl
+make docker-wiremock                                 # the double alone, published on the loopback port for curl
+make docker-up DOCKER_LLM=integration DOCKER_FLAVOUR=dev # the bot and the double, the bot waiting for the double's health check
 make docker-config DOCKER_LLM=integration  # the merged model, without starting anything
 curl -s http://127.0.0.1:8080/__admin/mappings | head
 ```
 
-`http-mock` runs `wiremock/wiremock:3.13.2` with no model, GPU or ComfyUI. It is reachable on the Compose network at `http://http-mock:8080`; the development override publishes it on `127.0.0.1:8080` so the mappings can be curled from the host. The bot always connects to the service name: set `llm.use_mock` to `true` and start with `make docker-up DOCKER_LLM=integration` so the bot waits for the double's health check. That is the whole switch: `llm.endpoint` keeps naming the real server (`http://llama-server-cpu:6969` or `http://llama-server-gpu:6969`, each started with its own `make docker-up DOCKER_LLM=cpu` or `LLM=gpu`), so going back to a model is `use_mock: false` and nothing else. The bot logs a `Warn` at start while the double is in play. A bot run on the host sets `http_mock.endpoint` to `http://127.0.0.1:8080` instead.
+`http-mock` runs `wiremock/wiremock:3.13.2` with no model, GPU or ComfyUI. It is reachable on the Compose network at `http://http-mock:8080`; the development override publishes it on `127.0.0.1:8080` so the mappings can be curled from the host. The bot always connects to the service name: set `llm.use_mock` to `true` and start with `make docker-up DOCKER_LLM=integration` so the bot waits for the double's health check. That is the whole switch: `llm.endpoint` keeps naming the real server (`http://llama-server-cpu:6969` or `http://llama-server-gpu:6969`, each started with its own `make docker-up DOCKER_LLM=cpu` or `DOCKER_LLM=gpu`), so going back to a model is `use_mock: false` and nothing else. The bot logs a `Warn` at start while the double is in play. A bot run on the host sets `http_mock.endpoint` to `http://127.0.0.1:8080` instead.
 
 Mappings live in `tools/wiremock/mappings/` and bodies in `tools/wiremock/__files/`, both mounted read-only, and are loaded at start — restart the service after editing one. A chat case is selected by a marker in the **last `user` message** of the request, never by a header, so the same path a Telegram message takes drives every case; a marker that appears only in earlier context does not match. Markers are a test input and never enter `config.json`.
 
