@@ -95,6 +95,7 @@ smlq_sfw/
 │   │   │   └── tg_channel.cpp        # TDLib auth, proxy from telegram.proxy, receive loop, message filtering (talks to ITdClient only)
 │   │   └── tests/
 │   │       ├── testing.hpp           # FakeTdClient, FakeClock, make_test_channel — test support, never public
+│   │       ├── channel_fixture.hpp  # The shared Fixture that drives a started channel through the fake client — test support, never public
 │   │       ├── test_tg_channel.cpp   # Drives start(), the receive loop and stop() through the fake client
 │   │       └── posix_test.cpp        # Only where the POSIX half is compiled: the session directory is owner-only
 │
