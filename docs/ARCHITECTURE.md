@@ -159,7 +159,7 @@ No circular dependencies; `core` defines contracts, the other domains implement 
 
 ## Event Flow (Alpha 1)
 
-1. **TgChannel** receives TDLib update → filters (private chat by `updateNewChat`, regular sender by `updateUser` — never the id's sign; husband + contacts, text, dedupe)
+1. **TgChannel** receives TDLib update → filters (private chat by `updateNewChat`, regular sender by `updateUser` — never the id's sign; husband + contacts, text, startup backlog, dedupe). The backlog boundary is cut in **Telegram's seconds** when the session becomes ready — the `unix_time` option TDLib reports — and a `date_` before it is dropped; no host clock takes part, so clock skew on the host drops nothing live and answers no backlog, and a message dated in the start-up second passes (strict `<`)
 2. **TgChannel** publishes `MessageReceivedEvent{trace_id, message: IncomingMessage{chat_id, message_id, sender_user_id, received_at, text}}` to `aw::tobus::InProcessBus`; `received_at` is the message's TDLib `date` (UTC) and `sender_user_id` is always a regular user, because the filter in step 1 has already dropped everything else — so the message carries no `is_self` / `is_private_chat` flag and no attachment list: a published message is from a person in a private chat, not self-sent and text-only by construction, and the phase that lifts a rule adds the field with its producer
 3. **Brain::Orchestrator** subscribes to events → echo handler:
    - Log received message
@@ -235,7 +235,7 @@ Alpha 2's reply pipeline will be a `Handler<MessageReceivedEvent>` of its own, c
 |---|---|
 | `brain::EchoHandler` (via `Handler<T>`) | `IEventBus`, `ITelemetry`, `EchoDelayPolicy` (`NaturalEchoDelay`, chosen by the factory), `sleep_fn` (`async_sleep`, chosen by the factory), `steady_clock_fn` |
 | `brain::Orchestrator` | `IEventBus`; the handler set (`create_orchestrator` adds the production one, tests add fakes through `add_handler<T>`) |
-| `channel_tg::TgChannel` (via `make_channel`) | `IEventBus`, `ITelemetry`, `td_client_fn` (`ITdClient` factory), `qr_renderer_fn`, `auth_input_fn`, `steady_clock_fn` (rate limits, contacts back-off), `system_clock_fn` (backlog cutoff), `trace_id_fn` |
+| `channel_tg::TgChannel` (via `make_channel`) | `IEventBus`, `ITelemetry`, `td_client_fn` (`ITdClient` factory), `qr_renderer_fn`, `auth_input_fn`, `steady_clock_fn` (rate limits, contacts back-off), `trace_id_fn` |
 | `telemetry::Telemetry` | none — it *is* the `ITelemetry` implementation; `create(bind)` is its factory (prometheus types are private to `metrics.cpp`; `HealthState` reading the real clock is correct for an uptime gauge) |
 | `telemetry::Logger` | none — process-wide sinks by design (`Logger::Init` / `Shutdown`) |
 | `core::parse_config` / `load_config_file` | pure functions over a string / a path (`load_config_file` opens the file itself; it is called from `app` only) |

@@ -56,6 +56,10 @@ constexpr std::int64_t kSelf = 1;
 constexpr std::int64_t kHusband = 50;
 constexpr std::int64_t kFriend = 60;
 constexpr std::int64_t kChat = 500;
+/* Telegram's clock for the whole fixture: the unix_time the fake TDLib reports before the session is ready, and the
+   date of every message unless a test moves it. A host clock plays no part — the filter never reads one — so a
+   "stale" or "fresh" message is one dated before or after this, by exactly as many seconds as the test says. */
+constexpr std::int32_t kServerTime = 1'800'000'000; /* 2027-01-15T08:00:00Z, a round, documented instant */
 /* Telegram's per-message text limit, in characters. */
 constexpr std::size_t kLimit = 4096;
 
@@ -195,7 +199,7 @@ struct Fixture {
                 return provider(kind, stop);
             },
             [td = td]() -> std::shared_ptr<ctg::ITdClient> { return td; },
-            [c = clock]() -> std::chrono::steady_clock::time_point { return c->t; }, {},
+            [c = clock]() -> std::chrono::steady_clock::time_point { return c->t; },
             /* The factory's default, spelled out because the budget after it is positional. */
             core::make_trace_id_fn(std::make_shared<core::SequentialTraceIdSource>()), shutdown_step_timeout);
         message_sub = bus->subscribe<MessageReceivedEvent>(
@@ -271,8 +275,10 @@ struct Fixture {
         td->push_update(td_api::make_object<td_api::updateUser>(std::move(u)));
     }
 
-    /* Dated after start(), so the backlog filter cannot drop it. Unless told not to, a chat the channel has not
-       heard of is announced first as a private chat — what TDLib did before any message named it. */
+    /* Dated at the server's "now", so the backlog filter cannot drop it: the boundary and the date are the same
+       second, which the strict comparison passes — a message sent within the start-up second. Unless told not to,
+       a chat the channel has not heard of is announced first as a private chat — what TDLib did before any
+       message named it. */
     td_api::object_ptr<td_api::message> make_msg(std::int64_t chat, std::int64_t sender, const std::string& text,
                                                  bool outgoing = false, bool announce_chat = true) {
         if (announce_chat && !announced_chats.contains(chat)) {
@@ -282,8 +288,7 @@ struct Fixture {
         m->id_ = next_id++;
         m->chat_id_ = chat;
         m->is_outgoing_ = outgoing;
-        m->date_ = static_cast<std::int32_t>(
-            std::chrono::system_clock::to_time_t(std::chrono::system_clock::now() + std::chrono::hours(1)));
+        m->date_ = kServerTime;
         m->sender_id_ = td_api::make_object<td_api::messageSenderUser>(sender);
         auto content = td_api::make_object<td_api::messageText>();
         content->text_ = td_api::make_object<td_api::formattedText>();
@@ -327,15 +332,32 @@ struct Fixture {
         td->push_update(td_api::make_object<td_api::updateAuthorizationState>(std::move(state)));
     }
 
+    /* TDLib's get_current_state reports unix_time before any authorization state, so a Ready delivered through
+       here is preceded by the clock; authorize_without_clock() is the one deliberate exception. */
     void auth(td_api::object_ptr<td_api::AuthorizationState> state) const {
+        if (state && state->get_id() == td_api::authorizationStateReady::ID) server_time(kServerTime);
         push_state(std::move(state));
         settle();
+    }
+
+    /* What TDLib does before the session is ready: reports its clock (get_current_state sends unix_time with the
+       first updates, and again whenever the server offset moves). */
+    void server_time(std::int64_t t) const {
+        td->push_update(td_api::make_object<td_api::updateOption>(
+            "unix_time", td_api::make_object<td_api::optionValueInteger>(static_cast<std::int32_t>(t))));
     }
 
     /* Authorization is what makes TDLib ask for getMe and getContacts; idempotent. */
     void authorize() {
         if (is_authorized) return;
         auth(td_api::make_object<td_api::authorizationStateReady>());
+        is_authorized = true;
+    }
+
+    /* Ready without a clock first: the channel must fail closed rather than date messages against nothing. */
+    void authorize_without_clock() {
+        push_state(td_api::make_object<td_api::authorizationStateReady>());
+        settle();
         is_authorized = true;
     }
 
@@ -425,6 +447,9 @@ TEST_CASE("channel_tg: factory builds a channel", "[channel_tg]") {
 
 TEST_CASE("channel_tg: accept filter", "[channel_tg][filter]") {
     Fixture f;
+    /* TDLib delivers no message before the session is ready, and the backlog boundary is cut at ready: a
+       filter test is about a live session unless it says otherwise. */
+    f.authorize();
     const auto k = kChat;
 
     SECTION("stranger rejected before contacts load") {
@@ -472,13 +497,39 @@ TEST_CASE("channel_tg: accept filter", "[channel_tg][filter]") {
         REQUIRE(f.telemetry->received() ==
                 std::vector<ReceiveStatus>{ReceiveStatus::filtered, ReceiveStatus::filtered});
     }
-    SECTION("backlog older than startup dropped") {
+    SECTION("backlog older than the server-time boundary dropped") {
         auto m = f.make_msg(k, kHusband, "old");
-        m->date_ = static_cast<std::int32_t>(
-            std::chrono::system_clock::to_time_t(std::chrono::system_clock::now() - std::chrono::hours(3)));
+        m->date_ = kServerTime - (3 * 3600);
         f.feed(std::move(m));
         REQUIRE(f.published().empty());
         REQUIRE(f.telemetry->received() == std::vector<ReceiveStatus>{ReceiveStatus::filtered});
+    }
+    SECTION("backlog boundary is Telegram's clock, so the host clock's skew is irrelevant: 60 s each way") {
+        /* The old filter compared msg.date_ with the host's wall clock at start(). A host 60 s ahead dropped every
+           message of its first minute as backlog; a host 60 s behind answered the last minute of the backlog. The
+           boundary is now the unix_time TDLib reported when the session became ready, and no host clock is read, so
+           the same date sequence passes both ways: dated at the server's now it is live, 60 s before it is backlog,
+           whatever the host thinks the time is. */
+        auto live = f.make_msg(k, kHusband, "live");
+        live->date_ = kServerTime;
+        f.feed(std::move(live));
+        auto stale = f.make_msg(k, kHusband, "stale");
+        stale->date_ = kServerTime - 60;
+        f.feed(std::move(stale));
+        REQUIRE(f.published().size() == 1);
+        REQUIRE(f.published().at(0).message.text == "live");
+        REQUIRE(f.telemetry->received() ==
+                std::vector<ReceiveStatus>{ReceiveStatus::accepted, ReceiveStatus::filtered});
+    }
+    SECTION("a later unix_time update moves the boundary for the next authorization only") {
+        /* The boundary is cut at ready and held: TDLib re-sends unix_time when its offset moves, and a message that
+           was live when it arrived must not turn into backlog because the clock was corrected afterwards. */
+        f.server_time(kServerTime + 600);
+        f.settle();
+        auto m = f.make_msg(k, kHusband, "dated before the correction");
+        m->date_ = kServerTime + 5;
+        f.feed(std::move(m));
+        REQUIRE(f.published().size() == 1);
     }
     SECTION("duplicates dropped") {
         auto m = f.make_msg(k, kHusband, "dup");
@@ -556,6 +607,7 @@ TEST_CASE("channel_tg: chat and sender types come from TDLib, never from the id"
 
     SECTION("a basic group, a supergroup and a secret chat are dropped by the type TDLib gave them") {
         Fixture f;
+        f.authorize();
         f.know_chat(-100, td_api::make_object<td_api::chatTypeBasicGroup>());
         f.know_chat(-200, td_api::make_object<td_api::chatTypeSupergroup>());
         f.know_chat(-300, td_api::make_object<td_api::chatTypeSecret>());
@@ -569,6 +621,7 @@ TEST_CASE("channel_tg: chat and sender types come from TDLib, never from the id"
     }
     SECTION("a chat TDLib has not named is dropped until updateNewChat says it is private") {
         Fixture f;
+        f.authorize();
         f.feed_unannounced(700, kHusband, "hi");
         REQUIRE(f.published().empty());
         REQUIRE(f.telemetry->received() == std::vector<ReceiveStatus>{ReceiveStatus::filtered});
@@ -594,6 +647,7 @@ TEST_CASE("channel_tg: chat and sender types come from TDLib, never from the id"
         TelegramConfig config = husband_config();
         config.husband_user_id = 77;
         Fixture f{config};
+        f.authorize();
         f.feed_unannounced(k, 77, "hi");
         REQUIRE(f.published().empty());
         REQUIRE(logs.line_containing(spdlog::level::debug, "sender type not known yet").contains("sender=77"));
@@ -625,6 +679,7 @@ TEST_CASE("channel_tg: the allowlist follows updateUser", "[channel_tg][filter][
     }
     SECTION("the husband survives an is_contact = false update") {
         Fixture f;
+        f.authorize();
         f.contact_change(kHusband, false);
         REQUIRE(f.feed_accepts(k, kHusband, "hi"));
     }
@@ -662,6 +717,7 @@ TEST_CASE("channel_tg: the allowlist follows updateUser", "[channel_tg][filter][
     }
     SECTION("a null user payload is ignored") {
         Fixture f;
+        f.authorize();
         f.td->push_update(td_api::make_object<td_api::updateUser>(nullptr));
         f.settle();
         REQUIRE(f.feed_accepts(k, kHusband, "hi"));
@@ -688,9 +744,9 @@ TEST_CASE("channel_tg: contact changes are logged at debug", "[channel_tg][filte
 TEST_CASE("channel_tg: updateNewMessage publishes MessageReceivedEvent", "[channel_tg][dispatch]") {
     Fixture f;
     f.load_contacts({kFriend});
-    /* Dated tomorrow, in Unix seconds like TDLib's int32 date_, so the backlog filter passes it; the event must carry
-       that date, not the epoch default a subscriber could not tell from a real one. */
-    const auto sent = std::chrono::system_clock::to_time_t(std::chrono::system_clock::now() + std::chrono::hours{24});
+    /* Dated a day after the server's now, in Unix seconds like TDLib's int32 date_, so the backlog filter passes it;
+       the event must carry that date, not the epoch default a subscriber could not tell from a real one. */
+    const auto sent = static_cast<std::int64_t>(kServerTime) + (std::int64_t{24} * 3600);
     auto first = f.make_msg(kChat, kFriend, "hello");
     first->date_ = static_cast<std::int32_t>(sent);
     f.feed(std::move(first));
@@ -709,6 +765,7 @@ TEST_CASE("channel_tg: updateNewMessage publishes MessageReceivedEvent", "[chann
 
 TEST_CASE("channel_tg: rejected / empty messages are not published", "[channel_tg][dispatch]") {
     Fixture f;
+    f.authorize();
     /* The last message is accepted, so the loop provably processed the three before it and carried on. */
     f.feed(f.make_msg(kChat, kHusband, "", false));
     f.know_chat(-5, td_api::make_object<td_api::chatTypeBasicGroup>());
@@ -768,6 +825,7 @@ TEST_CASE("channel_tg: query responses", "[channel_tg][response]") {
         REQUIRE_FALSE(f.feed_accepts(kChat, kFriend, "hi"));
     }
     SECTION("unknown result type ignored") {
+        f.authorize();
         f.td->push_response(4, td_api::make_object<td_api::ok>());
         f.settle();
         REQUIRE(f.feed_accepts(kChat, kHusband, "hi"));
@@ -816,6 +874,19 @@ TEST_CASE("channel_tg: authorization state transitions", "[channel_tg][auth]") {
         REQUIRE(no_requests());
         REQUIRE(f.reported_errors().size() == 1);
         REQUIRE(f.reported_errors().at(0).code == ErrorCode::channel_auth_fail);
+    }
+    SECTION("ready without a reported clock is terminal: messages could not be dated against anything") {
+        /* TDLib sends unix_time with its first updates, so reaching ready without one means a TDLib this build
+           cannot date messages against. Answering everything would answer the backlog; dropping everything would
+           be a silent bot. Fail closed: one terminal error, no getMe, nothing accepted afterwards. */
+        f.authorize_without_clock();
+        REQUIRE(no_requests());
+        REQUIRE(f.reported_errors().size() == 1);
+        REQUIRE(f.reported_errors().at(0).code == ErrorCode::channel_connection_fail);
+        auto m = f.make_msg(kChat, kHusband, "undatable");
+        m->date_ = kServerTime;
+        f.feed(std::move(m));
+        REQUIRE(f.published().empty());
     }
     SECTION("null state ignored") {
         f.push_state(nullptr);
@@ -1289,6 +1360,7 @@ TEST_CASE("channel_tg: contact quota refills over time", "[channel_tg][ratelimit
 
 TEST_CASE("channel_tg: husband gets a high quota but is still bounded", "[channel_tg][ratelimit]") {
     Fixture f;
+    f.authorize();
     f.feed_n(kHusband, 20);
     REQUIRE(f.published().size() == 20);
     f.feed_n(kHusband, 5); /* beyond burst: loop protection */
@@ -1616,6 +1688,7 @@ TEST_CASE("channel_tg: a publish the bus refuses is logged and the next update i
     auto bus = std::make_shared<testing::RefusingBus>();
     Fixture f{receive_limit_config(3),      no_console(), [](const std::string&) -> int { return 0; }, false,
               std::chrono::milliseconds{0}, bus};
+    f.authorize();
 
     auto kind = testing::RefusingBus::Refusal::logic_error;
     std::string_view cause = "publish refused by the test";
@@ -1661,6 +1734,7 @@ TEST_CASE("channel_tg: receive_failure_limit failures in a row are terminal, onc
     auto bus = std::make_shared<testing::RefusingBus>();
     Fixture f{receive_limit_config(2),      no_console(), [](const std::string&) -> int { return 0; }, false,
               std::chrono::milliseconds{0}, bus};
+    f.authorize();
     bus->refuse<MessageReceivedEvent>(testing::RefusingBus::Refusal::logic_error);
     f.feed(f.make_msg(kChat, kHusband, "one"));
     REQUIRE(f.reported_errors().empty());

@@ -262,7 +262,7 @@ class TgChannel : public aw::smlq_sfw::core::channel::IChannel {
 public:
     TgChannel(std::shared_ptr<aw::tobus::IEventBus> bus, aw::smlq_sfw::core::TelegramConfig config,
               std::shared_ptr<core::ITelemetry> telemetry, qr_renderer_fn qr_renderer, auth_input_fn auth_input,
-              td_client_fn td_client_factory, steady_clock_fn clock, system_clock_fn system_clock, trace_id_fn trace_id,
+              td_client_fn td_client_factory, steady_clock_fn clock, trace_id_fn trace_id,
               std::chrono::milliseconds shutdown_step_timeout)
         : bus_(std::move(bus)),
           telemetry_(std::move(telemetry)),
@@ -272,7 +272,6 @@ public:
           td_client_factory_(std::move(td_client_factory)),
           shutdown_step_timeout_(shutdown_step_timeout),
           now_fn_(std::move(clock)),
-          system_now_fn_(std::move(system_clock)),
           trace_id_fn_(std::move(trace_id)),
           outbound_bucket_(config_.outbound_rate, now()) {
         if (config_.husband_user_id != 0) {
@@ -507,7 +506,6 @@ private:
        the last thing created. */
     void open() {
         is_running_ = true;
-        startup_time_ = system_now();
         /* Armed before the first update: a TDLib that never reports a connection state is as unreachable as one
            that reports `connecting` forever. */
         connect_deadline_at_ = now() + std::chrono::seconds(config_.connect_timeout_sec);
@@ -891,9 +889,23 @@ private:
     }
 
     [[nodiscard]] SteadyClock::time_point now() const { return now_fn_ ? now_fn_() : SteadyClock::now(); }
-    [[nodiscard]] std::chrono::system_clock::time_point system_now() const {
-        return system_now_fn_ ? system_now_fn_() : std::chrono::system_clock::now();
-    }
+
+    /* Telegram's clock, as TDLib reports it: updateOption("unix_time") carries an optionValueInteger of the
+       server time in whole seconds — TDLib's own estimate, the local clock plus the offset it measured against the
+       server, re-sent whenever that offset moves by more than half a second (NTP step, resume from suspend).
+       Every message's date_ is cut from the same clock, so the two compare without the host's wall clock in
+       between: a host that runs minutes ahead or behind no longer drops fresh messages as backlog or answers the
+       backlog as fresh. Receive thread only. */
+    std::optional<std::int64_t> server_unix_time_;
+
+    /* Backlog boundary in server seconds: the unix_time TDLib last reported when the session became ready — after
+       any-length QR login, so the login's own backlog lies behind it. A message dated more than
+       kBacklogToleranceSec before it is backlog: acknowledged, never answered (PROJECT_CONTEXT decision 6).
+       The tolerance covers date_'s truncation to whole seconds — a message sent within the start-up second carries
+       the boundary itself and passes under `<` — and nothing wider, because wider slack would answer the last
+       seconds of the backlog. */
+    static constexpr std::int64_t kBacklogToleranceSec = 0;
+    std::optional<std::int64_t> backlog_boundary_;
 
     /* Why the limiter refused a request, and for how long: the gate is named in the log so a drop is attributable. */
     struct Refusal {
@@ -1102,6 +1114,18 @@ private:
 
         case td_api::authorizationStateReady::ID:
             tel::Info("channel_tg: auth — ready, fetching own user id");
+            /* The backlog boundary is cut now, not at start(): the QR login can take minutes and whatever
+               arrived during it is backlog. TDLib sends unix_time with its first updates and again whenever its
+               server offset moves, so a session that reached ready without one came from a TDLib this build
+               cannot date messages against; fail closed rather than answer an undatable backlog. */
+            if (!server_unix_time_) {
+                report_terminal(core::ErrorCode::channel_connection_fail,
+                                "TDLib reported no unix_time option before the session became ready");
+                return;
+            }
+            backlog_boundary_ = server_unix_time_;
+            tel::Debug("channel_tg: backlog boundary set to server time {} (tolerance {}s)", *backlog_boundary_,
+                       kBacklogToleranceSec);
             mark_authorized(true);
             send_tracked_request(RequestKind::me, {}, 0, td_api::make_object<td_api::getMe>());
             load_contacts();
@@ -1339,12 +1363,18 @@ private:
             return false;
         }
 
-        /* Startup backlog: TDLib date is Unix seconds */
-        const auto msg_time = std::chrono::system_clock::from_time_t(msg.date_);
-        if (msg_time < startup_time_) {
-            tel::Debug("channel_tg: filter drop — backlog msg age={}s chat={} msg={}",
-                       std::chrono::duration_cast<std::chrono::seconds>(startup_time_ - msg_time).count(), msg.chat_id_,
+        /* Startup backlog, in Telegram's own seconds (see backlog_boundary_). The boundary is cut when the session
+           becomes ready; a message that arrives before that is backlog by definition — TDLib delivers none
+           before ready, so this is the filter's own decision, not an error. */
+        if (!backlog_boundary_) {
+            tel::Debug("channel_tg: filter drop — backlog before the session was ready chat={} msg={}", msg.chat_id_,
                        msg.id_);
+            return false;
+        }
+        const auto msg_time = static_cast<std::int64_t>(msg.date_);
+        if (msg_time < *backlog_boundary_ - kBacklogToleranceSec) {
+            tel::Debug("channel_tg: filter drop — backlog msg age={}s chat={} msg={}", *backlog_boundary_ - msg_time,
+                       msg.chat_id_, msg.id_);
             return false;
         }
 
@@ -1471,9 +1501,20 @@ private:
         }
 
         default:
-            /* updateOption and updateAnimationSearchParameters are TDLib internals — expected, not errors */
-            if (update->get_id() == td_api::updateOption::ID ||
-                update->get_id() == td_api::updateAnimationSearchParameters::ID) {
+            /* updateOption("unix_time") is Telegram's clock: kept for the backlog boundary (see server_unix_time_).
+               updateAnimationSearchParameters and the other options are TDLib internals — expected, not errors. */
+            if (update->get_id() == td_api::updateOption::ID) {
+                // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
+                const auto& option = static_cast<const td_api::updateOption&>(*update);
+                if (option.name_ == "unix_time" && option.value_ &&
+                    option.value_->get_id() == td_api::optionValueInteger::ID) {
+                    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
+                    server_unix_time_ = static_cast<const td_api::optionValueInteger&>(*option.value_).value_;
+                    tel::Trace("channel_tg: server unix_time={}", *server_unix_time_);
+                } else {
+                    tel::Trace("channel_tg: ignored TDLib option name={}", option.name_);
+                }
+            } else if (update->get_id() == td_api::updateAnimationSearchParameters::ID) {
                 tel::Trace("channel_tg: ignored TDLib internal update id={}", update->get_id());
             } else {
                 tel::Debug("channel_tg: unhandled update id={}", update->get_id());
@@ -1824,7 +1865,6 @@ private:
     std::map<std::uint64_t, PendingRequest> requests_;
     int auth_failures_ = 0;
     UserId self_user_id_ = 0;
-    std::chrono::system_clock::time_point startup_time_;
     /* Allowlist: the husband and the contacts, rebuilt on every getContacts answer and kept current by updateUser.
        Written only from the receive thread (and tests); reads happen on the same thread. */
     std::unordered_set<UserId> contact_user_ids_;
@@ -1861,7 +1901,6 @@ private:
     /* Rate limiting: guarded by limit_mutex_ (inbound on receive thread, outbound on coroutine threads). */
     std::mutex limit_mutex_;
     steady_clock_fn now_fn_; /* declared before the bucket it seeds */
-    system_clock_fn system_now_fn_;
     trace_id_fn trace_id_fn_;
     TokenBucket outbound_bucket_;
     /* sendMessage quotas by chat. Bounded: a command may name any chat, so the map cannot lean on the allowlist. */
@@ -1890,17 +1929,17 @@ std::unique_ptr<aw::smlq_sfw::core::channel::IChannel> create_channel(std::share
                                                                       const aw::smlq_sfw::core::TelegramConfig& config,
                                                                       std::shared_ptr<core::ITelemetry> telemetry) {
     return make_channel(std::move(bus), config, std::move(telemetry), print_login_qr, console_auth_input,
-                        make_td_client, {}, {}, core::make_random_trace_id_fn());
+                        make_td_client, {}, core::make_random_trace_id_fn());
 }
 
 std::unique_ptr<aw::smlq_sfw::core::channel::IChannel>
 make_channel(std::shared_ptr<aw::tobus::IEventBus> bus, const aw::smlq_sfw::core::TelegramConfig& config,
              std::shared_ptr<core::ITelemetry> telemetry, qr_renderer_fn qr_renderer, auth_input_fn auth_input,
-             td_client_fn td_client, steady_clock_fn clock, system_clock_fn system_clock, trace_id_fn trace_id,
+             td_client_fn td_client, steady_clock_fn clock, trace_id_fn trace_id,
              std::chrono::milliseconds shutdown_step_timeout) {
     return std::make_unique<TgChannel>(std::move(bus), config, std::move(telemetry), std::move(qr_renderer),
                                        std::move(auth_input), std::move(td_client), std::move(clock),
-                                       std::move(system_clock), std::move(trace_id), shutdown_step_timeout);
+                                       std::move(trace_id), shutdown_step_timeout);
 }
 
 } // namespace aw::smlq_sfw::channel_tg
