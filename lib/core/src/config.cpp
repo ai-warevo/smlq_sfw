@@ -24,7 +24,7 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(TelegramConfig, api_id, api_hash
                                                 auth_max_attempts, connect_timeout_sec, connect_attempts,
                                                 receive_failure_limit, proxy, tdlib_db_key, contact_rate, husband_rate,
                                                 message_rate, outbound_rate)
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(LlmConfig, endpoint, model)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(LlmConfig, endpoint, model, system_prompt)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(LoggingConfig, level, file, max_size_mb, max_files)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Config, telegram, llm, logging, telemetry_enabled, metrics_bind)
 
@@ -36,7 +36,7 @@ constexpr auto kTelegramKeys = std::to_array<std::string_view>(
     {"api_id", "api_hash", "phone", "tdlib_db_path", "husband_user_id", "auth_max_attempts", "connect_timeout_sec",
      "connect_attempts", "receive_failure_limit", "proxy", "tdlib_db_key", "contact_rate", "husband_rate",
      "message_rate", "outbound_rate"});
-constexpr auto kLlmKeys = std::to_array<std::string_view>({"endpoint", "model"});
+constexpr auto kLlmKeys = std::to_array<std::string_view>({"endpoint", "model", "system_prompt"});
 constexpr auto kLoggingKeys = std::to_array<std::string_view>({"level", "file", "max_size_mb", "max_files"});
 constexpr auto kRootKeys =
     std::to_array<std::string_view>({"telegram", "llm", "logging", "telemetry_enabled", "metrics_bind"});
@@ -230,6 +230,9 @@ std::string validate_config(const Config& cfg) {
         return "llm.endpoint must be an HTTP(S) base URL without query, fragment, whitespace, or trailing slash";
     }
     if (cfg.llm.model.empty()) return "llm.model must be non-empty";
+    /* An empty prompt would make the model a bare completions endpoint with no character — the one reply the product
+     * cannot give. Whitespace is not second-guessed: an operator who wants a minimal prompt may write one. */
+    if (cfg.llm.system_prompt.empty()) return "llm.system_prompt must be non-empty";
     if (!parse_log_level(cfg.logging.level)) {
         return fmt::format("logging.level must be one of TRACE, DEBUG, INFO, WARN, ERROR, CRITICAL, got '{}'",
                            cfg.logging.level);

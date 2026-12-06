@@ -23,6 +23,7 @@ In Compose, the file is mounted read-only at `/app/config.json`. It contains sec
 | `telegram.outbound_rate` | Process-wide bucket shared by throttled outbound requests (default `burst=20`, `refill_per_sec=1/3`). A TDLib 429 pauses the bucket for the stated retry-after. |
 | `llm.endpoint` | Base URL of the llama.cpp OpenAI-compatible server, default `http://llama-server-cpu:6969` (the Compose service name). Must be `http://` or `https://`, with no query, fragment, whitespace or trailing slash. Under the `gpu` profile set `http://llama-server-gpu:6969`; under `integration`, `http://http-mock:8080` ([DEPLOYMENT](DEPLOYMENT.md#profiles)). |
 | `llm.model` | The model name sent as `model` in `/v1/chat/completions`, default `gemma-3-12b-it-abliterated.q4_k_m.gguf` (the file the Compose servers load). Non-empty. llama.cpp serves its one loaded model whatever the name, so this is what the request and the log say, not a lookup. |
+| `llm.system_prompt` | The persona every reply is built on, sent as the `system` message before the husband's. The default is Samantha's character (Russian, messenger-short, never out of role, strict JSON output) and `config.json.example` carries it verbatim; non-empty. ~1,100 characters, inside the 1,200-token system allocation of the Alpha 2 plan — a longer replacement is paid on every turn. |
 | `logging.level` | `TRACE`, `DEBUG`, `INFO`, `WARN`, `ERROR`, or `CRITICAL`, case-insensitive. Default `INFO`. |
 | `logging.file` | Appended rotating log file, default `smlq_sfw.log`; empty means stdout only. A missing parent directory is created. |
 | `logging.max_size_mb`, `logging.max_files` | Rotation size and retained rotated files. Defaults are `16` MiB and `3`. |
@@ -33,7 +34,7 @@ Omitted keys keep built-in defaults, and `config.json.example` carries exactly t
 
 ## Validation
 
-The loader rejects invalid JSON, wrong types, missing required credentials, and out-of-range values. Rate limits require both `burst` and `refill_per_sec`, and both must be positive. A proxy must be a supported share link with `server` and a valid port; MTProto also requires `secret`. `llm.endpoint` must be an HTTP(S) base URL without a query, fragment, whitespace or trailing slash, and `llm.model` must be non-empty. Validation messages name the setting and never the value — `telegram.phone` is checked for its shape (`+` then 5–15 digits, the first not zero) and is never echoed.
+The loader rejects invalid JSON, wrong types, missing required credentials, and out-of-range values. Rate limits require both `burst` and `refill_per_sec`, and both must be positive. A proxy must be a supported share link with `server` and a valid port; MTProto also requires `secret`. `llm.endpoint` must be an HTTP(S) base URL without a query, fragment, whitespace or trailing slash, and `llm.model` and `llm.system_prompt` must be non-empty. Validation messages name the setting and never the value — `telegram.phone` is checked for its shape (`+` then 5–15 digits, the first not zero) and is never echoed.
 
 The config path is selected in this order:
 

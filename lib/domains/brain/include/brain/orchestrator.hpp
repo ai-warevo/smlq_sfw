@@ -17,19 +17,10 @@
 #include <chrono>
 #include <functional>
 #include <memory>
-#include <string_view>
+#include <string>
 #include <vector>
 
 namespace aw::smlq_sfw::brain {
-
-/* The personality every reply is built on. A product constant, not a setting: the text is what the bot *is*,
-   and the 1,200-token system allocation of todo/mvp_alpha2.md TD 2 is its budget. Russian, because the husband
-   writes Russian; short, because every token of it is paid on each turn. The reply schema is not stated here —
-   the server enforces it. */
-inline constexpr std::string_view kSystemPrompt =
-    "Ты — SmlqSfw, тёплый и лаконичный собеседник в Telegram для мужа. Отвечай по-русски, коротко, живым тоном, "
-    "без списков и без формальностей. Если просят картинку или голосовое — попроси действие (image или voice) и "
-    "кратко опиши, что создать; иначе отвечай только текстом.";
 
 /*
  * Orchestrator owns the handlers and their shared lifetime: one cancellation source and one task group for all of
@@ -79,7 +70,8 @@ void Orchestrator::add_handler(std::unique_ptr<Handler<T>> handler, HandlerLimit
 /** Creates the production Orchestrator with its production handler set — the Alpha 2 reply path — wired with
  *  NaturalEchoDelay, async_sleep and the real clock, the set only this domain knows. The composition root calls
  *  it and never names a handler, a policy or a sleeper. Tests build the Orchestrator themselves and add handlers
- *  with fakes. `system_prompt` is the personality text the reply is built on. */
+ *  with fakes. `system_prompt` is the personality text the reply is built on — `llm.system_prompt` from the
+ *  config, which the composition root passes through untouched. */
 [[nodiscard]] std::unique_ptr<Orchestrator> create_orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus,
                                                                 std::shared_ptr<core::ITelemetry> telemetry,
                                                                 std::shared_ptr<core::llm::ILLMClient> llm,

@@ -93,7 +93,8 @@ int run_configured(const core::Config& config, ChannelFactory channel_factory, S
     tel::Debug("config: logging.file='{}' max_size_mb={} max_files={} telemetry={} metrics_bind='{}'",
                config.logging.file, config.logging.max_size_mb, config.logging.max_files, config.telemetry_enabled,
                config.metrics_bind);
-    tel::Debug("config: llm.endpoint='{}' model='{}'", config.llm.endpoint, config.llm.model);
+    tel::Debug("config: llm.endpoint='{}' model='{}' system_prompt_bytes={}", config.llm.endpoint, config.llm.model,
+               config.llm.system_prompt.size());
 
     std::shared_ptr<core::ITelemetry> telemetry = std::make_shared<core::ITelemetry>();
     if (config.telemetry_enabled) {
@@ -143,7 +144,7 @@ int run_configured(const core::Config& config, ChannelFactory channel_factory, S
     llm_options.model = config.llm.model;
     auto orchestrator = brain::create_orchestrator(
         bus, telemetry, std::make_shared<infra::llm::LlamaClient>(std::move(transport), std::move(llm_options)),
-        std::string{brain::kSystemPrompt});
+        config.llm.system_prompt);
     orchestrator->start();
     std::atomic<bool> start_failed{false};
     aw::tpl::threading::tasks::co_spawn(channel->start(),
