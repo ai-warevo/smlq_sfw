@@ -36,7 +36,7 @@ The bot generates and sends photos, synthesizes voice messages, and analyzes con
 
 ### External Services Integration
 
-- Reuse `IHttpClient` from Alpha 2; each service keeps its own typed interface (`IImageGenerator`, `ITTSClient`, `IWebContentSource`) — there is no generic `IExternalService`.
+- Reuse the HTTP transport the reply path uses (`infra::llm::IHttpTransport` / `CurlTransport` behind `HttpWorker`, [ARCHITECTURE § Domain Boundaries](../docs/ARCHITECTURE.md#domain-boundaries)); each service keeps its own typed interface (`IImageGenerator`, `ITTSClient`, `IWebContentSource`) — there is no generic `IExternalService`.
 - Media jobs are asynchronous and retain `trace_id` from request to file retrieval and Channel command.
 - Brain decides when photos or voice are appropriate; service adapters only execute validated requests.
 

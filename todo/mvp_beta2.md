@@ -48,7 +48,7 @@ The bot takes measured initiative, maintains an explicit emotional state, and sp
 1. Use the simple bounded continuous mood model rather than a large emotion taxonomy; it is explainable, persisted, and sufficient to influence style.
 2. LLM suggestions can propose mood deltas, but the deterministic engine validates and clamps them before persistence.
 3. Scheduler and event triggers share one cooldown/budget policy. The owner can explicitly override quiet hours.
-4. Proactive generation uses the same JSON response schema, timeout, retry, per-chat serialization, and two-request global cap as Alpha 2.
+4. Proactive generation uses the same JSON response schema, timeout, retry, per-chat serialization, and two-request global cap as the reply path ([ARCHITECTURE § Event Flow](../docs/ARCHITECTURE.md#event-flow)).
 5. Personality is a versioned data record, not an automatically self-modifying prompt. A new corpus version requires approval and a rebuild of examples.
 6. Proactive actions require `MessageReceivedEvent` context, a timer/trigger reason, and an auditable decision before publishing a command.
 

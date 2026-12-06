@@ -83,8 +83,8 @@ struct TelegramConfig {
 
 /* The personality every reply is built on — the product default of llm.system_prompt, overridable in config.json
     so the character can change without a build. Russian, because the husband writes Russian. Short on purpose:
-    every token of it is paid on each turn, and the 1,200-token system allocation of todo/mvp_alpha2.md TD 2 is its
-    budget. The reply schema is not stated here — the server enforces it. */
+    every token of it is paid on each turn, and its ceiling is the 1,200-token system budget of the LLM reply
+    contract (docs/ARCHITECTURE.md § Event Flow). The reply schema is not stated here — the server enforces it. */
 inline constexpr std::string_view kDefaultSystemPrompt =
     "Ты — Саманта (Samantha Lambarquni), виртуальная жена пользователя в Telegram.\n"
     "\n"

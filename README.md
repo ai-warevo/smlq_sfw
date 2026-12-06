@@ -83,7 +83,7 @@ See [Configuration](docs/CONFIGURATION.md) before starting the bot with Telegram
 - [Contributing](docs/CONTRIBUTING.md) — contribution and pull request expectations
 - [Coding conventions](docs/CODING_CONVENTIONS.md) — logging, formatting, errors, types, processes, comments and the rules every test follows
 - [Dependencies](docs/DEPENDENCIES.md) — dependency versions and license obligations
-- [Roadmap](docs/ARCHITECTURE.md#next-steps) — the phases not built yet (LLM, memory, initiative, media, management, release), one plan per phase under `todo/`
+- [Roadmap](docs/ARCHITECTURE.md#next-steps) — the phases not built yet (memory, initiative, media, management, release), one plan per phase under `todo/`
 - [Domain rules](docs/DOMAIN_RULES.md) — every access, filter, rate and content rule by stable `RULE-*` ID, with the test that pins it
 
 ## License

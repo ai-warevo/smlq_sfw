@@ -8,7 +8,7 @@ namespace aw::smlq_sfw::infra::llm {
 
 std::string make_chat_completion_body(const core::llm::GenerateRequest& request, const LlamaClientOptions& options) {
     using nlohmann::json;
-    /* The schema of todo/mvp_alpha2.md § LLM response schema, sent so the server constrains decoding to it.
+    /* The reply schema of docs/ARCHITECTURE.md § Event Flow, sent so the server constrains decoding to it.
        llama.cpp accepts the OpenAI `json_schema` form; `strict` is harmless where ignored. */
     const json action_schema = {{"type", "object"},
                                 {"additionalProperties", false},

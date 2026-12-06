@@ -41,12 +41,12 @@ The bot remembers conversations between sessions, imports Telegram history, and 
 
 ### Prompt Builder
 
-- Add facts, recent messages, and semantic excerpts to the Alpha 2 prompt.
+- Add facts, recent messages, and semantic excerpts to the reply path's prompt, which today is the system text plus the message ([ARCHITECTURE § Event Flow](../docs/ARCHITECTURE.md#event-flow)): this phase builds its bounded recent-context window, deferred from Alpha 2 because nothing persisted a conversation yet.
 - Record selected ids, embedding model, result scores, and whether truncation occurred.
 
 ## Observability
 
-- Preserve Alpha 1 trace/error/log fields and Alpha 2 LLM metrics.
+- Add the LLM metrics Alpha 2 deferred — `llm_requests_total`, `llm_errors_total`, `llm_timeouts_total`, `llm_generation_latency_seconds` — and preserve the Alpha 1 trace/error/log fields and the LLM log lines (trace, status or code, attempt, token counts).
 - Add `memory_save_total`, `memory_read_total`, `memory_delete_total`, `memory_search_latency_seconds`, `sqlite_errors_total`, `embedding_requests_total`, and `history_import_records_total`.
 - Add `MEMORY_DB_BUSY`, `MEMORY_SCHEMA_ERROR`, `MEMORY_IMPORT_INVALID`, and `EMBEDDING_DIMENSION_MISMATCH` codes.
 - Log import source/file hash and batch counts, never message text or user ids at info level.
@@ -60,6 +60,7 @@ The bot remembers conversations between sessions, imports Telegram history, and 
 5. Import is idempotent by unique source chat/message ids and cursor hash. Malformed records are counted and quarantined with their source key.
 6. Semantic context is capped at top 8 results and 2,200 tokens in the shared 8,192-token context. Whole messages are truncated from the oldest end.
 7. Telegram API searches remain behind `IChannel`; Brain does not call TDLib functions directly.
+8. The 8,192-token context is allocated as Alpha 2 planned it: system/personality 1,200, current message 800, recent context 2,000, task instructions 700, output reserve 1,100 (`max_tokens` is 1024 today, [ARCHITECTURE § Event Flow](../docs/ARCHITECTURE.md#event-flow)); the memory budget is what remains.
 
 ## Target Modules & Interfaces
 

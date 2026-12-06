@@ -83,8 +83,8 @@ cllm::GenerateRequest request() {
 
 } // namespace
 
-/* The request is the plan's contract: the model, the messages in order, the sampling, and the reply schema under
-   response_format. Compared field by field so a drift from todo/mvp_alpha2.md § LLM response schema fails here. */
+/* The request is the LLM reply contract: the model, the messages in order, the sampling, and the reply schema
+   under response_format. Compared field by field so a drift from docs/ARCHITECTURE.md § Event Flow fails here. */
 TEST_CASE("llm: the request carries the model, the messages, the sampling and the reply schema", "[llm]") {
     auto transport = std::make_shared<FakeTransport>();
     transport->replies.emplace_back(ok(R"({"reply":"Hi","actions":[]})"));

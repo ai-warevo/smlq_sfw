@@ -20,7 +20,7 @@ namespace aw::smlq_sfw::brain {
 /* Alpha 2's business rule: acknowledge with the typing indicator, keep the Alpha 1 presence pause, ask the LLM
    for a reply, and publish it. A generation that fails after its retries still answers — a short fallback, never
    silence — because the husband sees a question go unanswered otherwise. Every collaborator is injected; the
-   prompt is the system text plus the message, and the recent-context window of todo/mvp_alpha2.md arrives with
+   prompt is the system text plus the message, and the recent-context window (todo/mvp_beta1.md) arrives with
    Beta 1's storage, since nothing persists a conversation yet. */
 class LlmHandler final : public Handler<core::channel::MessageReceivedEvent> {
 public:

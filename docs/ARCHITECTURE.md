@@ -4,9 +4,9 @@
 
 Modular C++23 Telegram bot with TDLib — clean domain boundaries, Event Bus (aw::tobus), and observability first.
 
-**Alpha 1 scope**: Auth + echo via private chat
+**Alpha 1 scope** (delivered): auth and the private-chat receive path; its echo reply is retired from production and kept as a test fixture
 
-**Alpha 2 scope**: LLM replies through Gemma 3 12B IT abliterated served by llama.cpp; the echo path is retired from production and kept as a test fixture
+**Alpha 2 scope** (delivered): LLM replies through Gemma 3 12B IT abliterated served by llama.cpp — the flow is § Event Flow, the request and its acceptance are its LLM reply contract
 
 **Future**: Discord, memory (SQLite → pgvector), TTS, image generation
 
@@ -147,12 +147,15 @@ smlq_sfw/
 │       │   ├── orchestrator.hpp      # Orchestrator: owns the handlers and one ordered stop(); create_orchestrator
 │       │   └── echo_delay.hpp        # EchoDelayPolicy, NaturalEchoDelay, sleep_fn
 │       ├── src/
-│       │   ├── echo_handler.{hpp,cpp} # Alpha 1's rule: typing + natural delay + "Echo: " reply
-│       │   └── orchestrator.cpp      # the registry: start()/stop() over the runner set; the production factory
+│       │   ├── echo_handler.{hpp,cpp} # Alpha 1's rule: typing + natural delay + "Echo: " reply — the tests' fixture since Alpha 2, added by no production factory
+│       │   ├── llm_handler.{hpp,cpp}  # Alpha 2's rule: typing, the presence pause, ILLMClient::generate, the reply or the fallback
+│       │   └── orchestrator.cpp      # the registry: start()/stop() over the runner set; the production factory (LlmHandler only)
 │       └── tests/
 │           ├── testing.hpp           # FixedDelay, RecordingSleep, FakeClock, make_echo_orchestrator
+│           ├── brain_test.cpp        # the production graph with the model replaced by a fixed reply; create_orchestrator's wiring
 │           ├── test_echo.cpp         # the rule, the processing-time observation, 1000-message contention
-│           └── test_orchestrator.cpp # the runner: delivery, cancellation, the stop() order
+│           ├── test_llm.cpp          # the reply path: trace and reply_to after typing, the prompt, the pause, the fallback
+│           └── test_orchestrator.cpp # the runner: delivery, cancellation, the stop() order, per-chat order
 ```
 
 ---
@@ -201,19 +204,45 @@ No circular dependencies; `core` defines contracts, the other domains implement 
 
 ---
 
-## Event Flow (Alpha 1)
+## Event Flow
 
 1. **TgChannel** receives TDLib update → filters (private chat by `updateNewChat`, regular sender by `updateUser` — never the id's sign, `RULE-CHAT-03/04`; husband + contacts, text, startup backlog, dedupe — every one of them a `RULE-*` entry in [DOMAIN_RULES.md](DOMAIN_RULES.md), the binding catalog). The backlog boundary is cut in **Telegram's seconds** when the session becomes ready — the `unix_time` option TDLib reports — and a `date_` before it is dropped; no host clock takes part, so clock skew on the host drops nothing live and answers no backlog, and a message dated in the start-up second passes (strict `<`)
 2. **TgChannel** publishes `MessageReceivedEvent{trace_id, message: IncomingMessage{chat_id, message_id, sender_user_id, received_at, text}}` to `aw::tobus::InProcessBus`; `received_at` is the message's TDLib `date` (UTC) and `sender_user_id` is always a regular user, because the filter in step 1 has already dropped everything else — so the message carries no `is_self` / `is_private_chat` flag and no attachment list: a published message is from a person in a private chat, not self-sent and text-only by construction, and the phase that lifts a rule adds the field with its producer
-3. **Brain::Orchestrator** subscribes to events → echo handler:
-   - Log received message
-   - Publish `SendTypingCommand{trace_id, chat_id}`
-   - Sleep 1.5–3s (random)
-   - Publish `SendMessageCommand{trace_id, chat_id, text}`
+3. **Brain::Orchestrator** subscribes to events → `brain::LlmHandler`, the one handler `create_orchestrator` adds (Alpha 1's `EchoHandler` stays in the tree as the tests' fixture and is added by no production factory):
+   - Log received message, publish `SendTypingCommand{trace_id, chat_id}`
+   - Sleep 1.5–3s (random) — the Alpha 1 presence pause, `EchoDelayPolicy`'s decision, kept before the model is asked
+   - `co_await ILLMClient::generate(...)` — a query on `core::llm::ILLMClient`, answered by `infra::llm::LlamaClient`; the request and the response never ride the bus
+   - Publish `SendMessageCommand{trace_id, chat_id, text = reply}` under the same `trace_id`; a generation that fails after its retries publishes the fixed fallback text instead, so a question is never left unanswered
 4. **TgChannel** subscribes to `SendMessageCommand` and `SendTypingCommand` in `start()` and turns them into TDLib `sendMessage` / `sendChatAction`; a command with empty text or with attachments is rejected whole with an `Error` line (`channel_send_fail`), and a text over Telegram's 4096-character limit is sent as consecutive messages cut on a character boundary, the first of them the reply; every request is tracked by query id with its kind, chat and `trace_id`, so a response is dispatched by what was asked (never by the result's type) and `updateMessageSendSucceeded` / `updateMessageSendFailed` are logged under the trace the message was sent with; `IChannel` is lifecycle-only (`start` / `stop`), so the composition root holds no channel pointer it could call
 5. **TgChannel** publishes `ChannelErrorEvent` when it cannot recover; **app** subscribes, sets exit code 2 and stops the process
 
 **How a failure is reported (the error contract).** A function that can fail returns `std::expected<T, core::Error>` (`core/error.hpp`); `core::Error` is `{code, message, trace_id}` — a stable `core::ErrorCode` a caller can branch on, the message a log shows, and the `TraceId` the failure belongs to — and is logged at `Error` or above before it is returned. A command on the bus has no caller to return to, so the channel answers the same way in its log: every outbound refusal is one line with `trace_id`, `chat_id` and `error_code=<n> (<name>)`, counted in `telegram.message_sent` where a message is what was dropped. The code is the reason: `channel_auth_fail` for a command to a channel not yet authorised (not retried — the publisher is gone by the time the session is ready), `channel_send_fail` for a command rejected as unsendable (empty text, attachments, TDLib's refusal) and for a request issued before the client exists (a programming error), `channel_rate_limit` for a limiter drop (a `Warn`: recoverable by design, the token comes back) and for TDLib's 429. Terminal failures (logout, TDLib closed, credentials rejected) are the other half of the same contract: `ChannelErrorEvent{trace_id, code, message}`, consumed by the composition root.
+
+**The LLM reply contract.** `infra::llm::LlamaClient` POSTs `make_chat_completion_body(...)` to `<llm.endpoint>/v1/chat/completions`: the configured `model`, the messages in order (`system` = `llm.system_prompt`, then `user` = the text — nothing else, the recent-context window is Beta 1's), `temperature 0.7`, `top_p 0.9`, `max_tokens 1024`, and `response_format` = the schema below, so the server constrains decoding to it and the client never looks for JSON inside prose. The server's context is 8,192 tokens ([DEPLOYMENT](DEPLOYMENT.md#starting-the-bot-with-a-model-server)) and the system prompt is budgeted at 1,200 of them ([CONFIGURATION](CONFIGURATION.md#keys)). The accepted object is exactly `{reply, actions}`: `reply` is 1–4096 UTF-8 characters, `actions` at most four of `{kind: none | image | voice, prompt? ≤ 512}`; additional properties are rejected and anything outside the object is invalid.
+
+```json
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["reply", "actions"],
+  "properties": {
+    "reply": {"type": "string", "minLength": 1, "maxLength": 4096},
+    "actions": {
+      "type": "array", "maxItems": 4,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["kind"],
+        "properties": {
+          "kind": {"type": "string", "enum": ["none", "image", "voice"]},
+          "prompt": {"type": "string", "maxLength": 512}
+        }
+      }
+    }
+  }
+}
+```
+
+Deadlines and retries: a 2 s connect and a 45 s total deadline per attempt, and at most two retries — after 250 ms, then 1 s — only for a connect failure (reset, refused, DNS), an HTTP 408, 429 or 5xx. A timeout is never retried (a second 45-second wait is a worse answer than the first) and neither is any other 4xx (a request this client will keep getting wrong). Every failure is one stable `core::ErrorCode`, logged at `Error` with its trace before it is returned: `llm_unavailable` (300: the transport failed, 408, 5xx), `llm_timeout` (301: a deadline), `llm_rate_limited` (303: 429) and `llm_invalid_response` (302: any other non-2xx status; a reply cut by `max_tokens`, which llama.cpp answers with `200` and `finish_reason == "length"`; a non-object, a missing or extra key, an empty or overlong reply, a malformed action). The process-wide cap is two concurrent requests — `HttpWorker`'s thread count, so a third call waits its turn — and per-chat order is `HandlerRunner`'s, as for every handler. The logs carry the trace, the HTTP status or error code, the attempt, the prompt and completion token counts and the action count (`llm: completion ok` at Debug, `llm: rejecting completion` / `HTTP <status>` / `transport failed` at Error, `transient failure … retrying` at Warn, `brain: llm reply` at Info); the message names what was wrong, never the content. `image` and `voice` actions are counted and logged, not executed, until RC 1. No `llm_*` metric exists yet: the four Alpha 2 planned (`llm_requests_total`, `llm_errors_total`, `llm_timeouts_total`, `llm_generation_latency_seconds`) and `ILLMClient::embed` are [Beta 1's](../todo/mvp_beta1.md). `lib/infra/llm/tests/llm_test.cpp` pins the request field by field against this schema and every retry and rejection path against the WireMock double ([DEPLOYMENT](DEPLOYMENT.md#test-double-for-http-services)).
 
 Every arrow between domains in this flow is a bus event; `app` wires lifecycles and owns the exit code only.
 
@@ -257,7 +286,7 @@ A domain class never builds a collaborator. Everything it needs to touch the out
 **Rules**
 
 1. **Constructor only.** Collaborators are `std::shared_ptr<Interface>` or `std::function` parameters, stored as members. No `std::make_shared` / `std::make_unique` of a service inside a domain class, no member of a concrete IO type (`std::thread`, `prometheus::Registry`, `td::ClientManager`, a socket, a file stream), no default argument that constructs a collaborator (`telemetry = std::make_shared<core::ITelemetry>()` hides the decision — `app` passes it).
-2. **Abstractions live where they are consumed.** A seam that another domain also implements is a `core` interface (`ITelemetry`, `IChannel`; the phase plans under `todo/` name the ones Alpha 2 and Beta 1 add). A seam only the owning domain swaps — QR renderer, console input, TDLib client, steady clock, sleeper, delay policy — is a `std::function` alias or a tiny interface in that domain's `src/`, next to the class that calls it; it never widens `core`'s public contract.
+2. **Abstractions live where they are consumed.** A seam that another domain also implements is a `core` interface (`ITelemetry`, `IChannel`, `ILLMClient`; the phase plans under `todo/` name the ones Beta 1 adds). A seam only the owning domain swaps — QR renderer, console input, TDLib client, steady clock, sleeper, delay policy — is a `std::function` alias or a tiny interface in that domain's `src/`, next to the class that calls it; it never widens `core`'s public contract.
 3. **Concrete types are created in exactly two places:** the composition root (`app/src/runtime.cpp`, `app/src/config_loader.cpp`) and a domain's own public factory that *is* the production wiring for that domain (`channel_tg::create_channel`, `brain::create_orchestrator`), which `app` calls. `make_channel(...)` in `src/tg_channel_factory.hpp` is the injected constructor; `create_channel` is the one function allowed to fill it with `make_td_client`, `print_login_qr`, `console_auth_input`, and `create_orchestrator` the one that fills the Orchestrator with `NaturalEchoDelay`, `async_sleep` and the real clock — so the composition root names neither. The production set lives in the domain because it is the only place that knows those types exist, not because the domain may decide dependencies.
 **Handlers.** A feature's reaction to one bus message is a `Handler<T>` (`brain/handler.hpp`): one class, one
 `handle(T message, CancellationToken)` coroutine, the business rule and nothing else. `HandlerRunner<T>` owns
@@ -269,8 +298,7 @@ The message is passed **by value** into `handle`: the coroutine runs after the b
 reference there read a reused frame under contention. Per-chat ordering lives in `HandlerRunner`, the one place
 that spawns: a per-chat queue sorted by `message_id`, a drain loop that first awaits the bus's `drain()` so the
 whole burst is queued before the lowest id is taken, and `HandlerLimits` as the process-wide and per-chat bound.
-Alpha 2's reply pipeline will be a `Handler<MessageReceivedEvent>` of its own, composing
-`IPromptBuilder`, `ILLMClient` (a query, not a bus round trip) and `IResponseValidator`, added by the factory.
+Alpha 2's reply pipeline is one such handler, `brain::LlmHandler`: it asks `ILLMClient` — a query, not a bus round trip — and publishes the reply (the request and its acceptance are the LLM reply contract in § Event Flow).
 
 4. **No ambient state.** A domain class reads no global clock (`std::chrono::*::now()`), no global RNG (`std::random_device`, a `static std::mt19937`), no environment variable, no process singleton. `telemetry/logger.hpp` is the one sanctioned global: logging is fire-and-forget diagnostics, never a collaborator whose behaviour a test needs to observe. `telemetry::Logger` itself is a process-wide sink setup and is initialised once by `app::run()`.
 5. **Factories over statics.** Where a domain needs a collaborator *later* than construction (TDLib's client must exist only after `start()`), the constructor takes a factory (`td_client_fn = std::function<std::shared_ptr<ITdClient>()>`), not a static accessor.
@@ -279,7 +307,7 @@ Alpha 2's reply pipeline will be a `Handler<MessageReceivedEvent>` of its own, c
 
 | Domain class | Injected |
 |---|---|
-| `brain::EchoHandler` (via `Handler<T>`) | `IEventBus`, `ITelemetry`, `EchoDelayPolicy` (`NaturalEchoDelay`, chosen by the factory), `sleep_fn` (`async_sleep`, chosen by the factory), `steady_clock_fn` |
+| `brain::EchoHandler` (via `Handler<T>`; the tests' fixture since Alpha 2) | `IEventBus`, `ITelemetry`, `EchoDelayPolicy` (`NaturalEchoDelay`, chosen by the factory), `sleep_fn` (`async_sleep`, chosen by the factory), `steady_clock_fn` |
 | `brain::LlmHandler` (via `Handler<T>`) | `IEventBus`, `ITelemetry`, `ILLMClient` (`infra::llm::LlamaClient`, chosen by the composition root), `EchoDelayPolicy`, `sleep_fn`, `steady_clock_fn`, the system prompt text |
 | `infra::llm::LlamaClient` | `IHttpTransport` (`CurlTransport`, chosen by the composition root), `LlamaClientOptions` (endpoint, model, deadlines, retry delays), the worker thread count |
 | `brain::Orchestrator` | `IEventBus`; the handler set (`create_orchestrator` adds the production one, tests add fakes through `add_handler<T>`) |
@@ -314,7 +342,7 @@ The one remaining direct environment access in a domain is `platform::ensure_pri
 
 ## Configuration
 
-All settings, secrets included, live in one JSON file. `app::load_config(argv)` finds it — `--config <path>`, else `SMLQ_CONFIG_PATH` (the one environment variable the process reads, through `platform::get_env`), else `./config.json` — and `core::load_config_file` reads it into `core::Config` ([lib/core/include/core/config.hpp](../lib/core/include/core/config.hpp)): `telegram` (credentials, session directory and key, login, connect budgets, proxy, the four token buckets), `logging`, `telemetry_enabled` and `metrics_bind`. That is the whole surface. A setting for a later feature (`llm`, `tts`, `image`, `storage`) is added by the change that implements it — with its validation, its line in the [CONFIGURATION.md](CONFIGURATION.md#keys) table and its key in `config.json.example` — never ahead of it.
+All settings, secrets included, live in one JSON file. `app::load_config(argv)` finds it — `--config <path>`, else `SMLQ_CONFIG_PATH` (the one environment variable the process reads, through `platform::get_env`), else `./config.json` — and `core::load_config_file` reads it into `core::Config` ([lib/core/include/core/config.hpp](../lib/core/include/core/config.hpp)): `telegram` (credentials, session directory and key, login, connect budgets, proxy, the four token buckets), `llm` (endpoint, model, system_prompt), `logging`, `telemetry_enabled` and `metrics_bind`. That is the whole surface. A setting for a later feature (`tts`, `image`, `storage`) is added by the change that implements it — with its validation, its line in the [CONFIGURATION.md](CONFIGURATION.md#keys) table and its key in `config.json.example` — never ahead of it.
 
 `core::parse_config` uses nlohmann's `..._WITH_DEFAULT`, so the defaults are the struct initialisers, and does two more things before the graph is built. It rejects an unknown key by its dot path (`unknown key 'telegram.nmae'`, `config_invalid`) instead of letting nlohmann skip it into a silent default — which also covers a key an earlier build read, so a removed setting fails the start by name. And it runs `validate_config`, whose messages name the setting and never the value (credentials, `telegram.phone`, `telegram.proxy`, `telegram.tdlib_db_key`). `app::load_config` validates even the built-in defaults, so a missing `./config.json` fails closed on `telegram.api_id` instead of starting without credentials. A config error is reported on the console at `Critical` with exit code 1, before the file sink is trusted.
 
@@ -403,9 +431,8 @@ rather than given an unverifiable twin. `run_command` exists on both halves (`po
 
 ## Next Steps
 
-Alpha 1 — QR / phone / 2FA login, the receive loop, the husband + contacts filter, the echo handler with typing + natural delay, the ordered shutdown and the `/health` + `/metrics` baseline — is delivered: the flow is § Event Flow and its rules are cataloged by `RULE-*` ID in [DOMAIN_RULES.md](DOMAIN_RULES.md). The phase plans under `todo/` carry the product decisions and limits for what is not built yet, one document per phase, and this section is their index:
+Alpha 1 — QR / phone / 2FA login, the receive loop, the husband + contacts filter, typing + the natural delay, the ordered shutdown and the `/health` + `/metrics` baseline — and Alpha 2 — LLM replies through llama.cpp (`core::llm::ILLMClient` as a query, `lib/infra/llm`, `brain::LlmHandler`; the echo retired from production) — are delivered: the flow is § Event Flow, the reply's request and acceptance are its LLM reply contract, and the rules are cataloged by `RULE-*` ID in [DOMAIN_RULES.md](DOMAIN_RULES.md). A delivered phase's plan is removed once its lasting decisions have a home in `docs/`; what Alpha 2 deferred — the bounded recent-context prompt, `ILLMClient::embed` and the `llm_*` metrics — is listed in Beta 1's plan. The phase plans under `todo/` carry the product decisions and limits for what is not built yet, one document per phase, and this section is their index:
 
-- **Alpha 2 ([mvp_alpha2.md](../todo/mvp_alpha2.md))** — LLM replies, **in progress**: `core::llm::ILLMClient` as a query, `lib/infra/llm` (libcurl transport, worker threads, retry, validation) and `brain::LlmHandler` are built and wired in `runtime.cpp`; the echo is retired from production. Remaining in the plan: the bounded recent-context prompt (needs Beta 1's storage), the `llm_*` metrics, and `embed`.
 - **Beta 1 ([mvp_beta1.md](../todo/mvp_beta1.md))** — memory: `core::storage::IMemoryStore` and its `lib/infra/storage` implementation, declared by the phase.
 - **Beta 2 ([mvp_beta2.md](../todo/mvp_beta2.md))** — initiative, mood and personality: `IMoodEngine`, `IProactiveEngine`, `IPersonalityEngine` behind `Handler`s, declared by the phase.
 - **RC 1 ([mvp_rc1.md](../todo/mvp_rc1.md))** — voice, image, web: `ITTSClient`, `IImageGenerator` and `IWebContentSource` over `IHttpClient`, declared by the phase.

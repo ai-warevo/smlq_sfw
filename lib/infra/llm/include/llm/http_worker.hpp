@@ -4,7 +4,7 @@
 /* The threads a blocking HTTP call runs on. aw::tpl's pool runs the channel, the bus and every handler; a curl
    that waits 45 seconds on one of its workers would hold a coroutine's thread hostage. So the worker owns
    `size` threads, hands each call to one of them, and resumes the awaiting coroutine on the pool when the call
-   returns. `size` is the LLM concurrency cap of todo/mvp_alpha2.md TD 3: a third call waits its turn.
+   returns. `size` is the LLM concurrency cap (docs/ARCHITECTURE.md § Event Flow): a third call waits its turn.
 
    The worker is joined in its destructor: a request still running at shutdown finishes first, bounded by the
    transport's own total timeout, so no thread outlives the client that made it. */

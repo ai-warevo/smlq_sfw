@@ -77,7 +77,7 @@ std::ostringstream     // ❌
 - Use stable error codes from `core::ErrorCode`; never stringify an ad-hoc reason as the only record of failure.
 - Log at `Error` or `Critical` before returning an error up the call chain.
 
-How a failure crosses a module boundary — a bus command has no caller to return to, so the channel answers in its log with a stable `error_code` — is the error contract in [ARCHITECTURE.md § Event Flow](ARCHITECTURE.md#event-flow-alpha-1).
+How a failure crosses a module boundary — a bus command has no caller to return to, so the channel answers in its log with a stable `error_code` — is the error contract in [ARCHITECTURE.md § Event Flow](ARCHITECTURE.md#event-flow).
 
 ## Types and trace ids
 
