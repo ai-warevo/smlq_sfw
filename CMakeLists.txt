@@ -66,6 +66,37 @@ if(BUILD_TESTING)
     include(Catch)
 endif()
 
+# The build's identity — smlq_sfw/build_info.hpp, reached through smlq_sfw::build_info — is what `--version`, the
+# start-up record and TDLib's application_version_ name the build by. It is written on every build, not at
+# configure time: the revision moves with every commit, and a configure-time SHA would be one commit stale until
+# the next reconfigure. Every consumer links the interface target, which carries the include directory and the
+# ordering (the header exists before any of its includers compile).
+find_package(Git QUIET)
+if(CMAKE_BUILD_TYPE)
+    set(SMLQ_SFW_BUILD_TYPE "${CMAKE_BUILD_TYPE}")
+else()
+    set(SMLQ_SFW_BUILD_TYPE "Unspecified")
+endif()
+add_custom_target(smlq_sfw_write_build_info ALL
+    COMMAND ${CMAKE_COMMAND}
+        "-DSMLQ_SFW_SOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}"
+        "-DSMLQ_SFW_GENERATED_DIR=${CMAKE_BINARY_DIR}/generated"
+        "-DSMLQ_SFW_GIT=${GIT_EXECUTABLE}"
+        "-DSMLQ_SFW_VERSION=${PROJECT_VERSION}"
+        "-DSMLQ_SFW_BUILD_TYPE=${SMLQ_SFW_BUILD_TYPE}"
+        "-DSMLQ_SFW_COMPILER_ID=${CMAKE_CXX_COMPILER_ID}"
+        "-DSMLQ_SFW_COMPILER_VERSION=${CMAKE_CXX_COMPILER_VERSION}"
+        "-DSMLQ_SFW_SYSTEM_NAME=${CMAKE_SYSTEM_NAME}"
+        "-DSMLQ_SFW_SYSTEM_PROCESSOR=${CMAKE_SYSTEM_PROCESSOR}"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/aw_smlq_sfw__build_info.cmake"
+    COMMENT "Writing smlq_sfw/build_info.hpp"
+    VERBATIM
+)
+add_library(smlq_sfw_build_info INTERFACE)
+add_library(${PROJECT_NAME}::build_info ALIAS smlq_sfw_build_info)
+target_include_directories(smlq_sfw_build_info INTERFACE "${CMAKE_BINARY_DIR}/generated")
+add_dependencies(smlq_sfw_build_info smlq_sfw_write_build_info)
+
 add_subdirectory(lib/core)
 add_subdirectory(lib/shared/platform)
 add_subdirectory(lib/shared/qr)

@@ -15,6 +15,10 @@ permissions:
   packages: write
 
 jobs:
+  # The override is authoritative and is written back, so VERSION, CHANGELOG.md and the tag cannot disagree: the
+  # build job (reusable__common__build_cpp23) writes the resolved number into VERSION before compiling — the
+  # binary's --version names the release, not the stale file — and the publish job commits VERSION with the
+  # regenerated CHANGELOG.md and tags v<version> from the same value.
   resolve_version:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.version != '' }}
     runs-on: ubuntu-26.04

@@ -160,12 +160,13 @@ TDLib never re-keys a session. Starting against a directory made with another ke
 
 ```
 smlq_sfw 0.0.9
+revision=1a2b3c4
 build_type=Debug
 compiler=GNU 15.3.0
 system=Linux x86_64
 ```
 
-The values are baked in by CMake at configure time from `VERSION` and the preset (`build_type`, compiler, OS/arch); no git revision, so two builds of one revision print the same.
+CMake writes these values into the binary on every build, from `VERSION`, the preset (`build_type`, compiler, OS/arch) and the git checkout: `revision` is `git rev-parse --short HEAD`, with `-dirty` appended while tracked files differ from that commit, and `unknown` without a git checkout (a source export). Nothing depends on the clock or the build host, so two builds of one clean revision print the same. The start-up `Info` record carries the same `version` and `revision`, and Telegram's session list shows that version for this login.
 
 ## Exit codes
 

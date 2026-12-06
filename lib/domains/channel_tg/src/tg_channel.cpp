@@ -9,6 +9,7 @@
 #include "platform/private_dir.hpp"
 #include "platform/terminal_echo.hpp"
 #include "qr/qr_code.hpp"
+#include "smlq_sfw/build_info.hpp"
 #include "telemetry/logger.hpp"
 
 #include <aw/tpl/threading/tasks/task.hpp>
@@ -1012,7 +1013,8 @@ private:
         p->api_hash_ = config_.api_hash;
         p->system_language_code_ = "en";
         p->device_model_ = "Desktop";
-        p->application_version_ = "1.0";
+        /* What Telegram's session list shows for this login: the release the binary was built from. */
+        p->application_version_ = std::string(build::kVersion);
         send_tracked_request(RequestKind::parameters, {}, 0, std::move(p));
     }
 

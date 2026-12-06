@@ -7,6 +7,7 @@
 #include "channel_tg/tg_channel.hpp"
 #include "core/events/channel.hpp"
 #include "platform/signal.hpp"
+#include "smlq_sfw/build_info.hpp"
 #include "telemetry/logger.hpp"
 #include "telemetry/metrics.hpp"
 
@@ -72,7 +73,9 @@ int run_configured(const core::Config& config, ChannelFactory channel_factory, S
         return kExitConfig;
     }
     telemetry::Logger::SetLevel(*level);
-    tel::Info("app: starting smlq_sfw log_level={}", core::log_level_name(*level));
+    /* Version and revision first: a shipped log is mapped to its source revision by this line. */
+    tel::Info("app: starting smlq_sfw version={} revision={} log_level={}", build::kVersion, build::kGitRevision,
+              core::log_level_name(*level));
 
     /* Resolved configuration at Debug for reproducibility. Secrets (api_hash, phone, proxy, tdlib_db_key) are never
        logged; the proxy, when set, is named as server:port (kind) by the channel that opens it. */

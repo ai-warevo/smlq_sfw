@@ -255,6 +255,8 @@ Third-party libraries are Conan requirements in `conan/conanfile.py`. To add one
 
 Never start an external program through a shell (`std::system`, `popen`): build an argument vector and pass it to `platform::run_command`, and inject the launcher so tests use a fake and spawn nothing.
 
+**Build metadata:** `smlq_sfw::build_info` — the generated `smlq_sfw/build_info.hpp`, namespace `build`, written by the root `CMakeLists.txt` on every build — carries `kVersion`, `kGitRevision` and the configure-time toolchain. Whatever names the build reads it: the `--version` text, the start-up `Info` record, TDLib's `application_version_`. A version string is never typed a second time.
+
 Available to any domain: `ctre::ctre` (compile-time regex, `#include <ctre.hpp>`). A malformed regex fails the build; note that ctre, unlike PCRE, rejects a bare `-` before `]` — write `\-` — and reads a `]` right after `[^` as an empty class, not as a literal — write `[^\]]`.
 
 ### Compose

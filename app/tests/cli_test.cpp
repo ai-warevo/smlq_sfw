@@ -2,6 +2,8 @@
 #include "app/build_info.hpp"
 #include "app/cli.hpp"
 
+#include "smlq_sfw/build_info.hpp"
+
 #include "test_env.hpp"
 
 #include <catch2/catch_test_macros.hpp>
@@ -23,6 +25,7 @@
 namespace {
 
 namespace app = aw::smlq_sfw::app;
+namespace build = aw::smlq_sfw::build;
 
 struct ScratchCwd {
     std::filesystem::path old = std::filesystem::current_path();
@@ -56,20 +59,23 @@ std::string run_app(const std::vector<std::string>& args) {
 } // namespace
 
 TEST_CASE("cli: baked build metadata has the documented shape", "[app][cli]") {
-    REQUIRE(ctre::match<R"(^\d+\.\d+\.\d+$)">(app::build::kVersion));
-    const std::string_view build_type = app::build::kBuildType;
+    REQUIRE(ctre::match<R"(^\d+\.\d+\.\d+$)">(build::kVersion));
+    /* A short SHA — `git rev-parse --short` gives 7 to 40 hex digits — with the dirty marker, or the one word
+       a build without a git checkout (a source tarball) prints. */
+    REQUIRE(ctre::match<R"(^([0-9a-f]{7,40}(-dirty)?|unknown)$)">(build::kGitRevision));
+    const std::string_view build_type = build::kBuildType;
     REQUIRE((build_type == "Debug" || build_type == "Release" || build_type == "Unspecified"));
-    REQUIRE_FALSE(app::build::kCompilerId.empty());
-    REQUIRE_FALSE(app::build::kCompilerVersion.empty());
-    REQUIRE_FALSE(app::build::kSystemName.empty());
-    REQUIRE_FALSE(app::build::kSystemProcessor.empty());
+    REQUIRE_FALSE(build::kCompilerId.empty());
+    REQUIRE_FALSE(build::kCompilerVersion.empty());
+    REQUIRE_FALSE(build::kSystemName.empty());
+    REQUIRE_FALSE(build::kSystemProcessor.empty());
 }
 
 TEST_CASE("cli: --version and -v print the build metadata and exit 0", "[app][cli]") {
     ScratchCwd cwd;
     const std::string expected = fmt::format(
-        "smlq_sfw {}\nbuild_type={}\ncompiler={} {}\nsystem={} {}\n", app::build::kVersion, app::build::kBuildType,
-        app::build::kCompilerId, app::build::kCompilerVersion, app::build::kSystemName, app::build::kSystemProcessor);
+        "smlq_sfw {}\nrevision={}\nbuild_type={}\ncompiler={} {}\nsystem={} {}\n", build::kVersion, build::kGitRevision,
+        build::kBuildType, build::kCompilerId, build::kCompilerVersion, build::kSystemName, build::kSystemProcessor);
     CHECK(run_app({"--version"}) == expected);
     CHECK(run_app({"-v"}) == expected);
 }

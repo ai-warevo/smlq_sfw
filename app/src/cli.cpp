@@ -1,6 +1,6 @@
 #include "app/cli.hpp"
 
-#include "app/build_info.hpp"
+#include "smlq_sfw/build_info.hpp"
 
 #include <fmt/core.h>
 
@@ -11,8 +11,9 @@ namespace aw::smlq_sfw::app {
 
 /* Both texts carry no trailing newline: run() prints them with exactly one. */
 std::string version_text() {
-    return fmt::format("smlq_sfw {}\nbuild_type={}\ncompiler={} {}\nsystem={} {}", build::kVersion, build::kBuildType,
-                       build::kCompilerId, build::kCompilerVersion, build::kSystemName, build::kSystemProcessor);
+    return fmt::format("smlq_sfw {}\nrevision={}\nbuild_type={}\ncompiler={} {}\nsystem={} {}", build::kVersion,
+                       build::kGitRevision, build::kBuildType, build::kCompilerId, build::kCompilerVersion,
+                       build::kSystemName, build::kSystemProcessor);
 }
 
 std::string help_text() {

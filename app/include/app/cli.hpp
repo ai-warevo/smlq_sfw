@@ -7,7 +7,8 @@
 
 namespace aw::smlq_sfw::app {
 
-/* The text `smlq_sfw --version` prints: version first, then the configure-time toolchain (build_info.hpp). */
+/* The text `smlq_sfw --version` prints: version and git revision first, then the configure-time toolchain
+   (smlq_sfw/build_info.hpp). */
 [[nodiscard]] std::string version_text();
 
 /* The text `smlq_sfw --help` prints. */

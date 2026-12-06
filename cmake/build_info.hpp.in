@@ -1,0 +1,27 @@
+#ifndef SMLQ_SFW_BUILD_INFO_HPP
+#define SMLQ_SFW_BUILD_INFO_HPP
+
+#include <string_view>
+
+/* Generated on every build by cmake/aw_smlq_sfw__build_info.cmake, which the root CMakeLists.txt runs: what
+   `smlq_sfw --version` prints, the start-up record and TDLib's application_version_ name the build by. Every
+   value is a function of the source tree alone — VERSION, the configure-time toolchain, the git revision — never
+   of the clock or the build host, so two builds of one clean revision print the same. */
+namespace aw::smlq_sfw::build {
+
+inline constexpr std::string_view kVersion = "@SMLQ_SFW_VERSION@";
+/* `git rev-parse --short HEAD` of the checkout built, `-dirty` appended when tracked files differ from it,
+   `unknown` without a git checkout (a source tarball). Not `git describe`: its output depends on which tags
+   happen to be fetched, and a shallow CI checkout has none. */
+inline constexpr std::string_view kGitRevision = "@SMLQ_SFW_GIT_REVISION@";
+/* ponytail: the configure-time CMAKE_BUILD_TYPE; an MSVC multi-config generator mixing --config builds would
+   misreport it. The Makefile presets are single-configuration, so the case never occurs today. */
+inline constexpr std::string_view kBuildType = "@SMLQ_SFW_BUILD_TYPE@";
+inline constexpr std::string_view kCompilerId = "@SMLQ_SFW_COMPILER_ID@";
+inline constexpr std::string_view kCompilerVersion = "@SMLQ_SFW_COMPILER_VERSION@";
+inline constexpr std::string_view kSystemName = "@SMLQ_SFW_SYSTEM_NAME@";
+inline constexpr std::string_view kSystemProcessor = "@SMLQ_SFW_SYSTEM_PROCESSOR@";
+
+} // namespace aw::smlq_sfw::build
+
+#endif // SMLQ_SFW_BUILD_INFO_HPP

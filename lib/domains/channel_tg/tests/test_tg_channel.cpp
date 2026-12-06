@@ -2,6 +2,7 @@
 #include "core/events/channel.hpp"
 #include "core/events/messaging.hpp"
 #include "core/trace_id.hpp"
+#include "smlq_sfw/build_info.hpp"
 #include "testing.hpp"
 
 #include <aw/tobus/transports/in_process_bus.hpp>
@@ -28,6 +29,7 @@
 #include <vector>
 
 namespace td_api = td::td_api;
+namespace build = aw::smlq_sfw::build;
 namespace core = aw::smlq_sfw::core;
 namespace ctg = aw::smlq_sfw::channel_tg;
 namespace testing = aw::smlq_sfw::channel_tg::testing;
@@ -785,12 +787,13 @@ TEST_CASE("channel_tg: authorization state transitions", "[channel_tg][auth]") {
     auto no_requests = [&]() { return f.td->sent_function_ids().empty(); };
 
     /* Every state is driven through the real receive loop; the fake client records exactly what TDLib would get. */
-    SECTION("wait parameters sends setTdlibParameters with the configured credentials") {
+    SECTION("wait parameters sends setTdlibParameters with the configured credentials and the built version") {
         f.auth(td_api::make_object<td_api::authorizationStateWaitTdlibParameters>());
         REQUIRE(f.td->sent_function_ids() == std::vector<std::int32_t>{td_api::setTdlibParameters::ID});
         REQUIRE(f.td->with_request<td_api::setTdlibParameters>([&](const td_api::setTdlibParameters& p) {
             return p.api_id_ == 12345 && p.api_hash_ == "abcdef0123456789abcdef0123456789" &&
-                   p.database_directory_ == f.db_path.string() && p.use_message_database_ && !p.use_test_dc_;
+                   p.database_directory_ == f.db_path.string() && p.use_message_database_ && !p.use_test_dc_ &&
+                   p.application_version_ == build::kVersion;
         }));
     }
     SECTION("wait phone number without telegram.phone asks for a QR code, nothing else") {
