@@ -30,6 +30,8 @@ The development override builds `docker/Dockerfile` with the `dev` target, mount
 
 The production override makes the bot read-only except for `/tmp`, `/var/run`, and the mounted state volumes. It uses `restart: always` for the bot and persistent volumes for state, models, ComfyUI workspace, and Piper data.
 
+The production image (`docker/Dockerfile.prod`, pushed as `ghcr.io/ai-warevo/smlq_sfw:<version>` and `:latest` — the version tag is the immutable one, `latest` moves with every release) sets no `TZ`: the time zone comes from the environment, `compose.yml` sets it, and a container without it runs in UTC. It installs by name the four shared libraries the release binary loads (`libssl3t64`, `zlib1g`, `libstdc++6`, `libzstd1`); the release workflow runs `--version` through the image's entrypoint before pushing, so a library the image lacks fails the release instead of the deployment. Release images carry no provenance or SBOM attestations, to keep GHCR and local registries free of one extra manifest per tag ([ARCHITECTURE § Build and Test](ARCHITECTURE.md#build-and-test)).
+
 The state root is `/var/lib/smlq`, owned by uid 10001 with mode `0700`. Compose mounts `data` there and `db_data` at `/var/lib/smlq/db`. The service always logs to stdout; `logging.file` adds an appended rotating file sink. In production the example puts logs on the state volume. The default relative `smlq_sfw.log` is not writable under the read-only production working directory, so the process warns and stdout remains the log.
 
 ## First-time login

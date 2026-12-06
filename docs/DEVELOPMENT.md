@@ -6,7 +6,7 @@ Every `make` command takes `PRESET=<preset>`. Use `clang-22-libcxx-debug` on Lin
 
 The presets are in `CMakePresets.json`. Conan generates each preset's toolchain under `build/<preset>/` and does not write a root `CMakeUserPresets.json`.
 
-A Linux host needs CMake 4.3 or newer, clang 22, libc++/libc++abi 22, clang-format-22, clang-tidy-22, lld-22, GCC 15 and gcovr for GCC sanitizer/coverage presets, and `gperf` for TDLib's configure. `docker/Dockerfile` provides the development image and builds TDLib for both toolchains.
+A Linux host needs CMake 4.3 or newer, clang 22, libc++/libc++abi 22, clang-format-22, clang-tidy-22, lld-22, GCC 15 and gcovr for GCC sanitizer/coverage presets, and `gperf` for TDLib's configure. `docker/Dockerfile` provides the development image and builds TDLib for both toolchains. Both it and `docker/Dockerfile.prod` (the release image) pin `ubuntu:26.04` by index digest; the bump command is in each Dockerfile. CI runs in `ghcr.io/ai-warevo/smlq_sfw/ci-cpp23:<variant>`, rebuilt by `on_push__main_docker` from the organisation's image — a pull request, `main` and a release all pass the same `docker_image_prefix`, because the reusable's default image carries neither the lint tools nor the first-party Conan packages. Third-party actions are pinned by commit SHA with the release they name in a comment; the reusable workflows and the CI image tags float on `main` by owner decision ([ARCHITECTURE § Build and Test](ARCHITECTURE.md#build-and-test)).
 
 ## Build loop
 

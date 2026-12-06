@@ -19,6 +19,10 @@ on:
       - 'Makefile'
       - 'scripts/**'
 
+# `contents: write` is the ceiling the coverage reusable's Report & Deploy job needs to push the badge and the
+# Pages branch with GITHUB_TOKEN: a called workflow can only narrow the caller's permissions, never raise them, so
+# its own job-level `contents: write` is reduced to whatever this top level grants. `actions: read` is for
+# checkout and the artifact download. Least privilege is the absence of everything else (packages, id-token).
 permissions:
   contents: write
   actions: read
@@ -42,11 +46,6 @@ jobs:
       build_cmd: make build
       # `make test` builds and installs dist/<preset>/; `make smoke` then starts that binary with --version.
       test_cmd: make test && make smoke
-      enable_code_signing: false
-      code_sign_presets: msvc-release
-    secrets:
-      code_sign_certificate_base64: ${{ secrets.SIGNING_CERTIFICATE }}
-      code_sign_certificate_password: ${{ secrets.CERTIFICATE_PASSWORD }}
 
   # The same sanitizer jobs the PR ran, on the merged result: a PR is tested on its own merge of main, and main can
   # have moved by the time it lands, so the pushed commit is the one that has to be clean. Same reusable and inputs

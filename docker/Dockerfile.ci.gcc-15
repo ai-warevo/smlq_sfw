@@ -1,6 +1,8 @@
 # syntax=docker/dockerfile:1.7
 # Pushed to ghcr.io/ai-warevo/smlq_sfw/ci-cpp23:gcc-15
 
+# The organisation's image by mutable tag, by owner decision: it is rebuilt with its template, and a digest here
+# would go stale on every rebuild (docs/ARCHITECTURE.md, Build and Test).
 ARG BASE_IMAGE=ghcr.io/ai-warevo/ci-cpp23:gcc-15
 FROM ${BASE_IMAGE}
 

@@ -17,6 +17,12 @@ on:
       - '.clang-format'
       - '.clang-tidy'
       - '.github/workflows/**'
+      # The image the release ships is built from these, so a change to them is a change to the artifact.
+      - 'docker/**'
+      - 'compose*.yml'
+      - 'config.json.example'
+      - '.dockerignore'
+      # docs/** is not listed on purpose: a documentation-only pull request needs no fifteen-minute build.
   merge_group:
     branches: [main]
 
@@ -33,13 +39,21 @@ jobs:
   build:
     uses: ai-warevo/.github/.github/workflows/reusable__common__build_cpp23.yml@main
     with:
+      # The project's CI image, as on_push__main and the release use it. Without the prefix the reusable defaults to
+      # the organisation's ghcr.io/ai-warevo/ci-cpp23, which carries neither clang-tidy-22 / clang-format-22 for
+      # `make lint` nor the first-party Conan packages (tdlib, aw_tpl, aw_tobus) that `make build` resolves — so
+      # the pull request would fail on an image, not on its change, and a green main would predict nothing.
+      docker_image_prefix: ghcr.io/ai-warevo/smlq_sfw/ci-cpp23
       # windows-latest has no GNU Make; windows_setup_cmd runs on every build (never cache-gated).
       enable_windows: true
       windows_setup_cmd: choco install make -y
       upload_artifacts: false
+      # Same inputs as on_push__main, so the two workflows cannot drift apart. The image bakes the first-party
+      # packages, and the Linux container job never runs setup_cmd; the Windows job runs it on a Conan-cache miss.
+      setup_cmd: make ext-deps
       # lock-check fails the PR when conan/conan.lock is out of date with conanfile.py (the partial lock Conan
       # applies in `make deps` lets a direct-only recipe's version drift silently); the CI image bakes in the
-      # first-party packages the check's graph needs, since this job runs no `make deps`.
+      # first-party packages the check's graph needs, since the Linux container job runs no `make deps`.
       lint_cmd: make lock-check lint PRESET=clang-22-libcxx-debug
       build_cmd: make build
       # `make test` builds and installs dist/<preset>/; `make smoke` then starts that binary with --version.
@@ -62,6 +76,7 @@ jobs:
   coverage:
     uses: ai-warevo/.github/.github/workflows/reusable__common__coverage_cpp23.yml@main
     with:
+      docker_image_prefix: ghcr.io/ai-warevo/smlq_sfw/ci-cpp23
       min_coverage: 80
       deploy_pages: false
       deploy_badge: false

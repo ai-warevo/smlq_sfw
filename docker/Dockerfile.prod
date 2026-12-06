@@ -1,13 +1,28 @@
 # syntax=docker/dockerfile:1.7
-# Pushed to ghcr.io/ai-warevo/smlq_sfw:latest
+# Pushed to ghcr.io/ai-warevo/smlq_sfw:<version> and :latest
 
-FROM ubuntu:26.04
+# Pinned by index digest, not by the moving tag — the same pin as docker/Dockerfile. To move to a newer point release:
+#   docker pull ubuntu:26.04 && docker image inspect --format '{{index .RepoDigests 0}}' ubuntu:26.04
+FROM ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
 
-ENV TZ=Asia/Krasnoyarsk
-ENV DEBIAN_FRONTEND=noninteractive
-
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends ca-certificates curl tzdata && \
+# No TZ in the image: the time zone is the operator's setting, taken from the environment (compose.yml sets it),
+# and a deployment without it runs in UTC rather than in the image author's zone. tzdata is installed so the
+# setting has a zone database to resolve against.
+#
+# The four libraries after tzdata are the release binary's dynamic dependencies beyond libc (the NEEDED entries of
+# dist/gcc-15-release/bin/smlq_sfw: libssl.so.3 and libcrypto.so.3 from libssl3t64, libz.so.1, libstdc++.so.6,
+# libzstd.so.1). ubuntu:26.04 happens to ship all four — apt, dpkg and curl need them — so this line changes
+# nothing today; it states the binary's own requirement so that it no longer depends on that coincidence: a
+# different base, or a health check that drops curl, moves a package here instead of breaking the bot at load.
+RUN DEBIAN_FRONTEND=noninteractive apt-get update && \
+    apt-get install -y --no-install-recommends \
+        ca-certificates \
+        curl \
+        tzdata \
+        libssl3t64 \
+        zlib1g \
+        libstdc++6 \
+        libzstd1 && \
     groupadd --gid 10001 smlq && \
     useradd --no-create-home --uid 10001 --gid 10001 smlq && \
     install -d -o smlq -g smlq -m 0700 /var/lib/smlq /var/lib/smlq/db && \
