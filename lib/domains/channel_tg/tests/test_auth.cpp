@@ -339,4 +339,21 @@ TEST_CASE("channel_tg: a session made under another key is terminal and names th
     REQUIRE(err.message.contains("move the directory aside"));
 }
 
+/* An update this build does not handle is logged by its type name, so an operator can decide whether it should be
+   — and by nothing else: the body of an unknown update is not reviewed for the secrets RULE-CONTENT-07 names. */
+TEST_CASE("channel_tg: an unhandled update is logged by type name, never by body", "[channel_tg][updates]") {
+    LogCapture logs;
+    Fixture f{husband_config()};
+    f.auth(td_api::make_object<td_api::authorizationStateReady>());
+    f.td->push_update(td_api::make_object<td_api::updateChatReadOutbox>(1234567, 987654321));
+    f.settle();
+
+    const auto line = logs.line_containing(spdlog::level::debug, "unhandled update");
+    REQUIRE_FALSE(line.empty());
+    REQUIRE(line.contains("unhandled update updateChatReadOutbox"));
+    /* Neither field of the body — chat id nor message id — is on the line. */
+    REQUIRE_FALSE(line.contains("1234567"));
+    REQUIRE_FALSE(line.contains("987654321"));
+}
+
 } // namespace

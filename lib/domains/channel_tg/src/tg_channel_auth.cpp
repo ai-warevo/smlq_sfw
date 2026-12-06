@@ -478,7 +478,9 @@ void TgChannel::handle_update_impl(td_api::object_ptr<td_api::Object> update) {
         } else if (update->get_id() == td_api::updateAnimationSearchParameters::ID) {
             tel::Trace("channel_tg: ignored TDLib internal update id={}", update->get_id());
         } else {
-            tel::Debug("channel_tg: unhandled update id={}", update->get_id());
+            /* By type name, never by body: an update this build does not know is not reviewed for secrets. */
+            const auto text = td_api::to_string(*update);
+            tel::Debug("channel_tg: unhandled update {}", std::string_view{text}.substr(0, text.find_first_of(" {")));
         }
         break;
     }
