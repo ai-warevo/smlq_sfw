@@ -1,0 +1,406 @@
+#!/usr/bin/env python3
+"""Generates docs/DOMAIN_RULES.md from the rows below and checks every "pinned by" reference
+against the real Catch2 case and section names in the test sources. Run from the repo root:
+    python3 scripts/gen_domain_rules.py          # rewrites the doc, fails on a dangling reference
+"""
+from __future__ import annotations
+
+import pathlib
+import re
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+OUT = ROOT / "docs" / "DOMAIN_RULES.md"
+
+# (kind, number, rule, owner, status, [(case name, section or None), ...])
+# status: "implemented" | "planned (<phase>)"
+ROWS: list[tuple[str, str, str, str, str, list[tuple[str, str | None]]]] = []
+
+ROWS += [
+    ("ACCESS", "01",
+     "The husband (`telegram.husband_user_id`, when set) is admitted from construction, before any `getContacts` "
+     "answer: the filter is never open while contacts load.",
+     "`TgChannel` constructor", "implemented",
+     [("channel_tg: accept filter", "husband accepted before contacts load"),
+      ("channel_tg: accept filter", "stranger rejected after a getContacts error")]),
+    ("ACCESS", "02",
+     "`husband_user_id = 0` pins nobody: no id is admitted implicitly, and the husband tier of RULE-RATE-01 is never "
+     "selected.",
+     "constructor; `allow_sender`", "implemented",
+     [("channel_tg: husband id 0 is not an implicit contact", None)]),
+    ("ACCESS", "03",
+     "Default deny: a sender passes only if it is the husband or a contact TDLib named — in a `getContacts` answer or "
+     "in `updateUser.is_contact`. Everything else is dropped with `filter drop — sender not allowed chat={chat} "
+     "sender={sender} contacts_loaded={loaded}`.",
+     "`accept_message`", "implemented",
+     [("channel_tg: accept filter", "stranger rejected before contacts load"),
+      ("channel_tg: accept filter", "non-contact dropped once contacts are loaded")]),
+    ("ACCESS", "04",
+     "A `getContacts` answer rebuilds the allowlist from scratch — nothing from the previous authorisation survives — "
+     "with the husband back first.",
+     "`handle_request_success` (`RequestKind::contacts`)", "implemented",
+     [("channel_tg: the allowlist follows updateUser",
+       "the allowlist is rebuilt from scratch on every authorizationStateReady")]),
+    ("ACCESS", "05",
+     "The allowlist follows `updateUser`: `is_contact = true` adds the user, `false` removes them, each with one "
+     "`Debug` line (`contact added user={u} allowlist_size={n}` / `contact removed …`). The husband is pinned: "
+     "Telegram's opinion of him changes nothing.",
+     "`apply_contact`", "implemented",
+     [("channel_tg: the allowlist follows updateUser", "a contact removed via updateUser is rejected afterwards"),
+      ("channel_tg: the allowlist follows updateUser", "a contact added via updateUser is accepted"),
+      ("channel_tg: the allowlist follows updateUser", "the husband survives an is_contact = false update"),
+      ("channel_tg: the allowlist follows updateUser", "the husband stays when he was a loaded contact too"),
+      ("channel_tg: contact changes are logged at debug", None)]),
+    ("ACCESS", "06",
+     "A failed `getContacts` leaves the filter closed (only the husband is admitted) and is retried with capped "
+     "exponential back-off: 2 s, 4 s, … capped at 60 s, on the injected steady clock.",
+     "`schedule_contacts_retry`", "implemented",
+     [("channel_tg: a failed getContacts is retried on the injected clock with capped back-off", None)]),
+    ("ACCESS", "07",
+     "A rejected login code or 2FA password is asked again, at most `telegram.auth_max_attempts` times in a row; past "
+     "it the session fails with `channel_auth_fail` and the restart remedy. Everything else needs the operator and is "
+     "terminal.",
+     "`handle_auth_error`", "implemented",
+     [("channel_tg: a rejected password is asked again until it is accepted", None),
+      ("channel_tg: the attempt limit ends the session", None),
+      ("channel_tg: an expired code is terminal, not asked again", None)]),
+    ("ACCESS", "08",
+     "Telegram management operations (contacts, joins, profile, deletion, moderation, media) require an owner command, "
+     "and a destructive or privileged operation additionally a second explicit confirmation "
+     "(PROJECT_CONTEXT decision 33 and mvp_rc2.md).",
+     "—", "planned (RC 2)", []),
+]
+
+ROWS += [
+    ("CHAT", "01",
+     "An outgoing message (`is_outgoing`) is dropped and is not counted as inbound traffic at all.",
+     "`accept_message`", "implemented",
+     [("channel_tg: accept filter", "outgoing dropped")]),
+    ("CHAT", "02",
+     "A message sent by the account itself from another session (sender == own id from `getMe`) is dropped.",
+     "`accept_message`", "implemented",
+     [("channel_tg: accept filter", "self-sent dropped")]),
+    ("CHAT", "03",
+     "A chat's kind is what TDLib said in `updateNewChat`, never a guess from the id; a chat not yet named is dropped "
+     "until it is, and only `chatTypePrivate` is answered (`filter drop — not a private chat chat={c} msg={m} "
+     "chat_type={kind}`). Groups, supergroups, secret chats and channels are not answered in Alpha 1.",
+     "`accept_message`", "implemented",
+     [("channel_tg: chat and sender types come from TDLib, never from the id",
+       "a basic group, a supergroup and a secret chat are dropped by the type TDLib gave them"),
+      ("channel_tg: chat and sender types come from TDLib, never from the id",
+       "a chat TDLib has not named is dropped until updateNewChat says it is private")]),
+    ("CHAT", "04",
+     "A sender's kind is what TDLib said in `updateUser`; a sender not yet named is dropped until it is (`sender type "
+     "not known yet … sender={u}`), and only `userTypeRegular` is answered: a bot or a deleted account is dropped even "
+     "where the allowlist admits it, the husband included (`filter drop — sender is not a regular user … "
+     "user_type={kind}`).",
+     "`accept_message`", "implemented",
+     [("channel_tg: chat and sender types come from TDLib, never from the id",
+       "a bot contact and a deleted husband are dropped, allowlist or not, and the drop names the type"),
+      ("channel_tg: chat and sender types come from TDLib, never from the id",
+       "a pinned husband is dropped until updateUser names him, then accepted")]),
+    ("CHAT", "05",
+     "A message whose sender is not a user at all (`messageSenderChat`) is dropped (`filter drop — non-user sender`).",
+     "`accept_message`", "implemented",
+     [("channel_tg: accept filter", "non-user sender is rejected")]),
+    ("CHAT", "06",
+     "Only `messageText` content is answered; a service message or any other content type is dropped (`filter drop — "
+     "non-text content`).",
+     "`accept_message`", "implemented",
+     [("channel_tg: accept filter", "non-text content dropped")]),
+    ("CHAT", "07",
+     "A text message with empty text is dropped with one `Warn` (`dropped — empty text chat={c} msg={m}`) and counts "
+     "`filtered`.",
+     "`handle_new_message`", "implemented",
+     [("channel_tg: rejected / empty messages are not published", None)]),
+    ("CHAT", "08",
+     "**Startup backlog.** The boundary is cut when the session becomes ready (`authorizationStateReady`) — not at "
+     "`start()`, so a QR login of any length leaves its own backlog behind it — from the `unix_time` option TDLib "
+     "reports (its estimate of the server clock). A message whose `date_` is strictly before the boundary is backlog "
+     "and is dropped; one dated at the boundary itself passes. No host clock takes part, so host skew drops nothing "
+     "live and answers no backlog. The boundary is held once cut: a later `unix_time` moves it for the next "
+     "authorisation only. **Fail closed:** `ready` without a prior `unix_time` is a terminal `channel_connection_fail`.",
+     "`handle_auth_state` (ready); `accept_message` (date)", "implemented",
+     [("channel_tg: accept filter", "backlog older than the server-time boundary dropped"),
+      ("channel_tg: accept filter",
+       "backlog boundary is Telegram's clock, so the host clock's skew is irrelevant: 60 s each way"),
+      ("channel_tg: accept filter", "a later unix_time update moves the boundary for the next authorization only"),
+      ("channel_tg: authorization state transitions",
+       "ready without a reported clock is terminal: messages could not be dated against anything")]),
+    ("CHAT", "09",
+     "A message that arrives before the session is ready has no boundary to compare against and is dropped (`backlog "
+     "before the session was ready`).",
+     "`accept_message`", "implemented",
+     []),  # gap: the !backlog_boundary_ branch has no case; 071's InboundPolicy unit test pins it
+    ("CHAT", "10",
+     "**Deduplication.** A `(chat_id, message_id)` published in the last 10 minutes (`kSeenTtl`, on the injected "
+     "clock) is a duplicate and is dropped. The cache holds at most 128 entries, oldest evicted first (never the "
+     "smallest key), and is written at the publish — not at the filter — so it holds exactly the messages that were "
+     "answered and a flood the limiter drops cannot push them out.",
+     "`is_duplicate` / `record_seen`", "implemented",
+     [("channel_tg: accept filter", "duplicates dropped"),
+      ("channel_tg: accept filter", "dedup cache stays bounded and still accepts fresh ids"),
+      ("channel_tg: accept filter", "dedup cache evicts the oldest entry, not the smallest key"),
+      ("channel_tg: accept filter", "a message is remembered for ten minutes on the injected clock")]),
+    ("CHAT", "11",
+     "After `stop_accepting()` every message is dropped with one `Info` line (`dropped — shutting down`) and counts "
+     "`filtered`; commands still run.",
+     "`handle_new_message`", "implemented",
+     [("channel_tg: stop_accepting() ends inbound traffic and keeps the command path", None)]),
+    ("CHAT", "12",
+     "Groups and channels are answered only behind an explicit `telegram.*` setting that is off by default; a reply in "
+     "a group is a broadcast and never an accident (PROJECT_CONTEXT decision 2).",
+     "—", "planned (RC 2)", []),
+]
+
+ROWS += [
+    ("RATE", "00",
+     "Every configured limit must have `burst > 0` and `refill_per_sec > 0` (both finite), or the config is "
+     "`config_invalid` by name (`telegram.<name>.burst must be > 0`).",
+     "`core::validate_config`", "implemented",
+     [("config: out-of-range values are rejected", None)]),
+    ("RATE", "01",
+     "**Inbound per sender.** A message from an admitted sender draws one token from that sender's bucket: the "
+     "husband's (`husband_rate`, default burst 20, refill 2/s) or a contact's (`contact_rate`, default burst 3, "
+     "refill 1/3 per s). A bucket is created full on first use; an empty one drops the message with `rate limit — "
+     "dropped message sender_uid={u} cooldown={ms}ms`.",
+     "`allow_sender`", "implemented",
+     [("channel_tg: contact burst is throttled", None),
+      ("channel_tg: contact quota refills over time", None),
+      ("channel_tg: husband gets a high quota but is still bounded", None),
+      ("channel_tg: sender buckets are independent", None)]),
+    ("RATE", "02",
+     "The inbound limiter runs **before any side effect**: a throttled message produces no read receipt, no bus event "
+     "and no reply.",
+     "`handle_new_message`", "implemented",
+     [("channel_tg: throttled messages emit no read receipt", None)]),
+    ("RATE", "03",
+     "**`sendMessage` per chat.** Each part of a sent message draws on its chat's `message_rate` bucket (default "
+     "burst 2, refill 1/3 per s); an empty chat bucket drops the part with `sendMessage dropped trace_id={t} "
+     "chat_id={c} error_code=103 (channel_rate_limit) — chat quota (Nms left)`.",
+     "`allow_outbound`", "implemented",
+     [("channel_tg: sendMessage is limited per chat", None),
+      ("channel_tg: the per-chat quota comes from telegram.message_rate", None)]),
+    ("RATE", "04",
+     "**Process-wide outbound ceiling.** Every throttled outbound request (`sendMessage`, `sendChatAction`, "
+     "`viewMessages`) draws on the shared `outbound_rate` bucket (default burst 20, refill 1/3 per s); a drop is "
+     "`… — global ceiling (Nms left)` under `channel_rate_limit`.",
+     "`allow_outbound`", "implemented",
+     [("channel_tg: global outbound ceiling and 429 cooldown", "ceiling blocks after burst and refills one token every 3 s")]),
+    ("RATE", "05",
+     "**Gate order.** The account-wide flood pause refuses first and costs no token; `sendMessage` then draws on its "
+     "chat's quota before the global ceiling, so a chat over its own quota costs the shared bucket nothing.",
+     "`allow_outbound`", "implemented",
+     [("channel_tg: global outbound ceiling and 429 cooldown", "429 retry-after pauses outbound until it elapses")]),
+    ("RATE", "06",
+     "**TDLib 429.** A `Too Many Requests` answer pauses every outbound request for the stated `retry after N` "
+     "seconds — 30 s when the number is missing — and a pause already in force is only ever extended. No request is "
+     "retried; a drop during the pause is one `Warn` under `channel_rate_limit` naming the gate "
+     "`flood-wait cooldown`.",
+     "`pause_outbound` / `parse_retry_after`", "implemented",
+     [("channel_tg: global outbound ceiling and 429 cooldown", "429 retry-after pauses outbound until it elapses"),
+      ("channel_tg: global outbound ceiling and 429 cooldown",
+       "a shorter 429 answering an earlier request never lifts a longer wait"),
+      ("channel_tg: global outbound ceiling and 429 cooldown", "429 without a number falls back to a default cooldown"),
+      ("channel_tg: a rejected sendMessage is logged with its trace, chat and code", None)]),
+    ("RATE", "07",
+     "The bucket maps are bounded to 1,024 rows (chats, pending requests); past the bound the oldest row is forgotten. "
+     "A message the limiter drops is never recorded in the dedup cache, so it can be answered when the sender retries.",
+     "`chat_limit`; `send_tracked_request`", "implemented",
+     []),  # gap: no case fills a bucket map past 1,024; 069's limiter unit tests pin it
+    ("RATE", "08",
+     "**Brain queue bounds.** `HandlerLimits{max_inflight = 32, max_queue_per_chat = 8}` cap what a runner holds; a "
+     "message that does not fit is dropped with its `trace_id` at `Warn`, because the bus is one-way.",
+     "`HandlerRunner<T>`", "implemented",
+     [("brain: a message over the process-wide cap is dropped with its trace at Warn", None),
+      ("brain: a message over a chat's backlog limit is dropped with its trace at Warn", None)]),
+    ("RATE", "09",
+     "**Brain per-chat order.** A handler's messages for one chat are taken in `message_id` order, after the bus's "
+     "`drain()` says the whole burst is queued; two chats run concurrently.",
+     "`HandlerRunner<T>`", "implemented",
+     [("brain: three events for one chat are handled in arrival order regardless of their delays", None),
+      ("brain: events for two different chats are handled concurrently", None)]),
+]
+
+ROWS += [
+    ("CONTENT", "01",
+     "A `SendMessageCommand` with empty text is rejected whole before it reaches TDLib (`sendMessage rejected "
+     "trace_id={t} chat_id={c} error_code=102 (channel_send_fail) — empty text`) and counts "
+     "`telegram.message_sent{status=\"dropped\"}`.",
+     "`send` / `reject_send`", "implemented",
+     [("channel_tg: an empty text is rejected before it reaches TDLib", None)]),
+    ("CONTENT", "02",
+     "A command with attachments is rejected whole, never sent without them — the text without its media would be an "
+     "execution the publisher could not see (`… {n} attachment(s) — this build sends text only`).",
+     "`send` / `reject_send`", "implemented",
+     [("channel_tg: a send with attachments is rejected whole, never sent without them", None)]),
+    ("CONTENT", "03",
+     "**Telegram's text limit.** A text over 4096 UTF-16 code units goes out as consecutive messages cut on a "
+     "code-point boundary, the first part the reply and the rest plain messages of the chat; each part is a normal "
+     "`sendMessage` that draws on the chat's quota. Nothing is queued: a part beyond the burst is lost at the "
+     "limiter's `Warn` (ponytail: the echo is at most two parts and the LLM schema caps a reply at the limit).",
+     "`split_message_text`; `send`", "implemented",
+     [("channel_tg: a text of exactly 4096 characters is sent as one message", None),
+      ("channel_tg: a text over Telegram's limit is split into consecutive messages", None),
+      ("channel_tg: the echo of a 4096-character message is delivered whole", None)]),
+    ("CONTENT", "04",
+     "A command that reaches a channel not yet authorised is not executed and not retried: one `Error` line with the "
+     "trace, the chat and `error_code=100 (channel_auth_fail)`, for `send` and `send_typing` alike.",
+     "`reject_unauthorized`", "implemented",
+     [("channel_tg: a command to an unauthorized channel is rejected with its trace and code", None)]),
+    ("CONTENT", "05",
+     "A request issued before the client exists is a programming error: logged at `Error` as `request dropped — "
+     "client not started` under `channel_send_fail`, never sent.",
+     "`have_client`", "implemented",
+     []),
+    ("CONTENT", "06",
+     "**Every outbound refusal is one log line** with `trace_id`, `chat_id` and a stable `error_code=<n> (<name>)`: "
+     "`channel_auth_fail` for not authorised, `channel_send_fail` for unsendable or before the client exists, "
+     "`channel_rate_limit` for a limiter drop (a `Warn`) or TDLib's 429. Terminal failures are "
+     "`ChannelErrorEvent{trace_id, code, message}` to the composition root, once.",
+     "`reject_send`; `log_rate_limited`; `report_terminal`", "implemented",
+     [("channel_tg: a rejected sendMessage is logged with its trace, chat and code", None),
+      ("channel_tg: a delivery outcome is logged under the trace it was sent with", None)]),
+    ("CONTENT", "07",
+     "**Secrets never reach the log** at any level: the QR login link (validated against "
+     "`^tg://login\\?token=[A-Za-z0-9_-]+$` before it reaches the renderer or the log), login codes, 2FA passwords, "
+     "`api_hash`, `phone`, the `tdlib_db_key` bytes, and a proxy's secret and credentials (a proxy is logged as "
+     "`server:port (kind)`). A rejected credential is named by kind and TDLib's code, never by value.",
+     "`is_valid_tg_login_link`; the auth path", "implemented",
+     [("channel_tg: QR login link is validated before it reaches the renderer", None),
+      ("channel_tg: the QR login link never reaches the log", None),
+      ("channel_tg: a configured tdlib_db_key reaches setTdlibParameters as bytes and never the log", None),
+      ("channel_tg: a phone number Telegram rejects is terminal, names telegram.phone and never echoes the number", None),
+      ("channel_tg: a proxy TDLib rejects is terminal config_invalid and its secret is never logged", None)]),
+    ("CONTENT", "08",
+     "**Explicit media is the husband's alone.** Explicit/NSFW photo generation is authorised on the husband's "
+     "request only — never a contact's, never a proactive intent — and is refused otherwise with the rule named. "
+     "Lands with RC 1's image flow, behind a `core` seam that receives the sender's identity from the message "
+     "(PROJECT_CONTEXT decision 36).",
+     "—", "planned (RC 1)", []),
+]
+
+# Implemented rules no Catch2 case asserts today. An entry here is a debt with a named owner in the backlog, never a
+# way to waive the pin: the task that closes the gap removes the line in the same commit.
+GAPS = {
+    "RULE-CHAT-09": "the `!backlog_boundary_` branch of the filter runs only for a message TDLib delivers before ready, "
+                    "which the fake never does; task 071's InboundPolicy unit test pins it with facts alone",
+    "RULE-RATE-07": "no case fills a bucket map or the request table past 1,024 rows; task 069's limiter unit test "
+                    "and 068's RequestTracker unit test pin the bound with a loop",
+    "RULE-CONTENT-05": "a request before `start()` cannot be published: the subscriptions do not exist yet, so the "
+                       "branch is unreachable through the bus and is asserted by no unit; task 068's RequestTracker "
+                       "unit test covers the `have_client` guard it sits behind",
+}
+
+KINDS = {
+    "ACCESS": ("Access — who may interact", None),
+    "CHAT": ("Chat — which inbound messages are answered",
+             "Decided in `TgChannel::accept_message` in the order of the table unless the owner says otherwise. Each "
+             "drop counts `telegram.message_received{status=\"filtered\"}` and is one log line — `Debug` for the "
+             "access and kind checks, `Trace` for outgoing, non-text and duplicate — whose wording the pinned case "
+             "asserts on."),
+    "RATE": ("Rate — how much",
+             "Every bucket is a classic token bucket on the injected steady clock (`steady_clock_fn`), so a test "
+             "advances time instead of sleeping. A limiter drop is never silent: one `Warn` with the trace, the chat "
+             "and `error_code=103 (channel_rate_limit)`, naming the gate that refused."),
+    "CONTENT": ("Content — what may be sent, and how a refusal is reported", None),
+}
+
+INTRO = """# Domain rules
+
+The business rules of `smlq_sfw` by stable identifier: who may talk to the bot, which messages are answered, what is
+rate-limited and what is refused on the way out. The catalog is **binding for business behaviour**: a rule changes
+only in a task that names its `RULE-*` ID and updates the entry and its tagged test in the same commit, and a new
+rule arrives the same way — never as code first and an entry later. The rule text is the contract; the owner is where
+it is decided today; the test is what pins it.
+
+## How to read an entry
+
+| Field | Meaning |
+|---|---|
+| **ID** | `RULE-<KIND>-<NN>`, stable for the life of the rule. KIND is `ACCESS` (who may interact), `CHAT` (which inbound messages are answered), `RATE` (how much) or `CONTENT` (what may be sent, and how a refusal is reported). |
+| **Rule** | The exact conditions and the expected behaviour. A log line quoted here is the text a test asserts on and stays byte-identical across refactors of the owner. |
+| **Owner** | The unit that decides. For an implemented rule, the function in the tree today; a series of refactors may move it, and the entry moves with it in the same commit. |
+| **Status** | `implemented` — in the tree, and the named Catch2 case asserts it. `planned (<phase>)` — decided in a phase document, no code yet; it lands as compiling code with its first caller (AGENTS.md § Comments), never ahead of it. |
+| **Pinned by** | The Catch2 case that asserts the rule, narrowed by a section (`§`) where the case has several. Each carries the rule ID as a tag, uppercase with hyphens (`[RULE-CHAT-03]`); a case that pins several rules carries several tags. |
+
+Defaults cited below are the struct initialisers in [`core/config.hpp`](../lib/core/include/core/config.hpp); every one
+is also in [CONFIGURATION.md](CONFIGURATION.md) and `config.json.example`, which `config_test.cpp` pins against the
+README's literal.
+
+Scope: the rules `channel_tg`, `brain` and the `core` configuration contract decide today, plus the `planned` rules a
+reader could otherwise violate by omission — a feature that is off until its phase, or a rule decided for a phase
+that has not started. The limits a future phase will impose on a module that does not exist yet (the LLM retry
+budget, the proactive cooldowns, the image-job caps) stay in [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) and the phase
+documents, and enter this catalog with the module that first implements them.
+"""
+
+
+def find_cases() -> dict[str, set[str]]:
+    """case name -> section names, from every Catch2 TEST_CASE / SECTION in lib/ and app/."""
+    cases: dict[str, set[str]] = {}
+    case_re = re.compile(r'^\s*TEST_CASE(?:_METHOD)?\s*\(\s*"((?:[^"\\]|\\.)*)"', re.M)
+    sect_re = re.compile(r'^\s*SECTION\s*\(\s*"((?:[^"\\]|\\.)*)"', re.M)
+    for path in sorted(ROOT.glob("lib/**/tests/*.cpp")) + sorted(ROOT.glob("app/tests/*.cpp")):
+        text = path.read_text(encoding="utf-8")
+        matches = list(case_re.finditer(text))
+        for i, m in enumerate(matches):
+            end = matches[i + 1].start() if i + 1 < len(matches) else len(text)
+            cases.setdefault(m.group(1), set()).update(s.group(1) for s in sect_re.finditer(text, m.end(), end))
+    return cases
+
+
+def main() -> int:
+    cases = find_cases()
+    errors: list[str] = []
+    seen: set[str] = set()
+    for kind, num, rule, owner, status, pins in ROWS:
+        rid = f"RULE-{kind}-{num}"
+        if rid in seen:
+            errors.append(f"{rid}: duplicate id")
+        seen.add(rid)
+        if status == "implemented" and not pins and rid not in GAPS:
+            errors.append(f"{rid}: implemented rule without a pinning case; add it to GAPS with a reason")
+        if rid in GAPS and pins:
+            errors.append(f"{rid}: listed in GAPS but has a pinning case; remove the gap entry")
+        if status != "implemented" and pins:
+            errors.append(f"{rid}: planned rule cites a test")
+        for case, section in pins:
+            if case not in cases:
+                errors.append(f"{rid}: unknown case '{case}'")
+            elif section is not None and section not in cases[case]:
+                errors.append(f"{rid}: case '{case}' has no section '{section}'")
+    if errors:
+        print("docs/DOMAIN_RULES.md: dangling references", file=sys.stderr)
+        for e in errors:
+            print("  " + e, file=sys.stderr)
+        return 1
+
+    out = [INTRO]
+    implemented = sum(1 for r in ROWS if r[4] == "implemented")
+    out.append(f"{len(ROWS)} rules: {implemented} implemented, {len(ROWS) - implemented} planned.\n")
+    for kind, (title, blurb) in KINDS.items():
+        out.append(f"## {title}\n")
+        if blurb:
+            out.append(blurb + "\n")
+        out.append("| ID | Rule | Owner | Status | Pinned by |")
+        out.append("|---|---|---|---|---|")
+        for k, num, rule, owner, status, pins in ROWS:
+            if k != kind:
+                continue
+            pins_md = "<br>".join(
+                f"`{case}`" + (f" § *{section}*" if section else "") for case, section in pins) or "—"
+            out.append(f"| **RULE-{k}-{num}** | {rule} | {owner} | {status} | {pins_md} |")
+        out.append("")
+    out.append("## Gaps\n")
+    out.append("Implemented rules without a pinning case today, each with the task that closes the gap:\n")
+    for rid, why in GAPS.items():
+        out.append(f"- **{rid}** — {why}.")
+    out.append("")
+    OUT.write_text("\n".join(out), encoding="utf-8")
+    print(f"wrote {OUT.relative_to(ROOT)}: {len(ROWS)} rules, every reference resolved")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

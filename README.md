@@ -83,6 +83,7 @@ See [Configuration](docs/CONFIGURATION.md) before starting the bot with Telegram
 - [Contributing](docs/CONTRIBUTING.md) — contribution and pull request expectations
 - [Dependencies](docs/DEPENDENCIES.md) — dependency versions and license obligations
 - [Project context](docs/PROJECT_CONTEXT.md) — product decisions and roadmap phases
+- [Domain rules](docs/DOMAIN_RULES.md) — every access, filter, rate and content rule by stable `RULE-*` ID, with the test that pins it
 
 ## License
 
