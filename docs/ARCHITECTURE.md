@@ -44,11 +44,6 @@ smlq_sfw/
 │   │   │   │   ├── envelope.hpp      # Envelope + HasTraceFirst<T>: every message starts with trace_id
 │   │   │   │   ├── channel.hpp       # events a channel publishes: MessageReceivedEvent, ChannelErrorEvent, ChannelStoppedEvent
 │   │   │   │   └── messaging.hpp     # commands a channel executes: SendMessageCommand, SendTypingCommand
-│   │   │   ├── storage/
-│   │   │   │   └── imemory_store.hpp # IMemoryStore interface (future SQLite/pgvector)
-│   │   │   ├── llm/
-│   │   │   │   └── illm_client.hpp   # ILLMClient, ITTSClient, IImageClient — empty contracts whose one method each is
-│   │   │   │                         # a TODO for the phase that implements it; GenerateRequest/Response are here
 │   │   │   ├── config.hpp            # Config, TelegramConfig (proxy share link -> ProxyConfig), LoggingConfig; only what the phase reads
 │   │   │   ├── error.hpp             # ErrorCode enum, Error struct, std::expected
 │   │   │   ├── types.hpp             # UserId, ChatId, MessageId, TraceId — aliases of int64_t / string, named for the reader
@@ -82,27 +77,13 @@ smlq_sfw/
 │   │   └── tests/qr_test.cpp         # version selection, fixed patterns, determinism, render shape
 │
 ├── lib/infra/                       # implementations behind a core interface, never on the bus — link core, shared, infra
-│   ├── telemetry/                   # smlq_sfw::telemetry — logging, metrics, tracing
-│   │   ├── include/telemetry/
-│   │   │   └── logger.hpp            # Logger (spdlog) + Trace/Debug/Info/Warn/Error/Critical
-│   │   ├── src/
-│   │   │   └── logger.cpp            # Init/Shutdown/OpenFile: console sink, then the rotating file sink from config
-│   │   └── tests/
-│   │       └── telemetry_test.cpp    # Logger initialization and level filtering
-│
-│   ├── net/                         # smlq_sfw::net — HTTP client (libcurl wrapper); no behaviour yet, so no tests
-│   │   └── include/net/
-│   │       └── http_client.hpp       # HttpClient (future: for llama/comfy/tts)
-│
-│   ├── storage/                     # smlq_sfw::storage — persistence; no behaviour yet, so no tests
-│   │   └── include/storage/
-│   │       └── sqlite_memory_store.hpp # SqliteMemoryStore : public core::IMemoryStore
-│
-│   └── llm/                         # smlq_sfw::llm — AI service clients; no behaviour yet, so no tests
-│   │   └── include/llm/
-│   │       ├── llama_client.hpp      # LlamaClient : public core::llm::ILLMClient (stubs, todo/046)
-│   │       ├── comfy_client.hpp      # ComfyClient : public core::llm::IImageClient
-│   │       └── tts_client.hpp        # TtsClient : public core::llm::ITTSClient
+│   └── telemetry/                   # smlq_sfw::telemetry — logging, metrics, tracing
+│       ├── include/telemetry/
+│       │   └── logger.hpp            # Logger (spdlog) + Trace/Debug/Info/Warn/Error/Critical
+│       ├── src/
+│       │   └── logger.cpp            # Init/Shutdown/OpenFile: console sink, then the rotating file sink from config
+│       └── tests/
+│           └── telemetry_test.cpp    # Logger initialization and level filtering
 │
 └── lib/domains/                     # event-bus participants, isolated from one another — link core, shared, infra, never domains
 │   ├── channel_tg/                  # smlq_sfw::channel_tg — TDLib integration
@@ -144,9 +125,6 @@ The table mirrors the `DEPS` / `PRIVATE_DEPS` lists of every [CMakeLists.txt](..
 | `shared` | `platform` | — | — |
 | `shared` | `qr` | `fmt` | — |
 | `infra` | `telemetry` | `core`, `spdlog`, `fmt`, `prometheus-cpp::pull` | `platform` |
-| `infra` | `net` | `core` | — |
-| `infra` | `storage` | `core` | — |
-| `infra` | `llm` | `core` | `net` |
 | `domains` | `channel_tg` | `core`, `aw::aw_tpl`, `aw::aw_tobus`, `fmt`, `ctre` | `qr`, `telemetry`, `platform`, `Td::TdStatic` |
 | `domains` | `brain` | `core`, `aw::aw_tobus`, `aw::aw_tpl`, `fmt` | `telemetry` |
 | — | `app` | `core`, `telemetry`, `channel_tg`, `brain`, `fmt`, `aw::aw_tpl`, `aw::aw_tobus` | `platform` |
@@ -168,9 +146,6 @@ The edges as they exist today:
 app ─────────> channel_tg, brain, telemetry, core, platform   composition root: may link every domain
 channel_tg ──> core, telemetry, platform, qr                 telemetry for telemetry/logger.hpp only; qr for the login QR
 brain ───────> core, telemetry                               telemetry for telemetry/logger.hpp only
-llm ─────────> core, net
-net ─────────> core
-storage ─────> core
 telemetry ───> core, platform                                implements core::ITelemetry
 platform ────> nothing                                       links no domain and no library
 qr ───────────> nothing (fmt only)                             a leaf: any layer may link it, it links none
@@ -179,7 +154,7 @@ core ─────────> no domain, no aw::tobus
 
 `aw_smlq_sfw__check_domain_graph()` (end of the root `CMakeLists.txt`) reads each module's layer from its directory and fails the configure on any edge outside the rule — a one-way `domains/brain → domains/channel_tg` or a `shared/qr → core` is caught, not only cycles.
 
-No circular dependencies; `core` defines contracts, the other domains implement or consume them. `telemetry` in `channel_tg` / `brain` and `net` in `llm` are private: only the domains' `.cpp` files include them, so their headers stop at the domain. `aw_smlq_sfw__check_domain_graph()` (end of the root `CMakeLists.txt`) enforces this shape at configure time: it fails on a cycle between domains and on any `smlq_sfw::` link in `core`, because CMake itself links cyclic static libraries without complaint.
+No circular dependencies; `core` defines contracts, the other domains implement or consume them. `telemetry` in `channel_tg` / `brain` is private: only the domains' `.cpp` files include it, so their headers stop at the domain. `aw_smlq_sfw__check_domain_graph()` (end of the root `CMakeLists.txt`) enforces this shape at configure time: it fails on a cycle between domains and on any `smlq_sfw::` link in `core`, because CMake itself links cyclic static libraries without complaint.
 
 ---
 
@@ -205,7 +180,7 @@ Every arrow between domains in this flow is a bus event; `app` wires lifecycles 
 
 Every domain is a static library that talks to the others through two seams only: the contracts in `core` and `aw::tobus::IEventBus`.
 
-**Allowed edges in `lib/` — the layer rule.** The folder is the layer, and the layer is the rule: `core/` links nothing `smlq_sfw::`; `shared/` (`platform` the OS primitives, `qr` the encoder) links nothing `smlq_sfw::`, so any layer may use it; `infra/` (`telemetry`, `storage`, `llm`, `net`) links `core`, `shared`, `infra`; `domains/` (`channel_tg`, `brain`) links `core`, `shared`, `infra` and **never another `domains/` module**. A `shared/` module knows no domain's vocabulary — the QR encoder's banner, instructions and output stream belong to the caller — so a dependency-free capability goes there, never into `core`, which is contracts only.
+**Allowed edges in `lib/` — the layer rule.** The folder is the layer, and the layer is the rule: `core/` links nothing `smlq_sfw::`; `shared/` (`platform` the OS primitives, `qr` the encoder) links nothing `smlq_sfw::`, so any layer may use it; `infra/` (`telemetry`) links `core`, `shared`, `infra`; `domains/` (`channel_tg`, `brain`) links `core`, `shared`, `infra` and **never another `domains/` module**. A `shared/` module knows no domain's vocabulary — the QR encoder's banner, instructions and output stream belong to the caller — so a dependency-free capability goes there, never into `core`, which is contracts only.
 - `aw::aw_tobus` — as `std::shared_ptr<aw::tobus::IEventBus>`; a domain never names `InProcessBus`. Only `app/src/runtime.cpp` constructs the transport, so swapping in a network transport later is a one-file change.
 - `telemetry/logger.hpp` — the logging functions are a sanctioned direct include in every domain. Diagnostics never travel on the bus.
 - Infrastructure: `aw::aw_tpl`, `fmt`, `ctre`, and per-domain libraries such as `Td::TdStatic` in `channel_tg`.
@@ -237,7 +212,7 @@ A domain class never builds a collaborator. Everything it needs to touch the out
 **Rules**
 
 1. **Constructor only.** Collaborators are `std::shared_ptr<Interface>` or `std::function` parameters, stored as members. No `std::make_shared` / `std::make_unique` of a service inside a domain class, no member of a concrete IO type (`std::thread`, `prometheus::Registry`, `td::ClientManager`, a socket, a file stream), no default argument that constructs a collaborator (`telemetry = std::make_shared<core::ITelemetry>()` hides the decision — `app` passes it).
-2. **Abstractions live where they are consumed.** A seam that another domain also implements is a `core` interface (`ITelemetry`, `IChannel`, `ILLMClient`, `IMemoryStore`). A seam only the owning domain swaps — QR renderer, console input, TDLib client, steady clock, sleeper, delay policy — is a `std::function` alias or a tiny interface in that domain's `src/`, next to the class that calls it; it never widens `core`'s public contract.
+2. **Abstractions live where they are consumed.** A seam that another domain also implements is a `core` interface (`ITelemetry`, `IChannel`; the phase docs name the ones Alpha 2 and Beta 1 add). A seam only the owning domain swaps — QR renderer, console input, TDLib client, steady clock, sleeper, delay policy — is a `std::function` alias or a tiny interface in that domain's `src/`, next to the class that calls it; it never widens `core`'s public contract.
 3. **Concrete types are created in exactly two places:** the composition root (`app/src/runtime.cpp`, `app/src/config_loader.cpp`) and a domain's own public factory that *is* the production wiring for that domain (`channel_tg::create_channel`, `brain::create_orchestrator`), which `app` calls. `make_channel(...)` in `src/tg_channel_factory.hpp` is the injected constructor; `create_channel` is the one function allowed to fill it with `make_td_client`, `print_login_qr`, `console_auth_input`, and `create_orchestrator` the one that fills the Orchestrator with `NaturalEchoDelay`, `async_sleep` and the real clock — so the composition root names neither. The production set lives in the domain because it is the only place that knows those types exist, not because the domain may decide dependencies.
 **Handlers.** A feature's reaction to one bus message is a `Handler<T>` (`brain/handler.hpp`): one class, one
 `handle(T message, CancellationToken)` coroutine, the business rule and nothing else. `HandlerRunner<T>` owns
@@ -249,7 +224,7 @@ The message is passed **by value** into `handle`: the coroutine runs after the b
 reference there read a reused frame under contention. Per-chat ordering lives in `HandlerRunner`, the one place
 that spawns: a per-chat queue sorted by `message_id`, a drain loop that first awaits the bus's `drain()` so the
 whole burst is queued before the lowest id is taken, and `HandlerLimits` as the process-wide and per-chat bound.
-Alpha 2's reply pipeline is a `Handler<MessageReceivedEvent>` of its own, composing
+Alpha 2's reply pipeline will be a `Handler<MessageReceivedEvent>` of its own, composing
 `IPromptBuilder`, `ILLMClient` (a query, not a bus round trip) and `IResponseValidator`, added by the factory.
 
 4. **No ambient state.** A domain class reads no global clock (`std::chrono::*::now()`), no global RNG (`std::random_device`, a `static std::mt19937`), no environment variable, no process singleton. `telemetry/logger.hpp` is the one sanctioned global: logging is fire-and-forget diagnostics, never a collaborator whose behaviour a test needs to observe. `telemetry::Logger` itself is a process-wide sink setup and is initialised once by `app::run()`.
@@ -268,7 +243,7 @@ Alpha 2's reply pipeline is a `Handler<MessageReceivedEvent>` of its own, compos
 
 The one remaining direct environment access in a domain is `platform::ensure_private_directory(tdlib_db_path)` in `TgChannel::open()` (mode `0700`; a pre-existing directory open to others is restricted, with a `Warn`): TDLib refuses to start without the directory, the path comes from config, and the channel tests run it against a temp directory — a `mkdir_fn` seam would be one more parameter to test a one-line call. Add it only if a test ever needs to make the call fail. The session key (`telegram.tdlib_db_key`: hex in config, bytes to TDLib) is decoded in `open()` like the proxy link and never logged; a session made under another key is TDLib's 401 on `setTdlibParameters`, and the terminal message carries the migration step (README § Session at rest).
 
-`net`, `storage` and `llm` are stubs ([todo/046](../todo/046-stub-libs-and-commented-out-api.md)); when they gain code, their clients take `HttpClient` / `IMemoryStore` / `ILLMClient` through the constructor like the table above.
+`net`, `storage` and `llm` do not exist yet: a `core` interface and its `infra` implementation land together, by the phase that first calls them (Alpha 2, Beta 1), injected like the table above.
 
 **Testing consequence:** a domain test never needs a mocking framework. `tests/testing.hpp` of the owning domain provides the fakes (`FakeTdClient`, `FakeClock`), and a test asserts through surfaces that already exist — the bus, the recording `ITelemetry`, the fake client's sent-request log — never through a test hook on the production class ([AGENTS.md § Testing](../AGENTS.md#testing)).
 
@@ -314,7 +289,7 @@ Two layers start the real executable. The CTest case `smlq_sfw_version_smoke` ru
 
 Sanitizers run on every pull request and on every push to `main`, not only in a release: both workflows call the shared `reusable__common__sanitizers_cpp23` with the same inputs as the release, so a PR exercises exactly what a release would, and a memory or threading defect fails the PR that introduces it. The ASan preset disables UBSan's `vptr` check (`-fno-sanitize=vptr`) for a build reason, not a runtime one: the check makes the compiler emit a `typeinfo` reference for every type that is downcast — every `static_cast<td_api::…&>(*object)` in `channel_tg` — and TDLib is a prebuilt Conan package compiled without RTTI, whose archives carry the vtables but no `typeinfo` symbols, so those references do not link. Removing the flag fails the link of `smlq_sfw` on `typeinfo for td::td_api::message` and the other downcast types.
 
-**Coverage is measured, then gated five points under.** `make coverage` builds `gcc-15-coverage`, runs the suite serially and reports the line coverage of `app/` and `lib/` (tests and `main.cpp` excluded) with gcovr — 88 % once the tests that asserted nothing were gone — and `min_coverage` in both workflows (83) stays within five points of that measurement, so a real drop fails CI instead of going unnoticed under a stale floor. Raise the gate with the number; never lower it to pass. The percentage means something only because every test case asserts something production code did ([AGENTS.md § Testing](../AGENTS.md#testing)): a case that is `SUCCEED()` alone, or a copy of production logic the test file defines and then checks against literals, covers nothing, so it is deleted rather than counted — and a module with no behaviour (`net`, `storage`, `llm`) lists no `TEST_SOURCES` until there is something to assert.
+**Coverage is measured, then gated five points under.** `make coverage` builds `gcc-15-coverage`, runs the suite serially and reports the line coverage of `app/` and `lib/` (tests and `main.cpp` excluded) with gcovr — 88 % once the tests that asserted nothing were gone — and `min_coverage` in both workflows (83) stays within five points of that measurement, so a real drop fails CI instead of going unnoticed under a stale floor. Raise the gate with the number; never lower it to pass. The percentage means something only because every test case asserts something production code did ([AGENTS.md § Testing](../AGENTS.md#testing)): a case that is `SUCCEED()` alone, or a copy of production logic the test file defines and then checks against literals, covers nothing, so it is deleted rather than counted — and a module with no behaviour is not in the tree (§ Next Steps).
 
 **What is pinned, and what floats.** `conan/conan.lock` pins every ConanCenter recipe of the closure, transitive ones included (`openssl` and `zlib` arrive through `prometheus-cpp`); `make lock PRESET=gcc-15-debug` regenerates it after `conanfile.py` changes, and `make lock-check` — which CI's lint job runs on every pull request and push — regenerates the closure to a scratch file and fails while the two disagree on any recipe's `name/version`, the identity the two must share (package ids and timestamps are per configuration, so one lock serves every preset). The first-party recipes are deliberately **not** in the lock:
 
@@ -364,8 +339,8 @@ rather than given an unverifiable twin. `run_command` exists on both halves (`po
 
 Alpha 1 — QR / phone / 2FA login, the receive loop, the husband + contacts filter, the echo handler with typing + natural delay, the ordered shutdown and the `/health` + `/metrics` baseline — is implemented and described above (§ Event Flow, § Domain Boundaries, § Observability). The phase documents under `docs/` carry the plan for what is not built yet:
 
-- **Alpha 2 ([mvp_alpha2.md](mvp_alpha2.md))** — LLM replies. `core::llm::ILLMClient` is an empty contract whose `generate` is a TODO in the header; the reply pipeline is a `Handler<MessageReceivedEvent>` composing `ILLMClient` (a query, not a bus round trip — § Domain Boundaries), and `lib/infra/llm` is a stub.
-- **Beta 1** — memory: `core::storage::IMemoryStore` and `lib/infra/storage` are stubs.
-- **RC 1** — voice, image, web: `ITTSClient`, `IImageClient`, `lib/infra/net::HttpClient` are stubs.
+- **Alpha 2 ([mvp_alpha2.md](mvp_alpha2.md))** — LLM replies. The phase declares `core::llm::ILLMClient` as a query (§ Target Modules & Interfaces) with its `lib/infra/llm` implementation and fake; the reply pipeline is a `Handler<MessageReceivedEvent>` composing it (not a bus round trip — § Domain Boundaries).
+- **Beta 1** — memory: `core::storage::IMemoryStore` and its `lib/infra/storage` implementation, declared by the phase.
+- **RC 1** — voice, image, web: `ITTSClient`, `IImageClient` and an HTTP client, declared by the phase.
 
-The stubs are tracked in [todo/046](../todo/046-stub-libs-and-commented-out-api.md): a stub links nothing and has no `TEST_SOURCES` until it has behaviour, so it cannot be mistaken for a working client, and it is implemented by the phase that first calls it — never ahead of it.
+None of it is in the tree ahead of its phase. The contracts that used to be — an `ILLMClient`, an `IMemoryStore` and an `HttpClient` with every method commented out — had already drifted from these documents (`Task<GenerateResponse>` against `Task<std::expected<GenerateResponse, Error>>`, `HttpClient` against `IHttpClient`) with no compiler to notice, which is the fate of a declaration in a comment. The rule instead: a module is added by the phase that first calls it, interface, implementation or fake and one behavioural test in the same change, and its planned shape lives in the phase documents until then.
