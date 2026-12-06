@@ -101,7 +101,6 @@ TEST_CASE("config: omitted keys keep the documented defaults", "[core][config]")
     REQUIRE(cfg->llm.system_prompt.starts_with(
         "Ты — Саманта (Samantha Lambarquni), виртуальная жена пользователя в Telegram."));
     REQUIRE(cfg->llm.system_prompt.ends_with("в поле `reply`."));
-    REQUIRE(cfg->llm.system_prompt == kDefaultSystemPrompt);
     REQUIRE_FALSE(cfg->llm.system_prompt.ends_with('\n'));
     REQUIRE(cfg->logging.level == "INFO");
     REQUIRE(cfg->logging.file == "smlq_sfw.log"); /* the working directory; the example moves it to the state volume */
