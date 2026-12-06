@@ -36,12 +36,14 @@ CTEST_JOBS   ?= --parallel
 
 # ── Compose ──
 # The files live under docker/; scripts/compose.py adds --project-directory and the right -f files (DEPLOYMENT).
-# LLM=<cpu|gpu|integration> applies that profile's overlay — the bot's depends_on lives there, not in compose.yml,
-# because a depends_on in the base file would start a model server even under no profile. Empty: the bot alone.
-LLM     ?=
-FLAVOUR ?= # dev | prod; empty is the bare graph
-SERVICE ?= smlq_sfw
-COMPOSE = $(PYTHON) scripts/compose.py run --llm=$(LLM) --flavour=$(FLAVOUR)
+# DOCKER_LLM=<cpu|gpu|integration> applies that profile's overlay — the bot's depends_on lives there, not in
+# compose.yml, because a depends_on in the base file would start a model server even under no profile. Empty: the
+# bot alone. DOCKER_FLAVOUR=<dev|prod> the environment override, empty for the bare graph.
+DOCKER_LLM     ?=
+DOCKER_FLAVOUR ?=
+DOCKER_SERVICE ?= smlq_sfw
+DOCKER_GPU     ?= # 1: the CUDA llama.cpp server instead of the CPU one (docker-llm)
+DOCKER = $(PYTHON) scripts/compose.py run --llm=$(DOCKER_LLM) --flavour=$(DOCKER_FLAVOUR)
 
 # ── Sanitizers & Coverage ──
 ASAN_PRESET     ?= gcc-15-asan
@@ -76,7 +78,7 @@ LINT_SOURCE_FILES = $(shell find $(CPP_DIRS) -type f \( -name '*.cpp' -o -name '
 SMLQ_BIN         := $(if $(filter Windows_NT,$(OS)),,./)dist/$(PRESET)/bin/smlq_sfw$(if $(filter Windows_NT,$(OS)),.exe)
 
 .PHONY: help deps ext-deps format lint configure build test asan tsan coverage clean install update-deps create-deps ctest-only quick gate smoke run lock lock-check rules-check \
-        up down logs shell login compose-config compose-check docker-llm docker-wiremock
+        docker-up docker-down docker-logs docker-shell docker-login docker-config docker-check docker-llm docker-wiremock
 
 help:
 	@echo "smlq_sfw Makefile (v$(VERSION), default PRESET=$(PRESET))"
@@ -98,15 +100,15 @@ help:
 	@echo "  make lock      Refresh conan/conan.lock from conanfile.py for PRESET with Conan --update (run make deps first); commit the result"
 	@echo "  make lock-check  Fail when conan/conan.lock is out of date with conanfile.py, resolved against the committed lock (CI's lint job runs it)"
 	@echo "  make rules-check  Fail when docs/DOMAIN_RULES.md is stale or cites a test case that no longer exists"
-	@echo "  make up        docker compose up -d; LLM=<cpu|gpu|integration> adds the model server, FLAVOUR=<dev|prod> the override (DEPLOYMENT)"
-	@echo "  make down      Stop every service of every profile"
-	@echo "  make logs      Follow SERVICE's logs (default smlq_sfw), every profile"
-	@echo "  make shell     bash in the running bot container"
-	@echo "  make login     Interactive first login: stop the bot, run it once with a TTY, start it again"
-	@echo "  make compose-config   Render the merged model (LLM, FLAVOUR as for up)"
-	@echo "  make compose-check  Fail when a compose file breaks a rule: unpinned image, depends_on outside its overlay, a service an overlay adds"
-	@echo "  make docker-llm     Start only the model server — CPU=1 (default) or GPU=1; FLAVOUR=dev mounts ./data/llm"
-	@echo "  make docker-wiremock  Start only the WireMock double on 127.0.0.1:8080 (FLAVOUR=dev by default), to run the bot on the host against it"
+	@echo "  make docker-up         docker compose up -d; DOCKER_LLM=<cpu|gpu|integration> adds the model server, DOCKER_FLAVOUR=<dev|prod> the override"
+	@echo "  make docker-down       Stop every service of every profile"
+	@echo "  make docker-logs       Follow DOCKER_SERVICE's logs (default smlq_sfw), every profile"
+	@echo "  make docker-shell      bash in the running bot container"
+	@echo "  make docker-login      Interactive first login: stop the bot, run it once with a TTY, start it again"
+	@echo "  make docker-config     Render the merged model (DOCKER_LLM, DOCKER_FLAVOUR as for docker-up)"
+	@echo "  make docker-check      Fail when a compose file breaks a rule: unpinned image, depends_on outside its overlay, a service an overlay adds"
+	@echo "  make docker-llm        Start only the model server — DOCKER_GPU=1 for CUDA; DOCKER_FLAVOUR=dev mounts ./data/llm"
+	@echo "  make docker-wiremock   Start only the WireMock double on 127.0.0.1:8080 (DOCKER_FLAVOUR=dev by default), to run the bot on the host against it"
 	@echo "  make clean     Remove build/, dist/, and coverage artifacts"
 
 create-deps:
@@ -263,46 +265,47 @@ run: build
 smoke: build
 	@$(PYTHON) scripts/smoke.py $(SMLQ_BIN) $(VERSION)
 
-up:
-	$(COMPOSE) up -d
+docker-up:
+	$(DOCKER) up -d
 
 # --profile '*': a down without it leaves every profiled server running (Docker, Use service profiles).
-down:
-	$(COMPOSE) --profiles-all down
+docker-down:
+	$(DOCKER) --profiles-all down
 
-logs:
-	$(COMPOSE) --profiles-all logs -f --tail=200 $(SERVICE)
+docker-logs:
+	$(DOCKER) --profiles-all logs -f --tail=200 $(DOCKER_SERVICE)
 
-shell:
-	$(COMPOSE) exec $(SERVICE) bash
+docker-shell:
+	$(DOCKER) exec $(DOCKER_SERVICE) bash
 
 # The first login needs a TTY and the bot stopped, so two TDLib instances never share the session directory
 # (DEPLOYMENT, First-time login): stop, run the image's entrypoint once interactively, start the service again.
-# Not under FLAVOUR=dev: its `command: bash` would open a shell instead of the bot.
-login:
-	@if [ "$(FLAVOUR)" = dev ]; then echo "login runs the bot's entrypoint, not bash: make login FLAVOUR=prod (or no FLAVOUR)"; exit 2; fi
-	$(COMPOSE) stop $(SERVICE)
-	$(COMPOSE) run --rm --no-deps -it $(SERVICE)
-	$(COMPOSE) up -d
+# Not under DOCKER_FLAVOUR=dev: its `command: bash` would open a shell instead of the bot.
+docker-login:
+	@if [ "$(DOCKER_FLAVOUR)" = dev ]; then echo "login runs the bot's entrypoint, not bash: make docker-login DOCKER_FLAVOUR=prod (or no DOCKER_FLAVOUR)"; exit 2; fi
+	$(DOCKER) stop $(DOCKER_SERVICE)
+	$(DOCKER) run --rm --no-deps -it $(DOCKER_SERVICE)
+	$(DOCKER) up -d
 
-# Renders the merged model of LLM + FLAVOUR without starting anything.
-compose-config:
-	$(COMPOSE) config
+# Renders the merged model of DOCKER_LLM + DOCKER_FLAVOUR without starting anything.
+docker-config:
+	$(DOCKER) config
 
-compose-check:
+docker-check:
 	@$(PYTHON) scripts/compose.py check
 
 # One service alone, for running the bot outside Compose against it. Naming a service on the command line makes
 # Compose enable its profile itself (Docker, Use service profiles), so the bare graph plus the name is enough: no
 # overlay, no depends_on, nothing else started. Under the bare graph neither publishes a port on the host — the
-# bot reaches them over smlq-net by service name; use FLAVOUR=dev when the host must reach them too.
-# docker-llm: CPU=1 (default) or GPU=1 picks the server; the GGUFs come from the `models` volume, ./data/llm under dev.
+# bot reaches them over smlq-net by service name; use DOCKER_FLAVOUR=dev when the host must reach them too.
+# docker-llm: DOCKER_GPU=1 picks the CUDA server, the CPU one by default; the GGUFs come from the `models`
+# volume, ./data/llm under dev.
 docker-llm:
-	$(COMPOSE) up -d $(if $(GPU),llama-server-gpu,llama-server-cpu)
+	$(DOCKER) up -d $(if $(DOCKER_GPU),llama-server-gpu,llama-server-cpu)
 
 # docker-wiremock: the WireMock double alone, for driving dist/<preset>/bin/smlq_sfw from the host against it.
-# FLAVOUR defaults to dev because that override is what publishes http-mock on 127.0.0.1:8080 — the bare graph
+# DOCKER_FLAVOUR defaults to dev because that override is what publishes http-mock on 127.0.0.1:8080 — the bare graph
 # only exposes it on the Compose network, where a host binary cannot reach it. Point llm.endpoint at
 # http://127.0.0.1:8080 for the duration.
 docker-wiremock:
-	$(COMPOSE) --flavour=$(or $(FLAVOUR),dev) up -d http-mock
+	$(DOCKER) --flavour=$(or $(DOCKER_FLAVOUR),dev) up -d http-mock

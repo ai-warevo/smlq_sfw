@@ -34,7 +34,7 @@ make run PRESET=<preset>
 
 `make smoke` starts the installed binary with `--version` and needs no credentials; that is the whole of the automated smoke path. A run against a real TDLib, ComfyUI or LLM service is a separately labelled, secret-bearing job, never part of the gate; the `integration` profile's `http-mock` gives that run a deterministic LLM without a model ([DEPLOYMENT](DEPLOYMENT.md#test-double-for-http-services)).
 
-The multi-step targets (`deps`, `lint`, `lock`, `lock-check`, `rules-check`, `coverage`, `smoke`, and the Compose targets `up`, `down`, `logs`, `shell`, `login`, `compose-check` of [DEPLOYMENT](DEPLOYMENT.md)) are Python 3 standard-library scripts under `scripts/`. They use `python3` on Linux and `python` on Windows; set `PYTHON=<executable>` to override it.
+The multi-step targets (`deps`, `lint`, `lock`, `lock-check`, `rules-check`, `coverage`, `smoke`, and the Compose targets `docker-up`, `docker-down`, `docker-logs`, `docker-shell`, `docker-login`, `docker-config`, `docker-check`, `docker-llm`, `docker-wiremock` of [DEPLOYMENT](DEPLOYMENT.md)) are Python 3 standard-library scripts under `scripts/`. They use `python3` on Linux and `python` on Windows; set `PYTHON=<executable>` to override it.
 
 For the inner loop, build and run one domain's tests:
 

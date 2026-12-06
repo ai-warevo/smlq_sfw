@@ -65,7 +65,7 @@ jobs:
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - run: make compose-check
+      - run: make docker-check
 
   # Memory and threading defects belong in the PR that introduces them, not in a release: the receive thread, the
   # pool and the shutdown paths are multi-threaded by construction, and the audit found a race (task 012) and a

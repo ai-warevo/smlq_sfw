@@ -2,34 +2,32 @@
 
 ## Compose services
 
-`make up` starts the bot alone. Alpha 2 makes HTTP calls to a model server, but `smlq_sfw` carries no `depends_on` in `compose.yml` on purpose: Compose would start the named service to satisfy the dependency even under no profile, and the bot must still run without one. Each LLM profile's dependency lives in its own file, `docker/compose.llm-<profile>.yml`, which `make up LLM=<profile>` applies; services not called by application code stay behind profiles. The files live under `docker/`: `compose.yml` is the whole service graph and the dev, prod and `llm-<profile>` files only override it. `make compose-check` renders every combination (with and without each override) and fails on an unpinned image, a `depends_on` outside its overlay or an override that adds a service — the prose rules below, verified by CI on every pull request. Behind the targets, `scripts/compose.py` runs `docker compose --project-directory . -f docker/compose.yml …`; the `--project-directory` is what keeps the root-relative paths inside the files (`./config.json`, `./data`, `./tools/wiremock`) valid, so the raw form is rarely needed.
+`make docker-up` starts the bot alone. Alpha 2 makes HTTP calls to a model server, but `smlq_sfw` carries no `depends_on` in `compose.yml` on purpose: Compose would start the named service to satisfy the dependency even under no profile, and the bot must still run without one. Each LLM profile's dependency lives in its own file, `docker/compose.llm-<profile>.yml`, which `make docker-up DOCKER_LLM=<profile>` applies; services not called by application code stay behind profiles. The files live under `docker/`: `compose.yml` is the whole service graph and the dev, prod and `llm-<profile>` files only override it. `make docker-check` renders every combination (with and without each override) and fails on an unpinned image, a `depends_on` outside its overlay or an override that adds a service — the prose rules below, verified by CI on every pull request. Behind the targets, `scripts/compose.py` runs `docker compose --project-directory . -f docker/compose.yml …`; the `--project-directory` is what keeps the root-relative paths inside the files (`./config.json`, `./data`, `./tools/wiremock`) valid, so the raw form is rarely needed.
 
 ### Starting the bot with a model server
 
 ```bash
-make up LLM=cpu                        # the bot waits for llama-server-cpu to be healthy
-make up LLM=gpu                        # same, for llama-server-gpu
-make up LLM=integration                # the WireMock double, no model
-make up LLM=cpu FLAVOUR=prod           # plus the production override (below); FLAVOUR=dev for the development one
+make docker-up DOCKER_LLM=cpu                        # the bot waits for llama-server-cpu to be healthy
+make docker-up DOCKER_LLM=gpu                        # same, for llama-server-gpu
+make docker-up DOCKER_LLM=integration                # the WireMock double, no model
+make docker-up DOCKER_LLM=cpu DOCKER_FLAVOUR=prod           # plus the production override (below); DOCKER_FLAVOUR=dev for the development one
 ```
 
-Without `LLM=` the bot starts at once and its first LLM request fails and retries until the server is up; with it, Compose orders the start. `llm.endpoint` in `config.json` must name the server the profile starts — the CPU and GPU servers have two names, so one `config.json` cannot address both ([Configuration](CONFIGURATION.md#keys)). `make down` stops every service of every profile (a plain `docker compose down` leaves the profiled servers running); `make logs [SERVICE=<name>]` follows a container's logs; `make shell` opens a bash in the bot container under `FLAVOUR=dev`.
+Without `DOCKER_LLM=` the bot starts at once and its first LLM request fails and retries until the server is up; with it, Compose orders the start. `llm.endpoint` in `config.json` must name the server the profile starts — the CPU and GPU servers have two names, so one `config.json` cannot address both ([Configuration](CONFIGURATION.md#keys)). `make docker-down` stops every service of every profile (a plain `docker compose down` leaves the profiled servers running); `make docker-logs [DOCKER_SERVICE=<name>]` follows a container's logs; `make docker-shell` opens a bash in the bot container under `DOCKER_FLAVOUR=dev`.
 
 ### One service alone, for running the bot on the host
 
-`make docker-llm` starts only the model server — `GPU=1` for the CUDA image, the CPU one by default — and `make docker-wiremock` only the WireMock double. Nothing else is started: Compose enables a named service's profile by itself, so neither the bot nor the other profiled services come up. This is the setup for driving `dist/<preset>/bin/smlq_sfw` from the host against a container:
+`make docker-llm` starts only the model server — `DOCKER_GPU=1` for the CUDA image, the CPU one by default — and `make docker-wiremock` only the WireMock double. Nothing else is started: Compose enables a named service's profile by itself, so neither the bot nor the other profiled services come up. This is the setup for driving `dist/<preset>/bin/smlq_sfw` from the host against a container:
 
 ```bash
-make docker-wiremock                 # http-mock on 127.0.0.1:8080 (FLAVOUR=dev by default: the override that publishes it)
+make docker-wiremock                 # http-mock on 127.0.0.1:8080 (DOCKER_FLAVOUR=dev by default: the override that publishes it)
 make run PRESET=gcc-15-debug         # with "llm": {"endpoint": "http://127.0.0.1:8080"} in config.json
 curl -s http://127.0.0.1:8080/__admin/requests   # what the bot sent
 
-make docker-llm GPU=1 FLAVOUR=dev    # the GPU server; under dev the GGUFs are read from ./data/llm
+make docker-llm DOCKER_GPU=1 DOCKER_FLAVOUR=dev   # the GPU server; under dev the GGUFs are read from ./data/llm
 ```
 
-Under the bare graph `docker-llm` publishes nothing on the host — the bot reaches `llama-server-cpu:6969` only over `smlq-net`. `FLAVOUR=dev` adds the loopback publication (`127.0.0.1:6969`, as it already does for `http-mock` and Piper), so a host-run bot sets `llm.endpoint` to `http://127.0.0.1:6969`. Both servers map the same host port, so start one at a time; `make down` stops them.
-
-Every image is pinned by version tag or digest, and the bot image tag follows `VERSION` in the release commit — `make compose-check` fails a file that breaks either rule. Override `services.smlq_sfw.image` in a local override file to run another release.
+Under the bare graph `docker-llm` publishes nothing on the host — the bot reaches `llama-server-cpu:6969` only over `smlq-net`. `DOCKER_FLAVOUR=dev` adds the loopback publication (`127.0.0.1:6969`, as it already does for `http-mock` and Piper), so a host-run bot sets `llm.endpoint` to `http://127.0.0.1:6969`. Both servers map the same host port, so start one at a time; `make docker-down` stops them.
 
 ### Profiles
 
@@ -53,15 +51,17 @@ ComfyUI uses `ghcr.io/ai-dock/comfyui:latest-cuda`, pinned by digest because ups
 
 Piper uses `rhasspy/wyoming-piper:2.5.5`, starts with `ru_RU-dmitri-medium`, and serves Wyoming TCP on `tts:10200`. Voice data persists in `piper-data`. Piper is not an HTTP service and no application code uses it yet; the future TTS feature will either speak Wyoming directly or add an adapter.
 
+Every image is pinned by version tag or digest, and the bot image tag follows `VERSION` in the release commit — `make docker-check` fails a file that breaks either rule. Override `services.smlq_sfw.image` in a local override file to run another release.
+
 ### Test double for HTTP services
 
 ```bash
-make up LLM=integration FLAVOUR=dev        # the double alone, published on the loopback port for curl
-make compose-config LLM=integration        # the merged model, without starting anything
+make docker-up DOCKER_LLM=integration DOCKER_FLAVOUR=dev        # the double alone, published on the loopback port for curl
+make docker-config DOCKER_LLM=integration  # the merged model, without starting anything
 curl -s http://127.0.0.1:8080/__admin/mappings | head
 ```
 
-`http-mock` runs `wiremock/wiremock:3.13.2` with no model, GPU or ComfyUI. It is reachable on the Compose network at `http://http-mock:8080`; the development override publishes it on `127.0.0.1:8080` so the mappings can be curled from the host. The bot always connects to the service name: set `llm.endpoint` to `http://http-mock:8080` and start with `make up LLM=integration` so the bot waits for the double's health check. The real servers are `http://llama-server-cpu:6969` and `http://llama-server-gpu:6969`, each started with its own `make up LLM=cpu` or `LLM=gpu`.
+`http-mock` runs `wiremock/wiremock:3.13.2` with no model, GPU or ComfyUI. It is reachable on the Compose network at `http://http-mock:8080`; the development override publishes it on `127.0.0.1:8080` so the mappings can be curled from the host. The bot always connects to the service name: set `llm.endpoint` to `http://http-mock:8080` and start with `make docker-up DOCKER_LLM=integration` so the bot waits for the double's health check. The real servers are `http://llama-server-cpu:6969` and `http://llama-server-gpu:6969`, each started with its own `make docker-up DOCKER_LLM=cpu` or `LLM=gpu`.
 
 Mappings live in `tools/wiremock/mappings/` and bodies in `tools/wiremock/__files/`, both mounted read-only, and are loaded at start — restart the service after editing one. A chat case is selected by a marker in the **last `user` message** of the request, never by a header, so the same path a Telegram message takes drives every case; a marker that appears only in earlier context does not match. Markers are a test input and never enter `config.json`.
 
@@ -79,9 +79,9 @@ Mappings live in `tools/wiremock/mappings/` and bodies in `tools/wiremock/__file
 
 ## Development and production Compose
 
-The development override (`docker/compose.dev.yml`, `make up FLAVOUR=dev`) builds `docker/Dockerfile` with the `dev` target, mounts the source tree, build directory, local state, and ccache, and starts an interactive `bash` container. It publishes metrics on loopback when `metrics_bind` is set to `0.0.0.0:9090` and publishes Piper on loopback.
+The development override (`docker/compose.dev.yml`, `make docker-up DOCKER_FLAVOUR=dev`) builds `docker/Dockerfile` with the `dev` target, mounts the source tree, build directory, local state, and ccache, and starts an interactive `bash` container. It publishes metrics on loopback when `metrics_bind` is set to `0.0.0.0:9090` and publishes Piper on loopback.
 
-The production override (`docker/compose.prod.yml`, `make up FLAVOUR=prod`) makes the bot read-only except for `/tmp`, `/var/run`, and the mounted state volumes. It uses `restart: always` for the bot and persistent volumes for state, models, ComfyUI workspace, and Piper data.
+The production override (`docker/compose.prod.yml`, `make docker-up DOCKER_FLAVOUR=prod`) makes the bot read-only except for `/tmp`, `/var/run`, and the mounted state volumes. It uses `restart: always` for the bot and persistent volumes for state, models, ComfyUI workspace, and Piper data.
 
 The production image (`docker/Dockerfile.prod`, pushed as `ghcr.io/ai-warevo/smlq_sfw:<version>` and `:latest` — the version tag is the immutable one, `latest` moves with every release) sets no `TZ`: the time zone comes from the environment, `compose.yml` sets it, and a container without it runs in UTC. It installs by name the four shared libraries the release binary loads (`libssl3t64`, `zlib1g`, `libstdc++6`, `libzstd1`); the release workflow runs `--version` through the image's entrypoint before pushing, so a library the image lacks fails the release instead of the deployment. Release images carry no provenance or SBOM attestations, to keep GHCR and local registries free of one extra manifest per tag ([ARCHITECTURE § Build and Test](ARCHITECTURE.md#build-and-test)).
 
@@ -95,10 +95,10 @@ With an empty phone (the default), login is by QR. The bot prints an in-process 
 
 With `telegram.phone` set, Telegram sends a code to the account's apps or SMS and the bot prompts for it. A rejected number is terminal; there is no runtime fallback from phone login to QR. If 2FA is enabled, a password prompt follows without echo. Rejected codes and passwords are retried up to `telegram.auth_max_attempts`; expired codes, rejected TDLib parameters, registration, and unsupported authorization states are not retried.
 
-The service has no interactive stdin. `make login` runs the first login interactively with the service stopped, so two TDLib instances never share the session directory — stop the bot, run the image's entrypoint once with a TTY (`docker compose run --rm --no-deps -it smlq_sfw`), start the service again:
+The service has no interactive stdin. `make docker-login` runs the first login interactively with the service stopped, so two TDLib instances never share the session directory — stop the bot, run the image's entrypoint once with a TTY (`docker compose run --rm --no-deps -it smlq_sfw`), start the service again:
 
 ```bash
-make login            # FLAVOUR=prod for the production override; dev would open bash instead of the bot
+make docker-login            # DOCKER_FLAVOUR=prod for the production override; dev would open bash instead of the bot
 ```
 
 The same three steps by hand:

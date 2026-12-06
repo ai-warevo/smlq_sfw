@@ -1,4 +1,5 @@
-"""Regression checks for scripts/compose.py: the argv it assembles and the verdicts `check` reaches.
+"""Regression checks for scripts/compose.py and the docker-* Make targets: the argv they assemble, the verdicts
+`check` reaches, and the Makefile against make's own database.
 
 Docker is replaced: `run` gets a fake `subprocess.run` that records the command, `check` a patched `render` that
 answers a scripted model. Every case asserts on what the script did — the exact `docker compose` vector, the exit
@@ -97,15 +98,15 @@ class RunTests(unittest.TestCase):
 
 class ChoiceTests(unittest.TestCase):
     def test_an_unknown_llm_or_flavour_exits_2_before_docker_runs(self) -> None:
-        for name, value in (("LLM", "tpu"), ("FLAVOUR", "staging")):
+        for name, value in (("DOCKER_LLM", "tpu"), ("DOCKER_FLAVOUR", "staging")):
             with self.subTest(name=name), contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit) as exit:
-                compose.choice(value, compose.LLM_PROFILES if name == "LLM" else compose.FLAVOURS, name)
+                compose.choice(value, compose.LLM_PROFILES if name == "DOCKER_LLM" else compose.FLAVOURS, name)
             self.assertEqual(exit.exception.code, 2)
             self.assertIn(f"{name}={value!r}", err.getvalue())
 
     def test_empty_and_known_values_pass(self) -> None:
-        self.assertEqual(compose.choice("", compose.LLM_PROFILES, "LLM"), "")
-        self.assertEqual(compose.choice("integration", compose.LLM_PROFILES, "LLM"), "integration")
+        self.assertEqual(compose.choice("", compose.LLM_PROFILES, "DOCKER_LLM"), "")
+        self.assertEqual(compose.choice("integration", compose.LLM_PROFILES, "DOCKER_LLM"), "integration")
 
 
 class CheckTests(unittest.TestCase):
@@ -164,7 +165,8 @@ class PinnedTests(unittest.TestCase):
 
 
 class MakeTargetTests(unittest.TestCase):
-    """The docker-* targets of the Makefile, by the argv they produce: a host-run bot depends on these shapes."""
+    """The docker-* targets of the Makefile, by the argv they produce: a host-run bot depends on these shapes. Every
+    DOCKER_* variable is prefixed like CONAN_*, COVERAGE_* and LINT_*: no bare word owns a make namespace."""
 
     def argv_of(self, target: str, *variables: str) -> list[str]:
         # --no-print-directory: under `make lint` MAKEFLAGS is inherited and the child would print its Entering/
@@ -181,14 +183,14 @@ class MakeTargetTests(unittest.TestCase):
         self.assertNotIn("docker/compose.dev.yml", argv)
 
     def test_llm_gpu_and_dev_override(self) -> None:
-        argv = self.argv_of("docker-llm", "GPU=1", "FLAVOUR=dev")
+        argv = self.argv_of("docker-llm", "DOCKER_GPU=1", "DOCKER_FLAVOUR=dev")
         self.assertEqual(argv[-3:], ["up", "-d", "llama-server-gpu"])
         self.assertIn("--flavour=dev", argv)  # the script maps it to -f docker/compose.dev.yml (ArgvTests)
 
     def test_wiremock_defaults_to_dev_so_the_host_reaches_it(self) -> None:
         argv = self.argv_of("docker-wiremock")
         self.assertEqual(argv[-3:], ["up", "-d", "http-mock"])
-        self.assertEqual(argv[-4], "--flavour=dev")  # the last --flavour wins; the empty one from COMPOSE is first
+        self.assertEqual(argv[-4], "--flavour=dev")  # the last --flavour wins; the empty one from DOCKER is first
 
 
 class MakefileTests(unittest.TestCase):
@@ -197,7 +199,7 @@ class MakefileTests(unittest.TestCase):
     plain build that passes while sanitising nothing. The gate never invokes asan, so nothing caught it."""
 
     # Inputs the user sets on the command line, and make's own built-ins: never defined in the file, on purpose.
-    INPUTS = {"CTEST_ARGS", "DOMAIN", "GPU", "OS"}
+    INPUTS = {"CTEST_ARGS", "DOMAIN", "OS"}
 
     def test_every_variable_the_recipes_reference_is_defined(self) -> None:
         makefile = (compose.ROOT / "Makefile").read_text(encoding="utf-8")

@@ -1,5 +1,5 @@
 # The dependency of the integration LLM profile: the bot waits for the WireMock double to be healthy. Applied by
-# `make up LLM=integration` (DEPLOYMENT, Profiles); without it the bot starts alone, as in Alpha 1.
+# `make docker-up DOCKER_LLM=integration` (DEPLOYMENT, Profiles); without it the bot starts alone, as in Alpha 1.
 services:
   smlq_sfw:
     depends_on:

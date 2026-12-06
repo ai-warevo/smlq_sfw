@@ -1,10 +1,10 @@
-"""`make up|down|logs|shell|login|compose-config` and `make compose-check`: Docker Compose through the files under docker/.
+"""`make docker-up|down|logs|shell|login|config` and `make docker-check`: Docker Compose through the files under docker/.
 
 `run` assembles the one command line every target shares: --project-directory is the repository root, so the
 relative paths inside the files (./config.json, ./data, ./build, ./tools/wiremock, build.context: .) keep meaning
 the root after the files moved under docker/ — Compose would otherwise resolve them against the first -f file's
-directory. LLM=<profile> adds that profile's overlay (the bot's depends_on lives there, not in compose.yml, because
-a depends_on in the base file would start a model server even under no profile), FLAVOUR=<dev|prod> the
+directory. DOCKER_LLM=<profile> adds that profile's overlay (the bot's depends_on lives there, not in compose.yml, because
+a depends_on in the base file would start a model server even under no profile), DOCKER_FLAVOUR=<dev|prod> the
 environment override. Nothing is passed through a shell.
 
 `check` renders every combination with `config --format json` and asserts on the rendered model the rules
@@ -113,16 +113,16 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
     runner = commands.add_parser("run", help="docker compose with the right -f files; the arguments after -- are its")
-    runner.add_argument("--llm", default="", help="LLM=<cpu|gpu|integration>: the profile whose overlay is applied")
-    runner.add_argument("--flavour", default="", help="FLAVOUR=<dev|prod>: the environment override")
+    runner.add_argument("--llm", default="", help="DOCKER_LLM=<cpu|gpu|integration>: the profile whose overlay is applied")
+    runner.add_argument("--flavour", default="", help="DOCKER_FLAVOUR=<dev|prod>: the environment override")
     runner.add_argument("--profiles-all", action="store_true", help="--profile '*' instead of the LLM profile: a command that must reach every service")
     # REMAINDER, never parsed: `up -d`, `logs -f`, `exec … bash` carry docker compose's own flags, and argparse
     # would reject them as its own — or read a `-d` meant for compose. Every option goes before the subcommand.
     runner.add_argument("rest", nargs=argparse.REMAINDER, help="the compose subcommand and its arguments")
-    commands.add_parser("check", help="render every combination and assert the rules; make compose-check")
+    commands.add_parser("check", help="render every combination and assert the rules; make docker-check")
     args = parser.parse_args()
-    args.llm = choice(args.llm, LLM_PROFILES, "LLM")
-    args.flavour = choice(args.flavour, FLAVOURS, "FLAVOUR")
+    args.llm = choice(args.llm, LLM_PROFILES, "DOCKER_LLM")
+    args.flavour = choice(args.flavour, FLAVOURS, "DOCKER_FLAVOUR")
     if args.command == "check":
         return check()
     return run(args, args.rest)
