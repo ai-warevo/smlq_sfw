@@ -29,19 +29,6 @@ using aw::tpl::threading::tasks::TaskGroup;
 namespace aw::smlq_sfw::infra::llm {
 namespace {
 
-/* Runs `task` to completion without touching its value. The retry policy is asserted through what the scripted
-   transport saw — the call count — and the value mapping is validate_completion()'s, tested directly below, so no
-   test reads a Task's result across threads. That is deliberate: the Conan-built dependencies carry no sanitizer
-   instrumentation (their profile has no -fsanitize=thread), so ThreadSanitizer cannot see the release store
-   inside tpl's finish() and reports every cross-thread Task::result() or co_await fast path as a race; the rest
-   of the suite passes because it reads Task values on the completing thread. Once the sanitizer presets reach the
-   dependency builds, result() here would be the shorter shape. */
-void settle(Task<std::expected<cllm::GenerateResponse, core::Error>> task) {
-    TaskGroup group;
-    co_spawn(group, std::move(task), [](std::exception_ptr) {});
-    group.wait();
-}
-
 /* The transport, scripted: every call pops the next reply, so a retry sequence is a list and not a timer. */
 class FakeTransport final : public IHttpTransport {
 public:
@@ -102,7 +89,7 @@ TEST_CASE("llm: the request carries the model, the messages, the sampling and th
     auto transport = std::make_shared<FakeTransport>();
     transport->replies.emplace_back(ok(R"({"reply":"Hi","actions":[]})"));
     LlamaClient client(transport, options(), 1);
-    settle(client.generate(request(), {}));
+    REQUIRE(client.generate(request(), {}).result());
     REQUIRE(transport->calls.load() == 1);
     REQUIRE(transport->urls.front() == "http://llama-server-cpu:6969/v1/chat/completions");
     const auto body = nlohmann::json::parse(transport->bodies.front());
@@ -126,10 +113,11 @@ TEST_CASE("llm: the request carries the model, the messages, the sampling and th
             nlohmann::json{"none", "image", "voice"});
 }
 
-/* The reply is the parsed content, with the usage the handler logs. */
 TEST_CASE("llm: a valid completion becomes the reply, its actions and its token counts", "[llm]") {
-    auto result = validate_completion(ok(R"({"reply":"Привет!","actions":[{"kind":"image","prompt":"a cat"}]})"),
-                                      std::string{kTrace});
+    auto transport = std::make_shared<FakeTransport>();
+    transport->replies.emplace_back(ok(R"({"reply":"Привет!","actions":[{"kind":"image","prompt":"a cat"}]})"));
+    LlamaClient client(transport, options(), 1);
+    auto result = client.generate(request(), {}).result();
     REQUIRE(result);
     CHECK(result->reply == "Привет!");
     REQUIRE(result->actions.size() == 1);
@@ -145,10 +133,10 @@ TEST_CASE("llm: 500 is retried twice and then reported as unavailable", "[llm]")
     transport->replies.emplace_back(HttpResponse{500, R"({"error":{"code":500}})"});
     transport->replies.emplace_back(HttpResponse{500, R"({"error":{"code":500}})"});
     LlamaClient client(transport, options(), 1);
-    settle(client.generate(request(), {}));
+    auto result = client.generate(request(), {}).result();
+    REQUIRE_FALSE(result);
+    CHECK(result.error().code == core::ErrorCode::llm_unavailable);
     CHECK(transport->calls.load() == 3);
-    CHECK(validate_completion(HttpResponse{500, ""}, std::string{kTrace}).error().code ==
-          core::ErrorCode::llm_unavailable);
 }
 
 TEST_CASE("llm: 429 is retried twice and then reported as rate limited", "[llm]") {
@@ -156,10 +144,10 @@ TEST_CASE("llm: 429 is retried twice and then reported as rate limited", "[llm]"
     for (int i = 0; i < 3; ++i)
         transport->replies.emplace_back(HttpResponse{429, ""});
     LlamaClient client(transport, options(), 1);
-    settle(client.generate(request(), {}));
+    auto result = client.generate(request(), {}).result();
+    REQUIRE_FALSE(result);
+    CHECK(result.error().code == core::ErrorCode::llm_rate_limited);
     CHECK(transport->calls.load() == 3);
-    CHECK(validate_completion(HttpResponse{429, ""}, std::string{kTrace}).error().code ==
-          core::ErrorCode::llm_rate_limited);
 }
 
 TEST_CASE("llm: a 500 followed by a success stops retrying", "[llm]") {
@@ -167,20 +155,20 @@ TEST_CASE("llm: a 500 followed by a success stops retrying", "[llm]") {
     transport->replies.emplace_back(HttpResponse{503, ""});
     transport->replies.emplace_back(ok(R"({"reply":"recovered","actions":[]})"));
     LlamaClient client(transport, options(), 1);
-    settle(client.generate(request(), {}));
+    auto result = client.generate(request(), {}).result();
+    REQUIRE(result);
+    CHECK(result->reply == "recovered");
     CHECK(transport->calls.load() == 2);
-    /* The second reply is the one the client ends on, and it is a valid reply. */
-    CHECK(validate_completion(ok(R"({"reply":"recovered","actions":[]})"), std::string{kTrace})->reply == "recovered");
 }
 
-/* A timeout is not retried: a second 45-second wait is a worse answer than the first. Neither is a 4xx other
-   than 408/429 — a bad request is the client's bug, and repeating it is not a fix. */
 TEST_CASE("llm: a timeout is reported at once and never retried", "[llm]") {
     auto transport = std::make_shared<FakeTransport>();
     transport->replies.emplace_back(
         std::unexpected(core::Error(core::ErrorCode::llm_timeout, "curl: timeout", std::string{kTrace})));
     LlamaClient client(transport, options(), 1);
-    settle(client.generate(request(), {}));
+    auto result = client.generate(request(), {}).result();
+    REQUIRE_FALSE(result);
+    CHECK(result.error().code == core::ErrorCode::llm_timeout);
     CHECK(transport->calls.load() == 1);
 }
 
@@ -190,7 +178,9 @@ TEST_CASE("llm: a connect failure is retried like a 5xx", "[llm]") {
         std::unexpected(core::Error(core::ErrorCode::llm_unavailable, "curl: reset", std::string{kTrace})));
     transport->replies.emplace_back(ok(R"({"reply":"second try","actions":[]})"));
     LlamaClient client(transport, options(), 1);
-    settle(client.generate(request(), {}));
+    auto result = client.generate(request(), {}).result();
+    REQUIRE(result);
+    CHECK(result->reply == "second try");
     CHECK(transport->calls.load() == 2);
     /* The retry sends the same request: the body is built once, before the loop. */
     REQUIRE(transport->bodies.size() == 2);
@@ -201,14 +191,12 @@ TEST_CASE("llm: a 400 is reported at once as an invalid response and never retri
     auto transport = std::make_shared<FakeTransport>();
     transport->replies.emplace_back(HttpResponse{400, R"({"error":{"code":400}})"});
     LlamaClient client(transport, options(), 1);
-    settle(client.generate(request(), {}));
+    auto result = client.generate(request(), {}).result();
+    REQUIRE_FALSE(result);
+    CHECK(result.error().code == core::ErrorCode::llm_invalid_response);
     CHECK(transport->calls.load() == 1);
-    CHECK(validate_completion(HttpResponse{400, ""}, std::string{kTrace}).error().code ==
-          core::ErrorCode::llm_invalid_response);
 }
 
-/* Every shape the live server was seen to produce when something went wrong. Each is a stable error code, never
-   an exception and never a half-built reply. */
 TEST_CASE("llm: malformed and empty completions are invalid responses", "[llm]") {
     struct Shape {
         const char* name;
@@ -272,8 +260,9 @@ TEST_CASE("llm: the worker runs at most `concurrency` calls at once and the rest
     tasks.reserve(3);
     /* The process's first log, as in production (runtime.cpp logs on main before any pool work). Without it this
        is the one test whose first two log calls land on two pool workers at once, and ThreadSanitizer reports
-       spdlog's registry singleton under construction while the other worker locks its mutex: the magic static's
-       __cxa_guard_release lives in the uninstrumented Conan build of spdlog, so TSan cannot see the edge. */
+       spdlog's registry singleton under construction while the other worker locks its mutex: the sanitizer presets
+       instrument aw::tpl and aw::tobus (conan/profiles/gcc-15-tsan), but spdlog is a ConanCenter recipe and stays
+       uninstrumented, so the magic static's __cxa_guard_release is invisible to TSan. */
     tel::Info("llm test: warm-up");
     for (int i = 0; i < 3; ++i)
         tasks.push_back(client.generate(request(), {}));
@@ -281,8 +270,16 @@ TEST_CASE("llm: the worker runs at most `concurrency` calls at once and the rest
     std::this_thread::sleep_for(std::chrono::milliseconds{100});
     CHECK(transport->peak.load() == 2);
     transport->released.store(1);
-    for (auto task : tasks)
-        settle(std::move(task)); /* a copy of the handle: the vector's element stays */
+    /* Joined without reading the values: this test asserts the cap through the transport. Waiting here is the one
+       path ThreadSanitizer cannot verify on GCC: main blocks in Task::result() on libstdc++'s futex-based
+       std::binary_semaphore, and TSan does not see the wake as a happens-before edge, so the cross-thread read of
+       the result is reported as a race although finish() ran exactly once (DEVELOPMENT, Warnings and sanitizers).
+       The nine single-task cases above take the same path and pass; three concurrent completions are what expose it. */
+    for (auto& task : tasks) {
+        TaskGroup group;
+        co_spawn(group, std::move(task), [](std::exception_ptr) {});
+        group.wait();
+    }
     CHECK(transport->peak.load() == 2);
 }
 

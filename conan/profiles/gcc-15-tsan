@@ -1,0 +1,10 @@
+# The TSan build of preset gcc-15-tsan: the base toolchain, plus the first-party libraries compiled with
+# -fsanitize=thread so ThreadSanitizer sees inside aw::tpl and aw::tobus -- the Task completion and the bus
+# dispatcher this project's ordering and shutdown rely on. Without it the release store that publishes a Task's
+# result is invisible to TSan and every cross-thread reader is reported as a race. Third-party packages stay
+# uninstrumented: their ConanCenter recipes take no such option, and a TSan TDLib is a long build for little gain.
+include(gcc-15)
+
+[options]
+aw_tpl/*:sanitizer=thread
+aw_tobus/*:sanitizer=thread

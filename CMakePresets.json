@@ -77,7 +77,7 @@
             "displayName": "GCC 15 ASan + UBSan (vptr checks off: TDLib is built without RTTI, so a downcast's typeinfo would not link)",
             "inherits": "gcc-15-debug",
             "cacheVariables": {
-                "CMAKE_CXX_FLAGS": "-fsanitize=address,undefined -fno-sanitize=vptr -fno-omit-frame-pointer",
+                "CMAKE_CXX_FLAGS": "-O1 -fsanitize=address,undefined -fno-sanitize=vptr -fno-omit-frame-pointer",
                 "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=address,undefined -fno-sanitize=vptr",
                 "CMAKE_SHARED_LINKER_FLAGS": "-fsanitize=address,undefined -fno-sanitize=vptr"
             }
@@ -87,7 +87,7 @@
             "displayName": "GCC 15 TSan",
             "inherits": "gcc-15-debug",
             "cacheVariables": {
-                "CMAKE_CXX_FLAGS": "-fsanitize=thread -fno-omit-frame-pointer",
+                "CMAKE_CXX_FLAGS": "-O1 -fsanitize=thread -fno-omit-frame-pointer",
                 "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=thread",
                 "CMAKE_SHARED_LINKER_FLAGS": "-fsanitize=thread"
             }

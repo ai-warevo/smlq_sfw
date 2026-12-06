@@ -10,7 +10,9 @@ PRESET  ?= $(if $(filter Windows_NT,$(OS)),msvc-debug,clang-22-libcxx-debug)
 PYTHON ?= $(if $(filter Windows_NT,$(OS)),python,python3)
 
 # ── Toolchains & Conan ──
-CONAN_PROFILE := $(subst .,-,$(basename $(subst -,.,$(PRESET))))
+# The sanitizer presets keep their suffix: conan/profiles/gcc-15-tsan (and -asan) include the base profile and build
+# the first-party libraries instrumented, so the sanitizers see inside aw::tpl and aw::tobus.
+CONAN_PROFILE := $(if $(filter %-asan %-tsan,$(PRESET)),$(PRESET),$(subst .,-,$(basename $(subst -,.,$(PRESET)))))
 CONAN_PROFILE_PATH := conan/profiles/$(CONAN_PROFILE)
 CONAN_ARGS    = --profile=$(CONAN_PROFILE_PATH) --build-type=$(BUILD_TYPE)
 BUILD_TYPE    := $(if $(filter %-release,$(PRESET)),Release,Debug)

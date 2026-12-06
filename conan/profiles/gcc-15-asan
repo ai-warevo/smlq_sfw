@@ -1,0 +1,9 @@
+# The ASan+UBSan build of preset gcc-15-asan: the base toolchain, plus the first-party libraries compiled with
+# -fsanitize=address,undefined so the sanitizers see inside aw::tpl and aw::tobus (the Task completion and the
+# bus dispatcher this project's ordering and shutdown rely on). Third-party packages stay uninstrumented: their
+# ConanCenter recipes take no such option.
+include(gcc-15)
+
+[options]
+aw_tpl/*:sanitizer=address
+aw_tobus/*:sanitizer=address
