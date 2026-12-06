@@ -1,0 +1,40 @@
+{
+  "name": "chat-completions-empty",
+  "priority": 1,
+  "request": {
+    "method": "POST",
+    "urlPath": "/v1/chat/completions",
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": "$.messages[-1:][?(@.role == 'user' && @.content =~ /.*LLM_TEST_EMPTY.*/)]"
+      }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Server": "llama.cpp",
+      "Content-Type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "choices": [
+        {
+          "finish_reason": "length",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "",
+            "reasoning_content": "Here's a thinking process:\n\n1.  **Analyze User Input:** the token budget ended before any output was emitted."
+          }
+        }
+      ],
+      "created": 1796575363,
+      "model": "/models/qwen3-vl-8b.gguf",
+      "system_fingerprint": "b12375-9d25e0014",
+      "object": "chat.completion",
+      "usage": {"completion_tokens": 16, "prompt_tokens": 14, "total_tokens": 30, "prompt_tokens_details": {"cached_tokens": 0}},
+      "id": "chatcmpl-FlRtTRr0lIq66IonKiq1pSYapaolK8gi",
+      "timings": {"cache_n": 0, "prompt_n": 14, "prompt_ms": 368.85, "prompt_per_token_ms": 26.34642857142857, "prompt_per_second": 37.95580859427952, "predicted_n": 16, "predicted_ms": 561.291, "predicted_per_token_ms": 37.4194, "predicted_per_second": 26.72410567780349}
+    }
+  }
+}

@@ -34,6 +34,8 @@ docs/             architecture, conventions, rules — what is built and binding
 todo/             what is next: backlog tasks `NNN-*.md` (one commit each) and phase plans `mvp_<phase>.md`
 scripts/          Python 3 standard-library helpers for the Makefile's multi-step targets (deps, lint, lock, coverage, smoke,
                   rules — the generator and checker behind docs/DOMAIN_RULES.md)
+tools/            outside the build: the agent and ComfyUI specs, and wiremock/ (mappings + __files for the http-mock
+                  test double, DEPLOYMENT § Test double for HTTP services)
 ```
 
 The folder under `lib/` **is** the layer, and the layer **is** the dependency rule:

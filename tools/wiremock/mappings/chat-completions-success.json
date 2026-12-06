@@ -1,0 +1,50 @@
+{
+  "name": "chat-completions-success",
+  "priority": 100,
+  "request": {
+    "method": "POST",
+    "urlPath": "/v1/chat/completions"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Server": "llama.cpp",
+      "Content-Type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "\n  \"reply\": \"Привет! Я всегда на связи, готов помочь или просто поболтать. А у тебя как настроение?\",\n  \"actions\": []\n",
+            "reasoning_content": "Here's a thinking process:\n\n1.  **Analyze User Input:** greeting, Russian, one or two short sentences.\n\n2.  **Formulate Response:** warm, concise. Ready.✅"
+          }
+        }
+      ],
+      "created": 1796575314,
+      "model": "/models/qwen3-vl-8b.gguf",
+      "system_fingerprint": "b12375-9d25e0014",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 361,
+        "prompt_tokens": 49,
+        "total_tokens": 410,
+        "prompt_tokens_details": {"cached_tokens": 0}
+      },
+      "id": "chatcmpl-n5zoWEn6xOSFGjYJEocTUCnpNPDHG3G2",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 49,
+        "prompt_ms": 727.553,
+        "prompt_per_token_ms": 14.848020408163265,
+        "prompt_per_second": 67.34904536164376,
+        "predicted_n": 361,
+        "predicted_ms": 8775.617,
+        "predicted_per_token_ms": 24.37671388888889,
+        "predicted_per_second": 41.02275657654613
+      }
+    }
+  }
+}

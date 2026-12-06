@@ -30,6 +30,10 @@ services:
     ports:
       - "127.0.0.1:10200:10200"
 
+  http-mock:
+    ports:
+      - "127.0.0.1:8080:8080" # curl the mappings from the host; the bot still connects to http://http-mock:8080
+
 volumes:
   ccache:
   piper-data:

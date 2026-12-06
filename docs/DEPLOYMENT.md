@@ -12,6 +12,7 @@ Every image is pinned by version tag or digest, and the bot image tag follows `V
 - `gpu` starts `llama-server-gpu` from `ghcr.io/ggml-org/llama.cpp:server-cuda-v1.1.1` with the NVIDIA runtime.
 - `comfyui` starts ComfyUI.
 - `tts` starts Piper.
+- `integration` starts `http-mock`, the WireMock test double ([Test double for HTTP services](#test-double-for-http-services)).
 
 The CPU and GPU llama.cpp services both listen on port `6969` and use `/models/qwen3-vl-8b.gguf`. They remain separate because Compose merges profiles by appending; one service name would belong to both profiles. The GGUF file is not bundled in the image and must be copied into the `models` volume. Model files are versioned by SHA-256 and changed only through an explicit deployment — no hot swap inside the process:
 
@@ -23,6 +24,30 @@ docker run --rm -v smlq_models:/m -v "$PWD":/src:ro alpine \
 ComfyUI uses `ghcr.io/ai-dock/comfyui:latest-cuda`, pinned by digest because upstream publishes no version tags. It listens on `http://comfyui:8188` inside Compose and `http://127.0.0.1:8188` on the host. Its HTTP API includes `POST /prompt`, `GET /history/{prompt_id}`, and `GET /view`. `/workspace` persists in `comfyui-shared` (or `./ComfyUI-Shared` in the development override), and models must be added to that workspace. The API is unauthenticated on the Compose network; host binding is loopback-only.
 
 Piper uses `rhasspy/wyoming-piper:2.5.5`, starts with `ru_RU-dmitri-medium`, and serves Wyoming TCP on `tts:10200`. Voice data persists in `piper-data`. Piper is not an HTTP service and no application code uses it yet; the future TTS feature will either speak Wyoming directly or add an adapter.
+
+### Test double for HTTP services
+
+```bash
+docker compose --profile integration up -d http-mock
+docker compose --profile integration --profile cpu up -d        # the double and the real model server, side by side
+curl -s http://127.0.0.1:8080/__admin/mappings | head          # dev override: the loopback port is for curl only
+```
+
+`http-mock` runs `wiremock/wiremock:3.13.2` with no model, GPU or ComfyUI. It is reachable on the Compose network at `http://http-mock:8080`; the development override publishes it on `127.0.0.1:8080` so the mappings can be curled from the host. The bot always connects to the service name. No application code calls it yet, so `smlq_sfw` has no `depends_on` on it: the feature that first makes an HTTP call declares the dependency on the endpoint it uses — `http://llama-server-cpu:6969` or `http://llama-server-gpu:6969` for the real servers, `http://http-mock:8080` for the double — in the same change as its client, with `condition: service_healthy`. The CPU and GPU servers have two names, so one `config.json` cannot address both.
+
+Mappings live in `tools/wiremock/mappings/` and bodies in `tools/wiremock/__files/`, both mounted read-only, and are loaded at start — restart the service after editing one. A chat case is selected by a marker in the **last `user` message** of the request, never by a header, so the same path a Telegram message takes drives every case; a marker that appears only in earlier context does not match. Markers are a test input and never enter `config.json`.
+
+| Marker in the last user message | Response | What it exercises |
+|---|---|---|
+| *(none)* | `200`, `finish_reason: "stop"`, a valid `{reply, actions}` in `message.content` | the happy path |
+| `LLM_TEST_UNAVAILABLE` | connection reset | connect failure (`llm_unavailable`) |
+| `LLM_TEST_500` | `500` on every call | both retries, then the fallback reply; `curl http://127.0.0.1:8080/__admin/requests` shows three attempts |
+| `LLM_TEST_429` | `429` with `Retry-After: 1` | the rate-limited path |
+| `LLM_TEST_TIMEOUT` | `200` after 50 s | the 45-second total deadline (`llm_timeout`); each run waits the deadline |
+| `LLM_TEST_MALFORMED` | `200`, truncated JSON body | a parse failure (`llm_invalid_response`) |
+| `LLM_TEST_EMPTY` | `200`, `finish_reason: "length"`, empty `content` | empty output (`llm_invalid_response`) |
+
+`POST /v1/embeddings` always answers with the deterministic 768-dimension vector in `__files/llm/embeddings-success.json`, for the Beta 1 `embed` seam. The success and empty envelopes were captured from a live llama.cpp server: `content` is pretty-printed JSON with a leading newline, the model emits `actions: []` for no action, `reasoning_content` is filled while `content` stays empty when `max_tokens` runs out mid-thought, and the server answers `200` either way — so `finish_reason` is what tells a complete reply from a cut one. `__files/t2i` and `__files/tts` hold response bodies for the image and voice features and get their mappings with the phase that calls them ([RC 1](../todo/mvp_rc1.md)).
 
 ## Development and production Compose
 

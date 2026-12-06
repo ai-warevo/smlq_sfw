@@ -32,7 +32,7 @@ make run PRESET=<preset>
 
 `make build` and `make test` do not re-package dependencies. `make deps` writes `build/<preset>/.deps.stamp` and reruns when `conan/conanfile.py`, `conan/conan.lock`, or the preset profile changes. Re-run it after `make update-deps`, changing `../tpl` or `../tobus`, or `make clean`.
 
-`make smoke` starts the installed binary with `--version` and needs no credentials; that is the whole of the automated smoke path. A run against a real TDLib, ComfyUI or LLM service is a separately labelled, secret-bearing job, never part of the gate.
+`make smoke` starts the installed binary with `--version` and needs no credentials; that is the whole of the automated smoke path. A run against a real TDLib, ComfyUI or LLM service is a separately labelled, secret-bearing job, never part of the gate; the `integration` profile's `http-mock` gives that run a deterministic LLM without a model ([DEPLOYMENT](DEPLOYMENT.md#test-double-for-http-services)).
 
 The multi-step targets (`deps`, `lint`, `lock`, `lock-check`, `rules-check`, `coverage`, and `smoke`) are Python 3 standard-library scripts under `scripts/`. They use `python3` on Linux and `python` on Windows; set `PYTHON=<executable>` to override it.
 

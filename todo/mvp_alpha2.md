@@ -63,7 +63,7 @@ The Alpha 1 pause is `brain::EchoDelayPolicy`'s decision (`NaturalEchoDelay` by 
 ## Target Modules & Interfaces
 
 - **LLM service**: `ILLMClient::generate(GenerateRequest, CancellationToken) -> Task<std::expected<GenerateResponse, Error>>` and `embed(EmbeddingRequest, CancellationToken) -> Task<std::expected<EmbeddingResponse, Error>>`. These are queries on a core interface, not bus messages ([ARCHITECTURE § Domain Boundaries](../docs/ARCHITECTURE.md#domain-boundaries)); there is no generic `IExternalService`, each external service gets its own typed interface.
-- **HTTP**: `IHttpClient`, `HttpRequest`, `HttpResponse`, deadline and retry policy.
+- **HTTP**: `IHttpClient`, `HttpRequest`, `HttpResponse`, deadline and retry policy. The adapter is exercised against the WireMock double `http-mock` ([DEPLOYMENT](../docs/DEPLOYMENT.md#test-double-for-http-services)), whose mappings mirror the live llama.cpp envelope; the real servers are `http://llama-server-cpu:6969` and `http://llama-server-gpu:6969`.
 - **Brain**: `IPromptBuilder::build`, `IResponseValidator`, `IConversationOrchestrator`.
 - **Events/commands**: `ExternalServiceErrorEvent` (event), `SendMessageCommand` (command). The LLM request/response is not on the bus.
 - **Tables**: none; prompts and responses are not persisted until Beta 1.
