@@ -2,7 +2,7 @@
 
 ## Compose services
 
-`docker compose up` starts the bot alone. Alpha 1 makes no HTTP call, so `smlq_sfw` has no `depends_on`; services not called by application code stay behind profiles. The feature that first calls a service adds its dependency with its client.
+`docker compose up` starts the bot alone. Alpha 1 makes no HTTP call, so `smlq_sfw` has no `depends_on`; services not called by application code stay behind profiles. The feature that first calls a service adds its dependency with its client. `compose.yml` is the whole service graph and the dev and prod files only override it; verify a change with `docker compose -f compose.yml config`, with no profile and with each profile, for the dev and prod combinations too. The CPU and GPU llama.cpp servers are two services (`llama-server-cpu`, `llama-server-gpu`) in the `cpu` and `gpu` profiles, never one service with two — Compose merges `profiles` by appending, so one name would belong to both.
 
 Every image is pinned by version tag or digest, and the bot image tag follows `VERSION` in the release commit. Override `services.smlq_sfw.image` in a local override file to run another release.
 

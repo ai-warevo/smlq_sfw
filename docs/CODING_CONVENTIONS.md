@@ -1,0 +1,123 @@
+# Coding conventions
+
+The code-level rules of `smlq_sfw`: how a line is written once the architecture says where it goes. [AGENTS.md](../AGENTS.md) keeps the one-line form of each and routes here; the system design is in [ARCHITECTURE.md](ARCHITECTURE.md), and the business rules a change may not break are cataloged by `RULE-*` ID in [DOMAIN_RULES.md](DOMAIN_RULES.md).
+
+## Logging
+
+**Use `Trace/Debug/Info/Warn/Error/Critical` from `lib/infra/telemetry/include/telemetry/logger.hpp`.**
+The struct-based API captures `std::source_location` automatically; calling it needs no macros or `using namespace`.
+
+**Log aggressively.** Do not be afraid to log everything that could help diagnose state and reproduce a bug. A log line costs nanoseconds; debugging without context costs hours. When in doubt, log it.
+
+**A log call never throws.** The arguments' formatters are user code, so `Log` catches everything: the record is dropped and the failure is reported on stderr (`logger: record dropped — formatting threw at file:line: …`), never through a sink. A log call is therefore safe in a destructor or a `noexcept` path.
+
+```cpp
+#include "telemetry/logger.hpp"
+
+namespace tel = aw::smlq_sfw::telemetry;
+
+tel::Trace("enter handle_update: update_id={} client_id={}", update_id, client_id);
+tel::Debug("chat_id={} sender={} text='{}'", msg.chat_id, msg.sender_user_id, msg.text);
+tel::Info("auth ready: self_user_id={}", self_user_id);
+tel::Warn("flood-wait {}s on chat {}, pausing bucket", wait_sec, chat_id);
+tel::Error("sendMessage failed trace_id={}: {}", trace_id, err.message);
+tel::Critical("event bus drain timeout — initiating shutdown");
+```
+
+Log level policy:
+
+| Level      | When to use |
+|------------|-------------|
+| `Trace`    | Every branch, loop iteration, coroutine suspension point, state machine step |
+| `Debug`    | Key values: IDs, counts, intermediate results, resolved config |
+| `Info`     | Lifecycle transitions: startup, auth ready, first message, shutdown |
+| `Warn`     | Recoverable anomaly: rate-limit paused, config key missing with fallback, empty optional |
+| `Error`    | One operation failed, process continues: TDLib call rejected, handler threw |
+| `Critical` | Process cannot continue: bus/DB init failed, unrecoverable state |
+
+**Default level in production: `Info`. Lower levels via `tel::Logger::SetLevel(tel::LogLevel::Debug)`.**
+
+Do not use:
+
+```cpp
+std::cout << ...       // ❌
+printf(...)            // ❌
+fmt::print(...)        // ❌ for diagnostics
+spdlog::info(...)      // ❌ bypasses our sink configuration
+```
+
+Log enough that a bug is reproducible from the log alone without attaching a debugger.
+
+**Never log a secret at any level** — the log is persisted to the file and shipped, and `Trace` is one restart away: `tg://login?token=…` QR login links (whoever opens one first owns the session — it goes to the operator's terminal through the QR renderer or its stderr fallback only), login codes, 2FA passwords, `telegram.api_hash`, `telegram.phone`, `telegram.tdlib_db_key` (the session database key: the log may state its length and whether one is set), and the secret and credentials inside `telegram.proxy` (log a proxy as `server:port (kind)`). A rejected credential is logged by its kind and TDLib's error code, never by its value. A test that feeds a known secret asserts it is absent from every captured line (`LogCapture` in `channel_tg`'s tests).
+
+## String formatting
+
+**Always use `fmt::format` for string construction — and the logger formats with the same library** (`telemetry/logger.hpp` takes a `fmt::format_string`), so a type that appears in a log line and in a built string carries one specialisation, `fmt::formatter<T>`; never a `std::formatter` beside it.
+
+```cpp
+#include <fmt/core.h>
+
+auto s   = fmt::format("trace_id={} chat={}", trace_id, chat_id);
+auto hex = fmt::format("{:016x}", raw_value);  // zero-padded 16-char hex
+```
+
+Do not use:
+
+```cpp
+std::format(...)       // ❌
+std::to_string(...)    // ❌ for anything logged or returned as a message
+std::ostringstream     // ❌
+```
+
+`fmt::print` is allowed only for final user-facing CLI output (not log or diagnostic messages).
+
+## Error handling
+
+- Return `std::expected<T, core::Error>` from non-void functions that can fail.
+- Use stable error codes from `core::ErrorCode`; never stringify an ad-hoc reason as the only record of failure.
+- Log at `Error` or `Critical` before returning an error up the call chain.
+
+How a failure crosses a module boundary — a bus command has no caller to return to, so the channel answers in its log with a stable `error_code` — is the error contract in [ARCHITECTURE.md § Event Flow](ARCHITECTURE.md#event-flow-alpha-1).
+
+## Types and trace ids
+
+- Name ids with the core aliases — `core::UserId`, `core::ChatId`, `core::MessageId`, `core::TraceId` — and never with a raw `int64_t` or `std::string` at a module boundary. They are aliases, not distinct types (`types.hpp`): a `ChatId` passed where a `MessageId` is expected compiles, so the compiler does not check argument order — the names are for the reader, and a signature that takes two ids of different kinds is where to look twice.
+- A trace id is never built by hand. It comes from a source in `core/trace_id.hpp`: `make_random_trace_id_fn()` in production, `SequentialTraceIdSource` (or its `for_index(n)`) in tests. That is where the 16-lowercase-hex format is enforced; `core::is_trace_id` is the oracle a test checks a producer with.
+
+## Metrics and health
+
+Domains report through `core::ITelemetry` (injected `shared_ptr`; a plain `core::ITelemetry` is the no-op `app` passes when telemetry is disabled), never through prometheus types. Label values are enums (`ReceiveStatus`, `SendStatus`); never label by chat/user id or free text. `telemetry::Telemetry` serves `/metrics` and `/health` on `metrics_bind`; the container health check requires both `tg_health_authorized 1` and `tg_health_connected 1` — authorized alone is true for a session whose network is blocked. A new metric: add a method to `ITelemetry`, implement it in `telemetry/src/metrics.cpp`, document it in [RUNTIME.md](RUNTIME.md) and in [ARCHITECTURE.md § Observability](ARCHITECTURE.md#observability).
+
+## Processes
+
+Never start an external program through a shell (`std::system`, `popen`): build an argument vector and pass it to `platform::run_command`, and inject the launcher so tests use a fake and spawn nothing.
+
+## Compile-time regexes
+
+Available to any domain: `ctre::ctre` (compile-time regex, `#include <ctre.hpp>`). A malformed regex fails the build; note that ctre, unlike PCRE, rejects a bare `-` before `]` — write `\-` — and reads a `]` right after `[^` as an empty class, not as a literal — write `[^\]]`.
+
+## Compiler-specific behaviour
+
+- **`std::is_standard_layout_v` is false on MSVC Debug for any struct holding a standard container**, `std::string` included: the Debug STL keeps iterator-debug bookkeeping in a base class. `offsetof` on such a type is ill-formed. `core::events::HasTraceFirst<T>` therefore checks the `trace_id` member everywhere but its position only for a standard-layout type — on MSVC Debug a misplaced `trace_id` compiles, and the clang/gcc gates catch it. Do not write `offsetof` on a message type outside that concept.
+- **`std::is_standard_layout_v` is true for the same types on MSVC Release** (the Debug-only iterator bookkeeping is the cause; the Release STL has no such base class — expected from the STL's design, not yet observed on a real `msvc-release` build). A check that passes in `msvc-release` therefore says nothing about `msvc-debug`; when a change is compiler-specific, build both.
+
+## Comments
+
+- **English only:** All comments, commit messages, and documentation must be in English.
+- **Explain "Why", not "What":** Delete comments that narrate code (e.g., `// increment i`, `// null check`); keep only those explaining intent, business logic, non-obvious edge cases, or architectural constraints.
+- **Prefer block comments:** Use `/* ... */` for multi-line or standalone comments; use `//` only for rare, ultra-short inline notes or tool directives (`// NOLINT`, `// clang-format off`).
+- **No commented-out code:** a commented-out declaration is a contract the compiler does not check, and one that drifts from the design documents unnoticed. Planned API is described in `docs/` (the phase documents' Target Modules & Interfaces) and lands as compiling code with its first caller.
+- **A `NOLINT` names an enabled check and states its reason:** clang-tidy ignores the text after `NOLINT(check)`, so `// NOLINTNEXTLINE(check) — why` keeps the marker one line (within 120 columns; a longer reason goes in a block comment above, `NOLINTBEGIN`/`NOLINTEND` fences a region). A marker for a check `.clang-tidy` disables is deleted, not kept as documentation: it suppresses nothing.
+- **Doxygen headers:** Use `/** ... */` only for public API, classes, or functions that need external documentation.
+
+## Testing
+
+- **Always test locally** before claiming it works: `make gate PRESET=<preset>` must end with `GATE PASSED` on the host's toolchain (`clang-22-libcxx-debug` on Linux, `msvc-debug` on Windows). CI is a gate, not a debugger.
+- **`.clang-tidy` enables every check and subtracts:** each `-check` line names what the check would flag in this repository and why that is not a defect; a check with nothing to flag is left on. A new exclusion is a reviewed line in that file with its evidence, never a default, and a finding in the code is fixed at its cause or carries a reasoned `NOLINT` (§ Comments). `HeaderFilterRegex` is anchored on `app/` and `lib/<layer>/`, never on the checkout's directory name, and a public header is analysed only through a translation unit that includes it.
+- **No test hooks in production classes:** `TgChannel` is file-local and has no test interface. Tests build it with `make_channel` ([src/tg_channel_factory.hpp](../lib/domains/channel_tg/src/tg_channel_factory.hpp)), where every environment dependency (QR renderer, console input, TDLib client, steady and wall clock, trace-id source) is a constructor injection, and drive the real `start()`, receive loop and `stop()` through `testing::FakeTdClient` in `tests/testing.hpp`: queue an update, then `FakeTdClient::wait_idle()` and `bus->drain()` before asserting on sent requests, bus events or the recording telemetry. Test support lives under a domain's `tests/`, never under `include/`. Never add a setter, flag or second interface to a production class to make a test easier — add an injection or assert through a surface that already exists.
+- **Every test case asserts something production code did:** a state it reached, a request it emitted, a record it logged. A case that is `SUCCEED()` or `REQUIRE(true)` alone, a struct copied and compared with itself, or a helper the test file defines and then tests against literals is not a test — delete it or turn it into one. A test file never carries a copy of production logic (a predicate that *checks* output, a regex or a table, is an oracle and is fine), and a dependency's behaviour (`tobus`, TDLib) is tested by the dependency, not here. A module with no behaviour is not in the tree ([§ Repository layout in AGENTS.md](../AGENTS.md#repository-layout)): every module has a test binary, so the test count in `ctest` counts tests.
+
+## Commit messages
+
+- One task is one commit, with a [Conventional Commit](CONTRIBUTING.md#commit-conventions) message: the change, its tests, the doc updates and the deletion of the task file.
+- `CHANGELOG.md` is generated and owned by the GitHub Actions release pipeline. Agents must not edit it or add entries to it in feature, fix, refactor, test, or documentation commits. Change the release workflow or its inputs when the generated content needs to change; edit `CHANGELOG.md` only when explicitly changing the generator or when the user explicitly requests a generated-output update.

@@ -4,7 +4,7 @@ Thank you for contributing to `smlq_sfw`. This guide covers the repository workf
 
 ## Before you start
 
-Read the project rules in [`AGENTS.md`](../AGENTS.md), the system design in [`ARCHITECTURE.md`](ARCHITECTURE.md), and the current build instructions in [`README.md`](../README.md).
+Read the project rules in [`AGENTS.md`](../AGENTS.md), the system design in [`ARCHITECTURE.md`](ARCHITECTURE.md), the code-level rules in [`CODING_CONVENTIONS.md`](CODING_CONVENTIONS.md), and the current build instructions in [`README.md`](../README.md).
 
 The project is a modular C++23 Telegram bot. New code belongs in the layer that owns its contract or behavior:
 
@@ -20,7 +20,7 @@ Keep dependencies and their licenses recorded in [`DEPENDENCIES.md`](DEPENDENCIE
 
 1. Fork the repository and create a focused branch from `main`.
 2. Make one coherent change and keep the data flow complete from input to output.
-3. Follow the constructor-injection, event-bus, logging, and platform rules in `AGENTS.md`.
+3. Follow the constructor-injection and event-bus rules in [`ARCHITECTURE.md`](ARCHITECTURE.md#domain-boundaries), and the logging and platform rules in [`CODING_CONVENTIONS.md`](CODING_CONVENTIONS.md).
 4. Use Conventional Commits.
 5. Open a pull request with the repository template.
 
@@ -58,7 +58,7 @@ make gate PRESET=clang-22-libcxx-debug
 
 The gate covers formatting, build, tests, and lint. Build changes also need the GCC test preset; changes involving threading or shutdown need the sanitizer targets. See `AGENTS.md` for the complete task loop and platform-specific requirements.
 
-Documentation-only changes may use the repository's documented exception and need no build gate unless the change affects generated documentation, workflows, or build instructions.
+Run the gate for every commit, a documentation-only change included: an unchanged tree passes in about 20 seconds, and `rules-check` fails a stale [DOMAIN_RULES.md](DOMAIN_RULES.md) however small the change.
 
 ## Commit conventions
 

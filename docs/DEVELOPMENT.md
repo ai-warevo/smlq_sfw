@@ -6,7 +6,18 @@ Every `make` command takes `PRESET=<preset>`. Use `clang-22-libcxx-debug` on Lin
 
 The presets are in `CMakePresets.json`. Conan generates each preset's toolchain under `build/<preset>/` and does not write a root `CMakeUserPresets.json`.
 
-A Linux host needs CMake 4.3 or newer, clang 22, libc++/libc++abi 22, clang-format-22, clang-tidy-22, lld-22, GCC 15 and gcovr for GCC sanitizer/coverage presets, and `gperf` for TDLib's configure. `docker/Dockerfile` provides the development image and builds TDLib for both toolchains. Both it and `docker/Dockerfile.prod` (the release image) pin `ubuntu:26.04` by index digest; the bump command is in each Dockerfile. CI runs in `ghcr.io/ai-warevo/smlq_sfw/ci-cpp23:<variant>`, rebuilt by `on_push__main_docker` from the organisation's image — a pull request, `main` and a release all pass the same `docker_image_prefix`, because the reusable's default image carries neither the lint tools nor the first-party Conan packages. Third-party actions are pinned by commit SHA with the release they name in a comment; the reusable workflows and the CI image tags float on `main` by owner decision ([ARCHITECTURE § Build and Test](ARCHITECTURE.md#build-and-test)).
+A Linux host needs CMake 4.3 or newer, clang 22, libc++/libc++abi 22, clang-format-22, clang-tidy-22, lld-22, GCC 15 and gcovr for GCC sanitizer/coverage presets, and `gperf` for TDLib's configure. `docker/Dockerfile` provides the development image and builds TDLib for both toolchains; it carries every tool the Makefile names — both toolchains, `gperf`, `gcovr`, CMake ≥ 4.3 and Python 3 for the `scripts/` helpers — so a tool the Makefile gains is added there in the same change. Both it and `docker/Dockerfile.prod` (the release image) pin `ubuntu:26.04` by index digest; the bump command is in each Dockerfile. CI runs in `ghcr.io/ai-warevo/smlq_sfw/ci-cpp23:<variant>`, rebuilt by `on_push__main_docker` from the organisation's image — a pull request, `main` and a release all pass the same `docker_image_prefix`, because the reusable's default image carries neither the lint tools nor the first-party Conan packages. Third-party actions are pinned by commit SHA with the release they name in a comment; the reusable workflows and the CI image tags float on `main` by owner decision ([ARCHITECTURE § Build and Test](ARCHITECTURE.md#build-and-test)).
+
+## Toolchains
+
+| Host | `PRESET` | Compiler | Build | Test | Lint |
+|---|---|---|---|---|---|
+| Linux | `clang-22-libcxx-debug` | clang 22, libc++ | ✓ | ✓ | ✓ (`make lint`, `clang-22-libcxx-lint`) |
+| Linux | `gcc-15-debug` | GCC 15 | ✓ | ✓ | — |
+| Linux | `gcc-15-asan` / `gcc-15-tsan` | GCC 15 + sanitizer | ✓ | ✓ | — |
+| Windows | `msvc-debug` / `msvc-release` | MSVC 19.5 (`cl`), VS 18 generator | ✓ | ✓ | — |
+
+Lint (`clang-format-22`, `clang-tidy-22`) runs on the Linux clang-22 toolchain only; CI's lint job is Linux-only and the Windows job runs build and test. A missing tool fails `make lint`; a skip that reads as success is how an unlinted change reaches CI. `LINT_SKIP=1` (`make gate PRESET=msvc-debug LINT_SKIP=1`) is the explicit opt-out for a Windows host — a change made there is linted for the first time in CI, and a lint failure there is a Windows-side gap, not a flaky check. Format the code (`make format`, if `clang-format-22` is installed) or run the gate on Linux before pushing. Sanitizers run on every pull request and on every push to `main` ([ARCHITECTURE § Build and Test](ARCHITECTURE.md#build-and-test)), so a sanitizer failure fails the PR that caused it.
 
 ## Build loop
 
@@ -49,7 +60,7 @@ make lock PRESET=gcc-15-debug
 
 ## Warnings and sanitizers
 
-First-party targets use `-Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion` or `/W4 /permissive-`. CI treats warnings as errors; local builds default to warnings without errors.
+Every first-party target — each domain and its tests through `aw_smlq_sfw__add_domain`, the app targets by hand — gets `aw_smlq_sfw__warn()` in `cmake/aw_smlq_sfw__add_domain.cmake`: `-Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion` on GCC/Clang, `/W4 /permissive-` on MSVC. They are **errors in CI** (`$CI` set, the signal `make lint` reads): `SMLQ_WARNINGS_AS_ERRORS` defaults to `ON` there and `OFF` locally, so a half-finished edit still compiles while you work; `-DSMLQ_WARNINGS_AS_ERRORS=ON|OFF` pins it either way, and the CI build is the one that refuses a warning. Fix a warning at its cause — rename the shadowing local, cast the signed flag constant explicitly, delete the dead function — never with a `#pragma` or a `-Wno-`. GCC's `-Wshadow` is stricter than clang's: it flags a constructor parameter or a lambda local that hides a field or an enclosing local, so a clean clang tree can still fail the `gcc-15` CI job; `make test PRESET=gcc-15-debug` is in the task loop for build changes for that reason. Third-party headers never warn under `-Werror`: every dependency is an imported target, and CMake treats an imported target's include directories as `SYSTEM` by default (the `SYSTEM` property is true for imported targets), which is `-isystem` on GCC/Clang — so nothing marks them `SYSTEM` by hand, and a `NO_SYSTEM_FROM_IMPORTED` on a consumer would undo it.
 
 Linux-only sanitizer and coverage targets use GCC presets:
 

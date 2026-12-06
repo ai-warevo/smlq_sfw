@@ -8,7 +8,7 @@ The series 061–073 gives the repository its first binding rule catalog (`docs/
 
 Governance text only, no source change:
 - `AGENTS.md`: a new section **Domain rules** (binding catalog; a cataloged rule changes only in a task that names the rule ID and updates the entry and its tagged test in the same commit; a new rule arrives the same way, never as code first and a catalog line later).
-- `AGENTS.md` § Testing: a 500 physical-line ceiling for every `.cpp` under `lib/` and `app/` — production and tests alike — with one cohesive responsibility per file; headers have no ceiling; an exception needs a backlog task with its rationale. The `filter` paragraph of § TDLib threading points at `RULE-CHAT-03/04` by ID.
+- `AGENTS.md` § Testing: a 500 physical-line ceiling for every `.cpp` under `lib/` and `app/` — production and tests alike — with one cohesive responsibility per file; headers have no ceiling; an exception needs a backlog task with its rationale. The filter paragraph of `docs/ARCHITECTURE.md` § Event Flow (step 1) points at `RULE-CHAT-03/04` by ID.
 - `docs/DEVELOPMENT.md` § Architecture rules: the same two rules in one sentence each, linking the catalog.
 - The inventory re-measured and recorded in this task's commit message (or in the catalog's preface): which files are near the ceiling today.
 

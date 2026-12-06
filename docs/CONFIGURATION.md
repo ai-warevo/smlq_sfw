@@ -31,7 +31,7 @@ Omitted keys keep built-in defaults, and `config.json.example` carries exactly t
 
 ## Validation
 
-The loader rejects invalid JSON, wrong types, missing required credentials, and out-of-range values. Rate limits require both `burst` and `refill_per_sec`, and both must be positive. A proxy must be a supported share link with `server` and a valid port; MTProto also requires `secret`.
+The loader rejects invalid JSON, wrong types, missing required credentials, and out-of-range values. Rate limits require both `burst` and `refill_per_sec`, and both must be positive. A proxy must be a supported share link with `server` and a valid port; MTProto also requires `secret`. Validation messages name the setting and never the value — `telegram.phone` is checked for its shape (`+` then 5–15 digits, the first not zero) and is never echoed.
 
 The config path is selected in this order:
 
@@ -40,6 +40,10 @@ The config path is selected in this order:
 3. `./config.json`
 
 The example uses container paths such as `/var/lib/smlq/tdlib_db`; change them for local runs. A missing configuration file aborts startup because credentials have no built-in defaults.
+
+## Adding a setting
+
+A setting is never added before the feature that reads it — the `llm`, `tts`, `image` and `storage` sections an earlier build parsed were removed unread. New setting, all in one change: add the field to the struct in [`core/config.hpp`](../lib/core/include/core/config.hpp) (its initialiser is the default), its entry in the `NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT` macro and its key in the key table next to it (both in `core/config.cpp`), its `validate()` rule, `config.json.example`, the row in the table above, and the default in `config_test.cpp` — which pins every default against this document's literal and asserts that `config.json.example` carries it. The TDLib session database key `telegram.tdlib_db_key` is hex, decoded by `core::parse_tdlib_db_key`; the session directory is made owner-only through `platform::ensure_private_directory`, never `std::filesystem::create_directories` directly.
 
 ## Security rules
 
