@@ -15,7 +15,6 @@ on:
       - '.dockerignore'
       - '.editorconfig'
       - '.github/workflows/on_push__main_docker.yml'
-      - 'compose*.yml'
       - 'config.json.example'
       - 'CMakeLists.txt'
       - 'CMakePresets.json'

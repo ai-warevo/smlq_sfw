@@ -153,7 +153,7 @@ jobs:
           docker run --rm -v "$data":/var/lib/smlq -v "$db":/var/lib/smlq/db --entrypoint sh "$image" -c '
               test "$(id -u)" = 10001 && mkdir /var/lib/smlq/tdlib_db && touch /var/lib/smlq/db/probe \
                   && stat -c "%u:%a" /var/lib/smlq /var/lib/smlq/db' | grep -c '10001:700' | grep -qx 2
-          # compose.prod.yml shape: read-only rootfs and no config mounted. The logger must survive the unwritable
+          # docker/compose.prod.yml shape: read-only rootfs and no config mounted. The logger must survive the unwritable
           # working directory and the process must reach configuration validation: exit code 1 (README "Exit codes"),
           # never the 3 of a start-up failure.
           set +e

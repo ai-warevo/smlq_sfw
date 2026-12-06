@@ -1,0 +1,164 @@
+"""Regression checks for scripts/compose.py: the argv it assembles and the verdicts `check` reaches.
+
+Docker is replaced: `run` gets a fake `subprocess.run` that records the command, `check` a patched `render` that
+answers a scripted model. Every case asserts on what the script did — the exact `docker compose` vector, the exit
+code, the diagnostics — never on a copy of its logic.
+"""
+
+import contextlib
+import importlib.util
+import io
+import unittest
+from argparse import Namespace
+from pathlib import Path
+from unittest.mock import patch
+
+SCRIPT = Path(__file__).parents[1] / "compose.py"
+SPEC = importlib.util.spec_from_file_location("compose", SCRIPT)
+compose = importlib.util.module_from_spec(SPEC)
+assert SPEC.loader is not None
+SPEC.loader.exec_module(compose)
+
+PINNED = {
+    "smlq_sfw": "ghcr.io/ai-warevo/smlq_sfw:1.0.0",
+    "llama-server-cpu": "ghcr.io/ggml-org/llama.cpp:server-v1.1.1",
+    "llama-server-gpu": "ghcr.io/ggml-org/llama.cpp:server-cuda-v1.1.1",
+    "comfyui": "ghcr.io/ai-dock/comfyui:latest-cuda@sha256:9f99d5383690f85f3f8eb8ccdde41ca3edfbfaecf41dcf53291741c1e8db297e",
+    "tts": "rhasspy/wyoming-piper:2.5.5",
+    "http-mock": "wiremock/wiremock:3.13.2",
+}
+
+
+def model(depends_on: dict | None = None, images: dict | None = None) -> dict:
+    """A rendered model shaped like the real one: every service pinned, the bot's depends_on as given."""
+    services = {name: {"image": image} for name, image in (images or PINNED).items()}
+    services[compose.BOT] = {"image": PINNED[compose.BOT], **({"depends_on": depends_on} if depends_on else {})}
+    return {"services": services}
+
+
+def fake_docker(answer: dict):
+    """A render() replacement: the same model for every combination, recording each call."""
+    calls: list[tuple[str, str]] = []
+
+    def render(llm: str, flavour: str) -> tuple[int, dict]:
+        calls.append((llm, flavour))
+        return 0, answer
+
+    return render, calls
+
+
+class ArgvTests(unittest.TestCase):
+    def test_base_graph_is_the_bot_alone_under_no_profile(self) -> None:
+        argv = compose.compose_argv("", "", profiles_all=False, rest=["up", "-d"])
+        self.assertEqual(argv, ["docker", "compose", f"--project-directory={compose.ROOT}", "-f", "docker/compose.yml",
+                                "--profile", "", "up", "-d"])
+
+    def test_llm_and_flavour_add_their_overlays_in_order(self) -> None:
+        argv = compose.compose_argv("cpu", "prod", profiles_all=False, rest=["config"])
+        self.assertEqual(argv, ["docker", "compose", f"--project-directory={compose.ROOT}", "-f", "docker/compose.yml",
+                                "-f", "docker/compose.prod.yml", "-f", "docker/compose.llm-cpu.yml", "--profile", "cpu",
+                                "config"])
+
+    def test_profiles_all_covers_every_service_for_down_and_logs(self) -> None:
+        argv = compose.compose_argv("", "", profiles_all=True, rest=["down"])
+        self.assertEqual(argv[-3:], ["--profile", "*", "down"])
+
+
+class RunTests(unittest.TestCase):
+    def test_run_passes_the_vector_through_and_returns_docker_status(self) -> None:
+        recorded: list[list[str]] = []
+
+        def fake_run(argv: list[str], cwd=None):
+            recorded.append(argv)
+            return Namespace(returncode=3)
+
+        with patch.object(compose.subprocess, "run", fake_run):
+            code = compose.run(Namespace(llm="gpu", flavour="dev", profiles_all=False), ["logs", "-f"])
+        self.assertEqual(code, 3)
+        self.assertEqual(recorded[0][-4:], ["--profile", "gpu", "logs", "-f"])
+
+    def test_composes_own_flags_reach_compose_verbatim(self) -> None:
+        """`up -d` and `exec … bash` carry docker compose's flags; argparse must not read or reject them."""
+        argv = ["compose.py", "run", "--llm=cpu", "up", "-d", "--remove-orphans"]
+        with patch.object(compose.sys, "argv", argv), patch.object(compose.sys, "exit") as exit_, \
+                patch.object(compose.subprocess, "run", return_value=Namespace(returncode=0)) as run_:
+            compose.main()
+        exit_.assert_not_called()
+        self.assertEqual(run_.call_args.args[0][-5:], ["--profile", "cpu", "up", "-d", "--remove-orphans"])
+
+    def test_run_reports_a_missing_docker_as_127(self) -> None:
+        with patch.object(compose.subprocess, "run", side_effect=FileNotFoundError("docker")), \
+                contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(compose.run(Namespace(llm="", flavour="", profiles_all=False), ["up"]), 127)
+
+
+class ChoiceTests(unittest.TestCase):
+    def test_an_unknown_llm_or_flavour_exits_2_before_docker_runs(self) -> None:
+        for name, value in (("LLM", "tpu"), ("FLAVOUR", "staging")):
+            with self.subTest(name=name), contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit) as exit:
+                compose.choice(value, compose.LLM_PROFILES if name == "LLM" else compose.FLAVOURS, name)
+            self.assertEqual(exit.exception.code, 2)
+            self.assertIn(f"{name}={value!r}", err.getvalue())
+
+    def test_empty_and_known_values_pass(self) -> None:
+        self.assertEqual(compose.choice("", compose.LLM_PROFILES, "LLM"), "")
+        self.assertEqual(compose.choice("integration", compose.LLM_PROFILES, "LLM"), "integration")
+
+
+class CheckTests(unittest.TestCase):
+    def test_a_conforming_graph_passes_and_renders_every_combination(self) -> None:
+        render, calls = fake_docker({})
+
+        def render_m(llm: str, flavour: str) -> tuple[int, dict]:
+            calls.append((llm, flavour))
+            return 0, model({compose.LLM_SERVER[llm]: {"condition": "service_healthy"}} if llm else None)
+
+        with patch.object(compose, "render", render_m), contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(compose.check(), 0)
+        self.assertEqual(len(calls), 12)
+        self.assertIn("COMPOSE OK (12 combinations)", out.getvalue())
+
+    def test_a_depends_on_in_the_base_graph_fails_naming_the_combination(self) -> None:
+        with patch.object(compose, "render", lambda l, f: (0, model({"llama-server-cpu": {"condition": "service_healthy"}}))), \
+                contextlib.redirect_stderr(io.StringIO()) as err:
+            self.assertEqual(compose.check(), 1)
+        self.assertIn("flavour=none llm=none: smlq_sfw depends_on", err.getvalue())
+
+    def test_an_unpinned_image_fails_naming_the_service(self) -> None:
+        images = dict(PINNED, **{"comfyui": "ghcr.io/ai-dock/comfyui:latest"})
+        with patch.object(compose, "render", lambda l, f: (0, model(None, images))), \
+                contextlib.redirect_stderr(io.StringIO()) as err:
+            self.assertEqual(compose.check(), 1)
+        self.assertIn("comfyui image 'ghcr.io/ai-dock/comfyui:latest' is not pinned", err.getvalue())
+
+    def test_an_overlay_that_adds_a_service_fails(self) -> None:
+        def render_m(llm: str, flavour: str) -> tuple[int, dict]:
+            answer = model({compose.LLM_SERVER[llm]: {"condition": "service_healthy"}} if llm else None)
+            if flavour == "prod":
+                answer["services"]["sidecar"] = {"image": "x:1"}
+            return 0, answer
+
+        with patch.object(compose, "render", render_m), contextlib.redirect_stderr(io.StringIO()) as err:
+            self.assertEqual(compose.check(), 1)
+        self.assertIn("flavour=prod llm=none: services ['sidecar'] differ from compose.yml", err.getvalue())
+
+    def test_a_failing_config_render_is_reported_not_crashed(self) -> None:
+        with patch.object(compose, "render", lambda l, f: (15, {}) if (l, f) == ("gpu", "dev") else (0, model(None))), \
+                contextlib.redirect_stderr(io.StringIO()) as err:
+            self.assertEqual(compose.check(), 1)
+        self.assertIn("flavour=dev llm=gpu: `config` exited with status 15", err.getvalue())
+
+
+class PinnedTests(unittest.TestCase):
+    def test_digest_and_tag_forms(self) -> None:
+        self.assertTrue(compose.pinned("img:1.0"))
+        self.assertTrue(compose.pinned("ghcr.io/o/img@sha256:abc"))
+        self.assertTrue(compose.pinned("ghcr.io:443/o/img:2"))  # a registry port is not a tag
+        self.assertFalse(compose.pinned("img"))
+        self.assertFalse(compose.pinned("ghcr.io/o/img"))
+        self.assertFalse(compose.pinned("img:latest"))
+        self.assertFalse(compose.pinned("img:latest@sha256:abc"))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,7 +1,0 @@
-# The dependency of the cpu LLM profile: the bot waits for its model server to be healthy. Applied with
-# `-f compose.yml -f compose.llm-cpu.yml` (DEPLOYMENT, Profiles); without it the bot starts alone, as in Alpha 1.
-services:
-  smlq_sfw:
-    depends_on:
-      llama-server-cpu:
-        condition: service_healthy

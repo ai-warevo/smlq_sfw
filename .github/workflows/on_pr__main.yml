@@ -19,7 +19,6 @@ on:
       - '.github/workflows/**'
       # The image the release ships is built from these, so a change to them is a change to the artifact.
       - 'docker/**'
-      - 'compose*.yml'
       - 'config.json.example'
       - '.dockerignore'
       # docs/** is not listed on purpose: a documentation-only pull request needs no fifteen-minute build.
@@ -58,6 +57,15 @@ jobs:
       build_cmd: make build
       # `make test` builds and installs dist/<preset>/; `make smoke` then starts that binary with --version.
       test_cmd: make test && make smoke
+
+  # The compose files are rendered on a runner, not in the C++ container: the container has no Compose plugin.
+  # Every rule scripts/compose.py checks is one a reader would otherwise only trust: an unpinned image, a
+  # depends_on outside its overlay (which would start a model server under no profile), an overlay adding a service.
+  compose:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - run: make compose-check
 
   # Memory and threading defects belong in the PR that introduces them, not in a release: the receive thread, the
   # pool and the shutdown paths are multi-threaded by construction, and the audit found a race (task 012) and a

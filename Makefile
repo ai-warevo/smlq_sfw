@@ -34,6 +34,15 @@ LINT_TARGETS ?= all smlq_sfw_tdlib_leak_probe
 # Empty means serial. Test cases of one binary never overlap (RESOURCE_LOCK); binaries run side by side.
 CTEST_JOBS   ?= --parallel
 
+# ── Compose ──
+# The files live under docker/; scripts/compose.py adds --project-directory and the right -f files (DEPLOYMENT).
+# LLM=<cpu|gpu|integration> applies that profile's overlay — the bot's depends_on lives there, not in compose.yml,
+# because a depends_on in the base file would start a model server even under no profile. Empty: the bot alone.
+LLM     ?=
+FLAVOUR ?= # dev | prod; empty is the bare graph
+SERVICE ?= smlq_sfw
+COMPOSE = $(PYTHON) scripts/compose.py run --llm=$(LLM) --flavour=$(FLAVOUR)
+
 # ── Sanitizers & Coverage ──
 ASAN_PRESET     ?= gcc-15-asan
 TSAN_PRESET     ?= gcc-15-tsan
@@ -66,7 +75,8 @@ LINT_SOURCE_FILES = $(shell find $(CPP_DIRS) -type f \( -name '*.cpp' -o -name '
 # consults PATH).
 SMLQ_BIN         := $(if $(filter Windows_NT,$(OS)),,./)dist/$(PRESET)/bin/smlq_sfw$(if $(filter Windows_NT,$(OS)),.exe)
 
-.PHONY: help deps ext-deps format lint configure build test asan tsan coverage clean install update-deps create-deps ctest-only quick gate smoke run lock lock-check rules-check
+.PHONY: help deps ext-deps format lint configure build test asan tsan coverage clean install update-deps create-deps ctest-only quick gate smoke run lock lock-check rules-check \
+        up down logs shell login compose-config compose-check
 
 help:
 	@echo "smlq_sfw Makefile (v$(VERSION), default PRESET=$(PRESET))"
@@ -88,6 +98,13 @@ help:
 	@echo "  make lock      Refresh conan/conan.lock from conanfile.py for PRESET with Conan --update (run make deps first); commit the result"
 	@echo "  make lock-check  Fail when conan/conan.lock is out of date with conanfile.py, resolved against the committed lock (CI's lint job runs it)"
 	@echo "  make rules-check  Fail when docs/DOMAIN_RULES.md is stale or cites a test case that no longer exists"
+	@echo "  make up        docker compose up -d; LLM=<cpu|gpu|integration> adds the model server, FLAVOUR=<dev|prod> the override (DEPLOYMENT)"
+	@echo "  make down      Stop every service of every profile"
+	@echo "  make logs      Follow SERVICE's logs (default smlq_sfw), every profile"
+	@echo "  make shell     bash in the running bot container"
+	@echo "  make login     Interactive first login: stop the bot, run it once with a TTY, start it again"
+	@echo "  make compose-config   Render the merged model (LLM, FLAVOUR as for up)"
+	@echo "  make compose-check  Fail when a compose file breaks a rule: unpinned image, depends_on outside its overlay, a service an overlay adds"
 	@echo "  make clean     Remove build/, dist/, and coverage artifacts"
 
 create-deps:
@@ -243,3 +260,32 @@ run: build
 # with no config.json, no credentials and no logger.
 smoke: build
 	@$(PYTHON) scripts/smoke.py $(SMLQ_BIN) $(VERSION)
+
+up:
+	$(COMPOSE) up -d
+
+# --profile '*': a down without it leaves every profiled server running (Docker, Use service profiles).
+down:
+	$(COMPOSE) --profiles-all down
+
+logs:
+	$(COMPOSE) --profiles-all logs -f --tail=200 $(SERVICE)
+
+shell:
+	$(COMPOSE) exec $(SERVICE) bash
+
+# The first login needs a TTY and the bot stopped, so two TDLib instances never share the session directory
+# (DEPLOYMENT, First-time login): stop, run the image's entrypoint once interactively, start the service again.
+# Not under FLAVOUR=dev: its `command: bash` would open a shell instead of the bot.
+login:
+	@if [ "$(FLAVOUR)" = dev ]; then echo "login runs the bot's entrypoint, not bash: make login FLAVOUR=prod (or no FLAVOUR)"; exit 2; fi
+	$(COMPOSE) stop $(SERVICE)
+	$(COMPOSE) run --rm --no-deps -it $(SERVICE)
+	$(COMPOSE) up -d
+
+# Renders the merged model of LLM + FLAVOUR without starting anything.
+compose-config:
+	$(COMPOSE) config
+
+compose-check:
+	@$(PYTHON) scripts/compose.py check
