@@ -277,7 +277,13 @@ smlq_sfw/
 ├── Makefile                       # the public targets (quick, gate, test, lint, lock, coverage, smoke, …)
 ├── scripts/                       # Python 3 standard-library helpers behind the Makefile's multi-step targets
 ├── cmake/
-│   └── aw_smlq_sfw__add_domain.cmake
+│   ├── aw_smlq_sfw__add_domain.cmake          # the facade a domain's CMakeLists.txt reaches for
+│   ├── aw_smlq_sfw__warn.cmake                # warning flags for one first-party target
+│   ├── aw_smlq_sfw__platform_sources.cmake    # the host's twin of each PLATFORM_SOURCES primitive
+│   ├── aw_smlq_sfw__domain_tests.cmake        # the Catch2 test binary behind BUILD_TESTING
+│   ├── aw_smlq_sfw__check_domain_graph.cmake  # the layered-graph guard, run last by the root CMakeLists.txt
+│   ├── aw_smlq_sfw__build_info.cmake          # writes smlq_sfw/build_info.hpp on every build
+│   └── build_info.hpp.in
 ├── app/
 │   ├── CMakeLists.txt             # smlq_sfw_app, executable, app tests
 │   ├── main.cpp                   # the whole executable: return app::run(argc, argv)
