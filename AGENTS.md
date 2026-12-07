@@ -35,8 +35,9 @@ docs/             architecture, conventions, rules — what is built and binding
 todo/             what is next: backlog tasks `NNN-*.md` (one commit each) and phase plans `mvp_<phase>.md`
 scripts/          Python 3 standard-library helpers for the Makefile's multi-step targets (deps, lint, lock, coverage, smoke,
                   compose, rules — the generator and checker behind docs/DOMAIN_RULES.md)
-mk/               the Makefile's modules, one per zone: build.mk, quality.mk, local.mk, compose.mk, ci.mk — the root
-                  Makefile keeps the shared variables and help and includes them (DEVELOPMENT § Build loop)
+mk/               the Makefile's modules, one per zone: build.mk, quality.mk, local.mk (the developer loop and the
+                  local Compose targets), prod.mk, ci.mk — the root Makefile keeps the shared variables and help
+                  and includes them (DEVELOPMENT § Build loop)
 tools/            outside the build: the agent and ComfyUI specs, and wiremock/ (mappings + __files for the http-mock
                   test double, DEPLOYMENT § Test double for HTTP services)
 ```

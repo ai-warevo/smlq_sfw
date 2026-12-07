@@ -19,16 +19,30 @@ CONFIGURE_STAMP := build/$(PRESET)/.configure.stamp
 # The installed executable of the current preset (relative to the repository root; `./` so a shell never consults PATH).
 SMLQ_BIN         := $(if $(filter Windows_NT,$(OS)),,./)dist/$(PRESET)/bin/smlq_sfw$(if $(filter Windows_NT,$(OS)),.exe)
 
+# ── Compose scenario inputs ──
+# Read by the local-docker-*, local-wiremock-* and prod-* targets in mk/local.mk and mk/prod.mk; CI reads none of
+# them. scripts/compose.py turns them into -f files and --profile flags: COMPOSE_LLM=<cpu|gpu|integration> adds that
+# server and makes the bot wait for it (integration is the WireMock double, local only); COMPOSE_OBS=1 adds the
+# observability profile (Prometheus + Grafana over the bot's /metrics) beside either of those; COMPOSE_GPU=1 picks
+# the CUDA server for the llm targets; COMPOSE_SERVICE is the container logs/shell/login act on.
+COMPOSE_LLM        ?=
+COMPOSE_OBS        ?=
+COMPOSE_SERVICE    ?= smlq_sfw
+COMPOSE_GPU        ?=
+# The `name:` of docker/compose.yml; its volumes are <project>_<name>, which local-docker-models mounts by hand.
+COMPOSE_PROJECT    ?= smlq
+COMPOSE_MODELS_SRC ?= data/llm
+
 .DEFAULT_GOAL := help
 
-# One module per zone (docs/DEVELOPMENT.md, Targets are grouped by ownership), each with its own .PHONY line. The
-# root defines everything a module reads before the includes, so a `:=` in a module sees the value the single file
-# used to give it. build.mk comes first: ci.mk reads its Conan variables. Recipes that call $(MAKE) name targets
-# across modules freely — they run after every file has been read.
+# One module per group of zones (docs/DEVELOPMENT.md, Targets are grouped by ownership), each with its own .PHONY
+# line. The root defines everything a module reads before the includes, so a `:=` in a module sees the value the
+# single file used to give it. build.mk comes first: ci.mk reads its Conan variables. Recipes that call $(MAKE) name
+# targets across modules freely — they run after every file has been read.
 include mk/build.mk
 include mk/quality.mk
 include mk/local.mk
-include mk/compose.mk
+include mk/prod.mk
 include mk/ci.mk
 
 .PHONY: help
