@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-07 14:33:21</td>
+      <td>2026-12-07 19:53:35</td>
     </tr>
   </table>
 </div>
@@ -74,7 +74,7 @@
       <th>Block coverage</th>
     </tr>
     <tr><td><a href="#l26">aw::smlq_sfw::brain::EchoHandler::EchoHandler(std::shared_ptr&lt;aw::tobus::IEventBus&gt;, std::shared_ptr&lt;aw::smlq_sfw::core::ITelemetry&gt;, std::shared_ptr&lt;aw::smlq_sfw::brain::EchoDelayPolicy&gt;, std::function&lt;aw::tpl::threading::tasks::detail::CancelableSleepAwaiter (std::chrono::duration&lt;long, std::ratio&lt;1l, 1000l&gt; &gt;, aw::tpl::threading::CancellationToken)&gt;, std::function&lt;std::chrono::time_point&lt;std::chrono::_V2::steady_clock, std::chrono::duration&lt;long, std::ratio&lt;1l, 1000000000l&gt; &gt; &gt; ()&gt;) (line 26)</a></td><td>called 7 times, returned 7 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l38">aw::smlq_sfw::brain::EchoHandler::now() const (line 38)</a></td><td>called 2006 times, returned 2006 times</td><td>83.0%</td></tr>
+    <tr><td><a href="#l38">aw::smlq_sfw::brain::EchoHandler::now() const (line 38)</a></td><td>called 2004 times, returned 2004 times</td><td>83.0%</td></tr>
   </table>
 </details>
 
@@ -352,7 +352,7 @@
       <td class="lineno"><a id="l38" href="#l38">38</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">2006</td>
+      <td class="linecount coveredLine">2004</td>
       <td class="src coveredLine"><span class="w">    </span><span class="p">[[</span><span class="n">nodiscard</span><span class="p">]]</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">chrono</span><span class="o">::</span><span class="n">steady_clock</span><span class="o">::</span><span class="n">time_point</span><span class="w"> </span><span class="n">now</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -361,12 +361,12 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">1/2</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 1 taken 2006 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 2004 times.</div>
           <div class="notTakenBranch">&cross; Branch 2 not taken.</div>
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">2006</td>
+      <td class="linecount partialCoveredLine">2004</td>
       <td class="src partialCoveredLine"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">clock_</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">clock_</span><span class="p">()</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">chrono</span><span class="o">::</span><span class="n">steady_clock</span><span class="o">::</span><span class="n">now</span><span class="p">();</span></td>
     </tr>
     <tr class="source-line">
