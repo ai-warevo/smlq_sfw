@@ -19,6 +19,7 @@ on:
       - 'CMakeLists.txt'
       - 'CMakePresets.json'
       - 'Makefile'
+      - 'mk/**'
   workflow_dispatch:
 
 # Third-party actions are pinned to the commit their major tag names; the same commit in every workflow.

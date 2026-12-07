@@ -12,6 +12,7 @@ on:
       - 'CMakeLists.txt'
       - 'CMakePresets.json'
       - 'Makefile'
+      - 'mk/**'
       - 'scripts/**'
       - '.editorconfig'
       - '.clang-format'

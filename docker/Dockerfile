@@ -57,8 +57,10 @@ RUN curl -sSL -o /tmp/cmake.tar.gz \
     ln -s /opt/cmake-4.5.0-linux-x86_64/bin/ctest /usr/local/bin/ctest && \
     ln -s /opt/cmake-4.5.0-linux-x86_64/bin/cpack /usr/local/bin/cpack
 
-# Copy only dependency metadata so source edits do not invalidate this layer.
+# Copy only dependency metadata so source edits do not invalidate this layer. The Makefile includes mk/, and the
+# `make ext-deps` below reads mk/build.mk.
 COPY Makefile VERSION ./
+COPY mk/ mk/
 COPY scripts/ scripts/
 COPY conan/ conan/
 

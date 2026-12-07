@@ -8,7 +8,7 @@ smlq_sfw is a modular C++23 Telegram bot. This file routes: it keeps the rules t
 |---|---|
 | touches `lib/` or `app/` | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — layers, event flow, domain boundaries, constructor injection; then [docs/CODING_CONVENTIONS.md](docs/CODING_CONVENTIONS.md) |
 | changes who may talk to the bot, what is filtered, rate-limited or refused | [docs/DOMAIN_RULES.md](docs/DOMAIN_RULES.md) — binding, by `RULE-*` ID |
-| touches `CMakeLists.txt`, `cmake/`, `CMakePresets.json`, `conan/`, `Makefile`, `scripts/` | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) (toolchains, lock, warnings), [docs/ARCHITECTURE.md § Build and Test](docs/ARCHITECTURE.md#build-and-test), [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md); for the Compose targets also [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
+| touches `CMakeLists.txt`, `cmake/`, `CMakePresets.json`, `conan/`, `Makefile`, `mk/`, `scripts/` | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) (toolchains, lock, warnings), [docs/ARCHITECTURE.md § Build and Test](docs/ARCHITECTURE.md#build-and-test), [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md); for the Compose targets also [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
 | touches `docker/compose*.yml`, `docker/`, `.github/workflows/` | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md), [docs/ARCHITECTURE.md § Build and Test](docs/ARCHITECTURE.md#build-and-test) (what is pinned and what floats) |
 | adds or changes a `config.json` key | [docs/CONFIGURATION.md](docs/CONFIGURATION.md) § Adding a setting |
 | touches logging, metrics, `/health`, `/metrics`, CLI flags, exit codes | [docs/CODING_CONVENTIONS.md](docs/CODING_CONVENTIONS.md) § Logging / Metrics, [docs/ARCHITECTURE.md § Observability](docs/ARCHITECTURE.md#observability), [docs/RUNTIME.md](docs/RUNTIME.md) |
@@ -35,6 +35,8 @@ docs/             architecture, conventions, rules — what is built and binding
 todo/             what is next: backlog tasks `NNN-*.md` (one commit each) and phase plans `mvp_<phase>.md`
 scripts/          Python 3 standard-library helpers for the Makefile's multi-step targets (deps, lint, lock, coverage, smoke,
                   compose, rules — the generator and checker behind docs/DOMAIN_RULES.md)
+mk/               the Makefile's modules, one per zone: build.mk, quality.mk, local.mk, compose.mk, ci.mk — the root
+                  Makefile keeps the shared variables and help and includes them (DEVELOPMENT § Build loop)
 tools/            outside the build: the agent and ComfyUI specs, and wiremock/ (mappings + __files for the http-mock
                   test double, DEPLOYMENT § Test double for HTTP services)
 ```
@@ -85,7 +87,7 @@ Backlog tasks are `todo/NNN-*.md`. One task = one commit; never batch tasks and 
    | The diff… | Also run |
    |---|---|
    | touches threads, mutexes, coroutines, shutdown or lifetime order, or the task names a sanitizer | `make asan && make tsan` (Linux only) |
-   | touches `CMakeLists.txt`, `cmake/`, `CMakePresets.json`, `conan/`, `Makefile` or compiler-specific code | `make test PRESET=gcc-15-debug`, and on Windows `make test PRESET=msvc-debug` on the other OS too |
+   | touches `CMakeLists.txt`, `cmake/`, `CMakePresets.json`, `conan/`, `Makefile`, `mk/` or compiler-specific code | `make test PRESET=gcc-15-debug`, and on Windows `make test PRESET=msvc-debug` on the other OS too |
    | touches `scripts/` | every target that calls the script changed (`make ci-lock-check`, `make smoke`, `make coverage`, `make deps`) and its unit tests under `scripts/tests/` (`make lint` runs them, so the gate covers them); the gate lints nothing else under `scripts/`, so a broken script can sit under a green gate |
    | the task names coverage | `make coverage` (Linux only) |
 

@@ -1,0 +1,28 @@
+# The read-only checks CI runs on every pull request and push. Reads CONAN_FILE, CONAN_PROFILE_PATH, BUILD_TYPE and
+# the lock comment below from build.mk, and DEPS_STAMP from the root Makefile — which is why build.mk is included
+# first. local-lock, the one lock target that writes, lives in local.mk and shares LOCK_ARGS.
+
+FIRST_PARTY_REQUIRES := aw_tpl/* aw_tobus/* tdlib/*
+# The two lock targets seed Conan differently, and that is the point: `create` resolves the graph unlocked with
+# --update and writes the lock; `check` resolves it against the committed lock and compares the two by recipe
+# name/version. Why the first-party recipes are stripped (and stay out of the lock on purpose):
+# docs/ARCHITECTURE.md, Build and Test — What is pinned, and what floats.
+LOCK_ARGS = --file=$(CONAN_FILE) --profile=$(CONAN_PROFILE_PATH) --build-type=$(BUILD_TYPE) \
+            --out=build/$(PRESET)/conan.lock.fresh --committed=$(CONAN_LOCK) --preset=$(PRESET) \
+            $(foreach req,$(FIRST_PARTY_REQUIRES),--strip="$(req)")
+
+.PHONY: ci-lock-check rules-check ci-docker-check
+
+# No prerequisite on purpose: $(DEPS_STAMP) lists conanfile.py as a prerequisite, so hanging off it would rebuild the
+# stamp first and let `conan install`, not this check, report (or pass) the drift. It only needs the graph to resolve.
+# make ci-lock-check PRESET=clang-22-libcxx-debug
+ci-lock-check:
+	@$(PYTHON) scripts/lock.py check $(LOCK_ARGS)
+
+# make rules-check
+rules-check:
+	@$(PYTHON) scripts/gen_domain_rules.py --check
+
+# make ci-docker-check
+ci-docker-check:
+	@$(PYTHON) scripts/compose.py check

@@ -38,6 +38,8 @@ The multi-step targets (`deps`, `lint`, `local-lock`, `ci-lock-check`, `rules-ch
 
 Targets are grouped by ownership: build/test and dependency targets — `format` included — are shared by CI and local use; `ci-*` checks are pipeline-only and read-only; `local-*` targets support the developer loop (`local-docker-*` is the development container, not the bot); `local-wiremock-*` runs a host bot against the deterministic double; and `prod-*` targets select the production Compose scenario. `make help` lists them by zone. Compose inputs use the `COMPOSE_*` namespace: `COMPOSE_LLM`, `COMPOSE_OBS`, `COMPOSE_GPU`, `COMPOSE_SERVICE`, `COMPOSE_PROJECT`, `COMPOSE_MODELS_SRC`; the scenarios and their files are in [DEPLOYMENT](DEPLOYMENT.md#compose-services).
 
+The Makefile is split along the same zones: the root keeps what every target reads — `PRESET`, `PYTHON`, `BUILD_TYPE`, the two stamps, `SMLQ_BIN` — and `help`, then includes `mk/build.mk`, `mk/quality.mk`, `mk/local.mk`, `mk/compose.mk` and `mk/ci.mk`, each owning its variables, its targets and their `.PHONY` line. A new target goes into the module of its zone, with its typical invocations in a comment above it (`# make local-docker-up COMPOSE_LLM=gpu`). The CI and development images copy `Makefile` and `mk/` together, because they run `make ext-deps` and `make install` at build time.
+
 For the inner loop, build and run one domain's tests:
 
 ```bash

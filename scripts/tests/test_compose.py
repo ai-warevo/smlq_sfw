@@ -356,11 +356,11 @@ class MakeTargetTests(unittest.TestCase):
 
 
 class MakefileTests(unittest.TestCase):
-    """The Makefile against make's own database. A `?=` line glued onto the comment above it is accepted silently
-    and the target that reads the variable runs with it empty — `make asan` once became `make test PRESET=`, a
-    plain build that passes while sanitising nothing. The gate never invokes asan, so nothing caught it. The same
-    database lists every rule, which is how the zones are checked without running a target: `make -n deps` would
-    execute its `$(MAKE) install` line for real."""
+    """The Makefile and the mk/ modules it includes, against make's own database. A `?=` line glued onto the comment
+    above it is accepted silently and the target that reads the variable runs with it empty — `make asan` once became
+    `make test PRESET=`, a plain build that passes while sanitising nothing. The gate never invokes asan, so nothing
+    caught it. The same database lists every rule, which is how the zones are checked without running a target:
+    `make -n deps` would execute its `$(MAKE) install` line for real."""
 
     # Inputs the user sets on the command line, and make's own built-ins: never defined in the file, on purpose.
     INPUTS = {"CTEST_ARGS", "DOMAIN", "OS"}
@@ -412,8 +412,16 @@ class MakefileTests(unittest.TestCase):
                 targets.update(before.split())
         return targets
 
+    @classmethod
+    def makefiles(cls) -> list[Path]:
+        """The root Makefile and the modules it includes — every file whose variables make reads. A module on disk
+        that the root does not include is not read by make either, so it is not read here."""
+        root = compose.ROOT / "Makefile"
+        included = re.findall(r"^include\s+(.+)$", root.read_text(encoding="utf-8"), re.MULTILINE)
+        return [root, *(compose.ROOT / name for name in " ".join(included).split())]
+
     def test_every_variable_the_recipes_reference_is_defined(self) -> None:
-        makefile = (compose.ROOT / "Makefile").read_text(encoding="utf-8")
+        makefile = "\n".join(path.read_text(encoding="utf-8") for path in self.makefiles())
         referenced = set(re.findall(r"\$\(([A-Z][A-Z0-9_]*)\)", makefile))
         undefined = sorted(referenced - self.defined_in_database() - self.INPUTS)
         self.assertEqual(undefined, [], "referenced but never defined (a definition swallowed by a comment?)")
