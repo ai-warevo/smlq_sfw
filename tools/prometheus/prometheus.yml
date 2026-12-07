@@ -1,9 +1,10 @@
 # The scrape config of the `observability` profile (DOCKER, Observability profile), mounted by docker/compose.yml.
-# Two targets, one per place the bot runs, both needing "metrics_bind": "0.0.0.0:9090" in config.json. `smlq_sfw` is
-# the Compose service on smlq-net. `smlq_sfw_host` is a bot run on the host (make local-run, any preset): Docker
-# Desktop (Windows, macOS) resolves host.docker.internal to the host by itself, and compose.yml's extra_hosts maps
-# it to the host gateway on a Linux Docker Engine. Usually one of the two is up; the dashboard's endpoint panel
-# takes the max over both jobs.
+# Two targets, one per place the bot runs. `smlq_sfw` is the Compose service on smlq-net and needs
+# "metrics_bind": "0.0.0.0:9090" in config.json. `smlq_sfw_host` is a bot run on the host (make local-run, any
+# preset): Docker Desktop (Windows, macOS) resolves host.docker.internal to the host and reaches it even on the
+# default loopback bind (measured: scrapes answered with metrics_bind=127.0.0.1:9090); compose.yml's extra_hosts
+# maps the name to the host gateway on a Linux Docker Engine, where the bot must bind 0.0.0.0. Usually one of the
+# two is up; the dashboard's endpoint panel takes the max over both jobs.
 #
 # 5 s so the dashboard's refresh and $__rate_interval resolve a reply that takes a few seconds; the timeout stays
 # under the interval, as Prometheus requires. The scrape itself is one tiny text page — the cost is negligible.

@@ -110,8 +110,9 @@ local-docker-models:
 	@echo "loaded into $(COMPOSE_PROJECT)_models; compare hashes with docs/DOCKER.md, then restart the servers"
 
 # Prometheus + Grafana alone, for a bot run on the host (`make local-run` on any preset): the scrape config's
-# smlq_sfw_host job reaches it as host.docker.internal:9090, so config.json needs "metrics_bind": "0.0.0.0:9090"
-# (DOCKER, Observability profile). Grafana opens on 127.0.0.1:3000.
+# smlq_sfw_host job reaches it as host.docker.internal:9090 — on the default loopback bind under Docker Desktop,
+# with "metrics_bind": "0.0.0.0:9090" on a Linux Docker Engine (DOCKER, Observability profile). Grafana opens on
+# 127.0.0.1:3000.
 # make local-docker-obs
 local-docker-obs:
 	$(LOCAL_COMPOSE) up -d prometheus grafana

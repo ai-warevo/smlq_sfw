@@ -27,7 +27,7 @@ make local-docker-obs                      # Prometheus + Grafana; Grafana on ht
 make local-run PRESET=msvc-debug           # the bot on the host
 ```
 
-`config.json` then carries `"llm": {"endpoint": "http://127.0.0.1:6969"}` and `"metrics_bind": "0.0.0.0:9090"` — the scrape job `smlq_sfw_host` reaches a host-run bot as `host.docker.internal`, which Docker Desktop on Windows resolves by itself ([One service alone](#one-service-alone-for-running-the-bot-on-the-host), [Docker Compose](DOCKER.md#observability-profile)). `make local-docker-down` stops the three containers.
+`config.json` then carries `"llm": {"endpoint": "http://127.0.0.1:6969"}`. For the dashboards, `metrics_bind` can stay at the default `127.0.0.1:9090` on Docker Desktop — a host-run bot was scraped that way — while a bot in the development container needs `0.0.0.0:9090` (another container scrapes it over `smlq-net`), which serves both. The scrape job `smlq_sfw_host` reaches a host-run bot as `host.docker.internal` ([One service alone](#one-service-alone-for-running-the-bot-on-the-host), [Docker Compose](DOCKER.md#observability-profile)). `make local-docker-down` stops the three containers.
 
 ## The development container
 
