@@ -15,7 +15,7 @@ smlq_sfw is a modular C++23 Telegram bot. This file routes: it keeps the rules t
 | touches logging, metrics, `/health`, `/metrics`, CLI flags, exit codes | [docs/CODING_CONVENTIONS.md](docs/CODING_CONVENTIONS.md) § Logging / Metrics, [docs/ARCHITECTURE.md § Observability](docs/ARCHITECTURE.md#observability), [docs/RUNTIME.md](docs/RUNTIME.md) |
 | touches `lib/shared/platform` or anything that needs a POSIX/Win32 header | [docs/CODING_CONVENTIONS.md § Compiler-specific behaviour](docs/CODING_CONVENTIONS.md#compiler-specific-behaviour), [docs/ARCHITECTURE.md § Build and Test](docs/ARCHITECTURE.md#build-and-test) (OS primitives) |
 | touches `channel_tg` (TDLib) | [docs/ARCHITECTURE.md § Domain Boundaries](docs/ARCHITECTURE.md#domain-boundaries) and the non-negotiables below |
-| concerns a phase, a planned module, or a limit a future phase will impose | that phase's plan `todo/mvp_<phase>.md` — [docs/ARCHITECTURE.md § Next Steps](docs/ARCHITECTURE.md#next-steps) indexes them |
+| concerns a phase, a planned module, or a limit a future phase will impose | that phase's plan `todo/mvp_<phase>.md` — [docs/ROADMAP.md](docs/ROADMAP.md) indexes them |
 | is a task, a commit or a pull request | § Task loop below, [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) |
 | touches `../tpl`, `../tobus`, `../.github` or `../td` | § Repository access boundaries below |
 
@@ -32,7 +32,7 @@ lib/infra/        implementations behind a core interface, never on the bus: tel
                   never ahead of it as a stub
 lib/domains/      event-bus participants, isolated from one another: channel_tg (TDLib ↔ IChannel), brain
                   (business logic orchestrator)
-docs/             architecture, conventions, rules — what is built and binding
+docs/             architecture, conventions, rules — what is built and binding; ROADMAP.md indexes the phase plans
 todo/             what is next: backlog tasks `NNN-*.md` (one commit each) and phase plans `mvp_<phase>.md`
 scripts/          Python 3 standard-library helpers for the Makefile's multi-step targets (deps, lint, lock, coverage, smoke,
                   compose, rules — the generator and checker behind docs/DOMAIN_RULES.md)

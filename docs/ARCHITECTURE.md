@@ -1,16 +1,5 @@
 # smlq_sfw Architecture
 
-## Overview
-
-Modular C++23 Telegram bot with TDLib — clean domain boundaries, Event Bus (aw::tobus), and observability first.
-
-**Alpha 1 scope** (delivered): auth and the private-chat receive path; its echo reply is retired from production and kept as a test fixture
-
-**Alpha 2 scope** (delivered): LLM replies through Gemma 3 12B IT abliterated served by llama.cpp — the flow is § Event Flow, the request and its acceptance are its LLM reply contract
-
-**Future**: Discord, memory (SQLite → pgvector), TTS, image generation
-
----
 
 ## Directory Structure
 
@@ -369,7 +358,7 @@ Two layers start the real executable. The CTest case `smlq_sfw_version_smoke` ru
 
 Sanitizers run on every pull request and on every push to `main`, not only in a release: both workflows call the shared `reusable__common__sanitizers_cpp23` with the same inputs as the release, so a PR exercises exactly what a release would, and a memory or threading defect fails the PR that introduces it. The ASan preset disables UBSan's `vptr` check (`-fno-sanitize=vptr`) for a build reason, not a runtime one: the check makes the compiler emit a `typeinfo` reference for every type that is downcast — every `static_cast<td_api::…&>(*object)` in `channel_tg` — and TDLib is a prebuilt Conan package compiled without RTTI, whose archives carry the vtables but no `typeinfo` symbols, so those references do not link. Removing the flag fails the link of `smlq_sfw` on `typeinfo for td::td_api::message` and the other downcast types.
 
-**Coverage is measured, then gated five points under.** `make coverage` builds `gcc-15-coverage`, runs the suite serially and reports the line coverage of `app/` and `lib/` (tests and `main.cpp` excluded) with gcovr — 88 % once the tests that asserted nothing were gone — and `min_coverage` in both workflows (83) stays within five points of that measurement, so a real drop fails CI instead of going unnoticed under a stale floor. Raise the gate with the number; never lower it to pass. The percentage means something only because every test case asserts something production code did ([AGENTS.md § Testing](../AGENTS.md#testing)): a case that is `SUCCEED()` alone, or a copy of production logic the test file defines and then checks against literals, covers nothing, so it is deleted rather than counted — and a module with no behaviour is not in the tree (§ Next Steps).
+**Coverage is measured, then gated five points under.** `make coverage` builds `gcc-15-coverage`, runs the suite serially and reports the line coverage of `app/` and `lib/` (tests and `main.cpp` excluded) with gcovr — 88 % once the tests that asserted nothing were gone — and `min_coverage` in both workflows (83) stays within five points of that measurement, so a real drop fails CI instead of going unnoticed under a stale floor. Raise the gate with the number; never lower it to pass. The percentage means something only because every test case asserts something production code did ([AGENTS.md § Testing](../AGENTS.md#testing)): a case that is `SUCCEED()` alone, or a copy of production logic the test file defines and then checks against literals, covers nothing, so it is deleted rather than counted — and a module with no behaviour is not in the tree ([ROADMAP.md](ROADMAP.md)).
 
 **What is pinned, and what floats.** `conan/conan.lock` pins every ConanCenter recipe of the closure, transitive ones included. `openssl` and `zlib` are direct requirements at the versions `recipes/tdlib` pins, because `libcurl`'s recipe ranges them: an unlocked resolve would otherwise pick the newest a range allows and link a second OpenSSL beside TDLib's. The two targets that touch it seed Conan differently, and that is the point. `make ci-lock-check` — which CI's lint job runs on every pull request and push — resolves the graph **against the committed lock** (`--lockfile`, `--lockfile-partial`, `--lockfile-clean`, never `--update`) and fails while the regenerated closure and the lock disagree on any recipe's `name/version`, the identity the two must share (package ids, recipe revisions and timestamps are per configuration, so one lock serves every preset). A ConanCenter range therefore resolves in CI to the version it was locked at, not to the newest release (`openssl/3.6.5` against a locked `3.3.2`); only a `conanfile.py` that disagrees with the lock is drift. `make local-lock PRESET=gcc-15-debug` is the explicit refresh: it resolves the graph unlocked with Conan `--update` and writes the lock. The one blind spot is structural: a direct requirement added or removed while another package still provides it (`civetweb` through `prometheus-cpp`, `fmt` through `spdlog`, `openssl` through `tdlib`) leaves the closure — and so the lock — unchanged, and is not reported. The first-party recipes are deliberately **not** in the lock:
 
@@ -429,17 +418,3 @@ without `#ifdef` blocks of their own: OS-only scaffolding lives in `platform` an
 the thin Catch2 adapter `app/tests/test_env.hpp` (no `#ifdef` of its own), and a test that can only exist on one OS is added to
 its target under `if(NOT WIN32)` (`platform/tests/posix_test.cpp`, `telemetry/tests/metrics_http_test.cpp`)
 rather than given an unverifiable twin. `run_command` exists on both halves (`posix_spawnp` / `CreateProcessW` with CRT-compatible argument quoting, never a shell) and is asserted on both. The QR login no longer depends on it: the encoder is in-process and renders identically on Windows, where `qrencode` was the one install the operator had to make by hand.
-
----
-
-## Next Steps
-
-Alpha 1 — QR / phone / 2FA login, the receive loop, the husband + contacts filter, typing + the natural delay, the ordered shutdown and the `/health` + `/metrics` baseline — and Alpha 2 — LLM replies through llama.cpp (`core::llm::ILLMClient` as a query, `lib/infra/llm`, `brain::LlmHandler`; the echo retired from production) — are delivered: the flow is § Event Flow, the reply's request and acceptance are its LLM reply contract, and the rules are cataloged by `RULE-*` ID in [DOMAIN_RULES.md](DOMAIN_RULES.md). A delivered phase's plan is removed once its lasting decisions have a home in `docs/`; what Alpha 2 deferred — the bounded recent-context prompt and `ILLMClient::embed` — is listed in Beta 1's plan. The phase plans under `todo/` carry the product decisions and limits for what is not built yet, one document per phase, and this section is their index:
-
-- **Beta 1 ([mvp_beta1.md](../todo/mvp_beta1.md))** — memory: `core::storage::IMemoryStore` and its `lib/infra/storage` implementation, declared by the phase.
-- **Beta 2 ([mvp_beta2.md](../todo/mvp_beta2.md))** — initiative, mood and personality: `IMoodEngine`, `IProactiveEngine`, `IPersonalityEngine` behind `Handler`s, declared by the phase.
-- **RC 1 ([mvp_rc1.md](../todo/mvp_rc1.md))** — voice, image, web: `ITTSClient`, `IImageGenerator` and `IWebContentSource` over `IHttpClient`, declared by the phase.
-- **RC 2 ([mvp_rc2.md](../todo/mvp_rc2.md))** — user management and moderation behind `IChannelManagement`, declared by the phase.
-- **Release ([mvp_release.md](../todo/mvp_release.md))** — the single-process production deployment of all of the above.
-
-None of it is in the tree ahead of its phase. The contracts that used to be — an `ILLMClient`, an `IMemoryStore` and an `HttpClient` with every method commented out — had already drifted from these documents (`Task<GenerateResponse>` against `Task<std::expected<GenerateResponse, Error>>`, `HttpClient` against `IHttpClient`) with no compiler to notice, which is the fate of a declaration in a comment. The rule instead: a module is added by the phase that first calls it, interface, implementation or fake and one behavioural test in the same change, and its planned shape lives in the phase plans until then.

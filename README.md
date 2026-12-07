@@ -90,7 +90,7 @@ The development container, the WireMock double, the dashboards, a host-run bot a
 - [Contributing](docs/CONTRIBUTING.md) — contribution and pull request expectations
 - [Coding conventions](docs/CODING_CONVENTIONS.md) — logging, formatting, errors, types, processes, comments and the rules every test follows
 - [Dependencies](docs/DEPENDENCIES.md) — dependency versions and license obligations
-- [Roadmap](docs/ARCHITECTURE.md#next-steps) — the phases not built yet (memory, initiative, media, management, release), one plan per phase under `todo/`
+- [Roadmap](docs/ROADMAP.md) — the phases not built yet (memory, initiative, media, management, release), one plan per phase under `todo/`
 - [Domain rules](docs/DOMAIN_RULES.md) — every access, filter, rate and content rule by stable `RULE-*` ID, with the test that pins it
 
 ## License
