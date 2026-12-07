@@ -16,6 +16,19 @@ make local-run PRESET=clang-22-libcxx-debug    # the bot itself: QR login in the
 
 The inner loop, the commit gate and the toolchains: [Development](DEVELOPMENT.md#build-loop). Every setting and the secret policy: [Configuration](CONFIGURATION.md). `make local-run` logs in interactively — QR by default, a code with `telegram.phone` set, both described in [Deployment](DEPLOYMENT.md#first-time-login) — into the directory `telegram.tdlib_db_path` names; the example's `/var/lib/smlq/tdlib_db` is the container's, so point it somewhere your user can write.
 
+**On Windows** the same six commands with `PRESET=msvc-debug` ([Development](DEVELOPMENT.md#toolchains-and-presets) for the toolchain: MSVC 19.5 with the VS 18 generator, CMake 4.3+, Conan, Python 3, and GNU make — `choco install make`). `make ext-deps` builds TDLib there for the first time and takes a while. The bot ends up as `dist\msvc-debug\bin\smlq_sfw.exe`. CI's Windows job runs `make ext-deps`, `make build` and `make test && make smoke` exactly, so those are known to work from `cmd.exe`; `make local-docker-models` is not, and its recipe is POSIX shell (`ls … || { … }`) — run that one from Git Bash with `sh.exe` on the `PATH`, or load the files by hand as [Profiles](DOCKER.md#profiles) describes.
+
+**With Gemma and the dashboards** — a host-run bot takes the model server and the two dashboards from Docker, each alone:
+
+```bash
+make local-docker-models                   # once per host: the GGUFs from ./data/llm into the models volume
+make local-docker-llm                      # llama-server-cpu on 127.0.0.1:6969; COMPOSE_GPU=1 for the CUDA server
+make local-docker-obs                      # Prometheus + Grafana; Grafana on http://127.0.0.1:3000/
+make local-run PRESET=msvc-debug           # the bot on the host
+```
+
+`config.json` then carries `"llm": {"endpoint": "http://127.0.0.1:6969"}` and `"metrics_bind": "0.0.0.0:9090"` — the scrape job `smlq_sfw_host` reaches a host-run bot as `host.docker.internal`, which Docker Desktop on Windows resolves by itself ([One service alone](#one-service-alone-for-running-the-bot-on-the-host), [Docker Compose](DOCKER.md#observability-profile)). `make local-docker-down` stops the three containers.
+
 ## The development container
 
 The `local` scenario is the development container ([Docker Compose](DOCKER.md#development-and-production-compose)): `bash` with the source tree mounted, the bot started from that shell, never by the target. Docker with the compose plugin, and the GGUFs in `./data/llm` ([Profiles](DOCKER.md#profiles)); the first start builds the development image.

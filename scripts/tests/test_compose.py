@@ -317,6 +317,13 @@ class MakeTargetTests(unittest.TestCase):
         self.assertEqual(self.argv_of("local-docker-llm", "COMPOSE_GPU=1")[-3:], ["up", "-d", "llama-server-gpu"])
         self.assertEqual(self.argv_of("prod-llm", "COMPOSE_GPU=1")[-3:], ["up", "-d", "llama-server-gpu"])
 
+    def test_obs_alone_starts_only_the_two_dashboards_for_a_host_run_bot(self) -> None:
+        """The host-run bot (make local-run) is scraped through the smlq_sfw_host job; this target brings up the
+        dashboards without the development container the host does not need."""
+        argv = self.argv_of("local-docker-obs")
+        self.assertIn("--scenario=local", argv)
+        self.assertEqual(argv[-4:], ["up", "-d", "prometheus", "grafana"])
+
     def test_wiremock_up_starts_the_double_under_its_own_scenario(self) -> None:
         argv = self.argv_of("local-wiremock-up")
         self.assertIn("--scenario=local-wiremock", argv)
@@ -368,7 +375,8 @@ class MakefileTests(unittest.TestCase):
     COMMON = {"build", "test", "deps", "ext-deps", "configure", "ctest-only", "lint", "format", "smoke", "coverage", "asan", "tsan", "rules-check"}
     ZONES = {
         "CI": {"ci-lock-check", "ci-docker-check"},
-        "local-docker": {"local-docker-up", "local-docker-down", "local-docker-logs", "local-docker-shell", "local-docker-config", "local-docker-llm", "local-docker-models"},
+        "local-docker": {"local-docker-up", "local-docker-down", "local-docker-logs", "local-docker-shell", "local-docker-config", "local-docker-llm",
+                         "local-docker-models", "local-docker-obs"},
         "local-wiremock": {"local-wiremock-up"},
         "prod": {"prod-up", "prod-down", "prod-logs", "prod-shell", "prod-login", "prod-config", "prod-llm", "prod-models"},
     }

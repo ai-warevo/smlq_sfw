@@ -8,7 +8,7 @@ LOCAL_COMPOSE = $(PYTHON) scripts/compose.py run --scenario=local --llm=$(COMPOS
 
 .PHONY: local-update-deps local-lock local-quick local-gate local-clean local-run smoke \
         local-docker-up local-docker-down local-docker-logs local-docker-shell local-docker-config local-docker-llm \
-        local-docker-models local-wiremock-up
+        local-docker-models local-docker-obs local-wiremock-up
 
 # make local-update-deps PRESET=clang-22-libcxx-debug
 local-update-deps:
@@ -108,6 +108,13 @@ local-docker-models:
 	tar -C docker -cf - -- gemma-chat-template.jinja | docker run --rm -i -v $(COMPOSE_PROJECT)_models:/m alpine:3.21 \
 		sh -c 'tar -xf - -C /m'
 	@echo "loaded into $(COMPOSE_PROJECT)_models; compare hashes with docs/DOCKER.md, then restart the servers"
+
+# Prometheus + Grafana alone, for a bot run on the host (`make local-run` on any preset): the scrape config's
+# smlq_sfw_host job reaches it as host.docker.internal:9090, so config.json needs "metrics_bind": "0.0.0.0:9090"
+# (DOCKER, Observability profile). Grafana opens on 127.0.0.1:3000.
+# make local-docker-obs
+local-docker-obs:
+	$(LOCAL_COMPOSE) up -d prometheus grafana
 
 # The double alone on 127.0.0.1:8080 — the local-wiremock scenario is what publishes it; over smlq-net alone a host
 # binary cannot reach it. Point llm.endpoint at http://127.0.0.1:8080 for the duration.

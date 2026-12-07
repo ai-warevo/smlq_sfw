@@ -19,7 +19,7 @@
       "type": "stat",
       "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "targets": [{ "refId": "A", "expr": "up{job=\"smlq_sfw\"}", "instant": true }],
+      "targets": [{ "refId": "A", "expr": "max(up{job=~\"smlq_sfw.*\"})", "instant": true }],
       "fieldConfig": {
         "defaults": {
           "mappings": [

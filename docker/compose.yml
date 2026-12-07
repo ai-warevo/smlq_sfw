@@ -134,6 +134,10 @@ services:
       - prometheus-data:/prometheus
     expose:
       - "9090"
+    # The smlq_sfw_host target: a bot run on the host. Docker Desktop resolves host.docker.internal by itself; on a
+    # Linux Docker Engine this maps it to the bridge gateway, i.e. the host.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     networks:
       - smlq-net
     deploy:
