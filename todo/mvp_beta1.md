@@ -43,6 +43,7 @@ The bot remembers conversations between sessions, imports Telegram history, and 
 
 - Add facts, recent messages, and semantic excerpts to the reply path's prompt, which today is the system text plus the message ([ARCHITECTURE § Event Flow](../docs/ARCHITECTURE.md#event-flow)): this phase builds its bounded recent-context window, deferred from Alpha 2 because nothing persisted a conversation yet.
 - Record selected ids, embedding model, result scores, and whether truncation occurred.
+- Answer a coalesced burst as one reply: `HandlerRunner` (task 014, `RULE-BRAIN-02`) delivers a chat's waiting batch message by message, so a husband who sends three messages while the bot is busy gets three replies today. With the recent-context window in place, the Prompt Builder answers the batch's last message and keeps the earlier ones as context — one reply, one presence pause.
 
 ## Observability
 
