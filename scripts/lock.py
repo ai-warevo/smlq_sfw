@@ -1,9 +1,11 @@
 """`make local-lock` and `make ci-lock-check`: regenerate the Conan lock closure, then write it or compare it.
 
 conan.lock pins every ConanCenter recipe of the closure, transitive ones included. The first-party recipes are
-removed from the fresh closure so they stay out of the committed lock (the reasons are in the Makefile, next to
-FIRST_PARTY_REQUIRES), and `check` compares the two files by recipe name/version: the identity the two must share,
-because package ids, recipe revisions and timestamps differ per configuration.
+removed from the fresh closure so they stay out of the committed lock — a sibling's VERSION is shared by many
+commits, so a lock entry could not be reproducible, only harder to update (the full reasons are in
+docs/ARCHITECTURE.md, Build and Test: What is pinned, and what floats) — and `check` compares the two files by
+recipe name/version: the identity the two must share, because package ids, recipe revisions and timestamps
+differ per configuration.
 
 The two modes seed Conan differently on purpose. `check` resolves against the committed lock (`--lockfile=<it>`,
 partial and clean, never --update), so a ConanCenter range cannot resolve to a newer release in CI than it did

@@ -358,7 +358,7 @@ The defaults are pinned by tests, not by convention: `config_test.cpp` asserts e
 ```sh
 make local-quick DOMAIN=brain PRESET=clang-22-libcxx-debug   # inner loop: build and run one domain's tests
 make local-gate  PRESET=clang-22-libcxx-debug                # commit gate: format, build, all tests, lint
-make local-format | build | test | lint                      # the gate's steps, one by one
+make format | build | test | lint                      # the gate's steps, one by one
 make smoke                                             # start the installed binary with --version (no credentials)
 make asan && make tsan                                 # sanitizer trees (gcc-15)
 ```

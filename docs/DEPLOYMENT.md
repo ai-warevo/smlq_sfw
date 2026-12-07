@@ -2,34 +2,46 @@
 
 ## Compose services
 
-`make local-docker-up` starts the bot alone. Alpha 2 makes HTTP calls to a model server, but `smlq_sfw` carries no `depends_on` in `compose.yml` on purpose: Compose would start the named service to satisfy the dependency even under no profile, and the bot must still run without one. Each LLM profile's dependency lives in its own file, `docker/profiles/llm-<profile>.yml`, which `make local-docker-up COMPOSE_LLM=<profile>` applies; services not called by application code stay behind profiles. The files live under `docker/`: `compose.yml` is the whole service graph and the dev, prod and `llm-<profile>` files only override it. `make ci-docker-check` renders every combination (with and without each override) and fails on an unpinned image, a `depends_on` outside its overlay or an override that adds a service — the prose rules below, verified by CI on every pull request. Behind the targets, `scripts/compose.py` runs `docker compose --project-directory . -f docker/compose.yml …`; the `--project-directory` is what keeps the root-relative paths inside the files (`./config.json`, `./data`, `./tools/wiremock`) valid, so the raw form is rarely needed.
+Four scenarios, each a set of `-f` files that `scripts/compose.py` assembles behind the `local-docker-*`, `local-wiremock-*` and `prod-*` targets:
+
+| Scenario | Files | What it is | Reached by |
+|---|---|---|---|
+| `base` | `docker/compose.yml` | The whole service graph: the release image, every profiled server, the networks and volumes. The other three are built on it | nothing starts it; `make ci-docker-check` renders it |
+| `local` | + `docker/compose.local.yml` | The development container — `dev` build, the source tree mounted, `bash`; the bot is started from that shell, not by the target — plus the loopback ports a host-run bot needs | `make local-docker-*` |
+| `local-wiremock` | + `docker/compose.local-wiremock.yml` | `local` plus the WireMock double, published on `127.0.0.1:8080`. The double is defined in this file and nowhere else, so no other scenario can start it | `make local-wiremock-up`; `COMPOSE_LLM=integration` selects it from any `local-docker-*` target |
+| `prod` | + `docker/compose.prod.yml` | The bot as it runs: read-only rootfs, `restart: always`, the persistent volumes. The double is refused here | `make prod-*` |
+
+`smlq_sfw` carries no `depends_on` in `compose.yml` on purpose: Compose would start the named service to satisfy the dependency even under no profile, and the bot must still run without one. Each server's dependency therefore lives in a technical fragment, `docker/profiles/llm-<cpu|gpu|integration>.yml`, which `COMPOSE_LLM=<profile>` adds beside the scenario. One file per server, because Compose cannot choose one `depends_on` key from a variable — which is why the fragments are not a scenario and are never passed by hand. Services not called by application code stay behind profiles. `make ci-docker-check` renders every reachable combination (ten) and fails on an unpinned image, a `depends_on` outside its fragment, or a scenario that adds or removes a service — the prose rules here, verified by CI on every pull request. The `--project-directory` the script passes is what keeps the root-relative paths inside the files (`./config.json`, `./data`, `./tools/wiremock`) valid, so the raw form is rarely needed.
+
+Every target takes the same inputs: `COMPOSE_LLM=<cpu|gpu|integration>`, `COMPOSE_OBS=1`, `COMPOSE_GPU=1`, `COMPOSE_SERVICE=<name>` ([DEVELOPMENT § Build loop](DEVELOPMENT.md#build-loop)).
 
 ### Starting the bot with a model server
 
+The bot runs in Compose under the `prod` scenario:
+
 ```bash
-make local-docker-up COMPOSE_LLM=cpu                        # the bot waits for llama-server-cpu to be healthy
-make local-docker-up COMPOSE_LLM=gpu                        # same, for llama-server-gpu
-make local-docker-up COMPOSE_LLM=integration                # the WireMock double, no model
-make prod-up COMPOSE_LLM=cpu           # production bot + CPU model
+make prod-up                        # the bot alone
+make prod-up COMPOSE_LLM=cpu        # the bot waits for llama-server-cpu to be healthy
+make prod-up COMPOSE_LLM=gpu        # same, for llama-server-gpu
 ```
 
-Without `COMPOSE_LLM=` the bot starts at once and its first replies are the fallback text until the server is up — the client retries a connect failure twice, then answers with the fallback; with it, Compose orders the start. `llm.endpoint` in `config.json` must name the server the profile starts — the CPU and GPU servers have two names, so one `config.json` cannot address both; the `integration` profile is the exception, reached by `llm.use_mock: true` with `endpoint` left alone ([Configuration](CONFIGURATION.md#keys)). `make local-docker-down` stops every service of every profile (a plain `docker compose down` leaves the profiled servers running); `make local-docker-logs [COMPOSE_SERVICE=<name>]` follows a container's logs; `make local-docker-shell` opens a bash in the local development container.
+Without `COMPOSE_LLM=` the bot starts at once and its first replies are the fallback text until the server is up — the client retries a connect failure twice, then answers with the fallback; with it, Compose orders the start. `llm.endpoint` in `config.json` must name the server the profile starts — the CPU and GPU servers have two names, so one `config.json` cannot address both; the double is the exception, reached by `llm.use_mock: true` with `endpoint` left alone ([Configuration](CONFIGURATION.md#keys)). `make prod-down` stops every service of every profile (a plain `docker compose down` leaves the profiled servers running); `make prod-logs [COMPOSE_SERVICE=<name>]` follows a container's logs; `make prod-shell` opens a bash in the bot container. The WireMock double is local only: `COMPOSE_LLM=integration` is refused under `prod-*` with exit 2, and under `local-docker-*` it starts the [development container](#development-and-production-compose) beside the double ([Test double](#test-double-for-http-services)).
 
 ### One service alone, for running the bot on the host
 
 `make local-docker-llm` starts only the model server — `COMPOSE_GPU=1` for the CUDA image, the CPU one by default — and `make local-wiremock-up` only the WireMock double. Nothing else is started: Compose enables a named service's profile by itself, so neither the bot nor the other profiled services come up. This is the setup for driving `dist/<preset>/bin/smlq_sfw` from the host against a container:
 
 ```bash
-make local-wiremock-up                 # http-mock on 127.0.0.1:8080 (local development scenario publishes it)
-make local-run PRESET=gcc-15-debug         # with "llm": {"use_mock": true} and "http_mock": {"endpoint": "http://127.0.0.1:8080"} in config.json
+make local-wiremock-up                    # http-mock on 127.0.0.1:8080; the local-wiremock scenario is what publishes it
+make local-run PRESET=gcc-15-debug        # with "llm": {"use_mock": true} and "http_mock": {"endpoint": "http://127.0.0.1:8080"} in config.json
 curl -s http://127.0.0.1:8080/__admin/requests   # what the bot sent
 
-make local-docker-llm COMPOSE_GPU=1   # the GPU server; the local scenario publishes 127.0.0.1:6969
+make local-docker-llm COMPOSE_GPU=1       # the GPU server, published on 127.0.0.1:6969
 ```
 
-Under the base graph `local-docker-llm` publishes nothing on the host — the bot reaches `llama-server-cpu:6969` only over `smlq-net`. The local scenario adds the loopback publication (`127.0.0.1:6969`), so a host-run bot sets `llm.endpoint` to `http://127.0.0.1:6969`. Both servers map the same host port, so start one at a time; `make local-docker-down` stops them.
+`local-docker-llm` always runs under the `local` scenario, which publishes the server on `127.0.0.1:6969`; a host-run bot sets `llm.endpoint` to `http://127.0.0.1:6969`. Both servers map the same host port, so start one at a time; `make local-docker-down` stops them.
 
-Both flavours read the GGUFs from the `models` volume, and `make local-docker-models` loads them there from `./data/llm` — through the Docker API (`tar | docker run -i`), not a bind, because a bind is resolved by the **daemon**, which cannot see a checkout on a network share. The local scenario publishes `6969` on loopback, which a host-run bot needs; the base graph keeps the port on `smlq-net` alone.
+Both servers read the GGUFs from the `models` volume, and `make local-docker-models` loads them there from `./data/llm` — through the Docker API (`tar | docker run -i`), not a bind, because a bind is resolved by the **daemon**, which cannot see a checkout on a network share.
 
 ### Profiles
 
@@ -49,7 +61,7 @@ make local-docker-models      # prints the same hashes, read back from the volum
 
 The current SHA-256 values are `4958a5dfc41390e319418e7e6c317bc74d4fe9c3089ed8880394ed3a051292f6` (model) and `30c02d056410848227001830866e0a269fcc28aaf8ca971bded494003de9f5a5` (projector). Recompute and review them whenever replacing either file. Model files are changed only through an explicit deployment — no hot swap inside the process. The CPU and GPU server profiles use an 8,192-token context. GPU layer placement is llama.cpp's default — every layer offloaded — and it fits: measured on an RTX 4080 (16 GB) with `server-cuda-v1.1.1`, all 49 layers plus the vision projector go to CUDA0 (a 6.96 GB model buffer, 4.6 + 1.4 GB of KV cache, ~0.2 GB of compute), and the card's ~1.2 GB of host overhead still leaves the full 8,192-token context in 4 slots. The server reports the placement at verbosity 4 (`-lv 4`): `load_tensors: offloaded 49/49 layers to GPU`. A card with less memory than that would see llama.cpp shrink the context to fit, silently at the default verbosity — check the `-lv 4` line above when the hardware changes.
 
-ComfyUI uses `ghcr.io/ai-dock/comfyui:latest-cuda`, pinned by digest because upstream publishes no version tags. It listens on `http://comfyui:8188` inside Compose and `http://127.0.0.1:8188` on the host. Its HTTP API includes `POST /prompt`, `GET /history/{prompt_id}`, and `GET /view`. `/workspace` persists in `comfyui-shared` (or `./ComfyUI-Shared` in the development override), and models must be added to that workspace. The API is unauthenticated on the Compose network; host binding is loopback-only.
+ComfyUI uses `ghcr.io/ai-dock/comfyui:latest-cuda`, pinned by digest because upstream publishes no version tags. It listens on `http://comfyui:8188` inside Compose and `http://127.0.0.1:8188` on the host. Its HTTP API includes `POST /prompt`, `GET /history/{prompt_id}`, and `GET /view`. `/workspace` persists in `comfyui-shared` (or `./ComfyUI-Shared` under `local`), and models must be added to that workspace. The API is unauthenticated on the Compose network; host binding is loopback-only.
 
 Piper uses `rhasspy/wyoming-piper:2.5.5`, starts with `ru_RU-dmitri-medium`, and serves Wyoming TCP on `tts:10200`. Voice data persists in `piper-data`. Piper is not an HTTP service and no application code uses it yet; the future TTS feature will either speak Wyoming directly or add an adapter.
 
@@ -59,8 +71,8 @@ Every image is pinned by version tag or digest, and the bot image tag follows `V
 
 ```bash
 # 1. config.json: "metrics_bind": "0.0.0.0:9090" — the default 127.0.0.1 is unreachable from another container
-make local-docker-up COMPOSE_OBS=1                                   # the bot + Prometheus + Grafana
-make prod-up COMPOSE_OBS=1 COMPOSE_LLM=cpu  # beside the model server, with the production override
+make prod-up COMPOSE_OBS=1                        # the bot + Prometheus + Grafana
+make prod-up COMPOSE_OBS=1 COMPOSE_LLM=cpu        # beside the model server
 ```
 
 Open <http://127.0.0.1:3000/>: Grafana's home page **is** the dashboard — no login (anonymous Viewer, so the UI cannot save over the file), no data source to add, no dashboard to import. `prometheus` scrapes `http://smlq_sfw:9090/metrics` every 5 s and keeps 15 days in the `prometheus-data` volume; `grafana` is provisioned from `tools/grafana/` on every start and keeps no state of its own. Prometheus is capped at 256 MB and Grafana at 384 MB, half a CPU each; measured idle: Prometheus **~35 MB**, Grafana **~220 MB** with **~0.5 % CPU** each (Grafana 13 runs its datasource backends inside the process — a cold start takes some 20 s before the page answers, and under a refreshing dashboard it peaked at 256 MB, which is why its limit is not the bot's). The dashboard refreshes every 5 s:
@@ -77,18 +89,18 @@ Open <http://127.0.0.1:3000/>: Grafana's home page **is** the dashboard — no l
 | LLM generation latency | `llm_generation_latency_seconds` p50/p95/p99 | One completion, retries included, to the 45 s deadline |
 | LLM failure ratio | share of `llm_requests_total{status!="ok"}` over 5 m | A fallback reply is a sent `ok` **and** a failed completion; the sent counter alone cannot show it |
 
-Change the dashboard by editing `tools/grafana/dashboards/smlq_sfw.json`: Grafana polls the file every 30 s, so a save is live without a restart. The scrape config is `tools/prometheus/prometheus.yml` and needs `docker compose restart prometheus`. Grafana listens on `127.0.0.1:3000` **only** and runs as anonymous Viewer: the dashboards are read-only in the UI, and publishing the port wider still needs an auth provider first (`GF_AUTH_*`, [Grafana › Configure security](https://grafana.com/docs/grafana/latest/setup-grafana/configure-security/)). `make local-docker-down` stops both, like every profiled service. A bot run on the host (`make local-run`) is not scraped: the one target is the Compose service name.
+Change the dashboard by editing `tools/grafana/dashboards/smlq_sfw.json`: Grafana polls the file every 30 s, so a save is live without a restart. The scrape config is `tools/prometheus/prometheus.yml` and needs `docker compose restart prometheus`. Grafana listens on `127.0.0.1:3000` **only** and runs as anonymous Viewer: the dashboards are read-only in the UI, and publishing the port wider still needs an auth provider first (`GF_AUTH_*`, [Grafana › Configure security](https://grafana.com/docs/grafana/latest/setup-grafana/configure-security/)). The matching `down` stops both, like every profiled service. A bot run on the host (`make local-run`) is not scraped: the one target is the Compose service name.
 
 ### Test double for HTTP services
 
 ```bash
-make local-wiremock-up                                 # the double alone, published on the loopback port for curl
-make local-docker-up COMPOSE_LLM=integration # the bot and the double, the bot waiting for the double's health check
-make local-docker-config COMPOSE_LLM=integration  # the merged model, without starting anything
+make local-wiremock-up                             # the double alone, published on the loopback port for curl
+make local-docker-up COMPOSE_LLM=integration       # the development container beside the double, waiting for its health check
+make local-docker-config COMPOSE_LLM=integration   # the merged model, without starting anything
 curl -s http://127.0.0.1:8080/__admin/mappings | head
 ```
 
-`http-mock` runs `wiremock/wiremock:3.13.2` with no model, GPU or ComfyUI. It is reachable on the Compose network at `http://http-mock:8080`; the development override publishes it on `127.0.0.1:8080` so the mappings can be curled from the host. The bot always connects to the service name: set `llm.use_mock` to `true` and start with `make local-docker-up COMPOSE_LLM=integration` so the bot waits for the double's health check. That is the whole switch: `llm.endpoint` keeps naming the real server (`http://llama-server-cpu:6969` or `http://llama-server-gpu:6969`, each started with its own `make local-docker-up COMPOSE_LLM=cpu` or `COMPOSE_LLM=gpu`), so going back to a model is `use_mock: false` and nothing else. The bot logs a `Warn` at start while the double is in play. A bot run on the host sets `http_mock.endpoint` to `http://127.0.0.1:8080` instead.
+`http-mock` runs `wiremock/wiremock:3.13.2` with no model, GPU or ComfyUI. It is reachable on the Compose network at `http://http-mock:8080`; the `local-wiremock` files publish it on `127.0.0.1:8080` so the mappings can be curled from the host. The bot always connects to the service name: set `llm.use_mock` to `true` and start the development container with `make local-docker-up COMPOSE_LLM=integration` — the `local-wiremock` scenario — so the container waits for the double's health check, then start the bot from `make local-docker-shell`. That is the whole switch: `llm.endpoint` keeps naming the real server (`http://llama-server-cpu:6969` or `http://llama-server-gpu:6969`, each started with its own `make prod-up COMPOSE_LLM=cpu` or `COMPOSE_LLM=gpu`), so going back to a model is `use_mock: false` and nothing else. The bot logs a `Warn` at start while the double is in play. A bot run on the host sets `http_mock.endpoint` to `http://127.0.0.1:8080` instead.
 
 Mappings live in `tools/wiremock/mappings/` and bodies in `tools/wiremock/__files/`, both mounted read-only, and are loaded at start — restart the service after editing one. A chat case is selected by a marker in the **last `user` message** of the request, never by a header, so the same path a Telegram message takes drives every case; a marker that appears only in earlier context does not match. Markers are a test input and never enter `config.json`.
 
@@ -106,9 +118,9 @@ Mappings live in `tools/wiremock/mappings/` and bodies in `tools/wiremock/__file
 
 ## Development and production Compose
 
-The development override (`docker/compose.local.yml`, `make local-docker-up`) builds `docker/Dockerfile` with the `dev` target, mounts the source tree, build directory, local state, and ccache, and starts an interactive `bash` container. It publishes metrics on loopback when `metrics_bind` is set to `0.0.0.0:9090` and publishes Piper on loopback. The bot started from that shell with the same `metrics_bind` is scraped by the [observability profile](#observability-profile) like any other.
+The `local` scenario (`docker/compose.local.yml`, `make local-docker-up`) builds `docker/Dockerfile` with the `dev` target, mounts the source tree, build directory, local state, and ccache, and starts an interactive `bash` container. The bot is started from that shell (`make local-docker-shell`), never by the target; `make prod-up` is the one that runs it. The scenario publishes metrics on loopback when `metrics_bind` is set to `0.0.0.0:9090`, and the model servers and Piper on loopback for a bot run on the host. The bot started from that shell with the same `metrics_bind` is scraped by the [observability profile](#observability-profile) like any other. `COMPOSE_LLM=integration` swaps the scenario for `local-wiremock`, which adds the double.
 
-The production override (`docker/compose.prod.yml`, `make prod-up`) makes the bot read-only except for `/tmp`, `/var/run`, and the mounted state volumes. It uses `restart: always` for the bot and persistent volumes for state, models, ComfyUI workspace, and Piper data.
+The `prod` scenario (`docker/compose.prod.yml`, `make prod-up`) makes the bot read-only except for `/tmp`, `/var/run`, and the mounted state volumes. It uses `restart: always` for the bot and persistent volumes for state, models, ComfyUI workspace, and Piper data.
 
 The production image (`docker/Dockerfile.prod`, pushed as `ghcr.io/ai-warevo/smlq_sfw:<version>` and `:latest` — the version tag is the immutable one, `latest` moves with every release) sets no `TZ`: the time zone comes from the environment, `compose.yml` sets it, and a container without it runs in UTC. It installs by name the four shared libraries the release binary loads (`libssl3t64`, `zlib1g`, `libstdc++6`, `libzstd1`); the release workflow runs `--version` through the image's entrypoint before pushing, so a library the image lacks fails the release instead of the deployment. Release images carry no provenance or SBOM attestations, to keep GHCR and local registries free of one extra manifest per tag ([ARCHITECTURE § Build and Test](ARCHITECTURE.md#build-and-test)).
 
@@ -166,6 +178,3 @@ The Compose health check requires both `tg_health_authorized 1` and `tg_health_c
 The LLM is deliberately outside the check. A failed generation degrades to the fallback reply, so an unreachable llama-server is not a reason to restart the bot; `llm_health_last_ok_timestamp_seconds` on `/health` tells an operator since when the model last answered, and `llm_requests_total{status}` on `/metrics` says why it stopped. The [observability profile](#observability-profile) graphs both.
 
 See [Runtime](RUNTIME.md) for endpoint details and [Configuration](CONFIGURATION.md) for `metrics_bind` and secret handling.
-
-
-Compose user scenarios are `base`, `local`, `local-wiremock`, and `prod`. Use `local-*` targets for local development, `local-wiremock-*` for WireMock, and `prod-*` for production. Files in `docker/profiles/` are internal dependency fragments selected by `scripts/compose.py`.

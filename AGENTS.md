@@ -65,7 +65,7 @@ Pass `PRESET=<preset>` explicitly on every command. The Makefile's default follo
 ```sh
 make local-quick DOMAIN=brain PRESET=clang-22-libcxx-debug   # inner loop: build and run one domain's tests
 make local-gate  PRESET=clang-22-libcxx-debug                # commit gate: format, build, all tests, lint, rules-check
-make local-format | build | test | lint                      # the gate's steps, one by one
+make format | build | test | lint                      # the gate's steps, one by one
 make local-run PRESET=<preset>                               # deps → build → install to dist/<preset>/ → start that binary
 make smoke                                             # start the installed binary with --version (no credentials)
 make asan && make tsan                                 # sanitizer trees (gcc-15; Linux only)

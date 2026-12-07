@@ -3,9 +3,10 @@
 # cmake/build_info.hpp.in. configure_file rewrites the output only when its content changes, so a revision that did
 # not move recompiles nothing. The SMLQ_SFW_* inputs are the -D arguments CMakeLists.txt passes.
 #
-# safe.directory: the dev container (compose.dev.yml) runs as root over a bind-mounted checkout, and git refuses a
-# repository owned by someone else. Building the tree already executes its CMake, so reading its git metadata adds
-# no trust; the exception is scoped to this one path and this one command, and never written to a config.
+# safe.directory: the dev container (docker/compose.local.yml) runs as root over a bind-mounted checkout, and git
+# refuses a repository owned by someone else. Building the tree already executes its CMake, so reading its git
+# metadata adds no trust; the exception is scoped to this one path and this one command, and never written to a
+# config.
 
 set(revision unknown)
 if(SMLQ_SFW_GIT)

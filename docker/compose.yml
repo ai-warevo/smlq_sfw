@@ -34,8 +34,8 @@ services:
       - db_data:/var/lib/smlq/db
       - models:/var/lib/smlq/models:ro
     # No depends_on here on purpose: Compose would start a model server to satisfy it even under no profile, and
-    # the bot must still run alone. Each LLM profile's dependency lives in its own file, docker/profiles/llm-<profile>.yml,
-    # added with a second -f (DEPLOYMENT, Profiles).
+    # the bot must still run alone. Each LLM profile's dependency lives in its own file,
+    # docker/profiles/llm-<profile>.yml, which scripts/compose.py adds with a later -f (DEPLOYMENT, Profiles).
     networks:
       - smlq-net
     healthcheck:
@@ -123,7 +123,8 @@ services:
   # Behind a profile: operator tooling that reads the bot, not a service the bot calls, so nothing depends on it
   # and a bot that is not running is simply a DOWN target. Prometheus scrapes /metrics over smlq-net, which needs
   # "metrics_bind": "0.0.0.0:9090" in config.json — the default loopback is unreachable from another container.
-  # No command: the image's defaults already use this config path and keep 15 days in /prometheus (DEPLOYMENT, Observability profile).
+  # No command: the image's defaults already use this config path and keep 15 days in /prometheus
+  # (DEPLOYMENT, Observability profile).
   prometheus:
     image: prom/prometheus:v3.16.0
     profiles: ["observability"]
