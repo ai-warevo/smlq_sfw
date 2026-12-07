@@ -129,22 +129,10 @@ Each line is the whole rule in short; the link is the full text. The rule catalo
 
 ## Comments
 
-The rules every comment follows; the full text of each is [CODING_CONVENTIONS § Comments](docs/CODING_CONVENTIONS.md#comments).
-
-- **English only.** Comments, commit messages and documentation are in English. [§ Comments](docs/CODING_CONVENTIONS.md#comments)
-- **Explain "Why", not "What".** Delete comments that narrate code; keep intent, business logic, non-obvious edge cases and architectural constraints. [§ Comments](docs/CODING_CONVENTIONS.md#comments)
-- **Prefer block comments.** `/* ... */` for multi-line or standalone comments; `//` only for ultra-short inline notes and tool directives (`// NOLINT`). [§ Comments](docs/CODING_CONVENTIONS.md#comments)
-- **No commented-out code.** A commented-out declaration is a contract no compiler checks; planned API is described in the phase plans under `todo/` and lands with its first caller. [§ Comments](docs/CODING_CONVENTIONS.md#comments)
-- **A `NOLINT` names an enabled check and states its reason.** `// NOLINTNEXTLINE(check) — why`; a marker for a check `.clang-tidy` disables is deleted, not kept. [§ Comments](docs/CODING_CONVENTIONS.md#comments)
-- **Doxygen headers.** `/** ... */` only for public API, classes or functions that need external documentation. [§ Comments](docs/CODING_CONVENTIONS.md#comments)
+The full text of each rule: [CODING_CONVENTIONS § Comments](docs/CODING_CONVENTIONS.md#comments). **English only** · **Explain "Why", not "What"** · **Prefer block comments** · **No commented-out code** · **A `NOLINT` names an enabled check and states its reason** · **Doxygen headers**.
 
 ## Testing
 
-The rules every test follows; the full text of each is [CODING_CONVENTIONS § Testing](docs/CODING_CONVENTIONS.md#testing).
+The full text of each rule: [CODING_CONVENTIONS § Testing](docs/CODING_CONVENTIONS.md#testing). **Always test locally** · **`.clang-tidy` enables every check and subtracts** · **No test hooks in production classes** · **Every test case asserts something production code did** · **One file, one responsibility, at most 500 lines**.
 
-- **Always test locally.** `make local-gate PRESET=<preset>` must end with `GATE PASSED` before a change is claimed to work; CI is a gate, not a debugger. [§ Testing](docs/CODING_CONVENTIONS.md#testing)
-- **`.clang-tidy` enables every check and subtracts.** Each `-check` line names what it would flag here and why that is not a defect; a finding is fixed at its cause or carries a reasoned `NOLINT`. [§ Testing](docs/CODING_CONVENTIONS.md#testing)
-- **No test hooks in production classes.** Tests build a domain through its factory (`make_channel`, `FakeTdClient`) with every environment dependency injected; never add a setter, flag or second interface to make a test easier. [§ Testing](docs/CODING_CONVENTIONS.md#testing)
-- **Every test case asserts something production code did** — a state reached, a request emitted, a record logged; a module with no behaviour is not in the tree. [§ Testing](docs/CODING_CONVENTIONS.md#testing)
-- **One file, one responsibility, at most 500 lines** per `.cpp` under `lib/` and `app/`, tests included; split along the responsibility, never compress to fit. [§ Testing](docs/CODING_CONVENTIONS.md#testing)
 - **Keep this file a router:** when introducing a new rule, pattern, or library, write the rule into the `docs/` page that owns the topic and add here one line that points at it, in the same commit. Keep the `## Testing` and `## Comments` headings — other documents link to them.
