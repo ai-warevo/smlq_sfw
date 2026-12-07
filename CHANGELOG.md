@@ -7,6 +7,38 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com),
 and this project adheres to [Semantic Versioning](https://semver.org).
 
+## [1.3.0] - 2026-12-07
+
+### Added
+
+- [98b7c35](https://github.com/ai-warevo/smlq_sfw/commit/98b7c350d3ac874043b407f2e72b9bdcec0e1f33) an observability profile — Prometheus and Grafana over the bot's /metrics
+- [feda933](https://github.com/ai-warevo/smlq_sfw/commit/feda933d5b8a68cb333a66b474e1b68f2fee680e) name the unhandled update, never print its body
+- [0ef1995](https://github.com/ai-warevo/smlq_sfw/commit/0ef19958a2bd48818505f3535d46fdf57cd82887) the LLM path reports llm_requests_total and llm_generation_latency_seconds
+- [7f68854](https://github.com/ai-warevo/smlq_sfw/commit/7f68854396b450e476f7715cdcbdb3a2e66a100f) llm.use_mock switches the reply pipeline to the WireMock double
+- [3af572a](https://github.com/ai-warevo/smlq_sfw/commit/3af572a70c69a495e00b4b2154782205d3b18e35) make the llama servers reachable from outside Compose
+- [33c0573](https://github.com/ai-warevo/smlq_sfw/commit/33c0573bef590c4ab212f216ca128b3c72f955c0) move the system prompt to llm.system_prompt
+- [ee489ec](https://github.com/ai-warevo/smlq_sfw/commit/ee489eca1be776c51ff8f61b4d390b22cb1d26ca) reply through llama.cpp — Alpha 2 client, handler and wiring
+
+### Changed
+
+- [7c0e880](https://github.com/ai-warevo/smlq_sfw/commit/7c0e88078ff01bb7f1fa5b691dc57acb344cc554) one docker-* style for every Compose target and variable
+- [8d5431e](https://github.com/ai-warevo/smlq_sfw/commit/8d5431ef40ca462d289cc7cb046bb089c9b18fec) split TgChannel across three translation units; close task 073
+- [14a257e](https://github.com/ai-warevo/smlq_sfw/commit/14a257e831bf5d2e9c5da9e546d4ad5185b2257c) move the prompt thread into a PromptThread unit; close task 072
+- [b20586e](https://github.com/ai-warevo/smlq_sfw/commit/b20586e40f8757df04857ae57fb14123a8005baa) decide inbound acceptance in an InboundPolicy; close task 071
+- [5c82748](https://github.com/ai-warevo/smlq_sfw/commit/5c82748d01c6fe03594eb5daa186acc4ddcdf1fb) move the roster and the dedup cache into Roster and SeenMessages; close task 070
+- [7610ee6](https://github.com/ai-warevo/smlq_sfw/commit/7610ee62ea8816a3a583df26d9d75cfb9c3b1541) move the limiters into OutboundLimiter and SenderLimiter; close task 069
+- [978fbbc](https://github.com/ai-warevo/smlq_sfw/commit/978fbbc4da972077028d2e4eaf29a55fd708c945) move request bookkeeping into RequestTracker and InflightSends; close task 068
+- [1afa1e9](https://github.com/ai-warevo/smlq_sfw/commit/1afa1e98c46ed83e459dfb083020348f80da6050) move the pure outbound helpers out of tg_channel.cpp; close task 067
+
+### Fixed
+
+- [7dd1bfc](https://github.com/ai-warevo/smlq_sfw/commit/7dd1bfc921e49d9902856fc3d983fd1f3d32db1f) the build identity is written when CMake configures, so --version is never one build stale
+- [96495c0](https://github.com/ai-warevo/smlq_sfw/commit/96495c082be5dfaee91bf016cbbc51c55654eb2e) LlmHandler takes its clock as an injection, as EchoHandler does
+- [86a898f](https://github.com/ai-warevo/smlq_sfw/commit/86a898f07e52b88a2a2b8aa95337968cdd6a9c6b) the reply validator counts characters, as the schema does, and never throws on a null
+- [bd82f13](https://github.com/ai-warevo/smlq_sfw/commit/bd82f13a1a9257b4eb5daf68d6c16deb6419076f) make docker-check run at all, and compare like with like
+- [49619c3](https://github.com/ai-warevo/smlq_sfw/commit/49619c3bf96bf51f7d3eaa58abf19cbeab83e9c1) restore the newline a comment swallowed, and make the gate see the class
+- [8343c38](https://github.com/ai-warevo/smlq_sfw/commit/8343c3828700e838c7cccca3c400f88ce6ca4e5e) deterministic per-chat order test and ASCII test names
+
 ## [1.2.0] - 2026-12-06
 
 ### Added
