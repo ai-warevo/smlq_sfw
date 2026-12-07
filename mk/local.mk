@@ -8,7 +8,7 @@ LOCAL_COMPOSE = $(PYTHON) scripts/compose.py run --scenario=local --llm=$(COMPOS
 
 .PHONY: local-update-deps local-lock local-quick local-gate local-clean local-run smoke \
         local-docker-up local-docker-down local-docker-logs local-docker-shell local-docker-config local-docker-llm \
-        local-docker-models local-docker-obs local-wiremock-up
+        local-docker-models local-docker-obs local-stack local-wiremock-up
 
 # make local-update-deps PRESET=clang-22-libcxx-debug
 local-update-deps:
@@ -116,6 +116,19 @@ local-docker-models:
 # make local-docker-obs
 local-docker-obs:
 	$(LOCAL_COMPOSE) up -d prometheus grafana
+
+# A bot run on the host with its Docker sidecars, in one go: the model server (the double with
+# COMPOSE_LLM=integration), the dashboards with COMPOSE_OBS=1, then local-run — which builds first and blocks
+# until Ctrl+C. The model loads for a while after `up`; until /health on 127.0.0.1:6969 answers, the bot's first
+# replies are the fallback text. COMPOSE_GPU=1 picks the CUDA server. The GGUFs still go in once per host with
+# local-docker-models.
+# make local-stack
+# make local-stack COMPOSE_GPU=1 COMPOSE_OBS=1
+# make local-stack COMPOSE_LLM=integration
+local-stack:
+	"$(MAKE)" $(if $(filter integration,$(COMPOSE_LLM)),local-wiremock-up,local-docker-llm)
+	$(if $(COMPOSE_OBS),"$(MAKE)" local-docker-obs)
+	"$(MAKE)" local-run
 
 # The double alone on 127.0.0.1:8080 — the local-wiremock scenario is what publishes it; over smlq-net alone a host
 # binary cannot reach it. Point llm.endpoint at http://127.0.0.1:8080 for the duration.

@@ -335,6 +335,20 @@ class MakeTargetTests(unittest.TestCase):
         self.assertIn("--scenario=local", argv)
         self.assertEqual(argv[-4:], ["up", "-d", "prometheus", "grafana"])
 
+    def test_stack_runs_the_sidecars_then_the_bot_by_sub_make(self) -> None:
+        """One target for the host-run setup: the server (the double with COMPOSE_LLM=integration), the dashboards
+        only with COMPOSE_OBS=1, then local-run — in that order, each its own make so PRESET and the COMPOSE_*
+        inputs reach it unchanged."""
+        def sub_makes(*variables: str) -> list[str]:
+            output = subprocess.run(["make", "--no-print-directory", "-n", "local-stack", *variables], stdout=subprocess.PIPE,
+                                    encoding="utf-8", cwd=compose.ROOT, check=True).stdout
+            # The recipe writes "$(MAKE)" quoted, so the echoed line reads "make" <target>.
+            return [line.replace('"', "").split()[1] for line in output.splitlines() if line.replace('"', "").startswith("make local-")]
+
+        self.assertEqual(sub_makes("COMPOSE_GPU=1", "COMPOSE_OBS=1"), ["local-docker-llm", "local-docker-obs", "local-run"])
+        self.assertEqual(sub_makes(), ["local-docker-llm", "local-run"])
+        self.assertEqual(sub_makes("COMPOSE_LLM=integration", "COMPOSE_OBS=1"), ["local-wiremock-up", "local-docker-obs", "local-run"])
+
     def test_wiremock_up_starts_the_double_under_its_own_scenario(self) -> None:
         argv = self.argv_of("local-wiremock-up")
         self.assertIn("--scenario=local-wiremock", argv)
@@ -387,7 +401,7 @@ class MakefileTests(unittest.TestCase):
     ZONES = {
         "CI": {"ci-lock-check", "ci-docker-check"},
         "local-docker": {"local-docker-up", "local-docker-down", "local-docker-logs", "local-docker-shell", "local-docker-config", "local-docker-llm",
-                         "local-docker-models", "local-docker-obs"},
+                         "local-docker-models", "local-docker-obs", "local-stack"},
         "local-wiremock": {"local-wiremock-up"},
         "prod": {"prod-up", "prod-down", "prod-logs", "prod-shell", "prod-login", "prod-config", "prod-llm", "prod-models"},
     }

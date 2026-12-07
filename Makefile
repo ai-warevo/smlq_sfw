@@ -84,6 +84,7 @@ help:
 	@echo "  make local-docker-llm        Start only the model server, for a bot run on the host; COMPOSE_GPU=1 for CUDA"
 	@echo "  make local-docker-models     Load the GGUFs from ./data/llm into the models volume (once per host); prints their SHA-256"
 	@echo "  make local-docker-obs        Prometheus + Grafana alone, for a bot run on the host (make local-run)"
+	@echo "  make local-stack             The host-run bot with its sidecars: local-docker-llm (local-wiremock-up with COMPOSE_LLM=integration), local-docker-obs with COMPOSE_OBS=1, then local-run"
 	@echo ""
 	@echo "Local WireMock — a bot on the host against the double:"
 	@echo "  make local-wiremock-up       http-mock alone on 127.0.0.1:8080"

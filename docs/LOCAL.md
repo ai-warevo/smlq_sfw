@@ -18,16 +18,17 @@ The inner loop, the commit gate and the toolchains: [Development](DEVELOPMENT.md
 
 **On Windows** the same six commands with `PRESET=msvc-debug` ([Development](DEVELOPMENT.md#toolchains-and-presets) for the toolchain: MSVC 19.5 with the VS 18 generator, CMake 4.3+, Conan, Python 3, and GNU make — `choco install make`). `make ext-deps` builds TDLib there for the first time and takes a while. The bot ends up as `dist\msvc-debug\bin\smlq_sfw.exe`. CI's Windows job runs `make ext-deps`, `make build` and `make test && make smoke` exactly, so those are known to work from `cmd.exe`; `make local-docker-models` is not, and its recipe is POSIX shell (`ls … || { … }`) — run that one from Git Bash with `sh.exe` on the `PATH`, or load the files by hand as [Profiles](DOCKER.md#profiles) describes.
 
-**With Gemma and the dashboards** — a host-run bot takes the model server and the two dashboards from Docker, each alone:
+**With Gemma and the dashboards** — `make local-stack` is the host-run bot with its Docker sidecars in one target: the model server (`COMPOSE_GPU=1` for CUDA, or the WireMock double with `COMPOSE_LLM=integration`), the dashboards with `COMPOSE_OBS=1`, then a build and `local-run`. The GGUFs go into the models volume once per host first:
 
 ```bash
-make local-docker-models                   # once per host: the GGUFs from ./data/llm into the models volume
-make local-docker-llm                      # llama-server-cpu on 127.0.0.1:6969; COMPOSE_GPU=1 for the CUDA server
-make local-docker-obs                      # Prometheus + Grafana; Grafana on http://127.0.0.1:3000/
-make local-run PRESET=msvc-debug           # the bot on the host
+make local-docker-models                          # once per host: the GGUFs from ./data/llm into the models volume
+make local-stack COMPOSE_GPU=1 COMPOSE_OBS=1      # llama-server-gpu + Prometheus + Grafana from Docker, then the bot
+make local-docker-down                            # stops the three containers
 ```
 
-`config.json` then carries `"llm": {"endpoint": "http://127.0.0.1:6969"}`. For the dashboards, `metrics_bind` can stay at the default `127.0.0.1:9090` on Docker Desktop — a host-run bot was scraped that way — while a bot in the development container needs `0.0.0.0:9090` (another container scrapes it over `smlq-net`), which serves both. The scrape job `smlq_sfw_host` reaches a host-run bot as `host.docker.internal` ([One service alone](#one-service-alone-for-running-the-bot-on-the-host), [Docker Compose](DOCKER.md#observability-profile)). `make local-docker-down` stops the three containers.
+The model loads for a while after the server starts; until `http://127.0.0.1:6969/health` answers, the bot's first replies are the fallback text. Grafana opens on <http://127.0.0.1:3000/>.
+
+`config.json` then carries `"llm": {"endpoint": "http://127.0.0.1:6969"}` — or `llm.use_mock: true` with `http_mock.endpoint: http://127.0.0.1:8080` for the double. For the dashboards, `metrics_bind` can stay at the default `127.0.0.1:9090` on Docker Desktop — a host-run bot was scraped that way — while a bot in the development container needs `0.0.0.0:9090` (another container scrapes it over `smlq-net`), which serves both. The scrape job `smlq_sfw_host` reaches a host-run bot as `host.docker.internal` ([One service alone](#one-service-alone-for-running-the-bot-on-the-host), [Docker Compose](DOCKER.md#observability-profile)).
 
 ## The development container
 
