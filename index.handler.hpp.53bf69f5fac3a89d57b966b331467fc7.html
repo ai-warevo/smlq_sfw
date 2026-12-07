@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-07 06:27:21</td>
+      <td>2026-12-07 14:33:21</td>
     </tr>
   </table>
 </div>
@@ -77,7 +77,7 @@
     <tr><td><a href="#l77">aw::smlq_sfw::brain::HandlerBase::~HandlerBase() (line 77)</a></td><td>called 28 times, returned 28 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l106">aw::smlq_sfw::brain::HandlerRunner&lt;aw::smlq_sfw::core::channel::MessageReceivedEvent&gt;::HandlerRunner(std::shared_ptr&lt;aw::tobus::IEventBus&gt;, std::unique_ptr&lt;aw::smlq_sfw::brain::Handler&lt;aw::smlq_sfw::core::channel::MessageReceivedEvent&gt;, std::default_delete&lt;aw::smlq_sfw::brain::Handler&lt;aw::smlq_sfw::core::channel::MessageReceivedEvent&gt; &gt; &gt;, aw::tpl::threading::CancellationTokenSource&amp;, aw::tpl::threading::tasks::TaskGroup&amp;, aw::smlq_sfw::brain::HandlerLimits) (line 106)</a></td><td>called 28 times, returned 28 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l174">aw::smlq_sfw::brain::HandlerRunner&lt;aw::smlq_sfw::core::channel::MessageReceivedEvent&gt;::drain_chat(long) (line 174)</a></td><td>called 1017 times, returned 1017 times</td><td>50.0%</td></tr>
-    <tr><td><a href="#l142">aw::smlq_sfw::brain::HandlerRunner&lt;aw::smlq_sfw::core::channel::MessageReceivedEvent&gt;::enqueue(aw::smlq_sfw::core::channel::MessageReceivedEvent) (line 142)</a></td><td>called 1020 times, returned 1020 times</td><td>69.0%</td></tr>
+    <tr><td><a href="#l142">aw::smlq_sfw::brain::HandlerRunner&lt;aw::smlq_sfw::core::channel::MessageReceivedEvent&gt;::enqueue(aw::smlq_sfw::core::channel::MessageReceivedEvent) (line 142)</a></td><td>called 1022 times, returned 1022 times</td><td>69.0%</td></tr>
     <tr><td><a href="#l157">aw::smlq_sfw::brain::HandlerRunner&lt;aw::smlq_sfw::core::channel::MessageReceivedEvent&gt;::enqueue(aw::smlq_sfw::core::channel::MessageReceivedEvent)::{lambda(aw::smlq_sfw::core::channel::MessageReceivedEvent const&amp;)#1}::operator()(aw::smlq_sfw::core::channel::MessageReceivedEvent const&amp;) const (line 157)</a></td><td>called 1 time, returned 1 time</td><td>100.0%</td></tr>
     <tr><td><a href="#l220">aw::smlq_sfw::brain::HandlerRunner&lt;aw::smlq_sfw::core::channel::MessageReceivedEvent&gt;::on_error(std::__exception_ptr::exception_ptr) (line 220)</a></td><td>not called</td><td>0.0%</td></tr>
     <tr><td><a href="#l209">aw::smlq_sfw::brain::HandlerRunner&lt;aw::smlq_sfw::core::channel::MessageReceivedEvent&gt;::release(long, unsigned long) (line 209)</a></td><td>not called</td><td>0.0%</td></tr>
@@ -943,7 +943,7 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">5/14</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 6 taken 1019 times.</div>
+          <div class="takenBranch">&check; Branch 6 taken 1022 times.</div>
           <div class="takenBranch">&check; Branch 10 taken 1025 times.</div>
           <div class="notTakenBranch">&cross; Branch 12 not taken.</div>
           <div class="takenBranch">&check; Branch 13 taken 1025 times.</div>
@@ -1128,14 +1128,14 @@
       <td class="lineno"><a id="l142" href="#l142">142</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">1020</td>
+      <td class="linecount coveredLine">1022</td>
       <td class="src coveredLine"><span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="n">enqueue</span><span class="p">(</span><span class="n">T</span><span class="w"> </span><span class="n">message</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l143" href="#l143">143</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">1020</td>
+      <td class="linecount coveredLine">1022</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">chat_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">message</span><span class="p">.</span><span class="n">message</span><span class="p">.</span><span class="n">chat_id</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -1144,25 +1144,25 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">1/1</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 1 taken 1020 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 1023 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">1020</td>
+      <td class="linecount coveredLine">1022</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">trace_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">message</span><span class="p">.</span><span class="n">trace_id</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l145" href="#l145">145</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">1020</td>
+      <td class="linecount coveredLine">1023</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">drop</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">nullptr</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l146" href="#l146">146</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">1020</td>
+      <td class="linecount coveredLine">1023</td>
       <td class="src coveredLine"><span class="w">        </span><span class="kt">bool</span><span class="w"> </span><span class="n">spawn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -1182,7 +1182,7 @@
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">1020</td>
+      <td class="linecount coveredLine">1023</td>
       <td class="src coveredLine"><span class="w">            </span><span class="n">std</span><span class="o">::</span><span class="n">scoped_lock</span><span class="w"> </span><span class="nf">lock</span><span class="p">(</span><span class="n">mutex_</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -1370,7 +1370,7 @@
         <summary class="linebranchSummary">2/2</summary>
         <div class="linebranchContents">
           <div class="takenBranch">&check; Branch 2 taken 1018 times.</div>
-          <div class="takenBranch">&check; Branch 5 taken 1018 times.</div>
+          <div class="takenBranch">&check; Branch 5 taken 1017 times.</div>
         </div>
         </details>
       </td>
@@ -1388,7 +1388,7 @@
       <td class="lineno"><a id="l169" href="#l169">169</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">1023</td>
+      <td class="linecount coveredLine">1022</td>
       <td class="src coveredLine"><span class="w">    </span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
@@ -1425,7 +1425,7 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">4/10</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 2 taken 1018 times.</div>
+          <div class="takenBranch">&check; Branch 2 taken 1016 times.</div>
           <div class="takenBranch">&check; Branch 6 taken 1018 times.</div>
           <div class="notTakenBranch">&cross; Branch 8 not taken.</div>
           <div class="takenBranch">&check; Branch 9 taken 1018 times.</div>
