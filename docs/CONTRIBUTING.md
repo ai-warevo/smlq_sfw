@@ -47,13 +47,13 @@ make smoke PRESET=clang-22-libcxx-debug
 Use the narrow domain loop while developing:
 
 ```sh
-make quick DOMAIN=brain PRESET=clang-22-libcxx-debug
+make local-quick DOMAIN=brain PRESET=clang-22-libcxx-debug
 ```
 
 Before a code commit, run the full repository gate:
 
 ```sh
-make gate PRESET=clang-22-libcxx-debug
+make local-gate PRESET=clang-22-libcxx-debug
 ```
 
 The gate covers formatting, build, tests, and lint. Build changes also need the GCC test preset; changes involving threading or shutdown need the sanitizer targets. See `AGENTS.md` for the complete task loop and platform-specific requirements.

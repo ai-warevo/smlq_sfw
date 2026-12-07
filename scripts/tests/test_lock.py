@@ -155,7 +155,7 @@ class LockTests(unittest.TestCase):
             status, output = self.run_main(args, conan)
             self.assertEqual(status, 1)
             self.assertIn("> sqlite3/3.49.1", output)
-            self.assertIn("run 'make lock PRESET=clang-22-libcxx-debug'", output)
+            self.assertIn("run 'make local-lock PRESET=clang-22-libcxx-debug'", output)
 
     def test_check_fails_when_a_recipe_is_removed_or_its_version_changes(self) -> None:
         for label, fresh, expected in (
@@ -179,7 +179,7 @@ class LockTests(unittest.TestCase):
         self.assertEqual(status, 1)
         self.assertIn("does not resolve", output)
         self.assertIn("'make deps PRESET=clang-22-libcxx-debug'", output)
-        self.assertIn("'make lock PRESET=clang-22-libcxx-debug'", output)
+        self.assertIn("'make local-lock PRESET=clang-22-libcxx-debug'", output)
         self.assertNotIn("LOCK OK", output)
 
     def test_names_ignores_recipe_revisions_and_timestamps(self) -> None:

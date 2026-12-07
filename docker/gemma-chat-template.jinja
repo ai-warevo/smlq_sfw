@@ -5,7 +5,7 @@
   with 400. Here a same-role neighbour joins the open turn after a blank line instead; the turn is closed only
   when the role changes or the conversation ends. Everything else is the stock text: BOS, the system prompt
   folded into the first user turn, <start_of_turn>/<end_of_turn>, image parts, the generation prompt.
-  Applied by docker/compose.yml through --chat-template-file; loaded into the models volume by make docker-models.
+  Applied by docker/compose.yml through --chat-template-file; loaded into the models volume by make local-docker-models.
   Verify a change with /apply-template before shipping it (DEPLOYMENT, One service alone).
 #}
 {{ bos_token }}

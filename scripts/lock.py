@@ -1,4 +1,4 @@
-"""`make lock` and `make lock-check`: regenerate the Conan lock closure, then write it or compare it.
+"""`make local-lock` and `make ci-lock-check`: regenerate the Conan lock closure, then write it or compare it.
 
 conan.lock pins every ConanCenter recipe of the closure, transitive ones included. The first-party recipes are
 removed from the fresh closure so they stay out of the committed lock (the reasons are in the Makefile, next to
@@ -92,7 +92,7 @@ def main() -> int:
                 f"ERROR: the dependency graph of {args.file} does not resolve against {args.committed} (see above). "
                 f"On a development box run\n"
                 f"       'make deps PRESET={args.preset}' first; a version conflicting with a locked or transitive\n"
-                f"       entry is another cause — then 'make lock PRESET={args.preset}' and commit the result",
+                f"       entry is another cause — then 'make local-lock PRESET={args.preset}' and commit the result",
                 file=sys.stderr,
             )
         return status
@@ -112,7 +112,7 @@ def main() -> int:
         print(
             f"ERROR: {args.committed} is out of date with {args.file} "
             "(recipe name/version above: < committed, > fresh)\n"
-            f"       run 'make lock PRESET={args.preset}' and commit the result",
+            f"       run 'make local-lock PRESET={args.preset}' and commit the result",
             file=sys.stderr,
         )
         return 1

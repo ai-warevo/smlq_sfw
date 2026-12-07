@@ -1,0 +1,44 @@
+# Local development without external integration doubles.
+services:
+  smlq_sfw:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: dev
+    image: smlq_sfw:dev
+    command: ["bash"]
+    tty: true
+    stdin_open: true
+    environment:
+      CMAKE_BUILD_TYPE: Debug
+      PRESET: gcc-15-debug
+    volumes:
+      - .:/workspace/smlq_sfw
+      - ./build:/workspace/smlq_sfw/build
+      - ./data:/var/lib/smlq
+      - ./db_data:/var/lib/smlq/db
+      - ccache:/root/.cache/ccache
+    healthcheck:
+      disable: true
+    ports:
+      - "127.0.0.1:9090:9090"
+
+  llama-server-cpu:
+    ports:
+      - "127.0.0.1:6969:6969"
+
+  llama-server-gpu:
+    ports:
+      - "127.0.0.1:6969:6969"
+
+  comfyui:
+    volumes:
+      - ./ComfyUI-Shared:/workspace
+
+  tts:
+    ports:
+      - "127.0.0.1:10200:10200"
+
+volumes:
+  ccache:
+  piper-data:

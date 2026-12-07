@@ -1,0 +1,6 @@
+# Applied internally by scripts/compose.py for the local or production GPU scenario.
+services:
+  smlq_sfw:
+    depends_on:
+      llama-server-gpu:
+        condition: service_healthy

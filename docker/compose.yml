@@ -34,7 +34,7 @@ services:
       - db_data:/var/lib/smlq/db
       - models:/var/lib/smlq/models:ro
     # No depends_on here on purpose: Compose would start a model server to satisfy it even under no profile, and
-    # the bot must still run alone. Each LLM profile's dependency lives in its own file, compose.llm-<profile>.yml,
+    # the bot must still run alone. Each LLM profile's dependency lives in its own file, docker/profiles/llm-<profile>.yml,
     # added with a second -f (DEPLOYMENT, Profiles).
     networks:
       - smlq-net
@@ -119,24 +119,6 @@ services:
       - piper-data:/data
     networks:
       - smlq-net
-
-  # Behind a profile until a feature calls it: the test double for the HTTP services a later phase calls, with no
-  # model, GPU or ComfyUI. Mappings are matched on the text of the last user message (DEPLOYMENT, Test double).
-  http-mock:
-    image: wiremock/wiremock:3.13.2
-    profiles: ["integration"]
-    container_name: http-mock
-    command: ["--disable-gzip"]
-    expose:
-      - "8080"
-    volumes:
-      - ./tools/wiremock/mappings:/home/wiremock/mappings:ro
-      - ./tools/wiremock/__files:/home/wiremock/__files:ro
-    networks:
-      - smlq-net
-    healthcheck:
-      <<: *service-healthcheck
-      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/__admin/health || exit 1"]
 
   # Behind a profile: operator tooling that reads the bot, not a service the bot calls, so nothing depends on it
   # and a bot that is not running is simply a DOWN target. Prometheus scrapes /metrics over smlq-net, which needs

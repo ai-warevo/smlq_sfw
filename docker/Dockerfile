@@ -13,7 +13,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
 WORKDIR /workspace/smlq_sfw
 
 # Every toolchain the task loop in AGENTS.md names: gcc-15 (the coverage and sanitizer presets, the release binary)
-# and clang-22 with libc++ (the gate's preset, `make format`, `make lint`). The clang packages are the CI image's
+# and clang-22 with libc++ (the gate's preset, `make local-format`, `make lint`). The clang packages are the CI image's
 # (template_cpp/docker/Dockerfile.clang-22-libcxx), so the container lints with CI's clang-tidy. gperf: TDLib's
 # configure stops without it and the Conan recipe leaves it to the host on Linux. The symlink: CMake 4.3+ synthesizes
 # `import std` for every C++23 try_compile and expects libc++'s module sources two levels above the library it links,

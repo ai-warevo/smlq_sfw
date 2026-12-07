@@ -17,7 +17,7 @@ A Linux host needs CMake 4.3 or newer, clang 22, libc++/libc++abi 22, clang-form
 | Linux | `gcc-15-asan` / `gcc-15-tsan` | GCC 15 + sanitizer | ✓ | ✓ | — |
 | Windows | `msvc-debug` / `msvc-release` | MSVC 19.5 (`cl`), VS 18 generator | ✓ | ✓ | — |
 
-Lint (`clang-format-22`, `clang-tidy-22`) runs on the Linux clang-22 toolchain only; CI's lint job is Linux-only and the Windows job runs build and test. A missing tool fails `make lint`; a skip that reads as success is how an unlinted change reaches CI. `LINT_SKIP=1` (`make gate PRESET=msvc-debug LINT_SKIP=1`) is the explicit opt-out for a Windows host — a change made there is linted for the first time in CI, and a lint failure there is a Windows-side gap, not a flaky check. Format the code (`make format`, if `clang-format-22` is installed) or run the gate on Linux before pushing. Sanitizers run on every pull request and on every push to `main` ([ARCHITECTURE § Build and Test](ARCHITECTURE.md#build-and-test)), so a sanitizer failure fails the PR that caused it.
+Lint (`clang-format-22`, `clang-tidy-22`) runs on the Linux clang-22 toolchain only; CI's lint job is Linux-only and the Windows job runs build and test. A missing tool fails `make lint`; a skip that reads as success is how an unlinted change reaches CI. `LINT_SKIP=1` (`make local-gate PRESET=msvc-debug LINT_SKIP=1`) is the explicit opt-out for a Windows host — a change made there is linted for the first time in CI, and a lint failure there is a Windows-side gap, not a flaky check. Format the code (`make local-format`, if `clang-format-22` is installed) or run the gate on Linux before pushing. Sanitizers run on every pull request and on every push to `main` ([ARCHITECTURE § Build and Test](ARCHITECTURE.md#build-and-test)), so a sanitizer failure fails the PR that caused it.
 
 ## Build loop
 
@@ -27,25 +27,27 @@ make deps PRESET=<preset>
 make build PRESET=<preset>
 make test PRESET=<preset>
 make smoke PRESET=<preset>
-make run PRESET=<preset>
+make local-run PRESET=<preset>
 ```
 
-`make build` and `make test` do not re-package dependencies. `make deps` writes `build/<preset>/.deps.stamp` and reruns when `conan/conanfile.py`, `conan/conan.lock`, or the preset profile changes. Re-run it after `make update-deps`, changing `../tpl` or `../tobus`, or `make clean`.
+`make build` and `make test` do not re-package dependencies. `make deps` writes `build/<preset>/.deps.stamp` and reruns when `conan/conanfile.py`, `conan/conan.lock`, or the preset profile changes. Re-run it after `make local-update-deps`, changing `../tpl` or `../tobus`, or `make local-clean`.
 
 `make smoke` starts the installed binary with `--version` and needs no credentials; that is the whole of the automated smoke path. A run against a real TDLib, ComfyUI or LLM service is a separately labelled, secret-bearing job, never part of the gate; the `integration` profile's `http-mock` gives that run a deterministic LLM without a model ([DEPLOYMENT](DEPLOYMENT.md#test-double-for-http-services)).
 
-The multi-step targets (`deps`, `lint`, `lock`, `lock-check`, `rules-check`, `coverage`, `smoke`, and the Compose targets `docker-up`, `docker-down`, `docker-logs`, `docker-shell`, `docker-login`, `docker-config`, `docker-check`, `docker-llm`, `docker-wiremock` of [DEPLOYMENT](DEPLOYMENT.md)) are Python 3 standard-library scripts under `scripts/`. They use `python3` on Linux and `python` on Windows; set `PYTHON=<executable>` to override it.
+The multi-step targets (`deps`, `lint`, `ci-lock-check`, `rules-check`, `coverage`, `smoke`, and the Compose targets `local-docker-up`, `local-docker-down`, `local-docker-logs`, `local-docker-shell`, `prod-login`, `local-docker-config`, `ci-docker-check`, `local-docker-llm`, `local-wiremock-up`) use Python 3 standard-library helpers under `scripts/`. They use `python3` on Linux and `python` on Windows; set `PYTHON=<executable>` to override it.
+
+Targets are grouped by ownership: build/test and dependency targets are shared by CI and local use; `ci-*` checks are pipeline-only; `local-*` targets support the developer loop; `local-wiremock-*` runs deterministic integration scenarios; and `prod-*` targets select the production Compose override. Compose inputs use the `COMPOSE_*` namespace, including `COMPOSE_LLM`, `COMPOSE_OBS`, `COMPOSE_GPU`, and `COMPOSE_MODELS_SRC`.
 
 For the inner loop, build and run one domain's tests:
 
 ```bash
-make quick DOMAIN=brain PRESET=<preset>
+make local-quick DOMAIN=brain PRESET=<preset>
 ```
 
 Before a code commit, run the complete gate:
 
 ```bash
-make gate PRESET=<preset>
+make local-gate PRESET=<preset>
 ```
 
 The gate formats, builds, tests, lints, and runs `rules-check` (the domain rule catalog must match the rows that generate it and cite only test cases that exist). Lint runs on the clang-22 toolchain; CI lints on Linux and builds/tests on Windows. On Windows, `LINT_SKIP=1` is an explicit local opt-out, and CI performs the first lint there.
@@ -57,10 +59,10 @@ Every dependency, `tpl` and `tobus` included, is a Conan requirement turned into
 After changing `conan/conanfile.py`, regenerate and commit the lockfile:
 
 ```bash
-make lock PRESET=gcc-15-debug
+make local-lock PRESET=gcc-15-debug
 ```
 
-`make lock` is the one explicit refresh: it resolves the graph unlocked with Conan `--update`, so ranges pick up what ConanCenter has today. The lock's `build_requires` (`libtool`, `autoconf`, `pkgconf`, `meson`, `ninja`, …) are libcurl's autotools build toolchain, not this project's — ConanCenter's recipe offers no CMake switch, and they never link into the binary ([ARCHITECTURE § What is pinned](ARCHITECTURE.md#build-and-test)). CI runs `make lock-check` on every pull request and push instead, and that never updates: it resolves against the committed lock (`--lockfile`, `--lockfile-partial`, `--lockfile-clean`) and compares the name/version closure, so a newer ConanCenter release (`openssl/3.6.5` against a locked `3.3.2`) cannot fail a PR that changed nothing — only a `conanfile.py` that disagrees with the lock does. The lock includes ConanCenter recipes and transitive packages. `aw_tpl`, `aw_tobus`, and the pinned TDLib recipe remain outside the lock by design; `make install` records the packaged sibling commits. One blind spot by construction: a direct requirement added or removed while another package still provides it (`civetweb` through `prometheus-cpp`) leaves the closure unchanged and is not reported — the lock would not change either.
+`make local-lock` is the one explicit refresh: it resolves the graph unlocked with Conan `--update`, so ranges pick up what ConanCenter has today. The lock's `build_requires` (`libtool`, `autoconf`, `pkgconf`, `meson`, `ninja`, …) are libcurl's autotools build toolchain, not this project's — ConanCenter's recipe offers no CMake switch, and they never link into the binary ([ARCHITECTURE § What is pinned](ARCHITECTURE.md#build-and-test)). CI runs `make ci-lock-check` on every pull request and push instead, and that never updates: it resolves against the committed lock (`--lockfile`, `--lockfile-partial`, `--lockfile-clean`) and compares the name/version closure, so a newer ConanCenter release (`openssl/3.6.5` against a locked `3.3.2`) cannot fail a PR that changed nothing — only a `conanfile.py` that disagrees with the lock does. The lock includes ConanCenter recipes and transitive packages. `aw_tpl`, `aw_tobus`, and the pinned TDLib recipe remain outside the lock by design; `make install` records the packaged sibling commits. One blind spot by construction: a direct requirement added or removed while another package still provides it (`civetweb` through `prometheus-cpp`) leaves the closure unchanged and is not reported — the lock would not change either.
 
 ## Warnings and sanitizers
 

@@ -50,10 +50,10 @@ jobs:
       # Same inputs as on_push__main, so the two workflows cannot drift apart. The image bakes the first-party
       # packages, and the Linux container job never runs setup_cmd; the Windows job runs it on a Conan-cache miss.
       setup_cmd: make ext-deps
-      # lock-check fails the PR when conan/conan.lock is out of date with conanfile.py (the partial lock Conan
+      # ci-lock-check fails the PR when conan/conan.lock is out of date with conanfile.py (the partial lock Conan
       # applies in `make deps` lets a direct-only recipe's version drift silently); the CI image bakes in the
       # first-party packages the check's graph needs, since the Linux container job runs no `make deps`.
-      lint_cmd: make lock-check lint PRESET=clang-22-libcxx-debug
+      lint_cmd: make ci-lock-check lint PRESET=clang-22-libcxx-debug
       build_cmd: make build
       # `make test` builds and installs dist/<preset>/; `make smoke` then starts that binary with --version.
       test_cmd: make test && make smoke
@@ -65,7 +65,7 @@ jobs:
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - run: make docker-check
+      - run: make ci-docker-check
 
   # Memory and threading defects belong in the PR that introduces them, not in a release: the receive thread, the
   # pool and the shutdown paths are multi-threaded by construction, and the audit found a race (task 012) and a
