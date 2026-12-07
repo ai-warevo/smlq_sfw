@@ -57,7 +57,9 @@ if(BUILD_TESTING)
             smlq_sfw::build_info
             Catch2::Catch2WithMain
     )
-    catch_discover_tests(${PROJECT_NAME}_app_tests PROPERTIES RESOURCE_LOCK ${PROJECT_NAME}_app_tests LABELS app)
+    # ENVIRONMENT "TMPDIR=..." scopes the scratch directories to this build tree (see aw_smlq_sfw__domain_tests.cmake).
+    catch_discover_tests(${PROJECT_NAME}_app_tests PROPERTIES RESOURCE_LOCK ${PROJECT_NAME}_app_tests LABELS app
+        ENVIRONMENT "TMPDIR=${CMAKE_BINARY_DIR}/tmp")
 
     # TDLib headers are private to channel_tg (PRIVATE_DEPS). This probe sees only the app and brain interfaces: it
     # compiles as long as td_api.h is out of their reach and stops with #error the moment a dependency leaks it, so
