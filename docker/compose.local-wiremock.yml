@@ -1,5 +1,5 @@
 # The `local-wiremock` scenario: `local` plus the test double for the HTTP services a later phase calls, with no
-# model, GPU or ComfyUI (DEPLOYMENT, Test double). The double is defined here and nowhere else, so no other
+# model, GPU or ComfyUI (LOCAL, Test double). The double is defined here and nowhere else, so no other
 # scenario can start it; the bot's wait for it is docker/profiles/llm-integration.yml, which scripts/compose.py
 # adds with the same --scenario. Mappings are matched on the text of the last user message.
 services:

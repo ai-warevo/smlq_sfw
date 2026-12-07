@@ -91,4 +91,4 @@ help:
 	@echo "  make prod-up / prod-down / prod-logs / prod-shell / prod-config / prod-llm / prod-models   As their local-docker-* counterparts"
 	@echo "  make prod-login              First login: stop the bot, run its entrypoint once with a TTY, start it again"
 	@echo ""
-	@echo "Scenarios and their files: docs/DEPLOYMENT.md. Variables: docs/DEVELOPMENT.md."
+	@echo "Scenarios and their files: docs/DOCKER.md. Variables: docs/DEVELOPMENT.md."

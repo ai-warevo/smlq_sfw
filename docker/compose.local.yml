@@ -1,4 +1,4 @@
-# The `local` scenario: development without integration doubles — `make local-docker-up` (DEPLOYMENT, Development
+# The `local` scenario: development without integration doubles — `make local-docker-up` (DOCKER, Development
 # and production Compose). Only what differs from compose.yml: the dev build, the mounted tree, the loopback ports.
 services:
   smlq_sfw:
@@ -29,7 +29,7 @@ services:
   # Loopback publication for a bot run on the host (make local-docker-llm COMPOSE_GPU=1 + make local-run) or another
   # container through host.docker.internal; inside Compose the bot still uses the service name. The GGUFs stay on
   # the named `models` volume — a bind of ./data/llm would be resolved by the daemon, which cannot see a checkout
-  # on a network share — which `make local-docker-models` fills through the API (DEPLOYMENT, One service alone).
+  # on a network share — which `make local-docker-models` fills through the API (LOCAL, One service alone).
   # Both servers map the same host port: start one at a time.
   llama-server-cpu:
     ports:

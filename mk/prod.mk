@@ -1,5 +1,5 @@
 # The production Compose scenario (`prod`): the release image, read-only rootfs, restart always — the bot as it
-# runs. Reads PYTHON and the COMPOSE_* inputs from the root Makefile. The scenarios and their files: DEPLOYMENT,
+# runs. Reads PYTHON and the COMPOSE_* inputs from the root Makefile. The scenarios and their files: DOCKER,
 # Compose services. The development container and the WireMock double are mk/local.mk's.
 
 PROD_COMPOSE = $(PYTHON) scripts/compose.py run --scenario=prod --llm=$(COMPOSE_LLM) $(if $(COMPOSE_OBS),--obs)

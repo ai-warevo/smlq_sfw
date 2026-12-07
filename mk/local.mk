@@ -58,7 +58,7 @@ smoke: build
 # ── Local Compose ──
 # The `local` scenario is the development container (docker/compose.local.yml): dev build, the source tree mounted,
 # bash. The bot is started from that shell, not by these targets; `prod-up` is the one that runs it in Compose.
-# The scenarios and their files: DEPLOYMENT, Compose services.
+# The scenarios and their files: DOCKER, Compose services.
 # make local-docker-up
 # make local-docker-up COMPOSE_LLM=cpu
 # make local-docker-up COMPOSE_LLM=gpu
@@ -98,7 +98,7 @@ local-docker-llm:
 
 # Load the GGUFs and the chat template into the `models` volume — once per host, through the Docker API (tar over
 # stdin), not a bind: the daemon resolves binds against its own filesystem and cannot see a checkout on a network
-# share (DEPLOYMENT, One service alone). Verify the hashes it prints against DEPLOYMENT, Profiles.
+# share (LOCAL, One service alone). Verify the hashes it prints against DOCKER, Profiles.
 # make local-docker-models
 # make local-docker-models COMPOSE_MODELS_SRC=/mnt/models
 local-docker-models:
@@ -107,7 +107,7 @@ local-docker-models:
 		'tar -xf - -C /m && cd /m && sha256sum *.gguf'
 	tar -C docker -cf - -- gemma-chat-template.jinja | docker run --rm -i -v $(COMPOSE_PROJECT)_models:/m alpine:3.21 \
 		sh -c 'tar -xf - -C /m'
-	@echo "loaded into $(COMPOSE_PROJECT)_models; compare hashes with docs/DEPLOYMENT.md, then restart the servers"
+	@echo "loaded into $(COMPOSE_PROJECT)_models; compare hashes with docs/DOCKER.md, then restart the servers"
 
 # The double alone on 127.0.0.1:8080 — the local-wiremock scenario is what publishes it; over smlq-net alone a host
 # binary cannot reach it. Point llm.endpoint at http://127.0.0.1:8080 for the duration.

@@ -6,7 +6,7 @@ x-service-healthcheck: &service-healthcheck
   retries: 12
   start_period: 20s
 
-# One model and its vision projector for both servers; both must be in the `models` volume (DEPLOYMENT, Profiles).
+# One model and its vision projector for both servers; both must be in the `models` volume (DOCKER, Profiles).
 # --alias fixes the model id clients send: without it the server advertises the mount path
 # (/models/gemma-3-12b-it-abliterated.q4_k_m.gguf), which changes with the volume layout.
 x-llama-command: &llama-command
@@ -35,7 +35,7 @@ services:
       - models:/var/lib/smlq/models:ro
     # No depends_on here on purpose: Compose would start a model server to satisfy it even under no profile, and
     # the bot must still run alone. Each LLM profile's dependency lives in its own file,
-    # docker/profiles/llm-<profile>.yml, which scripts/compose.py adds with a later -f (DEPLOYMENT, Profiles).
+    # docker/profiles/llm-<profile>.yml, which scripts/compose.py adds with a later -f (DOCKER, Profiles).
     networks:
       - smlq-net
     healthcheck:
@@ -124,7 +124,7 @@ services:
   # and a bot that is not running is simply a DOWN target. Prometheus scrapes /metrics over smlq-net, which needs
   # "metrics_bind": "0.0.0.0:9090" in config.json — the default loopback is unreachable from another container.
   # No command: the image's defaults already use this config path and keep 15 days in /prometheus
-  # (DEPLOYMENT, Observability profile).
+  # (DOCKER, Observability profile).
   prometheus:
     image: prom/prometheus:v3.16.0
     profiles: ["observability"]

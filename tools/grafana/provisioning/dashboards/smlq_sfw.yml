@@ -1,5 +1,5 @@
 # The dashboard of the `observability` profile is a file in this repository (../dashboards/smlq_sfw.json), never a
-# UI edit (DEPLOYMENT, Observability profile). Grafana reloads it from disk, so an edit to the JSON is live within
+# UI edit (DOCKER, Observability profile). Grafana reloads it from disk, so an edit to the JSON is live within
 # updateIntervalSeconds.
 #
 # 30 s, not the 10 s that switches Grafana to filesystem watching: watch events do not cross the network shares

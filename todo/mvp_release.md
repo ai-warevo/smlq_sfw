@@ -31,7 +31,7 @@ Deliver the complete AI character as one stable production deployment: Telegram 
 
 ### Infrastructure
 
-- `docker/compose.yml`, `docker/compose.local.yml`, and `docker/compose.prod.yml` as they stand (the Infra phase is delivered; see [DEPLOYMENT.md](../docs/DEPLOYMENT.md)).
+- `docker/compose.yml`, `docker/compose.local.yml`, and `docker/compose.prod.yml` as they stand (the Infra phase is delivered; see [DOCKER.md](../docs/DOCKER.md)).
 - `llama-server` CPU/GPU profiles, ComfyUI, Piper TTS sidecar, and persistent `data/`/`db_data/` volumes.
 - Readiness/liveness, structured logs, Prometheus metrics, graceful signal drain, backup rotation, migrations, and operator runbook.
 

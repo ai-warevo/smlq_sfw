@@ -1,4 +1,4 @@
-# The scrape config of the `observability` profile (DEPLOYMENT, Observability profile), mounted by docker/compose.yml.
+# The scrape config of the `observability` profile (DOCKER, Observability profile), mounted by docker/compose.yml.
 # One target: the bot's
 # prometheus-cpp exposer on smlq-net, which needs "metrics_bind": "0.0.0.0:9090" in config.json.
 #
