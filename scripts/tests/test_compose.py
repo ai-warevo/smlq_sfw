@@ -280,6 +280,17 @@ class ScenarioFileTests(unittest.TestCase):
         for name, body in text.items():
             self.assertEqual(compose.MOCK in body, name == "compose.local-wiremock.yml", name)
 
+    def test_only_the_local_files_publish_the_ports_a_host_run_bot_needs(self) -> None:
+        """A bot on the host reaches the server and the double through the loopback publications of the local files;
+        base and prod keep those ports on smlq-net, so a production host exposes neither."""
+        text = {name: (compose.ROOT / "docker" / name).read_text(encoding="utf-8") for name in
+                ("compose.yml", "compose.local.yml", "compose.local-wiremock.yml", "compose.prod.yml")}
+        self.assertIn("127.0.0.1:6969:6969", text["compose.local.yml"])
+        self.assertIn("127.0.0.1:8080:8080", text["compose.local-wiremock.yml"])
+        for name in ("compose.yml", "compose.prod.yml"):
+            self.assertNotIn("127.0.0.1:6969", text[name], name)
+            self.assertNotIn("8080:8080", text[name], name)
+
 
 class MakeTargetTests(unittest.TestCase):
     """The Compose targets of the Makefile, by the argv they produce: a host-run bot depends on these shapes. Every

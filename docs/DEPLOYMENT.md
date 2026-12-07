@@ -2,16 +2,15 @@
 
 ## Ways to run
 
-One input, `config.json`; four ways to run, each a few `make` targets (`make help` lists them all). The variables are `COMPOSE_LLM=<cpu|gpu|integration>`, `COMPOSE_OBS=1` and `COMPOSE_GPU=1`.
+One input, `config.json`. The bot runs in one of three places; the LLM is one of two things in Docker — the real llama.cpp server or the WireMock double. `make help` lists every target; the variables are `COMPOSE_LLM=<cpu|gpu|integration>`, `COMPOSE_OBS=1` and `COMPOSE_GPU=1`.
 
-| Way | Commands | Written up in |
+| The bot runs… | …with the real server in Docker | …or with the WireMock double in Docker |
 |---|---|---|
-| From source, on the host | `make deps PRESET=… && make build PRESET=…`; `make test`; `make smoke`; `make local-run` | [Running locally](LOCAL.md#from-source-on-the-host), [Development](DEVELOPMENT.md#build-loop) |
-| The development container, beside a model server and the dashboards | `make local-docker-models`; `make local-docker-up COMPOSE_LLM=gpu COMPOSE_OBS=1`; `make local-docker-shell` | [Running locally](LOCAL.md#the-development-container) |
-| The release image | `make prod-models`; `make prod-up COMPOSE_LLM=cpu COMPOSE_OBS=1`; `make prod-login` | [below](#starting-the-bot-with-a-model-server), [First-time login](#first-time-login) |
-| The bot on the host against a container | `make local-wiremock-up`, or `make local-docker-llm COMPOSE_GPU=1`; then `make local-run` | [Running locally](LOCAL.md#one-service-alone-for-running-the-bot-on-the-host) |
+| **On the host** — `make local-run PRESET=<preset>` | `make local-docker-models` once per host, then `make local-docker-llm` (`COMPOSE_GPU=1` for CUDA), published on `127.0.0.1:6969`. `llm.endpoint: http://127.0.0.1:6969` | `make local-wiremock-up`, published on `127.0.0.1:8080`. `llm.use_mock: true`, `http_mock.endpoint: http://127.0.0.1:8080` |
+| **In the development container** — `make local-docker-up`, the bot started from `make local-docker-shell` | `make local-docker-models` once per host, then `make local-docker-up COMPOSE_LLM=cpu` or `gpu`; the container waits for the server's health check. `llm.endpoint: http://llama-server-cpu:6969` or `http://llama-server-gpu:6969` | `make local-docker-up COMPOSE_LLM=integration`; the container waits for the double's health check. `llm.use_mock: true`, with `http_mock.endpoint` at its default `http://http-mock:8080` |
+| **In the release image** — `make prod-login` once, then `make prod-up` | `make prod-models` once per host, then `make prod-up COMPOSE_LLM=cpu` or `gpu`; the bot waits for the server's health check. The same `llm.endpoint` as the container | not available: `COMPOSE_LLM=integration` exits 2 under `prod-*` — the double never reaches a production graph |
 
-The graph behind every Docker way — scenarios, profiles, external services, the observability dashboards — is [Docker Compose](DOCKER.md).
+The dashboards fit any cell — `COMPOSE_OBS=1` on the Docker `up`, or `make local-docker-obs` beside a host-run bot — with `"metrics_bind": "0.0.0.0:9090"`: Prometheus scrapes both the Compose service and `host.docker.internal` ([Docker Compose](DOCKER.md#observability-profile)). The development container mounts the checkout, so its bot and a host-run bot read the same `config.json` and differ only in `llm.endpoint` and `http_mock.endpoint`: switch the value, or point the host bot at a second file with `--config` or `SMLQ_CONFIG_PATH` ([Runtime](RUNTIME.md)). Written up: the host and the development container in [Running locally](LOCAL.md), the release image [below](#starting-the-bot-with-a-model-server), the graph in [Docker Compose](DOCKER.md).
 
 ## Starting the bot with a model server
 

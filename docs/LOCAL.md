@@ -1,6 +1,6 @@
 # Running locally
 
-Three ways to run the bot on your own machine: built on the host, in the development container, or on the host against a containerised model server or the WireMock double. Toolchains and the build loop: [Development](DEVELOPMENT.md#build-loop). The production deployment: [Deployment](DEPLOYMENT.md).
+Three ways to run the bot on your own machine: built on the host, in the development container, or on the host against a containerised model server or the WireMock double. The matrix of where the bot runs × what answers the LLM, with the `config.json` each cell needs, is [Deployment § Ways to run](DEPLOYMENT.md#ways-to-run). Toolchains and the build loop: [Development](DEVELOPMENT.md#build-loop). The production deployment: [Deployment](DEPLOYMENT.md).
 
 ## From source, on the host
 
