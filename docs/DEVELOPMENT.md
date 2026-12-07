@@ -88,6 +88,6 @@ Read [`ARCHITECTURE.md`](ARCHITECTURE.md) before changing `lib/`. Events cross d
 
 The business rules — who may talk to the bot, what is filtered, rate-limited or refused — are cataloged by stable `RULE-*` ID in [`DOMAIN_RULES.md`](DOMAIN_RULES.md): a rule changes only in a task that names its ID and updates the entry and its tagged test in the same commit, a new rule arrives the same way, and every implemented entry is pinned by a Catch2 case tagged with that ID ([AGENTS.md § Domain rules](../AGENTS.md#domain-rules)).
 
-Every `.cpp` under `lib/` and `app/` — production and tests alike — stays at or below 500 physical lines with one cohesive responsibility per file; headers have no ceiling, and an exception is a backlog task that records its rationale ([AGENTS.md § Testing](../AGENTS.md#testing)).
+The 500-line ceiling on every `.cpp`, its exceptions and the test rules are in [CODING_CONVENTIONS § Testing](CODING_CONVENTIONS.md#testing).
 
 Use [`CONTRIBUTING.md`](CONTRIBUTING.md) for branch, commit, and pull request rules. Use [`DEPENDENCIES.md`](DEPENDENCIES.md) when adding a library or changing its version/license.
