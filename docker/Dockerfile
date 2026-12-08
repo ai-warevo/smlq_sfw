@@ -1,8 +1,10 @@
-# syntax=docker/dockerfile:1.7
+# syntax=docker/dockerfile:1.7@sha256:a57df69d0ea827fb7266491f2813635de6f17269be881f696fbfdf2d83dda33e
 # Multi-stage: base (cacheable toolchains and Conan cache) and dev (interactive development).
 
 # Pinned by index digest, not by the moving tag. To move to a newer point release:
 #   docker pull ubuntu:26.04 && docker image inspect --format '{{index .RepoDigests 0}}' ubuntu:26.04
+# The `# syntax` line above is pinned the same way (the same digest in every Dockerfile here); its bump:
+#   docker buildx imagetools inspect docker/dockerfile:1.7
 FROM ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd AS base
 
 ENV DEBIAN_FRONTEND=noninteractive \
@@ -45,8 +47,12 @@ RUN apt-get update && \
         zlib1g-dev && \
     mkdir -p /lib/share && \
     ln -sfn /usr/lib/llvm-22/share/libc++ /lib/share/libc++ && \
-    python3 -m pip install --break-system-packages --no-cache-dir 'conan>=2,<3' && \
     rm -rf /var/lib/apt/lists/*
+
+# Conan is pinned to the release the repository builds with, not ranged: the lockfile and resolution semantics
+# `make deps`, `make ci-lock-check` and `make local-lock` rely on are that release's, so a new Conan is a deliberate
+# bump — edit the version here, rebuild the image, then `make test` proves the lock and the suite against it.
+RUN python3 -m pip install --break-system-packages --no-cache-dir 'conan==2.35.0'
 
 # CMakeLists.txt requires CMake 4.3 and the Ubuntu package is older, so, like the CI images
 # (template_cpp/docker/Dockerfile.base), Kitware's release tarball, checked against its published SHA-256.

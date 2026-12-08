@@ -23,10 +23,8 @@ on:
   workflow_dispatch:
 
 # Third-party actions are pinned to the commit their major tag names; the same commit in every workflow.
-# `packages: write` is the whole point of this workflow (it pushes the CI images); `contents: read` is checkout.
-permissions:
-  contents: read
-  packages: write
+# The grants are per job, not workflow-wide: only `build-variants` pushes images, so only it carries
+# `packages: write`; `verify` pulls the public image and checks its toolchain, so `contents: read` is all it gets.
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -37,6 +35,10 @@ jobs:
     name: Build ${{ matrix.variant }} Image
     runs-on: ubuntu-26.04
     timeout-minutes: 60
+    # The push to GHCR is this job's product, so `packages: write` reaches no other job in this workflow.
+    permissions:
+      contents: read
+      packages: write
     concurrency:
       group: ${{ github.workflow }}-build-${{ matrix.variant }}
       cancel-in-progress: true
@@ -84,6 +86,9 @@ jobs:
     needs: build-variants
     runs-on: ubuntu-26.04
     timeout-minutes: 30
+    # The login authenticates a pull of a public image; nothing here writes, so nothing here is granted.
+    permissions:
+      contents: read
     concurrency:
       group: ${{ github.workflow }}-verify-${{ matrix.variant }}
       cancel-in-progress: true

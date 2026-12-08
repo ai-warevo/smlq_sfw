@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1.7
+# syntax=docker/dockerfile:1.7@sha256:a57df69d0ea827fb7266491f2813635de6f17269be881f696fbfdf2d83dda33e
 # Pushed to ghcr.io/ai-warevo/smlq_sfw/ci-cpp23:clang-22-libstdcxx
 
 # The organisation's image by mutable tag, by owner decision: it is rebuilt with its template, and a digest here

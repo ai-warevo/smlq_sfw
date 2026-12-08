@@ -82,13 +82,15 @@ jobs:
           committed.write_bytes(
               subprocess.run(["git", "show", "HEAD:conan/conan.lock"], check=True, stdout=subprocess.PIPE).stdout
           )
-          moved = [
-              line
+          # A backtick in a moved line would close the fence around the diff and turn the rest of the body into
+          # formatting the bot then writes into a pull request, so the lines are neutralised before it is built.
+          moves = "\n".join(
+              line.replace("`", "'")
               for line in difflib.ndiff(names(str(committed)), names("conan/conan.lock"))
               if line[:1] in "+-"
-          ]
-          print("\n".join(moved))
-          pathlib.Path("build/lock-diff.md").write_text("```diff\n" + "\n".join(moved) + "\n```\n", encoding="utf-8")
+          )
+          print(moves)
+          pathlib.Path("build/lock-diff.md").write_text(f"```diff\n{moves}\n```\n", encoding="utf-8")
           PY
 
       # One branch, rewritten every week: the PR is the review, not the history, so the commit is the bot's and

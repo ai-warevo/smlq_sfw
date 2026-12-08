@@ -48,10 +48,11 @@ jobs:
             echo "stale=false" >> "$GITHUB_OUTPUT"
           fi
 
-      # One issue is the whole state: an open issue whose title starts `TDLib ` and reads ` is available` means
-      # "behind", and the run that finds the pin current closes it, so nothing lingers after a bump. The rest of
-      # the title is the upstream version, which is why it is updated rather than matched: a newer version rewrites
-      # the issue it opened instead of adding a second one a reader must choose between.
+      # One issue is the whole state, and the `deps` label the bot applies when it opens it is the identity: a title
+      # is text any user can type into a new issue, so it is never the search key — an issue that reads like the
+      # report but carries no label is left alone. An open labelled issue means "behind", and the run that finds the
+      # pin current closes it, so nothing lingers after a bump. The title is updated rather than matched: a newer
+      # version rewrites the issue it opened instead of adding a second one a reader must choose between.
       - name: Open, update or close the one issue
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -83,9 +84,10 @@ jobs:
               with urllib.request.urlopen(request) as response:
                   return json.load(response)
 
-          issues = call("GET", "/issues?state=open&per_page=100")
-          existing = [issue for issue in issues if "pull_request" not in issue
-                      and issue["title"].startswith("TDLib ") and " is available" in issue["title"]]
+          issues = call("GET", "/issues?state=open&labels=deps&per_page=100")
+          existing = [issue for issue in issues
+                      if "pull_request" not in issue
+                      and any(label["name"] == "deps" for label in issue["labels"])]
 
           if not stale:
               for issue in existing:

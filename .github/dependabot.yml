@@ -1,6 +1,8 @@
 # Third-party Actions are pinned by commit SHA with the release in a trailing comment (docs/ARCHITECTURE.md,
 # Build and Test). Dependabot re-resolves the tag, edits every workflow and writes the same comment; its PR runs
-# the normal CI. The two labels must exist, since a label Dependabot cannot apply fails the run.
+# the normal CI. The two labels must exist, since a label Dependabot cannot apply fails the run. The first-party
+# `ai-warevo/.github` reusables are called by branch (`@main`), which this update leaves alone by design: that ref is
+# a recorded exception, not an unpinned action (the pinning table in the same section of docs/ARCHITECTURE.md).
 version: 2
 updates:
   - package-ecosystem: github-actions

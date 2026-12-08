@@ -1,8 +1,10 @@
-# syntax=docker/dockerfile:1.7
+# syntax=docker/dockerfile:1.7@sha256:a57df69d0ea827fb7266491f2813635de6f17269be881f696fbfdf2d83dda33e
 # Pushed to ghcr.io/ai-warevo/smlq_sfw:<version> and :latest
 
 # Pinned by index digest, not by the moving tag — the same pin as docker/Dockerfile. To move to a newer point release:
 #   docker pull ubuntu:26.04 && docker image inspect --format '{{index .RepoDigests 0}}' ubuntu:26.04
+# The `# syntax` line above is pinned the same way; its bump:
+#   docker buildx imagetools inspect docker/dockerfile:1.7
 FROM ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
 
 # No TZ in the image: the time zone is the operator's setting, taken from the environment (compose.yml sets it),
