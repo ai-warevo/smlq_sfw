@@ -161,72 +161,75 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('win32_2private
 <div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>}</div>
 <div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span> </div>
 <div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span><span class="comment">/* Replaces the leaf&#39;s DACL with one ACE: the owner&#39;s full access, inherited by everything created inside, and</span></div>
-<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span><span class="comment">   protected from the parent&#39;s propagation. `path` is an owned copy because SetNamedSecurityInfoW takes it as an</span></div>
-<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span><span class="comment">   LPWSTR it may not write through. */</span></div>
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>std::error_code make_owner_only(std::wstring path, PSID owner) {</div>
-<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>    <span class="keyword">const</span> <span class="keyword">auto</span> size =</div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>        <span class="keyword">static_cast&lt;</span>DWORD<span class="keyword">&gt;</span>(<span class="keyword">sizeof</span>(ACL) + <span class="keyword">sizeof</span>(ACCESS_ALLOWED_ACE) - <span class="keyword">sizeof</span>(DWORD) + GetLengthSid(owner));</div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>    <span class="keyword">auto</span>* acl = <span class="keyword">static_cast&lt;</span>PACL<span class="keyword">&gt;</span>(LocalAlloc(LPTR, size));</div>
-<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>    <span class="keywordflow">if</span> (acl == <span class="keyword">nullptr</span>) <span class="keywordflow">return</span> std::make_error_code(std::errc::not_enough_memory);</div>
-<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span> </div>
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>    std::error_code result;</div>
-<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>    <span class="keywordflow">if</span> (!InitializeAcl(acl, size, ACL_REVISION) ||</div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>        !AddAccessAllowedAceEx(acl, ACL_REVISION, CONTAINER_INHERIT_ACE | OBJECT_INHERIT_ACE, GENERIC_ALL, owner)) {</div>
-<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>        result = last_error();</div>
-<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>    } <span class="keywordflow">else</span> {</div>
-<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>        <span class="keyword">const</span> DWORD status = SetNamedSecurityInfoW(path.data(), SE_FILE_OBJECT,</div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>                                                   DACL_SECURITY_INFORMATION | PROTECTED_DACL_SECURITY_INFORMATION,</div>
-<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>                                                   <span class="keyword">nullptr</span>, <span class="keyword">nullptr</span>, acl, <span class="keyword">nullptr</span>);</div>
-<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>        <span class="keywordflow">if</span> (status != ERROR_SUCCESS) result = std::error_code(<span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(status), std::system_category());</div>
-<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>    }</div>
-<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>    LocalFree(acl);</div>
-<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>    <span class="keywordflow">return</span> result;</div>
-<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>}</div>
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span> </div>
-<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>} <span class="comment">// namespace</span></div>
-<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span> </div>
-<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>std::expected&lt;PrivateDirectory, std::error_code&gt; <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1platform.html#ad3c9d83f3a3f0f6883e66d79b7f0a2d2">ensure_private_directory</a>(<span class="keyword">const</span> fs::path&amp; path) {</div>
-<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>    <span class="comment">/* Parents, if any had to be made, keep the ACLs they inherited: only the leaf holds the sensitive files. As on</span></div>
-<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span><span class="comment">     * POSIX, a leaf born here is briefly covered by what its parent grants until the DACL below replaces it, and</span></div>
-<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span><span class="comment">     * nothing is written into it before the caller goes on. */</span></div>
-<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>    std::error_code ec;</div>
-<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>    <a class="code hl_struct" href="structaw_1_1smlq__sfw_1_1platform_1_1PrivateDirectory.html">PrivateDirectory</a> result;</div>
-<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>    result.<a class="code hl_variable" href="structaw_1_1smlq__sfw_1_1platform_1_1PrivateDirectory.html#a7ed638d501deabe90cd50c81c9eebd3a">created</a> = fs::create_directories(path, ec);</div>
-<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>    <span class="keywordflow">if</span> (ec) <span class="keywordflow">return</span> std::unexpected(ec);</div>
-<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span> </div>
-<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>    <span class="comment">/* create_directories leaves a regular file in its place alone; the caller must not proceed with it. */</span></div>
-<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>    <span class="keyword">const</span> <span class="keyword">auto</span> status = fs::status(path, ec);</div>
-<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>    <span class="keywordflow">if</span> (ec) <span class="keywordflow">return</span> std::unexpected(ec);</div>
-<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>    <span class="keywordflow">if</span> (!fs::is_directory(status)) <span class="keywordflow">return</span> std::unexpected(std::make_error_code(std::errc::not_a_directory));</div>
-<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span> </div>
-<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>    <span class="comment">/* One call for the owner the new DACL keeps and the DACL that says whether anyone else was let in. */</span></div>
-<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>    PSID owner = <span class="keyword">nullptr</span>;</div>
-<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>    PACL dacl = <span class="keyword">nullptr</span>;</div>
-<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>    PSECURITY_DESCRIPTOR descriptor = <span class="keyword">nullptr</span>;</div>
-<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>    std::wstring name = path.native();</div>
-<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>    <span class="keywordflow">if</span> (GetNamedSecurityInfoW(name.data(), SE_FILE_OBJECT, OWNER_SECURITY_INFORMATION | DACL_SECURITY_INFORMATION,</div>
-<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>                              &amp;owner, <span class="keyword">nullptr</span>, &amp;dacl, <span class="keyword">nullptr</span>, &amp;descriptor) != ERROR_SUCCESS) {</div>
-<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>        <span class="keywordflow">return</span> std::unexpected(last_error());</div>
-<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>    }</div>
-<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span> </div>
-<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>    <span class="keyword">const</span> <span class="keyword">auto</span> foreign = grants_foreign_access(dacl, owner);</div>
-<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>    <span class="keywordflow">if</span> (!foreign) {</div>
-<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>        <span class="keyword">const</span> std::error_code <a class="code hl_enumvalue" href="namespaceaw_1_1smlq__sfw_1_1core.html#ad6306f89c3af3aa42a6af80e9865d79dacb5e100e5a9a3e7f6d1fd97512215282">error</a> = foreign.error();</div>
-<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>        LocalFree(descriptor);</div>
-<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>        <span class="keywordflow">return</span> std::unexpected(error);</div>
-<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>    }</div>
-<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span> </div>
-<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>    <span class="comment">/* A directory created here is written whether or not its inherited DACL happens to be private already: the</span></div>
-<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span><span class="comment">     * caller must not depend on a parent&#39;s ACL. */</span></div>
-<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>    <span class="keyword">const</span> std::error_code written = (*foreign || result.created) ? make_owner_only(name, owner) : std::error_code{};</div>
-<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>    LocalFree(descriptor);</div>
-<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>    <span class="keywordflow">if</span> (written) <span class="keywordflow">return</span> std::unexpected(written);</div>
-<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span> </div>
-<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>    result.tightened = !result.created &amp;&amp; *foreign;</div>
-<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>    <span class="keywordflow">return</span> result;</div>
-<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>}</div>
-<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span> </div>
-<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>} <span class="comment">// namespace aw::smlq_sfw::platform</span></div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span><span class="comment">   protected from the parent&#39;s propagation. The mask is FILE_ALL_ACCESS, the specific rights GENERIC_ALL maps to for a</span></div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span><span class="comment">   file object, never GENERIC_ALL itself: the system stores a generic inheritable ACE on a container as two ACEs — an</span></div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span><span class="comment">   inherit-only one that carries the generic mask down and an effective one with the rights mapped — so the leaf would</span></div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span><span class="comment">   hold two entries where this function promises one. `path` is an owned copy because SetNamedSecurityInfoW takes it as</span></div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span><span class="comment">   an LPWSTR it may not write through. */</span></div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>std::error_code make_owner_only(std::wstring path, PSID owner) {</div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>    <span class="keyword">const</span> <span class="keyword">auto</span> size =</div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>        <span class="keyword">static_cast&lt;</span>DWORD<span class="keyword">&gt;</span>(<span class="keyword">sizeof</span>(ACL) + <span class="keyword">sizeof</span>(ACCESS_ALLOWED_ACE) - <span class="keyword">sizeof</span>(DWORD) + GetLengthSid(owner));</div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>    <span class="keyword">auto</span>* acl = <span class="keyword">static_cast&lt;</span>PACL<span class="keyword">&gt;</span>(LocalAlloc(LPTR, size));</div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>    <span class="keywordflow">if</span> (acl == <span class="keyword">nullptr</span>) <span class="keywordflow">return</span> std::make_error_code(std::errc::not_enough_memory);</div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span> </div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>    std::error_code result;</div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>    <span class="keywordflow">if</span> (!InitializeAcl(acl, size, ACL_REVISION) ||</div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>        !AddAccessAllowedAceEx(acl, ACL_REVISION, CONTAINER_INHERIT_ACE | OBJECT_INHERIT_ACE, FILE_ALL_ACCESS, owner)) {</div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>        result = last_error();</div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>    } <span class="keywordflow">else</span> {</div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>        <span class="keyword">const</span> DWORD status = SetNamedSecurityInfoW(path.data(), SE_FILE_OBJECT,</div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>                                                   DACL_SECURITY_INFORMATION | PROTECTED_DACL_SECURITY_INFORMATION,</div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>                                                   <span class="keyword">nullptr</span>, <span class="keyword">nullptr</span>, acl, <span class="keyword">nullptr</span>);</div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>        <span class="keywordflow">if</span> (status != ERROR_SUCCESS) result = std::error_code(<span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(status), std::system_category());</div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>    }</div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>    LocalFree(acl);</div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>    <span class="keywordflow">return</span> result;</div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>}</div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span> </div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>} <span class="comment">// namespace</span></div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span> </div>
+<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>std::expected&lt;PrivateDirectory, std::error_code&gt; <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1platform.html#ad3c9d83f3a3f0f6883e66d79b7f0a2d2">ensure_private_directory</a>(<span class="keyword">const</span> fs::path&amp; path) {</div>
+<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>    <span class="comment">/* Parents, if any had to be made, keep the ACLs they inherited: only the leaf holds the sensitive files. As on</span></div>
+<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span><span class="comment">     * POSIX, a leaf born here is briefly covered by what its parent grants until the DACL below replaces it, and</span></div>
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span><span class="comment">     * nothing is written into it before the caller goes on. */</span></div>
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>    std::error_code ec;</div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>    <a class="code hl_struct" href="structaw_1_1smlq__sfw_1_1platform_1_1PrivateDirectory.html">PrivateDirectory</a> result;</div>
+<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>    result.<a class="code hl_variable" href="structaw_1_1smlq__sfw_1_1platform_1_1PrivateDirectory.html#a7ed638d501deabe90cd50c81c9eebd3a">created</a> = fs::create_directories(path, ec);</div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>    <span class="keywordflow">if</span> (ec) <span class="keywordflow">return</span> std::unexpected(ec);</div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span> </div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>    <span class="comment">/* create_directories leaves a regular file in its place alone; the caller must not proceed with it. */</span></div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>    <span class="keyword">const</span> <span class="keyword">auto</span> status = fs::status(path, ec);</div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>    <span class="keywordflow">if</span> (ec) <span class="keywordflow">return</span> std::unexpected(ec);</div>
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>    <span class="keywordflow">if</span> (!fs::is_directory(status)) <span class="keywordflow">return</span> std::unexpected(std::make_error_code(std::errc::not_a_directory));</div>
+<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span> </div>
+<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>    <span class="comment">/* One call for the owner the new DACL keeps and the DACL that says whether anyone else was let in. */</span></div>
+<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>    PSID owner = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>    PACL dacl = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>    PSECURITY_DESCRIPTOR descriptor = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>    std::wstring name = path.native();</div>
+<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>    <span class="keywordflow">if</span> (GetNamedSecurityInfoW(name.data(), SE_FILE_OBJECT, OWNER_SECURITY_INFORMATION | DACL_SECURITY_INFORMATION,</div>
+<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>                              &amp;owner, <span class="keyword">nullptr</span>, &amp;dacl, <span class="keyword">nullptr</span>, &amp;descriptor) != ERROR_SUCCESS) {</div>
+<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>        <span class="keywordflow">return</span> std::unexpected(last_error());</div>
+<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>    }</div>
+<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span> </div>
+<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>    <span class="keyword">const</span> <span class="keyword">auto</span> foreign = grants_foreign_access(dacl, owner);</div>
+<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>    <span class="keywordflow">if</span> (!foreign) {</div>
+<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>        <span class="keyword">const</span> std::error_code <a class="code hl_enumvalue" href="namespaceaw_1_1smlq__sfw_1_1core.html#ad6306f89c3af3aa42a6af80e9865d79dacb5e100e5a9a3e7f6d1fd97512215282">error</a> = foreign.error();</div>
+<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>        LocalFree(descriptor);</div>
+<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>        <span class="keywordflow">return</span> std::unexpected(error);</div>
+<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>    }</div>
+<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span> </div>
+<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>    <span class="comment">/* A directory created here is written whether or not its inherited DACL happens to be private already: the</span></div>
+<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span><span class="comment">     * caller must not depend on a parent&#39;s ACL. */</span></div>
+<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>    <span class="keyword">const</span> std::error_code written = (*foreign || result.created) ? make_owner_only(name, owner) : std::error_code{};</div>
+<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>    LocalFree(descriptor);</div>
+<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>    <span class="keywordflow">if</span> (written) <span class="keywordflow">return</span> std::unexpected(written);</div>
+<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span> </div>
+<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>    result.tightened = !result.created &amp;&amp; *foreign;</div>
+<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>    <span class="keywordflow">return</span> result;</div>
+<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>}</div>
+<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span> </div>
+<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>} <span class="comment">// namespace aw::smlq_sfw::platform</span></div>
 <div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1core_html_ad6306f89c3af3aa42a6af80e9865d79dacb5e100e5a9a3e7f6d1fd97512215282"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1core.html#ad6306f89c3af3aa42a6af80e9865d79dacb5e100e5a9a3e7f6d1fd97512215282">aw::smlq_sfw::core::SendStatus::error</a></div><div class="ttdeci">@ error</div><div class="ttdef"><b>Definition</b> <a href="itelemetry_8hpp_source.html#l00019">itelemetry.hpp:19</a></div></div>
 <div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1platform_html"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1platform.html">aw::smlq_sfw::platform</a></div><div class="ttdef"><b>Definition</b> <a href="console__line_8hpp_source.html#l00011">console_line.hpp:11</a></div></div>
 <div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1platform_html_ad3c9d83f3a3f0f6883e66d79b7f0a2d2"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1platform.html#ad3c9d83f3a3f0f6883e66d79b7f0a2d2">aw::smlq_sfw::platform::ensure_private_directory</a></div><div class="ttdeci">std::expected&lt; PrivateDirectory, std::error_code &gt; ensure_private_directory(const std::filesystem::path &amp;path)</div><div class="ttdoc">Makes path a directory — creating it and any missing parents — that only the owner may enter,...</div></div>
