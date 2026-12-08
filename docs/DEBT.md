@@ -10,9 +10,9 @@ deleting the marker and regenerating this page in the same commit, so the row go
 | Marker | File:line | Ceiling | Upgrade path |
 |---|---|---|---|
 | `config.cpp` | `lib/core/src/config.cpp:276` | the DOM and the file text keep unwiped secret copies | read the file in app or grant the edge |
-| `tg_channel_auth.cpp` | `lib/domains/channel_tg/src/channel/tg_channel_auth.cpp:259` | TDLib and the tty keep their own copies | mlock/PR_SET_DUMPABLE if a core dump enters scope. |
+| `tg_channel_auth.cpp` | `lib/domains/channel_tg/src/channel/tg_channel_auth.cpp:264` | TDLib and the tty keep their own copies | mlock/PR_SET_DUMPABLE if a core dump enters scope. |
 | `tg_channel_factory.hpp` | `lib/domains/channel_tg/src/channel/tg_channel_factory.hpp:40` | 3 s is a fixed value | a telegram.* setting only if an operator must tune the stop timeout. |
-| `tg_channel_impl.hpp` | `lib/domains/channel_tg/src/channel/tg_channel_impl.hpp:83` | no send is queued, so a third part in the burst window is lost | queue it if a feature needs more. |
+| `tg_channel_impl.hpp` | `lib/domains/channel_tg/src/channel/tg_channel_impl.hpp:84` | no send is queued, so a third part in the burst window is lost | queue it if a feature needs more. |
 | `console_line.cpp` | `lib/shared/platform/src/win32/console_line.cpp:14` | never exercised on a real Windows console, so input never arrives | implement with ReadConsoleW. |
 | `private_dir.cpp` | `lib/shared/platform/src/win32/private_dir.cpp:12` | never tightens the DACL, so tightened stays false | SetNamedSecurityInfoW once CI can assert it. |
 | `process.cpp` | `lib/shared/platform/src/win32/process.cpp:76` | no timeout, so a hung child blocks the caller | add one if run_command ever launches a daemon. |

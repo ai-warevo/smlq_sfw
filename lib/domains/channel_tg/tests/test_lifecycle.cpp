@@ -394,4 +394,77 @@ TEST_CASE("channel_tg: a failed start() leaves a channel that stop() closes with
     REQUIRE(stopped.wait_for(kWait) == std::future_status::ready);
 }
 
+/* start() subscribes after open(), so a bus that refuses a subscription is the failure that used to leave the
+   lifecycle in `starting` with a receive thread and a client behind it. The channel must close what it opened,
+   return to idle and leave a stop() that joins at once. */
+TEST_CASE("channel_tg: a subscription the bus refuses fails start() and a later stop() joins",
+          "[channel_tg][lifecycle]") {
+    const auto cfg = lifecycle_config("smlq_channel_tg_refused_subscribe_test");
+    const auto db_path = std::filesystem::path{cfg.tdlib_db_path};
+    auto bus = std::make_shared<testing::RefusingBus>();
+    bus->refuse_subscribes();
+    auto fake = std::make_shared<testing::FakeTdClient>();
+    auto channel = testing::make_test_channel(
+        bus, cfg, std::make_shared<aw::smlq_sfw::core::ITelemetry>(), [](const std::string&) -> int { return 0; },
+        no_console(), [fake]() -> std::shared_ptr<ctg::ITdClient> { return fake; });
+
+    REQUIRE_THROWS_AS(channel->start().wait(), std::runtime_error);
+    /* Nothing was left running: the client was closed within the shutdown budgets before start() threw, so a
+       destructor never has to close it unbounded. */
+    REQUIRE(fake->sent_function_ids() ==
+            std::vector<std::int32_t>{td_api::disableProxy::ID, td_api::getAuthorizationState::ID, td_api::close::ID});
+    const auto stopped = std::async(std::launch::async, [&]() { channel->stop().wait(); });
+    REQUIRE(stopped.wait_for(kWait) == std::future_status::ready);
+    REQUIRE_FALSE(fake->wait_idle(std::chrono::milliseconds{100}));
+    std::filesystem::remove_all(db_path);
+}
+
+/* The shutdown step is outside the iteration's boundary, so it needs one of its own: a client that throws while the
+   close is sent used to leave a std::thread — which terminates the process — and stop() never returned. */
+TEST_CASE("channel_tg: a close the client refuses is logged and stop() still returns", "[channel_tg][lifecycle][log]") {
+    LogCapture logs;
+    Fixture f;
+    f.td->throw_on(td_api::close::ID);
+
+    const auto stopped = std::async(std::launch::async, [&]() { f.channel->stop().wait(); });
+    REQUIRE(stopped.wait_for(kWait) == std::future_status::ready);
+    REQUIRE_FALSE(logs.line_containing(spdlog::level::err, "shutdown step failed").empty());
+}
+
+/* The config is read before the client exists: a start that cannot go through the proxy or decrypt the key used to
+   own a client with no receive loop, closed afterwards by ~ClientManager without a bound. */
+TEST_CASE("channel_tg: a proxy or key that does not parse fails the start before the client exists",
+          "[channel_tg][lifecycle]") {
+    int clients = 0;
+    const auto cfg = lifecycle_config("smlq_channel_tg_unparsed_config_test");
+    const auto db_path = std::filesystem::path{cfg.tdlib_db_path};
+    const auto make = [&clients](TelegramConfig config) {
+        return testing::make_test_channel(
+            std::make_shared<aw::tobus::InProcessBus>(), config, std::make_shared<aw::smlq_sfw::core::ITelemetry>(),
+            [](const std::string&) -> int { return 0; }, no_console(),
+            [&clients]() -> std::shared_ptr<ctg::ITdClient> {
+                ++clients;
+                return std::make_shared<testing::FakeTdClient>();
+            });
+    };
+
+    SECTION("an unparsable proxy link") {
+        TelegramConfig config = cfg;
+        config.proxy = "https://example.com/not-a-telegram-proxy";
+        auto channel = make(config);
+        REQUIRE_THROWS_AS(channel->start().wait(), std::runtime_error);
+        REQUIRE(clients == 0);
+        channel->stop().wait(); /* nothing to join: the failed start left no thread behind */
+    }
+    SECTION("a tdlib_db_key that is not hex") {
+        TelegramConfig config = cfg;
+        config.tdlib_db_key = "zz";
+        auto channel = make(config);
+        REQUIRE_THROWS_AS(channel->start().wait(), std::runtime_error);
+        REQUIRE(clients == 0);
+        channel->stop().wait();
+    }
+    std::filesystem::remove_all(db_path);
+}
+
 } // namespace

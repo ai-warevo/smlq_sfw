@@ -25,12 +25,8 @@ namespace tel = aw::smlq_sfw::telemetry;
 
 namespace aw::smlq_sfw::channel_tg {
 
-void TgChannel::setup_proxy() {
-    if (config_.proxy.empty()) {
-        tel::Debug("channel_tg: no proxy configured — disabling any TDLib remembered");
-        send_tracked_request(RequestKind::proxy_disable, {}, 0, td_api::make_object<td_api::disableProxy>());
-        return;
-    }
+std::optional<core::ProxyConfig> TgChannel::parse_proxy() {
+    if (config_.proxy.empty()) return std::nullopt;
     /* Unreachable after core's validation; fail closed like any other start failure. */
     auto proxy = core::parse_proxy_link(config_.proxy);
     if (!proxy) {
@@ -41,6 +37,15 @@ void TgChannel::setup_proxy() {
        handed over, because make_td_proxy moves its strings away. */
     proxy_label_ = fmt::format("{}:{} ({})", proxy->server, proxy->port,
                                proxy->kind == core::ProxyConfig::Kind::mtproto ? "mtproto" : "socks5");
+    return std::move(*proxy);
+}
+
+void TgChannel::apply_proxy(std::optional<core::ProxyConfig> proxy) {
+    if (!proxy) {
+        tel::Debug("channel_tg: no proxy configured — disabling any TDLib remembered");
+        send_tracked_request(RequestKind::proxy_disable, {}, 0, td_api::make_object<td_api::disableProxy>());
+        return;
+    }
     tel::Info("channel_tg: enabling proxy {}", proxy_label_);
     auto request = td_api::make_object<td_api::addProxy>();
     request->proxy_ = make_td_proxy(std::move(*proxy));
@@ -307,6 +312,12 @@ void TgChannel::handle_update_impl(td_api::object_ptr<td_api::Object> update) {
            session that is authorised but WaitingForNetwork looks identical to a working one. */
         // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
         const auto& cs = static_cast<const td_api::updateConnectionState&>(*update);
+        /* Guarded like every sibling update: TDLib always reports a state, and one without it says nothing about
+           the connection — dereferencing it would end the receive thread. */
+        if (!cs.state_) {
+            tel::Debug("channel_tg: updateConnectionState without a state — ignored");
+            return;
+        }
         tel::Info("channel_tg: connection state={}", connection_state_name(*cs.state_));
 
         /* `ready` and `updating` both mean an established connection (updating = downloading the delta);

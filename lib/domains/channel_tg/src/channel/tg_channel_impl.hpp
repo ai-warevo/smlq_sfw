@@ -61,7 +61,8 @@ public:
     /* Single-shot: a channel starts once and is not restartable after stop(), because TDLib needs a fresh client for
        that. Repeated or concurrent calls are still safe: a repeated call is a logged no-op, and a stop() that arrives
        while start() is still building the client waits for it, so the channel never keeps running after stop()
-       returned. */
+       returned. A start() that throws closes what it opened, returns to idle and rethrows: idle means nothing runs,
+       so the stop() that follows joins at once instead of waiting for a start that will not complete. */
     aw::tpl::threading::tasks::Task<void> start() override;
 
     /* The composition root's first shutdown step. Inbound traffic ends here; outbound goes on, because the root
@@ -119,8 +120,8 @@ private:
 
     void set_lifecycle(Lifecycle s);
 
-    /* Runs with lifecycle_ == starting. Anything here may throw: nothing is left running behind, the thread being
-       the last thing created. */
+    /* Runs with lifecycle_ == starting. Anything here may throw: start()'s catch tears down what was created, the
+       thread being the last thing created and the client only after the config has been read and validated. */
     void open();
 
     /* One iteration of the receive loop, without its exception boundary and without shutdown_step(): the
@@ -143,9 +144,10 @@ private:
     /* The tail of stop(), run by the thread that alone knows which sends are pending — stop() only sets closing_
        and joins. Two bounded steps on the injected clock, each within shutdown_step_timeout_: wait for the pending
        sends to settle, then send close and keep receiving until TDLib reports authorizationStateClosed. A step that
-       runs out of time logs at Error and the shutdown goes on; the loop's exit is what stop() joins. Receive thread
-       only, once per iteration. */
-    void shutdown_step();
+       runs out of time logs at Error and the shutdown goes on; the loop's exit is what stop() joins. noexcept: it
+       runs outside the iteration's boundary, where a throw would leave a std::thread and end the process, so a
+       failed step is logged and ends the loop. Receive thread only, once per iteration. */
+    void shutdown_step() noexcept;
 
     /* Opens a fresh connect window of connect_timeout_sec. Receive thread only. */
     void arm_connect_deadline();
@@ -164,10 +166,14 @@ private:
        the roster or the connection bookkeeping, and logs the ones this build ignores. */
     void handle_update_impl(td_api::object_ptr<td_api::Object> update);
 
-    /* The config link is the single source of truth for the proxy. TDLib remembers the enabled proxy in its session
-       directory, so an empty link actively disables whatever an earlier one left behind — a removed proxy must not
-       outlive the setting. TDLib answers both before authorization. */
-    void setup_proxy();
+    /* The config link is the single source of truth for the proxy, and it is read before the client exists: a link
+       that does not parse fails the start instead of leaving a client behind. std::nullopt for an empty setting,
+       which proxy_label_ then leaves empty too — the only proxy fact the log may name. */
+    [[nodiscard]] std::optional<core::ProxyConfig> parse_proxy();
+
+    /* Hands the validated link to TDLib, or disables the proxy TDLib remembered when there is none: a removed proxy
+       must not outlive the setting. TDLib answers either request before authorization. */
+    void apply_proxy(std::optional<core::ProxyConfig> proxy);
 
     /* Whom the operator should look at when the socket never reaches ready: the network, or the proxy the traffic
        goes through. */

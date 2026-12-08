@@ -44,6 +44,9 @@ class FakeTdClient final : public ITdClient {
 public:
     void send(std::uint64_t request_id, td::td_api::object_ptr<td::td_api::Function> request) override {
         const bool is_close = request->get_id() == td::td_api::close::ID;
+        if (const auto id = throw_on_.load(); id != 0 && request->get_id() == id) {
+            throw std::runtime_error(fmt::format("FakeTdClient: refusing function_id={}", id));
+        }
         {
             std::scoped_lock lock(m_);
             sent_.push_back(Sent{request_id, std::move(request)});
@@ -59,6 +62,10 @@ public:
 
     /* Whether a sent close is confirmed; on by default. */
     void set_auto_close(bool enabled) { auto_close_ = enabled; }
+
+    /* Makes every later send of this function id throw, as a client in a broken state does: the channel's own
+       boundaries are what must keep that from ending the process. */
+    void throw_on(std::int32_t function_id) { throw_on_ = function_id; }
 
     /* Blocks like the real client, but for at most 10ms: the loop re-enters receive() that often, so stop() in a test
        is quick. While it waits it reports itself idle, so wait_idle() can tell that the loop has consumed everything
@@ -193,6 +200,8 @@ private:
     std::unordered_set<std::uint64_t> answered_;
     bool waiting_ = false;
     std::atomic<bool> auto_close_{true};
+    /* 0: no send throws. Written by the test, read on the thread that sends. */
+    std::atomic<std::int32_t> throw_on_{0};
 };
 
 /* Deterministic steady clock for the token buckets: tests advance it instead of sleeping. The receive loop reads it
@@ -203,10 +212,10 @@ struct FakeClock {
     void advance(std::chrono::milliseconds d) { t.store(t.load() + d); }
 };
 
-/* A bus with a switch, for the receive loop's exception boundary. Publishing the type it refuses throws the way
-   InProcessBus does for two event types that share an id (std::logic_error), or an exception that is not a
-   std::exception; every other event is handed to its subscribers synchronously on the publisher's thread, which is
-   enough for handlers that only record, and leaves drain() nothing to wait for. */
+/* A bus with a switch, for the two exception boundaries the channel owns: publishing the type it refuses throws the
+   way InProcessBus does for two event types that share an id (std::logic_error), or an exception that is not a
+   std::exception; subscribing throws while it refuses. Every other event is handed to its subscribers synchronously
+   on the publisher's thread, which is enough for handlers that only record, and leaves drain() nothing to wait for. */
 class RefusingBus final : public aw::tobus::IEventBus {
 public:
     enum class Refusal : std::uint8_t { none, logic_error, unknown };
@@ -221,6 +230,11 @@ public:
     void allow() {
         std::scoped_lock lock(state_->m);
         state_->refusal = Refusal::none;
+    }
+    /* From now on every subscribe throws, as a transport that cannot register a handler does. */
+    void refuse_subscribes() {
+        std::scoped_lock lock(state_->m);
+        state_->refuse_subscribes = true;
     }
 
     [[nodiscard]] aw::tpl::threading::tasks::Task<void> drain() override { co_return; }
@@ -249,6 +263,7 @@ protected:
                                           aw::tobus::RawEventHandler handler) override {
         auto alive = std::make_shared<bool>(true);
         std::scoped_lock lock(state_->m);
+        if (state_->refuse_subscribes) throw std::runtime_error("RefusingBus: subscription refused by the test");
         state_->handlers.push_back(Handler{type.id, std::move(handler), alive});
         /* The state is captured, not this: a handle may outlive the bus, and cancelling it is then a no-op. */
         return aw::tobus::Subscription([state = state_, alive] {
@@ -275,6 +290,7 @@ private:
         /* What publish throws for one event type; written by the test, read on the receive thread, both under m. */
         Refusal refusal = Refusal::none;
         aw::tobus::EventTypeId refused_id;
+        bool refuse_subscribes = false;
     };
 
     std::shared_ptr<State> state_ = std::make_shared<State>();

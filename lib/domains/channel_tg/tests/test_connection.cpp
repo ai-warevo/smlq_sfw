@@ -92,6 +92,27 @@ TEST_CASE("channel_tg: a socket that never reaches ready spends every window, th
     f.channel->stop().wait();
 }
 
+/* TDLib always names the state; one that carries none says nothing about the connection, and the channel must not
+   dereference it — that would end the receive thread and the channel with it. */
+TEST_CASE("channel_tg: updateConnectionState without a state is ignored", "[channel_tg][connection]") {
+    LogCapture log;
+    Fixture f;
+    f.td->push_update(td_api::make_object<td_api::updateConnectionState>(nullptr));
+    f.settle();
+
+    REQUIRE_FALSE(log.line_containing(spdlog::level::debug, "updateConnectionState without a state").empty());
+    /* Only what open() reported: the state the channel could not read changed nothing and armed no deadline. */
+    REQUIRE(f.telemetry->connection() == std::vector<ConnectionState>{ConnectionState::connecting});
+    REQUIRE(f.reported_errors().empty());
+
+    /* The receive thread survived, so the next state is applied as usual. */
+    f.td->push_update(
+        td_api::make_object<td_api::updateConnectionState>(td_api::make_object<td_api::connectionStateReady>()));
+    f.settle();
+    REQUIRE(f.telemetry->connection().back() == ConnectionState::ready);
+    f.channel->stop().wait();
+}
+
 TEST_CASE("channel_tg: reaching ready reports connected and cancels the connect deadline", "[channel_tg][connection]") {
     TelegramConfig config = husband_config();
     config.connect_timeout_sec = 5;

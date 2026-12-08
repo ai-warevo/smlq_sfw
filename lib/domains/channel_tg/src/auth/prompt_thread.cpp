@@ -60,7 +60,9 @@ void PromptThread::loop() {
 }
 
 /* Runs on the prompt thread, without mutex_ held. The credential itself is never logged; the answer moves into the
-   seam, which is its one owner, and the container wipes the bytes when the seam returns. */
+   seam, which is its one owner, and the container wipes the bytes when the seam returns. The seam can reach the
+   tracker and the bus, so it gets the thread's boundary too: a throw would leave a std::thread, and one prompt
+   failing is not the channel's end — the loop takes the next. */
 void PromptThread::run(AuthCredential kind, const prompt_seam_fn& seam) {
     const char* what = credential_name(kind);
     std::optional<platform::SecretString> value;
@@ -71,8 +73,14 @@ void PromptThread::run(AuthCredential kind, const prompt_seam_fn& seam) {
     }
     /* Stop requested means the channel is going down: the answer would be for a session being closed, so it is
        dropped rather than handed over — neither submitted nor reported as a failure. */
-    const bool stopping = stop_.stop_requested();
-    if (!stopping) seam(std::move(value));
+    if (stop_.stop_requested()) return;
+    try {
+        seam(std::move(value));
+    } catch (const std::exception& e) {
+        tel::Error("channel_tg: auth — the {} seam threw: {}", what, e.what());
+    } catch (...) {
+        tel::Error("channel_tg: auth — the {} seam threw an unknown exception", what);
+    }
 }
 
 } // namespace aw::smlq_sfw::channel_tg

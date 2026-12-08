@@ -128,13 +128,25 @@ aw::tpl::threading::tasks::Task<void> TgChannel::start() {
     }
     try {
         open();
+        subscribe_to_commands();
+        /* Inside the try because it is the last step a stop() may be waiting on: reaching it means the channel is
+           fully up. */
+        set_lifecycle(Lifecycle::running);
     } catch (...) {
-        /* Nothing is running: back to idle, so a stop() never waits for a start that will not complete. */
+        /* Whatever open() got as far as starting is torn down in the destructor's order — the subscriptions, the
+           prompt thread, then the loop that closes TDLib within its budgets — so that idle really means nothing
+           runs: a stop() joins at once instead of waiting for a start that will not complete, and the client is not
+           left to a destructor that would close it unbounded. A failure here cannot be repaired either way: the
+           throw goes on to the caller. */
+        send_sub_.reset();
+        typing_sub_.reset();
+        prompt_thread_.stop();
+        closing_ = true;
+        if (receive_thread_.joinable()) receive_thread_.join();
+        client_.reset();
         set_lifecycle(Lifecycle::idle);
         throw;
     }
-    subscribe_to_commands();
-    set_lifecycle(Lifecycle::running);
     co_return;
 }
 
@@ -263,9 +275,11 @@ void TgChannel::open() {
         tel::Info("channel_tg: tdlib session database encrypted ({}-byte key)", db_key_.view().size());
     }
 
-    if (!client_) client_ = td_client_factory_();
+    /* The proxy link is parsed before the client exists: a start that cannot go through it must not own one. */
+    auto proxy = parse_proxy();
 
-    setup_proxy();
+    if (!client_) client_ = td_client_factory_();
+    apply_proxy(std::move(proxy));
 
     /* Kickstart TDLib auth flow — without an initial request, no updates arrive */
     send_tracked_request(RequestKind::authorization_state, {}, 0, td_api::make_object<td_api::getAuthorizationState>());
@@ -289,10 +303,10 @@ void TgChannel::open() {
             } catch (...) {
                 iteration_failed(req_id, object_id, "unknown exception");
             }
-            /* Last thing in the iteration, and outside the boundary on purpose: everything received has been
-               applied to the pending sends and the auth state before the shutdown decides on them, and whatever the
-               iteration did — threw included — the shutdown must progress, or stop() would join a loop that never
-               exits. */
+            /* Last thing in the iteration and outside the boundary of what it received, but not without one of its
+               own: everything received has been applied to the pending sends and the auth state before the shutdown
+               decides on them, and whatever the iteration did — threw included — the shutdown must progress, or
+               stop() would join a loop that never exits. */
             shutdown_step();
         }
         tel::Debug("channel_tg: receive_loop exited");
@@ -362,33 +376,44 @@ std::size_t TgChannel::pending_sends() {
     return request_tracker_.count(RequestKind::send_message) + inflight_sends_.size();
 }
 
-void TgChannel::shutdown_step() {
+void TgChannel::shutdown_step() noexcept {
     if (!closing_ || !is_running_) return;
-    const auto t = now();
-    if (!close_sent_) {
-        if (!closing_seen_) {
-            closing_seen_ = true;
-            sends_deadline_at_ = t + shutdown_step_timeout_;
-            if (const auto n = pending_sends(); n > 0) {
-                tel::Info("channel_tg: {} send(s) pending — waiting up to {}ms before the close", n,
-                          shutdown_step_timeout_.count());
+    /* Its own boundary: the tracker's map and the client's send can throw, and a throw here would leave a
+       std::thread, ending the process without a log line and without closing TDLib. A close that cannot be sent is
+       the end of what the loop waits for, so it stops and stop() joins it. */
+    try {
+        const auto t = now();
+        if (!close_sent_) {
+            if (!closing_seen_) {
+                closing_seen_ = true;
+                sends_deadline_at_ = t + shutdown_step_timeout_;
+                if (const auto n = pending_sends(); n > 0) {
+                    tel::Info("channel_tg: {} send(s) pending — waiting up to {}ms before the close", n,
+                              shutdown_step_timeout_.count());
+                }
             }
+            const auto n = pending_sends();
+            if (n > 0 && t < sends_deadline_at_) return;
+            if (n > 0) {
+                tel::Error("channel_tg: {} send(s) still without an outcome after {}ms — closing TDLib anyway", n,
+                           shutdown_step_timeout_.count());
+            }
+            tel::Info("channel_tg: closing TDLib");
+            close_sent_ = true;
+            close_deadline_at_ = t + shutdown_step_timeout_;
+            send_tracked_request(RequestKind::close, {}, 0, td_api::make_object<td_api::close>());
+            return;
         }
-        const auto n = pending_sends();
-        if (n > 0 && t < sends_deadline_at_) return;
-        if (n > 0) {
-            tel::Error("channel_tg: {} send(s) still without an outcome after {}ms — closing TDLib anyway", n,
+        if (t >= close_deadline_at_) {
+            tel::Error("channel_tg: TDLib did not confirm close within {}ms — stopping the receive loop anyway",
                        shutdown_step_timeout_.count());
+            is_running_ = false;
         }
-        tel::Info("channel_tg: closing TDLib");
-        close_sent_ = true;
-        close_deadline_at_ = t + shutdown_step_timeout_;
-        send_tracked_request(RequestKind::close, {}, 0, td_api::make_object<td_api::close>());
-        return;
-    }
-    if (t >= close_deadline_at_) {
-        tel::Error("channel_tg: TDLib did not confirm close within {}ms — stopping the receive loop anyway",
-                   shutdown_step_timeout_.count());
+    } catch (const std::exception& e) {
+        tel::Error("channel_tg: shutdown step failed: {}", e.what());
+        is_running_ = false;
+    } catch (...) {
+        tel::Error("channel_tg: shutdown step failed with an unknown exception");
         is_running_ = false;
     }
 }

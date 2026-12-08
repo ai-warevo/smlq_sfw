@@ -14,6 +14,7 @@
 #include <condition_variable>
 #include <mutex>
 #include <optional>
+#include <stdexcept>
 #include <stop_token>
 #include <string>
 #include <utility>
@@ -180,6 +181,51 @@ TEST_CASE("prompt_thread: a request after stop() is recorded but never run", "[c
 
     REQUIRE(provider.taken() == 0);
     REQUIRE(seam.taken() == 0);
+}
+
+/* The seam reaches the tracker and the bus, so it can throw. That must not leave a std::thread — which ends the
+   process — and must not end the thread either: the next prompt still runs and stop() still joins. */
+namespace {
+
+struct ThrowingSeam {
+    std::mutex m;
+    std::condition_variable cv;
+    int calls = 0;
+
+    void operator()(SecretAnswer) {
+        std::unique_lock lock(m);
+        ++calls;
+        cv.notify_all();
+        if (calls == 1) throw std::runtime_error("the bus refused the submission");
+    }
+
+    bool wait_for_calls(int n) {
+        std::unique_lock lock(m);
+        return cv.wait_for(lock, kWait, [this, n]() { return calls >= n; });
+    }
+};
+
+} // namespace
+
+TEST_CASE("prompt_thread: a seam that throws is logged and the thread takes the next prompt",
+          "[channel_tg][unit][prompt][log]") {
+    LogCapture log;
+    CountingProvider provider;
+    ThrowingSeam seam;
+    PromptThread thread{[&provider](AuthCredential k, std::stop_token s) { return provider(k, s); }};
+    const auto seam_fn = [&seam](SecretAnswer v) { seam(std::move(v)); };
+
+    thread.request(AuthCredential::code, seam_fn);
+    REQUIRE(seam.wait_for_calls(1));
+    REQUIRE(log.wait_for_line(spdlog::level::err, "auth — the login code seam threw"));
+    REQUIRE(log.line_containing(spdlog::level::err, "seam threw").contains("the bus refused the submission"));
+
+    /* Lifecycle intact: the thread took the second prompt instead of dying with the exception. */
+    thread.request(AuthCredential::password, seam_fn);
+    REQUIRE(seam.wait_for_calls(2));
+    thread.stop();
+
+    REQUIRE(provider.taken() == 2);
 }
 
 } // namespace
