@@ -2,7 +2,9 @@
 
 The steps run fail-fast, in the order the recipe always ran them. The clang-22 tools must be present; the caller
 passes --skip-if-missing only for the explicit LINT_SKIP=1 opt-out, because a skip that reads as success is how an
-unlinted change reaches CI. Every source under app/ and lib/ must be in the lint tree's compile_commands.json, or
+unlinted change reaches CI. The two file lists arrive as NUL-separated files written by `find -print0`, never as
+argv: a name in a contributor's branch may hold a space, a `;` or a newline, and a list on the command line would
+come back as shell words. Every source under app/ and lib/ must be in the lint tree's compile_commands.json, or
 clang-tidy cannot see it. The other OS's platform twins are in no CMake target on this host, so the ones that
 include only standard headers are syntax-checked here; the other OS's CI job compiles the rest. Last, every object
 the database names must exist: an EXCLUDE_FROM_ALL target missing from --targets would otherwise be linted by nobody.
@@ -41,6 +43,12 @@ def fail(message: str) -> int:
     return 1
 
 
+def read_nul_list(path: str) -> list[str]:
+    """Read a `find -print0` list: only NUL separates names, so `a b.cpp` and `c;d.cpp` stay one element each."""
+    with open(path, "rb") as handle:
+        return [os.fsdecode(name) for name in handle.read().split(b"\0") if name]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--make", default="make", help="the make executable, for `make configure` of the lint tree")
@@ -52,8 +60,12 @@ def main() -> int:
     parser.add_argument(
         "--skip-if-missing", action="store_true", help="LINT_SKIP=1: report SKIP and succeed when a tool is missing"
     )
-    parser.add_argument("--format-files", nargs="*", default=[], help="every C/C++ file (CPP_FILES)")
-    parser.add_argument("--sources", nargs="*", default=[], help="must be in compile_commands.json (LINT_SOURCE_FILES)")
+    parser.add_argument(
+        "--format-files-from", required=True, help="NUL-separated list of every C/C++ file (`find -print0`)"
+    )
+    parser.add_argument(
+        "--sources-from", required=True, help="NUL-separated list that must be in compile_commands.json"
+    )
     parser.add_argument("--twins", nargs="*", default=[], help="other OS's platform sources (OTHER_OS_TWIN_SOURCES)")
     args = parser.parse_args()
 
@@ -66,7 +78,9 @@ def main() -> int:
             f"lint tools not found: {' '.join(missing)} -- install them, or pass LINT_SKIP=1 to skip lint explicitly."
         )
 
-    if args.format_files and (status := run([args.clang_format, "--dry-run", "--Werror", *args.format_files])):
+    format_files = read_nul_list(args.format_files_from)
+    sources = read_nul_list(args.sources_from)
+    if format_files and (status := run([args.clang_format, "--dry-run", "--Werror", *format_files])):
         return status
     if status := run([args.make, "configure", f"PRESET={args.preset}"]):
         return status
@@ -74,7 +88,7 @@ def main() -> int:
     with open(os.path.join("build", args.preset, "compile_commands.json"), encoding="utf-8") as handle:
         entries = json.load(handle)
     compiled = {os.path.normcase(os.path.abspath(entry["file"])) for entry in entries if "file" in entry}
-    for source in args.sources:
+    for source in sources:
         if os.path.normcase(os.path.abspath(source)) not in compiled:
             return fail(f"{source} is in no CMake target, clang-tidy cannot see it")
 

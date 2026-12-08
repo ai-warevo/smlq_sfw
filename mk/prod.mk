@@ -22,18 +22,18 @@ prod-down:
 # make prod-logs
 # make prod-logs COMPOSE_SERVICE=llama-server-cpu
 prod-logs:
-	$(PROD_COMPOSE) --profiles-all logs -f --tail=200 $(COMPOSE_SERVICE)
+	$(PROD_COMPOSE) --profiles-all logs -f --tail=200 "$(COMPOSE_SERVICE)"
 
 # make prod-shell
 prod-shell:
-	$(PROD_COMPOSE) exec $(COMPOSE_SERVICE) bash
+	$(PROD_COMPOSE) exec "$(COMPOSE_SERVICE)" bash
 
 # The first login needs a TTY and the bot stopped, so two TDLib instances never share the session directory
 # (DEPLOYMENT, First-time login): stop, run the image's entrypoint once interactively, start the service again.
 # make prod-login
 prod-login:
-	$(PROD_COMPOSE) stop $(COMPOSE_SERVICE)
-	$(PROD_COMPOSE) run --rm --no-deps -it $(COMPOSE_SERVICE)
+	$(PROD_COMPOSE) stop "$(COMPOSE_SERVICE)"
+	$(PROD_COMPOSE) run --rm --no-deps -it "$(COMPOSE_SERVICE)"
 	$(PROD_COMPOSE) up -d
 
 # make prod-config COMPOSE_LLM=gpu

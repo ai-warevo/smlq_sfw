@@ -1,14 +1,16 @@
-"""Regression checks for scripts/lint.py: the fail-fast steps, and the skip that must not read as success.
+"""Regression checks for scripts/lint.py: the fail-fast steps, the skip that must not read as success, and the
+NUL-separated file lists that keep a name with a space or a `;` one argument.
 
 The tools are replaced by a fake `run` that records the argv and answers a scripted exit status, `shutil.which` by a
-lookup that answers "present" unless a case says otherwise, and the lint tree's `compile_commands.json` plus the
-other OS's twins are written into a temporary tree; each case drives `main()` from there.
+lookup that answers "present" unless a case says otherwise, and the lint tree's `compile_commands.json`, the two
+`find -print0` lists and the other OS's twins are written into a temporary tree; each case drives `main()` from there.
 """
 
 import contextlib
 import importlib.util
 import io
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -21,6 +23,8 @@ assert SPEC.loader is not None
 SPEC.loader.exec_module(lint)
 
 PRESET = "clang-22-libcxx-debug"
+FORMAT_LIST = "build/lint/format-files.list"
+SOURCE_LIST = "build/lint/sources.list"
 FORMAT = ["clang-format-22", "--dry-run", "--Werror", "lib/a.cpp", "lib/b.cpp"]
 CONFIGURE = ["make", "configure", f"PRESET={PRESET}"]
 BUILD = ["cmake", "--build", "--preset", PRESET, "--parallel", "--target", "all", "--", "-k", "0"]
@@ -39,12 +43,17 @@ class FakeTools:
         return self.statuses.pop(0) if self.statuses else 0
 
 
-def make_argv(*, sources: tuple[str, ...] = ("lib/a.cpp",), twins: tuple[str, ...] = ()) -> list[str]:
+def nul_list(path: Path, *names: str) -> None:
+    """Write a `find -print0` list: only a NUL-separated file carries a name with a space or a `;` unchanged."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(b"".join(os.fsencode(name) + b"\0" for name in names))
+
+
+def make_argv(*, twins: tuple[str, ...] = ()) -> list[str]:
     return [
         f"--preset={PRESET}", "--targets", "all",
         "--clang-format=clang-format-22", "--clang-tidy=clang-tidy-22", "--clangxx=clang++-22",
-        "--format-files", "lib/a.cpp", "lib/b.cpp",
-        "--sources", *sources,
+        f"--format-files-from={FORMAT_LIST}", f"--sources-from={SOURCE_LIST}",
         "--twins", *twins,
     ]
 
@@ -56,7 +65,11 @@ def write_db(root: Path, *entries: dict) -> None:
 
 
 class LintTests(unittest.TestCase):
-    def run_main(self, tmp: Path, tools: FakeTools, script_argv: list[str], which=None) -> tuple[int, str]:
+    def run_main(self, tmp: Path, tools: FakeTools, script_argv: list[str], which=None,
+                 format_names: tuple[str, ...] = ("lib/a.cpp", "lib/b.cpp"),
+                 source_names: tuple[str, ...] = ("lib/a.cpp",)) -> tuple[int, str]:
+        nul_list(tmp / FORMAT_LIST, *format_names)
+        nul_list(tmp / SOURCE_LIST, *source_names)
         out, err = io.StringIO(), io.StringIO()
         with (
             patch.object(lint, "run", tools),
@@ -99,10 +112,21 @@ class LintTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             write_db(root, {"file": "lib/a.cpp"})
-            status, output = self.run_main(root, tools, make_argv(sources=("lib/a.cpp", "lib/b.cpp")))
+            status, output = self.run_main(root, tools, make_argv(), source_names=("lib/a.cpp", "lib/b.cpp"))
         self.assertEqual(status, 1)
         self.assertIn("lib/b.cpp is in no CMake target, clang-tidy cannot see it", output)
         self.assertEqual(tools.commands, [FORMAT, CONFIGURE])
+
+    def test_a_name_with_a_space_or_a_semicolon_stays_one_argument(self) -> None:
+        """The list files are the transport: a name the shell would split or run reaches the tools as one argv word."""
+        tools = FakeTools()
+        names = ("lib/a b.cpp", "lib/c;d.cpp")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_db(root, *({"file": name} for name in names))
+            status, output = self.run_main(root, tools, make_argv(), format_names=names, source_names=names)
+        self.assertEqual((status, output), (0, ""))
+        self.assertEqual(tools.commands[0], ["clang-format-22", "--dry-run", "--Werror", *names])
 
     def test_an_os_twin_is_skipped_and_a_plain_twin_that_fails_returns_its_status(self) -> None:
         tools = FakeTools(0, 0, 1)

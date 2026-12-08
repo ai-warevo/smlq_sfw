@@ -25,11 +25,20 @@ local-update-deps:
 local-lock: $(DEPS_STAMP)
 	$(PYTHON) scripts/lock.py create $(LOCK_ARGS)
 
-QUICK_TARGET = $(if $(filter app,$(DOMAIN)),smlq_sfw_app_tests,$(DOMAIN)_tests)
+# Every domain `local-quick` accepts: `<domain>_tests` is the target, app's is smlq_sfw_app_tests. An unknown DOMAIN
+# is a typo in the command line, not a ctest filter, so it fails while the makefiles are read — before configure,
+# build or ctest. The empty one the recipe's first line catches.
+QUICK_DOMAINS := core platform qr telemetry llm channel_tg brain app
+QUICK_TARGET  = $(if $(filter app,$(DOMAIN)),smlq_sfw_app_tests,$(DOMAIN)_tests)
+ifneq ($(DOMAIN),)
+  ifeq ($(filter $(DOMAIN),$(QUICK_DOMAINS)),)
+    $(error DOMAIN=$(DOMAIN) is not one of: $(QUICK_DOMAINS))
+  endif
+endif
 # make local-quick DOMAIN=brain PRESET=clang-22-libcxx-debug
 # make local-quick DOMAIN=core CTEST_ARGS='-R trace'
 local-quick: $(CONFIGURE_STAMP)
-	@test -n "$(DOMAIN)" || { echo "usage: make local-quick DOMAIN=<domain> [CTEST_ARGS='-R <regex>']"; exit 2; }
+	@test -n "$(DOMAIN)" || { echo "usage: make local-quick DOMAIN=<domain> [CTEST_ARGS='-R <regex>']" >&2; exit 2; }
 	cmake --build --preset $(PRESET) --config $(BUILD_TYPE) --parallel --target $(QUICK_TARGET)
 	ctest --preset $(PRESET) -C $(BUILD_TYPE) --output-on-failure --no-tests=error $(CTEST_JOBS) -L '^$(DOMAIN)$$' $(CTEST_ARGS)
 
@@ -46,9 +55,14 @@ local-gate:
 	"$(MAKE)" docs-check
 	@echo "GATE PASSED ($(PRESET))"
 
+# An empty COVERAGE_HTML or COVERAGE_XML would make the removal below delete whatever an empty word names, so both
+# are checked first; `--` keeps a path that starts with `-` from reading as an option.
 # make local-clean
 local-clean:
-	cmake -E rm -rf build dist $(COVERAGE_HTML) $(COVERAGE_XML)
+	@[ -n "$(COVERAGE_HTML)" ] && [ -n "$(COVERAGE_XML)" ] \
+		|| { echo "ERROR: COVERAGE_HTML/COVERAGE_XML is empty -- refusing to delete" >&2; exit 2; }
+	cmake -E rm -rf build dist
+	cmake -E rm -rf -- "$(COVERAGE_HTML)" "$(COVERAGE_XML)"
 
 # make local-run PRESET=gcc-15-debug
 local-run: build
@@ -80,11 +94,11 @@ local-docker-down:
 # make local-docker-logs
 # make local-docker-logs COMPOSE_SERVICE=http-mock
 local-docker-logs:
-	$(LOCAL_COMPOSE) --profiles-all logs -f --tail=200 $(COMPOSE_SERVICE)
+	$(LOCAL_COMPOSE) --profiles-all logs -f --tail=200 "$(COMPOSE_SERVICE)"
 
 # make local-docker-shell
 local-docker-shell:
-	$(LOCAL_COMPOSE) exec $(COMPOSE_SERVICE) bash
+	$(LOCAL_COMPOSE) exec "$(COMPOSE_SERVICE)" bash
 
 # Renders the merged model of the scenario + COMPOSE_LLM + COMPOSE_OBS without starting anything.
 # make local-docker-config COMPOSE_LLM=cpu COMPOSE_OBS=1

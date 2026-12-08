@@ -11,7 +11,6 @@ CONAN_ARGS    = --profile=$(CONAN_PROFILE_PATH) --build-type=$(BUILD_TYPE)
 CONAN_DEPS_BUILD ?= missing
 CONAN_FILE       ?= conan/conanfile.py
 CONAN_LOCK       ?= conan/conan.lock
-EXT_RECIPES   := $(patsubst %/,%,$(dir $(wildcard conan/recipes/*/conanfile.py)))
 
 .PHONY: create-deps ext-deps install deps configure build test ctest-only
 
@@ -20,9 +19,16 @@ EXT_RECIPES   := $(patsubst %/,%,$(dir $(wildcard conan/recipes/*/conanfile.py))
 create-deps:
 	$(PYTHON) scripts/deps.py create $(CONAN_ARGS) ../tpl ../tobus
 
+# The first-party recipes under conan/recipes/: `-printf '%h\0'` hands scripts/deps.py the directory holding each
+# conanfile.py, NUL-separated, so a directory name with a space or a `;` stays one argument.
 # make ext-deps PRESET=gcc-15-debug
 ext-deps:
-	@$(if $(EXT_RECIPES),$(PYTHON) scripts/deps.py create $(CONAN_ARGS) $(EXT_RECIPES),echo "No local Conan recipes found")
+	@if [ -z "$$(find conan/recipes -mindepth 2 -maxdepth 2 -name conanfile.py -print -quit)" ]; then \
+		echo "No local Conan recipes found"; \
+	else \
+		find conan/recipes -mindepth 2 -maxdepth 2 -name conanfile.py -printf '%h\0' \
+			| xargs -0 -r $(PYTHON) scripts/deps.py create $(CONAN_ARGS); \
+	fi
 
 # make install PRESET=clang-22-libcxx-debug
 install:

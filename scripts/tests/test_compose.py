@@ -395,7 +395,7 @@ class MakefileTests(unittest.TestCase):
     `make -n deps` would execute its `$(MAKE) install` line for real."""
 
     # Inputs the user sets on the command line, and make's own built-ins: never defined in the file, on purpose.
-    INPUTS = {"CTEST_ARGS", "DOMAIN", "OS"}
+    INPUTS = {"DOMAIN", "OS"}
     # The map docs/DEVELOPMENT.md draws: "Targets are grouped by ownership".
     COMMON = {"build", "test", "deps", "ext-deps", "configure", "ctest-only", "lint", "format", "smoke", "coverage", "asan", "tsan", "rules-check"}
     ZONES = {
@@ -479,6 +479,44 @@ class MakefileTests(unittest.TestCase):
         output = subprocess.run(["make", "--no-print-directory", "help"], stdout=subprocess.PIPE, encoding="utf-8", cwd=compose.ROOT, check=True).stdout
         for name in sorted(set().union(*self.ZONES.values())):
             self.assertIn(name, output)
+
+    @classmethod
+    def dry_run(cls, target: str, *variables: str) -> str:
+        """`make -n <target>`: the recipe as make expands it, with nothing run — none of these targets recurses."""
+        return subprocess.run(
+            ["make", "--no-print-directory", "-n", target, *variables],
+            stdout=subprocess.PIPE, encoding="utf-8", cwd=compose.ROOT, check=True,
+        ).stdout
+
+    def test_the_file_lists_reach_their_tools_nul_separated(self) -> None:
+        """A path in a branch is data, not shell code: `find -print0` writes each list, and `xargs -0` or a
+        NUL-separated list file reads it back, so a name with a space or a `;` arrives as one word."""
+        for target in ("format", "docs"):
+            with self.subTest(target=target):
+                output = self.dry_run(target)
+                self.assertIn("-print0", output)
+                self.assertIn("xargs -0", output)
+        lint = self.dry_run("lint")
+        self.assertIn("--format-files-from=build/lint/format-files.list", lint)
+        self.assertIn("--sources-from=build/lint/sources.list", lint)
+
+    def test_an_operator_variable_reaches_its_command_quoted(self) -> None:
+        """`COMPOSE_SERVICE='x;y'` is one container name, not a command; the coverage paths are quoted too, and the
+        removal `local-clean` runs gets `--`."""
+        for target in ("local-docker-logs", "local-docker-shell", "prod-logs", "prod-shell", "prod-login"):
+            with self.subTest(target=target):
+                self.assertIn('"x;y"', self.dry_run(target, "COMPOSE_SERVICE=x;y"))
+        self.assertIn('--xml="coverage.xml" --html="htmlcov"', self.dry_run("coverage"))
+        self.assertIn('rm -rf -- "htmlcov" "coverage.xml"', self.dry_run("local-clean"))
+
+    def test_an_unknown_domain_fails_before_anything_is_built(self) -> None:
+        """An unknown DOMAIN is a typo, never a ctest label: it fails while the makefiles are read."""
+        result = subprocess.run(
+            ["make", "--no-print-directory", "-n", "local-quick", "DOMAIN=bogus"],
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, encoding="utf-8", cwd=compose.ROOT,
+        )
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn("DOMAIN=bogus is not one of:", result.stderr)
 
 
 if __name__ == "__main__":
