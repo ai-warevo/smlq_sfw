@@ -14,6 +14,7 @@ namespace {
    ThreadSanitizer sees them, unlike volatile sig_atomic_t. */
 std::atomic<std::atomic<int>*> g_signal_slot{nullptr}; // NOLINT(cppcoreguidelines-avoid-non-const-global-variables)
 static_assert(std::atomic<std::atomic<int>*>::is_always_lock_free, "on_signal may only use lock-free atomics");
+static_assert(std::atomic<int>::is_always_lock_free, "on_signal may only use lock-free atomics");
 
 } // namespace
 
@@ -28,7 +29,9 @@ SignalStopSource::~SignalStopSource() {
 }
 
 bool SignalStopSource::stop_requested() const noexcept {
-    return requested_.load(std::memory_order_acquire) || signal_number_.load(std::memory_order_relaxed) != 0;
+    /* The signal is read first, and with acquire, because it is the handover that lets the run's frame die: once this
+       load has seen the handler's release store, the run may return, its stack be reused, and the object with it. */
+    return signal_number_.load(std::memory_order_acquire) != 0 || requested_.load(std::memory_order_acquire);
 }
 
 void SignalStopSource::request_stop() noexcept {
@@ -36,12 +39,16 @@ void SignalStopSource::request_stop() noexcept {
 }
 
 int SignalStopSource::signal_number() const noexcept {
-    return signal_number_.load(std::memory_order_relaxed);
+    return signal_number_.load(std::memory_order_acquire);
 }
 
 void on_signal(int sig) noexcept {
-    if (auto* slot = g_signal_slot.load(std::memory_order_relaxed)) {
-        slot->store(sig, std::memory_order_relaxed);
+    /* Acquire, pairing with the constructor's release store: the object has to be constructed before a handler can
+       write into it. */
+    if (auto* slot = g_signal_slot.load(std::memory_order_acquire)) {
+        /* Release, so the run that reads it with acquire in stop_requested() is ordered after this store even
+           though the number lives in that run's own frame. */
+        slot->store(sig, std::memory_order_release);
     }
 }
 
