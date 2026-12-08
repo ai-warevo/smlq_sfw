@@ -1,0 +1,25 @@
+var searchData=
+[
+  ['rate_20—_20how_20much_0',['Rate — how much',['../md_docs_2DOMAIN__RULES.html#rate--how-much',1,'']]],
+  ['rc_201_20—_20photo_20voice_20web_1',['MVP RC 1 — Photo, Voice, Web',['../md_todo_2mvp__rc1.html',1,'']]],
+  ['rc_202_20—_20user_20management_20moderation_2',['MVP RC 2 — User Management + Moderation',['../md_todo_2mvp__rc2.html',1,'']]],
+  ['read_20an_20entry_3',['How to read an entry',['../md_docs_2DOMAIN__RULES.html#how-to-read-an-entry',1,'']]],
+  ['references_4',['Upstream references',['../md_docs_2DEPENDENCIES.html#upstream-references',1,'']]],
+  ['refusal_20is_20reported_5',['Content — what may be sent, and how a refusal is reported',['../md_docs_2DOMAIN__RULES.html#content--what-may-be-sent-and-how-a-refusal-is-reported',1,'']]],
+  ['regexes_6',['Compile-time regexes',['../md_docs_2CODING__CONVENTIONS.html#compile-time-regexes',1,'']]],
+  ['release_20—_20full_20feature_20set_7',['MVP Release — Full Feature Set',['../md_todo_2mvp__release.html',1,'']]],
+  ['reported_8',['Content — what may be sent, and how a refusal is reported',['../md_docs_2DOMAIN__RULES.html#content--what-may-be-sent-and-how-a-refusal-is-reported',1,'']]],
+  ['repository_20access_20boundaries_9',['Repository access boundaries',['../md_AGENTS.html#repository-access-boundaries',1,'']]],
+  ['repository_20layout_10',['Repository layout',['../md_AGENTS.html#repository-layout',1,'']]],
+  ['requests_11',['Pull requests',['../md_docs_2CONTRIBUTING.html#pull-requests',1,'']]],
+  ['rest_12',['Session at rest',['../md_docs_2DEPLOYMENT.html#session-at-rest',1,'']]],
+  ['roadmap_13',['smlq_sfw Roadmap',['../md_docs_2ROADMAP.html',1,'']]],
+  ['root_14',['Constructor Injection and the Composition Root',['../index.html#constructor-injection-and-the-composition-root',1,'']]],
+  ['router_15',['Semantic Router',['../md_todo_2mvp__beta1.html#semantic-router',1,'']]],
+  ['rules_16',['8. Mirroring and Perspective Rules',['../md_tools_2ComfyUI_2character__spec.html#autotoc_md8-mirroring-and-perspective-rules',1,'']]],
+  ['rules_17',['rules',['../md_docs_2DEVELOPMENT.html#architecture-rules',1,'Architecture rules'],['../md_docs_2DOMAIN__RULES.html',1,'Domain rules'],['../md_AGENTS.html#domain-rules-1',1,'Domain rules'],['../md_AGENTS.html#non-negotiable-rules',1,'Non-negotiable rules'],['../md_docs_2CONFIGURATION.html#security-rules',1,'Security rules']]],
+  ['run_18',['Ways to run',['../md_docs_2DEPLOYMENT.html#ways-to-run',1,'']]],
+  ['running_20locally_19',['Running locally',['../md_docs_2LOCAL.html',1,'']]],
+  ['running_20the_20bot_20on_20the_20host_20',['One service alone, for running the bot on the host',['../md_docs_2LOCAL.html#one-service-alone-for-running-the-bot-on-the-host',1,'']]],
+  ['runtime_21',['Runtime',['../md_docs_2RUNTIME.html',1,'']]]
+];

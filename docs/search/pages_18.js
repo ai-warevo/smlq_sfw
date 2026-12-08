@@ -1,0 +1,28 @@
+var searchData=
+[
+  ['permanent_20accessories_0',['6. Piercings and Permanent Accessories',['../md_tools_2ComfyUI_2character__spec.html#autotoc_md6-piercings-and-permanent-accessories',1,'']]],
+  ['personality_1',['MVP Beta 2 — Initiative, Emotions, Personality',['../md_todo_2mvp__beta2.html',1,'']]],
+  ['personality_20engine_2',['Personality Engine',['../md_todo_2mvp__beta2.html#personality-engine',1,'']]],
+  ['perspective_20rules_3',['8. Mirroring and Perspective Rules',['../md_tools_2ComfyUI_2character__spec.html#autotoc_md8-mirroring-and-perspective-rules',1,'']]],
+  ['phase_4',['Nothing lands ahead of its phase',['../md_docs_2ROADMAP.html#nothing-lands-ahead-of-its-phase',1,'']]],
+  ['phases_5',['Planned phases',['../md_docs_2ROADMAP.html#planned-phases',1,'']]],
+  ['photo_20voice_20web_6',['MVP RC 1 — Photo, Voice, Web',['../md_todo_2mvp__rc1.html',1,'']]],
+  ['physical_20build_7',['2. Physical Build',['../md_tools_2ComfyUI_2character__spec.html#autotoc_md2-physical-build',1,'']]],
+  ['piercings_20and_20permanent_20accessories_8',['6. Piercings and Permanent Accessories',['../md_tools_2ComfyUI_2character__spec.html#autotoc_md6-piercings-and-permanent-accessories',1,'']]],
+  ['planned_20dependencies_9',['Planned dependencies',['../md_docs_2DEPENDENCIES.html#planned-dependencies',1,'']]],
+  ['planned_20phases_10',['Planned phases',['../md_docs_2ROADMAP.html#planned-phases',1,'']]],
+  ['plans_11',['Beyond the plans',['../md_docs_2ROADMAP.html#beyond-the-plans',1,'']]],
+  ['policy_12',['License policy',['../md_docs_2DEPENDENCIES.html#license-policy',1,'']]],
+  ['presets_13',['Toolchains and presets',['../md_docs_2DEVELOPMENT.html#toolchains-and-presets',1,'']]],
+  ['previous_20modules_14',['All Previous Modules',['../md_todo_2mvp__release.html#all-previous-modules',1,'']]],
+  ['proactive_20engine_15',['Proactive Engine',['../md_todo_2mvp__beta2.html#proactive-engine',1,'']]],
+  ['processes_16',['Processes',['../md_docs_2CODING__CONVENTIONS.html#processes',1,'']]],
+  ['production_20compose_17',['Development and production Compose',['../md_docs_2DOCKER.html#development-and-production-compose',1,'']]],
+  ['profile_18',['Media Handler and Profile',['../md_todo_2mvp__rc2.html#media-handler-and-profile',1,'']]],
+  ['profile_19',['Observability profile',['../md_docs_2DOCKER.html#observability-profile',1,'']]],
+  ['profiles_20',['Profiles',['../md_docs_2DOCKER.html#profiles',1,'']]],
+  ['prompt_20builder_21',['Prompt Builder',['../md_todo_2mvp__beta1.html#prompt-builder',1,'']]],
+  ['prompt_20builder_20and_20brain_22',['Prompt Builder and Brain',['../md_todo_2mvp__beta2.html#prompt-builder-and-brain',1,'']]],
+  ['proxy_23',['Proxy',['../md_docs_2DEPLOYMENT.html#proxy',1,'']]],
+  ['pull_20requests_24',['Pull requests',['../md_docs_2CONTRIBUTING.html#pull-requests',1,'']]]
+];
