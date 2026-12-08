@@ -1,6 +1,6 @@
 # smlq_sfw Roadmap
 
-What is delivered, what is planned next, and the rule that keeps the two apart. The phase plans under `todo/` carry the product decisions and limits for what is not built yet, one document per phase; this page is their index.
+What is delivered, what is planned next, and the rule that keeps the two apart. Each planned phase is one release with one major feature: the phase plans under `todo/` carry its product decisions and limits, one document per phase, and this page is their index and their order.
 
 ## Delivered
 
@@ -8,23 +8,45 @@ What is delivered, what is planned next, and the rule that keeps the two apart. 
 
 **Alpha 2** — LLM replies through llama.cpp (`core::llm::ILLMClient` as a query, `lib/infra/llm`, `brain::LlmHandler`; the echo retired from production).
 
-The flow is [ARCHITECTURE § Event Flow](ARCHITECTURE.md#event-flow), the reply's request and acceptance are its LLM reply contract, and the rules are cataloged by `RULE-*` ID in [DOMAIN_RULES.md](DOMAIN_RULES.md). A delivered phase's plan is removed once its lasting decisions have a home in `docs/`; what Alpha 2 deferred — the bounded recent-context prompt and `ILLMClient::embed` — is listed in Beta 1's plan.
+The flow is [ARCHITECTURE § Event Flow](ARCHITECTURE.md#event-flow), the reply's request and acceptance are its LLM reply contract, and the rules are cataloged by `RULE-*` ID in [DOMAIN_RULES.md](DOMAIN_RULES.md). A delivered phase's plan is removed once its lasting decisions have a home in `docs/`; what Alpha 2 deferred is listed where it lands — the bounded recent-context prompt in [Memory](../todo/mvp_memory.md) and `ILLMClient::embed` in [Recall](../todo/mvp_recall.md).
 
 ## Planned phases
 
-- **Beta 1 ([mvp_beta1.md](../todo/mvp_beta1.md))** — memory: `core::storage::IMemoryStore` and its `lib/infra/storage` implementation, declared by the phase.
-- **Beta 2 ([mvp_beta2.md](../todo/mvp_beta2.md))** — initiative, mood and personality: `IMoodEngine`, `IProactiveEngine`, `IPersonalityEngine` behind `Handler`s, declared by the phase.
-- **RC 1 ([mvp_rc1.md](../todo/mvp_rc1.md))** — voice, image, web: `ITTSClient`, `IImageGenerator` and `IWebContentSource` over `IHttpClient`, declared by the phase.
-- **RC 2 ([mvp_rc2.md](../todo/mvp_rc2.md))** — user management and moderation behind `IChannelManagement`, declared by the phase.
-- **Release ([mvp_release.md](../todo/mvp_release.md))** — the single-process production deployment of all of the above.
+Each phase is one release: one major feature, its tests, its docs, and the removal of its plan when it ships. A phase starts only when its plan and its predecessor's checks are in place, and nothing of it lands before its phase. The plans are named after the feature rather than numbered, so a phase can be inserted where it belongs without renumbering every later plan, rule status and link.
+
+| # | Phase | Release delivers |
+|---|---|---|
+| 1 | [Memory](../todo/mvp_memory.md) | a durable conversation, and a reply built from a bounded recent window |
+| 2 | [Recall](../todo/mvp_recall.md) | relevant older conversations in the prompt, through an embedding model server |
+| 3 | [Facts](../todo/mvp_facts.md) | stable facts about the husband, with confidence and provenance |
+| 4 | [History import](../todo/mvp_history_import.md) | the past learned from a Telegram JSON export |
+| 5 | [Personality](../todo/mvp_personality.md) | an approved, versioned style and human typos |
+| 6 | [Live reload](../todo/mvp_reload.md) | a prompt and log level edited without a restart |
+| 7 | [Mood](../todo/mvp_mood.md) | a bounded emotional state that colours the reply |
+| 8 | [Initiative](../todo/mvp_initiative.md) | messages she sends first, within cooldown, budget and quiet hours |
+| 9 | [Tools](../todo/mvp_tools.md) | the model calls typed tools, under one bounded loop |
+| 10 | [Hearing](../todo/mvp_hearing.md) | voice notes transcribed and answered |
+| 11 | [Seeing](../todo/mvp_seeing.md) | photos and stickers described and answered |
+| 12 | [Live replies](../todo/mvp_live_replies.md) | a reply that appears while it is written |
+| 13 | [Photos](../todo/mvp_photos.md) | generated photos through ComfyUI |
+| 14 | [Voice](../todo/mvp_voice.md) | voice messages through Piper |
+| 15 | [Web](../todo/mvp_web.md) | configured public content she can discuss |
+| 16 | [Contacts](../todo/mvp_contacts.md) | contacts, the block list and her profile, owner-confirmed |
+| 17 | [Messages](../todo/mvp_messages.md) | message operations and file transfer, owner-confirmed |
+| 18 | [Groups](../todo/mvp_groups.md) | groups and channels she joins and moderates |
+| — | [Release](../todo/mvp_release.md) | the production deployment of all of it |
 
 ## Beyond the plans
 
 Named as future, with no phase of their own:
 
 - **Discord** — a later addition to the Telegram channel. It has no plan yet, and by the rule below nothing of it lands before one does.
-- **PostgreSQL 16 + pgvector** — the migration seam `IMemoryStore` keeps open behind SQLite, taken when the scaling trigger is reached and recorded as an explicit ADR (§ Technical Decisions of [Beta 1](../todo/mvp_beta1.md) and [Release](../todo/mvp_release.md)).
+- **Inbound OpenAI-compatible proxy** — the character reachable from another client, with its own authentication, streaming and session isolation. Deliberately unplanned: it is a second product surface, not a feature of the bot.
+- **Memory debug UI** — a desktop or authenticated web view over memory, prompts and tool traces, worth planning only once memory holds real data.
+- **Full video-frame analysis** — a video note is understood by its thumbnail today; frames need a media dependency and a pipeline no phase requires yet.
+- **Authenticated web search** — a search API beside the allowlisted ingestion of [Web](../todo/mvp_web.md), a different contract from a configured source.
+- **PostgreSQL 16 + pgvector** — the migration seam `IMemoryStore` keeps open behind SQLite, taken when the scaling trigger is reached and recorded as an explicit ADR ([Memory](../todo/mvp_memory.md) and [Release](../todo/mvp_release.md)).
 
 ## Nothing lands ahead of its phase
 
-None of it is in the tree ahead of its phase. The contracts that used to be — an `ILLMClient`, an `IMemoryStore` and a `HttpClient` with every method commented out — had already drifted from these documents (`Task<GenerateResponse>` against `Task<std::expected<GenerateResponse, Error>>`, `HttpClient` against `IHttpClient`) with no compiler to notice, which is the fate of a declaration in a comment. The rule instead: a module is added by the phase that first calls it, interface, implementation or fake and one behavioural test in the same change, and its planned shape lives in the phase plans until then.
+None of it is in the tree ahead of its phase. The contracts that used to be — an `ILLMClient`, an `IMemoryStore` and a `HttpClient` with every method commented out — had already drifted from these documents (`Task<GenerateResponse>` against `Task<std::expected<GenerateResponse, Error>>`, `HttpClient` against `IHttpClient`) with no compiler to notice, which is the fate of a declaration in a comment. The rule instead: a module, a setting or a service is added by the phase that first calls it — interface, implementation or fake, one behavioural test and its configuration in the same change — and its planned shape lives in the phase plans until then.

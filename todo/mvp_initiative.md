@@ -1,0 +1,52 @@
+# MVP Initiative
+
+## Goal
+
+The bot writes first: on a schedule and on a meaningful trigger she sends one message of her own, within a policy that makes it rare, quiet at night and never repetitive.
+
+## Scope
+
+- A timer and event triggers that produce a proactive intent.
+- One policy for cooldown, daily budget and quiet hours.
+- Suppression that is recorded instead of retried.
+
+## Modules
+
+### Proactive engine
+
+- `IProactiveEngine` in `core`: `tick()`, `on_event()`, `allow()`, `ProactivePolicy`.
+- A 60-second tick over the injected clock plus the event triggers a phase names; an eligible intent becomes `ProactiveIntentEvent{trace_id, reason, due_at}` on the bus.
+- Policy: a six-hour per-chat cooldown, two proactive messages per chat per day, quiet hours 22:00–08:00 local; the owner can override quiet hours explicitly.
+
+### Brain
+
+- Brain remains the only decision maker: it subscribes to `ProactiveIntentEvent`, checks the policy, requests a generation and publishes `SendMessageCommand`.
+- A proactive generation uses the same JSON schema, timeout, retry, per-chat serialization and two-request global cap as the reply path ([ARCHITECTURE § Event Flow](../docs/ARCHITECTURE.md#event-flow)).
+- Duplicate content, recent user activity and resource limits suppress the intent; the suppression reason is recorded, never retried in a loop.
+
+## Observability
+
+- Add `proactive_attempts_total`, `proactive_sent_total` and `proactive_suppressed_total{reason}`.
+- Add `PROACTIVE_RATE_LIMIT` and `PROACTIVE_QUIET_HOURS`.
+- Log the trigger type, the due time and the suppression reason, never the generated text.
+
+## Technical Decisions
+
+1. Scheduler and event triggers share one policy: two producers must not double the budget.
+2. Suppression is final for that occurrence — a missed proactive message is not a backlog.
+3. A proactive intent needs a recorded reason and an auditable decision before a command is published.
+4. The bounds live in the policy object, not in the handlers, so a test advances the clock instead of sleeping.
+
+## Target Modules & Interfaces
+
+- **Proactive**: `IProactiveEngine`, `ProactivePolicy`, `ProactiveIntentEvent`.
+- **Brain**: a `ProactiveIntentHandler` added by `create_orchestrator`.
+- **Config**: `proactive.enabled` (false until the operator opts in), the cooldown, the daily budget and the quiet hours.
+- **Metrics/tests**: cooldown boundary, daily budget, quiet hours, duplicate suppression, two producers one budget.
+
+## Success Criteria
+
+- [ ] The bot writes first on an approved schedule or trigger.
+- [ ] Proactive messages obey the cooldown, the daily budget and quiet hours.
+- [ ] A suppressed intent is recorded, not retried.
+- [ ] The bot asks questions and shows interest without becoming spammy.

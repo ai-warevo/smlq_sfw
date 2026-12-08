@@ -19,7 +19,7 @@
 - **Observable** — `/health` and `/metrics` on one local port, ready for Prometheus ([Runtime](docs/RUNTIME.md#health-endpoint)).
 - **One binary, one `config.json`** — flags, a config file, nothing ambient; the release image runs it read-only with the state on a volume ([Deployment](docs/DEPLOYMENT.md#ways-to-run), [Docker Compose](docs/DOCKER.md#development-and-production-compose)).
 
-**Next.** Memory, initiative, voice, photos and public-content analysis are planned, one phase plan each — the [Roadmap](docs/ROADMAP.md#planned-phases) is the source.
+**Next.** One release per phase and one major feature per release: memory, recall, facts, history import, personality, live reload, mood, initiative, tools, hearing, seeing, live replies, photos, voice, web, contacts, messages and groups are planned — the [Roadmap](docs/ROADMAP.md#planned-phases) is the order.
 
 ## Architecture
 
@@ -81,7 +81,7 @@ Every other way to run — the release image, the development container, the Wir
 - [Security](SECURITY.md) — what is a vulnerability here and how to report one
 - [Coding conventions](docs/CODING_CONVENTIONS.md) — logging, formatting, errors, types, processes, comments and the rules every test follows
 - [Dependencies](docs/DEPENDENCIES.md) — dependency versions and license obligations
-- [Roadmap](docs/ROADMAP.md) — the phases not built yet (memory, initiative, media, management, release), one plan per phase under `todo/`
+- [Roadmap](docs/ROADMAP.md) — the phases not built yet, one release and one major feature each, one plan per phase under `todo/`
 - [Domain rules](docs/DOMAIN_RULES.md) — every access, filter, rate and content rule by stable `RULE-*` ID, with the test that pins it
 - [Debt](docs/DEBT.md) — every deliberate shortcut, its ceiling and upgrade path, generated from the markers
 - [API reference](https://ai-warevo.github.io/smlq_sfw/docs/) — every file's role, rendered from the source's `@file` blocks by `make docs` and published with the [coverage report](https://ai-warevo.github.io/smlq_sfw/coverage/) on every push to `main`

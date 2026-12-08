@@ -25,10 +25,24 @@ body:
         Features land as `todo/mvp_<phase>.md` plans, not as issues; this issue is closed once its plan names it.
         See the roadmap for what each phase is.
       options:
-        - Beta 1
-        - Beta 2
-        - RC 1
-        - RC 2
+        - Memory
+        - Recall
+        - Facts
+        - History import
+        - Personality
+        - Live reload
+        - Mood
+        - Initiative
+        - Tools
+        - Hearing
+        - Seeing
+        - Live replies
+        - Photos
+        - Voice
+        - Web
+        - Contacts
+        - Messages
+        - Groups
         - Release
         - none — a new phase
     validations:

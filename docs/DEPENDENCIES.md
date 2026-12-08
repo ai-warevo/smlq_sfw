@@ -33,6 +33,7 @@ These are not current project dependencies until they are added to Conan and CMa
 | Dependency | Planned license | Integration note |
 |---|---|---|
 | SQLite | Public domain; optional warranty disclaimer/blessing | SQLite is released into the public domain where possible. Preserve the SQLite notice/blessing in source or distribution documentation, and track any separately bundled extensions or compression/TLS components. |
+| libopus, libogg | BSD-3-Clause | In-process OGG/Opus encoding for voice messages ([Voice](../todo/mvp_voice.md)). Preserve the copyright notice and the license text, and confirm both packages' source notices when they enter the lockfile. |
 
 ## License policy
 

@@ -80,8 +80,14 @@ ROWS += [
     ("ACCESS", "08",
      "Telegram management operations (contacts, joins, profile, deletion, moderation, media) require an owner command, "
      "and a destructive or privileged operation additionally a second explicit confirmation "
-     "(mvp_rc2.md, Technical Decisions 4–6).",
-     "—", "planned (RC 2)", []),
+     "(mvp_contacts.md, mvp_messages.md and mvp_groups.md, Technical Decisions 1–4).",
+     "—", "planned (Contacts, Messages and Groups)", []),
+    ("ACCESS", "09",
+     "**A tool acts where its message was.** A tool call executes only on the chat of the message that triggered it, "
+     "with that sender's authority: a query returns that chat's messages and no other chat's, a tool that changes "
+     "Telegram state goes through the owner-command path of RULE-ACCESS-08, and a tool result the model asked for is "
+     "never published as a message (mvp_tools.md, Technical Decisions 1–4).",
+     "—", "planned (Tools)", []),
 ]
 
 ROWS += [
@@ -177,8 +183,18 @@ ROWS += [
      [("channel_tg: stop_accepting() ends inbound traffic and keeps the command path", None)]),
     ("CHAT", "12",
      "Groups and channels are answered only behind an explicit `telegram.*` setting that is off by default; a reply in "
-     "a group is a broadcast and never an accident (mvp_rc2.md, Technical Decision 7).",
-     "—", "planned (RC 2)", []),
+     "a group is a broadcast and never an accident (mvp_groups.md, Technical Decision 1).",
+     "—", "planned (Groups)", []),
+    ("CHAT", "13",
+     "A voice note is answered only from an admitted sender, only when a transcriber is configured, and only under the "
+     "caps (20 MiB, five minutes); anything else is dropped with one named reason and counted `filtered` "
+     "(mvp_hearing.md, Technical Decisions 1–3).",
+     "—", "planned (Hearing)", []),
+    ("CHAT", "14",
+     "A photo, a sticker or a video-note thumbnail is described only from an admitted sender, only when vision is "
+     "enabled, and only under the caps; a contact's image is dropped with one named reason unless "
+     "`media.analyse_contacts` is set (mvp_seeing.md, Technical Decisions 1–4).",
+     "—", "planned (Seeing)", []),
 ]
 
 ROWS += [
@@ -354,11 +370,17 @@ ROWS += [
       ("channel_tg: a phone number Telegram rejects is terminal, names telegram.phone and never echoes the number", None),
       ("channel_tg: a proxy TDLib rejects is terminal config_invalid and its secret is never logged", None)]),
     ("CONTENT", "08",
-     "**Explicit media is the husband's alone.** Explicit/NSFW photo generation is authorised on the husband's "
-     "request only — never a contact's, never a proactive intent — and is refused otherwise with the rule named. "
-     "Lands with RC 1's image flow, behind a `core` seam that receives the sender's identity from the message "
-     "(mvp_rc1.md, Technical Decision 7).",
-     "—", "planned (RC 1)", []),
+     "**Explicit media is the husband's alone.** Explicit/NSFW generated photos and audio are authorised on the "
+     "husband's request only — never a contact's, never a proactive intent — and are refused otherwise with the rule "
+     "named. Lands with the Photos and Voice phases, behind a `core` seam that receives the sender's identity from "
+     "the message (mvp_photos.md and mvp_voice.md, Technical Decision 4).",
+     "—", "planned (Photos and Voice)", []),
+    ("CONTENT", "09",
+     "**A streamed reply is one message.** The provisional text is published once and edited in place, never one "
+     "message per chunk; it always ends on a sentence boundary, the edits respect the per-chat bucket and the global "
+     "ceiling, and the final edit is the validated reply — or the fixed fallback when validation fails "
+     "(mvp_live_replies.md, Technical Decisions 1–3).",
+     "—", "planned (Live replies)", []),
 ]
 
 # Implemented rules no Catch2 case asserts today. An entry here is a debt with a named owner in the backlog, never a
