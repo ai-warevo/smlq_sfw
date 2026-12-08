@@ -114,8 +114,12 @@ private:
             /* Accepted work is never refused; the only way here after stop began is a coroutine that was
              * cancelled and is unwinding, which never reaches this call. */
             queue_.push_back(std::move(job));
+            /* Signalled under the lock on purpose: the waiter's happens-before edge is this mutex's release, so a
+               wake sent after the unlock is an access ThreadSanitizer cannot order against the destructor's
+               condition_variable destruction — reported as a race whenever the coroutine resumes on another pool
+               thread than the one that pushed it, which is exactly what a loaded runner does. */
+            ready_.notify_one();
         }
-        ready_.notify_one();
     }
 
     void loop() {
