@@ -1,0 +1,119 @@
+# The clock on the TDLib pin — one issue while the pinned release is behind tdlib/td's master, closed again when the
+# pin catches up. The report only: a bump edits the recipe's version, commit and sha256 and rebuilds TDLib (~40 min),
+# so it stays a source change (docs/ARCHITECTURE.md, Build and Test — What is pinned, and what floats).
+name: on_schedule__tdlib_pin
+
+# `schedule` only fires from the default branch: a copy of this file on a feature branch has no clock. Monthly on the
+# 1st at 00:00 UTC — TDLib moves in small commits and a bump is a reviewed source change, so one report a month is
+# what someone reads and acts on, and it starts six hours before the Monday lock refresh on the days the two share.
+# `workflow_dispatch` is there to take a report by hand, and to observe the first one.
+on:
+  schedule:
+    - cron: '0 0 1 * *'
+  workflow_dispatch:
+
+# The run writes no file: it asks GitHub about TDLib, and about the one issue it maintains. `contents: read` is the
+# checkout; `issues: write` opens, updates and closes that issue and nothing else. No other job gets it.
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  pin:
+    name: Report how far the pin is behind upstream
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Exit 1 is the report's "behind", not a failure — it is the answer the next step acts on. Exit 2 (the API
+      # could not answer, or a source lost the literals read here) fails the run: an unreachable report must never
+      # read as "current". The token is what keeps this off the API's unauthenticated 60-requests-per-hour limit,
+      # and the two build/ files are the next step's inputs.
+      - name: Read how far the pin is behind upstream
+        id: report
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p build
+          status=0
+          python3 scripts/tdlib_pin.py --stale-exit --json build/tdlib-pin.json > build/tdlib-pin.md || status=$?
+          cat build/tdlib-pin.md
+          if [ "$status" -gt 1 ]; then
+            exit "$status"
+          fi
+          if [ "$status" -eq 1 ]; then
+            echo "stale=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "stale=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # One issue is the whole state: an open issue whose title starts `TDLib ` and reads ` is available` means
+      # "behind", and the run that finds the pin current closes it, so nothing lingers after a bump. The rest of
+      # the title is the upstream version, which is why it is updated rather than matched: a newer version rewrites
+      # the issue it opened instead of adding a second one a reader must choose between.
+      - name: Open, update or close the one issue
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
+          STALE: ${{ steps.report.outputs.stale }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import pathlib
+          import urllib.request
+
+          answer = json.loads(pathlib.Path("build/tdlib-pin.json").read_text(encoding="utf-8"))
+          report = pathlib.Path("build/tdlib-pin.md").read_text(encoding="utf-8")
+          stale = os.environ["STALE"] == "true"
+          api = f"https://api.github.com/repos/{os.environ['REPOSITORY']}"
+
+          def call(method: str, path: str, payload: dict | None = None):
+              request = urllib.request.Request(
+                  api + path,
+                  method=method,
+                  data=None if payload is None else json.dumps(payload).encode(),
+                  headers={
+                      "Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}",
+                      "Accept": "application/vnd.github+json",
+                      "Content-Type": "application/json",
+                  },
+              )
+              with urllib.request.urlopen(request) as response:
+                  return json.load(response)
+
+          issues = call("GET", "/issues?state=open&per_page=100")
+          existing = [issue for issue in issues if "pull_request" not in issue
+                      and issue["title"].startswith("TDLib ") and " is available" in issue["title"]]
+
+          if not stale:
+              for issue in existing:
+                  call("PATCH", f"/issues/{issue['number']}", {"state": "closed"})
+                  print(f"closed #{issue['number']}: the pin is current")
+              if not existing:
+                  print("the pin is current and no issue is open")
+          else:
+              title = (f"TDLib {answer['upstream_version']} is available — "
+                       f"pinned {answer['pinned_version']} ({answer['ahead_by']} commits behind)")
+              # The body is the report the run printed plus how the bump is taken — three lines, because the bump
+              # is a source change and a rebuild, and the plan clauses named in step 3 are re-checked when it lands.
+              body = (
+                  f"```\n{report.rstrip()}\n```\n\n"
+                  f"{answer['compare_url']}\n\n"
+                  "To take the bump, in order:\n\n"
+                  "1. Edit `version`, the archive commit in `source()` and the `sha256` in "
+                  "`conan/recipes/tdlib/conanfile.py`.\n"
+                  "2. `make deps PRESET=gcc-15-debug` — TDLib rebuilds from the new archive (about 40 minutes).\n"
+                  "3. `make local-gate PRESET=clang-22-libcxx-debug`, and re-check every `todo/mvp_rc*.md` "
+                  "\"verified against the pinned headers\" clause here, at the bump — not when the plan was "
+                  "written.\n"
+              )
+              if existing:
+                  number = existing[0]["number"]
+                  call("PATCH", f"/issues/{number}", {"title": title, "body": body})
+                  print(f"updated #{number}: the pin is behind")
+              else:
+                  number = call("POST", "/issues", {"title": title, "body": body, "labels": ["deps"]})["number"]
+                  print(f"opened #{number}: the pin is behind")
+          PY

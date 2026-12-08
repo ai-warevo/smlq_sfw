@@ -70,6 +70,7 @@ help:
 	@echo "CI — read-only checks that never update anything:"
 	@echo "  make ci-lock-check           Fail when conan/conan.lock is out of date with conanfile.py"
 	@echo "  make ci-docker-check         Fail when a compose file breaks a rule: unpinned image, depends_on outside its fragment, a scenario that adds a service"
+	@echo "  make tdlib-pin               Show how far the TDLib pin is behind upstream (needs the network; never in the gate)"
 	@echo ""
 	@echo "Local developer loop:"
 	@echo "  make local-quick DOMAIN=<d>  Build and run one domain's tests: core|platform|qr|telemetry|llm|channel_tg|brain|app"

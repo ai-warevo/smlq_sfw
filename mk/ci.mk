@@ -1,6 +1,7 @@
-# The read-only checks CI runs on every pull request and push. Reads CONAN_FILE, CONAN_PROFILE_PATH, BUILD_TYPE and
-# the lock comment below from build.mk, and DEPS_STAMP from the root Makefile — which is why build.mk is included
-# first. local-lock, the one lock target that writes, lives in local.mk and shares LOCK_ARGS.
+# The read-only checks CI runs on every pull request and push, and the scheduled pin report beside them. Reads
+# CONAN_FILE, CONAN_PROFILE_PATH, BUILD_TYPE and the lock comment below from build.mk, and DEPS_STAMP from the root
+# Makefile — which is why build.mk is included first. local-lock, the one lock target that writes, lives in local.mk
+# and shares LOCK_ARGS.
 
 FIRST_PARTY_REQUIRES := aw_tpl/* aw_tobus/* tdlib/*
 # The two lock targets seed Conan differently, and that is the point: `create` resolves the graph unlocked with
@@ -11,7 +12,7 @@ LOCK_ARGS = --file=$(CONAN_FILE) --profile=$(CONAN_PROFILE_PATH) --build-type=$(
             --out=build/$(PRESET)/conan.lock.fresh --committed=$(CONAN_LOCK) --preset=$(PRESET) \
             $(foreach req,$(FIRST_PARTY_REQUIRES),--strip="$(req)")
 
-.PHONY: ci-lock-check rules-check debt-check docs-check lines-check ci-docker-check
+.PHONY: ci-lock-check rules-check debt-check docs-check lines-check ci-docker-check tdlib-pin
 
 # No prerequisite on purpose: $(DEPS_STAMP) lists conanfile.py as a prerequisite, so hanging off it would rebuild the
 # stamp first and let `conan install`, not this check, report (or pass) the drift. It only needs the graph to resolve.
@@ -43,3 +44,9 @@ lines-check:
 # make ci-docker-check
 ci-docker-check:
 	@$(PYTHON) scripts/compose.py check
+
+# How far the pinned TDLib is behind upstream master, and never a bump: the recipe is the pin. The one target here
+# that needs the network, which is why no gate runs it — an unreachable API is an error (exit 2), not evidence.
+# make tdlib-pin
+tdlib-pin:
+	@$(PYTHON) scripts/tdlib_pin.py
