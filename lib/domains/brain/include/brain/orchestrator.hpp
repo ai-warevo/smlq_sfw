@@ -45,12 +45,16 @@ public:
     void add_handler(std::unique_ptr<Handler<T>> handler, HandlerLimits limits = {},
                      std::function<bool(const T&)> priority = {});
 
-    /* Subscribes every handler. Idempotent. */
+    /* Subscribes every handler. Idempotent while running. After stop() it is refused with an Error and nothing is
+        resubscribed: a stopped orchestrator is terminal, and the root builds a new one for a new run (a handler's
+        cancellation token is spent, so a restart would accept deliveries only to drop them). */
     void start();
     /* The shutdown order, which the composition root's sequence made load-bearing and test_orchestrator pins:
        unsubscribe all handlers, let deliveries in flight finish, cancel what they spawned, join it, then drain once
        more so commands published just before cancellation are delivered while their consumers still exist.
-       Idempotent. The root still drains again after this: the quiescence point is its decision, not Brain's. */
+       Idempotent, and terminal: the stop is cleared only once the whole sequence ran, so a throw inside it cannot
+       leave the destructor thinking the shutdown already happened. The root still drains again after this: the
+       quiescence point is its decision, not Brain's. */
     void stop();
 
 private:
@@ -63,6 +67,8 @@ private:
     aw::tpl::threading::CancellationTokenSource cancel_;
     aw::tpl::threading::tasks::TaskGroup tasks_;
     bool started_{false};
+    /* Once stop() ran the token is cancelled and the group is joined: there is nothing left to start. */
+    bool stopped_{false};
 };
 
 /* `limits` bound the handler's work and `priority` decides between its waiting batches (HandlerLimits); the defaults

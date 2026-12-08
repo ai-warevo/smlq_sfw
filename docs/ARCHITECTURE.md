@@ -141,8 +141,17 @@ A domain class never builds a collaborator. Everything it needs to touch the out
 `handle(T message, CancellationToken)` coroutine, the business rule and nothing else. `HandlerRunner<T>` owns
 everything else once for every handler — the subscription, running each delivery as a tracked task, skipping
 deliveries once stopping began, routing exceptions to the log, and the ordered `stop()`: unsubscribe, drain,
-cancel, join, final drain (pinned by `test_orchestrator`). `Orchestrator` holds a set of runners and one shared
+cancel, join, final drain (pinned by `test_orchestrator`). The stop is terminal at both levels: a stopped runner
+refuses `start()` with an `Error` and does not resubscribe, and so does the orchestrator — the shared token is spent,
+so a restart would accept every delivery only to drop it. The stop also completes when a cancellation callback a
+handler registered throws: `cancel()` runs them all and rethrows the first, so the runner catches it, logs one
+`Error` and joins anyway, and a half-finished sequence leaves `started_` set for the destructor to finish. Whatever
+the cancelled lane still held goes back with it — the inflight count and the `brain_waiting_chats` gauge both return
+to zero. `Orchestrator` holds a set of runners and one shared
 cancellation source and task group, so shutdown is a single sequence; it subscribes to nothing and holds no rule.
+The token a handler receives is also its shutdown check: a handler re-tests it immediately before publishing, and
+that test is the contract rather than a lock — a stop landing between the test and the `publish` still delivers one
+command, which the root's final drain reaches a live consumer with.
 The message is passed **by value** into `handle`: the coroutine runs after the bus's delivery frame is gone, and a
 reference there read a reused frame under contention. The ordering and the bounds live in `HandlerRunner`, the one
 place that spawns: one lane (a message from another chat waits, nothing preempts a reply that is running), one

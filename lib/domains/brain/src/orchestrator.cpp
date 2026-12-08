@@ -26,16 +26,20 @@ Orchestrator::~Orchestrator() {
 }
 
 void Orchestrator::add_runner(std::unique_ptr<HandlerBase> runner) {
-    /* A running orchestrator would leave the new handler unsubscribed until the next start(), which is a
-       restart the lifecycle forbids: wire the set before starting it. */
-    if (started_) {
-        tel::Error("brain: add_handler after start() is ignored — handlers are wired before start()");
+    /* A running orchestrator would leave the new handler unsubscribed until the next start(), and a stopped one has
+       no start() left: wire the set before starting it, and never after stopping it. */
+    if (started_ || stopped_) {
+        tel::Error("brain: add_handler after start() or stop() is ignored — handlers are wired before start()");
         return;
     }
     runners_.push_back(std::move(runner));
 }
 
 void Orchestrator::start() {
+    if (stopped_) {
+        tel::Error("brain: start() refused — a stopped orchestrator is terminal, build a new one");
+        return;
+    }
     if (started_) return;
     started_ = true;
     tel::Info("brain: starting orchestrator handlers={}", runners_.size());
@@ -46,7 +50,6 @@ void Orchestrator::start() {
 
 void Orchestrator::stop() {
     if (!started_) return;
-    started_ = false;
     tel::Info("brain: stopping orchestrator");
     /* Every runner stops in the same order — unsubscribe, drain, cancel, join — so by the time the last one
        returns, every delivery has been served or declined and every spawned task has finished. One final drain:
@@ -55,6 +58,10 @@ void Orchestrator::stop() {
     for (auto& runner : runners_)
         runner->stop();
     bus_->drain().wait();
+    /* Cleared last, never first: a stop that fails part-way leaving `started_` true is retried by the destructor,
+       whereas clearing it first would make the destructor skip the join and drop the group under a live lane. */
+    started_ = false;
+    stopped_ = true;
     tel::Info("brain: orchestrator stopped");
 }
 

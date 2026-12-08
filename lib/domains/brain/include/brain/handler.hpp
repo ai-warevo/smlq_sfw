@@ -77,11 +77,12 @@ public:
 class HandlerBase {
 public:
     virtual ~HandlerBase() = default;
-    /* Subscribes on the bus. Idempotent: a second call is a no-op, so start() after stop() is the orchestrator's
-        decision, never a double subscription. */
+    /* Subscribes on the bus. Idempotent while running; a runner whose stop() already ran refuses a later start()
+        with an Error instead of resubscribing, because its cancellation is spent and every delivery would be
+        dropped silently. Idempotence is what makes the orchestrator's own start()/stop() safe to repeat. */
     virtual void start() = 0;
     /* Unsubscribes, lets deliveries already in flight finish, and cancels what they spawned. Returns once no
-        coroutine of this handler is running. Idempotent. */
+        coroutine of this handler is running. Idempotent, and terminal: a stopped runner is never started again. */
     virtual void stop() = 0;
 };
 
@@ -108,7 +109,11 @@ public:
  * `HandlerLimits` bounds what the runner holds (RULE-BRAIN-04): `max_waiting_chats` batches wait, the husband's
  * admission exempt, and `max_inflight` counts every message. A drop is one `Warn` with its trace, one
  * `brain_messages_dropped_total{reason}` increment, and no reply to that chat. The lane exits when the queue
- * empties, so an idle runner holds no coroutine. */
+ * empties, so an idle runner holds no coroutine.
+ *
+ * stop() is terminal: it unsubscribes, drains, cancels and joins, and a later start() is refused. Whatever the lane
+ * still held when it was cancelled is given back — the inflight count and the waiting gauge both return to zero, so
+ * a stopped runner leaves nothing behind for the next orchestrator on the same bus. */
 template <ChatKeyed T>
 class HandlerRunner final : public HandlerBase {
 public:
@@ -125,6 +130,12 @@ public:
           priority_(std::move(priority)) {}
 
     void start() override {
+        /* The shared token is cancelled and `stopping_` is set for good: subscribing again would look alive while
+            dropping every delivery, which is the failure this refusal turns into one line in the log. */
+        if (stopping_.load(std::memory_order_acquire)) {
+            telemetry::Error("brain: handler start refused — a runner's stop() is terminal, build a new one");
+            return;
+        }
         if (subscription_) return;
         subscription_ = bus_->subscribe<T>(
             /* NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines) — never suspends */
@@ -141,7 +152,16 @@ public:
         /* Deliveries the bus already took may still be about to call the callback: drain first, so nothing is
             enqueued after the wait below has returned. Then cancel what is running and join it. */
         bus_->drain().wait();
-        cancel_.cancel();
+        /* `CancellationToken` is a public seam, so a handler may register a callback that throws; cancel() runs them
+            all and rethrows the first. The join below is what keeps a live lane out of a group the owner destroys
+            right after this call, so the failure is caught here and logged rather than allowed to skip it. */
+        try {
+            cancel_.cancel();
+        } catch (const std::exception& e) {
+            telemetry::Error("brain: a cancellation callback threw: {}", e.what());
+        } catch (...) {
+            telemetry::Error("brain: a cancellation callback threw a non-std exception");
+        }
         tasks_.wait();
     }
 
@@ -194,7 +214,16 @@ private:
         }
         telemetry_->set_waiting_chats(waiting_count);
         if (spawn) {
-            aw::tpl::threading::tasks::co_spawn(tasks_, drain_lane(), &HandlerRunner::on_error);
+            /* A spawn that throws is a failed allocation for the lane or its guard: the lane never ran, so the
+                queued batch and the lane flag are given back before the failure is reported. Otherwise the runner
+                would look busy forever with no lane to take the message. */
+            /* ponytail: a throw inside co_spawn strands its group count — make add transactional in aw::tpl. */
+            try {
+                aw::tpl::threading::tasks::co_spawn(tasks_, drain_lane(), &HandlerRunner::on_error);
+            } catch (...) {
+                release({});
+                on_error(std::current_exception());
+            }
         }
     }
 
@@ -235,7 +264,9 @@ private:
             try {
                 co_await handler_->handle(std::move(message), cancel_.token());
             } catch (const aw::tpl::OperationCanceledException&) {
-                release(std::move(batch));
+                /* The message in hand is counted in `inflight_` like the rest of the batch: stop() cancelled it
+                    too, so it goes back with them instead of leaving a slot spent for the rest of the runner's life. */
+                release(std::move(batch), /*in_hand=*/1);
                 co_return false;
             } catch (...) {
                 on_error(std::current_exception());
@@ -265,14 +296,20 @@ private:
                      std::move(message));
     }
 
-    /* stop() cancelled the run: forget the rest of the current batch and every waiting one, and end the lane. */
-    void release(std::deque<T> rest) {
-        std::scoped_lock lock(mutex_);
-        inflight_ -= rest.size();
-        for (const auto& waiting : waiting_)
-            inflight_ -= waiting.batch.size();
-        waiting_.clear();
-        lane_running_ = false;
+    /* stop() cancelled the run: forget the message in hand (`in_hand`), the rest of the current batch and every
+        waiting one, and end the lane. */
+    void release(std::deque<T> rest, std::size_t in_hand = 0) {
+        {
+            std::scoped_lock lock(mutex_);
+            inflight_ -= rest.size() + in_hand;
+            for (const auto& waiting : waiting_)
+                inflight_ -= waiting.batch.size();
+            waiting_.clear();
+            lane_running_ = false;
+        }
+        /* Nothing waits any more, and the gauge reports the waiting queue: leaving it at its last value would keep
+            a backlog that no longer exists on /metrics. Outside the lock, like every other gauge update. */
+        telemetry_->set_waiting_chats(0);
     }
 
     static void on_error(std::exception_ptr ep) {

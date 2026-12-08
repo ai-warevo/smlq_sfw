@@ -17,6 +17,7 @@
 #include <chrono>
 #include <memory>
 #include <mutex>
+#include <stdexcept>
 #include <string>
 #include <thread>
 #include <vector>
@@ -92,6 +93,52 @@ public:
 
 private:
     std::shared_ptr<aw::tobus::IEventBus> bus_;
+    std::shared_ptr<btesting::OrderLog> order_;
+};
+
+/* Registers a callback that throws, then parks. `CancellationToken::register_callback` is a public seam, so a
+   throwing callback is a collaborator's cleanup failing inside stop()'s cancel() — the one failure the runner
+   cannot assume away. The registration comes first, so a test that sees "parked" knows the thrower is armed. */
+class ThrowingCallbackHandler final
+    : public aw::smlq_sfw::brain::Handler<aw::smlq_sfw::core::channel::MessageReceivedEvent> {
+public:
+    explicit ThrowingCallbackHandler(std::shared_ptr<btesting::OrderLog> order)
+        : order_(std::move(order)) {}
+
+    [[nodiscard]] aw::tpl::threading::tasks::Task<void> handle(aw::smlq_sfw::core::channel::MessageReceivedEvent,
+                                                               aw::tpl::threading::CancellationToken cancel) override {
+        cancel.register_callback([] { throw std::runtime_error("a cancellation callback failed"); });
+        order_->push("parked");
+        try {
+            co_await aw::tpl::threading::tasks::async_sleep(std::chrono::seconds{600}, cancel);
+        } catch (const aw::tpl::OperationCanceledException&) {
+            order_->push("cancelled");
+            co_return;
+        }
+        order_->push("completed");
+    }
+
+private:
+    std::shared_ptr<btesting::OrderLog> order_;
+};
+
+/* Parks in a sleep it does not catch: cancellation comes out of handle() as the runner's own signal, which is the
+   path that releases the queue. A handler that catches it returns normally, the lane carries on and the runner's
+   release() never runs. */
+class UncaughtParkHandler final
+    : public aw::smlq_sfw::brain::Handler<aw::smlq_sfw::core::channel::MessageReceivedEvent> {
+public:
+    explicit UncaughtParkHandler(std::shared_ptr<btesting::OrderLog> order)
+        : order_(std::move(order)) {}
+
+    [[nodiscard]] aw::tpl::threading::tasks::Task<void> handle(aw::smlq_sfw::core::channel::MessageReceivedEvent evt,
+                                                               aw::tpl::threading::CancellationToken cancel) override {
+        order_->push(evt.trace_id);
+        co_await aw::tpl::threading::tasks::async_sleep(std::chrono::seconds{600}, cancel);
+        order_->push("completed");
+    }
+
+private:
     std::shared_ptr<btesting::OrderLog> order_;
 };
 
@@ -171,4 +218,111 @@ TEST_CASE("brain: stop() returns while the lane is parked on the bus barrier", "
     (void)probe; /* RAII: the sibling subscriber outlives the orchestrator and unsubscribes at scope end */
     std::scoped_lock lock(order->mu);
     REQUIRE(order->items.empty());
+}
+
+/* A cancellation callback is a collaborator's code and it can throw; the token runs every callback and rethrows
+   the first. The join still happens — the cancelled handler finished before stop() returned — and the failure is
+   one Error line, not an exception escaping a path whose endpoint is an implicitly noexcept destructor. */
+TEST_CASE("brain: a cancellation callback that throws does not stop the shutdown from joining the lane",
+          "[brain][lifecycle]") {
+    btesting::LogCapture logs;
+    auto bus = std::make_shared<aw::tobus::InProcessBus>();
+    auto order = std::make_shared<btesting::OrderLog>();
+    {
+        aw::smlq_sfw::brain::Orchestrator brain(bus, std::make_shared<aw::smlq_sfw::core::ITelemetry>());
+        brain.add_handler<aw::smlq_sfw::core::channel::MessageReceivedEvent>(
+            std::make_unique<ThrowingCallbackHandler>(order));
+        brain.start();
+        bus->publish(btesting::event_for("aaaaaaaaaaaaaaaa", 100, 1, "ping"));
+        REQUIRE(btesting::wait_until([&] { return order->size() == 1; }));
+        brain.stop();
+        /* The cancelled handler ran to completion before stop() returned: the throw skipped neither the join nor
+           the rest of the shutdown sequence. */
+        std::scoped_lock lock(order->mu);
+        REQUIRE(order->items == std::vector<std::string>{"parked", "cancelled"});
+    }
+    REQUIRE_FALSE(logs.line_containing(spdlog::level::err, "cancellation callback threw").empty());
+}
+
+/* What a cancelled lane still held is given back: the message in hand and the waiting batch leave the inflight
+   count, the waiting gauge drops to zero, and a fresh orchestrator on the same bus finds its own cap whole. */
+TEST_CASE("brain: a stopped runner leaves no counters behind", "[brain][lifecycle][limits]") {
+    auto bus = std::make_shared<aw::tobus::InProcessBus>();
+    auto telemetry = std::make_shared<btesting::RecordingTelemetry>();
+    auto order = std::make_shared<btesting::OrderLog>();
+    {
+        aw::smlq_sfw::brain::Orchestrator brain(bus, telemetry);
+        brain.add_handler<aw::smlq_sfw::core::channel::MessageReceivedEvent>(
+            std::make_unique<UncaughtParkHandler>(order),
+            aw::smlq_sfw::brain::HandlerLimits{.max_inflight = 2, .max_waiting_chats = 2});
+        brain.start();
+        bus->publish(btesting::event_for("aaaaaaaaaaaaaaaa", 100, 1, "parked"));
+        REQUIRE(btesting::wait_until([&] { return order->size() == 1; }));
+        bus->publish(btesting::event_for("bbbbbbbbbbbbbbbb", 200, 1, "waiting"));
+        bus->drain().wait();
+        REQUIRE(telemetry->waiting_chats.load() == 1);
+        brain.stop(); /* cancels the parked message and releases the waiting batch */
+    }
+    /* The gauge reports the queue that exists, not the one that did: nothing waits after the stop. */
+    REQUIRE(telemetry->waiting_chats.load() == 0);
+
+    /* A stop that left its count behind would spend the next runner's budget: this one is a new runner with a
+       one-message cap, and it admits exactly one message before dropping the second. */
+    auto fresh_state = std::make_shared<btesting::GateState>();
+    auto fresh_order = std::make_shared<btesting::OrderLog>();
+    auto fresh_telemetry = std::make_shared<btesting::RecordingTelemetry>();
+    {
+        aw::smlq_sfw::brain::Orchestrator brain(bus, fresh_telemetry);
+        brain.add_handler<aw::smlq_sfw::core::channel::MessageReceivedEvent>(
+            std::make_unique<btesting::GatedHandler>(fresh_order, fresh_state),
+            aw::smlq_sfw::brain::HandlerLimits{.max_inflight = 1, .max_waiting_chats = 2});
+        brain.start();
+        bus->publish(btesting::event_for("cccccccccccccccc", 300, 1, "first"));
+        REQUIRE(btesting::wait_until([&] { return fresh_state->entered.load() == 1; }));
+        bus->publish(btesting::event_for("dddddddddddddddd", 300, 2, "second"));
+        bus->drain().wait();
+        REQUIRE(fresh_telemetry->inflight_drops.load() == 1);
+        fresh_state->gate->release();
+        REQUIRE(btesting::wait_until([&] { return fresh_order->size() == 1; }));
+        brain.stop();
+    }
+}
+
+/* A stop is terminal at both levels: the orchestrator refuses start() with one Error, and the runner's own guard
+   refuses the subscription — so nothing stays subscribed that would accept deliveries only to drop them. */
+TEST_CASE("brain: start() after stop() is refused, by the orchestrator and by the runner", "[brain][lifecycle]") {
+    btesting::LogCapture logs;
+    auto bus = std::make_shared<aw::tobus::InProcessBus>();
+    auto order = std::make_shared<btesting::OrderLog>();
+    auto state = std::make_shared<btesting::GateState>();
+    {
+        aw::smlq_sfw::brain::Orchestrator brain(bus, std::make_shared<aw::smlq_sfw::core::ITelemetry>());
+        brain.add_handler<aw::smlq_sfw::core::channel::MessageReceivedEvent>(
+            std::make_unique<btesting::GatedHandler>(order, state));
+        brain.start();
+        brain.stop();
+        brain.start();
+        REQUIRE_FALSE(logs.line_containing(spdlog::level::err, "a stopped orchestrator is terminal").empty());
+        bus->publish(btesting::event_for("aaaaaaaaaaaaaaaa", 100, 1, "ignored"));
+        bus->drain().wait();
+        REQUIRE(state->entered.load() == 0);
+    }
+
+    /* The runner's guard, driven directly: an owner that starts it again after its stop() gets an Error and no
+       second subscription. */
+    aw::tpl::threading::CancellationTokenSource cancel;
+    aw::tpl::threading::tasks::TaskGroup tasks;
+    {
+        aw::smlq_sfw::brain::HandlerRunner<aw::smlq_sfw::core::channel::MessageReceivedEvent> runner(
+            bus, std::make_unique<btesting::GatedHandler>(order, state), cancel, tasks,
+            std::make_shared<aw::smlq_sfw::core::ITelemetry>());
+        runner.start();
+        runner.stop();
+        runner.start();
+        REQUIRE_FALSE(logs.line_containing(spdlog::level::err, "a runner's stop() is terminal").empty());
+        bus->publish(btesting::event_for("bbbbbbbbbbbbbbbb", 200, 1, "ignored"));
+        bus->drain().wait();
+        REQUIRE(state->entered.load() == 0);
+        REQUIRE(order->size() == 0);
+    }
 }

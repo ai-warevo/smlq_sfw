@@ -35,8 +35,6 @@ aw::tpl::threading::tasks::Task<void> EchoHandler::handle(core::channel::Message
         tel::Debug("brain: echo cancelled trace={}", trace);
         co_return;
     }
-    /* The timer may have fired just as stop() cancelled; never publish once shutdown began. */
-    if (cancel.is_cancellation_requested()) co_return;
 
     core::channel::SendMessageCommand cmd;
     cmd.trace_id = trace;
@@ -44,6 +42,11 @@ aw::tpl::threading::tasks::Task<void> EchoHandler::handle(core::channel::Message
     cmd.message.text = fmt::format("Echo: {}", evt.message.text);
     cmd.message.reply_to_message_id = message_id;
 
+    /* The timer may have fired just as stop() cancelled; never publish once shutdown began. The test and the
+       publish cannot be made atomic — a stop that lands between them still puts one command on the bus — which is
+       why this is the contract, not a lock: the composition root drains once more after stop() returned, so that
+       command reaches a consumer that is still alive. */
+    if (cancel.is_cancellation_requested()) co_return;
     bus_->publish(cmd);
     telemetry_->observe_processing(now() - started);
     tel::Info("brain: echo sent trace={} chat={} reply_len={}", trace, chat_id, cmd.message.text.size());

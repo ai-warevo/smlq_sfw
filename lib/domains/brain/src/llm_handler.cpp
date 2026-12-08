@@ -61,8 +61,6 @@ aw::tpl::threading::tasks::Task<void> LlmHandler::handle(core::channel::MessageR
     /* Reported before the shutdown check: the completion happened even when its reply must not be published. */
     telemetry_->observe_llm_generation(now() - generation_started);
     telemetry_->llm_request(result ? core::LlmStatus::ok : llm_status(result.error().code));
-    /* The generation may have returned just as stop() cancelled; never publish once shutdown began. */
-    if (cancel.is_cancellation_requested()) co_return;
 
     core::channel::SendMessageCommand cmd;
     cmd.trace_id = trace;
@@ -78,6 +76,11 @@ aw::tpl::threading::tasks::Task<void> LlmHandler::handle(core::channel::MessageR
         tel::Error("brain: llm failed trace={} chat={} code={}: {}", trace, chat_id, error.code_name(), error.message);
         cmd.message.text = std::string{kFallbackReply};
     }
+    /* The generation may have returned just as stop() cancelled; never publish once shutdown began. The check and
+       the publish are not atomic — a stop that lands between them still puts one command on the bus — which is the
+       contract, not a gap a lock here could close: the composition root drains once more after stop() returned, so
+       that command reaches a consumer that is still alive. */
+    if (cancel.is_cancellation_requested()) co_return;
     bus_->publish(cmd);
     telemetry_->observe_processing(now() - started);
     co_return;
