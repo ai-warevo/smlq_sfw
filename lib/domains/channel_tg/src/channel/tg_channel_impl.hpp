@@ -44,10 +44,12 @@ namespace td_api = ::td::td_api;
 
 /* The session: the lifecycle state machine, the receive loop, the authorization flow, the proxy and the session key,
    the dispatcher, and the send path — everything that genuinely shares one thread and a handful of atomics. Declared
-   once here and defined across three translation units, each a cohesive part of it:
-   tg_channel.cpp (the lifecycle, the receive loop, the marks and the factories),
-   tg_channel_auth.cpp (what TDLib volunteers and asks for until the session is ready: the update dispatcher and the
-   login) and tg_channel_traffic.cpp (the send path, the answers to requests and the inbound messages).
+   once here and defined across five translation units, each a cohesive part of it:
+   tg_channel.cpp (the lifecycle and its subscriptions), tg_channel_loop.cpp (open() and the receive loop with its
+   connect windows and bounded shutdown), tg_channel_client.cpp (the client snapshot and the terminal, authorization
+   and bucket marks), tg_channel_auth.cpp (what TDLib volunteers and asks for until the session is ready: the update
+   dispatcher and the login), tg_channel_traffic.cpp (the send path, the answers to requests and the inbound
+   messages) and tg_channel_factory.cpp (the production factories and the console sources).
    Private to the module: reachable only through make_channel (tg_channel_factory.hpp), never named outside src/. */
 class TgChannel : public core::channel::IChannel {
 public:
