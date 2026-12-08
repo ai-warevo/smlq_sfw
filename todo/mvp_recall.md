@@ -14,14 +14,14 @@ The bot finds relevant older conversations for the current message and gives the
 
 ### Embeddings
 
-- `ILLMClient::embed` — `EmbeddingRequest` / `EmbeddingResponse` in `core/llm`, implemented in `lib/infra/llm` against `<llm.embedding_endpoint>/v1/embeddings`.
+- `ILLMClient::embed` — `EmbeddingRequest` / `EmbeddingResponse` in `core/llm`, implemented in `lib/infra/llm` against `<llm.embedding_endpoint>/v1/embeddings`. That module stays the llama.cpp model server (chat, embeddings, vision, streaming) and grows no other service.
 - A second `llama-server` service on a pinned embedding GGUF (768 dimensions), behind the CPU and GPU profiles; `make local-docker-models` copies the GGUF and prints its hash; [DOCKER § Profiles](../docs/DOCKER.md#profiles) carries the service and the model when this phase lands.
 - Config: `llm.embedding_endpoint`, `llm.embedding_model`, `llm.embedding_dimension` (768). The configured dimension is pinned against the model's first response, never assumed — the model decides the dimension.
 - Embeddings are generated asynchronously after a message commits: a failed embedding never rolls back the conversation record.
 
 ### Semantic router
 
-- `ISemanticRouter` and `IMemoryStore::search` in `core`; cosine similarity in the application over a bounded candidate set — top 8 from the newest 32 messages, global and `chat_id`-restricted.
+- `IMemoryStore::similar_messages(chat_id, query_vector, limit)` — the store returns the hits over a bounded candidate set (the newest 32 messages), with cosine similarity computed in `lib/infra/storage` and the top 8 returned; global and `chat_id`-restricted. There is no separate router interface: one implementation and one consumer, so it stays behind the store rather than widening `core`.
 - Float32 vectors stored as SQLite BLOBs with their model and dimension; a vector from another model or dimension is skipped, never compared.
 - `embeddings` table (§ Schema), keyed by the message row.
 
@@ -47,11 +47,13 @@ The bot finds relevant older conversations for the current message and gives the
 ## Target Modules & Interfaces
 
 - **LLM**: `ILLMClient::embed`, `EmbeddingRequest`, `EmbeddingResponse`.
-- **Memory**: `ISemanticRouter::search`, `SearchHit`.
+- **Memory**: `IMemoryStore::similar_messages`, `SearchHit` (in `core/storage`).
 - **Tables**: `embeddings`.
 - **Metrics/tests**: cosine ranking, dimension rejection, bounded candidate window, asynchronous failure isolation, empty-store search.
 
 ## Schema
+
+Added to `state.sqlite3` ([Memory § Schema](mvp_memory.md#schema)) by this phase's migration.
 
 ```sql
 CREATE TABLE embeddings (

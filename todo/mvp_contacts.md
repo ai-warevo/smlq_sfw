@@ -42,12 +42,13 @@ The bot manages contacts, the block list and its own profile through explicit, a
 2. Two-step confirmation for anything irreversible or privileged: a nonce and an expiry, both audited.
 3. The channel owns the buckets and the flood pause, because only it sees the server's answer.
 4. Idempotency keys make an at-least-once retry safe for every operation, including the destructive ones.
+5. Audit and confirmations are storage, not Telegram state: `core::IAuditStore` (implemented by `lib/infra/storage`, in `state.sqlite3`) is the channel's only database seam, and the channel never touches `IMemoryStore`.
 
 ## Target Modules & Interfaces
 
 - **Management**: `IChannelManagement`, `AddContactCommand`, `ManagementResponse`, `ConfirmationRequiredEvent`.
 - **Channel**: `channel_tg/src/management/` (a new area before `channel/`), the operations and the audit sink.
-- **Tables**: `management_audit`, `pending_confirmations`.
+- **Tables**: `management_audit`, `pending_confirmations`, in `state.sqlite3` ([Memory § Schema](mvp_memory.md#schema)) through a `core::IAuditStore` implemented by `lib/infra/storage`; the channel never touches `IMemoryStore`.
 - **Metrics/tests**: permission checks, confirmation expiry, idempotency, flood waits, block-list round trip.
 
 ## Success Criteria

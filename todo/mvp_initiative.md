@@ -14,7 +14,7 @@ The bot writes first: on a schedule and on a meaningful trigger she sends one me
 
 ### Proactive engine
 
-- `IProactiveEngine` in `core`: `tick()`, `on_event()`, `allow()`, `ProactivePolicy`.
+- `IProactiveEngine` in `brain/src/character/`: `tick()`, `on_event()`, `allow()`, `ProactivePolicy`. The engine and its policy are Brain's own (one implementation, one consumer), so they stay in the domain; the files live in the `character/` ladder directory. Only `ProactiveIntentEvent` crosses to the bus, and that stays in `core/events/`.
 - A 60-second tick over the injected clock plus the event triggers a phase names; an eligible intent becomes `ProactiveIntentEvent{trace_id, reason, due_at}` on the bus.
 - Policy: a six-hour per-chat cooldown, two proactive messages per chat per day, quiet hours 22:00–08:00 local; the owner can override quiet hours explicitly.
 
@@ -39,7 +39,7 @@ The bot writes first: on a schedule and on a meaningful trigger she sends one me
 
 ## Target Modules & Interfaces
 
-- **Proactive**: `IProactiveEngine`, `ProactivePolicy`, `ProactiveIntentEvent`.
+- **Proactive**: `IProactiveEngine` and `ProactivePolicy` in `brain/src/character/`; `ProactiveIntentEvent` in `core/events/`.
 - **Brain**: a `ProactiveIntentHandler` added by `create_orchestrator`.
 - **Config**: `proactive.enabled` (false until the operator opts in), the cooldown, the daily budget and the quiet hours.
 - **Metrics/tests**: cooldown boundary, daily budget, quiet hours, duplicate suppression, two producers one budget.

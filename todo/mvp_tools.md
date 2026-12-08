@@ -45,7 +45,7 @@ The bot can act instead of only answering: the model asks for a typed tool, Brai
 ## Technical Decisions
 
 1. One path for "the model asked for something", so no later phase adds a second action mechanism beside it.
-2. A tool is a `core` spec plus a Brain-side executor; implementations live in `brain/src/tools/` and the registry is built by `create_orchestrator` from the injected query and telemetry seams.
+2. A tool is a `core` spec plus a Brain-side executor; implementations live in `brain/src/tools/` — the ladder directory inserted before `handlers/` in `lib/domains/brain/CMakeLists.txt` — and the registry is built by `create_orchestrator` from the injected query and telemetry seams.
 3. The loop is bounded in every dimension; a model that keeps asking for tools is stopped by the round cap, not by hope.
 4. Chat scope is a property of the contract, not of each tool's discipline: a query that would cross chats does not exist.
 

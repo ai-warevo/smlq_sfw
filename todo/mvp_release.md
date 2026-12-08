@@ -25,6 +25,7 @@ No new feature lands here. A capability that is not delivered by a feature phase
 
 - `docker/compose.yml`, the local and prod overlays and the CPU/GPU profiles as they stand ([DOCKER](../docs/DOCKER.md)).
 - `llama-server` CPU/GPU profiles, the embedding server, ComfyUI, Piper, and the persistent `data/`, `db_data/`, `models` and `ComfyUI-Shared` volumes.
+- The infrastructure modules: `infra/telemetry`, `infra/http` (the shared transport and worker), `infra/llm` (the model server), `infra/speech`, `infra/comfy`, `infra/web`, `infra/storage`.
 - Readiness and liveness, structured logs, Prometheus metrics, graceful signal drain, backup rotation, migrations and the operator runbook.
 
 ### Release
@@ -52,10 +53,10 @@ No new feature lands here. A capability that is not delivered by a feature phase
 
 - **Application**: release composition root, signal/shutdown coordinator, readiness/liveness, configuration validator.
 - **Transport**: `IEventBus` with `aw::tobus::InProcessBus`, `EventBusConfig`, `EventBusFactory`, retained subscriptions.
-- **Channel**: the complete `IChannel`, `IChannelQueries` and `IChannelManagement` implementation.
-- **Brain**: the orchestrator over `ILLMClient`, `IMemoryStore`, `ISemanticRouter`, `IMoodEngine`, `IProactiveEngine`, `IPersonalityEngine`, `IPromptBuilder` and the tool registry.
+- **Channel**: the complete `IChannel`, `IChannelQueries` and `IChannelManagement` implementation, with `IAuditStore` for its audit and confirmations.
+- **Brain**: the orchestrator over `ILLMClient`, `IMemoryStore`, the prompt builder, the character engines (mood, personality, proactive) and the tool registry.
 - **External services**: `IImageGenerator`, `ITTSClient`, `IWebContentSource`, `ITranscriber`, `IImageDescriber`.
-- **Persistence**: every memory, mood, personality, web and management table, the migrations, backup/restore and the integrity check.
+- **Persistence**: every table in the one `state.sqlite3`, its numbered migrations, backup/restore and the integrity check.
 - **Tests**: end-to-end fake-service pipeline, restart/session persistence, migration and backup restore, readiness transitions, graceful drain, rate limits, release smoke.
 
 ## Success Criteria

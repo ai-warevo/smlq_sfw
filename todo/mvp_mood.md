@@ -14,7 +14,7 @@ The bot has a mood that colours what she says and persists, so the same message 
 
 ### Mood engine
 
-- `IMoodEngine` in `core`: `state(chat_id)`, `update(chat_id, MoodSignal)`, `MoodState{valence -1..1, arousal 0..1, energy 0..1}` with labels `sad`, `neutral` and `happy`.
+- `IMoodEngine` in `brain/src/character/`: `state(chat_id)`, `update(chat_id, MoodSignal)`, `MoodState{valence -1..1, arousal 0..1, energy 0..1}` with labels `sad`, `neutral` and `happy`. The seam is Brain's own, so it stays in the domain; the files live in the `character/` ladder directory.
 - One update per accepted user message, at most: the engine clamps every delta and persists the transition.
 - The model may propose a delta in the reply schema (`mood_delta`, bounded); the engine validates and clamps it, so the model never writes state directly.
 - The state is loaded on first use and persists in `mood_state` (§ Schema), in the memory database.
@@ -39,12 +39,14 @@ The bot has a mood that colours what she says and persists, so the same message 
 
 ## Target Modules & Interfaces
 
-- **Mood**: `IMoodEngine`, `MoodState`, `MoodSignal`.
+- **Mood**: `IMoodEngine`, `MoodState`, `MoodSignal` in `brain/src/character/`.
 - **LLM**: the reply schema gains the bounded `mood_delta` field.
 - **Tables**: `mood_state`.
 - **Metrics/tests**: clamping at every bound, persistence, one update per message, label selection, prompt guidance bound.
 
 ## Schema
+
+Added to `state.sqlite3` ([Memory § Schema](mvp_memory.md#schema)) by this phase's migration.
 
 ```sql
 CREATE TABLE mood_state (

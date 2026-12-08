@@ -20,7 +20,7 @@ The bot understands voice notes: a spoken message from the husband is transcribe
 
 ### Transcription
 
-- `core/media/` with `ITranscriber::transcribe(AudioRequest)` — `AudioRequest{bytes, mime, language}`, `Transcript{text, language}`; implemented in `lib/infra/llm` as a multipart `POST` to `<media.transcription.endpoint>/v1/audio/transcriptions` with the configured model, a 20 s deadline and at most one retry.
+- `core/media/` with `ITranscriber::transcribe(AudioRequest)` — `AudioRequest{bytes, mime, language}`, `Transcript{text, language}`; implemented in a new `lib/infra/speech/` module (the audio services: transcription here, synthesis in [Voice](mvp_voice.md)) as a multipart `POST` to `<media.transcription.endpoint>/v1/audio/transcriptions` with the configured model, a 20 s deadline and at most one retry. `infra/speech` links `lib/infra/http/`, the shared transport and worker this phase promotes out of `infra/llm`.
 - Config: `media.transcription.endpoint` (empty means the feature is off), `media.transcription.model`, `media.max_file_bytes` (20 MiB), `media.voice_max_seconds` (300).
 - Results are cached by the SHA-256 of the bytes plus the model, 1,000 entries and 64 MiB, oldest evicted; the image cache of [Seeing](mvp_seeing.md) is a separate store.
 
@@ -40,6 +40,7 @@ The bot understands voice notes: a spoken message from the husband is transcribe
 1. The transcriber is an HTTP adapter behind a `core` query, not a TDLib feature: it is testable with the WireMock double and replaceable without touching the channel.
 2. Telegram's own recognition is not used: it requires a Premium account and its result is an update that can wait without a deadline.
 3. An unavailable transcriber is a named drop, not an apology message — the feature is off until an endpoint is configured.
+4. The transport and worker move to `lib/infra/http` with this phase: the first second service module is what makes the shared piece worth extracting, and every later client (`speech`, `comfy`, `web`) links it instead of `infra/llm`.
 
 ## Target Modules & Interfaces
 

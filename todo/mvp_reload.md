@@ -21,7 +21,7 @@ The operator edits `config.json` and the running bot applies the safe part of it
 
 - `app/` owns one watcher thread, debounces 250 ms, and re-reads on rename or atomic replace; the existing 1 MiB cap and `load_config_file` / `validate_config` do the checking.
 - A replacement that fails validation changes nothing and logs one `Error` with the rule that broke.
-- Reloadable in this phase: `llm.system_prompt` (through `core::IPromptSource`, implemented by the app and asked by the handler on every generation) and `logging.level` (a level setter on the telemetry logger).
+- Reloadable in this phase: `llm.system_prompt` (through `IPromptSource` in `brain/include/brain/prompt_source.hpp` — the app implements the reloadable holder and the handler asks it on every generation; the seam crosses app into Brain, so it is Brain's public contract, not a `core` one) and `logging.level` (a level setter on the telemetry logger).
 - Everything else is restart-only and logged with the reason; the reloadable table in [CONFIGURATION § Adding a setting](../docs/CONFIGURATION.md#adding-a-setting) grows only when a consumer gains a safe apply path.
 
 ## Observability
@@ -40,7 +40,7 @@ The operator edits `config.json` and the running bot applies the safe part of it
 
 - **Platform**: `platform::FileWatch`, `platform::watch`.
 - **App**: `app/src/config_reload.cpp`, the reload thread and the validated swap.
-- **Brain**: `core::IPromptSource::current()`.
+- **Brain**: `IPromptSource::current()` in brain's public include — the app implements it, the handler calls it per generation.
 - **Telemetry**: the level setter.
 - **Metrics/tests**: debounce, invalid replacement, prompt swap visible to the next reply, restart-only refusal, no value in the log.
 

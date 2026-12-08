@@ -14,7 +14,7 @@ The bot sends photos: on a request she generates an image through ComfyUI, check
 
 ### ComfyUI client
 
-- `IImageGenerator` / `ImageGenerationRequest` / `ImageGenerationResponse` in `core`; implemented in `lib/infra/llm` over the HTTP transport used by the reply path.
+- `IImageGenerator` / `ImageGenerationRequest` / `ImageGenerationResponse` in `core`; implemented in a new `lib/infra/comfy/` module (the ComfyUI client) over the shared `lib/infra/http/` transport.
 - Submit validated workflow JSON through `POST /prompt`, poll `/history/{prompt_id}` until completion, fetch the output with `/view`.
 - Enforce an allowlisted node and input set, a 1024×1024 pixel ceiling, one active job per chat, four jobs per hour and a 10-minute job deadline; a failed job is cancelled and purged where ComfyUI supports it.
 - Workflow templates are versioned under the shared workflow volume (`ComfyUI-Shared/workflows/`); the adapter checks prompt id, status, output filename, subfolder and type before downloading.
@@ -40,7 +40,7 @@ The bot sends photos: on a request she generates an image through ComfyUI, check
 
 ## Target Modules & Interfaces
 
-- **Image**: `IImageGenerator`, `ImageGenerationRequest`, `ImageGenerationResponse`.
+- **Image**: `IImageGenerator`, `ImageGenerationRequest`, `ImageGenerationResponse`; the adapter in `lib/infra/comfy/`.
 - **Brain**: the `take_photo` tool in the tool registry of [Tools](mvp_tools.md).
 - **Channel**: photo upload and send through the media command.
 - **Tables/files**: workflow templates under `ComfyUI-Shared/workflows/`; outputs under `data/user`.

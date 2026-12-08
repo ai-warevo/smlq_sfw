@@ -20,7 +20,7 @@ The bot understands photos, stickers and video-note thumbnails: the husband send
 
 ### Description
 
-- `core/media/` gains `IImageDescriber::describe(ImageRequest)` — `ImageRequest{bytes, mime, prompt}`, `ImageDescription{text}`; implemented in `lib/infra/llm` against the reply endpoint with an image content part (base64 data URI), a 30 s deadline and at most one retry.
+- `core/media/` gains `IImageDescriber::describe(ImageRequest)` — `ImageRequest{bytes, mime, prompt}`, `ImageDescription{text}`; implemented in `lib/infra/llm` — the model server module, the same server and projector — against the reply endpoint with an image content part (base64 data URI), a 30 s deadline and at most one retry.
 - The deployed llama-server already loads the vision projector ([DOCKER § Profiles](../docs/DOCKER.md#profiles)); this phase adds the requester, not a service.
 - Config: `media.vision_enabled` (true), `media.analyse_contacts` (false), `media.max_image_bytes` (20 MiB), `media.description_max_chars` (2,000).
 - Descriptions are cached by the SHA-256 of the bytes plus the model and the describer prompt, 1,000 entries and 64 MiB, oldest evicted.

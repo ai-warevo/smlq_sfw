@@ -36,6 +36,24 @@ Each phase is one release: one major feature, its tests, its docs, and the remov
 | 18 | [Groups](../todo/mvp_groups.md) | groups and channels she joins and moderates |
 | — | [Release](../todo/mvp_release.md) | the production deployment of all of it |
 
+## How the tree grows
+
+Each phase adds its module where it is read, and the layers stay the four in
+[AGENTS.md](../AGENTS.md#repository-layout). Inside them the map is fixed by the plans:
+
+- **`core`** — only contracts that cross a boundary: `IMemoryStore`, `IAuditStore`, `ILLMClient`, `IChannelQueries`,
+  `IChannelManagement`, the media and speech queries, and the events and commands on the bus.
+- **`infra`** — one module per external system: `telemetry`; `http` (the shared transport and worker, promoted by
+  [Hearing](../todo/mvp_hearing.md)); `llm` (the llama.cpp model server: chat, embeddings, vision, streaming);
+  `speech` (Piper and Whisper); `comfy` (ComfyUI); `web`; `storage` (the one SQLite database and its migrations).
+- **`domains`** — unchanged: `channel_tg` and `brain`. Both `src/` trees are ordered ladders; a feature's new area is
+  a new directory in the list, and Brain's own seams (the prompt builder, the character engines, the tool registry)
+  live in `brain/`, never in `core`.
+- **`app`** — the composition root: `app/src/wiring/` builds each subsystem, `runtime.cpp` owns the lifecycle.
+
+A module arrives with the phase that first calls it: no phase creates a module, a service or a setting ahead of the
+code that reads it.
+
 ## Beyond the plans
 
 Named as future, with no phase of their own:

@@ -41,7 +41,7 @@ The bot manages messages and files: it pins, deletes, edits, forwards and replie
 
 - **Management**: `DeleteMessagesCommand`, `SetChatMemberStatusCommand` (shared with groups), `UploadMediaCommand`, `ManagementResponse`.
 - **Channel**: the message operations and the file transfer.
-- **Tables**: the audit and confirmation tables of Contacts.
+- **Tables**: the audit and confirmation tables of Contacts, in `state.sqlite3` through `core::IAuditStore`.
 - **Metrics/tests**: scope validation, confirmation expiry, idempotency, transfer caps, failure report.
 
 ## Success Criteria

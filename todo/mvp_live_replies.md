@@ -14,7 +14,7 @@ The bot's reply appears while it is being written: one provisional message grows
 
 ### Streaming transport
 
-- `lib/infra/llm` gains server-sent-event reading in its transport: first chunk within 30 s, 20 s of silence is a timeout, 120 s total, cancellation checked between chunks and a bounded accumulated body.
+- `lib/infra/llm` gains server-sent-event reading in its transport (the model server module; the shared worker stays in `lib/infra/http`): first chunk within 30 s, 20 s of silence is a timeout, 120 s total, cancellation checked between chunks and a bounded accumulated body.
 - `ILLMClient` gains a streaming generation whose final value is still the validated `{reply, actions/tool_calls}` object; the existing validator runs on the end of the stream, and the streamed text is never trusted as the reply.
 
 ### Provisional edits

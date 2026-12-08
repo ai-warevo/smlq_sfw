@@ -14,7 +14,7 @@ The bot discusses public content the operator allows: configured RSS feeds and e
 
 ### Ingestion
 
-- `IWebContentSource::fetch` / `WebContentEvent` / `ContentDocument` in `core`; implemented in `lib/infra/llm` over the HTTP transport with a GET method it gains here.
+- `IWebContentSource::fetch` / `WebContentEvent` / `ContentDocument` in `core`; implemented in a new `lib/infra/web/` module over the shared `lib/infra/http/` transport, with the GET method it gains here.
 - Poll configured RSS feeds every 15 minutes and accept explicit public HTTPS URLs on demand.
 - Limits: a 10 s deadline, a 1 MiB body, 12,000 characters of extracted content, a canonical URL hash and 60-minute per-source deduplication.
 - Scripts and boilerplate are stripped before a document becomes an event; no unrestricted crawler is part of the phase.
@@ -40,7 +40,7 @@ The bot discusses public content the operator allows: configured RSS feeds and e
 ## Target Modules & Interfaces
 
 - **Web**: `IWebContentSource`, `ContentDocument`, `WebContentEvent`.
-- **LLM transport**: a GET with body limits and headers.
+- **HTTP transport** (`lib/infra/http`): a GET with body limits and headers.
 - **Tables**: `web_documents`.
 - **Config**: `web.enabled`, `web.feeds`, `web.fetch_timeout_sec`, `web.max_body_bytes`, `web.dedup_minutes`.
 - **Metrics/tests**: URL validation, body cap, extraction cap, dedup window, untrusted-content framing.

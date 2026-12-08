@@ -14,7 +14,7 @@ The bot sends voice messages in Russian: on a request she synthesizes speech wit
 
 ### Piper client
 
-- `ITTSClient` / `SpeechRequest` / `SpeechResponse` in `core`; implemented in `lib/infra/llm` as a Wyoming client over TCP `tcp://tts:10200` — the service [DOCKER § Compose services](../docs/DOCKER.md#compose-services) already pins — speaking the request header and `audio-chunk` frames, not an HTTP endpoint the container does not serve.
+- `ITTSClient` / `SpeechRequest` / `SpeechResponse` in `core`; implemented in `lib/infra/speech/` (the audio services, with hearing's transcriber) as a Wyoming client over TCP `tcp://tts:10200` — the service [DOCKER § Compose services](../docs/DOCKER.md#compose-services) already pins — speaking the request header and `audio-chunk` frames, not an HTTP endpoint the container does not serve.
 - Validate text (non-empty, bounded), voice, and speed 0.5–2.0; request raw mono PCM at the container's sample rate.
 - Encode the PCM to OGG/Opus in process (libopus + libogg, added to Conan by this phase; [DEPENDENCIES](../docs/DEPENDENCIES.md) records the license) and validate the encoded container before it leaves the adapter.
 - Keep the adapter independent of the engine, so another local voice can replace Piper without changing Brain.
@@ -45,7 +45,7 @@ The bot sends voice messages in Russian: on a request she synthesizes speech wit
 
 ## Target Modules & Interfaces
 
-- **Voice**: `ITTSClient`, `SpeechRequest`, `SpeechResponse`.
+- **Voice**: `ITTSClient`, `SpeechRequest`, `SpeechResponse`; the adapter in `lib/infra/speech/`.
 - **Brain**: the `record_audio` tool in the registry.
 - **Channel**: voice-note upload and send through the media command.
 - **Config**: `voice.enabled`, `voice.engine`, `voice.max_chars`, `voice.cache_max_entries`, `voice.cache_max_bytes`.

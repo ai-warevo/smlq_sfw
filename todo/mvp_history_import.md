@@ -14,7 +14,7 @@ The bot learns the conversations that happened before it ran, from a Telegram JS
 
 ### Importer
 
-- `IHistoryImporter` in `core/storage`, implemented in `lib/infra/storage`; `smlq_sfw --import-history <path>` runs it before the bot starts and logs one summary.
+- `IHistoryImporter` declared in `lib/infra/storage/include/storage/history_importer.hpp` and implemented in that module: the app is its only caller, so it is the storage module's public contract rather than a `core` one (only the store Brain reads belongs in `core`).
 - Parse the export's chats and messages, normalize every timestamp to UTC, and commit batches of 500.
 - Idempotency: the file hash plus `(source_chat_id, source_message_id)` uniqueness — importing the same file twice adds nothing.
 - `import_cursor` advances only after a batch commits, so an interrupted import resumes instead of repeating.
@@ -36,12 +36,14 @@ The bot learns the conversations that happened before it ran, from a Telegram JS
 
 ## Target Modules & Interfaces
 
-- **Memory**: `IHistoryImporter`, `ImportSummary`.
+- **Storage**: `IHistoryImporter`, `ImportSummary` (the module's public include).
 - **CLI**: `--import-history <path>` in `app/src/app.cpp`.
 - **Tables**: `import_cursor`.
 - **Metrics/tests**: batch commit, cursor advance, idempotent rerun, malformed quarantine, UTC normalization.
 
 ## Schema
+
+Added to `state.sqlite3` ([Memory § Schema](mvp_memory.md#schema)) by this phase's migration.
 
 ```sql
 CREATE TABLE import_cursor (

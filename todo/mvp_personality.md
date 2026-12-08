@@ -15,7 +15,7 @@ The bot speaks in an approved, versioned style instead of a single static system
 
 ### Personality profile
 
-- `IPersonalityEngine` in `core` — `system_prompt()`, `style_examples()`, `ProfileVersion` — implemented over the memory store, so Brain reads a version, never edits one.
+- `IPersonalityEngine` in `brain/src/character/` — `system_prompt()`, `style_examples()`, `ProfileVersion` — implemented over the memory store, so Brain reads a version, never edits one. The seam is Brain's own (one implementation, one consumer), so it stays in the domain and never widens `core`; the files live in the `character/` ladder directory inserted before `handlers/` in `lib/domains/brain/CMakeLists.txt`.
 - A profile is a versioned data record (`personality_profile`, § Schema) with its approved examples (`personality_example`); a new version requires explicit approval and a rebuild of the examples.
 - Sources are owner-opted-in exports or manually approved text; phone numbers, tokens and third-party private content are redacted before storage, not only before the prompt.
 
@@ -43,12 +43,14 @@ The bot speaks in an approved, versioned style instead of a single static system
 
 ## Target Modules & Interfaces
 
-- **Personality**: `IPersonalityEngine`, `ProfileVersion`, `StyleExample`.
+- **Personality**: `IPersonalityEngine`, `ProfileVersion`, `StyleExample` in `brain/src/character/`.
 - **Config**: `brain.typos_enabled` (true).
 - **Tables**: `personality_profile`, `personality_example`.
 - **Metrics/tests**: profile version load, redaction before storage, example budget, typo Unicode and URL exclusion.
 
 ## Schema
+
+Added to `state.sqlite3` ([Memory § Schema](mvp_memory.md#schema)) by this phase's migration.
 
 ```sql
 CREATE TABLE personality_profile (
