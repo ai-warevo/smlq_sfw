@@ -1,6 +1,7 @@
 # 030 — The config's secret copies are wiped by their owners
 
-**Status: decided, not implemented.** Depends on 028.
+**Status: decided, not implemented.** Builds on the platform primitives landed in `feat(platform): a wipe
+primitive and a move-only secret string` (`platform::SecretString`, `platform::wipe_string`, `platform::wipe_memory`).
 
 ## Why
 

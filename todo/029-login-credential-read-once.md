@@ -1,6 +1,7 @@
 # 029 — channel_tg: the login credential is one secret string from console to TDLib
 
-**Status: decided, not implemented.** Depends on 028.
+**Status: decided, not implemented.** Builds on the platform primitives landed in `feat(platform): a wipe
+primitive and a move-only secret string` (`platform::SecretString`, `platform::wipe_string`, `platform::wipe_memory`).
 
 ## Why
 
