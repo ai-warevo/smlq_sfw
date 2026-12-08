@@ -53,6 +53,9 @@ TEST_CASE("telemetry: metrics expose bounded status labels and health gauges", "
         REQUIRE(has(text, R"(llm_requests_total{status="invalid_response"} 0)"));
         REQUIRE(has(text, "llm_generation_latency_seconds_count 0\n"));
         REQUIRE(has(text, "llm_health_last_ok_timestamp_seconds 0\n"));
+        REQUIRE(has(text, "brain_waiting_chats 0\n"));
+        REQUIRE(has(text, R"(brain_messages_dropped_total{reason="lane_full"} 0)"));
+        REQUIRE(has(text, R"(brain_messages_dropped_total{reason="inflight"} 0)"));
     }
 
     SECTION("events move counters, histogram and health") {
@@ -111,11 +114,24 @@ TEST_CASE("telemetry: metrics expose bounded status labels and health gauges", "
         REQUIRE(has(telemetry.render(), "tg_health_connected 0\n"));
     }
 
+    SECTION("the brain lane's gauge follows the queue and a drop moves its reason") {
+        telemetry.set_waiting_chats(3);
+        REQUIRE(has(telemetry.render(), "brain_waiting_chats 3\n"));
+        telemetry.brain_message_dropped(core::BrainDropReason::lane_full);
+        telemetry.brain_message_dropped(core::BrainDropReason::inflight);
+        const auto text = telemetry.render();
+        REQUIRE(has(text, R"(brain_messages_dropped_total{reason="lane_full"} 1)"));
+        REQUIRE(has(text, R"(brain_messages_dropped_total{reason="inflight"} 1)"));
+        telemetry.set_waiting_chats(0);
+        REQUIRE(has(telemetry.render(), "brain_waiting_chats 0\n"));
+    }
+
     SECTION("no chat or user identifiers appear in any label") {
         telemetry.message_received(core::ReceiveStatus::accepted);
         const auto text = telemetry.render();
-        REQUIRE_FALSE(has(text, "chat"));
-        REQUIRE_FALSE(has(text, "user"));
+        /* `brain_waiting_chats` is a family name; what must never appear is a chat or user id as a label. */
+        REQUIRE_FALSE(has(text, "chat_id"));
+        REQUIRE_FALSE(has(text, "user_id"));
     }
 }
 

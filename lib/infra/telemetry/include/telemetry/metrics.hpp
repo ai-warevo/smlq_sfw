@@ -10,6 +10,7 @@
 
 #include <atomic>
 #include <chrono>
+#include <cstddef>
 #include <cstdint>
 #include <expected>
 #include <memory>
@@ -72,6 +73,8 @@ public:
     void observe_processing(std::chrono::duration<double> elapsed) override;
     void llm_request(core::LlmStatus status) override;
     void observe_llm_generation(std::chrono::duration<double> elapsed) override;
+    void set_waiting_chats(std::size_t chats) override;
+    void brain_message_dropped(core::BrainDropReason reason) override;
 
     /* Prometheus text exposition of /metrics; for tests. */
     [[nodiscard]] std::string render() const;

@@ -7,6 +7,7 @@
 
 #include "core/events/channel.hpp"
 #include "core/events/messaging.hpp"
+#include "core/telemetry/itelemetry.hpp"
 
 #include <aw/tpl/operation_canceled_exception.hpp>
 #include <aw/tpl/threading/cancellation_token.hpp>
@@ -25,11 +26,10 @@
 #include <coroutine>
 #include <deque>
 #include <exception>
-#include <map>
+#include <functional>
 #include <memory>
 #include <mutex>
 #include <optional>
-#include <set>
 #include <utility>
 
 namespace aw::smlq_sfw::brain {
@@ -47,13 +47,13 @@ concept ChatKeyed = requires(const T& message) {
     { message.trace_id } -> std::convertible_to<core::TraceId>;
 };
 
-/* What bounds a runner's work. `max_inflight` counts every message the runner holds — queued or being handled —
-    across all chats: the memory a burst can cost and, in Alpha 2, the concurrent generations. `max_queue_per_chat`
-    bounds one chat's backlog so a flooded conversation cannot spend the whole budget. A message that does not fit
-    is dropped with its trace at Warn; the bus is one-way, so there is nobody to tell. */
+/* What bounds a runner's work. `max_inflight` counts every message the runner holds — waiting in a batch or being
+    handled — across all chats: the memory a burst can cost. `max_waiting_chats` bounds how many chats may wait for
+    the lane at once; the husband's own batch is admitted over it, so a contact's flood never costs him his place. A
+    message that does not fit is dropped with its trace at Warn; the bus is one-way, so there is nobody to tell. */
 struct HandlerLimits {
     std::size_t max_inflight{32};
-    std::size_t max_queue_per_chat{8};
+    std::size_t max_waiting_chats{16};
 };
 
 /* One bus message, handled. A handler is the whole of a feature's reaction to one kind of message and nothing
@@ -85,34 +85,44 @@ public:
     virtual void stop() = 0;
 };
 
-/* Owns one Handler<T>'s lifecycle on the bus and orders its work per chat. Every delivery runs as a tracked
-    task in `tasks` (so the orchestrator's tasks_.wait() joins it), is skipped once stopping began, has its
-    exception routed to the log, and sees cancellation through `cancel`.
+/* Owns one Handler<T>'s lifecycle on the bus and answers its messages one conversation at a time. Every delivery
+ * runs as a tracked task in `tasks` (so the orchestrator's tasks_.wait() joins it), is skipped once stopping began,
+ * has its exception routed to the log, and sees cancellation through `cancel`.
  *
- * The bus runs each delivery as its own pool task and promises no ordering, so two messages a second apart would
- * race on their delays and could be answered in either order. The order is the message's own: Telegram assigns
- * message ids in sequence within a chat, and the channel publishes them in that order — the one precondition.
- * So the delivery callback inserts each message into its chat's queue sorted by id, under `mutex_`, spawning that
- * chat's drain loop if none is running. Workers race for the mutex, so the burst can reach the queue in any order
- * and the loop can be spawned by the burst's first message: the loop therefore first awaits the bus's drain(),
- * which completes once every delivery started before it has run its (enqueue-only) callback, and only then takes
- * the lowest id. That barrier is a snapshot — it covers what was published before it, nothing later — and it is
- * enough precisely because ids are monotonic in publish order: a message published after the barrier has a higher
- * id than everything already queued, so taking the lowest now is still the chat's order. A publisher that emitted a
- * lower id after a higher one inside that window would be reordered; the channel never does. Each handle() runs
- * to completion before the next starts: strict order within a chat, concurrency across chats. The loop exits when
- * the queue empties, so an idle chat holds no coroutine. */
+ * The bot is a companion, not a support desk: there is one attention lane. The bus runs each delivery as its own
+ * pool task and promises no ordering, so the delivery callback only queues — one batch per chat, its messages
+ * sorted by the message's own id (Telegram assigns them in sequence within a chat, and the channel publishes them
+ * in that order: the one precondition). One `drain_lane()` coroutine, spawned by the enqueue that finds the lane
+ * idle, then takes batch after batch: for each message of the batch in order, one `handle()` at a time to
+ * completion, and a message from another chat waits for it. Nothing preempts a running reply.
+ *
+ * Between batches the lane reads two tiers off the queue, FIFO within each: the batches whose message is the
+ * husband's go before any other chat's (the predicate is injected by `create_orchestrator`; the runner infers
+ * nothing from ids). The lane starts by awaiting the bus's `drain()`, which completes once every delivery started
+ * before it has run its (enqueue-only) callback, so the burst published so far is queued before the first batch is
+ * taken. That barrier is a snapshot — it covers what was published before it, nothing later — and it is enough
+ * precisely because ids are monotonic in publish order: a message published after the barrier has a higher id than
+ * everything already in its chat's batch, so taking the batch now is still that chat's order. A publisher that
+ * emitted a lower id after a higher one inside that window would be reordered; the channel never does.
+ *
+ * `HandlerLimits` bounds what the runner holds (RULE-BRAIN-04): `max_waiting_chats` batches wait, the husband's
+ * admission exempt, and `max_inflight` counts every message. A drop is one `Warn` with its trace, one
+ * `brain_messages_dropped_total{reason}` increment, and no reply to that chat. The lane exits when the queue
+ * empties, so an idle runner holds no coroutine. */
 template <ChatKeyed T>
 class HandlerRunner final : public HandlerBase {
 public:
     HandlerRunner(std::shared_ptr<aw::tobus::IEventBus> bus, std::unique_ptr<Handler<T>> handler,
                   aw::tpl::threading::CancellationTokenSource& cancel, aw::tpl::threading::tasks::TaskGroup& tasks,
-                  HandlerLimits limits = {})
+                  std::shared_ptr<core::ITelemetry> telemetry, HandlerLimits limits = {},
+                  std::function<bool(const T&)> priority = {})
         : bus_(std::move(bus)),
           handler_(std::move(handler)),
           cancel_(cancel),
           tasks_(tasks),
-          limits_(limits) {}
+          telemetry_(std::move(telemetry)),
+          limits_(limits),
+          priority_(std::move(priority)) {}
 
     void start() override {
         if (subscription_) return;
@@ -136,87 +146,133 @@ public:
     }
 
 private:
-    /* The delivery path, on a pool worker. Returns before any handler runs; the bus's drain() therefore waits
-        only for this, never for a handler. The queue is kept sorted by the message's own id — Telegram assigns
-        them in order within a chat and the channel publishes in that order — because workers race for `mutex_`
-        and a burst can arrive in any order. A message that does not fit is logged outside the lock: a log line
-        under `mutex_` would serialise every delivery in the process. */
+    /* One chat's waiting batch. `priority` is the injected predicate's answer for that chat's message, evaluated
+        once at enqueue; `batch` is kept in `message_id` order. */
+    struct Waiting {
+        core::ChatId chat_id{};
+        bool priority = false;
+        std::deque<T> batch;
+    };
+
+    /* The delivery path, on a pool worker. Returns before any handler runs; the bus's drain() therefore waits only
+        for this, never for a handler. A message that does not fit is logged and counted outside the lock: a log
+        line under `mutex_` would serialise every delivery in the process. */
     void enqueue(T message) {
         const auto chat_id = message.message.chat_id;
         const auto trace_id = message.trace_id;
-        const char* drop = nullptr;
+        const bool priority = priority_ && priority_(message);
+        bool dropped = false;
+        core::BrainDropReason reason = core::BrainDropReason::inflight;
+        std::size_t waiting_count = 0;
         bool spawn = false;
         {
             std::scoped_lock lock(mutex_);
-            auto& queue = queues_[chat_id];
             if (inflight_ >= limits_.max_inflight) {
-                drop = "process-wide limit";
-            } else if (queue.size() >= limits_.max_queue_per_chat) {
-                drop = "per-chat backlog limit";
-            } else {
-                spawn = running_.insert(chat_id).second;
-                queue.insert(std::ranges::lower_bound(queue, message.message.message_id, {},
-                                                      [](const T& m) { return m.message.message_id; }),
-                             std::move(message));
+                dropped = true;
+                reason = core::BrainDropReason::inflight;
+            } else if (auto it = find_batch(chat_id); it != waiting_.end()) {
+                /* The chat already waits: join its batch. No size check — the batch is bounded by max_inflight. */
+                insert_ordered(it->batch, std::move(message));
                 ++inflight_;
+            } else if (!priority && waiting_.size() >= limits_.max_waiting_chats) {
+                dropped = true;
+                reason = core::BrainDropReason::lane_full;
+            } else {
+                waiting_.push_back(Waiting{chat_id, priority, {}});
+                waiting_.back().batch.push_back(std::move(message));
+                ++inflight_;
+                spawn = !lane_running_;
+                lane_running_ = true;
             }
+            waiting_count = waiting_.size();
         }
-        if (drop != nullptr) {
-            telemetry::Warn("brain: message dropped trace_id={} chat_id={} — {}", trace_id, chat_id, drop);
+        if (dropped) {
+            const auto* why = reason == core::BrainDropReason::inflight ? "process-wide limit" : "waiting queue full";
+            telemetry::Warn("brain: message dropped trace_id={} chat_id={} — {}", trace_id, chat_id, why);
+            telemetry_->brain_message_dropped(reason);
             return;
         }
+        telemetry_->set_waiting_chats(waiting_count);
         if (spawn) {
-            aw::tpl::threading::tasks::co_spawn(tasks_, drain_chat(chat_id), &HandlerRunner::on_error);
+            aw::tpl::threading::tasks::co_spawn(tasks_, drain_lane(), &HandlerRunner::on_error);
         }
     }
 
-    /* One chat's queue in message-id order, until it is empty. The barrier comes first: without it, a loop
-        spawned by the burst's last message would take it at once, sorted or not. A message stays counted in
-        `inflight_` until its handle() returned: the cap bounds work in progress, not just the backlog. */
-    aw::tpl::threading::tasks::Task<void> drain_chat(core::ChatId chat_id) {
+    /* The one lane: take a batch, handle every message of it in order and to completion, then take the next. The
+        barrier comes first: without it, a lane spawned by the burst's last message would take it at once. A message
+        stays counted in `inflight_` until its handle() returned: the cap bounds work in progress, not the backlog. */
+    aw::tpl::threading::tasks::Task<void> drain_lane() {
         /* The barrier: drain() completes once every delivery the bus started before now has run its callback, and
-            this runner's callback does nothing but enqueue. So after it, every message published so far is in the
-            sorted queue whichever worker won the lock, and the lowest id can be taken. It is awaited, not
-            waited: a pool worker is never blocked, and stop()'s own drain() sees the same condition. */
+            this runner's callback does nothing but enqueue. So after it, every message published so far is in its
+            batch whichever worker won the lock. It is awaited, not waited: a pool worker is never blocked, and
+            stop()'s own drain() sees the same condition. */
         co_await bus_->drain();
         while (true) {
-            std::optional<T> next;
+            std::deque<T> batch;
+            std::size_t waiting_count = 0;
             {
                 std::scoped_lock lock(mutex_);
-                if (queues_[chat_id].empty()) {
-                    queues_.erase(chat_id);
-                    running_.erase(chat_id);
+                auto it = pick();
+                if (it == waiting_.end()) {
+                    lane_running_ = false;
                     co_return;
                 }
-                next.emplace(std::move(queues_[chat_id].front()));
-                queues_[chat_id].pop_front();
+                batch = std::move(it->batch);
+                waiting_.erase(it);
+                waiting_count = waiting_.size();
             }
+            telemetry_->set_waiting_chats(waiting_count);
+            if (!co_await run_batch(std::move(batch))) co_return;
+        }
+    }
+
+    /* One batch, message by message, in message_id order, each to completion. Returns false once stop() cancelled
+        a handler: the rest of the batch and the waiting queue are released without a reply and the lane ends. */
+    aw::tpl::threading::tasks::Task<bool> run_batch(std::deque<T> batch) {
+        while (!batch.empty()) {
+            T message = std::move(batch.front());
+            batch.pop_front();
             try {
-                co_await handler_->handle(std::move(*next), cancel_.token());
+                co_await handler_->handle(std::move(message), cancel_.token());
             } catch (const aw::tpl::OperationCanceledException&) {
-                /* stop() cancelled this handler: the normal shutdown path. Release the running message's count and
-                    the backlog, then leave. */
-                release(chat_id, 1);
-                co_return;
+                release(std::move(batch));
+                co_return false;
             } catch (...) {
                 on_error(std::current_exception());
-                /* One bad message must not wedge the chat: report it and go on with the next. */
+                /* One bad message must not wedge the lane: report it and go on with the next. */
             }
             std::scoped_lock lock(mutex_);
             --inflight_;
         }
+        co_return true;
     }
 
-    /* Forgets a chat: its queued messages and `running` more (the one that was being handled) leave the budget. */
-    void release(core::ChatId chat_id, std::size_t running) {
+    /* The first batch whose message is the husband's, else the first that arrived. Both tiers are FIFO by arrival,
+        not by chat id, and priority is read here — between batches — so it can never interrupt a running reply. */
+    [[nodiscard]] std::deque<Waiting>::iterator pick() {
+        for (auto it = waiting_.begin(); it != waiting_.end(); ++it)
+            if (it->priority) return it;
+        return waiting_.begin();
+    }
+
+    [[nodiscard]] std::deque<Waiting>::iterator find_batch(core::ChatId chat_id) {
+        return std::ranges::find(waiting_, chat_id, &Waiting::chat_id);
+    }
+
+    static void insert_ordered(std::deque<T>& batch, T message) {
+        batch.insert(std::ranges::lower_bound(batch, message.message.message_id, {},
+                                              [](const T& m) { return m.message.message_id; }),
+                     std::move(message));
+    }
+
+    /* stop() cancelled the run: forget the rest of the current batch and every waiting one, and end the lane. */
+    void release(std::deque<T> rest) {
         std::scoped_lock lock(mutex_);
-        if (auto it = queues_.find(chat_id); it != queues_.end()) {
-            inflight_ -= it->second.size() + running;
-            queues_.erase(it);
-        } else {
-            inflight_ -= running;
-        }
-        running_.erase(chat_id);
+        inflight_ -= rest.size();
+        for (const auto& waiting : waiting_)
+            inflight_ -= waiting.batch.size();
+        waiting_.clear();
+        lane_running_ = false;
     }
 
     static void on_error(std::exception_ptr ep) {
@@ -237,13 +293,15 @@ private:
     std::unique_ptr<Handler<T>> handler_;
     aw::tpl::threading::CancellationTokenSource& cancel_;
     aw::tpl::threading::tasks::TaskGroup& tasks_;
+    std::shared_ptr<core::ITelemetry> telemetry_;
     HandlerLimits limits_;
+    std::function<bool(const T&)> priority_;
     std::optional<aw::tobus::Subscription> subscription_;
     std::atomic<bool> stopping_{false};
-    /* Guards queues_, running_ and inflight_, which change together. Never held across a co_await. */
+    /* Guards waiting_, lane_running_ and inflight_, which change together. Never held across a co_await. */
     std::mutex mutex_;
-    std::map<core::ChatId, std::deque<T>> queues_;
-    std::set<core::ChatId> running_;
+    std::deque<Waiting> waiting_;
+    bool lane_running_ = false;
     std::size_t inflight_ = 0;
 };
 

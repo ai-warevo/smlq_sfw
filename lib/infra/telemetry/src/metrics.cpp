@@ -67,6 +67,8 @@ constexpr std::array<core::SendStatus, 3> kSendStatuses{core::SendStatus::ok, co
 constexpr std::array<core::LlmStatus, 5> kLlmStatuses{core::LlmStatus::ok, core::LlmStatus::unavailable,
                                                       core::LlmStatus::timeout, core::LlmStatus::rate_limited,
                                                       core::LlmStatus::invalid_response};
+constexpr std::array<core::BrainDropReason, 2> kBrainDropReasons{core::BrainDropReason::lane_full,
+                                                                 core::BrainDropReason::inflight};
 /* The processing path is the presence pause plus the generation, and a generation may run to its 45-second
    deadline: the histogram has to resolve that range, or every slow reply lands in +Inf. */
 constexpr std::array<double, 16> kProcessingBuckets{0.001, 0.005, 0.01, 0.025, 0.05, 0.1,  0.25, 0.5,
@@ -107,6 +109,10 @@ const char* label(core::LlmStatus status) {
     return "unavailable";
 }
 
+const char* label(core::BrainDropReason reason) {
+    return reason == core::BrainDropReason::lane_full ? "lane_full" : "inflight";
+}
+
 } // namespace
 
 struct Telemetry::Impl {
@@ -118,6 +124,8 @@ struct Telemetry::Impl {
     prometheus::Histogram* processing = nullptr;
     std::array<prometheus::Counter*, kLlmStatuses.size()> llm{};
     prometheus::Histogram* llm_generation = nullptr;
+    prometheus::Gauge* waiting_chats = nullptr;
+    std::array<prometheus::Counter*, kBrainDropReasons.size()> brain_dropped{};
     /* Declared last: the HTTP server stops first, before anything it reads is destroyed. */
     std::unique_ptr<prometheus::Exposer> exposer;
 };
@@ -156,6 +164,18 @@ std::expected<std::unique_ptr<Telemetry>, core::Error> Telemetry::create(std::st
                                 .Help("Time of one completion, the client's retries included")
                                 .Register(*impl->registry)
                                 .Add({}, std::vector<double>(kGenerationBuckets.begin(), kGenerationBuckets.end()));
+    impl->waiting_chats = &prometheus::BuildGauge()
+                               .Name("brain_waiting_chats")
+                               .Help("Chats waiting for Brain's one attention lane")
+                               .Register(*impl->registry)
+                               .Add({});
+    auto& brain_dropped = prometheus::BuildCounter()
+                              .Name("brain_messages_dropped_total")
+                              .Help("Messages the brain runner dropped, by the bound that refused them")
+                              .Register(*impl->registry);
+    for (const auto reason : kBrainDropReasons) {
+        impl->brain_dropped.at(static_cast<std::size_t>(reason)) = &brain_dropped.Add({{"reason", label(reason)}});
+    }
 
     try {
         impl->exposer = std::make_unique<prometheus::Exposer>(std::string(bind));
@@ -204,6 +224,14 @@ void Telemetry::llm_request(core::LlmStatus status) {
 
 void Telemetry::observe_llm_generation(std::chrono::duration<double> elapsed) {
     impl_->llm_generation->Observe(elapsed.count());
+}
+
+void Telemetry::set_waiting_chats(std::size_t chats) {
+    impl_->waiting_chats->Set(static_cast<double>(chats));
+}
+
+void Telemetry::brain_message_dropped(core::BrainDropReason reason) {
+    impl_->brain_dropped.at(static_cast<std::size_t>(reason))->Increment();
 }
 
 std::string Telemetry::render() const {

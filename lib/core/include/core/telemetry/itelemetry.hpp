@@ -7,6 +7,7 @@
 #define CORE_TELEMETRY_ITELEMETRY_HPP
 
 #include <chrono>
+#include <cstddef>
 #include <cstdint>
 
 namespace aw::smlq_sfw::core {
@@ -22,6 +23,9 @@ enum class ConnectionState : std::uint8_t { waiting, connecting, ready };
 /* The outcome of one `ILLMClient::generate` call, by the `core::ErrorCode` it came back with. The client's own
    retries are one request: the caller sees only the final outcome. */
 enum class LlmStatus : std::uint8_t { ok, unavailable, timeout, rate_limited, invalid_response };
+/* Why Brain's runner never passed a message on: `lane_full` = `max_waiting_chats` chats already wait and this one is
+   not the husband's; `inflight` = `max_inflight` messages are already held. */
+enum class BrainDropReason : std::uint8_t { lane_full, inflight };
 
 /**
  * Domains report health and metrics through this interface; telemetry implements it. Every method is a no-op by
@@ -47,6 +51,10 @@ public:
     virtual void llm_request(LlmStatus /*status*/) {}
     /* The generate call alone: typing indicator and presence pause excluded, the client's retries included. */
     virtual void observe_llm_generation(std::chrono::duration<double> /*elapsed*/) {}
+    /* Chats waiting for Brain's one lane: the waiting batches, not the messages in them. */
+    virtual void set_waiting_chats(std::size_t /*chats*/) {}
+    /* One message the runner dropped; the reason names the bound that refused it. */
+    virtual void brain_message_dropped(BrainDropReason /*reason*/) {}
 };
 
 } // namespace aw::smlq_sfw::core

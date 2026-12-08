@@ -110,7 +110,7 @@ struct Rig {
     [[nodiscard]] std::unique_ptr<Orchestrator>
     make_brain(std::chrono::milliseconds delay = std::chrono::milliseconds{0},
                std::string system_prompt = "you are a companion") const {
-        auto orchestrator = std::make_unique<Orchestrator>(bus);
+        auto orchestrator = std::make_unique<Orchestrator>(bus, telemetry);
         orchestrator->add_handler<ch::MessageReceivedEvent>(
             std::make_unique<LlmHandler>(bus, telemetry, llm, std::make_shared<btesting::FixedDelay>(delay), sleep,
                                          std::move(system_prompt), btesting::FakeClock{}));

@@ -6,6 +6,8 @@ aw_smlq_sfw__add_domain(brain
     TEST_SOURCES
         tests/brain_test.cpp
         tests/test_orchestrator.cpp
+        tests/test_lane_order.cpp
+        tests/test_lane_limits.cpp
         tests/test_echo.cpp
         tests/test_llm.cpp
     DEPS

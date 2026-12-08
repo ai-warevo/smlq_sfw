@@ -1,4 +1,4 @@
-/** @file testing.hpp FixedDelay, RecordingSleep, FakeClock, make_echo_orchestrator */
+/** @file testing.hpp FixedDelay, RecordingSleep, FakeClock, the runner's shared fixtures, make_echo_orchestrator */
 
 /* Hand-written guard: llvm-header-guard only derives guards from include/ paths, which a test header does not have. */
 #ifndef BRAIN_TESTS_TESTING_HPP
@@ -16,11 +16,15 @@
 #include <spdlog/sinks/base_sink.h>
 #include <spdlog/spdlog.h>
 
+#include <atomic>
 #include <chrono>
+#include <functional>
 #include <memory>
 #include <mutex>
 #include <string>
 #include <string_view>
+#include <thread>
+#include <utility>
 #include <vector>
 
 namespace aw::smlq_sfw::brain::testing {
@@ -103,6 +107,119 @@ struct FakeClock {
     void advance(std::chrono::milliseconds d) { t += d; }
 };
 
+/* What the runner reports: the gauge's last value and both drop counters, written from a pool thread and read by
+   the test, so they are atomics. */
+struct RecordingTelemetry final : core::ITelemetry {
+    std::atomic<int> waiting_chats{-1};
+    std::atomic<int> lane_full_drops{0};
+    std::atomic<int> inflight_drops{0};
+
+    void set_waiting_chats(std::size_t chats) override { waiting_chats.store(static_cast<int>(chats)); }
+    void brain_message_dropped(core::BrainDropReason reason) override {
+        if (reason == core::BrainDropReason::lane_full) {
+            lane_full_drops.fetch_add(1);
+        } else {
+            inflight_drops.fetch_add(1);
+        }
+    }
+};
+
+/* The sender id the lane tests call the husband; the predicate is the test's, exactly as it is `create_orchestrator`'s
+   in production. Any nonzero id would do. */
+inline constexpr core::UserId kHusbandUserId = 424242;
+inline bool is_husband(const core::channel::MessageReceivedEvent& m) {
+    return m.message.sender_user_id == kHusbandUserId;
+}
+
+/* A gate a handler can wait on and the test opens; a test that never opens it is still ended by stop()'s cancel. */
+struct Gate {
+    std::atomic<bool> open{false};
+    [[nodiscard]] bool passed() const { return open.load(); }
+    void release() { open.store(true); }
+};
+
+/* The order of the things a runner is responsible for; the pool thread pushes, the test reads under the mutex. */
+struct OrderLog {
+    mutable std::mutex mu;
+    std::vector<std::string> items;
+    void push(std::string what) {
+        std::scoped_lock lock(mu);
+        items.push_back(std::move(what));
+    }
+    [[nodiscard]] std::size_t size() const {
+        std::scoped_lock lock(mu);
+        return items.size();
+    }
+};
+
+/* What a gated handler counts and what the test watches. A struct the test owns and passes in, so the observation
+   outlives the move of the handler into the orchestrator. */
+struct GateState {
+    std::atomic<int> entered{0};
+    std::atomic<int> peak{0};
+    std::shared_ptr<Gate> gate = std::make_shared<Gate>();
+};
+
+/* Parks in short sleeps until its gate opens, then records the message's trace. Each handled message increments
+   `entered` first, so a test can wait until a message is really inside handle() — counted and running — before it
+   publishes the next one. `peak` is the most handle() bodies running at once: two means the lane let a second chat
+   in, which is the one thing RULE-BRAIN-01 forbids. */
+class GatedHandler final : public Handler<core::channel::MessageReceivedEvent> {
+public:
+    GatedHandler(std::shared_ptr<OrderLog> order, std::shared_ptr<GateState> state)
+        : order_(std::move(order)),
+          state_(std::move(state)) {}
+
+    [[nodiscard]] aw::tpl::threading::tasks::Task<void> handle(core::channel::MessageReceivedEvent evt,
+                                                               aw::tpl::threading::CancellationToken cancel) override {
+        state_->entered.fetch_add(1);
+        enter();
+        try {
+            while (!state_->gate->passed())
+                co_await aw::tpl::threading::tasks::async_sleep(std::chrono::milliseconds{1}, cancel);
+        } catch (const aw::tpl::OperationCanceledException&) {
+            leave();
+            co_return;
+        }
+        order_->push(evt.trace_id);
+        leave();
+    }
+
+private:
+    void enter() {
+        const int now = inside_.fetch_add(1) + 1;
+        for (int seen = state_->peak.load(); now > seen; seen = state_->peak.load()) {
+            if (state_->peak.compare_exchange_weak(seen, now)) break;
+        }
+    }
+    void leave() { inside_.fetch_sub(1); }
+
+    std::shared_ptr<OrderLog> order_;
+    std::shared_ptr<GateState> state_;
+    std::atomic<int> inside_{0};
+};
+
+/* `id` is the message's own sequence within the chat: the order the runner keeps. `sender` defaults to an id no
+   test pins as the husband's. */
+inline core::channel::MessageReceivedEvent event_for(std::string_view trace, core::ChatId chat, core::MessageId id,
+                                                     std::string_view text, core::UserId sender = 0) {
+    core::channel::MessageReceivedEvent evt;
+    evt.trace_id = trace;
+    evt.message.chat_id = chat;
+    evt.message.message_id = id;
+    evt.message.text = text;
+    evt.message.sender_user_id = sender;
+    return evt;
+}
+
+/* Polls until `pred` holds or the deadline passes; a handler runs on a pool thread, so this is the only hand-off. */
+inline bool wait_until(const std::function<bool()>& pred) {
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds{5};
+    while (!pred() && std::chrono::steady_clock::now() < deadline)
+        std::this_thread::sleep_for(std::chrono::milliseconds{1});
+    return pred();
+}
+
 /* The production shape with every seam in the test's hands: an Orchestrator whose one handler is the real
    EchoHandler, built with the rig's delay policy, sleeper and clock. What the old Orchestrator constructor hid in
    one call is now two injected pieces, which is the point of the split. */
@@ -110,7 +227,7 @@ inline std::unique_ptr<Orchestrator> make_echo_orchestrator(std::shared_ptr<aw::
                                                             std::shared_ptr<core::ITelemetry> telemetry,
                                                             std::shared_ptr<EchoDelayPolicy> delay, sleep_fn sleep,
                                                             steady_clock_fn clock, HandlerLimits limits = {}) {
-    auto orchestrator = std::make_unique<Orchestrator>(bus);
+    auto orchestrator = std::make_unique<Orchestrator>(bus, telemetry);
     orchestrator->add_handler<core::channel::MessageReceivedEvent>(
         std::make_unique<EchoHandler>(std::move(bus), std::move(telemetry), std::move(delay), std::move(sleep),
                                       std::move(clock)),

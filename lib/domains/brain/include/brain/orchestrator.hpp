@@ -32,17 +32,18 @@ namespace aw::smlq_sfw::brain {
  */
 class Orchestrator {
 public:
-    /* `bus` is forwarded to each handler's runner, which is the one component that subscribes. `handlers` may be
-       empty for a test that wants the lifetime only. */
-    explicit Orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus);
+    /* `bus` is forwarded to each handler's runner, which is the one component that subscribes; `telemetry` is what
+       the runners report their lane through. `handlers` may be empty for a test that wants the lifetime only. */
+    Orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus, std::shared_ptr<core::ITelemetry> telemetry);
     ~Orchestrator();
     Orchestrator(const Orchestrator&) = delete;
     Orchestrator& operator=(const Orchestrator&) = delete;
 
     /* Adds a handler before start(). The orchestrator takes ownership and binds it to the shared lifetime. The
-        handler's work is ordered per chat and bounded by `limits`. */
+        handler's work goes through one lane, ordered by `priority` between batches and bounded by `limits`. */
     template <class T>
-    void add_handler(std::unique_ptr<Handler<T>> handler, HandlerLimits limits = {});
+    void add_handler(std::unique_ptr<Handler<T>> handler, HandlerLimits limits = {},
+                     std::function<bool(const T&)> priority = {});
 
     /* Subscribes every handler. Idempotent. */
     void start();
@@ -56,6 +57,7 @@ private:
     void add_runner(std::unique_ptr<HandlerBase> runner);
 
     std::shared_ptr<aw::tobus::IEventBus> bus_;
+    std::shared_ptr<core::ITelemetry> telemetry_;
     std::vector<std::unique_ptr<HandlerBase>> runners_;
     /* Declared after bus_ and runners_, so destroyed before them: every coroutine is joined by stop() first. */
     aw::tpl::threading::CancellationTokenSource cancel_;
@@ -63,21 +65,26 @@ private:
     bool started_{false};
 };
 
-/* `limits` bound the handler's work and order it per chat (HandlerLimits); the default is the production bound. */
+/* `limits` bound the handler's work and `priority` decides between its waiting batches (HandlerLimits); the defaults
+ *  are the production bound and no priority. */
 template <class T>
-void Orchestrator::add_handler(std::unique_ptr<Handler<T>> handler, HandlerLimits limits) {
-    add_runner(std::make_unique<HandlerRunner<T>>(bus_, std::move(handler), cancel_, tasks_, limits));
+void Orchestrator::add_handler(std::unique_ptr<Handler<T>> handler, HandlerLimits limits,
+                               std::function<bool(const T&)> priority) {
+    add_runner(std::make_unique<HandlerRunner<T>>(bus_, std::move(handler), cancel_, tasks_, telemetry_, limits,
+                                                  std::move(priority)));
 }
 
 /** Creates the production Orchestrator with its production handler set — the Alpha 2 reply path — wired with
  *  NaturalEchoDelay, async_sleep and the real clock, the set only this domain knows. The composition root calls
  *  it and never names a handler, a policy or a sleeper. Tests build the Orchestrator themselves and add handlers
  *  with fakes. `system_prompt` is the personality text the reply is built on — `llm.system_prompt` from the
- *  config, which the composition root passes through untouched. */
+ *  config, which the composition root passes through untouched. `husband_user_id` is the one sender whose waiting
+ *  batch leaves before any other's (0 = nobody); it is a value the root reads from config, not a collaborator. */
 [[nodiscard]] std::unique_ptr<Orchestrator> create_orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus,
                                                                 std::shared_ptr<core::ITelemetry> telemetry,
                                                                 std::shared_ptr<core::llm::ILLMClient> llm,
-                                                                std::string system_prompt);
+                                                                std::string system_prompt,
+                                                                core::UserId husband_user_id);
 
 } // namespace aw::smlq_sfw::brain
 

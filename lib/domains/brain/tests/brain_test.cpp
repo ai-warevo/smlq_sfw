@@ -60,7 +60,8 @@ TEST_CASE("brain: create_orchestrator wires the production set onto a real bus",
         });
     auto llm = std::make_shared<FixedLlm>();
 
-    auto orchestrator = create_orchestrator(bus, std::make_shared<core::ITelemetry>(), llm, "you are a test");
+    auto orchestrator =
+        create_orchestrator(bus, std::make_shared<core::ITelemetry>(), llm, "you are a test", core::UserId{});
     REQUIRE(orchestrator != nullptr);
     orchestrator->start();
 

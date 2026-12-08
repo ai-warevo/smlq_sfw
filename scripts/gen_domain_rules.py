@@ -250,20 +250,44 @@ ROWS += [
       None),
       ("outbound_limiter: the chat map holds 1,024 rows; the 1,025th forgets the first, which starts over full",
        None)]),
-    ("RATE", "08",
-     "**Brain queue bounds.** `HandlerLimits{max_inflight = 32, max_queue_per_chat = 8}` cap what a runner holds; a "
-     "message that does not fit is dropped with its `trace_id` at `Warn`, because the bus is one-way.",
-     "`HandlerRunner<T>`", "implemented",
-     [("brain: a message over the process-wide cap is dropped with its trace at Warn", None),
-      ("brain: a message over a chat's backlog limit is dropped with its trace at Warn", None)]),
-    ("RATE", "09",
-     "**Brain per-chat order.** A handler's messages for one chat are taken in `message_id` order, not arrival "
-     "order: the queue is sorted, and the first take waits for the bus's `drain()` so that the burst published so far "
-     "is queued. The channel publishes a chat's messages in `message_id` order (TDLib delivers them so), which is "
-     "what makes that snapshot barrier sufficient; two chats run concurrently.",
-     "`HandlerRunner<T>`", "implemented",
-     [("brain: three events for one chat are taken in message_id order, not arrival order", None),
-      ("brain: events for two different chats are handled concurrently", None)]),
+    # RATE-08 and RATE-09 were retired in task 014, with the per-chat backlog limit and the cross-chat concurrency
+    # they described: one lane, coalesced batches and the waiting bound are RULE-BRAIN-01..04. The numbers are not
+    # reused.
+]
+
+ROWS += [
+    ("BRAIN", "01",
+     "**One lane.** At most one `handle()` runs at a time across all chats: a message from another chat waits until "
+     "the reply that is running is done, and nothing preempts it — priority reorders the waiting queue only.",
+     "`HandlerRunner<T>::drain_lane`", "implemented",
+     [("brain: a second chat waits until the first reply is done", None),
+      ("brain: the husband's message does not preempt a reply that is already running", None)]),
+    ("BRAIN", "02",
+     "**Coalesced batches.** The waiting queue holds at most one entry per `chat_id`: messages that arrive for a chat "
+     "that is waiting join its batch in `message_id` order, so a burst costs one slot and is answered message by "
+     "message, in id order. A chat that is being handled is not waiting — its next message opens a new entry, one "
+     "however many arrive.",
+     "`HandlerRunner<T>::enqueue` (`waiting_`)", "implemented",
+     [("brain: three events for one chat are taken in message_id order, not arrival order", None)]),
+    ("BRAIN", "03",
+     "**The husband first.** The waiting queue is two tiers, FIFO within each: a batch whose message is from "
+     "`telegram.husband_user_id` leaves before any other chat's. The predicate is injected by `create_orchestrator` "
+     "and the runner infers nothing from ids; `0` is the documented unset value and matches no sender.",
+     "`HandlerRunner<T>::pick`; `create_orchestrator`", "implemented",
+     [("brain: waiting chats are answered in arrival order, the husband's first", None),
+      ("brain: the husband is admitted over a full waiting lane and answered first", None)]),
+    ("BRAIN", "04",
+     "**Bounded, loud, silent.** `HandlerLimits{max_inflight = 32, max_waiting_chats = 16}` bound what a runner "
+     "holds. At most 16 chats wait; a contact's chat arriving past that is dropped whole with one `Warn` (`brain: "
+     "message dropped trace_id={t} chat_id={c} — waiting queue full`) and nothing is sent to that chat — no "
+     "fallback, no \"busy\" text. The husband's chat is never dropped for a full lane. `max_inflight` counts every "
+     "message the runner holds, the husband's included, and a message over it is dropped the same way (`— "
+     "process-wide limit`). Each drop moves `brain_messages_dropped_total{reason}`; a waiting chat moves "
+     "`brain_waiting_chats`.",
+     "`HandlerRunner<T>::enqueue`", "implemented",
+     [("brain: a contact arriving at a full waiting lane is dropped whole with its trace at Warn", None),
+      ("brain: the husband is admitted over a full waiting lane and answered first", None),
+      ("brain: a message over the process-wide cap is dropped with its trace at Warn", None)]),
 ]
 
 ROWS += [
@@ -349,6 +373,11 @@ KINDS = {
              "advances time instead of sleeping; the bucket's own arithmetic — burst, refill, cap, the reported wait — "
              "is pinned by the `token_bucket:` unit cases. A limiter drop is never silent: one `Warn` with the trace, the chat "
              "and `error_code=103 (channel_rate_limit)`, naming the gate that refused."),
+    "BRAIN": ("Brain — in which order conversations are answered",
+              "One attention lane, decided by `HandlerRunner<T>`: one `handle()` at a time, a coalesced batch per "
+              "chat, the husband's batch before any other's, and the two bounds that cap what a runner holds. A "
+              "drop is never silent. The per-chat concurrency and the per-chat backlog this replaced were "
+              "`RULE-RATE-08`/`09`, retired in task 014; those numbers are not reused."),
     "CONTENT": ("Content — what may be sent, and how a refusal is reported", None),
 }
 
@@ -364,7 +393,7 @@ it is decided today; the test is what pins it.
 
 | Field | Meaning |
 |---|---|
-| **ID** | `RULE-<KIND>-<NN>`, stable for the life of the rule. KIND is `ACCESS` (who may interact), `CHAT` (which inbound messages are answered), `RATE` (how much) or `CONTENT` (what may be sent, and how a refusal is reported). |
+| **ID** | `RULE-<KIND>-<NN>`, stable for the life of the rule. KIND is `ACCESS` (who may interact), `CHAT` (which inbound messages are answered), `RATE` (how much), `BRAIN` (in which order conversations are answered) or `CONTENT` (what may be sent, and how a refusal is reported). |
 | **Rule** | The exact conditions and the expected behaviour. A log line quoted here is the text a test asserts on and stays byte-identical across refactors of the owner. |
 | **Owner** | The unit that decides. For an implemented rule, the function in the tree today; a series of refactors may move it, and the entry moves with it in the same commit. |
 | **Status** | `implemented` — in the tree, and the named Catch2 case asserts it. `planned (<phase>)` — decided in a phase document, no code yet; it lands as compiling code with its first caller (AGENTS.md § Comments), never ahead of it. |

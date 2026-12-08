@@ -40,11 +40,13 @@ The service exposes HTTP on `metrics_bind`.
 | Path | Content |
 |---|---|
 | `/health` | `tg_health_authorized`, `tg_health_connected`, `tg_health_uptime_seconds`, `tg_health_last_received_timestamp_seconds`, `tg_health_last_sent_timestamp_seconds`, and `llm_health_last_ok_timestamp_seconds` |
-| `/metrics` | Health gauges, the received/sent counters, the `tg_message_processing_seconds` and `llm_generation_latency_seconds` histograms, and `llm_requests_total` by outcome |
+| `/metrics` | Health gauges, the received/sent counters, the `tg_message_processing_seconds` and `llm_generation_latency_seconds` histograms, `llm_requests_total` by outcome, and the brain lane's `brain_waiting_chats` gauge and `brain_messages_dropped_total` counter |
 
 Health timestamps are Unix seconds and use `0` before the first event. Status labels are fixed enums; chat and user ids never become labels.
 
 `llm_requests_total{status}` counts every chat completion once — `ok`, or the error code it failed with (`unavailable`, `timeout`, `rate_limited`, `invalid_response`; the same word as the `brain: llm failed` log line). A fallback reply is therefore a `tg_messages_sent_total{status="ok"}` **and** an `llm_requests_total{status!="ok"}`: the sent counter alone cannot tell a generated answer from the canned one. `llm_health_last_ok_timestamp_seconds` is informational only: the Compose health check does not read it, because a failed generation degrades to the fallback reply and an unreachable model must not restart the bot.
+
+`brain_waiting_chats` is how many chats wait for Brain's one attention lane — one per batch, so a burst in one chat still reads `1`. `brain_messages_dropped_total{reason}` counts what the lane refused: `lane_full` (16 chats already wait and the sender is not the husband) or `inflight` (32 messages are already held). Each drop is one `Warn` with the message's `trace_id` and `chat_id`, and nothing is sent to that chat — no fallback, no "busy" text ([DOMAIN_RULES § Brain](DOMAIN_RULES.md#brain--in-which-order-conversations-are-answered)).
 
 `/health` always returns HTTP 200, so a deployment check must inspect both gauges:
 

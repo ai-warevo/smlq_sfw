@@ -149,7 +149,7 @@ int run_configured(const core::Config& config, ChannelFactory channel_factory, S
     llm_options.model = config.llm.model;
     auto orchestrator = brain::create_orchestrator(
         bus, telemetry, std::make_shared<infra::llm::LlamaClient>(std::move(transport), std::move(llm_options)),
-        config.llm.system_prompt);
+        config.llm.system_prompt, config.telegram.husband_user_id);
     orchestrator->start();
     std::atomic<bool> start_failed{false};
     aw::tpl::threading::tasks::co_spawn(channel->start(),
