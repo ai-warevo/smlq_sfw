@@ -8,8 +8,9 @@
    `size` threads, hands each call to one of them, and resumes the awaiting coroutine on the pool when the call
    returns. `size` is the LLM concurrency cap (docs/ARCHITECTURE.md § Event Flow): a third call waits its turn.
 
-   The worker is joined in its destructor: a request still running at shutdown finishes first, bounded by the
-   transport's own total timeout, so no thread outlives the client that made it. */
+   The worker is joined by stop() (and by its destructor): a request still running at shutdown finishes first,
+   bounded by the transport's own total timeout, so no thread outlives the client that made it. A call that arrives
+   after the stop is refused with an error instead of being queued for a thread that will never read it. */
 
 #include <aw/tpl/threading/detail/pool_scheduling.hpp>
 
@@ -40,15 +41,20 @@ public:
     HttpWorker(const HttpWorker&) = delete;
     HttpWorker& operator=(const HttpWorker&) = delete;
 
-    ~HttpWorker() {
+    ~HttpWorker() { stop(); }
+
+    /* Idempotent, and the destructor is its second caller. Work already accepted still runs — a queued job is a
+       coroutine someone is awaiting — but a call that arrives afterwards is refused instead of joining a queue no
+       thread will read again. */
+    void stop() {
         {
             std::scoped_lock lock(mutex_);
             stopping_ = true;
         }
         ready_.notify_all();
-        /* Drains what was already accepted before stopping: a queued job is a coroutine someone is awaiting. */
-        for (auto& thread : threads_)
-            thread.join();
+        for (auto& thread : threads_) {
+            if (thread.joinable()) thread.join();
+        }
     }
 
     /* `co_await worker.run(fn)`: `fn` runs on a worker thread, the coroutine resumes on the aw::tpl pool with
@@ -89,14 +95,20 @@ private:
             /* The job holds its own reference; whether the coroutine is destroyed while suspended (cancellation)
                or not, the state lives until the thread is done with it. The thread writes `result`/`error` and
                only then schedules the resume, so the awaiting coroutine never sees a half-written state. */
-            worker_.push(Job{[state = state_]() {
-                                 try {
-                                     state->result = std::move(state->work)();
-                                 } catch (...) {
-                                     state->error = std::current_exception();
-                                 }
-                             },
-                             continuation});
+            Job job{[state = state_]() {
+                        try {
+                            state->result = std::move(state->work)();
+                        } catch (...) {
+                            state->error = std::current_exception();
+                        }
+                    },
+                    continuation};
+            if (!worker_.push(std::move(job))) {
+                /* stop() has been called, so this call will never run: fail it here, on the pool, rather than leave
+                   the coroutine suspended on a queue no thread reads again. */
+                state_->error = std::make_exception_ptr(std::runtime_error("HttpWorker: the worker has stopped"));
+                aw::tpl::threading::detail::schedule_on_pool(continuation);
+            }
         }
 
         Result await_resume() {
@@ -108,18 +120,18 @@ private:
         std::shared_ptr<State<Func>> state_;
     };
 
-    void push(Job job) {
-        {
-            std::scoped_lock lock(mutex_);
-            /* Accepted work is never refused; the only way here after stop began is a coroutine that was
-             * cancelled and is unwinding, which never reaches this call. */
-            queue_.push_back(std::move(job));
-            /* Signalled under the lock on purpose: the waiter's happens-before edge is this mutex's release, so a
-               wake sent after the unlock is an access ThreadSanitizer cannot order against the destructor's
-               condition_variable destruction — reported as a race whenever the coroutine resumes on another pool
-               thread than the one that pushed it, which is exactly what a loaded runner does. */
-            ready_.notify_one();
-        }
+    /* Returns false once stop() began: the job would otherwise wait in a queue no thread reads again. Accepted
+       work is never refused. */
+    [[nodiscard]] bool push(Job job) {
+        std::scoped_lock lock(mutex_);
+        if (stopping_) return false;
+        queue_.push_back(std::move(job));
+        /* Signalled under the lock on purpose: the waiter's happens-before edge is this mutex's release, so a
+           wake sent after the unlock is an access ThreadSanitizer cannot order against the destructor's
+           condition_variable destruction — reported as a race whenever the coroutine resumes on another pool
+           thread than the one that pushed it, which is exactly what a loaded runner does. */
+        ready_.notify_one();
+        return true;
     }
 
     void loop() {

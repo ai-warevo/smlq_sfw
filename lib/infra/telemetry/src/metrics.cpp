@@ -16,6 +16,7 @@
 #include <array>
 #include <exception>
 #include <fmt/core.h>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -178,7 +179,12 @@ std::expected<std::unique_ptr<Telemetry>, core::Error> Telemetry::create(std::st
     }
 
     try {
-        impl->exposer = std::make_unique<prometheus::Exposer>(std::string(bind));
+        /* The exposer's defaults are two worker threads and no request deadline, and /health shares this server: two
+           slow or half-open scrapes would occupy both threads and leave the container health check unanswered.
+           Four threads and a 5 s deadline bound that. They are civetweb options, so the exposer is built from the
+           option list rather than the (bind, threads) constructor. */
+        impl->exposer = std::make_unique<prometheus::Exposer>(std::vector<std::string>{
+            "listening_ports", std::string(bind), "num_threads", "4", "request_timeout_ms", "5000"});
     } catch (const std::exception& e) {
         core::Error err(core::ErrorCode::config_invalid, fmt::format("metrics_bind '{}' unusable: {}", bind, e.what()));
         Critical("telemetry: {}", err.message);

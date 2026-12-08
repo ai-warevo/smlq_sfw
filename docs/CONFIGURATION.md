@@ -30,7 +30,7 @@ In Compose, the file is mounted read-only at `/app/config.json`. It contains sec
 | `logging.file` | Appended rotating log file, default `smlq_sfw.log`; empty means stdout only. A missing parent directory is created. |
 | `logging.max_size_mb`, `logging.max_files` | Rotation size and retained rotated files. Defaults are `16` MiB and `3`. |
 | `telemetry_enabled` | Enables `/metrics` and `/health` (default `true`). Disabling it also fails the container health check. |
-| `metrics_bind` | HTTP endpoint address, default `127.0.0.1:9090`; must be `host:port` with port 1–65535 when telemetry is enabled. |
+| `metrics_bind` | HTTP endpoint address, default `127.0.0.1:9090`; must be `host:port` with port 1–65535 when telemetry is enabled. The endpoint carries no authentication: `/metrics` and `/health` answer anyone who can reach the port, so a non-loopback bind (`0.0.0.0:9090`) is for a scraper on a network you trust, never the public one ([Deployment § Health check](DEPLOYMENT.md#health-check), [Runtime § Health endpoint](RUNTIME.md#health-endpoint)). |
 
 Omitted keys keep built-in defaults, and `config.json.example` carries exactly those defaults. Unknown keys are rejected by path, so a typo never silently takes a default. The `tts`, `image`, and `storage` sections are rejected until a feature reads them.
 

@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <limits>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -38,6 +39,8 @@ core::ErrorCode status_code(std::int64_t status) {
 constexpr std::size_t kMaxReplyChars = 4096;
 constexpr std::size_t kMaxActions = 4;
 constexpr std::size_t kMaxPromptChars = 512;
+/* GenerateResponse stores the counts as int32; anything larger is clamped rather than thrown away. */
+constexpr std::int32_t kMaxTokenCount = std::numeric_limits<std::int32_t>::max();
 
 /* Code points of a string json::parse produced (so the UTF-8 is valid): every byte that does not continue a
    sequence starts one. */
@@ -129,9 +132,19 @@ std::expected<core::llm::GenerateResponse, core::Error> validate_completion(cons
     out.reply = std::move(reply_text);
     out.actions = std::move(parsed);
     /* The usage block feeds the log and the metrics; a missing or null count reads as zero, never as a reason to
-       throw the reply away. */
+       throw the reply away. A count the server sends past the type is clamped rather than narrowed by nlohmann's
+       get<int32_t>(), which static_casts: 2^63-1 arrives as -1, and a negative token count is a log line and a
+       metric an operator cannot act on. The validator answers with a reply or an Error, never an exception. */
     const auto count = [](const json& usage, const char* key) -> std::int32_t {
-        return usage.contains(key) && usage.at(key).is_number_integer() ? usage.at(key).get<std::int32_t>() : 0;
+        if (!usage.contains(key)) return 0;
+        const auto& value = usage.at(key);
+        /* Unsigned first: a uint64 past int64's range would read as a signed number it is not. */
+        if (value.is_number_unsigned()) {
+            const auto raw = value.get<std::uint64_t>();
+            return raw > static_cast<std::uint64_t>(kMaxTokenCount) ? kMaxTokenCount : static_cast<std::int32_t>(raw);
+        }
+        if (!value.is_number_integer()) return 0;
+        return static_cast<std::int32_t>(std::clamp<std::int64_t>(value.get<std::int64_t>(), 0, kMaxTokenCount));
     };
     if (envelope.contains("usage") && envelope.at("usage").is_object()) {
         out.prompt_tokens = count(envelope.at("usage"), "prompt_tokens");

@@ -2,6 +2,8 @@
 
 #include "llm/http_transport.hpp"
 
+#include "response_body_cap.hpp"
+
 #include "telemetry/logger.hpp"
 
 #include <curl/curl.h>
@@ -16,9 +18,10 @@ namespace tel = aw::smlq_sfw::telemetry;
 namespace aw::smlq_sfw::infra::llm {
 namespace {
 
+/* libcurl hands over decompressed bytes, so the ceiling applies to what the server inflated to, not to what it
+   sent. Returning a short count is libcurl's only failure signal from a write callback. */
 size_t append_body(char* data, size_t size, size_t count, void* context) {
-    static_cast<std::string*>(context)->append(data, size * count);
-    return size * count;
+    return append_capped(*static_cast<std::string*>(context), data, size * count, kMaxResponseBodyBytes);
 }
 
 /* libcurl's global state, started once per process. curl_global_init is thread-safe to call repeatedly but
@@ -48,19 +51,42 @@ public:
             curl_slist_append(nullptr, "Content-Type: application/json"), curl_slist_free_all};
         if (!headers) return fail(core::ErrorCode::llm_unavailable, "curl_slist_append failed");
 
+        /* Every option is checked. A rejected option is silent — libcurl keeps the default, so a misspelled or
+           unsupported value would leave the handle with no deadline or with a proxy nobody configured — and the
+           first failure is the one that gets reported, because the ones after it are usually its symptoms. */
+        CURLcode setup_error = CURLE_OK;
+        const auto set = [&curl, &setup_error](CURLoption option, auto value) {
+            if (setup_error != CURLE_OK) return;
+            setup_error = curl_easy_setopt(curl.get(), option, value);
+        };
+        /* libcurl's C API takes a long for a millisecond timeout and writes exactly that wide. */
+        // NOLINTNEXTLINE(google-runtime-int) — the C API's parameter type, not a choice this file makes
+        const auto millis = [](std::chrono::milliseconds timeout) { return static_cast<long>(timeout.count()); };
+
         std::string response;
-        curl_easy_setopt(curl.get(), CURLOPT_URL, url.c_str());
-        curl_easy_setopt(curl.get(), CURLOPT_HTTPHEADER, headers.get());
-        curl_easy_setopt(curl.get(), CURLOPT_POSTFIELDS, body.c_str());
-        curl_easy_setopt(curl.get(), CURLOPT_POSTFIELDSIZE_LARGE, static_cast<curl_off_t>(body.size()));
-        curl_easy_setopt(curl.get(), CURLOPT_WRITEFUNCTION, append_body);
-        curl_easy_setopt(curl.get(), CURLOPT_WRITEDATA, &response);
-        curl_easy_setopt(curl.get(), CURLOPT_CONNECTTIMEOUT_MS, static_cast<long>(connect_timeout.count()));
-        curl_easy_setopt(curl.get(), CURLOPT_TIMEOUT_MS, static_cast<long>(total_timeout.count()));
+        set(CURLOPT_URL, url.c_str());
+        set(CURLOPT_HTTPHEADER, headers.get());
+        set(CURLOPT_POSTFIELDS, body.c_str());
+        set(CURLOPT_POSTFIELDSIZE_LARGE, static_cast<curl_off_t>(body.size()));
+        set(CURLOPT_WRITEFUNCTION, append_body);
+        set(CURLOPT_WRITEDATA, &response);
+        set(CURLOPT_CONNECTTIMEOUT_MS, millis(connect_timeout));
+        set(CURLOPT_TIMEOUT_MS, millis(total_timeout));
         /* No signal handlers: the process installs its own (platform::reset_signal_handlers_to_default), and a
            DNS resolve that used SIGLONGJMP would race them. */
-        curl_easy_setopt(curl.get(), CURLOPT_NOSIGNAL, 1L);
-        curl_easy_setopt(curl.get(), CURLOPT_ACCEPT_ENCODING, ""); /* let the server gzip; libcurl inflates */
+        set(CURLOPT_NOSIGNAL, 1L);
+        set(CURLOPT_ACCEPT_ENCODING, ""); /* let the server gzip; libcurl inflates into the capped buffer */
+        /* The process reads exactly one environment variable, SMLQ_CONFIG_PATH, and names no proxy for the model
+           transport; libcurl reads http_proxy/HTTPS_PROXY/ALL_PROXY on its own, so an inherited one would route a
+           completion, and the husband's messages, through a third party. An empty proxy plus the NOPROXY wildcard
+           is libcurl's documented force-direct pair. */
+        set(CURLOPT_PROXY, "");
+        set(CURLOPT_NOPROXY, "*");
+
+        if (setup_error != CURLE_OK) {
+            return fail(core::ErrorCode::llm_unavailable,
+                        fmt::format("curl_easy_setopt: {}", curl_easy_strerror(setup_error)));
+        }
 
         const auto result = curl_easy_perform(curl.get());
         if (result != CURLE_OK) {

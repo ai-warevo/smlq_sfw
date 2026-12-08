@@ -4,6 +4,7 @@
 #include "llm/llama_client.hpp"
 
 #include "core/trace_id.hpp"
+#include "response_body_cap.hpp"
 #include "response_validator.hpp"
 
 #include "telemetry/logger.hpp"
@@ -19,6 +20,8 @@
 #include <chrono>
 #include <cstdint>
 #include <deque>
+#include <exception>
+#include <limits>
 #include <memory>
 #include <optional>
 #include <string>
@@ -99,6 +102,16 @@ cllm::GenerateRequest request() {
     r.trace_id = trace();
     r.messages = {{"system", "you are a test"}, {"user", "hello"}};
     return r;
+}
+
+/* One worker call, awaited from a coroutine: the awaiter's refusal is only reachable through co_await, so the test
+   drives it the way LlamaClient does. Pointers, not references: a coroutine's frame outlives its parameters, and the
+   guideline that forbids a reference there is right — a pointer makes the ownership the caller's, visibly. */
+Task<int> runs_on(HttpWorker* worker, std::atomic<bool>* ran) {
+    co_return co_await worker->run([ran] {
+        ran->store(true);
+        return 7;
+    });
 }
 
 } // namespace
@@ -291,6 +304,46 @@ TEST_CASE("llm: limits count characters as the schema does, and a null field is 
     CHECK(tolerates->completion_tokens == 3);
 }
 
+/* Pins the ceiling docs/ARCHITECTURE.md § Event Flow states: "the body is capped at 1 MiB after transparent
+   decompression". It is enforced by a short write — the only failure signal libcurl takes from a write callback,
+   which it turns into CURLE_WRITE_ERROR and the transport into llm_unavailable. "At" is allowed: the cap is on the
+   size, not on the chunk that reaches it. Change both, in one commit. */
+TEST_CASE("llm: the response body ceiling accepts what fits and refuses what crosses it", "[llm]") {
+    REQUIRE(kMaxResponseBodyBytes == std::size_t{1} << 20);
+    constexpr std::size_t limit = 8;
+    std::string body;
+    CHECK(append_capped(body, "12345", 5, limit) == 5); /* under */
+    CHECK(body == "12345");
+    CHECK(append_capped(body, "678", 3, limit) == 3); /* exactly at */
+    CHECK(body == "12345678");
+    CHECK(append_capped(body, "9", 1, limit) == 0); /* over: refused whole, not truncated */
+    CHECK(body == "12345678");
+}
+
+/* The usage block is the server's word, and it must not be able to throw the reply away. nlohmann's
+   get<int32_t>() static_casts, so an oversized count silently arrives negative — int64's maximum reads as -1 — and
+   the log and the metric would report it as fact. Clamped, and a negative count reads as zero. */
+TEST_CASE("llm: an oversized usage block is clamped and the reply still arrives", "[llm]") {
+    auto envelope_with_usage = [](std::int64_t prompt, std::uint64_t completion) {
+        auto body = nlohmann::json::parse(envelope(R"({"reply":"hi","actions":[]})"));
+        body.at("usage") = {{"prompt_tokens", prompt}, {"completion_tokens", completion}, {"total_tokens", 10}};
+        return HttpResponse{200, body.dump()};
+    };
+    constexpr auto kMaxCount = std::numeric_limits<std::int32_t>::max();
+    auto result = validate_completion(
+        envelope_with_usage(std::numeric_limits<std::int64_t>::max(), std::numeric_limits<std::uint64_t>::max()),
+        trace());
+    REQUIRE(result);
+    CHECK(result->reply == "hi");
+    CHECK(result->prompt_tokens == kMaxCount);
+    CHECK(result->completion_tokens == kMaxCount);
+    /* Negative is the same refusal: the metrics take a count, not a signed artefact of a bad response. */
+    auto negative = validate_completion(envelope_with_usage(-5, 3), trace());
+    REQUIRE(negative);
+    CHECK(negative->prompt_tokens == 0);
+    CHECK(negative->completion_tokens == 3);
+}
+
 /* The concurrency cap is the number of worker threads: a third request waits until one of two finishes. */
 TEST_CASE("llm: the worker runs at most `concurrency` calls at once and the rest wait their turn", "[llm]") {
     class GateTransport final : public IHttpTransport {
@@ -342,6 +395,29 @@ TEST_CASE("llm: the worker runs at most `concurrency` calls at once and the rest
         group.wait();
     }
     CHECK(transport->peak.load() == 2);
+}
+
+/* A stopped worker has no thread left to read its queue: accepting the job would suspend the coroutine for good,
+   holding its frame and whatever the request owned until the process exits. It is failed instead, and stop() itself
+   stays safe to call twice — the destructor is always the second caller. */
+TEST_CASE("llm: a call made after the worker stopped fails instead of waiting forever", "[llm]") {
+    HttpWorker worker(1);
+    worker.stop();
+    worker.stop();
+    std::atomic<bool> ran{false};
+    std::exception_ptr error;
+    TaskGroup group;
+    co_spawn(group, runs_on(&worker, &ran), [&error](std::exception_ptr failure) { error = failure; });
+    group.wait();
+    CHECK_FALSE(ran.load());
+    REQUIRE(error != nullptr);
+    std::string what;
+    try {
+        std::rethrow_exception(error);
+    } catch (const std::exception& e) {
+        what = e.what();
+    }
+    CHECK(what.contains("stopped"));
 }
 
 } // namespace aw::smlq_sfw::infra::llm

@@ -75,4 +75,6 @@ The Compose health check requires both `tg_health_authorized 1` and `tg_health_c
 
 The LLM is deliberately outside the check. A failed generation degrades to the fallback reply, so an unreachable llama-server is not a reason to restart the bot; `llm_health_last_ok_timestamp_seconds` on `/health` tells an operator since when the model last answered, and `llm_requests_total{status}` on `/metrics` says why it stopped. The [observability profile](DOCKER.md#observability-profile) graphs both.
 
+That endpoint is unauthenticated: any client that reaches `metrics_bind` can read both pages. The default bind is loopback for that reason, and a non-loopback one (`0.0.0.0:9090`, which is what the Compose `observability` profile needs to scrape a container) must sit on a network nothing untrusted shares. The server runs a fixed pool of worker threads and applies a request deadline, so a few slow or half-open scrapes cannot starve `/health` — [health endpoint](RUNTIME.md#health-endpoint) is the scrape a deployment check depends on.
+
 See [Runtime](RUNTIME.md) for endpoint details and [Configuration](CONFIGURATION.md) for `metrics_bind` and secret handling.
