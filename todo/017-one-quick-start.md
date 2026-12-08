@@ -19,14 +19,14 @@ The same applies to `README.md § Architecture`: the context table and the "scal
 1. `README.md § Quick Start` keeps exactly the `config.json` sentence and one block — the **seven** commands of
    `LOCAL.md` (`cp` … `local-run`), verbatim with their comments — and ends with one link:
    "Every other way to run — the release image, the development container, the WireMock double:
-   [Deployment](docs/DEPLOYMENT.md#ways-to-run)." The release-image block is removed from README (it stays in
+   `[Deployment](docs/DEPLOYMENT.md#ways-to-run)`." The release-image block is removed from README (it stays in
    `DEPLOYMENT.md § Ways to run`).
 2. `docs/LOCAL.md` is the one source of the from-source block; `docs/DEVELOPMENT.md § Build loop` drops its
-   bare six-line list and opens with "The commands, in order, with what each needs: [LOCAL § From source, on the
-   host](LOCAL.md#from-source-on-the-host)" followed by what the section uniquely owns — the stamp behaviour of
+   bare six-line list and opens with "The commands, in order, with what each needs: `[LOCAL § From source, on the
+   host](LOCAL.md#from-source-on-the-host)`" followed by what the section uniquely owns — the stamp behaviour of
    `deps`, the smoke path, the Python helpers.
 3. `README.md § Architecture` shrinks to the Mermaid graph (it is the project's front picture) plus one link to
-   [Architecture](docs/ARCHITECTURE.md); the four-context table and the scaling-path sentence are deleted —
+   `[Architecture](docs/ARCHITECTURE.md)`; the four-context table and the scaling-path sentence are deleted —
    the table restates `AGENTS.md`'s layer table, the sentence restates `ROADMAP.md`.
 4. `README.md § What it does` keeps its `(future)` tags but each one becomes a link to the phase that delivers
    it (`docs/ROADMAP.md#planned-phases`): photo → RC 1, remembers → Beta 1, takes initiative → Beta 2, analyzes

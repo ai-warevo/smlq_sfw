@@ -28,7 +28,7 @@ A contributor filling the checklist in good faith either ticks a command that do
      simulation and a natural pause; `/health` and `/metrics` for Prometheus; one binary, one `config.json`,
      a read-only release image. No number that is not test-pinned or generated (coverage and test counts are
      **not** written into the README — they live in the badge and in CI).
-   - **Next** — one sentence linking to [Roadmap](docs/ROADMAP.md#planned-phases): "Memory, initiative, voice,
+   - **Next** — one sentence linking to `[Roadmap](docs/ROADMAP.md#planned-phases)`: "Memory, initiative, voice,
      photos and public-content analysis are planned, one phase plan each — the roadmap is the source." The five
      unbuilt bullets are deleted, not re-tagged.
 2. The `## Architecture` mermaid graph stays; the paragraph under it ("Four bounded contexts … The scaling path

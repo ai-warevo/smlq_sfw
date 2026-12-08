@@ -41,6 +41,7 @@ local-gate:
 	"$(MAKE)" test
 	"$(MAKE)" lint
 	"$(MAKE)" rules-check
+	"$(MAKE)" docs-check
 	@echo "GATE PASSED ($(PRESET))"
 
 # make local-clean

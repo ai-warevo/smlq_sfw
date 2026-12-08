@@ -38,6 +38,7 @@ The `local` scenario is the development container ([Docker Compose](DOCKER.md#de
 make local-docker-models                               # once per host: GGUFs + chat template into the models volume; prints their SHA-256
 make local-docker-up COMPOSE_LLM=gpu COMPOSE_OBS=1     # development container + llama-server-gpu + Prometheus + Grafana
 make local-docker-shell                                # bash in the container — build and start the bot from here
+make local-docker-logs                                 # follow a container's logs; COMPOSE_SERVICE=<name> picks another
 make local-docker-down                                 # stops every local service, the WireMock double included
 ```
 

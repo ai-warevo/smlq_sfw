@@ -70,7 +70,7 @@ Pass `PRESET=<preset>` explicitly on every command. The Makefile's default follo
 
 ```sh
 make local-quick DOMAIN=brain PRESET=clang-22-libcxx-debug   # inner loop: build and run one domain's tests
-make local-gate  PRESET=clang-22-libcxx-debug                # commit gate: format, build, all tests, lint, rules-check
+make local-gate  PRESET=clang-22-libcxx-debug                # commit gate: format, build, all tests, lint, rules-check, docs-check
 make format | build | test | lint                      # the gate's steps, one by one
 make local-run PRESET=<preset>                               # deps → build → install to dist/<preset>/ → start that binary
 make smoke                                             # start the installed binary with --version (no credentials)
@@ -85,7 +85,7 @@ Backlog tasks are `todo/NNN-*.md`. One task = one commit; never batch tasks and 
 
 1. Start from a clean tree (`git status --short` prints nothing). The task's Acceptance Criteria are the definition of done.
 2. Iterate with `make local-quick DOMAIN=<domain> PRESET=<preset>` (`clang-22-libcxx-debug` on Linux, `msvc-debug` on Windows); add `CTEST_ARGS='-R "<regex>"'` for one case.
-3. Before committing, run `make local-gate PRESET=<preset>`. The gate always covers the whole repository: Ninja rebuilds, relinks and re-lints exactly what the diff reaches, and `rules-check` fails it when `docs/DOMAIN_RULES.md` is stale or cites a test case that no longer exists. Never narrow it by hand, never replace it with `make local-quick`, never skip it for a docs-only change (an unchanged tree passes in about 20 s). On Windows the gate cannot lint (see § Commands): run `make local-gate PRESET=clang-22-libcxx-debug` on Linux before pushing, so the change is linted before CI does it.
+3. Before committing, run `make local-gate PRESET=<preset>`. The gate always covers the whole repository: Ninja rebuilds, relinks and re-lints exactly what the diff reaches, and `rules-check` fails it when `docs/DOMAIN_RULES.md` is stale or cites a test case that no longer exists, `docs-check` when a docs page is unindexed, a `local-*`/`prod-*`/`ci-*` target is named in no page, or a relative link or its `#anchor` does not resolve. Never narrow it by hand, never replace it with `make local-quick`, never skip it for a docs-only change (an unchanged tree passes in about 20 s). On Windows the gate cannot lint (see § Commands): run `make local-gate PRESET=clang-22-libcxx-debug` on Linux before pushing, so the change is linted before CI does it.
 4. Run the extra checks the diff calls for, in addition to the gate:
 
    | The diff… | Also run |

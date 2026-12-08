@@ -1,0 +1,32 @@
+# Documentation CI — the index facts: every docs/*.md page linked from README, every local-*/prod-*/ci-* Makefile
+# target named in a page, every relative link and #anchor resolving. `make docs-check` is text only: no image, no
+# PRESET, no build. It carries no paths filter on purpose — the check reads the Makefile, mk/, scripts/, docs/,
+# todo/, README and AGENTS, and a hand-kept list of those inputs would go stale the way the links do. on_pr__main
+# keeps docs/** off its own paths (a documentation-only pull request needs no fifteen-minute build), so this is the
+# only check such a pull request runs.
+name: on_pr_push__main_docs
+
+on:
+  pull_request:
+    branches: [main]
+  merge_group:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Checkout and nothing else: the check writes nowhere and pushes nowhere.
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docs-check:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - run: make docs-check

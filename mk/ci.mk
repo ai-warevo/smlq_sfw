@@ -11,7 +11,7 @@ LOCK_ARGS = --file=$(CONAN_FILE) --profile=$(CONAN_PROFILE_PATH) --build-type=$(
             --out=build/$(PRESET)/conan.lock.fresh --committed=$(CONAN_LOCK) --preset=$(PRESET) \
             $(foreach req,$(FIRST_PARTY_REQUIRES),--strip="$(req)")
 
-.PHONY: ci-lock-check rules-check ci-docker-check
+.PHONY: ci-lock-check rules-check docs-check ci-docker-check
 
 # No prerequisite on purpose: $(DEPS_STAMP) lists conanfile.py as a prerequisite, so hanging off it would rebuild the
 # stamp first and let `conan install`, not this check, report (or pass) the drift. It only needs the graph to resolve.
@@ -22,6 +22,12 @@ ci-lock-check:
 # make rules-check
 rules-check:
 	@$(PYTHON) scripts/gen_domain_rules.py --check
+
+# The index facts: every docs page linked from README.md, every local-*/prod-*/ci-* target named in a page, every
+# relative link and #anchor resolving. Text only, so the gate runs it on every OS and CI needs no toolchain.
+# make docs-check
+docs-check:
+	@$(PYTHON) scripts/docs_check.py
 
 # make ci-docker-check
 ci-docker-check:
