@@ -50,6 +50,16 @@ Log enough that a bug is reproducible from the log alone without attaching a deb
 
 **Never log a secret at any level** — the log is persisted to the file and shipped, and `Trace` is one restart away: `tg://login?token=…` QR login links (whoever opens one first owns the session — it goes to the operator's terminal through the QR renderer or its stderr fallback only), login codes, 2FA passwords, `telegram.api_hash`, `telegram.phone`, `telegram.tdlib_db_key` (the session database key: the log may state its length and whether one is set), and the secret and credentials inside `telegram.proxy` (log a proxy as `server:port (kind)`). A rejected credential is logged by its kind and TDLib's error code, never by its value. A test that feeds a known secret asserts it is absent from every captured line (`LogCapture` in `channel_tg`'s tests).
 
+## Secrets in memory
+
+**A secret held in RAM is a `platform::SecretString`** (`lib/shared/platform/include/platform/secret_string.hpp`). It owns the bytes, is move-only — one owner, and no copy is made behind the code's back — and wipes its buffer on every move and on destruction, including the bytes a short value leaves in the source's own object. The value is read with `view()` at the handover; the copy the callee makes (TDLib's request) is the callee's own.
+
+**A plain `std::string` that must hold a secret is wiped with `platform::wipe_string` by its owner** as soon as the value is no longer needed — the config's `api_hash`, `phone`, `proxy` and `tdlib_db_key`, and a buffer a parser returned. There is no copy that outlives the handover: a value is passed on, not duplicated so that a second object can hold it "for later". A raw byte buffer that held a secret is wiped with `platform::wipe_memory` when it dies.
+
+**The barrier is the compiler's, not the reviewer's:** neither `SecretString` nor a type that wraps a secret carries an `fmt::formatter` or a conversion operator, so `fmt::format("{}", secret)` and a log call that names one are compile errors.
+
+**Out of reach, and recorded as such:** TDLib keeps its own copy of what the bot hands it, the terminal driver owns the bytes the operator typed before the read returns, and a page may reach swap before the wipe runs. A wipe removes the copy this process owns, not the OS's; `mlock` and core-dump suppression are the upgrade if a memory dump enters the threat model.
+
 ## String formatting
 
 **Always use `fmt::format` for string construction — and the logger formats with the same library** (`telemetry/logger.hpp` takes a `fmt::format_string`), so a type that appears in a log line and in a built string carries one specialisation, `fmt::formatter<T>`; never a `std::formatter` beside it.

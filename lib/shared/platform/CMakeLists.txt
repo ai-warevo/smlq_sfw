@@ -1,4 +1,6 @@
 aw_smlq_sfw__add_domain(platform
+    SOURCES
+        src/secret_string.cpp
     PLATFORM_SOURCES
         signal
         console_utf8
@@ -8,6 +10,7 @@ aw_smlq_sfw__add_domain(platform
         private_dir
         env
         fd_stream
+        wipe_memory
     TEST_SOURCES
         tests/platform_test.cpp
 )

@@ -5,8 +5,10 @@
 #include "platform/env.hpp"
 #include "platform/fd_stream.hpp"
 #include "platform/process.hpp"
+#include "platform/secret_string.hpp"
 #include "platform/signal.hpp"
 #include "platform/terminal_echo.hpp"
+#include "platform/wipe_memory.hpp"
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -19,7 +21,10 @@
 #include <optional>
 #include <stop_token>
 #include <string>
+#include <string_view>
 #include <thread>
+#include <type_traits>
+#include <utility>
 
 namespace plat = aw::smlq_sfw::platform;
 
@@ -31,6 +36,15 @@ std::atomic<int> g_received{0}; // NOLINT(cppcoreguidelines-avoid-non-const-glob
 void record(int sig) noexcept {
     g_received.store(sig, std::memory_order_relaxed);
 }
+
+/* The compile-time half of the barrier: a secret has one owner, and reading it means calling view(), so no
+   implicit conversion hands the bytes to anything that would copy or store them. */
+static_assert(!std::is_copy_constructible_v<plat::SecretString>, "a secret is move-only: one owner at a time");
+static_assert(!std::is_copy_assignable_v<plat::SecretString>, "a secret is move-only: one owner at a time");
+static_assert(std::is_move_constructible_v<plat::SecretString>);
+static_assert(std::is_move_assignable_v<plat::SecretString>);
+static_assert(!std::is_convertible_v<const plat::SecretString&, std::string_view>,
+              "the value is read through view(), never implicitly");
 
 } // namespace
 
@@ -133,4 +147,54 @@ TEST_CASE("platform: CaptureStream on an unopenable path is invalid and leaves t
     REQUIRE_FALSE(capture.valid());
     REQUIRE(capture.contents().empty());
     std::filesystem::remove(blocker);
+}
+
+TEST_CASE("platform: wipe_memory zeroes a buffer and treats null or zero as a no-op", "[platform][wipe]") {
+    std::string buffer(16, 's');
+    plat::wipe_memory(buffer.data(), buffer.size());
+    REQUIRE(buffer == std::string(16, '\0'));
+
+    /* A null pointer or an empty range writes nothing, so a handover of an empty secret needs no call-site check. */
+    REQUIRE_NOTHROW(plat::wipe_memory(nullptr, 16));
+    REQUIRE_NOTHROW(plat::wipe_memory(buffer.data(), 0));
+    REQUIRE(buffer == std::string(16, '\0'));
+}
+
+TEST_CASE("platform: wipe_string zeroes the owned buffer and leaves the string empty", "[platform][wipe]") {
+    std::string secret(24, 's');
+    const char* const buffer = secret.data();
+    const auto size = secret.size();
+    plat::wipe_string(secret);
+    /* The wipe itself is the primitive's case: its stores are unobservable by construction. What a test can see is
+       that the bytes under the old size are zeroed and the string reads empty. The pointer stays valid — clearing
+       does not reallocate. */
+    REQUIRE(secret.empty());
+    REQUIRE(std::string_view{buffer, size} == std::string(size, '\0'));
+}
+
+TEST_CASE("platform: SecretString views its value and leaves the source empty after a move", "[platform][secret]") {
+    /* A literal reaches the string_view constructor through an explicit view: `const char*` alone would be
+       equally convertible to std::string, so the overload set needs the caller to name what it copies. */
+    const plat::SecretString literal{std::string_view{"hunter2"}};
+    REQUIRE(literal.view() == "hunter2");
+    REQUIRE_FALSE(literal.empty());
+
+    std::string source = "hunter2";
+    plat::SecretString from_string{std::move(source)};
+    REQUIRE(from_string.view() == "hunter2");
+    /* The three checks below read a moved-from object on purpose: the case asserts that every move wipes the
+       source, which is the only thing a test can observe about the wipe itself. */
+    // NOLINTBEGIN(bugprone-use-after-move,hicpp-invalid-access-moved)
+    REQUIRE(source.empty());
+
+    plat::SecretString moved{std::move(from_string)};
+    REQUIRE(moved.view() == "hunter2");
+    REQUIRE(from_string.empty());
+
+    plat::SecretString assigned;
+    REQUIRE(assigned.empty());
+    assigned = std::move(moved);
+    REQUIRE(assigned.view() == "hunter2");
+    REQUIRE(moved.empty());
+    // NOLINTEND(bugprone-use-after-move,hicpp-invalid-access-moved)
 }
