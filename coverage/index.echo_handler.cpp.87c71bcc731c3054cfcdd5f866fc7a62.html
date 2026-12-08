@@ -23,11 +23,11 @@
     </tr>
     <tr>
       <th scope="row">File:</th>
-      <td>lib/domains/brain/src/echo_handler.cpp</td>
+      <td>lib/domains/brain/src/handlers/echo_handler.cpp</td>
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-09 00:10:12</td>
+      <td>2026-12-09 04:33:37</td>
     </tr>
   </table>
 </div>
@@ -114,7 +114,7 @@
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;echo_handler.hpp&quot;</span></td>
+      <td class="src "><span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;handlers/echo_handler.hpp&quot;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l5" href="#l5">5</a></td>
@@ -375,115 +375,136 @@
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* The timer may have fired just as stop() cancelled; never publish once shutdown began. */</span></td>
+      <td class="src "></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l39" href="#l39">39</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">cancel</span><span class="p">.</span><span class="n">is_cancellation_requested</span><span class="p">())</span><span class="w"> </span><span class="k">co_return</span><span class="p">;</span></td>
+      <td class="src "><span class="w">    </span><span class="n">core</span><span class="o">::</span><span class="n">channel</span><span class="o">::</span><span class="n">SendMessageCommand</span><span class="w"> </span><span class="n">cmd</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l40" href="#l40">40</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "></td>
+      <td class="src "><span class="w">    </span><span class="n">cmd</span><span class="p">.</span><span class="n">trace_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">trace</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l41" href="#l41">41</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">core</span><span class="o">::</span><span class="n">channel</span><span class="o">::</span><span class="n">SendMessageCommand</span><span class="w"> </span><span class="n">cmd</span><span class="p">;</span></td>
+      <td class="src "><span class="w">    </span><span class="n">cmd</span><span class="p">.</span><span class="n">message</span><span class="p">.</span><span class="n">chat_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">chat_id</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l42" href="#l42">42</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">cmd</span><span class="p">.</span><span class="n">trace_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">trace</span><span class="p">;</span></td>
+      <td class="src "><span class="w">    </span><span class="n">cmd</span><span class="p">.</span><span class="n">message</span><span class="p">.</span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fmt</span><span class="o">::</span><span class="n">format</span><span class="p">(</span><span class="s">&quot;Echo: {}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">evt</span><span class="p">.</span><span class="n">message</span><span class="p">.</span><span class="n">text</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l43" href="#l43">43</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">cmd</span><span class="p">.</span><span class="n">message</span><span class="p">.</span><span class="n">chat_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">chat_id</span><span class="p">;</span></td>
+      <td class="src "><span class="w">    </span><span class="n">cmd</span><span class="p">.</span><span class="n">message</span><span class="p">.</span><span class="n">reply_to_message_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">message_id</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l44" href="#l44">44</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">cmd</span><span class="p">.</span><span class="n">message</span><span class="p">.</span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fmt</span><span class="o">::</span><span class="n">format</span><span class="p">(</span><span class="s">&quot;Echo: {}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">evt</span><span class="p">.</span><span class="n">message</span><span class="p">.</span><span class="n">text</span><span class="p">);</span></td>
+      <td class="src "></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l45" href="#l45">45</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">cmd</span><span class="p">.</span><span class="n">message</span><span class="p">.</span><span class="n">reply_to_message_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">message_id</span><span class="p">;</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* The timer may have fired just as stop() cancelled; never publish once shutdown began. The test and the</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l46" href="#l46">46</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "></td>
+      <td class="src "><span class="cm">       publish cannot be made atomic — a stop that lands between them still puts one command on the bus — which is</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l47" href="#l47">47</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">bus_</span><span class="o">-&gt;</span><span class="n">publish</span><span class="p">(</span><span class="n">cmd</span><span class="p">);</span></td>
+      <td class="src "><span class="cm">       why this is the contract, not a lock: the composition root drains once more after stop() returned, so that</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l48" href="#l48">48</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">telemetry_</span><span class="o">-&gt;</span><span class="n">observe_processing</span><span class="p">(</span><span class="n">now</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">started</span><span class="p">);</span></td>
+      <td class="src "><span class="cm">       command reaches a consumer that is still alive. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l49" href="#l49">49</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">tel</span><span class="o">::</span><span class="n">Info</span><span class="p">(</span><span class="s">&quot;brain: echo sent trace={} chat={} reply_len={}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">trace</span><span class="p">,</span><span class="w"> </span><span class="n">chat_id</span><span class="p">,</span><span class="w"> </span><span class="n">cmd</span><span class="p">.</span><span class="n">message</span><span class="p">.</span><span class="n">text</span><span class="p">.</span><span class="n">size</span><span class="p">());</span></td>
+      <td class="src "><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">cancel</span><span class="p">.</span><span class="n">is_cancellation_requested</span><span class="p">())</span><span class="w"> </span><span class="k">co_return</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l50" href="#l50">50</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="k">co_return</span><span class="p">;</span></td>
+      <td class="src "><span class="w">    </span><span class="n">bus_</span><span class="o">-&gt;</span><span class="n">publish</span><span class="p">(</span><span class="n">cmd</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l51" href="#l51">51</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="p">}</span></td>
+      <td class="src "><span class="w">    </span><span class="n">telemetry_</span><span class="o">-&gt;</span><span class="n">observe_processing</span><span class="p">(</span><span class="n">now</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">started</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l52" href="#l52">52</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "></td>
+      <td class="src "><span class="w">    </span><span class="n">tel</span><span class="o">::</span><span class="n">Info</span><span class="p">(</span><span class="s">&quot;brain: echo sent trace={} chat={} reply_len={}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">trace</span><span class="p">,</span><span class="w"> </span><span class="n">chat_id</span><span class="p">,</span><span class="w"> </span><span class="n">cmd</span><span class="p">.</span><span class="n">message</span><span class="p">.</span><span class="n">text</span><span class="p">.</span><span class="n">size</span><span class="p">());</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l53" href="#l53">53</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="p">}</span><span class="w"> </span><span class="c1">// namespace aw::smlq_sfw::brain</span></td>
+      <td class="src "><span class="w">    </span><span class="k">co_return</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l54" href="#l54">54</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="p">}</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l55" href="#l55">55</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l56" href="#l56">56</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="p">}</span><span class="w"> </span><span class="c1">// namespace aw::smlq_sfw::brain</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l57" href="#l57">57</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
