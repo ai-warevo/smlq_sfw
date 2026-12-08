@@ -83,7 +83,14 @@ jobs:
       test_cmd: make test
       working_directory: .
 
+  # The called workflow's report job declares `contents: write`, and GitHub validates that envelope when the run
+  # starts — a call job granting less fails the whole run as `startup_failure`, with no jobs and no logs — so the
+  # calling job declares what the callee asks for. `deploy_pages` and `deploy_badge` are false, so nothing is
+  # pushed from a pull request; the declaration only sets the bound.
   coverage:
+    permissions:
+      contents: write
+      actions: read
     uses: ai-warevo/.github/.github/workflows/reusable__common__coverage_cpp23.yml@main
     with:
       docker_image_prefix: ghcr.io/ai-warevo/smlq_sfw/ci-cpp23
