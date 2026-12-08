@@ -9,5 +9,6 @@ var searchData=
   ['registration_6',['Registration',['../structaw_1_1smlq__sfw_1_1channel__tg_1_1RequestTracker_1_1Registration.html',1,'aw::smlq_sfw::channel_tg::RequestTracker']]],
   ['replyaction_7',['ReplyAction',['../structaw_1_1smlq__sfw_1_1core_1_1llm_1_1ReplyAction.html',1,'aw::smlq_sfw::core::llm']]],
   ['requesttracker_8',['RequestTracker',['../classaw_1_1smlq__sfw_1_1channel__tg_1_1RequestTracker.html',1,'aw::smlq_sfw::channel_tg']]],
-  ['roster_9',['Roster',['../classaw_1_1smlq__sfw_1_1channel__tg_1_1Roster.html',1,'aw::smlq_sfw::channel_tg']]]
+  ['roster_9',['Roster',['../classaw_1_1smlq__sfw_1_1channel__tg_1_1Roster.html',1,'aw::smlq_sfw::channel_tg']]],
+  ['runstate_10',['RunState',['../structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1RunState.html',1,'aw::smlq_sfw::app::wiring']]]
 ];

@@ -118,7 +118,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('structchannel_
 </div><!--header-->
 <div class="contents">
 
-<p><code>#include &lt;<a class="el" href="channel__fixture_8hpp_source.html">channel_fixture.hpp</a>&gt;</code></p>
+<p><code>#include &lt;<a class="el" href="telemetry_8hpp_source.html">telemetry.hpp</a>&gt;</code></p>
 <div class="dynheader">
 Inheritance diagram for channel_tg_test::RecordingTelemetry:</div>
 <div class="dyncontent">
@@ -132,13 +132,13 @@ Inheritance diagram for channel_tg_test::RecordingTelemetry:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a7f82c3a7ba5dcade4be7748632fa3598" id="r_a7f82c3a7ba5dcade4be7748632fa3598"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a7f82c3a7ba5dcade4be7748632fa3598">set_authorized</a> (bool value) override</td></tr>
-<tr class="memitem:af7f28b04b1eec143780c956515e237fe" id="r_af7f28b04b1eec143780c956515e237fe"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#af7f28b04b1eec143780c956515e237fe">set_connection_state</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aba2fc4f69fe77558574fdb20cb694f27">ConnectionState</a> s) override</td></tr>
-<tr class="memitem:a3b3bd2d973cd627d795c401a2c6ac57d" id="r_a3b3bd2d973cd627d795c401a2c6ac57d"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a3b3bd2d973cd627d795c401a2c6ac57d">message_received</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ab961773f32ce3dafe3e41e5bace46190">ReceiveStatus</a> s) override</td></tr>
-<tr class="memitem:ac64d9e2448656e6a516188a886ed736d" id="r_ac64d9e2448656e6a516188a886ed736d"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac64d9e2448656e6a516188a886ed736d">message_sent</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ad6306f89c3af3aa42a6af80e9865d79d">SendStatus</a> s) override</td></tr>
+<tr class="memitem:ab2323add8e1c71ae5545aab7d982e588" id="r_ab2323add8e1c71ae5545aab7d982e588"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ab2323add8e1c71ae5545aab7d982e588">set_connection_state</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aba2fc4f69fe77558574fdb20cb694f27">aw::smlq_sfw::core::ConnectionState</a> s) override</td></tr>
+<tr class="memitem:a6d837ec01bdbe667a34225a7f625ed62" id="r_a6d837ec01bdbe667a34225a7f625ed62"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a6d837ec01bdbe667a34225a7f625ed62">message_received</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ab961773f32ce3dafe3e41e5bace46190">aw::smlq_sfw::core::ReceiveStatus</a> s) override</td></tr>
+<tr class="memitem:a711f035122904328253d0d210cd1a907" id="r_a711f035122904328253d0d210cd1a907"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a711f035122904328253d0d210cd1a907">message_sent</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ad6306f89c3af3aa42a6af80e9865d79d">aw::smlq_sfw::core::SendStatus</a> s) override</td></tr>
 <tr class="memitem:aa73a4d20d95543f730107b7e7e232432" id="r_aa73a4d20d95543f730107b7e7e232432"><td class="memItemLeft">std::vector&lt; bool &gt;&#160;</td><td class="memItemRight"><a class="el" href="#aa73a4d20d95543f730107b7e7e232432">auth</a> () const</td></tr>
-<tr class="memitem:adfebeb87ece4dc2a0af54d62d588662b" id="r_adfebeb87ece4dc2a0af54d62d588662b"><td class="memItemLeft">std::vector&lt; <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aba2fc4f69fe77558574fdb20cb694f27">ConnectionState</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#adfebeb87ece4dc2a0af54d62d588662b">connection</a> () const</td></tr>
-<tr class="memitem:ae7fa41f0b5b8498a84eb943c916a7b9b" id="r_ae7fa41f0b5b8498a84eb943c916a7b9b"><td class="memItemLeft">std::vector&lt; <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ab961773f32ce3dafe3e41e5bace46190">ReceiveStatus</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ae7fa41f0b5b8498a84eb943c916a7b9b">received</a> () const</td></tr>
-<tr class="memitem:a7f524facff225cb0476e3ef7518a57ee" id="r_a7f524facff225cb0476e3ef7518a57ee"><td class="memItemLeft">std::vector&lt; <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ad6306f89c3af3aa42a6af80e9865d79d">SendStatus</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a7f524facff225cb0476e3ef7518a57ee">sent</a> () const</td></tr>
+<tr class="memitem:a85571830df9862f4bb35a6f4561e3ad5" id="r_a85571830df9862f4bb35a6f4561e3ad5"><td class="memItemLeft">std::vector&lt; <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aba2fc4f69fe77558574fdb20cb694f27">aw::smlq_sfw::core::ConnectionState</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a85571830df9862f4bb35a6f4561e3ad5">connection</a> () const</td></tr>
+<tr class="memitem:a05ea8a4006e468d399923b0ac0918365" id="r_a05ea8a4006e468d399923b0ac0918365"><td class="memItemLeft">std::vector&lt; <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ab961773f32ce3dafe3e41e5bace46190">aw::smlq_sfw::core::ReceiveStatus</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a05ea8a4006e468d399923b0ac0918365">received</a> () const</td></tr>
+<tr class="memitem:a4878ff205d1030d2f3fce9cac1df11ea" id="r_a4878ff205d1030d2f3fce9cac1df11ea"><td class="memItemLeft">std::vector&lt; <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ad6306f89c3af3aa42a6af80e9865d79d">aw::smlq_sfw::core::SendStatus</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a4878ff205d1030d2f3fce9cac1df11ea">sent</a> () const</td></tr>
 <tr class="inherit_header pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry"><td colspan="2">Public Member Functions inherited from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html">aw::smlq_sfw::core::ITelemetry</a></td></tr>
 <tr class="memitem:ac0042340d8ef9337c4328ee0608e952c pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_ac0042340d8ef9337c4328ee0608e952c"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#ac0042340d8ef9337c4328ee0608e952c">ITelemetry</a> ()=default</td></tr>
 <tr class="memitem:ab00028615f8613dee2410d4e681a0f58 pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_ab00028615f8613dee2410d4e681a0f58"><td class="memItemLeft">virtual&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#ab00028615f8613dee2410d4e681a0f58">~ITelemetry</a> ()=default</td></tr>
@@ -152,7 +152,7 @@ Public Member Functions</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="channel__fixture_8hpp_source.html#l00127">127</a> of file <a class="el" href="channel__fixture_8hpp_source.html">channel_fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="telemetry_8hpp_source.html#l00016">16</a> of file <a class="el" href="telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="aa73a4d20d95543f730107b7e7e232432" name="aa73a4d20d95543f730107b7e7e232432"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aa73a4d20d95543f730107b7e7e232432">&#9670;&#160;</a></span>auth()</h2>
@@ -177,12 +177,12 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="channel__fixture_8hpp_source.html#l00144">144</a> of file <a class="el" href="channel__fixture_8hpp_source.html">channel_fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="telemetry_8hpp_source.html#l00033">33</a> of file <a class="el" href="telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
 
 </div>
 </div>
-<a id="adfebeb87ece4dc2a0af54d62d588662b" name="adfebeb87ece4dc2a0af54d62d588662b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#adfebeb87ece4dc2a0af54d62d588662b">&#9670;&#160;</a></span>connection()</h2>
+<a id="a85571830df9862f4bb35a6f4561e3ad5" name="a85571830df9862f4bb35a6f4561e3ad5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a85571830df9862f4bb35a6f4561e3ad5">&#9670;&#160;</a></span>connection()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -191,7 +191,7 @@ Public Member Functions</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">std::vector&lt; <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aba2fc4f69fe77558574fdb20cb694f27">ConnectionState</a> &gt; channel_tg_test::RecordingTelemetry::connection </td>
+          <td class="memname">std::vector&lt; <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aba2fc4f69fe77558574fdb20cb694f27">aw::smlq_sfw::core::ConnectionState</a> &gt; channel_tg_test::RecordingTelemetry::connection </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td> const</td>
@@ -204,12 +204,12 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="channel__fixture_8hpp_source.html#l00148">148</a> of file <a class="el" href="channel__fixture_8hpp_source.html">channel_fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="telemetry_8hpp_source.html#l00037">37</a> of file <a class="el" href="telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
 
 </div>
 </div>
-<a id="a3b3bd2d973cd627d795c401a2c6ac57d" name="a3b3bd2d973cd627d795c401a2c6ac57d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3b3bd2d973cd627d795c401a2c6ac57d">&#9670;&#160;</a></span>message_received()</h2>
+<a id="a6d837ec01bdbe667a34225a7f625ed62" name="a6d837ec01bdbe667a34225a7f625ed62"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6d837ec01bdbe667a34225a7f625ed62">&#9670;&#160;</a></span>message_received()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -220,7 +220,7 @@ Public Member Functions</h2></td></tr>
         <tr>
           <td class="memname">void channel_tg_test::RecordingTelemetry::message_received </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ab961773f32ce3dafe3e41e5bace46190">ReceiveStatus</a></td>          <td class="paramname"><span class="paramname"><em>s</em></span></td><td>)</td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ab961773f32ce3dafe3e41e5bace46190">aw::smlq_sfw::core::ReceiveStatus</a></td>          <td class="paramname"><span class="paramname"><em>s</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -233,12 +233,12 @@ Public Member Functions</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#afcb6c3c79a4b6ffdce09aca74e1e7c01">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="channel__fixture_8hpp_source.html#l00136">136</a> of file <a class="el" href="channel__fixture_8hpp_source.html">channel_fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="telemetry_8hpp_source.html#l00025">25</a> of file <a class="el" href="telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
 
 </div>
 </div>
-<a id="ac64d9e2448656e6a516188a886ed736d" name="ac64d9e2448656e6a516188a886ed736d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac64d9e2448656e6a516188a886ed736d">&#9670;&#160;</a></span>message_sent()</h2>
+<a id="a711f035122904328253d0d210cd1a907" name="a711f035122904328253d0d210cd1a907"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a711f035122904328253d0d210cd1a907">&#9670;&#160;</a></span>message_sent()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -249,7 +249,7 @@ Public Member Functions</h2></td></tr>
         <tr>
           <td class="memname">void channel_tg_test::RecordingTelemetry::message_sent </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ad6306f89c3af3aa42a6af80e9865d79d">SendStatus</a></td>          <td class="paramname"><span class="paramname"><em>s</em></span></td><td>)</td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ad6306f89c3af3aa42a6af80e9865d79d">aw::smlq_sfw::core::SendStatus</a></td>          <td class="paramname"><span class="paramname"><em>s</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -262,12 +262,12 @@ Public Member Functions</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#abf8a00b6faef67362b4c9692bdc8934b">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="channel__fixture_8hpp_source.html#l00140">140</a> of file <a class="el" href="channel__fixture_8hpp_source.html">channel_fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="telemetry_8hpp_source.html#l00029">29</a> of file <a class="el" href="telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
 
 </div>
 </div>
-<a id="ae7fa41f0b5b8498a84eb943c916a7b9b" name="ae7fa41f0b5b8498a84eb943c916a7b9b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae7fa41f0b5b8498a84eb943c916a7b9b">&#9670;&#160;</a></span>received()</h2>
+<a id="a05ea8a4006e468d399923b0ac0918365" name="a05ea8a4006e468d399923b0ac0918365"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a05ea8a4006e468d399923b0ac0918365">&#9670;&#160;</a></span>received()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -276,7 +276,7 @@ Public Member Functions</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">std::vector&lt; <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ab961773f32ce3dafe3e41e5bace46190">ReceiveStatus</a> &gt; channel_tg_test::RecordingTelemetry::received </td>
+          <td class="memname">std::vector&lt; <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ab961773f32ce3dafe3e41e5bace46190">aw::smlq_sfw::core::ReceiveStatus</a> &gt; channel_tg_test::RecordingTelemetry::received </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td> const</td>
@@ -289,12 +289,12 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="channel__fixture_8hpp_source.html#l00152">152</a> of file <a class="el" href="channel__fixture_8hpp_source.html">channel_fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="telemetry_8hpp_source.html#l00041">41</a> of file <a class="el" href="telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
 
 </div>
 </div>
-<a id="a7f524facff225cb0476e3ef7518a57ee" name="a7f524facff225cb0476e3ef7518a57ee"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7f524facff225cb0476e3ef7518a57ee">&#9670;&#160;</a></span>sent()</h2>
+<a id="a4878ff205d1030d2f3fce9cac1df11ea" name="a4878ff205d1030d2f3fce9cac1df11ea"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4878ff205d1030d2f3fce9cac1df11ea">&#9670;&#160;</a></span>sent()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -303,7 +303,7 @@ Public Member Functions</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">std::vector&lt; <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ad6306f89c3af3aa42a6af80e9865d79d">SendStatus</a> &gt; channel_tg_test::RecordingTelemetry::sent </td>
+          <td class="memname">std::vector&lt; <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ad6306f89c3af3aa42a6af80e9865d79d">aw::smlq_sfw::core::SendStatus</a> &gt; channel_tg_test::RecordingTelemetry::sent </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td> const</td>
@@ -316,7 +316,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="channel__fixture_8hpp_source.html#l00156">156</a> of file <a class="el" href="channel__fixture_8hpp_source.html">channel_fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="telemetry_8hpp_source.html#l00045">45</a> of file <a class="el" href="telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
 
 </div>
 </div>
@@ -345,12 +345,12 @@ Public Member Functions</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a2000e9f37d6f99ed9faf46e8aa95f051">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="channel__fixture_8hpp_source.html#l00128">128</a> of file <a class="el" href="channel__fixture_8hpp_source.html">channel_fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="telemetry_8hpp_source.html#l00017">17</a> of file <a class="el" href="telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
 
 </div>
 </div>
-<a id="af7f28b04b1eec143780c956515e237fe" name="af7f28b04b1eec143780c956515e237fe"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af7f28b04b1eec143780c956515e237fe">&#9670;&#160;</a></span>set_connection_state()</h2>
+<a id="ab2323add8e1c71ae5545aab7d982e588" name="ab2323add8e1c71ae5545aab7d982e588"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab2323add8e1c71ae5545aab7d982e588">&#9670;&#160;</a></span>set_connection_state()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -361,7 +361,7 @@ Public Member Functions</h2></td></tr>
         <tr>
           <td class="memname">void channel_tg_test::RecordingTelemetry::set_connection_state </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aba2fc4f69fe77558574fdb20cb694f27">ConnectionState</a></td>          <td class="paramname"><span class="paramname"><em>s</em></span></td><td>)</td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aba2fc4f69fe77558574fdb20cb694f27">aw::smlq_sfw::core::ConnectionState</a></td>          <td class="paramname"><span class="paramname"><em>s</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -374,12 +374,12 @@ Public Member Functions</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a75e26bae9c6f4b9156579d4fd628307c">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="channel__fixture_8hpp_source.html#l00132">132</a> of file <a class="el" href="channel__fixture_8hpp_source.html">channel_fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="telemetry_8hpp_source.html#l00021">21</a> of file <a class="el" href="telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
 
 </div>
 </div>
 <hr/>The documentation for this struct was generated from the following file:<ul>
-<li>lib/domains/channel_tg/tests/<a class="el" href="channel__fixture_8hpp_source.html">channel_fixture.hpp</a></li>
+<li>lib/domains/channel_tg/tests/fixtures/<a class="el" href="telemetry_8hpp_source.html">telemetry.hpp</a></li>
 </ul>
 </div><!-- contents -->
 </div><!-- doc-content -->

@@ -158,6 +158,7 @@ Functions</h2></td></tr>
 <tr class="memitem:a54900bf5fd52c8a7d0ebd729dcc1a854" id="r_a54900bf5fd52c8a7d0ebd729dcc1a854"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a54900bf5fd52c8a7d0ebd729dcc1a854">TEST_CASE</a> (&quot;platform: the environment is set, read back and removed&quot;, &quot;[platform][env]&quot;)</td></tr>
 <tr class="memitem:ac847911e2aaa0c452329207b32f661de" id="r_ac847911e2aaa0c452329207b32f661de"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ac847911e2aaa0c452329207b32f661de">TEST_CASE</a> (&quot;platform: CaptureStream reads what the C stream wrote and restores it on destruction&quot;, &quot;[platform][fd]&quot;)</td></tr>
 <tr class="memitem:acfd7da5ae1ef38a46b26af8e0866ff3e" id="r_acfd7da5ae1ef38a46b26af8e0866ff3e"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#acfd7da5ae1ef38a46b26af8e0866ff3e">TEST_CASE</a> (&quot;platform: CaptureStream on an unopenable path is invalid and leaves the stream alone&quot;, &quot;[platform][fd]&quot;)</td></tr>
+<tr class="memitem:a83e1ad511a9bc2c87a686299e45d8f1b" id="r_a83e1ad511a9bc2c87a686299e45d8f1b"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a83e1ad511a9bc2c87a686299e45d8f1b">TEST_CASE</a> (&quot;platform: CaptureStream on a null stream is inert&quot;, &quot;[platform][fd]&quot;)</td></tr>
 <tr class="memitem:ac71a367f0c44095a396ec5db2326ed70" id="r_ac71a367f0c44095a396ec5db2326ed70"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ac71a367f0c44095a396ec5db2326ed70">TEST_CASE</a> (&quot;platform: wipe_memory zeroes a buffer and treats null or zero as a no-op&quot;, &quot;[platform][wipe]&quot;)</td></tr>
 <tr class="memitem:af1fb2bbfe9192f64b0eb66e954d4f458" id="r_af1fb2bbfe9192f64b0eb66e954d4f458"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#af1fb2bbfe9192f64b0eb66e954d4f458">TEST_CASE</a> (&quot;platform: wipe_string zeroes the owned buffer and leaves the string empty&quot;, &quot;[platform][wipe]&quot;)</td></tr>
 <tr class="memitem:a3831c01d272085b1acde5b18ded4f49c" id="r_a3831c01d272085b1acde5b18ded4f49c"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a3831c01d272085b1acde5b18ded4f49c">TEST_CASE</a> (&quot;platform: SecretString views its value and leaves the source empty after a move&quot;, &quot;[platform][secret]&quot;)</td></tr>
@@ -167,8 +168,31 @@ Functions</h2></td></tr>
 
 <p class="definition">Definition in file <a class="el" href="platform__test_8cpp_source.html">platform_test.cpp</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="a83e1ad511a9bc2c87a686299e45d8f1b" name="a83e1ad511a9bc2c87a686299e45d8f1b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a83e1ad511a9bc2c87a686299e45d8f1b">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/14]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;platform: CaptureStream on a null stream is inert&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[platform][fd]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="platform__test_8cpp_source.html#l00152">152</a> of file <a class="el" href="platform__test_8cpp_source.html">platform_test.cpp</a>.</p>
+
+</div>
+</div>
 <a id="acfd7da5ae1ef38a46b26af8e0866ff3e" name="acfd7da5ae1ef38a46b26af8e0866ff3e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#acfd7da5ae1ef38a46b26af8e0866ff3e">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/13]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#acfd7da5ae1ef38a46b26af8e0866ff3e">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/14]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -191,7 +215,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="ac847911e2aaa0c452329207b32f661de" name="ac847911e2aaa0c452329207b32f661de"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac847911e2aaa0c452329207b32f661de">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/13]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ac847911e2aaa0c452329207b32f661de">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/14]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -214,7 +238,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a3cc09d66c96a98b2e7ee21feea9dd319" name="a3cc09d66c96a98b2e7ee21feea9dd319"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3cc09d66c96a98b2e7ee21feea9dd319">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/13]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a3cc09d66c96a98b2e7ee21feea9dd319">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/14]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -237,7 +261,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a5913ce13692f2b642fbb7178f3d904d1" name="a5913ce13692f2b642fbb7178f3d904d1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5913ce13692f2b642fbb7178f3d904d1">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/13]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a5913ce13692f2b642fbb7178f3d904d1">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/14]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -260,7 +284,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="ae39c22101322dacdbf1cd8a70fb670b6" name="ae39c22101322dacdbf1cd8a70fb670b6"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae39c22101322dacdbf1cd8a70fb670b6">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/13]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ae39c22101322dacdbf1cd8a70fb670b6">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/14]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -283,7 +307,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a7f9678e4c86e90203867b7e1c7f31a4a" name="a7f9678e4c86e90203867b7e1c7f31a4a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7f9678e4c86e90203867b7e1c7f31a4a">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/13]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a7f9678e4c86e90203867b7e1c7f31a4a">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[7/14]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -306,7 +330,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="aa5a81e371f070baf11f46e8359141ac5" name="aa5a81e371f070baf11f46e8359141ac5"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa5a81e371f070baf11f46e8359141ac5">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[7/13]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aa5a81e371f070baf11f46e8359141ac5">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[8/14]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -329,7 +353,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="abc2df6fcb4d94237cd40343134a70c3b" name="abc2df6fcb4d94237cd40343134a70c3b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#abc2df6fcb4d94237cd40343134a70c3b">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[8/13]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#abc2df6fcb4d94237cd40343134a70c3b">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[9/14]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -352,7 +376,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="aa2845844ea00000cf77c9712647de3ee" name="aa2845844ea00000cf77c9712647de3ee"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa2845844ea00000cf77c9712647de3ee">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[9/13]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aa2845844ea00000cf77c9712647de3ee">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[10/14]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -375,7 +399,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a3831c01d272085b1acde5b18ded4f49c" name="a3831c01d272085b1acde5b18ded4f49c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3831c01d272085b1acde5b18ded4f49c">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[10/13]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a3831c01d272085b1acde5b18ded4f49c">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[11/14]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -393,12 +417,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="platform__test_8cpp_source.html#l00175">175</a> of file <a class="el" href="platform__test_8cpp_source.html">platform_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform__test_8cpp_source.html#l00188">188</a> of file <a class="el" href="platform__test_8cpp_source.html">platform_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a54900bf5fd52c8a7d0ebd729dcc1a854" name="a54900bf5fd52c8a7d0ebd729dcc1a854"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a54900bf5fd52c8a7d0ebd729dcc1a854">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[11/13]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a54900bf5fd52c8a7d0ebd729dcc1a854">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[12/14]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -426,7 +450,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="ac71a367f0c44095a396ec5db2326ed70" name="ac71a367f0c44095a396ec5db2326ed70"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac71a367f0c44095a396ec5db2326ed70">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[12/13]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ac71a367f0c44095a396ec5db2326ed70">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[13/14]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -444,12 +468,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="platform__test_8cpp_source.html#l00152">152</a> of file <a class="el" href="platform__test_8cpp_source.html">platform_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform__test_8cpp_source.html#l00165">165</a> of file <a class="el" href="platform__test_8cpp_source.html">platform_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="af1fb2bbfe9192f64b0eb66e954d4f458" name="af1fb2bbfe9192f64b0eb66e954d4f458"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af1fb2bbfe9192f64b0eb66e954d4f458">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[13/13]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#af1fb2bbfe9192f64b0eb66e954d4f458">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[14/14]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -467,7 +491,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="platform__test_8cpp_source.html#l00163">163</a> of file <a class="el" href="platform__test_8cpp_source.html">platform_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform__test_8cpp_source.html#l00176">176</a> of file <a class="el" href="platform__test_8cpp_source.html">platform_test.cpp</a>.</p>
 
 </div>
 </div>

@@ -134,51 +134,61 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('posix_2fd__str
 <div class="line"><a id="l00015" name="l00015"></a><span class="lineno"><a class="line" href="classaw_1_1smlq__sfw_1_1platform_1_1CaptureStream.html#a96c6e8539cf2880e7a5200dd342a2ecf">   15</a></span><a class="code hl_function" href="classaw_1_1smlq__sfw_1_1platform_1_1CaptureStream.html#a96c6e8539cf2880e7a5200dd342a2ecf">CaptureStream::CaptureStream</a>(std::FILE* stream, std::filesystem::path file)</div>
 <div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span>    : stream_(stream),</div>
 <div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span>      file_(std::move(file)) {</div>
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>    <span class="comment">/* open() is variadic by POSIX definition; there is no non-vararg fd open to call instead. */</span></div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>    <span class="comment">// NOLINTNEXTLINE(cppcoreguidelines-pro-type-vararg,hicpp-vararg)</span></div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>    <span class="keyword">const</span> <span class="keywordtype">int</span> fd = ::open(file_.c_str(), O_WRONLY | O_CREAT | O_TRUNC, S_IRUSR | S_IWUSR);</div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>    <span class="keywordflow">if</span> (fd &lt; 0) <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>    <span class="keyword">const</span> <span class="keywordtype">int</span> target = ::fileno(stream_);</div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>    saved_fd_ = ::dup(target);</div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>    <span class="keywordflow">if</span> (saved_fd_ &lt; 0) {</div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>        ::close(fd);</div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>        <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>    }</div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>    <span class="keywordflow">if</span> (::dup2(fd, target) &lt; 0) {</div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>        ::close(saved_fd_);</div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>        saved_fd_ = -1;</div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>        ::close(fd);</div>
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>        <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>    }</div>
-<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>    ::close(fd);</div>
-<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>}</div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>    <span class="comment">/* A null stream has no descriptor to redirect: the object stays inert and valid() reports it. */</span></div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>    <span class="keywordflow">if</span> (stream_ == <span class="keyword">nullptr</span>) <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>    <span class="comment">/* open() is variadic by POSIX definition; there is no non-vararg fd open to call instead. */</span></div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>    <span class="comment">// NOLINTNEXTLINE(cppcoreguidelines-pro-type-vararg,hicpp-vararg)</span></div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>    <span class="keyword">const</span> <span class="keywordtype">int</span> fd = ::open(file_.c_str(), O_WRONLY | O_CREAT | O_TRUNC, S_IRUSR | S_IWUSR);</div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>    <span class="keywordflow">if</span> (fd &lt; 0) <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>    <span class="keyword">const</span> <span class="keywordtype">int</span> target = ::fileno(stream_);</div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>    saved_fd_ = ::dup(target);</div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>    <span class="keywordflow">if</span> (saved_fd_ &lt; 0) {</div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>        ::close(fd);</div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>        <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>    }</div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>    <span class="keywordflow">if</span> (::dup2(fd, target) &lt; 0) {</div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>        ::close(saved_fd_);</div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>        saved_fd_ = -1;</div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>        ::close(fd);</div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>        <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>    }</div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>    ::close(fd);</div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>}</div>
 </div>
-<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span> </div>
-<div class="foldopen" id="foldopen00037" data-start="{" data-end="}">
-<div class="line"><a id="l00037" name="l00037"></a><span class="lineno"><a class="line" href="classaw_1_1smlq__sfw_1_1platform_1_1CaptureStream.html#a82dd84c9d16fe80260c8cc68844b2f85">   37</a></span><a class="code hl_function" href="classaw_1_1smlq__sfw_1_1platform_1_1CaptureStream.html#a82dd84c9d16fe80260c8cc68844b2f85">CaptureStream::~CaptureStream</a>() {</div>
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>    <span class="keywordflow">if</span> (saved_fd_ &lt; 0) <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>    <span class="comment">/* A failed flush leaves the file short; a destructor has nowhere to say so, and the caller&#39;s assertion on</span></div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span><span class="comment">       the content is where it shows. */</span></div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>    <span class="keyword">static_cast&lt;</span><span class="keywordtype">void</span><span class="keyword">&gt;</span>(std::fflush(stream_));</div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>    ::dup2(saved_fd_, ::fileno(stream_));</div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>    ::close(saved_fd_);</div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>    std::filesystem::remove(file_);</div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>}</div>
-</div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span> </div>
-<div class="foldopen" id="foldopen00047" data-start="{" data-end="}">
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno"><a class="line" href="classaw_1_1smlq__sfw_1_1platform_1_1CaptureStream.html#a62f107eff6c603b25cb3c64e253a6162">   47</a></span>std::string <a class="code hl_function" href="classaw_1_1smlq__sfw_1_1platform_1_1CaptureStream.html#a62f107eff6c603b25cb3c64e253a6162">CaptureStream::contents</a>()<span class="keyword"> const </span>{</div>
-<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>    <span class="comment">/* Same discard as in the destructor: what reached the file is what the caller gets to see. */</span></div>
-<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>    <span class="keyword">static_cast&lt;</span><span class="keywordtype">void</span><span class="keyword">&gt;</span>(std::fflush(stream_));</div>
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>    std::ifstream in(file_);</div>
-<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>    <span class="keywordflow">return</span> {std::istreambuf_iterator&lt;char&gt;(in), std::istreambuf_iterator&lt;char&gt;()};</div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span> </div>
+<div class="foldopen" id="foldopen00039" data-start="{" data-end="}">
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno"><a class="line" href="classaw_1_1smlq__sfw_1_1platform_1_1CaptureStream.html#a82dd84c9d16fe80260c8cc68844b2f85">   39</a></span><a class="code hl_function" href="classaw_1_1smlq__sfw_1_1platform_1_1CaptureStream.html#a82dd84c9d16fe80260c8cc68844b2f85">CaptureStream::~CaptureStream</a>() {</div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>    <span class="keywordflow">if</span> (!<a class="code hl_function" href="classaw_1_1smlq__sfw_1_1platform_1_1CaptureStream.html#afbd5d646e16f26fab49548de40b32b08">valid</a>()) <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>    <span class="comment">/* A failed flush leaves the file short; a destructor has nowhere to say so, and the caller&#39;s assertion on</span></div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span><span class="comment">       the content is where it shows. */</span></div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>    <span class="keyword">static_cast&lt;</span><span class="keywordtype">void</span><span class="keyword">&gt;</span>(std::fflush(stream_));</div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>    <span class="comment">/* The restore is the destructor&#39;s best effort: if it fails the stream keeps pointing at the file, so the file</span></div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span><span class="comment">       stays behind as the only record of what was captured. */</span></div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>    <span class="keywordflow">if</span> (::dup2(saved_fd_, ::fileno(stream_)) &lt; 0) {</div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>        ::close(saved_fd_);</div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>        <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>    }</div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>    ::close(saved_fd_);</div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>    std::filesystem::remove(file_);</div>
 <div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>}</div>
 </div>
 <div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span> </div>
-<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>} <span class="comment">// namespace aw::smlq_sfw::platform</span></div>
-<div class="ttc" id="aclassaw_1_1smlq__sfw_1_1platform_1_1CaptureStream_html_a62f107eff6c603b25cb3c64e253a6162"><div class="ttname"><a href="classaw_1_1smlq__sfw_1_1platform_1_1CaptureStream.html#a62f107eff6c603b25cb3c64e253a6162">aw::smlq_sfw::platform::CaptureStream::contents</a></div><div class="ttdeci">std::string contents() const</div><div class="ttdef"><b>Definition</b> <a href="#l00047">fd_stream.cpp:47</a></div></div>
-<div class="ttc" id="aclassaw_1_1smlq__sfw_1_1platform_1_1CaptureStream_html_a82dd84c9d16fe80260c8cc68844b2f85"><div class="ttname"><a href="classaw_1_1smlq__sfw_1_1platform_1_1CaptureStream.html#a82dd84c9d16fe80260c8cc68844b2f85">aw::smlq_sfw::platform::CaptureStream::~CaptureStream</a></div><div class="ttdeci">~CaptureStream()</div><div class="ttdef"><b>Definition</b> <a href="#l00037">fd_stream.cpp:37</a></div></div>
+<div class="foldopen" id="foldopen00054" data-start="{" data-end="}">
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno"><a class="line" href="classaw_1_1smlq__sfw_1_1platform_1_1CaptureStream.html#a62f107eff6c603b25cb3c64e253a6162">   54</a></span>std::string <a class="code hl_function" href="classaw_1_1smlq__sfw_1_1platform_1_1CaptureStream.html#a62f107eff6c603b25cb3c64e253a6162">CaptureStream::contents</a>()<span class="keyword"> const </span>{</div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>    <span class="comment">/* An inert capture (a null stream, an unopenable file) never redirected anything. */</span></div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>    <span class="keywordflow">if</span> (!<a class="code hl_function" href="classaw_1_1smlq__sfw_1_1platform_1_1CaptureStream.html#afbd5d646e16f26fab49548de40b32b08">valid</a>()) <span class="keywordflow">return</span> {};</div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>    <span class="comment">/* Same discard as in the destructor: what reached the file is what the caller gets to see. */</span></div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>    <span class="keyword">static_cast&lt;</span><span class="keywordtype">void</span><span class="keyword">&gt;</span>(std::fflush(stream_));</div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>    std::ifstream in(file_);</div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>    <span class="keywordflow">return</span> {std::istreambuf_iterator&lt;char&gt;(in), std::istreambuf_iterator&lt;char&gt;()};</div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>}</div>
+</div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span> </div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>} <span class="comment">// namespace aw::smlq_sfw::platform</span></div>
+<div class="ttc" id="aclassaw_1_1smlq__sfw_1_1platform_1_1CaptureStream_html_a62f107eff6c603b25cb3c64e253a6162"><div class="ttname"><a href="classaw_1_1smlq__sfw_1_1platform_1_1CaptureStream.html#a62f107eff6c603b25cb3c64e253a6162">aw::smlq_sfw::platform::CaptureStream::contents</a></div><div class="ttdeci">std::string contents() const</div><div class="ttdef"><b>Definition</b> <a href="#l00054">fd_stream.cpp:54</a></div></div>
+<div class="ttc" id="aclassaw_1_1smlq__sfw_1_1platform_1_1CaptureStream_html_a82dd84c9d16fe80260c8cc68844b2f85"><div class="ttname"><a href="classaw_1_1smlq__sfw_1_1platform_1_1CaptureStream.html#a82dd84c9d16fe80260c8cc68844b2f85">aw::smlq_sfw::platform::CaptureStream::~CaptureStream</a></div><div class="ttdeci">~CaptureStream()</div><div class="ttdef"><b>Definition</b> <a href="#l00039">fd_stream.cpp:39</a></div></div>
 <div class="ttc" id="aclassaw_1_1smlq__sfw_1_1platform_1_1CaptureStream_html_a96c6e8539cf2880e7a5200dd342a2ecf"><div class="ttname"><a href="classaw_1_1smlq__sfw_1_1platform_1_1CaptureStream.html#a96c6e8539cf2880e7a5200dd342a2ecf">aw::smlq_sfw::platform::CaptureStream::CaptureStream</a></div><div class="ttdeci">CaptureStream(std::FILE *stream, std::filesystem::path file)</div><div class="ttdef"><b>Definition</b> <a href="#l00015">fd_stream.cpp:15</a></div></div>
+<div class="ttc" id="aclassaw_1_1smlq__sfw_1_1platform_1_1CaptureStream_html_afbd5d646e16f26fab49548de40b32b08"><div class="ttname"><a href="classaw_1_1smlq__sfw_1_1platform_1_1CaptureStream.html#afbd5d646e16f26fab49548de40b32b08">aw::smlq_sfw::platform::CaptureStream::valid</a></div><div class="ttdeci">bool valid() const noexcept</div><div class="ttdef"><b>Definition</b> <a href="fd__stream_8hpp_source.html#l00029">fd_stream.hpp:29</a></div></div>
 <div class="ttc" id="afd__stream_8hpp_html"><div class="ttname"><a href="fd__stream_8hpp.html">fd_stream.hpp</a></div><div class="ttdoc">CaptureStream (a C stream redirected into a file for a scope).</div></div>
 <div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1platform_html"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1platform.html">aw::smlq_sfw::platform</a></div><div class="ttdef"><b>Definition</b> <a href="console__line_8hpp_source.html#l00011">console_line.hpp:11</a></div></div>
 </div><!-- fragment --></div><!-- contents -->

@@ -3,6 +3,11 @@ var annotated_dup =
     [ "aw", "namespaceaw.html", [
       [ "smlq_sfw", "namespaceaw_1_1smlq__sfw.html", [
         [ "app", "namespaceaw_1_1smlq__sfw_1_1app.html", [
+          [ "wiring", "namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html", [
+            [ "Graph", "structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1Graph.html", "structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1Graph" ],
+            [ "RunState", "structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1RunState.html", "structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1RunState" ],
+            [ "SignalStopSource", "classaw_1_1smlq__sfw_1_1app_1_1wiring_1_1SignalStopSource.html", "classaw_1_1smlq__sfw_1_1app_1_1wiring_1_1SignalStopSource" ]
+          ] ],
           [ "StopSource", "classaw_1_1smlq__sfw_1_1app_1_1StopSource.html", "classaw_1_1smlq__sfw_1_1app_1_1StopSource" ]
         ] ],
         [ "brain", "namespaceaw_1_1smlq__sfw_1_1brain.html", [
@@ -29,11 +34,11 @@ var annotated_dup =
         ] ],
         [ "channel_tg", "namespaceaw_1_1smlq__sfw_1_1channel__tg.html", [
           [ "testing", "namespaceaw_1_1smlq__sfw_1_1channel__tg_1_1testing.html", [
-            [ "FakeTdClient", "classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1FakeTdClient.html", "classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1FakeTdClient" ],
             [ "FakeClock", "structaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1FakeClock.html", "structaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1FakeClock" ],
+            [ "FakeTdClient", "classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1FakeTdClient.html", "classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1FakeTdClient" ],
             [ "LockedTraceIdSource", "classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1LockedTraceIdSource.html", "classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1LockedTraceIdSource" ],
-            [ "RefusingBus", "classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1RefusingBus.html", "classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1RefusingBus" ],
-            [ "LogCapture", "classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1LogCapture.html", "classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1LogCapture" ]
+            [ "LogCapture", "classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1LogCapture.html", "classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1LogCapture" ],
+            [ "RefusingBus", "classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1RefusingBus.html", "classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1RefusingBus" ]
           ] ],
           [ "FloodWait", "structaw_1_1smlq__sfw_1_1channel__tg_1_1FloodWait.html", "structaw_1_1smlq__sfw_1_1channel__tg_1_1FloodWait" ],
           [ "InboundFacts", "structaw_1_1smlq__sfw_1_1channel__tg_1_1InboundFacts.html", "structaw_1_1smlq__sfw_1_1channel__tg_1_1InboundFacts" ],
@@ -63,6 +68,9 @@ var annotated_dup =
             [ "SendMessageCommand", "structaw_1_1smlq__sfw_1_1core_1_1channel_1_1SendMessageCommand.html", "structaw_1_1smlq__sfw_1_1core_1_1channel_1_1SendMessageCommand" ],
             [ "SendTypingCommand", "structaw_1_1smlq__sfw_1_1core_1_1channel_1_1SendTypingCommand.html", "structaw_1_1smlq__sfw_1_1core_1_1channel_1_1SendTypingCommand" ]
           ] ],
+          [ "config_detail", "namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html", [
+            [ "IntegralField", "structaw_1_1smlq__sfw_1_1core_1_1config__detail_1_1IntegralField.html", "structaw_1_1smlq__sfw_1_1core_1_1config__detail_1_1IntegralField" ]
+          ] ],
           [ "events", "namespaceaw_1_1smlq__sfw_1_1core_1_1events.html", [
             [ "Envelope", "structaw_1_1smlq__sfw_1_1core_1_1events_1_1Envelope.html", "structaw_1_1smlq__sfw_1_1core_1_1events_1_1Envelope" ]
           ] ],
@@ -74,11 +82,13 @@ var annotated_dup =
             [ "ILLMClient", "classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient.html", "classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient" ]
           ] ],
           [ "Config", "structaw_1_1smlq__sfw_1_1core_1_1Config.html", "structaw_1_1smlq__sfw_1_1core_1_1Config" ],
+          [ "Endpoint", "classaw_1_1smlq__sfw_1_1core_1_1Endpoint.html", "classaw_1_1smlq__sfw_1_1core_1_1Endpoint" ],
           [ "Error", "classaw_1_1smlq__sfw_1_1core_1_1Error.html", "classaw_1_1smlq__sfw_1_1core_1_1Error" ],
           [ "HttpMockConfig", "structaw_1_1smlq__sfw_1_1core_1_1HttpMockConfig.html", "structaw_1_1smlq__sfw_1_1core_1_1HttpMockConfig" ],
           [ "ITelemetry", "classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html", "classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" ],
           [ "LlmConfig", "structaw_1_1smlq__sfw_1_1core_1_1LlmConfig.html", "structaw_1_1smlq__sfw_1_1core_1_1LlmConfig" ],
           [ "LoggingConfig", "structaw_1_1smlq__sfw_1_1core_1_1LoggingConfig.html", "structaw_1_1smlq__sfw_1_1core_1_1LoggingConfig" ],
+          [ "MetricsBind", "classaw_1_1smlq__sfw_1_1core_1_1MetricsBind.html", "classaw_1_1smlq__sfw_1_1core_1_1MetricsBind" ],
           [ "ProxyConfig", "structaw_1_1smlq__sfw_1_1core_1_1ProxyConfig.html", "structaw_1_1smlq__sfw_1_1core_1_1ProxyConfig" ],
           [ "RandomTraceIdSource", "classaw_1_1smlq__sfw_1_1core_1_1RandomTraceIdSource.html", "classaw_1_1smlq__sfw_1_1core_1_1RandomTraceIdSource" ],
           [ "RateLimit", "structaw_1_1smlq__sfw_1_1core_1_1RateLimit.html", "structaw_1_1smlq__sfw_1_1core_1_1RateLimit" ],
@@ -138,6 +148,9 @@ var annotated_dup =
     [ "fmt", "namespacefmt.html", [
       [ "formatter&lt; aw::smlq_sfw::telemetry::Probe &gt;", "structfmt_1_1formatter_3_01aw_1_1smlq__sfw_1_1telemetry_1_1Probe_01_4.html", "structfmt_1_1formatter_3_01aw_1_1smlq__sfw_1_1telemetry_1_1Probe_01_4" ],
       [ "formatter&lt; aw::smlq_sfw::telemetry::Thrower &gt;", "structfmt_1_1formatter_3_01aw_1_1smlq__sfw_1_1telemetry_1_1Thrower_01_4.html", "structfmt_1_1formatter_3_01aw_1_1smlq__sfw_1_1telemetry_1_1Thrower_01_4" ]
+    ] ],
+    [ "nlohmann", "namespacenlohmann.html", [
+      [ "adl_serializer&lt; aw::smlq_sfw::core::Endpoint &gt;", "structnlohmann_1_1adl__serializer_3_01aw_1_1smlq__sfw_1_1core_1_1Endpoint_01_4.html", null ]
     ] ],
     [ "smlq_test", "namespacesmlq__test.html", [
       [ "CaptureStdout", "classsmlq__test_1_1CaptureStdout.html", "classsmlq__test_1_1CaptureStdout" ]

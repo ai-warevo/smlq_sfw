@@ -127,155 +127,200 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('shared_2platfo
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="preprocessor">#include &lt;catch2/catch_test_macros.hpp&gt;</span></div>
 <div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span> </div>
 <div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="preprocessor">#include &lt;array&gt;</span></div>
-<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="preprocessor">#include &lt;filesystem&gt;</span></div>
-<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="preprocessor">#include &lt;fstream&gt;</span></div>
-<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="preprocessor">#include &lt;optional&gt;</span></div>
-<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="preprocessor">#include &lt;stop_token&gt;</span></div>
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="preprocessor">#include &lt;string&gt;</span></div>
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="preprocessor">#include &lt;unistd.h&gt;</span></div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span> </div>
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="comment">/* POSIX-only behaviour: these helpers are backed by poll()/posix_spawnp()/chmod() here and are fail-closed stubs on</span></div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="comment"> * Win32, so the assertions that need a real implementation live in this file, which CMake builds only on POSIX. */</span></div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span> </div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceaw_1_1smlq__sfw_1_1platform.html">plat</a> = <a class="code hl_namespace" href="namespaceaw_1_1smlq__sfw_1_1platform.html">aw::smlq_sfw::platform</a>;</div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="keyword">namespace </span>fs = std::filesystem;</div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span> </div>
-<div class="foldopen" id="foldopen00024" data-start="{" data-end="}">
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno"><a class="line" href="shared_2platform_2tests_2posix__test_8cpp.html#a7f08e43ad6df878d60dd5077bf50eff2">   24</a></span><a class="code hl_function" href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a>(<span class="stringliteral">&quot;platform: run_command returns the exit code of the program it started&quot;</span>, <span class="stringliteral">&quot;[platform][process]&quot;</span>) {</div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>    REQUIRE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1platform.html#a320988229f7322256cf15390e6a21170">plat::run_command</a>({<span class="stringliteral">&quot;true&quot;</span>}) == 0);</div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>    REQUIRE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1platform.html#a320988229f7322256cf15390e6a21170">plat::run_command</a>({<span class="stringliteral">&quot;false&quot;</span>}) == 1);</div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>}</div>
-</div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span> </div>
-<div class="foldopen" id="foldopen00029" data-start="{" data-end="}">
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno"><a class="line" href="shared_2platform_2tests_2posix__test_8cpp.html#aef21caa4c03921eadbdfbe06ab71f8e9">   29</a></span><a class="code hl_function" href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a>(<span class="stringliteral">&quot;platform: run_command rejects an empty argument vector&quot;</span>, <span class="stringliteral">&quot;[platform][process]&quot;</span>) {</div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>    REQUIRE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1platform.html#a320988229f7322256cf15390e6a21170">plat::run_command</a>({}) &lt; 0);</div>
+<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="preprocessor">#include &lt;atomic&gt;</span></div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="preprocessor">#include &lt;csignal&gt;</span></div>
+<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="preprocessor">#include &lt;filesystem&gt;</span></div>
+<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="preprocessor">#include &lt;fstream&gt;</span></div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="preprocessor">#include &lt;optional&gt;</span></div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="preprocessor">#include &lt;signal.h&gt;</span> <span class="comment">// NOLINT(hicpp-deprecated-headers,modernize-deprecated-headers)</span></div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="preprocessor">#include &lt;stop_token&gt;</span></div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="preprocessor">#include &lt;string&gt;</span></div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="preprocessor">#include &lt;sys/time.h&gt;</span></div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="preprocessor">#include &lt;unistd.h&gt;</span></div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span> </div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="comment">/* POSIX-only behaviour: these helpers are backed by poll()/posix_spawnp()/chmod()/waitpid() here, and the</span></div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="comment"> * assertions that need a real implementation live in this file, which CMake builds only on POSIX. */</span></div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span> </div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceaw_1_1smlq__sfw_1_1platform.html">plat</a> = <a class="code hl_namespace" href="namespaceaw_1_1smlq__sfw_1_1platform.html">aw::smlq_sfw::platform</a>;</div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span><span class="keyword">namespace </span>fs = std::filesystem;</div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span> </div>
+<div class="foldopen" id="foldopen00028" data-start="{" data-end="}">
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno"><a class="line" href="shared_2platform_2tests_2posix__test_8cpp.html#a7f08e43ad6df878d60dd5077bf50eff2">   28</a></span><a class="code hl_function" href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a>(<span class="stringliteral">&quot;platform: run_command returns the exit code of the program it started&quot;</span>, <span class="stringliteral">&quot;[platform][process]&quot;</span>) {</div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>    REQUIRE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1platform.html#a320988229f7322256cf15390e6a21170">plat::run_command</a>({<span class="stringliteral">&quot;true&quot;</span>}) == 0);</div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>    REQUIRE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1platform.html#a320988229f7322256cf15390e6a21170">plat::run_command</a>({<span class="stringliteral">&quot;false&quot;</span>}) == 1);</div>
 <div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>}</div>
 </div>
 <div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span> </div>
-<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span><span class="keyword">namespace </span>{</div>
-<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span> </div>
-<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>fs::path private_dir_scratch(<span class="keyword">const</span> <span class="keywordtype">char</span>* name) {</div>
-<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>    <span class="keyword">const</span> <span class="keyword">auto</span> dir = fs::temp_directory_path() / name;</div>
-<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>    fs::remove_all(dir);</div>
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>    <span class="keywordflow">return</span> dir;</div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>}</div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span> </div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span><span class="comment">/* The permission bits of `dir` as a mode, without the type bits status() may carry. */</span></div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>fs::perms mode_of(<span class="keyword">const</span> fs::path&amp; dir) {</div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>    <span class="keywordflow">return</span> fs::status(dir).permissions() &amp; fs::perms::mask;</div>
+<div class="foldopen" id="foldopen00033" data-start="{" data-end="}">
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno"><a class="line" href="shared_2platform_2tests_2posix__test_8cpp.html#aef21caa4c03921eadbdfbe06ab71f8e9">   33</a></span><a class="code hl_function" href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a>(<span class="stringliteral">&quot;platform: run_command rejects an empty argument vector&quot;</span>, <span class="stringliteral">&quot;[platform][process]&quot;</span>) {</div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>    REQUIRE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1platform.html#a320988229f7322256cf15390e6a21170">plat::run_command</a>({}) &lt; 0);</div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>}</div>
+</div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span> </div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span><span class="keyword">namespace </span>{</div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span> </div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span><span class="comment">/* A signal handler reaches lock-free state only: this is the counter it bumps. */</span></div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>std::atomic&lt;int&gt; g_alarms{0}; <span class="comment">// NOLINT(cppcoreguidelines-avoid-non-const-global-variables)</span></div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span> </div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span><span class="keywordtype">void</span> count_alarm(<span class="keywordtype">int</span>) <span class="keyword">noexcept</span> {</div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>    g_alarms.fetch_add(1, std::memory_order_relaxed);</div>
 <div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>}</div>
 <div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span> </div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span><span class="keyword">constexpr</span> <span class="keyword">auto</span> kOpenToAll = fs::perms::owner_all | fs::perms::group_all | fs::perms::others_all;</div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>} <span class="comment">// namespace</span></div>
 <div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span> </div>
-<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>} <span class="comment">// namespace</span></div>
-<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span> </div>
-<div class="foldopen" id="foldopen00050" data-start="{" data-end="}">
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno"><a class="line" href="shared_2platform_2tests_2posix__test_8cpp.html#aeb31917f112c777b905d064a2ae28e2c">   50</a></span><a class="code hl_function" href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a>(<span class="stringliteral">&quot;platform: ensure_private_directory creates the directory as 0700&quot;</span>, <span class="stringliteral">&quot;[platform][private_dir]&quot;</span>) {</div>
-<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>    <span class="keyword">const</span> <span class="keyword">auto</span> dir = private_dir_scratch(<span class="stringliteral">&quot;smlq_platform_private_dir_test&quot;</span>);</div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span> </div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>    <span class="keyword">const</span> <span class="keyword">auto</span> result = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1platform.html#ad3c9d83f3a3f0f6883e66d79b7f0a2d2">plat::ensure_private_directory</a>(dir / <span class="stringliteral">&quot;inner&quot;</span>);</div>
-<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span> </div>
-<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>    REQUIRE(result);</div>
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>    REQUIRE(result-&gt;created);</div>
-<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>    REQUIRE_FALSE(result-&gt;tightened);</div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>    REQUIRE(mode_of(dir / <span class="stringliteral">&quot;inner&quot;</span>) == fs::perms::owner_all);</div>
-<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>    fs::remove_all(dir);</div>
-<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>}</div>
+<div class="foldopen" id="foldopen00048" data-start="{" data-end="}">
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno"><a class="line" href="shared_2platform_2tests_2posix__test_8cpp.html#ab28424847413714a7741c07e89439f6f">   48</a></span><a class="code hl_function" href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a>(<span class="stringliteral">&quot;platform: run_command retries waitpid after a signal interrupts it&quot;</span>, <span class="stringliteral">&quot;[platform][process]&quot;</span>) {</div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>    <span class="comment">/* The handler is installed without SA_RESTART, like the shutdown handlers the application installs: the timer</span></div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span><span class="comment">     * stops waitpid with EINTR while the child is still running, and the child would go unreaped without the retry</span></div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span><span class="comment">     * — the very zombie that a nested waitpid cannot see. The child lives a second, the alarm arrives after 100 ms:</span></div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span><span class="comment">     * comfortably inside the wait on any runner. */</span></div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>    <span class="keyword">struct </span>sigaction action{};</div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>    action.sa_handler = count_alarm;</div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>    sigemptyset(&amp;action.sa_mask);</div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>    action.sa_flags = 0;</div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>    <span class="keyword">struct </span>sigaction previous{};</div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>    REQUIRE(::sigaction(SIGALRM, &amp;action, &amp;previous) == 0);</div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span> </div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>    g_alarms.store(0, std::memory_order_relaxed);</div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>    <span class="keyword">struct </span>itimerval timer{};</div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>    timer.it_value.tv_usec = 100&#39;000;</div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>    REQUIRE(::setitimer(ITIMER_REAL, &amp;timer, <span class="keyword">nullptr</span>) == 0);</div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span> </div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>    <span class="keyword">const</span> <span class="keywordtype">int</span> code = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1platform.html#a320988229f7322256cf15390e6a21170">plat::run_command</a>({<span class="stringliteral">&quot;sh&quot;</span>, <span class="stringliteral">&quot;-c&quot;</span>, <span class="stringliteral">&quot;sleep 1&quot;</span>});</div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span> </div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>    timer.it_value = {};</div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>    timer.it_interval = {};</div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>    REQUIRE(::setitimer(ITIMER_REAL, &amp;timer, <span class="keyword">nullptr</span>) == 0);</div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>    REQUIRE(::sigaction(SIGALRM, &amp;previous, <span class="keyword">nullptr</span>) == 0);</div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span> </div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>    REQUIRE(code == 0);</div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>    REQUIRE(g_alarms.load() == 1);</div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>}</div>
 </div>
-<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span> </div>
-<div class="foldopen" id="foldopen00062" data-start="{" data-end="}">
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno"><a class="line" href="shared_2platform_2tests_2posix__test_8cpp.html#a8f76174509646398a00546d50cecb194">   62</a></span><a class="code hl_function" href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a>(<span class="stringliteral">&quot;platform: ensure_private_directory restricts an existing directory open to others&quot;</span>,</div>
-<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>          <span class="stringliteral">&quot;[platform][private_dir]&quot;</span>) {</div>
-<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>    <span class="keyword">const</span> <span class="keyword">auto</span> dir = private_dir_scratch(<span class="stringliteral">&quot;smlq_platform_private_dir_test&quot;</span>);</div>
-<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>    REQUIRE(fs::create_directory(dir));</div>
-<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>    std::error_code ec;</div>
-<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>    fs::permissions(dir, kOpenToAll, fs::perm_options::replace, ec);</div>
-<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>    REQUIRE(ec == std::error_code{});</div>
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>    REQUIRE(mode_of(dir) == kOpenToAll);</div>
-<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span> </div>
-<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>    <span class="keyword">const</span> <span class="keyword">auto</span> result = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1platform.html#ad3c9d83f3a3f0f6883e66d79b7f0a2d2">plat::ensure_private_directory</a>(dir);</div>
-<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span> </div>
-<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>    REQUIRE(result);</div>
-<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>    REQUIRE_FALSE(result-&gt;created);</div>
-<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>    REQUIRE(result-&gt;tightened);</div>
-<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>    REQUIRE(mode_of(dir) == fs::perms::owner_all);</div>
+<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span> </div>
+<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span><span class="keyword">namespace </span>{</div>
 <div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span> </div>
-<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>    <span class="comment">/* Private already: the second pass has nothing to report. */</span></div>
-<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>    <span class="keyword">const</span> <span class="keyword">auto</span> again = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1platform.html#ad3c9d83f3a3f0f6883e66d79b7f0a2d2">plat::ensure_private_directory</a>(dir);</div>
-<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>    REQUIRE(again);</div>
-<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>    REQUIRE_FALSE(again-&gt;created);</div>
-<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>    REQUIRE_FALSE(again-&gt;tightened);</div>
-<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>    fs::remove_all(dir);</div>
-<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>}</div>
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>fs::path private_dir_scratch(<span class="keyword">const</span> <span class="keywordtype">char</span>* name) {</div>
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>    <span class="keyword">const</span> <span class="keyword">auto</span> dir = fs::temp_directory_path() / name;</div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>    fs::remove_all(dir);</div>
+<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>    <span class="keywordflow">return</span> dir;</div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>}</div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span> </div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span><span class="comment">/* The permission bits of `dir` as a mode, without the type bits status() may carry. */</span></div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>fs::perms mode_of(<span class="keyword">const</span> fs::path&amp; dir) {</div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>    <span class="keywordflow">return</span> fs::status(dir).permissions() &amp; fs::perms::mask;</div>
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>}</div>
+<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span> </div>
+<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span><span class="keyword">constexpr</span> <span class="keyword">auto</span> kOpenToAll = fs::perms::owner_all | fs::perms::group_all | fs::perms::others_all;</div>
+<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span> </div>
+<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>} <span class="comment">// namespace</span></div>
+<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span> </div>
+<div class="foldopen" id="foldopen00093" data-start="{" data-end="}">
+<div class="line"><a id="l00093" name="l00093"></a><span class="lineno"><a class="line" href="shared_2platform_2tests_2posix__test_8cpp.html#aeb31917f112c777b905d064a2ae28e2c">   93</a></span><a class="code hl_function" href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a>(<span class="stringliteral">&quot;platform: ensure_private_directory creates the directory as 0700&quot;</span>, <span class="stringliteral">&quot;[platform][private_dir]&quot;</span>) {</div>
+<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>    <span class="keyword">const</span> <span class="keyword">auto</span> dir = private_dir_scratch(<span class="stringliteral">&quot;smlq_platform_private_dir_test&quot;</span>);</div>
+<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span> </div>
+<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>    <span class="keyword">const</span> <span class="keyword">auto</span> result = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1platform.html#ad3c9d83f3a3f0f6883e66d79b7f0a2d2">plat::ensure_private_directory</a>(dir / <span class="stringliteral">&quot;inner&quot;</span>);</div>
+<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span> </div>
+<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>    REQUIRE(result);</div>
+<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>    REQUIRE(result-&gt;created);</div>
+<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>    REQUIRE_FALSE(result-&gt;tightened);</div>
+<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>    REQUIRE(mode_of(dir / <span class="stringliteral">&quot;inner&quot;</span>) == fs::perms::owner_all);</div>
+<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>    fs::remove_all(dir);</div>
+<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>}</div>
 </div>
-<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span> </div>
-<div class="foldopen" id="foldopen00086" data-start="{" data-end="}">
-<div class="line"><a id="l00086" name="l00086"></a><span class="lineno"><a class="line" href="shared_2platform_2tests_2posix__test_8cpp.html#a5bc3ef33d267d915a643ad700c2c7461">   86</a></span><a class="code hl_function" href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a>(<span class="stringliteral">&quot;platform: ensure_private_directory reports a regular file in its place&quot;</span>, <span class="stringliteral">&quot;[platform][private_dir]&quot;</span>) {</div>
-<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>    <span class="keyword">const</span> <span class="keyword">auto</span> file = private_dir_scratch(<span class="stringliteral">&quot;smlq_platform_private_dir_file_test&quot;</span>);</div>
-<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>    std::ofstream{file} &lt;&lt; <span class="stringliteral">&quot;not a directory&quot;</span>;</div>
-<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span> </div>
-<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>    <span class="keyword">const</span> <span class="keyword">auto</span> result = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1platform.html#ad3c9d83f3a3f0f6883e66d79b7f0a2d2">plat::ensure_private_directory</a>(file);</div>
-<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span> </div>
-<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>    REQUIRE_FALSE(result);</div>
-<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>    REQUIRE(fs::is_regular_file(file)); <span class="comment">/* nothing was replaced or removed */</span></div>
-<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>    fs::remove_all(file);</div>
-<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>}</div>
-</div>
-<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span> </div>
-<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span><span class="keyword">namespace </span>{</div>
-<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span> </div>
-<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span><span class="comment">/* Feeds `input` to read_console_line through a pipe and returns what it read; nullopt when it read nothing.</span></div>
-<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span><span class="comment"> * fds[0] is the read end, fds[1] the write end. */</span></div>
-<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>std::optional&lt;plat::SecretString&gt; read_from_pipe(<span class="keyword">const</span> std::string&amp; input) {</div>
-<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>    std::array&lt;int, 2&gt; fds{};</div>
-<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>    REQUIRE(::pipe(fds.data()) == 0);</div>
-<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>    REQUIRE(::write(std::get&lt;1&gt;(fds), input.data(), input.size()) == <span class="keyword">static_cast&lt;</span>ssize_t<span class="keyword">&gt;</span>(input.size()));</div>
-<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>    ::close(std::get&lt;1&gt;(fds));</div>
-<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span> </div>
-<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>    <span class="keyword">const</span> <span class="keywordtype">int</span> saved_stdin = ::dup(STDIN_FILENO);</div>
-<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>    REQUIRE(saved_stdin &gt;= 0);</div>
-<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>    REQUIRE(::dup2(std::get&lt;0&gt;(fds), STDIN_FILENO) == STDIN_FILENO);</div>
-<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>    ::close(std::get&lt;0&gt;(fds));</div>
-<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span> </div>
-<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>    <span class="keyword">auto</span> line = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1platform.html#acee5751fe7b91a1ce20be330d854341b">plat::read_console_line</a>(std::stop_source{}.get_token());</div>
+<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span> </div>
+<div class="foldopen" id="foldopen00105" data-start="{" data-end="}">
+<div class="line"><a id="l00105" name="l00105"></a><span class="lineno"><a class="line" href="shared_2platform_2tests_2posix__test_8cpp.html#a8f76174509646398a00546d50cecb194">  105</a></span><a class="code hl_function" href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a>(<span class="stringliteral">&quot;platform: ensure_private_directory restricts an existing directory open to others&quot;</span>,</div>
+<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>          <span class="stringliteral">&quot;[platform][private_dir]&quot;</span>) {</div>
+<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>    <span class="keyword">const</span> <span class="keyword">auto</span> dir = private_dir_scratch(<span class="stringliteral">&quot;smlq_platform_private_dir_test&quot;</span>);</div>
+<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>    REQUIRE(fs::create_directory(dir));</div>
+<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>    std::error_code ec;</div>
+<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>    fs::permissions(dir, kOpenToAll, fs::perm_options::replace, ec);</div>
+<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>    REQUIRE(ec == std::error_code{});</div>
+<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>    REQUIRE(mode_of(dir) == kOpenToAll);</div>
 <div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span> </div>
-<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>    REQUIRE(::dup2(saved_stdin, STDIN_FILENO) == STDIN_FILENO);</div>
-<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>    ::close(saved_stdin);</div>
-<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>    <span class="keywordflow">return</span> line;</div>
-<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>}</div>
-<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span> </div>
-<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>} <span class="comment">// namespace</span></div>
+<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>    <span class="keyword">const</span> <span class="keyword">auto</span> result = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1platform.html#ad3c9d83f3a3f0f6883e66d79b7f0a2d2">plat::ensure_private_directory</a>(dir);</div>
+<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span> </div>
+<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>    REQUIRE(result);</div>
+<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>    REQUIRE_FALSE(result-&gt;created);</div>
+<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>    REQUIRE(result-&gt;tightened);</div>
+<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>    REQUIRE(mode_of(dir) == fs::perms::owner_all);</div>
 <div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span> </div>
-<div class="foldopen" id="foldopen00121" data-start="{" data-end="}">
-<div class="line"><a id="l00121" name="l00121"></a><span class="lineno"><a class="line" href="shared_2platform_2tests_2posix__test_8cpp.html#a6ea967220923d9f98ed5f65c63b2e4f6">  121</a></span><a class="code hl_function" href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a>(<span class="stringliteral">&quot;platform: read_console_line reads a line from a pipe and strips CRLF&quot;</span>, <span class="stringliteral">&quot;[platform][console]&quot;</span>) {</div>
-<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>    <span class="keyword">const</span> <span class="keyword">auto</span> line = read_from_pipe(<span class="stringliteral">&quot;hello\r\n&quot;</span>);</div>
-<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>    <span class="comment">/* One expression: the lint follows the short-circuit, not a REQUIRE on a line above. */</span></div>
-<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>    REQUIRE((line.has_value() &amp;&amp; line-&gt;view() == <span class="stringliteral">&quot;hello&quot;</span>));</div>
-<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>}</div>
+<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>    <span class="comment">/* Private already: the second pass has nothing to report. */</span></div>
+<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>    <span class="keyword">const</span> <span class="keyword">auto</span> again = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1platform.html#ad3c9d83f3a3f0f6883e66d79b7f0a2d2">plat::ensure_private_directory</a>(dir);</div>
+<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>    REQUIRE(again);</div>
+<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>    REQUIRE_FALSE(again-&gt;created);</div>
+<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>    REQUIRE_FALSE(again-&gt;tightened);</div>
+<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>    fs::remove_all(dir);</div>
+<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>}</div>
 </div>
-<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span> </div>
-<div class="foldopen" id="foldopen00127" data-start="{" data-end="}">
-<div class="line"><a id="l00127" name="l00127"></a><span class="lineno"><a class="line" href="shared_2platform_2tests_2posix__test_8cpp.html#aeec955657a9de7688adb605aa92553c9">  127</a></span><a class="code hl_function" href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a>(<span class="stringliteral">&quot;platform: read_console_line returns nullopt at end of input&quot;</span>, <span class="stringliteral">&quot;[platform][console]&quot;</span>) {</div>
-<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>    REQUIRE_FALSE(read_from_pipe(<span class="stringliteral">&quot;&quot;</span>).has_value());</div>
-<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>}</div>
+<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span> </div>
+<div class="foldopen" id="foldopen00129" data-start="{" data-end="}">
+<div class="line"><a id="l00129" name="l00129"></a><span class="lineno"><a class="line" href="shared_2platform_2tests_2posix__test_8cpp.html#a5bc3ef33d267d915a643ad700c2c7461">  129</a></span><a class="code hl_function" href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a>(<span class="stringliteral">&quot;platform: ensure_private_directory reports a regular file in its place&quot;</span>, <span class="stringliteral">&quot;[platform][private_dir]&quot;</span>) {</div>
+<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>    <span class="keyword">const</span> <span class="keyword">auto</span> file = private_dir_scratch(<span class="stringliteral">&quot;smlq_platform_private_dir_file_test&quot;</span>);</div>
+<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>    std::ofstream{file} &lt;&lt; <span class="stringliteral">&quot;not a directory&quot;</span>;</div>
+<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span> </div>
+<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span>    <span class="keyword">const</span> <span class="keyword">auto</span> result = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1platform.html#ad3c9d83f3a3f0f6883e66d79b7f0a2d2">plat::ensure_private_directory</a>(file);</div>
+<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span> </div>
+<div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span>    REQUIRE_FALSE(result);</div>
+<div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span>    REQUIRE(fs::is_regular_file(file)); <span class="comment">/* nothing was replaced or removed */</span></div>
+<div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span>    fs::remove_all(file);</div>
+<div class="line"><a id="l00138" name="l00138"></a><span class="lineno">  138</span>}</div>
 </div>
-<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span> </div>
-<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span><span class="comment">/* 1 KiB is the bound: the longest accepted answer is exactly that, one more byte is a paste accident. */</span></div>
-<div class="foldopen" id="foldopen00132" data-start="{" data-end="}">
-<div class="line"><a id="l00132" name="l00132"></a><span class="lineno"><a class="line" href="shared_2platform_2tests_2posix__test_8cpp.html#a86175984bd0b00a1a3b8887bbbf7e29d">  132</a></span><a class="code hl_function" href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a>(<span class="stringliteral">&quot;platform: read_console_line refuses a line longer than 1 KiB&quot;</span>, <span class="stringliteral">&quot;[platform][console]&quot;</span>) {</div>
-<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span>    <span class="keyword">const</span> <span class="keyword">auto</span> at_limit = read_from_pipe(std::string(1024, <span class="charliteral">&#39;x&#39;</span>) + <span class="stringliteral">&quot;\r\n&quot;</span>);</div>
-<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span>    REQUIRE((at_limit.has_value() &amp;&amp; at_limit-&gt;view().size() == 1024));</div>
-<div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span>    REQUIRE_FALSE(read_from_pipe(std::string(1025, <span class="charliteral">&#39;x&#39;</span>) + <span class="stringliteral">&quot;\r\n&quot;</span>).has_value());</div>
-<div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span>}</div>
+<div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span> </div>
+<div class="line"><a id="l00140" name="l00140"></a><span class="lineno">  140</span><span class="keyword">namespace </span>{</div>
+<div class="line"><a id="l00141" name="l00141"></a><span class="lineno">  141</span> </div>
+<div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span><span class="comment">/* Feeds `input` to read_console_line through a pipe and returns what it read; nullopt when it read nothing.</span></div>
+<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span><span class="comment"> * fds[0] is the read end, fds[1] the write end. */</span></div>
+<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>std::optional&lt;plat::SecretString&gt; read_from_pipe(<span class="keyword">const</span> std::string&amp; input) {</div>
+<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span>    std::array&lt;int, 2&gt; fds{};</div>
+<div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span>    REQUIRE(::pipe(fds.data()) == 0);</div>
+<div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span>    REQUIRE(::write(std::get&lt;1&gt;(fds), input.data(), input.size()) == <span class="keyword">static_cast&lt;</span>ssize_t<span class="keyword">&gt;</span>(input.size()));</div>
+<div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span>    ::close(std::get&lt;1&gt;(fds));</div>
+<div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span> </div>
+<div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span>    <span class="keyword">const</span> <span class="keywordtype">int</span> saved_stdin = ::dup(STDIN_FILENO);</div>
+<div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span>    REQUIRE(saved_stdin &gt;= 0);</div>
+<div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span>    REQUIRE(::dup2(std::get&lt;0&gt;(fds), STDIN_FILENO) == STDIN_FILENO);</div>
+<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span>    ::close(std::get&lt;0&gt;(fds));</div>
+<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span> </div>
+<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>    <span class="keyword">auto</span> line = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1platform.html#acee5751fe7b91a1ce20be330d854341b">plat::read_console_line</a>(std::stop_source{}.get_token());</div>
+<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span> </div>
+<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>    REQUIRE(::dup2(saved_stdin, STDIN_FILENO) == STDIN_FILENO);</div>
+<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span>    ::close(saved_stdin);</div>
+<div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span>    <span class="keywordflow">return</span> line;</div>
+<div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span>}</div>
+<div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span> </div>
+<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span>} <span class="comment">// namespace</span></div>
+<div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span> </div>
+<div class="foldopen" id="foldopen00164" data-start="{" data-end="}">
+<div class="line"><a id="l00164" name="l00164"></a><span class="lineno"><a class="line" href="shared_2platform_2tests_2posix__test_8cpp.html#a6ea967220923d9f98ed5f65c63b2e4f6">  164</a></span><a class="code hl_function" href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a>(<span class="stringliteral">&quot;platform: read_console_line reads a line from a pipe and strips CRLF&quot;</span>, <span class="stringliteral">&quot;[platform][console]&quot;</span>) {</div>
+<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span>    <span class="keyword">const</span> <span class="keyword">auto</span> line = read_from_pipe(<span class="stringliteral">&quot;hello\r\n&quot;</span>);</div>
+<div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span>    <span class="comment">/* One expression: the lint follows the short-circuit, not a REQUIRE on a line above. */</span></div>
+<div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span>    REQUIRE((line.has_value() &amp;&amp; line-&gt;view() == <span class="stringliteral">&quot;hello&quot;</span>));</div>
+<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span>}</div>
+</div>
+<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span> </div>
+<div class="foldopen" id="foldopen00170" data-start="{" data-end="}">
+<div class="line"><a id="l00170" name="l00170"></a><span class="lineno"><a class="line" href="shared_2platform_2tests_2posix__test_8cpp.html#aeec955657a9de7688adb605aa92553c9">  170</a></span><a class="code hl_function" href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a>(<span class="stringliteral">&quot;platform: read_console_line returns nullopt at end of input&quot;</span>, <span class="stringliteral">&quot;[platform][console]&quot;</span>) {</div>
+<div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span>    REQUIRE_FALSE(read_from_pipe(<span class="stringliteral">&quot;&quot;</span>).has_value());</div>
+<div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span>}</div>
+</div>
+<div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span> </div>
+<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span><span class="comment">/* 1 KiB is the bound: the longest accepted answer is exactly that, one more byte is a paste accident. */</span></div>
+<div class="foldopen" id="foldopen00175" data-start="{" data-end="}">
+<div class="line"><a id="l00175" name="l00175"></a><span class="lineno"><a class="line" href="shared_2platform_2tests_2posix__test_8cpp.html#a86175984bd0b00a1a3b8887bbbf7e29d">  175</a></span><a class="code hl_function" href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a>(<span class="stringliteral">&quot;platform: read_console_line refuses a line longer than 1 KiB&quot;</span>, <span class="stringliteral">&quot;[platform][console]&quot;</span>) {</div>
+<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span>    <span class="keyword">const</span> <span class="keyword">auto</span> at_limit = read_from_pipe(std::string(1024, <span class="charliteral">&#39;x&#39;</span>) + <span class="stringliteral">&quot;\r\n&quot;</span>);</div>
+<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span>    REQUIRE((at_limit.has_value() &amp;&amp; at_limit-&gt;view().size() == 1024));</div>
+<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>    REQUIRE_FALSE(read_from_pipe(std::string(1025, <span class="charliteral">&#39;x&#39;</span>) + <span class="stringliteral">&quot;\r\n&quot;</span>).has_value());</div>
+<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span>}</div>
 </div>
 <div class="ttc" id="aapp__test_8cpp_html_a7bfafa14099c86a728044f851085a35c"><div class="ttname"><a href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a></div><div class="ttdeci">TEST_CASE(&quot;app: unwritable tdlib dir fails start-up with a non-zero code and a Critical record&quot;, &quot;[app][run]&quot;)</div><div class="ttdef"><b>Definition</b> <a href="app__test_8cpp_source.html#l00198">app_test.cpp:198</a></div></div>
 <div class="ttc" id="aconsole__line_8hpp_html"><div class="ttname"><a href="console__line_8hpp.html">console_line.hpp</a></div><div class="ttdoc">read_console_line (stop-aware secret line from stdin)</div></div>
 <div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1platform_html"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1platform.html">aw::smlq_sfw::platform</a></div><div class="ttdef"><b>Definition</b> <a href="console__line_8hpp_source.html#l00011">console_line.hpp:11</a></div></div>
 <div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1platform_html_a320988229f7322256cf15390e6a21170"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1platform.html#a320988229f7322256cf15390e6a21170">aw::smlq_sfw::platform::run_command</a></div><div class="ttdeci">int run_command(std::initializer_list&lt; std::string_view &gt; argv) noexcept</div><div class="ttdoc">Runs argv.begin()[0] with the rest as its argument vector, resolving the program through PATH,...</div><div class="ttdef"><b>Definition</b> <a href="posix_2process_8cpp_source.html#l00017">process.cpp:17</a></div></div>
 <div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1platform_html_acee5751fe7b91a1ce20be330d854341b"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1platform.html#acee5751fe7b91a1ce20be330d854341b">aw::smlq_sfw::platform::read_console_line</a></div><div class="ttdeci">std::optional&lt; SecretString &gt; read_console_line(std::stop_token stop)</div><div class="ttdoc">Reads one line from standard input without echoing anything itself, and returns it as the secret it i...</div><div class="ttdef"><b>Definition</b> <a href="posix_2console__line_8cpp_source.html#l00036">console_line.cpp:36</a></div></div>
-<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1platform_html_ad3c9d83f3a3f0f6883e66d79b7f0a2d2"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1platform.html#ad3c9d83f3a3f0f6883e66d79b7f0a2d2">aw::smlq_sfw::platform::ensure_private_directory</a></div><div class="ttdeci">std::expected&lt; PrivateDirectory, std::error_code &gt; ensure_private_directory(const std::filesystem::path &amp;path)</div><div class="ttdoc">Makes path a directory — creating it and any missing parents — that only the owner may enter,...</div><div class="ttdef"><b>Definition</b> <a href="win32_2private__dir_8cpp_source.html#l00011">private_dir.cpp:11</a></div></div>
-<div class="ttc" id="aprivate__dir_8hpp_html"><div class="ttname"><a href="private__dir_8hpp.html">private_dir.hpp</a></div><div class="ttdoc">ensure_private_directory (session directory, owner-only on POSIX)</div></div>
+<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1platform_html_ad3c9d83f3a3f0f6883e66d79b7f0a2d2"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1platform.html#ad3c9d83f3a3f0f6883e66d79b7f0a2d2">aw::smlq_sfw::platform::ensure_private_directory</a></div><div class="ttdeci">std::expected&lt; PrivateDirectory, std::error_code &gt; ensure_private_directory(const std::filesystem::path &amp;path)</div><div class="ttdoc">Makes path a directory — creating it and any missing parents — that only the owner may enter,...</div></div>
+<div class="ttc" id="aprivate__dir_8hpp_html"><div class="ttname"><a href="private__dir_8hpp.html">private_dir.hpp</a></div><div class="ttdoc">ensure_private_directory (session directory, owner-only)</div></div>
 <div class="ttc" id="aprocess_8hpp_html"><div class="ttname"><a href="process_8hpp.html">process.hpp</a></div><div class="ttdoc">run_command (argument vector, PATH lookup, never a shell)</div></div>
 <div class="ttc" id="asecret__string_8hpp_html"><div class="ttname"><a href="secret__string_8hpp.html">secret_string.hpp</a></div><div class="ttdoc">SecretString (a move-only owner that wipes its bytes when it dies) and wipe_string (the one place a s...</div></div>
 </div><!-- fragment --></div><!-- contents -->

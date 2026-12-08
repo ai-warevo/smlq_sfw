@@ -134,9 +134,9 @@ Public Member Functions</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Redirects a C standard stream (<span class="tt">stdout</span> or <span class="tt">stderr</span>, by the FILE*) into a temporary file for the object's lifetime and restores the previous descriptor on destruction, so everything written through the stream while the object lives is read back with <a class="el" href="#a62f107eff6c603b25cb3c64e253a6162">contents()</a>. </p>
-<p>The swap is on the descriptor, not the FILE*: fmt::print and the C stdio buffers write through the fd underneath, so the application's own output is captured untouched while Catch2's console keeps working. A failed open or dup leaves the stream alone and <a class="el" href="#afbd5d646e16f26fab49548de40b32b08">valid()</a> false. Not reentrant: one capture per stream at a time. </p>
+<p>The swap is on the descriptor, not the FILE*: fmt::print and the C stdio buffers write through the fd underneath, so the application's own output is captured untouched while Catch2's console keeps working. A null stream, a failed open or a failed dup leaves the stream alone and <a class="el" href="#afbd5d646e16f26fab49548de40b32b08">valid()</a> false, and <a class="el" href="#a62f107eff6c603b25cb3c64e253a6162">contents()</a> then reads nothing. The destructor's restore is a best effort — it has nowhere to report a failure, so a stream whose descriptor went away keeps pointing at the file, which stays behind. Not reentrant: one capture per stream at a time. </p>
 
-<p class="definition">Definition at line <a class="el" href="fd__stream_8hpp_source.html#l00018">18</a> of file <a class="el" href="fd__stream_8hpp_source.html">fd_stream.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fd__stream_8hpp_source.html#l00020">20</a> of file <a class="el" href="fd__stream_8hpp_source.html">fd_stream.hpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a96c6e8539cf2880e7a5200dd342a2ecf" name="a96c6e8539cf2880e7a5200dd342a2ecf"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a96c6e8539cf2880e7a5200dd342a2ecf">&#9670;&#160;</a></span>CaptureStream() <span class="overload">[1/2]</span></h2>
@@ -176,7 +176,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="posix_2fd__stream_8cpp_source.html#l00037">37</a> of file <a class="el" href="posix_2fd__stream_8cpp_source.html">fd_stream.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="posix_2fd__stream_8cpp_source.html#l00039">39</a> of file <a class="el" href="posix_2fd__stream_8cpp_source.html">fd_stream.cpp</a>.</p>
 
 </div>
 </div>
@@ -229,7 +229,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="posix_2fd__stream_8cpp_source.html#l00047">47</a> of file <a class="el" href="posix_2fd__stream_8cpp_source.html">fd_stream.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="posix_2fd__stream_8cpp_source.html#l00054">54</a> of file <a class="el" href="posix_2fd__stream_8cpp_source.html">fd_stream.cpp</a>.</p>
 
 </div>
 </div>
@@ -281,7 +281,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fd__stream_8hpp_source.html#l00027">27</a> of file <a class="el" href="fd__stream_8hpp_source.html">fd_stream.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fd__stream_8hpp_source.html#l00029">29</a> of file <a class="el" href="fd__stream_8hpp_source.html">fd_stream.hpp</a>.</p>
 
 </div>
 </div>

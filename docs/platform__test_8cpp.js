@@ -1,5 +1,6 @@
 var platform__test_8cpp =
 [
+    [ "TEST_CASE", "platform__test_8cpp.html#a83e1ad511a9bc2c87a686299e45d8f1b", null ],
     [ "TEST_CASE", "platform__test_8cpp.html#acfd7da5ae1ef38a46b26af8e0866ff3e", null ],
     [ "TEST_CASE", "platform__test_8cpp.html#ac847911e2aaa0c452329207b32f661de", null ],
     [ "TEST_CASE", "platform__test_8cpp.html#a3cc09d66c96a98b2e7ee21feea9dd319", null ],

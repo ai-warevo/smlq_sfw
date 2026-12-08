@@ -1,6 +1,8 @@
 var dir_24351f22dcdda38d1869b45b08ad32bc =
 [
-    [ "channel_fixture.hpp", "channel__fixture_8hpp.html", "channel__fixture_8hpp" ],
+    [ "fakes", "dir_dea9b94bae024c7d4dc61f65ba114a03.html", "dir_dea9b94bae024c7d4dc61f65ba114a03" ],
+    [ "fixtures", "dir_4b9089a12c9042e8ef6a56f6f5b8b766.html", "dir_4b9089a12c9042e8ef6a56f6f5b8b766" ],
+    [ "channel_fixture.hpp", "channel__fixture_8hpp.html", null ],
     [ "posix_test.cpp", "domains_2channel__tg_2tests_2posix__test_8cpp.html", "domains_2channel__tg_2tests_2posix__test_8cpp" ],
     [ "test_auth.cpp", "test__auth_8cpp.html", "test__auth_8cpp" ],
     [ "test_auth_prompt.cpp", "test__auth__prompt_8cpp.html", "test__auth__prompt_8cpp" ],
@@ -18,5 +20,5 @@ var dir_24351f22dcdda38d1869b45b08ad32bc =
     [ "test_request_tracker.cpp", "test__request__tracker_8cpp.html", "test__request__tracker_8cpp" ],
     [ "test_roster.cpp", "test__roster_8cpp.html", "test__roster_8cpp" ],
     [ "test_shutdown_race.cpp", "test__shutdown__race_8cpp.html", null ],
-    [ "testing.hpp", "channel__tg_2tests_2testing_8hpp.html", "channel__tg_2tests_2testing_8hpp" ]
+    [ "testing.hpp", "channel__tg_2tests_2testing_8hpp.html", null ]
 ];

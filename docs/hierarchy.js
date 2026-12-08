@@ -1,5 +1,6 @@
 var hierarchy =
 [
+    [ "nlohmann::adl_serializer&lt; aw::smlq_sfw::core::Endpoint &gt;", "structnlohmann_1_1adl__serializer_3_01aw_1_1smlq__sfw_1_1core_1_1Endpoint_01_4.html", null ],
     [ "Attachment", "structAttachment.html", null ],
     [ "aw::smlq_sfw::core::channel::Attachment", "structaw_1_1smlq__sfw_1_1core_1_1channel_1_1Attachment.html", null ],
     [ "channel_tg_test::Attachment", "structchannel__tg__test_1_1Attachment.html", null ],
@@ -18,6 +19,7 @@ var hierarchy =
       [ "aw::smlq_sfw::brain::NaturalEchoDelay", "classaw_1_1smlq__sfw_1_1brain_1_1NaturalEchoDelay.html", null ],
       [ "aw::smlq_sfw::brain::testing::FixedDelay", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1FixedDelay.html", null ]
     ] ],
+    [ "aw::smlq_sfw::core::Endpoint", "classaw_1_1smlq__sfw_1_1core_1_1Endpoint.html", null ],
     [ "aw::smlq_sfw::core::events::Envelope", "structaw_1_1smlq__sfw_1_1core_1_1events_1_1Envelope.html", null ],
     [ "aw::smlq_sfw::core::Error", "classaw_1_1smlq__sfw_1_1core_1_1Error.html", null ],
     [ "aw::smlq_sfw::brain::testing::FakeClock", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1FakeClock.html", null ],
@@ -32,6 +34,7 @@ var hierarchy =
     [ "aw::smlq_sfw::brain::testing::GateState", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1GateState.html", null ],
     [ "aw::smlq_sfw::core::llm::GenerateRequest", "structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateRequest.html", null ],
     [ "aw::smlq_sfw::core::llm::GenerateResponse", "structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateResponse.html", null ],
+    [ "aw::smlq_sfw::app::wiring::Graph", "structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1Graph.html", null ],
     [ "aw::smlq_sfw::qr::Grid", "classaw_1_1smlq__sfw_1_1qr_1_1Grid.html", null ],
     [ "aw::smlq_sfw::brain::Handler&lt; T &gt;", "classaw_1_1smlq__sfw_1_1brain_1_1Handler.html", null ],
     [ "aw::smlq_sfw::brain::Handler&lt; core::channel::MessageReceivedEvent &gt;", "classaw_1_1smlq__sfw_1_1brain_1_1Handler.html", [
@@ -62,6 +65,7 @@ var hierarchy =
     [ "aw::smlq_sfw::channel_tg::InboundFacts", "structaw_1_1smlq__sfw_1_1channel__tg_1_1InboundFacts.html", null ],
     [ "aw::smlq_sfw::core::channel::IncomingMessage", "structaw_1_1smlq__sfw_1_1core_1_1channel_1_1IncomingMessage.html", null ],
     [ "aw::smlq_sfw::channel_tg::InflightSends", "classaw_1_1smlq__sfw_1_1channel__tg_1_1InflightSends.html", null ],
+    [ "aw::smlq_sfw::core::config_detail::IntegralField", "structaw_1_1smlq__sfw_1_1core_1_1config__detail_1_1IntegralField.html", null ],
     [ "aw::smlq_sfw::channel_tg::ITdClient", "classaw_1_1smlq__sfw_1_1channel__tg_1_1ITdClient.html", [
       [ "aw::smlq_sfw::channel_tg::testing::FakeTdClient", "classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1FakeTdClient.html", null ]
     ] ],
@@ -100,6 +104,7 @@ var hierarchy =
     [ "aw::smlq_sfw::core::channel::MessageReceivedEvent", "structaw_1_1smlq__sfw_1_1core_1_1channel_1_1MessageReceivedEvent.html", null ],
     [ "channel_tg_test::MessageReceivedEvent", "structchannel__tg__test_1_1MessageReceivedEvent.html", null ],
     [ "MessageReceivedEvent", "structMessageReceivedEvent.html", null ],
+    [ "aw::smlq_sfw::core::MetricsBind", "classaw_1_1smlq__sfw_1_1core_1_1MetricsBind.html", null ],
     [ "aw::smlq_sfw::platform::ScopedSignalHandlers::State::old_int", "structaw_1_1smlq__sfw_1_1platform_1_1ScopedSignalHandlers_1_1State_1_1old__int.html", null ],
     [ "aw::smlq_sfw::platform::ScopedSignalHandlers::State::old_term", "structaw_1_1smlq__sfw_1_1platform_1_1ScopedSignalHandlers_1_1State_1_1old__term.html", null ],
     [ "aw::smlq_sfw::brain::Orchestrator", "classaw_1_1smlq__sfw_1_1brain_1_1Orchestrator.html", null ],
@@ -122,6 +127,7 @@ var hierarchy =
     [ "aw::smlq_sfw::core::llm::ReplyAction", "structaw_1_1smlq__sfw_1_1core_1_1llm_1_1ReplyAction.html", null ],
     [ "aw::smlq_sfw::channel_tg::RequestTracker", "classaw_1_1smlq__sfw_1_1channel__tg_1_1RequestTracker.html", null ],
     [ "aw::smlq_sfw::channel_tg::Roster", "classaw_1_1smlq__sfw_1_1channel__tg_1_1Roster.html", null ],
+    [ "aw::smlq_sfw::app::wiring::RunState", "structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1RunState.html", null ],
     [ "aw::smlq_sfw::platform::ScopedEchoOff", "classaw_1_1smlq__sfw_1_1platform_1_1ScopedEchoOff.html", null ],
     [ "aw::smlq_sfw::platform::ScopedSignalHandlers", "classaw_1_1smlq__sfw_1_1platform_1_1ScopedSignalHandlers.html", null ],
     [ "aw::smlq_sfw::platform::SecretString", "classaw_1_1smlq__sfw_1_1platform_1_1SecretString.html", null ],
@@ -136,7 +142,9 @@ var hierarchy =
     [ "channel_tg_test::StartGate", "structchannel__tg__test_1_1StartGate.html", null ],
     [ "aw::smlq_sfw::platform::ScopedEchoOff::State", "structaw_1_1smlq__sfw_1_1platform_1_1ScopedEchoOff_1_1State.html", null ],
     [ "aw::smlq_sfw::platform::ScopedSignalHandlers::State", "structaw_1_1smlq__sfw_1_1platform_1_1ScopedSignalHandlers_1_1State.html", null ],
-    [ "aw::smlq_sfw::app::StopSource", "classaw_1_1smlq__sfw_1_1app_1_1StopSource.html", null ],
+    [ "aw::smlq_sfw::app::StopSource", "classaw_1_1smlq__sfw_1_1app_1_1StopSource.html", [
+      [ "aw::smlq_sfw::app::wiring::SignalStopSource", "classaw_1_1smlq__sfw_1_1app_1_1wiring_1_1SignalStopSource.html", null ]
+    ] ],
     [ "aw::smlq_sfw::channel_tg::TdResponse", "structaw_1_1smlq__sfw_1_1channel__tg_1_1TdResponse.html", null ],
     [ "aw::smlq_sfw::core::TelegramConfig", "structaw_1_1smlq__sfw_1_1core_1_1TelegramConfig.html", null ],
     [ "channel_tg_test::TelegramConfig", "structchannel__tg__test_1_1TelegramConfig.html", null ],

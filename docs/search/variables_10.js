@@ -8,6 +8,8 @@ var searchData=
   ['server_5',['server',['../structaw_1_1smlq__sfw_1_1core_1_1ProxyConfig.html#aebecb688c601e4cb8b2bc81ddea82813',1,'aw::smlq_sfw::core::ProxyConfig']]],
   ['settings_6',['settings',['../classconanfile_1_1SmlqSfwConan.html#a95bd2db0d76027698141a9ab9fe6a613',1,'conanfile::SmlqSfwConan']]],
   ['size_7',['size',['../structaw_1_1smlq__sfw_1_1qr_1_1QrCode.html#acc0c5321289bb782466026ddc74cd8f7',1,'aw::smlq_sfw::qr::QrCode']]],
-  ['status_8',['status',['../structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1HttpResponse.html#a4cc7e6cfa0aabec68e3ff75fee4ae817',1,'aw::smlq_sfw::infra::llm::HttpResponse']]],
-  ['system_5fprompt_9',['system_prompt',['../structaw_1_1smlq__sfw_1_1core_1_1LlmConfig.html#ae57dac08343c257e1187d005cf7d58dd',1,'aw::smlq_sfw::core::LlmConfig']]]
+  ['start_5ffailed_8',['start_failed',['../structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1RunState.html#a791df29d9e334c4b2977f70a0fad5705',1,'aw::smlq_sfw::app::wiring::RunState']]],
+  ['status_9',['status',['../structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1HttpResponse.html#a4cc7e6cfa0aabec68e3ff75fee4ae817',1,'aw::smlq_sfw::infra::llm::HttpResponse']]],
+  ['stop_5fsource_10',['stop_source',['../structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1RunState.html#a202c50d9df557571acf71bdf6d2be4e0',1,'aw::smlq_sfw::app::wiring::RunState']]],
+  ['system_5fprompt_11',['system_prompt',['../structaw_1_1smlq__sfw_1_1core_1_1LlmConfig.html#ae57dac08343c257e1187d005cf7d58dd',1,'aw::smlq_sfw::core::LlmConfig']]]
 ];

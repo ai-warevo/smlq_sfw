@@ -8,6 +8,7 @@ var searchData=
   ['incomingmessage_5',['IncomingMessage',['../structaw_1_1smlq__sfw_1_1core_1_1channel_1_1IncomingMessage.html',1,'aw::smlq_sfw::core::channel']]],
   ['inflightsends_6',['InflightSends',['../classaw_1_1smlq__sfw_1_1channel__tg_1_1InflightSends.html',1,'aw::smlq_sfw::channel_tg']]],
   ['info_7',['Info',['../structaw_1_1smlq__sfw_1_1telemetry_1_1Info.html',1,'aw::smlq_sfw::telemetry']]],
-  ['itdclient_8',['ITdClient',['../classaw_1_1smlq__sfw_1_1channel__tg_1_1ITdClient.html',1,'aw::smlq_sfw::channel_tg']]],
-  ['itelemetry_9',['ITelemetry',['../classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html',1,'aw::smlq_sfw::core']]]
+  ['integralfield_8',['IntegralField',['../structaw_1_1smlq__sfw_1_1core_1_1config__detail_1_1IntegralField.html',1,'aw::smlq_sfw::core::config_detail']]],
+  ['itdclient_9',['ITdClient',['../classaw_1_1smlq__sfw_1_1channel__tg_1_1ITdClient.html',1,'aw::smlq_sfw::channel_tg']]],
+  ['itelemetry_10',['ITelemetry',['../classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html',1,'aw::smlq_sfw::core']]]
 ];

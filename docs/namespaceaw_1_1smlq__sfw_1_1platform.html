@@ -244,9 +244,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Makes <span class="tt">path</span> a directory — creating it and any missing parents — that only the owner may enter, and reports what it had to do. </p>
-<p>POSIX: mode 0700; an existing directory with group or other bits is chmod'ed (<span class="tt">tightened</span>). Windows: the directory is created with its parent's ACL; the restriction is not implemented on that half. Failure (a read-only parent, a regular file in its place) is reported through the error code. </p>
-
-<p class="definition">Definition at line <a class="el" href="win32_2private__dir_8cpp_source.html#l00011">11</a> of file <a class="el" href="win32_2private__dir_8cpp_source.html">private_dir.cpp</a>.</p>
+<p>POSIX: mode 0700; an existing directory with group or other bits is chmod'ed (<span class="tt">tightened</span>). Windows: the leaf's DACL is replaced with a protected one that grants the owner full access and nobody else anything; an existing directory whose DACL let anyone else in is replaced and reported as <span class="tt">tightened</span>. Only the leaf is restricted on either half — the parents keep the modes and ACLs they arrived with. Failure (a read-only parent, a regular file in its place, a DACL that cannot be written) is reported through the error code. </p>
 
 </div>
 </div>

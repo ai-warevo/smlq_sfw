@@ -120,89 +120,16 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('channel__fixtu
 
 <p>The shared Fixture that drives a started channel through the fake client — test support, never public.  
 <a href="#details">More...</a></p>
-<div class="textblock"><code>#include &quot;<a class="el" href="channel_8hpp_source.html">core/events/channel.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="messaging_8hpp_source.html">core/events/messaging.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="trace__id_8hpp_source.html">core/trace_id.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="secret__string_8hpp_source.html">platform/secret_string.hpp</a>&quot;</code><br />
+<div class="textblock"><code>#include &quot;<a class="el" href="common_8hpp_source.html">fixtures/common.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="fixture_8hpp_source.html">fixtures/fixture.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="tdlib_8hpp_source.html">fixtures/tdlib.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="telemetry_8hpp_source.html">fixtures/telemetry.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="channel__tg_2tests_2testing_8hpp_source.html">testing.hpp</a>&quot;</code><br />
-<code>#include &lt;aw/tobus/transports/in_process_bus.hpp&gt;</code><br />
-<code>#include &lt;aw/tpl/threading/tasks/task.hpp&gt;</code><br />
-<code>#include &lt;catch2/catch_test_macros.hpp&gt;</code><br />
-<code>#include &lt;td/telegram/td_api.h&gt;</code><br />
-<code>#include &lt;td/telegram/td_api.hpp&gt;</code><br />
-<code>#include &lt;chrono&gt;</code><br />
-<code>#include &lt;condition_variable&gt;</code><br />
-<code>#include &lt;cstdint&gt;</code><br />
-<code>#include &lt;filesystem&gt;</code><br />
-<code>#include &lt;memory&gt;</code><br />
-<code>#include &lt;mutex&gt;</code><br />
-<code>#include &lt;optional&gt;</code><br />
-<code>#include &lt;ranges&gt;</code><br />
-<code>#include &lt;stop_token&gt;</code><br />
-<code>#include &lt;string&gt;</code><br />
-<code>#include &lt;string_view&gt;</code><br />
-<code>#include &lt;unordered_set&gt;</code><br />
-<code>#include &lt;vector&gt;</code><br />
 </div>
 <p><a href="channel__fixture_8hpp_source.html">Go to the source code of this file.</a></p>
-<table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
-Classes</h2></td></tr>
-<tr class="memitem:channel_5Ftg_5Ftest_3A_3AStartGate" id="r_channel_5Ftg_5Ftest_3A_3AStartGate"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structchannel__tg__test_1_1StartGate.html">channel_tg_test::StartGate</a></td></tr>
-<tr class="memitem:channel_5Ftg_5Ftest_3A_3ARecordingTelemetry" id="r_channel_5Ftg_5Ftest_3A_3ARecordingTelemetry"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structchannel__tg__test_1_1RecordingTelemetry.html">channel_tg_test::RecordingTelemetry</a></td></tr>
-<tr class="memitem:channel_5Ftg_5Ftest_3A_3AFixture" id="r_channel_5Ftg_5Ftest_3A_3AFixture"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structchannel__tg__test_1_1Fixture.html">channel_tg_test::Fixture</a></td></tr>
-<tr class="memitem:channel_5Ftg_5Ftest_3A_3ATelegramConfig" id="r_channel_5Ftg_5Ftest_3A_3ATelegramConfig"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structchannel__tg__test_1_1TelegramConfig.html">channel_tg_test::TelegramConfig</a></td></tr>
-<tr class="memitem:channel_5Ftg_5Ftest_3A_3AAttachment" id="r_channel_5Ftg_5Ftest_3A_3AAttachment"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structchannel__tg__test_1_1Attachment.html">channel_tg_test::Attachment</a></td></tr>
-<tr class="memitem:channel_5Ftg_5Ftest_3A_3AChannelErrorEvent" id="r_channel_5Ftg_5Ftest_3A_3AChannelErrorEvent"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structchannel__tg__test_1_1ChannelErrorEvent.html">channel_tg_test::ChannelErrorEvent</a></td></tr>
-<tr class="memitem:channel_5Ftg_5Ftest_3A_3AMessageReceivedEvent" id="r_channel_5Ftg_5Ftest_3A_3AMessageReceivedEvent"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structchannel__tg__test_1_1MessageReceivedEvent.html">channel_tg_test::MessageReceivedEvent</a></td></tr>
-<tr class="memitem:channel_5Ftg_5Ftest_3A_3AOutgoingMessage" id="r_channel_5Ftg_5Ftest_3A_3AOutgoingMessage"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structchannel__tg__test_1_1OutgoingMessage.html">channel_tg_test::OutgoingMessage</a></td></tr>
-<tr class="memitem:channel_5Ftg_5Ftest_3A_3ASendMessageCommand" id="r_channel_5Ftg_5Ftest_3A_3ASendMessageCommand"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structchannel__tg__test_1_1SendMessageCommand.html">channel_tg_test::SendMessageCommand</a></td></tr>
-<tr class="memitem:channel_5Ftg_5Ftest_3A_3ASendTypingCommand" id="r_channel_5Ftg_5Ftest_3A_3ASendTypingCommand"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structchannel__tg__test_1_1SendTypingCommand.html">channel_tg_test::SendTypingCommand</a></td></tr>
-<tr class="memitem:channel_5Ftg_5Ftest_3A_3ALogCapture" id="r_channel_5Ftg_5Ftest_3A_3ALogCapture"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classchannel__tg__test_1_1LogCapture.html">channel_tg_test::LogCapture</a></td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
-Namespaces</h2></td></tr>
-<tr class="memitem:channel_5Ftg_5Ftest" id="r_channel_5Ftg_5Ftest"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespacechannel__tg__test.html">channel_tg_test</a></td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
-Typedefs</h2></td></tr>
-<tr class="memitem:a35874f71137ae719eaf9418de64c67c9" id="r_a35874f71137ae719eaf9418de64c67c9"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="namespacechannel__tg__test.html#a35874f71137ae719eaf9418de64c67c9">channel_tg_test::SecretAnswer</a> = std::optional&lt;platform::SecretString&gt;</td></tr>
-<tr class="memitem:a32351094eb4c174f46a59ed94bac32da" id="r_a32351094eb4c174f46a59ed94bac32da"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="namespacechannel__tg__test.html#a32351094eb4c174f46a59ed94bac32da">channel_tg_test::ChatId</a></td></tr>
-<tr class="memitem:ac968983b43f59234869782e69a74b322" id="r_ac968983b43f59234869782e69a74b322"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="namespacechannel__tg__test.html#ac968983b43f59234869782e69a74b322">channel_tg_test::TraceId</a></td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
-Enumerations</h2></td></tr>
-<tr class="memitem:aba2fc4f69fe77558574fdb20cb694f27" id="r_aba2fc4f69fe77558574fdb20cb694f27"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="namespacechannel__tg__test.html#aba2fc4f69fe77558574fdb20cb694f27">channel_tg_test::ConnectionState</a> </td></tr>
-<tr class="memitem:ae1b85e86dd0fd4747486e863772ad2ed" id="r_ae1b85e86dd0fd4747486e863772ad2ed"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="namespacechannel__tg__test.html#ae1b85e86dd0fd4747486e863772ad2ed">channel_tg_test::ErrorCode</a> </td></tr>
-<tr class="memitem:ab961773f32ce3dafe3e41e5bace46190" id="r_ab961773f32ce3dafe3e41e5bace46190"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="namespacechannel__tg__test.html#ab961773f32ce3dafe3e41e5bace46190">channel_tg_test::ReceiveStatus</a> </td></tr>
-<tr class="memitem:ad6306f89c3af3aa42a6af80e9865d79d" id="r_ad6306f89c3af3aa42a6af80e9865d79d"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="namespacechannel__tg__test.html#ad6306f89c3af3aa42a6af80e9865d79d">channel_tg_test::SendStatus</a> </td></tr>
-<tr class="memitem:a1f28122bde53afdf665005eb7bc256d2" id="r_a1f28122bde53afdf665005eb7bc256d2"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="namespacechannel__tg__test.html#a1f28122bde53afdf665005eb7bc256d2">channel_tg_test::MediaKind</a> </td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
-Functions</h2></td></tr>
-<tr class="memitem:ab4f37a06fe06f514786914f46d92ca6e" id="r_ab4f37a06fe06f514786914f46d92ca6e"><td class="memItemLeft"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a5220ae946e2a3761f63dc73e3563eba2">ctg::auth_input_fn</a>&#160;</td><td class="memItemRight"><a class="el" href="namespacechannel__tg__test.html#ab4f37a06fe06f514786914f46d92ca6e">channel_tg_test::no_console</a> ()</td></tr>
-<tr class="memitem:ade7bd9e6f41951c79d5e5e2e2bd13707" id="r_ade7bd9e6f41951c79d5e5e2e2bd13707"><td class="memItemLeft"><a class="el" href="namespacechannel__tg__test.html#a35874f71137ae719eaf9418de64c67c9">SecretAnswer</a>&#160;</td><td class="memItemRight"><a class="el" href="namespacechannel__tg__test.html#ade7bd9e6f41951c79d5e5e2e2bd13707">channel_tg_test::answer_from</a> (std::string_view value)</td></tr>
-<tr class="memitem:a7fb0c5d8833ff92ad6a3d79884e0fbad" id="r_a7fb0c5d8833ff92ad6a3d79884e0fbad"><td class="memItemLeft"><a class="el" href="structTelegramConfig.html">TelegramConfig</a>&#160;</td><td class="memItemRight"><a class="el" href="namespacechannel__tg__test.html#a7fb0c5d8833ff92ad6a3d79884e0fbad">channel_tg_test::husband_config</a> ()</td></tr>
-<tr class="memitem:ae30c6032bd1285d7febb11f5bebd609b" id="r_ae30c6032bd1285d7febb11f5bebd609b"><td class="memItemLeft"><a class="el" href="structTelegramConfig.html">TelegramConfig</a>&#160;</td><td class="memItemRight"><a class="el" href="namespacechannel__tg__test.html#ae30c6032bd1285d7febb11f5bebd609b">channel_tg_test::receive_limit_config</a> (int limit)</td></tr>
-<tr class="memitem:af99ac4bce6bc1c19e067727e28b372fe" id="r_af99ac4bce6bc1c19e067727e28b372fe"><td class="memItemLeft">td_api::object_ptr&lt; td_api::user &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespacechannel__tg__test.html#af99ac4bce6bc1c19e067727e28b372fe">channel_tg_test::make_user</a> (std::int64_t id)</td></tr>
-<tr class="memitem:acde23c291276c699d24dc0a92ae0c432" id="r_acde23c291276c699d24dc0a92ae0c432"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="namespacechannel__tg__test.html#acde23c291276c699d24dc0a92ae0c432">channel_tg_test::text_of</a> (const td_api::sendMessage &amp;s)</td></tr>
-<tr class="memitem:a56ac5974215c2d81663b06290e114638" id="r_a56ac5974215c2d81663b06290e114638"><td class="memItemLeft">std::optional&lt; std::int64_t &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespacechannel__tg__test.html#a56ac5974215c2d81663b06290e114638">channel_tg_test::reply_of</a> (const td_api::sendMessage &amp;s)</td></tr>
-<tr class="memitem:ad39915cc3575ac41582b6312ba79b127" id="r_ad39915cc3575ac41582b6312ba79b127"><td class="memItemLeft">std::size_t&#160;</td><td class="memItemRight"><a class="el" href="namespacechannel__tg__test.html#ad39915cc3575ac41582b6312ba79b127">channel_tg_test::code_points</a> (std::string_view text)</td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
-Variables</h2></td></tr>
-<tr class="memitem:a8308aa1f84c82a9c695b5409f3569709" id="r_a8308aa1f84c82a9c695b5409f3569709"><td class="memItemLeft">constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="namespacechannel__tg__test.html#a8308aa1f84c82a9c695b5409f3569709">channel_tg_test::kWait</a> = std::chrono::seconds{2}</td></tr>
-<tr class="memitem:a7b9c81e6c99e7d324c8c54393543cea9" id="r_a7b9c81e6c99e7d324c8c54393543cea9"><td class="memItemLeft">constexpr std::int64_t&#160;</td><td class="memItemRight"><a class="el" href="namespacechannel__tg__test.html#a7b9c81e6c99e7d324c8c54393543cea9">channel_tg_test::kSelf</a> = 1</td></tr>
-<tr class="memitem:a45047b225eab39f559b9f0fe68c4c233" id="r_a45047b225eab39f559b9f0fe68c4c233"><td class="memItemLeft">constexpr std::int64_t&#160;</td><td class="memItemRight"><a class="el" href="namespacechannel__tg__test.html#a45047b225eab39f559b9f0fe68c4c233">channel_tg_test::kHusband</a> = 50</td></tr>
-<tr class="memitem:a8ffd9d7942998c9e14021fe8a42b9c70" id="r_a8ffd9d7942998c9e14021fe8a42b9c70"><td class="memItemLeft">constexpr std::int64_t&#160;</td><td class="memItemRight"><a class="el" href="namespacechannel__tg__test.html#a8ffd9d7942998c9e14021fe8a42b9c70">channel_tg_test::kFriend</a> = 60</td></tr>
-<tr class="memitem:ab838c20057b919ee59cc63791848e847" id="r_ab838c20057b919ee59cc63791848e847"><td class="memItemLeft">constexpr std::int64_t&#160;</td><td class="memItemRight"><a class="el" href="namespacechannel__tg__test.html#ab838c20057b919ee59cc63791848e847">channel_tg_test::kChat</a> = 500</td></tr>
-<tr class="memitem:acbac266418cb22431bf86888328ed36d" id="r_acbac266418cb22431bf86888328ed36d"><td class="memItemLeft">constexpr std::int32_t&#160;</td><td class="memItemRight"><a class="el" href="namespacechannel__tg__test.html#acbac266418cb22431bf86888328ed36d">channel_tg_test::kServerTime</a> = 1'800'000'000</td></tr>
-<tr class="memitem:a55469ce65ea2ee73e8a6100bb5b730bf" id="r_a55469ce65ea2ee73e8a6100bb5b730bf"><td class="memItemLeft">constexpr std::size_t&#160;</td><td class="memItemRight"><a class="el" href="namespacechannel__tg__test.html#a55469ce65ea2ee73e8a6100bb5b730bf">channel_tg_test::kLimit</a> = 4096</td></tr>
-<tr class="memitem:a14c971436f616b46d1975b3773565775" id="r_a14c971436f616b46d1975b3773565775"><td class="memItemLeft">constexpr std::string_view&#160;</td><td class="memItemRight"><a class="el" href="namespacechannel__tg__test.html#a14c971436f616b46d1975b3773565775">channel_tg_test::kTwoByte</a> = &quot;\xC3\xA9&quot;</td></tr>
-<tr class="memitem:a15890162e0f0369d09cb012f90d235ec" id="r_a15890162e0f0369d09cb012f90d235ec"><td class="memItemLeft">constexpr std::string_view&#160;</td><td class="memItemRight"><a class="el" href="namespacechannel__tg__test.html#a15890162e0f0369d09cb012f90d235ec">channel_tg_test::kAstral</a> = &quot;\xF0\x9F\x98\x80&quot;</td></tr>
-</table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>The shared Fixture that drives a started channel through the fake client — test support, never public. </p>
+<p>One header per area under fixtures/, gathered here so a case needs one include. </p>
 
 <p class="definition">Definition in file <a class="el" href="channel__fixture_8hpp_source.html">channel_fixture.hpp</a>.</p>
 </div></div><!-- contents -->

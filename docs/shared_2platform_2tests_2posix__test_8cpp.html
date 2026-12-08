@@ -126,11 +126,15 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('shared_2platfo
 <code>#include &quot;<a class="el" href="secret__string_8hpp_source.html">platform/secret_string.hpp</a>&quot;</code><br />
 <code>#include &lt;catch2/catch_test_macros.hpp&gt;</code><br />
 <code>#include &lt;array&gt;</code><br />
+<code>#include &lt;atomic&gt;</code><br />
+<code>#include &lt;csignal&gt;</code><br />
 <code>#include &lt;filesystem&gt;</code><br />
 <code>#include &lt;fstream&gt;</code><br />
 <code>#include &lt;optional&gt;</code><br />
+<code>#include &lt;signal.h&gt;</code><br />
 <code>#include &lt;stop_token&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
+<code>#include &lt;sys/time.h&gt;</code><br />
 <code>#include &lt;unistd.h&gt;</code><br />
 </div>
 <p><a href="shared_2platform_2tests_2posix__test_8cpp_source.html">Go to the source code of this file.</a></p>
@@ -139,6 +143,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('shared_2platfo
 Functions</h2></td></tr>
 <tr class="memitem:a7f08e43ad6df878d60dd5077bf50eff2" id="r_a7f08e43ad6df878d60dd5077bf50eff2"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a7f08e43ad6df878d60dd5077bf50eff2">TEST_CASE</a> (&quot;platform: run_command returns the exit code of the program it started&quot;, &quot;[platform][process]&quot;)</td></tr>
 <tr class="memitem:aef21caa4c03921eadbdfbe06ab71f8e9" id="r_aef21caa4c03921eadbdfbe06ab71f8e9"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aef21caa4c03921eadbdfbe06ab71f8e9">TEST_CASE</a> (&quot;platform: run_command rejects an empty argument vector&quot;, &quot;[platform][process]&quot;)</td></tr>
+<tr class="memitem:ab28424847413714a7741c07e89439f6f" id="r_ab28424847413714a7741c07e89439f6f"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ab28424847413714a7741c07e89439f6f">TEST_CASE</a> (&quot;platform: run_command retries waitpid after a signal interrupts it&quot;, &quot;[platform][process]&quot;)</td></tr>
 <tr class="memitem:aeb31917f112c777b905d064a2ae28e2c" id="r_aeb31917f112c777b905d064a2ae28e2c"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aeb31917f112c777b905d064a2ae28e2c">TEST_CASE</a> (&quot;platform: ensure_private_directory creates the directory as 0700&quot;, &quot;[platform][private_dir]&quot;)</td></tr>
 <tr class="memitem:a8f76174509646398a00546d50cecb194" id="r_a8f76174509646398a00546d50cecb194"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a8f76174509646398a00546d50cecb194">TEST_CASE</a> (&quot;platform: ensure_private_directory restricts an existing directory open to others&quot;, &quot;[platform][private_dir]&quot;)</td></tr>
 <tr class="memitem:a5bc3ef33d267d915a643ad700c2c7461" id="r_a5bc3ef33d267d915a643ad700c2c7461"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a5bc3ef33d267d915a643ad700c2c7461">TEST_CASE</a> (&quot;platform: ensure_private_directory reports a regular file in its place&quot;, &quot;[platform][private_dir]&quot;)</td></tr>
@@ -152,7 +157,7 @@ Functions</h2></td></tr>
 <p class="definition">Definition in file <a class="el" href="shared_2platform_2tests_2posix__test_8cpp_source.html">posix_test.cpp</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="aeb31917f112c777b905d064a2ae28e2c" name="aeb31917f112c777b905d064a2ae28e2c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aeb31917f112c777b905d064a2ae28e2c">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/8]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aeb31917f112c777b905d064a2ae28e2c">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/9]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -170,12 +175,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="shared_2platform_2tests_2posix__test_8cpp_source.html#l00050">50</a> of file <a class="el" href="shared_2platform_2tests_2posix__test_8cpp_source.html">posix_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="shared_2platform_2tests_2posix__test_8cpp_source.html#l00093">93</a> of file <a class="el" href="shared_2platform_2tests_2posix__test_8cpp_source.html">posix_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a5bc3ef33d267d915a643ad700c2c7461" name="a5bc3ef33d267d915a643ad700c2c7461"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5bc3ef33d267d915a643ad700c2c7461">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/8]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a5bc3ef33d267d915a643ad700c2c7461">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/9]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -193,12 +198,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="shared_2platform_2tests_2posix__test_8cpp_source.html#l00086">86</a> of file <a class="el" href="shared_2platform_2tests_2posix__test_8cpp_source.html">posix_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="shared_2platform_2tests_2posix__test_8cpp_source.html#l00129">129</a> of file <a class="el" href="shared_2platform_2tests_2posix__test_8cpp_source.html">posix_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a8f76174509646398a00546d50cecb194" name="a8f76174509646398a00546d50cecb194"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8f76174509646398a00546d50cecb194">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/8]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a8f76174509646398a00546d50cecb194">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/9]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -216,12 +221,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="shared_2platform_2tests_2posix__test_8cpp_source.html#l00062">62</a> of file <a class="el" href="shared_2platform_2tests_2posix__test_8cpp_source.html">posix_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="shared_2platform_2tests_2posix__test_8cpp_source.html#l00105">105</a> of file <a class="el" href="shared_2platform_2tests_2posix__test_8cpp_source.html">posix_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a6ea967220923d9f98ed5f65c63b2e4f6" name="a6ea967220923d9f98ed5f65c63b2e4f6"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6ea967220923d9f98ed5f65c63b2e4f6">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/8]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a6ea967220923d9f98ed5f65c63b2e4f6">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/9]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -239,12 +244,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="shared_2platform_2tests_2posix__test_8cpp_source.html#l00121">121</a> of file <a class="el" href="shared_2platform_2tests_2posix__test_8cpp_source.html">posix_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="shared_2platform_2tests_2posix__test_8cpp_source.html#l00164">164</a> of file <a class="el" href="shared_2platform_2tests_2posix__test_8cpp_source.html">posix_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a86175984bd0b00a1a3b8887bbbf7e29d" name="a86175984bd0b00a1a3b8887bbbf7e29d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a86175984bd0b00a1a3b8887bbbf7e29d">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/8]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a86175984bd0b00a1a3b8887bbbf7e29d">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/9]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -262,12 +267,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="shared_2platform_2tests_2posix__test_8cpp_source.html#l00132">132</a> of file <a class="el" href="shared_2platform_2tests_2posix__test_8cpp_source.html">posix_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="shared_2platform_2tests_2posix__test_8cpp_source.html#l00175">175</a> of file <a class="el" href="shared_2platform_2tests_2posix__test_8cpp_source.html">posix_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="aeec955657a9de7688adb605aa92553c9" name="aeec955657a9de7688adb605aa92553c9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aeec955657a9de7688adb605aa92553c9">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/8]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aeec955657a9de7688adb605aa92553c9">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/9]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -285,12 +290,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="shared_2platform_2tests_2posix__test_8cpp_source.html#l00127">127</a> of file <a class="el" href="shared_2platform_2tests_2posix__test_8cpp_source.html">posix_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="shared_2platform_2tests_2posix__test_8cpp_source.html#l00170">170</a> of file <a class="el" href="shared_2platform_2tests_2posix__test_8cpp_source.html">posix_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="aef21caa4c03921eadbdfbe06ab71f8e9" name="aef21caa4c03921eadbdfbe06ab71f8e9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aef21caa4c03921eadbdfbe06ab71f8e9">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[7/8]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aef21caa4c03921eadbdfbe06ab71f8e9">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[7/9]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -308,12 +313,35 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="shared_2platform_2tests_2posix__test_8cpp_source.html#l00029">29</a> of file <a class="el" href="shared_2platform_2tests_2posix__test_8cpp_source.html">posix_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="shared_2platform_2tests_2posix__test_8cpp_source.html#l00033">33</a> of file <a class="el" href="shared_2platform_2tests_2posix__test_8cpp_source.html">posix_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="ab28424847413714a7741c07e89439f6f" name="ab28424847413714a7741c07e89439f6f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab28424847413714a7741c07e89439f6f">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[8/9]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;platform: run_command retries waitpid after a signal interrupts it&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[platform][process]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="shared_2platform_2tests_2posix__test_8cpp_source.html#l00048">48</a> of file <a class="el" href="shared_2platform_2tests_2posix__test_8cpp_source.html">posix_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a7f08e43ad6df878d60dd5077bf50eff2" name="a7f08e43ad6df878d60dd5077bf50eff2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7f08e43ad6df878d60dd5077bf50eff2">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[8/8]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a7f08e43ad6df878d60dd5077bf50eff2">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[9/9]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -331,7 +359,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="shared_2platform_2tests_2posix__test_8cpp_source.html#l00024">24</a> of file <a class="el" href="shared_2platform_2tests_2posix__test_8cpp_source.html">posix_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="shared_2platform_2tests_2posix__test_8cpp_source.html#l00028">28</a> of file <a class="el" href="shared_2platform_2tests_2posix__test_8cpp_source.html">posix_test.cpp</a>.</p>
 
 </div>
 </div>

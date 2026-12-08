@@ -1,5 +1,6 @@
 var namespaceaw_1_1smlq__sfw_1_1app =
 [
+    [ "wiring", "namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html", "namespaceaw_1_1smlq__sfw_1_1app_1_1wiring" ],
     [ "StopSource", "classaw_1_1smlq__sfw_1_1app_1_1StopSource.html", "classaw_1_1smlq__sfw_1_1app_1_1StopSource" ],
     [ "ChannelFactory", "namespaceaw_1_1smlq__sfw_1_1app.html#a2ddde977df3903a86bfd1af76137f631", null ],
     [ "cli_text", "namespaceaw_1_1smlq__sfw_1_1app.html#a0f9122e808af1dee76648e6c7b5fa9e6", null ],

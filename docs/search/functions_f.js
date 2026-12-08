@@ -4,7 +4,7 @@ var searchData=
   ['rebuild_5fcontacts_1',['rebuild_contacts',['../classaw_1_1smlq__sfw_1_1channel__tg_1_1Roster.html#a685259af1b1cc6b043c80589fc0264cb',1,'aw::smlq_sfw::channel_tg::Roster']]],
   ['receive_2',['receive',['../classaw_1_1smlq__sfw_1_1channel__tg_1_1ITdClient.html#a278d7c457a29d3b89af3fdcccfdba6d8',1,'aw::smlq_sfw::channel_tg::ITdClient::receive()'],['../classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1FakeTdClient.html#aa4d8187536b74086cbfdc38029b37171',1,'aw::smlq_sfw::channel_tg::testing::FakeTdClient::receive()']]],
   ['receive_5flimit_5fconfig_3',['receive_limit_config',['../namespacechannel__tg__test.html#ae30c6032bd1285d7febb11f5bebd609b',1,'channel_tg_test']]],
-  ['received_4',['received',['../structchannel__tg__test_1_1RecordingTelemetry.html#ae7fa41f0b5b8498a84eb943c916a7b9b',1,'channel_tg_test::RecordingTelemetry']]],
+  ['received_4',['received',['../structchannel__tg__test_1_1RecordingTelemetry.html#a05ea8a4006e468d399923b0ac0918365',1,'channel_tg_test::RecordingTelemetry']]],
   ['record_5',['record',['../classaw_1_1smlq__sfw_1_1channel__tg_1_1SeenMessages.html#aa9a97a079227113ec89b8c0cffe1ae25',1,'aw::smlq_sfw::channel_tg::SeenMessages']]],
   ['refuse_6',['refuse',['../classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1RefusingBus.html#ac04232c29ed616fd7ea5adc6d66341c3',1,'aw::smlq_sfw::channel_tg::testing::RefusingBus']]],
   ['refuse_5fsubscribes_7',['refuse_subscribes',['../classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1RefusingBus.html#a0f7606c7c82b1d55058c9a9f123feedc',1,'aw::smlq_sfw::channel_tg::testing::RefusingBus']]],
@@ -24,7 +24,7 @@ var searchData=
   ['request_5fcredential_21',['request_credential',['../namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a4f806424b9dcde7d73149a715845d978',1,'aw::smlq_sfw::channel_tg']]],
   ['request_5ferror_5fcode_22',['request_error_code',['../namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a4a9e27a1ea22eeb95b30e45e20caec1d',1,'aw::smlq_sfw::channel_tg']]],
   ['request_5fname_23',['request_name',['../namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a6049c44a59b190275b8372e196cbd2c7',1,'aw::smlq_sfw::channel_tg']]],
-  ['request_5fstop_24',['request_stop',['../classaw_1_1smlq__sfw_1_1app_1_1StopSource.html#a8abd75a17d2f8017848a77eb7ca68d81',1,'aw::smlq_sfw::app::StopSource']]],
+  ['request_5fstop_24',['request_stop',['../classaw_1_1smlq__sfw_1_1app_1_1StopSource.html#a8abd75a17d2f8017848a77eb7ca68d81',1,'aw::smlq_sfw::app::StopSource::request_stop()'],['../classaw_1_1smlq__sfw_1_1app_1_1wiring_1_1SignalStopSource.html#ae6c50aed8d509b0938aa9fc53dd9cb8a',1,'aw::smlq_sfw::app::wiring::SignalStopSource::request_stop()']]],
   ['requirements_25',['requirements',['../classconanfile_1_1SmlqSfwConan.html#aa78f045b0a9e48e60bdd8adb1336804a',1,'conanfile::SmlqSfwConan']]],
   ['reset_5fsignal_5fhandlers_5fto_5fdefault_26',['reset_signal_handlers_to_default',['../namespaceaw_1_1smlq__sfw_1_1platform.html#a580497e5ea12bfd87688e435d9fe7353',1,'aw::smlq_sfw::platform']]],
   ['respond_27',['respond',['../classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1FakeTdClient.html#a5cbbb3b8b09a3f8e23f3f30056aeacba',1,'aw::smlq_sfw::channel_tg::testing::FakeTdClient']]],
@@ -33,5 +33,6 @@ var searchData=
   ['run_30',['run',['../classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1HttpWorker.html#ae4c84dc1c7854942e6458ba52ce430e3',1,'aw::smlq_sfw::infra::llm::HttpWorker::run()'],['../namespaceaw_1_1smlq__sfw_1_1app.html#a6d1fb86d2f54e2ff17ce8b7991fc59a2',1,'aw::smlq_sfw::app::run()']]],
   ['run_5fcommand_31',['run_command',['../namespaceaw_1_1smlq__sfw_1_1platform.html#a320988229f7322256cf15390e6a21170',1,'aw::smlq_sfw::platform']]],
   ['run_5fconfigured_32',['run_configured',['../namespaceaw_1_1smlq__sfw_1_1app.html#a5e12a0441ff01e28b675550da2630c6e',1,'aw::smlq_sfw::app']]],
-  ['run_5fwith_5fsignals_33',['run_with_signals',['../namespaceaw_1_1smlq__sfw_1_1app.html#a304fdd1965b586cfe4501ac3e26b7cd1',1,'aw::smlq_sfw::app']]]
+  ['run_5fwith_5fsignals_33',['run_with_signals',['../namespaceaw_1_1smlq__sfw_1_1app.html#a304fdd1965b586cfe4501ac3e26b7cd1',1,'aw::smlq_sfw::app']]],
+  ['runstate_34',['RunState',['../structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1RunState.html#af3ace55ad89c3714d43e97224ce897fd',1,'aw::smlq_sfw::app::wiring::RunState']]]
 ];

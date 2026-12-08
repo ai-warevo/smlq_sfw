@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.18.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>smlq_sfw: lib/domains/brain/src/orchestrator.cpp Source File</title>
+<title>smlq_sfw: lib/domains/brain/src/orchestrator/orchestrator.cpp Source File</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="dynsections.js"></script>
 <script type="text/javascript" src="codefolding.js"></script>
@@ -121,7 +121,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('orchestrator_8
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
 <div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#include &quot;<a class="code" href="orchestrator_8hpp.html">brain/orchestrator.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span> </div>
-<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="preprocessor">#include &quot;<a class="code" href="llm__handler_8hpp.html">llm_handler.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="preprocessor">#include &quot;<a class="code" href="llm__handler_8hpp.html">handlers/llm_handler.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span> </div>
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="preprocessor">#include &quot;<a class="code" href="logger_8hpp.html">telemetry/logger.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span> </div>
@@ -148,10 +148,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('orchestrator_8
 </div>
 <div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span> </div>
 <div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span><span class="keywordtype">void</span> Orchestrator::add_runner(std::unique_ptr&lt;HandlerBase&gt; runner) {</div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>    <span class="comment">/* A running orchestrator would leave the new handler unsubscribed until the next start(), which is a</span></div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span><span class="comment">       restart the lifecycle forbids: wire the set before starting it. */</span></div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>    <span class="keywordflow">if</span> (started_) {</div>
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>        <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1telemetry.html#ab497f7421976583cce1474bd057c5c71">tel::Error</a>(<span class="stringliteral">&quot;brain: add_handler after start() is ignored — handlers are wired before start()&quot;</span>);</div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>    <span class="comment">/* A running orchestrator would leave the new handler unsubscribed until the next start(), and a stopped one has</span></div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span><span class="comment">       no start() left: wire the set before starting it, and never after stopping it. */</span></div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>    <span class="keywordflow">if</span> (started_ || stopped_) {</div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>        <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1telemetry.html#ab497f7421976583cce1474bd057c5c71">tel::Error</a>(<span class="stringliteral">&quot;brain: add_handler after start() or stop() is ignored — handlers are wired before start()&quot;</span>);</div>
 <div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>        <span class="keywordflow">return</span>;</div>
 <div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>    }</div>
 <div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>    runners_.push_back(std::move(runner));</div>
@@ -159,76 +159,83 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('orchestrator_8
 <div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span> </div>
 <div class="foldopen" id="foldopen00038" data-start="{" data-end="}">
 <div class="line"><a id="l00038" name="l00038"></a><span class="lineno"><a class="line" href="classaw_1_1smlq__sfw_1_1brain_1_1Orchestrator.html#a58b89095b9464e6f0a10cc5f12a6ba4a">   38</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classaw_1_1smlq__sfw_1_1brain_1_1Orchestrator.html#a58b89095b9464e6f0a10cc5f12a6ba4a">Orchestrator::start</a>() {</div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>    <span class="keywordflow">if</span> (started_) <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>    started_ = <span class="keyword">true</span>;</div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>    <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1telemetry.html#a9b8b32222903c7c821c8667a08f980fc">tel::Info</a>(<span class="stringliteral">&quot;brain: starting orchestrator handlers={}&quot;</span>, runners_.size());</div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>    <span class="keywordflow">for</span> (<span class="keyword">auto</span>&amp; runner : runners_)</div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>        runner-&gt;start();</div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>    <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1telemetry.html#a9b8b32222903c7c821c8667a08f980fc">tel::Info</a>(<span class="stringliteral">&quot;brain: orchestrator started&quot;</span>);</div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>}</div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>    <span class="keywordflow">if</span> (stopped_) {</div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>        <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1telemetry.html#ab497f7421976583cce1474bd057c5c71">tel::Error</a>(<span class="stringliteral">&quot;brain: start() refused — a stopped orchestrator is terminal, build a new one&quot;</span>);</div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>        <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>    }</div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>    <span class="keywordflow">if</span> (started_) <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>    started_ = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>    <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1telemetry.html#a9b8b32222903c7c821c8667a08f980fc">tel::Info</a>(<span class="stringliteral">&quot;brain: starting orchestrator handlers={}&quot;</span>, runners_.size());</div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>    <span class="keywordflow">for</span> (<span class="keyword">auto</span>&amp; runner : runners_)</div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>        runner-&gt;start();</div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>    <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1telemetry.html#a9b8b32222903c7c821c8667a08f980fc">tel::Info</a>(<span class="stringliteral">&quot;brain: orchestrator started&quot;</span>);</div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>}</div>
 </div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span> </div>
-<div class="foldopen" id="foldopen00047" data-start="{" data-end="}">
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno"><a class="line" href="classaw_1_1smlq__sfw_1_1brain_1_1Orchestrator.html#a6055e13678aa25080c3eec6cae6c3f58">   47</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classaw_1_1smlq__sfw_1_1brain_1_1Orchestrator.html#a6055e13678aa25080c3eec6cae6c3f58">Orchestrator::stop</a>() {</div>
-<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>    <span class="keywordflow">if</span> (!started_) <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>    started_ = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>    <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1telemetry.html#a9b8b32222903c7c821c8667a08f980fc">tel::Info</a>(<span class="stringliteral">&quot;brain: stopping orchestrator&quot;</span>);</div>
-<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>    <span class="comment">/* Every runner stops in the same order — unsubscribe, drain, cancel, join — so by the time the last one</span></div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span><span class="comment">       returns, every delivery has been served or declined and every spawned task has finished. One final drain:</span></div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span><span class="comment">       a handler may have published a command on its way out (an echo whose timer fired just before cancel), and</span></div>
-<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span><span class="comment">       that command must reach its consumer while the consumer still exists. */</span></div>
-<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>    <span class="keywordflow">for</span> (<span class="keyword">auto</span>&amp; runner : runners_)</div>
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>        runner-&gt;stop();</div>
-<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>    bus_-&gt;drain().wait();</div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>    <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1telemetry.html#a9b8b32222903c7c821c8667a08f980fc">tel::Info</a>(<span class="stringliteral">&quot;brain: orchestrator stopped&quot;</span>);</div>
-<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>}</div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span> </div>
+<div class="foldopen" id="foldopen00051" data-start="{" data-end="}">
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno"><a class="line" href="classaw_1_1smlq__sfw_1_1brain_1_1Orchestrator.html#a6055e13678aa25080c3eec6cae6c3f58">   51</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classaw_1_1smlq__sfw_1_1brain_1_1Orchestrator.html#a6055e13678aa25080c3eec6cae6c3f58">Orchestrator::stop</a>() {</div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>    <span class="keywordflow">if</span> (!started_) <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>    <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1telemetry.html#a9b8b32222903c7c821c8667a08f980fc">tel::Info</a>(<span class="stringliteral">&quot;brain: stopping orchestrator&quot;</span>);</div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>    <span class="comment">/* Every runner stops in the same order — unsubscribe, drain, cancel, join — so by the time the last one</span></div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span><span class="comment">       returns, every delivery has been served or declined and every spawned task has finished. One final drain:</span></div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span><span class="comment">       a handler may have published a command on its way out (an echo whose timer fired just before cancel), and</span></div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span><span class="comment">       that command must reach its consumer while the consumer still exists. */</span></div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>    <span class="keywordflow">for</span> (<span class="keyword">auto</span>&amp; runner : runners_)</div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>        runner-&gt;stop();</div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>    bus_-&gt;drain().wait();</div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>    <span class="comment">/* Cleared last, never first: a stop that fails part-way leaving `started_` true is retried by the destructor,</span></div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span><span class="comment">       whereas clearing it first would make the destructor skip the join and drop the group under a live lane. */</span></div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>    started_ = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>    stopped_ = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>    <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1telemetry.html#a9b8b32222903c7c821c8667a08f980fc">tel::Info</a>(<span class="stringliteral">&quot;brain: orchestrator stopped&quot;</span>);</div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>}</div>
 </div>
-<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span> </div>
-<div class="foldopen" id="foldopen00061" data-start="{" data-end="}">
-<div class="line"><a id="l00061" name="l00061"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a2ffb7c4a94c9901015970bdcd2ef3baa">   61</a></span>std::unique_ptr&lt;Orchestrator&gt; <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a2ffb7c4a94c9901015970bdcd2ef3baa">create_orchestrator</a>(std::shared_ptr&lt;aw::tobus::IEventBus&gt; bus,</div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>                                                  std::shared_ptr&lt;core::ITelemetry&gt; <a class="code hl_namespace" href="namespaceaw_1_1smlq__sfw_1_1telemetry.html">telemetry</a>,</div>
-<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>                                                  std::shared_ptr&lt;core::llm::ILLMClient&gt; llm, std::string system_prompt,</div>
-<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>                                                  <a class="code hl_typedef" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac11de09f290821a4b00ad6940b70bbce">core::UserId</a> husband_user_id) {</div>
-<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>    <span class="comment">/* The production set, and the only place that knows the reply&#39;s policy and sleeper: NaturalEchoDelay, the real</span></div>
-<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span><span class="comment">       async_sleep, the real clock. Everything else is the orchestrator&#39;s business. The husband is the one sender</span></div>
-<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span><span class="comment">       whose waiting batch leaves first; an unset id (0) matches no sender, so nobody has priority. */</span></div>
-<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>    <span class="keyword">auto</span> orchestrator = std::make_unique&lt;Orchestrator&gt;(bus, <a class="code hl_namespace" href="namespaceaw_1_1smlq__sfw_1_1telemetry.html">telemetry</a>);</div>
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>    orchestrator-&gt;add_handler&lt;<a class="code hl_struct" href="structaw_1_1smlq__sfw_1_1core_1_1channel_1_1MessageReceivedEvent.html">core::channel::MessageReceivedEvent</a>&gt;(</div>
-<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>        std::make_unique&lt;LlmHandler&gt;(</div>
-<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>            std::move(bus), std::move(<a class="code hl_namespace" href="namespaceaw_1_1smlq__sfw_1_1telemetry.html">telemetry</a>), std::move(llm), std::make_shared&lt;NaturalEchoDelay&gt;(),</div>
-<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>            [](std::chrono::milliseconds d, aw::tpl::threading::CancellationToken t) {</div>
-<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>                <span class="keywordflow">return</span> aw::tpl::threading::tasks::async_sleep(d, t);</div>
-<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>            },</div>
-<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>            std::move(system_prompt), [] { <span class="keywordflow">return</span> std::chrono::steady_clock::now(); }),</div>
-<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>        <span class="comment">/* limits */</span> {}, [husband = husband_user_id](<span class="keyword">const</span> <a class="code hl_struct" href="structaw_1_1smlq__sfw_1_1core_1_1channel_1_1MessageReceivedEvent.html">core::channel::MessageReceivedEvent</a>&amp; m) {</div>
-<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>            <span class="keywordflow">return</span> husband != 0 &amp;&amp; m.message.sender_user_id == husband;</div>
-<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>        });</div>
-<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>    <span class="keywordflow">return</span> orchestrator;</div>
-<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>}</div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span> </div>
+<div class="foldopen" id="foldopen00068" data-start="{" data-end="}">
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a2ffb7c4a94c9901015970bdcd2ef3baa">   68</a></span>std::unique_ptr&lt;Orchestrator&gt; <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a2ffb7c4a94c9901015970bdcd2ef3baa">create_orchestrator</a>(std::shared_ptr&lt;aw::tobus::IEventBus&gt; bus,</div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>                                                  std::shared_ptr&lt;core::ITelemetry&gt; <a class="code hl_namespace" href="namespaceaw_1_1smlq__sfw_1_1telemetry.html">telemetry</a>,</div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>                                                  std::shared_ptr&lt;core::llm::ILLMClient&gt; llm, std::string system_prompt,</div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>                                                  <a class="code hl_typedef" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac11de09f290821a4b00ad6940b70bbce">core::UserId</a> husband_user_id) {</div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>    <span class="comment">/* The production set, and the only place that knows the reply&#39;s policy and sleeper: NaturalEchoDelay, the real</span></div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span><span class="comment">       async_sleep, the real clock. Everything else is the orchestrator&#39;s business. The husband is the one sender</span></div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span><span class="comment">       whose waiting batch leaves first; an unset id (0) matches no sender, so nobody has priority. */</span></div>
+<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>    <span class="keyword">auto</span> orchestrator = std::make_unique&lt;Orchestrator&gt;(bus, <a class="code hl_namespace" href="namespaceaw_1_1smlq__sfw_1_1telemetry.html">telemetry</a>);</div>
+<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>    orchestrator-&gt;add_handler&lt;<a class="code hl_struct" href="structaw_1_1smlq__sfw_1_1core_1_1channel_1_1MessageReceivedEvent.html">core::channel::MessageReceivedEvent</a>&gt;(</div>
+<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>        std::make_unique&lt;LlmHandler&gt;(</div>
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>            std::move(bus), std::move(<a class="code hl_namespace" href="namespaceaw_1_1smlq__sfw_1_1telemetry.html">telemetry</a>), std::move(llm), std::make_shared&lt;NaturalEchoDelay&gt;(),</div>
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>            [](std::chrono::milliseconds d, aw::tpl::threading::CancellationToken t) {</div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>                <span class="keywordflow">return</span> aw::tpl::threading::tasks::async_sleep(d, t);</div>
+<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>            },</div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>            std::move(system_prompt), [] { <span class="keywordflow">return</span> std::chrono::steady_clock::now(); }),</div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>        <span class="comment">/* limits */</span> {}, [husband = husband_user_id](<span class="keyword">const</span> <a class="code hl_struct" href="structaw_1_1smlq__sfw_1_1core_1_1channel_1_1MessageReceivedEvent.html">core::channel::MessageReceivedEvent</a>&amp; m) {</div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>            <span class="keywordflow">return</span> husband != 0 &amp;&amp; m.message.sender_user_id == husband;</div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>        });</div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>    <span class="keywordflow">return</span> orchestrator;</div>
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>}</div>
 </div>
-<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span> </div>
-<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>} <span class="comment">// namespace aw::smlq_sfw::brain</span></div>
+<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span> </div>
+<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>} <span class="comment">// namespace aw::smlq_sfw::brain</span></div>
 <div class="ttc" id="aclassaw_1_1smlq__sfw_1_1brain_1_1Orchestrator_html_a0b7bbb9296210f08dfd4ded402174833"><div class="ttname"><a href="classaw_1_1smlq__sfw_1_1brain_1_1Orchestrator.html#a0b7bbb9296210f08dfd4ded402174833">aw::smlq_sfw::brain::Orchestrator::Orchestrator</a></div><div class="ttdeci">Orchestrator(std::shared_ptr&lt; aw::tobus::IEventBus &gt; bus, std::shared_ptr&lt; core::ITelemetry &gt; telemetry)</div><div class="ttdef"><b>Definition</b> <a href="#l00020">orchestrator.cpp:20</a></div></div>
 <div class="ttc" id="aclassaw_1_1smlq__sfw_1_1brain_1_1Orchestrator_html_a58b89095b9464e6f0a10cc5f12a6ba4a"><div class="ttname"><a href="classaw_1_1smlq__sfw_1_1brain_1_1Orchestrator.html#a58b89095b9464e6f0a10cc5f12a6ba4a">aw::smlq_sfw::brain::Orchestrator::start</a></div><div class="ttdeci">void start()</div><div class="ttdef"><b>Definition</b> <a href="#l00038">orchestrator.cpp:38</a></div></div>
-<div class="ttc" id="aclassaw_1_1smlq__sfw_1_1brain_1_1Orchestrator_html_a6055e13678aa25080c3eec6cae6c3f58"><div class="ttname"><a href="classaw_1_1smlq__sfw_1_1brain_1_1Orchestrator.html#a6055e13678aa25080c3eec6cae6c3f58">aw::smlq_sfw::brain::Orchestrator::stop</a></div><div class="ttdeci">void stop()</div><div class="ttdef"><b>Definition</b> <a href="#l00047">orchestrator.cpp:47</a></div></div>
+<div class="ttc" id="aclassaw_1_1smlq__sfw_1_1brain_1_1Orchestrator_html_a6055e13678aa25080c3eec6cae6c3f58"><div class="ttname"><a href="classaw_1_1smlq__sfw_1_1brain_1_1Orchestrator.html#a6055e13678aa25080c3eec6cae6c3f58">aw::smlq_sfw::brain::Orchestrator::stop</a></div><div class="ttdeci">void stop()</div><div class="ttdef"><b>Definition</b> <a href="#l00051">orchestrator.cpp:51</a></div></div>
 <div class="ttc" id="aclassaw_1_1smlq__sfw_1_1brain_1_1Orchestrator_html_aca5be1c134803fd06bde1a454afcb23b"><div class="ttname"><a href="classaw_1_1smlq__sfw_1_1brain_1_1Orchestrator.html#aca5be1c134803fd06bde1a454afcb23b">aw::smlq_sfw::brain::Orchestrator::~Orchestrator</a></div><div class="ttdeci">~Orchestrator()</div><div class="ttdef"><b>Definition</b> <a href="#l00024">orchestrator.cpp:24</a></div></div>
 <div class="ttc" id="allm__handler_8hpp_html"><div class="ttname"><a href="llm__handler_8hpp.html">llm_handler.hpp</a></div><div class="ttdoc">Alpha 2&#39;s rule: typing, the presence pause, ILLMClient::generate, the reply or the fallback,...</div></div>
 <div class="ttc" id="alogger_8hpp_html"><div class="ttname"><a href="logger_8hpp.html">logger.hpp</a></div><div class="ttdoc">Logger (spdlog, formatted with fmt) + Trace/Debug/Info/Warn/Error/Critical.</div></div>
 <div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1brain_html"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1brain.html">aw::smlq_sfw::brain</a></div><div class="ttdef"><b>Definition</b> <a href="echo__delay_8hpp_source.html#l00016">echo_delay.hpp:16</a></div></div>
-<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1brain_html_a2ffb7c4a94c9901015970bdcd2ef3baa"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1brain.html#a2ffb7c4a94c9901015970bdcd2ef3baa">aw::smlq_sfw::brain::create_orchestrator</a></div><div class="ttdeci">std::unique_ptr&lt; Orchestrator &gt; create_orchestrator(std::shared_ptr&lt; aw::tobus::IEventBus &gt; bus, std::shared_ptr&lt; core::ITelemetry &gt; telemetry, std::shared_ptr&lt; core::llm::ILLMClient &gt; llm, std::string system_prompt, core::UserId husband_user_id)</div><div class="ttdoc">Creates the production Orchestrator with its production handler set — the Alpha 2 reply path — wired ...</div><div class="ttdef"><b>Definition</b> <a href="#l00061">orchestrator.cpp:61</a></div></div>
+<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1brain_html_a2ffb7c4a94c9901015970bdcd2ef3baa"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1brain.html#a2ffb7c4a94c9901015970bdcd2ef3baa">aw::smlq_sfw::brain::create_orchestrator</a></div><div class="ttdeci">std::unique_ptr&lt; Orchestrator &gt; create_orchestrator(std::shared_ptr&lt; aw::tobus::IEventBus &gt; bus, std::shared_ptr&lt; core::ITelemetry &gt; telemetry, std::shared_ptr&lt; core::llm::ILLMClient &gt; llm, std::string system_prompt, core::UserId husband_user_id)</div><div class="ttdoc">Creates the production Orchestrator with its production handler set — the Alpha 2 reply path — wired ...</div><div class="ttdef"><b>Definition</b> <a href="#l00068">orchestrator.cpp:68</a></div></div>
 <div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1core_html_ac11de09f290821a4b00ad6940b70bbce"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1core.html#ac11de09f290821a4b00ad6940b70bbce">aw::smlq_sfw::core::UserId</a></div><div class="ttdeci">std::int64_t UserId</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00012">types.hpp:12</a></div></div>
 <div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1telemetry_html"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1telemetry.html">aw::smlq_sfw::telemetry</a></div><div class="ttdef"><b>Definition</b> <a href="logger_8hpp_source.html#l00015">logger.hpp:15</a></div></div>
 <div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1telemetry_html_a9b8b32222903c7c821c8667a08f980fc"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1telemetry.html#a9b8b32222903c7c821c8667a08f980fc">aw::smlq_sfw::telemetry::Info</a></div><div class="ttdeci">Info(fmt::format_string&lt; Args... &gt;, Args &amp;&amp;...) -&gt; Info&lt; Args... &gt;</div></div>
 <div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1telemetry_html_ab497f7421976583cce1474bd057c5c71"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1telemetry.html#ab497f7421976583cce1474bd057c5c71">aw::smlq_sfw::telemetry::Error</a></div><div class="ttdeci">Error(fmt::format_string&lt; Args... &gt;, Args &amp;&amp;...) -&gt; Error&lt; Args... &gt;</div></div>
 <div class="ttc" id="aorchestrator_8hpp_html"><div class="ttname"><a href="orchestrator_8hpp.html">orchestrator.hpp</a></div><div class="ttdoc">Orchestrator: owns the handlers and one ordered stop(); create_orchestrator.</div></div>
-<div class="ttc" id="astructaw_1_1smlq__sfw_1_1core_1_1channel_1_1MessageReceivedEvent_html"><div class="ttname"><a href="structaw_1_1smlq__sfw_1_1core_1_1channel_1_1MessageReceivedEvent.html">aw::smlq_sfw::core::channel::MessageReceivedEvent</a></div><div class="ttdef"><b>Definition</b> <a href="channel_8hpp_source.html#l00017">channel.hpp:17</a></div></div>
+<div class="ttc" id="astructaw_1_1smlq__sfw_1_1core_1_1channel_1_1MessageReceivedEvent_html"><div class="ttname"><a href="structaw_1_1smlq__sfw_1_1core_1_1channel_1_1MessageReceivedEvent.html">aw::smlq_sfw::core::channel::MessageReceivedEvent</a></div><div class="ttdef"><b>Definition</b> <a href="core_2include_2core_2events_2channel_8hpp_source.html#l00017">channel.hpp:17</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="navelem"><a href="dir_97aefd0d527b934f1d99a682da8fe6a9.html">lib</a></li><li class="navelem"><a href="dir_653cac5fb8c02a7c32013f58e2065eb9.html">domains</a></li><li class="navelem"><a href="dir_346375fb1b05851743eb71b841f039fd.html">brain</a></li><li class="navelem"><a href="dir_5a74d64ed3a26401115a5cd15eadb9b8.html">src</a></li><li class="navelem"><a href="orchestrator_8cpp.html">orchestrator.cpp</a></li>
+    <li class="navelem"><a href="dir_97aefd0d527b934f1d99a682da8fe6a9.html">lib</a></li><li class="navelem"><a href="dir_653cac5fb8c02a7c32013f58e2065eb9.html">domains</a></li><li class="navelem"><a href="dir_346375fb1b05851743eb71b841f039fd.html">brain</a></li><li class="navelem"><a href="dir_5a74d64ed3a26401115a5cd15eadb9b8.html">src</a></li><li class="navelem"><a href="dir_f7d1f2d9d4d33168654a906b199542c2.html">orchestrator</a></li><li class="navelem"><a href="orchestrator_8cpp.html">orchestrator.cpp</a></li>
     <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
   </ul>
 </div>

@@ -123,6 +123,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('llm__test_8cpp
 <div class="textblock"><code>#include &quot;<a class="el" href="http__worker_8hpp_source.html">llm/http_worker.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="llama__client_8hpp_source.html">llm/llama_client.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="trace__id_8hpp_source.html">core/trace_id.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="response__body__cap_8hpp_source.html">response_body_cap.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="response__validator_8hpp_source.html">response_validator.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="logger_8hpp_source.html">telemetry/logger.hpp</a>&quot;</code><br />
 <code>#include &lt;aw/tpl/threading/tasks/spawn.hpp&gt;</code><br />
@@ -135,6 +136,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('llm__test_8cpp
 <code>#include &lt;chrono&gt;</code><br />
 <code>#include &lt;cstdint&gt;</code><br />
 <code>#include &lt;deque&gt;</code><br />
+<code>#include &lt;exception&gt;</code><br />
+<code>#include &lt;limits&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
 <code>#include &lt;optional&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
@@ -165,7 +168,10 @@ Functions</h2></td></tr>
 <tr class="memitem:a25d657bd02c4f1ff27700fbfd856edf5" id="r_a25d657bd02c4f1ff27700fbfd856edf5"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1llm.html#a25d657bd02c4f1ff27700fbfd856edf5">aw::smlq_sfw::infra::llm::TEST_CASE</a> (&quot;llm: malformed and empty completions are invalid responses&quot;, &quot;[llm]&quot;)</td></tr>
 <tr class="memitem:a433d1e4356af24326cf837dd54280b13" id="r_a433d1e4356af24326cf837dd54280b13"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1llm.html#a433d1e4356af24326cf837dd54280b13">aw::smlq_sfw::infra::llm::TEST_CASE</a> (&quot;llm: an empty actions list is a valid reply&quot;, &quot;[llm]&quot;)</td></tr>
 <tr class="memitem:a81d926d089b4bab4f29fe7fe46f9c3f2" id="r_a81d926d089b4bab4f29fe7fe46f9c3f2"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1llm.html#a81d926d089b4bab4f29fe7fe46f9c3f2">aw::smlq_sfw::infra::llm::TEST_CASE</a> (&quot;llm: limits count characters as the schema does, and a null field is a missing one&quot;, &quot;[llm]&quot;)</td></tr>
+<tr class="memitem:ae7cc472d3aaef9edb0488719001f88f3" id="r_ae7cc472d3aaef9edb0488719001f88f3"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1llm.html#ae7cc472d3aaef9edb0488719001f88f3">aw::smlq_sfw::infra::llm::TEST_CASE</a> (&quot;llm: the response body ceiling accepts what fits and refuses what crosses it&quot;, &quot;[llm]&quot;)</td></tr>
+<tr class="memitem:a45bd748ec7e112a255be99e4e328ff40" id="r_a45bd748ec7e112a255be99e4e328ff40"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1llm.html#a45bd748ec7e112a255be99e4e328ff40">aw::smlq_sfw::infra::llm::TEST_CASE</a> (&quot;llm: an oversized usage block is clamped and the reply still arrives&quot;, &quot;[llm]&quot;)</td></tr>
 <tr class="memitem:aa98c9ee9b383cdf9f5b781b4d55d7d26" id="r_aa98c9ee9b383cdf9f5b781b4d55d7d26"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1llm.html#aa98c9ee9b383cdf9f5b781b4d55d7d26">aw::smlq_sfw::infra::llm::TEST_CASE</a> (&quot;llm: the worker runs at most `concurrency` calls at once and the rest wait their turn&quot;, &quot;[llm]&quot;)</td></tr>
+<tr class="memitem:a92574958f7a8dbf4aaadf139ecdce233" id="r_a92574958f7a8dbf4aaadf139ecdce233"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1llm.html#a92574958f7a8dbf4aaadf139ecdce233">aw::smlq_sfw::infra::llm::TEST_CASE</a> (&quot;llm: a call made after the worker stopped fails instead of waiting forever&quot;, &quot;[llm]&quot;)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>scripted transport: request shape, every retry path, every malformed shape, the cap </p>

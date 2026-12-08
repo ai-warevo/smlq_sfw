@@ -118,10 +118,13 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('win32_2private
 </div><!--header-->
 <div class="contents">
 
-<p>The Win32 half of ensure_private_directory: create the directory under its parent's ACL and never report <span class="tt">tightened</span> — the owner-only DACL is the open item <a class="el" href="win32__test_8cpp.html" title="The Win32 halves whose behaviour can be asserted on Windows.">win32_test.cpp</a> would pin once a Windows runner can assert it.  
+<p>The Win32 half of ensure_private_directory: create the directory, then replace the leaf's DACL with a protected one that grants its owner full access and nobody else anything.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="private__dir_8hpp_source.html">platform/private_dir.hpp</a>&quot;</code><br />
 <code>#include &lt;system_error&gt;</code><br />
+<code>#include &lt;string&gt;</code><br />
+<code>#include &lt;windows.h&gt;</code><br />
+<code>#include &lt;aclapi.h&gt;</code><br />
 </div>
 <p><a href="win32_2private__dir_8cpp_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -133,11 +136,11 @@ Namespaces</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:ad3c9d83f3a3f0f6883e66d79b7f0a2d2" id="r_ad3c9d83f3a3f0f6883e66d79b7f0a2d2"><td class="memItemLeft">std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1platform_1_1PrivateDirectory.html">PrivateDirectory</a>, std::error_code &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1platform.html#ad3c9d83f3a3f0f6883e66d79b7f0a2d2">aw::smlq_sfw::platform::ensure_private_directory</a> (const std::filesystem::path &amp;path)</td></tr>
-<tr class="memdesc:ad3c9d83f3a3f0f6883e66d79b7f0a2d2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Makes <span class="tt">path</span> a directory — creating it and any missing parents — that only the owner may enter, and reports what it had to do.  <br /></td></tr>
+<tr class="memitem:ae9cf84676bd0ebf4ca53f6fcacdc5f90" id="r_ae9cf84676bd0ebf4ca53f6fcacdc5f90"><td class="memItemLeft">std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1platform_1_1PrivateDirectory.html">PrivateDirectory</a>, std::error_code &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1platform.html#ae9cf84676bd0ebf4ca53f6fcacdc5f90">aw::smlq_sfw::platform::ensure_private_directory</a> (const fs::path &amp;path)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>The Win32 half of ensure_private_directory: create the directory under its parent's ACL and never report <span class="tt">tightened</span> — the owner-only DACL is the open item <a class="el" href="win32__test_8cpp.html" title="The Win32 halves whose behaviour can be asserted on Windows.">win32_test.cpp</a> would pin once a Windows runner can assert it. </p>
+<div class="textblock"><p>The Win32 half of ensure_private_directory: create the directory, then replace the leaf's DACL with a protected one that grants its owner full access and nobody else anything. </p>
+<p>An inherited or hand-written grant to anyone else is what <span class="tt">tightened</span> reports; the parents keep the ACLs they arrived with, since only the leaf holds the session. </p>
 
 <p class="definition">Definition in file <a class="el" href="win32_2private__dir_8cpp_source.html">private_dir.cpp</a>.</p>
 </div></div><!-- contents -->

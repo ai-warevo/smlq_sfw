@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.18.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>smlq_sfw: MVP Release — Full Feature Set</title>
+<title>smlq_sfw: MVP Release</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="dynsections.js"></script>
 <script type="text/javascript" src="codefolding.js"></script>
@@ -114,106 +114,96 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_todo_2mvp__
 </div>
 
 <div><div class="header">
-  <div class="headertitle"><div class="title">MVP Release — Full Feature Set </div></div>
+  <div class="headertitle"><div class="title">MVP Release </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="mvp-release--full-feature-set"></a></p>
-<h1 class="doxsection"><a class="anchor" id="goal-4"></a>
+<div class="textblock"><p><a class="anchor" id="mvp-release"></a></p>
+<h1 class="doxsection"><a class="anchor" id="goal-13"></a>
 Goal</h1>
-<p>Deliver the complete AI character as one stable production deployment: Telegram interaction, local LLM replies, memory/search, initiative, emotion/personality, media generation, web analysis, and controlled user/group management.</p>
-<h1 class="doxsection"><a class="anchor" id="scope-4"></a>
+<p>Ship the complete character as one stable production deployment: every feature phase delivered, one process, one configuration, one image — with the operation of it (health, backups, shutdown, runbook) as the release's own work, not as another feature.</p>
+<h1 class="doxsection"><a class="anchor" id="scope-13"></a>
 Scope</h1>
 <ul>
-<li>All capabilities from previous phases working together.</li>
-<li>Additional Telegram features: mute, subscriptions, public search, profile and media operations.</li>
-<li>Stable 24/7 operation with health, metrics, backups, graceful shutdown, and runbooks.</li>
-<li>Docker Compose orchestration with CPU/GPU LLM profiles, ComfyUI, and TTS.</li>
+<li>The integration of all feature phases into one working system.</li>
+<li>Production hardening: readiness, graceful drain, backups, integrity checks, SLO dashboards, runbook.</li>
+<li>The release build and the deployment pipeline.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="modules-4"></a>
+<p>No new feature lands here. A capability that is not delivered by a feature phase (<a class="el" href="md_docs_2ROADMAP.html#planned-phases" title="Planned phases">the ladder</a>) is not part of the release.</p>
+<h1 class="doxsection"><a class="anchor" id="modules-13"></a>
 Modules</h1>
-<h2 class="doxsection"><a class="anchor" id="all-previous-modules"></a>
-All Previous Modules</h2>
+<h2 class="doxsection"><a class="anchor" id="integration"></a>
+Integration</h2>
 <ul>
-<li>Telegram Channel: auth, event loop, filters, presence, media, management, and moderation.</li>
-<li>Brain: LLM, memory, mood, proactive behavior, personality, prompt assembly, and decisions.</li>
-<li>External Services: llama.cpp, ComfyUI, TTS, and web clients.</li>
-<li><span class="tt">aw::tobus</span> event bus, shared events/protocols, and <span class="tt">aw::tpl</span> async runtime.</li>
-<li>SQLite memory, historical ingestion, semantic router, search, observability, and configuration.</li>
-</ul>
-<h2 class="doxsection"><a class="anchor" id="telegram-advanced"></a>
-Telegram Advanced</h2>
-<ul>
-<li>Mute/unmute through <span class="tt">setChatMemberStatus</span> with restrict/administrator status objects.</li>
-<li>Profile through <span class="tt">setUsername</span>, <span class="tt">setBio</span>, and <span class="tt">setProfilePhoto</span>.</li>
-<li>Public discovery through <span class="tt">searchPublicChats</span> and message lookup through <span class="tt">searchChatMessages</span>.</li>
-<li>Channel subscriptions through <span class="tt">joinChat</span> and <span class="tt">leaveChat</span>.</li>
-<li>Full media upload/download and typed send commands.</li>
+<li>Telegram Channel: auth, event loop, filter, presence, media, tools, management and moderation.</li>
+<li>Brain: prompt builder, memory, recall, facts, mood, personality, initiative, tool loop and live replies.</li>
+<li>External services: llama.cpp reply server, the embedding server, ComfyUI, Piper, transcription and vision, web ingestion.</li>
+<li><span class="tt">aw::tobus</span> event bus, the shared events, and <span class="tt">aw::tpl</span> async runtime.</li>
 </ul>
 <h2 class="doxsection"><a class="anchor" id="infrastructure"></a>
 Infrastructure</h2>
 <ul>
-<li><span class="tt">docker/compose.yml</span>, <span class="tt">docker/compose.local.yml</span>, and <span class="tt">docker/compose.prod.yml</span> as they stand (the Infra phase is delivered; see <a class="el" href="md_docs_2DOCKER.html" title="Docker Compose">DOCKER.md</a>).</li>
-<li><span class="tt">llama-server</span> CPU/GPU profiles, ComfyUI, Piper TTS sidecar, and persistent <span class="tt">data/</span>/<span class="tt">db_data/</span> volumes.</li>
-<li>Readiness/liveness, structured logs, Prometheus metrics, graceful signal drain, backup rotation, migrations, and operator runbook.</li>
+<li><span class="tt">docker/compose.yml</span>, the local and prod overlays and the CPU/GPU profiles as they stand (<a class="el" href="md_docs_2DOCKER.html" title="Docker Compose">DOCKER</a>).</li>
+<li><span class="tt">llama-server</span> CPU/GPU profiles, the embedding server, ComfyUI, Piper, and the persistent <span class="tt">data/</span>, <span class="tt">db_data/</span>, <span class="tt">models</span> and <span class="tt">ComfyUI-Shared</span> volumes.</li>
+<li>The infrastructure modules: <span class="tt">infra/telemetry</span>, <span class="tt">infra/http</span> (the shared transport and worker), <span class="tt">infra/llm</span> (the model server), <span class="tt">infra/speech</span>, <span class="tt">infra/comfy</span>, <span class="tt">infra/web</span>, <span class="tt">infra/storage</span>.</li>
+<li>Readiness and liveness, structured logs, Prometheus metrics, graceful signal drain, backup rotation, migrations and the operator runbook.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="observability-5"></a>
+<h2 class="doxsection"><a class="anchor" id="release"></a>
+Release</h2>
+<ul>
+<li>The release CI builds the pinned base image and the Release binary, runs format/tidy/tests/smoke, reports dependency and model hashes, and publishes only through a reviewed deployment action.</li>
+<li>The operator runbook covers QR re-authentication, model replacement, backup restore, database migration, ComfyUI/TTS/transcription failures, disk pressure and rate-limit incidents.</li>
+</ul>
+<h1 class="doxsection"><a class="anchor" id="observability-14"></a>
 Observability</h1>
 <ul>
-<li>Retain all prior trace, error-code, log, health, and metric requirements.</li>
-<li>Release SLO dashboards cover uptime, message end-to-end latency, per-service availability/error/timeout, bus handler failures, active chats, queue depth, proactive suppression, memory search, TTS cache, storage size, and backup age.</li>
-<li>Every cross-module and external-service record preserves the 16-character trace id. Metrics use bounded labels and never use chat/user ids.</li>
-<li>Readiness fails when TDLib is unauthenticated, the database migration is incomplete, or the selected LLM service is unavailable; liveness remains independent of a transient external-service failure.</li>
+<li>Retain every phase's trace, error-code, log, health and metric requirements.</li>
+<li>Release SLO dashboards cover uptime, message end-to-end latency, per-service availability/error/timeout, bus handler failures, active chats, queue depth, proactive suppression, memory search, TTS cache, storage size and backup age.</li>
+<li>Every cross-module and external-service record preserves the 16-character trace id. Metrics use bounded labels and never chat or user ids.</li>
+<li>Readiness fails when TDLib is unauthenticated, the database migration is incomplete, or the selected model server is unavailable; liveness stays independent of a transient external-service failure.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="technical-decisions-4"></a>
+<h1 class="doxsection"><a class="anchor" id="technical-decisions-13"></a>
 Technical Decisions</h1>
 <ol type="1">
-<li>Keep all contexts in one process and <span class="tt">InProcessBus</span> until the measured scaling trigger (70% CPU or 80% memory for 15 minutes, or a required independent restart/deployment) is met.</li>
-<li>Use Compose health checks and dependency conditions; service start order alone is not readiness. CPU and GPU llama-server profiles are mutually exclusive.</li>
-<li>Use SQLite WAL with daily/weekly backup rotation (7 daily, 4 weekly), integrity checks, and migration versioning. PostgreSQL/pgvector remains an explicit later ADR.</li>
-<li>Apply graceful shutdown: stop accepting new proactive work, cancel deadlines through <span class="tt">CancellationTokenSource</span>, stop TDLib input, <span class="tt">co_await bus.drain()</span>, flush metrics/logs, and exit only after bounded cleanup.</li>
-<li>Keep production retries and circuit breaking at external-service adapters. Telegram flood waits use server-provided delays; destructive management remains confirmation-gated.</li>
-<li>Release CI builds the pinned base image and Release binary, runs format/tidy/tests/smoke checks, reports dependency/model hashes, and publishes only through a reviewed deployment action.</li>
-<li>Maintain an operator runbook for QR re-authentication, model replacement, backup restore, database migration, ComfyUI/TTS failures, disk pressure, and rate-limit incidents.</li>
-<li>Do not change event structures or core interfaces when a later bus transport is introduced; network serialization adds <span class="tt">aw::tobus::EventTraits</span> names/codecs and a transport-specific deployment configuration.</li>
+<li>Keep all contexts in one process and <span class="tt">InProcessBus</span> until the measured scaling trigger (70 % CPU or 80 % memory for 15 minutes, or a required independent restart/deployment) is met.</li>
+<li>Use Compose health checks and dependency conditions; service start order alone is not readiness. CPU and GPU profiles are mutually exclusive.</li>
+<li>SQLite WAL with daily/weekly backup rotation (7 daily, 4 weekly), integrity checks and migration versioning; PostgreSQL/pgvector remains an explicit later ADR.</li>
+<li>Graceful shutdown: stop accepting new proactive work, cancel deadlines through <span class="tt">CancellationTokenSource</span>, stop TDLib input, <span class="tt">co_await bus.drain()</span>, flush metrics and logs, exit after bounded cleanup.</li>
+<li>Production retries and circuit breaking stay at the external-service adapters that own them; Telegram flood waits use the server's delay; destructive management remains confirmation-gated.</li>
+<li>Event structures and <span class="tt">core</span> interfaces do not change for a later bus transport: network serialization adds <span class="tt">aw::tobus::EventTraits</span> names and codecs plus transport configuration.</li>
 </ol>
-<h1 class="doxsection"><a class="anchor" id="target-modules--interfaces-4"></a>
+<h1 class="doxsection"><a class="anchor" id="target-modules--interfaces-13"></a>
 Target Modules &amp; Interfaces</h1>
 <ul>
-<li><b>Application</b>: release composition root, signal/shutdown coordinator, readiness/liveness server, and configuration validator.</li>
-<li><b>Transport</b>: <span class="tt">IEventBus</span> facade with <span class="tt">aw::tobus::InProcessBus</span>, <span class="tt">EventBusConfig</span>, <span class="tt">EventBusFactory</span>, and retained <span class="tt">Subscription</span> handles.</li>
-<li><b>Channel</b>: complete <span class="tt">IChannel</span> and <span class="tt">IChannelManagement</span> implementation with TDLib calls from earlier phases.</li>
-<li><b>Brain</b>: orchestrator over <span class="tt">ILLMClient</span>, <span class="tt">IMemoryStore</span>, <span class="tt">IMoodEngine</span>, <span class="tt">IProactiveEngine</span>, and <span class="tt">IPersonalityEngine</span>.</li>
-<li><b>External services</b>: <span class="tt">IImageGenerator</span>, <span class="tt">ITTSClient</span>, <span class="tt">IWebContentSource</span>, and common <span class="tt">IHttpClient</span>.</li>
-<li><b>Persistence</b>: all memory/mood/management tables, schema migrations, backup/restore utility, and integrity check.</li>
-<li><b>Observability</b>: <span class="tt">ILogger</span>, <span class="tt">IMetrics</span>, <span class="tt">IHealth</span>, Prometheus exporter, trace propagation, and audit sink.</li>
-<li><b>Deployment</b>: Compose files, <span class="tt"><a class="el" href="config_8json_8example.html">config.json.example</a></span>, model/workflow mounts, health checks, resource limits, and CI artifacts.</li>
-<li><b>Tests</b>: end-to-end fake-service pipeline, restart/session persistence, migration/backup restore, readiness transitions, graceful drain, rate limits, and Release smoke tests.</li>
+<li><b>Application</b>: release composition root, signal/shutdown coordinator, readiness/liveness, configuration validator.</li>
+<li><b>Transport</b>: <span class="tt">IEventBus</span> with <span class="tt">aw::tobus::InProcessBus</span>, <span class="tt">EventBusConfig</span>, <span class="tt">EventBusFactory</span>, retained subscriptions.</li>
+<li><b>Channel</b>: the complete <span class="tt">IChannel</span>, <span class="tt">IChannelQueries</span> and <span class="tt">IChannelManagement</span> implementation, with <span class="tt">IAuditStore</span> for its audit and confirmations.</li>
+<li><b>Brain</b>: the orchestrator over <span class="tt">ILLMClient</span>, <span class="tt">IMemoryStore</span>, the prompt builder, the character engines (mood, personality, proactive) and the tool registry.</li>
+<li><b>External services</b>: <span class="tt">IImageGenerator</span>, <span class="tt">ITTSClient</span>, <span class="tt">IWebContentSource</span>, <span class="tt">ITranscriber</span>, <span class="tt">IImageDescriber</span>.</li>
+<li><b>Persistence</b>: every table in the one <span class="tt">state.sqlite3</span>, its numbered migrations, backup/restore and the integrity check.</li>
+<li><b>Tests</b>: end-to-end fake-service pipeline, restart/session persistence, migration and backup restore, readiness transitions, graceful drain, rate limits, release smoke.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="success-criteria-4"></a>
+<h1 class="doxsection"><a class="anchor" id="success-criteria-13"></a>
 Success Criteria</h1>
 <ul class="check">
-<li class="unchecked">All modules work together stably in the single-process architecture.</li>
+<li class="unchecked">All modules work together in the single-process architecture.</li>
 </ul>
 <ul class="check">
-<li class="unchecked">Bot replies, generates photos, sends voice, searches memory, and discusses configured public content.</li>
+<li class="unchecked">The bot replies, generates photos, sends voice, hears and sees, searches memory, discusses configured content and takes initiative within its limits.</li>
 </ul>
 <ul class="check">
-<li class="unchecked">Bot takes initiative within cooldown, budget, and quiet-hour limits and uses approved emotions/personality.</li>
+<li class="unchecked">Management operations are confirmation-gated, idempotent and auditable.</li>
 </ul>
 <ul class="check">
-<li class="unchecked">Bot manages contacts, groups, channels, profile, media, and moderation with confirmation and audit controls.</li>
+<li class="unchecked">Compose orchestration works for dev and prod; CPU/GPU profiles are mutually exclusive.</li>
 </ul>
 <ul class="check">
-<li class="unchecked">Docker Compose orchestration works in dev and prod; CPU/GPU profiles are mutually exclusive.</li>
+<li class="unchecked">Health, readiness, graceful shutdown, backups, metrics, logs and runbooks support 24/7 operation.</li>
 </ul>
 <ul class="check">
-<li class="unchecked">Health/readiness, graceful shutdown, backups, metrics, logs, and runbooks support 24/7 operation.</li>
+<li class="unchecked">Release CI's format, lint, Debug/Release builds, tests and image smoke checks pass.</li>
 </ul>
 <ul class="check">
-<li class="unchecked">CI format, clang-tidy, Debug/Release builds, tests, and image smoke checks pass.</li>
-</ul>
-<ul class="check">
-<li class="unchecked">All prior technical decisions are documented and no unresolved architecture question blocks the release review. </li>
+<li class="unchecked">No unresolved architecture question blocks the release review. </li>
 </ul>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->

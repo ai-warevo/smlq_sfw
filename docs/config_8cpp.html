@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.18.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>smlq_sfw: lib/core/src/config.cpp File Reference</title>
+<title>smlq_sfw: lib/core/src/config/config.cpp File Reference</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="dynsections.js"></script>
 <script type="text/javascript" src="codefolding.js"></script>
@@ -118,21 +118,20 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('config_8cpp.ht
 </div><!--header-->
 <div class="contents">
 
-<p>The bodies behind <a class="el" href="config_8hpp.html" title="Config, TelegramConfig (proxy share link -&gt; ProxyConfig), LlmConfig, LoggingConfig; only what the pha...">core/config.hpp</a>: the nlohmann_json field maps and defaults of every section, parse_config(), the proxy share-link and tdlib_db_key decoders, and the rule text validate_config() reports — the header declares the contract, this file decides what a file, a link and a key mean.  
+<p>The root of the config: the root-key table, the two root scalars, the document's parse/validate order and the file loader.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="config_8hpp_source.html">core/config.hpp</a>&quot;</code><br />
-<code>#include &lt;ctre.hpp&gt;</code><br />
+<code>#include &quot;<a class="el" href="json__support_8hpp_source.html">config/json_support.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="sections_8hpp_source.html">config/sections.hpp</a>&quot;</code><br />
 <code>#include &lt;fmt/core.h&gt;</code><br />
 <code>#include &lt;nlohmann/json.hpp&gt;</code><br />
-<code>#include &lt;algorithm&gt;</code><br />
-<code>#include &lt;array&gt;</code><br />
-<code>#include &lt;cctype&gt;</code><br />
-<code>#include &lt;charconv&gt;</code><br />
-<code>#include &lt;cmath&gt;</code><br />
 <code>#include &lt;fstream&gt;</code><br />
 <code>#include &lt;iterator&gt;</code><br />
-<code>#include &lt;span&gt;</code><br />
+<code>#include &lt;new&gt;</code><br />
+<code>#include &lt;stdexcept&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
+<code>#include &lt;string_view&gt;</code><br />
+<code>#include &lt;utility&gt;</code><br />
 </div>
 <p><a href="config_8cpp_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -144,38 +143,16 @@ Namespaces</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:acc165b156cd6aa05e79f65a7702d7bfb" id="r_acc165b156cd6aa05e79f65a7702d7bfb"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#acc165b156cd6aa05e79f65a7702d7bfb">aw::smlq_sfw::core::NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT</a> (<a class="el" href="structTelegramConfig.html">TelegramConfig</a>, api_id, api_hash, phone, tdlib_db_path, husband_user_id, auth_max_attempts, connect_timeout_sec, connect_attempts, receive_failure_limit, proxy, tdlib_db_key, contact_rate, husband_rate, message_rate, outbound_rate) NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(<a class="el" href="structConfig.html">Config</a></td></tr>
-<tr class="memitem:a0b53bee38e346b07738f5eb89ab4b910" id="r_a0b53bee38e346b07738f5eb89ab4b910"><td class="memItemLeft">std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1ProxyConfig.html">ProxyConfig</a>, std::string &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a0b53bee38e346b07738f5eb89ab4b910">aw::smlq_sfw::core::parse_proxy_link</a> (std::string_view link)</td></tr>
-<tr class="memdesc:a0b53bee38e346b07738f5eb89ab4b910"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parses a proxy share link: tg://proxy?  <br /></td></tr>
-<tr class="memitem:a63efb4cd0b6306565e0a7f8606da0df0" id="r_a63efb4cd0b6306565e0a7f8606da0df0"><td class="memItemLeft">std::expected&lt; std::string, std::string &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a63efb4cd0b6306565e0a7f8606da0df0">aw::smlq_sfw::core::parse_tdlib_db_key</a> (std::string_view hex)</td></tr>
-<tr class="memdesc:a63efb4cd0b6306565e0a7f8606da0df0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decodes telegram.tdlib_db_key (hex, at least 16 bytes) to the bytes TDLib takes.  <br /></td></tr>
 <tr class="memitem:adebcd8fe88276ec24bee793efcb8d572" id="r_adebcd8fe88276ec24bee793efcb8d572"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#adebcd8fe88276ec24bee793efcb8d572">aw::smlq_sfw::core::validate_config</a> (const <a class="el" href="structConfig.html">Config</a> &amp;cfg)</td></tr>
 <tr class="memdesc:adebcd8fe88276ec24bee793efcb8d572"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the message of the first violated rule, or an empty string.  <br /></td></tr>
 <tr class="memitem:aff957a14982d879ef1ccee2c0037691c" id="r_aff957a14982d879ef1ccee2c0037691c"><td class="memItemLeft">std::expected&lt; <a class="el" href="structConfig.html">Config</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">Error</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aff957a14982d879ef1ccee2c0037691c">aw::smlq_sfw::core::parse_config</a> (std::string_view json_text)</td></tr>
 <tr class="memdesc:aff957a14982d879ef1ccee2c0037691c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parses the config JSON (all settings, including Telegram credentials).  <br /></td></tr>
 <tr class="memitem:ad70bb4f64392ceaeed864a845ca8635c" id="r_ad70bb4f64392ceaeed864a845ca8635c"><td class="memItemLeft">std::expected&lt; <a class="el" href="structConfig.html">Config</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">Error</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ad70bb4f64392ceaeed864a845ca8635c">aw::smlq_sfw::core::load_config_file</a> (const std::filesystem::path &amp;path)</td></tr>
-<tr class="memdesc:ad70bb4f64392ceaeed864a845ca8635c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads and parses a config file; config_read_fail when it cannot be read.  <br /></td></tr>
-<tr class="memitem:a2134293cd5ac31683e6768291d904269" id="r_a2134293cd5ac31683e6768291d904269"><td class="memItemLeft">std::optional&lt; <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a2b9f2a3d399c9f020ca9ae79dc85864a">LogLevel</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a2134293cd5ac31683e6768291d904269">aw::smlq_sfw::core::parse_log_level</a> (std::string_view text)</td></tr>
-<tr class="memitem:ad9b9d85e6aa046cf274d6074ae652c06" id="r_ad9b9d85e6aa046cf274d6074ae652c06"><td class="memItemLeft">std::string_view&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ad9b9d85e6aa046cf274d6074ae652c06">aw::smlq_sfw::core::log_level_name</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a2b9f2a3d399c9f020ca9ae79dc85864a">LogLevel</a> level)</td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
-Variables</h2></td></tr>
-<tr class="memitem:a7433bd3c3bd1ca69889a477b89405b83" id="r_a7433bd3c3bd1ca69889a477b89405b83"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a7433bd3c3bd1ca69889a477b89405b83">aw::smlq_sfw::core::telegram</a></td></tr>
-<tr class="memitem:a03dd9786a47948749d4357cca92a6d4a" id="r_a03dd9786a47948749d4357cca92a6d4a"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a03dd9786a47948749d4357cca92a6d4a">aw::smlq_sfw::core::llm</a></td></tr>
-<tr class="memitem:abb97c22a7bd4af3a4708de9e9472a1ef" id="r_abb97c22a7bd4af3a4708de9e9472a1ef"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#abb97c22a7bd4af3a4708de9e9472a1ef">aw::smlq_sfw::core::http_mock</a></td></tr>
-<tr class="memitem:a4fa7fd26d2eea0308cf80068b1e23168" id="r_a4fa7fd26d2eea0308cf80068b1e23168"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a4fa7fd26d2eea0308cf80068b1e23168">aw::smlq_sfw::core::logging</a></td></tr>
-<tr class="memitem:ab5d3a72aa7bcc21f6d1c8b105b3aa545" id="r_ab5d3a72aa7bcc21f6d1c8b105b3aa545"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ab5d3a72aa7bcc21f6d1c8b105b3aa545">aw::smlq_sfw::core::telemetry_enabled</a></td></tr>
-<tr class="memitem:a428a8be0828900892b0409f71226b98d" id="r_a428a8be0828900892b0409f71226b98d"><td class="memItemLeft">metrics_bind constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a428a8be0828900892b0409f71226b98d">aw::smlq_sfw::core::kRateLimitKeys</a> = std::to_array&lt;std::string_view&gt;({&quot;burst&quot;, &quot;refill_per_sec&quot;})</td></tr>
-<tr class="memitem:aa28fc3bb90a934c524bc991cb26dd223" id="r_aa28fc3bb90a934c524bc991cb26dd223"><td class="memItemLeft">constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aa28fc3bb90a934c524bc991cb26dd223">aw::smlq_sfw::core::kTelegramKeys</a></td></tr>
-<tr class="memitem:a6b62bfab9728e13b97114d9e3dbbd9cd" id="r_a6b62bfab9728e13b97114d9e3dbbd9cd"><td class="memItemLeft">constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a6b62bfab9728e13b97114d9e3dbbd9cd">aw::smlq_sfw::core::kLlmKeys</a> = std::to_array&lt;std::string_view&gt;({&quot;endpoint&quot;, &quot;model&quot;, &quot;system_prompt&quot;, &quot;use_mock&quot;})</td></tr>
-<tr class="memitem:a933fe50d48d117fd7f4ca6a90c188f9e" id="r_a933fe50d48d117fd7f4ca6a90c188f9e"><td class="memItemLeft">constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a933fe50d48d117fd7f4ca6a90c188f9e">aw::smlq_sfw::core::kHttpMockKeys</a> = std::to_array&lt;std::string_view&gt;({&quot;endpoint&quot;})</td></tr>
-<tr class="memitem:a16db7c0e53b479d59b8a1361e48542b2" id="r_a16db7c0e53b479d59b8a1361e48542b2"><td class="memItemLeft">constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a16db7c0e53b479d59b8a1361e48542b2">aw::smlq_sfw::core::kLoggingKeys</a> = std::to_array&lt;std::string_view&gt;({&quot;level&quot;, &quot;file&quot;, &quot;max_size_mb&quot;, &quot;max_files&quot;})</td></tr>
-<tr class="memitem:aeb4ffc5f0a8304528a23aef53efb8cb7" id="r_aeb4ffc5f0a8304528a23aef53efb8cb7"><td class="memItemLeft">constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aeb4ffc5f0a8304528a23aef53efb8cb7">aw::smlq_sfw::core::kRootKeys</a></td></tr>
-<tr class="memitem:a1107511d8d5ced6350b33b187421ae11" id="r_a1107511d8d5ced6350b33b187421ae11"><td class="memItemLeft">constexpr std::size_t&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a1107511d8d5ced6350b33b187421ae11">aw::smlq_sfw::core::kMinTdlibDbKeyBytes</a> = 16</td></tr>
-<tr class="memitem:a1ba17e8e6ef3a2ab708c34e5b5fd47dd" id="r_a1ba17e8e6ef3a2ab708c34e5b5fd47dd"><td class="memItemLeft">constexpr std::string_view&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a1ba17e8e6ef3a2ab708c34e5b5fd47dd">aw::smlq_sfw::core::kDbKeyHelp</a></td></tr>
+<tr class="memdesc:ad70bb4f64392ceaeed864a845ca8635c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads and parses a config file; config_read_fail when it cannot be read or exceeds kMaxConfigFileBytes.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>The bodies behind <a class="el" href="config_8hpp.html" title="Config, TelegramConfig (proxy share link -&gt; ProxyConfig), LlmConfig, LoggingConfig; only what the pha...">core/config.hpp</a>: the nlohmann_json field maps and defaults of every section, parse_config(), the proxy share-link and tdlib_db_key decoders, and the rule text validate_config() reports — the header declares the contract, this file decides what a file, a link and a key mean. </p>
+<div class="textblock"><p>The root of the config: the root-key table, the two root scalars, the document's parse/validate order and the file loader. </p>
+<p>The sections themselves are parsed and validated next to their structs. </p>
 
 <p class="definition">Definition in file <a class="el" href="config_8cpp_source.html">config.cpp</a>.</p>
 </div></div><!-- contents -->
@@ -191,7 +168,7 @@ Variables</h2></td></tr>
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="navelem"><a href="dir_97aefd0d527b934f1d99a682da8fe6a9.html">lib</a></li><li class="navelem"><a href="dir_a2d5e495f4b604d04f57d90095a59dd6.html">core</a></li><li class="navelem"><a href="dir_4c9f1e14e2f6af37c0cac7b6ff4842b3.html">src</a></li><li class="navelem"><a href="config_8cpp.html">config.cpp</a></li>
+    <li class="navelem"><a href="dir_97aefd0d527b934f1d99a682da8fe6a9.html">lib</a></li><li class="navelem"><a href="dir_a2d5e495f4b604d04f57d90095a59dd6.html">core</a></li><li class="navelem"><a href="dir_4c9f1e14e2f6af37c0cac7b6ff4842b3.html">src</a></li><li class="navelem"><a href="dir_5252e729eb0db4176f60a91a1a65e896.html">config</a></li><li class="navelem"><a href="config_8cpp.html">config.cpp</a></li>
     <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
   </ul>
 </div>

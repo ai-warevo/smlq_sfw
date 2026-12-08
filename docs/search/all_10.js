@@ -9,8 +9,13 @@ var searchData=
   ['generaterequest_6',['GenerateRequest',['../structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateRequest.html',1,'aw::smlq_sfw::core::llm']]],
   ['generateresponse_7',['GenerateResponse',['../structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateResponse.html',1,'aw::smlq_sfw::core::llm']]],
   ['get_5fenv_8',['get_env',['../namespaceaw_1_1smlq__sfw_1_1platform.html#af037955817008f6fb81119d4c7a08ef4',1,'aw::smlq_sfw::platform']]],
-  ['goal_9',['Goal',['../md_todo_2mvp__beta1.html#goal',1,'Goal'],['../md_todo_2mvp__beta2.html#goal-1',1,'Goal'],['../md_todo_2mvp__rc1.html#goal-2',1,'Goal'],['../md_todo_2mvp__rc2.html#goal-3',1,'Goal'],['../md_todo_2mvp__release.html#goal-4',1,'Goal']]],
+  ['goal_9',['Goal',['../md_todo_2mvp__contacts.html#goal',1,'Goal'],['../md_todo_2mvp__facts.html#goal-1',1,'Goal'],['../md_todo_2mvp__groups.html#goal-2',1,'Goal'],['../md_todo_2mvp__hearing.html#goal-3',1,'Goal'],['../md_todo_2mvp__history__import.html#goal-4',1,'Goal'],['../md_todo_2mvp__initiative.html#goal-5',1,'Goal'],['../md_todo_2mvp__live__replies.html#goal-6',1,'Goal'],['../md_todo_2mvp__memory.html#goal-7',1,'Goal'],['../md_todo_2mvp__messages.html#goal-8',1,'Goal'],['../md_todo_2mvp__mood.html#goal-9',1,'Goal'],['../md_todo_2mvp__personality.html#goal-10',1,'Goal'],['../md_todo_2mvp__photos.html#goal-11',1,'Goal'],['../md_todo_2mvp__recall.html#goal-12',1,'Goal'],['../md_todo_2mvp__release.html#goal-13',1,'Goal'],['../md_todo_2mvp__reload.html#goal-14',1,'Goal'],['../md_todo_2mvp__seeing.html#goal-15',1,'Goal'],['../md_todo_2mvp__tools.html#goal-16',1,'Goal'],['../md_todo_2mvp__voice.html#goal-17',1,'Goal'],['../md_todo_2mvp__web.html#goal-18',1,'Goal']]],
   ['got_5f_10',['got_',['../structchannel__tg__test_1_1Fixture.html#acbcd7132b009d54d7cbf30632a11bff9',1,'channel_tg_test::Fixture']]],
-  ['grid_11',['Grid',['../classaw_1_1smlq__sfw_1_1qr_1_1Grid.html',1,'aw::smlq_sfw::qr::Grid'],['../classaw_1_1smlq__sfw_1_1qr_1_1Grid.html#ac1c6ad6680c445d8f6fa39e514be1dad',1,'aw::smlq_sfw::qr::Grid::Grid()']]],
-  ['group_20channel_20manager_12',['Group / Channel Manager',['../md_todo_2mvp__rc2.html#group--channel-manager',1,'']]]
+  ['graph_11',['Graph',['../structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1Graph.html',1,'aw::smlq_sfw::app::wiring']]],
+  ['graph_2ecpp_12',['graph.cpp',['../graph_8cpp.html',1,'']]],
+  ['graph_2ehpp_13',['graph.hpp',['../graph_8hpp.html',1,'']]],
+  ['grid_14',['Grid',['../classaw_1_1smlq__sfw_1_1qr_1_1Grid.html',1,'aw::smlq_sfw::qr::Grid'],['../classaw_1_1smlq__sfw_1_1qr_1_1Grid.html#ac1c6ad6680c445d8f6fa39e514be1dad',1,'aw::smlq_sfw::qr::Grid::Grid()']]],
+  ['groups_15',['MVP Groups',['../md_todo_2mvp__groups.html',1,'']]],
+  ['groups_16',['Answering in groups',['../md_todo_2mvp__groups.html#answering-in-groups',1,'']]],
+  ['grows_17',['How the tree grows',['../md_docs_2ROADMAP.html#how-the-tree-grows',1,'']]]
 ];

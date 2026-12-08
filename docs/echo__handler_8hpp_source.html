@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.18.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>smlq_sfw: lib/domains/brain/src/echo_handler.hpp Source File</title>
+<title>smlq_sfw: lib/domains/brain/src/handlers/echo_handler.hpp Source File</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="dynsections.js"></script>
 <script type="text/javascript" src="codefolding.js"></script>
@@ -124,7 +124,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('echo__handler_
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">/* Private to brain; hand-written guard because llvm-header-guard only derives guards from include/ paths. */</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span> </div>
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="preprocessor">#include &quot;<a class="code" href="echo__delay_8hpp.html">brain/echo_delay.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="preprocessor">#include &quot;<a class="code" href="channel_8hpp.html">core/events/channel.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="preprocessor">#include &quot;<a class="code" href="core_2include_2core_2events_2channel_8hpp.html">core/events/channel.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="preprocessor">#include &quot;<a class="code" href="messaging_8hpp.html">core/events/messaging.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="preprocessor">#include &quot;<a class="code" href="itelemetry_8hpp.html">core/telemetry/itelemetry.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="preprocessor">#include &quot;<a class="code" href="handler_8hpp.html">brain/handler.hpp</a>&quot;</span></div>
@@ -174,10 +174,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('echo__handler_
 <div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>} <span class="comment">// namespace aw::smlq_sfw::brain</span></div>
 <div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span> </div>
 <div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span><span class="preprocessor">#endif </span><span class="comment">// BRAIN_SRC_ECHO_HANDLER_HPP</span></div>
-<div class="ttc" id="achannel_8hpp_html"><div class="ttname"><a href="channel_8hpp.html">channel.hpp</a></div><div class="ttdoc">events a channel publishes: MessageReceivedEvent, ChannelErrorEvent, ChannelStoppedEvent</div></div>
 <div class="ttc" id="aclassaw_1_1smlq__sfw_1_1brain_1_1EchoHandler_html_a043a9590882a0c2d17b0926934c0ead5"><div class="ttname"><a href="classaw_1_1smlq__sfw_1_1brain_1_1EchoHandler.html#a043a9590882a0c2d17b0926934c0ead5">aw::smlq_sfw::brain::EchoHandler::EchoHandler</a></div><div class="ttdeci">EchoHandler(std::shared_ptr&lt; aw::tobus::IEventBus &gt; bus, std::shared_ptr&lt; core::ITelemetry &gt; telemetry, std::shared_ptr&lt; EchoDelayPolicy &gt; delay_policy, sleep_fn sleep, steady_clock_fn clock={})</div><div class="ttdef"><b>Definition</b> <a href="#l00029">echo_handler.hpp:29</a></div></div>
 <div class="ttc" id="aclassaw_1_1smlq__sfw_1_1brain_1_1EchoHandler_html_a7e74b42b64d93ce6a619bcc914d359f2"><div class="ttname"><a href="classaw_1_1smlq__sfw_1_1brain_1_1EchoHandler.html#a7e74b42b64d93ce6a619bcc914d359f2">aw::smlq_sfw::brain::EchoHandler::handle</a></div><div class="ttdeci">aw::tpl::threading::tasks::Task&lt; void &gt; handle(core::channel::MessageReceivedEvent evt, aw::tpl::threading::CancellationToken cancel) override</div><div class="ttdef"><b>Definition</b> <a href="echo__handler_8cpp_source.html#l00016">echo_handler.cpp:16</a></div></div>
 <div class="ttc" id="aclassaw_1_1smlq__sfw_1_1brain_1_1Handler_html"><div class="ttname"><a href="classaw_1_1smlq__sfw_1_1brain_1_1Handler.html">aw::smlq_sfw::brain::Handler</a></div><div class="ttdef"><b>Definition</b> <a href="handler_8hpp_source.html#l00067">handler.hpp:67</a></div></div>
+<div class="ttc" id="acore_2include_2core_2events_2channel_8hpp_html"><div class="ttname"><a href="core_2include_2core_2events_2channel_8hpp.html">channel.hpp</a></div><div class="ttdoc">events a channel publishes: MessageReceivedEvent, ChannelErrorEvent, ChannelStoppedEvent</div></div>
 <div class="ttc" id="aecho__delay_8hpp_html"><div class="ttname"><a href="echo__delay_8hpp.html">echo_delay.hpp</a></div><div class="ttdoc">EchoDelayPolicy, NaturalEchoDelay, sleep_fn.</div></div>
 <div class="ttc" id="ahandler_8hpp_html"><div class="ttname"><a href="handler_8hpp.html">handler.hpp</a></div><div class="ttdoc">Handler&lt;T&gt; (a feature&#39;s reaction to one message) + HandlerRunner&lt;T&gt;.</div></div>
 <div class="ttc" id="aitelemetry_8hpp_html"><div class="ttname"><a href="itelemetry_8hpp.html">itelemetry.hpp</a></div><div class="ttdoc">ITelemetry, the metrics and health contract a domain reports through: label values are enums,...</div></div>
@@ -186,14 +186,14 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('echo__handler_
 <div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1brain_html_a4c3ecc98170f6ccea12e292ca2ff098c"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1brain.html#a4c3ecc98170f6ccea12e292ca2ff098c">aw::smlq_sfw::brain::steady_clock_fn</a></div><div class="ttdeci">std::function&lt; std::chrono::steady_clock::time_point()&gt; steady_clock_fn</div><div class="ttdef"><b>Definition</b> <a href="handler_8hpp_source.html#l00039">handler.hpp:39</a></div></div>
 <div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1brain_html_ab5de94c21dc78ffbb27bf724262e2e09"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1brain.html#ab5de94c21dc78ffbb27bf724262e2e09">aw::smlq_sfw::brain::sleep_fn</a></div><div class="ttdeci">std::function&lt; aw::tpl::threading::tasks::detail::CancelableSleepAwaiter( std::chrono::milliseconds, aw::tpl::threading::CancellationToken)&gt; sleep_fn</div><div class="ttdef"><b>Definition</b> <a href="echo__delay_8hpp_source.html#l00048">echo_delay.hpp:48</a></div></div>
 <div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1telemetry_html"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1telemetry.html">aw::smlq_sfw::telemetry</a></div><div class="ttdef"><b>Definition</b> <a href="logger_8hpp_source.html#l00015">logger.hpp:15</a></div></div>
-<div class="ttc" id="astructaw_1_1smlq__sfw_1_1core_1_1channel_1_1MessageReceivedEvent_html"><div class="ttname"><a href="structaw_1_1smlq__sfw_1_1core_1_1channel_1_1MessageReceivedEvent.html">aw::smlq_sfw::core::channel::MessageReceivedEvent</a></div><div class="ttdef"><b>Definition</b> <a href="channel_8hpp_source.html#l00017">channel.hpp:17</a></div></div>
+<div class="ttc" id="astructaw_1_1smlq__sfw_1_1core_1_1channel_1_1MessageReceivedEvent_html"><div class="ttname"><a href="structaw_1_1smlq__sfw_1_1core_1_1channel_1_1MessageReceivedEvent.html">aw::smlq_sfw::core::channel::MessageReceivedEvent</a></div><div class="ttdef"><b>Definition</b> <a href="core_2include_2core_2events_2channel_8hpp_source.html#l00017">channel.hpp:17</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="navelem"><a href="dir_97aefd0d527b934f1d99a682da8fe6a9.html">lib</a></li><li class="navelem"><a href="dir_653cac5fb8c02a7c32013f58e2065eb9.html">domains</a></li><li class="navelem"><a href="dir_346375fb1b05851743eb71b841f039fd.html">brain</a></li><li class="navelem"><a href="dir_5a74d64ed3a26401115a5cd15eadb9b8.html">src</a></li><li class="navelem"><a href="echo__handler_8hpp.html">echo_handler.hpp</a></li>
+    <li class="navelem"><a href="dir_97aefd0d527b934f1d99a682da8fe6a9.html">lib</a></li><li class="navelem"><a href="dir_653cac5fb8c02a7c32013f58e2065eb9.html">domains</a></li><li class="navelem"><a href="dir_346375fb1b05851743eb71b841f039fd.html">brain</a></li><li class="navelem"><a href="dir_5a74d64ed3a26401115a5cd15eadb9b8.html">src</a></li><li class="navelem"><a href="dir_973ae74f2ecb195475453390d167dad0.html">handlers</a></li><li class="navelem"><a href="echo__handler_8hpp.html">echo_handler.hpp</a></li>
     <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
   </ul>
 </div>

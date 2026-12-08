@@ -118,31 +118,81 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2ROADM
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="smlq_sfw-roadmap"></a></p>
-<p>What is delivered, what is planned next, and the rule that keeps the two apart. The phase plans under <span class="tt">todo/</span> carry the product decisions and limits for what is not built yet, one document per phase; this page is their index.</p>
+<p>What is delivered, what is planned next, and the rule that keeps the two apart. Each planned phase is one release with one major feature: the phase plans under <span class="tt">todo/</span> carry its product decisions and limits, one document per phase, and this page is their index and their order.</p>
 <h1 class="doxsection"><a class="anchor" id="delivered"></a>
 Delivered</h1>
 <p><b>Alpha 1</b> — QR / phone / 2FA login, the receive loop, the husband + contacts filter, typing + the natural delay, the ordered shutdown and the <span class="tt">/health</span> + <span class="tt">/metrics</span> baseline.</p>
 <p><b>Alpha 2</b> — LLM replies through llama.cpp (<span class="tt"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient.html">core::llm::ILLMClient</a></span> as a query, <span class="tt">lib/infra/llm</span>, <span class="tt">brain::LlmHandler</span>; the echo retired from production).</p>
-<p>The flow is <a class="el" href="index.html#event-flow" title="Event Flow">ARCHITECTURE § Event Flow</a>, the reply's request and acceptance are its LLM reply contract, and the rules are cataloged by <span class="tt">RULE-*</span> ID in <a class="el" href="md_docs_2DOMAIN__RULES.html" title="Domain rules">DOMAIN_RULES.md</a>. A delivered phase's plan is removed once its lasting decisions have a home in <span class="tt">docs/</span>; what Alpha 2 deferred — the bounded recent-context prompt and <span class="tt">ILLMClient::embed</span> — is listed in Beta 1's plan.</p>
+<p>The flow is <a class="el" href="index.html#event-flow" title="Event Flow">ARCHITECTURE § Event Flow</a>, the reply's request and acceptance are its LLM reply contract, and the rules are cataloged by <span class="tt">RULE-*</span> ID in <a class="el" href="md_docs_2DOMAIN__RULES.html" title="Domain rules">DOMAIN_RULES.md</a>. A delivered phase's plan is removed once its lasting decisions have a home in <span class="tt">docs/</span>; what Alpha 2 deferred is listed where it lands — the bounded recent-context prompt in <a class="el" href="md_todo_2mvp__memory.html" title="MVP Memory">Memory</a> and <span class="tt">ILLMClient::embed</span> in <a class="el" href="md_todo_2mvp__recall.html" title="MVP Recall">Recall</a>.</p>
 <h1 class="doxsection"><a class="anchor" id="planned-phases"></a>
 Planned phases</h1>
+<p>Each phase is one release: one major feature, its tests, its docs, and the removal of its plan when it ships. A phase starts only when its plan and its predecessor's checks are in place, and nothing of it lands before its phase. The plans are named after the feature rather than numbered, so a phase can be inserted where it belongs without renumbering every later plan, rule status and link.</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">#  </th><th class="markdownTableHeadNone">Phase  </th><th class="markdownTableHeadNone">Release delivers  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">1  </td><td class="markdownTableBodyNone"><a class="el" href="md_todo_2mvp__memory.html" title="MVP Memory">Memory</a>  </td><td class="markdownTableBodyNone">a durable conversation, and a reply built from a bounded recent window  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">2  </td><td class="markdownTableBodyNone"><a class="el" href="md_todo_2mvp__recall.html" title="MVP Recall">Recall</a>  </td><td class="markdownTableBodyNone">relevant older conversations in the prompt, through an embedding model server  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">3  </td><td class="markdownTableBodyNone"><a class="el" href="md_todo_2mvp__facts.html" title="MVP Facts">Facts</a>  </td><td class="markdownTableBodyNone">stable facts about the husband, with confidence and provenance  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">4  </td><td class="markdownTableBodyNone"><a class="el" href="md_todo_2mvp__history__import.html" title="MVP History import">History import</a>  </td><td class="markdownTableBodyNone">the past learned from a Telegram JSON export  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">5  </td><td class="markdownTableBodyNone"><a class="el" href="md_todo_2mvp__personality.html" title="MVP Personality">Personality</a>  </td><td class="markdownTableBodyNone">an approved, versioned style and human typos  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">6  </td><td class="markdownTableBodyNone"><a class="el" href="md_todo_2mvp__reload.html" title="MVP Live reload">Live reload</a>  </td><td class="markdownTableBodyNone">a prompt and log level edited without a restart  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">7  </td><td class="markdownTableBodyNone"><a class="el" href="md_todo_2mvp__mood.html" title="MVP Mood">Mood</a>  </td><td class="markdownTableBodyNone">a bounded emotional state that colours the reply  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">8  </td><td class="markdownTableBodyNone"><a class="el" href="md_todo_2mvp__initiative.html" title="MVP Initiative">Initiative</a>  </td><td class="markdownTableBodyNone">messages she sends first, within cooldown, budget and quiet hours  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">9  </td><td class="markdownTableBodyNone"><a class="el" href="md_todo_2mvp__tools.html" title="MVP Tools">Tools</a>  </td><td class="markdownTableBodyNone">the model calls typed tools, under one bounded loop  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">10  </td><td class="markdownTableBodyNone"><a class="el" href="md_todo_2mvp__hearing.html" title="MVP Hearing">Hearing</a>  </td><td class="markdownTableBodyNone">voice notes transcribed and answered  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">11  </td><td class="markdownTableBodyNone"><a class="el" href="md_todo_2mvp__seeing.html" title="MVP Seeing">Seeing</a>  </td><td class="markdownTableBodyNone">photos and stickers described and answered  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">12  </td><td class="markdownTableBodyNone"><a class="el" href="md_todo_2mvp__live__replies.html" title="MVP Live replies">Live replies</a>  </td><td class="markdownTableBodyNone">a reply that appears while it is written  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">13  </td><td class="markdownTableBodyNone"><a class="el" href="md_todo_2mvp__photos.html" title="MVP Photos">Photos</a>  </td><td class="markdownTableBodyNone">generated photos through ComfyUI  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">14  </td><td class="markdownTableBodyNone"><a class="el" href="md_todo_2mvp__voice.html" title="MVP Voice">Voice</a>  </td><td class="markdownTableBodyNone">voice messages through Piper  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">15  </td><td class="markdownTableBodyNone"><a class="el" href="md_todo_2mvp__web.html" title="MVP Web">Web</a>  </td><td class="markdownTableBodyNone">configured public content she can discuss  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">16  </td><td class="markdownTableBodyNone"><a class="el" href="md_todo_2mvp__contacts.html" title="MVP Contacts">Contacts</a>  </td><td class="markdownTableBodyNone">contacts, the block list and her profile, owner-confirmed  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">17  </td><td class="markdownTableBodyNone"><a class="el" href="md_todo_2mvp__messages.html" title="MVP Messages">Messages</a>  </td><td class="markdownTableBodyNone">message operations and file transfer, owner-confirmed  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">18  </td><td class="markdownTableBodyNone"><a class="el" href="md_todo_2mvp__groups.html" title="MVP Groups">Groups</a>  </td><td class="markdownTableBodyNone">groups and channels she joins and moderates  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">—  </td><td class="markdownTableBodyNone"><a class="el" href="md_todo_2mvp__release.html" title="MVP Release">Release</a>  </td><td class="markdownTableBodyNone">the production deployment of all of it  </td></tr>
+</table>
+<h1 class="doxsection"><a class="anchor" id="how-the-tree-grows"></a>
+How the tree grows</h1>
+<p>Each phase adds its module where it is read, and the layers stay the four in <a class="el" href="md_AGENTS.html#repository-layout" title="Repository layout">AGENTS.md</a>. Inside them the map is fixed by the plans:</p>
 <ul>
-<li><b>Beta 1 (<a class="el" href="md_todo_2mvp__beta1.html" title="MVP Beta 1 — Memory + Search">mvp_beta1.md</a>)</b> — memory: <span class="tt">core::storage::IMemoryStore</span> and its <span class="tt">lib/infra/storage</span> implementation, declared by the phase.</li>
-<li><b>Beta 2 (<a class="el" href="md_todo_2mvp__beta2.html" title="MVP Beta 2 — Initiative, Emotions, Personality">mvp_beta2.md</a>)</b> — initiative, mood and personality: <span class="tt">IMoodEngine</span>, <span class="tt">IProactiveEngine</span>, <span class="tt">IPersonalityEngine</span> behind <span class="tt">Handler</span>s, declared by the phase.</li>
-<li><b>RC 1 (<a class="el" href="md_todo_2mvp__rc1.html" title="MVP RC 1 — Photo, Voice, Web">mvp_rc1.md</a>)</b> — voice, image, web: <span class="tt">ITTSClient</span>, <span class="tt">IImageGenerator</span> and <span class="tt">IWebContentSource</span> over <span class="tt">IHttpClient</span>, declared by the phase.</li>
-<li><b>RC 2 (<a class="el" href="md_todo_2mvp__rc2.html" title="MVP RC 2 — User Management + Moderation">mvp_rc2.md</a>)</b> — user management and moderation behind <span class="tt">IChannelManagement</span>, declared by the phase.</li>
-<li><b>Release (<a class="el" href="md_todo_2mvp__release.html" title="MVP Release — Full Feature Set">mvp_release.md</a>)</b> — the single-process production deployment of all of the above.</li>
+<li><b><span class="tt">core</span></b> — only contracts that cross a boundary: <span class="tt">IMemoryStore</span>, <span class="tt">IAuditStore</span>, <span class="tt">ILLMClient</span>, <span class="tt">IChannelQueries</span>, <span class="tt">IChannelManagement</span>, the media and speech queries, and the events and commands on the bus.</li>
+<li><b><span class="tt">infra</span></b> — one module per external system: <span class="tt">telemetry</span>; <span class="tt">http</span> (the shared transport and worker, promoted by <a class="el" href="md_todo_2mvp__hearing.html" title="MVP Hearing">Hearing</a>); <span class="tt">llm</span> (the llama.cpp model server: chat, embeddings, vision, streaming); <span class="tt">speech</span> (Piper and Whisper); <span class="tt">comfy</span> (ComfyUI); <span class="tt">web</span>; <span class="tt">storage</span> (the one SQLite database and its migrations).</li>
+<li><b><span class="tt">domains</span></b> — unchanged: <span class="tt">channel_tg</span> and <span class="tt">brain</span>. Both <span class="tt">src/</span> trees are ordered ladders; a feature's new area is a new directory in the list, and Brain's own seams (the prompt builder, the character engines, the tool registry) live in <span class="tt">brain/</span>, never in <span class="tt">core</span>.</li>
+<li><b><span class="tt">app</span></b> — the composition root: <span class="tt">app/src/wiring/</span> builds each subsystem, <span class="tt"><a class="el" href="runtime_8cpp.html" title="The runtime&#39;s lifecycle: configure the log, build the graph, start the channel, wait for a stop and s...">runtime.cpp</a></span> owns the lifecycle.</li>
 </ul>
+<p>A module arrives with the phase that first calls it: no phase creates a module, a service or a setting ahead of the code that reads it.</p>
 <h1 class="doxsection"><a class="anchor" id="beyond-the-plans"></a>
 Beyond the plans</h1>
 <p>Named as future, with no phase of their own:</p>
 <ul>
 <li><b>Discord</b> — a later addition to the Telegram channel. It has no plan yet, and by the rule below nothing of it lands before one does.</li>
-<li><b>PostgreSQL 16 + pgvector</b> — the migration seam <span class="tt">IMemoryStore</span> keeps open behind SQLite, taken when the scaling trigger is reached and recorded as an explicit ADR (§ Technical Decisions of <a class="el" href="md_todo_2mvp__beta1.html" title="MVP Beta 1 — Memory + Search">Beta 1</a> and <a class="el" href="md_todo_2mvp__release.html" title="MVP Release — Full Feature Set">Release</a>).</li>
+<li><b>Inbound OpenAI-compatible proxy</b> — the character reachable from another client, with its own authentication, streaming and session isolation. Deliberately unplanned: it is a second product surface, not a feature of the bot.</li>
+<li><b>Memory debug UI</b> — a desktop or authenticated web view over memory, prompts and tool traces, worth planning only once memory holds real data.</li>
+<li><b>Full video-frame analysis</b> — a video note is understood by its thumbnail today; frames need a media dependency and a pipeline no phase requires yet.</li>
+<li><b>Authenticated web search</b> — a search API beside the allowlisted ingestion of <a class="el" href="md_todo_2mvp__web.html" title="MVP Web">Web</a>, a different contract from a configured source.</li>
+<li><b>PostgreSQL 16 + pgvector</b> — the migration seam <span class="tt">IMemoryStore</span> keeps open behind SQLite, taken when the scaling trigger is reached and recorded as an explicit ADR (<a class="el" href="md_todo_2mvp__memory.html" title="MVP Memory">Memory</a> and <a class="el" href="md_todo_2mvp__release.html" title="MVP Release">Release</a>).</li>
 </ul>
 <h1 class="doxsection"><a class="anchor" id="nothing-lands-ahead-of-its-phase"></a>
 Nothing lands ahead of its phase</h1>
-<p>None of it is in the tree ahead of its phase. The contracts that used to be — an <span class="tt">ILLMClient</span>, an <span class="tt">IMemoryStore</span> and a <span class="tt">HttpClient</span> with every method commented out — had already drifted from these documents (<span class="tt">Task&lt;GenerateResponse&gt;</span> against <span class="tt">Task&lt;std::expected&lt;GenerateResponse, Error&gt;&gt;</span>, <span class="tt">HttpClient</span> against <span class="tt">IHttpClient</span>) with no compiler to notice, which is the fate of a declaration in a comment. The rule instead: a module is added by the phase that first calls it, interface, implementation or fake and one behavioural test in the same change, and its planned shape lives in the phase plans until then. </p>
+<p>None of it is in the tree ahead of its phase. The contracts that used to be — an <span class="tt">ILLMClient</span>, an <span class="tt">IMemoryStore</span> and a <span class="tt">HttpClient</span> with every method commented out — had already drifted from these documents (<span class="tt">Task&lt;GenerateResponse&gt;</span> against <span class="tt">Task&lt;std::expected&lt;GenerateResponse, Error&gt;&gt;</span>, <span class="tt">HttpClient</span> against <span class="tt">IHttpClient</span>) with no compiler to notice, which is the fate of a declaration in a comment. The rule instead: a module, a setting or a service is added by the phase that first calls it — interface, implementation or fake, one behavioural test and its configuration in the same change — and its planned shape lives in the phase plans until then. </p>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->
 </div><!-- doc-content -->

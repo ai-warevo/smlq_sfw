@@ -236,7 +236,7 @@ Functions</h2></td></tr>
 <p>Creates the production <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1Orchestrator.html">Orchestrator</a> with its production handler set — the Alpha 2 reply path — wired with <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1NaturalEchoDelay.html">NaturalEchoDelay</a>, async_sleep and the real clock, the set only this domain knows. </p>
 <p>The composition root calls it and never names a handler, a policy or a sleeper. Tests build the <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1Orchestrator.html">Orchestrator</a> themselves and add handlers with fakes. <span class="tt">system_prompt</span> is the personality text the reply is built on — <span class="tt">llm.system_prompt</span> from the config, which the composition root passes through untouched. <span class="tt">husband_user_id</span> is the one sender whose waiting batch leaves before any other's (0 = nobody); it is a value the root reads from config, not a collaborator. </p>
 
-<p class="definition">Definition at line <a class="el" href="orchestrator_8cpp_source.html#l00061">61</a> of file <a class="el" href="orchestrator_8cpp_source.html">orchestrator.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="orchestrator_8cpp_source.html#l00068">68</a> of file <a class="el" href="orchestrator_8cpp_source.html">orchestrator.cpp</a>.</p>
 
 </div>
 </div>
