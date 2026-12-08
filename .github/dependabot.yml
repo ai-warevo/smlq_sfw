@@ -1,0 +1,17 @@
+# Third-party Actions are pinned by commit SHA with the release in a trailing comment (docs/ARCHITECTURE.md,
+# Build and Test). Dependabot re-resolves the tag, edits every workflow and writes the same comment; its PR runs
+# the normal CI. The two labels must exist, since a label Dependabot cannot apply fails the run.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore
+      include: scope
+    labels:
+      - ci
+      - deps

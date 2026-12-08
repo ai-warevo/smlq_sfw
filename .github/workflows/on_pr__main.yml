@@ -64,6 +64,7 @@ jobs:
   # depends_on outside its overlay (which would start a model server under no profile), an overlay adding a service.
   compose:
     runs-on: ubuntu-26.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - run: make ci-docker-check

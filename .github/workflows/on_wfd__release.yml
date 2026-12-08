@@ -24,6 +24,7 @@ jobs:
   resolve_version:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.version != '' }}
     runs-on: ubuntu-26.04
+    timeout-minutes: 15
     outputs:
       version: ${{ steps.version.outputs.version }}
       release_notes: ${{ steps.version.outputs.release_notes }}
@@ -88,6 +89,7 @@ jobs:
     needs: [resolve_version, resolve_from_catalog, build, sanitizers]
     if: ${{ always() && needs.build.result == 'success' && needs.sanitizers.result == 'success' && (needs.resolve_version.result == 'success' || needs.resolve_from_catalog.result == 'success') }}
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     permissions:
       contents: read
       packages: write
