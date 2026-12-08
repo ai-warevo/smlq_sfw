@@ -14,12 +14,14 @@
 #include "telemetry/metrics.hpp"
 
 #include <aw/tpl/threading/tasks/spawn.hpp>
+#include <aw/tpl/threading/tasks/task_group.hpp>
 #include <aw/tobus/event_bus.hpp>
 #include <aw/tobus/transports/in_process_bus.hpp>
 
 #include <atomic>
 #include <chrono>
 #include <exception>
+#include <memory>
 #include <string>
 #include <thread>
 
@@ -27,12 +29,17 @@ namespace tel = aw::smlq_sfw::telemetry;
 
 namespace {
 
-/* A plain lock-free atomic is signal-safe and visible to ThreadSanitizer; volatile sig_atomic_t is not instrumented. */
-std::atomic<int> g_signal_number{0}; // NOLINT(cppcoreguidelines-avoid-non-const-global-variables)
-static_assert(std::atomic<int>::is_always_lock_free, "on_signal may only use lock-free atomics");
+/* A signal handler is a plain function pointer, so it cannot capture: the run that owns the stop source publishes
+   the one atomic it writes through this slot. Both are lock-free plain atomics, which is the only thing a handler
+   may touch — it runs on the signal stack, where allocating, locking or logging is undefined behaviour — and
+   ThreadSanitizer sees them, unlike volatile sig_atomic_t. */
+std::atomic<std::atomic<int>*> g_signal_slot{nullptr}; // NOLINT(cppcoreguidelines-avoid-non-const-global-variables)
+static_assert(std::atomic<std::atomic<int>*>::is_always_lock_free, "on_signal may only use lock-free atomics");
 
 void on_signal(int sig) noexcept {
-    g_signal_number.store(sig, std::memory_order_relaxed);
+    if (auto* slot = g_signal_slot.load(std::memory_order_relaxed)) {
+        slot->store(sig, std::memory_order_relaxed);
+    }
 }
 
 std::string describe(const std::exception_ptr& ep) {
@@ -45,20 +52,27 @@ std::string describe(const std::exception_ptr& ep) {
     }
 }
 
+/* The production stop source: the host's request and the signal number both live in this object, so a run starts
+   from "no signal" without clearing process state and cannot read the previous run's. Only the active run's slot is
+   installed, and only while its handlers are installed. */
 class SignalStopSource final : public aw::smlq_sfw::app::StopSource {
 public:
+    SignalStopSource() noexcept { g_signal_slot.store(&signal_number_, std::memory_order_release); }
+    ~SignalStopSource() override { g_signal_slot.store(nullptr, std::memory_order_release); }
+    SignalStopSource(const SignalStopSource&) = delete;
+    SignalStopSource& operator=(const SignalStopSource&) = delete;
+
     [[nodiscard]] bool stop_requested() const noexcept override {
-        return requested_.load(std::memory_order_acquire) || g_signal_number.load(std::memory_order_relaxed) != 0;
+        return requested_.load(std::memory_order_acquire) || signal_number_.load(std::memory_order_relaxed) != 0;
     }
 
     void request_stop() noexcept override { requested_.store(true, std::memory_order_release); }
 
-    [[nodiscard]] int signal_number() const noexcept override {
-        return g_signal_number.load(std::memory_order_relaxed);
-    }
+    [[nodiscard]] int signal_number() const noexcept override { return signal_number_.load(std::memory_order_relaxed); }
 
 private:
     std::atomic<bool> requested_{false};
+    std::atomic<int> signal_number_{0};
 };
 
 } // namespace
@@ -66,7 +80,6 @@ private:
 namespace aw::smlq_sfw::app {
 
 int run_configured(const core::Config& config, ChannelFactory channel_factory, StopSource& stop_source) {
-    std::atomic<int> exit_code{0};
     /* validate_config() has already rejected an unrecognised level by name; a missing value here would mean the
        config bypassed validation, which is a programming error rather than an operator one. */
     const auto level = core::parse_log_level(config.logging.level);
@@ -124,16 +137,29 @@ int run_configured(const core::Config& config, ChannelFactory channel_factory, S
         return kExitFatal;
     }
 
+    /* What the two asynchronous callbacks below report. They run on pool threads, and neither this frame nor
+       run_configured's stack may be read from there once it returns, so the state is heap-owned and both capture a
+       shared_ptr to it. stop_source itself is the host's, which must outlive the call (runtime.hpp). */
+    struct RunState {
+        explicit RunState(StopSource& source)
+            : stop_source(&source) {}
+
+        std::atomic<int> exit_code{0};
+        std::atomic<bool> start_failed{false};
+        StopSource* stop_source;
+    };
+    auto state = std::make_shared<RunState>(stop_source);
+
     /* The channel subscribes to the outbound commands itself; the composition root only owns the process-level
        reaction to a dead channel. */
     auto error_sub = bus->subscribe<core::channel::ChannelErrorEvent>(
         // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines) — never suspends
-        [&exit_code, &stop_source](core::channel::ChannelErrorEvent evt) -> aw::tpl::threading::tasks::Task<void> {
+        [state](core::channel::ChannelErrorEvent evt) -> aw::tpl::threading::tasks::Task<void> {
             tel::Critical("app: channel terminated trace_id={} error_code={}: {} — shutting down", evt.trace_id,
                           static_cast<int>(evt.code), evt.message);
             int expected = 0;
-            exit_code.compare_exchange_strong(expected, kExitChannelTerminated);
-            stop_source.request_stop();
+            state->exit_code.compare_exchange_strong(expected, kExitChannelTerminated);
+            state->stop_source->request_stop();
             co_return;
         });
 
@@ -151,18 +177,19 @@ int run_configured(const core::Config& config, ChannelFactory channel_factory, S
         bus, telemetry, std::make_shared<infra::llm::LlamaClient>(std::move(transport), std::move(llm_options)),
         config.llm.system_prompt, config.telegram.husband_user_id);
     orchestrator->start();
-    std::atomic<bool> start_failed{false};
-    aw::tpl::threading::tasks::co_spawn(channel->start(),
-                                        [&exit_code, &start_failed, &stop_source](std::exception_ptr ep) {
-                                            if (!ep) return;
-                                            start_failed.store(true, std::memory_order_release);
-                                            exit_code.store(kExitFatal, std::memory_order_release);
-                                            stop_source.request_stop();
-                                            tel::Critical("app: channel start failed: {}", describe(ep));
-                                        });
+    /* The start guard is a detached task on a pool thread, so it is tracked: the run waits for it below, and its
+       error handler captures the run state rather than this frame. */
+    aw::tpl::threading::tasks::TaskGroup start_guard;
+    aw::tpl::threading::tasks::co_spawn(start_guard, channel->start(), [state](std::exception_ptr ep) {
+        if (!ep) return;
+        state->start_failed.store(true, std::memory_order_release);
+        state->exit_code.store(kExitFatal, std::memory_order_release);
+        state->stop_source->request_stop();
+        tel::Critical("app: channel start failed: {}", describe(ep));
+    });
 
     tel::Info("app: running — Ctrl+C to stop");
-    while (!stop_source.stop_requested() && !start_failed.load(std::memory_order_acquire)) {
+    while (!stop_source.stop_requested() && !state->start_failed.load(std::memory_order_acquire)) {
         std::this_thread::sleep_for(std::chrono::milliseconds(100));
     }
 
@@ -184,17 +211,26 @@ int run_configured(const core::Config& config, ChannelFactory channel_factory, S
     bus->drain().wait();
     tel::Info("app: bus drained");
     channel->stop().wait();
+    /* A start() that was still in flight may only now fail, and its handler writes the run state: waiting for the
+       guard is what keeps it off a frame that is going away. It is normally finished long before. */
+    start_guard.wait();
+    /* No publisher is left at this point — Brain joined its handlers and the receive thread is joined — so this is
+       the root's last word: every delivery spawned during the teardown has run, including a terminal event that beat
+       the channel's close. Only then is the subscription dropped and the frame free to die. */
+    bus->drain().wait();
+    error_sub.cancel();
     tel::Info("app: shutdown complete");
-    return exit_code.load(std::memory_order_acquire);
+    return state->exit_code.load(std::memory_order_acquire);
 }
 
 int run_with_signals(const core::Config& config, ChannelFactory channel_factory) {
-    g_signal_number.store(0, std::memory_order_relaxed);
-    /* The guard restores the previous handlers on every exit path, including the exceptions caught below. */
-    const platform::ScopedSignalHandlers signal_handlers{on_signal};
     int code = kExitFatal;
     try {
+        /* Declared before the handler guard so it dies after it: the slot is cleared before the source is gone and
+           the handlers are already back to default, so a signal never reaches a dead object. */
         SignalStopSource stop_source;
+        /* The guard restores the previous handlers on every exit path, including the exceptions caught below. */
+        const platform::ScopedSignalHandlers signal_handlers{on_signal};
         code = run_configured(config, std::move(channel_factory), stop_source);
     } catch (const std::exception& e) {
         tel::Critical("app: fatal error: {}", e.what());

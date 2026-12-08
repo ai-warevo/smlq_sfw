@@ -7,6 +7,8 @@
 #include "platform/secret_string.hpp"
 #include "telemetry/logger.hpp"
 
+#include <algorithm>
+#include <cstddef>
 #include <filesystem>
 #include <optional>
 #include <string>
@@ -27,11 +29,13 @@ std::string config_path_env() {
     return plat::get_env("SMLQ_CONFIG_PATH").value_or(std::string{});
 }
 
-/* Returns the --config value if present; a trailing `--config` without value yields an empty string. */
+/* Returns the --config value if present; a trailing `--config` without value yields an empty string. The flag scan
+   starts after argv[0], and an empty argv (a host that passes no arguments at all) has no argv[0] to start after. */
 std::optional<std::string> config_flag(std::span<char*> argv) {
-    for (auto it = argv.begin() + 1; it < argv.end(); ++it) {
+    const auto args = argv.subspan(std::min<std::size_t>(argv.size(), 1));
+    for (auto it = args.begin(); it != args.end(); ++it) {
         const std::string_view arg = *it;
-        if (arg == "--config") return (it + 1 < argv.end()) ? std::string(*(it + 1)) : std::string();
+        if (arg == "--config") return (it + 1 != args.end()) ? std::string(*(it + 1)) : std::string();
         if (arg.starts_with("--config=")) return std::string(arg.substr(std::string_view("--config=").size()));
     }
     return std::nullopt;

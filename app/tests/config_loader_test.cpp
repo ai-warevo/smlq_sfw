@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <filesystem>
 #include <fstream>
+#include <span>
 #include <string>
 #include <vector>
 
@@ -80,6 +81,26 @@ TEST_CASE("config_loader: explicit missing path fails, missing default path fail
     REQUIRE_FALSE(defaults);
     REQUIRE(defaults.error().code == ErrorCode::config_invalid);
     REQUIRE(defaults.error().message == "telegram.api_id must be > 0");
+}
+
+/* argv may be empty: a library host builds one without a program name. Computing begin() + 1 on it would read past
+   the end, so the flag scan starts at index 1 only when there is one, and no argument at all is the default path:
+   the Warn, then the fresh config that fails closed. */
+TEST_CASE("config_loader: an empty argv falls back to the default path", "[app][config]") {
+    CleanEnv env;
+    const auto old_cwd = std::filesystem::current_path();
+    const auto empty_dir = std::filesystem::temp_directory_path() / "smlq_empty_argv_cwd";
+    std::filesystem::create_directories(empty_dir);
+    std::filesystem::current_path(empty_dir);
+
+    smlq_test::CaptureStdout capture;
+    auto defaults = app::load_config(std::span<char*>{});
+    std::filesystem::current_path(old_cwd);
+
+    std::filesystem::remove_all(empty_dir);
+    REQUIRE_FALSE(defaults);
+    REQUIRE(defaults.error().code == ErrorCode::config_invalid);
+    CHECK(capture.str().contains("not found, using built-in defaults"));
 }
 
 TEST_CASE("config_loader: invalid file fails startup", "[app][config]") {

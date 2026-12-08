@@ -46,6 +46,7 @@ if(BUILD_TESTING)
         tests/app_test.cpp
         tests/cli_test.cpp
         tests/config_loader_test.cpp
+        tests/runtime_shutdown_test.cpp
     )
     aw_smlq_sfw__warn(${PROJECT_NAME}_app_tests)
     # platform is PRIVATE to the library, so the test header's two OS seams (env, captured stdout) need it here;
