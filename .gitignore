@@ -65,6 +65,12 @@ CMakeUserPresets.json
 # Legacy env file (unused; config.json holds all settings)
 .env
 data/
+# Local Compose bind mounts and downloaded reference material (mirrors .dockerignore): one
+# `make local-docker-up` or `make local-docker-models` run creates ./db_data and ./ComfyUI-Shared
+# as root, and a `git add -A` would otherwise commit them.
+db_data/
+ComfyUI-Shared/
+reference/
 
 # Logs
 *.log
