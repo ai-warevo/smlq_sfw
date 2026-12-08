@@ -23,11 +23,11 @@
     </tr>
     <tr>
       <th scope="row">File:</th>
-      <td>lib/domains/channel_tg/src/token_bucket.cpp</td>
+      <td>lib/domains/channel_tg/src/limits/token_bucket.cpp</td>
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-08 16:47:45</td>
+      <td>2026-12-09 00:10:12</td>
     </tr>
   </table>
 </div>
@@ -73,8 +73,8 @@
       <th>Call count</th>
       <th>Block coverage</th>
     </tr>
-    <tr><td><a href="#l10">aw::smlq_sfw::channel_tg::TokenBucket::TokenBucket(aw::smlq_sfw::core::RateLimit, std::chrono::time_point&lt;std::chrono::_V2::steady_clock, std::chrono::duration&lt;long, std::ratio&lt;1l, 1000000000l&gt; &gt; &gt;) (line 10)</a></td><td>called 1276 times, returned 1276 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l15">aw::smlq_sfw::channel_tg::TokenBucket::try_acquire(std::chrono::time_point&lt;std::chrono::_V2::steady_clock, std::chrono::duration&lt;long, std::ratio&lt;1l, 1000000000l&gt; &gt; &gt;) (line 15)</a></td><td>called 3006 times, returned 3006 times</td><td>95.0%</td></tr>
+    <tr><td><a href="#l10">aw::smlq_sfw::channel_tg::TokenBucket::TokenBucket(aw::smlq_sfw::core::RateLimit, std::chrono::time_point&lt;std::chrono::_V2::steady_clock, std::chrono::duration&lt;long, std::ratio&lt;1l, 1000000000l&gt; &gt; &gt;) (line 10)</a></td><td>called 1297 times, returned 1297 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l15">aw::smlq_sfw::channel_tg::TokenBucket::try_acquire(std::chrono::time_point&lt;std::chrono::_V2::steady_clock, std::chrono::duration&lt;long, std::ratio&lt;1l, 1000000000l&gt; &gt; &gt;) (line 15)</a></td><td>called 3074 times, returned 3074 times</td><td>95.0%</td></tr>
   </table>
 </details>
 
@@ -108,7 +108,7 @@
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;token_bucket.hpp&quot;</span></td>
+      <td class="src "><span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;limits/token_bucket.hpp&quot;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l4" href="#l4">4</a></td>
@@ -156,28 +156,28 @@
       <td class="lineno"><a id="l10" href="#l10">10</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">1276</td>
+      <td class="linecount coveredLine">1297</td>
       <td class="src coveredLine"><span class="n">TokenBucket</span><span class="o">::</span><span class="n">TokenBucket</span><span class="p">(</span><span class="n">core</span><span class="o">::</span><span class="n">RateLimit</span><span class="w"> </span><span class="n">limit</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">chrono</span><span class="o">::</span><span class="n">steady_clock</span><span class="o">::</span><span class="n">time_point</span><span class="w"> </span><span class="n">now</span><span class="p">)</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l11" href="#l11">11</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">1276</td>
+      <td class="linecount coveredLine">1297</td>
       <td class="src coveredLine"><span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="n">limit_</span><span class="p">(</span><span class="n">limit</span><span class="p">),</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l12" href="#l12">12</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">1276</td>
+      <td class="linecount coveredLine">1297</td>
       <td class="src coveredLine"><span class="w">      </span><span class="n">tokens_</span><span class="p">(</span><span class="n">limit</span><span class="p">.</span><span class="n">burst</span><span class="p">),</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l13" href="#l13">13</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">1276</td>
+      <td class="linecount coveredLine">1297</td>
       <td class="src coveredLine"><span class="w">      </span><span class="n">last_</span><span class="p">(</span><span class="n">now</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span></td>
     </tr>
     <tr class="source-line">
@@ -191,7 +191,7 @@
       <td class="lineno"><a id="l15" href="#l15">15</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">3006</td>
+      <td class="linecount coveredLine">3074</td>
       <td class="src coveredLine"><span class="n">std</span><span class="o">::</span><span class="n">optional</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">chrono</span><span class="o">::</span><span class="n">milliseconds</span><span class="o">&gt;</span><span class="w"> </span><span class="n">TokenBucket</span><span class="o">::</span><span class="n">try_acquire</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">chrono</span><span class="o">::</span><span class="n">steady_clock</span><span class="o">::</span><span class="n">time_point</span><span class="w"> </span><span class="n">now</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -200,12 +200,12 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">2/2</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 1 taken 3006 times.</div>
-          <div class="takenBranch">&check; Branch 4 taken 3006 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 3074 times.</div>
+          <div class="takenBranch">&check; Branch 4 taken 3074 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">3006</td>
+      <td class="linecount coveredLine">3074</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">elapsed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">chrono</span><span class="o">::</span><span class="n">duration</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;</span><span class="p">(</span><span class="n">now</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">last_</span><span class="p">).</span><span class="n">count</span><span class="p">();</span></td>
     </tr>
     <tr class="source-line">
@@ -214,26 +214,26 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">2/2</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 0 taken 547 times.</div>
-          <div class="takenBranch">&check; Branch 1 taken 2459 times.</div>
+          <div class="takenBranch">&check; Branch 0 taken 549 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 2525 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">3006</td>
+      <td class="linecount coveredLine">3074</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">elapsed</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l18" href="#l18">18</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">547</td>
+      <td class="linecount coveredLine">549</td>
       <td class="src coveredLine"><span class="w">        </span><span class="n">tokens_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">min</span><span class="p">(</span><span class="n">limit_</span><span class="p">.</span><span class="n">burst</span><span class="p">,</span><span class="w"> </span><span class="n">tokens_</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">elapsed</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">limit_</span><span class="p">.</span><span class="n">refill_per_sec</span><span class="p">));</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l19" href="#l19">19</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">547</td>
+      <td class="linecount coveredLine">549</td>
       <td class="src coveredLine"><span class="w">        </span><span class="n">last_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">now</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -249,26 +249,26 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">2/2</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 0 taken 2773 times.</div>
-          <div class="takenBranch">&check; Branch 1 taken 233 times.</div>
+          <div class="takenBranch">&check; Branch 0 taken 2829 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 245 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">3006</td>
+      <td class="linecount coveredLine">3074</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">tokens_</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mf">1.0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l22" href="#l22">22</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">2773</td>
+      <td class="linecount coveredLine">2829</td>
       <td class="src coveredLine"><span class="w">        </span><span class="n">tokens_</span><span class="w"> </span><span class="o">-=</span><span class="w"> </span><span class="mf">1.0</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l23" href="#l23">23</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">2773</td>
+      <td class="linecount coveredLine">2829</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">nullopt</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -285,18 +285,18 @@
         <summary class="linebranchSummary">2/2</summary>
         <div class="linebranchContents">
           <div class="takenBranch">&check; Branch 0 taken 4 times.</div>
-          <div class="takenBranch">&check; Branch 1 taken 229 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 241 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">233</td>
+      <td class="linecount coveredLine">245</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">limit_</span><span class="p">.</span><span class="n">refill_per_sec</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">chrono</span><span class="o">::</span><span class="n">milliseconds</span><span class="o">::</span><span class="n">max</span><span class="p">();</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l26" href="#l26">26</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">229</td>
+      <td class="linecount coveredLine">241</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">chrono</span><span class="o">::</span><span class="n">milliseconds</span><span class="p">(</span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="kt">int64_t</span><span class="o">&gt;</span><span class="p">((</span><span class="mf">1.0</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">tokens_</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">limit_</span><span class="p">.</span><span class="n">refill_per_sec</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1000.0</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">

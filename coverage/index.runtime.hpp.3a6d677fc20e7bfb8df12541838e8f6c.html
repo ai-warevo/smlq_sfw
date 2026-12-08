@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-08 16:47:45</td>
+      <td>2026-12-09 00:10:12</td>
     </tr>
   </table>
 </div>
@@ -410,63 +410,63 @@
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">   caller owns the stop source and the channel factory; both must outlive the call. Returns an exit code. */</span></td>
+      <td class="src "><span class="cm">   caller owns the stop source and the channel factory; both must outlive the call. The config is read, never</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l47" href="#l47">47</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="kt">int</span><span class="w"> </span><span class="nf">run_configured</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">core</span><span class="o">::</span><span class="n">Config</span><span class="o">&amp;</span><span class="w"> </span><span class="n">config</span><span class="p">,</span><span class="w"> </span><span class="n">ChannelFactory</span><span class="w"> </span><span class="n">channel_factory</span><span class="p">,</span><span class="w"> </span><span class="n">StopSource</span><span class="o">&amp;</span><span class="w"> </span><span class="n">stop_source</span><span class="p">);</span></td>
+      <td class="src "><span class="cm">   modified: a host that keeps it wipes its secret strings with `app::wipe_config_secrets` when the run returns —</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l48" href="#l48">48</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "></td>
+      <td class="src "><span class="cm">   `app::run` does, from a scope guard that covers the exception path too. Returns an exit code. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l49" href="#l49">49</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">/* The production signal adapter: SIGINT/SIGTERM set a flag the runtime observes, and a second signal during</span></td>
+      <td class="src "><span class="kt">int</span><span class="w"> </span><span class="nf">run_configured</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">core</span><span class="o">::</span><span class="n">Config</span><span class="o">&amp;</span><span class="w"> </span><span class="n">config</span><span class="p">,</span><span class="w"> </span><span class="n">ChannelFactory</span><span class="w"> </span><span class="n">channel_factory</span><span class="p">,</span><span class="w"> </span><span class="n">StopSource</span><span class="o">&amp;</span><span class="w"> </span><span class="n">stop_source</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l50" href="#l50">50</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">   shutdown terminates the process as the default disposition would. Exposed so the bounded-signal test drives</span></td>
+      <td class="src "></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l51" href="#l51">51</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">   the same path with a fake channel. */</span></td>
+      <td class="src "><span class="cm">/* The production signal adapter: SIGINT/SIGTERM set a flag the runtime observes, and a second signal during</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l52" href="#l52">52</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="kt">int</span><span class="w"> </span><span class="nf">run_with_signals</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">core</span><span class="o">::</span><span class="n">Config</span><span class="o">&amp;</span><span class="w"> </span><span class="n">config</span><span class="p">,</span><span class="w"> </span><span class="n">ChannelFactory</span><span class="w"> </span><span class="n">channel_factory</span><span class="p">);</span></td>
+      <td class="src "><span class="cm">   shutdown terminates the process as the default disposition would. Exposed so the bounded-signal test drives</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l53" href="#l53">53</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "></td>
+      <td class="src "><span class="cm">   the same path with a fake channel. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l54" href="#l54">54</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="p">}</span><span class="w"> </span><span class="c1">// namespace aw::smlq_sfw::app</span></td>
+      <td class="src "><span class="kt">int</span><span class="w"> </span><span class="nf">run_with_signals</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">core</span><span class="o">::</span><span class="n">Config</span><span class="o">&amp;</span><span class="w"> </span><span class="n">config</span><span class="p">,</span><span class="w"> </span><span class="n">ChannelFactory</span><span class="w"> </span><span class="n">channel_factory</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l55" href="#l55">55</a></td>
@@ -480,10 +480,24 @@
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cp">#endif </span><span class="c1">// APP_RUNTIME_HPP</span></td>
+      <td class="src "><span class="p">}</span><span class="w"> </span><span class="c1">// namespace aw::smlq_sfw::app</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l57" href="#l57">57</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l58" href="#l58">58</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="cp">#endif </span><span class="c1">// APP_RUNTIME_HPP</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l59" href="#l59">59</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
