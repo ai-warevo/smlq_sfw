@@ -271,6 +271,9 @@ std::string validate_config(const Config& cfg) {
 }
 
 std::expected<Config, Error> parse_config(std::string_view json_text) {
+    /* core may not link platform, so the wipe primitive is out of reach here: the JSON text and the DOM's copies of
+       the secrets are freed unwiped. */
+    /* ponytail: the DOM and the file text keep unwiped secret copies — read the file in app or grant the edge */
     using nlohmann::json;
     const json doc = json::parse(json_text, nullptr, /*allow_exceptions=*/false);
     if (doc.is_discarded()) {

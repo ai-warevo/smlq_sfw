@@ -43,7 +43,9 @@ using ChannelFactory = std::function<std::unique_ptr<core::channel::IChannel>(
 /* Runs the configured application graph — bus, channel, brain, telemetry — until the host asks it to stop, a
    signal arrives, the channel dies, or start-up fails. Takes no argv and performs no process-level side effect
    beyond the logger's level: a CLI, a TUI, a GUI or a library host all call this with their own StopSource. The
-   caller owns the stop source and the channel factory; both must outlive the call. Returns an exit code. */
+   caller owns the stop source and the channel factory; both must outlive the call. The config is read, never
+   modified: a host that keeps it wipes its secret strings with `app::wipe_config_secrets` when the run returns —
+   `app::run` does, from a scope guard that covers the exception path too. Returns an exit code. */
 int run_configured(const core::Config& config, ChannelFactory channel_factory, StopSource& stop_source);
 
 /* The production signal adapter: SIGINT/SIGTERM set a flag the runtime observes, and a second signal during

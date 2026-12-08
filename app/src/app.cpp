@@ -17,6 +17,17 @@ namespace tel = aw::smlq_sfw::telemetry;
 
 namespace aw::smlq_sfw::app {
 
+namespace {
+
+/* Wipes the config's secret strings however run() leaves: the guard dies on the normal path and while an exception
+   unwinds to the catch below, in both cases after run_with_signals returned. */
+struct ConfigWipe {
+    core::Config& config;
+    ~ConfigWipe() { wipe_config_secrets(config); }
+};
+
+} // namespace
+
 int run(std::span<char*> argv) {
     /* --version / --help need neither the logger nor a config: answer and leave before anything is initialised. */
     if (auto text = cli_text(argv)) {
@@ -33,6 +44,8 @@ int run(std::span<char*> argv) {
             tel::Critical("app: config error [{}]: {}", cfg.error().code_name(), cfg.error().message);
             code = kExitConfig;
         } else {
+            /* Nothing below needs the secrets: the guard wipes the config's copies once the run is over. */
+            const ConfigWipe wipe{*cfg};
             telemetry::Logger::OpenFile(cfg->logging.file, static_cast<std::size_t>(cfg->logging.max_size_mb),
                                         static_cast<std::size_t>(cfg->logging.max_files));
             code = run_with_signals(*cfg, channel_tg::create_channel);

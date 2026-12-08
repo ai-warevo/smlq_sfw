@@ -26,8 +26,9 @@ bool is_retryable_auth_error(const td::td_api::error& err);
 /* Whether `link` is exactly a well-formed Telegram QR login link. */
 bool is_valid_tg_login_link(std::string_view link);
 
-/* The configured proxy as TDLib's object. */
-td::td_api::object_ptr<td::td_api::proxy> make_td_proxy(const core::ProxyConfig& proxy);
+/* The configured proxy as TDLib's object. Takes the parsed value by value and moves its fields in: the secret and
+   the credentials are handed over, not copied into a second owner. */
+td::td_api::object_ptr<td::td_api::proxy> make_td_proxy(core::ProxyConfig proxy);
 
 /* TDLib's connection state by name, for the log. */
 std::string_view connection_state_name(const td::td_api::ConnectionState& state);

@@ -21,6 +21,8 @@
 #include "core/error.hpp"
 #include "core/telemetry/itelemetry.hpp"
 
+#include "platform/secret_string.hpp"
+
 #include <aw/tpl/threading/tasks/task.hpp>
 #include <aw/tobus/event_bus.hpp>
 #include <td/telegram/td_api.hpp>
@@ -344,9 +346,10 @@ private:
     /* "server:port (kind)" of the configured proxy, empty when none: what the log may name. Written in open() before
        the receive thread exists; read on the receive thread only. */
     std::string proxy_label_;
-    /* The session database key as bytes TDLib takes; empty when none is configured. Same lifetime as
+    /* The session database key as bytes TDLib takes; empty when none is configured. The hex in config_ is wiped as
+       soon as this is decoded, and this container wipes itself when the channel dies. Same lifetime as
        proxy_label_: written in open() before the receive thread exists, read by send_params() on that thread. */
-    std::string db_key_;
+    platform::SecretString db_key_;
 
     steady_clock_fn now_fn_; /* declared before the limiters it seeds */
     trace_id_fn trace_id_fn_;

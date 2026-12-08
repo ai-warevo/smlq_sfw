@@ -203,6 +203,8 @@ All settings, secrets included, live in one JSON file. `app::load_config(argv)` 
 
 The defaults are pinned by tests, not by convention: `config_test.cpp` asserts every default against the literals [CONFIGURATION.md](CONFIGURATION.md#keys) documents, and asserts that `config.json.example` carries those defaults key for key (the three placeholders and `logging.file`, which the example moves to the state volume, aside). The CONFIGURATION.md table is the operator's reference; `config.json.example` is the template.
 
+Secrets are validated once and each owner wipes its copies when it no longer needs them — the channel's config copy in its destructor, the app's `core::Config` through `app::wipe_config_secrets` — while TDLib keeps its own for the session; what `core::parse_config` frees unwiped is recorded in [DEBT.md](DEBT.md).
+
 ---
 
 ## Build and Test

@@ -54,6 +54,8 @@ A setting is never added before the feature that reads it — the `tts`, `image`
 
 Never log or commit Telegram API hashes, phone numbers, QR login links, login codes, 2FA passwords, TDLib database keys, proxy secrets, or SOCKS credentials. Logs may state whether a key is set and may identify a proxy only as `server:port (kind)`.
 
+A secret is validated once at startup and then wiped by each owner that holds a copy — the channel's config copy in its destructor, the app's `core::Config` through `app::wipe_config_secrets` — while TDLib keeps the values it was handed for the session.
+
 Only the owner and saved Telegram contacts can message the bot. The contact list follows Telegram live and is rebuilt after re-authorization. Outgoing messages are limited to Telegram's 4096-character boundary; longer replies are split into consecutive messages, while empty or attachment-bearing commands are rejected whole.
 
 For QR, phone-code, proxy, and session-at-rest procedures, see [Deployment](DEPLOYMENT.md).

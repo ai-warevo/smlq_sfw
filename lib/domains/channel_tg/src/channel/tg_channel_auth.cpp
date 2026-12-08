@@ -37,12 +37,13 @@ void TgChannel::setup_proxy() {
         tel::Critical("channel_tg: telegram.proxy is not a valid link: {}", proxy.error());
         throw std::runtime_error(proxy.error());
     }
-    /* The label is what the log may show: never the secret or the credentials. */
+    /* The label is what the log may show: never the secret or the credentials. Built before the parsed value is
+       handed over, because make_td_proxy moves its strings away. */
     proxy_label_ = fmt::format("{}:{} ({})", proxy->server, proxy->port,
                                proxy->kind == core::ProxyConfig::Kind::mtproto ? "mtproto" : "socks5");
     tel::Info("channel_tg: enabling proxy {}", proxy_label_);
     auto request = td_api::make_object<td_api::addProxy>();
-    request->proxy_ = make_td_proxy(*proxy);
+    request->proxy_ = make_td_proxy(std::move(*proxy));
     request->enable_ = true;
     send_tracked_request(RequestKind::proxy_add, {}, 0, std::move(request));
 }
@@ -61,8 +62,9 @@ void TgChannel::send_params() {
     auto p = td_api::make_object<td_api::setTdlibParameters>();
     p->use_test_dc_ = false;
     p->database_directory_ = config_.tdlib_db_path;
-    /* Empty means TDLib's own default key; whatever is here was decoded in open(). */
-    p->database_encryption_key_ = db_key_;
+    /* Empty means TDLib's own default key; whatever is here was decoded in open() and is handed over as TDLib's
+       copy, which it keeps for the session. */
+    p->database_encryption_key_ = std::string{db_key_.view()};
     p->use_file_database_ = false;
     p->use_chat_info_database_ = false;
     p->use_message_database_ = true;

@@ -4,6 +4,7 @@
 #include "app/config_loader.hpp"
 
 #include "platform/env.hpp"
+#include "platform/secret_string.hpp"
 #include "telemetry/logger.hpp"
 
 #include <filesystem>
@@ -56,7 +57,7 @@ std::expected<core::Config, core::Error> load_config(std::span<char*> argv) {
         tel::Warn("config: '{}' not found, using built-in defaults", path);
     } else if (auto loaded = core::load_config_file(path)) {
         tel::Info("config: loaded '{}'", path);
-        cfg = *std::move(loaded);
+        cfg = std::move(*loaded);
     } else {
         return std::unexpected(std::move(loaded.error()));
     }
@@ -66,6 +67,13 @@ std::expected<core::Config, core::Error> load_config(std::span<char*> argv) {
         return std::unexpected(core::Error(core::ErrorCode::config_invalid, msg));
     }
     return cfg;
+}
+
+void wipe_config_secrets(core::Config& config) noexcept {
+    plat::wipe_string(config.telegram.api_hash);
+    plat::wipe_string(config.telegram.phone);
+    plat::wipe_string(config.telegram.proxy);
+    plat::wipe_string(config.telegram.tdlib_db_key);
 }
 
 } // namespace aw::smlq_sfw::app

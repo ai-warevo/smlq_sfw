@@ -109,6 +109,12 @@ TgChannel::~TgChannel() {
         tel::Warn("channel_tg: stop() was never called — TDLib client destroyed by the destructor");
         client_.reset();
     }
+    /* The config's own copies die here, after the threads and the client that read them: a plain std::string
+       holding a secret is wiped by its owner, and this copy lived as long as the channel. */
+    platform::wipe_string(config_.api_hash);
+    platform::wipe_string(config_.phone);
+    platform::wipe_string(config_.proxy);
+    platform::wipe_string(config_.tdlib_db_key);
 }
 
 aw::tpl::threading::tasks::Task<void> TgChannel::start() {
@@ -251,8 +257,10 @@ void TgChannel::open() {
         tel::Critical("channel_tg: telegram.tdlib_db_key is invalid: {}", key.error());
         throw std::runtime_error(key.error());
     } else {
-        db_key_ = std::move(*key);
-        tel::Info("channel_tg: tdlib session database encrypted ({}-byte key)", db_key_.size());
+        /* The decoded bytes are the only copy the channel keeps; the hex in config_ is never needed again. */
+        db_key_ = platform::SecretString{std::move(*key)};
+        platform::wipe_string(config_.tdlib_db_key);
+        tel::Info("channel_tg: tdlib session database encrypted ({}-byte key)", db_key_.view().size());
     }
 
     if (!client_) client_ = td_client_factory_();

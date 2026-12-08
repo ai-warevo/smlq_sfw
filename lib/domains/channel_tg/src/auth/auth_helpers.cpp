@@ -29,15 +29,26 @@ bool is_valid_tg_login_link(std::string_view link) {
 }
 
 /* The configured proxy as TDLib wants it. core validated the link's shape; TDLib validates what it means (the
-   secret's bytes, the server name) when it answers addProxy. */
-td_api::object_ptr<td_api::proxy> make_td_proxy(const core::ProxyConfig& proxy) {
+   secret's bytes, the server name) when it answers addProxy. TDLib's constructors take `string const&`, so its
+   objects are filled by moving the fields in: the secret and the credentials keep one owner until TDLib's object
+   exists, and the by-value ProxyConfig leaves nothing behind to wipe. */
+td_api::object_ptr<td_api::proxy> make_td_proxy(core::ProxyConfig proxy) {
     td_api::object_ptr<td_api::ProxyType> type;
     if (proxy.kind == core::ProxyConfig::Kind::mtproto) {
-        type = td_api::make_object<td_api::proxyTypeMtproto>(proxy.secret);
+        auto mtproto = td_api::make_object<td_api::proxyTypeMtproto>();
+        mtproto->secret_ = std::move(proxy.secret);
+        type = std::move(mtproto);
     } else {
-        type = td_api::make_object<td_api::proxyTypeSocks5>(proxy.username, proxy.password);
+        auto socks5 = td_api::make_object<td_api::proxyTypeSocks5>();
+        socks5->username_ = std::move(proxy.username);
+        socks5->password_ = std::move(proxy.password);
+        type = std::move(socks5);
     }
-    return td_api::make_object<td_api::proxy>(proxy.server, proxy.port, std::move(type));
+    auto result = td_api::make_object<td_api::proxy>();
+    result->server_ = std::move(proxy.server);
+    result->port_ = proxy.port;
+    result->type_ = std::move(type);
+    return result;
 }
 
 /* TDLib's connection state for the log: the five states of connectionState, by name. */

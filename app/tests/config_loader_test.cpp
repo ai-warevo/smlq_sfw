@@ -15,6 +15,7 @@
 #include <vector>
 
 namespace app = aw::smlq_sfw::app;
+using aw::smlq_sfw::core::Config;
 using aw::smlq_sfw::core::ErrorCode;
 
 namespace {
@@ -87,4 +88,24 @@ TEST_CASE("config_loader: invalid file fails startup", "[app][config]") {
                                             R"({"telegram": {"contact_rate": {"burst": 0, "refill_per_sec": 1}}})")});
     REQUIRE_FALSE(bad);
     REQUIRE(bad.error().code == ErrorCode::config_invalid);
+}
+
+TEST_CASE("config_loader: wiping the config empties the four Telegram secrets and nothing else", "[app][config]") {
+    Config config;
+    config.telegram.api_id = 1;
+    config.telegram.api_hash = "abcdef0123456789abcdef0123456789";
+    config.telegram.phone = "+15551234567";
+    config.telegram.proxy = "tg://socks?server=10.0.0.1&port=1080&user=u&pass=p";
+    config.telegram.tdlib_db_key = "0a1b2c3d4e5f60718293a4b5c6d7e8f9";
+    config.telegram.tdlib_db_path = "/tmp/smlq_tdlib_db";
+
+    app::wipe_config_secrets(config);
+
+    REQUIRE(config.telegram.api_hash.empty());
+    REQUIRE(config.telegram.phone.empty());
+    REQUIRE(config.telegram.proxy.empty());
+    REQUIRE(config.telegram.tdlib_db_key.empty());
+    /* Not secrets: a caller that re-reads the config after the run still finds them. */
+    REQUIRE(config.telegram.api_id == 1);
+    REQUIRE(config.telegram.tdlib_db_path == "/tmp/smlq_tdlib_db");
 }
