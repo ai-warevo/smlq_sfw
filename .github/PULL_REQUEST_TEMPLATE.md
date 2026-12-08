@@ -23,9 +23,9 @@
 
 <!-- List exact commands and outcomes. For documentation-only changes, state that no build gate was run. -->
 
-- [ ] `make gate PRESET=<preset>`
+- [ ] `make local-gate PRESET=<preset>`
 - [ ] `make test PRESET=gcc-15-debug` (when required)
-- [ ] Sanitizers (when required)
+- [ ] `make asan && make tsan` (when required)
 - [ ] Documentation-only review
 
 Checks run:

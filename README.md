@@ -1,6 +1,6 @@
 # ❤️ aw::smlq_sfw
 
-> **Virtual Wife** — an AI character (Samantha Lambarquni) that communicates like a human, generates photos, remembers context, and takes initiative. Trigger word: `smlq_sfw`.
+> **Virtual Wife** — Samantha Lambarquni, an AI character living in a C++23 Telegram bot: it logs in like a person, answers only the people it should, and replies from a local model. Trigger word: `smlq_sfw`.
 
 [![C++23](https://img.shields.io/badge/C++-%2300599C.svg?logo=c%2B%2B&logoColor=white)](https://cppreference.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
@@ -11,12 +11,15 @@
 
 ## What it does
 
-- **Communicates like a human** — meaningful replies, typing simulation, natural dialogue
-- **Generates photos** — sends them to chat on request or schedule (ComfyUI, future: [RC 1](docs/ROADMAP.md#planned-phases))
-- **Remembers context** — conversation history, facts about the user, past discussions (future: [Beta 1](docs/ROADMAP.md#planned-phases))
-- **Takes initiative** — writes first, asks how you are, shares thoughts (future: [Beta 2](docs/ROADMAP.md#planned-phases))
-- **Analyzes public content** — reads, tracks topics, can discuss (future: [RC 1](docs/ROADMAP.md#planned-phases))
-- **Generates voice messages** — TTS speech synthesis from text (future: [RC 1](docs/ROADMAP.md#planned-phases))
+**Built.**
+
+- **Telegram login** — QR, a phone code or a 2FA password, in the terminal; the session is cached on disk, so it happens once ([Deployment](docs/DEPLOYMENT.md#first-time-login)).
+- **Answers only who it should** — default deny: the husband plus the contacts Telegram names, and nothing else; every rule is a `RULE-*` ID in [Domain rules](docs/DOMAIN_RULES.md).
+- **Replies from a local model** — llama.cpp over the OpenAI-compatible API, typing simulation and a natural pause first, and a fixed fallback when a generation fails, so a question is never left unanswered ([Architecture](docs/ARCHITECTURE.md#event-flow)).
+- **Observable** — `/health` and `/metrics` on one local port, ready for Prometheus ([Runtime](docs/RUNTIME.md#health-endpoint)).
+- **One binary, one `config.json`** — flags, a config file, nothing ambient; the release image runs it read-only with the state on a volume ([Deployment](docs/DEPLOYMENT.md#ways-to-run), [Docker Compose](docs/DOCKER.md#development-and-production-compose)).
+
+**Next.** Memory, initiative, voice, photos and public-content analysis are planned, one phase plan each — the [Roadmap](docs/ROADMAP.md#planned-phases) is the source.
 
 ## Architecture
 
