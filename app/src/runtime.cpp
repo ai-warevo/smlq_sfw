@@ -103,20 +103,21 @@ int run_configured(const core::Config& config, ChannelFactory channel_factory, S
                tg.contact_rate.refill_per_sec, tg.husband_rate.burst, tg.husband_rate.refill_per_sec,
                tg.message_rate.burst, tg.message_rate.refill_per_sec, tg.outbound_rate.burst,
                tg.outbound_rate.refill_per_sec);
+    /* The two addresses are checked types: printing str() cannot print a password somebody put in a URL. */
     tel::Debug("config: logging.file='{}' max_size_mb={} max_files={} telemetry={} metrics_bind='{}'",
                config.logging.file, config.logging.max_size_mb, config.logging.max_files, config.telemetry_enabled,
-               config.metrics_bind);
+               config.metrics_bind.str());
     tel::Debug("config: llm.endpoint='{}' model='{}' system_prompt_bytes={} use_mock={} http_mock.endpoint='{}'",
-               config.llm.endpoint, config.llm.model, config.llm.system_prompt.size(), config.llm.use_mock,
-               config.http_mock.endpoint);
+               config.llm.endpoint.str(), config.llm.model, config.llm.system_prompt.size(), config.llm.use_mock,
+               config.http_mock.endpoint.str());
     if (config.llm.use_mock) {
         tel::Warn("app: llm.use_mock=true — replies come from the WireMock double at '{}', not from a model",
-                  config.http_mock.endpoint);
+                  config.http_mock.endpoint.str());
     }
 
     std::shared_ptr<core::ITelemetry> telemetry = std::make_shared<core::ITelemetry>();
     if (config.telemetry_enabled) {
-        auto metrics = telemetry::Telemetry::create(config.metrics_bind);
+        auto metrics = telemetry::Telemetry::create(config.metrics_bind.str());
         if (!metrics) {
             tel::Critical("app: telemetry init failed [{}]: {}", metrics.error().code_name(), metrics.error().message);
             return kExitConfig;
@@ -171,7 +172,7 @@ int run_configured(const core::Config& config, ChannelFactory channel_factory, S
         return kExitConfig;
     }
     infra::llm::LlamaClientOptions llm_options;
-    llm_options.endpoint = config.llm.use_mock ? config.http_mock.endpoint : config.llm.endpoint;
+    llm_options.endpoint = config.llm.use_mock ? config.http_mock.endpoint.str() : config.llm.endpoint.str();
     llm_options.model = config.llm.model;
     auto orchestrator = brain::create_orchestrator(
         bus, telemetry, std::make_shared<infra::llm::LlamaClient>(std::move(transport), std::move(llm_options)),

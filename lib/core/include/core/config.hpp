@@ -1,5 +1,5 @@
-/** @file config.hpp Config, TelegramConfig (proxy share link -> ProxyConfig), LlmConfig, LoggingConfig; only what
-    the phase reads */
+/** @file config.hpp Config, TelegramConfig (proxy share link -> ProxyConfig), LlmConfig, LoggingConfig, and the two
+    addresses a checked type holds (Endpoint, MetricsBind); only what the phase reads */
 
 #ifndef CORE_CONFIG_HPP
 #define CORE_CONFIG_HPP
@@ -7,11 +7,13 @@
 #include "core/error.hpp"
 #include "core/types.hpp"
 
+#include <cstdint>
 #include <expected>
 #include <filesystem>
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 
 namespace aw::smlq_sfw::core {
 
@@ -110,8 +112,59 @@ inline constexpr std::string_view kDefaultSystemPrompt =
     "Формат ответа:\n"
     "- Всегда отвечай строго валидным JSON по заданной схеме, помещая весь текст сообщения в поле `reply`.";
 
+/* An HTTP(S) base URL a client appends its paths to — validated once, by construction: the scheme is http or https,
+   a host is present, and the text carries no userinfo, query, fragment, whitespace, control byte or trailing slash.
+   Each of those would land inside the request line, and userinfo would put a password in a URL this process logs.
+   The check cannot be forgotten at a second call site because no other way to make one exists. */
+class Endpoint {
+public:
+    /* Holds the endpoint when the text is a base URL, and the rule it breaks otherwise. The reason is the rule alone,
+       without a key, so each setting names itself; it never echoes the text, which may carry a credential. */
+    [[nodiscard]] static std::expected<Endpoint, std::string> parse(std::string_view text);
+
+    /* The text as written: what the client appends to, what a log line prints. */
+    [[nodiscard]] const std::string& str() const noexcept { return text_; }
+    [[nodiscard]] std::string_view view() const noexcept { return text_; }
+
+    [[nodiscard]] friend bool operator==(const Endpoint& lhs, const Endpoint& rhs) = default;
+    [[nodiscard]] friend bool operator==(const Endpoint& lhs, std::string_view rhs) noexcept {
+        return lhs.text_ == rhs;
+    }
+
+private:
+    explicit Endpoint(std::string text)
+        : text_(std::move(text)) {}
+
+    std::string text_;
+};
+
+/* The address /metrics and /health are served on: host:port, an IPv6 host in brackets. The port is checked here, so
+   a typo fails the configuration instead of the exposer halfway through start-up. */
+class MetricsBind {
+public:
+    /* Holds the bind address when the text is host:port with a port in 1-65535, and the rule it breaks otherwise,
+       without a key. */
+    [[nodiscard]] static std::expected<MetricsBind, std::string> parse(std::string_view text);
+
+    [[nodiscard]] const std::string& str() const noexcept { return text_; }
+    [[nodiscard]] std::string_view view() const noexcept { return text_; }
+
+    [[nodiscard]] friend bool operator==(const MetricsBind& lhs, const MetricsBind& rhs) = default;
+    [[nodiscard]] friend bool operator==(const MetricsBind& lhs, std::string_view rhs) noexcept {
+        return lhs.text_ == rhs;
+    }
+
+private:
+    explicit MetricsBind(std::string text)
+        : text_(std::move(text)) {}
+
+    std::string text_;
+};
+
 struct LlmConfig {
-    std::string endpoint = "http://llama-server-cpu:6969";
+    /* parse() rejects the built-in default if it is ever edited into something invalid, which config_test.cpp
+       pins: the throw is a programming error, not an operator one. */
+    Endpoint endpoint = Endpoint::parse("http://llama-server-cpu:6969").value();
     std::string model = "gemma-3-12b-it-abliterated.q4_k_m.gguf";
     /* Non-empty; kDefaultSystemPrompt unless config.json overrides it. */
     std::string system_prompt{kDefaultSystemPrompt};
@@ -125,7 +178,7 @@ struct LlmConfig {
 /* The one WireMock double every HTTP service is mocked by (DEPLOYMENT § Test double for HTTP services): the LLM now,
    the image and voice features with their phases, each through its own `use_mock` switch and this shared address. */
 struct HttpMockConfig {
-    std::string endpoint = "http://http-mock:8080";
+    Endpoint endpoint = Endpoint::parse("http://http-mock:8080").value();
 };
 
 struct LoggingConfig {
@@ -146,8 +199,12 @@ struct Config {
     HttpMockConfig http_mock;
     LoggingConfig logging;
     bool telemetry_enabled = true;
-    std::string metrics_bind = "127.0.0.1:9090";
+    MetricsBind metrics_bind = MetricsBind::parse("127.0.0.1:9090").value();
 };
+
+/* The ceiling on the config file itself: it is read whole and parsed whole, so its size is the first bound. A file
+   past it is a wrong path (a log, a database) rather than a typo. docs/CONFIGURATION.md § Validation states it. */
+inline constexpr std::uintmax_t kMaxConfigFileBytes = 1U << 20U;
 
 /**
  * Parses the config JSON (all settings, including Telegram credentials). Omitted keys keep the struct defaults.
@@ -166,7 +223,7 @@ std::expected<std::string, std::string> parse_tdlib_db_key(std::string_view hex)
 /** Returns the message of the first violated rule, or an empty string. parse_config() and load_config_file() apply it. */
 std::string validate_config(const Config& cfg);
 
-/** Reads and parses a config file; config_read_fail when it cannot be read. */
+/** Reads and parses a config file; config_read_fail when it cannot be read or exceeds kMaxConfigFileBytes. */
 std::expected<Config, Error> load_config_file(const std::filesystem::path& path);
 
 } // namespace aw::smlq_sfw::core

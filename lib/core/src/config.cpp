@@ -15,8 +15,42 @@
 #include <cmath>
 #include <fstream>
 #include <iterator>
+#include <limits>
+#include <new>
 #include <span>
+#include <stdexcept>
 #include <string>
+#include <utility>
+
+namespace nlohmann {
+
+/* The two address types have no empty value — an unvalidated endpoint cannot exist — so they are decoded through a
+   serializer specialization, which is nlohmann's form for a type it cannot default-construct. The JSON holds the text,
+   the type proves it. parse_config() checks the text before the DOM is decoded, so the throw here is the type's own
+   contract: a document that reaches it another way fails as a config error instead of carrying an unchecked address. */
+template <>
+struct adl_serializer<aw::smlq_sfw::core::Endpoint> {
+    static aw::smlq_sfw::core::Endpoint from_json(const json& j) {
+        auto parsed = aw::smlq_sfw::core::Endpoint::parse(j.get<std::string>());
+        if (!parsed) throw json::type_error::create(302, parsed.error(), &j);
+        return std::move(*parsed);
+    }
+
+    static void to_json(json& j, const aw::smlq_sfw::core::Endpoint& value) { j = value.str(); }
+};
+
+template <>
+struct adl_serializer<aw::smlq_sfw::core::MetricsBind> {
+    static aw::smlq_sfw::core::MetricsBind from_json(const json& j) {
+        auto parsed = aw::smlq_sfw::core::MetricsBind::parse(j.get<std::string>());
+        if (!parsed) throw json::type_error::create(302, parsed.error(), &j);
+        return std::move(*parsed);
+    }
+
+    static void to_json(json& j, const aw::smlq_sfw::core::MetricsBind& value) { j = value.str(); }
+};
+
+} // namespace nlohmann
 
 namespace aw::smlq_sfw::core {
 
@@ -69,13 +103,60 @@ std::string check_rate(const char* name, const RateLimit& limit) {
     return {};
 }
 
-/* An HTTP(S) base URL the client appends its paths to: a query, a fragment, whitespace or a trailing slash would all
-   land inside the request line. */
-std::string check_base_url(const char* name, const std::string& url) {
-    if (url.empty() || !(url.starts_with("http://") || url.starts_with("https://")) ||
-        url.find_first_of("?# ") != std::string::npos || url.ends_with('/')) {
-        return fmt::format("{} must be an HTTP(S) base URL without query, fragment, whitespace, or trailing slash",
-                           name);
+/* One integral setting and the range of the C++ type it decodes into. nlohmann's get_arithmetic_value static_casts a
+   float (1.9 -> 1) and wraps an integer that does not fit (4294967297 -> 1), so a typo'd id or quota would run as a
+   plausible number; the field is checked while it is still JSON, so the message names the key. The path is a JSON
+   pointer, the message prints it with dots. */
+struct IntegralField {
+    std::string_view path;
+    std::int64_t min;
+    std::int64_t max;
+};
+
+constexpr std::int64_t kIntMin = std::numeric_limits<int>::min();
+constexpr std::int64_t kIntMax = std::numeric_limits<int>::max();
+constexpr std::int64_t kIdMin = std::numeric_limits<std::int64_t>::min();
+constexpr std::int64_t kIdMax = std::numeric_limits<std::int64_t>::max();
+
+constexpr auto kIntegralFields = std::to_array<IntegralField>({
+    {"/telegram/api_id", kIntMin, kIntMax},
+    {"/telegram/husband_user_id", kIdMin, kIdMax},
+    {"/telegram/auth_max_attempts", kIntMin, kIntMax},
+    {"/telegram/connect_timeout_sec", kIntMin, kIntMax},
+    {"/telegram/connect_attempts", kIntMin, kIntMax},
+    {"/telegram/receive_failure_limit", kIntMin, kIntMax},
+    {"/logging/max_size_mb", kIntMin, kIntMax},
+    {"/logging/max_files", kIntMin, kIntMax},
+});
+
+/* The value at `path`, or nullptr when the document has none. A section that is not an object is left to the macros,
+   which report its type. */
+const nlohmann::json* value_at(const nlohmann::json& doc, std::string_view path) {
+    /* contains() walks the pointer without throwing; find() takes no pointer — it would read the path as one key. */
+    const nlohmann::json::json_pointer pointer{std::string{path}};
+    return doc.contains(pointer) ? &doc.at(pointer) : nullptr;
+}
+
+/* Names the first integral field that is not a whole number inside its range; empty when they all are. A value that is
+   not a number at all is the macros' own wrong-type error, so it is left there. */
+std::string first_bad_integer(const nlohmann::json& doc) {
+    for (const auto& field : kIntegralFields) {
+        const auto* value = value_at(doc, field.path);
+        if (value == nullptr || !value->is_number()) continue;
+        auto name = std::string{field.path};
+        std::ranges::replace(name, '/', '.');
+        name.erase(0, 1);
+        if (value->is_number_float()) return fmt::format("{} must be an integer (no fraction or exponent)", name);
+        bool outside = false;
+        if (value->is_number_unsigned()) {
+            /* Above zero, and every floor here is negative: only the ceiling can be crossed. A value past int64 is
+               read as unsigned by nlohmann, so reading it back as int64 would wrap rather than compare. */
+            outside = value->get<std::uint64_t>() > static_cast<std::uint64_t>(field.max);
+        } else {
+            const auto number = value->get<std::int64_t>();
+            outside = number < field.min || number > field.max;
+        }
+        if (outside) return fmt::format("{} must be between {} and {}", name, field.min, field.max);
     }
     return {};
 }
@@ -153,7 +234,82 @@ std::string first_unknown_key(const nlohmann::json& root) {
     return unknown;
 }
 
+constexpr std::string_view kEndpointRule =
+    "must be an HTTP(S) base URL without userinfo, query, fragment, whitespace, control bytes, or trailing slash";
+constexpr std::string_view kBindRule = "must be host:port (an IPv6 host in brackets) with port 1-65535";
+
+/* A URL or a bind address may hold any byte but whitespace and control characters: a space, a tab or a newline in the
+   request line is the injection these rule out. Whether the rest is a legal URL is libcurl's call, not this file's. */
+bool has_no_space_or_control(std::string_view text) {
+    return std::ranges::none_of(text, [](char c) {
+        const auto byte = static_cast<unsigned char>(c);
+        return std::iscntrl(byte) != 0 || byte == ' ';
+    });
+}
+
+/* Names the first address setting that its own parser rejects; empty when the document holds only valid ones. The
+   types would reject them too, but only once the DOM is decoded, where the throw cannot name the key. */
+std::string first_bad_address(const nlohmann::json& doc) {
+    for (const auto& [path, key] :
+         {std::pair{"/llm/endpoint", "llm.endpoint"}, std::pair{"/http_mock/endpoint", "http_mock.endpoint"}}) {
+        const auto* value = value_at(doc, path);
+        if (value == nullptr || !value->is_string()) continue;
+        if (auto parsed = Endpoint::parse(value->get<std::string>()); !parsed) {
+            return fmt::format("{} {}", key, parsed.error());
+        }
+    }
+    const auto* bind = value_at(doc, "/metrics_bind");
+    if (bind != nullptr && bind->is_string()) {
+        if (auto parsed = MetricsBind::parse(bind->get<std::string>()); !parsed) {
+            return fmt::format("metrics_bind {}", parsed.error());
+        }
+    }
+    return {};
+}
+
 } // namespace
+
+std::expected<Endpoint, std::string> Endpoint::parse(std::string_view text) {
+    auto rest = std::string_view{};
+    if (text.starts_with("https://")) {
+        rest = text.substr(std::string_view{"https://"}.size());
+    } else if (text.starts_with("http://")) {
+        rest = text.substr(std::string_view{"http://"}.size());
+    } else {
+        return std::unexpected(std::string{kEndpointRule});
+    }
+    /* The authority is everything before the first path segment, and userinfo can only be there: a password in it
+       would be printed by the Debug line that records the resolved configuration. */
+    const auto authority = rest.substr(0, rest.find('/'));
+    if (authority.empty() || authority.front() == ':' || authority.contains('@') ||
+        (!rest.empty() && rest.ends_with('/')) || text.find_first_of("?#") != std::string_view::npos ||
+        !has_no_space_or_control(text)) {
+        return std::unexpected(std::string{kEndpointRule});
+    }
+    return Endpoint{std::string{text}};
+}
+
+std::expected<MetricsBind, std::string> MetricsBind::parse(std::string_view text) {
+    const auto separator = text.rfind(':');
+    if (separator == std::string_view::npos || separator == 0) return std::unexpected(std::string{kBindRule});
+    auto host = text.substr(0, separator);
+    /* A bare IPv6 address is ambiguous — its own colons would read as the port separator — so the literal must be
+       bracketed, which also rules out a bracketed address with no port at all. */
+    if (host.starts_with('[')) {
+        if (!host.ends_with(']') || host.size() < 3) return std::unexpected(std::string{kBindRule});
+        host = host.substr(1, host.size() - 2);
+    } else if (host.contains(':')) {
+        return std::unexpected(std::string{kBindRule});
+    }
+    const auto port_text = text.substr(separator + 1);
+    int port = 0;
+    const auto [end, ec] = std::from_chars(port_text.data(), port_text.data() + port_text.size(), port);
+    if (host.empty() || !has_no_space_or_control(host) || ec != std::errc{} ||
+        end != port_text.data() + port_text.size() || port < 1 || port > 65535) {
+        return std::unexpected(std::string{kBindRule});
+    }
+    return MetricsBind{std::string{text}};
+}
 
 std::expected<ProxyConfig, std::string> parse_proxy_link(std::string_view link) {
     /* Telegram apps share the https://t.me/… form as readily as the tg:// one; the path and the query are the same. */
@@ -243,8 +399,6 @@ std::string validate_config(const Config& cfg) {
           std::pair{"message_rate", tg.message_rate}, std::pair{"outbound_rate", tg.outbound_rate}}) {
         if (auto msg = check_rate(name, limit); !msg.empty()) return msg;
     }
-    if (auto msg = check_base_url("llm.endpoint", cfg.llm.endpoint); !msg.empty()) return msg;
-    if (auto msg = check_base_url("http_mock.endpoint", cfg.http_mock.endpoint); !msg.empty()) return msg;
     if (cfg.llm.model.empty()) return "llm.model must be non-empty";
     /* An empty prompt would make the model a bare completions endpoint with no character — the one reply the product
      * cannot give. Whitespace is not second-guessed: an operator who wants a minimal prompt may write one. */
@@ -257,16 +411,6 @@ std::string validate_config(const Config& cfg) {
        a zero count makes it truncate the file at every rotation. */
     if (cfg.logging.max_size_mb <= 0) return "logging.max_size_mb must be > 0";
     if (cfg.logging.max_files <= 0) return "logging.max_files must be > 0";
-    if (cfg.telemetry_enabled) {
-        const auto colon = cfg.metrics_bind.rfind(':');
-        const auto port =
-            colon == std::string::npos ? std::string_view{} : std::string_view(cfg.metrics_bind).substr(colon + 1);
-        int value = 0;
-        const auto [end, ec] = std::from_chars(port.data(), port.data() + port.size(), value);
-        if (colon == 0 || ec != std::errc{} || end != port.data() + port.size() || value < 1 || value > 65535) {
-            return fmt::format("metrics_bind must be host:port with port 1-65535, got '{}'", cfg.metrics_bind);
-        }
-    }
     return {};
 }
 
@@ -284,6 +428,15 @@ std::expected<Config, Error> parse_config(std::string_view json_text) {
     }
     if (auto unknown = first_unknown_key(doc); !unknown.empty()) {
         return std::unexpected(Error(ErrorCode::config_invalid, fmt::format("unknown key '{}'", unknown)));
+    }
+    /* Checked before the DOM is decoded: a float, an integer past its type, a userinfo URL or a bind address with no
+       port would otherwise be truncated, wrapped or thrown away by the conversion — see first_bad_integer and
+       first_bad_address. */
+    if (auto bad = first_bad_integer(doc); !bad.empty()) {
+        return std::unexpected(Error(ErrorCode::config_invalid, std::move(bad)));
+    }
+    if (auto bad = first_bad_address(doc); !bad.empty()) {
+        return std::unexpected(Error(ErrorCode::config_invalid, std::move(bad)));
     }
 
     Config cfg;
@@ -304,10 +457,28 @@ std::expected<Config, Error> load_config_file(const std::filesystem::path& path)
         return std::unexpected(
             Error(ErrorCode::config_read_fail, fmt::format("cannot read config file '{}'", path.string())));
     }
-    const std::string text{std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
-    auto cfg = parse_config(text);
-    if (!cfg) cfg.error().message = fmt::format("{}: {}", path.string(), cfg.error().message);
-    return cfg;
+    const auto name = path.string();
+    /* The file is read whole and parsed whole, so its size is the first bound: a file past the ceiling is a wrong
+       path — a log, a database — and reading it first would fill the heap to find that out. */
+    std::error_code size_error;
+    const auto size = std::filesystem::file_size(path, size_error);
+    if (!size_error && size > kMaxConfigFileBytes) {
+        return std::unexpected(
+            Error(ErrorCode::config_read_fail, fmt::format("config file '{}' is {} bytes, over the {}-byte ceiling",
+                                                           name, size, kMaxConfigFileBytes)));
+    }
+    try {
+        const std::string text{std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
+        auto cfg = parse_config(text);
+        if (!cfg) cfg.error().message = fmt::format("{}: {}", name, cfg.error().message);
+        return cfg;
+    } catch (const std::bad_alloc&) {
+        return std::unexpected(
+            Error(ErrorCode::config_read_fail, fmt::format("config file '{}' is too large to load", name)));
+    } catch (const std::length_error&) {
+        return std::unexpected(
+            Error(ErrorCode::config_read_fail, fmt::format("config file '{}' is too large to load", name)));
+    }
 }
 
 std::optional<LogLevel> parse_log_level(std::string_view text) {

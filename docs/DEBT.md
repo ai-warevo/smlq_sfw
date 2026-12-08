@@ -9,7 +9,7 @@ deleting the marker and regenerating this page in the same commit, so the row go
 
 | Marker | File:line | Ceiling | Upgrade path |
 |---|---|---|---|
-| `config.cpp` | `lib/core/src/config.cpp:276` | the DOM and the file text keep unwiped secret copies | read the file in app or grant the edge |
+| `config.cpp` | `lib/core/src/config.cpp:420` | the DOM and the file text keep unwiped secret copies | read the file in app or grant the edge |
 | `handler.hpp` | `lib/domains/brain/include/brain/handler.hpp:220` | a throw inside co_spawn strands its group count | make add transactional in aw::tpl. |
 | `tg_channel_auth.cpp` | `lib/domains/channel_tg/src/channel/tg_channel_auth.cpp:264` | TDLib and the tty keep their own copies | mlock/PR_SET_DUMPABLE if a core dump enters scope. |
 | `tg_channel_factory.hpp` | `lib/domains/channel_tg/src/channel/tg_channel_factory.hpp:40` | 3 s is a fixed value | a telegram.* setting only if an operator must tune the stop timeout. |

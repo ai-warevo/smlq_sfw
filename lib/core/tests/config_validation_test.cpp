@@ -26,6 +26,12 @@ Config valid_config() {
     return cfg;
 }
 
+/* A document with the given metrics_bind over valid credentials. */
+std::string bind_json(const std::string& bind) {
+    return R"({"metrics_bind":")" + bind + R"(","telegram":{"api_id":1,"api_hash":")" + kValidHash +
+           R"(","husband_user_id":1}})";
+}
+
 } // namespace
 
 /* nlohmann skips a key it is not told to read, which would turn a typo or a setting this build no longer has into
@@ -220,21 +226,55 @@ TEST_CASE("config: log level parses case-insensitively and unknown text is rejec
     }
 }
 
-TEST_CASE("config: metrics_bind is only checked while telemetry is enabled", "[core][config]") {
-    auto cfg = valid_config();
-    cfg.telemetry_enabled = false;
-    cfg.metrics_bind = "garbage";
-    REQUIRE(validate_config(cfg).empty());
+/* The bind address is a type (core::MetricsBind) now, so it is checked when the document is decoded — with telemetry
+   off too, where a typo would otherwise sit until the setting was switched back on. */
+TEST_CASE("config: metrics_bind is host:port with a port in 1-65535, an IPv6 host in brackets", "[core][config]") {
+    for (const char* bind :
+         {"garbage", "9090", ":9090", "127.0.0.1:", "127.0.0.1:0", "127.0.0.1:99999", "127.0.0.1:80x", "127.0.0.1:-1",
+          "a b:9090", "::1:9090", "[::1]:9090x", "[::1]9090", "[]:9090", "[::1:9090"}) {
+        INFO(bind);
+        auto cfg = parse_config(bind_json(bind));
+        REQUIRE_FALSE(cfg);
+        REQUIRE(cfg.error().code == ErrorCode::config_invalid);
+        REQUIRE(cfg.error().message.starts_with("metrics_bind must be host:port"));
+    }
+    for (const char* bind : {"127.0.0.1:9090", "0.0.0.0:9090", "localhost:65535", "[::1]:9090", "127.0.0.1:1"}) {
+        INFO(bind);
+        auto cfg = parse_config(bind_json(bind));
+        REQUIRE(cfg);
+        REQUIRE(cfg->metrics_bind == bind);
+        REQUIRE(cfg->metrics_bind.view() == bind);
+    }
+}
 
-    for (const char* bind : {"9090", ":9090", "127.0.0.1:0", "127.0.0.1:99999", "127.0.0.1:80x"}) {
-        cfg = valid_config();
-        cfg.metrics_bind = bind;
-        REQUIRE(validate_config(cfg).contains("metrics_bind"));
+/* nlohmann decodes an integer through get_arithmetic_value: a float is static_casted (1.9 -> 1) and an integer that
+   does not fit is wrapped (4294967297 -> 1), so a typo'd id or quota would run as a plausible number. Checked while
+   the document is still JSON, so the message names the key rather than the JSON type. */
+TEST_CASE("config: an integral setting must be a whole number inside its type", "[core][config]") {
+    const std::string hash = R"("api_hash":"abcdef0123456789abcdef0123456789")";
+    const std::string creds = R"("api_id":1,)" + hash + R"(,"husband_user_id":1)";
+    const std::vector<std::pair<std::string, std::string>> cases{
+        {R"({"telegram":{"api_id":1.9,)" + hash + "}}", "telegram.api_id must be an integer"},
+        {R"({"telegram":{"api_id":1e100,)" + hash + "}}", "telegram.api_id must be an integer"},
+        {R"({"telegram":{"api_id":4294967297,)" + hash + "}}", "telegram.api_id must be between"},
+        {R"({"telegram":{"api_id":1,)" + hash + R"(,"auth_max_attempts":2.5}})",
+         "telegram.auth_max_attempts must be an integer"},
+        {R"({"telegram":{"api_id":1,)" + hash + R"(,"husband_user_id":9223372036854775808}})",
+         "telegram.husband_user_id must be between"},
+        {R"({"logging":{"max_size_mb":1e100},"telegram":{)" + creds + "}}", "logging.max_size_mb must be an integer"},
+    };
+    for (const auto& [json, expected] : cases) {
+        INFO(json);
+        auto cfg = parse_config(json);
+        REQUIRE_FALSE(cfg);
+        REQUIRE(cfg.error().code == ErrorCode::config_invalid);
+        REQUIRE(cfg.error().message.starts_with(expected));
     }
 
-    cfg = valid_config();
-    cfg.metrics_bind = "[::1]:9090";
-    REQUIRE(validate_config(cfg).empty());
+    /* The ceiling is inclusive: the largest int32 passes, one past it does not, and the int64 id has the wider one. */
+    REQUIRE(parse_config(R"({"telegram":{"api_id":2147483647,)" + hash + R"(,"husband_user_id":1}})"));
+    REQUIRE_FALSE(parse_config(R"({"telegram":{"api_id":2147483648,)" + hash + R"(,"husband_user_id":1}})"));
+    REQUIRE(parse_config(R"({"telegram":{"api_id":1,)" + hash + R"(,"husband_user_id":9223372036854775807}})"));
 }
 
 TEST_CASE("config: proxy share links parse into server, port and type", "[core][config]") {

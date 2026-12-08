@@ -4,6 +4,8 @@
 
 #include <catch2/catch_test_macros.hpp>
 
+#include <fmt/core.h>
+
 #include <nlohmann/json.hpp>
 
 #include <filesystem>
@@ -210,6 +212,36 @@ TEST_CASE("config: config.json.example is rejected by name without echoing the p
        its field left the struct is reported here, by the test that reads the real file. */
     REQUIRE(cfg.error().message == "telegram.api_id must be > 0");
     REQUIRE_FALSE(cfg.error().message.contains("YOUR_API_HASH"));
+}
+
+/* CONFIGURATION § Validation: "The file is capped at 1 MiB". The literal, not the constant, so the document cannot
+   drift from the ceiling; the boundary is exact, so a cap that moved in either direction fails here. */
+TEST_CASE("config: a config file is capped at 1 MiB", "[core][config]") {
+    REQUIRE(kMaxConfigFileBytes == 1U << 20U);
+    /* A valid document of the requested size: without the cap both of these would parse, so the size is what the
+       test discriminates on, not the syntax. */
+    const std::string head = R"({"logging":{"file":")";
+    const std::string tail =
+        R"("},"telegram":{"api_id":1,"api_hash":"abcdef0123456789abcdef0123456789","husband_user_id":1}})";
+    REQUIRE(head.size() + tail.size() < kMaxConfigFileBytes);
+    const auto write = [&](std::size_t total) {
+        const auto path = std::filesystem::temp_directory_path() / fmt::format("smlq_cfg_cap_{}.json", total);
+        std::ofstream(path, std::ios::binary) << head << std::string(total - head.size() - tail.size(), 'a') << tail;
+        return path;
+    };
+
+    const auto at_cap = write(kMaxConfigFileBytes);
+    auto parsed = load_config_file(at_cap);
+    REQUIRE(parsed);
+    REQUIRE(parsed->logging.file.size() == kMaxConfigFileBytes - head.size() - tail.size());
+    std::filesystem::remove(at_cap);
+
+    const auto over_cap = write(kMaxConfigFileBytes + 1);
+    auto refused = load_config_file(over_cap);
+    std::filesystem::remove(over_cap);
+    REQUIRE_FALSE(refused);
+    REQUIRE(refused.error().code == ErrorCode::config_read_fail);
+    REQUIRE(refused.error().message.contains("1048576"));
 }
 
 TEST_CASE("config: missing file is config_read_fail", "[core][config]") {

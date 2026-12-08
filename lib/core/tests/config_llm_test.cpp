@@ -63,18 +63,32 @@ TEST_CASE("config: llm.use_mock is a boolean switch, off by default", "[core][co
     REQUIRE(mistyped.error().code == ErrorCode::config_invalid);
 }
 
+/* Each rejection the type enforces at construction: the scheme, a host, userinfo, a query or fragment, whitespace
+   and control bytes, a trailing slash. The reason never echoes the value, because a URL may carry a password. */
 TEST_CASE("config: llm.endpoint and http_mock.endpoint are HTTP(S) base URLs; model and system_prompt are non-empty",
           "[core][config]") {
+    const std::string rule =
+        "must be an HTTP(S) base URL without userinfo, query, fragment, whitespace, control bytes, or trailing slash";
     for (const char* section : {"llm", "http_mock"}) {
-        for (const std::string url : {"", "llama-server:6969", "http://server/path?token=x", "http://server/"}) {
+        for (const std::string url : {"", "llama-server:6969", "HTTP://server:6969", "http://server/path?token=x",
+                                      "http://server/#frag", "http://server/", "http://user:secret@server:6969",
+                                      "http://server:6969/a b", "http://server\\t:6969", "http://", "http://:6969"}) {
             INFO(section << ".endpoint = " << url);
             auto cfg = parse_config(config_json(section, fmt::format(R"("endpoint":"{}")", url)));
             REQUIRE(!cfg);
-            REQUIRE(cfg.error().message ==
-                    fmt::format("{}.endpoint must be an HTTP(S) base URL without query, fragment, whitespace, or "
-                                "trailing slash",
-                                section));
+            REQUIRE(cfg.error().code == ErrorCode::config_invalid);
+            REQUIRE(cfg.error().message == fmt::format("{}.endpoint {}", section, rule));
+            REQUIRE(!cfg.error().message.contains("secret")); /* userinfo is never echoed */
         }
+    }
+    /* What the client appends /v1/chat/completions to: a name, a port, an IPv6 literal, https. */
+    for (const char* url : {"http://llama-server-cpu:6969", "https://llama.example.com", "http://[::1]:6969"}) {
+        INFO(url);
+        auto cfg = parse_config(config_json("llm", fmt::format(R"("endpoint":"{}")", url)));
+        REQUIRE(cfg);
+        REQUIRE(cfg->llm.endpoint == url);
+        REQUIRE(cfg->llm.endpoint.view() == url);
+        REQUIRE(cfg->http_mock.endpoint == "http://http-mock:8080"); /* the other section keeps its default */
     }
     auto cfg = parse_config(config_json("llm", R"("model":"")"));
     REQUIRE(!cfg);
