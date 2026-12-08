@@ -4,7 +4,7 @@
 
 [![C++23](https://img.shields.io/badge/C++-%2300599C.svg?logo=c%2B%2B&logoColor=white)](https://cppreference.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Coverage](https://raw.githubusercontent.com/ai-warevo/smlq_sfw/refs/heads/badges/coverage.svg)](https://ai-warevo.github.io/smlq_sfw)
+[![Coverage](https://raw.githubusercontent.com/ai-warevo/smlq_sfw/refs/heads/badges/coverage.svg)](https://ai-warevo.github.io/smlq_sfw/coverage/)
 <br />
 [![PR Build](https://github.com/ai-warevo/smlq_sfw/actions/workflows/on_pr__main.yml/badge.svg)](https://github.com/ai-warevo/smlq_sfw/actions/workflows/on_pr__main.yml)
 [![Release](https://github.com/ai-warevo/smlq_sfw/actions/workflows/on_wfd__release.yml/badge.svg)](https://github.com/ai-warevo/smlq_sfw/actions/workflows/on_wfd__release.yml)
@@ -92,7 +92,7 @@ The development container, the WireMock double, the dashboards, a host-run bot a
 - [Dependencies](docs/DEPENDENCIES.md) — dependency versions and license obligations
 - [Roadmap](docs/ROADMAP.md) — the phases not built yet (memory, initiative, media, management, release), one plan per phase under `todo/`
 - [Domain rules](docs/DOMAIN_RULES.md) — every access, filter, rate and content rule by stable `RULE-*` ID, with the test that pins it
-- API reference — every file's role, rendered from the source's `@file` blocks by `make docs` into `build/doxygen/html/` (local only, not published)
+- [API reference](https://ai-warevo.github.io/smlq_sfw/docs/) — every file's role, rendered from the source's `@file` blocks by `make docs` and published with the [coverage report](https://ai-warevo.github.io/smlq_sfw/coverage/) on every push to `main`
 
 ## License
 

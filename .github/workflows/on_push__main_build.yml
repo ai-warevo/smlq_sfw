@@ -1,6 +1,8 @@
-# Main-branch CI — build, test, and publish coverage artifacts.
-name: on_push__main_build_n_coverage
+# Main-branch CI — build and test with the shared C++23 workflows, plus the sanitizer jobs.
+name: on_push__main_build
 
+# The paths are the inputs the binary is built from; the site's inputs (Markdown, the Doxyfile) belong to
+# on_push__main_coverage_n_pages, so a documentation-only push starts neither workflow.
 on:
   push:
     branches:
@@ -20,12 +22,10 @@ on:
       - 'Makefile'
       - 'mk/**'
 
-# `contents: write` is the ceiling the coverage reusable's Report & Deploy job needs to push the badge and the
-# Pages branch with GITHUB_TOKEN: a called workflow can only narrow the caller's permissions, never raise them, so
-# its own job-level `contents: write` is reduced to whatever this top level grants. `actions: read` is for
-# checkout and the artifact download. Least privilege is the absence of everything else (packages, id-token).
+# Nothing in this workflow pushes anywhere, and the pull request runs the same reusables under the same grants.
+# Least privilege is the absence of everything else (write, packages, id-token).
 permissions:
-  contents: write
+  contents: read
   actions: read
 
 concurrency:
@@ -59,17 +59,3 @@ jobs:
       build_cmd: make build
       test_cmd: make test
       working_directory: .
-
-  coverage:
-    uses: ai-warevo/.github/.github/workflows/reusable__common__coverage_cpp23.yml@main
-    with:
-      docker_image_prefix: ghcr.io/ai-warevo/smlq_sfw/ci-cpp23
-      min_coverage: 80
-      deploy_pages: true
-      deploy_badge: true
-      coverage_cmd: make coverage
-      coverage_artifacts_path: |
-        coverage.xml
-        htmlcov/
-      coverage_xml_path: coverage.xml
-      coverage_html_path: htmlcov

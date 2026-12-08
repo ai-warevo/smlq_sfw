@@ -4,7 +4,8 @@
 
 ## Why
 
-**No job in this repository's four workflows has `timeout-minutes`** (grep: 0 in each). The reusable workflows
+**No direct job in the build, PR, docker or release workflows has `timeout-minutes`** (grep: 0 in each; the site
+workflow's `changes` and `pages` jobs are the only two that do). The reusable workflows
 bound their own jobs (15 / 90 / 60 minutes), so a hung compile dies there — but the jobs this repository *writes*
 (`compose`, `verify`, `docker`, `resolve_version`, and any step before or after a `uses:`) run under the
 runner's default of **360 minutes**. A wedged `docker build` or a `conan` install waiting on a network mount is
@@ -18,12 +19,13 @@ the one it was built for.
 
 ## Acceptance Criteria
 
-1. Every job in `on_pr__main.yml`, `on_push__main_build_n_coverage.yml`, `on_push__main_docker.yml` and
-   `on_wfd__release.yml` that has `runs-on:` directly (not through a reusable) gets `timeout-minutes:` beside it:
-   `compose` 30, `verify` 30, `docker` 60, `resolve_version` 15 — each value is at least 3× the job's observed
-   runtime on the last `main` run (read it from the Actions tab and record it in the commit body). Jobs that
-   `uses:` a reusable get no timeout of their own — the reusable's bounds apply and a second one would hide
-   which bound tripped.
+1. Every job in `on_pr__main.yml`, `on_push__main_build.yml`, `on_push__main_coverage_n_pages.yml`,
+   `on_push__main_docker.yml` and `on_wfd__release.yml` that has `runs-on:` directly (not through a reusable) gets
+   `timeout-minutes:` beside it: `compose` 30, `verify` 30, `docker` 60, `resolve_version` 15 — each value is at
+   least 3× the job's observed runtime on the last `main` run (read it from the Actions tab and record it in the
+   commit body). Jobs that `uses:` a reusable get no timeout of their own — the reusable's bounds apply and a
+   second one would hide which bound tripped. The site workflow's `changes` (5) and `pages` (15) already carry
+   theirs.
 2. `.github/dependabot.yml`: `package-ecosystem: github-actions`, `directory: /`, `schedule.interval: weekly`
    (monday), `open-pull-requests-limit: 5`, `commit-message: prefix: chore, scope: deps`, `labels: [ci, deps]`.
    The two labels exist (the task creates them if missing) — a label Dependabot cannot apply fails the run.
@@ -38,7 +40,7 @@ the one it was built for.
 
 ## Files
 
-1. The four workflows under `.github/workflows/`.
+1. The five workflows under `.github/workflows/`.
 2. `.github/dependabot.yml` (new).
 3. `docs/ARCHITECTURE.md` — the table row.
 4. One commit: `ci: job timeouts, and Dependabot keeps the pinned Actions current`, deleting this task file.

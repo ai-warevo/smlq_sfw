@@ -1,0 +1,136 @@
+# Main-branch site CI — generate the coverage report and the Doxygen reference, and publish both to GitHub Pages.
+name: on_push__main_coverage_n_pages
+
+# Every push to main, because the site is rendered from Markdown and the Doxyfile as well as from the code. The
+# changes job below keeps the coverage run off Markdown-only pushes; a caller-side paths filter would have to
+# duplicate Doxyfile INPUT and would silently stop publishing when an input is added.
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+# `contents: write` is the ceiling the gh-pages and badges deployments need to push with GITHUB_TOKEN: a called
+# workflow can only narrow the caller's permissions, never raise them. `actions: read` is for checkout and the
+# artifact download. Least privilege is the absence of everything else (packages, id-token, pages).
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Markdown, the Doxyfile and the LICENSE feed the rendered site, not the binary. A push that touches nothing else
+  # is a site-only change: the pages job publishes it, and the coverage run stays off.
+  changes:
+    name: Classify the change
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.classify.outputs.code }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - id: classify
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          # A commit this repository has never seen (a force push, the zero id of a manual run) cannot be diffed:
+          # run everything, which is the safe direction. A manual run is explicit, so it runs everything too.
+          if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ] \
+              || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          changed="$(git diff --name-only "$BEFORE" "$GITHUB_SHA")"
+          if [ -z "$changed" ] || grep -qvE '(^Doxyfile$|\.md$|^LICENSE$)' <<< "$changed"; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "code=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  coverage:
+    needs: changes
+    if: ${{ needs.changes.outputs.code == 'true' }}
+    uses: ai-warevo/.github/.github/workflows/reusable__common__coverage_cpp23.yml@main
+    with:
+      docker_image_prefix: ghcr.io/ai-warevo/smlq_sfw/ci-cpp23
+      min_coverage: 80
+      # The reusable can only push one directory to the branch root; this repository's site is three entries, so
+      # the pages job below publishes `htmlcov/` under /coverage/ instead.
+      deploy_pages: false
+      deploy_badge: true
+      coverage_cmd: make coverage
+      coverage_artifacts_path: |
+        coverage.xml
+        htmlcov/
+      coverage_xml_path: coverage.xml
+      coverage_html_path: htmlcov
+
+  # The site GitHub Pages serves from `gh-pages`: the rendered reference under /docs/, the coverage report under
+  # /coverage/, and the two-link index at the root (`.github/pages/index.html`). `clean_target` wipes a subfolder
+  # before it is copied, so a page whose source disappeared does not stay in the site.
+  pages:
+    name: Publish the site
+    needs: [coverage]
+    # The docs are a function of the pushed tree, not of the tests: a failed coverage job must not leave the
+    # published reference stale. A cancelled run is the only one that skips the site.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      # Skipped when coverage did not run or failed: the /coverage/ already on the branch then stays as it is.
+      - name: Download the coverage report
+        if: needs.coverage.result == 'success'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: coverage-results
+          path: artifacts
+
+      # Doxygen 1.18 from its release tarball, the version `make docs` is verified against (Ubuntu 26.04 packages
+      # 1.15, which leaves the pages' relative links unresolved). Same URL and SHA-256 as `docker/Dockerfile`:
+      # bump both together. The CI image does not carry it, and this job needs nothing else the image has.
+      - name: Install Doxygen 1.18
+        run: |
+          curl -fsSL -o /tmp/doxygen.tar.gz \
+              https://github.com/doxygen/doxygen/releases/download/Release_1_18_0/doxygen-1.18.0.linux.bin.tar.gz
+          echo '14fa81bdc34171edb5f1f02b1d60e74802f0439b77fa44e592565d517d72df90  /tmp/doxygen.tar.gz' | sha256sum -c -
+          tar -xzf /tmp/doxygen.tar.gz -C /tmp doxygen-1.18.0/bin/doxygen
+          sudo install -m 0755 /tmp/doxygen-1.18.0/bin/doxygen /usr/local/bin/doxygen
+          doxygen --version
+
+      - name: Render the docs
+        run: make docs
+
+      - name: Publish the coverage report
+        if: needs.coverage.result == 'success'
+        uses: ai-warevo/.github/.github/actions/common__deploy_to_branch_io@main
+        with:
+          source_path: artifacts/htmlcov
+          target_branch: gh-pages
+          target_folder: coverage
+          clean_target: 'true'
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish the API reference
+        uses: ai-warevo/.github/.github/actions/common__deploy_to_branch_io@main
+        with:
+          source_path: build/doxygen/html
+          target_branch: gh-pages
+          target_folder: docs
+          nojekyll: 'true'
+          clean_target: 'true'
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish the site index
+        uses: ai-warevo/.github/.github/actions/common__deploy_to_branch_io@main
+        with:
+          source_path: .github/pages/index.html
+          target_branch: gh-pages
+          token: ${{ secrets.GITHUB_TOKEN }}

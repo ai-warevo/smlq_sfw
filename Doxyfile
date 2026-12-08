@@ -1,5 +1,6 @@
 # Doxygen: the per-file role blocks that replaced the hand-kept tree in docs/ARCHITECTURE.md.
-# `make docs` renders this into build/doxygen/html/; nothing in CI reads it (publishing is a separate task).
+# `make docs` renders this into build/doxygen/html/; on_push__main_coverage_n_pages publishes it to the gh-pages
+# branch, beside the coverage report.
 # Verified with doxygen 1.18 — docker/Dockerfile's release tarball, not apt's 1.15.
 #
 # A relative link in an input page becomes a \ref, and WARN_AS_ERROR makes a target that is not an input fatal, so
