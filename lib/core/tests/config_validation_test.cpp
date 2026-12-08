@@ -1,0 +1,289 @@
+/** @file config_validation_test.cpp validate_config() field by field: every credential, bound and link rejected
+    by name, never by value; the parsing-level rejections it builds on are in config_test.cpp. */
+
+#include "core/config.hpp"
+
+#include <catch2/catch_test_macros.hpp>
+
+#include <fmt/core.h>
+
+#include <string>
+#include <utility>
+#include <vector>
+
+namespace aw::smlq_sfw::core {
+
+namespace {
+
+constexpr const char* kValidHash = "abcdef0123456789abcdef0123456789";
+
+/* Valid credentials only; every other field keeps its default. Tests flip one field and call validate_config(). */
+Config valid_config() {
+    Config cfg;
+    cfg.telegram.api_id = 12345;
+    cfg.telegram.api_hash = kValidHash;
+    cfg.telegram.husband_user_id = 1;
+    return cfg;
+}
+
+} // namespace
+
+/* nlohmann skips a key it is not told to read, which would turn a typo or a setting this build no longer has into
+   the default, in silence. Every object is checked against the keys its macro parses; the message names the key by
+   its dot path and never echoes the value, which may be a secret. */
+TEST_CASE("config: an unknown key is rejected by name, never ignored", "[core][config]") {
+    const std::string creds = R"("api_id": 1, "api_hash": "abcdef0123456789abcdef0123456789", "husband_user_id": 1)";
+    const std::string telegram = R"({"telegram": {)" + creds + "}}";
+    const std::vector<std::pair<std::string, std::string>> cases{
+        {R"({"memory": {"db_path": "x"}})", "memory"},              /* a section this build does not read */
+        {R"({"llm": {"endpoints": "http://x"}})", "llm.endpoints"}, /* a typo inside a known section */
+        {R"({"llm": {"system_promt": "x"}})", "llm.system_promt"},
+        {R"({"http_mock": {"endpint": "http://x"}})", "http_mock.endpint"},
+        {R"({"telegram": {"nmae": "x", )" + creds + "}}", "telegram.nmae"},
+        {R"({"telegram": {"contact_rate": {"burst": 1, "refill_per_sec": 1, "burts": 2}, )" + creds + "}}",
+         "telegram.contact_rate.burts"},
+        {R"({"logging": {"level": "INFO", "flie": "x"}, "telegram": {)" + creds + "}}", "logging.flie"},
+        {R"({"metrcs_bind": "127.0.0.1:9090", "telegram": {)" + creds + "}}", "metrcs_bind"},
+        /* A secret in an unknown key is named by the key, never by its value. */
+        {R"({"telegram": {"api_hash_secret_backup": "topsecret", )" + creds + "}}", "telegram.api_hash_secret_backup"},
+    };
+    for (const auto& [json, key] : cases) {
+        INFO(json);
+        auto cfg = parse_config(json);
+        REQUIRE_FALSE(cfg);
+        REQUIRE(cfg.error().code == ErrorCode::config_invalid);
+        REQUIRE(cfg.error().message == fmt::format("unknown key '{}'", key));
+        REQUIRE_FALSE(cfg.error().message.contains("topsecret"));
+    }
+    REQUIRE(parse_config(telegram)); /* the same document without the stray key is valid */
+}
+
+TEST_CASE("config: malformed JSON is config_parse_fail", "[core][config]") {
+    for (const char* text : {"", "{", "{\"a\":}", "not json"}) {
+        auto cfg = parse_config(text);
+        REQUIRE_FALSE(cfg);
+        REQUIRE(cfg.error().code == ErrorCode::config_parse_fail);
+    }
+}
+
+TEST_CASE("config: wrong types are config_invalid", "[core][config]") {
+    /* nlohmann rejects these before validation runs, so no credentials are needed. */
+    for (const char* text : {
+             "[]",
+             R"({"telegram": 5})",
+             R"({"telegram": {"contact_rate": {"burst": "x", "refill_per_sec": 1}}})",
+             R"({"telegram": {"contact_rate": {"burst": 7}}})", /* incomplete pair */
+             R"({"telemetry_enabled": "yes"})",
+             R"({"telegram": {"api_id": "abc"}})",
+         }) {
+        INFO(text);
+        auto cfg = parse_config(text);
+        REQUIRE_FALSE(cfg);
+        REQUIRE(cfg.error().code == ErrorCode::config_invalid);
+    }
+}
+
+TEST_CASE("config: api_id must be > 0", "[core][config]") {
+    for (const int api_id : {0, -1}) {
+        auto cfg = valid_config();
+        cfg.telegram.api_id = api_id;
+        REQUIRE(validate_config(cfg) == "telegram.api_id must be > 0");
+    }
+}
+
+TEST_CASE("config: api_hash must be 32 hexadecimal characters", "[core][config]") {
+    for (const char* hash : {"", "abcd1234", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" /* 31 */, "YOUR_API_HASH",
+                             "abcdef0123456789abcdef01234567890" /* 33 */}) {
+        auto cfg = valid_config();
+        cfg.telegram.api_hash = hash;
+        REQUIRE(validate_config(cfg) == "telegram.api_hash must be 32 hexadecimal characters");
+    }
+    auto cfg = valid_config();
+    cfg.telegram.api_hash = "ABCDEF0123456789ABCDEF0123456789";
+    REQUIRE(validate_config(cfg).empty());
+}
+
+/* The number is the login choice as much as a credential: empty means QR, and a set one must be in the shape Telegram
+ * takes as written. Rejected by name, never by value. */
+TEST_CASE("config: telegram.phone is an international number or empty, never echoed", "[core][config]") {
+    for (const char* phone : {"+15551234567", "+7123456", "+123456789012345" /* 15 digits, the E.164 ceiling */}) {
+        auto cfg = valid_config();
+        cfg.telegram.phone = phone;
+        INFO(phone);
+        REQUIRE(validate_config(cfg).empty());
+    }
+
+    auto cfg = valid_config();
+    cfg.telegram.phone = ""; /* empty is the default: log in by QR */
+    REQUIRE(validate_config(cfg).empty());
+
+    for (const char* phone : {
+             "15551234567",       /* no country-code sign */
+             "+1 555 123 4567",   /* separators: the number is sent as written */
+             "+04915551234567",   /* a trunk prefix inside the country code */
+             "+1555",             /* too short to be a number */
+             "+1555123456789012", /* 16 digits */
+             "+1555call",         /* not a number */
+         }) {
+        INFO(phone);
+        cfg = valid_config();
+        cfg.telegram.phone = phone;
+        const auto message = validate_config(cfg);
+        REQUIRE(message.starts_with("telegram.phone"));
+        REQUIRE_FALSE(message.contains("555"));
+    }
+}
+
+TEST_CASE("config: husband_user_id must be > 0", "[core][config]") {
+    for (const UserId id : {UserId{0}, UserId{-1}}) {
+        auto cfg = valid_config();
+        cfg.telegram.husband_user_id = id;
+        REQUIRE(validate_config(cfg) == "telegram.husband_user_id must be > 0");
+    }
+}
+
+TEST_CASE("config: tdlib_db_path must be non-empty", "[core][config]") {
+    auto cfg = valid_config();
+    cfg.telegram.tdlib_db_path = "";
+    REQUIRE(validate_config(cfg) == "telegram.tdlib_db_path must be non-empty");
+}
+
+TEST_CASE("config: out-of-range values are rejected", "[core][config][RULE-RATE-00]") {
+    auto cfg = valid_config();
+    cfg.telegram.contact_rate.burst = 0;
+    REQUIRE(validate_config(cfg) == "telegram.contact_rate.burst must be > 0");
+
+    cfg = valid_config();
+    cfg.telegram.husband_rate.refill_per_sec = -1;
+    REQUIRE(validate_config(cfg) == "telegram.husband_rate.refill_per_sec must be > 0");
+
+    cfg = valid_config();
+    cfg.telegram.message_rate.burst = 0;
+    REQUIRE(validate_config(cfg) == "telegram.message_rate.burst must be > 0");
+
+    cfg = valid_config();
+    cfg.telegram.outbound_rate.refill_per_sec = 0;
+    REQUIRE(validate_config(cfg) == "telegram.outbound_rate.refill_per_sec must be > 0");
+
+    cfg = valid_config();
+    cfg.telegram.auth_max_attempts = 0;
+    REQUIRE(validate_config(cfg) == "telegram.auth_max_attempts must be > 0");
+
+    cfg = valid_config();
+    cfg.logging.level = "LOUD";
+    REQUIRE(validate_config(cfg).contains("logging.level"));
+
+    cfg = valid_config();
+    cfg.logging.max_size_mb = 0;
+    REQUIRE(validate_config(cfg) == "logging.max_size_mb must be > 0");
+
+    cfg = valid_config();
+    cfg.logging.max_files = -1;
+    REQUIRE(validate_config(cfg) == "logging.max_files must be > 0");
+}
+
+/* The one table of level names. Parsing is case-insensitive so `debug`, `Debug` and `TRACE` all take effect; an
+   unrecognised value is rejected by validate_config() by name instead of falling back to Info, which would run
+   the operator's DEBUG as INFO and lose the reproduction they were after. */
+TEST_CASE("config: log level parses case-insensitively and unknown text is rejected, never defaulted",
+          "[core][config]") {
+    SECTION("the six names, in any case") {
+        REQUIRE(parse_log_level("TRACE") == LogLevel::Trace);
+        REQUIRE(parse_log_level("debug") == LogLevel::Debug);
+        REQUIRE(parse_log_level("Debug") == LogLevel::Debug);
+        REQUIRE(parse_log_level("INFO") == LogLevel::Info);
+        REQUIRE(parse_log_level("warn") == LogLevel::Warn);
+        REQUIRE(parse_log_level("WaRn") == LogLevel::Warn);
+        REQUIRE(parse_log_level("error") == LogLevel::Error);
+        REQUIRE(parse_log_level("CRITICAL") == LogLevel::Critical);
+        REQUIRE(parse_log_level("critical") == LogLevel::Critical);
+    }
+    SECTION("the names an operator might reasonably type, and emptiness") {
+        REQUIRE_FALSE(parse_log_level("WARNING").has_value());
+        REQUIRE_FALSE(parse_log_level("FATAL").has_value());
+        REQUIRE_FALSE(parse_log_level("verbose").has_value());
+        REQUIRE_FALSE(parse_log_level("").has_value());
+        REQUIRE_FALSE(parse_log_level(" INFO").has_value()); /* no trimming: the config value is exact */
+    }
+    SECTION("validation follows the parser: mixed case passes, WARNING is an error naming the value") {
+        auto cfg = valid_config();
+        cfg.logging.level = "debug";
+        REQUIRE(validate_config(cfg).empty());
+        cfg.logging.level = "WARNING";
+        REQUIRE(validate_config(cfg).contains("logging.level"));
+        REQUIRE(validate_config(cfg).contains("WARNING"));
+    }
+    SECTION("the canonical name is what a record of the effective level prints") {
+        REQUIRE(log_level_name(LogLevel::Trace) == "TRACE");
+        REQUIRE(log_level_name(LogLevel::Info) == "INFO");
+        REQUIRE(log_level_name(LogLevel::Critical) == "CRITICAL");
+    }
+}
+
+TEST_CASE("config: metrics_bind is only checked while telemetry is enabled", "[core][config]") {
+    auto cfg = valid_config();
+    cfg.telemetry_enabled = false;
+    cfg.metrics_bind = "garbage";
+    REQUIRE(validate_config(cfg).empty());
+
+    for (const char* bind : {"9090", ":9090", "127.0.0.1:0", "127.0.0.1:99999", "127.0.0.1:80x"}) {
+        cfg = valid_config();
+        cfg.metrics_bind = bind;
+        REQUIRE(validate_config(cfg).contains("metrics_bind"));
+    }
+
+    cfg = valid_config();
+    cfg.metrics_bind = "[::1]:9090";
+    REQUIRE(validate_config(cfg).empty());
+}
+
+TEST_CASE("config: proxy share links parse into server, port and type", "[core][config]") {
+    const auto mtproto =
+        parse_proxy_link("tg://proxy?server=127.0.0.1&port=1042&secret=dd00112233445566778899aabbccddeeff");
+    REQUIRE(mtproto);
+    REQUIRE(mtproto->kind == ProxyConfig::Kind::mtproto);
+    REQUIRE(mtproto->server == "127.0.0.1");
+    REQUIRE(mtproto->port == 1042);
+    REQUIRE(mtproto->secret == "dd00112233445566778899aabbccddeeff");
+
+    /* The https://t.me/ form Telegram apps share, percent-encoded credentials, and arguments in another order. */
+    const auto socks = parse_proxy_link("https://t.me/socks?port=1080&pass=p%3Ass&user=a%20b&server=proxy.example.com");
+    REQUIRE(socks);
+    REQUIRE(socks->kind == ProxyConfig::Kind::socks5);
+    REQUIRE(socks->server == "proxy.example.com");
+    REQUIRE(socks->port == 1080);
+    REQUIRE(socks->username == "a b");
+    REQUIRE(socks->password == "p:ss");
+
+    const auto anonymous = parse_proxy_link("tg://socks?server=proxy.example.com&port=1080");
+    REQUIRE(anonymous);
+    REQUIRE(anonymous->username.empty());
+    REQUIRE(anonymous->password.empty());
+}
+
+TEST_CASE("config: a malformed proxy link is rejected by name without echoing it", "[core][config]") {
+    for (const char* link : {
+             "127.0.0.1:1042",
+             "socks5://server?secret=topsecret", /* not a Telegram link */
+             "tg://prox?server=x&port=1&secret=topsecret",
+             "tg://proxy?server=127.0.0.1&secret=topsecret", /* no port */
+             "tg://proxy?port=1042&secret=topsecret",        /* no server */
+             "tg://proxy?server=127.0.0.1&port=0&secret=topsecret",
+             "tg://proxy?server=127.0.0.1&port=65536&secret=topsecret",
+             "tg://proxy?server=127.0.0.1&port=1042", /* MTProto without a secret */
+             "tg://socks?server=x&port=topsecret",
+         }) {
+        INFO(link);
+        auto cfg = valid_config();
+        cfg.telegram.proxy = link;
+        const auto message = validate_config(cfg);
+        REQUIRE(message.starts_with("telegram.proxy"));
+        REQUIRE_FALSE(message.contains("topsecret"));
+    }
+
+    auto cfg = valid_config();
+    cfg.telegram.proxy = "";
+    REQUIRE(validate_config(cfg).empty()); /* empty is a direct connection */
+}
+
+} // namespace aw::smlq_sfw::core

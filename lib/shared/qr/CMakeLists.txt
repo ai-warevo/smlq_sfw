@@ -1,6 +1,7 @@
 aw_smlq_sfw__add_domain(qr
     SOURCES
         src/qr_code.cpp
+        src/qr_grid.cpp
     TEST_SOURCES
         tests/qr_test.cpp
     DEPS

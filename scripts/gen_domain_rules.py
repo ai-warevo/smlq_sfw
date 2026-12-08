@@ -316,7 +316,7 @@ ROWS += [
      "`^tg://login\\?token=[A-Za-z0-9_-]+$` before it reaches the renderer or the log), login codes, 2FA passwords, "
      "`api_hash`, `phone`, the `tdlib_db_key` bytes, and a proxy's secret and credentials (a proxy is logged as "
      "`server:port (kind)`). A rejected credential is named by kind and TDLib's code, never by value.",
-     "`is_valid_tg_login_link`; `TgChannel::handle_auth_state` / `request_prompt` (tg_channel_auth.cpp)",
+     "`is_valid_tg_login_link` (auth_helpers.cpp); `TgChannel::handle_auth_state` / `request_prompt` (tg_channel_auth.cpp)",
      "implemented",
      [("channel_tg: QR login link is validated before it reaches the renderer", None),
       ("channel_tg: the QR login link never reaches the log", None),
