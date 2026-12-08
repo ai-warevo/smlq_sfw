@@ -1,3 +1,5 @@
+/** @file error.hpp ErrorCode enum, Error struct, std::expected */
+
 #ifndef CORE_ERROR_HPP
 #define CORE_ERROR_HPP
 

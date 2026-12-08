@@ -1,6 +1,6 @@
-/* TgChannel's login: the update dispatcher routing what TDLib volunteers, the authorization state machine, the
-   prompts and their retry limit, the proxy and the session parameters, the QR link path — until the session is
-   ready. */
+/** @file tg_channel_auth.cpp TgChannel's login: the update dispatcher routing what TDLib volunteers, the
+    authorization state machine, the prompts and their retry limit, the proxy and the session parameters, the QR
+    link path — until the session is ready. */
 
 #include "tg_channel_impl.hpp"
 

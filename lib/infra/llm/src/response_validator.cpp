@@ -1,3 +1,5 @@
+/** @file response_validator.cpp envelope -> GenerateResponse; finish_reason "length" is a cut reply */
+
 #include "response_validator.hpp"
 
 #include "telemetry/logger.hpp"

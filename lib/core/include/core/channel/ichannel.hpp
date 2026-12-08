@@ -1,3 +1,5 @@
+/** @file ichannel.hpp IChannel interface (lifecycle only: start / stop / stop_accepting) */
+
 #ifndef CORE_CHANNEL_ICHANNEL_HPP
 #define CORE_CHANNEL_ICHANNEL_HPP
 

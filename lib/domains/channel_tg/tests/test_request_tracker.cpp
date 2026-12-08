@@ -1,7 +1,7 @@
-/* Unit pins for the request bookkeeping: the bounded table and the inflight trace list on their own. No channel, bus
-   or TDLib here — the integration cases in test_outbound.cpp and test_lifecycle.cpp drive the same code through the
-   real send() and stop() and assert its log lines; these pin the units at boundaries the integration path reaches
-   only with a fixture. */
+/** @file test_request_tracker.cpp Unit pins for the request bookkeeping: the bounded table and the inflight trace
+    list on their own. No channel, bus or TDLib here — the integration cases in test_outbound.cpp and
+    test_lifecycle.cpp drive the same code through the real send() and stop() and assert its log lines; these pin
+    the units at boundaries the integration path reaches only with a fixture. */
 
 #include "inflight_sends.hpp"
 #include "request_tracker.hpp"

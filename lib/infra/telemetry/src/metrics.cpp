@@ -1,3 +1,6 @@
+/** @file metrics.cpp The bodies behind metrics.hpp: the Prometheus counters, gauges and histogram ITelemetry
+    increments, HealthState's collectors, and the exposer that answers /metrics and /health. */
+
 #include "telemetry/metrics.hpp"
 
 #include "telemetry/logger.hpp"

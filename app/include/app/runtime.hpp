@@ -1,3 +1,5 @@
+/** @file runtime.hpp run_configured / run_with_signals, StopSource, ChannelFactory, exit codes */
+
 #ifndef APP_RUNTIME_HPP
 #define APP_RUNTIME_HPP
 

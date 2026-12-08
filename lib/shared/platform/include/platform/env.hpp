@@ -1,3 +1,5 @@
+/** @file env.hpp get_env / set_env / unset_env (the only environment access) */
+
 #ifndef PLATFORM_ENV_HPP
 #define PLATFORM_ENV_HPP
 

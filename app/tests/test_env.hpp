@@ -1,3 +1,5 @@
+/** @file test_env.hpp set_env / unset_env for each host; test support only */
+
 /* Hand-written guard: llvm-header-guard only derives guards from include/ paths, which a test header does not have. */
 #ifndef APP_TESTS_TEST_ENV_HPP
 #define APP_TESTS_TEST_ENV_HPP

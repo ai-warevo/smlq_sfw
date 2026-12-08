@@ -1,3 +1,5 @@
+/** @file td_client.hpp ITdClient seam: send(request_id, function), receive(timeout) */
+
 /* Private to channel_tg. The guard is hand-written: llvm-header-guard derives guards from include/ paths, which a
    header outside include/ does not have. */
 #ifndef CHANNEL_TG_SRC_TD_CLIENT_HPP

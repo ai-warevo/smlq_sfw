@@ -1,3 +1,5 @@
+/** @file test_ratelimit.cpp Every bucket: per sender, per chat, process-wide, the 429 pause */
+
 #include "channel_fixture.hpp"
 
 #include "core/events/channel.hpp"

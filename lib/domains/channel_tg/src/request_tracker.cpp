@@ -1,4 +1,4 @@
-/* The request table: register before send, take before apply, bounded. */
+/** @file request_tracker.cpp The request table: register before send, take before apply, bounded. */
 
 #include "request_tracker.hpp"
 

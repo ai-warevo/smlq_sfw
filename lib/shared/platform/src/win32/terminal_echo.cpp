@@ -1,3 +1,6 @@
+/** @file terminal_echo.cpp The Win32 half of ScopedEchoOff: a fail-closed no-op — the incomplete pimpl State is
+    completed here for MSVC, and echo suppression on a real Windows console is still unimplemented. */
+
 #include "platform/terminal_echo.hpp"
 
 namespace aw::smlq_sfw::platform {

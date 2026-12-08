@@ -1,3 +1,8 @@
+/** @file metrics_test.cpp The metrics contract on its own: every counter, histogram and health gauge exists at
+    zero before any traffic, an event moves exactly its series, no label carries a chat or user id, a connection
+    that is down reads as unhealthy whatever the authorization says, and an unusable bind address is
+    config_invalid. */
+
 #include "telemetry/metrics.hpp"
 
 #include <catch2/catch_test_macros.hpp>

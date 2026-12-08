@@ -1,3 +1,5 @@
+/** @file channel.hpp events a channel publishes: MessageReceivedEvent, ChannelErrorEvent, ChannelStoppedEvent */
+
 #ifndef CORE_EVENTS_CHANNEL_HPP
 #define CORE_EVENTS_CHANNEL_HPP
 

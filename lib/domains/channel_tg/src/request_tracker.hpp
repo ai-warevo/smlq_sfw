@@ -1,3 +1,6 @@
+/** @file request_tracker.hpp RequestKind's tables and the bounded request table: registered before send, taken
+    before apply */
+
 /* Private to channel_tg. The guard is hand-written: llvm-header-guard derives guards from include/ paths, which a
    header outside include/ does not have. */
 #ifndef CHANNEL_TG_SRC_REQUEST_TRACKER_HPP

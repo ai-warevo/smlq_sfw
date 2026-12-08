@@ -1,3 +1,5 @@
+/** @file signal.hpp ScopedSignalHandlers (SIGINT/SIGTERM), reset_signal_handlers_to_default */
+
 #ifndef PLATFORM_SIGNAL_HPP
 #define PLATFORM_SIGNAL_HPP
 

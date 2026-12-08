@@ -1,3 +1,6 @@
+/** @file echo_handler.hpp Alpha 1's rule: typing + natural delay + "Echo: " reply — the tests' fixture since Alpha
+    2, added by no production factory */
+
 #ifndef BRAIN_SRC_ECHO_HANDLER_HPP
 #define BRAIN_SRC_ECHO_HANDLER_HPP
 /* Private to brain; hand-written guard because llvm-header-guard only derives guards from include/ paths. */

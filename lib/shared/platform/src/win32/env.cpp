@@ -1,3 +1,6 @@
+/** @file env.cpp The Win32 half of the only environment access: getenv_s sizes then copies the value and _putenv_s
+    writes it (the empty string removes it), the CRT's secure API because bare getenv is C4996 under /W4. */
+
 #include "platform/env.hpp"
 
 #include <cstdlib>

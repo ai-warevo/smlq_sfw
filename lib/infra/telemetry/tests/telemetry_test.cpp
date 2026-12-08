@@ -1,3 +1,5 @@
+/** @file telemetry_test.cpp Logger initialization and level filtering */
+
 #include "telemetry/logger.hpp"
 
 #include "platform/fd_stream.hpp"
@@ -59,8 +61,10 @@ struct Thrower {};
 
 } // namespace aw::smlq_sfw::telemetry
 
+namespace fmt {
+
 template <>
-struct fmt::formatter<aw::smlq_sfw::telemetry::Probe> : fmt::formatter<std::string_view> {
+struct formatter<aw::smlq_sfw::telemetry::Probe> : formatter<std::string_view> {
     auto format(aw::smlq_sfw::telemetry::Probe p, fmt::format_context& ctx) const -> fmt::appender {
         *p.formatted = true;
         return fmt::formatter<std::string_view>::format("probe", ctx);
@@ -69,12 +73,14 @@ struct fmt::formatter<aw::smlq_sfw::telemetry::Probe> : fmt::formatter<std::stri
 
 /* format() throws and so uses nothing of the formatter, but fmt calls it on the object: it cannot be static. */
 template <>
-struct fmt::formatter<aw::smlq_sfw::telemetry::Thrower> : fmt::formatter<std::string_view> {
+struct formatter<aw::smlq_sfw::telemetry::Thrower> : formatter<std::string_view> {
     // NOLINTNEXTLINE(readability-convert-member-functions-to-static)
     auto format(aw::smlq_sfw::telemetry::Thrower, fmt::format_context&) const -> fmt::appender {
         throw std::runtime_error("boom");
     }
 };
+
+} // namespace fmt
 
 namespace aw::smlq_sfw::telemetry {
 

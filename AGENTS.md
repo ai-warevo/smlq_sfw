@@ -54,7 +54,7 @@ The folder under `lib/` **is** the layer, and the layer **is** the dependency ru
 | `infra` | `telemetry` | `core`, `shared`, `infra` |
 | `domains` | `channel_tg`, `brain` | `core`, `shared`, `infra` — **never another `domains/` module** |
 
-Where new code goes: a contract another module implements → `core/`; a dependency-free capability → `shared/`; an implementation of a `core` interface → `infra/`; anything that publishes or subscribes on `IEventBus` → `domains/`. `aw_smlq_sfw__check_domain_graph()` (root `CMakeLists.txt`) fails the configure on any edge outside this table, so the rule is enforced, not remembered. The full tree is in [docs/ARCHITECTURE.md § Directory Structure](docs/ARCHITECTURE.md#directory-structure).
+Where new code goes: a contract another module implements → `core/`; a dependency-free capability → `shared/`; an implementation of a `core` interface → `infra/`; anything that publishes or subscribes on `IEventBus` → `domains/`. `aw_smlq_sfw__check_domain_graph()` (root `CMakeLists.txt`) fails the configure on any edge outside this table, so the rule is enforced, not remembered. Each file's role is its own `/** @file */` block; `make docs` renders the tree into `build/doxygen/html/` ([§ Comments](#comments)).
 
 ## Repository access boundaries
 
@@ -129,7 +129,7 @@ Each line is the whole rule in short; the link is the full text. The rule catalo
 
 ## Comments
 
-The full text of each rule: [CODING_CONVENTIONS § Comments](docs/CODING_CONVENTIONS.md#comments). **English only** · **Explain "Why", not "What"** · **Prefer block comments** · **No commented-out code** · **A `NOLINT` names an enabled check and states its reason** · **Doxygen headers**.
+The full text of each rule: [CODING_CONVENTIONS § Comments](docs/CODING_CONVENTIONS.md#comments). **English only** · **Explain "Why", not "What"** · **Prefer block comments** · **No commented-out code** · **A `NOLINT` names an enabled check and states its reason** · **Doxygen headers** · **A `@file` block in every `.hpp` and `.cpp` under `app/` and `lib/`**.
 
 ## Testing
 

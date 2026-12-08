@@ -1,6 +1,7 @@
-/* Unit pins for the pure outbound units: the decision, the arithmetic and the cut. No channel, bus or TDLib here —
-   the integration cases in test_outbound.cpp drive the same code through the real send() and assert its log lines;
-   these pin the units on their own, at boundaries the integration path reaches only with a fixture. */
+/** @file test_outbound_policy.cpp Unit pins for the pure outbound units: the decision, the arithmetic and the cut.
+    No channel, bus or TDLib here — the integration cases in test_outbound.cpp drive the same code through the real
+    send() and assert its log lines; these pin the units on their own, at boundaries the integration path reaches
+    only with a fixture. */
 
 #include "outbound_policy.hpp"
 #include "outbound_text.hpp"

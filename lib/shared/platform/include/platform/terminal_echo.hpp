@@ -1,3 +1,5 @@
+/** @file terminal_echo.hpp ScopedEchoOff */
+
 #ifndef PLATFORM_TERMINAL_ECHO_HPP
 #define PLATFORM_TERMINAL_ECHO_HPP
 

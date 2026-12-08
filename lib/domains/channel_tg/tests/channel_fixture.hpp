@@ -1,3 +1,6 @@
+/** @file channel_fixture.hpp The shared Fixture that drives a started channel through the fake client — test
+    support, never public */
+
 /* Hand-written guard: llvm-header-guard only derives guards from include/ paths, which a test header does not have. */
 #ifndef CHANNEL_TG_TESTS_CHANNEL_FIXTURE_HPP
 #define CHANNEL_TG_TESTS_CHANNEL_FIXTURE_HPP

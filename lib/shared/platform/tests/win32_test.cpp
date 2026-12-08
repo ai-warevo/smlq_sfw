@@ -1,7 +1,7 @@
-/* The Win32 halves whose behaviour can be asserted on Windows. Compiled only under WIN32, like posix_test.cpp
-   only outside it: the same run_command contract, with programs the Windows runner image is guaranteed to have.
-   `cmd` is in System32 on every Windows; it is started with an argument vector, never through a shell of our
-   own — `cmd` here is simply a well-known program whose exit code we control. */
+/** @file win32_test.cpp The Win32 halves whose behaviour can be asserted on Windows. Compiled only under WIN32,
+    like posix_test.cpp only outside it: the same run_command contract, with programs the Windows runner image is
+    guaranteed to have. `cmd` is in System32 on every Windows; it is started with an argument vector, never through
+    a shell of our own — `cmd` here is simply a well-known program whose exit code we control. */
 #include "platform/process.hpp"
 
 #include <catch2/catch_test_macros.hpp>

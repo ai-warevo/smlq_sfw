@@ -1,3 +1,6 @@
+/** @file process.cpp The POSIX half of run_command: posix_spawnp resolves a bare program through PATH with the
+    argument vector unchanged — never a shell — and waitpid reports the child's exit status. */
+
 #include "platform/process.hpp"
 
 #include <cerrno>

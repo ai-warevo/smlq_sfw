@@ -1,3 +1,7 @@
+/** @file response_validator.hpp The private seam between the LLM transport and the client: validate_completion()
+    turns a 2xx envelope into GenerateResponse and every other status or malformed shape into a core::Error with
+    the code the handler branches on, split out so the shapes are pinned without a transport. */
+
 #ifndef INFRA_LLM_RESPONSE_VALIDATOR_HPP
 #define INFRA_LLM_RESPONSE_VALIDATOR_HPP
 

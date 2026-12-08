@@ -92,6 +92,7 @@ The development container, the WireMock double, the dashboards, a host-run bot a
 - [Dependencies](docs/DEPENDENCIES.md) — dependency versions and license obligations
 - [Roadmap](docs/ROADMAP.md) — the phases not built yet (memory, initiative, media, management, release), one plan per phase under `todo/`
 - [Domain rules](docs/DOMAIN_RULES.md) — every access, filter, rate and content rule by stable `RULE-*` ID, with the test that pins it
+- API reference — every file's role, rendered from the source's `@file` blocks by `make docs` into `build/doxygen/html/` (local only, not published)
 
 ## License
 

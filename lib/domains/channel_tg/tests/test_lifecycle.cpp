@@ -1,3 +1,6 @@
+/** @file test_lifecycle.cpp start/stop races, the ordered shutdown, its bounded steps, terminal events, the
+    receive boundary */
+
 #include "channel_fixture.hpp"
 
 #include "core/events/channel.hpp"

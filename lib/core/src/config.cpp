@@ -1,3 +1,7 @@
+/** @file config.cpp The bodies behind core/config.hpp: the nlohmann_json field maps and defaults of every section,
+    parse_config(), the proxy share-link and tdlib_db_key decoders, and the rule text validate_config() reports —
+    the header declares the contract, this file decides what a file, a link and a key mean. */
+
 #include "core/config.hpp"
 
 #include <ctre.hpp>

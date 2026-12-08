@@ -1,3 +1,5 @@
+/** @file test_auth.cpp The login: authorization states, QR, phone, setTdlibParameters, the session key */
+
 #include "channel_fixture.hpp"
 
 #include "core/events/channel.hpp"

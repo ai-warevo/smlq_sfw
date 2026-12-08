@@ -1,3 +1,6 @@
+/** @file config.hpp Config, TelegramConfig (proxy share link -> ProxyConfig), LlmConfig, LoggingConfig; only what
+    the phase reads */
+
 #ifndef CORE_CONFIG_HPP
 #define CORE_CONFIG_HPP
 

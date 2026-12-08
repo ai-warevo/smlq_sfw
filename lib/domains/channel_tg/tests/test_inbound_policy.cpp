@@ -1,7 +1,7 @@
-/* Unit pins for the inbound policy: the twelve drop reasons in the filter's fixed order, each reached by facts that
-   pass every earlier check and fail exactly one, plus the strict backlog comparison. No TDLib, channel, bus or
-   clock here: test_inbound_filter.cpp drives the same decide() through the real update path and asserts the log
-   lines. */
+/** @file test_inbound_policy.cpp Unit pins for the inbound policy: the twelve drop reasons in the filter's fixed
+    order, each reached by facts that pass every earlier check and fail exactly one, plus the strict backlog
+    comparison. No TDLib, channel, bus or clock here: test_inbound_filter.cpp drives the same decide() through the
+    real update path and asserts the log lines. */
 
 #include "inbound_policy.hpp"
 

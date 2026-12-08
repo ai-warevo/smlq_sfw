@@ -1,3 +1,5 @@
+/** @file tg_channel_factory.hpp Injected environment (QR renderer, console input, client, clock) + make_channel */
+
 /* Private to channel_tg. Guards here are module-relative; see llvm-header-guard in .clang-tidy. */
 #ifndef CHANNEL_TG_SRC_TG_CHANNEL_FACTORY_HPP
 #define CHANNEL_TG_SRC_TG_CHANNEL_FACTORY_HPP

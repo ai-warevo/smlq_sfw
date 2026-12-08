@@ -1,3 +1,5 @@
+/** @file process.hpp run_command (argument vector, PATH lookup, never a shell) */
+
 #ifndef PLATFORM_PROCESS_HPP
 #define PLATFORM_PROCESS_HPP
 

@@ -1,3 +1,5 @@
+/** @file test_connection.cpp The connect windows and the proxy setup */
+
 #include "channel_fixture.hpp"
 
 #include "core/events/channel.hpp"

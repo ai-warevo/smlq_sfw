@@ -1,3 +1,6 @@
+/** @file signal.cpp The POSIX half of ScopedSignalHandlers: sigaction installs the handler for SIGINT and SIGTERM,
+    and the destructor restores both saved actions. */
+
 #include "platform/signal.hpp"
 
 #include <csignal>

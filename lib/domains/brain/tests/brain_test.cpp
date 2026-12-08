@@ -1,3 +1,6 @@
+/** @file brain_test.cpp the production graph with the model replaced by a fixed reply; create_orchestrator's
+    wiring */
+
 #include "brain/orchestrator.hpp"
 #include "core/events/channel.hpp"
 #include "core/events/messaging.hpp"

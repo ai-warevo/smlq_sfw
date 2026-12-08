@@ -1,3 +1,5 @@
+/** @file logger.hpp Logger (spdlog, formatted with fmt) + Trace/Debug/Info/Warn/Error/Critical */
+
 #ifndef TELEMETRY_LOGGER_HPP
 #define TELEMETRY_LOGGER_HPP
 

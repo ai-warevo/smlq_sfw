@@ -1,3 +1,5 @@
+/** @file app.hpp int run(std::span<char*> argv) — the CLI bootstrap, nothing else */
+
 #ifndef APP_APP_HPP
 #define APP_APP_HPP
 

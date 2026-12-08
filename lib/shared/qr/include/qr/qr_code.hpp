@@ -1,3 +1,5 @@
+/** @file qr_code.hpp encode_qr (byte mode, level M, v1-10), render_qr (Unicode half blocks) */
+
 #ifndef QR_QR_CODE_HPP
 #define QR_QR_CODE_HPP
 

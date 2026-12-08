@@ -1,5 +1,6 @@
-/* TgChannel's lifecycle and receive loop: start/stop_accepting/stop, open(), the thread and its exception boundary,
-   the bounded shutdown steps, the terminal and authorization marks, the factories and the console sources they wire. */
+/** @file tg_channel.cpp TgChannel's lifecycle and receive loop: start/stop_accepting/stop, open(), the thread and
+    its exception boundary, the bounded shutdown steps, the terminal and authorization marks, the factories and the
+    console sources they wire. */
 
 #include "channel_tg/tg_channel.hpp"
 

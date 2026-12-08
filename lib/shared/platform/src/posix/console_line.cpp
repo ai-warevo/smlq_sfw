@@ -1,3 +1,7 @@
+/** @file console_line.cpp The POSIX half of read_console_line: poll(2) in 100 ms slices bounds the wait on an
+    interrupted prompt and read(2) takes a canonical line from stdin, so a stop request never blocks the prompt
+    thread. */
+
 #include "platform/console_line.hpp"
 
 #include <cerrno>

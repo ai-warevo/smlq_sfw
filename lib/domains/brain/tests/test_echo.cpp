@@ -1,3 +1,5 @@
+/** @file test_echo.cpp the rule, the processing-time observation, 1000-message contention */
+
 #include "brain/orchestrator.hpp"
 #include "core/events/channel.hpp"
 #include "core/events/messaging.hpp"

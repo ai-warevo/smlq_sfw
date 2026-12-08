@@ -1,3 +1,5 @@
+/** @file main.cpp return app::run(std::span<char*>{argv, argc}) — the whole executable */
+
 #include "app/app.hpp"
 
 #include <span>

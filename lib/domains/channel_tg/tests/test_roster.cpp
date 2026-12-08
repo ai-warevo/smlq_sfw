@@ -1,8 +1,8 @@
-/* Unit pins for the roster and the dedup cache: the husband from construction and pinned, husband_user_id = 0,
-   default deny with the allowlist following updateUser, the rebuild from scratch, the kinds TDLib named, and the
-   dedup TTL and bound — each on a clock the case moves by assignment. No channel, bus or TDLib here: the
-   integration cases in test_inbound_filter.cpp drive the same units through the real update path and assert the
-   filter's log lines. */
+/** @file test_roster.cpp Unit pins for the roster and the dedup cache: the husband from construction and pinned,
+    husband_user_id = 0, default deny with the allowlist following updateUser, the rebuild from scratch, the kinds
+    TDLib named, and the dedup TTL and bound — each on a clock the case moves by assignment. No channel, bus or
+    TDLib here: the integration cases in test_inbound_filter.cpp drive the same units through the real update path
+    and assert the filter's log lines. */
 
 #include "roster.hpp"
 #include "seen_messages.hpp"

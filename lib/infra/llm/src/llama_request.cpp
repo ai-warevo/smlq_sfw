@@ -1,3 +1,5 @@
+/** @file llama_request.cpp /v1/chat/completions body with the reply JSON Schema */
+
 #include "llm/llama_client.hpp"
 
 #include "telemetry/logger.hpp"

@@ -1,3 +1,5 @@
+/** @file handler.hpp Handler<T> (a feature's reaction to one message) + HandlerRunner<T> */
+
 #ifndef BRAIN_HANDLER_HPP
 #define BRAIN_HANDLER_HPP
 

@@ -1,3 +1,8 @@
+/** @file itelemetry.hpp ITelemetry, the metrics and health contract a domain reports through: label values are
+    enums, because the label set is bounded at compile time and may carry no chat or user id, every method is a
+    no-op by default so the base class doubles as the disabled implementation, and an implementation must be
+    thread-safe — calls arrive from the TDLib receive thread and from coroutine threads. */
+
 #ifndef CORE_TELEMETRY_ITELEMETRY_HPP
 #define CORE_TELEMETRY_ITELEMETRY_HPP
 

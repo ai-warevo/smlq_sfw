@@ -1,3 +1,6 @@
+/** @file echo_handler.cpp Alpha 1's rule: typing + natural delay + "Echo: " reply — the tests' fixture since Alpha
+    2, added by no production factory */
+
 #include "echo_handler.hpp"
 
 #include "telemetry/logger.hpp"

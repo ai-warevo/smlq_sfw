@@ -1,3 +1,5 @@
+/** @file logger.cpp Init/Shutdown/OpenFile: console sink, then the rotating file sink from config */
+
 #include "telemetry/logger.hpp"
 
 #include "platform/console_utf8.hpp"

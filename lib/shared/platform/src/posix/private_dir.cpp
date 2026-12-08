@@ -1,3 +1,6 @@
+/** @file private_dir.cpp The POSIX half of ensure_private_directory: create the directory, then replace its mode
+    with owner_all — the parents keep the umask's mode, and only the leaf that holds the session is restricted. */
+
 #include "platform/private_dir.hpp"
 
 #include <system_error>

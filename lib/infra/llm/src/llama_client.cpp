@@ -1,3 +1,5 @@
+/** @file llama_client.cpp the retry loop: connect/408/429/5xx, 250 ms then 1 s; never a timeout or a 4xx */
+
 #include "llm/llama_client.hpp"
 
 #include "response_validator.hpp"

@@ -1,3 +1,6 @@
+/** @file fd_stream.cpp The POSIX half of CaptureStream: dup saves the C stream's descriptor, dup2 points it at the
+    temporary file for the object's lifetime, and the destructor restores and flushes. */
+
 #include "platform/fd_stream.hpp"
 
 #include <fcntl.h>

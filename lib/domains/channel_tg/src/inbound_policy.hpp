@@ -1,3 +1,6 @@
+/** @file inbound_policy.hpp decide(): the first failing inbound check as a DropReason, over facts the channel
+    gathers — never logging */
+
 /* Private to channel_tg. The guard is hand-written: llvm-header-guard derives guards from include/ paths, which a
    header outside include/ does not have. */
 #ifndef CHANNEL_TG_SRC_INBOUND_POLICY_HPP

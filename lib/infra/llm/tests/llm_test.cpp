@@ -1,3 +1,5 @@
+/** @file llm_test.cpp scripted transport: request shape, every retry path, every malformed shape, the cap */
+
 #include "llm/http_worker.hpp"
 #include "llm/llama_client.hpp"
 

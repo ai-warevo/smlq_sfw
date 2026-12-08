@@ -1,3 +1,5 @@
+/** @file outbound_text.hpp Telegram's 4096-unit limit and the code-point-safe split */
+
 /* Private to channel_tg. The guard is hand-written: llvm-header-guard derives guards from include/ paths, which a
    header outside include/ does not have. */
 #ifndef CHANNEL_TG_SRC_OUTBOUND_TEXT_HPP

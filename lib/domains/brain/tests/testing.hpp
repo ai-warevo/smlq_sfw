@@ -1,3 +1,5 @@
+/** @file testing.hpp FixedDelay, RecordingSleep, FakeClock, make_echo_orchestrator */
+
 /* Hand-written guard: llvm-header-guard only derives guards from include/ paths, which a test header does not have. */
 #ifndef BRAIN_TESTS_TESTING_HPP
 #define BRAIN_TESTS_TESTING_HPP

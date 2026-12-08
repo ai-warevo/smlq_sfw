@@ -1,3 +1,5 @@
+/** @file posix_test.cpp Only where the POSIX half is compiled */
+
 #include "platform/console_line.hpp"
 #include "platform/private_dir.hpp"
 #include "platform/process.hpp"

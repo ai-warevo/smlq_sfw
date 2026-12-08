@@ -1,3 +1,5 @@
+/** @file message.hpp IncomingMessage, OutgoingMessage, Attachment (MediaKind) */
+
 #ifndef CORE_CHANNEL_MESSAGE_HPP
 #define CORE_CHANNEL_MESSAGE_HPP
 

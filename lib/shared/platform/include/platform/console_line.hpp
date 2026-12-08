@@ -1,3 +1,5 @@
+/** @file console_line.hpp read_console_line (stop-aware line from stdin) */
+
 #ifndef PLATFORM_CONSOLE_LINE_HPP
 #define PLATFORM_CONSOLE_LINE_HPP
 

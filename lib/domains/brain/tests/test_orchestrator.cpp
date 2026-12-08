@@ -1,3 +1,5 @@
+/** @file test_orchestrator.cpp the runner: delivery, cancellation, the stop() order, per-chat order */
+
 #include "brain/orchestrator.hpp"
 #include "core/events/channel.hpp"
 #include "core/events/messaging.hpp"

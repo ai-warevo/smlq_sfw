@@ -1,4 +1,5 @@
-/* The CLI bootstrap: the one place that knows about argv, the process-wide logger and the exit status. */
+/** @file app.cpp The CLI bootstrap: the one place that knows about argv, the process-wide logger and the exit
+    status. */
 
 #include "app/app.hpp"
 

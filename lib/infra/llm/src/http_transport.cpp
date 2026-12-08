@@ -1,3 +1,5 @@
+/** @file http_transport.cpp libcurl easy handle per call; NOSIGNAL; deadline -> llm_timeout */
+
 #include "llm/http_transport.hpp"
 
 #include "telemetry/logger.hpp"

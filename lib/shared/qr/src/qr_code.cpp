@@ -1,3 +1,6 @@
+/** @file qr_code.cpp Reed-Solomon, masking, zigzag placement; verified against the reference encoder.
+    ponytail: 3 lines over the ceiling — split the masking tables out when next touched. */
+
 #include "qr/qr_code.hpp"
 
 #include <algorithm>

@@ -1,3 +1,5 @@
+/** @file platform_test.cpp On every host */
+
 #include "platform/console_line.hpp"
 #include "platform/console_utf8.hpp"
 #include "platform/env.hpp"

@@ -1,5 +1,5 @@
-/* The runtime: the configured graph and its lifecycle, with no argv, no logger setup and no exit side effect.
-   app.cpp's run() is the CLI bootstrap around it; another host calls run_configured() directly. */
+/** @file runtime.cpp The runtime: the configured graph and its lifecycle, with no argv, no logger setup and no
+    exit side effect. app.cpp's run() is the CLI bootstrap around it; another host calls run_configured() directly. */
 
 #include "app/runtime.hpp"
 

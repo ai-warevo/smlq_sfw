@@ -1,3 +1,6 @@
+/** @file prompt_thread.cpp The prompt thread: one pending prompt, the wake-up, the stop token, the join — every
+    decision stays with the channel's seam */
+
 #include "prompt_thread.hpp"
 
 #include "telemetry/logger.hpp"

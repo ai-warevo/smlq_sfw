@@ -1,3 +1,5 @@
+/** @file envelope.hpp Envelope + HasTraceFirst<T>: every message starts with trace_id */
+
 #ifndef CORE_EVENTS_ENVELOPE_HPP
 #define CORE_EVENTS_ENVELOPE_HPP
 

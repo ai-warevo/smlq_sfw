@@ -1,3 +1,5 @@
+/** @file config_test.cpp parse_config / validate_config, the defaults, config.json.example as the template */
+
 #include "core/config.hpp"
 
 #include <catch2/catch_test_macros.hpp>

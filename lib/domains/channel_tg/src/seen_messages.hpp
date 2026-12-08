@@ -1,3 +1,6 @@
+/** @file seen_messages.hpp The dedup cache: the last 128 (chat, message) pairs for ten minutes on the injected
+    clock */
+
 /* Private to channel_tg. The guard is hand-written: llvm-header-guard derives guards from include/ paths, which a
    header outside include/ does not have. */
 #ifndef CHANNEL_TG_SRC_SEEN_MESSAGES_HPP

@@ -1,3 +1,5 @@
+/** @file llama_client.hpp LlamaClient (retry, validation), LlamaClientOptions, make_chat_completion_body */
+
 #ifndef INFRA_LLM_LLAMA_CLIENT_HPP
 #define INFRA_LLM_LLAMA_CLIENT_HPP
 

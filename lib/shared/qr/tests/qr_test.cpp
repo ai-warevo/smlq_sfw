@@ -1,3 +1,5 @@
+/** @file qr_test.cpp version selection, fixed patterns, determinism, render shape */
+
 #include "qr/qr_code.hpp"
 
 #include <catch2/catch_test_macros.hpp>

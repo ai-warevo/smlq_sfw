@@ -1,3 +1,5 @@
+/** @file cli.hpp --version / --help text, detected before logger and config */
+
 #ifndef APP_CLI_HPP
 #define APP_CLI_HPP
 

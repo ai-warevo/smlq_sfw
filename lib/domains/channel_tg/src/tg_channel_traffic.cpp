@@ -1,5 +1,6 @@
-/* TgChannel's traffic: the send path and its refusals (validated, limited, registered, sent), the answers to
-   requests by what was asked, the outcome of a sent message, and the inbound message from the filter to the bus. */
+/** @file tg_channel_traffic.cpp TgChannel's traffic: the send path and its refusals (validated, limited,
+    registered, sent), the answers to requests by what was asked, the outcome of a sent message, and the inbound
+    message from the filter to the bus. */
 
 #include "tg_channel_impl.hpp"
 

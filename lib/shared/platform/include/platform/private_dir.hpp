@@ -1,3 +1,5 @@
+/** @file private_dir.hpp ensure_private_directory (session directory, owner-only on POSIX) */
+
 #ifndef PLATFORM_PRIVATE_DIR_HPP
 #define PLATFORM_PRIVATE_DIR_HPP
 

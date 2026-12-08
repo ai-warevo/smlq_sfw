@@ -40,8 +40,10 @@ OTHER_OS_SRC     := $(if $(filter Windows_NT,$(OS)),posix,win32)
 OTHER_OS_TWIN_SOURCES := $(wildcard lib/shared/platform/src/$(OTHER_OS_SRC)/*.cpp)
 LINT_SOURCE_FILES = $(shell find $(CPP_DIRS) -type f \( -name '*.cpp' -o -name '*.cxx' -o -name '*.c' \) \
                          -not -path '*/src/$(OTHER_OS_SRC)/*' -not -name '$(OTHER_OS_SRC)_test.cpp' 2>/dev/null)
+# The @file guard's inputs: the same set as Doxyfile's source patterns, so the check and the generator agree.
+DOCS_SOURCES      = $(shell find $(CPP_DIRS) -type f \( -name '*.hpp' -o -name '*.cpp' \) 2>/dev/null)
 
-.PHONY: format lint asan tsan coverage
+.PHONY: format docs lint asan tsan coverage
 
 # make format
 format:
@@ -59,6 +61,16 @@ lint:
 		--clang-format=$(CLANG_FORMAT) --clang-tidy=$(CLANG_TIDY) --clangxx=$(CLANGXX) \
 		$(if $(filter 1,$(LINT_SKIP)),--skip-if-missing) \
 		--format-files $(CPP_FILES) --sources $(LINT_SOURCE_FILES) --twins $(OTHER_OS_TWIN_SOURCES)
+
+# Doxygen cannot report a file without a block while EXTRACT_ALL is set, so the guard is here: a source file the
+# docs would list without a brief fails the target instead of the reviewer noticing the silent gap.
+# make docs
+docs:
+	@command -v doxygen >/dev/null 2>&1 || { echo "ERROR: doxygen not found on PATH -- install it, see docs/DEVELOPMENT.md" >&2; exit 1; }
+	@missing=$$(grep -L '@file' $(DOCS_SOURCES)); if [ -n "$$missing" ]; then echo "ERROR: no @file block in:" >&2; echo "$$missing" >&2; exit 1; fi
+	@cmake -E make_directory build/doxygen
+	doxygen Doxyfile
+	@echo "Doxygen HTML: build/doxygen/html/index.html"
 
 # The sanitizer presets are gcc-15 (DEVELOPMENT, Toolchains); CTEST_ARGS passes through to the sub-make.
 # make asan

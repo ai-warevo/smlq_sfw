@@ -1,3 +1,5 @@
+/** @file http_transport.hpp IHttpTransport: one blocking POST; make_curl_transport (libcurl) */
+
 #ifndef INFRA_LLM_HTTP_TRANSPORT_HPP
 #define INFRA_LLM_HTTP_TRANSPORT_HPP
 

@@ -1,3 +1,6 @@
+/** @file llm_handler.hpp Alpha 2's rule: typing, the presence pause, ILLMClient::generate, the reply or the
+    fallback, the llm_* metrics */
+
 #ifndef BRAIN_SRC_LLM_HANDLER_HPP
 #define BRAIN_SRC_LLM_HANDLER_HPP
 /* Private to brain; hand-written guard because llvm-header-guard only derives guards from include/ paths. */

@@ -1,3 +1,5 @@
+/** @file types.hpp UserId, ChatId, MessageId, TraceId — aliases of int64_t / string, named for the reader */
+
 #ifndef CORE_TYPES_HPP
 #define CORE_TYPES_HPP
 

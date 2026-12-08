@@ -1,3 +1,7 @@
+/** @file config_loader_test.cpp The path policy load_config() applies before a config is read: --config beats
+    SMLQ_CONFIG_PATH beats ./config.json, a flag without a value or an explicit missing path fails at once, and an
+    absent default reads the built-in defaults, which are then rejected for carrying no credentials. */
+
 #include "app/config_loader.hpp"
 
 #include "test_env.hpp"

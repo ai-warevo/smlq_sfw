@@ -1,3 +1,5 @@
+/** @file posix_test.cpp Only where the POSIX half is compiled: the session directory is owner-only */
+
 #include "channel_tg/tg_channel.hpp"
 #include "testing.hpp"
 

@@ -1,3 +1,5 @@
+/** @file cli_test.cpp --version / --help exit 0 with the baked build metadata */
+
 #include "app/app.hpp"
 #include "app/cli.hpp"
 

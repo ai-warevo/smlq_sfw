@@ -1,3 +1,6 @@
+/** @file terminal_echo.cpp The POSIX half of ScopedEchoOff: tcgetattr/tcsetattr clear ECHO for the object's
+    lifetime when stdin is a terminal, so a login credential never appears on screen. */
+
 #include "platform/terminal_echo.hpp"
 
 #include <memory>

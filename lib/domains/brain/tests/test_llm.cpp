@@ -1,3 +1,5 @@
+/** @file test_llm.cpp the reply path: trace and reply_to after typing, the prompt, the pause, the fallback */
+
 #include "brain/orchestrator.hpp"
 #include "core/events/channel.hpp"
 #include "core/events/messaging.hpp"

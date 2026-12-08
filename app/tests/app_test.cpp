@@ -1,3 +1,5 @@
+/** @file app_test.cpp drives run(), run_configured() and run_with_signals() through the seams */
+
 #include "app/app.hpp"
 #include "app/runtime.hpp"
 

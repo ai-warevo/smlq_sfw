@@ -1,3 +1,6 @@
+/** @file tg_channel_impl.hpp class TgChannel declared once — private to src/, named nowhere else, reached only
+    through make_channel */
+
 /* Private to channel_tg. The guard is hand-written: llvm-header-guard derives guards from include/ paths, which a
    header outside include/ does not have. */
 #ifndef CHANNEL_TG_SRC_TG_CHANNEL_IMPL_HPP

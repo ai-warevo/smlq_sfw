@@ -1,7 +1,7 @@
-/* Unit pins for the prompt thread's own mechanics — the one-pending-prompt drop, the stop gate, and a thread that
-   is not revived after stop() — which the channel tests reach only through the receive loop, where TDLib asks for
-   one credential at a time. The decisions behind the seam (what a value sends, what a missing one means) are
-   test_auth_prompt.cpp's, through the channel. */
+/** @file test_prompt_thread.cpp Unit pins for the prompt thread's own mechanics — the one-pending-prompt drop, the
+    stop gate, and a thread that is not revived after stop() — which the channel tests reach only through the
+    receive loop, where TDLib asks for one credential at a time. The decisions behind the seam (what a value sends,
+    what a missing one means) are test_auth_prompt.cpp's, through the channel. */
 
 #include "prompt_thread.hpp"
 

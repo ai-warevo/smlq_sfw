@@ -1,7 +1,7 @@
-/* Unit pins for the limiters: the outbound gate order, the 429 pause, the chat and ceiling buckets, the sender tiers
-   and the 1,024-row chat map, each on a clock the case moves by assignment. No channel, bus or TDLib here — the
-   integration cases in test_ratelimit.cpp drive the same code through the real send() and assert the log lines and
-   the metrics. */
+/** @file test_limiters.cpp Unit pins for the limiters: the outbound gate order, the 429 pause, the chat and
+    ceiling buckets, the sender tiers and the 1,024-row chat map, each on a clock the case moves by assignment. No
+    channel, bus or TDLib here — the integration cases in test_ratelimit.cpp drive the same code through the real
+    send() and assert the log lines and the metrics. */
 
 #include "outbound_limiter.hpp"
 #include "sender_limiter.hpp"

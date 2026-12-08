@@ -1,3 +1,5 @@
+/** @file cli.cpp version_text / help_text / cli_text (fmt::print output, exit 0) */
+
 #include "app/cli.hpp"
 
 #include "smlq_sfw/build_info.hpp"

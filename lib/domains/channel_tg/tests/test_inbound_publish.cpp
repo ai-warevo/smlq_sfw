@@ -1,3 +1,6 @@
+/** @file test_inbound_publish.cpp What an accepted message becomes: the event, its trace id, the read receipt, the
+    counters */
+
 #include "channel_tg/tg_channel.hpp"
 
 #include "channel_fixture.hpp"

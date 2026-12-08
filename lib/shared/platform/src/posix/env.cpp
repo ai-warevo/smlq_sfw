@@ -1,3 +1,6 @@
+/** @file env.cpp The POSIX half of the only environment access: getenv/setenv/unsetenv, with a NUL-terminated copy
+    of the name; none of the three is thread-safe, so only the start-up read and the tests call them. */
+
 #include "platform/env.hpp"
 
 #include <cstdlib>

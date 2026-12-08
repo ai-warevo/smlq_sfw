@@ -1,3 +1,5 @@
+/** @file orchestrator.hpp Orchestrator: owns the handlers and one ordered stop(); create_orchestrator */
+
 #ifndef BRAIN_ORCHESTRATOR_HPP
 #define BRAIN_ORCHESTRATOR_HPP
 

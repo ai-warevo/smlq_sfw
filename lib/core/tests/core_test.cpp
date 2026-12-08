@@ -1,3 +1,5 @@
+/** @file core_test.cpp error-code names, enum discriminators, the HasTraceFirst concept */
+
 #include "core/channel/message.hpp"
 #include "core/error.hpp"
 #include "core/events/envelope.hpp"

@@ -1,3 +1,5 @@
+/** @file test_trace_id.cpp The trace-id format oracle; the random source under eight threads: unique, well-formed */
+
 #include "core/trace_id.hpp"
 
 #include <catch2/catch_test_macros.hpp>

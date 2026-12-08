@@ -1,3 +1,5 @@
+/** @file http_worker.hpp HttpWorker: the threads a blocking call runs on, resuming the coroutine on the pool */
+
 #ifndef INFRA_LLM_HTTP_WORKER_HPP
 #define INFRA_LLM_HTTP_WORKER_HPP
 

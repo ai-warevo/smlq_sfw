@@ -1,3 +1,5 @@
+/** @file test_auth_prompt.cpp The prompt thread: asking, retrying, failing closed, stopping mid-prompt */
+
 #include "channel_fixture.hpp"
 
 #include "core/events/channel.hpp"

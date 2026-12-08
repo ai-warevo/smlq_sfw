@@ -1,3 +1,7 @@
+/** @file metrics.hpp The ITelemetry implementation the app injects: HealthState (lock-free values a domain writes
+    and the /health exposer reads) and Telemetry, which owns the Prometheus registry and serves /metrics and
+    /health on the bind address create() is given. */
+
 #ifndef TELEMETRY_METRICS_HPP
 #define TELEMETRY_METRICS_HPP
 

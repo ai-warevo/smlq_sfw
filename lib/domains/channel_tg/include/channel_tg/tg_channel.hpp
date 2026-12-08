@@ -1,3 +1,5 @@
+/** @file tg_channel.hpp create_channel — the only public header, and it is TDLib-free */
+
 #ifndef CHANNEL_TG_TG_CHANNEL_HPP
 #define CHANNEL_TG_TG_CHANNEL_HPP
 

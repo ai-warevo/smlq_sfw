@@ -1,3 +1,6 @@
+/** @file error.cpp The one spelling per core::ErrorCode, because a log grep and a metric label match the string
+    rather than the enum: core_test.cpp pins the names, so a rename here is a compatibility change. */
+
 #include "core/error.hpp"
 
 #include <string_view>

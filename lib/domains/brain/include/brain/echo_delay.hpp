@@ -1,3 +1,5 @@
+/** @file echo_delay.hpp EchoDelayPolicy, NaturalEchoDelay, sleep_fn */
+
 #ifndef BRAIN_ECHO_DELAY_HPP
 #define BRAIN_ECHO_DELAY_HPP
 

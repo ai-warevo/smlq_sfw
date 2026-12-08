@@ -1,3 +1,5 @@
+/** @file fd_stream.hpp CaptureStream (a C stream redirected into a file for a scope) */
+
 #ifndef PLATFORM_FD_STREAM_HPP
 #define PLATFORM_FD_STREAM_HPP
 

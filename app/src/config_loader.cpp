@@ -1,3 +1,6 @@
+/** @file config_loader.cpp path policy + the one env read (SMLQ_CONFIG_PATH via platform::get_env) +
+    core::validate_config */
+
 #include "app/config_loader.hpp"
 
 #include "platform/env.hpp"

@@ -1,3 +1,5 @@
+/** @file outbound_policy.hpp validate_outbound: empty text, attachments, authorization — decides, never logs */
+
 /* Private to channel_tg. The guard is hand-written: llvm-header-guard derives guards from include/ paths, which a
    header outside include/ does not have. */
 #ifndef CHANNEL_TG_SRC_OUTBOUND_POLICY_HPP

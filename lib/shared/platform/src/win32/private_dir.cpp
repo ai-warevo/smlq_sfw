@@ -1,3 +1,7 @@
+/** @file private_dir.cpp The Win32 half of ensure_private_directory: create the directory under its parent's ACL
+    and never report `tightened` — the owner-only DACL is the open item win32_test.cpp would pin once a Windows
+    runner can assert it. */
+
 #include "platform/private_dir.hpp"
 
 #include <system_error>

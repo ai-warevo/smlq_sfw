@@ -1,3 +1,5 @@
+/** @file illm_client.hpp ILLMClient::generate — a query, never a bus message; GenerateRequest/Response, ActionKind */
+
 #ifndef CORE_LLM_ILLM_CLIENT_HPP
 #define CORE_LLM_ILLM_CLIENT_HPP
 

@@ -1,3 +1,6 @@
+/** @file signal.cpp The Win32 half of ScopedSignalHandlers: std::signal installs the handler for SIGINT and
+    SIGTERM and the destructor restores both saved handlers. */
+
 #include "platform/signal.hpp"
 
 #include <csignal>

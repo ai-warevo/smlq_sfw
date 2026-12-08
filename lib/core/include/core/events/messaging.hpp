@@ -1,3 +1,5 @@
+/** @file messaging.hpp commands a channel executes: SendMessageCommand, SendTypingCommand */
+
 #ifndef CORE_EVENTS_MESSAGING_HPP
 #define CORE_EVENTS_MESSAGING_HPP
 

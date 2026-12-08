@@ -1,3 +1,5 @@
+/** @file sender_limiter.cpp The inbound per-sender buckets and the husband/contact tier selection — never logging */
+
 #include "sender_limiter.hpp"
 
 #include <utility>

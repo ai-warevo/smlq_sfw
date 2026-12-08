@@ -1,3 +1,5 @@
+/** @file config_loader.hpp load_config(argv): --config > SMLQ_CONFIG_PATH > ./config.json, then validate */
+
 #ifndef APP_CONFIG_LOADER_HPP
 #define APP_CONFIG_LOADER_HPP
 

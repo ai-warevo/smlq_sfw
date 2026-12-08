@@ -1,3 +1,5 @@
+/** @file inflight_sends.hpp Provisional sendMessage answers holding their trace until the outcome update */
+
 /* Private to channel_tg. The guard is hand-written: llvm-header-guard derives guards from include/ paths, which a
    header outside include/ does not have. */
 #ifndef CHANNEL_TG_SRC_INFLIGHT_SENDS_HPP

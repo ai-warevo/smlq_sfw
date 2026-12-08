@@ -15,7 +15,8 @@ WORKDIR /workspace/smlq_sfw
 # Every toolchain the task loop in AGENTS.md names: gcc-15 (the coverage and sanitizer presets, the release binary)
 # and clang-22 with libc++ (the gate's preset, `make format`, `make lint`). The clang packages are the CI image's
 # (template_cpp/docker/Dockerfile.clang-22-libcxx), so the container lints with CI's clang-tidy. gperf: TDLib's
-# configure stops without it and the Conan recipe leaves it to the host on Linux. The symlink: CMake 4.3+ synthesizes
+# configure stops without it and the Conan recipe leaves it to the host on Linux. `make docs`'s doxygen is the
+# release tarball below, not apt's 1.15. The symlink: CMake 4.3+ synthesizes
 # `import std` for every C++23 try_compile and expects libc++'s module sources two levels above the library it links,
 # /lib/share/libc++ on Ubuntu — without them `make deps` fails building fmt from source (same link as the CI image).
 RUN apt-get update && \
@@ -56,6 +57,16 @@ RUN curl -sSL -o /tmp/cmake.tar.gz \
     ln -s /opt/cmake-4.5.0-linux-x86_64/bin/cmake /usr/local/bin/cmake && \
     ln -s /opt/cmake-4.5.0-linux-x86_64/bin/ctest /usr/local/bin/ctest && \
     ln -s /opt/cmake-4.5.0-linux-x86_64/bin/cpack /usr/local/bin/cpack
+
+# Doxygen 1.18 from its release tarball: Ubuntu 26.04 packages 1.15, and `make docs` is verified against 1.18.
+# Pinned by SHA-256 like CMake; only the binary is installed (the archive's other ~130 MB are the manual, the
+# examples and three more tools). The binary carries its parser statically and links libz/libtinfo/libstdc++/libc.
+RUN curl -sSL -o /tmp/doxygen.tar.gz \
+        https://github.com/doxygen/doxygen/releases/download/Release_1_18_0/doxygen-1.18.0.linux.bin.tar.gz && \
+    echo '14fa81bdc34171edb5f1f02b1d60e74802f0439b77fa44e592565d517d72df90  /tmp/doxygen.tar.gz' | sha256sum -c - && \
+    tar -xzf /tmp/doxygen.tar.gz -C /tmp doxygen-1.18.0/bin/doxygen && \
+    install -m 0755 /tmp/doxygen-1.18.0/bin/doxygen /usr/local/bin/doxygen && \
+    rm -rf /tmp/doxygen.tar.gz /tmp/doxygen-1.18.0
 
 # Copy only dependency metadata so source edits do not invalidate this layer. The Makefile includes mk/, and the
 # `make ext-deps` below reads mk/build.mk.

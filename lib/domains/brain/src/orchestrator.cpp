@@ -1,3 +1,6 @@
+/** @file orchestrator.cpp the registry: start()/stop() over the runner set; the production factory (LlmHandler
+    only) */
+
 #include "brain/orchestrator.hpp"
 
 #include "llm_handler.hpp"

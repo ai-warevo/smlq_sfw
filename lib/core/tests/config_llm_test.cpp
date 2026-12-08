@@ -1,5 +1,6 @@
-/* The llm section of config.json, the http_mock section it can switch to, and the switch itself. Every case goes
-   through parse_config(), so the key names, their types and validate_config() are exercised together. */
+/** @file config_llm_test.cpp The llm section of config.json, the http_mock section it can switch to, and the
+    switch itself. Every case goes through parse_config(), so the key names, their types and validate_config() are
+    exercised together. */
 
 #include "core/config.hpp"
 

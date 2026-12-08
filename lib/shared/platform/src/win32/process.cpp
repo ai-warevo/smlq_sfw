@@ -1,3 +1,7 @@
+/** @file process.cpp The Win32 half of run_command: CreateProcessW with each argument quoted by the CRT parser's
+    rule and a bare program resolved through PATH, never through cmd; the exit status comes from
+    GetExitCodeProcess. */
+
 #include "platform/process.hpp"
 
 #include <windows.h>

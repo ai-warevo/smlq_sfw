@@ -1,3 +1,6 @@
+/** @file test_inbound_filter.cpp The access and kind rules the filter applies — every case tagged with its RULE-*
+    IDs */
+
 #include "channel_fixture.hpp"
 
 #include "core/events/channel.hpp"

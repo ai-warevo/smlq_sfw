@@ -1,3 +1,6 @@
+/** @file trace_id.hpp The trace-id sources (random for production, sequential for tests) and is_trace_id, the
+    format oracle */
+
 #ifndef CORE_TRACE_ID_HPP
 #define CORE_TRACE_ID_HPP
 

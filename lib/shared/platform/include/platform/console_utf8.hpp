@@ -1,3 +1,5 @@
+/** @file console_utf8.hpp enable_utf8_console */
+
 #ifndef PLATFORM_CONSOLE_UTF8_HPP
 #define PLATFORM_CONSOLE_UTF8_HPP
 

@@ -1,3 +1,6 @@
+/** @file prompt_thread.hpp The prompt thread: one pending prompt, the wake-up, the stop token, the join — every
+    decision stays with the channel's seam */
+
 /* Private to channel_tg. The guard is hand-written: llvm-header-guard derives guards from include/ paths, which a
    header outside include/ does not have. */
 #ifndef CHANNEL_TG_SRC_PROMPT_THREAD_HPP
