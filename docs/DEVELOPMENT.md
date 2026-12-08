@@ -21,15 +21,7 @@ Lint (`clang-format-22`, `clang-tidy-22`) runs on the Linux clang-22 toolchain o
 
 ## Build loop
 
-```bash
-make ext-deps PRESET=<preset>
-make deps PRESET=<preset>
-make build PRESET=<preset>
-make test PRESET=<preset>
-make docs
-make smoke PRESET=<preset>
-make local-run PRESET=<preset>
-```
+The commands, in order, with what each needs: [LOCAL § From source, on the host](LOCAL.md#from-source-on-the-host).
 
 `make build` and `make test` do not re-package dependencies. `make deps` writes `build/<preset>/.deps.stamp` and reruns when `conan/conanfile.py`, `conan/conan.lock`, or the preset profile changes. Re-run it after `make local-update-deps`, changing `../tpl` or `../tobus`, or `make local-clean`.
 

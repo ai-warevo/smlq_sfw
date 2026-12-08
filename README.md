@@ -12,11 +12,11 @@
 ## What it does
 
 - **Communicates like a human** — meaningful replies, typing simulation, natural dialogue
-- **Generates photos** — sends them to chat on request or schedule (ComfyUI, future)
-- **Remembers context** — conversation history, facts about the user, past discussions (future)
-- **Takes initiative** — writes first, asks how you are, shares thoughts (future)
-- **Analyzes public content** — reads, tracks topics, can discuss (future)
-- **Generates voice messages** — TTS speech synthesis from text (future)
+- **Generates photos** — sends them to chat on request or schedule (ComfyUI, future: [RC 1](docs/ROADMAP.md#planned-phases))
+- **Remembers context** — conversation history, facts about the user, past discussions (future: [Beta 1](docs/ROADMAP.md#planned-phases))
+- **Takes initiative** — writes first, asks how you are, shares thoughts (future: [Beta 2](docs/ROADMAP.md#planned-phases))
+- **Analyzes public content** — reads, tracks topics, can discuss (future: [RC 1](docs/ROADMAP.md#planned-phases))
+- **Generates voice messages** — TTS speech synthesis from text (future: [RC 1](docs/ROADMAP.md#planned-phases))
 
 ## Architecture
 
@@ -37,16 +37,7 @@ graph TB
     end
 ```
 
-Four bounded contexts run in one binary during MVP:
-
-| Context | Responsibility |
-|---|---|
-| **Channel** | Telegram (TDLib userbot) — auth, receive loop, message filter, send |
-| **Brain** | Central orchestrator — personality, memory, mood, proactive behavior, prompt assembly, semantic search |
-| **External Services** | HTTP adapters to LLM (llama.cpp), photo generation (ComfyUI), TTS |
-| **Infrastructure** | Event Bus (`aw::tobus::InProcessBus`), async library, HTTP client |
-
-All MVP phases run in one process. The scaling path can split them into Docker containers with TCP/HTTP/Redis/RabbitMQ transport while keeping events and interfaces stable.
+The design behind this picture: [Architecture](docs/ARCHITECTURE.md).
 
 ## Tech Stack
 
@@ -63,20 +54,16 @@ All MVP phases run in one process. The scaling path can split them into Docker c
 `config.json` is the only input — copy the example and fill `telegram.api_id` and `telegram.api_hash`.
 
 ```bash
-make deps PRESET=clang-22-libcxx-debug && make build PRESET=clang-22-libcxx-debug   # msvc-debug on Windows
-make test PRESET=clang-22-libcxx-debug && make smoke PRESET=clang-22-libcxx-debug
-make local-run PRESET=clang-22-libcxx-debug                                        # the bot: QR login in the terminal
+cp config.json.example config.json             # telegram.api_id and telegram.api_hash
+make ext-deps PRESET=clang-22-libcxx-debug     # msvc-debug on Windows
+make deps PRESET=clang-22-libcxx-debug         # clones ../tpl and ../tobus beside the checkout if missing
+make build PRESET=clang-22-libcxx-debug
+make test PRESET=clang-22-libcxx-debug
+make smoke PRESET=clang-22-libcxx-debug        # --version and --help, no credentials
+make local-run PRESET=clang-22-libcxx-debug    # the bot itself: QR login in the terminal
 ```
 
-Or the release image in Docker, beside the CPU model server:
-
-```bash
-make prod-models                             # GGUFs from ./data/llm into the models volume, once per host
-make prod-up COMPOSE_LLM=cpu                 # the bot, read-only, restart always
-make prod-login                              # first login with a TTY
-```
-
-The development container, the WireMock double, the dashboards, a host-run bot against a container — every way to run is in [Deployment](docs/DEPLOYMENT.md#ways-to-run); toolchains, presets and every target in [Development](docs/DEVELOPMENT.md#build-loop).
+Every other way to run — the release image, the development container, the WireMock double: [Deployment](docs/DEPLOYMENT.md#ways-to-run).
 
 ## Documentation
 
