@@ -7,5 +7,6 @@ var dir_230bc840013e1d7c9156fe421adb04d4 =
     [ "private_dir.cpp", "posix_2private__dir_8cpp.html", "posix_2private__dir_8cpp" ],
     [ "process.cpp", "posix_2process_8cpp.html", "posix_2process_8cpp" ],
     [ "signal.cpp", "posix_2signal_8cpp.html", "posix_2signal_8cpp" ],
-    [ "terminal_echo.cpp", "posix_2terminal__echo_8cpp.html", "posix_2terminal__echo_8cpp" ]
+    [ "terminal_echo.cpp", "posix_2terminal__echo_8cpp.html", "posix_2terminal__echo_8cpp" ],
+    [ "wipe_memory.cpp", "posix_2wipe__memory_8cpp.html", "posix_2wipe__memory_8cpp" ]
 ];

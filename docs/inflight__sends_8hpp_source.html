@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.18.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>smlq_sfw: lib/domains/channel_tg/src/inflight_sends.hpp Source File</title>
+<title>smlq_sfw: lib/domains/channel_tg/src/requests/inflight_sends.hpp Source File</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="dynsections.js"></script>
 <script type="text/javascript" src="codefolding.js"></script>
@@ -151,36 +151,49 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('inflight__send
 <div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>    <span class="comment">/* The trace id the provisional message was sent with, empty when it is not remembered. Forgets the entry. */</span></div>
 <div class="foldopen" id="foldopen00030" data-start="{" data-end="}">
 <div class="line"><a id="l00030" name="l00030"></a><span class="lineno"><a class="line" href="classaw_1_1smlq__sfw_1_1channel__tg_1_1InflightSends.html#a593403377e51b70dcdaffe52cb6f84b8">   30</a></span>    [[nodiscard]] <a class="code hl_typedef" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a> <a class="code hl_function" href="classaw_1_1smlq__sfw_1_1channel__tg_1_1InflightSends.html#a593403377e51b70dcdaffe52cb6f84b8">take_trace</a>(<a class="code hl_typedef" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32351094eb4c174f46a59ed94bac32da">core::ChatId</a> chat_id, <a class="code hl_typedef" href="namespaceaw_1_1smlq__sfw_1_1core.html#aa5920828dfcd53c706d7f5e6b62fa85b">core::MessageId</a> provisional_id) {</div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>        <span class="keyword">const</span> <span class="keyword">auto</span> it = std::ranges::find_if(</div>
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>            sends_, [&amp;](<span class="keyword">const</span> Entry&amp; s) { <span class="keywordflow">return</span> s.chat_id == chat_id &amp;&amp; s.provisional_id == provisional_id; });</div>
-<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>        <span class="keywordflow">if</span> (it == sends_.end()) <span class="keywordflow">return</span> {};</div>
-<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>        <span class="keyword">auto</span> trace_id = std::move(it-&gt;trace_id);</div>
-<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>        sends_.erase(it);</div>
-<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>        <span class="keywordflow">return</span> trace_id;</div>
-<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>    }</div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>        <span class="keywordflow">return</span> take_if([&amp;](<span class="keyword">const</span> Entry&amp; s) { <span class="keywordflow">return</span> s.chat_id == chat_id &amp;&amp; s.provisional_id == provisional_id; });</div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>    }</div>
 </div>
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span> </div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno"><a class="line" href="classaw_1_1smlq__sfw_1_1channel__tg_1_1InflightSends.html#ad4e3a59f648ff874380c6e062f61963c">   39</a></span>    [[nodiscard]] std::size_t <a class="code hl_function" href="classaw_1_1smlq__sfw_1_1channel__tg_1_1InflightSends.html#ad4e3a59f648ff874380c6e062f61963c">size</a>() const noexcept { <span class="keywordflow">return</span> sends_.size(); }</div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span> </div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span><span class="keyword">private</span>:</div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>    <span class="keyword">struct </span>Entry {</div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>        <a class="code hl_typedef" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32351094eb4c174f46a59ed94bac32da">core::ChatId</a> chat_id;</div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>        <a class="code hl_typedef" href="namespaceaw_1_1smlq__sfw_1_1core.html#aa5920828dfcd53c706d7f5e6b62fa85b">core::MessageId</a> provisional_id;</div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>        <a class="code hl_typedef" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a> trace_id;</div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>    };</div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>    <span class="comment">/* Oldest first. */</span></div>
-<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>    std::deque&lt;Entry&gt; sends_;</div>
-<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>};</div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span> </div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>    <span class="comment">/* The same when the outcome arrived without the message, so the chat is unknown: the provisional id alone is the</span></div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span><span class="comment">       key, and the entry is freed instead of counting as a pending send for the rest of the session. */</span></div>
+<div class="foldopen" id="foldopen00036" data-start="{" data-end="}">
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno"><a class="line" href="classaw_1_1smlq__sfw_1_1channel__tg_1_1InflightSends.html#a69dc6b492c17f9318b1f693960c7b47a">   36</a></span>    [[nodiscard]] <a class="code hl_typedef" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a> <a class="code hl_function" href="classaw_1_1smlq__sfw_1_1channel__tg_1_1InflightSends.html#a69dc6b492c17f9318b1f693960c7b47a">take_by_id</a>(<a class="code hl_typedef" href="namespaceaw_1_1smlq__sfw_1_1core.html#aa5920828dfcd53c706d7f5e6b62fa85b">core::MessageId</a> provisional_id) {</div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>        <span class="keywordflow">return</span> take_if([&amp;](<span class="keyword">const</span> Entry&amp; s) { <span class="keywordflow">return</span> s.provisional_id == provisional_id; });</div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>    }</div>
 </div>
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span> </div>
-<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>} <span class="comment">// namespace aw::smlq_sfw::channel_tg</span></div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span> </div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span><span class="preprocessor">#endif </span><span class="comment">// CHANNEL_TG_SRC_INFLIGHT_SENDS_HPP</span></div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span> </div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno"><a class="line" href="classaw_1_1smlq__sfw_1_1channel__tg_1_1InflightSends.html#ad4e3a59f648ff874380c6e062f61963c">   40</a></span>    [[nodiscard]] std::size_t <a class="code hl_function" href="classaw_1_1smlq__sfw_1_1channel__tg_1_1InflightSends.html#ad4e3a59f648ff874380c6e062f61963c">size</a>() const noexcept { <span class="keywordflow">return</span> sends_.size(); }</div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span> </div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span><span class="keyword">private</span>:</div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Match&gt;</div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>    [[nodiscard]] <a class="code hl_typedef" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a> take_if(Match&amp;&amp; match) {</div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>        <span class="keyword">const</span> <span class="keyword">auto</span> it = std::ranges::find_if(sends_, std::forward&lt;Match&gt;(match));</div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>        <span class="keywordflow">if</span> (it == sends_.end()) <span class="keywordflow">return</span> {};</div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>        <span class="keyword">auto</span> trace_id = std::move(it-&gt;trace_id);</div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>        sends_.erase(it);</div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>        <span class="keywordflow">return</span> trace_id;</div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>    }</div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span> </div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>    <span class="keyword">struct </span>Entry {</div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>        <a class="code hl_typedef" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32351094eb4c174f46a59ed94bac32da">core::ChatId</a> chat_id;</div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>        <a class="code hl_typedef" href="namespaceaw_1_1smlq__sfw_1_1core.html#aa5920828dfcd53c706d7f5e6b62fa85b">core::MessageId</a> provisional_id;</div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>        <a class="code hl_typedef" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a> trace_id;</div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>    };</div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>    <span class="comment">/* Oldest first. */</span></div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>    std::deque&lt;Entry&gt; sends_;</div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>};</div>
+</div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span> </div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>} <span class="comment">// namespace aw::smlq_sfw::channel_tg</span></div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span> </div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span><span class="preprocessor">#endif </span><span class="comment">// CHANNEL_TG_SRC_INFLIGHT_SENDS_HPP</span></div>
 <div class="ttc" id="aclassaw_1_1smlq__sfw_1_1channel__tg_1_1InflightSends_html"><div class="ttname"><a href="classaw_1_1smlq__sfw_1_1channel__tg_1_1InflightSends.html">aw::smlq_sfw::channel_tg::InflightSends</a></div><div class="ttdef"><b>Definition</b> <a href="#l00020">inflight_sends.hpp:20</a></div></div>
 <div class="ttc" id="aclassaw_1_1smlq__sfw_1_1channel__tg_1_1InflightSends_html_a1993f2903dbe67cabc33c814722df1c9"><div class="ttname"><a href="classaw_1_1smlq__sfw_1_1channel__tg_1_1InflightSends.html#a1993f2903dbe67cabc33c814722df1c9">aw::smlq_sfw::channel_tg::InflightSends::kMaxInflightSends</a></div><div class="ttdeci">static constexpr std::size_t kMaxInflightSends</div><div class="ttdef"><b>Definition</b> <a href="#l00022">inflight_sends.hpp:22</a></div></div>
 <div class="ttc" id="aclassaw_1_1smlq__sfw_1_1channel__tg_1_1InflightSends_html_a593403377e51b70dcdaffe52cb6f84b8"><div class="ttname"><a href="classaw_1_1smlq__sfw_1_1channel__tg_1_1InflightSends.html#a593403377e51b70dcdaffe52cb6f84b8">aw::smlq_sfw::channel_tg::InflightSends::take_trace</a></div><div class="ttdeci">core::TraceId take_trace(core::ChatId chat_id, core::MessageId provisional_id)</div><div class="ttdef"><b>Definition</b> <a href="#l00030">inflight_sends.hpp:30</a></div></div>
+<div class="ttc" id="aclassaw_1_1smlq__sfw_1_1channel__tg_1_1InflightSends_html_a69dc6b492c17f9318b1f693960c7b47a"><div class="ttname"><a href="classaw_1_1smlq__sfw_1_1channel__tg_1_1InflightSends.html#a69dc6b492c17f9318b1f693960c7b47a">aw::smlq_sfw::channel_tg::InflightSends::take_by_id</a></div><div class="ttdeci">core::TraceId take_by_id(core::MessageId provisional_id)</div><div class="ttdef"><b>Definition</b> <a href="#l00036">inflight_sends.hpp:36</a></div></div>
 <div class="ttc" id="aclassaw_1_1smlq__sfw_1_1channel__tg_1_1InflightSends_html_a8e7b3c821117063cf356d8a8c963c42b"><div class="ttname"><a href="classaw_1_1smlq__sfw_1_1channel__tg_1_1InflightSends.html#a8e7b3c821117063cf356d8a8c963c42b">aw::smlq_sfw::channel_tg::InflightSends::remember</a></div><div class="ttdeci">void remember(core::ChatId chat_id, core::MessageId provisional_id, core::TraceId trace_id)</div><div class="ttdef"><b>Definition</b> <a href="#l00024">inflight_sends.hpp:24</a></div></div>
-<div class="ttc" id="aclassaw_1_1smlq__sfw_1_1channel__tg_1_1InflightSends_html_ad4e3a59f648ff874380c6e062f61963c"><div class="ttname"><a href="classaw_1_1smlq__sfw_1_1channel__tg_1_1InflightSends.html#ad4e3a59f648ff874380c6e062f61963c">aw::smlq_sfw::channel_tg::InflightSends::size</a></div><div class="ttdeci">std::size_t size() const noexcept</div><div class="ttdef"><b>Definition</b> <a href="#l00039">inflight_sends.hpp:39</a></div></div>
+<div class="ttc" id="aclassaw_1_1smlq__sfw_1_1channel__tg_1_1InflightSends_html_ad4e3a59f648ff874380c6e062f61963c"><div class="ttname"><a href="classaw_1_1smlq__sfw_1_1channel__tg_1_1InflightSends.html#ad4e3a59f648ff874380c6e062f61963c">aw::smlq_sfw::channel_tg::InflightSends::size</a></div><div class="ttdeci">std::size_t size() const noexcept</div><div class="ttdef"><b>Definition</b> <a href="#l00040">inflight_sends.hpp:40</a></div></div>
 <div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1channel__tg_html"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1channel__tg.html">aw::smlq_sfw::channel_tg</a></div><div class="ttdef"><b>Definition</b> <a href="tg__channel_8hpp_source.html#l00014">tg_channel.hpp:14</a></div></div>
 <div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1core_html_a32351094eb4c174f46a59ed94bac32da"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1core.html#a32351094eb4c174f46a59ed94bac32da">aw::smlq_sfw::core::ChatId</a></div><div class="ttdeci">std::int64_t ChatId</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00013">types.hpp:13</a></div></div>
 <div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1core_html_aa5920828dfcd53c706d7f5e6b62fa85b"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1core.html#aa5920828dfcd53c706d7f5e6b62fa85b">aw::smlq_sfw::core::MessageId</a></div><div class="ttdeci">std::int64_t MessageId</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00014">types.hpp:14</a></div></div>
@@ -192,7 +205,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('inflight__send
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="navelem"><a href="dir_97aefd0d527b934f1d99a682da8fe6a9.html">lib</a></li><li class="navelem"><a href="dir_653cac5fb8c02a7c32013f58e2065eb9.html">domains</a></li><li class="navelem"><a href="dir_1fb1bbcd6b4aa5355414a4fb321c07ec.html">channel_tg</a></li><li class="navelem"><a href="dir_14faef360dd85ef460e9b45c569a2fd2.html">src</a></li><li class="navelem"><a href="inflight__sends_8hpp.html">inflight_sends.hpp</a></li>
+    <li class="navelem"><a href="dir_97aefd0d527b934f1d99a682da8fe6a9.html">lib</a></li><li class="navelem"><a href="dir_653cac5fb8c02a7c32013f58e2065eb9.html">domains</a></li><li class="navelem"><a href="dir_1fb1bbcd6b4aa5355414a4fb321c07ec.html">channel_tg</a></li><li class="navelem"><a href="dir_14faef360dd85ef460e9b45c569a2fd2.html">src</a></li><li class="navelem"><a href="dir_cdbe0eb97c3d40cb2dae4165b6fbdfd5.html">requests</a></li><li class="navelem"><a href="inflight__sends_8hpp.html">inflight_sends.hpp</a></li>
     <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
   </ul>
 </div>

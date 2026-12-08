@@ -124,12 +124,97 @@ Classes</h2></td></tr>
 <tr class="memitem:FixedDelay" id="r_FixedDelay"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1FixedDelay.html">FixedDelay</a></td></tr>
 <tr class="memitem:RecordingSleep" id="r_RecordingSleep"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingSleep.html">RecordingSleep</a></td></tr>
 <tr class="memitem:FakeClock" id="r_FakeClock"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1FakeClock.html">FakeClock</a></td></tr>
+<tr class="memitem:RecordingTelemetry" id="r_RecordingTelemetry"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingTelemetry.html">RecordingTelemetry</a></td></tr>
+<tr class="memitem:Gate" id="r_Gate"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1Gate.html">Gate</a></td></tr>
+<tr class="memitem:OrderLog" id="r_OrderLog"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1OrderLog.html">OrderLog</a></td></tr>
+<tr class="memitem:GateState" id="r_GateState"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1GateState.html">GateState</a></td></tr>
+<tr class="memitem:GatedHandler" id="r_GatedHandler"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1testing_1_1GatedHandler.html">GatedHandler</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:ac19b543781cb3c2ba2462293d0d54455" id="r_ac19b543781cb3c2ba2462293d0d54455"><td class="memItemLeft">std::unique_ptr&lt; <a class="el" href="classOrchestrator.html">Orchestrator</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ac19b543781cb3c2ba2462293d0d54455">make_echo_orchestrator</a> (std::shared_ptr&lt; aw::tobus::IEventBus &gt; bus, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html">core::ITelemetry</a> &gt; telemetry, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1EchoDelayPolicy.html">EchoDelayPolicy</a> &gt; delay, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#ab5de94c21dc78ffbb27bf724262e2e09">sleep_fn</a> sleep, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a4c3ecc98170f6ccea12e292ca2ff098c">steady_clock_fn</a> clock, <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1HandlerLimits.html">HandlerLimits</a> limits={})</td></tr>
+<tr class="memitem:a858db15c0d35108d1ba99c46051fd78d" id="r_a858db15c0d35108d1ba99c46051fd78d"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a858db15c0d35108d1ba99c46051fd78d">is_husband</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1channel_1_1MessageReceivedEvent.html">core::channel::MessageReceivedEvent</a> &amp;m)</td></tr>
+<tr class="memitem:ad041ab62b533076b692a6955158e6bc2" id="r_ad041ab62b533076b692a6955158e6bc2"><td class="memItemLeft"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1channel_1_1MessageReceivedEvent.html">core::channel::MessageReceivedEvent</a>&#160;</td><td class="memItemRight"><a class="el" href="#ad041ab62b533076b692a6955158e6bc2">event_for</a> (std::string_view trace, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32351094eb4c174f46a59ed94bac32da">core::ChatId</a> chat, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aa5920828dfcd53c706d7f5e6b62fa85b">core::MessageId</a> id, std::string_view text, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac11de09f290821a4b00ad6940b70bbce">core::UserId</a> sender=0)</td></tr>
+<tr class="memitem:a5c6f26126b6b797e4f3f7edcdb2d8570" id="r_a5c6f26126b6b797e4f3f7edcdb2d8570"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a5c6f26126b6b797e4f3f7edcdb2d8570">wait_until</a> (const std::function&lt; bool()&gt; &amp;pred)</td></tr>
+<tr class="memitem:ac19b543781cb3c2ba2462293d0d54455" id="r_ac19b543781cb3c2ba2462293d0d54455"><td class="memItemLeft">std::unique_ptr&lt; <a class="el" href="classOrchestrator.html">Orchestrator</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ac19b543781cb3c2ba2462293d0d54455">make_echo_orchestrator</a> (std::shared_ptr&lt; aw::tobus::IEventBus &gt; bus, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html">core::ITelemetry</a> &gt; telemetry, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1EchoDelayPolicy.html">EchoDelayPolicy</a> &gt; delay, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#ab5de94c21dc78ffbb27bf724262e2e09">sleep_fn</a> sleep, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a4c3ecc98170f6ccea12e292ca2ff098c">steady_clock_fn</a> clock, <a class="el" href="structHandlerLimits.html">HandlerLimits</a> limits={})</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
+Variables</h2></td></tr>
+<tr class="memitem:a49af21586d18af1180427b791a46b83e" id="r_a49af21586d18af1180427b791a46b83e"><td class="memItemLeft">constexpr <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac11de09f290821a4b00ad6940b70bbce">core::UserId</a>&#160;</td><td class="memItemRight"><a class="el" href="#a49af21586d18af1180427b791a46b83e">kHusbandUserId</a> = 424242</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="ad041ab62b533076b692a6955158e6bc2" name="ad041ab62b533076b692a6955158e6bc2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad041ab62b533076b692a6955158e6bc2">&#9670;&#160;</a></span>event_for()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1channel_1_1MessageReceivedEvent.html">core::channel::MessageReceivedEvent</a> aw::smlq_sfw::brain::testing::event_for </td>
+          <td>(</td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>trace</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32351094eb4c174f46a59ed94bac32da">core::ChatId</a></td>          <td class="paramname"><span class="paramname"><em>chat</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aa5920828dfcd53c706d7f5e6b62fa85b">core::MessageId</a></td>          <td class="paramname"><span class="paramname"><em>id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>text</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac11de09f290821a4b00ad6940b70bbce">core::UserId</a></td>          <td class="paramname"><span class="paramname"><em>sender</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="brain_2tests_2testing_8hpp_source.html#l00204">204</a> of file <a class="el" href="brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a858db15c0d35108d1ba99c46051fd78d" name="a858db15c0d35108d1ba99c46051fd78d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a858db15c0d35108d1ba99c46051fd78d">&#9670;&#160;</a></span>is_husband()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool aw::smlq_sfw::brain::testing::is_husband </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1channel_1_1MessageReceivedEvent.html">core::channel::MessageReceivedEvent</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>m</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="brain_2tests_2testing_8hpp_source.html#l00130">130</a> of file <a class="el" href="brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+
+</div>
+</div>
 <a id="ac19b543781cb3c2ba2462293d0d54455" name="ac19b543781cb3c2ba2462293d0d54455"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ac19b543781cb3c2ba2462293d0d54455">&#9670;&#160;</a></span>make_echo_orchestrator()</h2>
 
@@ -167,7 +252,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1HandlerLimits.html">HandlerLimits</a></td>          <td class="paramname"><span class="paramname"><em>limits</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>&#160;)</td>
+          <td class="paramtype"><a class="el" href="structHandlerLimits.html">HandlerLimits</a></td>          <td class="paramname"><span class="paramname"><em>limits</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -177,7 +262,59 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="brain_2tests_2testing_8hpp_source.html#l00109">109</a> of file <a class="el" href="brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="brain_2tests_2testing_8hpp_source.html#l00226">226</a> of file <a class="el" href="brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a5c6f26126b6b797e4f3f7edcdb2d8570" name="a5c6f26126b6b797e4f3f7edcdb2d8570"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5c6f26126b6b797e4f3f7edcdb2d8570">&#9670;&#160;</a></span>wait_until()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool aw::smlq_sfw::brain::testing::wait_until </td>
+          <td>(</td>
+          <td class="paramtype">const std::function&lt; bool()&gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>pred</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="brain_2tests_2testing_8hpp_source.html#l00216">216</a> of file <a class="el" href="brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+
+</div>
+</div>
+<a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
+<a id="a49af21586d18af1180427b791a46b83e" name="a49af21586d18af1180427b791a46b83e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a49af21586d18af1180427b791a46b83e">&#9670;&#160;</a></span>kHusbandUserId</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac11de09f290821a4b00ad6940b70bbce">core::UserId</a> aw::smlq_sfw::brain::testing::kHusbandUserId = 424242</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="brain_2tests_2testing_8hpp_source.html#l00129">129</a> of file <a class="el" href="brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
 
 </div>
 </div>

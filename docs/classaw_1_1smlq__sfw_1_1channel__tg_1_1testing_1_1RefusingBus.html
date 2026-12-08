@@ -138,6 +138,11 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ac04232c29ed616fd7ea5adc6d66341c3" id="r_ac04232c29ed616fd7ea5adc6d66341c3"><td class="memTemplParams" colspan="2">template&lt;typename E&gt; </td></tr>
 <tr class="memitem:ac04232c29ed616fd7ea5adc6d66341c3 template"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac04232c29ed616fd7ea5adc6d66341c3">refuse</a> (<a class="el" href="#accb8ba1612412922e92260258d9312d0">Refusal</a> kind)</td></tr>
 <tr class="memitem:a6c6d37f112dd1b11aae4f5c6d99e3592" id="r_a6c6d37f112dd1b11aae4f5c6d99e3592"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a6c6d37f112dd1b11aae4f5c6d99e3592">allow</a> ()</td></tr>
+<tr class="memitem:a0f7606c7c82b1d55058c9a9f123feedc" id="r_a0f7606c7c82b1d55058c9a9f123feedc"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a0f7606c7c82b1d55058c9a9f123feedc">refuse_subscribes</a> ()</td></tr>
+<tr class="memitem:aa702221d9170f6ca05d96bf0b9715ccc" id="r_aa702221d9170f6ca05d96bf0b9715ccc"><td class="memTemplParams" colspan="2">template&lt;typename E&gt; </td></tr>
+<tr class="memitem:aa702221d9170f6ca05d96bf0b9715ccc template"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aa702221d9170f6ca05d96bf0b9715ccc">hold_publish</a> ()</td></tr>
+<tr class="memitem:addc84c80a52070a387b261bb41c6f5bf" id="r_addc84c80a52070a387b261bb41c6f5bf"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#addc84c80a52070a387b261bb41c6f5bf">release_publish</a> ()</td></tr>
+<tr class="memitem:a4d3f4f4db5cfcf3a3ed2cc8f5c8cf2f7" id="r_a4d3f4f4db5cfcf3a3ed2cc8f5c8cf2f7"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a4d3f4f4db5cfcf3a3ed2cc8f5c8cf2f7">wait_publish_held</a> (std::chrono::milliseconds timeout)</td></tr>
 <tr class="memitem:a593ca031d4c4705a72ae5f1a13d88e37" id="r_a593ca031d4c4705a72ae5f1a13d88e37"><td class="memItemLeft">aw::tpl::threading::tasks::Task&lt; void &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a593ca031d4c4705a72ae5f1a13d88e37">drain</a> () override</td></tr>
 <tr class="memitem:a823609a38545a3edc5cf32ea112dd527" id="r_a823609a38545a3edc5cf32ea112dd527"><td class="memItemLeft">std::string_view&#160;</td><td class="memItemRight"><a class="el" href="#a823609a38545a3edc5cf32ea112dd527">transport_name</a> () const noexcept override</td></tr>
 </table><table class="memberdecls">
@@ -148,7 +153,7 @@ Protected Member Functions</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2testing_8hpp_source.html#l00209">209</a> of file <a class="el" href="channel__tg_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2testing_8hpp_source.html#l00260">260</a> of file <a class="el" href="channel__tg_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
 </div><a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Member Enumeration Documentation</h2>
 <a id="accb8ba1612412922e92260258d9312d0" name="accb8ba1612412922e92260258d9312d0"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#accb8ba1612412922e92260258d9312d0">&#9670;&#160;</a></span>Refusal</h2>
@@ -175,7 +180,7 @@ Protected Member Functions</h2></td></tr>
 <tr><td class="fieldname"><a id="accb8ba1612412922e92260258d9312d0aad921d60486366258809553a3db49a4a" name="accb8ba1612412922e92260258d9312d0aad921d60486366258809553a3db49a4a"></a>unknown&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2testing_8hpp_source.html#l00211">211</a> of file <a class="el" href="channel__tg_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2testing_8hpp_source.html#l00262">262</a> of file <a class="el" href="channel__tg_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
 
 </div>
 </div>
@@ -203,7 +208,7 @@ Protected Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2testing_8hpp_source.html#l00220">220</a> of file <a class="el" href="channel__tg_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2testing_8hpp_source.html#l00271">271</a> of file <a class="el" href="channel__tg_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
 
 </div>
 </div>
@@ -230,7 +235,36 @@ Protected Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2testing_8hpp_source.html#l00225">225</a> of file <a class="el" href="channel__tg_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2testing_8hpp_source.html#l00301">301</a> of file <a class="el" href="channel__tg_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+
+</div>
+</div>
+<a id="aa702221d9170f6ca05d96bf0b9715ccc" name="aa702221d9170f6ca05d96bf0b9715ccc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa702221d9170f6ca05d96bf0b9715ccc">&#9670;&#160;</a></span>hold_publish()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename E&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void aw::smlq_sfw::channel_tg::testing::RefusingBus::hold_publish </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2testing_8hpp_source.html#l00284">284</a> of file <a class="el" href="channel__tg_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
 
 </div>
 </div>
@@ -261,7 +295,7 @@ Protected Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2testing_8hpp_source.html#l00229">229</a> of file <a class="el" href="channel__tg_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2testing_8hpp_source.html#l00305">305</a> of file <a class="el" href="channel__tg_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
 
 </div>
 </div>
@@ -290,7 +324,61 @@ template&lt;typename E&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2testing_8hpp_source.html#l00215">215</a> of file <a class="el" href="channel__tg_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2testing_8hpp_source.html#l00266">266</a> of file <a class="el" href="channel__tg_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a0f7606c7c82b1d55058c9a9f123feedc" name="a0f7606c7c82b1d55058c9a9f123feedc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0f7606c7c82b1d55058c9a9f123feedc">&#9670;&#160;</a></span>refuse_subscribes()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void aw::smlq_sfw::channel_tg::testing::RefusingBus::refuse_subscribes </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2testing_8hpp_source.html#l00276">276</a> of file <a class="el" href="channel__tg_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+
+</div>
+</div>
+<a id="addc84c80a52070a387b261bb41c6f5bf" name="addc84c80a52070a387b261bb41c6f5bf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#addc84c80a52070a387b261bb41c6f5bf">&#9670;&#160;</a></span>release_publish()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void aw::smlq_sfw::channel_tg::testing::RefusingBus::release_publish </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2testing_8hpp_source.html#l00288">288</a> of file <a class="el" href="channel__tg_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
 
 </div>
 </div>
@@ -321,7 +409,7 @@ template&lt;typename E&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2testing_8hpp_source.html#l00247">247</a> of file <a class="el" href="channel__tg_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2testing_8hpp_source.html#l00328">328</a> of file <a class="el" href="channel__tg_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
 
 </div>
 </div>
@@ -348,7 +436,34 @@ template&lt;typename E&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2testing_8hpp_source.html#l00226">226</a> of file <a class="el" href="channel__tg_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2testing_8hpp_source.html#l00302">302</a> of file <a class="el" href="channel__tg_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a4d3f4f4db5cfcf3a3ed2cc8f5c8cf2f7" name="a4d3f4f4db5cfcf3a3ed2cc8f5c8cf2f7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4d3f4f4db5cfcf3a3ed2cc8f5c8cf2f7">&#9670;&#160;</a></span>wait_publish_held()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool aw::smlq_sfw::channel_tg::testing::RefusingBus::wait_publish_held </td>
+          <td>(</td>
+          <td class="paramtype">std::chrono::milliseconds</td>          <td class="paramname"><span class="paramname"><em>timeout</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2testing_8hpp_source.html#l00296">296</a> of file <a class="el" href="channel__tg_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
 
 </div>
 </div>

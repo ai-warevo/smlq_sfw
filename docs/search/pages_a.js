@@ -32,10 +32,10 @@ var searchData=
   ['and_20the_20composition_20root_29',['Constructor Injection and the Composition Root',['../index.html#constructor-injection-and-the-composition-root',1,'']]],
   ['and_20trace_20ids_30',['Types and trace ids',['../md_docs_2CODING__CONVENTIONS.html#types-and-trace-ids',1,'']]],
   ['and_20wardrobe_31',['7. Style and Wardrobe',['../md_tools_2ComfyUI_2character__spec.html#autotoc_md7-style-and-wardrobe',1,'']]],
-  ['answered_32',['Chat — which inbound messages are answered',['../md_docs_2DOMAIN__RULES.html#chat--which-inbound-messages-are-answered',1,'']]],
+  ['answered_32',['answered',['../md_docs_2DOMAIN__RULES.html#brain--in-which-order-conversations-are-answered',1,'Brain — in which order conversations are answered'],['../md_docs_2DOMAIN__RULES.html#chat--which-inbound-messages-are-answered',1,'Chat — which inbound messages are answered']]],
   ['architecture_33',['Architecture',['../md_tools_2ComfyUI_2character__spec.html#autotoc_md3-facial-architecture',1,'3. Facial Architecture'],['../md_README.html#architecture',1,'Architecture'],['../index.html',1,'smlq_sfw Architecture']]],
   ['architecture_20rules_34',['Architecture rules',['../md_docs_2DEVELOPMENT.html#architecture-rules',1,'']]],
-  ['are_20answered_35',['Chat — which inbound messages are answered',['../md_docs_2DOMAIN__RULES.html#chat--which-inbound-messages-are-answered',1,'']]],
+  ['are_20answered_35',['are answered',['../md_docs_2DOMAIN__RULES.html#brain--in-which-order-conversations-are-answered',1,'Brain — in which order conversations are answered'],['../md_docs_2DOMAIN__RULES.html#chat--which-inbound-messages-are-answered',1,'Chat — which inbound messages are answered']]],
   ['as_20a_20vulnerability_36',['What counts as a vulnerability',['../md_SECURITY.html#what-counts-as-a-vulnerability',1,'']]],
   ['at_20rest_37',['Session at rest',['../md_docs_2DEPLOYMENT.html#session-at-rest',1,'']]],
   ['aw_3a_3asmlq_5fsfw_38',['aw::smlq_sfw',['../md_README.html',1,'❤️ aw::smlq_sfw'],['../md_docs_2CONTRIBUTING.html',1,'Contributing to aw::smlq_sfw']]]

@@ -13,7 +13,7 @@ var namespaceaw_1_1smlq__sfw_1_1brain =
     [ "ChatKeyed", "conceptaw_1_1smlq__sfw_1_1brain_1_1ChatKeyed.html", null ],
     [ "sleep_fn", "namespaceaw_1_1smlq__sfw_1_1brain.html#ab5de94c21dc78ffbb27bf724262e2e09", null ],
     [ "steady_clock_fn", "namespaceaw_1_1smlq__sfw_1_1brain.html#a4c3ecc98170f6ccea12e292ca2ff098c", null ],
-    [ "create_orchestrator", "namespaceaw_1_1smlq__sfw_1_1brain.html#ae965ce1c2a71d493d8ff6e07cbcdd01f", null ],
+    [ "create_orchestrator", "namespaceaw_1_1smlq__sfw_1_1brain.html#a2ffb7c4a94c9901015970bdcd2ef3baa", null ],
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1brain.html#a5d807571d032b613723290c82239f772", null ],
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1brain.html#a8111ce9c93bf26b35d380005b3b1a7ed", null ],
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1brain.html#a378414facd116ea8ba0947c91ef0fe7e", null ],

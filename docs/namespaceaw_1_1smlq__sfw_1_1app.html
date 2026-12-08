@@ -134,6 +134,8 @@ Functions</h2></td></tr>
 <tr class="memitem:a0f9122e808af1dee76648e6c7b5fa9e6" id="r_a0f9122e808af1dee76648e6c7b5fa9e6"><td class="memItemLeft">std::optional&lt; std::string &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a0f9122e808af1dee76648e6c7b5fa9e6">cli_text</a> (std::span&lt; char * &gt; argv)</td></tr>
 <tr class="memitem:a90d181d61d18fd48f692176134fe24f0" id="r_a90d181d61d18fd48f692176134fe24f0"><td class="memItemLeft">std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1Config.html">core::Config</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a90d181d61d18fd48f692176134fe24f0">load_config</a> (std::span&lt; char * &gt; argv)</td></tr>
 <tr class="memdesc:a90d181d61d18fd48f692176134fe24f0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Loads config.json (<span class="tt">--config &lt;path&gt;</span> &gt; SMLQ_CONFIG_PATH &gt; .  <br /></td></tr>
+<tr class="memitem:acb00e869b6dc7137bc9ffe3e62b8cfa5" id="r_acb00e869b6dc7137bc9ffe3e62b8cfa5"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#acb00e869b6dc7137bc9ffe3e62b8cfa5">wipe_config_secrets</a> (<a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1Config.html">core::Config</a> &amp;config) noexcept</td></tr>
+<tr class="memdesc:acb00e869b6dc7137bc9ffe3e62b8cfa5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Wipes the Telegram secrets a loaded config holds — <span class="tt">api_hash</span>, <span class="tt">phone</span>, <span class="tt">proxy</span> and <span class="tt">tdlib_db_key</span> — and nothing else, so a caller that re-reads the non-secret settings finds them intact.  <br /></td></tr>
 <tr class="memitem:a5e12a0441ff01e28b675550da2630c6e" id="r_a5e12a0441ff01e28b675550da2630c6e"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a5e12a0441ff01e28b675550da2630c6e">run_configured</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1Config.html">core::Config</a> &amp;config, <a class="el" href="#a2ddde977df3903a86bfd1af76137f631">ChannelFactory</a> channel_factory, <a class="el" href="classaw_1_1smlq__sfw_1_1app_1_1StopSource.html">StopSource</a> &amp;stop_source)</td></tr>
 <tr class="memitem:a304fdd1965b586cfe4501ac3e26b7cd1" id="r_a304fdd1965b586cfe4501ac3e26b7cd1"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a304fdd1965b586cfe4501ac3e26b7cd1">run_with_signals</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1Config.html">core::Config</a> &amp;config, <a class="el" href="#a2ddde977df3903a86bfd1af76137f631">ChannelFactory</a> channel_factory)</td></tr>
 </table><table class="memberdecls">
@@ -237,7 +239,7 @@ Variables</h2></td></tr>
 <p>Loads config.json (<span class="tt">--config &lt;path&gt;</span> &gt; SMLQ_CONFIG_PATH &gt; . </p>
 <p>/config.json). The path is the only bootstrap input outside the file; every other setting, secrets included, comes from the JSON. A missing default path yields defaults, which are then validated and rejected for lacking credentials; a missing explicit path is an error. </p>
 
-<p class="definition">Definition at line <a class="el" href="config__loader_8cpp_source.html#l00041">41</a> of file <a class="el" href="config__loader_8cpp_source.html">config_loader.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="config__loader_8cpp_source.html#l00042">42</a> of file <a class="el" href="config__loader_8cpp_source.html">config_loader.cpp</a>.</p>
 
 </div>
 </div>
@@ -256,7 +258,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="app_8cpp_source.html#l00020">20</a> of file <a class="el" href="app_8cpp_source.html">app.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="app_8cpp_source.html#l00031">31</a> of file <a class="el" href="app_8cpp_source.html">app.cpp</a>.</p>
 
 </div>
 </div>
@@ -335,6 +337,36 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 
 <p class="definition">Definition at line <a class="el" href="cli_8cpp_source.html#l00015">15</a> of file <a class="el" href="cli_8cpp_source.html">cli.cpp</a>.</p>
+
+</div>
+</div>
+<a id="acb00e869b6dc7137bc9ffe3e62b8cfa5" name="acb00e869b6dc7137bc9ffe3e62b8cfa5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acb00e869b6dc7137bc9ffe3e62b8cfa5">&#9670;&#160;</a></span>wipe_config_secrets()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void aw::smlq_sfw::app::wipe_config_secrets </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1Config.html">core::Config</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>config</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Wipes the Telegram secrets a loaded config holds — <span class="tt">api_hash</span>, <span class="tt">phone</span>, <span class="tt">proxy</span> and <span class="tt">tdlib_db_key</span> — and nothing else, so a caller that re-reads the non-secret settings finds them intact. </p>
+<p>The owner of a <span class="tt"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1Config.html">core::Config</a></span> calls this when it no longer needs the secret values: <span class="tt"><a class="el" href="#a6d1fb86d2f54e2ff17ce8b7991fc59a2">app::run</a></span> from a scope guard around the run. <span class="tt">noexcept</span> because it runs on the exception path too. </p>
+
+<p class="definition">Definition at line <a class="el" href="config__loader_8cpp_source.html#l00072">72</a> of file <a class="el" href="config__loader_8cpp_source.html">config_loader.cpp</a>.</p>
 
 </div>
 </div>

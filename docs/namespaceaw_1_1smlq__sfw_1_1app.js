@@ -9,6 +9,7 @@ var namespaceaw_1_1smlq__sfw_1_1app =
     [ "run_configured", "namespaceaw_1_1smlq__sfw_1_1app.html#a5e12a0441ff01e28b675550da2630c6e", null ],
     [ "run_with_signals", "namespaceaw_1_1smlq__sfw_1_1app.html#a304fdd1965b586cfe4501ac3e26b7cd1", null ],
     [ "version_text", "namespaceaw_1_1smlq__sfw_1_1app.html#afd48a9644cc172b0130e5cf51cdff23a", null ],
+    [ "wipe_config_secrets", "namespaceaw_1_1smlq__sfw_1_1app.html#acb00e869b6dc7137bc9ffe3e62b8cfa5", null ],
     [ "kExitChannelTerminated", "namespaceaw_1_1smlq__sfw_1_1app.html#a9dbb3488829a0cb91c6c352eca79f032", null ],
     [ "kExitConfig", "namespaceaw_1_1smlq__sfw_1_1app.html#a272dcd7f064283d0fbe0dbdc6e1fb06f", null ],
     [ "kExitFatal", "namespaceaw_1_1smlq__sfw_1_1app.html#a2121dbefcc7afab37971709648dd1fe8", null ],

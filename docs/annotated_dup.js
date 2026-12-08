@@ -10,7 +10,12 @@ var annotated_dup =
             [ "LogCapture", "classaw_1_1smlq__sfw_1_1brain_1_1testing_1_1LogCapture.html", "classaw_1_1smlq__sfw_1_1brain_1_1testing_1_1LogCapture" ],
             [ "FixedDelay", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1FixedDelay.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1FixedDelay" ],
             [ "RecordingSleep", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingSleep.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingSleep" ],
-            [ "FakeClock", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1FakeClock.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1FakeClock" ]
+            [ "FakeClock", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1FakeClock.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1FakeClock" ],
+            [ "RecordingTelemetry", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingTelemetry.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingTelemetry" ],
+            [ "Gate", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1Gate.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1Gate" ],
+            [ "OrderLog", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1OrderLog.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1OrderLog" ],
+            [ "GateState", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1GateState.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1GateState" ],
+            [ "GatedHandler", "classaw_1_1smlq__sfw_1_1brain_1_1testing_1_1GatedHandler.html", "classaw_1_1smlq__sfw_1_1brain_1_1testing_1_1GatedHandler" ]
           ] ],
           [ "EchoDelayPolicy", "classaw_1_1smlq__sfw_1_1brain_1_1EchoDelayPolicy.html", "classaw_1_1smlq__sfw_1_1brain_1_1EchoDelayPolicy" ],
           [ "EchoHandler", "classaw_1_1smlq__sfw_1_1brain_1_1EchoHandler.html", "classaw_1_1smlq__sfw_1_1brain_1_1EchoHandler" ],
@@ -26,9 +31,11 @@ var annotated_dup =
           [ "testing", "namespaceaw_1_1smlq__sfw_1_1channel__tg_1_1testing.html", [
             [ "FakeTdClient", "classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1FakeTdClient.html", "classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1FakeTdClient" ],
             [ "FakeClock", "structaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1FakeClock.html", "structaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1FakeClock" ],
+            [ "LockedTraceIdSource", "classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1LockedTraceIdSource.html", "classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1LockedTraceIdSource" ],
             [ "RefusingBus", "classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1RefusingBus.html", "classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1RefusingBus" ],
             [ "LogCapture", "classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1LogCapture.html", "classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1LogCapture" ]
           ] ],
+          [ "FloodWait", "structaw_1_1smlq__sfw_1_1channel__tg_1_1FloodWait.html", "structaw_1_1smlq__sfw_1_1channel__tg_1_1FloodWait" ],
           [ "InboundFacts", "structaw_1_1smlq__sfw_1_1channel__tg_1_1InboundFacts.html", "structaw_1_1smlq__sfw_1_1channel__tg_1_1InboundFacts" ],
           [ "InflightSends", "classaw_1_1smlq__sfw_1_1channel__tg_1_1InflightSends.html", "classaw_1_1smlq__sfw_1_1channel__tg_1_1InflightSends" ],
           [ "ITdClient", "classaw_1_1smlq__sfw_1_1channel__tg_1_1ITdClient.html", "classaw_1_1smlq__sfw_1_1channel__tg_1_1ITdClient" ],
@@ -91,9 +98,11 @@ var annotated_dup =
           [ "CaptureStream", "classaw_1_1smlq__sfw_1_1platform_1_1CaptureStream.html", "classaw_1_1smlq__sfw_1_1platform_1_1CaptureStream" ],
           [ "PrivateDirectory", "structaw_1_1smlq__sfw_1_1platform_1_1PrivateDirectory.html", "structaw_1_1smlq__sfw_1_1platform_1_1PrivateDirectory" ],
           [ "ScopedEchoOff", "classaw_1_1smlq__sfw_1_1platform_1_1ScopedEchoOff.html", "classaw_1_1smlq__sfw_1_1platform_1_1ScopedEchoOff" ],
-          [ "ScopedSignalHandlers", "classaw_1_1smlq__sfw_1_1platform_1_1ScopedSignalHandlers.html", "classaw_1_1smlq__sfw_1_1platform_1_1ScopedSignalHandlers" ]
+          [ "ScopedSignalHandlers", "classaw_1_1smlq__sfw_1_1platform_1_1ScopedSignalHandlers.html", "classaw_1_1smlq__sfw_1_1platform_1_1ScopedSignalHandlers" ],
+          [ "SecretString", "classaw_1_1smlq__sfw_1_1platform_1_1SecretString.html", "classaw_1_1smlq__sfw_1_1platform_1_1SecretString" ]
         ] ],
         [ "qr", "namespaceaw_1_1smlq__sfw_1_1qr.html", [
+          [ "Grid", "classaw_1_1smlq__sfw_1_1qr_1_1Grid.html", "classaw_1_1smlq__sfw_1_1qr_1_1Grid" ],
           [ "QrCode", "structaw_1_1smlq__sfw_1_1qr_1_1QrCode.html", "structaw_1_1smlq__sfw_1_1qr_1_1QrCode" ]
         ] ],
         [ "telemetry", "namespaceaw_1_1smlq__sfw_1_1telemetry.html", [
@@ -120,6 +129,7 @@ var annotated_dup =
       [ "RecordingTelemetry", "structchannel__tg__test_1_1RecordingTelemetry.html", "structchannel__tg__test_1_1RecordingTelemetry" ],
       [ "SendMessageCommand", "structchannel__tg__test_1_1SendMessageCommand.html", "structchannel__tg__test_1_1SendMessageCommand" ],
       [ "SendTypingCommand", "structchannel__tg__test_1_1SendTypingCommand.html", "structchannel__tg__test_1_1SendTypingCommand" ],
+      [ "StartGate", "structchannel__tg__test_1_1StartGate.html", "structchannel__tg__test_1_1StartGate" ],
       [ "TelegramConfig", "structchannel__tg__test_1_1TelegramConfig.html", "structchannel__tg__test_1_1TelegramConfig" ]
     ] ],
     [ "conanfile", "namespaceconanfile.html", [
@@ -133,6 +143,8 @@ var annotated_dup =
       [ "CaptureStdout", "classsmlq__test_1_1CaptureStdout.html", "classsmlq__test_1_1CaptureStdout" ]
     ] ],
     [ "Attachment", "structAttachment.html", "structAttachment" ],
+    [ "Config", "structConfig.html", "structConfig" ],
+    [ "HandlerLimits", "structHandlerLimits.html", "structHandlerLimits" ],
     [ "MessageReceivedEvent", "structMessageReceivedEvent.html", "structMessageReceivedEvent" ],
     [ "Orchestrator", "classOrchestrator.html", "classOrchestrator" ],
     [ "OutgoingMessage", "structOutgoingMessage.html", "structOutgoingMessage" ],

@@ -131,6 +131,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('config__loader
 </div>
 <p><a href="config__loader__test_8cpp_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Classes</h2></td></tr>
+<tr class="memitem:Config" id="r_Config"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structConfig.html">Config</a></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
 Enumerations</h2></td></tr>
 <tr class="memitem:ae1b85e86dd0fd4747486e863772ad2ed" id="r_ae1b85e86dd0fd4747486e863772ad2ed"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#ae1b85e86dd0fd4747486e863772ad2ed">ErrorCode</a> </td></tr>
@@ -140,6 +144,7 @@ Functions</h2></td></tr>
 <tr class="memitem:ac98f3f07f61b857910df48571351c446" id="r_ac98f3f07f61b857910df48571351c446"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ac98f3f07f61b857910df48571351c446">TEST_CASE</a> (&quot;config_loader: --config flag beats SMLQ_CONFIG_PATH&quot;, &quot;[app][config]&quot;)</td></tr>
 <tr class="memitem:ac10263af5ac5501ab3722907cd955ae2" id="r_ac10263af5ac5501ab3722907cd955ae2"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ac10263af5ac5501ab3722907cd955ae2">TEST_CASE</a> (&quot;config_loader: explicit missing path fails, missing default path fails closed&quot;, &quot;[app][config]&quot;)</td></tr>
 <tr class="memitem:a96368e3d60790759c01d4c091a10795a" id="r_a96368e3d60790759c01d4c091a10795a"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a96368e3d60790759c01d4c091a10795a">TEST_CASE</a> (&quot;config_loader: invalid file fails startup&quot;, &quot;[app][config]&quot;)</td></tr>
+<tr class="memitem:a45f496cdeae489187e94aa456e6fc2ef" id="r_a45f496cdeae489187e94aa456e6fc2ef"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a45f496cdeae489187e94aa456e6fc2ef">TEST_CASE</a> (&quot;config_loader: wiping the config empties the four Telegram secrets and nothing else&quot;, &quot;[app][config]&quot;)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>The path policy load_config() applies before a config is read: --config beats SMLQ_CONFIG_PATH beats . </p>
@@ -173,7 +178,7 @@ Functions</h2></td></tr>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="ac98f3f07f61b857910df48571351c446" name="ac98f3f07f61b857910df48571351c446"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac98f3f07f61b857910df48571351c446">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/3]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ac98f3f07f61b857910df48571351c446">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/4]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -191,12 +196,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="config__loader__test_8cpp_source.html#l00049">49</a> of file <a class="el" href="config__loader__test_8cpp_source.html">config_loader_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="config__loader__test_8cpp_source.html#l00050">50</a> of file <a class="el" href="config__loader__test_8cpp_source.html">config_loader_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="ac10263af5ac5501ab3722907cd955ae2" name="ac10263af5ac5501ab3722907cd955ae2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac10263af5ac5501ab3722907cd955ae2">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/3]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ac10263af5ac5501ab3722907cd955ae2">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/4]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -219,12 +224,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="config__loader__test_8cpp_source.html#l00064">64</a> of file <a class="el" href="config__loader__test_8cpp_source.html">config_loader_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="config__loader__test_8cpp_source.html#l00065">65</a> of file <a class="el" href="config__loader__test_8cpp_source.html">config_loader_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a96368e3d60790759c01d4c091a10795a" name="a96368e3d60790759c01d4c091a10795a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a96368e3d60790759c01d4c091a10795a">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/3]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a96368e3d60790759c01d4c091a10795a">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/4]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -242,7 +247,30 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="config__loader__test_8cpp_source.html#l00084">84</a> of file <a class="el" href="config__loader__test_8cpp_source.html">config_loader_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="config__loader__test_8cpp_source.html#l00085">85</a> of file <a class="el" href="config__loader__test_8cpp_source.html">config_loader_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a45f496cdeae489187e94aa456e6fc2ef" name="a45f496cdeae489187e94aa456e6fc2ef"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a45f496cdeae489187e94aa456e6fc2ef">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/4]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;config_loader: wiping the config empties the four Telegram secrets and nothing else&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[app][config]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="config__loader__test_8cpp_source.html#l00093">93</a> of file <a class="el" href="config__loader__test_8cpp_source.html">config_loader_test.cpp</a>.</p>
 
 </div>
 </div>

@@ -120,7 +120,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('test__prompt__
 
 <p>Unit pins for the prompt thread's own mechanics — the one-pending-prompt drop, the stop gate, and a thread that is not revived after stop() — which the channel tests reach only through the receive loop, where TDLib asks for one credential at a time.  
 <a href="#details">More...</a></p>
-<div class="textblock"><code>#include &quot;<a class="el" href="prompt__thread_8hpp_source.html">prompt_thread.hpp</a>&quot;</code><br />
+<div class="textblock"><code>#include &quot;<a class="el" href="prompt__thread_8hpp_source.html">auth/prompt_thread.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="channel__fixture_8hpp_source.html">channel_fixture.hpp</a>&quot;</code><br />
 <code>#include &lt;catch2/catch_test_macros.hpp&gt;</code><br />
 <code>#include &lt;spdlog/spdlog.h&gt;</code><br />
@@ -128,6 +128,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('test__prompt__
 <code>#include &lt;condition_variable&gt;</code><br />
 <code>#include &lt;mutex&gt;</code><br />
 <code>#include &lt;optional&gt;</code><br />
+<code>#include &lt;stdexcept&gt;</code><br />
 <code>#include &lt;stop_token&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
 <code>#include &lt;utility&gt;</code><br />

@@ -118,7 +118,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('brain_2tests_2
 </div><!--header-->
 <div class="contents">
 
-<p>FixedDelay, RecordingSleep, FakeClock, make_echo_orchestrator.  
+<p>FixedDelay, RecordingSleep, FakeClock, the runner's shared fixtures, make_echo_orchestrator.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="orchestrator_8hpp_source.html">brain/orchestrator.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="echo__handler_8hpp_source.html">echo_handler.hpp</a>&quot;</code><br />
@@ -126,11 +126,15 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('brain_2tests_2
 <code>#include &lt;fmt/core.h&gt;</code><br />
 <code>#include &lt;spdlog/sinks/base_sink.h&gt;</code><br />
 <code>#include &lt;spdlog/spdlog.h&gt;</code><br />
+<code>#include &lt;atomic&gt;</code><br />
 <code>#include &lt;chrono&gt;</code><br />
+<code>#include &lt;functional&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
 <code>#include &lt;mutex&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
 <code>#include &lt;string_view&gt;</code><br />
+<code>#include &lt;thread&gt;</code><br />
+<code>#include &lt;utility&gt;</code><br />
 <code>#include &lt;vector&gt;</code><br />
 </div>
 <p><a href="brain_2tests_2testing_8hpp_source.html">Go to the source code of this file.</a></p>
@@ -141,6 +145,11 @@ Classes</h2></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Abrain_3A_3Atesting_3A_3AFixedDelay" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Abrain_3A_3Atesting_3A_3AFixedDelay"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1FixedDelay.html">aw::smlq_sfw::brain::testing::FixedDelay</a></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Abrain_3A_3Atesting_3A_3ARecordingSleep" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Abrain_3A_3Atesting_3A_3ARecordingSleep"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingSleep.html">aw::smlq_sfw::brain::testing::RecordingSleep</a></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Abrain_3A_3Atesting_3A_3AFakeClock" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Abrain_3A_3Atesting_3A_3AFakeClock"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1FakeClock.html">aw::smlq_sfw::brain::testing::FakeClock</a></td></tr>
+<tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Abrain_3A_3Atesting_3A_3ARecordingTelemetry" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Abrain_3A_3Atesting_3A_3ARecordingTelemetry"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingTelemetry.html">aw::smlq_sfw::brain::testing::RecordingTelemetry</a></td></tr>
+<tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Abrain_3A_3Atesting_3A_3AGate" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Abrain_3A_3Atesting_3A_3AGate"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1Gate.html">aw::smlq_sfw::brain::testing::Gate</a></td></tr>
+<tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Abrain_3A_3Atesting_3A_3AOrderLog" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Abrain_3A_3Atesting_3A_3AOrderLog"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1OrderLog.html">aw::smlq_sfw::brain::testing::OrderLog</a></td></tr>
+<tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Abrain_3A_3Atesting_3A_3AGateState" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Abrain_3A_3Atesting_3A_3AGateState"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1GateState.html">aw::smlq_sfw::brain::testing::GateState</a></td></tr>
+<tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Abrain_3A_3Atesting_3A_3AGatedHandler" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Abrain_3A_3Atesting_3A_3AGatedHandler"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1testing_1_1GatedHandler.html">aw::smlq_sfw::brain::testing::GatedHandler</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
 Namespaces</h2></td></tr>
@@ -151,10 +160,17 @@ Namespaces</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:ac19b543781cb3c2ba2462293d0d54455" id="r_ac19b543781cb3c2ba2462293d0d54455"><td class="memItemLeft">std::unique_ptr&lt; <a class="el" href="classOrchestrator.html">Orchestrator</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain_1_1testing.html#ac19b543781cb3c2ba2462293d0d54455">aw::smlq_sfw::brain::testing::make_echo_orchestrator</a> (std::shared_ptr&lt; aw::tobus::IEventBus &gt; bus, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html">core::ITelemetry</a> &gt; telemetry, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1EchoDelayPolicy.html">EchoDelayPolicy</a> &gt; delay, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#ab5de94c21dc78ffbb27bf724262e2e09">sleep_fn</a> sleep, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a4c3ecc98170f6ccea12e292ca2ff098c">steady_clock_fn</a> clock, <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1HandlerLimits.html">HandlerLimits</a> limits={})</td></tr>
+<tr class="memitem:a858db15c0d35108d1ba99c46051fd78d" id="r_a858db15c0d35108d1ba99c46051fd78d"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain_1_1testing.html#a858db15c0d35108d1ba99c46051fd78d">aw::smlq_sfw::brain::testing::is_husband</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1channel_1_1MessageReceivedEvent.html">core::channel::MessageReceivedEvent</a> &amp;m)</td></tr>
+<tr class="memitem:ad041ab62b533076b692a6955158e6bc2" id="r_ad041ab62b533076b692a6955158e6bc2"><td class="memItemLeft"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1channel_1_1MessageReceivedEvent.html">core::channel::MessageReceivedEvent</a>&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain_1_1testing.html#ad041ab62b533076b692a6955158e6bc2">aw::smlq_sfw::brain::testing::event_for</a> (std::string_view trace, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32351094eb4c174f46a59ed94bac32da">core::ChatId</a> chat, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aa5920828dfcd53c706d7f5e6b62fa85b">core::MessageId</a> id, std::string_view text, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac11de09f290821a4b00ad6940b70bbce">core::UserId</a> sender=0)</td></tr>
+<tr class="memitem:a5c6f26126b6b797e4f3f7edcdb2d8570" id="r_a5c6f26126b6b797e4f3f7edcdb2d8570"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain_1_1testing.html#a5c6f26126b6b797e4f3f7edcdb2d8570">aw::smlq_sfw::brain::testing::wait_until</a> (const std::function&lt; bool()&gt; &amp;pred)</td></tr>
+<tr class="memitem:ac19b543781cb3c2ba2462293d0d54455" id="r_ac19b543781cb3c2ba2462293d0d54455"><td class="memItemLeft">std::unique_ptr&lt; <a class="el" href="classOrchestrator.html">Orchestrator</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain_1_1testing.html#ac19b543781cb3c2ba2462293d0d54455">aw::smlq_sfw::brain::testing::make_echo_orchestrator</a> (std::shared_ptr&lt; aw::tobus::IEventBus &gt; bus, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html">core::ITelemetry</a> &gt; telemetry, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1EchoDelayPolicy.html">EchoDelayPolicy</a> &gt; delay, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#ab5de94c21dc78ffbb27bf724262e2e09">sleep_fn</a> sleep, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a4c3ecc98170f6ccea12e292ca2ff098c">steady_clock_fn</a> clock, <a class="el" href="structHandlerLimits.html">HandlerLimits</a> limits={})</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
+Variables</h2></td></tr>
+<tr class="memitem:a49af21586d18af1180427b791a46b83e" id="r_a49af21586d18af1180427b791a46b83e"><td class="memItemLeft">constexpr <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac11de09f290821a4b00ad6940b70bbce">core::UserId</a>&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain_1_1testing.html#a49af21586d18af1180427b791a46b83e">aw::smlq_sfw::brain::testing::kHusbandUserId</a> = 424242</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>FixedDelay, RecordingSleep, FakeClock, make_echo_orchestrator. </p>
+<div class="textblock"><p>FixedDelay, RecordingSleep, FakeClock, the runner's shared fixtures, make_echo_orchestrator. </p>
 
 <p class="definition">Definition in file <a class="el" href="brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
 </div></div><!-- contents -->

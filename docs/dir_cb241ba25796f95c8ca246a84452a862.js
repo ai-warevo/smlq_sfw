@@ -6,6 +6,8 @@ var dir_cb241ba25796f95c8ca246a84452a862 =
     [ "fd_stream.hpp", "fd__stream_8hpp.html", "fd__stream_8hpp" ],
     [ "private_dir.hpp", "private__dir_8hpp.html", "private__dir_8hpp" ],
     [ "process.hpp", "process_8hpp.html", "process_8hpp" ],
+    [ "secret_string.hpp", "secret__string_8hpp.html", "secret__string_8hpp" ],
     [ "signal.hpp", "signal_8hpp.html", "signal_8hpp" ],
-    [ "terminal_echo.hpp", "terminal__echo_8hpp.html", "terminal__echo_8hpp" ]
+    [ "terminal_echo.hpp", "terminal__echo_8hpp.html", "terminal__echo_8hpp" ],
+    [ "wipe_memory.hpp", "wipe__memory_8hpp.html", "wipe__memory_8hpp" ]
 ];

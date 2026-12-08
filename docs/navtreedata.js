@@ -28,6 +28,7 @@ var NAVTREE =
     [ "smlq_sfw Architecture", "index.html", "index" ],
     [ "Coding conventions", "md_docs_2CODING__CONVENTIONS.html", [
       [ "Logging", "md_docs_2CODING__CONVENTIONS.html#logging", null ],
+      [ "Secrets in memory", "md_docs_2CODING__CONVENTIONS.html#secrets-in-memory", null ],
       [ "String formatting", "md_docs_2CODING__CONVENTIONS.html#string-formatting", null ],
       [ "Error handling", "md_docs_2CODING__CONVENTIONS.html#error-handling", null ],
       [ "Types and trace ids", "md_docs_2CODING__CONVENTIONS.html#types-and-trace-ids", null ],
@@ -55,6 +56,7 @@ var NAVTREE =
       [ "Questions", "md_docs_2CONTRIBUTING.html#questions", null ],
       [ "License", "md_docs_2CONTRIBUTING.html#license", null ]
     ] ],
+    [ "Debt", "md_docs_2DEBT.html", null ],
     [ "Dependency licenses", "md_docs_2DEPENDENCIES.html", [
       [ "Current dependencies", "md_docs_2DEPENDENCIES.html#current-dependencies", null ],
       [ "Planned dependencies", "md_docs_2DEPENDENCIES.html#planned-dependencies", null ],
@@ -88,6 +90,7 @@ var NAVTREE =
       [ "Access — who may interact", "md_docs_2DOMAIN__RULES.html#access--who-may-interact", null ],
       [ "Chat — which inbound messages are answered", "md_docs_2DOMAIN__RULES.html#chat--which-inbound-messages-are-answered", null ],
       [ "Rate — how much", "md_docs_2DOMAIN__RULES.html#rate--how-much", null ],
+      [ "Brain — in which order conversations are answered", "md_docs_2DOMAIN__RULES.html#brain--in-which-order-conversations-are-answered", null ],
       [ "Content — what may be sent, and how a refusal is reported", "md_docs_2DOMAIN__RULES.html#content--what-may-be-sent-and-how-a-refusal-is-reported", null ],
       [ "Gaps", "md_docs_2DOMAIN__RULES.html#gaps", null ]
     ] ],
@@ -282,14 +285,15 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "LICENSE.html",
-"classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1FakeTdClient.html",
-"classconanfile_1_1SmlqSfwConan.html#ab02ba5776ee218e242763a19ccbe1f10",
-"logger_8hpp.html",
-"namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a46e4ac138251eeab67e0c4ded2be7843",
-"namespacechannel__tg__test.html#a8ffd9d7942998c9e14021fe8a42b9c70",
-"structaw_1_1smlq__sfw_1_1channel__tg_1_1TdResponse.html#ae6228713d683f1bd18d311b9f9d2d0c8",
-"structaw_1_1smlq__sfw_1_1telemetry_1_1Error.html",
-"test__echo_8cpp.html#a0bb5b61ca01a14da40b70adcc3a4f240"
+"classaw_1_1smlq__sfw_1_1channel__tg_1_1TgChannel.html#a751cb5f6e47185016df4d919c1679f55",
+"classaw_1_1smlq__sfw_1_1qr_1_1Grid.html#a9496fe9d1ab1a6a8d991e112fa67892b",
+"functions_func_m.html",
+"md_todo_2mvp__rc1.html#external-services-integration",
+"namespaceaw_1_1smlq__sfw_1_1core.html#ad4320eb08ac9cc8627cca4b9efc9e5c7",
+"response__validator_8hpp.html",
+"structaw_1_1smlq__sfw_1_1core_1_1ProxyConfig.html#a325ab796283428c94ce174e3b765bd0d",
+"structchannel__tg__test_1_1Fixture.html#a091bad83c956ccab432f7e44a7c4056f",
+"test__lane__order_8cpp.html#ad041ab62b533076b692a6955158e6bc2"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';

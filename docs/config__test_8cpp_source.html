@@ -123,548 +123,250 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('config__test_8
 <div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span> </div>
 <div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#include &lt;catch2/catch_test_macros.hpp&gt;</span></div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span> </div>
-<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="preprocessor">#include &lt;fmt/core.h&gt;</span></div>
-<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="preprocessor">#include &lt;nlohmann/json.hpp&gt;</span></div>
-<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span> </div>
-<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="preprocessor">#include &lt;filesystem&gt;</span></div>
-<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="preprocessor">#include &lt;fstream&gt;</span></div>
-<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="preprocessor">#include &lt;iterator&gt;</span></div>
-<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="preprocessor">#include &lt;string&gt;</span></div>
-<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="preprocessor">#include &lt;utility&gt;</span></div>
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="preprocessor">#include &lt;vector&gt;</span></div>
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span> </div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceaw_1_1smlq__sfw_1_1core.html">aw::smlq_sfw::core</a> {</div>
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span> </div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="keyword">namespace </span>{</div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span> </div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="keyword">constexpr</span> <span class="keyword">const</span> <span class="keywordtype">char</span>* kValidHash = <span class="stringliteral">&quot;abcdef0123456789abcdef0123456789&quot;</span>;</div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span> </div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="comment">/* Valid credentials only; every other field keeps its default. Tests flip one field and call validate_config(). */</span></div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span><a class="code hl_struct" href="structaw_1_1smlq__sfw_1_1core_1_1Config.html">Config</a> valid_config() {</div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>    <a class="code hl_struct" href="structaw_1_1smlq__sfw_1_1core_1_1Config.html">Config</a> cfg;</div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>    cfg.<a class="code hl_variable" href="structaw_1_1smlq__sfw_1_1core_1_1Config.html#ab5b23823ca45dd0b9d8f45e1e34773fe">telegram</a>.<a class="code hl_variable" href="structaw_1_1smlq__sfw_1_1core_1_1TelegramConfig.html#ab4ce446903d54657b6cd251f74d89693">api_id</a> = 12345;</div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>    cfg.telegram.api_hash = kValidHash;</div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>    cfg.telegram.husband_user_id = 1;</div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>    <span class="keywordflow">return</span> cfg;</div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>}</div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span> </div>
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>} <span class="comment">// namespace</span></div>
+<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="preprocessor">#include &lt;nlohmann/json.hpp&gt;</span></div>
+<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span> </div>
+<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="preprocessor">#include &lt;filesystem&gt;</span></div>
+<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="preprocessor">#include &lt;fstream&gt;</span></div>
+<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="preprocessor">#include &lt;iterator&gt;</span></div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="preprocessor">#include &lt;string&gt;</span></div>
+<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span> </div>
+<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceaw_1_1smlq__sfw_1_1core.html">aw::smlq_sfw::core</a> {</div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span> </div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="keyword">namespace </span>{</div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span> </div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="keyword">constexpr</span> <span class="keyword">const</span> <span class="keywordtype">char</span>* kValidHash = <span class="stringliteral">&quot;abcdef0123456789abcdef0123456789&quot;</span>;</div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span> </div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="comment">/* Valid credentials only; every other field keeps its default. Tests flip one field and call validate_config(). */</span></div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><a class="code hl_struct" href="structaw_1_1smlq__sfw_1_1core_1_1Config.html">Config</a> valid_config() {</div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>    <a class="code hl_struct" href="structaw_1_1smlq__sfw_1_1core_1_1Config.html">Config</a> cfg;</div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>    cfg.<a class="code hl_variable" href="structConfig.html#ab5b23823ca45dd0b9d8f45e1e34773fe">telegram</a>.<a class="code hl_variable" href="structaw_1_1smlq__sfw_1_1core_1_1TelegramConfig.html#ab4ce446903d54657b6cd251f74d89693">api_id</a> = 12345;</div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>    cfg.<a class="code hl_variable" href="structConfig.html#ab5b23823ca45dd0b9d8f45e1e34773fe">telegram</a>.<a class="code hl_variable" href="structaw_1_1smlq__sfw_1_1core_1_1TelegramConfig.html#ab645166864faf7740b081fc67faf2e2a">api_hash</a> = kValidHash;</div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>    cfg.<a class="code hl_variable" href="structConfig.html#ab5b23823ca45dd0b9d8f45e1e34773fe">telegram</a>.<a class="code hl_variable" href="structaw_1_1smlq__sfw_1_1core_1_1TelegramConfig.html#af417893ebad2446300cb79f45ef8b8cb">husband_user_id</a> = 1;</div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>    <span class="keywordflow">return</span> cfg;</div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>}</div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span> </div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>} <span class="comment">// namespace</span></div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span> </div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span><span class="comment">/* The per-field validation cases are in config_validation_test.cpp, the llm section in config_llm_test.cpp:</span></div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span><span class="comment">   this file keeps what the parser accepts and what the defaults are. */</span></div>
 <div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span> </div>
-<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span><span class="comment">/* The llm section has its own file, config_llm_test.cpp. */</span></div>
-<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span> </div>
-<div class="foldopen" id="foldopen00036" data-start="{" data-end="}">
-<div class="line"><a id="l00036" name="l00036"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1core.html#afb5b103fb87edd95fc04871dddfa7702">   36</a></span><a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#a392d0fe5bba9a73e6b59bc0fe14b05d0">TEST_CASE</a>(<span class="stringliteral">&quot;config: valid full JSON is parsed&quot;</span>, <span class="stringliteral">&quot;[core][config]&quot;</span>) {</div>
-<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>    <span class="keyword">auto</span> cfg = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#aff957a14982d879ef1ccee2c0037691c">parse_config</a>(R<span class="stringliteral">&quot;({</span></div>
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span><span class="stringliteral">        &quot;logging&quot;: {&quot;level&quot;: &quot;DEBUG&quot;, &quot;file&quot;: &quot;/var/log/smlq/service.log&quot;, &quot;max_size_mb&quot;: 8, &quot;max_files&quot;: 5},</span></div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span><span class="stringliteral">        &quot;telegram&quot;: {</span></div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span><span class="stringliteral">            &quot;api_id&quot;: 12345,</span></div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span><span class="stringliteral">            &quot;api_hash&quot;: &quot;abcdef0123456789abcdef0123456789&quot;,</span></div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span><span class="stringliteral">            &quot;phone&quot;: &quot;+15551234567&quot;,</span></div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span><span class="stringliteral">            &quot;husband_user_id&quot;: 5000000000,</span></div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span><span class="stringliteral">            &quot;tdlib_db_path&quot;: &quot;/db&quot;,</span></div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span><span class="stringliteral">            &quot;auth_max_attempts&quot;: 5,</span></div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span><span class="stringliteral">            &quot;contact_rate&quot;: {&quot;burst&quot;: 5, &quot;refill_per_sec&quot;: 0.5},</span></div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span><span class="stringliteral">            &quot;message_rate&quot;: {&quot;burst&quot;: 4, &quot;refill_per_sec&quot;: 2},</span></div>
-<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span><span class="stringliteral">            &quot;outbound_rate&quot;: {&quot;burst&quot;: 9, &quot;refill_per_sec&quot;: 3}</span></div>
-<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span><span class="stringliteral">        },</span></div>
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span><span class="stringliteral">        &quot;metrics_bind&quot;: &quot;0.0.0.0:1&quot;</span></div>
-<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span><span class="stringliteral">    })&quot;);</span></div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span><span class="stringliteral">    REQUIRE(cfg);</span></div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span><span class="stringliteral">    REQUIRE(cfg-&gt;logging.level == </span><span class="stringliteral">&quot;DEBUG&quot;</span>);</div>
-<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>    REQUIRE(cfg-&gt;logging.file == <span class="stringliteral">&quot;/var/log/smlq/service.log&quot;</span>);</div>
-<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>    REQUIRE(cfg-&gt;logging.max_size_mb == 8);</div>
+<div class="foldopen" id="foldopen00034" data-start="{" data-end="}">
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1core.html#afb5b103fb87edd95fc04871dddfa7702">   34</a></span><a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#a392d0fe5bba9a73e6b59bc0fe14b05d0">TEST_CASE</a>(<span class="stringliteral">&quot;config: valid full JSON is parsed&quot;</span>, <span class="stringliteral">&quot;[core][config]&quot;</span>) {</div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>    <span class="keyword">auto</span> cfg = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#aff957a14982d879ef1ccee2c0037691c">parse_config</a>(R<span class="stringliteral">&quot;({</span></div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span><span class="stringliteral">        &quot;logging&quot;: {&quot;level&quot;: &quot;DEBUG&quot;, &quot;file&quot;: &quot;/var/log/smlq/service.log&quot;, &quot;max_size_mb&quot;: 8, &quot;max_files&quot;: 5},</span></div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span><span class="stringliteral">        &quot;telegram&quot;: {</span></div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span><span class="stringliteral">            &quot;api_id&quot;: 12345,</span></div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span><span class="stringliteral">            &quot;api_hash&quot;: &quot;abcdef0123456789abcdef0123456789&quot;,</span></div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span><span class="stringliteral">            &quot;phone&quot;: &quot;+15551234567&quot;,</span></div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span><span class="stringliteral">            &quot;husband_user_id&quot;: 5000000000,</span></div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span><span class="stringliteral">            &quot;tdlib_db_path&quot;: &quot;/db&quot;,</span></div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span><span class="stringliteral">            &quot;auth_max_attempts&quot;: 5,</span></div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span><span class="stringliteral">            &quot;contact_rate&quot;: {&quot;burst&quot;: 5, &quot;refill_per_sec&quot;: 0.5},</span></div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span><span class="stringliteral">            &quot;message_rate&quot;: {&quot;burst&quot;: 4, &quot;refill_per_sec&quot;: 2},</span></div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span><span class="stringliteral">            &quot;outbound_rate&quot;: {&quot;burst&quot;: 9, &quot;refill_per_sec&quot;: 3}</span></div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span><span class="stringliteral">        },</span></div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span><span class="stringliteral">        &quot;metrics_bind&quot;: &quot;0.0.0.0:1&quot;</span></div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span><span class="stringliteral">    })&quot;);</span></div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span><span class="stringliteral">    REQUIRE(cfg);</span></div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span><span class="stringliteral">    REQUIRE(cfg-&gt;logging.level == </span><span class="stringliteral">&quot;DEBUG&quot;</span>);</div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>    REQUIRE(cfg-&gt;logging.file == <span class="stringliteral">&quot;/var/log/smlq/service.log&quot;</span>);</div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>    REQUIRE(cfg-&gt;logging.max_size_mb == 8);</div>
 </div>
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>    REQUIRE(cfg-&gt;logging.max_files == 5);</div>
-<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>    REQUIRE(cfg-&gt;telegram.api_id == 12345);</div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>    REQUIRE(cfg-&gt;telegram.api_hash == kValidHash);</div>
-<div class="foldopen" id="foldopen00059" data-start="{" data-end="}">
-<div class="line"><a id="l00059" name="l00059"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1core.html#a3ccf421f9005f3f8472bb5547ae56eb2">   59</a></span>    REQUIRE(cfg-&gt;telegram.phone == <span class="stringliteral">&quot;+15551234567&quot;</span>);</div>
-<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>    REQUIRE(cfg-&gt;telegram.husband_user_id == 5000000000);</div>
-<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>    REQUIRE(cfg-&gt;telegram.tdlib_db_path == <span class="stringliteral">&quot;/db&quot;</span>);</div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>    REQUIRE(cfg-&gt;telegram.auth_max_attempts == 5);</div>
-<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>    REQUIRE(cfg-&gt;telegram.contact_rate.burst == 5.0);</div>
-<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>    REQUIRE(cfg-&gt;telegram.contact_rate.refill_per_sec == 0.5);</div>
-<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>    REQUIRE(cfg-&gt;telegram.message_rate.burst == 4.0);</div>
-<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>    REQUIRE(cfg-&gt;telegram.message_rate.refill_per_sec == 2.0);</div>
-<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>    REQUIRE(cfg-&gt;telegram.outbound_rate.burst == 9.0);</div>
-<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>    REQUIRE(cfg-&gt;metrics_bind == <span class="stringliteral">&quot;0.0.0.0:1&quot;</span>);</div>
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>}</div>
-<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span> </div>
-<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span><span class="comment">/* Every default, against the literals README documents rather than against Config{} itself: this is the test that</span></div>
-<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span><span class="comment">   fails when a default changes without the README, config.json.example and this table changing with it. */</span></div>
-<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span><a class="code hl_function" href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a>(<span class="stringliteral">&quot;config: omitted keys keep the documented defaults&quot;</span>, <span class="stringliteral">&quot;[core][config]&quot;</span>) {</div>
-<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>    <span class="keyword">auto</span> cfg = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#aff957a14982d879ef1ccee2c0037691c">parse_config</a>(</div>
-<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>        R<span class="stringliteral">&quot;({&quot;telegram&quot;: {&quot;api_id&quot;: 1, &quot;api_hash&quot;: &quot;abcdef0123456789abcdef0123456789&quot;, &quot;husband_user_id&quot;: 7}})&quot;);</span></div>
-<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span><span class="stringliteral">    REQUIRE(cfg);</span></div>
-<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span><span class="stringliteral">    </span><span class="keyword">const</span> <span class="keyword">auto</span>&amp; tg = cfg-&gt;telegram;</div>
-<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>    REQUIRE(tg.husband_user_id == 7);</div>
-<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>    REQUIRE(tg.phone.empty());                             <span class="comment">/* QR login */</span></div>
-<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>    REQUIRE(tg.proxy.empty());                             <span class="comment">/* a direct connection */</span></div>
-<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>    REQUIRE(tg.tdlib_db_key.empty());                      <span class="comment">/* TDLib&#39;s published default key, with a Warn at start */</span></div>
-<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>    REQUIRE(tg.tdlib_db_path == <span class="stringliteral">&quot;/var/lib/smlq/tdlib_db&quot;</span>); <span class="comment">/* the example&#39;s container path, on the state volume */</span></div>
-<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>    REQUIRE(tg.auth_max_attempts == 3);</div>
-<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>    REQUIRE(tg.connect_timeout_sec == 60);</div>
-<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>    REQUIRE(tg.connect_attempts == 5);</div>
-<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>    REQUIRE(tg.receive_failure_limit == 3);</div>
-<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span> </div>
-<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>    <span class="comment">/* The documented quotas: a contact 3 then one every 3 s, the husband 20 then 2 a second; one reply per chat every</span></div>
-<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span><span class="comment">       3 s with a burst of 2; 20 outbound requests a minute. */</span></div>
-<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>    REQUIRE(tg.contact_rate.burst == 3.0);</div>
-<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>    REQUIRE(tg.contact_rate.refill_per_sec == 1.0 / 3.0);</div>
-<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>    REQUIRE(tg.husband_rate.burst == 20.0);</div>
-<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>    REQUIRE(tg.husband_rate.refill_per_sec == 2.0);</div>
-<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>    REQUIRE(tg.message_rate.burst == 2.0);</div>
-<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>    REQUIRE(tg.message_rate.refill_per_sec == 1.0 / 3.0);</div>
-<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>    REQUIRE(tg.outbound_rate.burst == 20.0);</div>
-<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>    REQUIRE(tg.outbound_rate.refill_per_sec == 20.0 / 60.0);</div>
-<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span> </div>
-<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>    REQUIRE(cfg-&gt;llm.endpoint == <span class="stringliteral">&quot;http://llama-server-cpu:6969&quot;</span>);</div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>    REQUIRE(cfg-&gt;logging.max_files == 5);</div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>    REQUIRE(cfg-&gt;telegram.api_id == 12345);</div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>    REQUIRE(cfg-&gt;telegram.api_hash == kValidHash);</div>
+<div class="foldopen" id="foldopen00057" data-start="{" data-end="}">
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1core.html#a3ccf421f9005f3f8472bb5547ae56eb2">   57</a></span>    REQUIRE(cfg-&gt;telegram.phone == <span class="stringliteral">&quot;+15551234567&quot;</span>);</div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>    REQUIRE(cfg-&gt;telegram.husband_user_id == 5000000000);</div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>    REQUIRE(cfg-&gt;telegram.tdlib_db_path == <span class="stringliteral">&quot;/db&quot;</span>);</div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>    REQUIRE(cfg-&gt;telegram.auth_max_attempts == 5);</div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>    REQUIRE(cfg-&gt;telegram.contact_rate.burst == 5.0);</div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>    REQUIRE(cfg-&gt;telegram.contact_rate.refill_per_sec == 0.5);</div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>    REQUIRE(cfg-&gt;telegram.message_rate.burst == 4.0);</div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>    REQUIRE(cfg-&gt;telegram.message_rate.refill_per_sec == 2.0);</div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>    REQUIRE(cfg-&gt;telegram.outbound_rate.burst == 9.0);</div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>    REQUIRE(cfg-&gt;metrics_bind == <span class="stringliteral">&quot;0.0.0.0:1&quot;</span>);</div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>}</div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span> </div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span><span class="comment">/* Every default, against the literals README documents rather than against Config{} itself: this is the test that</span></div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span><span class="comment">   fails when a default changes without the README, config.json.example and this table changing with it. */</span></div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span><a class="code hl_function" href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a>(<span class="stringliteral">&quot;config: omitted keys keep the documented defaults&quot;</span>, <span class="stringliteral">&quot;[core][config]&quot;</span>) {</div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>    <span class="keyword">auto</span> cfg = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#aff957a14982d879ef1ccee2c0037691c">parse_config</a>(</div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>        R<span class="stringliteral">&quot;({&quot;telegram&quot;: {&quot;api_id&quot;: 1, &quot;api_hash&quot;: &quot;abcdef0123456789abcdef0123456789&quot;, &quot;husband_user_id&quot;: 7}})&quot;);</span></div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span><span class="stringliteral">    REQUIRE(cfg);</span></div>
+<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span><span class="stringliteral">    </span><span class="keyword">const</span> <span class="keyword">auto</span>&amp; tg = cfg-&gt;telegram;</div>
+<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>    REQUIRE(tg.husband_user_id == 7);</div>
+<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>    REQUIRE(tg.phone.empty());                             <span class="comment">/* QR login */</span></div>
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>    REQUIRE(tg.proxy.empty());                             <span class="comment">/* a direct connection */</span></div>
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>    REQUIRE(tg.tdlib_db_key.empty());                      <span class="comment">/* TDLib&#39;s published default key, with a Warn at start */</span></div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>    REQUIRE(tg.tdlib_db_path == <span class="stringliteral">&quot;/var/lib/smlq/tdlib_db&quot;</span>); <span class="comment">/* the example&#39;s container path, on the state volume */</span></div>
+<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>    REQUIRE(tg.auth_max_attempts == 3);</div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>    REQUIRE(tg.connect_timeout_sec == 60);</div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>    REQUIRE(tg.connect_attempts == 5);</div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>    REQUIRE(tg.receive_failure_limit == 3);</div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span> </div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>    <span class="comment">/* The documented quotas: a contact 3 then one every 3 s, the husband 20 then 2 a second; one reply per chat every</span></div>
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span><span class="comment">       3 s with a burst of 2; 20 outbound requests a minute. */</span></div>
+<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>    REQUIRE(tg.contact_rate.burst == 3.0);</div>
+<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>    REQUIRE(tg.contact_rate.refill_per_sec == 1.0 / 3.0);</div>
+<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>    REQUIRE(tg.husband_rate.burst == 20.0);</div>
+<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>    REQUIRE(tg.husband_rate.refill_per_sec == 2.0);</div>
+<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>    REQUIRE(tg.message_rate.burst == 2.0);</div>
+<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>    REQUIRE(tg.message_rate.refill_per_sec == 1.0 / 3.0);</div>
+<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>    REQUIRE(tg.outbound_rate.burst == 20.0);</div>
+<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>    REQUIRE(tg.outbound_rate.refill_per_sec == 20.0 / 60.0);</div>
+<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span> </div>
+<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>    REQUIRE(cfg-&gt;llm.endpoint == <span class="stringliteral">&quot;http://llama-server-cpu:6969&quot;</span>);</div>
 </div>
-<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>    REQUIRE(cfg-&gt;llm.model == <span class="stringliteral">&quot;gemma-3-12b-it-abliterated.q4_k_m.gguf&quot;</span>);</div>
-<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>    <span class="comment">/* The product&#39;s persona: the first and last lines as literals, and the full text against the constant the</span></div>
-<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span><span class="comment">       example is checked below to carry — so the C++ default, the example and this document cannot drift apart. */</span></div>
-<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>    REQUIRE(cfg-&gt;llm.system_prompt.starts_with(</div>
-<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>        <span class="stringliteral">&quot;Ты — Саманта (Samantha Lambarquni), виртуальная жена пользователя в Telegram.&quot;</span>));</div>
-<div class="foldopen" id="foldopen00105" data-start="{" data-end="}">
-<div class="line"><a id="l00105" name="l00105"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1core.html#a6f817af18c16ced6735fad8a477a1a95">  105</a></span>    REQUIRE(cfg-&gt;llm.system_prompt.ends_with(<span class="stringliteral">&quot;в поле `reply`.&quot;</span>));</div>
-<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>    REQUIRE_FALSE(cfg-&gt;llm.system_prompt.ends_with(<span class="charliteral">&#39;\n&#39;</span>));</div>
-<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>    REQUIRE(cfg-&gt;logging.level == <span class="stringliteral">&quot;INFO&quot;</span>);</div>
-<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>    REQUIRE(cfg-&gt;logging.file == <span class="stringliteral">&quot;smlq_sfw.log&quot;</span>); <span class="comment">/* the working directory; the example moves it to the state volume */</span></div>
-<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>    REQUIRE(cfg-&gt;logging.max_size_mb == 16);</div>
-<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>    REQUIRE(cfg-&gt;logging.max_files == 3);</div>
-<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>    REQUIRE(cfg-&gt;telemetry_enabled);</div>
-<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>    REQUIRE(cfg-&gt;metrics_bind == <span class="stringliteral">&quot;127.0.0.1:9090&quot;</span>);</div>
-<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>}</div>
-<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span> </div>
-<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span><span class="comment">/* The example is the template an operator copies, so its values are the defaults, key for key — checked through the</span></div>
-<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span><span class="comment">   parser, so a value edited in the file without the struct (or the reverse) fails here. The three placeholders are</span></div>
-<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span><span class="comment">   the exception: they must be filled in, and logging.file is the one documented difference (the state volume instead</span></div>
-<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span><span class="comment">   of the working directory, README § Configuration). */</span></div>
-<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span><a class="code hl_function" href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a>(<span class="stringliteral">&quot;config: config.json.example carries the defaults&quot;</span>, <span class="stringliteral">&quot;[core][config]&quot;</span>) {</div>
-<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>    std::ifstream in(SMLQ_SFW_CONFIG_EXAMPLE);</div>
-<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>    REQUIRE(in.is_open());</div>
-<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>    nlohmann::json doc =</div>
-<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>        nlohmann::json::parse(std::string{std::istreambuf_iterator&lt;char&gt;(in), std::istreambuf_iterator&lt;char&gt;()});</div>
-<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>    doc.at(<span class="stringliteral">&quot;telegram&quot;</span>).at(<span class="stringliteral">&quot;api_id&quot;</span>) = 12345;</div>
-<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>    doc.at(<span class="stringliteral">&quot;telegram&quot;</span>).at(<span class="stringliteral">&quot;api_hash&quot;</span>) = kValidHash;</div>
-<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>    doc.at(<span class="stringliteral">&quot;telegram&quot;</span>).at(<span class="stringliteral">&quot;husband_user_id&quot;</span>) = 1;</div>
-<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>    <span class="keyword">auto</span> cfg = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#aff957a14982d879ef1ccee2c0037691c">parse_config</a>(doc.dump());</div>
-<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>    REQUIRE(cfg);</div>
-<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>    <span class="keyword">auto</span> filled = valid_config();</div>
-<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>    filled.logging.file = cfg-&gt;logging.file;</div>
-<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>    REQUIRE(cfg-&gt;telegram.api_id == filled.telegram.api_id);</div>
-<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>    REQUIRE(cfg-&gt;telegram.api_hash == filled.telegram.api_hash);</div>
-<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span>    REQUIRE(cfg-&gt;telegram.husband_user_id == filled.telegram.husband_user_id);</div>
-<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span>    REQUIRE(cfg-&gt;telegram.phone == filled.telegram.phone);</div>
-<div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span>    REQUIRE(cfg-&gt;telegram.tdlib_db_path == filled.telegram.tdlib_db_path);</div>
-<div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span>    REQUIRE(cfg-&gt;telegram.tdlib_db_key == filled.telegram.tdlib_db_key);</div>
-<div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span>    REQUIRE(cfg-&gt;telegram.auth_max_attempts == filled.telegram.auth_max_attempts);</div>
-<div class="line"><a id="l00138" name="l00138"></a><span class="lineno">  138</span>    REQUIRE(cfg-&gt;telegram.connect_timeout_sec == filled.telegram.connect_timeout_sec);</div>
-<div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span>    REQUIRE(cfg-&gt;telegram.connect_attempts == filled.telegram.connect_attempts);</div>
-<div class="line"><a id="l00140" name="l00140"></a><span class="lineno">  140</span>    REQUIRE(cfg-&gt;telegram.receive_failure_limit == filled.telegram.receive_failure_limit);</div>
-<div class="line"><a id="l00141" name="l00141"></a><span class="lineno">  141</span>    REQUIRE(cfg-&gt;telegram.proxy == filled.telegram.proxy);</div>
-<div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span>    REQUIRE(cfg-&gt;telegram.contact_rate.burst == filled.telegram.contact_rate.burst);</div>
-<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span>    REQUIRE(cfg-&gt;telegram.contact_rate.refill_per_sec == filled.telegram.contact_rate.refill_per_sec);</div>
-<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>    REQUIRE(cfg-&gt;telegram.husband_rate.burst == filled.telegram.husband_rate.burst);</div>
-<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span>    REQUIRE(cfg-&gt;telegram.husband_rate.refill_per_sec == filled.telegram.husband_rate.refill_per_sec);</div>
-<div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span>    REQUIRE(cfg-&gt;telegram.message_rate.burst == filled.telegram.message_rate.burst);</div>
-<div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span>    REQUIRE(cfg-&gt;telegram.message_rate.refill_per_sec == filled.telegram.message_rate.refill_per_sec);</div>
-<div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span>    REQUIRE(cfg-&gt;telegram.outbound_rate.burst == filled.telegram.outbound_rate.burst);</div>
+<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>    REQUIRE(cfg-&gt;llm.model == <span class="stringliteral">&quot;gemma-3-12b-it-abliterated.q4_k_m.gguf&quot;</span>);</div>
+<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>    <span class="comment">/* The product&#39;s persona: the first and last lines as literals, and the full text against the constant the</span></div>
+<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span><span class="comment">       example is checked below to carry — so the C++ default, the example and this document cannot drift apart. */</span></div>
+<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>    REQUIRE(cfg-&gt;llm.system_prompt.starts_with(</div>
+<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>        <span class="stringliteral">&quot;Ты — Саманта (Samantha Lambarquni), виртуальная жена пользователя в Telegram.&quot;</span>));</div>
+<div class="foldopen" id="foldopen00103" data-start="{" data-end="}">
+<div class="line"><a id="l00103" name="l00103"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1core.html#a6f817af18c16ced6735fad8a477a1a95">  103</a></span>    REQUIRE(cfg-&gt;llm.system_prompt.ends_with(<span class="stringliteral">&quot;в поле `reply`.&quot;</span>));</div>
+<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>    REQUIRE_FALSE(cfg-&gt;llm.system_prompt.ends_with(<span class="charliteral">&#39;\n&#39;</span>));</div>
+<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>    REQUIRE(cfg-&gt;logging.level == <span class="stringliteral">&quot;INFO&quot;</span>);</div>
+<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>    REQUIRE(cfg-&gt;logging.file == <span class="stringliteral">&quot;smlq_sfw.log&quot;</span>); <span class="comment">/* the working directory; the example moves it to the state volume */</span></div>
+<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>    REQUIRE(cfg-&gt;logging.max_size_mb == 16);</div>
+<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>    REQUIRE(cfg-&gt;logging.max_files == 3);</div>
+<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>    REQUIRE(cfg-&gt;telemetry_enabled);</div>
+<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>    REQUIRE(cfg-&gt;metrics_bind == <span class="stringliteral">&quot;127.0.0.1:9090&quot;</span>);</div>
+<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>}</div>
+<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span> </div>
+<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span><span class="comment">/* The example is the template an operator copies, so its values are the defaults, key for key — checked through the</span></div>
+<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span><span class="comment">   parser, so a value edited in the file without the struct (or the reverse) fails here. The three placeholders are</span></div>
+<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span><span class="comment">   the exception: they must be filled in, and logging.file is the one documented difference (the state volume instead</span></div>
+<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span><span class="comment">   of the working directory, README § Configuration). */</span></div>
+<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span><a class="code hl_function" href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a>(<span class="stringliteral">&quot;config: config.json.example carries the defaults&quot;</span>, <span class="stringliteral">&quot;[core][config]&quot;</span>) {</div>
+<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>    std::ifstream in(SMLQ_SFW_CONFIG_EXAMPLE);</div>
+<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>    REQUIRE(in.is_open());</div>
+<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>    nlohmann::json doc =</div>
+<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>        nlohmann::json::parse(std::string{std::istreambuf_iterator&lt;char&gt;(in), std::istreambuf_iterator&lt;char&gt;()});</div>
+<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>    doc.at(<span class="stringliteral">&quot;telegram&quot;</span>).at(<span class="stringliteral">&quot;api_id&quot;</span>) = 12345;</div>
+<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>    doc.at(<span class="stringliteral">&quot;telegram&quot;</span>).at(<span class="stringliteral">&quot;api_hash&quot;</span>) = kValidHash;</div>
+<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>    doc.at(<span class="stringliteral">&quot;telegram&quot;</span>).at(<span class="stringliteral">&quot;husband_user_id&quot;</span>) = 1;</div>
+<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>    <span class="keyword">auto</span> cfg = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#aff957a14982d879ef1ccee2c0037691c">parse_config</a>(doc.dump());</div>
+<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>    REQUIRE(cfg);</div>
+<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>    <span class="keyword">auto</span> filled = valid_config();</div>
+<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>    filled.logging.file = cfg-&gt;logging.file;</div>
+<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>    REQUIRE(cfg-&gt;telegram.api_id == filled.telegram.api_id);</div>
+<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>    REQUIRE(cfg-&gt;telegram.api_hash == filled.telegram.api_hash);</div>
+<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>    REQUIRE(cfg-&gt;telegram.husband_user_id == filled.telegram.husband_user_id);</div>
+<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>    REQUIRE(cfg-&gt;telegram.phone == filled.telegram.phone);</div>
+<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span>    REQUIRE(cfg-&gt;telegram.tdlib_db_path == filled.telegram.tdlib_db_path);</div>
+<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span>    REQUIRE(cfg-&gt;telegram.tdlib_db_key == filled.telegram.tdlib_db_key);</div>
+<div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span>    REQUIRE(cfg-&gt;telegram.auth_max_attempts == filled.telegram.auth_max_attempts);</div>
+<div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span>    REQUIRE(cfg-&gt;telegram.connect_timeout_sec == filled.telegram.connect_timeout_sec);</div>
+<div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span>    REQUIRE(cfg-&gt;telegram.connect_attempts == filled.telegram.connect_attempts);</div>
+<div class="line"><a id="l00138" name="l00138"></a><span class="lineno">  138</span>    REQUIRE(cfg-&gt;telegram.receive_failure_limit == filled.telegram.receive_failure_limit);</div>
+<div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span>    REQUIRE(cfg-&gt;telegram.proxy == filled.telegram.proxy);</div>
+<div class="line"><a id="l00140" name="l00140"></a><span class="lineno">  140</span>    REQUIRE(cfg-&gt;telegram.contact_rate.burst == filled.telegram.contact_rate.burst);</div>
+<div class="line"><a id="l00141" name="l00141"></a><span class="lineno">  141</span>    REQUIRE(cfg-&gt;telegram.contact_rate.refill_per_sec == filled.telegram.contact_rate.refill_per_sec);</div>
+<div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span>    REQUIRE(cfg-&gt;telegram.husband_rate.burst == filled.telegram.husband_rate.burst);</div>
+<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span>    REQUIRE(cfg-&gt;telegram.husband_rate.refill_per_sec == filled.telegram.husband_rate.refill_per_sec);</div>
+<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>    REQUIRE(cfg-&gt;telegram.message_rate.burst == filled.telegram.message_rate.burst);</div>
+<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span>    REQUIRE(cfg-&gt;telegram.message_rate.refill_per_sec == filled.telegram.message_rate.refill_per_sec);</div>
+<div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span>    REQUIRE(cfg-&gt;telegram.outbound_rate.burst == filled.telegram.outbound_rate.burst);</div>
 </div>
-<div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span>    REQUIRE(cfg-&gt;telegram.outbound_rate.refill_per_sec == filled.telegram.outbound_rate.refill_per_sec);</div>
-<div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span>    CHECK(cfg-&gt;llm.endpoint == filled.llm.endpoint);</div>
-<div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span>    CHECK(cfg-&gt;llm.use_mock == filled.llm.use_mock);</div>
-<div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span>    CHECK(cfg-&gt;http_mock.endpoint == filled.http_mock.endpoint);</div>
-<div class="foldopen" id="foldopen00153" data-start="{" data-end="}">
-<div class="line"><a id="l00153" name="l00153"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1core.html#a67ad9aa1af15ea5e0753187a9cd19a1a">  153</a></span>    CHECK(cfg-&gt;llm.model == filled.llm.model);</div>
-<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>    <span class="comment">/* The example carries the persona as one JSON string with \n escapes; parsed, it must be the default byte for</span></div>
-<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span><span class="comment">       byte — a typo in either copy fails here rather than silently changing the character. */</span></div>
-<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>    CHECK(cfg-&gt;llm.system_prompt == filled.llm.system_prompt);</div>
-<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>    REQUIRE(cfg-&gt;logging.level == filled.logging.level);</div>
-<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span>    REQUIRE(cfg-&gt;logging.max_size_mb == filled.logging.max_size_mb);</div>
-<div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span>    REQUIRE(cfg-&gt;logging.max_files == filled.logging.max_files);</div>
-<div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span>    REQUIRE(cfg-&gt;telemetry_enabled == filled.telemetry_enabled);</div>
-<div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span>    REQUIRE(cfg-&gt;metrics_bind == filled.metrics_bind);</div>
-<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span>}</div>
-<div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span> </div>
-<div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span><span class="comment">/* nlohmann skips a key it is not told to read, which would turn a typo or a setting this build no longer has into</span></div>
-<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span><span class="comment">   the default, in silence. Every object is checked against the keys its macro parses; the message names the key by</span></div>
-<div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span><span class="comment">   its dot path and never echoes the value, which may be a secret. */</span></div>
-<div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span><a class="code hl_function" href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a>(<span class="stringliteral">&quot;config: an unknown key is rejected by name, never ignored&quot;</span>, <span class="stringliteral">&quot;[core][config]&quot;</span>) {</div>
-<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span>    <span class="keyword">const</span> std::string creds = R<span class="stringliteral">&quot;(&quot;api_id&quot;: 1, &quot;api_hash&quot;: &quot;abcdef0123456789abcdef0123456789&quot;, &quot;husband_user_id&quot;: 1)&quot;;</span></div>
-<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span><span class="stringliteral">    </span><span class="keyword">const</span> std::string <a class="code hl_variable" href="namespaceaw_1_1smlq__sfw_1_1core.html#a7433bd3c3bd1ca69889a477b89405b83">telegram</a> = R<span class="stringliteral">&quot;({&quot;telegram&quot;: {)&quot; + creds + </span><span class="stringliteral">&quot;}}&quot;</span>;</div>
-<div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span>    <span class="keyword">const</span> std::vector&lt;std::pair&lt;std::string, std::string&gt;&gt; cases{</div>
-<div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span>        {R<span class="stringliteral">&quot;({&quot;memory&quot;: {&quot;db_path&quot;: &quot;x&quot;}})&quot;, </span><span class="stringliteral">&quot;memory&quot;</span>},              <span class="comment">/* a section this build does not read */</span></div>
-<div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span>        {R<span class="stringliteral">&quot;({&quot;llm&quot;: {&quot;endpoints&quot;: &quot;http://x&quot;}})&quot;, </span><span class="stringliteral">&quot;llm.endpoints&quot;</span>}, <span class="comment">/* a typo inside a known section */</span></div>
-<div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span>        {R<span class="stringliteral">&quot;({&quot;llm&quot;: {&quot;system_promt&quot;: &quot;x&quot;}})&quot;, </span><span class="stringliteral">&quot;llm.system_promt&quot;</span>},</div>
-<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span>        {R<span class="stringliteral">&quot;({&quot;http_mock&quot;: {&quot;endpint&quot;: &quot;http://x&quot;}})&quot;, </span><span class="stringliteral">&quot;http_mock.endpint&quot;</span>},</div>
-<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>        {R<span class="stringliteral">&quot;({&quot;telegram&quot;: {&quot;nmae&quot;: &quot;x&quot;, )&quot; + creds + </span><span class="stringliteral">&quot;}}&quot;</span>, <span class="stringliteral">&quot;telegram.nmae&quot;</span>},</div>
-<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span>        {R<span class="stringliteral">&quot;({&quot;telegram&quot;: {&quot;contact_rate&quot;: {&quot;burst&quot;: 1, &quot;refill_per_sec&quot;: 1, &quot;burts&quot;: 2}, )&quot; + creds + </span><span class="stringliteral">&quot;}}&quot;</span>,</div>
-<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span>         <span class="stringliteral">&quot;telegram.contact_rate.burts&quot;</span>},</div>
-<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>        {R<span class="stringliteral">&quot;({&quot;logging&quot;: {&quot;level&quot;: &quot;INFO&quot;, &quot;flie&quot;: &quot;x&quot;}, &quot;telegram&quot;: {)&quot; + creds + </span><span class="stringliteral">&quot;}}&quot;</span>, <span class="stringliteral">&quot;logging.flie&quot;</span>},</div>
+<div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span>    REQUIRE(cfg-&gt;telegram.outbound_rate.refill_per_sec == filled.telegram.outbound_rate.refill_per_sec);</div>
+<div class="foldopen" id="foldopen00148" data-start="{" data-end="}">
+<div class="line"><a id="l00148" name="l00148"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1core.html#a41d542169b6b5b2ab9991898bde9820e">  148</a></span>    CHECK(cfg-&gt;llm.endpoint == filled.llm.endpoint);</div>
+<div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span>    CHECK(cfg-&gt;llm.use_mock == filled.llm.use_mock);</div>
+<div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span>    CHECK(cfg-&gt;http_mock.endpoint == filled.http_mock.endpoint);</div>
+<div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span>    CHECK(cfg-&gt;llm.model == filled.llm.model);</div>
+<div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span>    <span class="comment">/* The example carries the persona as one JSON string with \n escapes; parsed, it must be the default byte for</span></div>
+<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span><span class="comment">       byte — a typo in either copy fails here rather than silently changing the character. */</span></div>
+<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>    CHECK(cfg-&gt;llm.system_prompt == filled.llm.system_prompt);</div>
+<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>    REQUIRE(cfg-&gt;logging.level == filled.logging.level);</div>
+<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>    REQUIRE(cfg-&gt;logging.max_size_mb == filled.logging.max_size_mb);</div>
+<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>    REQUIRE(cfg-&gt;logging.max_files == filled.logging.max_files);</div>
+<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span>    REQUIRE(cfg-&gt;telemetry_enabled == filled.telemetry_enabled);</div>
+<div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span>    REQUIRE(cfg-&gt;metrics_bind == filled.metrics_bind);</div>
+<div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span>}</div>
+<div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span> </div>
+<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span><a class="code hl_function" href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a>(<span class="stringliteral">&quot;config: tdlib_db_key is hex-decoded to the bytes TDLib takes, upper case included&quot;</span>, <span class="stringliteral">&quot;[core][config]&quot;</span>) {</div>
 </div>
-<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span>        {R<span class="stringliteral">&quot;({&quot;metrcs_bind&quot;: &quot;127.0.0.1:9090&quot;, &quot;telegram&quot;: {)&quot; + creds + </span><span class="stringliteral">&quot;}}&quot;</span>, <span class="stringliteral">&quot;metrcs_bind&quot;</span>},</div>
-<div class="foldopen" id="foldopen00180" data-start="{" data-end="}">
-<div class="line"><a id="l00180" name="l00180"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1core.html#afc0b08bbdd7ea761fe63a4aca5fee623">  180</a></span>        <span class="comment">/* A secret in an unknown key is named by the key, never by its value. */</span></div>
-<div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span>        {R<span class="stringliteral">&quot;({&quot;telegram&quot;: {&quot;api_hash_secret_backup&quot;: &quot;topsecret&quot;, )&quot; + creds + </span><span class="stringliteral">&quot;}}&quot;</span>, <span class="stringliteral">&quot;telegram.api_hash_secret_backup&quot;</span>},</div>
-<div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span>    };</div>
-<div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; [json, key] : cases) {</div>
-<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span>        INFO(json);</div>
-<div class="line"><a id="l00185" name="l00185"></a><span class="lineno">  185</span>        <span class="keyword">auto</span> cfg = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#aff957a14982d879ef1ccee2c0037691c">parse_config</a>(json);</div>
-<div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span>        REQUIRE_FALSE(cfg);</div>
+<div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span>    <span class="comment">/* 16 bytes: 0x00..0x0f, so every nibble and the NUL byte go through. */</span></div>
+<div class="foldopen" id="foldopen00164" data-start="{" data-end="}">
+<div class="line"><a id="l00164" name="l00164"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1core.html#a35022119d6f3d5eba00558306e4c63be">  164</a></span>    <span class="keyword">auto</span> key = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#a63efb4cd0b6306565e0a7f8606da0df0">parse_tdlib_db_key</a>(<span class="stringliteral">&quot;000102030405060708090a0b0c0d0e0f&quot;</span>);</div>
+<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span>    REQUIRE(key);</div>
+<div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span>    REQUIRE(key-&gt;size() == 16);</div>
+<div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span>    REQUIRE(*key == std::string(<span class="stringliteral">&quot;\x00\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0e\x0f&quot;</span>, 16));</div>
+<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span>    <span class="keyword">auto</span> upper = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#a63efb4cd0b6306565e0a7f8606da0df0">parse_tdlib_db_key</a>(<span class="stringliteral">&quot;0A1B2C3D4E5F60718293A4B5C6D7E8F9&quot;</span>);</div>
+<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span>    REQUIRE(upper);</div>
+<div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span>    REQUIRE(*upper == std::string(<span class="stringliteral">&quot;\x0a\x1b\x2c\x3d\x4e\x5f\x60\x71\x82\x93\xa4\xb5\xc6\xd7\xe8\xf9&quot;</span>, 16));</div>
+<div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span> </div>
+<div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span>    <span class="comment">/* The JSON carries the hex text as written; the channel decodes it. */</span></div>
+<div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span>    <span class="keyword">auto</span> cfg = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#aff957a14982d879ef1ccee2c0037691c">parse_config</a>(R<span class="stringliteral">&quot;({&quot;telegram&quot;: {&quot;api_id&quot;: 1, &quot;api_hash&quot;: &quot;abcdef0123456789abcdef0123456789&quot;,</span></div>
+<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span><span class="stringliteral">                                   &quot;husband_user_id&quot;: 7, &quot;tdlib_db_key&quot;: &quot;000102030405060708090a0b0c0d0e0f&quot;}})&quot;);</span></div>
+<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span><span class="stringliteral">    REQUIRE(cfg);</span></div>
+<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span><span class="stringliteral">    REQUIRE(cfg-&gt;telegram.tdlib_db_key == </span><span class="stringliteral">&quot;000102030405060708090a0b0c0d0e0f&quot;</span>);</div>
+<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span>}</div>
+<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span> </div>
+<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span><a class="code hl_function" href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a>(<span class="stringliteral">&quot;config: a malformed tdlib_db_key is rejected by name without echoing it&quot;</span>, <span class="stringliteral">&quot;[core][config]&quot;</span>) {</div>
+<div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keywordtype">char</span>* key : {</div>
+<div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span>             <span class="stringliteral">&quot;leaky0a1b2c3d4e5f60718293a4b5c6d7e8&quot;</span>, <span class="comment">/* odd length */</span></div>
+<div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span>             <span class="stringliteral">&quot;leakyzz3d4e5f60718293a4b5c6d7e8f9&quot;</span>,   <span class="comment">/* not a digit */</span></div>
+<div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span>             <span class="stringliteral">&quot;leaky&quot;</span>,                               <span class="comment">/* too short */</span></div>
+<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span>             <span class="stringliteral">&quot;0x0a1b2c3d4e5f60718293a4b5c6d7e8f9&quot;</span>,  <span class="comment">/* a prefix is not hex */</span></div>
 </div>
-<div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span>        REQUIRE(cfg.error().code == <a class="code hl_enumvalue" href="namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2edad9d5f17184d7265eef76a70e8bab6339">ErrorCode::config_invalid</a>);</div>
-<div class="foldopen" id="foldopen00188" data-start="{" data-end="}">
-<div class="line"><a id="l00188" name="l00188"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1core.html#af61673b51fefec2e855365e0290e7898">  188</a></span>        REQUIRE(cfg.error().message == fmt::format(<span class="stringliteral">&quot;unknown key &#39;{}&#39;&quot;</span>, key));</div>
-<div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span>        REQUIRE_FALSE(cfg.error().message.contains(<span class="stringliteral">&quot;topsecret&quot;</span>));</div>
-<div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span>    }</div>
-<div class="line"><a id="l00191" name="l00191"></a><span class="lineno">  191</span>    REQUIRE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#aff957a14982d879ef1ccee2c0037691c">parse_config</a>(<a class="code hl_variable" href="namespaceaw_1_1smlq__sfw_1_1core.html#a7433bd3c3bd1ca69889a477b89405b83">telegram</a>)); <span class="comment">/* the same document without the stray key is valid */</span></div>
-<div class="line"><a id="l00192" name="l00192"></a><span class="lineno">  192</span>}</div>
+<div class="line"><a id="l00185" name="l00185"></a><span class="lineno">  185</span>         }) {</div>
+<div class="foldopen" id="foldopen00186" data-start="{" data-end="}">
+<div class="line"><a id="l00186" name="l00186"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1core.html#ab09dc42ec94c6dea0099a7a141dcecc9">  186</a></span>        INFO(key);</div>
+<div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span>        <span class="keyword">auto</span> cfg = valid_config();</div>
+<div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span>        cfg.telegram.tdlib_db_key = key;</div>
+<div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span>        <span class="keyword">const</span> <span class="keyword">auto</span> message = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#adebcd8fe88276ec24bee793efcb8d572">validate_config</a>(cfg);</div>
+<div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span>        REQUIRE(message.starts_with(<span class="stringliteral">&quot;telegram.tdlib_db_key&quot;</span>));</div>
+<div class="line"><a id="l00191" name="l00191"></a><span class="lineno">  191</span>        REQUIRE_FALSE(message.contains(<span class="stringliteral">&quot;leaky&quot;</span>));</div>
+<div class="line"><a id="l00192" name="l00192"></a><span class="lineno">  192</span>    }</div>
 <div class="line"><a id="l00193" name="l00193"></a><span class="lineno">  193</span> </div>
-<div class="line"><a id="l00194" name="l00194"></a><span class="lineno">  194</span><a class="code hl_function" href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a>(<span class="stringliteral">&quot;config: malformed JSON is config_parse_fail&quot;</span>, <span class="stringliteral">&quot;[core][config]&quot;</span>) {</div>
-<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keywordtype">char</span>* text : {<span class="stringliteral">&quot;&quot;</span>, <span class="stringliteral">&quot;{&quot;</span>, <span class="stringliteral">&quot;{\&quot;a\&quot;:}&quot;</span>, <span class="stringliteral">&quot;not json&quot;</span>}) {</div>
-<div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span>        <span class="keyword">auto</span> cfg = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#aff957a14982d879ef1ccee2c0037691c">parse_config</a>(text);</div>
-<div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span>        REQUIRE_FALSE(cfg);</div>
-<div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span>        REQUIRE(cfg.error().code == <a class="code hl_enumvalue" href="namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda35cc49490a9e236cdf98827a72c7183f">ErrorCode::config_parse_fail</a>);</div>
-<div class="line"><a id="l00199" name="l00199"></a><span class="lineno">  199</span>    }</div>
-<div class="line"><a id="l00200" name="l00200"></a><span class="lineno">  200</span>}</div>
-<div class="line"><a id="l00201" name="l00201"></a><span class="lineno">  201</span> </div>
-<div class="line"><a id="l00202" name="l00202"></a><span class="lineno">  202</span><a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#a392d0fe5bba9a73e6b59bc0fe14b05d0">TEST_CASE</a>(<span class="stringliteral">&quot;config: wrong types are config_invalid&quot;</span>, <span class="stringliteral">&quot;[core][config]&quot;</span>) {</div>
-<div class="line"><a id="l00203" name="l00203"></a><span class="lineno">  203</span>    <span class="comment">/* nlohmann rejects these before validation runs, so no credentials are needed. */</span></div>
+<div class="line"><a id="l00194" name="l00194"></a><span class="lineno">  194</span>    <span class="keyword">auto</span> cfg = valid_config();</div>
+<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span>    cfg.telegram.tdlib_db_key = <span class="stringliteral">&quot;&quot;</span>; <span class="comment">/* empty: TDLib&#39;s default key, the channel warns about it */</span></div>
+<div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span>    REQUIRE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#adebcd8fe88276ec24bee793efcb8d572">validate_config</a>(cfg).empty());</div>
+<div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span>    cfg.telegram.tdlib_db_key = <span class="stringliteral">&quot;0a1b2c3d4e5f60718293a4b5c6d7e8f9&quot;</span>; <span class="comment">/* exactly the floor */</span></div>
+<div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span>    REQUIRE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#adebcd8fe88276ec24bee793efcb8d572">validate_config</a>(cfg).empty());</div>
 </div>
-<div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keywordtype">char</span>* text : {</div>
-<div class="foldopen" id="foldopen00205" data-start="{" data-end="}">
-<div class="line"><a id="l00205" name="l00205"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1core.html#ade3fbec82c6976ae85b3445e22fc11e6">  205</a></span>             <span class="stringliteral">&quot;[]&quot;</span>,</div>
-<div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span>             R<span class="stringliteral">&quot;({&quot;telegram&quot;: 5})&quot;,</span></div>
-<div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span><span class="stringliteral">             R</span><span class="stringliteral">&quot;({&quot;telegram&quot;: {&quot;contact_rate&quot;: {&quot;burst&quot;: &quot;x&quot;, &quot;refill_per_sec&quot;: 1}}})&quot;,</span></div>
-<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span><span class="stringliteral">             R</span><span class="stringliteral">&quot;({&quot;telegram&quot;: {&quot;contact_rate&quot;: {&quot;burst&quot;: 7}}})&quot;, </span><span class="comment">/* incomplete pair */</span></div>
-<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span>             R<span class="stringliteral">&quot;({&quot;telemetry_enabled&quot;: &quot;yes&quot;})&quot;,</span></div>
-<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span><span class="stringliteral">             R</span><span class="stringliteral">&quot;({&quot;telegram&quot;: {&quot;api_id&quot;: &quot;abc&quot;}})&quot;,</span></div>
-<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span><span class="stringliteral">         }) {</span></div>
+<div class="line"><a id="l00199" name="l00199"></a><span class="lineno">  199</span>}</div>
+<div class="foldopen" id="foldopen00200" data-start="{" data-end="}">
+<div class="line"><a id="l00200" name="l00200"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1core.html#a4d9c9c4b669026e39ad4cb2dee10497a">  200</a></span> </div>
+<div class="line"><a id="l00201" name="l00201"></a><span class="lineno">  201</span><a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#a392d0fe5bba9a73e6b59bc0fe14b05d0">TEST_CASE</a>(<span class="stringliteral">&quot;config: config.json.example is rejected by name without echoing the placeholder&quot;</span>, <span class="stringliteral">&quot;[core][config]&quot;</span>) {</div>
+<div class="line"><a id="l00202" name="l00202"></a><span class="lineno">  202</span>    std::ifstream in(SMLQ_SFW_CONFIG_EXAMPLE);</div>
+<div class="line"><a id="l00203" name="l00203"></a><span class="lineno">  203</span>    REQUIRE(in.is_open());</div>
+<div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span>    <span class="keyword">const</span> std::string text{std::istreambuf_iterator&lt;char&gt;(in), std::istreambuf_iterator&lt;char&gt;()};</div>
 </div>
-<div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span><span class="stringliteral">        INFO(text);</span></div>
-<div class="foldopen" id="foldopen00213" data-start="{" data-end="}">
-<div class="line"><a id="l00213" name="l00213"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1core.html#ace967fd3477dde5d2c983781590b1baa">  213</a></span><span class="stringliteral">        </span><span class="keyword">auto</span> cfg = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#aff957a14982d879ef1ccee2c0037691c">parse_config</a>(text);</div>
-<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span>        REQUIRE_FALSE(cfg);</div>
-<div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span>        REQUIRE(cfg.error().code == <a class="code hl_enumvalue" href="namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2edad9d5f17184d7265eef76a70e8bab6339">ErrorCode::config_invalid</a>);</div>
-<div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span>    }</div>
-<div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span>}</div>
-<div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span> </div>
-<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span><a class="code hl_function" href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a>(<span class="stringliteral">&quot;config: api_id must be &gt; 0&quot;</span>, <span class="stringliteral">&quot;[core][config]&quot;</span>) {</div>
-<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keywordtype">int</span> api_id : {0, -1}) {</div>
-<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span>        <span class="keyword">auto</span> cfg = valid_config();</div>
-<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span>        cfg.telegram.api_id = api_id;</div>
-<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span>        REQUIRE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#adebcd8fe88276ec24bee793efcb8d572">validate_config</a>(cfg) == <span class="stringliteral">&quot;telegram.api_id must be &gt; 0&quot;</span>);</div>
-</div>
-<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span>    }</div>
-<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span>}</div>
-<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span> </div>
-<div class="foldopen" id="foldopen00227" data-start="{" data-end="}">
-<div class="line"><a id="l00227" name="l00227"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1core.html#a482e12b68c1701d6d6011061bccc4db9">  227</a></span><a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#a392d0fe5bba9a73e6b59bc0fe14b05d0">TEST_CASE</a>(<span class="stringliteral">&quot;config: api_hash must be 32 hexadecimal characters&quot;</span>, <span class="stringliteral">&quot;[core][config]&quot;</span>) {</div>
-<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keywordtype">char</span>* hash : {<span class="stringliteral">&quot;&quot;</span>, <span class="stringliteral">&quot;abcd1234&quot;</span>, <span class="stringliteral">&quot;aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&quot;</span> <span class="comment">/* 31 */</span>, <span class="stringliteral">&quot;YOUR_API_HASH&quot;</span>,</div>
-<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>                             <span class="stringliteral">&quot;abcdef0123456789abcdef01234567890&quot;</span> <span class="comment">/* 33 */</span>}) {</div>
-<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span>        <span class="keyword">auto</span> cfg = valid_config();</div>
-<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span>        cfg.telegram.api_hash = hash;</div>
-<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span>        REQUIRE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#adebcd8fe88276ec24bee793efcb8d572">validate_config</a>(cfg) == <span class="stringliteral">&quot;telegram.api_hash must be 32 hexadecimal characters&quot;</span>);</div>
-<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span>    }</div>
-<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span>    <span class="keyword">auto</span> cfg = valid_config();</div>
-<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span>    cfg.telegram.api_hash = <span class="stringliteral">&quot;ABCDEF0123456789ABCDEF0123456789&quot;</span>;</div>
-<div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span>    REQUIRE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#adebcd8fe88276ec24bee793efcb8d572">validate_config</a>(cfg).empty());</div>
-<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span>}</div>
-<div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span> </div>
-<div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span><span class="comment">/* The number is the login choice as much as a credential: empty means QR, and a set one must be in the shape Telegram</span></div>
-<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span><span class="comment"> * takes as written. Rejected by name, never by value. */</span></div>
-<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span><a class="code hl_function" href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a>(<span class="stringliteral">&quot;config: telegram.phone is an international number or empty, never echoed&quot;</span>, <span class="stringliteral">&quot;[core][config]&quot;</span>) {</div>
-<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keywordtype">char</span>* phone : {<span class="stringliteral">&quot;+15551234567&quot;</span>, <span class="stringliteral">&quot;+7123456&quot;</span>, <span class="stringliteral">&quot;+123456789012345&quot;</span> <span class="comment">/* 15 digits, the E.164 ceiling */</span>}) {</div>
-<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>        <span class="keyword">auto</span> cfg = valid_config();</div>
-<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span>        cfg.telegram.phone = phone;</div>
-<div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span>        INFO(phone);</div>
-<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span>        REQUIRE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#adebcd8fe88276ec24bee793efcb8d572">validate_config</a>(cfg).empty());</div>
-<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span>    }</div>
-<div class="line"><a id="l00248" name="l00248"></a><span class="lineno">  248</span> </div>
-<div class="line"><a id="l00249" name="l00249"></a><span class="lineno">  249</span>    <span class="keyword">auto</span> cfg = valid_config();</div>
-<div class="line"><a id="l00250" name="l00250"></a><span class="lineno">  250</span>    cfg.telegram.phone = <span class="stringliteral">&quot;&quot;</span>; <span class="comment">/* empty is the default: log in by QR */</span></div>
-<div class="line"><a id="l00251" name="l00251"></a><span class="lineno">  251</span>    REQUIRE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#adebcd8fe88276ec24bee793efcb8d572">validate_config</a>(cfg).empty());</div>
-<div class="line"><a id="l00252" name="l00252"></a><span class="lineno">  252</span> </div>
-<div class="line"><a id="l00253" name="l00253"></a><span class="lineno">  253</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keywordtype">char</span>* phone : {</div>
-<div class="line"><a id="l00254" name="l00254"></a><span class="lineno">  254</span>             <span class="stringliteral">&quot;15551234567&quot;</span>,       <span class="comment">/* no country-code sign */</span></div>
-</div>
-<div class="line"><a id="l00255" name="l00255"></a><span class="lineno">  255</span>             <span class="stringliteral">&quot;+1 555 123 4567&quot;</span>,   <span class="comment">/* separators: the number is sent as written */</span></div>
-<div class="foldopen" id="foldopen00256" data-start="{" data-end="}">
-<div class="line"><a id="l00256" name="l00256"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1core.html#a7db356bf1adad2a5d855543ad5dd24b2">  256</a></span>             <span class="stringliteral">&quot;+04915551234567&quot;</span>,   <span class="comment">/* a trunk prefix inside the country code */</span></div>
-<div class="line"><a id="l00257" name="l00257"></a><span class="lineno">  257</span>             <span class="stringliteral">&quot;+1555&quot;</span>,             <span class="comment">/* too short to be a number */</span></div>
-<div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span>             <span class="stringliteral">&quot;+1555123456789012&quot;</span>, <span class="comment">/* 16 digits */</span></div>
-<div class="line"><a id="l00259" name="l00259"></a><span class="lineno">  259</span>             <span class="stringliteral">&quot;+1555call&quot;</span>,         <span class="comment">/* not a number */</span></div>
-<div class="line"><a id="l00260" name="l00260"></a><span class="lineno">  260</span>         }) {</div>
-<div class="line"><a id="l00261" name="l00261"></a><span class="lineno">  261</span>        INFO(phone);</div>
-<div class="line"><a id="l00262" name="l00262"></a><span class="lineno">  262</span>        cfg = valid_config();</div>
-</div>
-<div class="line"><a id="l00263" name="l00263"></a><span class="lineno">  263</span>        cfg.telegram.phone = phone;</div>
-<div class="foldopen" id="foldopen00264" data-start="{" data-end="}">
-<div class="line"><a id="l00264" name="l00264"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1core.html#a1199c1faac7b5d0852cb6b674f5a9d55">  264</a></span>        <span class="keyword">const</span> <span class="keyword">auto</span> message = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#adebcd8fe88276ec24bee793efcb8d572">validate_config</a>(cfg);</div>
-<div class="line"><a id="l00265" name="l00265"></a><span class="lineno">  265</span>        REQUIRE(message.starts_with(<span class="stringliteral">&quot;telegram.phone&quot;</span>));</div>
-<div class="line"><a id="l00266" name="l00266"></a><span class="lineno">  266</span>        REQUIRE_FALSE(message.contains(<span class="stringliteral">&quot;555&quot;</span>));</div>
-<div class="line"><a id="l00267" name="l00267"></a><span class="lineno">  267</span>    }</div>
-<div class="line"><a id="l00268" name="l00268"></a><span class="lineno">  268</span>}</div>
-</div>
-<div class="line"><a id="l00269" name="l00269"></a><span class="lineno">  269</span> </div>
-<div class="foldopen" id="foldopen00270" data-start="{" data-end="}">
-<div class="line"><a id="l00270" name="l00270"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1core.html#a9e959d40c71506524c695799ddf66329">  270</a></span><a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#a392d0fe5bba9a73e6b59bc0fe14b05d0">TEST_CASE</a>(<span class="stringliteral">&quot;config: husband_user_id must be &gt; 0&quot;</span>, <span class="stringliteral">&quot;[core][config]&quot;</span>) {</div>
-<div class="line"><a id="l00271" name="l00271"></a><span class="lineno">  271</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <a class="code hl_typedef" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac11de09f290821a4b00ad6940b70bbce">UserId</a> <span class="keywordtype">id</span> : {<a class="code hl_typedef" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac11de09f290821a4b00ad6940b70bbce">UserId</a>{0}, <a class="code hl_typedef" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac11de09f290821a4b00ad6940b70bbce">UserId</a>{-1}}) {</div>
-<div class="line"><a id="l00272" name="l00272"></a><span class="lineno">  272</span>        <span class="keyword">auto</span> cfg = valid_config();</div>
-<div class="line"><a id="l00273" name="l00273"></a><span class="lineno">  273</span>        cfg.telegram.husband_user_id = id;</div>
-<div class="line"><a id="l00274" name="l00274"></a><span class="lineno">  274</span>        REQUIRE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#adebcd8fe88276ec24bee793efcb8d572">validate_config</a>(cfg) == <span class="stringliteral">&quot;telegram.husband_user_id must be &gt; 0&quot;</span>);</div>
-<div class="line"><a id="l00275" name="l00275"></a><span class="lineno">  275</span>    }</div>
-<div class="line"><a id="l00276" name="l00276"></a><span class="lineno">  276</span>}</div>
-<div class="line"><a id="l00277" name="l00277"></a><span class="lineno">  277</span> </div>
-<div class="line"><a id="l00278" name="l00278"></a><span class="lineno">  278</span><a class="code hl_function" href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a>(<span class="stringliteral">&quot;config: tdlib_db_path must be non-empty&quot;</span>, <span class="stringliteral">&quot;[core][config]&quot;</span>) {</div>
-<div class="line"><a id="l00279" name="l00279"></a><span class="lineno">  279</span>    <span class="keyword">auto</span> cfg = valid_config();</div>
-<div class="line"><a id="l00280" name="l00280"></a><span class="lineno">  280</span>    cfg.telegram.tdlib_db_path = <span class="stringliteral">&quot;&quot;</span>;</div>
-<div class="line"><a id="l00281" name="l00281"></a><span class="lineno">  281</span>    REQUIRE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#adebcd8fe88276ec24bee793efcb8d572">validate_config</a>(cfg) == <span class="stringliteral">&quot;telegram.tdlib_db_path must be non-empty&quot;</span>);</div>
-<div class="line"><a id="l00282" name="l00282"></a><span class="lineno">  282</span>}</div>
-<div class="line"><a id="l00283" name="l00283"></a><span class="lineno">  283</span> </div>
-<div class="line"><a id="l00284" name="l00284"></a><span class="lineno">  284</span><a class="code hl_function" href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a>(<span class="stringliteral">&quot;config: out-of-range values are rejected&quot;</span>, <span class="stringliteral">&quot;[core][config][RULE-RATE-00]&quot;</span>) {</div>
-<div class="line"><a id="l00285" name="l00285"></a><span class="lineno">  285</span>    <span class="keyword">auto</span> cfg = valid_config();</div>
-<div class="line"><a id="l00286" name="l00286"></a><span class="lineno">  286</span>    cfg.telegram.contact_rate.burst = 0;</div>
-<div class="line"><a id="l00287" name="l00287"></a><span class="lineno">  287</span>    REQUIRE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#adebcd8fe88276ec24bee793efcb8d572">validate_config</a>(cfg) == <span class="stringliteral">&quot;telegram.contact_rate.burst must be &gt; 0&quot;</span>);</div>
-<div class="line"><a id="l00288" name="l00288"></a><span class="lineno">  288</span> </div>
-<div class="line"><a id="l00289" name="l00289"></a><span class="lineno">  289</span>    cfg = valid_config();</div>
-<div class="line"><a id="l00290" name="l00290"></a><span class="lineno">  290</span>    cfg.telegram.husband_rate.refill_per_sec = -1;</div>
-<div class="line"><a id="l00291" name="l00291"></a><span class="lineno">  291</span>    REQUIRE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#adebcd8fe88276ec24bee793efcb8d572">validate_config</a>(cfg) == <span class="stringliteral">&quot;telegram.husband_rate.refill_per_sec must be &gt; 0&quot;</span>);</div>
-<div class="line"><a id="l00292" name="l00292"></a><span class="lineno">  292</span> </div>
-<div class="line"><a id="l00293" name="l00293"></a><span class="lineno">  293</span>    cfg = valid_config();</div>
-<div class="line"><a id="l00294" name="l00294"></a><span class="lineno">  294</span>    cfg.telegram.message_rate.burst = 0;</div>
-<div class="line"><a id="l00295" name="l00295"></a><span class="lineno">  295</span>    REQUIRE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#adebcd8fe88276ec24bee793efcb8d572">validate_config</a>(cfg) == <span class="stringliteral">&quot;telegram.message_rate.burst must be &gt; 0&quot;</span>);</div>
-<div class="line"><a id="l00296" name="l00296"></a><span class="lineno">  296</span> </div>
-<div class="line"><a id="l00297" name="l00297"></a><span class="lineno">  297</span>    cfg = valid_config();</div>
-<div class="line"><a id="l00298" name="l00298"></a><span class="lineno">  298</span>    cfg.telegram.outbound_rate.refill_per_sec = 0;</div>
-<div class="line"><a id="l00299" name="l00299"></a><span class="lineno">  299</span>    REQUIRE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#adebcd8fe88276ec24bee793efcb8d572">validate_config</a>(cfg) == <span class="stringliteral">&quot;telegram.outbound_rate.refill_per_sec must be &gt; 0&quot;</span>);</div>
-<div class="line"><a id="l00300" name="l00300"></a><span class="lineno">  300</span> </div>
-<div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span>    cfg = valid_config();</div>
-<div class="line"><a id="l00302" name="l00302"></a><span class="lineno">  302</span>    cfg.telegram.auth_max_attempts = 0;</div>
-</div>
-<div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span>    REQUIRE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#adebcd8fe88276ec24bee793efcb8d572">validate_config</a>(cfg) == <span class="stringliteral">&quot;telegram.auth_max_attempts must be &gt; 0&quot;</span>);</div>
-<div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span> </div>
-<div class="line"><a id="l00305" name="l00305"></a><span class="lineno">  305</span>    cfg = valid_config();</div>
-<div class="line"><a id="l00306" name="l00306"></a><span class="lineno">  306</span>    cfg.logging.level = <span class="stringliteral">&quot;LOUD&quot;</span>;</div>
-<div class="foldopen" id="foldopen00307" data-start="{" data-end="}">
-<div class="line"><a id="l00307" name="l00307"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1core.html#aaa11ac899efa88a6850a908c1e4e020b">  307</a></span>    REQUIRE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#adebcd8fe88276ec24bee793efcb8d572">validate_config</a>(cfg).contains(<span class="stringliteral">&quot;logging.level&quot;</span>));</div>
-<div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span> </div>
-<div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span>    cfg = valid_config();</div>
-<div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span>    cfg.logging.max_size_mb = 0;</div>
-<div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span>    REQUIRE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#adebcd8fe88276ec24bee793efcb8d572">validate_config</a>(cfg) == <span class="stringliteral">&quot;logging.max_size_mb must be &gt; 0&quot;</span>);</div>
-<div class="line"><a id="l00312" name="l00312"></a><span class="lineno">  312</span> </div>
-<div class="line"><a id="l00313" name="l00313"></a><span class="lineno">  313</span>    cfg = valid_config();</div>
-<div class="line"><a id="l00314" name="l00314"></a><span class="lineno">  314</span>    cfg.logging.max_files = -1;</div>
-<div class="line"><a id="l00315" name="l00315"></a><span class="lineno">  315</span>    REQUIRE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#adebcd8fe88276ec24bee793efcb8d572">validate_config</a>(cfg) == <span class="stringliteral">&quot;logging.max_files must be &gt; 0&quot;</span>);</div>
-<div class="line"><a id="l00316" name="l00316"></a><span class="lineno">  316</span>}</div>
-<div class="line"><a id="l00317" name="l00317"></a><span class="lineno">  317</span> </div>
-<div class="line"><a id="l00318" name="l00318"></a><span class="lineno">  318</span><span class="comment">/* The one table of level names. Parsing is case-insensitive so `debug`, `Debug` and `TRACE` all take effect; an</span></div>
-<div class="line"><a id="l00319" name="l00319"></a><span class="lineno">  319</span><span class="comment">   unrecognised value is rejected by validate_config() by name instead of falling back to Info, which would run</span></div>
-<div class="line"><a id="l00320" name="l00320"></a><span class="lineno">  320</span><span class="comment">   the operator&#39;s DEBUG as INFO and lose the reproduction they were after. */</span></div>
-<div class="line"><a id="l00321" name="l00321"></a><span class="lineno">  321</span><a class="code hl_function" href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a>(<span class="stringliteral">&quot;config: log level parses case-insensitively and unknown text is rejected, never defaulted&quot;</span>,</div>
-<div class="line"><a id="l00322" name="l00322"></a><span class="lineno">  322</span>          <span class="stringliteral">&quot;[core][config]&quot;</span>) {</div>
-<div class="line"><a id="l00323" name="l00323"></a><span class="lineno">  323</span>    SECTION(<span class="stringliteral">&quot;the six names, in any case&quot;</span>) {</div>
-<div class="line"><a id="l00324" name="l00324"></a><span class="lineno">  324</span>        REQUIRE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#a2134293cd5ac31683e6768291d904269">parse_log_level</a>(<span class="stringliteral">&quot;TRACE&quot;</span>) == <a class="code hl_enumvalue" href="namespaceaw_1_1smlq__sfw_1_1core.html#a2b9f2a3d399c9f020ca9ae79dc85864aadd4ec0ac4e58f7c32a01244ae91150b1">LogLevel::Trace</a>);</div>
-<div class="line"><a id="l00325" name="l00325"></a><span class="lineno">  325</span>        REQUIRE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#a2134293cd5ac31683e6768291d904269">parse_log_level</a>(<span class="stringliteral">&quot;debug&quot;</span>) == <a class="code hl_enumvalue" href="namespaceaw_1_1smlq__sfw_1_1core.html#a2b9f2a3d399c9f020ca9ae79dc85864aaa603905470e2a5b8c13e96b579ef0dba">LogLevel::Debug</a>);</div>
-<div class="line"><a id="l00326" name="l00326"></a><span class="lineno">  326</span>        REQUIRE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#a2134293cd5ac31683e6768291d904269">parse_log_level</a>(<span class="stringliteral">&quot;Debug&quot;</span>) == <a class="code hl_enumvalue" href="namespaceaw_1_1smlq__sfw_1_1core.html#a2b9f2a3d399c9f020ca9ae79dc85864aaa603905470e2a5b8c13e96b579ef0dba">LogLevel::Debug</a>);</div>
-<div class="line"><a id="l00327" name="l00327"></a><span class="lineno">  327</span>        REQUIRE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#a2134293cd5ac31683e6768291d904269">parse_log_level</a>(<span class="stringliteral">&quot;INFO&quot;</span>) == <a class="code hl_enumvalue" href="namespaceaw_1_1smlq__sfw_1_1core.html#a2b9f2a3d399c9f020ca9ae79dc85864aa4059b0251f66a18cb56f544728796875">LogLevel::Info</a>);</div>
-<div class="line"><a id="l00328" name="l00328"></a><span class="lineno">  328</span>        REQUIRE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#a2134293cd5ac31683e6768291d904269">parse_log_level</a>(<span class="stringliteral">&quot;warn&quot;</span>) == <a class="code hl_enumvalue" href="namespaceaw_1_1smlq__sfw_1_1core.html#a2b9f2a3d399c9f020ca9ae79dc85864aa56525ae64d370c0b448ac0d60710ef17">LogLevel::Warn</a>);</div>
-<div class="line"><a id="l00329" name="l00329"></a><span class="lineno">  329</span>        REQUIRE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#a2134293cd5ac31683e6768291d904269">parse_log_level</a>(<span class="stringliteral">&quot;WaRn&quot;</span>) == <a class="code hl_enumvalue" href="namespaceaw_1_1smlq__sfw_1_1core.html#a2b9f2a3d399c9f020ca9ae79dc85864aa56525ae64d370c0b448ac0d60710ef17">LogLevel::Warn</a>);</div>
-<div class="line"><a id="l00330" name="l00330"></a><span class="lineno">  330</span>        REQUIRE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#a2134293cd5ac31683e6768291d904269">parse_log_level</a>(<span class="stringliteral">&quot;error&quot;</span>) == <a class="code hl_enumvalue" href="namespaceaw_1_1smlq__sfw_1_1core.html#a2b9f2a3d399c9f020ca9ae79dc85864aa902b0d55fddef6f8d651fe1035b7d4bd">LogLevel::Error</a>);</div>
-<div class="line"><a id="l00331" name="l00331"></a><span class="lineno">  331</span>        REQUIRE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#a2134293cd5ac31683e6768291d904269">parse_log_level</a>(<span class="stringliteral">&quot;CRITICAL&quot;</span>) == <a class="code hl_enumvalue" href="namespaceaw_1_1smlq__sfw_1_1core.html#a2b9f2a3d399c9f020ca9ae79dc85864aa278d01e5af56273bae1bb99a98b370cd">LogLevel::Critical</a>);</div>
-<div class="line"><a id="l00332" name="l00332"></a><span class="lineno">  332</span>        REQUIRE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#a2134293cd5ac31683e6768291d904269">parse_log_level</a>(<span class="stringliteral">&quot;critical&quot;</span>) == <a class="code hl_enumvalue" href="namespaceaw_1_1smlq__sfw_1_1core.html#a2b9f2a3d399c9f020ca9ae79dc85864aa278d01e5af56273bae1bb99a98b370cd">LogLevel::Critical</a>);</div>
-<div class="line"><a id="l00333" name="l00333"></a><span class="lineno">  333</span>    }</div>
-<div class="line"><a id="l00334" name="l00334"></a><span class="lineno">  334</span>    SECTION(<span class="stringliteral">&quot;the names an operator might reasonably type, and emptiness&quot;</span>) {</div>
-<div class="line"><a id="l00335" name="l00335"></a><span class="lineno">  335</span>        REQUIRE_FALSE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#a2134293cd5ac31683e6768291d904269">parse_log_level</a>(<span class="stringliteral">&quot;WARNING&quot;</span>).has_value());</div>
-<div class="line"><a id="l00336" name="l00336"></a><span class="lineno">  336</span>        REQUIRE_FALSE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#a2134293cd5ac31683e6768291d904269">parse_log_level</a>(<span class="stringliteral">&quot;FATAL&quot;</span>).has_value());</div>
-<div class="line"><a id="l00337" name="l00337"></a><span class="lineno">  337</span>        REQUIRE_FALSE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#a2134293cd5ac31683e6768291d904269">parse_log_level</a>(<span class="stringliteral">&quot;verbose&quot;</span>).has_value());</div>
-<div class="line"><a id="l00338" name="l00338"></a><span class="lineno">  338</span>        REQUIRE_FALSE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#a2134293cd5ac31683e6768291d904269">parse_log_level</a>(<span class="stringliteral">&quot;&quot;</span>).has_value());</div>
-<div class="line"><a id="l00339" name="l00339"></a><span class="lineno">  339</span>        REQUIRE_FALSE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#a2134293cd5ac31683e6768291d904269">parse_log_level</a>(<span class="stringliteral">&quot; INFO&quot;</span>).has_value()); <span class="comment">/* no trimming: the config value is exact */</span></div>
-<div class="line"><a id="l00340" name="l00340"></a><span class="lineno">  340</span>    }</div>
-</div>
-<div class="line"><a id="l00341" name="l00341"></a><span class="lineno">  341</span>    SECTION(<span class="stringliteral">&quot;validation follows the parser: mixed case passes, WARNING is an error naming the value&quot;</span>) {</div>
-<div class="foldopen" id="foldopen00342" data-start="{" data-end="}">
-<div class="line"><a id="l00342" name="l00342"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1core.html#ace951361b4a02c198f6ceccb432d90bc">  342</a></span>        <span class="keyword">auto</span> cfg = valid_config();</div>
-<div class="line"><a id="l00343" name="l00343"></a><span class="lineno">  343</span>        cfg.logging.level = <span class="stringliteral">&quot;debug&quot;</span>;</div>
-<div class="line"><a id="l00344" name="l00344"></a><span class="lineno">  344</span>        REQUIRE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#adebcd8fe88276ec24bee793efcb8d572">validate_config</a>(cfg).empty());</div>
-<div class="line"><a id="l00345" name="l00345"></a><span class="lineno">  345</span>        cfg.logging.level = <span class="stringliteral">&quot;WARNING&quot;</span>;</div>
-<div class="line"><a id="l00346" name="l00346"></a><span class="lineno">  346</span>        REQUIRE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#adebcd8fe88276ec24bee793efcb8d572">validate_config</a>(cfg).contains(<span class="stringliteral">&quot;logging.level&quot;</span>));</div>
-<div class="line"><a id="l00347" name="l00347"></a><span class="lineno">  347</span>        REQUIRE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#adebcd8fe88276ec24bee793efcb8d572">validate_config</a>(cfg).contains(<span class="stringliteral">&quot;WARNING&quot;</span>));</div>
-<div class="line"><a id="l00348" name="l00348"></a><span class="lineno">  348</span>    }</div>
-<div class="line"><a id="l00349" name="l00349"></a><span class="lineno">  349</span>    SECTION(<span class="stringliteral">&quot;the canonical name is what a record of the effective level prints&quot;</span>) {</div>
-<div class="line"><a id="l00350" name="l00350"></a><span class="lineno">  350</span>        REQUIRE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#ad9b9d85e6aa046cf274d6074ae652c06">log_level_name</a>(<a class="code hl_enumvalue" href="namespaceaw_1_1smlq__sfw_1_1core.html#a2b9f2a3d399c9f020ca9ae79dc85864aadd4ec0ac4e58f7c32a01244ae91150b1">LogLevel::Trace</a>) == <span class="stringliteral">&quot;TRACE&quot;</span>);</div>
-<div class="line"><a id="l00351" name="l00351"></a><span class="lineno">  351</span>        REQUIRE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#ad9b9d85e6aa046cf274d6074ae652c06">log_level_name</a>(<a class="code hl_enumvalue" href="namespaceaw_1_1smlq__sfw_1_1core.html#a2b9f2a3d399c9f020ca9ae79dc85864aa4059b0251f66a18cb56f544728796875">LogLevel::Info</a>) == <span class="stringliteral">&quot;INFO&quot;</span>);</div>
-<div class="line"><a id="l00352" name="l00352"></a><span class="lineno">  352</span>        REQUIRE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#ad9b9d85e6aa046cf274d6074ae652c06">log_level_name</a>(<a class="code hl_enumvalue" href="namespaceaw_1_1smlq__sfw_1_1core.html#a2b9f2a3d399c9f020ca9ae79dc85864aa278d01e5af56273bae1bb99a98b370cd">LogLevel::Critical</a>) == <span class="stringliteral">&quot;CRITICAL&quot;</span>);</div>
-<div class="line"><a id="l00353" name="l00353"></a><span class="lineno">  353</span>    }</div>
-<div class="line"><a id="l00354" name="l00354"></a><span class="lineno">  354</span>}</div>
-<div class="line"><a id="l00355" name="l00355"></a><span class="lineno">  355</span> </div>
-<div class="line"><a id="l00356" name="l00356"></a><span class="lineno">  356</span><a class="code hl_function" href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a>(<span class="stringliteral">&quot;config: metrics_bind is only checked while telemetry is enabled&quot;</span>, <span class="stringliteral">&quot;[core][config]&quot;</span>) {</div>
-<div class="line"><a id="l00357" name="l00357"></a><span class="lineno">  357</span>    <span class="keyword">auto</span> cfg = valid_config();</div>
-</div>
-<div class="line"><a id="l00358" name="l00358"></a><span class="lineno">  358</span>    cfg.telemetry_enabled = <span class="keyword">false</span>;</div>
-<div class="foldopen" id="foldopen00359" data-start="{" data-end="}">
-<div class="line"><a id="l00359" name="l00359"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1core.html#a22230a58684f45d393c233d3db8cbfe7">  359</a></span>    cfg.metrics_bind = <span class="stringliteral">&quot;garbage&quot;</span>;</div>
-<div class="line"><a id="l00360" name="l00360"></a><span class="lineno">  360</span>    REQUIRE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#adebcd8fe88276ec24bee793efcb8d572">validate_config</a>(cfg).empty());</div>
-<div class="line"><a id="l00361" name="l00361"></a><span class="lineno">  361</span> </div>
-<div class="line"><a id="l00362" name="l00362"></a><span class="lineno">  362</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keywordtype">char</span>* bind : {<span class="stringliteral">&quot;9090&quot;</span>, <span class="stringliteral">&quot;:9090&quot;</span>, <span class="stringliteral">&quot;127.0.0.1:0&quot;</span>, <span class="stringliteral">&quot;127.0.0.1:99999&quot;</span>, <span class="stringliteral">&quot;127.0.0.1:80x&quot;</span>}) {</div>
-<div class="line"><a id="l00363" name="l00363"></a><span class="lineno">  363</span>        cfg = valid_config();</div>
-<div class="line"><a id="l00364" name="l00364"></a><span class="lineno">  364</span>        cfg.metrics_bind = bind;</div>
-<div class="line"><a id="l00365" name="l00365"></a><span class="lineno">  365</span>        REQUIRE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#adebcd8fe88276ec24bee793efcb8d572">validate_config</a>(cfg).contains(<span class="stringliteral">&quot;metrics_bind&quot;</span>));</div>
-<div class="line"><a id="l00366" name="l00366"></a><span class="lineno">  366</span>    }</div>
-<div class="line"><a id="l00367" name="l00367"></a><span class="lineno">  367</span> </div>
-<div class="line"><a id="l00368" name="l00368"></a><span class="lineno">  368</span>    cfg = valid_config();</div>
-<div class="line"><a id="l00369" name="l00369"></a><span class="lineno">  369</span>    cfg.metrics_bind = <span class="stringliteral">&quot;[::1]:9090&quot;</span>;</div>
-<div class="line"><a id="l00370" name="l00370"></a><span class="lineno">  370</span>    REQUIRE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#adebcd8fe88276ec24bee793efcb8d572">validate_config</a>(cfg).empty());</div>
-<div class="line"><a id="l00371" name="l00371"></a><span class="lineno">  371</span>}</div>
-<div class="line"><a id="l00372" name="l00372"></a><span class="lineno">  372</span> </div>
-<div class="line"><a id="l00373" name="l00373"></a><span class="lineno">  373</span><a class="code hl_function" href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a>(<span class="stringliteral">&quot;config: proxy share links parse into server, port and type&quot;</span>, <span class="stringliteral">&quot;[core][config]&quot;</span>) {</div>
-<div class="line"><a id="l00374" name="l00374"></a><span class="lineno">  374</span>    <span class="keyword">const</span> <span class="keyword">auto</span> mtproto =</div>
-<div class="line"><a id="l00375" name="l00375"></a><span class="lineno">  375</span>        <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#a0b53bee38e346b07738f5eb89ab4b910">parse_proxy_link</a>(<span class="stringliteral">&quot;tg://proxy?server=127.0.0.1&amp;port=1042&amp;secret=dd00112233445566778899aabbccddeeff&quot;</span>);</div>
-<div class="line"><a id="l00376" name="l00376"></a><span class="lineno">  376</span>    REQUIRE(mtproto);</div>
-<div class="line"><a id="l00377" name="l00377"></a><span class="lineno">  377</span>    REQUIRE(mtproto-&gt;kind == <a class="code hl_enumvalue" href="structaw_1_1smlq__sfw_1_1core_1_1ProxyConfig.html#af255bb1ad505dc7b5877a0a4359de563a702939096e1aab9ecd6a36b67daec29d">ProxyConfig::Kind::mtproto</a>);</div>
-<div class="line"><a id="l00378" name="l00378"></a><span class="lineno">  378</span>    REQUIRE(mtproto-&gt;server == <span class="stringliteral">&quot;127.0.0.1&quot;</span>);</div>
-<div class="line"><a id="l00379" name="l00379"></a><span class="lineno">  379</span>    REQUIRE(mtproto-&gt;port == 1042);</div>
-<div class="line"><a id="l00380" name="l00380"></a><span class="lineno">  380</span>    REQUIRE(mtproto-&gt;secret == <span class="stringliteral">&quot;dd00112233445566778899aabbccddeeff&quot;</span>);</div>
-<div class="line"><a id="l00381" name="l00381"></a><span class="lineno">  381</span> </div>
-</div>
-<div class="line"><a id="l00382" name="l00382"></a><span class="lineno">  382</span>    <span class="comment">/* The https://t.me/ form Telegram apps share, percent-encoded credentials, and arguments in another order. */</span></div>
-<div class="foldopen" id="foldopen00383" data-start="{" data-end="}">
-<div class="line"><a id="l00383" name="l00383"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1core.html#a0cdfb466490931756db91d438d626b1d">  383</a></span>    <span class="keyword">const</span> <span class="keyword">auto</span> socks = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#a0b53bee38e346b07738f5eb89ab4b910">parse_proxy_link</a>(<span class="stringliteral">&quot;https://t.me/socks?port=1080&amp;pass=p%3Ass&amp;user=a%20b&amp;server=proxy.example.com&quot;</span>);</div>
-<div class="line"><a id="l00384" name="l00384"></a><span class="lineno">  384</span>    REQUIRE(socks);</div>
-<div class="line"><a id="l00385" name="l00385"></a><span class="lineno">  385</span>    REQUIRE(socks-&gt;kind == <a class="code hl_enumvalue" href="structaw_1_1smlq__sfw_1_1core_1_1ProxyConfig.html#af255bb1ad505dc7b5877a0a4359de563ad5b4b6fd1abd4e7e4509ecfcfb3e193d">ProxyConfig::Kind::socks5</a>);</div>
-<div class="line"><a id="l00386" name="l00386"></a><span class="lineno">  386</span>    REQUIRE(socks-&gt;server == <span class="stringliteral">&quot;proxy.example.com&quot;</span>);</div>
-<div class="line"><a id="l00387" name="l00387"></a><span class="lineno">  387</span>    REQUIRE(socks-&gt;port == 1080);</div>
-<div class="line"><a id="l00388" name="l00388"></a><span class="lineno">  388</span>    REQUIRE(socks-&gt;username == <span class="stringliteral">&quot;a b&quot;</span>);</div>
-<div class="line"><a id="l00389" name="l00389"></a><span class="lineno">  389</span>    REQUIRE(socks-&gt;password == <span class="stringliteral">&quot;p:ss&quot;</span>);</div>
-<div class="line"><a id="l00390" name="l00390"></a><span class="lineno">  390</span> </div>
-<div class="line"><a id="l00391" name="l00391"></a><span class="lineno">  391</span>    <span class="keyword">const</span> <span class="keyword">auto</span> anonymous = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#a0b53bee38e346b07738f5eb89ab4b910">parse_proxy_link</a>(<span class="stringliteral">&quot;tg://socks?server=proxy.example.com&amp;port=1080&quot;</span>);</div>
-<div class="line"><a id="l00392" name="l00392"></a><span class="lineno">  392</span>    REQUIRE(anonymous);</div>
-<div class="line"><a id="l00393" name="l00393"></a><span class="lineno">  393</span>    REQUIRE(anonymous-&gt;username.empty());</div>
-<div class="line"><a id="l00394" name="l00394"></a><span class="lineno">  394</span>    REQUIRE(anonymous-&gt;password.empty());</div>
-<div class="line"><a id="l00395" name="l00395"></a><span class="lineno">  395</span>}</div>
-<div class="line"><a id="l00396" name="l00396"></a><span class="lineno">  396</span> </div>
-<div class="line"><a id="l00397" name="l00397"></a><span class="lineno">  397</span><a class="code hl_function" href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a>(<span class="stringliteral">&quot;config: a malformed proxy link is rejected by name without echoing it&quot;</span>, <span class="stringliteral">&quot;[core][config]&quot;</span>) {</div>
-<div class="line"><a id="l00398" name="l00398"></a><span class="lineno">  398</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keywordtype">char</span>* link : {</div>
-<div class="line"><a id="l00399" name="l00399"></a><span class="lineno">  399</span>             <span class="stringliteral">&quot;127.0.0.1:1042&quot;</span>,</div>
-<div class="line"><a id="l00400" name="l00400"></a><span class="lineno">  400</span>             <span class="stringliteral">&quot;socks5://server?secret=topsecret&quot;</span>, <span class="comment">/* not a Telegram link */</span></div>
-<div class="line"><a id="l00401" name="l00401"></a><span class="lineno">  401</span>             <span class="stringliteral">&quot;tg://prox?server=x&amp;port=1&amp;secret=topsecret&quot;</span>,</div>
-<div class="line"><a id="l00402" name="l00402"></a><span class="lineno">  402</span>             <span class="stringliteral">&quot;tg://proxy?server=127.0.0.1&amp;secret=topsecret&quot;</span>, <span class="comment">/* no port */</span></div>
-<div class="line"><a id="l00403" name="l00403"></a><span class="lineno">  403</span>             <span class="stringliteral">&quot;tg://proxy?port=1042&amp;secret=topsecret&quot;</span>,        <span class="comment">/* no server */</span></div>
-<div class="line"><a id="l00404" name="l00404"></a><span class="lineno">  404</span>             <span class="stringliteral">&quot;tg://proxy?server=127.0.0.1&amp;port=0&amp;secret=topsecret&quot;</span>,</div>
-<div class="line"><a id="l00405" name="l00405"></a><span class="lineno">  405</span>             <span class="stringliteral">&quot;tg://proxy?server=127.0.0.1&amp;port=65536&amp;secret=topsecret&quot;</span>,</div>
-<div class="line"><a id="l00406" name="l00406"></a><span class="lineno">  406</span>             <span class="stringliteral">&quot;tg://proxy?server=127.0.0.1&amp;port=1042&quot;</span>, <span class="comment">/* MTProto without a secret */</span></div>
-</div>
-<div class="line"><a id="l00407" name="l00407"></a><span class="lineno">  407</span>             <span class="stringliteral">&quot;tg://socks?server=x&amp;port=topsecret&quot;</span>,</div>
-<div class="foldopen" id="foldopen00408" data-start="{" data-end="}">
-<div class="line"><a id="l00408" name="l00408"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1core.html#a41d542169b6b5b2ab9991898bde9820e">  408</a></span>         }) {</div>
-<div class="line"><a id="l00409" name="l00409"></a><span class="lineno">  409</span>        INFO(link);</div>
-<div class="line"><a id="l00410" name="l00410"></a><span class="lineno">  410</span>        <span class="keyword">auto</span> cfg = valid_config();</div>
-<div class="line"><a id="l00411" name="l00411"></a><span class="lineno">  411</span>        cfg.telegram.proxy = link;</div>
-<div class="line"><a id="l00412" name="l00412"></a><span class="lineno">  412</span>        <span class="keyword">const</span> <span class="keyword">auto</span> message = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#adebcd8fe88276ec24bee793efcb8d572">validate_config</a>(cfg);</div>
-<div class="line"><a id="l00413" name="l00413"></a><span class="lineno">  413</span>        REQUIRE(message.starts_with(<span class="stringliteral">&quot;telegram.proxy&quot;</span>));</div>
-<div class="line"><a id="l00414" name="l00414"></a><span class="lineno">  414</span>        REQUIRE_FALSE(message.contains(<span class="stringliteral">&quot;topsecret&quot;</span>));</div>
-<div class="line"><a id="l00415" name="l00415"></a><span class="lineno">  415</span>    }</div>
-<div class="line"><a id="l00416" name="l00416"></a><span class="lineno">  416</span> </div>
-<div class="line"><a id="l00417" name="l00417"></a><span class="lineno">  417</span>    <span class="keyword">auto</span> cfg = valid_config();</div>
-<div class="line"><a id="l00418" name="l00418"></a><span class="lineno">  418</span>    cfg.telegram.proxy = <span class="stringliteral">&quot;&quot;</span>;</div>
-<div class="line"><a id="l00419" name="l00419"></a><span class="lineno">  419</span>    REQUIRE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#adebcd8fe88276ec24bee793efcb8d572">validate_config</a>(cfg).empty()); <span class="comment">/* empty is a direct connection */</span></div>
-<div class="line"><a id="l00420" name="l00420"></a><span class="lineno">  420</span>}</div>
-<div class="line"><a id="l00421" name="l00421"></a><span class="lineno">  421</span> </div>
-<div class="line"><a id="l00422" name="l00422"></a><span class="lineno">  422</span><a class="code hl_function" href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a>(<span class="stringliteral">&quot;config: tdlib_db_key is hex-decoded to the bytes TDLib takes, upper case included&quot;</span>, <span class="stringliteral">&quot;[core][config]&quot;</span>) {</div>
-</div>
-<div class="line"><a id="l00423" name="l00423"></a><span class="lineno">  423</span>    <span class="comment">/* 16 bytes: 0x00..0x0f, so every nibble and the NUL byte go through. */</span></div>
-<div class="foldopen" id="foldopen00424" data-start="{" data-end="}">
-<div class="line"><a id="l00424" name="l00424"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1core.html#a35022119d6f3d5eba00558306e4c63be">  424</a></span>    <span class="keyword">auto</span> key = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#a63efb4cd0b6306565e0a7f8606da0df0">parse_tdlib_db_key</a>(<span class="stringliteral">&quot;000102030405060708090a0b0c0d0e0f&quot;</span>);</div>
-<div class="line"><a id="l00425" name="l00425"></a><span class="lineno">  425</span>    REQUIRE(key);</div>
-<div class="line"><a id="l00426" name="l00426"></a><span class="lineno">  426</span>    REQUIRE(key-&gt;size() == 16);</div>
-<div class="line"><a id="l00427" name="l00427"></a><span class="lineno">  427</span>    REQUIRE(*key == std::string(<span class="stringliteral">&quot;\x00\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0e\x0f&quot;</span>, 16));</div>
-<div class="line"><a id="l00428" name="l00428"></a><span class="lineno">  428</span>    <span class="keyword">auto</span> upper = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#a63efb4cd0b6306565e0a7f8606da0df0">parse_tdlib_db_key</a>(<span class="stringliteral">&quot;0A1B2C3D4E5F60718293A4B5C6D7E8F9&quot;</span>);</div>
-<div class="line"><a id="l00429" name="l00429"></a><span class="lineno">  429</span>    REQUIRE(upper);</div>
-<div class="line"><a id="l00430" name="l00430"></a><span class="lineno">  430</span>    REQUIRE(*upper == std::string(<span class="stringliteral">&quot;\x0a\x1b\x2c\x3d\x4e\x5f\x60\x71\x82\x93\xa4\xb5\xc6\xd7\xe8\xf9&quot;</span>, 16));</div>
-<div class="line"><a id="l00431" name="l00431"></a><span class="lineno">  431</span> </div>
-<div class="line"><a id="l00432" name="l00432"></a><span class="lineno">  432</span>    <span class="comment">/* The JSON carries the hex text as written; the channel decodes it. */</span></div>
-<div class="line"><a id="l00433" name="l00433"></a><span class="lineno">  433</span>    <span class="keyword">auto</span> cfg = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#aff957a14982d879ef1ccee2c0037691c">parse_config</a>(R<span class="stringliteral">&quot;({&quot;telegram&quot;: {&quot;api_id&quot;: 1, &quot;api_hash&quot;: &quot;abcdef0123456789abcdef0123456789&quot;,</span></div>
-<div class="line"><a id="l00434" name="l00434"></a><span class="lineno">  434</span><span class="stringliteral">                                   &quot;husband_user_id&quot;: 7, &quot;tdlib_db_key&quot;: &quot;000102030405060708090a0b0c0d0e0f&quot;}})&quot;);</span></div>
-<div class="line"><a id="l00435" name="l00435"></a><span class="lineno">  435</span><span class="stringliteral">    REQUIRE(cfg);</span></div>
-<div class="line"><a id="l00436" name="l00436"></a><span class="lineno">  436</span><span class="stringliteral">    REQUIRE(cfg-&gt;telegram.tdlib_db_key == </span><span class="stringliteral">&quot;000102030405060708090a0b0c0d0e0f&quot;</span>);</div>
-<div class="line"><a id="l00437" name="l00437"></a><span class="lineno">  437</span>}</div>
-<div class="line"><a id="l00438" name="l00438"></a><span class="lineno">  438</span> </div>
-<div class="line"><a id="l00439" name="l00439"></a><span class="lineno">  439</span><a class="code hl_function" href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a>(<span class="stringliteral">&quot;config: a malformed tdlib_db_key is rejected by name without echoing it&quot;</span>, <span class="stringliteral">&quot;[core][config]&quot;</span>) {</div>
-<div class="line"><a id="l00440" name="l00440"></a><span class="lineno">  440</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keywordtype">char</span>* key : {</div>
-<div class="line"><a id="l00441" name="l00441"></a><span class="lineno">  441</span>             <span class="stringliteral">&quot;leaky0a1b2c3d4e5f60718293a4b5c6d7e8&quot;</span>, <span class="comment">/* odd length */</span></div>
-<div class="line"><a id="l00442" name="l00442"></a><span class="lineno">  442</span>             <span class="stringliteral">&quot;leakyzz3d4e5f60718293a4b5c6d7e8f9&quot;</span>,   <span class="comment">/* not a digit */</span></div>
-<div class="line"><a id="l00443" name="l00443"></a><span class="lineno">  443</span>             <span class="stringliteral">&quot;leaky&quot;</span>,                               <span class="comment">/* too short */</span></div>
-<div class="line"><a id="l00444" name="l00444"></a><span class="lineno">  444</span>             <span class="stringliteral">&quot;0x0a1b2c3d4e5f60718293a4b5c6d7e8f9&quot;</span>,  <span class="comment">/* a prefix is not hex */</span></div>
-</div>
-<div class="line"><a id="l00445" name="l00445"></a><span class="lineno">  445</span>         }) {</div>
-<div class="foldopen" id="foldopen00446" data-start="{" data-end="}">
-<div class="line"><a id="l00446" name="l00446"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1core.html#ab09dc42ec94c6dea0099a7a141dcecc9">  446</a></span>        INFO(key);</div>
-<div class="line"><a id="l00447" name="l00447"></a><span class="lineno">  447</span>        <span class="keyword">auto</span> cfg = valid_config();</div>
-<div class="line"><a id="l00448" name="l00448"></a><span class="lineno">  448</span>        cfg.telegram.tdlib_db_key = key;</div>
-<div class="line"><a id="l00449" name="l00449"></a><span class="lineno">  449</span>        <span class="keyword">const</span> <span class="keyword">auto</span> message = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#adebcd8fe88276ec24bee793efcb8d572">validate_config</a>(cfg);</div>
-<div class="line"><a id="l00450" name="l00450"></a><span class="lineno">  450</span>        REQUIRE(message.starts_with(<span class="stringliteral">&quot;telegram.tdlib_db_key&quot;</span>));</div>
-<div class="line"><a id="l00451" name="l00451"></a><span class="lineno">  451</span>        REQUIRE_FALSE(message.contains(<span class="stringliteral">&quot;leaky&quot;</span>));</div>
-<div class="line"><a id="l00452" name="l00452"></a><span class="lineno">  452</span>    }</div>
-<div class="line"><a id="l00453" name="l00453"></a><span class="lineno">  453</span> </div>
-<div class="line"><a id="l00454" name="l00454"></a><span class="lineno">  454</span>    <span class="keyword">auto</span> cfg = valid_config();</div>
-<div class="line"><a id="l00455" name="l00455"></a><span class="lineno">  455</span>    cfg.telegram.tdlib_db_key = <span class="stringliteral">&quot;&quot;</span>; <span class="comment">/* empty: TDLib&#39;s default key, the channel warns about it */</span></div>
-<div class="line"><a id="l00456" name="l00456"></a><span class="lineno">  456</span>    REQUIRE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#adebcd8fe88276ec24bee793efcb8d572">validate_config</a>(cfg).empty());</div>
-<div class="line"><a id="l00457" name="l00457"></a><span class="lineno">  457</span>    cfg.telegram.tdlib_db_key = <span class="stringliteral">&quot;0a1b2c3d4e5f60718293a4b5c6d7e8f9&quot;</span>; <span class="comment">/* exactly the floor */</span></div>
-<div class="line"><a id="l00458" name="l00458"></a><span class="lineno">  458</span>    REQUIRE(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#adebcd8fe88276ec24bee793efcb8d572">validate_config</a>(cfg).empty());</div>
-</div>
-<div class="line"><a id="l00459" name="l00459"></a><span class="lineno">  459</span>}</div>
-<div class="foldopen" id="foldopen00460" data-start="{" data-end="}">
-<div class="line"><a id="l00460" name="l00460"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1core.html#a4d9c9c4b669026e39ad4cb2dee10497a">  460</a></span> </div>
-<div class="line"><a id="l00461" name="l00461"></a><span class="lineno">  461</span><a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#a392d0fe5bba9a73e6b59bc0fe14b05d0">TEST_CASE</a>(<span class="stringliteral">&quot;config: config.json.example is rejected by name without echoing the placeholder&quot;</span>, <span class="stringliteral">&quot;[core][config]&quot;</span>) {</div>
-<div class="line"><a id="l00462" name="l00462"></a><span class="lineno">  462</span>    std::ifstream in(SMLQ_SFW_CONFIG_EXAMPLE);</div>
-<div class="line"><a id="l00463" name="l00463"></a><span class="lineno">  463</span>    REQUIRE(in.is_open());</div>
-<div class="line"><a id="l00464" name="l00464"></a><span class="lineno">  464</span>    <span class="keyword">const</span> std::string text{std::istreambuf_iterator&lt;char&gt;(in), std::istreambuf_iterator&lt;char&gt;()};</div>
-</div>
-<div class="line"><a id="l00465" name="l00465"></a><span class="lineno">  465</span> </div>
-<div class="line"><a id="l00466" name="l00466"></a><span class="lineno">  466</span>    <span class="keyword">auto</span> cfg = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#aff957a14982d879ef1ccee2c0037691c">parse_config</a>(text);</div>
-<div class="line"><a id="l00467" name="l00467"></a><span class="lineno">  467</span>    REQUIRE_FALSE(cfg);</div>
-<div class="line"><a id="l00468" name="l00468"></a><span class="lineno">  468</span>    REQUIRE(cfg.error().code == <a class="code hl_enumvalue" href="namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2edad9d5f17184d7265eef76a70e8bab6339">ErrorCode::config_invalid</a>);</div>
-<div class="line"><a id="l00469" name="l00469"></a><span class="lineno">  469</span>    <span class="comment">/* The credential rule, not an unknown-key error: the key check runs first, so a key left in the example after</span></div>
-<div class="line"><a id="l00470" name="l00470"></a><span class="lineno">  470</span><span class="comment">       its field left the struct is reported here, by the test that reads the real file. */</span></div>
-<div class="line"><a id="l00471" name="l00471"></a><span class="lineno">  471</span>    REQUIRE(cfg.error().message == <span class="stringliteral">&quot;telegram.api_id must be &gt; 0&quot;</span>);</div>
-<div class="line"><a id="l00472" name="l00472"></a><span class="lineno">  472</span>    REQUIRE_FALSE(cfg.error().message.contains(<span class="stringliteral">&quot;YOUR_API_HASH&quot;</span>));</div>
-<div class="line"><a id="l00473" name="l00473"></a><span class="lineno">  473</span>}</div>
-<div class="line"><a id="l00474" name="l00474"></a><span class="lineno">  474</span> </div>
-<div class="line"><a id="l00475" name="l00475"></a><span class="lineno">  475</span><a class="code hl_function" href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a>(<span class="stringliteral">&quot;config: missing file is config_read_fail&quot;</span>, <span class="stringliteral">&quot;[core][config]&quot;</span>) {</div>
-<div class="line"><a id="l00476" name="l00476"></a><span class="lineno">  476</span>    <span class="keyword">auto</span> cfg = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#ad70bb4f64392ceaeed864a845ca8635c">load_config_file</a>(std::filesystem::path(<span class="stringliteral">&quot;/nonexistent/smlq_config.json&quot;</span>));</div>
-<div class="line"><a id="l00477" name="l00477"></a><span class="lineno">  477</span>    REQUIRE_FALSE(cfg);</div>
-<div class="line"><a id="l00478" name="l00478"></a><span class="lineno">  478</span>    REQUIRE(cfg.error().code == <a class="code hl_enumvalue" href="namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2edaec6223e4601b8d8a9b28ba75ef666f34">ErrorCode::config_read_fail</a>);</div>
-<div class="line"><a id="l00479" name="l00479"></a><span class="lineno">  479</span>}</div>
-<div class="line"><a id="l00480" name="l00480"></a><span class="lineno">  480</span> </div>
-<div class="line"><a id="l00481" name="l00481"></a><span class="lineno">  481</span>} <span class="comment">// namespace aw::smlq_sfw::core</span></div>
+<div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span> </div>
+<div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span>    <span class="keyword">auto</span> cfg = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#aff957a14982d879ef1ccee2c0037691c">parse_config</a>(text);</div>
+<div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span>    REQUIRE_FALSE(cfg);</div>
+<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span>    REQUIRE(cfg.error().code == <a class="code hl_enumvalue" href="namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2edad9d5f17184d7265eef76a70e8bab6339">ErrorCode::config_invalid</a>);</div>
+<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span>    <span class="comment">/* The credential rule, not an unknown-key error: the key check runs first, so a key left in the example after</span></div>
+<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span><span class="comment">       its field left the struct is reported here, by the test that reads the real file. */</span></div>
+<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span>    REQUIRE(cfg.error().message == <span class="stringliteral">&quot;telegram.api_id must be &gt; 0&quot;</span>);</div>
+<div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span>    REQUIRE_FALSE(cfg.error().message.contains(<span class="stringliteral">&quot;YOUR_API_HASH&quot;</span>));</div>
+<div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span>}</div>
+<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span> </div>
+<div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span><a class="code hl_function" href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a>(<span class="stringliteral">&quot;config: missing file is config_read_fail&quot;</span>, <span class="stringliteral">&quot;[core][config]&quot;</span>) {</div>
+<div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span>    <span class="keyword">auto</span> cfg = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#ad70bb4f64392ceaeed864a845ca8635c">load_config_file</a>(std::filesystem::path(<span class="stringliteral">&quot;/nonexistent/smlq_config.json&quot;</span>));</div>
+<div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span>    REQUIRE_FALSE(cfg);</div>
+<div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span>    REQUIRE(cfg.error().code == <a class="code hl_enumvalue" href="namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2edaec6223e4601b8d8a9b28ba75ef666f34">ErrorCode::config_read_fail</a>);</div>
+<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span>}</div>
+<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span> </div>
+<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span>} <span class="comment">// namespace aw::smlq_sfw::core</span></div>
 <div class="ttc" id="aapp__test_8cpp_html_a7bfafa14099c86a728044f851085a35c"><div class="ttname"><a href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a></div><div class="ttdeci">TEST_CASE(&quot;app: unwritable tdlib dir fails start-up with a non-zero code and a Critical record&quot;, &quot;[app][run]&quot;)</div><div class="ttdef"><b>Definition</b> <a href="app__test_8cpp_source.html#l00198">app_test.cpp:198</a></div></div>
 <div class="ttc" id="aconfig_8hpp_html"><div class="ttname"><a href="config_8hpp.html">config.hpp</a></div><div class="ttdoc">Config, TelegramConfig (proxy share link -&gt; ProxyConfig), LlmConfig, LoggingConfig; only what the pha...</div></div>
 <div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1core_html"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1core.html">aw::smlq_sfw::core</a></div><div class="ttdef"><b>Definition</b> <a href="ichannel_8hpp_source.html#l00010">ichannel.hpp:10</a></div></div>
-<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1core_html_a0b53bee38e346b07738f5eb89ab4b910"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1core.html#a0b53bee38e346b07738f5eb89ab4b910">aw::smlq_sfw::core::parse_proxy_link</a></div><div class="ttdeci">std::expected&lt; ProxyConfig, std::string &gt; parse_proxy_link(std::string_view link)</div><div class="ttdoc">Parses a proxy share link: tg://proxy?</div><div class="ttdef"><b>Definition</b> <a href="config_8cpp_source.html#l00158">config.cpp:158</a></div></div>
-<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1core_html_a2134293cd5ac31683e6768291d904269"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1core.html#a2134293cd5ac31683e6768291d904269">aw::smlq_sfw::core::parse_log_level</a></div><div class="ttdeci">std::optional&lt; LogLevel &gt; parse_log_level(std::string_view text)</div><div class="ttdef"><b>Definition</b> <a href="config_8cpp_source.html#l00310">config.cpp:310</a></div></div>
-<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1core_html_a2b9f2a3d399c9f020ca9ae79dc85864aa278d01e5af56273bae1bb99a98b370cd"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1core.html#a2b9f2a3d399c9f020ca9ae79dc85864aa278d01e5af56273bae1bb99a98b370cd">aw::smlq_sfw::core::LogLevel::Critical</a></div><div class="ttdeci">@ Critical</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00023">types.hpp:23</a></div></div>
-<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1core_html_a2b9f2a3d399c9f020ca9ae79dc85864aa4059b0251f66a18cb56f544728796875"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1core.html#a2b9f2a3d399c9f020ca9ae79dc85864aa4059b0251f66a18cb56f544728796875">aw::smlq_sfw::core::LogLevel::Info</a></div><div class="ttdeci">@ Info</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00023">types.hpp:23</a></div></div>
-<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1core_html_a2b9f2a3d399c9f020ca9ae79dc85864aa56525ae64d370c0b448ac0d60710ef17"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1core.html#a2b9f2a3d399c9f020ca9ae79dc85864aa56525ae64d370c0b448ac0d60710ef17">aw::smlq_sfw::core::LogLevel::Warn</a></div><div class="ttdeci">@ Warn</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00023">types.hpp:23</a></div></div>
-<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1core_html_a2b9f2a3d399c9f020ca9ae79dc85864aa902b0d55fddef6f8d651fe1035b7d4bd"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1core.html#a2b9f2a3d399c9f020ca9ae79dc85864aa902b0d55fddef6f8d651fe1035b7d4bd">aw::smlq_sfw::core::LogLevel::Error</a></div><div class="ttdeci">@ Error</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00023">types.hpp:23</a></div></div>
-<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1core_html_a2b9f2a3d399c9f020ca9ae79dc85864aaa603905470e2a5b8c13e96b579ef0dba"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1core.html#a2b9f2a3d399c9f020ca9ae79dc85864aaa603905470e2a5b8c13e96b579ef0dba">aw::smlq_sfw::core::LogLevel::Debug</a></div><div class="ttdeci">@ Debug</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00023">types.hpp:23</a></div></div>
-<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1core_html_a2b9f2a3d399c9f020ca9ae79dc85864aadd4ec0ac4e58f7c32a01244ae91150b1"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1core.html#a2b9f2a3d399c9f020ca9ae79dc85864aadd4ec0ac4e58f7c32a01244ae91150b1">aw::smlq_sfw::core::LogLevel::Trace</a></div><div class="ttdeci">@ Trace</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00023">types.hpp:23</a></div></div>
 <div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1core_html_a392d0fe5bba9a73e6b59bc0fe14b05d0"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1core.html#a392d0fe5bba9a73e6b59bc0fe14b05d0">aw::smlq_sfw::core::TEST_CASE</a></div><div class="ttdeci">TEST_CASE(&quot;config: llm accepts selected endpoint and model&quot;, &quot;[core][config]&quot;)</div><div class="ttdef"><b>Definition</b> <a href="config__llm__test_8cpp_source.html#l00030">config_llm_test.cpp:30</a></div></div>
 <div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1core_html_a63efb4cd0b6306565e0a7f8606da0df0"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1core.html#a63efb4cd0b6306565e0a7f8606da0df0">aw::smlq_sfw::core::parse_tdlib_db_key</a></div><div class="ttdeci">std::expected&lt; std::string, std::string &gt; parse_tdlib_db_key(std::string_view hex)</div><div class="ttdoc">Decodes telegram.tdlib_db_key (hex, at least 16 bytes) to the bytes TDLib takes.</div><div class="ttdef"><b>Definition</b> <a href="config_8cpp_source.html#l00199">config.cpp:199</a></div></div>
-<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1core_html_a7433bd3c3bd1ca69889a477b89405b83"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1core.html#a7433bd3c3bd1ca69889a477b89405b83">aw::smlq_sfw::core::telegram</a></div><div class="ttdeci">telegram</div><div class="ttdef"><b>Definition</b> <a href="config_8cpp_source.html#l00034">config.cpp:34</a></div></div>
-<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1core_html_ac11de09f290821a4b00ad6940b70bbce"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1core.html#ac11de09f290821a4b00ad6940b70bbce">aw::smlq_sfw::core::UserId</a></div><div class="ttdeci">std::int64_t UserId</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00012">types.hpp:12</a></div></div>
-<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1core_html_ad70bb4f64392ceaeed864a845ca8635c"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1core.html#ad70bb4f64392ceaeed864a845ca8635c">aw::smlq_sfw::core::load_config_file</a></div><div class="ttdeci">std::expected&lt; Config, Error &gt; load_config_file(const std::filesystem::path &amp;path)</div><div class="ttdoc">Reads and parses a config file; config_read_fail when it cannot be read.</div><div class="ttdef"><b>Definition</b> <a href="config_8cpp_source.html#l00298">config.cpp:298</a></div></div>
-<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1core_html_ad9b9d85e6aa046cf274d6074ae652c06"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1core.html#ad9b9d85e6aa046cf274d6074ae652c06">aw::smlq_sfw::core::log_level_name</a></div><div class="ttdeci">std::string_view log_level_name(LogLevel level)</div><div class="ttdef"><b>Definition</b> <a href="config_8cpp_source.html#l00317">config.cpp:317</a></div></div>
+<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1core_html_ad70bb4f64392ceaeed864a845ca8635c"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1core.html#ad70bb4f64392ceaeed864a845ca8635c">aw::smlq_sfw::core::load_config_file</a></div><div class="ttdeci">std::expected&lt; Config, Error &gt; load_config_file(const std::filesystem::path &amp;path)</div><div class="ttdoc">Reads and parses a config file; config_read_fail when it cannot be read.</div><div class="ttdef"><b>Definition</b> <a href="config_8cpp_source.html#l00301">config.cpp:301</a></div></div>
 <div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1core_html_adebcd8fe88276ec24bee793efcb8d572"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1core.html#adebcd8fe88276ec24bee793efcb8d572">aw::smlq_sfw::core::validate_config</a></div><div class="ttdeci">std::string validate_config(const Config &amp;cfg)</div><div class="ttdoc">Returns the message of the first violated rule, or an empty string.</div><div class="ttdef"><b>Definition</b> <a href="config_8cpp_source.html#l00217">config.cpp:217</a></div></div>
-<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1core_html_ae1b85e86dd0fd4747486e863772ad2eda35cc49490a9e236cdf98827a72c7183f"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda35cc49490a9e236cdf98827a72c7183f">aw::smlq_sfw::core::ErrorCode::config_parse_fail</a></div><div class="ttdeci">@ config_parse_fail</div><div class="ttdef"><b>Definition</b> <a href="error_8hpp_source.html#l00043">error.hpp:43</a></div></div>
 <div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1core_html_ae1b85e86dd0fd4747486e863772ad2edad9d5f17184d7265eef76a70e8bab6339"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2edad9d5f17184d7265eef76a70e8bab6339">aw::smlq_sfw::core::ErrorCode::config_invalid</a></div><div class="ttdeci">@ config_invalid</div><div class="ttdef"><b>Definition</b> <a href="error_8hpp_source.html#l00044">error.hpp:44</a></div></div>
 <div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1core_html_ae1b85e86dd0fd4747486e863772ad2edaec6223e4601b8d8a9b28ba75ef666f34"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2edaec6223e4601b8d8a9b28ba75ef666f34">aw::smlq_sfw::core::ErrorCode::config_read_fail</a></div><div class="ttdeci">@ config_read_fail</div><div class="ttdef"><b>Definition</b> <a href="error_8hpp_source.html#l00042">error.hpp:42</a></div></div>
 <div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1core_html_aff957a14982d879ef1ccee2c0037691c"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1core.html#aff957a14982d879ef1ccee2c0037691c">aw::smlq_sfw::core::parse_config</a></div><div class="ttdeci">std::expected&lt; Config, Error &gt; parse_config(std::string_view json_text)</div><div class="ttdoc">Parses the config JSON (all settings, including Telegram credentials).</div><div class="ttdef"><b>Definition</b> <a href="config_8cpp_source.html#l00273">config.cpp:273</a></div></div>
+<div class="ttc" id="astructConfig_html_ab5b23823ca45dd0b9d8f45e1e34773fe"><div class="ttname"><a href="structConfig.html#ab5b23823ca45dd0b9d8f45e1e34773fe">Config::telegram</a></div><div class="ttdeci">TelegramConfig telegram</div><div class="ttdef"><b>Definition</b> <a href="config_8hpp_source.html#l00144">config.hpp:144</a></div></div>
 <div class="ttc" id="astructaw_1_1smlq__sfw_1_1core_1_1Config_html"><div class="ttname"><a href="structaw_1_1smlq__sfw_1_1core_1_1Config.html">aw::smlq_sfw::core::Config</a></div><div class="ttdef"><b>Definition</b> <a href="config_8hpp_source.html#l00143">config.hpp:143</a></div></div>
-<div class="ttc" id="astructaw_1_1smlq__sfw_1_1core_1_1Config_html_ab5b23823ca45dd0b9d8f45e1e34773fe"><div class="ttname"><a href="structaw_1_1smlq__sfw_1_1core_1_1Config.html#ab5b23823ca45dd0b9d8f45e1e34773fe">aw::smlq_sfw::core::Config::telegram</a></div><div class="ttdeci">TelegramConfig telegram</div><div class="ttdef"><b>Definition</b> <a href="config_8hpp_source.html#l00144">config.hpp:144</a></div></div>
-<div class="ttc" id="astructaw_1_1smlq__sfw_1_1core_1_1ProxyConfig_html_af255bb1ad505dc7b5877a0a4359de563a702939096e1aab9ecd6a36b67daec29d"><div class="ttname"><a href="structaw_1_1smlq__sfw_1_1core_1_1ProxyConfig.html#af255bb1ad505dc7b5877a0a4359de563a702939096e1aab9ecd6a36b67daec29d">aw::smlq_sfw::core::ProxyConfig::Kind::mtproto</a></div><div class="ttdeci">@ mtproto</div><div class="ttdef"><b>Definition</b> <a href="config_8hpp_source.html#l00027">config.hpp:27</a></div></div>
-<div class="ttc" id="astructaw_1_1smlq__sfw_1_1core_1_1ProxyConfig_html_af255bb1ad505dc7b5877a0a4359de563ad5b4b6fd1abd4e7e4509ecfcfb3e193d"><div class="ttname"><a href="structaw_1_1smlq__sfw_1_1core_1_1ProxyConfig.html#af255bb1ad505dc7b5877a0a4359de563ad5b4b6fd1abd4e7e4509ecfcfb3e193d">aw::smlq_sfw::core::ProxyConfig::Kind::socks5</a></div><div class="ttdeci">@ socks5</div><div class="ttdef"><b>Definition</b> <a href="config_8hpp_source.html#l00027">config.hpp:27</a></div></div>
 <div class="ttc" id="astructaw_1_1smlq__sfw_1_1core_1_1TelegramConfig_html_ab4ce446903d54657b6cd251f74d89693"><div class="ttname"><a href="structaw_1_1smlq__sfw_1_1core_1_1TelegramConfig.html#ab4ce446903d54657b6cd251f74d89693">aw::smlq_sfw::core::TelegramConfig::api_id</a></div><div class="ttdeci">int api_id</div><div class="ttdef"><b>Definition</b> <a href="config_8hpp_source.html#l00040">config.hpp:40</a></div></div>
+<div class="ttc" id="astructaw_1_1smlq__sfw_1_1core_1_1TelegramConfig_html_ab645166864faf7740b081fc67faf2e2a"><div class="ttname"><a href="structaw_1_1smlq__sfw_1_1core_1_1TelegramConfig.html#ab645166864faf7740b081fc67faf2e2a">aw::smlq_sfw::core::TelegramConfig::api_hash</a></div><div class="ttdeci">std::string api_hash</div><div class="ttdef"><b>Definition</b> <a href="config_8hpp_source.html#l00041">config.hpp:41</a></div></div>
+<div class="ttc" id="astructaw_1_1smlq__sfw_1_1core_1_1TelegramConfig_html_af417893ebad2446300cb79f45ef8b8cb"><div class="ttname"><a href="structaw_1_1smlq__sfw_1_1core_1_1TelegramConfig.html#af417893ebad2446300cb79f45ef8b8cb">aw::smlq_sfw::core::TelegramConfig::husband_user_id</a></div><div class="ttdeci">UserId husband_user_id</div><div class="ttdef"><b>Definition</b> <a href="config_8hpp_source.html#l00048">config.hpp:48</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->

@@ -11,11 +11,12 @@ var searchData=
   ['boundaries_8',['Domain Boundaries',['../index.html#domain-boundaries',1,'']]],
   ['boundaries_9',['Repository access boundaries',['../md_AGENTS.html#repository-access-boundaries',1,'']]],
   ['brain_10',['Prompt Builder and Brain',['../md_todo_2mvp__beta2.html#prompt-builder-and-brain',1,'']]],
-  ['breaking_11',['Breaking',['../md_CHANGELOG.html#breaking',1,'']]],
-  ['build_12',['2. Physical Build',['../md_tools_2ComfyUI_2character__spec.html#autotoc_md2-physical-build',1,'']]],
-  ['build_13',['Configure and build',['../md_docs_2CONTRIBUTING.html#configure-and-build',1,'']]],
-  ['build_20and_20test_14',['Build and Test',['../index.html#build-and-test',1,'']]],
-  ['build_20loop_15',['Build loop',['../md_docs_2DEVELOPMENT.html#build-loop',1,'']]],
-  ['builder_16',['Prompt Builder',['../md_todo_2mvp__beta1.html#prompt-builder',1,'']]],
-  ['builder_20and_20brain_17',['Prompt Builder and Brain',['../md_todo_2mvp__beta2.html#prompt-builder-and-brain',1,'']]]
+  ['brain_20—_20in_20which_20order_20conversations_20are_20answered_11',['Brain — in which order conversations are answered',['../md_docs_2DOMAIN__RULES.html#brain--in-which-order-conversations-are-answered',1,'']]],
+  ['breaking_12',['Breaking',['../md_CHANGELOG.html#breaking',1,'']]],
+  ['build_13',['2. Physical Build',['../md_tools_2ComfyUI_2character__spec.html#autotoc_md2-physical-build',1,'']]],
+  ['build_14',['Configure and build',['../md_docs_2CONTRIBUTING.html#configure-and-build',1,'']]],
+  ['build_20and_20test_15',['Build and Test',['../index.html#build-and-test',1,'']]],
+  ['build_20loop_16',['Build loop',['../md_docs_2DEVELOPMENT.html#build-loop',1,'']]],
+  ['builder_17',['Prompt Builder',['../md_todo_2mvp__beta1.html#prompt-builder',1,'']]],
+  ['builder_20and_20brain_18',['Prompt Builder and Brain',['../md_todo_2mvp__beta2.html#prompt-builder-and-brain',1,'']]]
 ];

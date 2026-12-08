@@ -120,8 +120,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('test__request_
 
 <p>Unit pins for the request bookkeeping: the bounded table and the inflight trace list on their own.  
 <a href="#details">More...</a></p>
-<div class="textblock"><code>#include &quot;<a class="el" href="inflight__sends_8hpp_source.html">inflight_sends.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="request__tracker_8hpp_source.html">request_tracker.hpp</a>&quot;</code><br />
+<div class="textblock"><code>#include &quot;<a class="el" href="inflight__sends_8hpp_source.html">requests/inflight_sends.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="request__tracker_8hpp_source.html">requests/request_tracker.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="trace__id_8hpp_source.html">core/trace_id.hpp</a>&quot;</code><br />
 <code>#include &lt;catch2/catch_test_macros.hpp&gt;</code><br />
 <code>#include &lt;algorithm&gt;</code><br />
 <code>#include &lt;array&gt;</code><br />
@@ -141,16 +142,17 @@ Functions</h2></td></tr>
 <tr class="memitem:a2a65b2c70199f3199d57219cbcd21556" id="r_a2a65b2c70199f3199d57219cbcd21556"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a2a65b2c70199f3199d57219cbcd21556">TEST_CASE</a> (&quot;request_kind: a rejected request is reported under a stable core code, by what was asked&quot;, &quot;[channel_tg][unit][RULE-CONTENT-06]&quot;)</td></tr>
 <tr class="memitem:afa756bb4fc846c4659ca04b933412352" id="r_afa756bb4fc846c4659ca04b933412352"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#afa756bb4fc846c4659ca04b933412352">TEST_CASE</a> (&quot;request_kind: the five login requests are the ones a new prompt can fix; code and password are typed in&quot;, &quot;[channel_tg][unit]&quot;)</td></tr>
 <tr class="memitem:ae48760a32b79e3efa91ac797591e1793" id="r_ae48760a32b79e3efa91ac797591e1793"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ae48760a32b79e3efa91ac797591e1793">TEST_CASE</a> (&quot;inflight_sends: a provisional message keeps its trace until the outcome takes it, once&quot;, &quot;[channel_tg][unit][RULE-CONTENT-06]&quot;)</td></tr>
+<tr class="memitem:a264401690676ba2da0f22be4a19ed571" id="r_a264401690676ba2da0f22be4a19ed571"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a264401690676ba2da0f22be4a19ed571">TEST_CASE</a> (&quot;inflight_sends: an outcome without its message is freed by the provisional id alone&quot;, &quot;[channel_tg][unit][RULE-CONTENT-06]&quot;)</td></tr>
 <tr class="memitem:aa08ac48daf6f57211cb702c1dee78fde" id="r_aa08ac48daf6f57211cb702c1dee78fde"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aa08ac48daf6f57211cb702c1dee78fde">TEST_CASE</a> (&quot;inflight_sends: the list holds 256 sends; the 257th forgets the oldest and its trace&quot;, &quot;[channel_tg][unit]&quot;)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Unit pins for the request bookkeeping: the bounded table and the inflight trace list on their own. </p>
-<p>No channel, bus or TDLib here — the integration cases in <a class="el" href="test__outbound_8cpp.html" title="What the channel sends: sendMessage, the 4096 split, refusals, outcomes.">test_outbound.cpp</a> and <a class="el" href="test__lifecycle_8cpp.html" title="start/stop races, the ordered shutdown, its bounded steps, terminal events, the receive boundary">test_lifecycle.cpp</a> drive the same code through the real send() and stop() and assert its log lines; these pin the units at boundaries the integration path reaches only with a fixture. </p>
+<p>No channel, bus or TDLib here — the integration cases in <a class="el" href="test__outbound_8cpp.html" title="What the channel sends: sendMessage, the 4096 split, refusals, outcomes.">test_outbound.cpp</a> and <a class="el" href="test__lifecycle_8cpp.html" title="start/stop races, the ordered shutdown, its bounded steps, terminal events">test_lifecycle.cpp</a> drive the same code through the real send() and stop() and assert its log lines; these pin the units at boundaries the integration path reaches only with a fixture. </p>
 
 <p class="definition">Definition in file <a class="el" href="test__request__tracker_8cpp_source.html">test_request_tracker.cpp</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="ae48760a32b79e3efa91ac797591e1793" name="ae48760a32b79e3efa91ac797591e1793"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae48760a32b79e3efa91ac797591e1793">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/8]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ae48760a32b79e3efa91ac797591e1793">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/9]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -173,12 +175,35 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__request__tracker_8cpp_source.html#l00166">166</a> of file <a class="el" href="test__request__tracker_8cpp_source.html">test_request_tracker.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__request__tracker_8cpp_source.html#l00168">168</a> of file <a class="el" href="test__request__tracker_8cpp_source.html">test_request_tracker.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a264401690676ba2da0f22be4a19ed571" name="a264401690676ba2da0f22be4a19ed571"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a264401690676ba2da0f22be4a19ed571">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/9]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;inflight_sends: an outcome without its message is freed by the provisional id alone&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[channel_tg][unit][RULE-CONTENT-06]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="test__request__tracker_8cpp_source.html#l00190">190</a> of file <a class="el" href="test__request__tracker_8cpp_source.html">test_request_tracker.cpp</a>.</p>
 
 </div>
 </div>
 <a id="aa08ac48daf6f57211cb702c1dee78fde" name="aa08ac48daf6f57211cb702c1dee78fde"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa08ac48daf6f57211cb702c1dee78fde">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/8]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aa08ac48daf6f57211cb702c1dee78fde">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/9]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -196,12 +221,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__request__tracker_8cpp_source.html#l00186">186</a> of file <a class="el" href="test__request__tracker_8cpp_source.html">test_request_tracker.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__request__tracker_8cpp_source.html#l00204">204</a> of file <a class="el" href="test__request__tracker_8cpp_source.html">test_request_tracker.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a2a65b2c70199f3199d57219cbcd21556" name="a2a65b2c70199f3199d57219cbcd21556"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2a65b2c70199f3199d57219cbcd21556">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/8]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a2a65b2c70199f3199d57219cbcd21556">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/9]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -224,12 +249,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__request__tracker_8cpp_source.html#l00126">126</a> of file <a class="el" href="test__request__tracker_8cpp_source.html">test_request_tracker.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__request__tracker_8cpp_source.html#l00128">128</a> of file <a class="el" href="test__request__tracker_8cpp_source.html">test_request_tracker.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a37f826feff9c7f5d7c4c4a0dff938333" name="a37f826feff9c7f5d7c4c4a0dff938333"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a37f826feff9c7f5d7c4c4a0dff938333">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/8]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a37f826feff9c7f5d7c4c4a0dff938333">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/9]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -247,12 +272,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__request__tracker_8cpp_source.html#l00100">100</a> of file <a class="el" href="test__request__tracker_8cpp_source.html">test_request_tracker.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__request__tracker_8cpp_source.html#l00102">102</a> of file <a class="el" href="test__request__tracker_8cpp_source.html">test_request_tracker.cpp</a>.</p>
 
 </div>
 </div>
 <a id="afa756bb4fc846c4659ca04b933412352" name="afa756bb4fc846c4659ca04b933412352"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#afa756bb4fc846c4659ca04b933412352">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/8]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#afa756bb4fc846c4659ca04b933412352">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/9]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -270,12 +295,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__request__tracker_8cpp_source.html#l00153">153</a> of file <a class="el" href="test__request__tracker_8cpp_source.html">test_request_tracker.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__request__tracker_8cpp_source.html#l00155">155</a> of file <a class="el" href="test__request__tracker_8cpp_source.html">test_request_tracker.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a76a1dfaecc9dece1c64c826804dd8dba" name="a76a1dfaecc9dece1c64c826804dd8dba"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a76a1dfaecc9dece1c64c826804dd8dba">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/8]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a76a1dfaecc9dece1c64c826804dd8dba">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[7/9]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -298,12 +323,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__request__tracker_8cpp_source.html#l00081">81</a> of file <a class="el" href="test__request__tracker_8cpp_source.html">test_request_tracker.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__request__tracker_8cpp_source.html#l00083">83</a> of file <a class="el" href="test__request__tracker_8cpp_source.html">test_request_tracker.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a4800064982d7ce6bae54451592fd1e99" name="a4800064982d7ce6bae54451592fd1e99"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4800064982d7ce6bae54451592fd1e99">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[7/8]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a4800064982d7ce6bae54451592fd1e99">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[8/9]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -326,12 +351,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__request__tracker_8cpp_source.html#l00053">53</a> of file <a class="el" href="test__request__tracker_8cpp_source.html">test_request_tracker.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__request__tracker_8cpp_source.html#l00055">55</a> of file <a class="el" href="test__request__tracker_8cpp_source.html">test_request_tracker.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a91ed9f64b268e371232bec291b56ae68" name="a91ed9f64b268e371232bec291b56ae68"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a91ed9f64b268e371232bec291b56ae68">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[8/8]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a91ed9f64b268e371232bec291b56ae68">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[9/9]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -359,7 +384,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__request__tracker_8cpp_source.html#l00057">57</a> of file <a class="el" href="test__request__tracker_8cpp_source.html">test_request_tracker.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__request__tracker_8cpp_source.html#l00059">59</a> of file <a class="el" href="test__request__tracker_8cpp_source.html">test_request_tracker.cpp</a>.</p>
 
 </div>
 </div>

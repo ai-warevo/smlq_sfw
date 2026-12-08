@@ -18,11 +18,14 @@ var searchData=
   ['config_5floader_2ehpp_15',['config_loader.hpp',['../config__loader_8hpp.html',1,'']]],
   ['config_5floader_5ftest_2ecpp_16',['config_loader_test.cpp',['../config__loader__test_8cpp.html',1,'']]],
   ['config_5ftest_2ecpp_17',['config_test.cpp',['../config__test_8cpp.html',1,'']]],
-  ['configuration_2emd_18',['CONFIGURATION.md',['../CONFIGURATION_8md.html',1,'']]],
-  ['console_5fline_2ecpp_19',['console_line.cpp',['../posix_2console__line_8cpp.html',1,'(Global Namespace)'],['../win32_2console__line_8cpp.html',1,'(Global Namespace)']]],
-  ['console_5fline_2ehpp_20',['console_line.hpp',['../console__line_8hpp.html',1,'']]],
-  ['console_5futf8_2ecpp_21',['console_utf8.cpp',['../posix_2console__utf8_8cpp.html',1,'(Global Namespace)'],['../win32_2console__utf8_8cpp.html',1,'(Global Namespace)']]],
-  ['console_5futf8_2ehpp_22',['console_utf8.hpp',['../console__utf8_8hpp.html',1,'']]],
-  ['contributing_2emd_23',['CONTRIBUTING.md',['../CONTRIBUTING_8md.html',1,'']]],
-  ['core_5ftest_2ecpp_24',['core_test.cpp',['../core__test_8cpp.html',1,'']]]
+  ['config_5fvalidation_5ftest_2ecpp_18',['config_validation_test.cpp',['../config__validation__test_8cpp.html',1,'']]],
+  ['configuration_2emd_19',['CONFIGURATION.md',['../CONFIGURATION_8md.html',1,'']]],
+  ['console_5fline_2ecpp_20',['console_line.cpp',['../posix_2console__line_8cpp.html',1,'(Global Namespace)'],['../win32_2console__line_8cpp.html',1,'(Global Namespace)']]],
+  ['console_5fline_2ehpp_21',['console_line.hpp',['../console__line_8hpp.html',1,'']]],
+  ['console_5futf8_2ecpp_22',['console_utf8.cpp',['../posix_2console__utf8_8cpp.html',1,'(Global Namespace)'],['../win32_2console__utf8_8cpp.html',1,'(Global Namespace)']]],
+  ['console_5futf8_2ehpp_23',['console_utf8.hpp',['../console__utf8_8hpp.html',1,'']]],
+  ['contributing_2emd_24',['CONTRIBUTING.md',['../CONTRIBUTING_8md.html',1,'']]],
+  ['core_5ftest_2ecpp_25',['core_test.cpp',['../core__test_8cpp.html',1,'']]],
+  ['credential_2ecpp_26',['credential.cpp',['../credential_8cpp.html',1,'']]],
+  ['credential_2ehpp_27',['credential.hpp',['../credential_8hpp.html',1,'']]]
 ];

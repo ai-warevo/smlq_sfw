@@ -120,14 +120,65 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('namespaceaw_1_
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
+<tr class="memitem:Grid" id="r_Grid"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1qr_1_1Grid.html">Grid</a></td></tr>
 <tr class="memitem:QrCode" id="r_QrCode"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1qr_1_1QrCode.html">QrCode</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:abe8343e6ed4f0a4ea90ce79732d1cdb2" id="r_abe8343e6ed4f0a4ea90ce79732d1cdb2"><td class="memItemLeft"><a class="el" href="structaw_1_1smlq__sfw_1_1qr_1_1QrCode.html">QrCode</a>&#160;</td><td class="memItemRight"><a class="el" href="#abe8343e6ed4f0a4ea90ce79732d1cdb2">encode_qr</a> (std::string_view text)</td></tr>
 <tr class="memitem:a036ada100666e11b223193390a772b18" id="r_a036ada100666e11b223193390a772b18"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a036ada100666e11b223193390a772b18">render_qr</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1qr_1_1QrCode.html">QrCode</a> &amp;code)</td></tr>
+<tr class="memitem:a6ab722dece0d54f2ffd177d890c0581a" id="r_a6ab722dece0d54f2ffd177d890c0581a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a6ab722dece0d54f2ffd177d890c0581a">draw_function_patterns</a> (<a class="el" href="classaw_1_1smlq__sfw_1_1qr_1_1Grid.html">Grid</a> &amp;g, int version)</td></tr>
+<tr class="memitem:a4172666c1ab759636fc042c8f71928e9" id="r_a4172666c1ab759636fc042c8f71928e9"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a4172666c1ab759636fc042c8f71928e9">draw_format</a> (<a class="el" href="classaw_1_1smlq__sfw_1_1qr_1_1Grid.html">Grid</a> &amp;g, int mask)</td></tr>
+<tr class="memitem:adda5a9f47e86f8a682ebe8bfffee637b" id="r_adda5a9f47e86f8a682ebe8bfffee637b"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#adda5a9f47e86f8a682ebe8bfffee637b">place_codewords</a> (<a class="el" href="classaw_1_1smlq__sfw_1_1qr_1_1Grid.html">Grid</a> &amp;g, std::span&lt; const std::uint8_t &gt; data)</td></tr>
+<tr class="memitem:ae2381d6123210726c286c05ab1abf514" id="r_ae2381d6123210726c286c05ab1abf514"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#ae2381d6123210726c286c05ab1abf514">penalty_score</a> (const <a class="el" href="classaw_1_1smlq__sfw_1_1qr_1_1Grid.html">Grid</a> &amp;g)</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="a4172666c1ab759636fc042c8f71928e9" name="a4172666c1ab759636fc042c8f71928e9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4172666c1ab759636fc042c8f71928e9">&#9670;&#160;</a></span>draw_format()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void aw::smlq_sfw::qr::draw_format </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classaw_1_1smlq__sfw_1_1qr_1_1Grid.html">Grid</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>g</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>mask</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="qr__grid_8cpp_source.html#l00204">204</a> of file <a class="el" href="qr__grid_8cpp_source.html">qr_grid.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a6ab722dece0d54f2ffd177d890c0581a" name="a6ab722dece0d54f2ffd177d890c0581a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6ab722dece0d54f2ffd177d890c0581a">&#9670;&#160;</a></span>draw_function_patterns()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void aw::smlq_sfw::qr::draw_function_patterns </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classaw_1_1smlq__sfw_1_1qr_1_1Grid.html">Grid</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>g</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>version</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="qr__grid_8cpp_source.html#l00185">185</a> of file <a class="el" href="qr__grid_8cpp_source.html">qr_grid.cpp</a>.</p>
+
+</div>
+</div>
 <a id="abe8343e6ed4f0a4ea90ce79732d1cdb2" name="abe8343e6ed4f0a4ea90ce79732d1cdb2"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#abe8343e6ed4f0a4ea90ce79732d1cdb2">&#9670;&#160;</a></span>encode_qr()</h2>
 
@@ -151,7 +202,49 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="qr__code_8cpp_source.html#l00456">456</a> of file <a class="el" href="qr__code_8cpp_source.html">qr_code.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="qr__code_8cpp_source.html#l00184">184</a> of file <a class="el" href="qr__code_8cpp_source.html">qr_code.cpp</a>.</p>
+
+</div>
+</div>
+<a id="ae2381d6123210726c286c05ab1abf514" name="ae2381d6123210726c286c05ab1abf514"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae2381d6123210726c286c05ab1abf514">&#9670;&#160;</a></span>penalty_score()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int aw::smlq_sfw::qr::penalty_score </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classaw_1_1smlq__sfw_1_1qr_1_1Grid.html">Grid</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>g</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="qr__grid_8cpp_source.html#l00250">250</a> of file <a class="el" href="qr__grid_8cpp_source.html">qr_grid.cpp</a>.</p>
+
+</div>
+</div>
+<a id="adda5a9f47e86f8a682ebe8bfffee637b" name="adda5a9f47e86f8a682ebe8bfffee637b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adda5a9f47e86f8a682ebe8bfffee637b">&#9670;&#160;</a></span>place_codewords()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int aw::smlq_sfw::qr::place_codewords </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classaw_1_1smlq__sfw_1_1qr_1_1Grid.html">Grid</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>g</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::span&lt; const std::uint8_t &gt;</td>          <td class="paramname"><span class="paramname"><em>data</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="qr__grid_8cpp_source.html#l00228">228</a> of file <a class="el" href="qr__grid_8cpp_source.html">qr_grid.cpp</a>.</p>
 
 </div>
 </div>
@@ -178,7 +271,7 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="qr__code_8cpp_source.html#l00469">469</a> of file <a class="el" href="qr__code_8cpp_source.html">qr_code.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="qr__code_8cpp_source.html#l00197">197</a> of file <a class="el" href="qr__code_8cpp_source.html">qr_code.cpp</a>.</p>
 
 </div>
 </div>

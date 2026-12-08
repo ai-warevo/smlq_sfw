@@ -127,6 +127,8 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Turns terminal echo off for its lifetime when <span class="tt">disable</span> is set and standard input is a terminal; restores the previous mode on destruction.  <a href="classaw_1_1smlq__sfw_1_1platform_1_1ScopedEchoOff.html#details">More...</a><br /></td></tr>
 <tr class="memitem:ScopedSignalHandlers" id="r_ScopedSignalHandlers"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1platform_1_1ScopedSignalHandlers.html">ScopedSignalHandlers</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Installs <span class="tt">handler</span> for SIGINT and SIGTERM and restores the previous handlers when it goes out of scope.  <a href="classaw_1_1smlq__sfw_1_1platform_1_1ScopedSignalHandlers.html#details">More...</a><br /></td></tr>
+<tr class="memitem:SecretString" id="r_SecretString"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1platform_1_1SecretString.html">SecretString</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Owns one secret and wipes it when the container dies.  <a href="classaw_1_1smlq__sfw_1_1platform_1_1SecretString.html#details">More...</a><br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
 Typedefs</h2></td></tr>
@@ -134,8 +136,8 @@ Typedefs</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a11a444139f09acb8b35f9dded7cc69d1" id="r_a11a444139f09acb8b35f9dded7cc69d1"><td class="memItemLeft">std::optional&lt; std::string &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a11a444139f09acb8b35f9dded7cc69d1">read_console_line</a> (std::stop_token stop)</td></tr>
-<tr class="memdesc:a11a444139f09acb8b35f9dded7cc69d1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads one line from standard input without echoing anything itself.  <br /></td></tr>
+<tr class="memitem:acee5751fe7b91a1ce20be330d854341b" id="r_acee5751fe7b91a1ce20be330d854341b"><td class="memItemLeft">std::optional&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1platform_1_1SecretString.html">SecretString</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#acee5751fe7b91a1ce20be330d854341b">read_console_line</a> (std::stop_token stop)</td></tr>
+<tr class="memdesc:acee5751fe7b91a1ce20be330d854341b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads one line from standard input without echoing anything itself, and returns it as the secret it is: the caller owns the container, whose destructor wipes the bytes.  <br /></td></tr>
 <tr class="memitem:abfde533f14a0ec436c0527aef381cfe3" id="r_abfde533f14a0ec436c0527aef381cfe3"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#abfde533f14a0ec436c0527aef381cfe3">enable_utf8_console</a> () noexcept</td></tr>
 <tr class="memitem:af037955817008f6fb81119d4c7a08ef4" id="r_af037955817008f6fb81119d4c7a08ef4"><td class="memItemLeft">std::optional&lt; std::string &gt;&#160;</td><td class="memItemRight"><a class="el" href="#af037955817008f6fb81119d4c7a08ef4">get_env</a> (std::string_view name)</td></tr>
 <tr class="memdesc:af037955817008f6fb81119d4c7a08ef4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the value of <span class="tt">name</span>, or empty when it is not set.  <br /></td></tr>
@@ -147,7 +149,11 @@ Functions</h2></td></tr>
 <tr class="memdesc:ad3c9d83f3a3f0f6883e66d79b7f0a2d2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Makes <span class="tt">path</span> a directory — creating it and any missing parents — that only the owner may enter, and reports what it had to do.  <br /></td></tr>
 <tr class="memitem:a320988229f7322256cf15390e6a21170" id="r_a320988229f7322256cf15390e6a21170"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a320988229f7322256cf15390e6a21170">run_command</a> (std::initializer_list&lt; std::string_view &gt; argv) noexcept</td></tr>
 <tr class="memdesc:a320988229f7322256cf15390e6a21170"><td class="mdescLeft">&#160;</td><td class="mdescRight">Runs <span class="tt">argv.begin()[0]</span> with the rest as its argument vector, resolving the program through PATH, inheriting this process's stdio and waiting for it.  <br /></td></tr>
+<tr class="memitem:a7ec281d9e8def8a320fd758ef7463a79" id="r_a7ec281d9e8def8a320fd758ef7463a79"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a7ec281d9e8def8a320fd758ef7463a79">wipe_string</a> (std::string &amp;value) noexcept</td></tr>
+<tr class="memdesc:a7ec281d9e8def8a320fd758ef7463a79"><td class="mdescLeft">&#160;</td><td class="mdescRight">Wipes <span class="tt">value</span>'s buffer through <span class="tt"><a class="el" href="#a83e9e726d74875fa7e710c2a6b3e7da7" title="Overwrites the size bytes at data with zeros, and the writes cannot be elided: a plain loop or std::f...">wipe_memory</a></span> and leaves it empty.  <br /></td></tr>
 <tr class="memitem:a580497e5ea12bfd87688e435d9fe7353" id="r_a580497e5ea12bfd87688e435d9fe7353"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a580497e5ea12bfd87688e435d9fe7353">reset_signal_handlers_to_default</a> () noexcept</td></tr>
+<tr class="memitem:a83e9e726d74875fa7e710c2a6b3e7da7" id="r_a83e9e726d74875fa7e710c2a6b3e7da7"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a83e9e726d74875fa7e710c2a6b3e7da7">wipe_memory</a> (void *data, std::size_t size) noexcept</td></tr>
+<tr class="memdesc:a83e9e726d74875fa7e710c2a6b3e7da7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Overwrites the <span class="tt">size</span> bytes at <span class="tt">data</span> with zeros, and the writes cannot be elided: a plain loop or <span class="tt">std::fill</span> over a buffer that is about to be freed is a dead store, and dropping it is exactly the copy a wipe exists to remove.  <br /></td></tr>
 <tr class="memitem:ae9cf84676bd0ebf4ca53f6fcacdc5f90" id="r_ae9cf84676bd0ebf4ca53f6fcacdc5f90"><td class="memItemLeft">std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1platform_1_1PrivateDirectory.html">PrivateDirectory</a>, std::error_code &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ae9cf84676bd0ebf4ca53f6fcacdc5f90">ensure_private_directory</a> (const fs::path &amp;path)</td></tr>
 </table>
 <a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
@@ -273,8 +279,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a11a444139f09acb8b35f9dded7cc69d1" name="a11a444139f09acb8b35f9dded7cc69d1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a11a444139f09acb8b35f9dded7cc69d1">&#9670;&#160;</a></span>read_console_line()</h2>
+<a id="acee5751fe7b91a1ce20be330d854341b" name="acee5751fe7b91a1ce20be330d854341b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acee5751fe7b91a1ce20be330d854341b">&#9670;&#160;</a></span>read_console_line()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -283,7 +289,7 @@ Functions</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">std::optional&lt; std::string &gt; aw::smlq_sfw::platform::read_console_line </td>
+          <td class="memname">std::optional&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1platform_1_1SecretString.html">SecretString</a> &gt; aw::smlq_sfw::platform::read_console_line </td>
           <td>(</td>
           <td class="paramtype">std::stop_token</td>          <td class="paramname"><span class="paramname"><em>stop</em></span></td><td>)</td>
           <td></td>
@@ -296,10 +302,10 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Reads one line from standard input without echoing anything itself. </p>
-<p>Returns std::nullopt when <span class="tt">stop</span> is requested (checked at least every 100 ms, so a prompt never blocks shutdown), at end of input, or when no console is available. The trailing newline and a piped carriage return are stripped. </p>
+<p>Reads one line from standard input without echoing anything itself, and returns it as the secret it is: the caller owns the container, whose destructor wipes the bytes. </p>
+<p>Returns std::nullopt when <span class="tt">stop</span> is requested (checked at least every 100 ms, so a prompt never blocks shutdown), at end of input, when no console is available, or when the line is longer than 1 KiB — a credential that long is a paste accident, and the caller already reads std::nullopt as "no console". The trailing newline and a piped carriage return are stripped. </p>
 
-<p class="definition">Definition at line <a class="el" href="posix_2console__line_8cpp_source.html#l00018">18</a> of file <a class="el" href="posix_2console__line_8cpp_source.html">console_line.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="posix_2console__line_8cpp_source.html#l00036">36</a> of file <a class="el" href="posix_2console__line_8cpp_source.html">console_line.cpp</a>.</p>
 
 </div>
 </div>
@@ -405,6 +411,71 @@ Functions</h2></td></tr>
 <p>Returns false when the host refused. </p>
 
 <p class="definition">Definition at line <a class="el" href="posix_2env_8cpp_source.html#l00030">30</a> of file <a class="el" href="posix_2env_8cpp_source.html">env.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a83e9e726d74875fa7e710c2a6b3e7da7" name="a83e9e726d74875fa7e710c2a6b3e7da7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a83e9e726d74875fa7e710c2a6b3e7da7">&#9670;&#160;</a></span>wipe_memory()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void aw::smlq_sfw::platform::wipe_memory </td>
+          <td>(</td>
+          <td class="paramtype">void *</td>          <td class="paramname"><span class="paramname"><em>data</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>size</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Overwrites the <span class="tt">size</span> bytes at <span class="tt">data</span> with zeros, and the writes cannot be elided: a plain loop or <span class="tt">std::fill</span> over a buffer that is about to be freed is a dead store, and dropping it is exactly the copy a wipe exists to remove. </p>
+<p>The guarantee is the host's (<span class="tt">explicit_bzero</span> on POSIX, <span class="tt">SecureZeroMemory</span> on Win32), which is why this is a trio and not an inline loop.</p>
+<p>A null <span class="tt">data</span> or a zero <span class="tt">size</span> is a no-op, so an empty secret needs no guard at the call site. </p>
+
+<p class="definition">Definition at line <a class="el" href="posix_2wipe__memory_8cpp_source.html#l00010">10</a> of file <a class="el" href="posix_2wipe__memory_8cpp_source.html">wipe_memory.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a7ec281d9e8def8a320fd758ef7463a79" name="a7ec281d9e8def8a320fd758ef7463a79"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7ec281d9e8def8a320fd758ef7463a79">&#9670;&#160;</a></span>wipe_string()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void aw::smlq_sfw::platform::wipe_string </td>
+          <td>(</td>
+          <td class="paramtype">std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Wipes <span class="tt">value</span>'s buffer through <span class="tt"><a class="el" href="#a83e9e726d74875fa7e710c2a6b3e7da7" title="Overwrites the size bytes at data with zeros, and the writes cannot be elided: a plain loop or std::f...">wipe_memory</a></span> and leaves it empty. </p>
+<p>The whole allocation is wiped, to <span class="tt">capacity()</span> and not <span class="tt">size()</span>: a shorter value assigned over a longer one leaves the longer one's tail in the same buffer, still owned by the string. The short-string bodies of libc++, libstdc++ and the MSVC STL sit inside the object, right where <span class="tt">data()</span> points, so the same byte count covers that layout too — this is the one place that decides capacity over size. </p>
+
+<p class="definition">Definition at line <a class="el" href="secret__string_8cpp_source.html#l00009">9</a> of file <a class="el" href="secret__string_8cpp_source.html">secret_string.cpp</a>.</p>
 
 </div>
 </div>

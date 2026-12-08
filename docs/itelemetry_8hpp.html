@@ -121,6 +121,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('itelemetry_8hp
 <p>ITelemetry, the metrics and health contract a domain reports through: label values are enums, because the label set is bounded at compile time and may carry no chat or user id, every method is a no-op by default so the base class doubles as the disabled implementation, and an implementation must be thread-safe — calls arrive from the TDLib receive thread and from coroutine threads.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &lt;chrono&gt;</code><br />
+<code>#include &lt;cstddef&gt;</code><br />
 <code>#include &lt;cstdint&gt;</code><br />
 </div>
 <p><a href="itelemetry_8hpp_source.html">Go to the source code of this file.</a></p>
@@ -157,6 +158,9 @@ Enumerations</h2></td></tr>
 , <br />
 &#160;&#160;<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ad4320eb08ac9cc8627cca4b9efc9e5c7af12018a4e7e4d82390a0dda77156caa0">aw::smlq_sfw::core::invalid_response</a>
 <br />
+ }</td></tr>
+<tr class="memitem:ad39713d5a1889f1f30a48ea62548b7ae" id="r_ad39713d5a1889f1f30a48ea62548b7ae"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ad39713d5a1889f1f30a48ea62548b7ae">aw::smlq_sfw::core::BrainDropReason</a> : std::uint8_t { <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ad39713d5a1889f1f30a48ea62548b7aeaa7db17ea74925d0c1b16da31d2a9a5aa">aw::smlq_sfw::core::lane_full</a>
+, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ad39713d5a1889f1f30a48ea62548b7aea67ba0270a701fabbed5fa03a805b1e39">aw::smlq_sfw::core::inflight</a>
  }</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>

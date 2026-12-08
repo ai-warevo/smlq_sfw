@@ -13,6 +13,7 @@ var hierarchy =
       [ "conanfile.SmlqSfwConan", "classconanfile_1_1SmlqSfwConan.html", null ]
     ] ],
     [ "aw::smlq_sfw::core::Config", "structaw_1_1smlq__sfw_1_1core_1_1Config.html", null ],
+    [ "Config", "structConfig.html", null ],
     [ "aw::smlq_sfw::brain::EchoDelayPolicy", "classaw_1_1smlq__sfw_1_1brain_1_1EchoDelayPolicy.html", [
       [ "aw::smlq_sfw::brain::NaturalEchoDelay", "classaw_1_1smlq__sfw_1_1brain_1_1NaturalEchoDelay.html", null ],
       [ "aw::smlq_sfw::brain::testing::FixedDelay", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1FixedDelay.html", null ]
@@ -22,21 +23,27 @@ var hierarchy =
     [ "aw::smlq_sfw::brain::testing::FakeClock", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1FakeClock.html", null ],
     [ "aw::smlq_sfw::channel_tg::testing::FakeClock", "structaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1FakeClock.html", null ],
     [ "channel_tg_test::Fixture", "structchannel__tg__test_1_1Fixture.html", null ],
+    [ "aw::smlq_sfw::channel_tg::FloodWait", "structaw_1_1smlq__sfw_1_1channel__tg_1_1FloodWait.html", null ],
     [ "formatter", null, [
       [ "fmt::formatter< aw::smlq_sfw::telemetry::Probe >", "structfmt_1_1formatter_3_01aw_1_1smlq__sfw_1_1telemetry_1_1Probe_01_4.html", null ],
       [ "fmt::formatter< aw::smlq_sfw::telemetry::Thrower >", "structfmt_1_1formatter_3_01aw_1_1smlq__sfw_1_1telemetry_1_1Thrower_01_4.html", null ]
     ] ],
+    [ "aw::smlq_sfw::brain::testing::Gate", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1Gate.html", null ],
+    [ "aw::smlq_sfw::brain::testing::GateState", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1GateState.html", null ],
     [ "aw::smlq_sfw::core::llm::GenerateRequest", "structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateRequest.html", null ],
     [ "aw::smlq_sfw::core::llm::GenerateResponse", "structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateResponse.html", null ],
+    [ "aw::smlq_sfw::qr::Grid", "classaw_1_1smlq__sfw_1_1qr_1_1Grid.html", null ],
     [ "aw::smlq_sfw::brain::Handler&lt; T &gt;", "classaw_1_1smlq__sfw_1_1brain_1_1Handler.html", null ],
     [ "aw::smlq_sfw::brain::Handler&lt; core::channel::MessageReceivedEvent &gt;", "classaw_1_1smlq__sfw_1_1brain_1_1Handler.html", [
       [ "aw::smlq_sfw::brain::EchoHandler", "classaw_1_1smlq__sfw_1_1brain_1_1EchoHandler.html", null ],
-      [ "aw::smlq_sfw::brain::LlmHandler", "classaw_1_1smlq__sfw_1_1brain_1_1LlmHandler.html", null ]
+      [ "aw::smlq_sfw::brain::LlmHandler", "classaw_1_1smlq__sfw_1_1brain_1_1LlmHandler.html", null ],
+      [ "aw::smlq_sfw::brain::testing::GatedHandler", "classaw_1_1smlq__sfw_1_1brain_1_1testing_1_1GatedHandler.html", null ]
     ] ],
     [ "aw::smlq_sfw::brain::HandlerBase", "classaw_1_1smlq__sfw_1_1brain_1_1HandlerBase.html", [
       [ "aw::smlq_sfw::brain::HandlerRunner< T >", "classaw_1_1smlq__sfw_1_1brain_1_1HandlerRunner.html", null ]
     ] ],
     [ "aw::smlq_sfw::brain::HandlerLimits", "structaw_1_1smlq__sfw_1_1brain_1_1HandlerLimits.html", null ],
+    [ "HandlerLimits", "structHandlerLimits.html", null ],
     [ "aw::smlq_sfw::telemetry::HealthState", "classaw_1_1smlq__sfw_1_1telemetry_1_1HealthState.html", null ],
     [ "aw::smlq_sfw::core::HttpMockConfig", "structaw_1_1smlq__sfw_1_1core_1_1HttpMockConfig.html", null ],
     [ "aw::smlq_sfw::infra::llm::HttpResponse", "structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1HttpResponse.html", null ],
@@ -59,11 +66,13 @@ var hierarchy =
       [ "aw::smlq_sfw::channel_tg::testing::FakeTdClient", "classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1FakeTdClient.html", null ]
     ] ],
     [ "aw::smlq_sfw::core::ITelemetry", "classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html", [
+      [ "aw::smlq_sfw::brain::testing::RecordingTelemetry", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingTelemetry.html", null ],
       [ "aw::smlq_sfw::telemetry::Telemetry", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html", null ],
       [ "channel_tg_test::RecordingTelemetry", "structchannel__tg__test_1_1RecordingTelemetry.html", null ]
     ] ],
     [ "aw::smlq_sfw::infra::llm::LlamaClientOptions", "structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaClientOptions.html", null ],
     [ "aw::smlq_sfw::core::LlmConfig", "structaw_1_1smlq__sfw_1_1core_1_1LlmConfig.html", null ],
+    [ "aw::smlq_sfw::channel_tg::testing::LockedTraceIdSource", "classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1LockedTraceIdSource.html", null ],
     [ "aw::smlq_sfw::telemetry::Log&lt; Level, Args &gt;", "structaw_1_1smlq__sfw_1_1telemetry_1_1Log.html", null ],
     [ "aw::smlq_sfw::telemetry::Log&lt; LogLevel::Critical, Args... &gt;", "structaw_1_1smlq__sfw_1_1telemetry_1_1Log.html", [
       [ "aw::smlq_sfw::telemetry::Critical< Args >", "structaw_1_1smlq__sfw_1_1telemetry_1_1Critical.html", null ]
@@ -95,6 +104,7 @@ var hierarchy =
     [ "aw::smlq_sfw::platform::ScopedSignalHandlers::State::old_term", "structaw_1_1smlq__sfw_1_1platform_1_1ScopedSignalHandlers_1_1State_1_1old__term.html", null ],
     [ "aw::smlq_sfw::brain::Orchestrator", "classaw_1_1smlq__sfw_1_1brain_1_1Orchestrator.html", null ],
     [ "Orchestrator", "classOrchestrator.html", null ],
+    [ "aw::smlq_sfw::brain::testing::OrderLog", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1OrderLog.html", null ],
     [ "aw::smlq_sfw::channel_tg::OutboundLimiter", "classaw_1_1smlq__sfw_1_1channel__tg_1_1OutboundLimiter.html", null ],
     [ "aw::smlq_sfw::core::channel::OutgoingMessage", "structaw_1_1smlq__sfw_1_1core_1_1channel_1_1OutgoingMessage.html", null ],
     [ "channel_tg_test::OutgoingMessage", "structchannel__tg__test_1_1OutgoingMessage.html", null ],
@@ -114,6 +124,7 @@ var hierarchy =
     [ "aw::smlq_sfw::channel_tg::Roster", "classaw_1_1smlq__sfw_1_1channel__tg_1_1Roster.html", null ],
     [ "aw::smlq_sfw::platform::ScopedEchoOff", "classaw_1_1smlq__sfw_1_1platform_1_1ScopedEchoOff.html", null ],
     [ "aw::smlq_sfw::platform::ScopedSignalHandlers", "classaw_1_1smlq__sfw_1_1platform_1_1ScopedSignalHandlers.html", null ],
+    [ "aw::smlq_sfw::platform::SecretString", "classaw_1_1smlq__sfw_1_1platform_1_1SecretString.html", null ],
     [ "aw::smlq_sfw::channel_tg::SeenMessages", "classaw_1_1smlq__sfw_1_1channel__tg_1_1SeenMessages.html", null ],
     [ "aw::smlq_sfw::channel_tg::SenderLimiter", "classaw_1_1smlq__sfw_1_1channel__tg_1_1SenderLimiter.html", null ],
     [ "aw::smlq_sfw::core::channel::SendMessageCommand", "structaw_1_1smlq__sfw_1_1core_1_1channel_1_1SendMessageCommand.html", null ],
@@ -122,6 +133,7 @@ var hierarchy =
     [ "aw::smlq_sfw::core::channel::SendTypingCommand", "structaw_1_1smlq__sfw_1_1core_1_1channel_1_1SendTypingCommand.html", null ],
     [ "channel_tg_test::SendTypingCommand", "structchannel__tg__test_1_1SendTypingCommand.html", null ],
     [ "aw::smlq_sfw::core::SequentialTraceIdSource", "classaw_1_1smlq__sfw_1_1core_1_1SequentialTraceIdSource.html", null ],
+    [ "channel_tg_test::StartGate", "structchannel__tg__test_1_1StartGate.html", null ],
     [ "aw::smlq_sfw::platform::ScopedEchoOff::State", "structaw_1_1smlq__sfw_1_1platform_1_1ScopedEchoOff_1_1State.html", null ],
     [ "aw::smlq_sfw::platform::ScopedSignalHandlers::State", "structaw_1_1smlq__sfw_1_1platform_1_1ScopedSignalHandlers_1_1State.html", null ],
     [ "aw::smlq_sfw::app::StopSource", "classaw_1_1smlq__sfw_1_1app_1_1StopSource.html", null ],

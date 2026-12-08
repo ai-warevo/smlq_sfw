@@ -1,6 +1,10 @@
 var itelemetry_8hpp =
 [
     [ "aw::smlq_sfw::core::ITelemetry", "classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html", "classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" ],
+    [ "aw::smlq_sfw::core::BrainDropReason", "namespaceaw_1_1smlq__sfw_1_1core.html#ad39713d5a1889f1f30a48ea62548b7ae", [
+      [ "aw::smlq_sfw::core::BrainDropReason::lane_full", "namespaceaw_1_1smlq__sfw_1_1core.html#ad39713d5a1889f1f30a48ea62548b7aeaa7db17ea74925d0c1b16da31d2a9a5aa", null ],
+      [ "aw::smlq_sfw::core::BrainDropReason::inflight", "namespaceaw_1_1smlq__sfw_1_1core.html#ad39713d5a1889f1f30a48ea62548b7aea67ba0270a701fabbed5fa03a805b1e39", null ]
+    ] ],
     [ "aw::smlq_sfw::core::ConnectionState", "namespaceaw_1_1smlq__sfw_1_1core.html#aba2fc4f69fe77558574fdb20cb694f27", [
       [ "aw::smlq_sfw::core::ConnectionState::waiting", "namespaceaw_1_1smlq__sfw_1_1core.html#aba2fc4f69fe77558574fdb20cb694f27acb05cab65afefab8fd3831d92cfc68be", null ],
       [ "aw::smlq_sfw::core::ConnectionState::connecting", "namespaceaw_1_1smlq__sfw_1_1core.html#aba2fc4f69fe77558574fdb20cb694f27a9a27316fbc5ef38b2a19c202dbdc29b7", null ],

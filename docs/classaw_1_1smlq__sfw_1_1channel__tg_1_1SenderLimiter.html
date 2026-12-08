@@ -125,6 +125,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ab490d920bce4d945ff798a27186c8594" id="r_ab490d920bce4d945ff798a27186c8594"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ab490d920bce4d945ff798a27186c8594">SenderLimiter</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1TelegramConfig.html">core::TelegramConfig</a> &amp;config, std::function&lt; std::chrono::steady_clock::time_point()&gt; clock={})</td></tr>
 <tr class="memitem:ad583b084f88b9a2f1d5fd3c9f06f1733" id="r_ad583b084f88b9a2f1d5fd3c9f06f1733"><td class="memItemLeft">const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1RateLimit.html">core::RateLimit</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#ad583b084f88b9a2f1d5fd3c9f06f1733">tier_for</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac11de09f290821a4b00ad6940b70bbce">core::UserId</a> sender_uid) const</td></tr>
 <tr class="memitem:a6e9fea2ab19ef93d444fa222feb1f516" id="r_a6e9fea2ab19ef93d444fa222feb1f516"><td class="memItemLeft">std::optional&lt; std::chrono::milliseconds &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a6e9fea2ab19ef93d444fa222feb1f516">allow</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac11de09f290821a4b00ad6940b70bbce">core::UserId</a> sender_uid)</td></tr>
+<tr class="memitem:a300a8d070f2e27223c9d29fd2d40881b" id="r_a300a8d070f2e27223c9d29fd2d40881b"><td class="memTemplParams" colspan="2">template&lt;typename Keep&gt; </td></tr>
+<tr class="memitem:a300a8d070f2e27223c9d29fd2d40881b template"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a300a8d070f2e27223c9d29fd2d40881b">retain_if</a> (const Keep &amp;keep)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
@@ -189,6 +191,35 @@ Public Member Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a300a8d070f2e27223c9d29fd2d40881b" name="a300a8d070f2e27223c9d29fd2d40881b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a300a8d070f2e27223c9d29fd2d40881b">&#9670;&#160;</a></span>retain_if()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Keep&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void aw::smlq_sfw::channel_tg::SenderLimiter::retain_if </td>
+          <td>(</td>
+          <td class="paramtype">const Keep &amp;</td>          <td class="paramname"><span class="paramname"><em>keep</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="sender__limiter_8hpp_source.html#l00042">42</a> of file <a class="el" href="sender__limiter_8hpp_source.html">sender_limiter.hpp</a>.</p>
+
+</div>
+</div>
 <a id="ad583b084f88b9a2f1d5fd3c9f06f1733" name="ad583b084f88b9a2f1d5fd3c9f06f1733"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad583b084f88b9a2f1d5fd3c9f06f1733">&#9670;&#160;</a></span>tier_for()</h2>
 
@@ -217,8 +248,8 @@ Public Member Functions</h2></td></tr>
 </div>
 </div>
 <hr/>The documentation for this class was generated from the following files:<ul>
-<li>lib/domains/channel_tg/src/<a class="el" href="sender__limiter_8hpp_source.html">sender_limiter.hpp</a></li>
-<li>lib/domains/channel_tg/src/<a class="el" href="sender__limiter_8cpp_source.html">sender_limiter.cpp</a></li>
+<li>lib/domains/channel_tg/src/limits/<a class="el" href="sender__limiter_8hpp_source.html">sender_limiter.hpp</a></li>
+<li>lib/domains/channel_tg/src/limits/<a class="el" href="sender__limiter_8cpp_source.html">sender_limiter.cpp</a></li>
 </ul>
 </div><!-- contents -->
 </div><!-- doc-content -->

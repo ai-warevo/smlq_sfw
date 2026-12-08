@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.18.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>smlq_sfw: lib/domains/channel_tg/src/tg_channel_factory.hpp File Reference</title>
+<title>smlq_sfw: lib/domains/channel_tg/src/channel/tg_channel_factory.hpp File Reference</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="dynsections.js"></script>
 <script type="text/javascript" src="codefolding.js"></script>
@@ -120,18 +120,16 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('tg__channel__f
 
 <p>Injected environment (QR renderer, console input, client, clock) + make_channel.  
 <a href="#details">More...</a></p>
-<div class="textblock"><code>#include &quot;<a class="el" href="td__client_8hpp_source.html">td_client.hpp</a>&quot;</code><br />
+<div class="textblock"><code>#include &quot;<a class="el" href="credential_8hpp_source.html">auth/credential.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="td__client_8hpp_source.html">td/td_client.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="ichannel_8hpp_source.html">core/channel/ichannel.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="config_8hpp_source.html">core/config.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="itelemetry_8hpp_source.html">core/telemetry/itelemetry.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="trace__id_8hpp_source.html">core/trace_id.hpp</a>&quot;</code><br />
 <code>#include &lt;aw/tobus/event_bus.hpp&gt;</code><br />
 <code>#include &lt;chrono&gt;</code><br />
-<code>#include &lt;cstdint&gt;</code><br />
 <code>#include &lt;functional&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
-<code>#include &lt;optional&gt;</code><br />
-<code>#include &lt;stop_token&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
 </div>
 <p><a href="tg__channel__factory_8hpp_source.html">Go to the source code of this file.</a></p>
@@ -145,21 +143,12 @@ Namespaces</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
 Typedefs</h2></td></tr>
 <tr class="memitem:a52d6ddee559f30e86b3e3b0bfe2ec377" id="r_a52d6ddee559f30e86b3e3b0bfe2ec377"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a52d6ddee559f30e86b3e3b0bfe2ec377">aw::smlq_sfw::channel_tg::qr_renderer_fn</a> = std::function&lt;int(const std::string&amp;)&gt;</td></tr>
-<tr class="memitem:a19e60d65a0d3777c792dea9d7de312a9" id="r_a19e60d65a0d3777c792dea9d7de312a9"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a19e60d65a0d3777c792dea9d7de312a9">aw::smlq_sfw::channel_tg::auth_input_fn</a> = std::function&lt;std::optional&lt;std::string&gt;(<a class="el" href="namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a6d0b111c03c102cb434abeb01254073b">AuthCredential</a>, std::stop_token)&gt;</td></tr>
-<tr class="memdesc:a19e60d65a0d3777c792dea9d7de312a9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Asks the operator for a credential.  <br /></td></tr>
 <tr class="memitem:aa0c7962ca2c25541ed9ec1b957e461b4" id="r_aa0c7962ca2c25541ed9ec1b957e461b4"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1channel__tg.html#aa0c7962ca2c25541ed9ec1b957e461b4">aw::smlq_sfw::channel_tg::steady_clock_fn</a> = std::function&lt;std::chrono::steady_clock::time_point()&gt;</td></tr>
 <tr class="memitem:a794804f69955076e0e0b5860313b7c24" id="r_a794804f69955076e0e0b5860313b7c24"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a794804f69955076e0e0b5860313b7c24">aw::smlq_sfw::channel_tg::trace_id_fn</a> = std::function&lt;<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">aw::smlq_sfw::core::TraceId</a>()&gt;</td></tr>
 </table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
-Enumerations</h2></td></tr>
-<tr class="memitem:a6d0b111c03c102cb434abeb01254073b" id="r_a6d0b111c03c102cb434abeb01254073b"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a6d0b111c03c102cb434abeb01254073b">aw::smlq_sfw::channel_tg::AuthCredential</a> : std::uint8_t { <a class="el" href="namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a6d0b111c03c102cb434abeb01254073bac13367945d5d4c91047b3b50234aa7ab">aw::smlq_sfw::channel_tg::code</a>
-, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a6d0b111c03c102cb434abeb01254073ba5f4dcc3b5aa765d61d8327deb882cf99">aw::smlq_sfw::channel_tg::password</a>
- }</td></tr>
-</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:aad6e44a6008c6802630fa98fc485b3e2" id="r_aad6e44a6008c6802630fa98fc485b3e2"><td class="memItemLeft">const char *&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1channel__tg.html#aad6e44a6008c6802630fa98fc485b3e2">aw::smlq_sfw::channel_tg::credential_name</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a6d0b111c03c102cb434abeb01254073b">AuthCredential</a> kind) noexcept</td></tr>
-<tr class="memitem:a040bc8bd07d1765a0ff6815a6e6988ce" id="r_a040bc8bd07d1765a0ff6815a6e6988ce"><td class="memItemLeft">std::unique_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1channel_1_1IChannel.html">aw::smlq_sfw::core::channel::IChannel</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a040bc8bd07d1765a0ff6815a6e6988ce">aw::smlq_sfw::channel_tg::make_channel</a> (std::shared_ptr&lt; aw::tobus::IEventBus &gt; bus, const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1TelegramConfig.html">aw::smlq_sfw::core::TelegramConfig</a> &amp;config, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html">aw::smlq_sfw::core::ITelemetry</a> &gt; telemetry, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a52d6ddee559f30e86b3e3b0bfe2ec377">qr_renderer_fn</a> qr_renderer, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a19e60d65a0d3777c792dea9d7de312a9">auth_input_fn</a> auth_input, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1channel__tg.html#ae562a19d5171f2cdbea656c3ed87de96">td_client_fn</a> td_client, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1channel__tg.html#aa0c7962ca2c25541ed9ec1b957e461b4">steady_clock_fn</a> clock={}, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a794804f69955076e0e0b5860313b7c24">trace_id_fn</a> trace_id={}, std::chrono::milliseconds shutdown_step_timeout=<a class="el" href="namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a20b55f703df2df03ce2281fa20fd2206">kShutdownStepTimeout</a>)</td></tr>
+<tr class="memitem:a040bc8bd07d1765a0ff6815a6e6988ce" id="r_a040bc8bd07d1765a0ff6815a6e6988ce"><td class="memItemLeft">std::unique_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1channel_1_1IChannel.html">aw::smlq_sfw::core::channel::IChannel</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a040bc8bd07d1765a0ff6815a6e6988ce">aw::smlq_sfw::channel_tg::make_channel</a> (std::shared_ptr&lt; aw::tobus::IEventBus &gt; bus, const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1TelegramConfig.html">aw::smlq_sfw::core::TelegramConfig</a> &amp;config, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html">aw::smlq_sfw::core::ITelemetry</a> &gt; telemetry, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a52d6ddee559f30e86b3e3b0bfe2ec377">qr_renderer_fn</a> qr_renderer, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a5220ae946e2a3761f63dc73e3563eba2">auth_input_fn</a> auth_input, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1channel__tg.html#ae562a19d5171f2cdbea656c3ed87de96">td_client_fn</a> td_client, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1channel__tg.html#aa0c7962ca2c25541ed9ec1b957e461b4">steady_clock_fn</a> clock={}, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a794804f69955076e0e0b5860313b7c24">trace_id_fn</a> trace_id={}, std::chrono::milliseconds shutdown_step_timeout=<a class="el" href="namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a20b55f703df2df03ce2281fa20fd2206">kShutdownStepTimeout</a>)</td></tr>
 <tr class="memdesc:a040bc8bd07d1765a0ff6815a6e6988ce"><td class="mdescLeft">&#160;</td><td class="mdescRight">Builds the channel with every environment dependency injected and no defaults that decide one: <a class="el" href="namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a5dcb59b4a6ab7b793e7141536b04f662" title="Creates a TgChannel backed by TDLib.">create_channel()</a> passes the production set, tests pass fakes.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
@@ -183,7 +172,7 @@ Variables</h2></td></tr>
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="navelem"><a href="dir_97aefd0d527b934f1d99a682da8fe6a9.html">lib</a></li><li class="navelem"><a href="dir_653cac5fb8c02a7c32013f58e2065eb9.html">domains</a></li><li class="navelem"><a href="dir_1fb1bbcd6b4aa5355414a4fb321c07ec.html">channel_tg</a></li><li class="navelem"><a href="dir_14faef360dd85ef460e9b45c569a2fd2.html">src</a></li><li class="navelem"><a href="tg__channel__factory_8hpp.html">tg_channel_factory.hpp</a></li>
+    <li class="navelem"><a href="dir_97aefd0d527b934f1d99a682da8fe6a9.html">lib</a></li><li class="navelem"><a href="dir_653cac5fb8c02a7c32013f58e2065eb9.html">domains</a></li><li class="navelem"><a href="dir_1fb1bbcd6b4aa5355414a4fb321c07ec.html">channel_tg</a></li><li class="navelem"><a href="dir_14faef360dd85ef460e9b45c569a2fd2.html">src</a></li><li class="navelem"><a href="dir_b99354599103fe2d0330e99d39239ec9.html">channel</a></li><li class="navelem"><a href="tg__channel__factory_8hpp.html">tg_channel_factory.hpp</a></li>
     <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
   </ul>
 </div>

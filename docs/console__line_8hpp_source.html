@@ -122,21 +122,23 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('console__line_
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span><span class="preprocessor">#ifndef PLATFORM_CONSOLE_LINE_HPP</span></div>
 <div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#define PLATFORM_CONSOLE_LINE_HPP</span></div>
 <div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span> </div>
-<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="preprocessor">#include &lt;optional&gt;</span></div>
-<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="preprocessor">#include &lt;stop_token&gt;</span></div>
-<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="preprocessor">#include &lt;string&gt;</span></div>
-<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span> </div>
-<div class="foldopen" id="foldopen00010" data-start="{" data-end="}">
-<div class="line"><a id="l00010" name="l00010"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1platform.html">   10</a></span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceaw_1_1smlq__sfw_1_1platform.html">aw::smlq_sfw::platform</a> {</div>
-<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span></div>
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span>[[nodiscard]] std::optional&lt;std::string&gt; <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1platform.html#a11a444139f09acb8b35f9dded7cc69d1">read_console_line</a>(std::stop_token stop);</div>
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span> </div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span>} <span class="comment">// namespace aw::smlq_sfw::platform</span></div>
+<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="preprocessor">#include &quot;<a class="code" href="secret__string_8hpp.html">platform/secret_string.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span> </div>
+<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="preprocessor">#include &lt;optional&gt;</span></div>
+<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="preprocessor">#include &lt;stop_token&gt;</span></div>
+<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span> </div>
+<div class="foldopen" id="foldopen00011" data-start="{" data-end="}">
+<div class="line"><a id="l00011" name="l00011"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1platform.html">   11</a></span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceaw_1_1smlq__sfw_1_1platform.html">aw::smlq_sfw::platform</a> {</div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span></div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>[[nodiscard]] std::optional&lt;SecretString&gt; <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1platform.html#acee5751fe7b91a1ce20be330d854341b">read_console_line</a>(std::stop_token stop);</div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span> </div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>} <span class="comment">// namespace aw::smlq_sfw::platform</span></div>
 </div>
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span> </div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="preprocessor">#endif </span><span class="comment">// PLATFORM_CONSOLE_LINE_HPP</span></div>
-<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1platform_html"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1platform.html">aw::smlq_sfw::platform</a></div><div class="ttdef"><b>Definition</b> <a href="#l00010">console_line.hpp:10</a></div></div>
-<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1platform_html_a11a444139f09acb8b35f9dded7cc69d1"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1platform.html#a11a444139f09acb8b35f9dded7cc69d1">aw::smlq_sfw::platform::read_console_line</a></div><div class="ttdeci">std::optional&lt; std::string &gt; read_console_line(std::stop_token stop)</div><div class="ttdoc">Reads one line from standard input without echoing anything itself.</div><div class="ttdef"><b>Definition</b> <a href="posix_2console__line_8cpp_source.html#l00018">console_line.cpp:18</a></div></div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span> </div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="preprocessor">#endif </span><span class="comment">// PLATFORM_CONSOLE_LINE_HPP</span></div>
+<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1platform_html"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1platform.html">aw::smlq_sfw::platform</a></div><div class="ttdef"><b>Definition</b> <a href="#l00011">console_line.hpp:11</a></div></div>
+<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1platform_html_acee5751fe7b91a1ce20be330d854341b"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1platform.html#acee5751fe7b91a1ce20be330d854341b">aw::smlq_sfw::platform::read_console_line</a></div><div class="ttdeci">std::optional&lt; SecretString &gt; read_console_line(std::stop_token stop)</div><div class="ttdoc">Reads one line from standard input without echoing anything itself, and returns it as the secret it i...</div><div class="ttdef"><b>Definition</b> <a href="posix_2console__line_8cpp_source.html#l00036">console_line.cpp:36</a></div></div>
+<div class="ttc" id="asecret__string_8hpp_html"><div class="ttname"><a href="secret__string_8hpp.html">secret_string.hpp</a></div><div class="ttdoc">SecretString (a move-only owner that wipes its bytes when it dies) and wipe_string (the one place a s...</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->

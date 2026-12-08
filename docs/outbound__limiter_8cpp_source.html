@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.18.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>smlq_sfw: lib/domains/channel_tg/src/outbound_limiter.cpp Source File</title>
+<title>smlq_sfw: lib/domains/channel_tg/src/limits/outbound_limiter.cpp Source File</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="dynsections.js"></script>
 <script type="text/javascript" src="codefolding.js"></script>
@@ -119,97 +119,104 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('outbound__limi
 <div class="contents">
 <a href="outbound__limiter_8cpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
-<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#include &quot;<a class="code" href="outbound__limiter_8hpp.html">outbound_limiter.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#include &quot;<a class="code" href="outbound__limiter_8hpp.html">limits/outbound_limiter.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span> </div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="preprocessor">#include &lt;algorithm&gt;</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="preprocessor">#include &lt;charconv&gt;</span></div>
-<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="preprocessor">#include &lt;string&gt;</span></div>
-<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="preprocessor">#include &lt;string_view&gt;</span></div>
-<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="preprocessor">#include &lt;system_error&gt;</span></div>
-<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span> </div>
-<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceaw_1_1smlq__sfw_1_1channel__tg.html">aw::smlq_sfw::channel_tg</a> {</div>
-<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span> </div>
-<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="keyword">namespace </span>{</div>
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span> </div>
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="comment">/* Parses &quot;Too Many Requests: retry after N&quot;; falls back to 30s when the number is missing. */</span></div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span>std::chrono::seconds parse_retry_after(<span class="keyword">const</span> std::string&amp; message) {</div>
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>    <span class="keyword">constexpr</span> std::string_view kMarker = <span class="stringliteral">&quot;retry after &quot;</span>;</div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>    <span class="keyword">constexpr</span> <span class="keywordtype">int</span> kDefaultSeconds = 30;</div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>    <span class="keywordtype">int</span> seconds = kDefaultSeconds;</div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>    <span class="keywordflow">if</span> (<span class="keyword">const</span> <span class="keyword">auto</span> pos = message.find(kMarker); pos != std::string::npos) {</div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>        <span class="keyword">const</span> <span class="keywordtype">char</span>* first = message.data() + pos + kMarker.size();</div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>        <span class="keyword">const</span> <span class="keywordtype">char</span>* last = message.data() + message.size();</div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>        <span class="keywordtype">int</span> parsed = 0;</div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>        <span class="keywordflow">if</span> (<span class="keyword">const</span> <span class="keyword">auto</span> [ptr, ec] = std::from_chars(first, last, parsed); ec == std::errc{} &amp;&amp; parsed &gt; 0) {</div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>            seconds = parsed;</div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>        }</div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>    }</div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>    <span class="keywordflow">return</span> std::chrono::seconds(seconds);</div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>}</div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span> </div>
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span><span class="comment">/* Time left on a flood-wait deadline; none once it has passed. */</span></div>
-<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>[[nodiscard]] std::optional&lt;std::chrono::milliseconds&gt;</div>
-<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>time_left(<span class="keyword">const</span> std::optional&lt;std::chrono::steady_clock::time_point&gt;&amp; until, std::chrono::steady_clock::time_point t) {</div>
-<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>    <span class="keywordflow">if</span> (!until || t &gt;= *until) <span class="keywordflow">return</span> std::nullopt;</div>
-<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>    <span class="keywordflow">return</span> std::chrono::duration_cast&lt;std::chrono::milliseconds&gt;(*until - t);</div>
-<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>}</div>
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span> </div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>} <span class="comment">// namespace</span></div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span> </div>
-<div class="foldopen" id="foldopen00041" data-start="{" data-end="}">
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno"><a class="line" href="classaw_1_1smlq__sfw_1_1channel__tg_1_1OutboundLimiter.html#a54d01f250746f2bf1180983a46e5476b">   41</a></span><a class="code hl_function" href="classaw_1_1smlq__sfw_1_1channel__tg_1_1OutboundLimiter.html#a54d01f250746f2bf1180983a46e5476b">OutboundLimiter::OutboundLimiter</a>(<span class="keyword">const</span> <a class="code hl_struct" href="structaw_1_1smlq__sfw_1_1core_1_1TelegramConfig.html">core::TelegramConfig</a>&amp; config,</div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>                                 std::function&lt;std::chrono::steady_clock::time_point()&gt; clock)</div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>    : clock_(std::move(clock)),</div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>      message_rate_(config.message_rate),</div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>      outbound_bucket_(config.outbound_rate, now()) {}</div>
+<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="preprocessor">#include &lt;cstdint&gt;</span></div>
+<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="preprocessor">#include &lt;string&gt;</span></div>
+<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="preprocessor">#include &lt;string_view&gt;</span></div>
+<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="preprocessor">#include &lt;system_error&gt;</span></div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span> </div>
+<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceaw_1_1smlq__sfw_1_1channel__tg.html">aw::smlq_sfw::channel_tg</a> {</div>
+<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span> </div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="keyword">namespace </span>{</div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span> </div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="comment">/* Parses &quot;Too Many Requests: retry after N&quot;; falls back to 30s when the number is missing, and never pauses longer</span></div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="comment">   than OutboundLimiter::kMaxFloodWait: the number is Telegram&#39;s, and one millisecond short of a year must not be a</span></div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="comment">   pause this process sits in. */</span></div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>[[nodiscard]] <a class="code hl_struct" href="structaw_1_1smlq__sfw_1_1channel__tg_1_1FloodWait.html">FloodWait</a> parse_retry_after(<span class="keyword">const</span> std::string&amp; message) {</div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>    <span class="keyword">constexpr</span> std::string_view kMarker = <span class="stringliteral">&quot;retry after &quot;</span>;</div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>    <span class="keyword">constexpr</span> std::int64_t kDefaultSeconds = 30;</div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>    std::int64_t seconds = kDefaultSeconds;</div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>    <span class="keywordflow">if</span> (<span class="keyword">const</span> <span class="keyword">auto</span> pos = message.find(kMarker); pos != std::string::npos) {</div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>        <span class="keyword">const</span> <span class="keywordtype">char</span>* first = message.data() + pos + kMarker.size();</div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>        <span class="keyword">const</span> <span class="keywordtype">char</span>* last = message.data() + message.size();</div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>        std::int64_t parsed = 0;</div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>        <span class="keywordflow">if</span> (<span class="keyword">const</span> <span class="keyword">auto</span> [ptr, ec] = std::from_chars(first, last, parsed); ec == std::errc{} &amp;&amp; parsed &gt; 0) {</div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>            seconds = parsed;</div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>        }</div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>    }</div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>    <span class="keyword">const</span> <span class="keyword">auto</span> asked = std::chrono::seconds{seconds};</div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>    <span class="keyword">const</span> <span class="keyword">auto</span> cap = <a class="code hl_variable" href="classaw_1_1smlq__sfw_1_1channel__tg_1_1OutboundLimiter.html#ac7ca8a4ebf9e2d32eebcd87bb6052e2b">OutboundLimiter::kMaxFloodWait</a>;</div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>    <span class="keywordflow">return</span> {std::min(asked, cap), asked &gt; cap};</div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>}</div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span> </div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span><span class="comment">/* Time left on a flood-wait deadline; none once it has passed. */</span></div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>[[nodiscard]] std::optional&lt;std::chrono::milliseconds&gt;</div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>time_left(<span class="keyword">const</span> std::optional&lt;std::chrono::steady_clock::time_point&gt;&amp; until, std::chrono::steady_clock::time_point t) {</div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>    <span class="keywordflow">if</span> (!until || t &gt;= *until) <span class="keywordflow">return</span> std::nullopt;</div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>    <span class="keywordflow">return</span> std::chrono::duration_cast&lt;std::chrono::milliseconds&gt;(*until - t);</div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>}</div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span> </div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>} <span class="comment">// namespace</span></div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span> </div>
+<div class="foldopen" id="foldopen00046" data-start="{" data-end="}">
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno"><a class="line" href="classaw_1_1smlq__sfw_1_1channel__tg_1_1OutboundLimiter.html#a54d01f250746f2bf1180983a46e5476b">   46</a></span><a class="code hl_function" href="classaw_1_1smlq__sfw_1_1channel__tg_1_1OutboundLimiter.html#a54d01f250746f2bf1180983a46e5476b">OutboundLimiter::OutboundLimiter</a>(<span class="keyword">const</span> <a class="code hl_struct" href="structaw_1_1smlq__sfw_1_1core_1_1TelegramConfig.html">core::TelegramConfig</a>&amp; config,</div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>                                 std::function&lt;std::chrono::steady_clock::time_point()&gt; clock)</div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>    : clock_(std::move(clock)),</div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>      message_rate_(config.message_rate),</div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>      outbound_bucket_(config.outbound_rate, now()) {}</div>
 </div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span> </div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span><span class="comment">/* The account-wide flood pause refuses first and costs no token; sendMessage then draws on its chat&#39;s quota before</span></div>
-<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span><span class="comment">   the global ceiling, so a chat over its own quota costs the shared bucket nothing and one chatty chat cannot starve</span></div>
-<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span><span class="comment">   the others. */</span></div>
-<div class="foldopen" id="foldopen00050" data-start="{" data-end="}">
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno"><a class="line" href="classaw_1_1smlq__sfw_1_1channel__tg_1_1OutboundLimiter.html#a6101708c49e92d8a4153f64ad762d302">   50</a></span>std::optional&lt;Refusal&gt; <a class="code hl_function" href="classaw_1_1smlq__sfw_1_1channel__tg_1_1OutboundLimiter.html#a6101708c49e92d8a4153f64ad762d302">OutboundLimiter::allow</a>(std::optional&lt;core::ChatId&gt; chat_id) {</div>
-<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>    std::scoped_lock lock(mutex_);</div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>    <span class="keyword">const</span> <span class="keyword">auto</span> t = now();</div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>    <span class="keywordflow">if</span> (<span class="keyword">const</span> <span class="keyword">auto</span> left = time_left(flood_until_, t)) <span class="keywordflow">return</span> <a class="code hl_struct" href="structaw_1_1smlq__sfw_1_1channel__tg_1_1Refusal.html">Refusal</a>{<span class="stringliteral">&quot;flood-wait cooldown&quot;</span>, *left};</div>
-<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>    <span class="keywordflow">if</span> (chat_id) {</div>
-<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>        <span class="comment">/* The chat&#39;s quota, full on first use. */</span></div>
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>        <span class="keyword">auto</span> it = chat_buckets_.find(*chat_id);</div>
-<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>        <span class="keywordflow">if</span> (it == chat_buckets_.end()) {</div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>            <span class="keywordflow">if</span> (chat_buckets_.size() &gt;= <a class="code hl_variable" href="classaw_1_1smlq__sfw_1_1channel__tg_1_1OutboundLimiter.html#a25f7a97a66fc7bdd6cf850499fdadf61">kMaxChatBuckets</a>) chat_buckets_.erase(chat_buckets_.begin());</div>
-<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>            it = chat_buckets_.emplace(*chat_id, <a class="code hl_function" href="classaw_1_1smlq__sfw_1_1channel__tg_1_1TokenBucket.html#ae4958794366b51a8429c2e1e9cc61e27">TokenBucket</a>(message_rate_, t)).first;</div>
-<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>        }</div>
-<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>        <span class="keywordflow">if</span> (<span class="keyword">const</span> <span class="keyword">auto</span> wait = it-&gt;second.try_acquire(t)) <span class="keywordflow">return</span> <a class="code hl_struct" href="structaw_1_1smlq__sfw_1_1channel__tg_1_1Refusal.html">Refusal</a>{<span class="stringliteral">&quot;chat quota&quot;</span>, *wait};</div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>    }</div>
-<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>    <span class="keywordflow">if</span> (<span class="keyword">const</span> <span class="keyword">auto</span> wait = outbound_bucket_.try_acquire(t)) <span class="keywordflow">return</span> <a class="code hl_struct" href="structaw_1_1smlq__sfw_1_1channel__tg_1_1Refusal.html">Refusal</a>{<span class="stringliteral">&quot;global ceiling&quot;</span>, *wait};</div>
-<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>    <span class="keywordflow">return</span> std::nullopt;</div>
-<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>}</div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span> </div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span><span class="comment">/* The account-wide flood pause refuses first and costs no token; sendMessage then draws on its chat&#39;s quota before</span></div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span><span class="comment">   the global ceiling, so a chat over its own quota costs the shared bucket nothing and one chatty chat cannot starve</span></div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span><span class="comment">   the others. */</span></div>
+<div class="foldopen" id="foldopen00055" data-start="{" data-end="}">
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno"><a class="line" href="classaw_1_1smlq__sfw_1_1channel__tg_1_1OutboundLimiter.html#a6101708c49e92d8a4153f64ad762d302">   55</a></span>std::optional&lt;Refusal&gt; <a class="code hl_function" href="classaw_1_1smlq__sfw_1_1channel__tg_1_1OutboundLimiter.html#a6101708c49e92d8a4153f64ad762d302">OutboundLimiter::allow</a>(std::optional&lt;core::ChatId&gt; chat_id) {</div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>    std::scoped_lock lock(mutex_);</div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>    <span class="keyword">const</span> <span class="keyword">auto</span> t = now();</div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>    <span class="keywordflow">if</span> (<span class="keyword">const</span> <span class="keyword">auto</span> left = time_left(flood_until_, t)) <span class="keywordflow">return</span> <a class="code hl_struct" href="structaw_1_1smlq__sfw_1_1channel__tg_1_1Refusal.html">Refusal</a>{<span class="stringliteral">&quot;flood-wait cooldown&quot;</span>, *left};</div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>    <span class="keywordflow">if</span> (chat_id) {</div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>        <span class="comment">/* The chat&#39;s quota, full on first use. */</span></div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>        <span class="keyword">auto</span> it = chat_buckets_.find(*chat_id);</div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>        <span class="keywordflow">if</span> (it == chat_buckets_.end()) {</div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>            <span class="keywordflow">if</span> (chat_buckets_.size() &gt;= <a class="code hl_variable" href="classaw_1_1smlq__sfw_1_1channel__tg_1_1OutboundLimiter.html#a25f7a97a66fc7bdd6cf850499fdadf61">kMaxChatBuckets</a>) chat_buckets_.erase(chat_buckets_.begin());</div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>            it = chat_buckets_.emplace(*chat_id, <a class="code hl_function" href="classaw_1_1smlq__sfw_1_1channel__tg_1_1TokenBucket.html#ae4958794366b51a8429c2e1e9cc61e27">TokenBucket</a>(message_rate_, t)).first;</div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>        }</div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>        <span class="keywordflow">if</span> (<span class="keyword">const</span> <span class="keyword">auto</span> wait = it-&gt;second.try_acquire(t)) <span class="keywordflow">return</span> <a class="code hl_struct" href="structaw_1_1smlq__sfw_1_1channel__tg_1_1Refusal.html">Refusal</a>{<span class="stringliteral">&quot;chat quota&quot;</span>, *wait};</div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>    }</div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>    <span class="keywordflow">if</span> (<span class="keyword">const</span> <span class="keyword">auto</span> wait = outbound_bucket_.try_acquire(t)) <span class="keywordflow">return</span> <a class="code hl_struct" href="structaw_1_1smlq__sfw_1_1channel__tg_1_1Refusal.html">Refusal</a>{<span class="stringliteral">&quot;global ceiling&quot;</span>, *wait};</div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>    <span class="keywordflow">return</span> std::nullopt;</div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>}</div>
 </div>
-<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span> </div>
-<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span><span class="comment">/* A flood wait throttles the whole account: every outbound request waits for the stated time. A wait already in</span></div>
-<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span><span class="comment">   force is only ever extended — a shorter 429 answering a request sent before the pause must not lift it. */</span></div>
-<div class="foldopen" id="foldopen00069" data-start="{" data-end="}">
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno"><a class="line" href="classaw_1_1smlq__sfw_1_1channel__tg_1_1OutboundLimiter.html#ae657851e52ddc9ff68b72da4cc0b654b">   69</a></span>std::chrono::seconds <a class="code hl_function" href="classaw_1_1smlq__sfw_1_1channel__tg_1_1OutboundLimiter.html#ae657851e52ddc9ff68b72da4cc0b654b">OutboundLimiter::pause_for</a>(<span class="keyword">const</span> std::string&amp; tdlib_message) {</div>
-<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>    <span class="keyword">const</span> <span class="keyword">auto</span> cooldown = parse_retry_after(tdlib_message);</div>
-<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>    std::scoped_lock lock(mutex_);</div>
-<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>    <span class="keyword">const</span> <span class="keyword">auto</span> t = now();</div>
-<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>    flood_until_ = std::max(flood_until_.value_or(t), t + cooldown);</div>
-<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>    <span class="keywordflow">return</span> cooldown;</div>
-<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>}</div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span> </div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span><span class="comment">/* A flood wait throttles the whole account: every outbound request waits for the stated time. A wait already in</span></div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span><span class="comment">   force is only ever extended — a shorter 429 answering a request sent before the pause must not lift it. */</span></div>
+<div class="foldopen" id="foldopen00074" data-start="{" data-end="}">
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno"><a class="line" href="classaw_1_1smlq__sfw_1_1channel__tg_1_1OutboundLimiter.html#a388f1e0e8546f1249fe0836fe765a140">   74</a></span><a class="code hl_struct" href="structaw_1_1smlq__sfw_1_1channel__tg_1_1FloodWait.html">FloodWait</a> <a class="code hl_function" href="classaw_1_1smlq__sfw_1_1channel__tg_1_1OutboundLimiter.html#a388f1e0e8546f1249fe0836fe765a140">OutboundLimiter::pause_for</a>(<span class="keyword">const</span> std::string&amp; tdlib_message) {</div>
+<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>    <span class="keyword">const</span> <span class="keyword">auto</span> cooldown = parse_retry_after(tdlib_message);</div>
+<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>    std::scoped_lock lock(mutex_);</div>
+<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>    <span class="keyword">const</span> <span class="keyword">auto</span> t = now();</div>
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>    flood_until_ = std::max(flood_until_.value_or(t), t + cooldown.applied);</div>
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>    <span class="keywordflow">return</span> cooldown;</div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>}</div>
 </div>
-<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span> </div>
-<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>std::chrono::steady_clock::time_point OutboundLimiter::now()<span class="keyword"> const </span>{</div>
-<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>    <span class="keywordflow">return</span> clock_ ? clock_() : std::chrono::steady_clock::now();</div>
-<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>}</div>
-<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span> </div>
-<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>} <span class="comment">// namespace aw::smlq_sfw::channel_tg</span></div>
-<div class="ttc" id="aclassaw_1_1smlq__sfw_1_1channel__tg_1_1OutboundLimiter_html_a25f7a97a66fc7bdd6cf850499fdadf61"><div class="ttname"><a href="classaw_1_1smlq__sfw_1_1channel__tg_1_1OutboundLimiter.html#a25f7a97a66fc7bdd6cf850499fdadf61">aw::smlq_sfw::channel_tg::OutboundLimiter::kMaxChatBuckets</a></div><div class="ttdeci">static constexpr std::size_t kMaxChatBuckets</div><div class="ttdef"><b>Definition</b> <a href="outbound__limiter_8hpp_source.html#l00050">outbound_limiter.hpp:50</a></div></div>
-<div class="ttc" id="aclassaw_1_1smlq__sfw_1_1channel__tg_1_1OutboundLimiter_html_a54d01f250746f2bf1180983a46e5476b"><div class="ttname"><a href="classaw_1_1smlq__sfw_1_1channel__tg_1_1OutboundLimiter.html#a54d01f250746f2bf1180983a46e5476b">aw::smlq_sfw::channel_tg::OutboundLimiter::OutboundLimiter</a></div><div class="ttdeci">OutboundLimiter(const core::TelegramConfig &amp;config, std::function&lt; std::chrono::steady_clock::time_point()&gt; clock={})</div><div class="ttdef"><b>Definition</b> <a href="#l00041">outbound_limiter.cpp:41</a></div></div>
-<div class="ttc" id="aclassaw_1_1smlq__sfw_1_1channel__tg_1_1OutboundLimiter_html_a6101708c49e92d8a4153f64ad762d302"><div class="ttname"><a href="classaw_1_1smlq__sfw_1_1channel__tg_1_1OutboundLimiter.html#a6101708c49e92d8a4153f64ad762d302">aw::smlq_sfw::channel_tg::OutboundLimiter::allow</a></div><div class="ttdeci">std::optional&lt; Refusal &gt; allow(std::optional&lt; core::ChatId &gt; chat_id)</div><div class="ttdef"><b>Definition</b> <a href="#l00050">outbound_limiter.cpp:50</a></div></div>
-<div class="ttc" id="aclassaw_1_1smlq__sfw_1_1channel__tg_1_1OutboundLimiter_html_ae657851e52ddc9ff68b72da4cc0b654b"><div class="ttname"><a href="classaw_1_1smlq__sfw_1_1channel__tg_1_1OutboundLimiter.html#ae657851e52ddc9ff68b72da4cc0b654b">aw::smlq_sfw::channel_tg::OutboundLimiter::pause_for</a></div><div class="ttdeci">std::chrono::seconds pause_for(const std::string &amp;tdlib_message)</div><div class="ttdef"><b>Definition</b> <a href="#l00069">outbound_limiter.cpp:69</a></div></div>
+<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span> </div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>std::chrono::steady_clock::time_point OutboundLimiter::now()<span class="keyword"> const </span>{</div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>    <span class="keywordflow">return</span> clock_ ? clock_() : std::chrono::steady_clock::now();</div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>}</div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span> </div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>} <span class="comment">// namespace aw::smlq_sfw::channel_tg</span></div>
+<div class="ttc" id="aclassaw_1_1smlq__sfw_1_1channel__tg_1_1OutboundLimiter_html_a25f7a97a66fc7bdd6cf850499fdadf61"><div class="ttname"><a href="classaw_1_1smlq__sfw_1_1channel__tg_1_1OutboundLimiter.html#a25f7a97a66fc7bdd6cf850499fdadf61">aw::smlq_sfw::channel_tg::OutboundLimiter::kMaxChatBuckets</a></div><div class="ttdeci">static constexpr std::size_t kMaxChatBuckets</div><div class="ttdef"><b>Definition</b> <a href="outbound__limiter_8hpp_source.html#l00062">outbound_limiter.hpp:62</a></div></div>
+<div class="ttc" id="aclassaw_1_1smlq__sfw_1_1channel__tg_1_1OutboundLimiter_html_a388f1e0e8546f1249fe0836fe765a140"><div class="ttname"><a href="classaw_1_1smlq__sfw_1_1channel__tg_1_1OutboundLimiter.html#a388f1e0e8546f1249fe0836fe765a140">aw::smlq_sfw::channel_tg::OutboundLimiter::pause_for</a></div><div class="ttdeci">FloodWait pause_for(const std::string &amp;tdlib_message)</div><div class="ttdef"><b>Definition</b> <a href="#l00074">outbound_limiter.cpp:74</a></div></div>
+<div class="ttc" id="aclassaw_1_1smlq__sfw_1_1channel__tg_1_1OutboundLimiter_html_a54d01f250746f2bf1180983a46e5476b"><div class="ttname"><a href="classaw_1_1smlq__sfw_1_1channel__tg_1_1OutboundLimiter.html#a54d01f250746f2bf1180983a46e5476b">aw::smlq_sfw::channel_tg::OutboundLimiter::OutboundLimiter</a></div><div class="ttdeci">OutboundLimiter(const core::TelegramConfig &amp;config, std::function&lt; std::chrono::steady_clock::time_point()&gt; clock={})</div><div class="ttdef"><b>Definition</b> <a href="#l00046">outbound_limiter.cpp:46</a></div></div>
+<div class="ttc" id="aclassaw_1_1smlq__sfw_1_1channel__tg_1_1OutboundLimiter_html_a6101708c49e92d8a4153f64ad762d302"><div class="ttname"><a href="classaw_1_1smlq__sfw_1_1channel__tg_1_1OutboundLimiter.html#a6101708c49e92d8a4153f64ad762d302">aw::smlq_sfw::channel_tg::OutboundLimiter::allow</a></div><div class="ttdeci">std::optional&lt; Refusal &gt; allow(std::optional&lt; core::ChatId &gt; chat_id)</div><div class="ttdef"><b>Definition</b> <a href="#l00055">outbound_limiter.cpp:55</a></div></div>
+<div class="ttc" id="aclassaw_1_1smlq__sfw_1_1channel__tg_1_1OutboundLimiter_html_ac7ca8a4ebf9e2d32eebcd87bb6052e2b"><div class="ttname"><a href="classaw_1_1smlq__sfw_1_1channel__tg_1_1OutboundLimiter.html#ac7ca8a4ebf9e2d32eebcd87bb6052e2b">aw::smlq_sfw::channel_tg::OutboundLimiter::kMaxFloodWait</a></div><div class="ttdeci">static constexpr std::chrono::seconds kMaxFloodWait</div><div class="ttdef"><b>Definition</b> <a href="outbound__limiter_8hpp_source.html#l00059">outbound_limiter.hpp:59</a></div></div>
 <div class="ttc" id="aclassaw_1_1smlq__sfw_1_1channel__tg_1_1TokenBucket_html_ae4958794366b51a8429c2e1e9cc61e27"><div class="ttname"><a href="classaw_1_1smlq__sfw_1_1channel__tg_1_1TokenBucket.html#ae4958794366b51a8429c2e1e9cc61e27">aw::smlq_sfw::channel_tg::TokenBucket::TokenBucket</a></div><div class="ttdeci">TokenBucket(core::RateLimit limit, std::chrono::steady_clock::time_point now)</div><div class="ttdef"><b>Definition</b> <a href="token__bucket_8cpp_source.html#l00010">token_bucket.cpp:10</a></div></div>
 <div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1channel__tg_html"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1channel__tg.html">aw::smlq_sfw::channel_tg</a></div><div class="ttdef"><b>Definition</b> <a href="tg__channel_8hpp_source.html#l00014">tg_channel.hpp:14</a></div></div>
 <div class="ttc" id="aoutbound__limiter_8hpp_html"><div class="ttname"><a href="outbound__limiter_8hpp.html">outbound_limiter.hpp</a></div><div class="ttdoc">The outbound gate: flood pause, per-chat quota, process-wide ceiling — on one lock,...</div></div>
+<div class="ttc" id="astructaw_1_1smlq__sfw_1_1channel__tg_1_1FloodWait_html"><div class="ttname"><a href="structaw_1_1smlq__sfw_1_1channel__tg_1_1FloodWait.html">aw::smlq_sfw::channel_tg::FloodWait</a></div><div class="ttdef"><b>Definition</b> <a href="outbound__limiter_8hpp_source.html#l00034">outbound_limiter.hpp:34</a></div></div>
 <div class="ttc" id="astructaw_1_1smlq__sfw_1_1channel__tg_1_1Refusal_html"><div class="ttname"><a href="structaw_1_1smlq__sfw_1_1channel__tg_1_1Refusal.html">aw::smlq_sfw::channel_tg::Refusal</a></div><div class="ttdef"><b>Definition</b> <a href="outbound__limiter_8hpp_source.html#l00026">outbound_limiter.hpp:26</a></div></div>
 <div class="ttc" id="astructaw_1_1smlq__sfw_1_1core_1_1TelegramConfig_html"><div class="ttname"><a href="structaw_1_1smlq__sfw_1_1core_1_1TelegramConfig.html">aw::smlq_sfw::core::TelegramConfig</a></div><div class="ttdef"><b>Definition</b> <a href="config_8hpp_source.html#l00039">config.hpp:39</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
@@ -218,7 +225,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('outbound__limi
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="navelem"><a href="dir_97aefd0d527b934f1d99a682da8fe6a9.html">lib</a></li><li class="navelem"><a href="dir_653cac5fb8c02a7c32013f58e2065eb9.html">domains</a></li><li class="navelem"><a href="dir_1fb1bbcd6b4aa5355414a4fb321c07ec.html">channel_tg</a></li><li class="navelem"><a href="dir_14faef360dd85ef460e9b45c569a2fd2.html">src</a></li><li class="navelem"><a href="outbound__limiter_8cpp.html">outbound_limiter.cpp</a></li>
+    <li class="navelem"><a href="dir_97aefd0d527b934f1d99a682da8fe6a9.html">lib</a></li><li class="navelem"><a href="dir_653cac5fb8c02a7c32013f58e2065eb9.html">domains</a></li><li class="navelem"><a href="dir_1fb1bbcd6b4aa5355414a4fb321c07ec.html">channel_tg</a></li><li class="navelem"><a href="dir_14faef360dd85ef460e9b45c569a2fd2.html">src</a></li><li class="navelem"><a href="dir_074ffa0f280aad355be8f38242abaf40.html">limits</a></li><li class="navelem"><a href="outbound__limiter_8cpp.html">outbound_limiter.cpp</a></li>
     <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
   </ul>
 </div>

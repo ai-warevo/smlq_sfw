@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.18.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>smlq_sfw: lib/domains/channel_tg/src/tg_channel_impl.hpp File Reference</title>
+<title>smlq_sfw: lib/domains/channel_tg/src/channel/tg_channel_impl.hpp File Reference</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="dynsections.js"></script>
 <script type="text/javascript" src="codefolding.js"></script>
@@ -120,19 +120,20 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('tg__channel__i
 
 <p>class TgChannel declared once — private to src/, named nowhere else, reached only through make_channel  
 <a href="#details">More...</a></p>
-<div class="textblock"><code>#include &quot;<a class="el" href="inbound__policy_8hpp_source.html">inbound_policy.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="inflight__sends_8hpp_source.html">inflight_sends.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="outbound__limiter_8hpp_source.html">outbound_limiter.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="prompt__thread_8hpp_source.html">prompt_thread.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="request__tracker_8hpp_source.html">request_tracker.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="roster_8hpp_source.html">roster.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="seen__messages_8hpp_source.html">seen_messages.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="sender__limiter_8hpp_source.html">sender_limiter.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="tg__channel__factory_8hpp_source.html">tg_channel_factory.hpp</a>&quot;</code><br />
+<div class="textblock"><code>#include &quot;<a class="el" href="inbound__policy_8hpp_source.html">inbound/inbound_policy.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="inflight__sends_8hpp_source.html">requests/inflight_sends.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="outbound__limiter_8hpp_source.html">limits/outbound_limiter.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="prompt__thread_8hpp_source.html">auth/prompt_thread.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="request__tracker_8hpp_source.html">requests/request_tracker.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="roster_8hpp_source.html">inbound/roster.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="seen__messages_8hpp_source.html">inbound/seen_messages.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="sender__limiter_8hpp_source.html">limits/sender_limiter.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="tg__channel__factory_8hpp_source.html">channel/tg_channel_factory.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="ichannel_8hpp_source.html">core/channel/ichannel.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="config_8hpp_source.html">core/config.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="error_8hpp_source.html">core/error.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="itelemetry_8hpp_source.html">core/telemetry/itelemetry.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="secret__string_8hpp_source.html">platform/secret_string.hpp</a>&quot;</code><br />
 <code>#include &lt;aw/tpl/threading/tasks/task.hpp&gt;</code><br />
 <code>#include &lt;aw/tobus/event_bus.hpp&gt;</code><br />
 <code>#include &lt;td/telegram/td_api.hpp&gt;</code><br />
@@ -140,6 +141,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('tg__channel__i
 <code>#include &lt;chrono&gt;</code><br />
 <code>#include &lt;condition_variable&gt;</code><br />
 <code>#include &lt;cstdint&gt;</code><br />
+<code>#include &lt;memory&gt;</code><br />
 <code>#include &lt;mutex&gt;</code><br />
 <code>#include &lt;optional&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
@@ -175,7 +177,7 @@ Namespaces</h2></td></tr>
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="navelem"><a href="dir_97aefd0d527b934f1d99a682da8fe6a9.html">lib</a></li><li class="navelem"><a href="dir_653cac5fb8c02a7c32013f58e2065eb9.html">domains</a></li><li class="navelem"><a href="dir_1fb1bbcd6b4aa5355414a4fb321c07ec.html">channel_tg</a></li><li class="navelem"><a href="dir_14faef360dd85ef460e9b45c569a2fd2.html">src</a></li><li class="navelem"><a href="tg__channel__impl_8hpp.html">tg_channel_impl.hpp</a></li>
+    <li class="navelem"><a href="dir_97aefd0d527b934f1d99a682da8fe6a9.html">lib</a></li><li class="navelem"><a href="dir_653cac5fb8c02a7c32013f58e2065eb9.html">domains</a></li><li class="navelem"><a href="dir_1fb1bbcd6b4aa5355414a4fb321c07ec.html">channel_tg</a></li><li class="navelem"><a href="dir_14faef360dd85ef460e9b45c569a2fd2.html">src</a></li><li class="navelem"><a href="dir_b99354599103fe2d0330e99d39239ec9.html">channel</a></li><li class="navelem"><a href="tg__channel__impl_8hpp.html">tg_channel_impl.hpp</a></li>
     <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
   </ul>
 </div>

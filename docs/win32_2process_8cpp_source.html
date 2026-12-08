@@ -190,24 +190,23 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('win32_2process
 <div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>                                       &amp;startup, &amp;process);</div>
 <div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>        <span class="keywordflow">if</span> (!ok) <span class="keywordflow">return</span> -1;</div>
 <div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span> </div>
-<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>        <span class="comment">/* ponytail: no timeout — a child that never exits blocks the caller, as waitpid does on POSIX. The only</span></div>
-<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span><span class="comment">           caller renders a QR and qrencode exits on its own; revisit if run_command ever launches a daemon. */</span></div>
-<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>        WaitForSingleObject(process.hProcess, INFINITE);</div>
-<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>        DWORD exit_code = <span class="keyword">static_cast&lt;</span>DWORD<span class="keyword">&gt;</span>(-1);</div>
-<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>        <span class="keyword">const</span> BOOL got = GetExitCodeProcess(process.hProcess, &amp;exit_code);</div>
-<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>        CloseHandle(process.hThread);</div>
-<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>        CloseHandle(process.hProcess);</div>
-<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>        <span class="keywordflow">return</span> got ? <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(exit_code) : -1;</div>
-<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>    } <span class="keywordflow">catch</span> (...) {</div>
-<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>        <span class="comment">/* Building the command line allocates. The contract is a negative exit code and noexcept, so an allocation</span></div>
-<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span><span class="comment">           failure is reported as -1 rather than terminating the process; the caller logs the failure. */</span></div>
-<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>        <span class="keywordflow">return</span> -1;</div>
-<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>    }</div>
-<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>}</div>
-<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span> </div>
-<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>} <span class="comment">// namespace aw::smlq_sfw::platform</span></div>
-<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1core_html_ad6306f89c3af3aa42a6af80e9865d79da444bcb3a3fcf8389296c49467f27e1d6"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1core.html#ad6306f89c3af3aa42a6af80e9865d79da444bcb3a3fcf8389296c49467f27e1d6">aw::smlq_sfw::core::SendStatus::ok</a></div><div class="ttdeci">@ ok</div><div class="ttdef"><b>Definition</b> <a href="itelemetry_8hpp_source.html#l00018">itelemetry.hpp:18</a></div></div>
-<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1platform_html"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1platform.html">aw::smlq_sfw::platform</a></div><div class="ttdef"><b>Definition</b> <a href="console__line_8hpp_source.html#l00010">console_line.hpp:10</a></div></div>
+<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>        <span class="comment">/* ponytail: no timeout, so a hung child blocks the caller — add one if run_command ever launches a daemon. */</span></div>
+<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>        WaitForSingleObject(process.hProcess, INFINITE);</div>
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>        DWORD exit_code = <span class="keyword">static_cast&lt;</span>DWORD<span class="keyword">&gt;</span>(-1);</div>
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>        <span class="keyword">const</span> BOOL got = GetExitCodeProcess(process.hProcess, &amp;exit_code);</div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>        CloseHandle(process.hThread);</div>
+<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>        CloseHandle(process.hProcess);</div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>        <span class="keywordflow">return</span> got ? <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(exit_code) : -1;</div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>    } <span class="keywordflow">catch</span> (...) {</div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>        <span class="comment">/* Building the command line allocates. The contract is a negative exit code and noexcept, so an allocation</span></div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span><span class="comment">           failure is reported as -1 rather than terminating the process; the caller logs the failure. */</span></div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>        <span class="keywordflow">return</span> -1;</div>
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>    }</div>
+<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>}</div>
+<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span> </div>
+<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>} <span class="comment">// namespace aw::smlq_sfw::platform</span></div>
+<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1core_html_ad6306f89c3af3aa42a6af80e9865d79da444bcb3a3fcf8389296c49467f27e1d6"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1core.html#ad6306f89c3af3aa42a6af80e9865d79da444bcb3a3fcf8389296c49467f27e1d6">aw::smlq_sfw::core::SendStatus::ok</a></div><div class="ttdeci">@ ok</div><div class="ttdef"><b>Definition</b> <a href="itelemetry_8hpp_source.html#l00019">itelemetry.hpp:19</a></div></div>
+<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1platform_html"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1platform.html">aw::smlq_sfw::platform</a></div><div class="ttdef"><b>Definition</b> <a href="console__line_8hpp_source.html#l00011">console_line.hpp:11</a></div></div>
 <div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1platform_html_a320988229f7322256cf15390e6a21170"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1platform.html#a320988229f7322256cf15390e6a21170">aw::smlq_sfw::platform::run_command</a></div><div class="ttdeci">int run_command(std::initializer_list&lt; std::string_view &gt; argv) noexcept</div><div class="ttdoc">Runs argv.begin()[0] with the rest as its argument vector, resolving the program through PATH,...</div><div class="ttdef"><b>Definition</b> <a href="posix_2process_8cpp_source.html#l00017">process.cpp:17</a></div></div>
 <div class="ttc" id="aprocess_8hpp_html"><div class="ttname"><a href="process_8hpp.html">process.hpp</a></div><div class="ttdoc">run_command (argument vector, PATH lookup, never a shell)</div></div>
 </div><!-- fragment --></div><!-- contents -->

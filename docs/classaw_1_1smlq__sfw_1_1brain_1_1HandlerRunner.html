@@ -131,7 +131,7 @@ Inheritance diagram for aw::smlq_sfw::brain::HandlerRunner&lt; T &gt;:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a13ced2060e9d8782ce900e3a17b651e6" id="r_a13ced2060e9d8782ce900e3a17b651e6"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a13ced2060e9d8782ce900e3a17b651e6">HandlerRunner</a> (std::shared_ptr&lt; aw::tobus::IEventBus &gt; bus, std::unique_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1Handler.html">Handler</a>&lt; T &gt; &gt; handler, aw::tpl::threading::CancellationTokenSource &amp;cancel, aw::tpl::threading::tasks::TaskGroup &amp;tasks, <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1HandlerLimits.html">HandlerLimits</a> limits={})</td></tr>
+<tr class="memitem:a3622a88345dae6a660a90037f50502bf" id="r_a3622a88345dae6a660a90037f50502bf"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a3622a88345dae6a660a90037f50502bf">HandlerRunner</a> (std::shared_ptr&lt; aw::tobus::IEventBus &gt; bus, std::unique_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1Handler.html">Handler</a>&lt; T &gt; &gt; handler, aw::tpl::threading::CancellationTokenSource &amp;cancel, aw::tpl::threading::tasks::TaskGroup &amp;tasks, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html">core::ITelemetry</a> &gt; telemetry, <a class="el" href="structHandlerLimits.html">HandlerLimits</a> limits={}, std::function&lt; bool(const T &amp;)&gt; priority={})</td></tr>
 <tr class="memitem:ae30e7ea3552b6629afbda0c4de46065b" id="r_ae30e7ea3552b6629afbda0c4de46065b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ae30e7ea3552b6629afbda0c4de46065b">start</a> () override</td></tr>
 <tr class="memitem:a61348a634a8e601e657b8343549d338c" id="r_a61348a634a8e601e657b8343549d338c"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a61348a634a8e601e657b8343549d338c">stop</a> () override</td></tr>
 <tr class="inherit_header pub_methods_classaw_1_1smlq__sfw_1_1brain_1_1HandlerBase"><td colspan="2">Public Member Functions inherited from <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1HandlerBase.html">aw::smlq_sfw::brain::HandlerBase</a></td></tr>
@@ -140,10 +140,10 @@ Public Member Functions</h2></td></tr>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><div class="compoundTemplParams">template&lt;ChatKeyed T&gt;<br />
 class aw::smlq_sfw::brain::HandlerRunner&lt; T &gt;</div>
-<p class="definition">Definition at line <a class="el" href="handler_8hpp_source.html#l00106">106</a> of file <a class="el" href="handler_8hpp_source.html">handler.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="handler_8hpp_source.html#l00113">113</a> of file <a class="el" href="handler_8hpp_source.html">handler.hpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a13ced2060e9d8782ce900e3a17b651e6" name="a13ced2060e9d8782ce900e3a17b651e6"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a13ced2060e9d8782ce900e3a17b651e6">&#9670;&#160;</a></span>HandlerRunner()</h2>
+<a id="a3622a88345dae6a660a90037f50502bf" name="a3622a88345dae6a660a90037f50502bf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3622a88345dae6a660a90037f50502bf">&#9670;&#160;</a></span>HandlerRunner()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -176,7 +176,17 @@ template&lt;ChatKeyed T&gt; </div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1HandlerLimits.html">HandlerLimits</a></td>          <td class="paramname"><span class="paramname"><em>limits</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>&#160;)</td>
+          <td class="paramtype">std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html">core::ITelemetry</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>telemetry</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structHandlerLimits.html">HandlerLimits</a></td>          <td class="paramname"><span class="paramname"><em>limits</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::function&lt; bool(const T &amp;)&gt;</td>          <td class="paramname"><span class="paramname"><em>priority</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -186,7 +196,7 @@ template&lt;ChatKeyed T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="handler_8hpp_source.html#l00108">108</a> of file <a class="el" href="handler_8hpp_source.html">handler.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="handler_8hpp_source.html#l00115">115</a> of file <a class="el" href="handler_8hpp_source.html">handler.hpp</a>.</p>
 
 </div>
 </div>
@@ -218,7 +228,7 @@ template&lt;ChatKeyed T&gt; </div>
 
 <p>Implements <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1HandlerBase.html#a1b6a46d059b8a1f07941d806a32fca95">aw::smlq_sfw::brain::HandlerBase</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="handler_8hpp_source.html#l00117">117</a> of file <a class="el" href="handler_8hpp_source.html">handler.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="handler_8hpp_source.html#l00127">127</a> of file <a class="el" href="handler_8hpp_source.html">handler.hpp</a>.</p>
 
 </div>
 </div>
@@ -249,7 +259,7 @@ template&lt;ChatKeyed T&gt; </div>
 
 <p>Implements <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1HandlerBase.html#a1d52a4794455678eb383b41f57da4af1">aw::smlq_sfw::brain::HandlerBase</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="handler_8hpp_source.html#l00128">128</a> of file <a class="el" href="handler_8hpp_source.html">handler.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="handler_8hpp_source.html#l00138">138</a> of file <a class="el" href="handler_8hpp_source.html">handler.hpp</a>.</p>
 
 </div>
 </div>

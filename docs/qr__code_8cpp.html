@@ -118,13 +118,12 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('qr__code_8cpp.
 </div><!--header-->
 <div class="contents">
 
-<p>Reed-Solomon, masking, zigzag placement; verified against the reference encoder.  
+<p>The standard's tables, Reed-Solomon, the bit buffer and the whole encode: version choice, the block split with its ECC, the interleaving and the mask choice; verified against the reference encoder.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="qr__code_8hpp_source.html">qr/qr_code.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="qr__grid_8hpp_source.html">qr_grid.hpp</a>&quot;</code><br />
 <code>#include &lt;algorithm&gt;</code><br />
 <code>#include &lt;array&gt;</code><br />
-<code>#include &lt;cstdlib&gt;</code><br />
-<code>#include &lt;fmt/format.h&gt;</code><br />
 <code>#include &lt;limits&gt;</code><br />
 <code>#include &lt;span&gt;</code><br />
 <code>#include &lt;utility&gt;</code><br />
@@ -143,8 +142,7 @@ Functions</h2></td></tr>
 <tr class="memitem:a036ada100666e11b223193390a772b18" id="r_a036ada100666e11b223193390a772b18"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1qr.html#a036ada100666e11b223193390a772b18">aw::smlq_sfw::qr::render_qr</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1qr_1_1QrCode.html">QrCode</a> &amp;code)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Reed-Solomon, masking, zigzag placement; verified against the reference encoder. </p>
-<p>ponytail: 3 lines over the ceiling — split the masking tables out when next touched. </p>
+<div class="textblock"><p>The standard's tables, Reed-Solomon, the bit buffer and the whole encode: version choice, the block split with its ECC, the interleaving and the mask choice; verified against the reference encoder. </p>
 
 <p class="definition">Definition in file <a class="el" href="qr__code_8cpp_source.html">qr_code.cpp</a>.</p>
 </div></div><!-- contents -->

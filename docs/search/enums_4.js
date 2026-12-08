@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['kind_0',['Kind',['../structaw_1_1smlq__sfw_1_1core_1_1ProxyConfig.html#af255bb1ad505dc7b5877a0a4359de563',1,'aw::smlq_sfw::core::ProxyConfig']]]
+  ['errorcode_0',['ErrorCode',['../namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2ed',1,'aw::smlq_sfw::core::ErrorCode'],['../config__loader__test_8cpp.html#ae1b85e86dd0fd4747486e863772ad2ed',1,'ErrorCode:&#160;error.hpp'],['../namespacechannel__tg__test.html#ae1b85e86dd0fd4747486e863772ad2ed',1,'channel_tg_test::ErrorCode'],['../test__auth_8cpp.html#ae1b85e86dd0fd4747486e863772ad2ed',1,'ErrorCode:&#160;error.hpp'],['../test__auth__prompt_8cpp.html#ae1b85e86dd0fd4747486e863772ad2ed',1,'ErrorCode:&#160;error.hpp'],['../test__connection_8cpp.html#ae1b85e86dd0fd4747486e863772ad2ed',1,'ErrorCode:&#160;error.hpp'],['../test__lifecycle_8cpp.html#ae1b85e86dd0fd4747486e863772ad2ed',1,'ErrorCode:&#160;error.hpp'],['../test__receive__boundary_8cpp.html#ae1b85e86dd0fd4747486e863772ad2ed',1,'ErrorCode:&#160;error.hpp']]]
 ];

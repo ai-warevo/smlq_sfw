@@ -14,7 +14,9 @@ var dir_24351f22dcdda38d1869b45b08ad32bc =
     [ "test_outbound_policy.cpp", "test__outbound__policy_8cpp.html", "test__outbound__policy_8cpp" ],
     [ "test_prompt_thread.cpp", "test__prompt__thread_8cpp.html", null ],
     [ "test_ratelimit.cpp", "test__ratelimit_8cpp.html", "test__ratelimit_8cpp" ],
+    [ "test_receive_boundary.cpp", "test__receive__boundary_8cpp.html", "test__receive__boundary_8cpp" ],
     [ "test_request_tracker.cpp", "test__request__tracker_8cpp.html", "test__request__tracker_8cpp" ],
     [ "test_roster.cpp", "test__roster_8cpp.html", "test__roster_8cpp" ],
+    [ "test_shutdown_race.cpp", "test__shutdown__race_8cpp.html", null ],
     [ "testing.hpp", "channel__tg_2tests_2testing_8hpp.html", "channel__tg_2tests_2testing_8hpp" ]
 ];

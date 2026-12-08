@@ -16,7 +16,8 @@ var searchData=
   ['_7epromptthread_13',['~PromptThread',['../classaw_1_1smlq__sfw_1_1channel__tg_1_1PromptThread.html#a95d00c37ccf71b5b0ba7aa135261068e',1,'aw::smlq_sfw::channel_tg::PromptThread']]],
   ['_7escopedechooff_14',['~ScopedEchoOff',['../classaw_1_1smlq__sfw_1_1platform_1_1ScopedEchoOff.html#a58205bb76786d4d8cee0b40987b0879f',1,'aw::smlq_sfw::platform::ScopedEchoOff']]],
   ['_7escopedsignalhandlers_15',['~ScopedSignalHandlers',['../classaw_1_1smlq__sfw_1_1platform_1_1ScopedSignalHandlers.html#ad7f660d78159faa1c3b0f39b74a22898',1,'aw::smlq_sfw::platform::ScopedSignalHandlers']]],
-  ['_7estopsource_16',['~StopSource',['../classaw_1_1smlq__sfw_1_1app_1_1StopSource.html#ac2b33acd833b51ce771d44b89bbb6318',1,'aw::smlq_sfw::app::StopSource']]],
-  ['_7etelemetry_17',['~Telemetry',['../classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#ab972b2b69f630e11bf5de47d87e73d8a',1,'aw::smlq_sfw::telemetry::Telemetry']]],
-  ['_7etgchannel_18',['~TgChannel',['../classaw_1_1smlq__sfw_1_1channel__tg_1_1TgChannel.html#a751cb5f6e47185016df4d919c1679f55',1,'aw::smlq_sfw::channel_tg::TgChannel']]]
+  ['_7esecretstring_16',['~SecretString',['../classaw_1_1smlq__sfw_1_1platform_1_1SecretString.html#a0a178c7355038a333ed8ec93bc18d4b9',1,'aw::smlq_sfw::platform::SecretString']]],
+  ['_7estopsource_17',['~StopSource',['../classaw_1_1smlq__sfw_1_1app_1_1StopSource.html#ac2b33acd833b51ce771d44b89bbb6318',1,'aw::smlq_sfw::app::StopSource']]],
+  ['_7etelemetry_18',['~Telemetry',['../classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#ab972b2b69f630e11bf5de47d87e73d8a',1,'aw::smlq_sfw::telemetry::Telemetry']]],
+  ['_7etgchannel_19',['~TgChannel',['../classaw_1_1smlq__sfw_1_1channel__tg_1_1TgChannel.html#a751cb5f6e47185016df4d919c1679f55',1,'aw::smlq_sfw::channel_tg::TgChannel']]]
 ];

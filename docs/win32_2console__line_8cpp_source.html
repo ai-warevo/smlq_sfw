@@ -121,19 +121,23 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('win32_2console
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
 <div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#include &quot;<a class="code" href="console__line_8hpp.html">platform/console_line.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span> </div>
-<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceaw_1_1smlq__sfw_1_1platform.html">aw::smlq_sfw::platform</a> {</div>
+<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="preprocessor">#include &quot;<a class="code" href="secret__string_8hpp.html">platform/secret_string.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span> </div>
-<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span>std::optional&lt;std::string&gt; <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1platform.html#a11a444139f09acb8b35f9dded7cc69d1">read_console_line</a>(std::stop_token stop) {</div>
-<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span>    (void)stop;</div>
-<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span>    <span class="comment">/* ponytail: never exercised on a real Windows console (CI builds and tests it, but no test types into</span></div>
-<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="comment">       one); &quot;input unavailable&quot; is the fail-closed path there. Implement with ReadConsoleW when needed. */</span></div>
-<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span>    <span class="keywordflow">return</span> std::nullopt;</div>
-<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span>}</div>
-<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span> </div>
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span>} <span class="comment">// namespace aw::smlq_sfw::platform</span></div>
-<div class="ttc" id="aconsole__line_8hpp_html"><div class="ttname"><a href="console__line_8hpp.html">console_line.hpp</a></div><div class="ttdoc">read_console_line (stop-aware line from stdin)</div></div>
-<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1platform_html"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1platform.html">aw::smlq_sfw::platform</a></div><div class="ttdef"><b>Definition</b> <a href="console__line_8hpp_source.html#l00010">console_line.hpp:10</a></div></div>
-<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1platform_html_a11a444139f09acb8b35f9dded7cc69d1"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1platform.html#a11a444139f09acb8b35f9dded7cc69d1">aw::smlq_sfw::platform::read_console_line</a></div><div class="ttdeci">std::optional&lt; std::string &gt; read_console_line(std::stop_token stop)</div><div class="ttdoc">Reads one line from standard input without echoing anything itself.</div><div class="ttdef"><b>Definition</b> <a href="posix_2console__line_8cpp_source.html#l00018">console_line.cpp:18</a></div></div>
+<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="preprocessor">#include &lt;optional&gt;</span></div>
+<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span> </div>
+<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceaw_1_1smlq__sfw_1_1platform.html">aw::smlq_sfw::platform</a> {</div>
+<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span> </div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span>std::optional&lt;SecretString&gt; <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1platform.html#acee5751fe7b91a1ce20be330d854341b">read_console_line</a>(std::stop_token stop) {</div>
+<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span>    (void)stop;</div>
+<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span>    <span class="comment">/* ponytail: never exercised on a real Windows console, so input never arrives — implement with ReadConsoleW. */</span></div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span>    <span class="keywordflow">return</span> std::nullopt;</div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span>}</div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span> </div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>} <span class="comment">// namespace aw::smlq_sfw::platform</span></div>
+<div class="ttc" id="aconsole__line_8hpp_html"><div class="ttname"><a href="console__line_8hpp.html">console_line.hpp</a></div><div class="ttdoc">read_console_line (stop-aware secret line from stdin)</div></div>
+<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1platform_html"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1platform.html">aw::smlq_sfw::platform</a></div><div class="ttdef"><b>Definition</b> <a href="console__line_8hpp_source.html#l00011">console_line.hpp:11</a></div></div>
+<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1platform_html_acee5751fe7b91a1ce20be330d854341b"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1platform.html#acee5751fe7b91a1ce20be330d854341b">aw::smlq_sfw::platform::read_console_line</a></div><div class="ttdeci">std::optional&lt; SecretString &gt; read_console_line(std::stop_token stop)</div><div class="ttdoc">Reads one line from standard input without echoing anything itself, and returns it as the secret it i...</div><div class="ttdef"><b>Definition</b> <a href="posix_2console__line_8cpp_source.html#l00036">console_line.cpp:36</a></div></div>
+<div class="ttc" id="asecret__string_8hpp_html"><div class="ttname"><a href="secret__string_8hpp.html">secret_string.hpp</a></div><div class="ttdoc">SecretString (a move-only owner that wipes its bytes when it dies) and wipe_string (the one place a s...</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->

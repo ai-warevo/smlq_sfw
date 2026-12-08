@@ -121,9 +121,12 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('posix_2console
 <p>The POSIX half of read_console_line: poll(2) in 100 ms slices bounds the wait on an interrupted prompt and read(2) takes a canonical line from stdin, so a stop request never blocks the prompt thread.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="console__line_8hpp_source.html">platform/console_line.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="secret__string_8hpp_source.html">platform/secret_string.hpp</a>&quot;</code><br />
 <code>#include &lt;cerrno&gt;</code><br />
+<code>#include &lt;cstddef&gt;</code><br />
 <code>#include &lt;optional&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
+<code>#include &lt;utility&gt;</code><br />
 <code>#include &lt;poll.h&gt;</code><br />
 <code>#include &lt;unistd.h&gt;</code><br />
 </div>
@@ -137,8 +140,8 @@ Namespaces</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a11a444139f09acb8b35f9dded7cc69d1" id="r_a11a444139f09acb8b35f9dded7cc69d1"><td class="memItemLeft">std::optional&lt; std::string &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1platform.html#a11a444139f09acb8b35f9dded7cc69d1">aw::smlq_sfw::platform::read_console_line</a> (std::stop_token stop)</td></tr>
-<tr class="memdesc:a11a444139f09acb8b35f9dded7cc69d1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads one line from standard input without echoing anything itself.  <br /></td></tr>
+<tr class="memitem:acee5751fe7b91a1ce20be330d854341b" id="r_acee5751fe7b91a1ce20be330d854341b"><td class="memItemLeft">std::optional&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1platform_1_1SecretString.html">SecretString</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1platform.html#acee5751fe7b91a1ce20be330d854341b">aw::smlq_sfw::platform::read_console_line</a> (std::stop_token stop)</td></tr>
+<tr class="memdesc:acee5751fe7b91a1ce20be330d854341b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads one line from standard input without echoing anything itself, and returns it as the secret it is: the caller owns the container, whose destructor wipes the bytes.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>The POSIX half of read_console_line: poll(2) in 100 ms slices bounds the wait on an interrupted prompt and read(2) takes a canonical line from stdin, so a stop request never blocks the prompt thread. </p>

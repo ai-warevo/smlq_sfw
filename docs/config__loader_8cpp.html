@@ -122,6 +122,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('config__loader
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="config__loader_8hpp_source.html">app/config_loader.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="env_8hpp_source.html">platform/env.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="secret__string_8hpp_source.html">platform/secret_string.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="logger_8hpp_source.html">telemetry/logger.hpp</a>&quot;</code><br />
 <code>#include &lt;filesystem&gt;</code><br />
 <code>#include &lt;optional&gt;</code><br />
@@ -140,6 +141,8 @@ Namespaces</h2></td></tr>
 Functions</h2></td></tr>
 <tr class="memitem:a90d181d61d18fd48f692176134fe24f0" id="r_a90d181d61d18fd48f692176134fe24f0"><td class="memItemLeft">std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1Config.html">core::Config</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1app.html#a90d181d61d18fd48f692176134fe24f0">aw::smlq_sfw::app::load_config</a> (std::span&lt; char * &gt; argv)</td></tr>
 <tr class="memdesc:a90d181d61d18fd48f692176134fe24f0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Loads config.json (<span class="tt">--config &lt;path&gt;</span> &gt; SMLQ_CONFIG_PATH &gt; .  <br /></td></tr>
+<tr class="memitem:acb00e869b6dc7137bc9ffe3e62b8cfa5" id="r_acb00e869b6dc7137bc9ffe3e62b8cfa5"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1app.html#acb00e869b6dc7137bc9ffe3e62b8cfa5">aw::smlq_sfw::app::wipe_config_secrets</a> (<a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1Config.html">core::Config</a> &amp;config) noexcept</td></tr>
+<tr class="memdesc:acb00e869b6dc7137bc9ffe3e62b8cfa5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Wipes the Telegram secrets a loaded config holds — <span class="tt">api_hash</span>, <span class="tt">phone</span>, <span class="tt">proxy</span> and <span class="tt">tdlib_db_key</span> — and nothing else, so a caller that re-reads the non-secret settings finds them intact.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>path policy + the one env read (SMLQ_CONFIG_PATH via platform::get_env) + <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#adebcd8fe88276ec24bee793efcb8d572" title="Returns the message of the first violated rule, or an empty string.">core::validate_config</a> </p>

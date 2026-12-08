@@ -20,6 +20,10 @@ var namespaceaw_1_1smlq__sfw_1_1core =
     [ "Timestamp", "namespaceaw_1_1smlq__sfw_1_1core.html#a77d5b06b331f39bf7c983a922dfeb96f", null ],
     [ "TraceId", "namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322", null ],
     [ "UserId", "namespaceaw_1_1smlq__sfw_1_1core.html#ac11de09f290821a4b00ad6940b70bbce", null ],
+    [ "BrainDropReason", "namespaceaw_1_1smlq__sfw_1_1core.html#ad39713d5a1889f1f30a48ea62548b7ae", [
+      [ "lane_full", "namespaceaw_1_1smlq__sfw_1_1core.html#ad39713d5a1889f1f30a48ea62548b7aeaa7db17ea74925d0c1b16da31d2a9a5aa", null ],
+      [ "inflight", "namespaceaw_1_1smlq__sfw_1_1core.html#ad39713d5a1889f1f30a48ea62548b7aea67ba0270a701fabbed5fa03a805b1e39", null ]
+    ] ],
     [ "ConnectionState", "namespaceaw_1_1smlq__sfw_1_1core.html#aba2fc4f69fe77558574fdb20cb694f27", [
       [ "waiting", "namespaceaw_1_1smlq__sfw_1_1core.html#aba2fc4f69fe77558574fdb20cb694f27acb05cab65afefab8fd3831d92cfc68be", null ],
       [ "connecting", "namespaceaw_1_1smlq__sfw_1_1core.html#aba2fc4f69fe77558574fdb20cb694f27a9a27316fbc5ef38b2a19c202dbdc29b7", null ],

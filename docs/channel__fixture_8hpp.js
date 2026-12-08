@@ -1,5 +1,6 @@
 var channel__fixture_8hpp =
 [
+    [ "channel_tg_test::StartGate", "structchannel__tg__test_1_1StartGate.html", "structchannel__tg__test_1_1StartGate" ],
     [ "channel_tg_test::RecordingTelemetry", "structchannel__tg__test_1_1RecordingTelemetry.html", "structchannel__tg__test_1_1RecordingTelemetry" ],
     [ "channel_tg_test::Fixture", "structchannel__tg__test_1_1Fixture.html", "structchannel__tg__test_1_1Fixture" ],
     [ "channel_tg_test::TelegramConfig", "structchannel__tg__test_1_1TelegramConfig.html", "structchannel__tg__test_1_1TelegramConfig" ],
@@ -11,12 +12,14 @@ var channel__fixture_8hpp =
     [ "channel_tg_test::SendTypingCommand", "structchannel__tg__test_1_1SendTypingCommand.html", "structchannel__tg__test_1_1SendTypingCommand" ],
     [ "channel_tg_test::LogCapture", "classchannel__tg__test_1_1LogCapture.html", "classchannel__tg__test_1_1LogCapture" ],
     [ "channel_tg_test::ChatId", "namespacechannel__tg__test.html#a32351094eb4c174f46a59ed94bac32da", null ],
+    [ "channel_tg_test::SecretAnswer", "namespacechannel__tg__test.html#a35874f71137ae719eaf9418de64c67c9", null ],
     [ "channel_tg_test::TraceId", "namespacechannel__tg__test.html#ac968983b43f59234869782e69a74b322", null ],
     [ "channel_tg_test::ConnectionState", "namespacechannel__tg__test.html#aba2fc4f69fe77558574fdb20cb694f27", null ],
     [ "channel_tg_test::ErrorCode", "namespacechannel__tg__test.html#ae1b85e86dd0fd4747486e863772ad2ed", null ],
     [ "channel_tg_test::MediaKind", "namespacechannel__tg__test.html#a1f28122bde53afdf665005eb7bc256d2", null ],
     [ "channel_tg_test::ReceiveStatus", "namespacechannel__tg__test.html#ab961773f32ce3dafe3e41e5bace46190", null ],
     [ "channel_tg_test::SendStatus", "namespacechannel__tg__test.html#ad6306f89c3af3aa42a6af80e9865d79d", null ],
+    [ "channel_tg_test::answer_from", "namespacechannel__tg__test.html#ade7bd9e6f41951c79d5e5e2e2bd13707", null ],
     [ "channel_tg_test::code_points", "namespacechannel__tg__test.html#ad39915cc3575ac41582b6312ba79b127", null ],
     [ "channel_tg_test::husband_config", "namespacechannel__tg__test.html#a7fb0c5d8833ff92ad6a3d79884e0fbad", null ],
     [ "channel_tg_test::make_user", "namespacechannel__tg__test.html#af99ac4bce6bc1c19e067727e28b372fe", null ],

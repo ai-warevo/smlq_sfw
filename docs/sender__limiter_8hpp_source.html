@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.18.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>smlq_sfw: lib/domains/channel_tg/src/sender_limiter.hpp Source File</title>
+<title>smlq_sfw: lib/domains/channel_tg/src/limits/sender_limiter.hpp Source File</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="dynsections.js"></script>
 <script type="text/javascript" src="codefolding.js"></script>
@@ -124,7 +124,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('sender__limite
 <div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#ifndef CHANNEL_TG_SRC_SENDER_LIMITER_HPP</span></div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="preprocessor">#define CHANNEL_TG_SRC_SENDER_LIMITER_HPP</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span> </div>
-<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="preprocessor">#include &quot;<a class="code" href="token__bucket_8hpp.html">token_bucket.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="preprocessor">#include &quot;<a class="code" href="token__bucket_8hpp.html">limits/token_bucket.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span> </div>
 <div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="preprocessor">#include &quot;<a class="code" href="config_8hpp.html">core/config.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="preprocessor">#include &quot;<a class="code" href="types_8hpp.html">core/types.hpp</a>&quot;</span></div>
@@ -155,21 +155,33 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('sender__limite
 <div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span><span class="comment">       token was taken. */</span></div>
 <div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>    [[nodiscard]] std::optional&lt;std::chrono::milliseconds&gt; <a class="code hl_function" href="classaw_1_1smlq__sfw_1_1channel__tg_1_1SenderLimiter.html#a6e9fea2ab19ef93d444fa222feb1f516">allow</a>(<a class="code hl_typedef" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac11de09f290821a4b00ad6940b70bbce">core::UserId</a> sender_uid);</div>
 <div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span> </div>
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span><span class="keyword">private</span>:</div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>    [[nodiscard]] std::chrono::steady_clock::time_point now() <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span> </div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>    <a class="code hl_typedef" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac11de09f290821a4b00ad6940b70bbce">core::UserId</a> husband_user_id_;</div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>    <a class="code hl_struct" href="structaw_1_1smlq__sfw_1_1core_1_1RateLimit.html">core::RateLimit</a> husband_rate_;</div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>    <a class="code hl_struct" href="structaw_1_1smlq__sfw_1_1core_1_1RateLimit.html">core::RateLimit</a> contact_rate_;</div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>    std::function&lt;std::chrono::steady_clock::time_point()&gt; clock_;</div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>    std::mutex mutex_;</div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>    std::unordered_map&lt;core::UserId, TokenBucket&gt; sender_buckets_;</div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>};</div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>    <span class="comment">/* Drops the buckets `keep` no longer admits. A bucket exists only because the allowlist let its sender through,</span></div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span><span class="comment">       so one left behind by a contact removed from it would hold that sender&#39;s spent quota for the rest of the</span></div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span><span class="comment">       session — a re-added contact would start out throttled. The husband is kept: the roster admits him. */</span></div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Keep&gt;</div>
+<div class="foldopen" id="foldopen00042" data-start="{" data-end="}">
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno"><a class="line" href="classaw_1_1smlq__sfw_1_1channel__tg_1_1SenderLimiter.html#a300a8d070f2e27223c9d29fd2d40881b">   42</a></span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classaw_1_1smlq__sfw_1_1channel__tg_1_1SenderLimiter.html#a300a8d070f2e27223c9d29fd2d40881b">retain_if</a>(<span class="keyword">const</span> Keep&amp; keep) {</div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>        std::scoped_lock lock(mutex_);</div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>        std::erase_if(sender_buckets_, [&amp;](<span class="keyword">const</span> <span class="keyword">auto</span>&amp; entry) { <span class="keywordflow">return</span> !keep(entry.first); });</div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>    }</div>
 </div>
-<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span> </div>
-<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>} <span class="comment">// namespace aw::smlq_sfw::channel_tg</span></div>
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span> </div>
-<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span><span class="preprocessor">#endif </span><span class="comment">// CHANNEL_TG_SRC_SENDER_LIMITER_HPP</span></div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span> </div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span><span class="keyword">private</span>:</div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>    [[nodiscard]] std::chrono::steady_clock::time_point now() <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span> </div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>    <a class="code hl_typedef" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac11de09f290821a4b00ad6940b70bbce">core::UserId</a> husband_user_id_;</div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>    <a class="code hl_struct" href="structaw_1_1smlq__sfw_1_1core_1_1RateLimit.html">core::RateLimit</a> husband_rate_;</div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>    <a class="code hl_struct" href="structaw_1_1smlq__sfw_1_1core_1_1RateLimit.html">core::RateLimit</a> contact_rate_;</div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>    std::function&lt;std::chrono::steady_clock::time_point()&gt; clock_;</div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>    std::mutex mutex_;</div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>    std::unordered_map&lt;core::UserId, TokenBucket&gt; sender_buckets_;</div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>};</div>
+</div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span> </div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>} <span class="comment">// namespace aw::smlq_sfw::channel_tg</span></div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span> </div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span><span class="preprocessor">#endif </span><span class="comment">// CHANNEL_TG_SRC_SENDER_LIMITER_HPP</span></div>
+<div class="ttc" id="aclassaw_1_1smlq__sfw_1_1channel__tg_1_1SenderLimiter_html_a300a8d070f2e27223c9d29fd2d40881b"><div class="ttname"><a href="classaw_1_1smlq__sfw_1_1channel__tg_1_1SenderLimiter.html#a300a8d070f2e27223c9d29fd2d40881b">aw::smlq_sfw::channel_tg::SenderLimiter::retain_if</a></div><div class="ttdeci">void retain_if(const Keep &amp;keep)</div><div class="ttdef"><b>Definition</b> <a href="#l00042">sender_limiter.hpp:42</a></div></div>
 <div class="ttc" id="aclassaw_1_1smlq__sfw_1_1channel__tg_1_1SenderLimiter_html_a6e9fea2ab19ef93d444fa222feb1f516"><div class="ttname"><a href="classaw_1_1smlq__sfw_1_1channel__tg_1_1SenderLimiter.html#a6e9fea2ab19ef93d444fa222feb1f516">aw::smlq_sfw::channel_tg::SenderLimiter::allow</a></div><div class="ttdeci">std::optional&lt; std::chrono::milliseconds &gt; allow(core::UserId sender_uid)</div><div class="ttdef"><b>Definition</b> <a href="sender__limiter_8cpp_source.html#l00020">sender_limiter.cpp:20</a></div></div>
 <div class="ttc" id="aclassaw_1_1smlq__sfw_1_1channel__tg_1_1SenderLimiter_html_ab490d920bce4d945ff798a27186c8594"><div class="ttname"><a href="classaw_1_1smlq__sfw_1_1channel__tg_1_1SenderLimiter.html#ab490d920bce4d945ff798a27186c8594">aw::smlq_sfw::channel_tg::SenderLimiter::SenderLimiter</a></div><div class="ttdeci">SenderLimiter(const core::TelegramConfig &amp;config, std::function&lt; std::chrono::steady_clock::time_point()&gt; clock={})</div><div class="ttdef"><b>Definition</b> <a href="sender__limiter_8cpp_source.html#l00009">sender_limiter.cpp:9</a></div></div>
 <div class="ttc" id="aclassaw_1_1smlq__sfw_1_1channel__tg_1_1SenderLimiter_html_ad583b084f88b9a2f1d5fd3c9f06f1733"><div class="ttname"><a href="classaw_1_1smlq__sfw_1_1channel__tg_1_1SenderLimiter.html#ad583b084f88b9a2f1d5fd3c9f06f1733">aw::smlq_sfw::channel_tg::SenderLimiter::tier_for</a></div><div class="ttdeci">const core::RateLimit &amp; tier_for(core::UserId sender_uid) const</div><div class="ttdef"><b>Definition</b> <a href="sender__limiter_8cpp_source.html#l00016">sender_limiter.cpp:16</a></div></div>
@@ -186,7 +198,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('sender__limite
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="navelem"><a href="dir_97aefd0d527b934f1d99a682da8fe6a9.html">lib</a></li><li class="navelem"><a href="dir_653cac5fb8c02a7c32013f58e2065eb9.html">domains</a></li><li class="navelem"><a href="dir_1fb1bbcd6b4aa5355414a4fb321c07ec.html">channel_tg</a></li><li class="navelem"><a href="dir_14faef360dd85ef460e9b45c569a2fd2.html">src</a></li><li class="navelem"><a href="sender__limiter_8hpp.html">sender_limiter.hpp</a></li>
+    <li class="navelem"><a href="dir_97aefd0d527b934f1d99a682da8fe6a9.html">lib</a></li><li class="navelem"><a href="dir_653cac5fb8c02a7c32013f58e2065eb9.html">domains</a></li><li class="navelem"><a href="dir_1fb1bbcd6b4aa5355414a4fb321c07ec.html">channel_tg</a></li><li class="navelem"><a href="dir_14faef360dd85ef460e9b45c569a2fd2.html">src</a></li><li class="navelem"><a href="dir_074ffa0f280aad355be8f38242abaf40.html">limits</a></li><li class="navelem"><a href="sender__limiter_8hpp.html">sender_limiter.hpp</a></li>
     <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
   </ul>
 </div>

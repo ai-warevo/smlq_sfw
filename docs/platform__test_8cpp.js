@@ -9,5 +9,8 @@ var platform__test_8cpp =
     [ "TEST_CASE", "platform__test_8cpp.html#aa5a81e371f070baf11f46e8359141ac5", null ],
     [ "TEST_CASE", "platform__test_8cpp.html#abc2df6fcb4d94237cd40343134a70c3b", null ],
     [ "TEST_CASE", "platform__test_8cpp.html#aa2845844ea00000cf77c9712647de3ee", null ],
-    [ "TEST_CASE", "platform__test_8cpp.html#a54900bf5fd52c8a7d0ebd729dcc1a854", null ]
+    [ "TEST_CASE", "platform__test_8cpp.html#a3831c01d272085b1acde5b18ded4f49c", null ],
+    [ "TEST_CASE", "platform__test_8cpp.html#a54900bf5fd52c8a7d0ebd729dcc1a854", null ],
+    [ "TEST_CASE", "platform__test_8cpp.html#ac71a367f0c44095a396ec5db2326ed70", null ],
+    [ "TEST_CASE", "platform__test_8cpp.html#af1fb2bbfe9192f64b0eb66e954d4f458", null ]
 ];
