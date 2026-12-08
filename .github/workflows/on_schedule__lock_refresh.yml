@@ -1,0 +1,154 @@
+# The Conan lock's clock — resolve ConanCenter again, build and test the answer, and open one pull request for it.
+name: on_schedule__lock_refresh
+
+# `schedule` only fires from the default branch: a copy of this file on a feature branch has no clock. Monday 06:00
+# UTC keeps the PR away from a Friday and out of the release workflow's path; `workflow_dispatch` is there to take a
+# refresh by hand, and to observe the first one.
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+# One refresh at a time. A manual dispatch while the weekly run is still building cancels it rather than queueing
+# behind it: the newer run asks ConanCenter the same question and gets the newer answer.
+concurrency:
+  group: lock-refresh
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    name: Refresh the lock
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    # Scoped to this job, as on_wfd__release scopes `packages: write`: `contents: write` pushes the branch,
+    # `pull-requests: write` opens or updates the PR and sets its labels. No other job in the repository gets them.
+    permissions:
+      contents: write
+      pull-requests: write
+    # The project's CI image, the same `docker_image_prefix` every other workflow passes: it bakes the toolchain and
+    # the first-party Conan packages, so this job resolves and builds exactly what a pull request does.
+    container: ghcr.io/ai-warevo/smlq_sfw/ci-cpp23:gcc-15
+    env:
+      PRESET: gcc-15-debug
+      BRANCH: lock-refresh
+      TITLE: 'chore(deps): conan.lock — ConanCenter moved'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The locked closure first, so the refresh starts from what `main` builds. `make local-lock` then writes the
+      # new conan.lock, and `make test` below re-runs `make deps` by itself because the lock is the stamp's
+      # prerequisite — the suite that follows links against the refreshed packages, not the previously locked ones.
+      - name: Install the locked dependencies
+        run: make deps PRESET="$PRESET"
+
+      - name: Resolve ConanCenter again
+        run: make local-lock PRESET="$PRESET"
+
+      # No move, no PR: a green run is the answer, and there is nothing for a reviewer to read.
+      - name: Classify the refresh
+        id: moved
+        run: |
+          if git diff --quiet -- conan/conan.lock; then
+            echo "ConanCenter moved nothing since the lock was written; nothing to open."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # A lock that resolves is not a lock that builds. The suite runs before anything is pushed, so a bump that
+      # breaks the build fails this run and never becomes a PR to review; `ci-lock-check` then proves the file that
+      # was just written agrees with conanfile.py, which is what the pull request's own lint job would ask it.
+      - name: Build and test the refreshed lock
+        if: steps.moved.outputs.changed == 'true'
+        run: |
+          make test PRESET="$PRESET"
+          make ci-lock-check PRESET="$PRESET"
+
+      # The body is the recipe diff, not the whole file: package ids, recipe revisions and timestamps move on every
+      # refresh, and `scripts/lock.py`'s `names()` is the `name/version` view `ci-lock-check` compares.
+      - name: Describe the recipe moves
+        if: steps.moved.outputs.changed == 'true'
+        run: |
+          python3 - <<'PY'
+          import difflib
+          import pathlib
+          import subprocess
+          import sys
+
+          sys.path.insert(0, "scripts")
+          from lock import names
+
+          committed = pathlib.Path("build/conan.lock.committed")
+          committed.write_bytes(
+              subprocess.run(["git", "show", "HEAD:conan/conan.lock"], check=True, stdout=subprocess.PIPE).stdout
+          )
+          moved = [
+              line
+              for line in difflib.ndiff(names(str(committed)), names("conan/conan.lock"))
+              if line[:1] in "+-"
+          ]
+          print("\n".join(moved))
+          pathlib.Path("build/lock-diff.md").write_text("```diff\n" + "\n".join(moved) + "\n```\n", encoding="utf-8")
+          PY
+
+      # One branch, rewritten every week: the PR is the review, not the history, so the commit is the bot's and
+      # carries nothing the reviewer has not already seen in the diff.
+      - name: Push the refreshed lock to its branch
+        if: steps.moved.outputs.changed == 'true'
+        env:
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: |
+          git switch --create "$BRANCH"
+          git add conan/conan.lock
+          git commit -m "$TITLE"
+          git push --force origin "$BRANCH"
+
+      # The head branch is the identity, not the title: an open PR on it is updated, so a week that arrives while the
+      # previous PR is still under review rewrites that PR instead of opening a second one a reviewer must choose
+      # between. A pull request opened with `GITHUB_TOKEN` triggers no workflow run of its own (GitHub's recursion
+      # guard), which is why the build and the suite ran before this step — the refresh job is that PR's CI, and
+      # `main` runs the full pipeline again on merge.
+      - name: Open or update the pull request
+        if: steps.moved.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import pathlib
+          import urllib.request
+
+          api = f"https://api.github.com/repos/{os.environ['REPOSITORY']}"
+          branch = os.environ["BRANCH"]
+          title = os.environ["TITLE"]
+          body = pathlib.Path("build/lock-diff.md").read_text(encoding="utf-8")
+
+          def call(method: str, path: str, payload: dict | None = None):
+              request = urllib.request.Request(
+                  api + path,
+                  method=method,
+                  data=None if payload is None else json.dumps(payload).encode(),
+                  headers={
+                      "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
+                      "Accept": "application/vnd.github+json",
+                      "Content-Type": "application/json",
+                  },
+              )
+              with urllib.request.urlopen(request) as response:
+                  return json.load(response)
+
+          head = f"{os.environ['REPOSITORY'].split('/')[0]}:{branch}"
+          existing = call("GET", f"/pulls?state=open&head={head}")
+          if existing:
+              number = existing[0]["number"]
+              call("PATCH", f"/pulls/{number}", {"body": body})
+          else:
+              number = call("POST", "/pulls", {"title": title, "head": branch, "base": "main", "body": body})["number"]
+          call("POST", f"/issues/{number}/labels", {"labels": ["ci", "deps"]})
+          print(f"pull request #{number} carries the refreshed lock")
+          PY
