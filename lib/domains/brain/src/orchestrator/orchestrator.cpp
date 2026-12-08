@@ -3,7 +3,7 @@
 
 #include "brain/orchestrator.hpp"
 
-#include "llm_handler.hpp"
+#include "handlers/llm_handler.hpp"
 
 #include "telemetry/logger.hpp"
 

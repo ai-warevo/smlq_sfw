@@ -1,8 +1,8 @@
 aw_smlq_sfw__add_domain(brain
     SOURCES
-        src/echo_handler.cpp
-        src/llm_handler.cpp
-        src/orchestrator.cpp
+        src/handlers/echo_handler.cpp
+        src/handlers/llm_handler.cpp
+        src/orchestrator/orchestrator.cpp
     TEST_SOURCES
         tests/brain_test.cpp
         tests/test_orchestrator.cpp
@@ -18,3 +18,17 @@ aw_smlq_sfw__add_domain(brain
     PRIVATE_DEPS
         smlq_sfw::telemetry
 )
+
+# The private src/ tree is a ladder, and the list below is the order: a file includes its own directory and the
+# earlier ones only, so a handler can never reach into the factory that composes it. The include is the edge and the
+# check reads the tree on every build that reaches the library (ARCHITECTURE § Domain Boundaries). A phase's new area
+# is a new directory inserted before handlers/.
+set(BRAIN_SRC_LAYERS handlers orchestrator)
+add_custom_target(brain_src_ladder
+    COMMAND ${CMAKE_COMMAND} "-DSRC_DIR=${CMAKE_CURRENT_SOURCE_DIR}/src" "-DMODULE=brain"
+            "-DLAYERS=${BRAIN_SRC_LAYERS}"
+            -P "${PROJECT_SOURCE_DIR}/cmake/aw_smlq_sfw__check_src_ladder.cmake"
+    COMMENT "Checking brain's src ladder"
+    VERBATIM
+)
+add_dependencies(brain brain_src_ladder)

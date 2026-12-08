@@ -8,7 +8,7 @@
    every real-time and random element replaced by a deterministic one. */
 
 #include "brain/orchestrator.hpp"
-#include "echo_handler.hpp"
+#include "handlers/echo_handler.hpp"
 
 #include <aw/tpl/threading/tasks/async_sleep.hpp>
 

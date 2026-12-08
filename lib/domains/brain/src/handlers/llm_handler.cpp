@@ -1,7 +1,7 @@
 /** @file llm_handler.cpp Alpha 2's rule: typing, the presence pause, ILLMClient::generate, the reply or the
     fallback, the llm_* metrics */
 
-#include "llm_handler.hpp"
+#include "handlers/llm_handler.hpp"
 
 #include "telemetry/logger.hpp"
 

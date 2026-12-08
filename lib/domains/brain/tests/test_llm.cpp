@@ -6,8 +6,8 @@
 #include "core/llm/illm_client.hpp"
 #include "core/trace_id.hpp"
 
-#include "echo_handler.hpp"
-#include "llm_handler.hpp"
+#include "handlers/echo_handler.hpp"
+#include "handlers/llm_handler.hpp"
 #include "testing.hpp"
 
 #include <aw/tpl/threading/tasks/task.hpp>
