@@ -4,8 +4,8 @@
 
 #include "channel_tg/tg_channel.hpp"
 
-#include "roster.hpp"
-#include "tg_channel_impl.hpp"
+#include "inbound/roster.hpp"
+#include "channel/tg_channel_impl.hpp"
 
 #include "core/error.hpp"
 #include "core/events/channel.hpp"

@@ -3,8 +3,10 @@
     test_lifecycle.cpp drive the same code through the real send() and stop() and assert its log lines; these pin
     the units at boundaries the integration path reaches only with a fixture. */
 
-#include "inflight_sends.hpp"
-#include "request_tracker.hpp"
+#include "requests/inflight_sends.hpp"
+#include "requests/request_tracker.hpp"
+
+#include "core/trace_id.hpp"
 
 #include <catch2/catch_test_macros.hpp>
 

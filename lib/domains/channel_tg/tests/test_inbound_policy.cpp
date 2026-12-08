@@ -3,7 +3,7 @@
     comparison. No TDLib, channel, bus or clock here: test_inbound_filter.cpp drives the same decide() through the
     real update path and asserts the log lines. */
 
-#include "inbound_policy.hpp"
+#include "inbound/inbound_policy.hpp"
 
 #include <catch2/catch_test_macros.hpp>
 

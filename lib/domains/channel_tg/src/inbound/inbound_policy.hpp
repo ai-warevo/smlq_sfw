@@ -6,7 +6,7 @@
 #ifndef CHANNEL_TG_SRC_INBOUND_POLICY_HPP
 #define CHANNEL_TG_SRC_INBOUND_POLICY_HPP
 
-#include "roster.hpp"
+#include "inbound/roster.hpp"
 
 #include <cstdint>
 #include <optional>

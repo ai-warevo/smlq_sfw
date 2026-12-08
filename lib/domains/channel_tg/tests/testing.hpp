@@ -7,7 +7,7 @@
 /* Test support for channel_tg. Lives in tests/, not include/: it pulls TDLib in through the private client seam,
    which must stay invisible to every domain that links channel_tg. */
 
-#include "tg_channel_factory.hpp"
+#include "channel/tg_channel_factory.hpp"
 
 #include <fmt/core.h>
 #include <spdlog/sinks/base_sink.h>

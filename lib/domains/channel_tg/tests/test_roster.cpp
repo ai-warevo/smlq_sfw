@@ -4,8 +4,8 @@
     TDLib here: the integration cases in test_inbound_filter.cpp drive the same units through the real update path
     and assert the filter's log lines. */
 
-#include "roster.hpp"
-#include "seen_messages.hpp"
+#include "inbound/roster.hpp"
+#include "inbound/seen_messages.hpp"
 
 #include <catch2/catch_test_macros.hpp>
 

@@ -4,7 +4,8 @@
 #ifndef CHANNEL_TG_SRC_TG_CHANNEL_FACTORY_HPP
 #define CHANNEL_TG_SRC_TG_CHANNEL_FACTORY_HPP
 
-#include "td_client.hpp"
+#include "auth/credential.hpp"
+#include "td/td_client.hpp"
 
 #include "core/channel/ichannel.hpp"
 #include "core/config.hpp"
@@ -14,28 +15,14 @@
 #include <aw/tobus/event_bus.hpp>
 
 #include <chrono>
-#include <cstdint>
 #include <functional>
 #include <memory>
-#include <optional>
-#include <stop_token>
 #include <string>
 
 namespace aw::smlq_sfw::channel_tg {
 
 /* Shows the tg://login link to the operator; returns the renderer's exit code, 0 meaning the QR was displayed. */
 using qr_renderer_fn = std::function<int(const std::string&)>;
-
-/* Which secret TDLib is waiting for; the channel itself never touches the console. */
-enum class AuthCredential : std::uint8_t { code, password };
-
-/* The credential as the log may name it: by kind, never by value. */
-[[nodiscard]] const char* credential_name(AuthCredential kind) noexcept;
-
-/** Asks the operator for a credential. Returns the answer as a whole line, or std::nullopt when no console is
- *  available (no stdin, EOF) or `stop` was requested. Must return promptly once `stop` requests it: TgChannel::stop()
- *  joins the thread that is blocked in this call. The value is never logged by the caller. */
-using auth_input_fn = std::function<std::optional<std::string>(AuthCredential, std::stop_token)>;
 
 /* The clock: it drives every rate-limit decision, the contacts back-off and the ten-minute expiry of the dedup
    cache. An empty function means the real steady clock. There is no wall-clock seam: the one wall-clock fact the

@@ -3,8 +3,8 @@
     channel, bus or TDLib here — the integration cases in test_ratelimit.cpp drive the same code through the real
     send() and assert the log lines and the metrics. */
 
-#include "outbound_limiter.hpp"
-#include "sender_limiter.hpp"
+#include "limits/outbound_limiter.hpp"
+#include "limits/sender_limiter.hpp"
 
 #include <catch2/catch_test_macros.hpp>
 

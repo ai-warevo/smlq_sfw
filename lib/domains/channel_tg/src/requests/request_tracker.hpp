@@ -6,7 +6,7 @@
 #ifndef CHANNEL_TG_SRC_REQUEST_TRACKER_HPP
 #define CHANNEL_TG_SRC_REQUEST_TRACKER_HPP
 
-#include "tg_channel_factory.hpp"
+#include "auth/credential.hpp"
 
 #include "core/error.hpp"
 #include "core/types.hpp"

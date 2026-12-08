@@ -1,19 +1,20 @@
 aw_smlq_sfw__add_domain(channel_tg
     SOURCES
-        src/auth_helpers.cpp
-        src/inbound_policy.cpp
-        src/outbound_limiter.cpp
-        src/outbound_policy.cpp
-        src/outbound_text.cpp
-        src/prompt_thread.cpp
-        src/request_tracker.cpp
-        src/roster.cpp
-        src/sender_limiter.cpp
-        src/td_client.cpp
-        src/tg_channel.cpp
-        src/tg_channel_auth.cpp
-        src/tg_channel_traffic.cpp
-        src/token_bucket.cpp
+        src/td/td_client.cpp
+        src/inbound/inbound_policy.cpp
+        src/inbound/roster.cpp
+        src/auth/auth_helpers.cpp
+        src/auth/credential.cpp
+        src/auth/prompt_thread.cpp
+        src/outbound/outbound_policy.cpp
+        src/outbound/outbound_text.cpp
+        src/limits/outbound_limiter.cpp
+        src/limits/sender_limiter.cpp
+        src/limits/token_bucket.cpp
+        src/requests/request_tracker.cpp
+        src/channel/tg_channel.cpp
+        src/channel/tg_channel_auth.cpp
+        src/channel/tg_channel_traffic.cpp
     TEST_SOURCES
         tests/test_inbound_filter.cpp
         tests/test_inbound_policy.cpp
@@ -43,6 +44,20 @@ aw_smlq_sfw__add_domain(channel_tg
         smlq_sfw::build_info
         Td::TdStatic
 )
+
+# The private src/ tree is a ladder, and the list below is the order: a file includes its own directory and the
+# earlier ones only, so a policy can never reach into the channel class that composes it. The include is the edge and
+# the check reads the tree on every build that reaches the library — a header-only edit needs no reconfigure for it to
+# run (ARCHITECTURE § Domain Boundaries).
+set(CHANNEL_TG_SRC_LAYERS td inbound auth outbound limits requests channel)
+add_custom_target(channel_tg_src_ladder
+    COMMAND ${CMAKE_COMMAND} "-DSRC_DIR=${CMAKE_CURRENT_SOURCE_DIR}/src" "-DMODULE=channel_tg"
+            "-DLAYERS=${CHANNEL_TG_SRC_LAYERS}"
+            -P "${PROJECT_SOURCE_DIR}/cmake/aw_smlq_sfw__check_src_ladder.cmake"
+    COMMENT "Checking channel_tg's src ladder"
+    VERBATIM
+)
+add_dependencies(channel_tg channel_tg_src_ladder)
 
 if(BUILD_TESTING AND NOT WIN32)
     # The session directory's mode is a POSIX fact; the Win32 half of platform::ensure_private_directory leaves ACLs alone.

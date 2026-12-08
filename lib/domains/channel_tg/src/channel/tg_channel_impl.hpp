@@ -6,15 +6,15 @@
 #ifndef CHANNEL_TG_SRC_TG_CHANNEL_IMPL_HPP
 #define CHANNEL_TG_SRC_TG_CHANNEL_IMPL_HPP
 
-#include "inbound_policy.hpp"
-#include "inflight_sends.hpp"
-#include "outbound_limiter.hpp"
-#include "prompt_thread.hpp"
-#include "request_tracker.hpp"
-#include "roster.hpp"
-#include "seen_messages.hpp"
-#include "sender_limiter.hpp"
-#include "tg_channel_factory.hpp"
+#include "inbound/inbound_policy.hpp"
+#include "requests/inflight_sends.hpp"
+#include "limits/outbound_limiter.hpp"
+#include "auth/prompt_thread.hpp"
+#include "requests/request_tracker.hpp"
+#include "inbound/roster.hpp"
+#include "inbound/seen_messages.hpp"
+#include "limits/sender_limiter.hpp"
+#include "channel/tg_channel_factory.hpp"
 
 #include "core/channel/ichannel.hpp"
 #include "core/config.hpp"

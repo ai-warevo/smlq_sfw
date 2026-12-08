@@ -1,6 +1,6 @@
 /** @file outbound_policy.cpp validate_outbound: empty text, attachments, authorization — decides, never logs */
 
-#include "outbound_policy.hpp"
+#include "outbound/outbound_policy.hpp"
 
 namespace aw::smlq_sfw::channel_tg {
 

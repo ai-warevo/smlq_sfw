@@ -1,7 +1,7 @@
 /** @file prompt_thread.cpp The prompt thread: one pending prompt, the wake-up, the stop token, the join — every
     decision stays with the channel's seam */
 
-#include "prompt_thread.hpp"
+#include "auth/prompt_thread.hpp"
 
 #include "telemetry/logger.hpp"
 
@@ -26,10 +26,6 @@ void secure_clear(std::string& secret) noexcept {
 }
 
 } // namespace
-
-const char* credential_name(AuthCredential kind) noexcept {
-    return kind == AuthCredential::code ? "login code" : "2FA password";
-}
 
 PromptThread::PromptThread(auth_input_fn auth_input)
     : auth_input_(std::move(auth_input)) {}

@@ -1,6 +1,6 @@
 /** @file outbound_text.cpp Telegram's 4096-unit limit and the code-point-safe split */
 
-#include "outbound_text.hpp"
+#include "outbound/outbound_text.hpp"
 
 namespace aw::smlq_sfw::channel_tg {
 

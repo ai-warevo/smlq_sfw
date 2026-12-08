@@ -7,7 +7,7 @@
 #ifndef CHANNEL_TG_SRC_AUTH_HELPERS_HPP
 #define CHANNEL_TG_SRC_AUTH_HELPERS_HPP
 
-#include "roster.hpp"
+#include "inbound/roster.hpp"
 
 #include "core/config.hpp"
 

@@ -1,6 +1,6 @@
 /** @file td_client.cpp td::ClientManager behind ITdClient — the only TU including td/telegram/Client.h */
 
-#include "td_client.hpp"
+#include "td/td_client.hpp"
 
 #include <td/telegram/Client.h>
 

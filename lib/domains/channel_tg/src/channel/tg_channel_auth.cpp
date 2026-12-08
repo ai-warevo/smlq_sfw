@@ -2,11 +2,11 @@
     authorization state machine, the prompts and their retry limit, the proxy and the session parameters, the QR
     link path — until the session is ready. */
 
-#include "tg_channel_impl.hpp"
+#include "channel/tg_channel_impl.hpp"
 
-#include "auth_helpers.hpp"
-#include "inbound_policy.hpp"
-#include "roster.hpp"
+#include "auth/auth_helpers.hpp"
+#include "inbound/inbound_policy.hpp"
+#include "inbound/roster.hpp"
 
 #include "core/error.hpp"
 #include "smlq_sfw/build_info.hpp"

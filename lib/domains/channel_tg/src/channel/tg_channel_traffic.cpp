@@ -2,10 +2,10 @@
     registered, sent), the answers to requests by what was asked, the outcome of a sent message, and the inbound
     message from the filter to the bus. */
 
-#include "tg_channel_impl.hpp"
+#include "channel/tg_channel_impl.hpp"
 
-#include "outbound_policy.hpp"
-#include "outbound_text.hpp"
+#include "outbound/outbound_policy.hpp"
+#include "outbound/outbound_text.hpp"
 
 #include "core/error.hpp"
 #include "core/events/channel.hpp"

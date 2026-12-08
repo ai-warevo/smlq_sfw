@@ -3,7 +3,7 @@
     receive loop, where TDLib asks for one credential at a time. The decisions behind the seam (what a value sends,
     what a missing one means) are test_auth_prompt.cpp's, through the channel. */
 
-#include "prompt_thread.hpp"
+#include "auth/prompt_thread.hpp"
 
 #include "channel_fixture.hpp"
 

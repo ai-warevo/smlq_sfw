@@ -1,7 +1,7 @@
 /** @file auth_helpers.cpp TDLib's answers to a mistyped credential, its connection states, the chat and sender
     kinds, the proxy object and the tg://login link — pure functions over td_api objects, no channel state. */
 
-#include "auth_helpers.hpp"
+#include "auth/auth_helpers.hpp"
 
 #include "core/config.hpp"
 

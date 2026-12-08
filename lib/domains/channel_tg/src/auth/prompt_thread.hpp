@@ -6,8 +6,9 @@
 #ifndef CHANNEL_TG_SRC_PROMPT_THREAD_HPP
 #define CHANNEL_TG_SRC_PROMPT_THREAD_HPP
 
-#include "tg_channel_factory.hpp"
+#include "auth/credential.hpp"
 
+#include <condition_variable>
 #include <functional>
 #include <mutex>
 #include <optional>

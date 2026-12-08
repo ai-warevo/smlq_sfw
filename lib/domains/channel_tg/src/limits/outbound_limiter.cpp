@@ -1,7 +1,7 @@
 /** @file outbound_limiter.cpp The outbound gate: flood pause, per-chat quota, process-wide ceiling — on one lock,
     never logging */
 
-#include "outbound_limiter.hpp"
+#include "limits/outbound_limiter.hpp"
 
 #include <algorithm>
 #include <charconv>

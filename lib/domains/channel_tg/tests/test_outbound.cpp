@@ -1,7 +1,7 @@
 /** @file test_outbound.cpp What the channel sends: sendMessage, the 4096 split, refusals, outcomes */
 
 #include "channel_fixture.hpp"
-#include "outbound_text.hpp"
+#include "outbound/outbound_text.hpp"
 
 #include "core/events/channel.hpp"
 #include "core/events/messaging.hpp"

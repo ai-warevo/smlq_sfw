@@ -3,9 +3,9 @@
     send() and assert its log lines; these pin the units on their own, at boundaries the integration path reaches
     only with a fixture. */
 
-#include "outbound_policy.hpp"
-#include "outbound_text.hpp"
-#include "token_bucket.hpp"
+#include "outbound/outbound_policy.hpp"
+#include "outbound/outbound_text.hpp"
+#include "limits/token_bucket.hpp"
 
 #include <catch2/catch_test_macros.hpp>
 

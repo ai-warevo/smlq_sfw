@@ -6,7 +6,7 @@
 #ifndef CHANNEL_TG_SRC_OUTBOUND_LIMITER_HPP
 #define CHANNEL_TG_SRC_OUTBOUND_LIMITER_HPP
 
-#include "token_bucket.hpp"
+#include "limits/token_bucket.hpp"
 
 #include "core/config.hpp"
 #include "core/types.hpp"

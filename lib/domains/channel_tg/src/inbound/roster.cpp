@@ -1,7 +1,7 @@
 /** @file roster.cpp What TDLib said about who is who: chat and sender kinds, the allowlist with the husband
     pinned, own id — never logging */
 
-#include "roster.hpp"
+#include "inbound/roster.hpp"
 
 namespace aw::smlq_sfw::channel_tg {
 

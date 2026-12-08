@@ -1,7 +1,7 @@
 /** @file inbound_policy.cpp decide(): the first failing inbound check as a DropReason, over facts the channel
     gathers — never logging */
 
-#include "inbound_policy.hpp"
+#include "inbound/inbound_policy.hpp"
 
 namespace aw::smlq_sfw::channel_tg {
 
