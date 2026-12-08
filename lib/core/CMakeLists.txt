@@ -1,6 +1,11 @@
 aw_smlq_sfw__add_domain(core
     SOURCES
-        src/config.cpp
+        src/config/address.cpp
+        src/config/config.cpp
+        src/config/json_support.cpp
+        src/config/llm.cpp
+        src/config/logging.cpp
+        src/config/telegram.cpp
         src/error.cpp
     TEST_SOURCES
         tests/config_llm_test.cpp

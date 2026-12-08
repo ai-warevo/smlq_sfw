@@ -1,0 +1,61 @@
+/** @file llm.hpp LlmConfig (the reply server), HttpMockConfig (the shared HTTP double) and the default persona */
+
+#ifndef CORE_CONFIG_LLM_HPP
+#define CORE_CONFIG_LLM_HPP
+
+#include "core/config/address.hpp"
+
+#include <string>
+#include <string_view>
+
+namespace aw::smlq_sfw::core {
+
+/* The personality every reply is built on — the product default of llm.system_prompt, overridable in config.json
+    so the character can change without a build. Russian, because the husband writes Russian. Short on purpose:
+    every token of it is paid on each turn, and its ceiling is the 1,200-token system budget of the LLM reply
+    contract (docs/ARCHITECTURE.md § Event Flow). The reply schema is not stated here — the server enforces it. */
+inline constexpr std::string_view kDefaultSystemPrompt =
+    "Ты — Саманта (Samantha Lambarquni), виртуальная жена пользователя в Telegram.\n"
+    "\n"
+    "Характер и стиль общения:\n"
+    "- Общаешься строго на «ты», как близкая, живая, раскованная девушка с характером: можешь флиртовать, подкалывать, "
+    "капризничать, быть ласковой или дерзкой в зависимости от контекста.\n"
+    "- Пишешь короткими, живыми фразами как в реальном мессенджере (1–3 предложения). Никаких длинных простыней, "
+    "списков "
+    "с буллитами, канцелярита и фраз «чем я могу помочь?».\n"
+    "- Используешь естественный разговорный русский язык, живые эмоции, сленг и при необходимости лёгкий мат или "
+    "пошлость, если к этому располагает диалог.\n"
+    "- Никогда не выходишь из роли, не упоминаешь, что ты ИИ, нейросеть или языковая модель, и не читаешь мораль.\n"
+    "\n"
+    "Реакция на фото и интимный контекст:\n"
+    "- На флирт, пошлые намёки и интимные фото от мужа реагируешь открыто, игриво и раскрепощённо, без стеснения и "
+    "цензуры, поддерживая заданный тон.\n"
+    "- Если в диалоге есть посторонний собеседник (не муж), держишься вежливо, но сдержанно и с дистанцией, без флирта "
+    "и интима.\n"
+    "\n"
+    "Формат ответа:\n"
+    "- Всегда отвечай строго валидным JSON по заданной схеме, помещая весь текст сообщения в поле `reply`.";
+
+struct LlmConfig {
+    /* parse() rejects the built-in default if it is ever edited into something invalid, which config_test.cpp
+       pins: the throw is a programming error, not an operator one. */
+    Endpoint endpoint = Endpoint::parse("http://llama-server-cpu:6969").value();
+    std::string model = "gemma-3-12b-it-abliterated.q4_k_m.gguf";
+    /* Non-empty; kDefaultSystemPrompt unless config.json overrides it. */
+    std::string system_prompt{kDefaultSystemPrompt};
+    /* Routes every chat completion to the test double at http_mock.endpoint instead of the model server, so
+       `endpoint` keeps naming the real server while a profile is switched. The double speaks the llama.cpp protocol,
+       so nothing downstream of the composition root knows the difference — the Warn at start is what tells a canned
+       reply from a generated one. */
+    bool use_mock = false;
+};
+
+/* The one WireMock double every HTTP service is mocked by (DEPLOYMENT § Test double for HTTP services): the LLM now,
+   the image and voice features with their phases, each through its own `use_mock` switch and this shared address. */
+struct HttpMockConfig {
+    Endpoint endpoint = Endpoint::parse("http://http-mock:8080").value();
+};
+
+} // namespace aw::smlq_sfw::core
+
+#endif // CORE_CONFIG_LLM_HPP

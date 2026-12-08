@@ -1,0 +1,79 @@
+/** @file llm.cpp The llm and http_mock sections: their nlohmann field maps and key tables, the endpoint pre-check
+    that names the key, and the rules validate_config() reports for the reply server. */
+
+#include "core/config/llm.hpp"
+
+#include "config/address_json.hpp"
+#include "config/json_support.hpp"
+#include "config/sections.hpp"
+
+#include <fmt/core.h>
+#include <nlohmann/json.hpp>
+
+#include <string>
+#include <string_view>
+#include <utility>
+
+namespace aw::smlq_sfw::core {
+
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(LlmConfig, endpoint, model, system_prompt, use_mock)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(HttpMockConfig, endpoint)
+
+namespace {
+
+constexpr auto kLlmKeys = std::to_array<std::string_view>({"endpoint", "model", "system_prompt", "use_mock"});
+constexpr auto kHttpMockKeys = std::to_array<std::string_view>({"endpoint"});
+
+/* Names the endpoint setting the document holds when its own parser rejects it; empty otherwise. The type would
+   reject it too, but only once the DOM is decoded, where the throw cannot name the key. */
+std::string first_bad_endpoint(const nlohmann::json& section, const char* key) {
+    const auto* value = config_detail::value_at(section, "/endpoint");
+    if (value == nullptr || !value->is_string()) return {};
+    if (auto parsed = Endpoint::parse(value->get<std::string>()); !parsed)
+        return fmt::format("{} {}", key, parsed.error());
+    return {};
+}
+
+} // namespace
+
+namespace config_detail {
+
+std::expected<LlmConfig, std::string> parse_llm(const nlohmann::json& doc) {
+    const auto section = doc.find("llm");
+    if (section == doc.end()) return LlmConfig{};
+    if (section->is_object()) {
+        if (auto unknown = first_unknown_key(*section, "llm.", kLlmKeys); !unknown.empty()) {
+            return std::unexpected(fmt::format("unknown key '{}'", unknown));
+        }
+        if (auto bad = first_bad_endpoint(*section, "llm.endpoint"); !bad.empty()) {
+            return std::unexpected(std::move(bad));
+        }
+    }
+    return decode<LlmConfig>(*section);
+}
+
+std::expected<HttpMockConfig, std::string> parse_http_mock(const nlohmann::json& doc) {
+    const auto section = doc.find("http_mock");
+    if (section == doc.end()) return HttpMockConfig{};
+    if (section->is_object()) {
+        if (auto unknown = first_unknown_key(*section, "http_mock.", kHttpMockKeys); !unknown.empty()) {
+            return std::unexpected(fmt::format("unknown key '{}'", unknown));
+        }
+        if (auto bad = first_bad_endpoint(*section, "http_mock.endpoint"); !bad.empty()) {
+            return std::unexpected(std::move(bad));
+        }
+    }
+    return decode<HttpMockConfig>(*section);
+}
+
+std::string validate_llm(const LlmConfig& cfg) {
+    if (cfg.model.empty()) return "llm.model must be non-empty";
+    /* An empty prompt would make the model a bare completions endpoint with no character — the one reply the product
+     * cannot give. Whitespace is not second-guessed: an operator who wants a minimal prompt may write one. */
+    if (cfg.system_prompt.empty()) return "llm.system_prompt must be non-empty";
+    return {};
+}
+
+} // namespace config_detail
+
+} // namespace aw::smlq_sfw::core

@@ -1,0 +1,34 @@
+/** @file sections.hpp The per-section parse and validate entry points — private to core/src/config/. config.cpp
+    calls them in the order a document is checked and a configuration is validated. */
+
+#ifndef CORE_SRC_CONFIG_SECTIONS_HPP
+#define CORE_SRC_CONFIG_SECTIONS_HPP
+
+#include "core/config/llm.hpp"
+#include "core/config/logging.hpp"
+#include "core/config/telegram.hpp"
+
+#include <nlohmann/json.hpp>
+
+#include <expected>
+#include <string>
+
+namespace aw::smlq_sfw::core::config_detail {
+
+/* Each parser takes the whole document, finds its own section, checks what the decoder would otherwise take at face
+   value and decodes it; a missing section is the struct's defaults. The error is the rule or key, unnamed of the
+   section prefix only when the section itself is wrong. */
+[[nodiscard]] std::expected<TelegramConfig, std::string> parse_telegram(const nlohmann::json& doc);
+[[nodiscard]] std::expected<LlmConfig, std::string> parse_llm(const nlohmann::json& doc);
+[[nodiscard]] std::expected<HttpMockConfig, std::string> parse_http_mock(const nlohmann::json& doc);
+[[nodiscard]] std::expected<LoggingConfig, std::string> parse_logging(const nlohmann::json& doc);
+
+/* The rule text of a section already decoded, or empty. validate_config() calls them in this order: telegram, llm,
+   logging. */
+[[nodiscard]] std::string validate_telegram(const TelegramConfig& cfg);
+[[nodiscard]] std::string validate_llm(const LlmConfig& cfg);
+[[nodiscard]] std::string validate_logging(const LoggingConfig& cfg);
+
+} // namespace aw::smlq_sfw::core::config_detail
+
+#endif // CORE_SRC_CONFIG_SECTIONS_HPP
