@@ -1,6 +1,7 @@
 /** @file test_outbound.cpp What the channel sends: sendMessage, the 4096 split, refusals, outcomes */
 
 #include "channel_fixture.hpp"
+#include "outbound_text.hpp"
 
 #include "core/events/channel.hpp"
 #include "core/events/messaging.hpp"
@@ -28,6 +29,7 @@ namespace {
 
 /* The fixture's names, as declarations: the lint forbids a using-directive and the header's namespace keeps them
    out of every other includer. */
+using aw::smlq_sfw::channel_tg::kMaxMessageTextLength;
 using channel_tg_test::code_points;
 using channel_tg_test::Fixture;
 using channel_tg_test::kAstral;
@@ -123,6 +125,14 @@ TEST_CASE("channel_tg: a send with attachments is rejected whole, never sent wit
     REQUIRE(line.contains("trace_id=0123456789abcdef"));
     REQUIRE(line.contains("error_code=104 (channel_send_fail)"));
     REQUIRE(line.contains("1 attachment(s)"));
+}
+
+/* Pins the number docs/ARCHITECTURE.md § Event Flow states: "a text over Telegram's 4096-character limit is sent as
+   consecutive messages cut on a character boundary". It is Telegram's published limit (TDLib's
+   message_text_length_max option), not ours, so this case is a change alarm, not a tuning knob. Change both, in one
+   commit. */
+TEST_CASE("channel_tg: the split limit is Telegram's 4096, not a setting", "[channel_tg][unit][RULE-CONTENT-03]") {
+    STATIC_REQUIRE(kMaxMessageTextLength == 4096);
 }
 
 /* A text within Telegram's limit is one message, untouched. */

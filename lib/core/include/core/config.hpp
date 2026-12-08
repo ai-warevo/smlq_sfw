@@ -48,7 +48,7 @@ struct TelegramConfig {
     UserId husband_user_id = 0;
     /* How many times a rejected login code or 2FA password may be entered before the channel fails. */
     int auth_max_attempts = 3;
-    /* Seconds the transport may stay short of `ready` before one connect window expires. */
+    /* TDLib's connect timeout in seconds; the LLM's 2 s connect is LlamaClientOptions::connect_timeout. */
     int connect_timeout_sec = 60;
     /* Connect windows tolerated before the failure is terminal: a blip costs one window, a blocked network
        costs all of them. Reaching ready resets the count. A session authorised from disk but unable to reach

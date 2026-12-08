@@ -133,6 +133,6 @@ The full text of each rule: [CODING_CONVENTIONS § Comments](docs/CODING_CONVENT
 
 ## Testing
 
-The full text of each rule: [CODING_CONVENTIONS § Testing](docs/CODING_CONVENTIONS.md#testing). **Always test locally** · **`.clang-tidy` enables every check and subtracts** · **No test hooks in production classes** · **Every test case asserts something production code did** · **One file, one responsibility, at most 500 lines**.
+The full text of each rule: [CODING_CONVENTIONS § Testing](docs/CODING_CONVENTIONS.md#testing). **Always test locally** · **A number in prose is a pinned number** · **`.clang-tidy` enables every check and subtracts** · **No test hooks in production classes** · **Every test case asserts something production code did** · **One file, one responsibility, at most 500 lines**.
 
 - **Keep this file a router:** when introducing a new rule, pattern, or library, write the rule into the `docs/` page that owns the topic and add here one line that points at it, in the same commit. Keep the `## Testing` and `## Comments` headings — other documents link to them.

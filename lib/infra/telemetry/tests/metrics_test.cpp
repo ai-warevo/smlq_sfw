@@ -84,6 +84,10 @@ TEST_CASE("telemetry: metrics expose bounded status labels and health gauges", "
         REQUIRE(has(text, R"(llm_generation_latency_seconds_bucket{le="0.05"} 1)"));
         /* The processing histogram spans the 45-second generation deadline, not the echo's milliseconds. */
         REQUIRE(has(text, R"(tg_message_processing_seconds_bucket{le="45"} 1)"));
+        /* Pins the bounds docs/ARCHITECTURE.md § Observability states: "histogram to 60 s" for the processing path
+           and "histogram to the 45 s deadline" for the generation. Change both, in one commit. */
+        REQUIRE(has(text, R"(tg_message_processing_seconds_bucket{le="60"} 1)"));
+        REQUIRE(has(text, R"(llm_generation_latency_seconds_bucket{le="45"} 1)"));
         REQUIRE_FALSE(has(text, "llm_health_last_ok_timestamp_seconds 0\n"));
 
         telemetry.set_authorized(false);

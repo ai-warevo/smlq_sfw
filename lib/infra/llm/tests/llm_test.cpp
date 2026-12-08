@@ -14,6 +14,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <nlohmann/json.hpp>
 
+#include <array>
 #include <atomic>
 #include <chrono>
 #include <cstdint>
@@ -130,6 +131,16 @@ TEST_CASE("llm: the request carries the model, the messages, the sampling and th
     REQUIRE(schema.at("properties").at("actions").at("maxItems") == 4);
     REQUIRE(schema.at("properties").at("actions").at("items").at("properties").at("kind").at("enum") ==
             nlohmann::json{"none", "image", "voice"});
+}
+
+/* Pins the numbers docs/ARCHITECTURE.md § Event Flow states: "a 2 s connect and a 45 s total deadline per attempt,
+   and at most two retries — after 250 ms, then 1 s" and "`max_tokens 1024`". Change both, in one commit. */
+TEST_CASE("llm: the documented deadlines and retries are the defaults", "[llm]") {
+    const LlamaClientOptions defaults;
+    REQUIRE(defaults.connect_timeout == std::chrono::milliseconds{2'000});
+    REQUIRE(defaults.total_timeout == std::chrono::milliseconds{45'000});
+    REQUIRE(defaults.retry_delays == std::array{std::chrono::milliseconds{250}, std::chrono::milliseconds{1'000}});
+    REQUIRE(defaults.max_tokens == 1024);
 }
 
 TEST_CASE("llm: a valid completion becomes the reply, its actions and its token counts", "[llm]") {
