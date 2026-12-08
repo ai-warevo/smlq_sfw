@@ -45,8 +45,11 @@ std::expected<bool, std::error_code> grants_foreign_access(PACL dacl, PSID owner
 }
 
 /* Replaces the leaf's DACL with one ACE: the owner's full access, inherited by everything created inside, and
-   protected from the parent's propagation. `path` is an owned copy because SetNamedSecurityInfoW takes it as an
-   LPWSTR it may not write through. */
+   protected from the parent's propagation. The mask is FILE_ALL_ACCESS, the specific rights GENERIC_ALL maps to for a
+   file object, never GENERIC_ALL itself: the system stores a generic inheritable ACE on a container as two ACEs — an
+   inherit-only one that carries the generic mask down and an effective one with the rights mapped — so the leaf would
+   hold two entries where this function promises one. `path` is an owned copy because SetNamedSecurityInfoW takes it as
+   an LPWSTR it may not write through. */
 std::error_code make_owner_only(std::wstring path, PSID owner) {
     const auto size =
         static_cast<DWORD>(sizeof(ACL) + sizeof(ACCESS_ALLOWED_ACE) - sizeof(DWORD) + GetLengthSid(owner));
@@ -55,7 +58,7 @@ std::error_code make_owner_only(std::wstring path, PSID owner) {
 
     std::error_code result;
     if (!InitializeAcl(acl, size, ACL_REVISION) ||
-        !AddAccessAllowedAceEx(acl, ACL_REVISION, CONTAINER_INHERIT_ACE | OBJECT_INHERIT_ACE, GENERIC_ALL, owner)) {
+        !AddAccessAllowedAceEx(acl, ACL_REVISION, CONTAINER_INHERIT_ACE | OBJECT_INHERIT_ACE, FILE_ALL_ACCESS, owner)) {
         result = last_error();
     } else {
         const DWORD status = SetNamedSecurityInfoW(path.data(), SE_FILE_OBJECT,
