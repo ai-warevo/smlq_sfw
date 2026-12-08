@@ -1,0 +1,59 @@
+name: Bug report
+description: Something the bot did wrong — a crash, a wrong answer, a login step that never finished.
+body:
+  - type: input
+    id: summary
+    attributes:
+      label: Summary
+      description: One sentence on what went wrong.
+    validations:
+      required: true
+
+  - type: textarea
+    id: config
+    attributes:
+      label: config.json (secrets removed)
+      description: >-
+        Paste the config only if it matters. First remove `telegram.api_hash`, `telegram.phone`,
+        `telegram.tdlib_db_key` and the proxy secret in `telegram.proxy` — a config that carries them is a leaked
+        Telegram account, not a bug report.
+      render: json
+    validations:
+      required: false
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log excerpt (secrets removed)
+      description: >-
+        The lines around the failure. The same rule applies: no QR login link, no login code, no 2FA password, no
+        phone number, no `api_hash`, no proxy secret.
+      render: shell
+    validations:
+      required: false
+
+  - type: textarea
+    id: version
+    attributes:
+      label: smlq_sfw --version
+      description: The whole block it prints — version, revision, build_type, compiler, system.
+      render: text
+      placeholder: "smlq_sfw <version> / revision=<short hash> / system=<os>"
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: What you did, in order, from a clean start.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+      description: What you expected instead of what happened.
+    validations:
+      required: false

@@ -95,6 +95,8 @@ All CI checks must pass before merge, and a maintainer reviews the change. Do no
 
 Open an issue in the repository with the relevant logs, reproduction steps, and environment details. Remove secrets before posting logs.
 
+A vulnerability is not an issue: report it privately through [`SECURITY.md`](../SECURITY.md).
+
 ## License
 
 Contributions to this repository are licensed under the [MIT License](../LICENSE). Third-party dependencies retain their own licenses as listed in [`DEPENDENCIES.md`](DEPENDENCIES.md).

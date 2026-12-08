@@ -1,0 +1,35 @@
+name: Feature request
+description: A behaviour you want the bot to have — the problem first, the solution second.
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What can the bot not do, or not do well enough? Describe the situation, not the fix.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behaviour
+      description: What the bot should do instead, and how a user notices the difference.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: phase
+    attributes:
+      label: Which roadmap phase does this belong to?
+      description: >-
+        Features land as `todo/mvp_<phase>.md` plans, not as issues; this issue is closed once its plan names it.
+        See the roadmap for what each phase is.
+      options:
+        - Beta 1
+        - Beta 2
+        - RC 1
+        - RC 2
+        - Release
+        - none — a new phase
+    validations:
+      required: true

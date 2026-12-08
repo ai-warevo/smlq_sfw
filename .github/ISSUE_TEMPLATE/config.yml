@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/ai-warevo/smlq_sfw/blob/main/SECURITY.md
+    about: Report a vulnerability privately — a public issue leaks the account.
+  - name: Question
+    url: https://github.com/ai-warevo/smlq_sfw/blob/main/docs/CONTRIBUTING.md#questions
+    about: How the project is built, run and reviewed, and where to ask what is left.

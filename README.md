@@ -78,6 +78,7 @@ Every other way to run — the release image, the development container, the Wir
 - [Runtime](docs/RUNTIME.md) — CLI flags, build metadata, exit codes, health, and metrics
 - [Development](docs/DEVELOPMENT.md) — toolchains, presets, Make targets, Conan, lint, and local workflow
 - [Contributing](docs/CONTRIBUTING.md) — contribution and pull request expectations
+- [Security](SECURITY.md) — what is a vulnerability here and how to report one
 - [Coding conventions](docs/CODING_CONVENTIONS.md) — logging, formatting, errors, types, processes, comments and the rules every test follows
 - [Dependencies](docs/DEPENDENCIES.md) — dependency versions and license obligations
 - [Roadmap](docs/ROADMAP.md) — the phases not built yet (memory, initiative, media, management, release), one plan per phase under `todo/`
