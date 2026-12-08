@@ -149,6 +149,19 @@ TEST_CASE("platform: CaptureStream on an unopenable path is invalid and leaves t
     std::filesystem::remove(blocker);
 }
 
+TEST_CASE("platform: CaptureStream on a null stream is inert", "[platform][fd]") {
+    /* A caller that lost its FILE* must not have it dereferenced: the capture reports itself invalid, reads
+       nothing, and never opens the file. The leftover of a crashed run is cleared first, so "no file" means this
+       capture made none. */
+    const auto file = std::filesystem::temp_directory_path() / "smlq_platform_capture_null.txt";
+    std::error_code ec;
+    std::filesystem::remove(file, ec);
+    const plat::CaptureStream capture(nullptr, file);
+    REQUIRE_FALSE(capture.valid());
+    REQUIRE(capture.contents().empty());
+    REQUIRE_FALSE(std::filesystem::exists(file));
+}
+
 TEST_CASE("platform: wipe_memory zeroes a buffer and treats null or zero as a no-op", "[platform][wipe]") {
     std::string buffer(16, 's');
     plat::wipe_memory(buffer.data(), buffer.size());

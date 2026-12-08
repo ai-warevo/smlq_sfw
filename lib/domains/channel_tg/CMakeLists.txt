@@ -61,6 +61,7 @@ add_custom_target(channel_tg_src_ladder
 add_dependencies(channel_tg channel_tg_src_ladder)
 
 if(BUILD_TESTING AND NOT WIN32)
-    # The session directory's mode is a POSIX fact; the Win32 half of platform::ensure_private_directory leaves ACLs alone.
+    # The session directory's mode is a POSIX fact; the Win32 half restricts it through a DACL, asserted by platform's
+    # own win32_test.cpp.
     target_sources(channel_tg_tests PRIVATE tests/posix_test.cpp)
 endif()

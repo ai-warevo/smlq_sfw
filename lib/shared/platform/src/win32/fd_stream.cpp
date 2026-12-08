@@ -21,6 +21,8 @@ namespace aw::smlq_sfw::platform {
 CaptureStream::CaptureStream(std::FILE* stream, std::filesystem::path file)
     : stream_(stream),
       file_(std::move(file)) {
+    /* A null stream has no descriptor to redirect: the object stays inert and valid() reports it. */
+    if (stream_ == nullptr) return;
     int fd = -1;
     if (_wsopen_s(&fd, file_.c_str(), _O_WRONLY | _O_CREAT | _O_TRUNC, _SH_DENYNO, _S_IREAD | _S_IWRITE) != 0 ||
         fd < 0) {
@@ -42,15 +44,23 @@ CaptureStream::CaptureStream(std::FILE* stream, std::filesystem::path file)
 }
 
 CaptureStream::~CaptureStream() {
-    if (saved_fd_ < 0) return;
-    std::fflush(stream_);
-    _dup2(saved_fd_, _fileno(stream_));
+    if (!valid()) return;
+    /* A failed flush leaves the file short; a destructor has nowhere to report it. */
+    static_cast<void>(std::fflush(stream_));
+    /* The restore is the destructor's best effort: if it fails the stream keeps pointing at the file, so the file
+       stays behind as the only record of what was captured. */
+    if (_dup2(saved_fd_, _fileno(stream_)) < 0) {
+        _close(saved_fd_);
+        return;
+    }
     _close(saved_fd_);
     std::filesystem::remove(file_);
 }
 
 std::string CaptureStream::contents() const {
-    std::fflush(stream_);
+    /* An inert capture (a null stream, an unopenable file) never redirected anything. */
+    if (!valid()) return {};
+    static_cast<void>(std::fflush(stream_));
     std::ifstream in(file_);
     return {std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
 }

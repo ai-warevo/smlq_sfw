@@ -31,8 +31,13 @@ int run_command(std::initializer_list<std::string_view> argv) noexcept {
         pid_t pid = 0;
         if (posix_spawnp(&pid, args.front(), nullptr, nullptr, args.data(), environ) != 0) return -1;
 
+        /* A signal delivered to this thread while waitpid blocks leaves it with EINTR — the installed handlers
+         * do not set SA_RESTART — and the child is still ours to reap. Any other failure is a failure. */
         int status = 0;
-        if (waitpid(pid, &status, 0) != pid || !WIFEXITED(status)) return -1;
+        pid_t waited = waitpid(pid, &status, 0);
+        while (waited < 0 && errno == EINTR)
+            waited = waitpid(pid, &status, 0);
+        if (waited != pid || !WIFEXITED(status)) return -1;
         return WEXITSTATUS(status);
     } catch (...) {
         /* Building the argument vectors allocates. The contract is a negative exit code and noexcept, so an

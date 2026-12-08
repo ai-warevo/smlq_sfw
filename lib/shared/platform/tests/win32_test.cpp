@@ -1,14 +1,21 @@
 /** @file win32_test.cpp The Win32 halves whose behaviour can be asserted on Windows. Compiled only under WIN32,
     like posix_test.cpp only outside it: the same run_command contract, with programs the Windows runner image is
-    guaranteed to have. `cmd` is in System32 on every Windows; it is started with an argument vector, never through
-    a shell of our own — `cmd` here is simply a well-known program whose exit code we control. */
+    guaranteed to have, and the session directory's owner-only DACL. `cmd` is in System32 on every Windows; it is
+    started with an argument vector, never through a shell of our own — `cmd` here is simply a well-known program
+    whose exit code we control. */
+#include "platform/private_dir.hpp"
 #include "platform/process.hpp"
 
 #include <catch2/catch_test_macros.hpp>
 
+#include <windows.h>
+#include <aclapi.h>
+
+#include <filesystem>
 #include <string>
 
 namespace plat = aw::smlq_sfw::platform;
+namespace fs = std::filesystem;
 
 TEST_CASE("platform: run_command returns the exit code of the program it started", "[platform][process]") {
     /* `cmd /c` consumes the remaining command line as one command string. */
@@ -26,4 +33,104 @@ TEST_CASE("platform: run_command passes arguments with spaces and quotes through
 TEST_CASE("platform: run_command rejects an empty argument vector and a missing program", "[platform][process]") {
     REQUIRE(plat::run_command({}) < 0);
     REQUIRE(plat::run_command({"smlq_sfw_no_such_program_9f3a"}) < 0);
+}
+
+TEST_CASE("platform: run_command fails when an argument is not valid UTF-8", "[platform][process]") {
+    /* A lone 0xFF byte is never UTF-8: the conversion fails the launch rather than handing the child a replacement
+       character, so the caller never believes a mangled argument reached it. */
+    REQUIRE(plat::run_command({"cmd", "/c", "exit 0", "\xff"}) < 0);
+}
+
+namespace {
+
+/* What a directory's DACL says: whether it is present and protected, how many ACEs grant access, and how many of
+   those name a trustee other than the owner. */
+struct DirectoryAcl {
+    bool present = false;
+    bool protected_dacl = false;
+    DWORD allowed_aces = 0;
+    DWORD other_trustees = 0;
+};
+
+DirectoryAcl read_acl(const fs::path& dir) {
+    DirectoryAcl facts;
+    PSID owner = nullptr;
+    PACL dacl = nullptr;
+    PSECURITY_DESCRIPTOR descriptor = nullptr;
+    std::wstring name = dir.native();
+    if (GetNamedSecurityInfoW(name.data(), SE_FILE_OBJECT, OWNER_SECURITY_INFORMATION | DACL_SECURITY_INFORMATION,
+                              &owner, nullptr, &dacl, nullptr, &descriptor) != ERROR_SUCCESS) {
+        return facts;
+    }
+    facts.present = dacl != nullptr;
+    SECURITY_DESCRIPTOR_CONTROL control = 0;
+    DWORD revision = 0;
+    if (GetSecurityDescriptorControl(descriptor, &control, &revision) != 0) {
+        facts.protected_dacl = (control & SE_DACL_PROTECTED) != 0;
+    }
+    if (dacl != nullptr) {
+        for (DWORD index = 0; index < dacl->AceCount; ++index) {
+            LPVOID entry = nullptr;
+            if (GetAce(dacl, index, &entry) == 0) continue;
+            const auto* header = static_cast<const ACE_HEADER*>(entry);
+            if (header->AceType != ACCESS_ALLOWED_ACE_TYPE) continue;
+            ++facts.allowed_aces;
+            auto* ace = static_cast<ACCESS_ALLOWED_ACE*>(entry);
+            if (EqualSid(owner, reinterpret_cast<PSID>(&ace->SidStart)) == 0) ++facts.other_trustees;
+        }
+    }
+    LocalFree(descriptor);
+    return facts;
+}
+
+/* A null DACL grants every local user full access: the state a directory can inherit from a permissive parent. */
+bool open_to_everyone(const fs::path& dir) {
+    std::wstring name = dir.native();
+    return SetNamedSecurityInfoW(name.data(), SE_FILE_OBJECT, DACL_SECURITY_INFORMATION, nullptr, nullptr, nullptr,
+                                 nullptr) == ERROR_SUCCESS;
+}
+
+} // namespace
+
+TEST_CASE("platform: ensure_private_directory gives a new directory an owner-only DACL", "[platform][private_dir]") {
+    const auto dir = fs::temp_directory_path() / "smlq_platform_private_dir_test";
+    fs::remove_all(dir);
+
+    const auto result = plat::ensure_private_directory(dir / "inner");
+
+    REQUIRE(result);
+    REQUIRE(result->created);
+    REQUIRE_FALSE(result->tightened);
+    const auto acl = read_acl(dir / "inner");
+    REQUIRE(acl.present);
+    REQUIRE(acl.protected_dacl);
+    REQUIRE(acl.allowed_aces == 1);
+    REQUIRE(acl.other_trustees == 0);
+    fs::remove_all(dir);
+}
+
+TEST_CASE("platform: ensure_private_directory tightens an existing directory open to others",
+          "[platform][private_dir]") {
+    const auto dir = fs::temp_directory_path() / "smlq_platform_private_dir_open_test";
+    fs::remove_all(dir);
+    REQUIRE(fs::create_directory(dir));
+    REQUIRE(open_to_everyone(dir));
+    const auto before = read_acl(dir);
+    REQUIRE((!before.present || before.other_trustees > 0));
+
+    const auto result = plat::ensure_private_directory(dir);
+
+    REQUIRE(result);
+    REQUIRE_FALSE(result->created);
+    REQUIRE(result->tightened);
+    const auto acl = read_acl(dir);
+    REQUIRE(acl.present);
+    REQUIRE(acl.allowed_aces == 1);
+    REQUIRE(acl.other_trustees == 0);
+
+    /* Private already: the second pass has nothing to report. */
+    const auto again = plat::ensure_private_directory(dir);
+    REQUIRE(again);
+    REQUIRE_FALSE(again->tightened);
+    fs::remove_all(dir);
 }

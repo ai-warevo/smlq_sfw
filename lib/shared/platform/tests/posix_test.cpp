@@ -8,15 +8,19 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <array>
+#include <atomic>
+#include <csignal>
 #include <filesystem>
 #include <fstream>
 #include <optional>
+#include <signal.h> // NOLINT(hicpp-deprecated-headers,modernize-deprecated-headers)
 #include <stop_token>
 #include <string>
+#include <sys/time.h>
 #include <unistd.h>
 
-/* POSIX-only behaviour: these helpers are backed by poll()/posix_spawnp()/chmod() here and are fail-closed stubs on
- * Win32, so the assertions that need a real implementation live in this file, which CMake builds only on POSIX. */
+/* POSIX-only behaviour: these helpers are backed by poll()/posix_spawnp()/chmod()/waitpid() here, and the
+ * assertions that need a real implementation live in this file, which CMake builds only on POSIX. */
 
 namespace plat = aw::smlq_sfw::platform;
 namespace fs = std::filesystem;
@@ -28,6 +32,45 @@ TEST_CASE("platform: run_command returns the exit code of the program it started
 
 TEST_CASE("platform: run_command rejects an empty argument vector", "[platform][process]") {
     REQUIRE(plat::run_command({}) < 0);
+}
+
+namespace {
+
+/* A signal handler reaches lock-free state only: this is the counter it bumps. */
+std::atomic<int> g_alarms{0}; // NOLINT(cppcoreguidelines-avoid-non-const-global-variables)
+
+void count_alarm(int) noexcept {
+    g_alarms.fetch_add(1, std::memory_order_relaxed);
+}
+
+} // namespace
+
+TEST_CASE("platform: run_command retries waitpid after a signal interrupts it", "[platform][process]") {
+    /* The handler is installed without SA_RESTART, like the shutdown handlers the application installs: the timer
+     * stops waitpid with EINTR while the child is still running, and the child would go unreaped without the retry
+     * — the very zombie that a nested waitpid cannot see. The child lives a second, the alarm arrives after 100 ms:
+     * comfortably inside the wait on any runner. */
+    struct sigaction action{};
+    action.sa_handler = count_alarm;
+    sigemptyset(&action.sa_mask);
+    action.sa_flags = 0;
+    struct sigaction previous{};
+    REQUIRE(::sigaction(SIGALRM, &action, &previous) == 0);
+
+    g_alarms.store(0, std::memory_order_relaxed);
+    struct itimerval timer{};
+    timer.it_value.tv_usec = 100'000;
+    REQUIRE(::setitimer(ITIMER_REAL, &timer, nullptr) == 0);
+
+    const int code = plat::run_command({"sh", "-c", "sleep 1"});
+
+    timer.it_value = {};
+    timer.it_interval = {};
+    REQUIRE(::setitimer(ITIMER_REAL, &timer, nullptr) == 0);
+    REQUIRE(::sigaction(SIGALRM, &previous, nullptr) == 0);
+
+    REQUIRE(code == 0);
+    REQUIRE(g_alarms.load() == 1);
 }
 
 namespace {

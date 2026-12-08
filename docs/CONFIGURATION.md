@@ -11,7 +11,7 @@ In Compose, the file is mounted read-only at `/app/config.json`. It contains sec
 | `telegram.api_id`, `telegram.api_hash` | Telegram API credentials from [my.telegram.org](https://my.telegram.org/apps) (required). The id must be positive and the hash exactly 32 hexadecimal characters. |
 | `telegram.phone` | Account number in international form (`+15551234567`) for code login instead of QR. Default empty, which selects QR login. Never logged. |
 | `telegram.husband_user_id` | Owner user ID with full access; required and positive. |
-| `telegram.tdlib_db_path` | TDLib session directory. It is created owner-only on POSIX systems; an existing directory open to group or others is restricted with a warning. |
+| `telegram.tdlib_db_path` | TDLib session directory. It is created owner-only (mode `0700` on POSIX, a protected owner-only DACL on Windows); an existing directory open to others is restricted with a warning. |
 | `telegram.tdlib_db_key` | Hex-encoded TDLib database key. Generate one with `openssl rand -hex 32`. Default empty uses TDLib's published default key and produces a warning. The value must be even-length hex and at least 16 bytes; it is never logged. |
 | `telegram.auth_max_attempts` | Rejected login code or 2FA password attempts before the channel fails (default `3`). |
 | `telegram.connect_timeout_sec` | Seconds in one connection window before another attempt opens (default `60`). |

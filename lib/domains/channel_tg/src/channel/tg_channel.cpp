@@ -243,10 +243,10 @@ void TgChannel::open() {
     tel::Info("channel_tg: starting, db={}", config_.tdlib_db_path);
 
     /* The directory holds the account's authorisation key, so it is the owner's alone — create_directories by
-     * itself would leave it at the umask's 0755. Failure is reported through the error code (a path below a
-     * regular file, a read-only parent): check it, or the start would continue and fail later inside TDLib
-     * with a message that names neither the path nor the cause. Anything here may throw; app maps it to
-     * exit 3. */
+     * itself would leave it at the umask's 0755 (POSIX) or under whatever the parent grants (Windows). Failure is
+     * reported through the error code (a path below a regular file, a read-only parent): check it, or the start
+     * would continue and fail later inside TDLib with a message that names neither the path nor the cause.
+     * Anything here may throw; app maps it to exit 3. */
     auto dir = platform::ensure_private_directory(config_.tdlib_db_path);
     if (!dir) {
         constexpr core::ErrorCode kCode = core::ErrorCode::storage_unavailable;
@@ -256,7 +256,7 @@ void TgChannel::open() {
                                              dir.error().message()));
     }
     if (dir->tightened) {
-        tel::Warn("channel_tg: tdlib db directory '{}' was accessible by group or others — restricted to 0700",
+        tel::Warn("channel_tg: tdlib db directory '{}' was accessible to others — restricted to its owner",
                   config_.tdlib_db_path);
     }
     tel::Debug("channel_tg: tdlib db directory ready created={} path={}", dir->created, config_.tdlib_db_path);

@@ -15,6 +15,12 @@ aw_smlq_sfw__add_domain(platform
         tests/platform_test.cpp
 )
 
+if(WIN32)
+    # GetNamedSecurityInfoW, SetNamedSecurityInfoW and the ACL builders are advapi32's; the private link is
+    # forwarded to whatever links platform, so the test binary that reads the DACL back resolves them too.
+    target_link_libraries(platform PRIVATE advapi32)
+endif()
+
 if(BUILD_TESTING AND NOT WIN32)
     # Helpers backed by poll()/posix_spawnp() are fail-closed stubs on Win32; their real behaviour is asserted here.
     target_sources(platform_tests PRIVATE tests/posix_test.cpp)

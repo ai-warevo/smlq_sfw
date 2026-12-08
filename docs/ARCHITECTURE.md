@@ -180,7 +180,7 @@ Alpha 2's reply pipeline is one such handler, `brain::LlmHandler`: it asks `ILLM
 | `telemetry::Logger` | none — process-wide sinks by design (`Logger::Init` / `Shutdown`) |
 | `core::parse_config` / `load_config_file` | pure functions over a string / a path (`load_config_file` opens the file itself; it is called from `app` only) |
 
-The one remaining direct environment access in a domain is `platform::ensure_private_directory(tdlib_db_path)` in `TgChannel::open()` (mode `0700`; a pre-existing directory open to others is restricted, with a `Warn`): TDLib refuses to start without the directory, the path comes from config, and the channel tests run it against a temp directory — a `mkdir_fn` seam would be one more parameter to test a one-line call. Add it only if a test ever needs to make the call fail. The session key (`telegram.tdlib_db_key`: hex in config, bytes to TDLib) is decoded in `open()` like the proxy link and never logged; a session made under another key is TDLib's 401 on `setTdlibParameters`, and the terminal message carries the migration step ([DEPLOYMENT.md § Session at rest](DEPLOYMENT.md#session-at-rest)).
+The one remaining direct environment access in a domain is `platform::ensure_private_directory(tdlib_db_path)` in `TgChannel::open()` (mode `0700` on POSIX, an owner-only DACL on Windows; a pre-existing directory open to others is restricted, with a `Warn`): TDLib refuses to start without the directory, the path comes from config, and the channel tests run it against a temp directory — a `mkdir_fn` seam would be one more parameter to test a one-line call. Add it only if a test ever needs to make the call fail. The session key (`telegram.tdlib_db_key`: hex in config, bytes to TDLib) is decoded in `open()` like the proxy link and never logged; a session made under another key is TDLib's 401 on `setTdlibParameters`, and the terminal message carries the migration step ([DEPLOYMENT.md § Session at rest](DEPLOYMENT.md#session-at-rest)).
 
 `net` and `storage` do not exist yet: a `core` interface and its `infra` implementation land together, by the phase that first calls them (Beta 1), injected like the table above. `llm` landed that way with Alpha 2.
 
@@ -276,9 +276,10 @@ never a preprocessor branch in the test, and a test that can only exist on one O
 domain (`lib/shared/qr`, byte mode, level M, versions 1-10, rendered as Unicode half blocks), and `channel_tg` prints it
 to stderr with its own `[AUTH]` wording, so it needs no external program on `PATH`;
 `platform::run_command` stays as the primitive for launching one and is asserted on both halves. The Win32 halves are fail-closed
-stubs wherever they cannot do what the POSIX half does (no `SA_RESETHAND`, no echo suppression); the Win32 half
-of `ensure_private_directory` creates the directory under its parent's ACL and never reports `tightened`, since a
-DACL restricting it to the current user has not been exercised on a real Windows (a `ponytail:` note in the twin).
+stubs wherever they cannot do what the POSIX half does (no `SA_RESETHAND`, no echo suppression), and where a half
+is implemented it fails closed rather than reporting success for work it did not do: `ensure_private_directory`
+replaces the leaf's DACL with a protected one that grants the owner full access and nobody else anything, and
+reports `tightened` when the DACL it found let anyone else in — the same owner-only outcome as POSIX `0700`.
 On MSVC the CRT's "secure" variants are the ones `/W4` accepts (`fopen`, `_wopen`, `getenv` are C4996): a Win32 twin
 uses `getenv_s` / `_putenv_s` / `_wsopen_s`, and the Makefile's lint step skips a twin that includes `<io.h>` /
 `<share.h>` or calls one of those, since they exist only in the UCRT and a check against glibc would fail on the

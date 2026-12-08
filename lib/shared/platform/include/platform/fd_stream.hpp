@@ -13,7 +13,9 @@ namespace aw::smlq_sfw::platform {
  *  lifetime and restores the previous descriptor on destruction, so everything written through the stream while
  *  the object lives is read back with contents(). The swap is on the descriptor, not the FILE*: fmt::print and
  *  the C stdio buffers write through the fd underneath, so the application's own output is captured untouched
- *  while Catch2's console keeps working. A failed open or dup leaves the stream alone and valid() false.
+ *  while Catch2's console keeps working. A null stream, a failed open or a failed dup leaves the stream alone and
+ *  valid() false, and contents() then reads nothing. The destructor's restore is a best effort — it has nowhere
+ *  to report a failure, so a stream whose descriptor went away keeps pointing at the file, which stays behind.
  *  Not reentrant: one capture per stream at a time. */
 class CaptureStream {
 public:

@@ -10,8 +10,9 @@
 #include <memory>
 #include <system_error>
 
-/* POSIX-only behaviour: the session directory's mode. The Win32 half of platform::ensure_private_directory leaves
- * the parent's ACL in place, so the assertion lives in this file, which CMake builds only on POSIX. */
+/* POSIX-only behaviour: the session directory's mode. The Win32 half restricts the same directory through a DACL,
+ * whose assertion lives in platform's win32_test.cpp, so the mode lives here, in the file CMake builds only on
+ * POSIX. */
 
 namespace fs = std::filesystem;
 namespace testing = aw::smlq_sfw::channel_tg::testing;
@@ -64,7 +65,7 @@ TEST_CASE("channel_tg: start() restricts a session directory that was open to ot
 
     REQUIRE(mode_of(db_path) == fs::perms::owner_all);
     /* A Warn, as the criterion asks, naming the directory that was opened up. */
-    const auto line = log.line_containing(spdlog::level::warn, "restricted to 0700");
+    const auto line = log.line_containing(spdlog::level::warn, "restricted to its owner");
     INFO(line);
     REQUIRE(line.contains(db_path.string()));
     channel->stop().wait();

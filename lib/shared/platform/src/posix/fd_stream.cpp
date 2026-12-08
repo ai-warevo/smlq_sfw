@@ -15,6 +15,8 @@ namespace aw::smlq_sfw::platform {
 CaptureStream::CaptureStream(std::FILE* stream, std::filesystem::path file)
     : stream_(stream),
       file_(std::move(file)) {
+    /* A null stream has no descriptor to redirect: the object stays inert and valid() reports it. */
+    if (stream_ == nullptr) return;
     /* open() is variadic by POSIX definition; there is no non-vararg fd open to call instead. */
     // NOLINTNEXTLINE(cppcoreguidelines-pro-type-vararg,hicpp-vararg)
     const int fd = ::open(file_.c_str(), O_WRONLY | O_CREAT | O_TRUNC, S_IRUSR | S_IWUSR);
@@ -35,16 +37,23 @@ CaptureStream::CaptureStream(std::FILE* stream, std::filesystem::path file)
 }
 
 CaptureStream::~CaptureStream() {
-    if (saved_fd_ < 0) return;
+    if (!valid()) return;
     /* A failed flush leaves the file short; a destructor has nowhere to say so, and the caller's assertion on
        the content is where it shows. */
     static_cast<void>(std::fflush(stream_));
-    ::dup2(saved_fd_, ::fileno(stream_));
+    /* The restore is the destructor's best effort: if it fails the stream keeps pointing at the file, so the file
+       stays behind as the only record of what was captured. */
+    if (::dup2(saved_fd_, ::fileno(stream_)) < 0) {
+        ::close(saved_fd_);
+        return;
+    }
     ::close(saved_fd_);
     std::filesystem::remove(file_);
 }
 
 std::string CaptureStream::contents() const {
+    /* An inert capture (a null stream, an unopenable file) never redirected anything. */
+    if (!valid()) return {};
     /* Same discard as in the destructor: what reached the file is what the caller gets to see. */
     static_cast<void>(std::fflush(stream_));
     std::ifstream in(file_);
