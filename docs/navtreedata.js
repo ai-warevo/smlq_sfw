@@ -198,6 +198,12 @@ var NAVTREE =
       [ "Documentation", "md_README.html#documentation", null ],
       [ "License", "md_README.html#license-1", null ]
     ] ],
+    [ "Security policy", "md_SECURITY.html", [
+      [ "Supported versions", "md_SECURITY.html#supported-versions", null ],
+      [ "Reporting a vulnerability", "md_SECURITY.html#reporting-a-vulnerability", null ],
+      [ "What counts as a vulnerability", "md_SECURITY.html#what-counts-as-a-vulnerability", null ],
+      [ "Safe harbour", "md_SECURITY.html#safe-harbour", null ]
+    ] ],
     [ "CHANGELOG", "md_CHANGELOG.html", [
       [ "Changelog", "md_CHANGELOG.html#changelog", [
         [ "[1.3.0] - 2026-12-07", "md_CHANGELOG.html#autotoc_md130---2026-12-07", [
@@ -279,11 +285,11 @@ var NAVTREEINDEX =
 "classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1FakeTdClient.html",
 "classconanfile_1_1SmlqSfwConan.html#ab02ba5776ee218e242763a19ccbe1f10",
 "logger_8hpp.html",
-"namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a53f6c9602fe2874767a170fccd053645a0c95f24cd98248877e7a74a0112dc36b",
-"namespacechannel__tg__test.html#acbac266418cb22431bf86888328ed36d",
-"structaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1FakeClock.html#ab084ce0e96cc18fc7de26098bde66e17",
-"structaw_1_1smlq__sfw_1_1telemetry_1_1Log.html#abebde02116a270f90953fa327202a308",
-"test__echo_8cpp_source.html"
+"namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a46e4ac138251eeab67e0c4ded2be7843",
+"namespacechannel__tg__test.html#a8ffd9d7942998c9e14021fe8a42b9c70",
+"structaw_1_1smlq__sfw_1_1channel__tg_1_1TdResponse.html#ae6228713d683f1bd18d311b9f9d2d0c8",
+"structaw_1_1smlq__sfw_1_1telemetry_1_1Error.html",
+"test__echo_8cpp.html#a0bb5b61ca01a14da40b70adcc3a4f240"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';

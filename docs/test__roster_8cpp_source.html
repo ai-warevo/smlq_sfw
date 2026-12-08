@@ -274,36 +274,46 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('test__roster_8
 <div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span>}</div>
 </div>
 <div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span> </div>
-<div class="foldopen" id="foldopen00152" data-start="{" data-end="}">
-<div class="line"><a id="l00152" name="l00152"></a><span class="lineno"><a class="line" href="test__roster_8cpp.html#a28c535e4478ec0e5bb5a40ca5aa771ff">  152</a></span><a class="code hl_function" href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a>(<span class="stringliteral">&quot;seen_messages: a pair is a duplicate for ten minutes on the clock; the 129th evicts the oldest&quot;</span>,</div>
-<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span>          <span class="stringliteral">&quot;[channel_tg][unit][RULE-CHAT-10]&quot;</span>) {</div>
-<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>    SeenMessages seen;</div>
-<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>    <span class="keyword">const</span> Time t0{seconds{1000}};</div>
-<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>    <span class="keyword">const</span> <span class="keyword">auto</span> chat = ChatId{5};</div>
-<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span> </div>
-<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span>    <span class="comment">/* A pure lookup: nothing is remembered by asking, and another id or chat never was in it. */</span></div>
-<div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span>    REQUIRE_FALSE(seen.contains(chat, MessageId{1}, t0));</div>
-<div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span>    REQUIRE_FALSE(seen.contains(chat, MessageId{1}, t0));</div>
-<div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span> </div>
-<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span>    seen.record(chat, MessageId{1}, t0);</div>
-<div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span>    REQUIRE(seen.contains(chat, MessageId{1}, t0));</div>
-<div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span>    REQUIRE(seen.contains(chat, MessageId{1}, t0 + minutes{10} - seconds{1}));</div>
-<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span>    REQUIRE_FALSE(seen.contains(chat, MessageId{1}, t0 + minutes{10}));</div>
-<div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span>    REQUIRE_FALSE(seen.contains(chat, MessageId{2}, t0));</div>
-<div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span>    REQUIRE_FALSE(seen.contains(ChatId{6}, MessageId{1}, t0));</div>
-<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span> </div>
-<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span>    <span class="comment">/* The bound: 128 entries, then the oldest goes — never the smallest key, which the newcomer here is. */</span></div>
-<div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span>    seen = SeenMessages{};</div>
-<div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span>    <span class="keywordflow">for</span> (std::int64_t <span class="keywordtype">id</span> = 1000; id &lt; 1000 + static_cast&lt;std::int64_t&gt;(SeenMessages::kMaxSeenMessages); ++id) {</div>
-<div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span>        seen.record(chat, MessageId{<span class="keywordtype">id</span>}, t0);</div>
-<div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span>    }</div>
-<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span>    REQUIRE(seen.contains(chat, MessageId{1000}, t0));</div>
-<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>    seen.record(chat, MessageId{500}, t0);</div>
-<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span>    REQUIRE_FALSE(seen.contains(chat, MessageId{1000}, t0));</div>
-<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span>    REQUIRE(seen.contains(chat, MessageId{1001}, t0));</div>
-<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>    REQUIRE(seen.contains(chat, MessageId{1127}, t0));</div>
-<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span>    REQUIRE(seen.contains(chat, MessageId{500}, t0));</div>
-<div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span>}</div>
+<div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span><span class="comment">/* Pins the numbers docs/ARCHITECTURE.md § Event Flow routes to docs/DOMAIN_RULES.md RULE-CHAT-10: &quot;A</span></div>
+<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span><span class="comment">   (chat_id, message_id) published in the last 10 minutes (kSeenTtl, on the injected clock) is a duplicate and is</span></div>
+<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span><span class="comment">   dropped. The cache holds at most 128 entries, oldest evicted first&quot;. Change both, in one commit. */</span></div>
+<div class="foldopen" id="foldopen00155" data-start="{" data-end="}">
+<div class="line"><a id="l00155" name="l00155"></a><span class="lineno"><a class="line" href="test__roster_8cpp.html#adb1945b5b1b688375433a241f3d84255">  155</a></span><a class="code hl_function" href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a>(<span class="stringliteral">&quot;channel_tg: the dedup cache&#39;s documented bound and TTL&quot;</span>, <span class="stringliteral">&quot;[channel_tg][unit][RULE-CHAT-10]&quot;</span>) {</div>
+<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>    STATIC_REQUIRE(SeenMessages::kMaxSeenMessages == 128);</div>
+<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>    STATIC_REQUIRE(SeenMessages::kSeenTtl == minutes{10});</div>
+<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span>}</div>
+</div>
+<div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span> </div>
+<div class="foldopen" id="foldopen00160" data-start="{" data-end="}">
+<div class="line"><a id="l00160" name="l00160"></a><span class="lineno"><a class="line" href="test__roster_8cpp.html#a28c535e4478ec0e5bb5a40ca5aa771ff">  160</a></span><a class="code hl_function" href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a>(<span class="stringliteral">&quot;seen_messages: a pair is a duplicate for ten minutes on the clock; the 129th evicts the oldest&quot;</span>,</div>
+<div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span>          <span class="stringliteral">&quot;[channel_tg][unit][RULE-CHAT-10]&quot;</span>) {</div>
+<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span>    SeenMessages seen;</div>
+<div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span>    <span class="keyword">const</span> Time t0{seconds{1000}};</div>
+<div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span>    <span class="keyword">const</span> <span class="keyword">auto</span> chat = ChatId{5};</div>
+<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span> </div>
+<div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span>    <span class="comment">/* A pure lookup: nothing is remembered by asking, and another id or chat never was in it. */</span></div>
+<div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span>    REQUIRE_FALSE(seen.contains(chat, MessageId{1}, t0));</div>
+<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span>    REQUIRE_FALSE(seen.contains(chat, MessageId{1}, t0));</div>
+<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span> </div>
+<div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span>    seen.record(chat, MessageId{1}, t0);</div>
+<div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span>    REQUIRE(seen.contains(chat, MessageId{1}, t0));</div>
+<div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span>    REQUIRE(seen.contains(chat, MessageId{1}, t0 + minutes{10} - seconds{1}));</div>
+<div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span>    REQUIRE_FALSE(seen.contains(chat, MessageId{1}, t0 + minutes{10}));</div>
+<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span>    REQUIRE_FALSE(seen.contains(chat, MessageId{2}, t0));</div>
+<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>    REQUIRE_FALSE(seen.contains(ChatId{6}, MessageId{1}, t0));</div>
+<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span> </div>
+<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span>    <span class="comment">/* The bound: 128 entries, then the oldest goes — never the smallest key, which the newcomer here is. */</span></div>
+<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>    seen = SeenMessages{};</div>
+<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span>    <span class="keywordflow">for</span> (std::int64_t <span class="keywordtype">id</span> = 1000; id &lt; 1000 + static_cast&lt;std::int64_t&gt;(SeenMessages::kMaxSeenMessages); ++id) {</div>
+<div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span>        seen.record(chat, MessageId{<span class="keywordtype">id</span>}, t0);</div>
+<div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span>    }</div>
+<div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span>    REQUIRE(seen.contains(chat, MessageId{1000}, t0));</div>
+<div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span>    seen.record(chat, MessageId{500}, t0);</div>
+<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span>    REQUIRE_FALSE(seen.contains(chat, MessageId{1000}, t0));</div>
+<div class="line"><a id="l00185" name="l00185"></a><span class="lineno">  185</span>    REQUIRE(seen.contains(chat, MessageId{1001}, t0));</div>
+<div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span>    REQUIRE(seen.contains(chat, MessageId{1127}, t0));</div>
+<div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span>    REQUIRE(seen.contains(chat, MessageId{500}, t0));</div>
+<div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span>}</div>
 </div>
 <div class="ttc" id="aapp__test_8cpp_html_a7bfafa14099c86a728044f851085a35c"><div class="ttname"><a href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a></div><div class="ttdeci">TEST_CASE(&quot;app: unwritable tdlib dir fails start-up with a non-zero code and a Critical record&quot;, &quot;[app][run]&quot;)</div><div class="ttdef"><b>Definition</b> <a href="app__test_8cpp_source.html#l00198">app_test.cpp:198</a></div></div>
 <div class="ttc" id="aclassaw_1_1smlq__sfw_1_1channel__tg_1_1Roster_html"><div class="ttname"><a href="classaw_1_1smlq__sfw_1_1channel__tg_1_1Roster.html">aw::smlq_sfw::channel_tg::Roster</a></div><div class="ttdef"><b>Definition</b> <a href="roster_8hpp_source.html#l00037">roster.hpp:37</a></div></div>

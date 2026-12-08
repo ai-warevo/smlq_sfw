@@ -12,7 +12,7 @@ var searchData=
   ['planned_20dependencies_9',['Planned dependencies',['../md_docs_2DEPENDENCIES.html#planned-dependencies',1,'']]],
   ['planned_20phases_10',['Planned phases',['../md_docs_2ROADMAP.html#planned-phases',1,'']]],
   ['plans_11',['Beyond the plans',['../md_docs_2ROADMAP.html#beyond-the-plans',1,'']]],
-  ['policy_12',['License policy',['../md_docs_2DEPENDENCIES.html#license-policy',1,'']]],
+  ['policy_12',['policy',['../md_docs_2DEPENDENCIES.html#license-policy',1,'License policy'],['../md_SECURITY.html',1,'Security policy']]],
   ['presets_13',['Toolchains and presets',['../md_docs_2DEVELOPMENT.html#toolchains-and-presets',1,'']]],
   ['previous_20modules_14',['All Previous Modules',['../md_todo_2mvp__release.html#all-previous-modules',1,'']]],
   ['proactive_20engine_15',['Proactive Engine',['../md_todo_2mvp__beta2.html#proactive-engine',1,'']]],

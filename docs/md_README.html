@@ -119,20 +119,21 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_README.html
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="️-awsmlq_sfw"></a></p>
 <blockquote class="doxtable">
-<p><b>Virtual Wife</b> — an AI character (Samantha Lambarquni) that communicates like a human, generates photos, remembers context, and takes initiative. Trigger word: <span class="tt">smlq_sfw</span>. </p>
+<p><b>Virtual Wife</b> — Samantha Lambarquni, an AI character living in a C++23 Telegram bot: it logs in like a person, answers only the people it should, and replies from a local model. Trigger word: <span class="tt">smlq_sfw</span>. </p>
 </blockquote>
 <p><a href="https://cppreference.com"><img src="https://img.shields.io/badge/C++-%2300599C.svg?logo=c%2B%2B&amp;logoColor=white" alt="C++23" style="pointer-events: none;" class="inline"/></a> <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT" style="pointer-events: none;" class="inline"/></a> <a href="https://ai-warevo.github.io/smlq_sfw/coverage/"><img src="https://raw.githubusercontent.com/ai-warevo/smlq_sfw/refs/heads/badges/coverage.svg" alt="Coverage" style="pointer-events: none;" class="inline"/></a> <br  />
  <a href="https://github.com/ai-warevo/smlq_sfw/actions/workflows/on_pr__main.yml"><img src="https://github.com/ai-warevo/smlq_sfw/actions/workflows/on_pr__main.yml/badge.svg" alt="PR Build" style="pointer-events: none;" class="inline"/></a> <a href="https://github.com/ai-warevo/smlq_sfw/actions/workflows/on_wfd__release.yml"><img src="https://github.com/ai-warevo/smlq_sfw/actions/workflows/on_wfd__release.yml/badge.svg" alt="Release" style="pointer-events: none;" class="inline"/></a></p>
 <h1 class="doxsection"><a class="anchor" id="what-it-does"></a>
 What it does</h1>
+<p><b>Built.</b></p>
 <ul>
-<li><b>Communicates like a human</b> — meaningful replies, typing simulation, natural dialogue</li>
-<li><b>Generates photos</b> — sends them to chat on request or schedule (ComfyUI, future)</li>
-<li><b>Remembers context</b> — conversation history, facts about the user, past discussions (future)</li>
-<li><b>Takes initiative</b> — writes first, asks how you are, shares thoughts (future)</li>
-<li><b>Analyzes public content</b> — reads, tracks topics, can discuss (future)</li>
-<li><b>Generates voice messages</b> — TTS speech synthesis from text (future)</li>
+<li><b>Telegram login</b> — QR, a phone code or a 2FA password, in the terminal; the session is cached on disk, so it happens once (<a class="el" href="md_docs_2DEPLOYMENT.html#first-time-login" title="First-time login">Deployment</a>).</li>
+<li><b>Answers only who it should</b> — default deny: the husband plus the contacts Telegram names, and nothing else; every rule is a <span class="tt">RULE-*</span> ID in <a class="el" href="md_docs_2DOMAIN__RULES.html" title="Domain rules">Domain rules</a>.</li>
+<li><b>Replies from a local model</b> — llama.cpp over the OpenAI-compatible API, typing simulation and a natural pause first, and a fixed fallback when a generation fails, so a question is never left unanswered (<a class="el" href="index.html#event-flow" title="Event Flow">Architecture</a>).</li>
+<li><b>Observable</b> — <span class="tt">/health</span> and <span class="tt">/metrics</span> on one local port, ready for Prometheus (<a class="el" href="md_docs_2RUNTIME.html#health-endpoint" title="Health endpoint">Runtime</a>).</li>
+<li><b>One binary, one <span class="tt">config.json</span></b> — flags, a config file, nothing ambient; the release image runs it read-only with the state on a volume (<a class="el" href="md_docs_2DEPLOYMENT.html#ways-to-run" title="Ways to run">Deployment</a>, <a class="el" href="md_docs_2DOCKER.html#development-and-production-compose" title="Development and production Compose">Docker Compose</a>).</li>
 </ul>
+<p><b>Next.</b> Memory, initiative, voice, photos and public-content analysis are planned, one phase plan each — the <a class="el" href="md_docs_2ROADMAP.html#planned-phases" title="Planned phases">Roadmap</a> is the source.</p>
 <h1 class="doxsection"><a class="anchor" id="architecture"></a>
 Architecture</h1>
 <div class="mermaidgraph">
@@ -152,20 +153,7 @@ graph TB
         Brain --&gt; Store
     end</pre>
 </div>
-<p>Four bounded contexts run in one binary during MVP:</p>
-<table class="markdownTable">
-<tr class="markdownTableHead">
-<th class="markdownTableHeadNone">Context  </th><th class="markdownTableHeadNone">Responsibility  </th></tr>
-<tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><b>Channel</b>  </td><td class="markdownTableBodyNone">Telegram (TDLib userbot) — auth, receive loop, message filter, send  </td></tr>
-<tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone"><b>Brain</b>  </td><td class="markdownTableBodyNone">Central orchestrator — personality, memory, mood, proactive behavior, prompt assembly, semantic search  </td></tr>
-<tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><b>External Services</b>  </td><td class="markdownTableBodyNone">HTTP adapters to LLM (llama.cpp), photo generation (ComfyUI), TTS  </td></tr>
-<tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone"><b>Infrastructure</b>  </td><td class="markdownTableBodyNone">Event Bus (<span class="tt">aw::tobus::InProcessBus</span>), async library, HTTP client  </td></tr>
-</table>
-<p>All MVP phases run in one process. The scaling path can split them into Docker containers with TCP/HTTP/Redis/RabbitMQ transport while keeping events and interfaces stable.</p>
+<p>The design behind this picture: <a class="el" href="index.html#md_docs_2ARCHITECTURE" title="smlq_sfw Architecture">Architecture</a>.</p>
 <h1 class="doxsection"><a class="anchor" id="tech-stack"></a>
 Tech Stack</h1>
 <ul>
@@ -180,14 +168,14 @@ Tech Stack</h1>
 <h1 class="doxsection"><a class="anchor" id="quick-start"></a>
 Quick Start</h1>
 <p><span class="tt">config.json</span> is the only input — copy the example and fill <span class="tt">telegram.api_id</span> and <span class="tt">telegram.api_hash</span>.</p>
-<div class="fragment"><div class="line">make deps PRESET=clang-22-libcxx-debug &amp;&amp; make build PRESET=clang-22-libcxx-debug   # msvc-debug on Windows</div>
-<div class="line">make test PRESET=clang-22-libcxx-debug &amp;&amp; make smoke PRESET=clang-22-libcxx-debug</div>
-<div class="line">make local-run PRESET=clang-22-libcxx-debug                                        # the bot: QR login in the terminal</div>
-</div><!-- fragment --><p>Or the release image in Docker, beside the CPU model server:</p>
-<div class="fragment"><div class="line">make prod-models                             # GGUFs from ./data/llm into the models volume, once per host</div>
-<div class="line">make prod-up COMPOSE_LLM=cpu                 # the bot, read-only, restart always</div>
-<div class="line">make prod-login                              # first login with a TTY</div>
-</div><!-- fragment --><p>The development container, the WireMock double, the dashboards, a host-run bot against a container — every way to run is in <a class="el" href="md_docs_2DEPLOYMENT.html#ways-to-run" title="Ways to run">Deployment</a>; toolchains, presets and every target in <a class="el" href="md_docs_2DEVELOPMENT.html#build-loop" title="Build loop">Development</a>.</p>
+<div class="fragment"><div class="line">cp config.json.example config.json             # telegram.api_id and telegram.api_hash</div>
+<div class="line">make ext-deps PRESET=clang-22-libcxx-debug     # msvc-debug on Windows</div>
+<div class="line">make deps PRESET=clang-22-libcxx-debug         # clones ../tpl and ../tobus beside the checkout if missing</div>
+<div class="line">make build PRESET=clang-22-libcxx-debug</div>
+<div class="line">make test PRESET=clang-22-libcxx-debug</div>
+<div class="line">make smoke PRESET=clang-22-libcxx-debug        # --version and --help, no credentials</div>
+<div class="line">make local-run PRESET=clang-22-libcxx-debug    # the bot itself: QR login in the terminal</div>
+</div><!-- fragment --><p>Every other way to run — the release image, the development container, the WireMock double: <a class="el" href="md_docs_2DEPLOYMENT.html#ways-to-run" title="Ways to run">Deployment</a>.</p>
 <h1 class="doxsection"><a class="anchor" id="documentation"></a>
 Documentation</h1>
 <ul>
@@ -199,6 +187,7 @@ Documentation</h1>
 <li><a class="el" href="md_docs_2RUNTIME.html" title="Runtime">Runtime</a> — CLI flags, build metadata, exit codes, health, and metrics</li>
 <li><a class="el" href="md_docs_2DEVELOPMENT.html" title="Development">Development</a> — toolchains, presets, Make targets, Conan, lint, and local workflow</li>
 <li><a class="el" href="md_docs_2CONTRIBUTING.html" title="Contributing to aw::smlq_sfw">Contributing</a> — contribution and pull request expectations</li>
+<li><a class="el" href="md_SECURITY.html" title="Security policy">Security</a> — what is a vulnerability here and how to report one</li>
 <li><a class="el" href="md_docs_2CODING__CONVENTIONS.html" title="Coding conventions">Coding conventions</a> — logging, formatting, errors, types, processes, comments and the rules every test follows</li>
 <li><a class="el" href="md_docs_2DEPENDENCIES.html" title="Dependency licenses">Dependencies</a> — dependency versions and license obligations</li>
 <li><a class="el" href="md_docs_2ROADMAP.html" title="smlq_sfw Roadmap">Roadmap</a> — the phases not built yet (memory, initiative, media, management, release), one plan per phase under <span class="tt">todo/</span></li>

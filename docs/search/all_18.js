@@ -25,7 +25,7 @@ var searchData=
   ['planned_20phases_22',['Planned phases',['../md_docs_2ROADMAP.html#planned-phases',1,'']]],
   ['plans_23',['Beyond the plans',['../md_docs_2ROADMAP.html#beyond-the-plans',1,'']]],
   ['platform_5ftest_2ecpp_24',['platform_test.cpp',['../platform__test_8cpp.html',1,'']]],
-  ['policy_25',['License policy',['../md_docs_2DEPENDENCIES.html#license-policy',1,'']]],
+  ['policy_25',['policy',['../md_docs_2DEPENDENCIES.html#license-policy',1,'License policy'],['../md_SECURITY.html',1,'Security policy']]],
   ['port_26',['port',['../structaw_1_1smlq__sfw_1_1core_1_1ProxyConfig.html#ac3dbd5b90b400b55cc7ffc6d12fdc463',1,'aw::smlq_sfw::core::ProxyConfig']]],
   ['posix_5ftest_2ecpp_27',['posix_test.cpp',['../domains_2channel__tg_2tests_2posix__test_8cpp.html',1,'(Global Namespace)'],['../shared_2platform_2tests_2posix__test_8cpp.html',1,'(Global Namespace)']]],
   ['post_28',['post',['../classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1IHttpTransport.html#aae1060f2f660cbd9c2464bd37df1336e',1,'aw::smlq_sfw::infra::llm::IHttpTransport']]],

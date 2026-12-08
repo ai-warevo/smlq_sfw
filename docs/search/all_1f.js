@@ -13,12 +13,13 @@ var searchData=
   ['ways_20to_20run_10',['Ways to run',['../md_docs_2DEPLOYMENT.html#ways-to-run',1,'']]],
   ['web_11',['MVP RC 1 — Photo, Voice, Web',['../md_todo_2mvp__rc1.html',1,'']]],
   ['web_20scraper_12',['Web Scraper',['../md_todo_2mvp__rc1.html#web-scraper',1,'']]],
-  ['what_20it_20does_13',['What it does',['../md_README.html#what-it-does',1,'']]],
-  ['what_20may_20be_20sent_20and_20how_20a_20refusal_20is_20reported_14',['Content — what may be sent, and how a refusal is reported',['../md_docs_2DOMAIN__RULES.html#content--what-may-be-sent-and-how-a-refusal-is-reported',1,'']]],
-  ['which_20inbound_20messages_20are_20answered_15',['Chat — which inbound messages are answered',['../md_docs_2DOMAIN__RULES.html#chat--which-inbound-messages-are-answered',1,'']]],
-  ['who_20may_20interact_16',['Access — who may interact',['../md_docs_2DOMAIN__RULES.html#access--who-may-interact',1,'']]],
-  ['win32_5ftest_2ecpp_17',['win32_test.cpp',['../win32__test_8cpp.html',1,'']]],
-  ['with_20a_20model_20server_18',['Starting the bot with a model server',['../md_docs_2DEPLOYMENT.html#starting-the-bot-with-a-model-server',1,'']]],
-  ['with_5frequest_19',['with_request',['../classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1FakeTdClient.html#ac9c77599010769ecb514218ad98e9b2c',1,'aw::smlq_sfw::channel_tg::testing::FakeTdClient']]],
-  ['workflow_20',['Development workflow',['../md_docs_2CONTRIBUTING.html#development-workflow',1,'']]]
+  ['what_20counts_20as_20a_20vulnerability_13',['What counts as a vulnerability',['../md_SECURITY.html#what-counts-as-a-vulnerability',1,'']]],
+  ['what_20it_20does_14',['What it does',['../md_README.html#what-it-does',1,'']]],
+  ['what_20may_20be_20sent_20and_20how_20a_20refusal_20is_20reported_15',['Content — what may be sent, and how a refusal is reported',['../md_docs_2DOMAIN__RULES.html#content--what-may-be-sent-and-how-a-refusal-is-reported',1,'']]],
+  ['which_20inbound_20messages_20are_20answered_16',['Chat — which inbound messages are answered',['../md_docs_2DOMAIN__RULES.html#chat--which-inbound-messages-are-answered',1,'']]],
+  ['who_20may_20interact_17',['Access — who may interact',['../md_docs_2DOMAIN__RULES.html#access--who-may-interact',1,'']]],
+  ['win32_5ftest_2ecpp_18',['win32_test.cpp',['../win32__test_8cpp.html',1,'']]],
+  ['with_20a_20model_20server_19',['Starting the bot with a model server',['../md_docs_2DEPLOYMENT.html#starting-the-bot-with-a-model-server',1,'']]],
+  ['with_5frequest_20',['with_request',['../classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1FakeTdClient.html#ac9c77599010769ecb514218ad98e9b2c',1,'aw::smlq_sfw::channel_tg::testing::FakeTdClient']]],
+  ['workflow_21',['Development workflow',['../md_docs_2CONTRIBUTING.html#development-workflow',1,'']]]
 ];
