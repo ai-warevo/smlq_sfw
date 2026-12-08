@@ -9,6 +9,11 @@ import subprocess
 import sys
 
 
+def run(cmd: list[str]) -> subprocess.CompletedProcess[str]:
+    """Run the binary by argument list, keeping its stdout: its status is checked before its output."""
+    return subprocess.run(cmd, stdout=subprocess.PIPE, encoding="utf-8", errors="replace")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("binary", help="the installed executable (SMLQ_BIN)")
@@ -18,7 +23,7 @@ def main() -> int:
     checks = (("--version", f"smlq_sfw {args.version}", True), ("--help", "--config", False))
     for flag, expected, whole_line in checks:
         try:
-            process = subprocess.run([args.binary, flag], stdout=subprocess.PIPE, encoding="utf-8", errors="replace")
+            process = run([args.binary, flag])
         except OSError as error:
             print(f"ERROR: {args.binary} {flag}: {error}", file=sys.stderr)
             return 1

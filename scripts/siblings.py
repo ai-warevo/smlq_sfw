@@ -13,17 +13,19 @@ import sys
 SIBLINGS = {"tpl": "https://github.com/ai-warevo/tpl.git", "tobus": "https://github.com/ai-warevo/tobus.git"}
 
 
+def run(cmd: list[str], capture: bool = False) -> subprocess.CompletedProcess[str]:
+    """Run git by argument list; `capture` keeps its stdout for the describe line, a clone's progress stays visible."""
+    return subprocess.run(cmd, stdout=subprocess.PIPE if capture else None, encoding="utf-8", errors="replace")
+
+
 def main() -> int:
     commits = {}
     for name, url in SIBLINGS.items():
         path = os.path.join("..", name)
         try:
-            if not os.path.isdir(path) and subprocess.run(["git", "clone", url, path]).returncode:
+            if not os.path.isdir(path) and run(["git", "clone", url, path]).returncode:
                 return 1
-            describe = subprocess.run(
-                ["git", "-C", path, "describe", "--always", "--dirty"],
-                stdout=subprocess.PIPE, encoding="utf-8", errors="replace",
-            )
+            describe = run(["git", "-C", path, "describe", "--always", "--dirty"], capture=True)
         except OSError as error:
             print(f"ERROR: git: {error}", file=sys.stderr)
             return 1

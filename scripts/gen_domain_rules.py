@@ -396,7 +396,7 @@ def find_cases() -> dict[str, set[str]]:
     return cases
 
 
-def main() -> int:
+def main(check_only: bool = False) -> int:
     cases = find_cases()
     errors: list[str] = []
     seen: set[str] = set()
@@ -447,7 +447,7 @@ def main() -> int:
         out.append("None: every implemented rule is pinned by a Catch2 case.\n")
     out.append("")
     text = "\n".join(out)
-    if args.check:
+    if check_only:
         on_disk = OUT.read_text(encoding="utf-8") if OUT.exists() else ""
         if text != on_disk:
             print(f"{OUT.relative_to(ROOT)}: stale — the rows generate a different document than the one on disk; "
@@ -463,5 +463,4 @@ def main() -> int:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true", help="verify the document matches the rows; write nothing")
-    args = ap.parse_args()
-    sys.exit(main())
+    sys.exit(main(ap.parse_args().check))
