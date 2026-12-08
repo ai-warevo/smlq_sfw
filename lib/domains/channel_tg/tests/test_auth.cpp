@@ -19,6 +19,7 @@
 
 namespace td_api = td::td_api;
 namespace build = aw::smlq_sfw::build;
+namespace core = aw::smlq_sfw::core;
 namespace ctg = aw::smlq_sfw::channel_tg;
 using aw::smlq_sfw::core::ErrorCode;
 using aw::smlq_sfw::core::SendStatus;
@@ -78,6 +79,8 @@ TEST_CASE("channel_tg: authorization state transitions", "[channel_tg][auth][RUL
         REQUIRE(no_requests());
         REQUIRE(f.reported_errors().size() == 1);
         REQUIRE(f.reported_errors().at(0).code == ErrorCode::channel_auth_fail);
+        /* No request is behind a terminal failure, and the event is still traceable: the channel draws the id. */
+        REQUIRE(core::is_trace_id(f.reported_errors().at(0).trace_id));
     }
     SECTION("ready without a reported clock is terminal: messages could not be dated against anything") {
         /* TDLib sends unix_time with its first updates, so reaching ready without one means a TDLib this build

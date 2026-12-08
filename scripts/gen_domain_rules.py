@@ -191,12 +191,15 @@ ROWS += [
      "**Inbound per sender.** A message from an admitted sender draws one token from that sender's bucket: the "
      "husband's (`husband_rate`, default burst 20, refill 2/s) or a contact's (`contact_rate`, default burst 3, "
      "refill 1/3 per s). A bucket is created full on first use; an empty one drops the message with `rate limit — "
-     "dropped message sender_uid={u} cooldown={ms}ms`.",
-     "`SenderLimiter::allow`", "implemented",
+     "dropped message sender_uid={u} cooldown={ms}ms`. The buckets follow the allowlist: one is dropped when the "
+     "rebuilt or updated allowlist no longer admits its sender — and only the husband is pinned, so a re-added "
+     "contact starts with a full bucket.",
+     "`SenderLimiter::allow`; `SenderLimiter::retain_if`", "implemented",
      [("channel_tg: contact burst is throttled", None),
       ("channel_tg: contact quota refills over time", None),
       ("channel_tg: husband gets a high quota but is still bounded", None),
       ("channel_tg: sender buckets are independent", None),
+      ("channel_tg: a sender's bucket follows the allowlist", None),
       ("sender_limiter: the husband's tier is the configured id's alone, and nobody's while husband_user_id is 0",
        None),
       ("sender_limiter: each sender bursts by tier, refills over time, and spends no other sender's tokens", None)]),
@@ -229,14 +232,17 @@ ROWS += [
      ("outbound_limiter: the flood pause refuses first, costs no token; a chat over quota spares the ceiling", None)]),
     ("RATE", "06",
      "**TDLib 429.** A `Too Many Requests` answer pauses every outbound request for the stated `retry after N` "
-     "seconds — 30 s when the number is missing — and a pause already in force is only ever extended. No request is "
-     "retried; a drop during the pause is one `Warn` under `channel_rate_limit` naming the gate "
-     "`flood-wait cooldown`.",
+     "seconds — 30 s when the number is missing, and never more than an hour (`OutboundLimiter::kMaxFloodWait`: the "
+     "`Warn` says so when Telegram asked for more, so one absurd number cannot silence the bot for years) — and a "
+     "pause already in force is only ever extended. No request is retried; a drop during the pause is one `Warn` "
+     "under `channel_rate_limit` naming the gate `flood-wait cooldown`.",
      "`OutboundLimiter::pause_for`", "implemented",
      [("channel_tg: global outbound ceiling and 429 cooldown", "429 retry-after pauses outbound until it elapses"),
       ("channel_tg: global outbound ceiling and 429 cooldown",
        "a shorter 429 answering an earlier request never lifts a longer wait"),
       ("channel_tg: global outbound ceiling and 429 cooldown", "429 without a number falls back to a default cooldown"),
+      ("channel_tg: global outbound ceiling and 429 cooldown",
+       "a retry-after beyond an hour is capped, so one 429 cannot silence the bot for years"),
       ("channel_tg: a rejected sendMessage is logged with its trace, chat and code", None),
       ("outbound_limiter: a 429 pause is only ever extended; a missing number means 30 s", None)]),
     ("RATE", "07",

@@ -29,6 +29,14 @@ struct Refusal {
     [[nodiscard]] bool operator==(const Refusal&) const = default;
 };
 
+/* What applying a 429 did: the pause the limiter holds every request for, and whether Telegram asked for more than
+   the cap — the caller logs the second fact, the limiter never logs. */
+struct FloodWait {
+    std::chrono::seconds applied;
+    bool capped;
+    [[nodiscard]] bool operator==(const FloodWait&) const = default;
+};
+
 /* The limiter behind every throttled outbound request (sendMessage, sendChatAction, viewMessages): the account-wide
    flood pause, the per-chat sendMessage quota and the process-wide ceiling, in that order, all on the injected clock
    and under one lock — the bus pool and the receive thread both reach it. Logs nothing: the channel owns every line. */
@@ -43,8 +51,12 @@ public:
     [[nodiscard]] std::optional<Refusal> allow(std::optional<core::ChatId> chat_id);
 
     /* A TDLib 429 pauses every outbound request for the stated `retry after N` seconds (30 when the number is
-       missing) and returns the pause so the caller can log it. */
-    std::chrono::seconds pause_for(const std::string& tdlib_message);
+       missing, clamped to kMaxFloodWait) and returns the pause so the caller can log it. */
+    [[nodiscard]] FloodWait pause_for(const std::string& tdlib_message);
+
+    /* The longest a 429 may silence the bot: Telegram states any number, and one absurd value would block every
+       answer for years. An hour of flood wait is already an account in trouble. */
+    static constexpr std::chrono::seconds kMaxFloodWait{3600};
 
     /* sendMessage quotas by chat. Bounded: a command may name any chat, so the map cannot lean on the allowlist. */
     static constexpr std::size_t kMaxChatBuckets = 1024;

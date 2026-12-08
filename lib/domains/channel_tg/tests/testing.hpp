@@ -47,6 +47,12 @@ public:
         if (const auto id = throw_on_.load(); id != 0 && request->get_id() == id) {
             throw std::runtime_error(fmt::format("FakeTdClient: refusing function_id={}", id));
         }
+        if (const auto id = hold_sends_of_.load(); id != 0 && request->get_id() == id) {
+            std::unique_lock lock(m_);
+            send_held_ = true;
+            cv_.notify_all();
+            cv_.wait(lock, [this]() { return send_held_open_; });
+        }
         {
             std::scoped_lock lock(m_);
             sent_.push_back(Sent{request_id, std::move(request)});
@@ -58,6 +64,22 @@ public:
             push_update(td::td_api::make_object<td::td_api::updateAuthorizationState>(
                 td::td_api::make_object<td::td_api::authorizationStateClosed>()));
         }
+    }
+
+    /* Holds every send of this function id inside the fake until release_held_sends(): a delivery stays in flight, so a
+       test can tear the channel down around it — the race the client's guarded snapshot exists for. */
+    void hold_sends(std::int32_t function_id) { hold_sends_of_ = function_id; }
+    void release_held_sends() {
+        {
+            std::scoped_lock lock(m_);
+            send_held_open_ = true;
+        }
+        cv_.notify_all();
+    }
+    /* True once a held send is inside the fake: the delivery is past the channel's own checks. */
+    [[nodiscard]] bool wait_send_held(std::chrono::milliseconds timeout) {
+        std::unique_lock lock(m_);
+        return cv_.wait_for(lock, timeout, [this]() { return send_held_; });
     }
 
     /* Whether a sent close is confirmed; on by default. */
@@ -202,6 +224,10 @@ private:
     std::atomic<bool> auto_close_{true};
     /* 0: no send throws. Written by the test, read on the thread that sends. */
     std::atomic<std::int32_t> throw_on_{0};
+    /* 0: no send is held; otherwise that function id waits for send_held_open_. Same writer/reader split. */
+    std::atomic<std::int32_t> hold_sends_of_{0};
+    bool send_held_ = false;
+    bool send_held_open_ = false;
 };
 
 /* Deterministic steady clock for the token buckets: tests advance it instead of sleeping. The receive loop reads it
@@ -210,6 +236,21 @@ struct FakeClock {
     std::atomic<std::chrono::steady_clock::time_point> t{std::chrono::steady_clock::now()};
     [[nodiscard]] std::chrono::steady_clock::time_point operator()() const { return t.load(); }
     void advance(std::chrono::milliseconds d) { t.store(t.load() + d); }
+};
+
+/* The sequential source is documented as single-threaded, and a terminal event is now stamped on whichever thread
+   reported it — the receive loop, or the prompt thread on a missing credential. One lock keeps the ids the tests pin
+   deterministic and the shared counter race-free for TSan. */
+class LockedTraceIdSource {
+public:
+    [[nodiscard]] core::TraceId operator()() {
+        std::scoped_lock lock(m_);
+        return source_();
+    }
+
+private:
+    std::mutex m_;
+    core::SequentialTraceIdSource source_;
 };
 
 /* A bus with a switch, for the two exception boundaries the channel owns: publishing the type it refuses throws the
@@ -237,6 +278,26 @@ public:
         state_->refuse_subscribes = true;
     }
 
+    /* Holds the publisher inside its publish of E until release_publish(): the subscribers have not run yet, so a
+       test can inspect the state a component reached before it published. */
+    template <typename E>
+    void hold_publish() {
+        std::scoped_lock lock(state_->m);
+        state_->held_id = aw::tobus::event_type_info<E>().id;
+    }
+    void release_publish() {
+        {
+            std::scoped_lock lock(state_->m);
+            state_->publish_open = true;
+        }
+        state_->cv.notify_all();
+    }
+    /* True once a held publish is inside the bus, waiting for release_publish(). */
+    [[nodiscard]] bool wait_publish_held(std::chrono::milliseconds timeout) {
+        std::unique_lock lock(state_->m);
+        return state_->cv.wait_for(lock, timeout, [this]() { return state_->publish_held; });
+    }
+
     [[nodiscard]] aw::tpl::threading::tasks::Task<void> drain() override { co_return; }
     [[nodiscard]] std::string_view transport_name() const noexcept override { return "test_refusing"; }
 
@@ -245,7 +306,12 @@ protected:
         std::vector<aw::tobus::RawEventHandler> handlers;
         Refusal refusal = Refusal::none;
         {
-            std::scoped_lock lock(state_->m);
+            std::unique_lock lock(state_->m);
+            if (state_->held_id == type.id) {
+                state_->publish_held = true;
+                state_->cv.notify_all();
+                state_->cv.wait(lock, [this]() { return state_->publish_open; });
+            }
             if (state_->refused_id == type.id) refusal = state_->refusal;
             for (const auto& h : state_->handlers) {
                 if (*h.alive && h.id == type.id) handlers.push_back(h.handler);
@@ -286,11 +352,16 @@ private:
     /* Shared with the subscription handles, which may outlive the bus. */
     struct State {
         std::mutex m;
+        std::condition_variable cv;
         std::vector<Handler> handlers;
         /* What publish throws for one event type; written by the test, read on the receive thread, both under m. */
         Refusal refusal = Refusal::none;
         aw::tobus::EventTypeId refused_id;
         bool refuse_subscribes = false;
+        /* The publish a test holds: that event type, and whether the hold has begun and been released. */
+        aw::tobus::EventTypeId held_id;
+        bool publish_held = false;
+        bool publish_open = false;
     };
 
     std::shared_ptr<State> state_ = std::make_shared<State>();
@@ -308,8 +379,7 @@ inline std::unique_ptr<aw::smlq_sfw::core::channel::IChannel> make_test_channel(
         return std::nullopt;
     },
     td_client_fn td_client = []() -> std::shared_ptr<ITdClient> { return std::make_shared<FakeTdClient>(); },
-    steady_clock_fn clock = {},
-    trace_id_fn trace_id = core::make_trace_id_fn(std::make_shared<core::SequentialTraceIdSource>()),
+    steady_clock_fn clock = {}, trace_id_fn trace_id = core::make_trace_id_fn(std::make_shared<LockedTraceIdSource>()),
     std::chrono::milliseconds shutdown_step_timeout = std::chrono::milliseconds{0}) {
     return make_channel(std::move(bus), config, std::move(telemetry), std::move(qr_renderer), std::move(auth_input),
                         std::move(td_client), std::move(clock), std::move(trace_id), shutdown_step_timeout);

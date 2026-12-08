@@ -18,6 +18,8 @@
 #include <string>
 
 namespace td_api = td::td_api;
+namespace core = aw::smlq_sfw::core;
+namespace testing = aw::smlq_sfw::channel_tg::testing;
 using aw::smlq_sfw::core::ReceiveStatus;
 using aw::smlq_sfw::core::TelegramConfig;
 
@@ -34,6 +36,7 @@ using channel_tg_test::kSelf;
 using channel_tg_test::kServerTime;
 using channel_tg_test::kWait;
 using channel_tg_test::LogCapture;
+using channel_tg_test::no_console;
 
 TEST_CASE("channel_tg: accept filter", "[channel_tg][filter][RULE-ACCESS-01][RULE-ACCESS-03][RULE-CHAT-01][RULE-CHAT-"
                                        "02][RULE-CHAT-05][RULE-CHAT-06][RULE-CHAT-08][RULE-CHAT-10]") {
@@ -187,6 +190,32 @@ TEST_CASE("channel_tg: husband id 0 is not an implicit contact", "[channel_tg][f
     f.load_contacts({9});
     REQUIRE(f.feed_accepts(kChat, 9, "hi"));
     REQUIRE_FALSE(f.feed_accepts(kChat, 0, "hi"));
+}
+
+/* The message is remembered as seen only once the bus took the event: a bus that refused it has delivered nothing,
+   so the same message arriving again is still answerable instead of looking like a duplicate. */
+TEST_CASE("channel_tg: a message the bus refuses stays answerable", "[channel_tg][filter][log]") {
+    LogCapture logs;
+    auto bus = std::make_shared<testing::RefusingBus>();
+    bus->refuse<core::channel::MessageReceivedEvent>(testing::RefusingBus::Refusal::logic_error);
+    Fixture f{husband_config(),
+              no_console(),
+              [](const std::string&) -> int { return 0; },
+              false,
+              std::chrono::milliseconds{0},
+              bus};
+    f.authorize();
+
+    auto refused = f.make_msg(kChat, kHusband, "refused");
+    const auto id = refused->id_;
+    f.feed(std::move(refused)); /* the loop's boundary logs the refusal and carries on */
+    REQUIRE(f.published().empty());
+    REQUIRE_FALSE(logs.line_containing(spdlog::level::err, "receive iteration failed").empty());
+
+    bus->allow();
+    f.feed_duplicate(kChat, kHusband, id);
+    REQUIRE(f.published().size() == 1);
+    REQUIRE(f.published().at(0).message.message_id == id);
 }
 
 /* The filter infers nothing from an id: a chat is what updateNewChat said, a sender what updateUser said, and

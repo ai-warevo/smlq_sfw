@@ -185,6 +185,22 @@ TEST_CASE("inflight_sends: a provisional message keeps its trace until the outco
     REQUIRE(sends.size() == 0);
 }
 
+/* An outcome update can arrive without its message, and then it names no chat: the provisional id alone is the key,
+   so the entry is freed rather than left to look like a send still in flight. */
+TEST_CASE("inflight_sends: an outcome without its message is freed by the provisional id alone",
+          "[channel_tg][unit][RULE-CONTENT-06]") {
+    ctg::InflightSends sends;
+    sends.remember(500, 10, SequentialTraceIdSource::for_index(1));
+    sends.remember(501, 11, SequentialTraceIdSource::for_index(2));
+    REQUIRE(sends.take_by_id(99).empty());
+    REQUIRE(sends.size() == 2);
+    REQUIRE(sends.take_by_id(11) == SequentialTraceIdSource::for_index(2));
+    REQUIRE(sends.take_by_id(11).empty());
+    /* The chat-keyed lookup still finds its own entry. */
+    REQUIRE(sends.take_trace(500, 10) == SequentialTraceIdSource::for_index(1));
+    REQUIRE(sends.size() == 0);
+}
+
 TEST_CASE("inflight_sends: the list holds 256 sends; the 257th forgets the oldest and its trace",
           "[channel_tg][unit]") {
     ctg::InflightSends sends;

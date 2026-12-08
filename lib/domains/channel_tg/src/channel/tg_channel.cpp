@@ -105,10 +105,10 @@ TgChannel::~TgChannel() {
         tel::Debug("channel_tg: destructor joining receive_thread");
         receive_thread_.join();
     }
-    if (client_) {
+    if (client_snapshot()) {
         tel::Warn("channel_tg: stop() was never called — TDLib client destroyed by the destructor");
-        client_.reset();
     }
+    set_client(nullptr);
     /* The config's own copies die here, after the threads and the client that read them: a plain std::string
        holding a secret is wiped by its owner, and this copy lived as long as the channel. */
     platform::wipe_string(config_.api_hash);
@@ -143,7 +143,7 @@ aw::tpl::threading::tasks::Task<void> TgChannel::start() {
         prompt_thread_.stop();
         closing_ = true;
         if (receive_thread_.joinable()) receive_thread_.join();
-        client_.reset();
+        set_client(nullptr);
         set_lifecycle(Lifecycle::idle);
         throw;
     }
@@ -164,6 +164,10 @@ void TgChannel::stop_accepting() {
 }
 
 aw::tpl::threading::tasks::Task<void> TgChannel::stop() {
+    /* The earliest point the shutdown is on purpose: a TDLib close from here on is the consequence of this call, not
+       a failure, and so is one that arrives while this call is still waiting for a start() in flight below — which is
+       where the close would otherwise be reported and turn a SIGTERM into a non-zero exit. */
+    shutdown_requested_ = true;
     {
         std::unique_lock lock(lifecycle_mutex_);
         /* A start() in flight owns the thread handle until it returns; a stop() in flight does the teardown. */
@@ -177,7 +181,6 @@ aw::tpl::threading::tasks::Task<void> TgChannel::stop() {
     }
 
     tel::Info("channel_tg: stopping");
-    /* From here on TDLib closing is on purpose: report_terminal() stays silent. */
     accepting_ = false;
 
     /* First, so no new delivery enters send() while the client is being torn down. */
@@ -192,14 +195,15 @@ aw::tpl::threading::tasks::Task<void> TgChannel::stop() {
         tel::Debug("channel_tg: joining receive_thread");
         receive_thread_.join();
     }
-    if (client_) {
-        tel::Info("channel_tg: TDLib client destroyed");
-        client_.reset();
-    }
-    set_lifecycle(Lifecycle::stopped);
-    /* Nothing more can arrive or be sent: an orderly fact for consumers, distinct from ChannelErrorEvent. */
+    const bool had_client = client_snapshot() != nullptr;
+    set_client(nullptr);
+    if (had_client) tel::Info("channel_tg: TDLib client destroyed");
+    /* Nothing more can arrive or be sent: an orderly fact for consumers, distinct from ChannelErrorEvent. Everything
+       this call had to do is done before it is published, and the lifecycle is told last, so a second concurrent
+       stop() waiting on the condition variable returns only once the channel is really torn down. */
     bus_->publish(core::channel::ChannelStoppedEvent{});
     tel::Info("channel_tg: stopped");
+    set_lifecycle(Lifecycle::stopped);
     co_return;
 }
 
@@ -278,7 +282,7 @@ void TgChannel::open() {
     /* The proxy link is parsed before the client exists: a start that cannot go through it must not own one. */
     auto proxy = parse_proxy();
 
-    if (!client_) client_ = td_client_factory_();
+    if (!client_snapshot()) set_client(td_client_factory_());
     apply_proxy(std::move(proxy));
 
     /* Kickstart TDLib auth flow — without an initial request, no updates arrive */
@@ -344,8 +348,12 @@ void TgChannel::receive_one(std::uint64_t& req_id, std::int32_t& object_id) {
         }
     }
 
-    /* receive() blocks up to 0.1s — keeps the loop responsive without spin */
-    auto response = client_->receive(0.1);
+    /* receive() blocks up to 0.1s — keeps the loop responsive without spin. One snapshot of the client per
+       iteration: the loop is the thread that owns it, but reading it under the guard is what every reader does, and a
+       null snapshot means the channel has no client to receive from. */
+    const auto client = client_snapshot();
+    if (!client) return;
+    auto response = client->receive(0.1);
     if (!response.object) return;
     req_id = response.request_id;
     object_id = response.object->get_id();
@@ -418,13 +426,27 @@ void TgChannel::shutdown_step() noexcept {
     }
 }
 
+std::shared_ptr<ITdClient> TgChannel::client_snapshot() const {
+    std::scoped_lock lock(client_mutex_);
+    return client_;
+}
+
+void TgChannel::set_client(std::shared_ptr<ITdClient> client) {
+    std::scoped_lock lock(client_mutex_);
+    client_ = std::move(client);
+}
+
 void TgChannel::arm_connect_deadline() {
     connect_deadline_at_ = now() + std::chrono::seconds(config_.connect_timeout_sec);
 }
 
 void TgChannel::report_terminal(core::ErrorCode code, std::string message) {
-    if (!accepting_ || terminal_reported_.exchange(true)) return;
-    const core::Error err(code, std::move(message));
+    /* shutdown_requested_ is checked before accepting_ because it is set earlier: a TDLib close can arrive while
+       stop() is still waiting for a start() in flight, before the inbound flag is cleared. */
+    if (shutdown_requested_ || !accepting_ || terminal_reported_.exchange(true)) return;
+    /* The trace is drawn here: a terminal failure with no request behind it (the socket, TDLib closing) would
+       otherwise reach the log and the app under the empty id an unstamped event carries. */
+    const core::Error err(code, std::move(message), trace_id_fn_());
     tel::Critical("channel_tg: terminal state error_code={} ({}): {}", static_cast<int>(err.code), err.code_name(),
                   err.message);
     core::channel::ChannelErrorEvent evt;
@@ -437,6 +459,10 @@ void TgChannel::report_terminal(core::ErrorCode code, std::string message) {
 void TgChannel::mark_authorized(bool value) {
     is_authorized_ = value;
     telemetry_->set_authorized(value);
+}
+
+void TgChannel::prune_sender_buckets() {
+    sender_limiter_.retain_if([this](core::UserId uid) { return roster_.is_admitted(uid); });
 }
 
 std::unique_ptr<aw::smlq_sfw::core::channel::IChannel> create_channel(std::shared_ptr<aw::tobus::IEventBus> bus,

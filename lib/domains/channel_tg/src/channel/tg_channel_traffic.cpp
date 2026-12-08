@@ -31,6 +31,15 @@ using aw::smlq_sfw::core::MessageId;
 using aw::smlq_sfw::core::TraceId;
 
 void TgChannel::send(core::channel::OutgoingMessage message, TraceId trace_id) {
+    /* A delivery already spawned when stop() cancelled the subscriptions still runs. It must not reach a client
+       that is being torn down, and it has nowhere left to go: dropped through the same line as a send to a channel
+       that is not authorised. */
+    const auto client = client_snapshot();
+    if (closing_ || !client) {
+        reject_unauthorized("send", trace_id, message.chat_id);
+        telemetry_->message_sent(core::SendStatus::dropped);
+        return;
+    }
     if (const auto rejection = validate_outbound(message, is_authorized_)) {
         switch (*rejection) {
         case SendRejection::empty_text:
@@ -117,12 +126,23 @@ void TgChannel::send_request(RequestKind kind, const TraceId& trace_id, ChatId c
 
 void TgChannel::send_tracked_request(RequestKind kind, const TraceId& trace_id, ChatId chat_id,
                                      td_api::object_ptr<td_api::Function> request) {
+    /* One snapshot for the whole call: stop() resets the member after the joins, and a delivery that is already
+       running would otherwise read it concurrently. The local keeps the client alive until the send returns. */
+    const auto client = client_snapshot();
+    if (!client) {
+        const core::Error err(core::ErrorCode::channel_send_fail, "no TDLib client — the channel is not running",
+                              trace_id);
+        tel::Error("channel_tg: {} dropped trace_id={} chat_id={} error_code={} ({}) — {}", request_name(kind),
+                   err.trace_id, chat_id, static_cast<int>(err.code), err.code_name(), err.message);
+        if (kind == RequestKind::send_message) telemetry_->message_sent(core::SendStatus::dropped);
+        return;
+    }
     const auto registration = request_tracker_.register_request(kind, trace_id, chat_id);
     if (registration.forgotten_id != 0) {
         tel::Warn("channel_tg: {} requests in flight — req={} is forgotten and its answer will be untracked",
                   RequestTracker::kMaxPendingRequests, registration.forgotten_id);
     }
-    client_->send(registration.id, std::move(request));
+    client->send(registration.id, std::move(request));
 }
 
 void TgChannel::log_rate_limited(std::string_view what, const TraceId& trace_id, ChatId chat_id,
@@ -165,8 +185,9 @@ void TgChannel::handle_request_error(std::uint64_t req_id, const std::optional<P
                                      const td_api::error& err) {
     if (err.code_ == 429) {
         const auto cooldown = outbound_limiter_.pause_for(err.message_);
-        tel::Warn("channel_tg: flood-wait on {} msg='{}' — pausing outbound for {}s",
-                  request ? request_name(request->kind) : "untracked", err.message_, cooldown.count());
+        tel::Warn("channel_tg: flood-wait on {} msg='{}' — pausing outbound for {}s{}",
+                  request ? request_name(request->kind) : "untracked", err.message_, cooldown.applied.count(),
+                  cooldown.capped ? " (Telegram asked for more; capped at 1h)" : "");
     }
     if (!request) {
         tel::Error("channel_tg: TDLib error for an untracked request req={} code={} msg={}", req_id, err.code_,
@@ -214,6 +235,7 @@ void TgChannel::handle_request_success(const PendingRequest& request, td_api::Ob
             /* Rebuilt from scratch: an id admitted by an earlier authorisation has no claim on this one, so
                nothing from the previous set survives the load. The husband goes back first. */
             roster_.rebuild_contacts(contacts->user_ids_);
+            prune_sender_buckets();
             contacts_loaded_ = true;
             contacts_attempts_ = 0;
             tel::Info("channel_tg: loaded {} contacts, allowlist_size={} husband_user_id={}",
@@ -265,7 +287,10 @@ void TgChannel::handle_send_outcome(const td_api::object_ptr<td_api::message>& m
     const ChatId chat_id = message ? message->chat_id_ : 0;
     const MessageId message_id = message ? message->id_ : old_message_id;
     const auto provisional_id = old_message_id != 0 ? old_message_id : message_id;
-    const auto trace_id = message ? inflight_sends_.take_trace(chat_id, provisional_id) : TraceId{};
+    /* An outcome without its message names no chat, so the provisional id alone identifies the send — and frees its
+       entry: left in the list, it would be a pending send that the next stop() waits its first budget for. */
+    const auto trace_id =
+        message ? inflight_sends_.take_trace(chat_id, provisional_id) : inflight_sends_.take_by_id(provisional_id);
     if (error == nullptr) {
         tel::Debug("channel_tg: message send succeeded chat_id={} msg={} trace_id={}", chat_id, message_id, trace_id);
         telemetry_->message_sent(core::SendStatus::ok);
@@ -416,8 +441,10 @@ void TgChannel::handle_new_message(td_api::object_ptr<td_api::message> msg) {
     view_req->force_read_ = true;
     send_request(RequestKind::view_messages, tid, msg->chat_id_, std::move(view_req));
 
-    seen_.record(msg->chat_id_, msg->id_, now());
+    /* Recorded only once the publish went through: a bus that refused the event has not delivered the message, so the
+       same message arriving again must still be answerable instead of looking like a duplicate. */
     bus_->publish(evt);
+    seen_.record(msg->chat_id_, msg->id_, now());
     telemetry_->message_received(core::ReceiveStatus::accepted);
     tel::Debug("channel_tg: published MessageReceivedEvent trace={}", tid);
 }

@@ -17,7 +17,6 @@
 #include <filesystem>
 #include <future>
 #include <memory>
-#include <mutex>
 #include <stdexcept>
 #include <string>
 #include <thread>
@@ -47,6 +46,7 @@ using channel_tg_test::kWait;
 using channel_tg_test::LogCapture;
 using channel_tg_test::make_user;
 using channel_tg_test::no_console;
+using channel_tg_test::StartGate;
 
 TEST_CASE("channel_tg: query responses", "[channel_tg][response]") {
     Fixture f;
@@ -321,33 +321,6 @@ TEST_CASE("channel_tg: repeated start() and stop() are no-ops", "[channel_tg][li
         REQUIRE_FALSE(f.td->wait_idle(std::chrono::milliseconds{100}));
     }
 }
-
-/* Holds start() inside the client factory until released, so a test can call stop() while start() is in flight. */
-struct StartGate {
-    std::mutex m;
-    std::condition_variable cv;
-    bool entered = false;
-    bool open = false;
-
-    /* Runs inside the td_client_fn, i.e. in the middle of start(). */
-    void hold() {
-        std::unique_lock lock(m);
-        entered = true;
-        cv.notify_all();
-        cv.wait(lock, [this]() { return open; });
-    }
-    void wait_entered() {
-        std::unique_lock lock(m);
-        cv.wait(lock, [this]() { return entered; });
-    }
-    void release() {
-        {
-            std::scoped_lock lock(m);
-            open = true;
-        }
-        cv.notify_all();
-    }
-};
 
 TEST_CASE("channel_tg: stop() during start() waits for it and leaves no thread behind", "[channel_tg][lifecycle]") {
     StartGate gate;

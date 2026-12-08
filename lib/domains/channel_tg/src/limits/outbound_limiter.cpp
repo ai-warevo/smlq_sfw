@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <charconv>
+#include <cstdint>
 #include <string>
 #include <string_view>
 #include <system_error>
@@ -13,20 +14,24 @@ namespace aw::smlq_sfw::channel_tg {
 
 namespace {
 
-/* Parses "Too Many Requests: retry after N"; falls back to 30s when the number is missing. */
-std::chrono::seconds parse_retry_after(const std::string& message) {
+/* Parses "Too Many Requests: retry after N"; falls back to 30s when the number is missing, and never pauses longer
+   than OutboundLimiter::kMaxFloodWait: the number is Telegram's, and one millisecond short of a year must not be a
+   pause this process sits in. */
+[[nodiscard]] FloodWait parse_retry_after(const std::string& message) {
     constexpr std::string_view kMarker = "retry after ";
-    constexpr int kDefaultSeconds = 30;
-    int seconds = kDefaultSeconds;
+    constexpr std::int64_t kDefaultSeconds = 30;
+    std::int64_t seconds = kDefaultSeconds;
     if (const auto pos = message.find(kMarker); pos != std::string::npos) {
         const char* first = message.data() + pos + kMarker.size();
         const char* last = message.data() + message.size();
-        int parsed = 0;
+        std::int64_t parsed = 0;
         if (const auto [ptr, ec] = std::from_chars(first, last, parsed); ec == std::errc{} && parsed > 0) {
             seconds = parsed;
         }
     }
-    return std::chrono::seconds(seconds);
+    const auto asked = std::chrono::seconds{seconds};
+    const auto cap = OutboundLimiter::kMaxFloodWait;
+    return {std::min(asked, cap), asked > cap};
 }
 
 /* Time left on a flood-wait deadline; none once it has passed. */
@@ -66,11 +71,11 @@ std::optional<Refusal> OutboundLimiter::allow(std::optional<core::ChatId> chat_i
 
 /* A flood wait throttles the whole account: every outbound request waits for the stated time. A wait already in
    force is only ever extended — a shorter 429 answering a request sent before the pause must not lift it. */
-std::chrono::seconds OutboundLimiter::pause_for(const std::string& tdlib_message) {
+FloodWait OutboundLimiter::pause_for(const std::string& tdlib_message) {
     const auto cooldown = parse_retry_after(tdlib_message);
     std::scoped_lock lock(mutex_);
     const auto t = now();
-    flood_until_ = std::max(flood_until_.value_or(t), t + cooldown);
+    flood_until_ = std::max(flood_until_.value_or(t), t + cooldown.applied);
     return cooldown;
 }
 

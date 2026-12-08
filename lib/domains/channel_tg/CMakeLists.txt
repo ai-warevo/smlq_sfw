@@ -29,6 +29,7 @@ aw_smlq_sfw__add_domain(channel_tg
         tests/test_roster.cpp
         tests/test_request_tracker.cpp
         tests/test_lifecycle.cpp
+        tests/test_shutdown_race.cpp
         tests/test_receive_boundary.cpp
         tests/test_connection.cpp
     DEPS

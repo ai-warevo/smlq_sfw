@@ -39,7 +39,7 @@ TEST_CASE("outbound_limiter: the flood pause refuses first, costs no token; a ch
     config.message_rate = {1.0, 1.0};
     ctg::OutboundLimiter limiter(config, [&clock] { return clock.t; });
 
-    REQUIRE(limiter.pause_for("Too Many Requests: retry after 5") == seconds{5});
+    REQUIRE(limiter.pause_for("Too Many Requests: retry after 5").applied == seconds{5});
     REQUIRE(limiter.allow(ChatId{7}) == Refusal{"flood-wait cooldown", milliseconds{5000}});
     REQUIRE(limiter.allow(std::nullopt) == Refusal{"flood-wait cooldown", milliseconds{5000}});
 
@@ -56,13 +56,13 @@ TEST_CASE("outbound_limiter: a 429 pause is only ever extended; a missing number
     Clock clock;
     ctg::OutboundLimiter limiter(TelegramConfig{}, [&clock] { return clock.t; });
 
-    REQUIRE(limiter.pause_for("Too Many Requests: retry after 10") == seconds{10});
+    REQUIRE(limiter.pause_for("Too Many Requests: retry after 10").applied == seconds{10});
     clock.t += seconds{2};
-    REQUIRE(limiter.pause_for("Too Many Requests: retry after 3") == seconds{3});
+    REQUIRE(limiter.pause_for("Too Many Requests: retry after 3").applied == seconds{3});
     REQUIRE(limiter.allow(std::nullopt) == Refusal{"flood-wait cooldown", milliseconds{8000}});
-    REQUIRE(limiter.pause_for("Too Many Requests") == seconds{30});
+    REQUIRE(limiter.pause_for("Too Many Requests").applied == seconds{30});
     REQUIRE(limiter.allow(std::nullopt) == Refusal{"flood-wait cooldown", milliseconds{30000}});
-    REQUIRE(limiter.pause_for("Too Many Requests: retry after 60") == seconds{60});
+    REQUIRE(limiter.pause_for("Too Many Requests: retry after 60").applied == seconds{60});
     REQUIRE(limiter.allow(std::nullopt) == Refusal{"flood-wait cooldown", milliseconds{60000}});
 
     /* The wait reported is the time left, and the pause lifts once it has passed. */
@@ -70,6 +70,12 @@ TEST_CASE("outbound_limiter: a 429 pause is only ever extended; a missing number
     REQUIRE(limiter.allow(std::nullopt) == Refusal{"flood-wait cooldown", milliseconds{40000}});
     clock.t += seconds{40};
     REQUIRE(limiter.allow(std::nullopt) == std::nullopt);
+
+    /* Whatever number Telegram names, the pause is capped and the caller is told, so a log can say why: an absurd
+       wait would otherwise block every answer for years. */
+    const auto capped = limiter.pause_for("Too Many Requests: retry after 2147483647");
+    REQUIRE(capped.applied == ctg::OutboundLimiter::kMaxFloodWait);
+    REQUIRE(capped.capped);
 }
 
 TEST_CASE("outbound_limiter: the chat quota and the ceiling each burst and refill on the clock",

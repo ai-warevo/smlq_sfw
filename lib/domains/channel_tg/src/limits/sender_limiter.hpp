@@ -35,6 +35,15 @@ public:
        token was taken. */
     [[nodiscard]] std::optional<std::chrono::milliseconds> allow(core::UserId sender_uid);
 
+    /* Drops the buckets `keep` no longer admits. A bucket exists only because the allowlist let its sender through,
+       so one left behind by a contact removed from it would hold that sender's spent quota for the rest of the
+       session — a re-added contact would start out throttled. The husband is kept: the roster admits him. */
+    template <typename Keep>
+    void retain_if(const Keep& keep) {
+        std::scoped_lock lock(mutex_);
+        std::erase_if(sender_buckets_, [&](const auto& entry) { return !keep(entry.first); });
+    }
+
 private:
     [[nodiscard]] std::chrono::steady_clock::time_point now() const;
 

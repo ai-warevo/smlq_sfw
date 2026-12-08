@@ -28,17 +28,27 @@ public:
 
     /* The trace id the provisional message was sent with, empty when it is not remembered. Forgets the entry. */
     [[nodiscard]] core::TraceId take_trace(core::ChatId chat_id, core::MessageId provisional_id) {
-        const auto it = std::ranges::find_if(
-            sends_, [&](const Entry& s) { return s.chat_id == chat_id && s.provisional_id == provisional_id; });
+        return take_if([&](const Entry& s) { return s.chat_id == chat_id && s.provisional_id == provisional_id; });
+    }
+
+    /* The same when the outcome arrived without the message, so the chat is unknown: the provisional id alone is the
+       key, and the entry is freed instead of counting as a pending send for the rest of the session. */
+    [[nodiscard]] core::TraceId take_by_id(core::MessageId provisional_id) {
+        return take_if([&](const Entry& s) { return s.provisional_id == provisional_id; });
+    }
+
+    [[nodiscard]] std::size_t size() const noexcept { return sends_.size(); }
+
+private:
+    template <typename Match>
+    [[nodiscard]] core::TraceId take_if(Match&& match) {
+        const auto it = std::ranges::find_if(sends_, std::forward<Match>(match));
         if (it == sends_.end()) return {};
         auto trace_id = std::move(it->trace_id);
         sends_.erase(it);
         return trace_id;
     }
 
-    [[nodiscard]] std::size_t size() const noexcept { return sends_.size(); }
-
-private:
     struct Entry {
         core::ChatId chat_id;
         core::MessageId provisional_id;

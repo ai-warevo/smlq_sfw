@@ -31,6 +31,7 @@
 #include <chrono>
 #include <condition_variable>
 #include <cstdint>
+#include <memory>
 #include <mutex>
 #include <optional>
 #include <string>
@@ -73,7 +74,10 @@ public:
        and the channel never drains a bus it does not own. What remains is the receive loop's, started by closing_:
        it settles the sends still pending, sends TDLib's close and keeps receiving until TDLib confirms it, each
        within shutdown_step_timeout_, and only then is the client destroyed here — never implicitly, never after
-       the log is shut down. The join is bounded by those two budgets. */
+       the log is shut down. The join is bounded by those two budgets. The orderly fact for consumers,
+       ChannelStoppedEvent, is the last thing the teardown does: `stopped` is published to the lifecycle only after
+       it, so a second concurrent stop() waits for the whole teardown rather than returning into a channel still
+       tearing itself down. */
     aw::tpl::threading::tasks::Task<void> stop() override;
 
     /* Outbound half of the bus contract; reached only through the subscriptions start() registers. The command is
@@ -153,12 +157,16 @@ private:
     void arm_connect_deadline();
 
     /* The channel is permanently dead: tell the app once, through the bus, so it can exit and let the supervisor
-       restart it. Once inbound traffic has ended the process is already stopping, and TDLib closing is on purpose:
-       neither is an error. */
+       restart it. Once the shutdown is on purpose — stop() was called, or inbound traffic already ended — the process
+       is already stopping and TDLib closing is the consequence, not an error: neither is reported. The event carries a
+       fresh trace id, so a failure with no request behind it (start-up, TDLib closing) is still traceable. */
     void report_terminal(core::ErrorCode code, std::string message);
 
     /* Single writer of is_authorized_: the health endpoint must never disagree with the send guard. */
     void mark_authorized(bool value);
+
+    /* After the allowlist changed: the per-sender buckets follow it, so a removed contact does not keep a quota. */
+    void prune_sender_buckets();
 
     /* ----- tg_channel_auth.cpp: what TDLib volunteers and asks for during the login ----- */
 
@@ -223,13 +231,18 @@ private:
                       td_api::object_ptr<td_api::Function> request);
 
     /* Every request goes through here and is registered before it is sent: the receive thread must never see a
-       response to a request it cannot look up yet. The table's bound is the tracker's; the Warn that names a
-       forgotten entry is here, where every log line of the channel lives. Every caller runs between open(), which
-       creates the client, and the joins and subscription resets of stop() and the destructor, which come before its
-       destruction: the receive thread, the prompt thread and the subscriptions are all gone before client_. The trace
-       travels with the request so a dropped command can be found in the log. */
+       response to a request it cannot look up yet. The client is taken as one snapshot for the whole call — a
+       bus-pool delivery runs while stop() resets it — and a request with no client left is logged and dropped
+       rather than left in the table. The table's bound is the tracker's; the Warn that names a forgotten entry is
+       here, where every log line of the channel lives. The trace travels with the request so a dropped command can be
+       found in the log. */
     void send_tracked_request(RequestKind kind, const core::TraceId& trace_id, core::ChatId chat_id,
                               td_api::object_ptr<td_api::Function> request);
+
+    /* The client under its mutex: every reader takes a snapshot that outlives the lock, and only the two places that
+       own the lifetime — open() and the teardown — write it. */
+    [[nodiscard]] std::shared_ptr<ITdClient> client_snapshot() const;
+    void set_client(std::shared_ptr<ITdClient> client);
 
     [[nodiscard]] SteadyClock::time_point now() const { return now_fn_ ? now_fn_() : SteadyClock::now(); }
 
@@ -306,7 +319,10 @@ private:
     qr_renderer_fn qr_renderer_;
     td_client_fn td_client_factory_;
 
-    /* Created by start(); outlives both threads because they are joined before destruction. */
+    /* Created by start(); outlives both threads because they are joined before destruction. Guarded because the
+       subscriptions are cancelled first but a delivery already spawned still runs: it takes a snapshot, which keeps
+       the client alive for as long as that delivery sends, while stop() clears its own reference after the joins. */
+    mutable std::mutex client_mutex_;
     std::shared_ptr<ITdClient> client_;
     std::thread receive_thread_;
     /* Lifecycle protocol of start()/stop(); see Lifecycle. lifecycle_mutex_ is never held across a co_await. */
@@ -319,9 +335,12 @@ private:
     PromptThread prompt_thread_;
     std::atomic<bool> is_running_{false};
     /* The shutdown, in order: accepting_ false ends inbound traffic and silences report_terminal() (stop_accepting()
-       or stop()); closing_ true makes the receive loop run shutdown_step() until it exits (stop()). */
+       or stop()); closing_ true makes the receive loop run shutdown_step() until it exits (stop()).
+       shutdown_requested_ is set by the first shutdown step that precedes the waits — before accepting_, so a TDLib
+       close that arrives while stop() is still waiting for a start() in flight is already known to be voluntary. */
     std::atomic<bool> accepting_{true};
     std::atomic<bool> closing_{false};
+    std::atomic<bool> shutdown_requested_{false};
     std::atomic<bool> terminal_reported_{false};
     std::atomic<bool> is_authorized_{false};
     /* Budget of each bounded shutdown step; zero skips the waiting. */

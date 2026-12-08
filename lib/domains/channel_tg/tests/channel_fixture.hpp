@@ -23,6 +23,7 @@
 #include <td/telegram/td_api.hpp>
 
 #include <chrono>
+#include <condition_variable>
 #include <cstdint>
 #include <filesystem>
 #include <memory>
@@ -93,6 +94,33 @@ inline TelegramConfig receive_limit_config(int limit) {
     c.receive_failure_limit = limit;
     return c;
 }
+
+/* Holds start() inside the client factory until released, so a test can call stop() while start() is in flight. */
+struct StartGate {
+    std::mutex m;
+    std::condition_variable cv;
+    bool entered = false;
+    bool open = false;
+
+    /* Runs inside the td_client_fn, i.e. in the middle of start(). */
+    void hold() {
+        std::unique_lock lock(m);
+        entered = true;
+        cv.notify_all();
+        cv.wait(lock, [this]() { return open; });
+    }
+    void wait_entered() {
+        std::unique_lock lock(m);
+        cv.wait(lock, [this]() { return entered; });
+    }
+    void release() {
+        {
+            std::scoped_lock lock(m);
+            open = true;
+        }
+        cv.notify_all();
+    }
+};
 
 /* Written from the receive, prompt and test threads. Accessors return copies under the lock, so a test may read at
    any time; settle() or stop() is still what makes a snapshot complete. */
@@ -215,7 +243,7 @@ struct Fixture {
             [td = td]() -> std::shared_ptr<ctg::ITdClient> { return td; },
             [c = clock]() -> std::chrono::steady_clock::time_point { return c->t; },
             /* The factory's default, spelled out because the budget after it is positional. */
-            core::make_trace_id_fn(std::make_shared<core::SequentialTraceIdSource>()), shutdown_step_timeout);
+            core::make_trace_id_fn(std::make_shared<testing::LockedTraceIdSource>()), shutdown_step_timeout);
         message_sub = bus->subscribe<MessageReceivedEvent>(
             // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines) — never suspends
             [this](MessageReceivedEvent evt) -> aw::tpl::threading::tasks::Task<void> {

@@ -230,6 +230,38 @@ TEST_CASE("channel_tg: global outbound ceiling and 429 cooldown",
         f.send_x();
         REQUIRE(sends() == 2);
     }
+    SECTION("a retry-after beyond an hour is capped, so one 429 cannot silence the bot for years") {
+        f.send_x();
+        REQUIRE(sends() == 1);
+        f.td->respond<td_api::sendMessage>(
+            td_api::make_object<td_api::error>(429, "Too Many Requests: retry after 2147483647"));
+        f.settle();
+        /* The number is Telegram's; the pause is the limiter's, and the log says which. */
+        REQUIRE_FALSE(logs.line_containing(spdlog::level::warn, "capped at 1h").empty());
+
+        f.clock->advance(std::chrono::seconds(3599));
+        f.send_x();
+        REQUIRE(sends() == 1);
+        f.clock->advance(std::chrono::seconds(2));
+        f.send_x();
+        REQUIRE(sends() == 2);
+    }
+}
+
+/* A bucket exists only because the allowlist let its sender through, so it follows the allowlist: a removed contact
+   loses his spent quota when he is removed — as TDLib reports it — and starts clean when he is added back, while the
+   husband, never on the contact list, keeps his. */
+TEST_CASE("channel_tg: a sender's bucket follows the allowlist", "[channel_tg][ratelimit][RULE-RATE-01]") {
+    Fixture f;
+    f.load_contacts({kFriend});
+    f.feed_n(kFriend, 10);  /* 3 published; his bucket is spent */
+    f.feed_n(kHusband, 20); /* and so is the husband's */
+    REQUIRE(f.published().size() == 23);
+
+    f.contact_change(kFriend, false);
+    f.contact_change(kFriend, true);
+    REQUIRE(f.feed_accepts(kChat, kFriend, "back"));               /* a fresh bucket, so his burst is back */
+    REQUIRE_FALSE(f.feed_accepts(kChat, kHusband, "still spent")); /* the husband's was not pruned with him */
 }
 
 } // namespace

@@ -386,6 +386,8 @@ void TgChannel::handle_update_impl(td_api::object_ptr<td_api::Object> update) {
                 tel::Debug("channel_tg: contact added user={} allowlist_size={}", u.user_->id_,
                            roster_.allowlist_size());
             } else if (change == Roster::ContactChange::removed) {
+                /* The allowlist shrank: the sender's bucket goes with his entry, so re-adding him starts clean. */
+                prune_sender_buckets();
                 tel::Debug("channel_tg: contact removed user={} allowlist_size={}", u.user_->id_,
                            roster_.allowlist_size());
             }
