@@ -5,12 +5,17 @@ add_library(${PROJECT_NAME}_app STATIC
     src/cli.cpp
     src/config_loader.cpp
     src/runtime.cpp
+    src/wiring/graph.cpp
+    src/wiring/logging.cpp
+    src/wiring/signals.cpp
 )
 aw_smlq_sfw__warn(${PROJECT_NAME}_app)
 
 target_include_directories(${PROJECT_NAME}_app
     PUBLIC
         "${CMAKE_CURRENT_SOURCE_DIR}/include"
+    PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/src"
 )
 
 target_link_libraries(${PROJECT_NAME}_app
