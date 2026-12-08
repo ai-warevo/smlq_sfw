@@ -48,9 +48,9 @@ using steady_clock_fn = std::function<std::chrono::steady_clock::time_point()>;
 using trace_id_fn = std::function<aw::smlq_sfw::core::TraceId()>;
 
 /* The budget of each bounded step of stop(): waiting for pending sends to settle, and waiting for TDLib to confirm
-   close. A step that runs out of it logs at Error and shutdown goes on, so a stop() takes at most twice this.
-   ponytail: a fixed value; make it a telegram.* setting only if an operator has to tune it against the container's
-   stop timeout. Zero means do not wait at all, which is what the tests pass. */
+   close. A step that runs out of it logs at Error and shutdown goes on, so a stop() takes at most twice this. Zero
+   means do not wait at all, which is what the tests pass. */
+/* ponytail: 3 s is a fixed value — a telegram.* setting only if an operator must tune the stop timeout. */
 inline constexpr std::chrono::milliseconds kShutdownStepTimeout{3000};
 
 /** Builds the channel with every environment dependency injected and no defaults that decide one: create_channel()

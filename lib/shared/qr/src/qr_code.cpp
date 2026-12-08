@@ -1,5 +1,5 @@
-/** @file qr_code.cpp Reed-Solomon, masking, zigzag placement; verified against the reference encoder.
-    ponytail: 3 lines over the ceiling — split the masking tables out when next touched. */
+/** @file qr_code.cpp Reed-Solomon, masking, zigzag placement; verified against the reference encoder. */
+/* ponytail: 3 lines over the 500-line ceiling — split the masking tables out when next touched. */
 
 #include "qr/qr_code.hpp"
 
@@ -426,8 +426,8 @@ QrCode build(std::span<const std::uint8_t> data, int version) {
 
     /* Every codeword bit must land in a free module: the function patterns leave exactly raw_data_modules/8
        bytes of room, so a count short of that means a pattern went unmarked and was overwritten — a symbol
-       that would scan wrong. Refuse it; the caller prints the plain link instead of a QR that lies.
-       ponytail: the modules left over past the stream are the standard's "remainder bits", left light. */
+       that would scan wrong. Refuse it; the caller prints the plain link instead of a QR that lies. */
+    /* ponytail: the standard's remainder bits are left light — write them if the check counts every module. */
     if (draw_codewords(g, all) != static_cast<int>(all.size()) * 8) return {};
 
     int best_mask = 0;

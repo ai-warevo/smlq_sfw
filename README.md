@@ -83,6 +83,7 @@ Every other way to run — the release image, the development container, the Wir
 - [Dependencies](docs/DEPENDENCIES.md) — dependency versions and license obligations
 - [Roadmap](docs/ROADMAP.md) — the phases not built yet (memory, initiative, media, management, release), one plan per phase under `todo/`
 - [Domain rules](docs/DOMAIN_RULES.md) — every access, filter, rate and content rule by stable `RULE-*` ID, with the test that pins it
+- [Debt](docs/DEBT.md) — every deliberate shortcut, its ceiling and upgrade path, generated from the markers
 - [API reference](https://ai-warevo.github.io/smlq_sfw/docs/) — every file's role, rendered from the source's `@file` blocks by `make docs` and published with the [coverage report](https://ai-warevo.github.io/smlq_sfw/coverage/) on every push to `main`
 
 ## License

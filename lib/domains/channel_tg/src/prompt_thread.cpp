@@ -17,8 +17,8 @@ namespace aw::smlq_sfw::channel_tg {
 namespace {
 
 /* Zeroes a buffer we own before releasing it. Volatile stores are the portable way to keep the optimizer from
-   eliding the writes. ponytail: bytes already in the tty buffer and TDLib's copy are out of reach — add
-   explicit_bzero/mlock only if memory scraping enters the threat model. */
+   eliding the writes. */
+/* ponytail: tty bytes and TDLib's copy are out of reach — explicit_bzero/mlock if scraping enters the threat model. */
 void secure_clear(std::string& secret) noexcept {
     for (volatile char& c : secret)
         c = '\0';

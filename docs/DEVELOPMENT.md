@@ -29,7 +29,7 @@ The commands, in order, with what each needs: [LOCAL § From source, on the host
 
 `make smoke` starts the installed binary with `--version` and needs no credentials; that is the whole of the automated smoke path. A run against a real TDLib, ComfyUI or LLM service is a separately labelled, secret-bearing job, never part of the gate; the `integration` profile's `http-mock` gives that run a deterministic LLM without a model ([LOCAL](LOCAL.md#test-double-for-http-services)).
 
-The multi-step targets (`deps`, `lint`, `local-lock`, `ci-lock-check`, `rules-check`, `docs-check`, `coverage`, `smoke`, and the Compose targets `local-docker-*`, `local-wiremock-*`, `prod-*` and `ci-docker-check`) use Python 3 standard-library helpers under `scripts/`. They use `python3` on Linux and `python` on Windows; set `PYTHON=<executable>` to override it.
+The multi-step targets (`deps`, `lint`, `local-lock`, `ci-lock-check`, `rules-check`, `debt-check`, `docs-check`, `coverage`, `smoke`, and the Compose targets `local-docker-*`, `local-wiremock-*`, `prod-*` and `ci-docker-check`) use Python 3 standard-library helpers under `scripts/`. They use `python3` on Linux and `python` on Windows; set `PYTHON=<executable>` to override it.
 
 Targets are grouped by ownership: build/test and dependency targets — `format` included — are shared by CI and local use; `ci-*` checks are pipeline-only and read-only; `local-*` targets support the developer loop (`local-docker-*` is the development container, not the bot); `local-wiremock-*` runs a host bot against the deterministic double; and `prod-*` targets select the production Compose scenario. `make help` lists them by zone. Compose inputs use the `COMPOSE_*` namespace: `COMPOSE_LLM`, `COMPOSE_OBS`, `COMPOSE_GPU`, `COMPOSE_SERVICE`, `COMPOSE_PROJECT`, `COMPOSE_MODELS_SRC`; the scenarios and their files are in [DOCKER](DOCKER.md#compose-services).
 
@@ -47,7 +47,7 @@ Before a code commit, run the complete gate:
 make local-gate PRESET=<preset>
 ```
 
-The gate formats, builds, tests, lints, and runs `rules-check` (the domain rule catalog must match the rows that generate it and cite only test cases that exist) and `docs-check` (every `docs/*.md` page is linked from `README.md`, every `local-*`/`prod-*`/`ci-*` target is named in a page, and every relative link and `#anchor` resolves). CI runs `docs-check` as its own job (`on_pr_push__main_docs`) on every pull request and every push to `main`: text only, so a documentation-only pull request costs a checkout and the script. Lint runs on the clang-22 toolchain; CI lints on Linux and builds/tests on Windows. On Windows, `LINT_SKIP=1` is an explicit local opt-out, and CI performs the first lint there.
+The gate formats, builds, tests, lints, and runs `rules-check` (the domain rule catalog must match the rows that generate it and cite only test cases that exist), `debt-check` (every `ponytail:` marker under `app/` and `lib/` is in [DEBT.md](DEBT.md), which is generated from them) and `docs-check` (every `docs/*.md` page is linked from `README.md`, every `local-*`/`prod-*`/`ci-*` target is named in a page, and every relative link and `#anchor` resolves). CI runs `docs-check` as its own job (`on_pr_push__main_docs`) on every pull request and every push to `main`: text only, so a documentation-only pull request costs a checkout and the script. Lint runs on the clang-22 toolchain; CI lints on Linux and builds/tests on Windows. On Windows, `LINT_SKIP=1` is an explicit local opt-out, and CI performs the first lint there.
 
 ## Conan and lockfiles
 

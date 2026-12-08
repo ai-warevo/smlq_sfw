@@ -11,8 +11,7 @@ struct ScopedEchoOff::State {};
 
 ScopedEchoOff::ScopedEchoOff(bool disable) noexcept {
     (void)disable;
-    /* ponytail: echo suppression is not implemented here — never exercised on a real Windows console. The
-       password prompt relies on the caller's decision to treat a missing console as fail-closed. */
+    /* ponytail: no echo-off, so a Windows login echoes the password — SetConsoleMode once a console is exercised. */
 }
 
 ScopedEchoOff::~ScopedEchoOff() = default;

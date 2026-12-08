@@ -73,8 +73,7 @@ int run_command(std::initializer_list<std::string_view> argv) noexcept {
                                        &startup, &process);
         if (!ok) return -1;
 
-        /* ponytail: no timeout — a child that never exits blocks the caller, as waitpid does on POSIX. The only
-           caller renders a QR and qrencode exits on its own; revisit if run_command ever launches a daemon. */
+        /* ponytail: no timeout, so a hung child blocks the caller — add one if run_command ever launches a daemon. */
         WaitForSingleObject(process.hProcess, INFINITE);
         DWORD exit_code = static_cast<DWORD>(-1);
         const BOOL got = GetExitCodeProcess(process.hProcess, &exit_code);

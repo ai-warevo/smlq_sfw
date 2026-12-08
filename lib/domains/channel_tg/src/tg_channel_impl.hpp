@@ -77,9 +77,8 @@ public:
        validated before anything else — its validity does not depend on the channel's state — and Telegram's text
        limit is applied here, the one place that knows it: a longer text goes out as consecutive messages, the first
        of them the reply. Each part is a normal sendMessage and draws on the chat's quota like any message, so the
-       limiter drops a part beyond the burst with its usual Warn instead of queuing it.
-       ponytail: no send is queued, so a third part inside the chat's burst window is lost — the echo is at most two
-       parts and the LLM schema caps a reply at the limit; a queued send is the upgrade path if a feature needs more. */
+       limiter drops a part beyond the burst with its usual Warn instead of queuing it. */
+    /* ponytail: no send is queued, so a third part in the burst window is lost — queue it if a feature needs more. */
     void send(core::channel::OutgoingMessage message, core::TraceId trace_id);
 
     void send_typing(core::ChatId chat_id, core::TraceId trace_id);
