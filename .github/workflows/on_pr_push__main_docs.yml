@@ -1,9 +1,10 @@
-# Documentation CI — the index facts: every docs/*.md page linked from README, every local-*/prod-*/ci-* Makefile
-# target named in a page, every relative link and #anchor resolving. `make docs-check` is text only: no image, no
-# PRESET, no build. It carries no paths filter on purpose — the check reads the Makefile, mk/, scripts/, docs/,
-# todo/, README and AGENTS, and a hand-kept list of those inputs would go stale the way the links do. on_pr__main
-# keeps docs/** off its own paths (a documentation-only pull request needs no fifteen-minute build), so this is the
-# only check such a pull request runs.
+# Documentation and tree-shape CI — the index facts: every docs/*.md page linked from README, every
+# local-*/prod-*/ci-* Makefile target named in a page, every relative link and #anchor resolving; and the 500-line
+# ceiling: no C++ file under app/ or lib/ is over it, headers included. Both are text only: no image, no PRESET, no
+# build. The workflow carries no paths filter on purpose — the checks read the Makefile, mk/, scripts/, docs/, todo/,
+# README, AGENTS, app/ and lib/, and a hand-kept list of those inputs would go stale the way the links do. on_pr__main
+# keeps docs/** off its own paths (a documentation-only pull request needs no fifteen-minute build), so these are the
+# only checks such a pull request runs.
 name: on_pr_push__main_docs
 
 on:
@@ -30,3 +31,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: make docs-check
+
+  # Its own job, not a step of docs-check: the required status check keeps its id, and the two run in parallel.
+  lines-check:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: make lines-check

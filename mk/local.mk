@@ -38,6 +38,7 @@ local-quick: $(CONFIGURE_STAMP)
 # make local-gate PRESET=msvc-debug LINT_SKIP=1
 local-gate:
 	"$(MAKE)" format
+	"$(MAKE)" lines-check
 	"$(MAKE)" test
 	"$(MAKE)" lint
 	"$(MAKE)" rules-check

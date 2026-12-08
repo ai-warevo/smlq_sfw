@@ -70,7 +70,7 @@ Pass `PRESET=<preset>` explicitly on every command. The Makefile's default follo
 
 ```sh
 make local-quick DOMAIN=brain PRESET=clang-22-libcxx-debug   # inner loop: build and run one domain's tests
-make local-gate  PRESET=clang-22-libcxx-debug                # commit gate: format, build, all tests, lint, rules-check, debt-check, docs-check
+make local-gate  PRESET=clang-22-libcxx-debug                # commit gate: format, lines-check, build, all tests, lint, rules-check, debt-check, docs-check
 make format | build | test | lint                      # the gate's steps, one by one
 make local-run PRESET=<preset>                               # deps → build → install to dist/<preset>/ → start that binary
 make smoke                                             # start the installed binary with --version (no credentials)
@@ -85,7 +85,7 @@ Backlog tasks are `todo/NNN-*.md`. One task = one commit; never batch tasks and 
 
 1. Start from a clean tree (`git status --short` prints nothing). The task's Acceptance Criteria are the definition of done.
 2. Iterate with `make local-quick DOMAIN=<domain> PRESET=<preset>` (`clang-22-libcxx-debug` on Linux, `msvc-debug` on Windows); add `CTEST_ARGS='-R "<regex>"'` for one case.
-3. Before committing, run `make local-gate PRESET=<preset>`. The gate always covers the whole repository: Ninja rebuilds, relinks and re-lints exactly what the diff reaches, and `rules-check` fails it when `docs/DOMAIN_RULES.md` is stale or cites a test case that no longer exists, `debt-check` when `docs/DEBT.md` is not what the `ponytail:` markers generate, `docs-check` when a docs page is unindexed, a `local-*`/`prod-*`/`ci-*` target is named in no page, or a relative link or its `#anchor` does not resolve. Never narrow it by hand, never replace it with `make local-quick`, never skip it for a docs-only change (an unchanged tree passes in about 20 s). On Windows the gate cannot lint (see § Commands): run `make local-gate PRESET=clang-22-libcxx-debug` on Linux before pushing, so the change is linted before CI does it.
+3. Before committing, run `make local-gate PRESET=<preset>`. The gate always covers the whole repository: Ninja rebuilds, relinks and re-lints exactly what the diff reaches, and `lines-check` fails it when a C++ file under `app/` or `lib/` is over 500 lines (headers included), `rules-check` when `docs/DOMAIN_RULES.md` is stale or cites a test case that no longer exists, `debt-check` when `docs/DEBT.md` is not what the `ponytail:` markers generate, `docs-check` when a docs page is unindexed, a `local-*`/`prod-*`/`ci-*` target is named in no page, or a relative link or its `#anchor` does not resolve. Never narrow it by hand, never replace it with `make local-quick`, never skip it for a docs-only change (an unchanged tree passes in about 20 s). On Windows the gate cannot lint (see § Commands): run `make local-gate PRESET=clang-22-libcxx-debug` on Linux before pushing, so the change is linted before CI does it.
 4. Run the extra checks the diff calls for, in addition to the gate:
 
    | The diff… | Also run |
@@ -133,6 +133,6 @@ The full text of each rule: [CODING_CONVENTIONS § Comments](docs/CODING_CONVENT
 
 ## Testing
 
-The full text of each rule: [CODING_CONVENTIONS § Testing](docs/CODING_CONVENTIONS.md#testing). **Always test locally** · **A number in prose is a pinned number** · **`.clang-tidy` enables every check and subtracts** · **No test hooks in production classes** · **Every test case asserts something production code did** · **One file, one responsibility, at most 500 lines**.
+The full text of each rule: [CODING_CONVENTIONS § Testing](docs/CODING_CONVENTIONS.md#testing). **Always test locally** · **A number in prose is a pinned number** · **`.clang-tidy` enables every check and subtracts** · **No test hooks in production classes** · **Every test case asserts something production code did** · **One file, one responsibility, at most 500 lines** — `make lines-check` fails the gate on any C++ file over it, headers included.
 
 - **Keep this file a router:** when introducing a new rule, pattern, or library, write the rule into the `docs/` page that owns the topic and add here one line that points at it, in the same commit. Keep the `## Testing` and `## Comments` headings — other documents link to them.

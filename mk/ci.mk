@@ -11,7 +11,7 @@ LOCK_ARGS = --file=$(CONAN_FILE) --profile=$(CONAN_PROFILE_PATH) --build-type=$(
             --out=build/$(PRESET)/conan.lock.fresh --committed=$(CONAN_LOCK) --preset=$(PRESET) \
             $(foreach req,$(FIRST_PARTY_REQUIRES),--strip="$(req)")
 
-.PHONY: ci-lock-check rules-check debt-check docs-check ci-docker-check
+.PHONY: ci-lock-check rules-check debt-check docs-check lines-check ci-docker-check
 
 # No prerequisite on purpose: $(DEPS_STAMP) lists conanfile.py as a prerequisite, so hanging off it would rebuild the
 # stamp first and let `conan install`, not this check, report (or pass) the drift. It only needs the graph to resolve.
@@ -33,6 +33,12 @@ debt-check:
 # make docs-check
 docs-check:
 	@$(PYTHON) scripts/docs_check.py
+
+# Every C++ file under app/ and lib/ is at or below the 500-line ceiling of docs/CODING_CONVENTIONS.md, Testing —
+# headers included, so logic cannot be moved into one to dodge the rule. Text only: no PRESET, no toolchain.
+# make lines-check
+lines-check:
+	@$(PYTHON) scripts/lines_check.py
 
 # make ci-docker-check
 ci-docker-check:
