@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-08 14:05:59</td>
+      <td>2026-12-08 16:35:07</td>
     </tr>
   </table>
 </div>
@@ -74,7 +74,7 @@
       <th>Block coverage</th>
     </tr>
     <tr><td><a href="#l59">auto aw::smlq_sfw::infra::llm::HttpWorker::run&lt;aw::smlq_sfw::infra::llm::LlamaClient::generate(aw::smlq_sfw::core::llm::GenerateRequest, aw::tpl::threading::CancellationToken)::{lambda()#1}&gt;(aw::smlq_sfw::infra::llm::LlamaClient::generate(aw::smlq_sfw::core::llm::GenerateRequest, aw::tpl::threading::CancellationToken)::{lambda()#1}) (line 59)</a></td><td>called 17 times, returned 17 times</td><td>80.0%</td></tr>
-    <tr><td><a href="#l82">aw::smlq_sfw::infra::llm::HttpWorker::Awaiter&lt;aw::smlq_sfw::infra::llm::LlamaClient::generate(aw::smlq_sfw::core::llm::GenerateRequest, aw::tpl::threading::CancellationToken)::{lambda()#1}&gt;::Awaiter(aw::smlq_sfw::infra::llm::HttpWorker&amp;, aw::smlq_sfw::infra::llm::LlamaClient::generate(aw::smlq_sfw::core::llm::GenerateRequest, aw::tpl::threading::CancellationToken)::{lambda()#1}) (line 82)</a></td><td>called 17 times, returned 15 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l82">aw::smlq_sfw::infra::llm::HttpWorker::Awaiter&lt;aw::smlq_sfw::infra::llm::LlamaClient::generate(aw::smlq_sfw::core::llm::GenerateRequest, aw::tpl::threading::CancellationToken)::{lambda()#1}&gt;::Awaiter(aw::smlq_sfw::infra::llm::HttpWorker&amp;, aw::smlq_sfw::infra::llm::LlamaClient::generate(aw::smlq_sfw::core::llm::GenerateRequest, aw::tpl::threading::CancellationToken)::{lambda()#1}) (line 82)</a></td><td>called 17 times, returned 17 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l86">aw::smlq_sfw::infra::llm::HttpWorker::Awaiter&lt;aw::smlq_sfw::infra::llm::LlamaClient::generate(aw::smlq_sfw::core::llm::GenerateRequest, aw::tpl::threading::CancellationToken)::{lambda()#1}&gt;::await_ready() const (line 86)</a></td><td>called 17 times, returned 17 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l102">aw::smlq_sfw::infra::llm::HttpWorker::Awaiter&lt;aw::smlq_sfw::infra::llm::LlamaClient::generate(aw::smlq_sfw::core::llm::GenerateRequest, aw::tpl::threading::CancellationToken)::{lambda()#1}&gt;::await_resume() (line 102)</a></td><td>called 17 times, returned 17 times</td><td>64.0%</td></tr>
     <tr><td><a href="#l88">aw::smlq_sfw::infra::llm::HttpWorker::Awaiter&lt;aw::smlq_sfw::infra::llm::LlamaClient::generate(aw::smlq_sfw::core::llm::GenerateRequest, aw::tpl::threading::CancellationToken)::{lambda()#1}&gt;::await_suspend(std::__n4861::coroutine_handle&lt;void&gt;) (line 88)</a></td><td>called 17 times, returned 17 times</td><td>47.0%</td></tr>
@@ -84,7 +84,7 @@
     <tr><td><a href="#l66">aw::smlq_sfw::infra::llm::HttpWorker::State&lt;aw::smlq_sfw::infra::llm::LlamaClient::generate(aw::smlq_sfw::core::llm::GenerateRequest, aw::tpl::threading::CancellationToken)::{lambda()#1}&gt;::State(aw::smlq_sfw::infra::llm::LlamaClient::generate(aw::smlq_sfw::core::llm::GenerateRequest, aw::tpl::threading::CancellationToken)::{lambda()#1}) (line 66)</a></td><td>called 17 times, returned 17 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l125">aw::smlq_sfw::infra::llm::HttpWorker::loop() (line 125)</a></td><td>called 24 times, returned 24 times</td><td>84.0%</td></tr>
     <tr><td><a href="#l130">aw::smlq_sfw::infra::llm::HttpWorker::loop()::{lambda()#1}::operator()() const (line 130)</a></td><td>called 81 times, returned 81 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l111">aw::smlq_sfw::infra::llm::HttpWorker::push(aw::smlq_sfw::infra::llm::HttpWorker::Job) (line 111)</a></td><td>called 16 times, returned 16 times</td><td>80.0%</td></tr>
+    <tr><td><a href="#l111">aw::smlq_sfw::infra::llm::HttpWorker::push(aw::smlq_sfw::infra::llm::HttpWorker::Job) (line 111)</a></td><td>called 17 times, returned 17 times</td><td>80.0%</td></tr>
     <tr><td><a href="#l43">aw::smlq_sfw::infra::llm::HttpWorker::~HttpWorker() (line 43)</a></td><td>called 16 times, returned 16 times</td><td>100.0%</td></tr>
   </table>
 </details>
@@ -933,7 +933,7 @@
       <td class="lineno"><a id="l111" href="#l111">111</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">16</td>
+      <td class="linecount coveredLine">17</td>
       <td class="src coveredLine"><span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">push</span><span class="p">(</span><span class="n">Job</span><span class="w"> </span><span class="n">job</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -953,7 +953,7 @@
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">16</td>
+      <td class="linecount coveredLine">17</td>
       <td class="src coveredLine"><span class="w">            </span><span class="n">std</span><span class="o">::</span><span class="n">scoped_lock</span><span class="w"> </span><span class="n">lock</span><span class="p">(</span><span class="n">mutex_</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
