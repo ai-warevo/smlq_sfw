@@ -7,25 +7,11 @@
 
 #include <exception>
 #include <optional>
-#include <string>
 #include <utility>
 
 namespace tel = aw::smlq_sfw::telemetry;
 
 namespace aw::smlq_sfw::channel_tg {
-
-namespace {
-
-/* Zeroes a buffer we own before releasing it. Volatile stores are the portable way to keep the optimizer from
-   eliding the writes. */
-/* ponytail: tty bytes and TDLib's copy are out of reach — explicit_bzero/mlock if scraping enters the threat model. */
-void secure_clear(std::string& secret) noexcept {
-    for (volatile char& c : secret)
-        c = '\0';
-    secret.clear();
-}
-
-} // namespace
 
 PromptThread::PromptThread(auth_input_fn auth_input)
     : auth_input_(std::move(auth_input)) {}
@@ -73,10 +59,11 @@ void PromptThread::loop() {
     tel::Debug("channel_tg: auth prompt thread exited");
 }
 
-/* Runs on the prompt thread, without mutex_ held. The credential itself is never logged. */
+/* Runs on the prompt thread, without mutex_ held. The credential itself is never logged; the answer moves into the
+   seam, which is its one owner, and the container wipes the bytes when the seam returns. */
 void PromptThread::run(AuthCredential kind, const prompt_seam_fn& seam) {
     const char* what = credential_name(kind);
-    std::optional<std::string> value;
+    std::optional<platform::SecretString> value;
     try {
         value = auth_input_(kind, stop_.get_token());
     } catch (const std::exception& e) {
@@ -85,8 +72,7 @@ void PromptThread::run(AuthCredential kind, const prompt_seam_fn& seam) {
     /* Stop requested means the channel is going down: the answer would be for a session being closed, so it is
        dropped rather than handed over — neither submitted nor reported as a failure. */
     const bool stopping = stop_.stop_requested();
-    if (!stopping) seam(value);
-    if (value) secure_clear(*value);
+    if (!stopping) seam(std::move(value));
 }
 
 } // namespace aw::smlq_sfw::channel_tg

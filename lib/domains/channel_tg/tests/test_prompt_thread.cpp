@@ -22,8 +22,10 @@
 namespace {
 
 namespace ctg = aw::smlq_sfw::channel_tg;
+using channel_tg_test::answer_from;
 using channel_tg_test::kWait;
 using channel_tg_test::LogCapture;
+using channel_tg_test::SecretAnswer;
 using ctg::AuthCredential;
 using ctg::PromptThread;
 
@@ -33,13 +35,13 @@ struct CountingProvider {
     std::condition_variable cv;
     int asks = 0;
 
-    std::optional<std::string> operator()(AuthCredential, std::stop_token) {
+    SecretAnswer operator()(AuthCredential, std::stop_token) {
         {
             std::scoped_lock lock(m);
             ++asks;
         }
         cv.notify_all();
-        return "answer";
+        return answer_from("answer");
     }
 
     [[nodiscard]] int taken() {
@@ -56,7 +58,7 @@ struct AnswersOnStop {
     bool entered = false;
     bool stop_seen = false;
 
-    std::optional<std::string> operator()(AuthCredential, std::stop_token stop) {
+    SecretAnswer operator()(AuthCredential, std::stop_token stop) {
         std::stop_callback on_stop(stop, [this]() {
             /* request_stop() runs the callback synchronously on the stopping thread, which is blocked in join(). */
             std::scoped_lock lock(m);
@@ -67,7 +69,7 @@ struct AnswersOnStop {
         entered = true;
         cv.notify_all();
         cv.wait(lock, [this]() { return stop_seen; });
-        return "typed too late";
+        return answer_from("typed too late");
     }
 
     /* True once the thread is inside the provider, blocked on the stop. */
@@ -84,7 +86,7 @@ struct HoldingSeam {
     bool release = false;
     int calls = 0;
 
-    void operator()(std::optional<std::string>) {
+    void operator()(SecretAnswer) {
         {
             std::scoped_lock lock(m);
             ++calls;
@@ -130,7 +132,7 @@ TEST_CASE("prompt_thread: one prompt is pending at a time: a second request is d
     HoldingSeam seam;
     ReleaseOnExit on_exit{seam};
     PromptThread thread{[&provider](AuthCredential k, std::stop_token s) { return provider(k, s); }};
-    const auto seam_fn = [&seam](std::optional<std::string> v) { seam(std::move(v)); };
+    const auto seam_fn = [&seam](SecretAnswer v) { seam(std::move(v)); };
 
     thread.request(AuthCredential::code, seam_fn);
     REQUIRE(seam.wait_for_calls(1));                   /* the thread is now busy in the first prompt's seam */
@@ -154,10 +156,9 @@ TEST_CASE("prompt_thread: an answer that arrives after stop() was requested is d
           "[channel_tg][unit][prompt]") {
     AnswersOnStop provider;
     PromptThread thread{[&provider](AuthCredential k, std::stop_token s) { return provider(k, s); }};
-    std::vector<std::optional<std::string>> answers;
+    std::vector<SecretAnswer> answers;
 
-    thread.request(AuthCredential::password,
-                   [&answers](std::optional<std::string> v) { answers.push_back(std::move(v)); });
+    thread.request(AuthCredential::password, [&answers](SecretAnswer v) { answers.push_back(std::move(v)); });
     REQUIRE(provider.wait_for_entered()); /* the operator is typing now: the gate, not the loop's exit, is under test */
     thread.stop(); /* joins the thread: the provider returns "typed too late" under the stop, the seam is skipped */
 
@@ -174,7 +175,7 @@ TEST_CASE("prompt_thread: a request after stop() is recorded but never run", "[c
     PromptThread thread{[&provider](AuthCredential k, std::stop_token s) { return provider(k, s); }};
 
     thread.stop();
-    thread.request(AuthCredential::code, [&seam](std::optional<std::string> v) { seam(std::move(v)); });
+    thread.request(AuthCredential::code, [&seam](SecretAnswer v) { seam(std::move(v)); });
     thread.stop(); /* joins the thread the request started */
 
     REQUIRE(provider.taken() == 0);

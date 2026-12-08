@@ -4,19 +4,38 @@
 
 #include "platform/console_line.hpp"
 
+#include "platform/secret_string.hpp"
+
 #include <cerrno>
+#include <cstddef>
 #include <optional>
 #include <string>
+#include <utility>
 
 #include <poll.h>
 #include <unistd.h>
 
 namespace aw::smlq_sfw::platform {
 
+namespace {
+
+/* The longest operator answer accepted: a credential beyond it is a paste accident, not a typed secret. */
+constexpr std::size_t kMaxLine = 1024;
+
+/* Wipes the accumulator on every exit, the early ones included: a stopped or failed prompt must not leave the bytes
+ *  it already read behind. */
+struct WipeOnExit {
+    std::string& buffer;
+    ~WipeOnExit() { wipe_string(buffer); }
+};
+
+} // namespace
+
 /* poll() bounds how long the caller waits for an interrupted prompt, and canonical mode reports readability only
  * for a complete line, so a half-typed password never blocks. */
-std::optional<std::string> read_console_line(std::stop_token stop) {
+std::optional<SecretString> read_console_line(std::stop_token stop) {
     std::string line;
+    const WipeOnExit wipe{line};
     for (;;) {
         if (stop.stop_requested()) return std::nullopt;
         struct pollfd pfd{};
@@ -32,9 +51,12 @@ std::optional<std::string> read_console_line(std::stop_token stop) {
         if (::read(STDIN_FILENO, &c, 1) <= 0) return std::nullopt; /* EOF or bad fd: nobody is at the console */
         if (c == '\n') break;
         line.push_back(c);
+        /* One byte of headroom for the CR of a piped CRLF: it is not part of the credential and is stripped below. */
+        if (line.size() > kMaxLine + 1) return std::nullopt;
     }
     if (!line.empty() && line.back() == '\r') line.pop_back(); /* piped CRLF input */
-    return line;
+    if (line.size() > kMaxLine) return std::nullopt;
+    return SecretString{std::move(line)};
 }
 
 } // namespace aw::smlq_sfw::platform

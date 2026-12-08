@@ -12,6 +12,7 @@
 #include "core/events/messaging.hpp"
 #include "platform/console_line.hpp"
 #include "platform/private_dir.hpp"
+#include "platform/secret_string.hpp"
 #include "platform/terminal_echo.hpp"
 #include "qr/qr_code.hpp"
 #include "telemetry/logger.hpp"
@@ -59,11 +60,11 @@ int print_login_qr(const std::string& link) {
 }
 
 /* Production credential source: the operator's terminal. Prompts go to stderr — the operator's channel, same as the
-   QR fallback — and the answer goes only to TDLib, never to the log. */
-std::optional<std::string> console_auth_input(AuthCredential kind, std::stop_token stop) {
+   QR fallback — and the answer goes only to TDLib, never to the log, in the container whose destructor wipes it. */
+std::optional<platform::SecretString> console_auth_input(AuthCredential kind, std::stop_token stop) {
     const bool password = kind == AuthCredential::password;
     std::cerr << (password ? "[AUTH] Enter 2FA password: " : "[AUTH] Enter SMS/Telegram code: ");
-    std::optional<std::string> value;
+    std::optional<platform::SecretString> value;
     {
         const platform::ScopedEchoOff quiet(password);
         value = platform::read_console_line(stop);

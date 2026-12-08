@@ -8,6 +8,7 @@
    which must stay invisible to every domain that links channel_tg. */
 
 #include "channel/tg_channel_factory.hpp"
+#include "platform/secret_string.hpp"
 
 #include <fmt/core.h>
 #include <spdlog/sinks/base_sink.h>
@@ -287,7 +288,7 @@ inline std::unique_ptr<aw::smlq_sfw::core::channel::IChannel> make_test_channel(
     std::shared_ptr<aw::tobus::IEventBus> bus, const aw::smlq_sfw::core::TelegramConfig& config,
     std::shared_ptr<aw::smlq_sfw::core::ITelemetry> telemetry,
     qr_renderer_fn qr_renderer = [](const std::string&) -> int { return 0; },
-    auth_input_fn auth_input = [](AuthCredential, std::stop_token) -> std::optional<std::string> {
+    auth_input_fn auth_input = [](AuthCredential, std::stop_token) -> std::optional<platform::SecretString> {
         return std::nullopt;
     },
     td_client_fn td_client = []() -> std::shared_ptr<ITdClient> { return std::make_shared<FakeTdClient>(); },

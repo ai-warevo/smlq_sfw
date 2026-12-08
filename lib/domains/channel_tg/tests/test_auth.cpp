@@ -30,6 +30,7 @@ namespace {
 
 /* The fixture's names, as declarations: the lint forbids a using-directive and the header's namespace keeps them
    out of every other includer. */
+using channel_tg_test::answer_from;
 using channel_tg_test::Fixture;
 using channel_tg_test::husband_config;
 using channel_tg_test::kChat;
@@ -38,6 +39,7 @@ using channel_tg_test::kServerTime;
 using channel_tg_test::kWait;
 using channel_tg_test::LogCapture;
 using channel_tg_test::no_console;
+using channel_tg_test::SecretAnswer;
 
 TEST_CASE("channel_tg: authorization state transitions", "[channel_tg][auth][RULE-CHAT-08]") {
     TelegramConfig configured;
@@ -184,8 +186,8 @@ TEST_CASE("channel_tg: a configured phone number logs in by code and 2FA through
     LogCapture log;
     TelegramConfig config = husband_config();
     config.phone = "+15551234567";
-    Fixture f{config, [](ctg::AuthCredential kind, std::stop_token) -> std::optional<std::string> {
-                  return kind == ctg::AuthCredential::code ? "12345" : "two words";
+    Fixture f{config, [](ctg::AuthCredential kind, std::stop_token) -> SecretAnswer {
+                  return answer_from(kind == ctg::AuthCredential::code ? "12345" : "two words");
               }};
 
     f.auth(td_api::make_object<td_api::authorizationStateWaitPhoneNumber>());

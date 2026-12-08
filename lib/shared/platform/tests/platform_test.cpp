@@ -100,7 +100,7 @@ TEST_CASE("platform: read_console_line is interrupted by stop while waiting for 
     /* Nothing writes stdin here, so the call would spin in its 100 ms poll loop forever without the stop. The
      * assertion runs on the main thread: Catch2 macros must not be used from another thread. */
     std::stop_source stop;
-    std::optional<std::string> result;
+    std::optional<plat::SecretString> result;
     std::latch reading{1};
     std::thread reader([&] {
         reading.count_down();

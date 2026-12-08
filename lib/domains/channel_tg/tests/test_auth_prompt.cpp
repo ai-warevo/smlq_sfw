@@ -26,13 +26,21 @@ namespace {
 
 /* The fixture's names, as declarations: the lint forbids a using-directive and the header's namespace keeps them
    out of every other includer. */
+using channel_tg_test::answer_from;
 using channel_tg_test::Fixture;
 using channel_tg_test::kWait;
 using channel_tg_test::no_console;
+using channel_tg_test::SecretAnswer;
+
+namespace plat = aw::smlq_sfw::platform;
+
+/* The compile-time half of the log barrier: a secret has no formatter, so handing one to a log call cannot compile.
+   fmt offers the trait as a type here (no `_v` alias), so the value is spelled out. */
+static_assert(!fmt::is_formattable<plat::SecretString>::value, "a secret cannot be formatted into a log record");
 
 TEST_CASE("channel_tg: WaitCode asks the provider and sends checkAuthenticationCode", "[channel_tg][auth][prompt]") {
     Fixture f{TelegramConfig{},
-              [](ctg::AuthCredential, std::stop_token) -> std::optional<std::string> { return "12345"; }};
+              [](ctg::AuthCredential, std::stop_token) -> SecretAnswer { return answer_from("12345"); }};
     f.push_state(td_api::make_object<td_api::authorizationStateWaitCode>());
 
     REQUIRE(f.td->wait_for_function(td_api::checkAuthenticationCode::ID, kWait));
@@ -44,7 +52,7 @@ TEST_CASE("channel_tg: WaitCode asks the provider and sends checkAuthenticationC
 
 TEST_CASE("channel_tg: WaitPassword sends the whole line, spaces included", "[channel_tg][auth][prompt]") {
     Fixture f{TelegramConfig{},
-              [](ctg::AuthCredential, std::stop_token) -> std::optional<std::string> { return "two words and more"; }};
+              [](ctg::AuthCredential, std::stop_token) -> SecretAnswer { return answer_from("two words and more"); }};
     f.push_state(td_api::make_object<td_api::authorizationStateWaitPassword>());
 
     REQUIRE(f.td->wait_for_function(td_api::checkAuthenticationPassword::ID, kWait));
@@ -70,7 +78,7 @@ TEST_CASE("channel_tg: unavailable credential input is a terminal auth failure",
 }
 
 TEST_CASE("channel_tg: a throwing provider fails closed instead of terminating", "[channel_tg][auth][prompt]") {
-    Fixture f{TelegramConfig{}, [](ctg::AuthCredential, std::stop_token) -> std::optional<std::string> {
+    Fixture f{TelegramConfig{}, [](ctg::AuthCredential, std::stop_token) -> SecretAnswer {
                   throw std::runtime_error("console exploded");
               }};
     f.push_state(td_api::make_object<td_api::authorizationStateWaitCode>());
@@ -85,8 +93,8 @@ TEST_CASE("channel_tg: a throwing provider fails closed instead of terminating",
 TEST_CASE("channel_tg: a rejected password is asked again until it is accepted",
           "[channel_tg][auth][prompt][RULE-ACCESS-07]") {
     int entries = 0;
-    Fixture f{TelegramConfig{}, [&entries](ctg::AuthCredential, std::stop_token) -> std::optional<std::string> {
-                  return ++entries == 1 ? "wrong" : "right";
+    Fixture f{TelegramConfig{}, [&entries](ctg::AuthCredential, std::stop_token) -> SecretAnswer {
+                  return answer_from(++entries == 1 ? "wrong" : "right");
               }};
     f.push_state(td_api::make_object<td_api::authorizationStateWaitPassword>());
     REQUIRE(f.td->wait_for_function(td_api::checkAuthenticationPassword::ID, kWait));
@@ -107,7 +115,7 @@ TEST_CASE("channel_tg: a rejected password is asked again until it is accepted",
 TEST_CASE("channel_tg: the attempt limit ends the session", "[channel_tg][auth][prompt][terminal][RULE-ACCESS-07]") {
     TelegramConfig config;
     config.auth_max_attempts = 2;
-    Fixture f{config, [](ctg::AuthCredential, std::stop_token) -> std::optional<std::string> { return "wrong"; }};
+    Fixture f{config, [](ctg::AuthCredential, std::stop_token) -> SecretAnswer { return answer_from("wrong"); }};
     f.push_state(td_api::make_object<td_api::authorizationStateWaitPassword>());
     for (int attempt = 1; attempt <= 2; ++attempt) {
         REQUIRE(
@@ -128,7 +136,7 @@ TEST_CASE("channel_tg: the attempt limit ends the session", "[channel_tg][auth][
 TEST_CASE("channel_tg: an expired code is terminal, not asked again",
           "[channel_tg][auth][prompt][terminal][RULE-ACCESS-07]") {
     Fixture f{TelegramConfig{},
-              [](ctg::AuthCredential, std::stop_token) -> std::optional<std::string> { return "12345"; }};
+              [](ctg::AuthCredential, std::stop_token) -> SecretAnswer { return answer_from("12345"); }};
     f.push_state(td_api::make_object<td_api::authorizationStateWaitCode>());
     REQUIRE(f.td->wait_for_function(td_api::checkAuthenticationCode::ID, kWait));
     f.td->respond<td_api::checkAuthenticationCode>(td_api::make_object<td_api::error>(400, "PHONE_CODE_EXPIRED"));
@@ -148,7 +156,7 @@ struct BlockingProvider {
     std::condition_variable cv;
     bool stop_seen = false;
 
-    std::optional<std::string> operator()(ctg::AuthCredential, std::stop_token stop) {
+    SecretAnswer operator()(ctg::AuthCredential, std::stop_token stop) {
         /* request_stop() runs the callback synchronously on the stopping thread, which is blocked in join(). */
         std::stop_callback on_stop(stop, [this]() {
             {

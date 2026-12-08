@@ -8,20 +8,22 @@
 
 #include "auth/credential.hpp"
 
+#include "platform/secret_string.hpp"
+
 #include <condition_variable>
 #include <functional>
 #include <mutex>
 #include <optional>
 #include <stop_token>
-#include <string>
 #include <thread>
 #include <utility>
 
 namespace aw::smlq_sfw::channel_tg {
 
-/* What the thread hands back per prompt: the operator's answer, or std::nullopt when none came. The channel's
-   seam decides what either means; the thread zeroes its own copy once the seam returns. */
-using prompt_seam_fn = std::function<void(std::optional<std::string> value)>;
+/* What the thread hands back per prompt: the operator's answer in a container that wipes itself, or std::nullopt when
+   none came. The thread moves the answer in, so the seam is its one owner while it runs and the container wipes the
+   bytes when the seam returns; the channel's seam decides what either means. */
+using prompt_seam_fn = std::function<void(std::optional<platform::SecretString> value)>;
 
 /* One lazily started thread that asks the operator for a credential off the receive thread, so TDLib keeps being
    received while the operator thinks and stop() stays bounded. The thread owns the mechanics — one pending prompt,

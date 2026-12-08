@@ -9,10 +9,10 @@ deleting the marker and regenerating this page in the same commit, so the row go
 
 | Marker | File:line | Ceiling | Upgrade path |
 |---|---|---|---|
-| `prompt_thread.cpp` | `lib/domains/channel_tg/src/auth/prompt_thread.cpp:21` | tty bytes and TDLib's copy are out of reach | explicit_bzero/mlock if scraping enters the threat model. |
+| `tg_channel_auth.cpp` | `lib/domains/channel_tg/src/channel/tg_channel_auth.cpp:257` | TDLib and the tty keep their own copies | mlock/PR_SET_DUMPABLE if a core dump enters scope. |
 | `tg_channel_factory.hpp` | `lib/domains/channel_tg/src/channel/tg_channel_factory.hpp:40` | 3 s is a fixed value | a telegram.* setting only if an operator must tune the stop timeout. |
 | `tg_channel_impl.hpp` | `lib/domains/channel_tg/src/channel/tg_channel_impl.hpp:81` | no send is queued, so a third part in the burst window is lost | queue it if a feature needs more. |
-| `console_line.cpp` | `lib/shared/platform/src/win32/console_line.cpp:10` | never exercised on a real Windows console, so input never arrives | implement with ReadConsoleW. |
+| `console_line.cpp` | `lib/shared/platform/src/win32/console_line.cpp:14` | never exercised on a real Windows console, so input never arrives | implement with ReadConsoleW. |
 | `private_dir.cpp` | `lib/shared/platform/src/win32/private_dir.cpp:12` | never tightens the DACL, so tightened stays false | SetNamedSecurityInfoW once CI can assert it. |
 | `process.cpp` | `lib/shared/platform/src/win32/process.cpp:76` | no timeout, so a hung child blocks the caller | add one if run_command ever launches a daemon. |
 | `terminal_echo.cpp` | `lib/shared/platform/src/win32/terminal_echo.cpp:14` | no echo-off, so a Windows login echoes the password | SetConsoleMode once a console is exercised. |

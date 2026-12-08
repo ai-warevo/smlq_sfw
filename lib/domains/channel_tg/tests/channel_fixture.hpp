@@ -13,6 +13,7 @@
 #include "core/events/channel.hpp"
 #include "core/events/messaging.hpp"
 #include "core/trace_id.hpp"
+#include "platform/secret_string.hpp"
 #include "testing.hpp"
 
 #include <aw/tobus/transports/in_process_bus.hpp>
@@ -39,6 +40,7 @@ namespace channel_tg_test {
 namespace td_api = td::td_api;
 namespace core = aw::smlq_sfw::core;
 namespace ctg = aw::smlq_sfw::channel_tg;
+namespace platform = aw::smlq_sfw::platform;
 namespace testing = aw::smlq_sfw::channel_tg::testing;
 using aw::smlq_sfw::core::ChatId;
 using aw::smlq_sfw::core::ConnectionState;
@@ -69,7 +71,14 @@ constexpr std::int32_t kServerTime = 1'800'000'000; /* 2027-01-15T08:00:00Z, a r
 constexpr std::size_t kLimit = 4096;
 
 inline ctg::auth_input_fn no_console() {
-    return [](ctg::AuthCredential, std::stop_token) -> std::optional<std::string> { return std::nullopt; };
+    return [](ctg::AuthCredential, std::stop_token) -> std::optional<platform::SecretString> { return std::nullopt; };
+}
+
+/* The operator's answer as it crosses the prompt seam: one container, wiped when its last owner drops it. */
+using SecretAnswer = std::optional<platform::SecretString>;
+
+inline SecretAnswer answer_from(std::string_view value) {
+    return platform::SecretString{value};
 }
 
 inline TelegramConfig husband_config() {
@@ -195,7 +204,7 @@ struct Fixture {
         channel = testing::make_test_channel(
             bus, config, telemetry, std::move(qr_renderer),
             [this, provider = std::move(provider)](ctg::AuthCredential kind,
-                                                   std::stop_token stop) -> std::optional<std::string> {
+                                                   std::stop_token stop) -> std::optional<platform::SecretString> {
                 {
                     std::scoped_lock lock(mutex);
                     asked.push_back(kind);

@@ -9,6 +9,7 @@
 #include "inbound/roster.hpp"
 
 #include "core/error.hpp"
+#include "platform/secret_string.hpp"
 #include "smlq_sfw/build_info.hpp"
 #include "telemetry/logger.hpp"
 
@@ -247,16 +248,20 @@ std::string TgChannel::parameters_remedy(const td_api::error& err) const {
 }
 
 void TgChannel::request_prompt(AuthCredential kind) {
-    prompt_thread_.request(kind, [this, kind](std::optional<std::string> value) {
+    prompt_thread_.request(kind, [this, kind](std::optional<platform::SecretString> value) {
         const char* what = credential_name(kind);
         if (value && !value->empty()) {
             tel::Info("channel_tg: auth — {} submitted", what);
+            /* TDLib's field is a copy it owns, and the temporary that fills it dies unwiped; the terminal driver keeps
+               its own line buffer too. */
+            /* ponytail: TDLib and the tty keep their own copies — mlock/PR_SET_DUMPABLE if a core dump enters scope. */
             if (kind == AuthCredential::code) {
                 send_tracked_request(RequestKind::code, {}, 0,
-                                     td_api::make_object<td_api::checkAuthenticationCode>(*value));
+                                     td_api::make_object<td_api::checkAuthenticationCode>(std::string{value->view()}));
             } else {
-                send_tracked_request(RequestKind::password, {}, 0,
-                                     td_api::make_object<td_api::checkAuthenticationPassword>(*value));
+                send_tracked_request(
+                    RequestKind::password, {}, 0,
+                    td_api::make_object<td_api::checkAuthenticationPassword>(std::string{value->view()}));
             }
             return;
         }
