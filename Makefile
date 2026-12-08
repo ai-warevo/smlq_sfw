@@ -10,7 +10,7 @@ PRESET  ?= $(if $(filter Windows_NT,$(OS)),msvc-debug,clang-22-libcxx-debug)
 PYTHON ?= $(if $(filter Windows_NT,$(OS)),python,python3)
 
 # Debug for every preset but *-release: what Conan's --build-type and CMake's --config are given.
-BUILD_TYPE    := $(if $(filter %-release,$(PRESET)),Release,Debug)
+BUILD_TYPE    := $(if $(filter %-release,$(PRESET)),Release,Debug) 
 
 # The stamps and the installed executable live here, not in the module that makes them, so every module derives the
 # same paths from PRESET; the rules behind the stamps are mk/build.mk's.
