@@ -406,17 +406,22 @@ TEST_CASE("llm: a call made after the worker stopped fails instead of waiting fo
     worker.stop();
     std::atomic<bool> ran{false};
     std::exception_ptr error;
+    std::string what;
     TaskGroup group;
-    co_spawn(group, runs_on(&worker, &ran), [&error](std::exception_ptr failure) { error = failure; });
+    /* The message is read on the pool thread the exception arrived on: the refcount that keeps the exception object
+       alive lives in libstdc++, which the sanitizer does not instrument, so a rethrow on main after the pool released
+       its last copy is reported as a race on the exception object (DEVELOPMENT, Warnings and sanitizers). */
+    co_spawn(group, runs_on(&worker, &ran), [&error, &what](std::exception_ptr failure) {
+        error = failure;
+        try {
+            std::rethrow_exception(failure);
+        } catch (const std::exception& e) {
+            what = e.what();
+        }
+    });
     group.wait();
     CHECK_FALSE(ran.load());
     REQUIRE(error != nullptr);
-    std::string what;
-    try {
-        std::rethrow_exception(error);
-    } catch (const std::exception& e) {
-        what = e.what();
-    }
     CHECK(what.contains("stopped"));
 }
 
