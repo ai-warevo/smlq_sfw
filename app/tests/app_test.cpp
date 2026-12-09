@@ -324,6 +324,20 @@ TEST_CASE("app: configured graph dispatches commands and stops brain between the
     captured_bus->drain().wait();
     REQUIRE(sends.load() == 1);
     REQUIRE(typings.load() == 1);
+    /* A message the channel accepts reaches Brain, which answers with its typing indicator first: without
+       orchestrator->start() in run_configured() nothing is subscribed and the bot goes silent. The run is stopped
+       while the handler sits in its presence pause, so no LLM request is made here. */
+    aw::smlq_sfw::core::channel::MessageReceivedEvent incoming;
+    incoming.trace_id = "trace-incoming";
+    incoming.message.chat_id = 42;
+    incoming.message.message_id = 7;
+    incoming.message.sender_user_id = 1;
+    incoming.message.text = "hello";
+    captured_bus->publish(incoming);
+    const auto typing_deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+    while (typings.load() < 2 && std::chrono::steady_clock::now() < typing_deadline)
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
+    REQUIRE(typings.load() == 2);
     stop.request_stop();
     worker.join();
     REQUIRE(stopped.load());

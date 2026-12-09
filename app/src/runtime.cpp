@@ -33,6 +33,8 @@ int run_configured(const core::Config& config, ChannelFactory channel_factory, S
 
     /* The writer subscribes before the channel starts, so the first accepted message is already remembered. */
     graph->memory_writer->start();
+    /* Brain subscribes before the channel starts too: a message the channel accepts must already have a handler. */
+    graph->orchestrator->start();
 
     /* The nightly cleanup: one coroutine on the pool, cancelled and joined at shutdown like every other task. */
     aw::tpl::threading::CancellationTokenSource retention_cancel;
