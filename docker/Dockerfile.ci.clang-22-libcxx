@@ -19,8 +19,10 @@ RUN make ext-deps PRESET=clang-22-libcxx-release CONAN_PROFILE_PATH=/opt/conan2/
 
 COPY conan/conanfile.py conan/conan.lock conan/
 
-RUN make install PRESET=clang-22-libcxx-debug CONAN_PROFILE_PATH=/opt/conan2/profiles/default && \
-    make install PRESET=clang-22-libcxx-release CONAN_PROFILE_PATH=/opt/conan2/profiles/default && \
+# make deps, not make install: the project's own requirements (libcurl, OpenSSL, SQLite, …) and libcurl's
+# autotools toolchain have to be in this cache, or every CI job rebuilds them from source over the network.
+RUN make deps PRESET=clang-22-libcxx-debug CONAN_PROFILE_PATH=/opt/conan2/profiles/default && \
+    make deps PRESET=clang-22-libcxx-release CONAN_PROFILE_PATH=/opt/conan2/profiles/default && \
     echo "=== Installed Conan packages ===" && \
     conan list "*" && \
     rm -rf /opt/conan2/p/*/b /opt/conan2/p/*/s

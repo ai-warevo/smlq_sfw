@@ -113,4 +113,12 @@ jobs:
             ninja --version
             $CXX --version | head -1
             conan list "*"
+            # A CI job installs the project dependencies from this cache; rebuilding them per job is slow and
+            # a network download (libcurl autotools toolchain included), so a missing one is an image defect.
+            for recipe in libcurl sqlite3 openssl; do
+              conan list "$recipe/*" | grep -q "$recipe/" || {
+                echo "ERROR: $recipe is missing from the image cache; docker/Dockerfile.ci.* must run make deps, not make install"
+                exit 1
+              }
+            done
           '
