@@ -72,6 +72,10 @@ Open <http://127.0.0.1:3000/>: Grafana's home page **is** the dashboard — no l
 | LLM requests /s | `llm_requests_total` by `status` | **`rate_limited` = HTTP 429 from the model server**; `unavailable`, `timeout`, `invalid_response` are the other failure codes |
 | LLM generation latency | `llm_generation_latency_seconds` p50/p95/p99 | One completion, retries included, to the 45 s deadline |
 | LLM failure ratio | share of `llm_requests_total{status!="ok"}` over 5 m | A fallback reply is a sent `ok` **and** a failed completion; the sent counter alone cannot show it |
+| Embedding requests /s | `embedding_requests_total` by `status` | **`error` = the embedding server is unreachable or slow, so the reply goes out without recall**; `dimension_mismatch` = a vector not `llm.embedding_dimension` wide, stored but never compared |
+| Embedding failure ratio | share of `embedding_requests_total{status!="ok"}` over 5 m | A failed embedding never drops a message or a reply: it only keeps that vector out of recall |
+| Recall search latency | `memory_search_latency_seconds` p50/p95/p99 | The cosine search alone, the query embedding excluded |
+| Recall hits per search | `memory_search_hits` sum / count | Average hits a search returned; zero is a real answer — nothing similar is stored yet |
 
 Change the dashboard by editing `tools/grafana/dashboards/smlq_sfw.json`: Grafana polls the file every 30 s, so a save is live without a restart. The scrape config is `tools/prometheus/prometheus.yml` and needs `docker compose restart prometheus`. Grafana listens on `127.0.0.1:3000` **only** and runs as anonymous Viewer: the dashboards are read-only in the UI, and publishing the port wider still needs an auth provider first (`GF_AUTH_*`, [Grafana › Configure security](https://grafana.com/docs/grafana/latest/setup-grafana/configure-security/)). The matching `down` stops both, like every profiled service.
 

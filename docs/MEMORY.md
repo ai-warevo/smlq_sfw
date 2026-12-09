@@ -208,6 +208,9 @@ already in the recent window or the burst is not repeated.
   record is a second one with the excerpt ids, scores, model and cut flag. Message text is never logged, and no chat
   or user id becomes a metric label.
 - The retention result is one `Info` line with the removed count.
+- The observability profile's dashboard has a panel per outcome of the embedding call and one each for the search
+  latency and its hits, so a reply without recall is visible without the log
+  ([DOCKER § Observability profile](DOCKER.md#observability-profile)).
 
 ## Tests
 
