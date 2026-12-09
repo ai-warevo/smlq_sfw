@@ -7,6 +7,53 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com),
 and this project adheres to [Semantic Versioning](https://semver.org).
 
+## [1.4.0] - 2026-12-09
+
+### Added
+
+- [f2d3059](https://github.com/ai-warevo/smlq_sfw/commit/f2d30596a2f4c2b2a44ca3f9f9053338bbeab27b) a durable conversation and one bounded reply per burst
+- [fff1e35](https://github.com/ai-warevo/smlq_sfw/commit/fff1e3504f07f49ecd1784af01b1761170898f3a) a wipe primitive and a move-only secret string
+- [24346a7](https://github.com/ai-warevo/smlq_sfw/commit/24346a7d52734c01770ef6ded04e4e3a5e462fdb) one attention lane — coalesced batches, the husband first, and the two lane metrics
+- [6e14f37](https://github.com/ai-warevo/smlq_sfw/commit/6e14f3722b4a58effebef583b2cc0fa7ce181361) the ponytail markers are a generated ledger the gate keeps current
+- [dc64c2f](https://github.com/ai-warevo/smlq_sfw/commit/dc64c2f7a8b9b2e0af0f1658034ee742b8d86d54) docs-check — the gate and CI fail on an unindexed page, an undocumented target or a broken link
+- [ca203f8](https://github.com/ai-warevo/smlq_sfw/commit/ca203f8733cf50d8234fbcc622205ec5db0eea5d) make local-stack — the host-run bot with its Docker sidecars in one target
+- [6690b69](https://github.com/ai-warevo/smlq_sfw/commit/6690b6937658a1b09a4c5adfdf703d58a60f6c6a) the dashboards see a bot run on the host — a second scrape job and a target for it
+
+### Changed
+
+- [1f5c3a3](https://github.com/ai-warevo/smlq_sfw/commit/1f5c3a3ec6824ea5d52feebc1d519f6a06b1c85d) the lifecycle translation unit splits by responsibility
+- [9429c8a](https://github.com/ai-warevo/smlq_sfw/commit/9429c8ac43be741d10654eee6bc174aef9b28139) the graph, the log setup and the signal source leave runtime.cpp
+- [9b60a55](https://github.com/ai-warevo/smlq_sfw/commit/9b60a55c867890953e6126fcb7fc85ec167e79b5) the test support is one header per fake and per fixture area
+- [bda842d](https://github.com/ai-warevo/smlq_sfw/commit/bda842d89520350b6fe07097928dc79971d4ddb6) src/ is a ladder of two ordered directories
+- [68b148d](https://github.com/ai-warevo/smlq_sfw/commit/68b148d54b6e56191fc97130067c1177d1cc53ad) the config is parsed and validated a section at a time
+- [58136a1](https://github.com/ai-warevo/smlq_sfw/commit/58136a1e954a4cd4263c55bc1cc625c94ae4dbbc) the config's secret copies are wiped by their owners
+- [dd8a9e7](https://github.com/ai-warevo/smlq_sfw/commit/dd8a9e790b8bdc662c04f34656d92742881d6dbf) the login credential is one secret string from the console to TDLib
+- [82981e3](https://github.com/ai-warevo/smlq_sfw/commit/82981e37ad98a7bb540ba2942d3eabc81683d506) src/ is a ladder of seven subdirectories
+- [ff55723](https://github.com/ai-warevo/smlq_sfw/commit/ff557234e99e1edd974eff96b0271025a763c9b9) four files at the 500-line ceiling split along their responsibility
+- [1210aa5](https://github.com/ai-warevo/smlq_sfw/commit/1210aa572b771eeb357a77d7348b72d806214e53) fold compose.mk into local.mk and a new prod.mk
+- [c939a6c](https://github.com/ai-warevo/smlq_sfw/commit/c939a6c287cb4dabc6e0eda7b1339cd7d3c6c121) split the Makefile into mk/ modules, launch examples above every target
+- [cd79991](https://github.com/ai-warevo/smlq_sfw/commit/cd799918081d86939d9dd870532a1b50bf581f1a) split Makefile targets by scope and modularize Compose overlays
+
+### Fixed
+
+- [fedb9b4](https://github.com/ai-warevo/smlq_sfw/commit/fedb9b4b2b81030072f0bd1f0247cc19aa51e9bb) brain
+- [d9c66da](https://github.com/ai-warevo/smlq_sfw/commit/d9c66da306c33d2205d166dfcecbb103b49beb3c) the owner-only ACE is stored as one entry, not two
+- [ec3e6a1](https://github.com/ai-warevo/smlq_sfw/commit/ec3e6a11f5d6be6b315bd1b4cb2527310539fc52) the signal handover is release/acquire, so the run frame can be reused
+- [513d390](https://github.com/ai-warevo/smlq_sfw/commit/513d390174d1381de3c7c37134716f12477d8ecc) NOMINMAX stops windows.h from defining max
+- [d2be6d1](https://github.com/ai-warevo/smlq_sfw/commit/d2be6d1a22bdc7608a7bd659b62cf421324ac8d6) the write token reaches only the job that uses it
+- [0ec4bc0](https://github.com/ai-warevo/smlq_sfw/commit/0ec4bc00ae7af5b62a40ee6f51bc146c2789adda) the gate never evaluates a file name
+- [f17c9cd](https://github.com/ai-warevo/smlq_sfw/commit/f17c9cdd2cd509ce35fdd8f95c8a7ba61f542ee6) every OS half fails closed and bounds what it reads
+- [2f50c97](https://github.com/ai-warevo/smlq_sfw/commit/2f50c9727a9901e2e6e4bff01e047f397f6ba45f) configuration is decoded checked, an endpoint is a type
+- [bc939db](https://github.com/ai-warevo/smlq_sfw/commit/bc939db78a2832a08adf4dc9db288f7c079b1daa) the model transport and the metrics server survive a hostile peer
+- [717766f](https://github.com/ai-warevo/smlq_sfw/commit/717766f955aaa8a80e90b0ef6e3c70dc75170369) stopping, restarting and cancelling leave no state behind
+- [755b027](https://github.com/ai-warevo/smlq_sfw/commit/755b02755df1f79cd83bc8affe1b7bbc875ea3cd) shutdown owns every delivery and the run owns its stop
+- [95b5249](https://github.com/ai-warevo/smlq_sfw/commit/95b52494975874b6cb6ab55e6a02836edd9d7725) the client and the stop are one synchronized state
+- [bd7076f](https://github.com/ai-warevo/smlq_sfw/commit/bd7076fb0de16d24ae977d6875d313ee41fc05ab) no throw escapes the receive or prompt thread, no stop hangs
+- [04ad4f0](https://github.com/ai-warevo/smlq_sfw/commit/04ad4f0133cb511fdfd5a4bfd86aa6bbe292fb3a) grant the coverage call the write its report job declares, so on_pr__main starts
+- [30f630a](https://github.com/ai-warevo/smlq_sfw/commit/30f630abb93ddea4b7702277b28397805e677379) Doxyfile carries SECURITY.md, so the README and CONTRIBUTING links resolve
+- [7291c75](https://github.com/ai-warevo/smlq_sfw/commit/7291c753afc11e2a731e559fe08ffce7f424c33d) fix race
+- [c4d3325](https://github.com/ai-warevo/smlq_sfw/commit/c4d3325a7fb49fb737b44048fe59bb7a528ba54a) review of cd799918 — format stays common, down reaches the double, the tests keep their teeth
+
 ## [1.3.0] - 2026-12-07
 
 ### Added
