@@ -556,22 +556,27 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('llm__test_8cpp
 <div class="line"><a id="l00406" name="l00406"></a><span class="lineno">  406</span>    worker.<a class="code hl_function" href="classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1HttpWorker.html#aa82807907994cedfe9cba84df770fcf5">stop</a>();</div>
 <div class="line"><a id="l00407" name="l00407"></a><span class="lineno">  407</span>    std::atomic&lt;bool&gt; ran{<span class="keyword">false</span>};</div>
 <div class="line"><a id="l00408" name="l00408"></a><span class="lineno">  408</span>    std::exception_ptr error;</div>
-<div class="line"><a id="l00409" name="l00409"></a><span class="lineno">  409</span>    TaskGroup group;</div>
-<div class="line"><a id="l00410" name="l00410"></a><span class="lineno">  410</span>    co_spawn(group, runs_on(&amp;worker, &amp;ran), [&amp;error](std::exception_ptr failure) { error = failure; });</div>
-<div class="line"><a id="l00411" name="l00411"></a><span class="lineno">  411</span>    group.wait();</div>
-<div class="line"><a id="l00412" name="l00412"></a><span class="lineno">  412</span>    CHECK_FALSE(ran.load());</div>
-<div class="line"><a id="l00413" name="l00413"></a><span class="lineno">  413</span>    REQUIRE(error != <span class="keyword">nullptr</span>);</div>
-<div class="line"><a id="l00414" name="l00414"></a><span class="lineno">  414</span>    std::string what;</div>
-<div class="line"><a id="l00415" name="l00415"></a><span class="lineno">  415</span>    <span class="keywordflow">try</span> {</div>
-<div class="line"><a id="l00416" name="l00416"></a><span class="lineno">  416</span>        std::rethrow_exception(error);</div>
-<div class="line"><a id="l00417" name="l00417"></a><span class="lineno">  417</span>    } <span class="keywordflow">catch</span> (<span class="keyword">const</span> std::exception&amp; e) {</div>
-<div class="line"><a id="l00418" name="l00418"></a><span class="lineno">  418</span>        what = e.what();</div>
-<div class="line"><a id="l00419" name="l00419"></a><span class="lineno">  419</span>    }</div>
-<div class="line"><a id="l00420" name="l00420"></a><span class="lineno">  420</span>    CHECK(what.contains(<span class="stringliteral">&quot;stopped&quot;</span>));</div>
+<div class="line"><a id="l00409" name="l00409"></a><span class="lineno">  409</span>    std::string what;</div>
+<div class="line"><a id="l00410" name="l00410"></a><span class="lineno">  410</span>    TaskGroup group;</div>
+<div class="line"><a id="l00411" name="l00411"></a><span class="lineno">  411</span>    <span class="comment">/* The message is read on the pool thread the exception arrived on: the refcount that keeps the exception object</span></div>
+<div class="line"><a id="l00412" name="l00412"></a><span class="lineno">  412</span><span class="comment">       alive lives in libstdc++, which the sanitizer does not instrument, so a rethrow on main after the pool released</span></div>
+<div class="line"><a id="l00413" name="l00413"></a><span class="lineno">  413</span><span class="comment">       its last copy is reported as a race on the exception object (DEVELOPMENT, Warnings and sanitizers). */</span></div>
+<div class="line"><a id="l00414" name="l00414"></a><span class="lineno">  414</span>    co_spawn(group, runs_on(&amp;worker, &amp;ran), [&amp;error, &amp;what](std::exception_ptr failure) {</div>
+<div class="line"><a id="l00415" name="l00415"></a><span class="lineno">  415</span>        error = failure;</div>
+<div class="line"><a id="l00416" name="l00416"></a><span class="lineno">  416</span>        <span class="keywordflow">try</span> {</div>
+<div class="line"><a id="l00417" name="l00417"></a><span class="lineno">  417</span>            std::rethrow_exception(failure);</div>
+<div class="line"><a id="l00418" name="l00418"></a><span class="lineno">  418</span>        } <span class="keywordflow">catch</span> (<span class="keyword">const</span> std::exception&amp; e) {</div>
+<div class="line"><a id="l00419" name="l00419"></a><span class="lineno">  419</span>            what = e.what();</div>
+<div class="line"><a id="l00420" name="l00420"></a><span class="lineno">  420</span>        }</div>
+<div class="line"><a id="l00421" name="l00421"></a><span class="lineno">  421</span>    });</div>
+<div class="line"><a id="l00422" name="l00422"></a><span class="lineno">  422</span>    group.wait();</div>
+<div class="line"><a id="l00423" name="l00423"></a><span class="lineno">  423</span>    CHECK_FALSE(ran.load());</div>
+<div class="line"><a id="l00424" name="l00424"></a><span class="lineno">  424</span>    REQUIRE(error != <span class="keyword">nullptr</span>);</div>
+<div class="line"><a id="l00425" name="l00425"></a><span class="lineno">  425</span>    CHECK(what.contains(<span class="stringliteral">&quot;stopped&quot;</span>));</div>
 </div>
-<div class="line"><a id="l00421" name="l00421"></a><span class="lineno">  421</span>}</div>
-<div class="line"><a id="l00422" name="l00422"></a><span class="lineno">  422</span> </div>
-<div class="line"><a id="l00423" name="l00423"></a><span class="lineno">  423</span>} <span class="comment">// namespace aw::smlq_sfw::infra::llm</span></div>
+<div class="line"><a id="l00426" name="l00426"></a><span class="lineno">  426</span>}</div>
+<div class="line"><a id="l00427" name="l00427"></a><span class="lineno">  427</span> </div>
+<div class="line"><a id="l00428" name="l00428"></a><span class="lineno">  428</span>} <span class="comment">// namespace aw::smlq_sfw::infra::llm</span></div>
 <div class="ttc" id="aclassaw_1_1smlq__sfw_1_1core_1_1Error_html"><div class="ttname"><a href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">aw::smlq_sfw::core::Error</a></div><div class="ttdef"><b>Definition</b> <a href="error_8hpp_source.html#l00052">error.hpp:52</a></div></div>
 <div class="ttc" id="aclassaw_1_1smlq__sfw_1_1core_1_1SequentialTraceIdSource_html_ab883707dd72c2f2058918d9ebe521e39"><div class="ttname"><a href="classaw_1_1smlq__sfw_1_1core_1_1SequentialTraceIdSource.html#ab883707dd72c2f2058918d9ebe521e39">aw::smlq_sfw::core::SequentialTraceIdSource::for_index</a></div><div class="ttdeci">static TraceId for_index(std::uint64_t n)</div><div class="ttdef"><b>Definition</b> <a href="trace__id_8hpp_source.html#l00064">trace_id.hpp:64</a></div></div>
 <div class="ttc" id="aclassaw_1_1smlq__sfw_1_1infra_1_1llm_1_1HttpWorker_html"><div class="ttname"><a href="classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1HttpWorker.html">aw::smlq_sfw::infra::llm::HttpWorker</a></div><div class="ttdef"><b>Definition</b> <a href="http__worker_8hpp_source.html#l00032">http_worker.hpp:32</a></div></div>
