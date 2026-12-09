@@ -1,5 +1,5 @@
 /** @file budget_prompt_builder.cpp The budget arithmetic: fixed sections capped, the window cut oldest-first by
-    whole messages, the semantic excerpts behind it, the current message as the tail */
+    whole messages, the semantic excerpts and the known facts behind it, the current message as the tail */
 
 #include "budget_prompt_builder.hpp"
 
@@ -29,6 +29,10 @@ struct Candidate {
 /* The section's header. Its tokens are paid before any excerpt; a budget smaller than it would show a header over
    nothing, so the section is dropped instead. */
 constexpr std::string_view kExcerptHeader = "Ранее в этом разговоре:";
+
+/* What the bot knows about him, beside it: the same rule — the header is paid first and a section that cannot hold
+   one line is dropped whole. */
+constexpr std::string_view kFactsHeader = "Что я знаю о собеседнике:";
 
 const char* role_of(core::MessageDirection direction) {
     return direction == core::MessageDirection::outgoing ? "assistant" : "user";
@@ -124,6 +128,35 @@ PromptResult BudgetPromptBuilder::build(const PromptRequest& request) const {
         result.record.excerpt_model = request.excerpt_model;
         result.messages.push_back(core::llm::ChatMessage{.role = "system", .content = std::move(section)});
         result.record.estimated_tokens += excerpt_used;
+    }
+
+    /* Facts, priority 4: what the store knows about him, one `key: value` line each, in the store's own order (newest
+       updated first). The section takes what Recall's left and a line that does not fit ends it whole — a fact is
+       never cut, and the rest are recorded as dropped. */
+    const std::size_t spent = excerpt_start < excerpts.size() ? used + excerpt_used : used;
+    const std::size_t facts_room = PromptBudget::optional_tokens > spent ? PromptBudget::optional_tokens - spent : 0;
+    const std::size_t facts_budget = std::min(PromptBudget::facts_tokens, facts_room);
+    std::size_t facts_used = detail::estimate_tokens(kFactsHeader);
+    std::size_t facts_included = 0;
+    std::string facts_section;
+    if (facts_budget >= facts_used) {
+        for (const auto& fact : request.facts) {
+            const auto line = fmt::format("- {}: {}\n", fact.key, fact.value);
+            const std::size_t tokens = detail::estimate_tokens(line);
+            if (facts_used + tokens > facts_budget) break;
+            facts_used += tokens;
+            facts_section += line;
+            ++facts_included;
+        }
+    }
+    result.record.facts_included = facts_included;
+    result.record.facts_truncated = facts_included < request.facts.size();
+    if (facts_included > 0) {
+        std::string section{kFactsHeader};
+        section += '\n';
+        section += facts_section;
+        result.messages.push_back(core::llm::ChatMessage{.role = "system", .content = std::move(section)});
+        result.record.estimated_tokens += facts_used;
     }
 
     for (std::size_t index = start; index < candidates.size(); ++index) {

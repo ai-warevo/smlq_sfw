@@ -174,6 +174,7 @@ struct Telemetry::Impl {
     prometheus::Histogram* memory_search_hits = nullptr;
     prometheus::Counter* facts_written = nullptr;
     prometheus::Counter* facts_rejected = nullptr;
+    prometheus::Counter* facts_used = nullptr;
     /* Declared last: the HTTP server stops first, before anything it reads is destroyed. */
     std::unique_ptr<prometheus::Exposer> exposer;
 };
@@ -270,6 +271,11 @@ std::expected<std::unique_ptr<Telemetry>, core::Error> Telemetry::create(std::st
                                 .Help("Extractions that stored nothing: a failed call or an answer the schema refused")
                                 .Register(*impl->registry)
                                 .Add({});
+    impl->facts_used = &prometheus::BuildCounter()
+                            .Name("facts_used_total")
+                            .Help("Facts a reply prompt carried, one increment per fact in its section")
+                            .Register(*impl->registry)
+                            .Add({});
 
     try {
         /* The exposer's defaults are two worker threads and no request deadline, and /health shares this server: two
@@ -367,6 +373,10 @@ void Telemetry::facts_written() {
 
 void Telemetry::facts_rejected() {
     impl_->facts_rejected->Increment();
+}
+
+void Telemetry::facts_used(std::size_t facts) {
+    impl_->facts_used->Increment(static_cast<double>(facts));
 }
 
 std::string Telemetry::render() const {

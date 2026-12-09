@@ -84,6 +84,7 @@ public:
     void memory_search_hits(std::size_t hits) override;
     void facts_written() override;
     void facts_rejected() override;
+    void facts_used(std::size_t facts) override;
 
     /* Prometheus text exposition of /metrics; for tests. */
     [[nodiscard]] std::string render() const;

@@ -13,6 +13,7 @@ aw_smlq_sfw__add_domain(brain
         tests/test_echo.cpp
         tests/test_llm.cpp
         tests/test_facts.cpp
+        tests/test_facts_prompt.cpp
         tests/test_prompt.cpp
     DEPS
         smlq_sfw::core

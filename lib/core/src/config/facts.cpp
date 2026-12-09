@@ -1,4 +1,5 @@
-/** @file facts.cpp The facts section: its field map, its key table and the parse validate_config() runs over it */
+/** @file facts.cpp The facts section: its field map, its key table and the rule validate_config() reports for the
+    prompt's confidence floor */
 
 #include "core/config/facts.hpp"
 
@@ -16,18 +17,16 @@
 
 namespace aw::smlq_sfw::core {
 
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(FactsConfig, enabled, extract_contacts)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(FactsConfig, enabled, extract_contacts, min_confidence)
 
 namespace {
 
-constexpr auto kFactsKeys = std::to_array<std::string_view>({"enabled", "extract_contacts"});
+constexpr auto kFactsKeys = std::to_array<std::string_view>({"enabled", "extract_contacts", "min_confidence"});
 
 } // namespace
 
 namespace config_detail {
 
-/* Two booleans have no rule of their own: a wrong type is the decoder's error, and every pair of values is a valid
-   configuration. So there is no validate_facts(), and validate_config() does not call one. */
 std::expected<FactsConfig, std::string> parse_facts(const nlohmann::json& doc) {
     const auto section = doc.find("facts");
     if (section == doc.end()) return FactsConfig{};
@@ -37,6 +36,13 @@ std::expected<FactsConfig, std::string> parse_facts(const nlohmann::json& doc) {
         }
     }
     return decode<FactsConfig>(*section);
+}
+
+std::string validate_facts(const FactsConfig& cfg) {
+    /* A floor outside 0..1 would either recall nothing or recall everything, so it is a typo, not a policy. The store
+       refuses the same range from its own side, but the operator's typo is caught at start, before a reply. */
+    if (cfg.min_confidence < 0.0 || cfg.min_confidence > 1.0) return "facts.min_confidence must be in 0..1";
+    return {};
 }
 
 } // namespace config_detail

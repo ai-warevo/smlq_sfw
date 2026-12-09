@@ -147,7 +147,8 @@ std::string validate_config(const Config& cfg) {
     if (auto msg = config_detail::validate_telegram(cfg.telegram); !msg.empty()) return msg;
     if (auto msg = config_detail::validate_llm(cfg.llm); !msg.empty()) return msg;
     if (auto msg = config_detail::validate_storage(cfg.storage); !msg.empty()) return msg;
-    return config_detail::validate_logging(cfg.logging);
+    if (auto msg = config_detail::validate_logging(cfg.logging); !msg.empty()) return msg;
+    return config_detail::validate_facts(cfg.facts);
 }
 
 std::expected<Config, Error> parse_config(std::string_view json_text) {

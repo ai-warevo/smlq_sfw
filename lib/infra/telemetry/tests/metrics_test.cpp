@@ -70,6 +70,7 @@ TEST_CASE("telemetry: metrics expose bounded status labels and health gauges", "
         REQUIRE(has(text, "memory_search_hits_count 0"));
         REQUIRE(has(text, "facts_written_total 0\n"));
         REQUIRE(has(text, "facts_rejected_total 0\n"));
+        REQUIRE(has(text, "facts_used_total 0\n"));
     }
 
     SECTION("events move counters, histogram and health") {
@@ -178,15 +179,18 @@ TEST_CASE("telemetry: metrics expose bounded status labels and health gauges", "
         REQUIRE(has(text, R"(memory_search_hits_bucket{le="8"} 1)"));
     }
 
-    /* The extraction's two counters carry no label: a fact exists or does not, and a refused answer names itself in
-       its Warn line rather than on /metrics. */
-    SECTION("the fact extraction's counters follow its outcomes") {
+    /* The facts' three counters carry no label: a fact exists or does not, a refused answer names itself in its Warn
+       line rather than on /metrics, and a prompt reports how many facts it carried in one call. */
+    SECTION("the fact counters follow their outcomes") {
         telemetry.facts_written();
         telemetry.facts_written();
         telemetry.facts_rejected();
+        telemetry.facts_used(3);
+        telemetry.facts_used(2);
         const auto text = telemetry.render();
         REQUIRE(has(text, "facts_written_total 2\n"));
         REQUIRE(has(text, "facts_rejected_total 1\n"));
+        REQUIRE(has(text, "facts_used_total 5\n"));
     }
 
     SECTION("no chat or user identifiers appear in any label") {

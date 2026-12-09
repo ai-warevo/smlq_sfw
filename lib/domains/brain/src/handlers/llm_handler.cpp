@@ -253,11 +253,23 @@ aw::tpl::threading::tasks::Task<void> LlmHandler::handle_batch(std::deque<core::
     }
     if (cancel.is_cancellation_requested()) co_return;
 
+    /* The facts the store knows about him, at or above the floor: the prompt's "what I know" section. Best-effort like
+       recall — a failed read is one Warn and the reply goes out without them. */
+    std::vector<core::UserFact> facts;
+    auto recalled_facts = co_await memory_->facts_for(trace, chat_id, facts_.min_confidence, PromptBudget::facts_limit);
+    if (recalled_facts) {
+        facts = std::move(*recalled_facts);
+    } else {
+        tel::Warn("brain: facts unavailable trace={} chat={} code={} — answering without them", trace, chat_id,
+                  recalled_facts.error().code_name());
+    }
+
     PromptRequest prompt_request;
     prompt_request.system_prompt = system_prompt_;
     if (history) prompt_request.history = std::move(*history);
     prompt_request.excerpts = std::move(excerpts);
     prompt_request.excerpt_model = std::move(excerpt_model);
+    prompt_request.facts = std::move(facts);
     for (auto& evt : batch)
         prompt_request.current.push_back(std::move(evt.message));
     auto prompt = prompt_->build(prompt_request);
@@ -269,6 +281,13 @@ aw::tpl::threading::tasks::Task<void> LlmHandler::handle_batch(std::deque<core::
                    prompt.record.excerpt_message_ids.size(), prompt.record.excerpt_model,
                    fmt::join(prompt.record.excerpt_scores, ", "), prompt.record.excerpts_truncated);
     }
+    /* Counted after the cuts: the metric is what the model was actually told, not what the store offered. The record
+       stays a number — the store's own Debug line is what names a key. */
+    if (prompt.record.facts_included > 0 || prompt.record.facts_truncated) {
+        tel::Debug("brain: facts in prompt trace={} used={} cut={}", trace, prompt.record.facts_included,
+                   prompt.record.facts_truncated);
+    }
+    telemetry_->facts_used(prompt.record.facts_included);
 
     core::llm::GenerateRequest request;
     request.trace_id = trace;

@@ -8,6 +8,7 @@
 #include "prompt/token_budget.hpp"
 
 #include <catch2/catch_test_macros.hpp>
+#include <fmt/format.h>
 
 #include <chrono>
 #include <cstddef>
@@ -45,6 +46,16 @@ std::string text_of(std::size_t bytes, char fill = 'a') {
     return text;
 }
 
+/* One stored fact, as the store hands it over: newest-updated first is the read's order, not the builder's. */
+core::UserFact stored_fact(std::string key, std::string value) {
+    core::UserFact fact;
+    fact.chat_id = 7;
+    fact.key = std::move(key);
+    fact.value = std::move(value);
+    fact.confidence = 0.9;
+    return fact;
+}
+
 core::SearchHit hit(core::MessageId message_id, std::string text, core::MessageDirection direction,
                     std::int64_t unix_seconds, float score) {
     core::SearchHit value;
@@ -66,6 +77,8 @@ TEST_CASE("brain: the prompt budget is the documented one", "[brain][prompt]") {
     STATIC_REQUIRE(brain::PromptBudget::recent_context_tokens == 2000);
     STATIC_REQUIRE(brain::PromptBudget::recent_message_limit == 24);
     STATIC_REQUIRE(brain::PromptBudget::memory_excerpts_tokens == 2200);
+    STATIC_REQUIRE(brain::PromptBudget::facts_tokens == 600);
+    STATIC_REQUIRE(brain::PromptBudget::facts_limit == 20);
     STATIC_REQUIRE(brain::PromptBudget::optional_tokens == 4392);
 }
 
@@ -219,4 +232,93 @@ TEST_CASE("brain: the fixed sections are cut at their caps and the cut is record
     /* The current message keeps its tail (the ask), not its head. */
     REQUIRE(result.messages.at(1).content.size() == 2400);
     REQUIRE(result.messages.at(1).content == text_of(2400, 'z'));
+}
+
+/* Facts, priority 4: one system message after the persona and the recall section, one `key: value` line per fact, in
+   the store's order — newest updated first. The record says how many reached the prompt. */
+TEST_CASE("brain: the prompt carries the known facts as one system section", "[brain][prompt]") {
+    brain::BudgetPromptBuilder builder;
+    brain::PromptRequest request;
+    request.system_prompt = "s";
+    request.history.push_back(stored(20, "in the window", core::MessageDirection::incoming));
+    request.current.push_back(incoming(21, "now"));
+    request.excerpts.push_back(hit(9, "older memory", core::MessageDirection::incoming, 1765100000, 0.8F));
+    request.facts.push_back(stored_fact("favourite_drink", "зелёный чай"));
+    request.facts.push_back(stored_fact("occupation", "инженер"));
+
+    const auto result = builder.build(request);
+    REQUIRE(result.messages.size() == 5); /* persona, recall, facts, window, current */
+    REQUIRE(result.messages.at(0).content == "s");
+    REQUIRE(result.messages.at(1).content.starts_with("Ранее в этом разговоре:"));
+    REQUIRE(result.messages.at(2).role == "system");
+    const auto& section = result.messages.at(2).content;
+    REQUIRE(section.starts_with("Что я знаю о собеседнике:"));
+    REQUIRE(section.contains("- favourite_drink: зелёный чай\n"));
+    REQUIRE(section.contains("- occupation: инженер\n"));
+    /* The store's order is kept: it is the newest-updated fact first, not an alphabet the builder invented. */
+    REQUIRE(section.find("favourite_drink") < section.find("occupation"));
+    REQUIRE(result.record.facts_included == 2);
+    REQUIRE_FALSE(result.record.facts_truncated);
+    REQUIRE(result.messages.at(3).content == "in the window");
+    REQUIRE(result.messages.at(4).content == "now");
+}
+
+/* The section's cap: 600 tokens. Every fact is a whole line — the ninth of twenty does not fit and the rest are
+   dropped, recorded as a cut rather than cut mid-value. 200-byte values are 69 tokens at the estimate, so 8 lines
+   (552) fit under the cap and the 9th (636) would not. */
+TEST_CASE("brain: the facts section is capped at 600 tokens and the rest are dropped whole", "[brain][prompt]") {
+    brain::BudgetPromptBuilder builder;
+    brain::PromptRequest request;
+    request.system_prompt = "s";
+    request.current.push_back(incoming(21, "now"));
+    for (std::size_t index = 0; index < brain::PromptBudget::facts_limit; ++index) {
+        request.facts.push_back(stored_fact(fmt::format("k{}", index), text_of(200, static_cast<char>('a' + index))));
+    }
+
+    const auto result = builder.build(request);
+    REQUIRE(result.record.facts_truncated);
+    REQUIRE(result.record.facts_included == 8);
+    const auto& section = result.messages.at(1).content;
+    REQUIRE(brain::detail::estimate_tokens(section) <= brain::PromptBudget::facts_tokens);
+    for (std::size_t index = 0; index < result.record.facts_included; ++index) {
+        REQUIRE(section.contains(fmt::format("- k{}: {}\n", index, text_of(200, static_cast<char>('a' + index)))));
+    }
+    /* The first fact that did not fit is absent whole, not a truncated line. */
+    REQUIRE(!section.contains(fmt::format("- k{}: ", result.record.facts_included)));
+}
+
+/* Priority 4: the window and Recall's section are filled first, so what is left of the shared 4,392 is what the facts
+   get. The window takes its full 2,000 and the excerpts 2,016, leaving 376 of the facts' own 600 — ten lines of 36
+   tokens rather than the sixteen the full cap would hold. A later phase fills up the budget the same way. */
+TEST_CASE("brain: the facts section is filled last, after the window and the excerpts", "[brain][prompt]") {
+    brain::BudgetPromptBuilder builder;
+    brain::PromptRequest request;
+    request.system_prompt = "s";
+    request.history.push_back(stored(2, text_of(3000, 'b'), core::MessageDirection::incoming));
+    request.history.push_back(stored(1, text_of(3000, 'a'), core::MessageDirection::incoming));
+    request.current.push_back(incoming(21, "now"));
+    request.excerpts.push_back(hit(9, text_of(3000, 'y'), core::MessageDirection::outgoing, 1765100000, 0.8F));
+    request.excerpts.push_back(hit(8, text_of(3000, 'x'), core::MessageDirection::incoming, 1765000000, 0.9F));
+    for (std::size_t index = 0; index < brain::PromptBudget::facts_limit; ++index) {
+        request.facts.push_back(stored_fact(fmt::format("k{}", index), text_of(100, 'v')));
+    }
+
+    const auto result = builder.build(request);
+    REQUIRE(result.messages.size() == 6); /* persona, excerpts, facts, the two window turns, current */
+    REQUIRE(result.record.facts_truncated);
+    REQUIRE(result.record.facts_included == 10);
+    REQUIRE(brain::detail::estimate_tokens(result.messages.at(2).content) <= brain::PromptBudget::facts_tokens);
+}
+
+/* Nothing known yet is the ordinary case: no empty header over no facts. */
+TEST_CASE("brain: a chat with no facts gets no facts section", "[brain][prompt]") {
+    brain::BudgetPromptBuilder builder;
+    brain::PromptRequest request;
+    request.system_prompt = "s";
+    request.current.push_back(incoming(21, "now"));
+
+    const auto result = builder.build(request);
+    REQUIRE(result.messages.size() == 2);
+    REQUIRE(result.record.facts_included == 0);
+    REQUIRE_FALSE(result.record.facts_truncated);
 }

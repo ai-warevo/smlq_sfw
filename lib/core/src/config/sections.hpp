@@ -28,11 +28,12 @@ namespace aw::smlq_sfw::core::config_detail {
 [[nodiscard]] std::expected<FactsConfig, std::string> parse_facts(const nlohmann::json& doc);
 
 /* The rule text of a section already decoded, or empty. validate_config() calls them in this order: telegram, llm,
-   storage, logging. */
+   storage, logging, facts. */
 [[nodiscard]] std::string validate_telegram(const TelegramConfig& cfg);
 [[nodiscard]] std::string validate_llm(const LlmConfig& cfg);
 [[nodiscard]] std::string validate_logging(const LoggingConfig& cfg);
 [[nodiscard]] std::string validate_storage(const StorageConfig& cfg);
+[[nodiscard]] std::string validate_facts(const FactsConfig& cfg);
 
 } // namespace aw::smlq_sfw::core::config_detail
 

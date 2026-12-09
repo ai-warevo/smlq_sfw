@@ -168,6 +168,20 @@ TEST_CASE("config: storage.path is required and retention_days must be positive"
     REQUIRE(validate_config(negative) == "storage.retention_days must be > 0");
 }
 
+/* A floor outside the schema's own 0..1 is a typo, caught at start rather than recalled as "everything" or
+   "nothing" at reply time. */
+TEST_CASE("config: facts.min_confidence is the schema's 0..1", "[core][config]") {
+    auto cfg = valid_config();
+    cfg.facts.min_confidence = 0.0;
+    REQUIRE(validate_config(cfg).empty());
+    cfg.facts.min_confidence = 1.0;
+    REQUIRE(validate_config(cfg).empty());
+    cfg.facts.min_confidence = -0.1;
+    REQUIRE(validate_config(cfg) == "facts.min_confidence must be in 0..1");
+    cfg.facts.min_confidence = 1.5;
+    REQUIRE(validate_config(cfg) == "facts.min_confidence must be in 0..1");
+}
+
 TEST_CASE("config: out-of-range values are rejected", "[core][config][RULE-RATE-00]") {
     auto cfg = valid_config();
     cfg.telegram.contact_rate.burst = 0;

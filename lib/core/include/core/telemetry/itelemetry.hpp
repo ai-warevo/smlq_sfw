@@ -87,6 +87,8 @@ public:
     virtual void facts_written() {}
     /* One extraction that stored nothing: a failed call, or an answer the schema or its bounds refused. */
     virtual void facts_rejected() {}
+    /* How many facts a reply prompt carried, counted after the section's own cut — zero is the ordinary case. */
+    virtual void facts_used(std::size_t /*facts*/) {}
 };
 
 } // namespace aw::smlq_sfw::core

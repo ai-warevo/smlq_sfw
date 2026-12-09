@@ -17,7 +17,8 @@
     },
     "facts": {
         "enabled": true,
-        "extract_contacts": false
+        "extract_contacts": false,
+        "min_confidence": 0.6
     },
     "logging": {
         "level": "INFO",

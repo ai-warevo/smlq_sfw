@@ -40,7 +40,7 @@ The service exposes HTTP on `metrics_bind`.
 | Path | Content |
 |---|---|
 | `/health` | `tg_health_authorized`, `tg_health_connected`, `tg_health_uptime_seconds`, `tg_health_last_received_timestamp_seconds`, `tg_health_last_sent_timestamp_seconds`, and `llm_health_last_ok_timestamp_seconds` |
-| `/metrics` | Health gauges, the received/sent counters, the `tg_message_processing_seconds` and `llm_generation_latency_seconds` histograms, `llm_requests_total` by outcome, the brain lane's `brain_waiting_chats` gauge and `brain_messages_dropped_total` counter, the conversation store's `memory_save_total` / `memory_read_total` / `memory_delete_total` counters with `sqlite_errors_total{kind}`, Recall's `embedding_requests_total` counter with the `memory_search_latency_seconds` and `memory_search_hits` histograms, and the fact extraction's `facts_written_total` and `facts_rejected_total` counters |
+| `/metrics` | Health gauges, the received/sent counters, the `tg_message_processing_seconds` and `llm_generation_latency_seconds` histograms, `llm_requests_total` by outcome, the brain lane's `brain_waiting_chats` gauge and `brain_messages_dropped_total` counter, the conversation store's `memory_save_total` / `memory_read_total` / `memory_delete_total` counters with `sqlite_errors_total{kind}`, Recall's `embedding_requests_total` counter with the `memory_search_latency_seconds` and `memory_search_hits` histograms, and the facts' `facts_written_total`, `facts_rejected_total` and `facts_used_total` counters |
 
 Health timestamps are Unix seconds and use `0` before the first event. Status labels are fixed enums; chat and user ids never become labels.
 
@@ -58,9 +58,10 @@ missed embedding or search lowers the answer's recall and is one `Warn` ([Memory
 
 `facts_written_total` counts the facts the extraction stored, one increment each; `facts_rejected_total` counts the
 extractions that stored nothing — a call that failed or an answer the schema refused — so a model that answers the
-extraction badly is visible without the log. Neither is labelled: a fact's chat and key stay out of the metric set, and
-the reply's `llm_requests_total` and `llm_generation_latency_seconds` do not include the extra call
-([Memory § Facts](MEMORY.md#facts)).
+extraction badly is visible without the log; `facts_used_total` counts the facts that reached a reply prompt, after the
+section's cut, so a floor set too high or a budget too small shows as a counter that stays flat while the store fills.
+None is labelled: a fact's chat and key stay out of the metric set, and the reply's `llm_requests_total` and
+`llm_generation_latency_seconds` do not include the extra call ([Memory § Facts](MEMORY.md#facts)).
 
 `brain_waiting_chats` is how many chats wait for Brain's one attention lane — one per batch, so a burst in one chat still reads `1`. `brain_messages_dropped_total{reason}` counts what the lane refused: `lane_full` (16 chats already wait and the sender is not the husband) or `inflight` (32 messages are already held). Each drop is one `Warn` with the message's `trace_id` and `chat_id`, and nothing is sent to that chat — no fallback, no "busy" text ([DOMAIN_RULES § Brain](DOMAIN_RULES.md#brain--in-which-order-conversations-are-answered)).
 

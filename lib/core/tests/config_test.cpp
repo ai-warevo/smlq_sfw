@@ -110,9 +110,10 @@ TEST_CASE("config: omitted keys keep the documented defaults", "[core][config]")
     REQUIRE(!cfg->llm.system_prompt.ends_with('\n'));
     REQUIRE(cfg->storage.path == "/var/lib/smlq/db/state.sqlite3"); /* the db_data volume, on the state root */
     REQUIRE(cfg->storage.retention_days == 365);
-    /* Facts are extracted after every reply, for the husband's chat only. */
+    /* Facts are extracted after every reply, for the husband's chat only, and recalled at 0.6 confidence. */
     REQUIRE(cfg->facts.enabled);
     REQUIRE_FALSE(cfg->facts.extract_contacts);
+    REQUIRE(cfg->facts.min_confidence == 0.6);
     REQUIRE(cfg->logging.level == "INFO");
     REQUIRE(cfg->logging.file == "smlq_sfw.log"); /* the working directory; the example moves it to the state volume */
     REQUIRE(cfg->logging.max_size_mb == 16);
@@ -175,6 +176,7 @@ TEST_CASE("config: config.base.json carries the defaults", "[core][config]") {
     REQUIRE(cfg->storage.retention_days == filled.storage.retention_days);
     REQUIRE(cfg->facts.enabled == filled.facts.enabled);
     REQUIRE(cfg->facts.extract_contacts == filled.facts.extract_contacts);
+    REQUIRE(cfg->facts.min_confidence == filled.facts.min_confidence);
     REQUIRE(cfg->logging.level == filled.logging.level);
     REQUIRE(cfg->logging.max_size_mb == filled.logging.max_size_mb);
     REQUIRE(cfg->logging.max_files == filled.logging.max_files);

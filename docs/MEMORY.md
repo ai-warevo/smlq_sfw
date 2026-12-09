@@ -117,7 +117,9 @@ is cut **oldest first, by whole messages**; a message that does not fit is dropp
 the drop is recorded in the prompt record along with the ids that were selected and the token estimate. The excerpt
 section is one `system` message after the persona, `Ранее в этом разговоре:` followed by one
 `- [YYYY-MM-DD] user|assistant: text` line per excerpt, chronological; it is cut the same way and its ids, scores,
-model and cut flag are recorded too ([§ Recall](#recall)).
+model and cut flag are recorded too ([§ Recall](#recall)). The facts section follows it — `Что я знаю о собеседнике:`
+and one `key: value` line per fact, in the store's newest-updated-first order, cut by whole facts with the count that
+reached the prompt and the cut flag in the record ([§ Facts](#facts)).
 
 ### Prompt budget
 
@@ -142,9 +144,10 @@ whole, and the drop is recorded.
 
 The 8,192-token context (the Compose model server's) leaves 4,392 for the optional sections after the fixed 3,800;
 the caps add up to more than that on purpose — a phase states its ceiling and the builder decides what fits. Recall's
-section is priority 3, so it is filled after the recent window and before the phases that have no section yet. A later
-phase that needs a larger cap changes this table in the same change that adds the section, never by adding a second
-budget. The numbers are pinned by `test_prompt.cpp`, so the page and the code move together.
+section is priority 3 and Facts' is 4, so they are filled after the recent window and before the phases that have no
+section yet; each section takes its own cap or what the earlier ones left, whichever is smaller. A later phase that
+needs a larger cap changes this table in the same change that adds the section, never by adding a second budget. The
+numbers are pinned by `test_prompt.cpp`, so the page and the code move together.
 
 The token estimate is `ceil(bytes / 3)`: no tokenizer runs in this process, and the number must over-count rather
 than under-count (English is ~4 bytes/token, Russian ~6). It is a deliberate ceiling — `ponytail:` on the estimate
@@ -207,9 +210,9 @@ already in the recent window or the burst is not repeated.
 ## Facts
 
 What the bot knows about the husband, beyond the conversation: a key, a value and the confidence the extraction had.
-The store is the `facts` table ([§ Schema](#schema)) behind `IMemoryStore::upsert_fact` and `facts_for`; this section
-is the half that writes it and the switches that bound the writing. The reply prompt's "what you know about him"
-section, with `facts.min_confidence` (0.6), is the next task of the phase.
+The store is the `facts` table ([§ Schema](#schema)) behind `IMemoryStore::upsert_fact` and `facts_for`: the
+[extraction](#extraction) is the half that writes it, and the [prompt section](#prompt-section) is the half that reads it
+back into a reply.
 
 ### Extraction
 
@@ -237,10 +240,33 @@ call runs as the tail of the handler's own `handle_batch` — one more await on 
 |---|---|---|
 | `facts.enabled` | `true` | Run the extraction after the reply. Off: no extra generation and no fact writes. |
 | `facts.extract_contacts` | `false` | Extract from a contact's chat too. |
+| `facts.min_confidence` | `0.6` | The confidence a fact must reach to be recalled into the prompt. A lower one stays stored and unused. |
 
 None of it reaches the reply: a failed call, a refused answer and a refused write are each logged and counted, and
 nothing else happens. The numbers are pinned by
 `lib/domains/brain/tests/test_facts.cpp`, `lib/infra/llm/tests/facts_schema_test.cpp` and `config_test.cpp`.
+
+### Prompt section
+
+The reply prompt carries what the store knows about the chat: `brain::LlmHandler` reads
+`IMemoryStore::facts_for(chat, facts.min_confidence, 20)` before the prompt is built and hands the rows to
+`brain::BudgetPromptBuilder`, which emits them as one `system` message after the persona and after Recall's excerpts —
+`Что я знаю о собеседнике:` and one `- key: value` line per fact, in the store's newest-updated-first order.
+
+- **The floor is the store's read, never a filter over rows the caller already has.** A fact below `facts.min_confidence`
+  is stored and simply not recalled, so a weak extraction costs the prompt nothing and a later, more confident one can
+  still raise the row.
+- **600 tokens, priority 4, at most 20 facts.** The section is filled after the recent window and Recall's excerpts and
+  takes what the shared budget has left; a fact is a whole line, so the one that does not fit ends the section and
+  `PromptRecord::facts_truncated` records it ([§ Prompt budget](#prompt-budget)).
+- **Best-effort, like recall.** A failed read is one `Warn` and the reply goes out without the section — it never fails a
+  reply, and `facts.enabled` is not the section's switch: it gates the extraction and nothing else.
+- **`facts_used_total` counts what the model was told**, one increment per fact in the section after the cut — the keys
+  stay out of the metric set, and the count is a `Debug` line.
+
+`lib/domains/brain/tests/test_prompt.cpp` pins the cap, the priority and the whole-fact cut;
+`test_facts_prompt.cpp` the floor the store is asked with, the fact below it that never reaches the prompt, and the
+failed read.
 
 ## Failures
 
@@ -263,8 +289,8 @@ nothing else happens. The numbers are pinned by
   and the writer's stored message alike.
 - `memory_search_latency_seconds` — the semantic search alone (the query embedding excluded), and
   `memory_search_hits` — hits one successful search returned, a histogram because zero is a real answer.
-- `facts_written_total` counts stored facts one by one and `facts_rejected_total` the extractions that stored
-  nothing; the key of a stored fact is one `Debug` line, its value never.
+- `facts_written_total` counts stored facts one by one, `facts_rejected_total` the extractions that stored nothing and
+  `facts_used_total` the facts a reply prompt carried; the key of a stored fact is one `Debug` line, its value never.
 - The prompt record is one `Debug` line (message count, selected ids, estimate, the three cut flags); the recall
   record is a second one with the excerpt ids, scores, model and cut flag. Message text is never logged, and no chat
   or user id becomes a metric label.
@@ -279,10 +305,12 @@ nothing else happens. The numbers are pinned by
 retention, the date text, the bounded semantic search (ranking, chat scope, the 32-row window, model and dimension
 skips) and the facts store (the `(chat_id, key)` upsert, the higher-confidence rule, the read's floor and order, and
 the confidence bounds);
-`lib/domains/brain/tests/test_prompt.cpp` the budget, the estimator, every cut and the excerpt section; `test_llm.cpp`
-the one reply per burst, the read-failure path, the recall query and the failed-embedding/search path; `test_facts.cpp`
-the extraction's schema call, its bound, the contact exclusion, every refused answer, the refused store write and the
-cancelled tail; `lib/infra/llm/tests/facts_schema_test.cpp` the facts request and the one-JSON-object answer;
+`lib/domains/brain/tests/test_prompt.cpp` the budget, the estimator, every cut, the excerpt section and the facts
+section's cap, priority and whole-fact cut; `test_llm.cpp` the one reply per burst, the read-failure path, the recall
+query and the failed-embedding/search path; `test_facts.cpp` the extraction's schema call, its bound, the contact
+exclusion, every refused answer, the refused store write and the cancelled tail; `test_facts_prompt.cpp` the floor the
+store is asked with, the below-floor fact that stays out of the prompt, and the failed facts read;
+`lib/infra/llm/tests/facts_schema_test.cpp` the facts request and the one-JSON-object answer;
 `lib/infra/llm/tests/embedding_test.cpp` the embedding request, the dimension pin and every rejection;
 `app/tests/test_memory_writer.cpp` the two directions, the embedding-after-save order and the failed write;
 `app/tests/test_retention.cpp` the next local 03:00 and the cutoff; `channel_tg/tests/test_outbound.cpp` the sent fact

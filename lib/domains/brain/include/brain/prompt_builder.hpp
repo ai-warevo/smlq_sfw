@@ -34,19 +34,25 @@ struct PromptBudget {
     static constexpr std::size_t recent_message_limit = 24;
     /* Recall's section, priority 3 in docs/MEMORY.md: older messages the store found similar, whole or dropped. */
     static constexpr std::size_t memory_excerpts_tokens = 2200;
+    /* Facts, priority 4: what the store knows about him at or above `facts.min_confidence`, one line per fact, and the
+       most facts the handler asks it for — the section is filled after Recall's and gets what is left. */
+    static constexpr std::size_t facts_tokens = 600;
+    static constexpr std::size_t facts_limit = 20;
     /* What the optional sections share: 8,192 - (1,200 + 800 + 700 + 1,100). */
     static constexpr std::size_t optional_tokens =
         context_tokens - system_tokens - current_message_tokens - task_instructions_tokens - output_tokens;
 };
 
-/* The personality text, the stored window (newest first, as the store returns it), the semantic hits and the burst
-   being answered — the last `current` message is the one replied to, the earlier ones are context. */
+/* The personality text, the stored window (newest first, as the store returns it), the semantic hits, the facts the
+   store recalled (newest-updated first) and the burst being answered — the last `current` message is the one replied
+   to, the earlier ones are context. */
 struct PromptRequest {
     std::string system_prompt;
     std::vector<core::MemoryMessage> history;
     std::vector<core::SearchHit> excerpts;
     /* The model that produced the excerpt vectors; recorded so a log line says which space the scores belong to. */
     std::string excerpt_model;
+    std::vector<core::UserFact> facts;
     std::vector<core::channel::IncomingMessage> current;
 };
 
@@ -62,6 +68,9 @@ struct PromptRecord {
     bool current_truncated = false;
     bool system_truncated = false;
     bool excerpts_truncated = false;
+    /* How many facts reached the prompt, and whether any the store offered did not fit. */
+    std::size_t facts_included = 0;
+    bool facts_truncated = false;
 };
 
 struct PromptResult {

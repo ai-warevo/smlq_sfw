@@ -1,6 +1,6 @@
 /** @file llm_handler.hpp The reply rule: one burst, the typing indicator, the presence pause, the recall query and
-    search, the bounded prompt, ILLMClient::generate, the reply or the fallback, the bounded fact extraction,
-    the llm_*, recall and facts metrics */
+    search, the facts the prompt carries, the bounded prompt, ILLMClient::generate, the reply or the fallback, the
+    bounded fact extraction, the llm_*, recall and facts metrics */
 
 #ifndef BRAIN_SRC_LLM_HANDLER_HPP
 #define BRAIN_SRC_LLM_HANDLER_HPP
@@ -27,12 +27,12 @@ namespace aw::smlq_sfw::brain {
 
 /* The reply rule: one chat's waiting batch is answered once. It acknowledges with the typing indicator, keeps the
    Alpha 1 presence pause (once for the burst), reads the newest stored window, embeds the last three turns, searches
-   the chat for the older ones that are similar, builds the bounded prompt and asks the model once; the last message
-   is what the reply answers and the earlier ones are context. A generation that fails after its retries still
+   the chat for the older ones that are similar, reads the facts at or above `facts.min_confidence`, builds the bounded
+   prompt and asks the model once; the last message is what the reply answers and the earlier ones are context. A generation that fails after its retries still
    answers — the fixed fallback, never silence. Once the reply is published, the same client is asked once more, with
    a strict schema and a short bound of its own, which facts the burst stated; that answer only ever reaches the
    store, never the reply. Every collaborator is injected; a failed history read answers from the system text and
-   the burst alone, and a failed embed, search or extraction answers without what it would have added. */
+   the burst alone, and a failed embed, search, facts read or extraction answers without what it would have added. */
 class LlmHandler final : public Handler<core::channel::MessageReceivedEvent> {
 public:
     LlmHandler(std::shared_ptr<aw::tobus::IEventBus> bus, std::shared_ptr<core::ITelemetry> telemetry,
