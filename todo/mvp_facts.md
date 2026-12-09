@@ -20,7 +20,7 @@ The bot remembers stable facts about the husband — preferences, plans, commitm
 
 ### Extraction
 
-- One extra bounded call on the reply client after a reply is sent, with the strict schema `{facts: [{key, value, confidence}]}` — at most three facts per message, `key` and `value` bounded, `confidence` in 0..1.
+- One extra bounded call on the reply client after a reply is sent, with the strict schema `{facts: [{key, value, confidence}]}` in `GenerateRequest.response_schema` (no tools, its own `response_format`) — at most three facts per message, `key` and `value` bounded, `confidence` in 0..1; the handler parses and range-checks the JSON the adapter returns.
 - Only the husband's chat by default; `facts.extract_contacts` (false) is the explicit opt-in for contacts.
 - A malformed extraction is one `Warn` and one `facts_rejected_total` increment; it never touches the reply.
 

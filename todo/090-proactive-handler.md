@@ -5,7 +5,7 @@
 ## Why
 
 An allowed intent is still not a message. [MVP Initiative](mvp_initiative.md) § Brain keeps Brain the only decision
-maker: it consumes the intent, generates with the same schema and bounds as a reply, sends through the channel, and
+maker: it consumes the intent, generates with the same path and bounds as a reply, sends through the channel, and
 records a suppression instead of retrying it.
 
 ## Acceptance Criteria
@@ -17,8 +17,9 @@ records a suppression instead of retrying it.
    monotonic `sequence`, and `MessageReceivedEvent` keeps today's shape and ordering. Per-chat exclusivity holds
    because the policy's six-hour cooldown means no reply is in flight for that chat; the global request cap is the
    model client's own bound.
-3. A generation uses the same JSON schema, timeout, retry policy and output validation as the reply path; a failed
-   generation is a suppression, not a retry loop, and the reason is recorded.
+3. A generation uses the same reply path — plain text, and the tool loop once Tools lands — with the reply's
+   timeout, retry policy and output validation; a failed generation is a suppression, not a retry loop, and the
+   reason is recorded.
 4. Suppression is final for that occurrence, never a backlog: duplicate content, recent user activity and a resource
    limit each produce one `proactive_suppressed_total{reason}` increment and one record naming the reason and the
    `trace_id`, with no message sent.

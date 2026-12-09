@@ -21,7 +21,7 @@ The bot writes first: on a schedule and on a meaningful trigger she sends one me
 ### Brain
 
 - Brain remains the only decision maker: it subscribes to `ProactiveIntentEvent`, checks the policy, requests a generation and publishes `SendMessageCommand`.
-- A proactive generation uses the same JSON schema, timeout, retry, per-chat serialization and two-request global cap as the reply path ([ARCHITECTURE § Event Flow](../docs/ARCHITECTURE.md#event-flow)).
+- A proactive generation uses the same reply generation path, timeout, retry, validation, per-chat serialization and two-request global cap as the reply path ([ARCHITECTURE § Event Flow](../docs/ARCHITECTURE.md#event-flow)); the reply is plain text, and the tool loop applies once Tools lands.
 - Duplicate content, recent user activity and resource limits suppress the intent; the suppression reason is recorded, never retried in a loop.
 
 ## Observability

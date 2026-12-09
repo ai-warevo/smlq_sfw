@@ -6,15 +6,18 @@
 
 A fact must come from what the husband wrote, not from what the model invented in a reply, and it must cost the
 reply nothing. [MVP Facts](mvp_facts.md) § Extraction puts the call after the reply: one extra bounded generation on
-the same client with a strict schema. It runs as the tail of `LlmHandler`'s own `handle_batch`, after the
+the same client with a strict schema, carried by `GenerateRequest.response_schema` — no tools, a `response_format`
+of its own. It runs as the tail of `LlmHandler`'s own `handle_batch`, after the
 `SendMessageCommand` is published, so the reply is never delayed; the one lane is held for the extraction's short
 bound (10 s), and a second runner would need a `MessageSentEvent` the runner cannot key on.
 
 ## Acceptance Criteria
 
 1. After `LlmHandler` publishes the reply for a burst, and only once per burst, it makes one extra `generate` call
-   with the strict schema `{facts: [{key, value, confidence}]}` (at most three facts, bounded key and value,
-   confidence in 0..1), a 10 s deadline and at most one retry, through the same `ILLMClient` it already holds.
+   with `GenerateRequest.response_schema` set to `{facts: [{key, value, confidence}]}` and no tools (at most three
+   facts, bounded key and value, confidence in 0..1), a 10 s deadline and at most one retry, through the same
+   `ILLMClient` it already holds; the adapter sends that schema under `response_format`, checks that the answer is a
+   JSON object and hands the text back for the handler to parse and range-check.
 2. The extraction reads the burst `LlmHandler` already has (no store read, no second subscription) and is skipped for
    a contact's chat unless `facts.extract_contacts` is true; `husband_user_id` and the two options reach the handler
    through `create_orchestrator`, which already owns the config.
@@ -39,13 +42,16 @@ bound (10 s), and a second runner would need a `MessageSentEvent` the runner can
 ## Files
 
 1. `lib/domains/brain/src/handlers/llm_handler.{hpp,cpp}` — the tail call and its bound.
-2. `lib/domains/brain/src/orchestrator/orchestrator.cpp` — the facts options into the handler.
-3. `lib/core/include/core/config/facts.hpp`, `lib/core/src/config/facts.cpp`, `lib/core/include/core/config/config.hpp`,
+2. `lib/core/include/core/llm/illm_client.hpp` (the optional `response_schema`), `lib/infra/llm/src/llama_request.cpp`
+   (the schema as `response_format`), `lib/infra/llm/src/response_validator.{hpp,cpp}` (a schema answer is a JSON
+   object, not the reply shape), `lib/infra/llm/tests/llm_test.cpp`.
+3. `lib/domains/brain/src/orchestrator/orchestrator.cpp` — the facts options into the handler.
+4. `lib/core/include/core/config/facts.hpp`, `lib/core/src/config/facts.cpp`, `lib/core/include/core/config/config.hpp`,
    `lib/core/src/config/config.cpp`, `lib/core/src/config/sections.hpp`, `config.json.example`,
    `lib/core/tests/config_test.cpp`.
-4. `lib/core/include/core/error.hpp`, `lib/core/src/error.cpp`; `lib/core/include/core/telemetry/itelemetry.hpp`,
+5. `lib/core/include/core/error.hpp`, `lib/core/src/error.cpp`; `lib/core/include/core/telemetry/itelemetry.hpp`,
    `lib/infra/telemetry/src/metrics.cpp`.
-5. `docs/CONFIGURATION.md`, `docs/ARCHITECTURE.md`, `docs/RUNTIME.md`.
+6. `docs/CONFIGURATION.md`, `docs/ARCHITECTURE.md`, `docs/RUNTIME.md`.
 
 ## Dependencies
 

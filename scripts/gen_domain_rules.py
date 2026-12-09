@@ -420,10 +420,11 @@ ROWS += [
      "the message (mvp_photos.md and mvp_voice.md, Technical Decision 4).",
      "—", "planned (Photos and Voice)", []),
     ("CONTENT", "09",
-     "**A streamed reply is one message.** The provisional text is published once and edited in place, never one "
-     "message per chunk; it always ends on a sentence boundary, the edits respect the per-chat bucket and the global "
-     "ceiling, and the final edit is the validated reply — or the fixed fallback when validation fails "
-     "(mvp_live_replies.md, Technical Decisions 1–3).",
+     "**A streamed reply arrives as consecutive chat messages.** The streamed text is cut at sentence and paragraph "
+     "boundaries, and each piece is sent as its own message with a typing indicator and a natural pause before the "
+     "next — never one growing message and never an edit; a stream that fails before its first piece falls back to "
+     "the fixed text, and one that fails later stops without retracting what was sent "
+     "(mvp_live_replies.md, Technical Decisions 1–4).",
      "—", "planned (Live replies)", []),
 ]
 

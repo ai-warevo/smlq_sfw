@@ -42,4 +42,4 @@ retried command cannot delete twice.
 ## Out of scope
 
 - File upload and download — task 116.
-- The bot's own live-reply edits: they are `EditMessageCommand` and keep their own bucket.
+- The bot's own replies: a live reply is several ordinary sends (task 102), and the bot never edits a message it sent.

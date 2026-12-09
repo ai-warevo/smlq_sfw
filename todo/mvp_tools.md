@@ -6,24 +6,29 @@ The bot can act instead of only answering: the model asks for a typed tool, Brai
 
 ## Scope
 
-- One tool contract and one bounded loop per message.
+- One tool contract (native OpenAI function calling) and one bounded loop per message.
 - Read-only Telegram tools and one expressive action.
 - A channel query seam, separate from the lifecycle-only `IChannel`.
+- Structured output for a generation that is not a reply stays its own request.
 
 ## Modules
 
 ### Tool contract
 
-- `core/llm/tool.hpp`: `ToolSpec{name, description, json_schema}`, `ToolCall{id, name, arguments_json}`, `ToolResult{call_id, content, is_error}`; `GenerateRequest.tools` and `GenerateResponse.tool_calls`.
-- The reply schema is extended rather than replaced: a turn is either a non-empty `reply` as today, or a `tool_calls` array. The validator accepts exactly one of the two, and the final turn of a conversation must carry the reply.
-- Native tool tokens are not assumed: the catalog is injected into the system prompt as a bounded block (at most 8 tools, 1,200 characters), and the model answers through the same strict `response_format`. Tool results return as an assistant turn carrying the call and a user turn carrying the result JSON; the deployed chat template already merges adjacent same-role messages ([DOCKER § Profiles](../docs/DOCKER.md#profiles)).
-- Native OpenAI `tools` replaces this encoding when the deployed model and template support it — one adapter change, not a contract change.
+- `core/llm/tool.hpp`: `ToolSpec{name, description, parameters_json}`, `ToolCall{id, name, arguments_json}`, `ToolResult{call_id, content, is_error}`; `GenerateRequest.tools` and `GenerateResponse.tool_calls`. `ChatMessage` gains `tool_calls` and `tool_call_id`, so the loop can replay an assistant call turn and the results after it.
+- Native, not encoded in the reply: the request carries the OpenAI `tools` array, `tool_choice: "auto"` and `parallel_tool_calls: true`, and the deployed `docker/gemma-chat-template.jinja` already renders that protocol — the `<tools>` preamble, an assistant turn's `<tool_call>` blocks and each `role: "tool"` result as `<tool_response>`, merging the adjacent user turn — because `docker/compose.yml` already runs `--jinja` with it ([DOCKER § Profiles](../docs/DOCKER.md#profiles)). A working prototype against the same server is `../batrak/src/app/004-tool-call/`.
+- A reply turn is plain assistant `content`, validated as non-empty and at most 4,096 code points; `finish_reason: "length"` is a cut reply, `"tool_calls"` is a complete turn that asks for work. `response_format` is not sent when `tools` is — llama.cpp applies one grammar per request and `tools` with a `json_schema` is the pair that fails; the reply object `{reply, actions}` retires with it.
+- `actions` retires too: a photo or a voice note is a tool (`take_photo`, `record_audio`), so no later phase adds a second action mechanism beside the loop.
+- A structured generation that is not a reply uses the same client with an optional `GenerateRequest.response_schema`: the adapter sends `response_format` only then, checks that the content is a JSON object and hands the text to the caller, which parses and range-checks its own fields. Facts and Mood use that vehicle, never the reply.
+- Parallel calls are executed, not ignored: one `role: "tool"` message per `tool_call_id`, appended before the next request; an id the server omits is synthesized (`call_<round>_<index>`) so the replay correlates by construction.
 
 ### Loop
 
-- `brain::ToolRunner` inside `LlmHandler::handle`: generate → execute the calls → append the results → generate again.
-- Bounds: at most 4 rounds, 4 calls per round, 4,000 characters of tool results total, 10 s per tool and 90 s per message; cancellation is checked between rounds.
-- A failing tool becomes an error result for the model, never a chat message; exhausting the bounds publishes the last reply, or the fixed fallback when there is none.
+- `brain::ToolRunner` inside `LlmHandler::handle`: generate → execute every call of the turn → append the results → generate again.
+- Bounds: at most 4 rounds, 4 executed calls per round, 1,000 tokens of tool results (≈3,000 characters, the Tool results row of [MEMORY § Prompt budget](../docs/MEMORY.md#prompt-budget)) in total, 10 s per tool and 90 s per message; cancellation is checked between rounds and between executions.
+- Every call is validated before it runs: an unknown name is `TOOL_UNKNOWN`; arguments that are not a JSON object, carry an unknown key, a wrong type or an out-of-range value are `TOOL_ARGUMENTS_INVALID`; calls past the per-round limit are `TOOL_CALLS_EXCEEDED`. Each becomes an error result the model can self-correct from, never a chat message.
+- A result that would exceed the remaining result budget is cut at a character boundary (or answered with an explicit budget-exhausted error result), so every `tool_call_id` always gets one answer; exhausting the bounds publishes the last text reply, or the fixed fallback when there is none.
+- Tool parameter schemas carry descriptions and small enums only: no large `maxLength`/`minLength`, because the schema-to-grammar conversion can reject the whole request; the range is enforced in C++ and stated in the description.
 
 ### Channel queries
 
@@ -34,28 +39,30 @@ The bot can act instead of only answering: the model asks for a typed tool, Brai
 ### Tools v1
 
 - `list_chats` (≤50), `view_messages_around` (≤50 before and after), `search_messages` (chat-scoped, ≤50), `search_chats` (titles, ≤20), `react_with_emoji` (fixed allowlist, U+FE0F stripped, `chatAvailableReactions` checked, a refused reaction is result text).
+- Every tool owns its argument validation and returns a compact JSON result; at most 8 tools are registered and their serialized `tools` payload stays within 1,200 characters, paid from the 700-token Task-instructions reserve of the prompt budget.
 - State-changing tools beyond a reaction arrive with the phases that own their commands (photos, voice, contacts, messages, groups).
 
 ## Observability
 
 - Add `tool_calls_total{tool,status}`, `tool_latency_seconds{tool}` and `llm_tool_rounds`.
-- Add `TOOL_UNKNOWN`, `TOOL_ARGUMENTS_INVALID`, `TOOL_TIMEOUT`, `TOOL_UNAVAILABLE` and `TOOL_ROUNDS_EXCEEDED`.
+- Add `TOOL_UNKNOWN`, `TOOL_ARGUMENTS_INVALID`, `TOOL_TIMEOUT`, `TOOL_UNAVAILABLE`, `TOOL_ROUNDS_EXCEEDED` and `TOOL_CALLS_EXCEEDED`.
 - Never log tool arguments or results.
 
 ## Technical Decisions
 
-1. One path for "the model asked for something", so no later phase adds a second action mechanism beside it.
+1. One path for "the model asked for something" — native tool calling — so no later phase adds a second action mechanism beside it, and a reply carries text only.
 2. A tool is a `core` spec plus a Brain-side executor; implementations live in `brain/src/tools/` — the ladder directory inserted before `handlers/` in `lib/domains/brain/CMakeLists.txt` — and the registry is built by `create_orchestrator` from the injected query and telemetry seams.
 3. The loop is bounded in every dimension; a model that keeps asking for tools is stopped by the round cap, not by hope.
 4. Chat scope is a property of the contract, not of each tool's discipline: a query that would cross chats does not exist.
+5. Structured output for a generation that is not a reply is a separate schema-constrained call, not a field bolted onto the reply: a tool turn and a JSON object cannot share one request.
 
 ## Target Modules & Interfaces
 
-- **Core**: `ToolSpec`, `ToolCall`, `ToolResult`, `IChannelQueries`.
+- **Core**: `ToolSpec`, `ToolCall`, `ToolResult`, `IChannelQueries`, `GenerateRequest.response_schema`.
 - **Channel**: `channel_tg/src/queries/`, `RequestKind` entries for the new queries.
 - **Brain**: `ToolRunner`, `ToolRegistry`, one file per tool.
 - **Config**: `llm.tools.max_rounds` (4).
-- **Metrics/tests**: validator either/or, round and call caps, result budget, chat scope, reaction allowlist, cancellation between rounds.
+- **Metrics/tests**: the request carries the native tools, the validator's text/call/both/cut cases, parallel calls, round and call caps, result budget, argument rejection as a result, chat scope, reaction allowlist, cancellation between rounds.
 
 ## Success Criteria
 
@@ -63,3 +70,4 @@ The bot can act instead of only answering: the model asks for a typed tool, Brai
 - [ ] No tool reads another chat's messages.
 - [ ] The round, call, result and time bounds hold; a broken tool still yields a reply.
 - [ ] Every call is one log line and one counter, with no content in either.
+- [ ] The reply turn is plain text; no request sends `response_format` and `tools` together.
