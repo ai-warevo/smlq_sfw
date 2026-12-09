@@ -17,6 +17,7 @@
 - **Answers only who it should** — default deny: the husband plus the contacts Telegram names, and nothing else; every rule is a `RULE-*` ID in [Domain rules](docs/DOMAIN_RULES.md).
 - **Replies from a local model** — llama.cpp over the OpenAI-compatible API, typing simulation and a natural pause first, and a fixed fallback when a generation fails, so a question is never left unanswered ([Architecture](docs/ARCHITECTURE.md#event-flow)).
 - **Remembers the conversation** — every accepted message and delivered reply is in one SQLite file; the reply is built from the newest 24 messages inside the 8,192-token budget, and a burst of messages gets one answer ([Memory](docs/MEMORY.md)).
+- **Recalls older conversations** — each message is embedded by a second local model, and the replies' prompt gains up to 8 similar older messages of that chat inside a 2,200-token section; a failed embedding or search only costs the recall, never the reply ([Memory § Recall](docs/MEMORY.md#recall)).
 - **Observable** — `/health` and `/metrics` on one local port, ready for Prometheus ([Runtime](docs/RUNTIME.md#health-endpoint)).
 - **One binary, one `config.json`** — flags, a config file, nothing ambient; the release image runs it read-only with the state on a volume ([Deployment](docs/DEPLOYMENT.md#ways-to-run), [Docker Compose](docs/DOCKER.md#development-and-production-compose)).
 
@@ -48,7 +49,7 @@ The design behind this picture: [Architecture](docs/ARCHITECTURE.md).
 - **Language:** C++23
 - **Build:** Make, CMake, Ninja, Conan
 - **Telegram:** TDLib (userbot, QR or phone-code auth)
-- **LLM:** Gemma 3 12B IT abliterated via llama.cpp (port 6969; local GGUF + mmproj files)
+- **LLM:** Gemma 3 12B IT abliterated via llama.cpp for replies (port 6969; local GGUF + mmproj files) and nomic-embed-text-v1.5 for embeddings (a second server, 768 dimensions)
 - **Photos:** ComfyUI (Flux 2 Klein, Krea2)
 - **Memory:** SQLite (future: PostgreSQL)
 - **Containerization:** Docker

@@ -105,13 +105,14 @@ local-docker-shell:
 local-docker-config:
 	$(LOCAL_COMPOSE) config
 
-# One service alone, for running the bot on the host against it: naming a service on the command line makes Compose
-# enable its profile itself, so nothing else starts. The GGUFs come from the `models` volume (local-docker-models);
-# the local scenario publishes the port on 127.0.0.1:6969, which is what a host-run bot needs.
+# The reply server and its embedding server alone, for running the bot on the host against them: naming a service on
+# the command line makes Compose enable its profile itself, so nothing else starts. The GGUFs come from the `models`
+# volume (local-docker-models); the local scenario publishes the reply server on 127.0.0.1:6969 and the embedding
+# server on 127.0.0.1:6970, which is what a host-run bot sets as llm.endpoint and llm.embedding_endpoint.
 # make local-docker-llm
 # make local-docker-llm COMPOSE_GPU=1
 local-docker-llm:
-	$(LOCAL_COMPOSE) up -d $(if $(COMPOSE_GPU),llama-server-gpu,llama-server-cpu)
+	$(LOCAL_COMPOSE) up -d $(if $(COMPOSE_GPU),llama-server-gpu llama-embed-gpu,llama-server-cpu llama-embed-cpu)
 
 # Load the GGUFs and the chat template into the `models` volume — once per host, through the Docker API (tar over
 # stdin), not a bind: the daemon resolves binds against its own filesystem and cannot see a checkout on a network

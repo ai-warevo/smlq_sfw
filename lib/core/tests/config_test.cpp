@@ -98,6 +98,9 @@ TEST_CASE("config: omitted keys keep the documented defaults", "[core][config]")
 
     REQUIRE(cfg->llm.endpoint == "http://llama-server-cpu:6969");
     REQUIRE(cfg->llm.model == "gemma-3-12b-it-abliterated.q4_k_m.gguf");
+    REQUIRE(cfg->llm.embedding_endpoint == "http://llama-embed-cpu:6969");
+    REQUIRE(cfg->llm.embedding_model == "nomic-embed-text-v1.5");
+    REQUIRE(cfg->llm.embedding_dimension == 768);
     /* The product's persona: the first and last lines as literals, and the full text against the constant the
        example is checked below to carry — so the C++ default, the example and this document cannot drift apart. */
     REQUIRE(cfg->llm.system_prompt.starts_with(
@@ -153,6 +156,9 @@ TEST_CASE("config: config.json.example carries the defaults", "[core][config]") 
     CHECK(cfg->llm.use_mock == filled.llm.use_mock);
     CHECK(cfg->http_mock.endpoint == filled.http_mock.endpoint);
     CHECK(cfg->llm.model == filled.llm.model);
+    CHECK(cfg->llm.embedding_endpoint == filled.llm.embedding_endpoint);
+    CHECK(cfg->llm.embedding_model == filled.llm.embedding_model);
+    CHECK(cfg->llm.embedding_dimension == filled.llm.embedding_dimension);
     /* The example carries the persona as one JSON string with \n escapes; parsed, it must be the default byte for
        byte — a typo in either copy fails here rather than silently changing the character. */
     CHECK(cfg->llm.system_prompt == filled.llm.system_prompt);

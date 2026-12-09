@@ -39,6 +39,15 @@ services:
     ports:
       - "127.0.0.1:6969:6969"
 
+  # The embedding server on its own loopback port, so a host-run bot can use it beside a reply server: 6970.
+  llama-embed-cpu:
+    ports:
+      - "127.0.0.1:6970:6969"
+
+  llama-embed-gpu:
+    ports:
+      - "127.0.0.1:6970:6969"
+
   comfyui:
     volumes:
       - ./ComfyUI-Shared:/workspace

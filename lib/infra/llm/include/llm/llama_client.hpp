@@ -34,27 +34,44 @@ struct LlamaClientOptions {
     std::int32_t max_tokens = 1024;
     double temperature = 0.7;
     double top_p = 0.9;
+
+    /* The embedding server is a second llama.cpp instance on its own GGUF. `embedding_model` is sent as `model` and
+       labels the stored vectors; `embedding_dimension` is what every answer is pinned against. The deadline is short
+       on purpose: an embedding is enrichment, and a reply waiting on one is worse than a reply without recall. */
+    std::string embedding_endpoint; /* base URL, no trailing slash: "http://llama-embed-cpu:6969" */
+    std::string embedding_model;
+    std::int32_t embedding_dimension = 768;
+    std::chrono::milliseconds embedding_connect_timeout{2000};
+    std::chrono::milliseconds embedding_total_timeout{10000};
 };
 
 class LlamaClient final : public core::llm::ILLMClient {
 public:
     /* `transport` is used from the worker's threads only. `concurrency` is the number of simultaneous requests
-       and so the number of threads: two, the LLM reply contract's cap (docs/ARCHITECTURE.md § Event Flow). */
+       and so the number of threads per server: two, the LLM reply contract's cap (docs/ARCHITECTURE.md § Event
+       Flow). The embedding server has its own workers, so a stalled embedding never takes a reply thread. */
     LlamaClient(std::shared_ptr<IHttpTransport> transport, LlamaClientOptions options, std::size_t concurrency = 2);
 
     [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<core::llm::GenerateResponse, core::Error>>
     generate(core::llm::GenerateRequest request, aw::tpl::threading::CancellationToken cancel) override;
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<core::llm::EmbeddingResponse, core::Error>>
+    embed(core::llm::EmbeddingRequest request) override;
 
 private:
     std::shared_ptr<IHttpTransport> transport_;
     LlamaClientOptions options_;
     HttpWorker worker_;
+    HttpWorker embedding_worker_;
 };
 
 /* The request body of one chat completion, as the server receives it. Separate from the client so the schema
    has one owner and a test can compare it to the reply schema of docs/ARCHITECTURE.md § Event Flow. */
 [[nodiscard]] std::string make_chat_completion_body(const core::llm::GenerateRequest& request,
                                                     const LlamaClientOptions& options);
+
+/* The request body of one embedding: the configured model and the one input string. */
+[[nodiscard]] std::string make_embedding_body(const core::llm::EmbeddingRequest& request,
+                                              const LlamaClientOptions& options);
 
 } // namespace aw::smlq_sfw::infra::llm
 

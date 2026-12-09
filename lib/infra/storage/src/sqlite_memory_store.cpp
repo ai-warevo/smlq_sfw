@@ -1,4 +1,5 @@
-/** @file sqlite_memory_store.cpp The IMemoryStore over SQLite: insert with dedupe, newest window, retention delete.
+/** @file sqlite_memory_store.cpp The IMemoryStore over SQLite: insert with dedupe, newest window, embeddings, the
+    bounded semantic search, retention delete.
 
     Every statement runs under one mutex on the calling coroutine's thread: a local file's write is microseconds, and
     a busy database is bounded by the factory's 5 s busy timeout. */
@@ -12,10 +13,18 @@
 
 #include <fmt/core.h>
 
+#include <algorithm>
+#include <bit>
+#include <cmath>
+#include <cstddef>
 #include <cstdint>
+#include <cstring>
+#include <limits>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 namespace tel = aw::smlq_sfw::telemetry;
 
@@ -30,6 +39,28 @@ constexpr const char* kSelectRecent =
     "SELECT chat_id, message_id, sender_user_id, direction, text, created_at, source FROM conversation_messages "
     "WHERE chat_id = ? ORDER BY created_at DESC, id DESC LIMIT ?";
 constexpr const char* kDeleteOlder = "DELETE FROM conversation_messages WHERE created_at < ?";
+
+/* The embedding is keyed by the message row, which `SELECT id ... WHERE chat_id/message_id` finds: the caller has
+   just stored the message, and a message retention already deleted inserts nothing instead of failing the write.
+   `created_at` is SQLite's own clock in the store's fixed-width form, so no ambient C++ time gets into the row. */
+constexpr const char* kInsertEmbedding =
+    "INSERT INTO embeddings (message_row_id, model, dimension, vector, created_at) "
+    "SELECT id, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%SZ','now') FROM conversation_messages "
+    "WHERE chat_id = ? AND message_id = ? "
+    "ON CONFLICT(message_row_id) DO UPDATE SET model = excluded.model, dimension = excluded.dimension, "
+    "vector = excluded.vector, created_at = excluded.created_at";
+/* The bounded candidate window: the newest kSearchCandidates embedded rows of one chat, of the query's own model and
+   dimension. The join filters first, so the LIMIT counts comparable rows, not messages that happen to have none. */
+constexpr const char* kSelectSearch =
+    "SELECT m.chat_id, m.message_id, m.sender_user_id, m.direction, m.text, m.created_at, "
+    "m.source, e.dimension, e.vector "
+    "FROM conversation_messages m JOIN embeddings e ON e.message_row_id = m.id "
+    "WHERE m.chat_id = ? AND e.model = ? AND e.dimension = ? "
+    "ORDER BY m.created_at DESC, m.id DESC LIMIT ?";
+
+/* The BLOB is the hash-free float32 array of the host's own order. Both supported platforms are little-endian; a
+   big-endian port would have to byte-swap here, and the assertion is what says so instead of silently misreading. */
+static_assert(std::endian::native == std::endian::little);
 
 /* A prepared statement, finalised by its destructor. `rc()` is prepare's result. */
 class Statement {
@@ -59,6 +90,11 @@ int bind_text(sqlite3_stmt* stmt, int index, std::string_view value) {
     return sqlite3_bind_text(stmt, index, value.data(), static_cast<int>(value.size()), SQLITE_TRANSIENT);
 }
 
+/* SQLITE_TRANSIENT for the same reason: the encoded vector is a temporary the statement must copy. */
+int bind_blob(sqlite3_stmt* stmt, int index, const std::vector<std::uint8_t>& bytes) {
+    return sqlite3_bind_blob(stmt, index, bytes.data(), static_cast<int>(bytes.size()), SQLITE_TRANSIENT);
+}
+
 std::string column_text(sqlite3_stmt* stmt, int index) {
     const auto* text = sqlite3_column_text(stmt, index);
     if (text == nullptr) return {};
@@ -69,6 +105,40 @@ std::string column_text(sqlite3_stmt* stmt, int index) {
 
 const char* direction_text(core::MessageDirection direction) {
     return direction == core::MessageDirection::outgoing ? "out" : "in";
+}
+
+std::optional<std::vector<std::uint8_t>> encode_vector(const std::vector<float>& vector) {
+    if (vector.size() > static_cast<std::size_t>(std::numeric_limits<int>::max()) / sizeof(float)) return std::nullopt;
+    std::vector<std::uint8_t> bytes(vector.size() * sizeof(float));
+    if (!vector.empty()) std::memcpy(bytes.data(), vector.data(), bytes.size());
+    return bytes;
+}
+
+/* A row that is not exactly `dimension` floats is a BLOB this store did not write: skipped, never reinterpreted. */
+std::optional<std::vector<float>> decode_vector(const void* blob, int bytes, std::size_t dimension) {
+    if (blob == nullptr || bytes < 0) return std::nullopt;
+    if (static_cast<std::size_t>(bytes) != dimension * sizeof(float)) return std::nullopt;
+    std::vector<float> vector(dimension);
+    if (!vector.empty()) std::memcpy(vector.data(), blob, static_cast<std::size_t>(bytes));
+    return vector;
+}
+
+/* Cosine similarity, or nullopt for a pair that cannot be compared: a non-finite component or a zero-norm vector has
+   no direction, and a NaN score cannot be ranked. Not one division per component: the norms are summed and there are
+   two roots, because a 32x768 dot product runs on every message and this is the one arithmetic in that path. */
+std::optional<double> cosine(const std::vector<float>& a, const std::vector<float>& b) {
+    if (a.size() != b.size() || a.empty()) return std::nullopt;
+    double dot = 0.0;
+    double norm_a = 0.0;
+    double norm_b = 0.0;
+    for (std::size_t index = 0; index < a.size(); ++index) {
+        if (!std::isfinite(a.at(index)) || !std::isfinite(b.at(index))) return std::nullopt;
+        dot += static_cast<double>(a.at(index)) * static_cast<double>(b.at(index));
+        norm_a += static_cast<double>(a.at(index)) * static_cast<double>(a.at(index));
+        norm_b += static_cast<double>(b.at(index)) * static_cast<double>(b.at(index));
+    }
+    if (norm_a == 0.0 || norm_b == 0.0) return std::nullopt;
+    return dot / (std::sqrt(norm_a) * std::sqrt(norm_b));
 }
 
 } // namespace
@@ -103,6 +173,37 @@ std::expected<void, core::Error> SqliteMemoryStore::save_now(const core::TraceId
     if (rc != SQLITE_OK) return std::unexpected(failure(rc, "save", trace_id));
     rc = sqlite3_step(stmt.get());
     if (rc != SQLITE_DONE) return std::unexpected(failure(rc, "save", trace_id));
+    return {};
+}
+
+aw::tpl::threading::tasks::Task<std::expected<void, core::Error>>
+SqliteMemoryStore::save_embedding(core::TraceId trace_id, core::ChatId chat_id, core::MessageId message_id,
+                                  std::string model, std::vector<float> vector) {
+    auto result = save_embedding_now(trace_id, chat_id, message_id, model, vector);
+    telemetry_->memory_save(result ? core::MemoryStatus::ok : core::MemoryStatus::error);
+    co_return result;
+}
+
+std::expected<void, core::Error> SqliteMemoryStore::save_embedding_now(const core::TraceId& trace_id,
+                                                                       core::ChatId chat_id, core::MessageId message_id,
+                                                                       const std::string& model,
+                                                                       const std::vector<float>& vector) {
+    std::scoped_lock lock(mutex_);
+    const auto bytes = encode_vector(vector);
+    if (!bytes) {
+        return std::unexpected(report(core::ErrorCode::storage_query_fail, core::SqliteErrorKind::query,
+                                      "embedding: the vector is too large for one BLOB", trace_id));
+    }
+    Statement stmt(db_, kInsertEmbedding);
+    if (stmt.rc() != SQLITE_OK) return std::unexpected(failure(stmt.rc(), "save_embedding", trace_id));
+    int rc = bind_text(stmt.get(), 1, model);
+    if (rc == SQLITE_OK) rc = bind_i64(stmt.get(), 2, static_cast<std::int64_t>(vector.size()));
+    if (rc == SQLITE_OK) rc = bind_blob(stmt.get(), 3, *bytes);
+    if (rc == SQLITE_OK) rc = bind_i64(stmt.get(), 4, chat_id);
+    if (rc == SQLITE_OK) rc = bind_i64(stmt.get(), 5, message_id);
+    if (rc != SQLITE_OK) return std::unexpected(failure(rc, "save_embedding", trace_id));
+    rc = sqlite3_step(stmt.get());
+    if (rc != SQLITE_DONE) return std::unexpected(failure(rc, "save_embedding", trace_id));
     return {};
 }
 
@@ -142,6 +243,61 @@ SqliteMemoryStore::recent_now(const core::TraceId& trace_id, core::ChatId chat_i
     }
     if (rc != SQLITE_DONE) return std::unexpected(failure(rc, "recent", trace_id));
     return rows;
+}
+
+aw::tpl::threading::tasks::Task<std::expected<std::vector<core::SearchHit>, core::Error>>
+SqliteMemoryStore::similar_messages(core::TraceId trace_id, core::ChatId chat_id, std::string model,
+                                    std::vector<float> query, std::size_t limit) {
+    auto result = search_now(trace_id, chat_id, model, query, limit);
+    telemetry_->memory_read(result ? core::MemoryStatus::ok : core::MemoryStatus::error);
+    co_return result;
+}
+
+/* ponytail: application-side cosine over the newest 32 rows — a vector extension or pgvector if the window binds. */
+std::expected<std::vector<core::SearchHit>, core::Error>
+SqliteMemoryStore::search_now(const core::TraceId& trace_id, core::ChatId chat_id, const std::string& model,
+                              const std::vector<float>& query, std::size_t limit) {
+    if (query.empty() || limit == 0) return std::vector<core::SearchHit>{};
+    const std::size_t dimension = query.size();
+    std::scoped_lock lock(mutex_);
+    Statement stmt(db_, kSelectSearch);
+    if (stmt.rc() != SQLITE_OK) return std::unexpected(failure(stmt.rc(), "similar_messages", trace_id));
+    int rc = bind_i64(stmt.get(), 1, chat_id);
+    if (rc == SQLITE_OK) rc = bind_text(stmt.get(), 2, model);
+    if (rc == SQLITE_OK) rc = bind_i64(stmt.get(), 3, static_cast<std::int64_t>(dimension));
+    if (rc == SQLITE_OK) rc = bind_i64(stmt.get(), 4, static_cast<std::int64_t>(core::kSearchCandidates));
+    if (rc != SQLITE_OK) return std::unexpected(failure(rc, "similar_messages", trace_id));
+
+    std::vector<core::SearchHit> hits;
+    while ((rc = sqlite3_step(stmt.get())) == SQLITE_ROW) {
+        const auto created = parse_timestamp(column_text(stmt.get(), 5));
+        if (!created) {
+            return std::unexpected(report(core::ErrorCode::memory_schema_error, core::SqliteErrorKind::schema,
+                                          "similar_messages: stored created_at is not the store's ISO-8601 form",
+                                          trace_id));
+        }
+        const auto vector =
+            decode_vector(sqlite3_column_blob(stmt.get(), 8), sqlite3_column_bytes(stmt.get(), 8), dimension);
+        if (!vector) continue;
+        const auto score = cosine(query, *vector);
+        if (!score) continue;
+        core::SearchHit hit;
+        hit.message.chat_id = sqlite3_column_int64(stmt.get(), 0);
+        hit.message.message_id = sqlite3_column_int64(stmt.get(), 1);
+        hit.message.sender_user_id = sqlite3_column_int64(stmt.get(), 2);
+        hit.message.direction =
+            column_text(stmt.get(), 3) == "out" ? core::MessageDirection::outgoing : core::MessageDirection::incoming;
+        hit.message.text = column_text(stmt.get(), 4);
+        hit.message.created_at = *created;
+        hit.message.source = column_text(stmt.get(), 6);
+        hit.score = static_cast<float>(*score);
+        hits.push_back(std::move(hit));
+    }
+    if (rc != SQLITE_DONE) return std::unexpected(failure(rc, "similar_messages", trace_id));
+    std::ranges::sort(
+        hits, [](const core::SearchHit& left, const core::SearchHit& right) { return left.score > right.score; });
+    if (hits.size() > limit) hits.resize(limit);
+    return hits;
 }
 
 aw::tpl::threading::tasks::Task<std::expected<std::size_t, core::Error>>

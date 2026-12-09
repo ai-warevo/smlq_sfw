@@ -2,6 +2,7 @@
 
 #include "llm/llama_client.hpp"
 
+#include "embedding_validator.hpp"
 #include "response_validator.hpp"
 
 #include "telemetry/logger.hpp"
@@ -21,7 +22,27 @@ namespace aw::smlq_sfw::infra::llm {
 LlamaClient::LlamaClient(std::shared_ptr<IHttpTransport> transport, LlamaClientOptions options, std::size_t concurrency)
     : transport_(std::move(transport)),
       options_(std::move(options)),
-      worker_(concurrency) {}
+      worker_(concurrency),
+      embedding_worker_(concurrency) {}
+
+/* One attempt, on the embedding server's own threads: a slow or dead embedding server must never take a reply
+   worker, and waiting out a retry in the background is worth less than the next message's embedding. */
+aw::tpl::threading::tasks::Task<std::expected<core::llm::EmbeddingResponse, core::Error>>
+LlamaClient::embed(core::llm::EmbeddingRequest request) {
+    if (request.input.empty()) {
+        tel::Error("llm: rejecting embedding trace_id={}: empty input", request.trace_id);
+        co_return std::unexpected(
+            core::Error(core::ErrorCode::llm_invalid_response, "embedding input is empty", request.trace_id));
+    }
+    const auto body = make_embedding_body(request, options_);
+    const auto url = options_.embedding_endpoint + "/v1/embeddings";
+    /* The blocking curl runs on an embedding worker thread; this coroutine is suspended, not the pool. */
+    auto response = co_await embedding_worker_.run([this, &body, &url, trace = request.trace_id] {
+        return transport_->post(url, body, options_.embedding_connect_timeout, options_.embedding_total_timeout, trace);
+    });
+    if (!response) co_return std::unexpected(std::move(response.error()));
+    co_return validate_embedding(*response, request.trace_id, options_.embedding_model, options_.embedding_dimension);
+}
 
 aw::tpl::threading::tasks::Task<std::expected<core::llm::GenerateResponse, core::Error>>
 LlamaClient::generate(core::llm::GenerateRequest request, aw::tpl::threading::CancellationToken cancel) {

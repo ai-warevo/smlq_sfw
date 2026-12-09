@@ -31,9 +31,17 @@ struct EmptyMemoryStore final : core::IMemoryStore {
                                                                                          core::MemoryMessage) override {
         co_return std::expected<void, core::Error>{};
     }
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<void, core::Error>>
+    save_embedding(core::TraceId, core::ChatId, core::MessageId, std::string, std::vector<float>) override {
+        co_return std::expected<void, core::Error>{};
+    }
     [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::vector<core::MemoryMessage>, core::Error>>
     recent(core::TraceId, core::ChatId, std::size_t) override {
         co_return std::vector<core::MemoryMessage>{};
+    }
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::vector<core::SearchHit>, core::Error>>
+    similar_messages(core::TraceId, core::ChatId, std::string, std::vector<float>, std::size_t) override {
+        co_return std::vector<core::SearchHit>{};
     }
     [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::size_t, core::Error>>
     remove_older_than(core::TraceId, core::Timestamp) override {
@@ -51,6 +59,10 @@ struct FixedLlm final : core::llm::ILLMClient {
         last_text = request.messages.back().content;
         co_return core::llm::GenerateResponse{
             .reply = "pong", .actions = {}, .prompt_tokens = 3, .completion_tokens = 1};
+    }
+    aw::tpl::threading::tasks::Task<std::expected<core::llm::EmbeddingResponse, core::Error>>
+    embed(core::llm::EmbeddingRequest) override {
+        co_return core::llm::EmbeddingResponse{.model = "test", .vector = {1.0F, 0.0F}};
     }
 };
 

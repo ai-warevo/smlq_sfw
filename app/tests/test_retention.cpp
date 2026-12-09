@@ -72,9 +72,17 @@ struct FakeStore final : core::IMemoryStore {
     [[nodiscard]] tasks::Task<std::expected<void, core::Error>> save(core::TraceId, core::MemoryMessage) override {
         co_return std::expected<void, core::Error>{};
     }
+    [[nodiscard]] tasks::Task<std::expected<void, core::Error>>
+    save_embedding(core::TraceId, core::ChatId, core::MessageId, std::string, std::vector<float>) override {
+        co_return std::expected<void, core::Error>{};
+    }
     [[nodiscard]] tasks::Task<std::expected<std::vector<core::MemoryMessage>, core::Error>>
     recent(core::TraceId, core::ChatId, std::size_t) override {
         co_return std::vector<core::MemoryMessage>{};
+    }
+    [[nodiscard]] tasks::Task<std::expected<std::vector<core::SearchHit>, core::Error>>
+    similar_messages(core::TraceId, core::ChatId, std::string, std::vector<float>, std::size_t) override {
+        co_return std::vector<core::SearchHit>{};
     }
     [[nodiscard]] tasks::Task<std::expected<std::size_t, core::Error>>
     remove_older_than(core::TraceId, core::Timestamp cutoff) override {

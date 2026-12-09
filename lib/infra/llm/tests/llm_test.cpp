@@ -6,6 +6,7 @@
 #include "core/trace_id.hpp"
 #include "response_body_cap.hpp"
 #include "response_validator.hpp"
+#include "transport_fake.hpp"
 
 #include "telemetry/logger.hpp"
 
@@ -19,11 +20,8 @@
 #include <atomic>
 #include <chrono>
 #include <cstdint>
-#include <deque>
 #include <exception>
-#include <limits>
 #include <memory>
-#include <optional>
 #include <string>
 #include <string_view>
 #include <thread>
@@ -35,25 +33,6 @@ using aw::tpl::threading::tasks::Task;
 using aw::tpl::threading::tasks::TaskGroup;
 namespace aw::smlq_sfw::infra::llm {
 namespace {
-
-/* The transport, scripted: every call pops the next reply, so a retry sequence is a list and not a timer. */
-class FakeTransport final : public IHttpTransport {
-public:
-    std::deque<std::expected<HttpResponse, core::Error>> replies;
-    std::vector<std::string> urls;
-    std::vector<std::string> bodies;
-    std::atomic<int> calls{0};
-
-    std::expected<HttpResponse, core::Error> post(std::string url, std::string body, std::chrono::milliseconds,
-                                                  std::chrono::milliseconds, core::TraceId) override {
-        ++calls;
-        urls.push_back(std::move(url));
-        bodies.push_back(std::move(body));
-        auto reply = std::move(replies.front());
-        replies.pop_front();
-        return reply;
-    }
-};
 
 /* An OpenAI-compatible completion envelope around `content`, the way llama.cpp writes it. */
 std::string envelope(std::string content, std::string finish_reason = "stop", std::int64_t status = 200) {
@@ -119,7 +98,7 @@ Task<int> runs_on(HttpWorker* worker, std::atomic<bool>* ran) {
 /* The request is the LLM reply contract: the model, the messages in order, the sampling, and the reply schema
    under response_format. Compared field by field so a drift from docs/ARCHITECTURE.md § Event Flow fails here. */
 TEST_CASE("llm: the request carries the model, the messages, the sampling and the reply schema", "[llm]") {
-    auto transport = std::make_shared<FakeTransport>();
+    auto transport = std::make_shared<testing::ScriptedTransport>();
     transport->replies.emplace_back(ok(R"({"reply":"Hi","actions":[]})"));
     LlamaClient client(transport, options(), 1);
     REQUIRE(client.generate(request(), {}).result());
@@ -157,7 +136,7 @@ TEST_CASE("llm: the documented deadlines and retries are the defaults", "[llm]")
 }
 
 TEST_CASE("llm: a valid completion becomes the reply, its actions and its token counts", "[llm]") {
-    auto transport = std::make_shared<FakeTransport>();
+    auto transport = std::make_shared<testing::ScriptedTransport>();
     transport->replies.emplace_back(ok(R"({"reply":"Привет!","actions":[{"kind":"image","prompt":"a cat"}]})"));
     LlamaClient client(transport, options(), 1);
     auto result = client.generate(request(), {}).result();
@@ -171,7 +150,7 @@ TEST_CASE("llm: a valid completion becomes the reply, its actions and its token 
 }
 
 TEST_CASE("llm: 500 is retried twice and then reported as unavailable", "[llm]") {
-    auto transport = std::make_shared<FakeTransport>();
+    auto transport = std::make_shared<testing::ScriptedTransport>();
     transport->replies.emplace_back(HttpResponse{500, R"({"error":{"code":500}})"});
     transport->replies.emplace_back(HttpResponse{500, R"({"error":{"code":500}})"});
     transport->replies.emplace_back(HttpResponse{500, R"({"error":{"code":500}})"});
@@ -183,7 +162,7 @@ TEST_CASE("llm: 500 is retried twice and then reported as unavailable", "[llm]")
 }
 
 TEST_CASE("llm: 429 is retried twice and then reported as rate limited", "[llm]") {
-    auto transport = std::make_shared<FakeTransport>();
+    auto transport = std::make_shared<testing::ScriptedTransport>();
     for (int i = 0; i < 3; ++i)
         transport->replies.emplace_back(HttpResponse{429, ""});
     LlamaClient client(transport, options(), 1);
@@ -194,7 +173,7 @@ TEST_CASE("llm: 429 is retried twice and then reported as rate limited", "[llm]"
 }
 
 TEST_CASE("llm: a 500 followed by a success stops retrying", "[llm]") {
-    auto transport = std::make_shared<FakeTransport>();
+    auto transport = std::make_shared<testing::ScriptedTransport>();
     transport->replies.emplace_back(HttpResponse{503, ""});
     transport->replies.emplace_back(ok(R"({"reply":"recovered","actions":[]})"));
     LlamaClient client(transport, options(), 1);
@@ -205,7 +184,7 @@ TEST_CASE("llm: a 500 followed by a success stops retrying", "[llm]") {
 }
 
 TEST_CASE("llm: a timeout is reported at once and never retried", "[llm]") {
-    auto transport = std::make_shared<FakeTransport>();
+    auto transport = std::make_shared<testing::ScriptedTransport>();
     transport->replies.emplace_back(
         std::unexpected(core::Error(core::ErrorCode::llm_timeout, "curl: timeout", trace())));
     LlamaClient client(transport, options(), 1);
@@ -216,7 +195,7 @@ TEST_CASE("llm: a timeout is reported at once and never retried", "[llm]") {
 }
 
 TEST_CASE("llm: a connect failure is retried like a 5xx", "[llm]") {
-    auto transport = std::make_shared<FakeTransport>();
+    auto transport = std::make_shared<testing::ScriptedTransport>();
     transport->replies.emplace_back(
         std::unexpected(core::Error(core::ErrorCode::llm_unavailable, "curl: reset", trace())));
     transport->replies.emplace_back(ok(R"({"reply":"second try","actions":[]})"));
@@ -231,7 +210,7 @@ TEST_CASE("llm: a connect failure is retried like a 5xx", "[llm]") {
 }
 
 TEST_CASE("llm: a 400 is reported at once as an invalid response and never retried", "[llm]") {
-    auto transport = std::make_shared<FakeTransport>();
+    auto transport = std::make_shared<testing::ScriptedTransport>();
     transport->replies.emplace_back(HttpResponse{400, R"({"error":{"code":400}})"});
     LlamaClient client(transport, options(), 1);
     auto result = client.generate(request(), {}).result();

@@ -1,5 +1,5 @@
-/** @file llm_handler.cpp The reply rule: one burst, one typing indicator and presence pause, the bounded prompt,
-    one generation, the reply or the fallback */
+/** @file llm_handler.cpp The reply rule: one burst, one typing indicator and presence pause, the query embedding and
+    semantic search, the bounded prompt, one generation, the reply or the fallback */
 
 #include "handlers/llm_handler.hpp"
 
@@ -8,13 +8,59 @@
 #include <aw/tpl/operation_canceled_exception.hpp>
 
 #include <fmt/core.h>
+#include <fmt/ranges.h>
 
+#include <algorithm>
+#include <cstddef>
+#include <ranges>
+#include <string>
+#include <string_view>
 #include <utility>
+#include <vector>
 
 namespace tel = aw::smlq_sfw::telemetry;
 
 namespace aw::smlq_sfw::brain {
 namespace {
+
+/* The last turns before the current one, including it: how many the query embedding covers. Three is enough for a
+   follow-up question to carry what it follows, and short enough that the embedding stays one short request. */
+constexpr std::size_t kRecallQueryMessages = 3;
+
+/* The text the semantic search embeds: the last few turns of the burst and the stored window, deduplicated by
+   message id and joined chronologically. The store already has these messages; this only decides what the query is. */
+std::string recall_query_text(const std::vector<core::MemoryMessage>& history,
+                              const std::deque<core::channel::MessageReceivedEvent>& batch) {
+    struct Entry {
+        core::Timestamp at;
+        core::MessageId id;
+        std::string_view text;
+    };
+    std::vector<Entry> entries;
+    entries.reserve(history.size() + batch.size());
+    for (const auto& message : history)
+        entries.push_back({message.created_at, message.message_id, message.text});
+    for (const auto& evt : batch)
+        entries.push_back({evt.message.received_at, evt.message.message_id, evt.message.text});
+    std::ranges::sort(entries, [](const Entry& left, const Entry& right) {
+        if (left.at != right.at) return left.at < right.at;
+        return left.id < right.id;
+    });
+    /* Newest first while picking, so the burst is what the query is about; the join puts them back in order. */
+    std::vector<const Entry*> picked;
+    std::vector<core::MessageId> seen;
+    for (auto entry = entries.rbegin(); entry != entries.rend() && picked.size() < kRecallQueryMessages; ++entry) {
+        if (entry->text.empty() || std::ranges::find(seen, entry->id) != seen.end()) continue;
+        seen.push_back(entry->id);
+        picked.push_back(&*entry);
+    }
+    std::string query;
+    for (const auto* entry : picked | std::views::reverse) {
+        if (!query.empty()) query += '\n';
+        query += entry->text;
+    }
+    return query;
+}
 
 /* `llm_unavailable` and any code outside the `ILLMClient` contract (ARCHITECTURE § Event Flow) both mean that no
    usable reply arrived, which is what the label already says. */
@@ -71,15 +117,54 @@ aw::tpl::threading::tasks::Task<void> LlmHandler::handle_batch(std::deque<core::
         tel::Warn("brain: history unavailable trace={} chat={} code={} — answering without it", trace, chat_id,
                   history.error().code_name());
     }
+    /* Recall: the query is embedded first, then the chat's newest embedded messages are ranked against it. Both are
+       best-effort — a failure is one Warn and one counter and the reply simply goes out without older context. */
+    std::vector<core::SearchHit> excerpts;
+    std::string excerpt_model;
+    if (history && !history->empty()) {
+        auto query_text = recall_query_text(*history, batch);
+        if (!query_text.empty()) {
+            auto embedding =
+                co_await llm_->embed(core::llm::EmbeddingRequest{.trace_id = trace, .input = std::move(query_text)});
+            telemetry_->embedding_request(embedding ? core::EmbeddingStatus::ok
+                                                    : core::embedding_status(embedding.error().code));
+            if (embedding) {
+                const auto search_started = now();
+                auto hits = co_await memory_->similar_messages(trace, chat_id, embedding->model, embedding->vector,
+                                                               core::kSearchHits);
+                telemetry_->observe_memory_search(now() - search_started);
+                if (hits) {
+                    telemetry_->memory_search_hits(hits->size());
+                    excerpts = std::move(*hits);
+                    excerpt_model = embedding->model;
+                } else {
+                    tel::Warn("brain: recall search failed trace={} chat={} code={} — answering without it", trace,
+                              chat_id, hits.error().code_name());
+                }
+            } else {
+                tel::Warn("brain: recall embedding failed trace={} chat={} code={} — answering without it", trace,
+                          chat_id, embedding.error().code_name());
+            }
+        }
+    }
+    if (cancel.is_cancellation_requested()) co_return;
+
     PromptRequest prompt_request;
     prompt_request.system_prompt = system_prompt_;
     if (history) prompt_request.history = std::move(*history);
+    prompt_request.excerpts = std::move(excerpts);
+    prompt_request.excerpt_model = std::move(excerpt_model);
     for (auto& evt : batch)
         prompt_request.current.push_back(std::move(evt.message));
     auto prompt = prompt_->build(prompt_request);
     tel::Debug("brain: prompt trace={} messages={} selected={} tokens={} recent_cut={} current_cut={} system_cut={}",
                trace, prompt.messages.size(), prompt.record.selected_message_ids.size(), prompt.record.estimated_tokens,
                prompt.record.recent_truncated, prompt.record.current_truncated, prompt.record.system_truncated);
+    if (!prompt.record.excerpt_message_ids.empty() || prompt.record.excerpts_truncated) {
+        tel::Debug("brain: recall trace={} selected={} model='{}' scores=[{}] cut={}", trace,
+                   prompt.record.excerpt_message_ids.size(), prompt.record.excerpt_model,
+                   fmt::join(prompt.record.excerpt_scores, ", "), prompt.record.excerpts_truncated);
+    }
 
     core::llm::GenerateRequest request;
     request.trace_id = trace;

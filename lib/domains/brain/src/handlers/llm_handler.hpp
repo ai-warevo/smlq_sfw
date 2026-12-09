@@ -1,5 +1,5 @@
-/** @file llm_handler.hpp The reply rule: one burst, the typing indicator, the presence pause, the bounded prompt,
-    ILLMClient::generate, the reply or the fallback, the llm_* metrics */
+/** @file llm_handler.hpp The reply rule: one burst, the typing indicator, the presence pause, the recall query and
+    search, the bounded prompt, ILLMClient::generate, the reply or the fallback, the llm_* and recall metrics */
 
 #ifndef BRAIN_SRC_LLM_HANDLER_HPP
 #define BRAIN_SRC_LLM_HANDLER_HPP
@@ -24,10 +24,11 @@
 namespace aw::smlq_sfw::brain {
 
 /* The reply rule: one chat's waiting batch is answered once. It acknowledges with the typing indicator, keeps the
-   Alpha 1 presence pause (once for the burst), reads the newest stored window, builds the bounded prompt and asks
-   the model once; the last message is what the reply answers and the earlier ones are context. A generation that
-   fails after its retries still answers — the fixed fallback, never silence. Every collaborator is injected; a
-   failed history read answers from the system text and the burst alone. */
+   Alpha 1 presence pause (once for the burst), reads the newest stored window, embeds the last three turns, searches
+   the chat for the older ones that are similar, builds the bounded prompt and asks the model once; the last message
+   is what the reply answers and the earlier ones are context. A generation that fails after its retries still
+   answers — the fixed fallback, never silence. Every collaborator is injected; a failed history read answers from
+   the system text and the burst alone, and a failed embed or search answers without the older excerpts. */
 class LlmHandler final : public Handler<core::channel::MessageReceivedEvent> {
 public:
     LlmHandler(std::shared_ptr<aw::tobus::IEventBus> bus, std::shared_ptr<core::ITelemetry> telemetry,

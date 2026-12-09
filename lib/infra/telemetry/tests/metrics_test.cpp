@@ -63,6 +63,11 @@ TEST_CASE("telemetry: metrics expose bounded status labels and health gauges", "
         REQUIRE(has(text, R"(sqlite_errors_total{kind="busy"} 0)"));
         REQUIRE(has(text, R"(sqlite_errors_total{kind="schema"} 0)"));
         REQUIRE(has(text, R"(sqlite_errors_total{kind="query"} 0)"));
+        REQUIRE(has(text, R"(embedding_requests_total{status="ok"} 0)"));
+        REQUIRE(has(text, R"(embedding_requests_total{status="error"} 0)"));
+        REQUIRE(has(text, R"(embedding_requests_total{status="dimension_mismatch"} 0)"));
+        REQUIRE(has(text, "memory_search_latency_seconds_count 0"));
+        REQUIRE(has(text, "memory_search_hits_count 0"));
     }
 
     SECTION("events move counters, histogram and health") {
@@ -150,6 +155,25 @@ TEST_CASE("telemetry: metrics expose bounded status labels and health gauges", "
         REQUIRE(has(text, R"(sqlite_errors_total{kind="busy"} 1)"));
         REQUIRE(has(text, R"(sqlite_errors_total{kind="schema"} 0)"));
         REQUIRE(has(text, R"(sqlite_errors_total{kind="query"} 1)"));
+    }
+
+    /* Recall reports one embedding per call with its own label, and one search's latency and hit count; a dimension
+       mismatch is the one failure worth a series of its own, because it is fixed in config. */
+    SECTION("the embedding and semantic-search metrics follow their calls") {
+        telemetry.embedding_request(core::EmbeddingStatus::ok);
+        telemetry.embedding_request(core::EmbeddingStatus::dimension_mismatch);
+        telemetry.embedding_request(core::EmbeddingStatus::error);
+        telemetry.observe_memory_search(std::chrono::microseconds(200));
+        telemetry.memory_search_hits(3);
+        const auto text = telemetry.render();
+        REQUIRE(has(text, R"(embedding_requests_total{status="ok"} 1)"));
+        REQUIRE(has(text, R"(embedding_requests_total{status="dimension_mismatch"} 1)"));
+        REQUIRE(has(text, R"(embedding_requests_total{status="error"} 1)"));
+        REQUIRE(has(text, "memory_search_latency_seconds_count 1"));
+        REQUIRE(has(text, R"(memory_search_latency_seconds_bucket{le="0.0005"} 1)"));
+        /* The candidate window is 32 and the answer is at most 8: the distribution is bounded by design. */
+        REQUIRE(has(text, "memory_search_hits_count 1"));
+        REQUIRE(has(text, R"(memory_search_hits_bucket{le="8"} 1)"));
     }
 
     SECTION("no chat or user identifiers appear in any label") {

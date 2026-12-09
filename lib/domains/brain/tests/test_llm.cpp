@@ -44,8 +44,12 @@ struct CountingTelemetry final : core::ITelemetry {
     std::atomic<int> observed{0};
     std::atomic<int> llm_requests{0};
     std::atomic<int> generations{0};
-    /* Meaningful only next to `llm_requests`: the count is what proves the handler reported. */
+    std::atomic<int> embeddings{0};
+    std::atomic<int> searches{0};
+    std::atomic<int> search_hits{-1};
+    /* Meaningful only next to the call count: the value is what proves the handler reported. */
     std::atomic<core::LlmStatus> last_llm_status{core::LlmStatus::ok};
+    std::atomic<core::EmbeddingStatus> last_embedding_status{core::EmbeddingStatus::ok};
     std::promise<void> completed;
     void observe_processing(std::chrono::duration<double>) override {
         ++observed;
@@ -56,17 +60,30 @@ struct CountingTelemetry final : core::ITelemetry {
         last_llm_status = status;
     }
     void observe_llm_generation(std::chrono::duration<double>) override { ++generations; }
+    void embedding_request(core::EmbeddingStatus status) override {
+        ++embeddings;
+        last_embedding_status = status;
+    }
+    void observe_memory_search(std::chrono::duration<double>) override { ++searches; }
+    void memory_search_hits(std::size_t hits) override { search_hits = static_cast<int>(hits); }
 };
 
 /* The store, scripted: the handler only reads, so `history` is what it answers with. `fail` is the store's error
    path, which the handler must survive. */
 struct FakeMemoryStore final : core::IMemoryStore {
     std::vector<core::MemoryMessage> history;
+    std::vector<core::SearchHit> hits;
     bool fail = false;
+    bool search_fail = false;
     std::atomic<int> reads{0};
+    std::atomic<int> searches{0};
 
     [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<void, core::Error>> save(core::TraceId,
                                                                                          core::MemoryMessage) override {
+        co_return std::expected<void, core::Error>{};
+    }
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<void, core::Error>>
+    save_embedding(core::TraceId, core::ChatId, core::MessageId, std::string, std::vector<float>) override {
         co_return std::expected<void, core::Error>{};
     }
     [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::vector<core::MemoryMessage>, core::Error>>
@@ -76,6 +93,14 @@ struct FakeMemoryStore final : core::IMemoryStore {
             co_return std::unexpected(core::Error{core::ErrorCode::storage_query_fail, "scripted", trace_id});
         }
         co_return history;
+    }
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::vector<core::SearchHit>, core::Error>>
+    similar_messages(core::TraceId trace_id, core::ChatId, std::string, std::vector<float>, std::size_t) override {
+        ++searches;
+        if (search_fail) {
+            co_return std::unexpected(core::Error{core::ErrorCode::storage_query_fail, "scripted", trace_id});
+        }
+        co_return hits;
     }
     [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::size_t, core::Error>>
     remove_older_than(core::TraceId, core::Timestamp) override {
@@ -87,10 +112,13 @@ struct FakeMemoryStore final : core::IMemoryStore {
    ready at once, so the only real-time element left in the graph is the presence pause, which the rig fakes. */
 struct ScriptedLlm final : cllm::ILLMClient {
     std::atomic<int> calls{0};
+    std::atomic<int> embed_calls{0};
     std::vector<cllm::ChatMessage> last_messages;
+    std::vector<std::string> embedded;
     std::string last_trace;
     std::mutex mu;
     std::optional<core::ErrorCode> fail_with;
+    std::optional<core::ErrorCode> embed_fail_with;
 
     aw::tpl::threading::tasks::Task<std::expected<cllm::GenerateResponse, core::Error>>
     generate(cllm::GenerateRequest request, aw::tpl::threading::CancellationToken) override {
@@ -103,6 +131,16 @@ struct ScriptedLlm final : cllm::ILLMClient {
         }
         co_return cllm::GenerateResponse{
             .reply = "model says hi", .actions = {}, .prompt_tokens = 5, .completion_tokens = 2};
+    }
+    aw::tpl::threading::tasks::Task<std::expected<cllm::EmbeddingResponse, core::Error>>
+    embed(cllm::EmbeddingRequest request) override {
+        ++embed_calls;
+        std::scoped_lock lock(mu);
+        embedded.push_back(request.input);
+        if (embed_fail_with) {
+            co_return std::unexpected(core::Error{*embed_fail_with, "scripted failure", request.trace_id});
+        }
+        co_return cllm::EmbeddingResponse{.model = "scripted-embed", .vector = {1.0F, 0.0F}};
     }
 };
 
@@ -366,6 +404,77 @@ TEST_CASE("brain: a failed generation is reported under the code it failed with"
         REQUIRE(r.telemetry->llm_requests == 1);
         REQUIRE(r.telemetry->last_llm_status.load() == status);
     }
+}
+
+/* The query is what the semantic search embeds: the last three turns of the conversation, the burst included, in
+   chronological order. A follow-up question therefore recalls what it follows, not only the message alone. */
+TEST_CASE("brain: the recall query is the last three context messages", "[brain][llm]") {
+    Rig r;
+    r.memory->history.push_back(stored(2, "how was the day", core::MessageDirection::incoming));
+    r.memory->history.push_back(stored(1, "we talked about the car", core::MessageDirection::incoming));
+    auto brain = r.make_brain();
+    brain->start();
+    r.publish_and_settle(*brain, ping());
+
+    std::scoped_lock ll(r.llm->mu);
+    REQUIRE(r.llm->embed_calls.load() == 1);
+    REQUIRE(r.llm->embedded.size() == 1);
+    REQUIRE(r.llm->embedded.front() == "we talked about the car\nhow was the day\nhello");
+}
+
+/* Recall's section: the store's hits reach the prompt as one system section with their provenance, and a hit that is
+   already in the recent window is not repeated. */
+TEST_CASE("brain: the older messages reach the prompt as a bounded excerpt section",
+          "[brain][llm][RULE-MEMORY-04][RULE-MEMORY-05]") {
+    Rig r;
+    r.memory->history.push_back(stored(10, "the car question", core::MessageDirection::incoming));
+    r.memory->hits.push_back({stored(9, "the old car story", core::MessageDirection::outgoing), 0.9F});
+    r.memory->hits.push_back({stored(10, "the car question", core::MessageDirection::incoming), 0.8F});
+    auto brain = r.make_brain();
+    brain->start();
+    r.publish_and_settle(*brain, ping());
+
+    REQUIRE(r.telemetry->embeddings.load() == 1);
+    REQUIRE(r.telemetry->searches.load() == 1);
+    REQUIRE(r.telemetry->search_hits.load() == 2);
+    std::scoped_lock ll(r.llm->mu);
+    REQUIRE(r.llm->last_messages.size() == 4); /* persona, excerpt section, window, current */
+    REQUIRE(r.llm->last_messages.at(1).role == "system");
+    REQUIRE(r.llm->last_messages.at(1).content.contains("Ранее в этом разговоре:"));
+    REQUIRE(r.llm->last_messages.at(1).content.contains("the old car story"));
+    REQUIRE(r.llm->last_messages.at(1).content.contains("assistant:"));
+    /* The duplicate stayed in the window only: it is shown once, as the turn it was. */
+    REQUIRE(r.llm->last_messages.at(2).content == "the car question");
+}
+
+/* Best-effort by contract: an embedding or search failure is one Warn and one counter, and the reply still goes out —
+   a dimension mismatch included, because that is the case an operator fixes in config. */
+TEST_CASE("brain: a failed embedding or search answers without recall",
+          "[brain][llm][RULE-MEMORY-02][RULE-MEMORY-05]") {
+    const auto run = [](const std::optional<core::ErrorCode>& embed_failure, bool search_failure,
+                        core::EmbeddingStatus expected) {
+        Rig r;
+        r.memory->history.push_back(stored(10, "the car question", core::MessageDirection::incoming));
+        r.llm->embed_fail_with = embed_failure;
+        r.memory->search_fail = search_failure;
+        auto brain = r.make_brain();
+        brain->start();
+        r.publish_and_settle(*brain, ping());
+
+        {
+            std::scoped_lock lk(r.cap->mu);
+            REQUIRE(r.cap->msgs.size() == 1);
+            REQUIRE(r.cap->msgs.at(0).message.text == "model says hi");
+        }
+        REQUIRE(r.telemetry->last_embedding_status.load() == expected);
+        std::scoped_lock ll(r.llm->mu);
+        for (const auto& message : r.llm->last_messages) {
+            REQUIRE(!message.content.contains("Ранее в этом разговоре:"));
+        }
+    };
+    run(core::ErrorCode::llm_unavailable, false, core::EmbeddingStatus::error);
+    run(core::ErrorCode::embedding_dimension_mismatch, false, core::EmbeddingStatus::dimension_mismatch);
+    run(std::nullopt, true, core::EmbeddingStatus::ok);
 }
 
 } // namespace aw::smlq_sfw::brain

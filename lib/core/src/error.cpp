@@ -33,6 +33,8 @@ std::string_view Error::code_name() const noexcept {
         return "llm_invalid_response";
     case ErrorCode::llm_rate_limited:
         return "llm_rate_limited";
+    case ErrorCode::embedding_dimension_mismatch:
+        return "embedding_dimension_mismatch";
     case ErrorCode::storage_unavailable:
         return "storage_unavailable";
     case ErrorCode::storage_query_fail:

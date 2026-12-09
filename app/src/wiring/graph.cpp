@@ -90,15 +90,20 @@ std::expected<std::unique_ptr<Graph>, int> build_graph(const core::Config& confi
     }
     infra::llm::LlamaClientOptions llm_options;
     llm_options.endpoint = config.llm.use_mock ? config.http_mock.endpoint.str() : config.llm.endpoint.str();
+    /* The one switch covers both servers: under the integration profile the double answers completions and
+       embeddings alike, and `llm.endpoint`/`llm.embedding_endpoint` keep naming the real ones. */
+    llm_options.embedding_endpoint =
+        config.llm.use_mock ? config.http_mock.endpoint.str() : config.llm.embedding_endpoint.str();
     llm_options.model = config.llm.model;
-    graph->orchestrator = brain::create_orchestrator(
-        graph->bus, graph->telemetry,
-        std::make_shared<infra::llm::LlamaClient>(std::move(transport), std::move(llm_options)), graph->memory,
-        config.llm.system_prompt, config.telegram.husband_user_id);
+    llm_options.embedding_model = config.llm.embedding_model;
+    llm_options.embedding_dimension = config.llm.embedding_dimension;
+    auto llm_client = std::make_shared<infra::llm::LlamaClient>(std::move(transport), std::move(llm_options));
+    graph->orchestrator = brain::create_orchestrator(graph->bus, graph->telemetry, llm_client, graph->memory,
+                                                     config.llm.system_prompt, config.telegram.husband_user_id);
 
     /* Persistence and retention are the root's: one bus consumer for both directions, and one coroutine that sleeps
        to local 03:00. Neither runs until the runtime starts the run. */
-    graph->memory_writer = std::make_unique<MemoryWriter>(graph->bus, graph->memory);
+    graph->memory_writer = std::make_unique<MemoryWriter>(graph->bus, graph->memory, llm_client, graph->telemetry);
     graph->retention = std::make_unique<RetentionJob>(
         graph->memory, config.storage.retention_days, [] { return std::chrono::system_clock::now(); },
         platform::local_calendar, platform::local_time_to_unix,

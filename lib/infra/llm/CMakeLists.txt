@@ -2,9 +2,11 @@ aw_smlq_sfw__add_domain(llm
     SOURCES
         src/http_transport.cpp
         src/llama_client.cpp
+        src/llama_embedding.cpp
         src/llama_request.cpp
         src/response_validator.cpp
     TEST_SOURCES
+        tests/embedding_test.cpp
         tests/llm_test.cpp
     DEPS
         smlq_sfw::core

@@ -1,8 +1,10 @@
-/** @file test_memory_writer.cpp The app's MemoryWriter: both facts persist with their direction, a failure is left to
-    the store, and start/stop are idempotent */
+/** @file test_memory_writer.cpp The app's MemoryWriter: both facts persist with their direction and their embedding,
+    a failure is left to the store, and start/stop are idempotent */
 
 #include "core/events/channel.hpp"
+#include "core/llm/illm_client.hpp"
 #include "core/storage/memory_store.hpp"
+#include "core/telemetry/itelemetry.hpp"
 #include "core/trace_id.hpp"
 #include "wiring/memory_writer.hpp"
 
@@ -11,11 +13,13 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <cstddef>
 #include <expected>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -26,20 +30,37 @@ namespace tasks = aw::tpl::threading::tasks;
 
 namespace {
 
-/* Records what the writer asked it to store; `fail` turns every save into the store's own failure. */
+/* Records what the writer asked it to store; `fail` turns every save into the store's own failure. The call order is
+   the contract the writer promises: the message is stored before its embedding is attached. */
 struct FakeStore final : core::IMemoryStore {
     std::mutex mu;
     std::vector<core::MemoryMessage> saved;
+    std::vector<core::MessageId> embedding_ids;
+    std::vector<std::string> embedding_models;
+    std::vector<std::vector<float>> embedding_vectors;
+    std::vector<std::string> order;
     int reads = 0;
     bool fail = false;
 
     [[nodiscard]] tasks::Task<std::expected<void, core::Error>> save(core::TraceId trace_id,
                                                                      core::MemoryMessage message) override {
         std::scoped_lock lock(mu);
+        order.emplace_back("save");
         saved.push_back(std::move(message));
         if (fail) {
             co_return std::unexpected(core::Error{core::ErrorCode::storage_query_fail, "scripted", trace_id});
         }
+        co_return std::expected<void, core::Error>{};
+    }
+    [[nodiscard]] tasks::Task<std::expected<void, core::Error>> save_embedding(core::TraceId, core::ChatId,
+                                                                               core::MessageId message_id,
+                                                                               std::string model,
+                                                                               std::vector<float> vector) override {
+        std::scoped_lock lock(mu);
+        order.emplace_back("embedding");
+        embedding_ids.push_back(message_id);
+        embedding_models.push_back(std::move(model));
+        embedding_vectors.push_back(std::move(vector));
         co_return std::expected<void, core::Error>{};
     }
     [[nodiscard]] tasks::Task<std::expected<std::vector<core::MemoryMessage>, core::Error>>
@@ -47,9 +68,57 @@ struct FakeStore final : core::IMemoryStore {
         ++reads;
         co_return std::vector<core::MemoryMessage>{};
     }
+    [[nodiscard]] tasks::Task<std::expected<std::vector<core::SearchHit>, core::Error>>
+    similar_messages(core::TraceId, core::ChatId, std::string, std::vector<float>, std::size_t) override {
+        co_return std::vector<core::SearchHit>{};
+    }
     [[nodiscard]] tasks::Task<std::expected<std::size_t, core::Error>> remove_older_than(core::TraceId,
                                                                                          core::Timestamp) override {
         co_return std::size_t{0};
+    }
+};
+
+/* The model as far as the writer sees it: one vector, or a scripted failure. */
+struct FakeLlm final : core::llm::ILLMClient {
+    std::mutex mu;
+    std::vector<std::string> embedded;
+    std::atomic<int> embed_calls{0};
+    std::optional<core::ErrorCode> fail_with;
+
+    aw::tpl::threading::tasks::Task<std::expected<core::llm::GenerateResponse, core::Error>>
+    generate(core::llm::GenerateRequest request, aw::tpl::threading::CancellationToken) override {
+        co_return std::unexpected(core::Error{core::ErrorCode::llm_unavailable, "unused", request.trace_id});
+    }
+    aw::tpl::threading::tasks::Task<std::expected<core::llm::EmbeddingResponse, core::Error>>
+    embed(core::llm::EmbeddingRequest request) override {
+        ++embed_calls;
+        std::scoped_lock lock(mu);
+        embedded.push_back(request.input);
+        if (fail_with) {
+            co_return std::unexpected(core::Error{*fail_with, "scripted", request.trace_id});
+        }
+        co_return core::llm::EmbeddingResponse{.model = "nomic-embed-test", .vector = {1.0F, 0.0F}};
+    }
+};
+
+/* The embedding counter the writer reports: one per call, with the bounded label. */
+struct RecordingTelemetry final : core::ITelemetry {
+    std::atomic<int> ok{0};
+    std::atomic<int> error{0};
+    std::atomic<int> mismatch{0};
+
+    void embedding_request(core::EmbeddingStatus status) override {
+        switch (status) {
+        case core::EmbeddingStatus::ok:
+            ++ok;
+            break;
+        case core::EmbeddingStatus::dimension_mismatch:
+            ++mismatch;
+            break;
+        case core::EmbeddingStatus::error:
+            ++error;
+            break;
+        }
     }
 };
 
@@ -62,7 +131,9 @@ core::Timestamp at(std::int64_t unix_seconds) {
 TEST_CASE("app: both conversation facts are stored with their direction and Telegram ids", "[app][memory]") {
     auto bus = std::make_shared<aw::tobus::InProcessBus>();
     auto store = std::make_shared<FakeStore>();
-    app::MemoryWriter writer{bus, store};
+    auto llm = std::make_shared<FakeLlm>();
+    auto telemetry = std::make_shared<RecordingTelemetry>();
+    app::MemoryWriter writer{bus, store, llm, telemetry};
     writer.start();
     writer.start(); /* idempotent */
 
@@ -72,29 +143,46 @@ TEST_CASE("app: both conversation facts are stored with their direction and Tele
                                                                                     .sender_user_id = 11,
                                                                                     .received_at = at(1765000000),
                                                                                     .text = "from the husband"}});
-    bus->publish(core::channel::MessageSentEvent{core::SequentialTraceIdSource::for_index(2), 7, 101, 11,
-                                                 at(1765000001), "the reply"});
     bus->drain().wait();
     writer.stop();
     writer.stop(); /* idempotent */
 
     std::scoped_lock lock(store->mu);
-    REQUIRE(store->saved.size() == 2);
-    /* The bus promises no order between two deliveries, so the assertions find by direction, not by slot. */
-    const auto incoming =
-        std::ranges::find(store->saved, core::MessageDirection::incoming, &core::MemoryMessage::direction);
-    const auto outgoing =
-        std::ranges::find(store->saved, core::MessageDirection::outgoing, &core::MemoryMessage::direction);
-    REQUIRE(incoming != store->saved.end());
-    REQUIRE(outgoing != store->saved.end());
-    REQUIRE(incoming->message_id == 100);
-    REQUIRE(incoming->text == "from the husband");
-    REQUIRE(incoming->sender_user_id == 11);
-    REQUIRE(incoming->created_at == at(1765000000));
-    REQUIRE(incoming->source == "live");
-    REQUIRE(outgoing->message_id == 101);
-    REQUIRE(outgoing->text == "the reply");
-    REQUIRE(outgoing->created_at == at(1765000001));
+    REQUIRE(store->saved.size() == 1);
+    REQUIRE(store->saved.front().message_id == 100);
+    REQUIRE(store->saved.front().text == "from the husband");
+    REQUIRE(store->saved.front().sender_user_id == 11);
+    REQUIRE(store->saved.front().direction == core::MessageDirection::incoming);
+    REQUIRE(store->saved.front().created_at == at(1765000000));
+    REQUIRE(store->saved.front().source == "live");
+}
+
+/* A reply's id and direction come from the sent fact, and its embedding follows its save like every other message. */
+TEST_CASE("app: a delivered reply is stored as out and embedded after its save", "[app][memory][RULE-MEMORY-01]") {
+    auto bus = std::make_shared<aw::tobus::InProcessBus>();
+    auto store = std::make_shared<FakeStore>();
+    auto llm = std::make_shared<FakeLlm>();
+    auto telemetry = std::make_shared<RecordingTelemetry>();
+    app::MemoryWriter writer{bus, store, llm, telemetry};
+    writer.start();
+
+    bus->publish(core::channel::MessageSentEvent{core::SequentialTraceIdSource::for_index(2), 7, 101, 11,
+                                                 at(1765000001), "the reply"});
+    bus->drain().wait();
+    writer.stop();
+
+    std::scoped_lock lock(store->mu);
+    REQUIRE(store->saved.size() == 1);
+    REQUIRE(store->saved.front().message_id == 101);
+    REQUIRE(store->saved.front().direction == core::MessageDirection::outgoing);
+    REQUIRE(store->saved.front().text == "the reply");
+    REQUIRE(store->order == std::vector<std::string>{"save", "embedding"});
+    REQUIRE(store->embedding_ids == std::vector<core::MessageId>{101});
+    REQUIRE(store->embedding_models == std::vector<std::string>{"nomic-embed-test"});
+    REQUIRE(store->embedding_vectors == std::vector<std::vector<float>>{{1.0F, 0.0F}});
+    std::scoped_lock llm_lock(llm->mu);
+    REQUIRE(llm->embedded == std::vector<std::string>{"the reply"});
+    REQUIRE(telemetry->ok.load() == 1);
 }
 
 /* A store that refuses every write is the store's own Error line and metric: the writer neither retries nor lets
@@ -102,8 +190,10 @@ TEST_CASE("app: both conversation facts are stored with their direction and Tele
 TEST_CASE("app: a failed write is left to the store and does not stop the writer", "[app][memory][RULE-MEMORY-02]") {
     auto bus = std::make_shared<aw::tobus::InProcessBus>();
     auto store = std::make_shared<FakeStore>();
+    auto llm = std::make_shared<FakeLlm>();
+    auto telemetry = std::make_shared<RecordingTelemetry>();
     store->fail = true;
-    app::MemoryWriter writer{bus, store};
+    app::MemoryWriter writer{bus, store, llm, telemetry};
     writer.start();
 
     bus->publish(core::channel::MessageReceivedEvent{
@@ -115,4 +205,45 @@ TEST_CASE("app: a failed write is left to the store and does not stop the writer
 
     std::scoped_lock lock(store->mu);
     REQUIRE(store->saved.size() == 1);
+    /* No save, no embedding: the vector would have nothing to hang off. */
+    REQUIRE(store->embedding_ids.empty());
+    REQUIRE(llm->embed_calls.load() == 0);
+}
+
+/* An embedding failure is one Warn and one counter; the message that caused it is already stored, and the next
+   message is still embedded. The label separates the one failure an operator fixes in config. */
+TEST_CASE("app: a failed embedding never loses the stored message", "[app][memory][RULE-MEMORY-05]") {
+    auto bus = std::make_shared<aw::tobus::InProcessBus>();
+    auto store = std::make_shared<FakeStore>();
+    auto llm = std::make_shared<FakeLlm>();
+    auto telemetry = std::make_shared<RecordingTelemetry>();
+    llm->fail_with = core::ErrorCode::embedding_dimension_mismatch;
+    app::MemoryWriter writer{bus, store, llm, telemetry};
+    writer.start();
+
+    bus->publish(core::channel::MessageReceivedEvent{
+        core::SequentialTraceIdSource::for_index(4),
+        core::channel::IncomingMessage{
+            .chat_id = 7, .message_id = 2, .sender_user_id = 11, .received_at = at(2), .text = "first"}});
+    bus->drain().wait();
+
+    {
+        std::scoped_lock lock(store->mu);
+        REQUIRE(store->saved.size() == 1);
+        REQUIRE(store->embedding_ids.empty());
+    }
+    REQUIRE(telemetry->mismatch.load() == 1);
+
+    llm->fail_with.reset();
+    bus->publish(core::channel::MessageReceivedEvent{
+        core::SequentialTraceIdSource::for_index(5),
+        core::channel::IncomingMessage{
+            .chat_id = 7, .message_id = 3, .sender_user_id = 11, .received_at = at(3), .text = "second"}});
+    bus->drain().wait();
+    writer.stop();
+
+    std::scoped_lock lock(store->mu);
+    REQUIRE(store->saved.size() == 2);
+    REQUIRE(store->embedding_ids == std::vector<core::MessageId>{3});
+    REQUIRE(telemetry->ok.load() == 1);
 }

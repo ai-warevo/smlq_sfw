@@ -22,7 +22,7 @@ TEST_CASE("core: error codes have names", "[core]") {
 }
 
 TEST_CASE("core: every error code has a stable name", "[core]") {
-    const std::array<std::pair<ErrorCode, std::string_view>, 19> table{{
+    const std::array<std::pair<ErrorCode, std::string_view>, 21> table{{
         {ErrorCode::success, "success"},
         {ErrorCode::channel_auth_fail, "channel_auth_fail"},
         {ErrorCode::channel_connection_fail, "channel_connection_fail"},
@@ -34,6 +34,8 @@ TEST_CASE("core: every error code has a stable name", "[core]") {
         {ErrorCode::llm_unavailable, "llm_unavailable"},
         {ErrorCode::llm_timeout, "llm_timeout"},
         {ErrorCode::llm_invalid_response, "llm_invalid_response"},
+        {ErrorCode::llm_rate_limited, "llm_rate_limited"},
+        {ErrorCode::embedding_dimension_mismatch, "embedding_dimension_mismatch"},
         {ErrorCode::storage_unavailable, "storage_unavailable"},
         {ErrorCode::storage_query_fail, "storage_query_fail"},
         {ErrorCode::memory_db_busy, "memory_db_busy"},

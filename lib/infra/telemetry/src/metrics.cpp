@@ -73,6 +73,8 @@ constexpr std::array<core::BrainDropReason, 2> kBrainDropReasons{core::BrainDrop
 constexpr std::array<core::MemoryStatus, 2> kMemoryStatuses{core::MemoryStatus::ok, core::MemoryStatus::error};
 constexpr std::array<core::SqliteErrorKind, 3> kSqliteErrorKinds{
     core::SqliteErrorKind::busy, core::SqliteErrorKind::schema, core::SqliteErrorKind::query};
+constexpr std::array<core::EmbeddingStatus, 3> kEmbeddingStatuses{
+    core::EmbeddingStatus::ok, core::EmbeddingStatus::error, core::EmbeddingStatus::dimension_mismatch};
 /* The processing path is the presence pause plus the generation, and a generation may run to its 45-second
    deadline: the histogram has to resolve that range, or every slow reply lands in +Inf. */
 constexpr std::array<double, 16> kProcessingBuckets{0.001, 0.005, 0.01, 0.025, 0.05, 0.1,  0.25, 0.5,
@@ -80,6 +82,11 @@ constexpr std::array<double, 16> kProcessingBuckets{0.001, 0.005, 0.01, 0.025, 0
 /* Up to the generation deadline, so the top bucket is the timeout itself. */
 constexpr std::array<double, 13> kGenerationBuckets{0.05, 0.1, 0.25, 0.5,  1.0,  2.0, 3.0,
                                                     5.0,  8.0, 12.0, 20.0, 30.0, 45.0};
+/* A local SQLite search over 32 rows is sub-millisecond; the top bucket still resolves a stalled disk. */
+constexpr std::array<double, 13> kSearchBuckets{0.0001, 0.00025, 0.0005, 0.001, 0.0025, 0.005, 0.01,
+                                                0.025,  0.05,    0.1,    0.25,  0.5,    1.0};
+/* The candidate window is 32 and the answer is at most 8, so 8 is the top bucket. */
+constexpr std::array<double, 5> kSearchHitBuckets{0.0, 1.0, 2.0, 4.0, 8.0};
 
 const char* label(core::ReceiveStatus status) {
     return status == core::ReceiveStatus::accepted ? "accepted" : "filtered";
@@ -133,6 +140,18 @@ const char* label(core::SqliteErrorKind kind) {
     return "query";
 }
 
+const char* label(core::EmbeddingStatus status) {
+    switch (status) {
+    case core::EmbeddingStatus::ok:
+        return "ok";
+    case core::EmbeddingStatus::error:
+        return "error";
+    case core::EmbeddingStatus::dimension_mismatch:
+        return "dimension_mismatch";
+    }
+    return "error";
+}
+
 } // namespace
 
 struct Telemetry::Impl {
@@ -150,6 +169,9 @@ struct Telemetry::Impl {
     std::array<prometheus::Counter*, kMemoryStatuses.size()> memory_read{};
     std::array<prometheus::Counter*, kMemoryStatuses.size()> memory_deleted{};
     std::array<prometheus::Counter*, kSqliteErrorKinds.size()> sqlite_errors{};
+    std::array<prometheus::Counter*, kEmbeddingStatuses.size()> embeddings{};
+    prometheus::Histogram* memory_search = nullptr;
+    prometheus::Histogram* memory_search_hits = nullptr;
     /* Declared last: the HTTP server stops first, before anything it reads is destroyed. */
     std::unique_ptr<prometheus::Exposer> exposer;
 };
@@ -218,6 +240,23 @@ std::expected<std::unique_ptr<Telemetry>, core::Error> Telemetry::create(std::st
     for (const auto kind : kSqliteErrorKinds) {
         impl->sqlite_errors.at(static_cast<std::size_t>(kind)) = &sqlite_errors.Add({{"kind", label(kind)}});
     }
+    auto& embeddings = prometheus::BuildCounter()
+                           .Name("embedding_requests_total")
+                           .Help("Embedding calls by outcome: ok, error or a configured-dimension mismatch")
+                           .Register(*impl->registry);
+    for (const auto status : kEmbeddingStatuses) {
+        impl->embeddings.at(static_cast<std::size_t>(status)) = &embeddings.Add({{"status", label(status)}});
+    }
+    impl->memory_search = &prometheus::BuildHistogram()
+                               .Name("memory_search_latency_seconds")
+                               .Help("Time of one semantic search over the bounded candidate window")
+                               .Register(*impl->registry)
+                               .Add({}, std::vector<double>(kSearchBuckets.begin(), kSearchBuckets.end()));
+    impl->memory_search_hits = &prometheus::BuildHistogram()
+                                    .Name("memory_search_hits")
+                                    .Help("Hits one successful semantic search returned; a failed search reports none")
+                                    .Register(*impl->registry)
+                                    .Add({}, std::vector<double>(kSearchHitBuckets.begin(), kSearchHitBuckets.end()));
 
     try {
         /* The exposer's defaults are two worker threads and no request deadline, and /health shares this server: two
@@ -295,6 +334,18 @@ void Telemetry::memory_delete(core::MemoryStatus status) {
 
 void Telemetry::sqlite_error(core::SqliteErrorKind kind) {
     impl_->sqlite_errors.at(static_cast<std::size_t>(kind))->Increment();
+}
+
+void Telemetry::embedding_request(core::EmbeddingStatus status) {
+    impl_->embeddings.at(static_cast<std::size_t>(status))->Increment();
+}
+
+void Telemetry::observe_memory_search(std::chrono::duration<double> elapsed) {
+    impl_->memory_search->Observe(elapsed.count());
+}
+
+void Telemetry::memory_search_hits(std::size_t hits) {
+    impl_->memory_search_hits->Observe(static_cast<double>(hits));
 }
 
 std::string Telemetry::render() const {

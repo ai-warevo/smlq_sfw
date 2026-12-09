@@ -1,9 +1,10 @@
 # Memory
 
-The bot's durable conversation: every accepted message and every delivered reply is stored, and the next reply is
-built from a bounded recent window instead of the system text plus one message. This page is the lasting home of the
-decisions the Memory phase made; the flow itself is [ARCHITECTURE § Event Flow](ARCHITECTURE.md#event-flow) and the
-business rules are catalogued as `RULE-MEMORY-*` in [DOMAIN_RULES.md](DOMAIN_RULES.md).
+The bot's durable conversation: every accepted message and every delivered reply is stored, the next reply is
+built from a bounded recent window, and older messages that are similar to the conversation are recalled from their
+embeddings. This page is the lasting home of the decisions the Memory and Recall phases made; the flow itself is
+[ARCHITECTURE § Event Flow](ARCHITECTURE.md#event-flow) and the business rules are catalogued as `RULE-MEMORY-*` in
+[DOMAIN_RULES.md](DOMAIN_RULES.md).
 
 ## The database
 
@@ -18,15 +19,17 @@ One SQLite file, `storage.path` in `config.json`:
 reaches a domain. The parent directory is created owner-only (`platform::ensure_private_directory`): the file holds
 the conversation in clear text, and a 0700 directory is what keeps it private on the volume. The connection is
 configured once: WAL (a reader never blocks the writer), foreign keys, `busy_timeout=5000`, and one statement at a
-time behind a mutex, so one writer transaction is open at a time. The read surface is `IMemoryStore::recent` (newest
-first) and the write surface is `IMemoryStore::save` (idempotent) plus `remove_older_than` for retention.
+time behind a mutex, so the same thread never runs two statements at once. The read surface is
+`IMemoryStore::recent` (newest first) and `IMemoryStore::similar_messages` (the semantic search); the write surface is
+`IMemoryStore::save` (idempotent), `save_embedding` (the vector that follows a save) and `remove_older_than` for
+retention.
 
 **Migrations.** `PRAGMA user_version` counts the migrations that ran; the statements live in
 `lib/infra/storage/src/migrations.cpp`, one entry per phase, each applied in its own transaction. An entry is
 appended, never edited: a shipped file already ran the earlier ones. A file whose version is past this build's list
-is refused with `memory_schema_error`, never written. Later phases append their tables the same way — Recall
-`embeddings`, Facts `facts`, History import `import_cursor`, Mood `mood_state`, Personality its two tables, Web
-`web_documents`, Contacts the audit and confirmation tables.
+is refused with `memory_schema_error`, never written. The list is Memory's `conversation_messages` and Recall's
+`embeddings`; later phases append their tables the same way — Facts `facts`, History import `import_cursor`, Mood
+`mood_state`, Personality its two tables, Web `web_documents`, Contacts the audit and confirmation tables.
 
 ## Schema
 
@@ -44,6 +47,14 @@ CREATE TABLE conversation_messages (
 );
 CREATE INDEX conversation_messages_chat_time
   ON conversation_messages(chat_id, created_at DESC);
+
+CREATE TABLE embeddings (
+  message_row_id INTEGER PRIMARY KEY REFERENCES conversation_messages(id) ON DELETE CASCADE,
+  model TEXT NOT NULL,
+  dimension INTEGER NOT NULL CHECK(dimension > 0),
+  vector BLOB NOT NULL,
+  created_at TEXT NOT NULL
+);
 ```
 
 - `message_id` is Telegram's own id in both directions. A reply's id exists only in the send outcome, so the channel
@@ -53,6 +64,13 @@ CREATE INDEX conversation_messages_chat_time
 - `direction` is `in` for an accepted message and `out` for a delivered reply; a failed send is not stored.
 - `source` is `live` for what this process saw; History import will write `imported`.
 - `UNIQUE(chat_id, message_id)` is the deduplication: a redelivered message after a restart keeps one row.
+- `message_row_id` keys an embedding by the message row itself, so the cascade deletes it with the message and no
+  retention job has to know about vectors.
+- `model` and `dimension` are what the vector is: a query compares only rows of its own model and size, so a model
+  change in config sets the old rows aside instead of mixing two vector spaces.
+- `vector` is the float32 array as a SQLite BLOB, little-endian, `dimension * 4` bytes; a BLOB of another length is a
+  row this build did not write and is skipped, never reinterpreted.
+- `created_at` is SQLite's own UTC clock in the same fixed-width text form as a message date.
 
 ## Retention
 
@@ -61,16 +79,20 @@ calls `remove_older_than(now - retention_days)`, then repeats until the run is c
 the sleeper are injected: `platform::local_calendar` / `platform::local_time_to_unix` are the host's own time zone
 (libc++ 22 exposes no `std::chrono` time-zone database), `std::chrono::system_clock` is the clock, and `async_sleep`
 is the sleeper. A host whose zone cannot be resolved schedules the next attempt a day out rather than running at a
-wrong hour. Facts, embeddings and later tables keep their own retention; this job deletes raw messages only.
+wrong hour. This job deletes raw messages only; the embeddings cascade with their rows, and Facts and later tables
+keep their own retention.
 
 ## Prompt
 
-The reply prompt is the **system/personality text**, the **newest stored window** of the chat and the **current
-message**, built by `brain::BudgetPromptBuilder` behind `brain::IPromptBuilder`. The handler reads the store and hands
-the builder the window and the burst, so the builder is pure: no I/O, one deterministic answer. The window is the
-newest 24 messages (`recent_message_limit`) and is cut **oldest first, by whole messages**; a message that does not
-fit is dropped whole, never cut mid-sentence, and the drop is recorded in the prompt record along with the ids that
-were selected and the token estimate.
+The reply prompt is the **system/personality text**, the **semantic excerpts** the store recalled, the **newest
+stored window** of the chat and the **current message**, built by `brain::BudgetPromptBuilder` behind
+`brain::IPromptBuilder`. The handler reads the store and hands the builder the window, the hits and the burst, so the
+builder is pure: no I/O, one deterministic answer. The window is the newest 24 messages (`recent_message_limit`) and
+is cut **oldest first, by whole messages**; a message that does not fit is dropped whole, never cut mid-sentence, and
+the drop is recorded in the prompt record along with the ids that were selected and the token estimate. The excerpt
+section is one `system` message after the persona, `Ранее в этом разговоре:` followed by one
+`- [YYYY-MM-DD] user|assistant: text` line per excerpt, chronological; it is cut the same way and its ids, scores,
+model and cut flag are recorded too ([§ Recall](#recall)).
 
 ### Prompt budget
 
@@ -94,7 +116,8 @@ whole, and the drop is recorded.
 | Mood guidance (Mood) | 300 | 7 |
 
 The 8,192-token context (the Compose model server's) leaves 4,392 for the optional sections after the fixed 3,800;
-the caps add up to more than that on purpose — a phase states its ceiling and the builder decides what fits. A later
+the caps add up to more than that on purpose — a phase states its ceiling and the builder decides what fits. Recall's
+section is priority 3, so it is filled after the recent window and before the phases that have no section yet. A later
 phase that needs a larger cap changes this table in the same change that adds the section, never by adding a second
 budget. The numbers are pinned by `test_prompt.cpp`, so the page and the code move together.
 
@@ -109,6 +132,52 @@ persona), and both cuts are recorded.
 `LlmHandler` answers the batch's last message and keeps the earlier ones as context: one typing indicator, one
 presence pause, one generation, one reply. The stored window is deduplicated against the burst, so a message the
 writer already saved does not appear twice.
+
+## Recall
+
+Older messages that are similar to the current conversation reach the prompt as the semantic section. It is
+best-effort by contract ([RULE-MEMORY-05](DOMAIN_RULES.md)): every failure only removes the section.
+
+### The embedding server
+
+A second llama.cpp instance — `llama-embed-cpu` / `llama-embed-gpu` in Compose — on its own GGUF
+(`nomic-embed-text-v1.5.Q8_0.gguf`, 768 dimensions, 2,048-token context, `--embedding --pooling mean`). The reply
+server loads Gemma 3 plus its vision projector and does not serve embeddings, so one server, one model
+([DOCKER § Profiles](DOCKER.md#profiles)).
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `llm.embedding_endpoint` | `http://llama-embed-cpu:6969` | The embedding model server's base URL. Under the `gpu` profile set `http://llama-embed-gpu:6969`; a bot run on the host uses `http://127.0.0.1:6970`. |
+| `llm.embedding_model` | `nomic-embed-text-v1.5` | Sent as `model` and written as every vector's model, so a change sets the old rows aside instead of comparing two models. |
+| `llm.embedding_dimension` | `768` | The size every answer must have; a different one is `embedding_dimension_mismatch`, a skip. |
+
+`llm.use_mock: true` routes embeddings to the WireMock double with the completions; the double answers the
+deterministic 768-dimension vector ([LOCAL](LOCAL.md#test-double-for-http-services)).
+
+### Generation and search
+
+`MemoryWriter` stores the message first and only then asks `ILLMClient::embed` for its text and attaches the vector
+with `IMemoryStore::save_embedding`. The order is the contract: a failed embedding costs the recall of that message
+and nothing else. There is no retry — the next message is a better use of the server.
+
+A reply burst embeds the last three turns of the conversation (the burst and the stored window, deduplicated) as one
+string, then asks the store for the best hits of that chat: at most the top 8 of the newest 32 embedded messages whose
+model and dimension match the query, ranked by cosine similarity in `lib/infra/storage`. Another chat is never
+searched, so one person's conversation cannot colour another's reply. The embedding has a 2 s connect and a 10 s
+total deadline, and its own worker pool, so a stalled embedding server never takes a reply thread.
+
+The excerpt section is capped at 2,200 tokens inside the shared budget and cut oldest-first by whole messages. A hit
+already in the recent window or the burst is not repeated.
+
+### Recall failures
+
+- An embedding or search failure is one `Warn` and one `embedding_requests_total` increment; the reply goes out
+  without the section.
+- `embedding_dimension_mismatch` (304) is the server answering a vector of another size; the metric label is
+  `dimension_mismatch`, because that is the failure an operator fixes in config.
+- A stored vector from another model or dimension, a BLOB of the wrong length or a non-finite component is skipped in
+  the store, never compared.
+- A message retention deleted between its save and its attach leaves the attach with nothing to insert: no error.
 
 ## Failures
 
@@ -127,14 +196,22 @@ writer already saved does not appear twice.
 - `memory_save_total{status="ok|error"}`, `memory_read_total{status="ok|error"}`,
   `memory_delete_total{status="ok|error"}` — one per store call.
 - `sqlite_errors_total{kind="busy|schema|query"}` — one per SQLite refusal, the same event as its `Error` line.
-- The prompt record is one `Debug` line (message count, selected ids, estimate, the three cut flags). Message text is
-  never logged, and no chat or user id becomes a metric label.
+- `embedding_requests_total{status="ok|error|dimension_mismatch"}` — one per embedding call, the reply path's query
+  and the writer's stored message alike.
+- `memory_search_latency_seconds` — the semantic search alone (the query embedding excluded), and
+  `memory_search_hits` — hits one successful search returned, a histogram because zero is a real answer.
+- The prompt record is one `Debug` line (message count, selected ids, estimate, the three cut flags); the recall
+  record is a second one with the excerpt ids, scores, model and cut flag. Message text is never logged, and no chat
+  or user id becomes a metric label.
 - The retention result is one `Info` line with the removed count.
 
 ## Tests
 
-`lib/infra/storage/tests/storage_test.cpp` pins the migration, dedupe, newest window, retention and the date text;
-`lib/domains/brain/tests/test_prompt.cpp` the budget, the estimator and every cut; `test_llm.cpp` the one reply per
-burst and the read-failure path; `app/tests/test_memory_writer.cpp` the two directions and the failed write;
+`lib/infra/storage/tests/storage_test.cpp` pins the migration, dedupe, newest window, retention, the date text and
+the bounded semantic search (ranking, chat scope, the 32-row window, model and dimension skips);
+`lib/domains/brain/tests/test_prompt.cpp` the budget, the estimator, every cut and the excerpt section; `test_llm.cpp`
+the one reply per burst, the read-failure path, the recall query and the failed-embedding/search path;
+`lib/infra/llm/tests/embedding_test.cpp` the embedding request, the dimension pin and every rejection;
+`app/tests/test_memory_writer.cpp` the two directions, the embedding-after-save order and the failed write;
 `app/tests/test_retention.cpp` the next local 03:00 and the cutoff; `channel_tg/tests/test_outbound.cpp` the sent fact
-and its real id; `platform_test.cpp` the local calendar round-trip; `config_validation_test.cpp` the two settings.
+and its real id; `platform_test.cpp` the local calendar round-trip; `config_llm_test.cpp` the embedding settings.

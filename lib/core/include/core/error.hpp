@@ -30,6 +30,9 @@ enum class ErrorCode : std::uint16_t {
     llm_timeout = 301,
     llm_invalid_response = 302,
     llm_rate_limited = 303,
+    /* The embedding server answers with a vector whose size is not llm.embedding_dimension: the configured model is
+       not the one being served, and comparing its vectors with the stored ones would be meaningless. */
+    embedding_dimension_mismatch = 304,
 
     // Storage errors (4xx)
     storage_unavailable = 400,

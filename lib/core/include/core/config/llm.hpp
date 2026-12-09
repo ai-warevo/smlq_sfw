@@ -1,10 +1,12 @@
-/** @file llm.hpp LlmConfig (the reply server), HttpMockConfig (the shared HTTP double) and the default persona */
+/** @file llm.hpp LlmConfig (the reply and embedding servers), HttpMockConfig (the shared HTTP double) and the default
+    persona */
 
 #ifndef CORE_CONFIG_LLM_HPP
 #define CORE_CONFIG_LLM_HPP
 
 #include "core/config/address.hpp"
 
+#include <cstdint>
 #include <string>
 #include <string_view>
 
@@ -43,6 +45,14 @@ struct LlmConfig {
     std::string model = "gemma-3-12b-it-abliterated.q4_k_m.gguf";
     /* Non-empty; kDefaultSystemPrompt unless config.json overrides it. */
     std::string system_prompt{kDefaultSystemPrompt};
+    /* The embedding model server: its own llama.cpp instance, because the reply server loads Gemma 3 plus its
+       vision projector and does not serve embeddings. `embedding_model` is the name sent as `model`, which the
+       server's `--alias` makes it echo, and it labels every stored vector: changing it orphans the old rows instead
+       of comparing vectors of two different models. `embedding_dimension` is checked against the model's answer —
+       the model decides the dimension, the setting only pins what this build expects. */
+    Endpoint embedding_endpoint = Endpoint::parse("http://llama-embed-cpu:6969").value();
+    std::string embedding_model = "nomic-embed-text-v1.5";
+    std::int32_t embedding_dimension = 768;
     /* Routes every chat completion to the test double at http_mock.endpoint instead of the model server, so
        `endpoint` keeps naming the real server while a profile is switched. The double speaks the llama.cpp protocol,
        so nothing downstream of the composition root knows the difference — the Warn at start is what tells a canned

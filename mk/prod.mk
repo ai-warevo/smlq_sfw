@@ -40,10 +40,11 @@ prod-login:
 prod-config:
 	$(PROD_COMPOSE) config
 
+# The reply server and its embedding server; the bot mounts no loopback port from the prod scenario.
 # make prod-llm
 # make prod-llm COMPOSE_GPU=1
 prod-llm:
-	$(PROD_COMPOSE) up -d $(if $(COMPOSE_GPU),llama-server-gpu,llama-server-cpu)
+	$(PROD_COMPOSE) up -d $(if $(COMPOSE_GPU),llama-server-gpu llama-embed-gpu,llama-server-cpu llama-embed-cpu)
 
 # The models volume is the same one under either scenario, so the local target is the recipe.
 # make prod-models

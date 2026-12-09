@@ -6,6 +6,8 @@
 #ifndef CORE_TELEMETRY_ITELEMETRY_HPP
 #define CORE_TELEMETRY_ITELEMETRY_HPP
 
+#include "core/error.hpp"
+
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
@@ -28,9 +30,18 @@ enum class LlmStatus : std::uint8_t { ok, unavailable, timeout, rate_limited, in
 enum class BrainDropReason : std::uint8_t { lane_full, inflight };
 /* The outcome of one memory-store call; `error` is the failure the store logged and counted. */
 enum class MemoryStatus : std::uint8_t { ok, error };
+/* The outcome of one `ILLMClient::embed` call. `dimension_mismatch` is named apart from `error` because it is the
+   one failure an operator fixes in config, and the counter is how it is noticed at all. */
+enum class EmbeddingStatus : std::uint8_t { ok, error, dimension_mismatch };
 /* What SQLite refused, for `sqlite_errors_total`: `busy` = locked/busy past the timeout, `schema` = open, migrate
    or corruption, `query` = any other statement failure. */
 enum class SqliteErrorKind : std::uint8_t { busy, schema, query };
+
+/* The one mapping both embedding callers report with: the client's code to the metric's bounded label. */
+[[nodiscard]] constexpr EmbeddingStatus embedding_status(ErrorCode code) noexcept {
+    return code == ErrorCode::embedding_dimension_mismatch ? EmbeddingStatus::dimension_mismatch
+                                                           : EmbeddingStatus::error;
+}
 
 /**
  * Domains report health and metrics through this interface; telemetry implements it. Every method is a no-op by
@@ -66,6 +77,12 @@ public:
     virtual void memory_delete(MemoryStatus /*status*/) {}
     /* One SQLite refusal, by what it was; the count and the `Error` line name the same event. */
     virtual void sqlite_error(SqliteErrorKind /*kind*/) {}
+    /* One embedding call, wherever it came from: the reply path's query or the writer's stored message. */
+    virtual void embedding_request(EmbeddingStatus /*status*/) {}
+    /* The semantic search itself, the query embedding excluded. */
+    virtual void observe_memory_search(std::chrono::duration<double> /*elapsed*/) {}
+    /* Hits one successful semantic search returned: 0 is a real answer, a failed search reports nothing here. */
+    virtual void memory_search_hits(std::size_t /*hits*/) {}
 };
 
 } // namespace aw::smlq_sfw::core

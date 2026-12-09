@@ -32,15 +32,28 @@ public:
 
     [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<void, core::Error>>
     save(core::TraceId trace_id, core::MemoryMessage message) override;
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<void, core::Error>>
+    save_embedding(core::TraceId trace_id, core::ChatId chat_id, core::MessageId message_id, std::string model,
+                   std::vector<float> vector) override;
     [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::vector<core::MemoryMessage>, core::Error>>
     recent(core::TraceId trace_id, core::ChatId chat_id, std::size_t limit) override;
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::vector<core::SearchHit>, core::Error>>
+    similar_messages(core::TraceId trace_id, core::ChatId chat_id, std::string model, std::vector<float> query,
+                     std::size_t limit) override;
     [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::size_t, core::Error>>
     remove_older_than(core::TraceId trace_id, core::Timestamp cutoff) override;
 
 private:
     std::expected<void, core::Error> save_now(const core::TraceId& trace_id, const core::MemoryMessage& message);
+    std::expected<void, core::Error> save_embedding_now(const core::TraceId& trace_id, core::ChatId chat_id,
+                                                        core::MessageId message_id, const std::string& model,
+                                                        const std::vector<float>& vector);
     std::expected<std::vector<core::MemoryMessage>, core::Error> recent_now(const core::TraceId& trace_id,
                                                                             core::ChatId chat_id, std::size_t limit);
+    std::expected<std::vector<core::SearchHit>, core::Error> search_now(const core::TraceId& trace_id,
+                                                                        core::ChatId chat_id, const std::string& model,
+                                                                        const std::vector<float>& query,
+                                                                        std::size_t limit);
     std::expected<std::size_t, core::Error> remove_now(const core::TraceId& trace_id, core::Timestamp cutoff);
 
     /* The one place a SQLite failure becomes a `core::Error`: it classifies the code, logs the line and counts

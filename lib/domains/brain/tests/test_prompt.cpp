@@ -45,6 +45,15 @@ std::string text_of(std::size_t bytes, char fill = 'a') {
     return text;
 }
 
+core::SearchHit hit(core::MessageId message_id, std::string text, core::MessageDirection direction,
+                    std::int64_t unix_seconds, float score) {
+    core::SearchHit value;
+    value.message = stored(message_id, std::move(text), direction);
+    value.message.created_at = core::Timestamp{std::chrono::seconds{unix_seconds}};
+    value.score = score;
+    return value;
+}
+
 } // namespace
 
 /* The numbers in docs/ARCHITECTURE.md § Prompt budget and docs/MEMORY.md: the prose and the code move together. */
@@ -56,6 +65,7 @@ TEST_CASE("brain: the prompt budget is the documented one", "[brain][prompt]") {
     STATIC_REQUIRE(brain::PromptBudget::output_tokens == 1100);
     STATIC_REQUIRE(brain::PromptBudget::recent_context_tokens == 2000);
     STATIC_REQUIRE(brain::PromptBudget::recent_message_limit == 24);
+    STATIC_REQUIRE(brain::PromptBudget::memory_excerpts_tokens == 2200);
     STATIC_REQUIRE(brain::PromptBudget::optional_tokens == 4392);
 }
 
@@ -94,21 +104,71 @@ TEST_CASE("brain: the prompt is the system text, the stored window and the curre
 
 /* The window is cut by whole messages, oldest first, at its own 2,000-token ceiling: the two newest fit, the third
    would cross it and is dropped whole — never half a message. */
+/* Recall's section, priority 3: one system message after the persona, the hits in chronological order with their
+   provenance, a hit already in the window or the burst skipped, and the record carrying ids, scores and the model. */
+TEST_CASE("brain: the excerpt section is chronological, capped and recorded", "[brain][prompt]") {
+    brain::BudgetPromptBuilder builder;
+    brain::PromptRequest request;
+    request.system_prompt = "s";
+    request.history.push_back(stored(20, "in the window", core::MessageDirection::incoming));
+    request.current.push_back(incoming(21, "now"));
+    request.excerpt_model = "nomic-embed-test";
+    request.excerpts.push_back(hit(9, "newer memory", core::MessageDirection::outgoing, 1765100000, 0.8F));
+    request.excerpts.push_back(hit(8, "older memory", core::MessageDirection::incoming, 1765000000, 0.9F));
+    /* Both are already in the prompt, so neither is repeated in the section. */
+    request.excerpts.push_back(hit(20, "in the window", core::MessageDirection::incoming, 1765000000, 0.7F));
+    request.excerpts.push_back(hit(21, "now", core::MessageDirection::incoming, 1765100000, 0.7F));
+
+    const auto result = builder.build(request);
+    REQUIRE(result.messages.size() == 4); /* persona, excerpt section, window, current */
+    REQUIRE(result.messages.at(1).role == "system");
+    const auto& section = result.messages.at(1).content;
+    REQUIRE(section.starts_with("Ранее в этом разговоре:"));
+    /* Chronological, oldest first: the store ranks by score, the prompt reads as a conversation. */
+    REQUIRE(section.contains("- [2025-12-06] user: older memory"));
+    REQUIRE(section.contains("- [2025-12-07] assistant: newer memory"));
+    REQUIRE(section.find("older memory") < section.find("newer memory"));
+    REQUIRE(result.record.excerpt_message_ids == std::vector<core::MessageId>{8, 9});
+    REQUIRE(result.record.excerpt_scores == std::vector<float>{0.9F, 0.8F});
+    REQUIRE(result.record.excerpt_model == "nomic-embed-test");
+    REQUIRE_FALSE(result.record.excerpts_truncated);
+    REQUIRE(result.record.estimated_tokens > 0);
+}
+
+/* The section is capped at 2,200 tokens and cut from the oldest end by whole messages, like the window: the two
+   newest excerpts fit and the oldest is dropped whole, recorded as the cut. */
+TEST_CASE("brain: the excerpt section is cut oldest-first by whole messages", "[brain][prompt]") {
+    brain::BudgetPromptBuilder builder;
+    brain::PromptRequest request;
+    request.system_prompt = "s";
+    request.current.push_back(incoming(21, "now"));
+    request.excerpts.push_back(hit(1, text_of(2400, 'a'), core::MessageDirection::incoming, 1000, 0.9F));
+    request.excerpts.push_back(hit(2, text_of(2400, 'b'), core::MessageDirection::incoming, 2000, 0.8F));
+    request.excerpts.push_back(hit(3, text_of(2400, 'c'), core::MessageDirection::incoming, 3000, 0.7F));
+
+    const auto result = builder.build(request);
+    REQUIRE(result.record.excerpts_truncated);
+    REQUIRE(result.record.excerpt_message_ids == std::vector<core::MessageId>{2, 3});
+    REQUIRE(result.messages.at(1).content.contains(text_of(2400, 'b')));
+    REQUIRE(result.messages.at(1).content.contains(text_of(2400, 'c')));
+    REQUIRE(!result.messages.at(1).content.contains(text_of(2400, 'a')));
+}
+
 TEST_CASE("brain: the stored window is cut oldest-first by whole messages and the cut is recorded", "[brain][prompt]") {
     brain::BudgetPromptBuilder builder;
     brain::PromptRequest request;
     request.system_prompt = "s";
-    request.history.push_back(stored(3, text_of(2100, 'c'), core::MessageDirection::outgoing));
-    request.history.push_back(stored(2, text_of(2100, 'b'), core::MessageDirection::incoming));
-    request.history.push_back(stored(1, text_of(2100, 'a'), core::MessageDirection::incoming));
+    request.history.push_back(stored(3, text_of(2400, 'c'), core::MessageDirection::outgoing));
+    request.history.push_back(stored(2, text_of(2400, 'b'), core::MessageDirection::incoming));
+    request.history.push_back(stored(1, text_of(2400, 'a'), core::MessageDirection::incoming));
     request.current.push_back(incoming(4, "now"));
 
     const auto result = builder.build(request);
     REQUIRE(result.record.recent_truncated);
     REQUIRE(result.record.selected_message_ids == std::vector<core::MessageId>{2, 3, 4});
     REQUIRE(result.messages.size() == 4); /* system + the two that fit + current */
-    REQUIRE(result.messages.at(1).content == text_of(2100, 'b'));
-    REQUIRE(result.messages.at(2).content == text_of(2100, 'c'));
+    REQUIRE(result.messages.at(1).content == text_of(2400, 'b'));
+    REQUIRE(result.messages.at(2).content == text_of(2400, 'c'));
     REQUIRE(result.messages.at(3).content == "now");
 }
 

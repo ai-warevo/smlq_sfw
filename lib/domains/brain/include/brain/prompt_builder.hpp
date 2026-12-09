@@ -32,16 +32,21 @@ struct PromptBudget {
     /* This phase's optional section, and the newest messages the store reads for it. */
     static constexpr std::size_t recent_context_tokens = 2000;
     static constexpr std::size_t recent_message_limit = 24;
+    /* Recall's section, priority 3 in docs/MEMORY.md: older messages the store found similar, whole or dropped. */
+    static constexpr std::size_t memory_excerpts_tokens = 2200;
     /* What the optional sections share: 8,192 - (1,200 + 800 + 700 + 1,100). */
     static constexpr std::size_t optional_tokens =
         context_tokens - system_tokens - current_message_tokens - task_instructions_tokens - output_tokens;
 };
 
-/* The personality text, the stored window (newest first, as the store returns it) and the burst being answered —
-   the last `current` message is the one replied to, the earlier ones are context. */
+/* The personality text, the stored window (newest first, as the store returns it), the semantic hits and the burst
+   being answered — the last `current` message is the one replied to, the earlier ones are context. */
 struct PromptRequest {
     std::string system_prompt;
     std::vector<core::MemoryMessage> history;
+    std::vector<core::SearchHit> excerpts;
+    /* The model that produced the excerpt vectors; recorded so a log line says which space the scores belong to. */
+    std::string excerpt_model;
     std::vector<core::channel::IncomingMessage> current;
 };
 
@@ -49,10 +54,14 @@ struct PromptRequest {
    message text is ever logged. */
 struct PromptRecord {
     std::vector<core::MessageId> selected_message_ids;
+    std::vector<core::MessageId> excerpt_message_ids;
+    std::vector<float> excerpt_scores;
+    std::string excerpt_model;
     std::size_t estimated_tokens = 0;
     bool recent_truncated = false;
     bool current_truncated = false;
     bool system_truncated = false;
+    bool excerpts_truncated = false;
 };
 
 struct PromptResult {

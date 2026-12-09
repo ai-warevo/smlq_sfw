@@ -39,12 +39,15 @@ int configure_logging(const core::Config& config) {
     tel::Debug("config: logging.file='{}' max_size_mb={} max_files={} telemetry={} metrics_bind='{}'",
                config.logging.file, config.logging.max_size_mb, config.logging.max_files, config.telemetry_enabled,
                config.metrics_bind.str());
-    tel::Debug("config: llm.endpoint='{}' model='{}' system_prompt_bytes={} use_mock={} http_mock.endpoint='{}'",
+    tel::Debug("config: llm.endpoint='{}' model='{}' system_prompt_bytes={} use_mock={} http_mock.endpoint='{}' "
+               "embedding_endpoint='{}' embedding_model='{}' embedding_dimension={}",
                config.llm.endpoint.str(), config.llm.model, config.llm.system_prompt.size(), config.llm.use_mock,
-               config.http_mock.endpoint.str());
+               config.http_mock.endpoint.str(), config.llm.embedding_endpoint.str(), config.llm.embedding_model,
+               config.llm.embedding_dimension);
     if (config.llm.use_mock) {
-        tel::Warn("app: llm.use_mock=true — replies come from the WireMock double at '{}', not from a model",
-                  config.http_mock.endpoint.str());
+        tel::Warn(
+            "app: llm.use_mock=true — replies and embeddings come from the WireMock double at '{}', not from a model",
+            config.http_mock.endpoint.str());
     }
     return kExitOk;
 }

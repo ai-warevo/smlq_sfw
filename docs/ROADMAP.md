@@ -10,7 +10,9 @@ What is delivered, what is planned next, and the rule that keeps the two apart. 
 
 **Memory** — the durable conversation in one SQLite file (`core::IMemoryStore`, `lib/infra/storage`), the bounded recent window built into the reply prompt, one reply per burst, and nightly retention ([MEMORY.md](MEMORY.md)).
 
-The flow is [ARCHITECTURE § Event Flow](ARCHITECTURE.md#event-flow), the reply's request and acceptance are its LLM reply contract, and the rules are cataloged by `RULE-*` ID in [DOMAIN_RULES.md](DOMAIN_RULES.md). A delivered phase's plan is removed once its lasting decisions have a home in `docs/`: Alpha 2's bounded prompt and the conversation store now live in [MEMORY.md](MEMORY.md), and `ILLMClient::embed` is [Recall](../todo/mvp_recall.md).
+**Recall** — older messages embedded by a dedicated llama.cpp server, the `embeddings` table, and the similar ones of the chat in the reply prompt behind a 2,200-token section ([MEMORY.md § Recall](MEMORY.md#recall)).
+
+The flow is [ARCHITECTURE § Event Flow](ARCHITECTURE.md#event-flow), the reply's request and acceptance are its LLM reply contract, and the rules are cataloged by `RULE-*` ID in [DOMAIN_RULES.md](DOMAIN_RULES.md). A delivered phase's plan is removed once its lasting decisions have a home in `docs/`: the bounded prompt and the conversation store now live in [MEMORY.md](MEMORY.md), and Recall's embeddings and semantic section live in [MEMORY.md § Recall](MEMORY.md#recall).
 
 ## Planned phases
 
@@ -18,23 +20,22 @@ Each phase is one release: one major feature, its tests, its docs, and the remov
 
 | # | Phase | Release delivers |
 |---|---|---|
-| 1 | [Recall](../todo/mvp_recall.md) | relevant older conversations in the prompt, through an embedding model server |
-| 2 | [Facts](../todo/mvp_facts.md) | stable facts about the husband, with confidence and provenance |
-| 3 | [History import](../todo/mvp_history_import.md) | the past learned from a Telegram JSON export |
-| 4 | [Personality](../todo/mvp_personality.md) | an approved, versioned style and human typos |
-| 5 | [Live reload](../todo/mvp_reload.md) | a prompt and log level edited without a restart |
-| 6 | [Mood](../todo/mvp_mood.md) | a bounded emotional state that colours the reply |
-| 7 | [Initiative](../todo/mvp_initiative.md) | messages she sends first, within cooldown, budget and quiet hours |
-| 8 | [Tools](../todo/mvp_tools.md) | the model calls typed tools, under one bounded loop |
-| 9 | [Hearing](../todo/mvp_hearing.md) | voice notes transcribed and answered |
-| 10 | [Seeing](../todo/mvp_seeing.md) | photos and stickers described and answered |
-| 11 | [Live replies](../todo/mvp_live_replies.md) | a reply that appears while it is written |
-| 12 | [Photos](../todo/mvp_photos.md) | generated photos through ComfyUI |
-| 13 | [Voice](../todo/mvp_voice.md) | voice messages through Piper |
-| 14 | [Web](../todo/mvp_web.md) | configured public content she can discuss |
-| 15 | [Contacts](../todo/mvp_contacts.md) | contacts, the block list and her profile, owner-confirmed |
-| 16 | [Messages](../todo/mvp_messages.md) | message operations and file transfer, owner-confirmed |
-| 17 | [Groups](../todo/mvp_groups.md) | groups and channels she joins and moderates |
+| 1 | [Facts](../todo/mvp_facts.md) | stable facts about the husband, with confidence and provenance |
+| 2 | [History import](../todo/mvp_history_import.md) | the past learned from a Telegram JSON export |
+| 3 | [Personality](../todo/mvp_personality.md) | an approved, versioned style and human typos |
+| 4 | [Live reload](../todo/mvp_reload.md) | a prompt and log level edited without a restart |
+| 5 | [Mood](../todo/mvp_mood.md) | a bounded emotional state that colours the reply |
+| 6 | [Initiative](../todo/mvp_initiative.md) | messages she sends first, within cooldown, budget and quiet hours |
+| 7 | [Tools](../todo/mvp_tools.md) | the model calls typed tools, under one bounded loop |
+| 8 | [Hearing](../todo/mvp_hearing.md) | voice notes transcribed and answered |
+| 9 | [Seeing](../todo/mvp_seeing.md) | photos and stickers described and answered |
+| 10 | [Live replies](../todo/mvp_live_replies.md) | a reply that appears while it is written |
+| 11 | [Photos](../todo/mvp_photos.md) | generated photos through ComfyUI |
+| 12 | [Voice](../todo/mvp_voice.md) | voice messages through Piper |
+| 13 | [Web](../todo/mvp_web.md) | configured public content she can discuss |
+| 14 | [Contacts](../todo/mvp_contacts.md) | contacts, the block list and her profile, owner-confirmed |
+| 15 | [Messages](../todo/mvp_messages.md) | message operations and file transfer, owner-confirmed |
+| 16 | [Groups](../todo/mvp_groups.md) | groups and channels she joins and moderates |
 | — | [Release](../todo/mvp_release.md) | the production deployment of all of it |
 
 ## How the tree grows

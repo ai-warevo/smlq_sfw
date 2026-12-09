@@ -20,6 +20,7 @@
 #include <filesystem>
 #include <memory>
 #include <optional>
+#include <vector>
 #include <string>
 #include <utility>
 
@@ -118,7 +119,7 @@ int user_version(sqlite3* db) {
 
 } // namespace
 
-TEST_CASE("storage: an empty database migrates to schema 1 and reopens with its rows", "[storage]") {
+TEST_CASE("storage: an empty database migrates to the current schema and reopens with its rows", "[storage]") {
     ScratchDatabase scratch{"migrate"};
     auto telemetry = std::make_shared<RecordingTelemetry>();
     auto opened = storage::create_memory_store(scratch.path(), telemetry);
@@ -162,6 +163,117 @@ TEST_CASE("storage: the newest window is bounded and newest first, and a duplica
     REQUIRE(rows->at(0).text == "m29"); /* the first write wins */
     REQUIRE(rows->at(23).message_id == 6);
     REQUIRE(telemetry->reads_ok.load() == 1);
+}
+
+/* The semantic search is the store's, not a router's: application-side cosine over a bounded window, filtered to the
+   query's model and dimension before a row is ever compared. */
+TEST_CASE("storage: a semantic search is chat-scoped, ranked and bounded to the newest 32",
+          "[storage][embedding][RULE-MEMORY-05]") {
+    const std::string model = "nomic-embed-test";
+    ScratchDatabase scratch{"embedding"};
+    auto telemetry = std::make_shared<RecordingTelemetry>();
+    auto store = storage::create_memory_store(scratch.path(), telemetry);
+    REQUIRE(store);
+
+    const auto store_one = [&](core::ChatId chat_id, core::MessageId id, core::Timestamp created_at,
+                               const std::vector<float>& vector, std::string row_model = {}) {
+        const auto model_for_row = row_model.empty() ? model : row_model;
+        REQUIRE((*store)->save(trace(), message(id, "m", created_at)).result());
+        REQUIRE((*store)->save_embedding(trace(), chat_id, id, model_for_row, vector).result());
+    };
+
+    SECTION("cosine ranking returns the best first, up to the limit") {
+        store_one(7, 1, at(1000), {1.0F, 0.0F, 0.0F, 0.0F}); /* identical to the query */
+        store_one(7, 2, at(2000), {0.0F, 1.0F, 0.0F, 0.0F}); /* orthogonal */
+        store_one(7, 3, at(3000), {0.9F, 0.1F, 0.0F, 0.0F}); /* close */
+        auto hits = (*store)->similar_messages(trace(), 7, model, {1.0F, 0.0F, 0.0F, 0.0F}, 2).result();
+        REQUIRE(hits);
+        REQUIRE(hits->size() == 2);
+        CHECK(hits->at(0).message.message_id == 1);
+        CHECK(hits->at(0).score > hits->at(1).score);
+        CHECK(hits->at(1).message.message_id == 3);
+        CHECK(hits->at(1).message.text == "m");
+        CHECK(hits->at(1).message.direction == core::MessageDirection::incoming);
+        CHECK(hits->at(1).message.created_at == at(3000));
+        CHECK(telemetry->reads_ok.load() == 1);
+    }
+
+    SECTION("the chat is the boundary: another chat's message never comes back") {
+        store_one(7, 1, at(1000), {1.0F, 0.0F});
+        auto other_chat = message(2, "other", at(2000));
+        other_chat.chat_id = 8;
+        REQUIRE((*store)->save(trace(), other_chat).result());
+        REQUIRE((*store)->save_embedding(trace(), 8, 2, model, {1.0F, 0.0F}).result());
+        auto hits = (*store)->similar_messages(trace(), 7, model, {1.0F, 0.0F}, 8).result();
+        REQUIRE(hits);
+        REQUIRE(hits->size() == 1);
+        CHECK(hits->front().message.chat_id == 7);
+    }
+
+    SECTION("a vector from another model, or another dimension, is skipped, never compared") {
+        store_one(7, 1, at(1000), {1.0F, 0.0F});
+        store_one(7, 2, at(2000), {1.0F, 0.0F}, "some-other-model");
+        store_one(7, 3, at(3000), {1.0F, 0.0F, 0.0F});
+        auto hits = (*store)->similar_messages(trace(), 7, model, {1.0F, 0.0F}, 8).result();
+        REQUIRE(hits);
+        REQUIRE(hits->size() == 1);
+        CHECK(hits->front().message.message_id == 1);
+    }
+
+    SECTION("the candidate window is the newest 32, so the oldest exact match is out") {
+        for (core::MessageId id = 0; id < 33; ++id) {
+            /* Message 0 is the perfect match; messages 1..32 are orthogonal to the query. */
+            store_one(7, id + 1, at(1000 + id),
+                      id == 0 ? std::vector<float>{1.0F, 0.0F} : std::vector<float>{0.0F, 1.0F});
+        }
+        auto hits = (*store)->similar_messages(trace(), 7, model, {1.0F, 0.0F}, 8).result();
+        REQUIRE(hits);
+        REQUIRE(hits->size() == 8);
+        for (const auto& hit : *hits)
+            CHECK(hit.message.message_id != 1); /* message_id 1 is the oldest row: id 0 + 1 */
+    }
+
+    SECTION("an empty store, an empty query and a limit of zero are empty answers, not errors") {
+        auto hits = (*store)->similar_messages(trace(), 7, model, {1.0F, 0.0F}, 8).result();
+        REQUIRE(hits);
+        CHECK(hits->empty());
+        auto empty_query = (*store)->similar_messages(trace(), 7, model, {}, 8).result();
+        REQUIRE(empty_query);
+        CHECK(empty_query->empty());
+        auto zero_limit = (*store)->similar_messages(trace(), 7, model, {1.0F, 0.0F}, 0).result();
+        REQUIRE(zero_limit);
+        CHECK(zero_limit->empty());
+    }
+}
+
+/* The row the vector hangs off may already be gone — retention can win the race between save and attach — and that is
+   a no-op, not a failure; a vector that is not exactly dimension floats back is a row this store did not write. */
+TEST_CASE("storage: an embedding attach is idempotent and a corrupt vector is skipped", "[storage][embedding]") {
+    ScratchDatabase scratch{"embedding-edge"};
+    auto telemetry = std::make_shared<RecordingTelemetry>();
+    auto store = storage::create_memory_store(scratch.path(), telemetry);
+    REQUIRE(store);
+
+    /* No message row: nothing to attach to, and the caller continues. */
+    REQUIRE((*store)->save_embedding(trace(), 7, 404, "m", {1.0F, 0.0F}).result());
+
+    REQUIRE((*store)->save(trace(), message(1, "hello", at(1000))).result());
+    REQUIRE((*store)->save_embedding(trace(), 7, 1, "m", {1.0F, 0.0F}).result());
+    /* A redelivery replaces the vector rather than growing a second row. */
+    REQUIRE((*store)->save_embedding(trace(), 7, 1, "m", {0.0F, 1.0F}).result());
+    auto hits = (*store)->similar_messages(trace(), 7, "m", {0.0F, 1.0F}, 8).result();
+    REQUIRE(hits);
+    REQUIRE(hits->size() == 1);
+    CHECK(hits->front().score > 0.99F);
+
+    /* A BLOB whose length is not the query's dimension is a row this store did not write. */
+    sqlite3* raw = open_raw(scratch.path());
+    exec_raw(raw, "UPDATE embeddings SET vector = x'0000' WHERE message_row_id = (SELECT id FROM "
+                  "conversation_messages WHERE message_id = 1)");
+    sqlite3_close(raw);
+    auto corrupt = (*store)->similar_messages(trace(), 7, "m", {0.0F, 1.0F}, 8).result();
+    REQUIRE(corrupt);
+    CHECK(corrupt->empty());
 }
 
 TEST_CASE("storage: retention removes only messages older than the cutoff", "[storage]") {

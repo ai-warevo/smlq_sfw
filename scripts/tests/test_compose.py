@@ -188,6 +188,8 @@ class CheckTests(unittest.TestCase):
     def conforming(scenario: str, llm: str) -> tuple[int, dict]:
         """What a correct repository renders for one combination."""
         dependency = {compose.LLM_SERVER[llm]: "service_healthy"} if llm else None
+        if llm in compose.EMBED_SERVER:
+            dependency[compose.EMBED_SERVER[llm]] = "service_healthy"
         return 0, model(dependency, include_mock=llm == "integration")
 
     def test_a_conforming_graph_passes_and_renders_every_combination(self) -> None:
@@ -218,11 +220,14 @@ class CheckTests(unittest.TestCase):
     def test_the_right_server_with_the_wrong_condition_fails(self) -> None:
         def render(scenario: str, llm: str) -> tuple[int, dict]:
             wrong = {compose.LLM_SERVER[llm]: "service_started"} if llm else None
+            if llm in compose.EMBED_SERVER:
+                wrong[compose.EMBED_SERVER[llm]] = "service_healthy"
             return 0, model(wrong, include_mock=llm == "integration")
 
         with patch.object(compose, "render", render), contextlib.redirect_stderr(io.StringIO()) as err:
             self.assertEqual(compose.check(), 1)
-        self.assertIn('smlq_sfw depends_on {"llama-server-cpu": "service_started"}, expected {"llama-server-cpu": "service_healthy"}', err.getvalue())
+        self.assertIn('"llama-server-cpu": "service_started"', err.getvalue())
+        self.assertIn('"llama-embed-cpu": "service_healthy"', err.getvalue())
 
     def test_a_scenario_that_adds_a_service_fails(self) -> None:
         def render(scenario: str, llm: str) -> tuple[int, dict]:
@@ -321,12 +326,14 @@ class MakeTargetTests(unittest.TestCase):
 
     def test_llm_defaults_to_the_cpu_server_under_the_local_scenario(self) -> None:
         argv = self.argv_of("local-docker-llm")
-        self.assertIn("--scenario=local", argv)  # the scenario that publishes 6969 on loopback for a host-run bot
-        self.assertEqual(argv[-3:], ["up", "-d", "llama-server-cpu"])
+        self.assertIn("--scenario=local", argv)  # the scenario that publishes 6969/6970 on loopback for a host-run bot
+        self.assertEqual(argv[-4:], ["up", "-d", "llama-server-cpu", "llama-embed-cpu"])
 
     def test_llm_gpu_switch(self) -> None:
-        self.assertEqual(self.argv_of("local-docker-llm", "COMPOSE_GPU=1")[-3:], ["up", "-d", "llama-server-gpu"])
-        self.assertEqual(self.argv_of("prod-llm", "COMPOSE_GPU=1")[-3:], ["up", "-d", "llama-server-gpu"])
+        self.assertEqual(self.argv_of("local-docker-llm", "COMPOSE_GPU=1")[-4:],
+                         ["up", "-d", "llama-server-gpu", "llama-embed-gpu"])
+        self.assertEqual(self.argv_of("prod-llm", "COMPOSE_GPU=1")[-4:],
+                         ["up", "-d", "llama-server-gpu", "llama-embed-gpu"])
 
     def test_obs_alone_starts_only_the_two_dashboards_for_a_host_run_bot(self) -> None:
         """The host-run bot (make local-run) is scraped through the smlq_sfw_host job; this target brings up the

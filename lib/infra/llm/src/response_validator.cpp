@@ -26,14 +26,6 @@ std::expected<core::llm::GenerateResponse, core::Error> reject(const core::Trace
     return std::unexpected(core::Error(core::ErrorCode::llm_invalid_response, what, trace_id));
 }
 
-/* The code an HTTP status maps to. 429 is the rate limit; 408 and 5xx are the server's own transient trouble;
-   anything else that is not 2xx is a request this client will keep getting wrong. */
-core::ErrorCode status_code(std::int64_t status) {
-    if (status == 429) return core::ErrorCode::llm_rate_limited;
-    if (status == 408 || status >= 500) return core::ErrorCode::llm_unavailable;
-    return core::ErrorCode::llm_invalid_response;
-}
-
 /* The schema's maxLength values, counted as JSON Schema counts them: characters. In bytes, 16,384 would let a
    16,384-character ASCII reply through, and 512 would reject a 300-character Cyrillic prompt. */
 constexpr std::size_t kMaxReplyChars = 4096;
@@ -58,6 +50,14 @@ std::optional<core::llm::ActionKind> action_kind(const std::string& kind) {
 }
 
 } // namespace
+
+/* 429 is the rate limit; 408 and 5xx are the server's own transient trouble; anything else that is not 2xx is a
+   request this client will keep getting wrong. */
+core::ErrorCode status_code(std::int64_t status) {
+    if (status == 429) return core::ErrorCode::llm_rate_limited;
+    if (status == 408 || status >= 500) return core::ErrorCode::llm_unavailable;
+    return core::ErrorCode::llm_invalid_response;
+}
 
 std::expected<core::llm::GenerateResponse, core::Error> validate_completion(const HttpResponse& response,
                                                                             const core::TraceId& trace_id) {

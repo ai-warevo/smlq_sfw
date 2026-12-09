@@ -4,3 +4,5 @@ services:
     depends_on:
       llama-server-gpu:
         condition: service_healthy
+      llama-embed-gpu:
+        condition: service_healthy

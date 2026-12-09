@@ -20,6 +20,15 @@ x-llama-healthcheck: &llama-healthcheck
   <<: *service-healthcheck
   test: ["CMD-SHELL", "curl -fsS http://localhost:6969/health || exit 1"]
 
+# The embedding server: the same image, its own GGUF, and a context sized for one message rather than a reply.
+# `--embedding` restricts it to embedding use, and `/v1/embeddings` needs a pooling other than `none`, so `mean` is
+# stated rather than inherited. `--alias` is the name llm.embedding_model sends and every stored vector carries.
+x-embed-command: &embed-command
+  ["--host", "0.0.0.0", "--port", "6969", "--ctx-size", "2048", "-b", "2048", "-ub", "2048",
+   "--embedding", "--pooling", "mean",
+   "--model", "/models/nomic-embed-text-v1.5.Q8_0.gguf",
+   "--alias", "nomic-embed-text-v1.5"]
+
 services:
   smlq_sfw:
     # The release that VERSION names; bump both in the release commit.
@@ -80,6 +89,44 @@ services:
               count: all
               capabilities: [gpu]
     command: *llama-command
+    expose:
+      - "6969"
+    volumes:
+      - models:/models:ro
+    networks:
+      - smlq-net
+    healthcheck: *llama-healthcheck
+
+  # The embedding server of each profile. Separate services for the same reason the reply servers are separate:
+  # Compose merges `profiles` by appending, so one name cannot belong to both the CPU and the GPU profile.
+  llama-embed-cpu:
+    image: ghcr.io/ggml-org/llama.cpp:server-v1.1.1
+    profiles: ["cpu"]
+    container_name: llama-embed-cpu
+    command: *embed-command
+    expose:
+      - "6969"
+    volumes:
+      - models:/models:ro
+    networks:
+      - smlq-net
+    healthcheck: *llama-healthcheck
+
+  llama-embed-gpu:
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda-v1.1.1
+    profiles: ["gpu"]
+    container_name: llama-embed-gpu
+    runtime: nvidia
+    environment:
+      NVIDIA_VISIBLE_DEVICES: ${NVIDIA_VISIBLE_DEVICES:-all}
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    command: *embed-command
     expose:
       - "6969"
     volumes:

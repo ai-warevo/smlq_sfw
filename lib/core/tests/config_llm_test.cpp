@@ -36,6 +36,49 @@ TEST_CASE("config: llm accepts selected endpoint and model", "[core][config]") {
     CHECK(parsed->llm.system_prompt == "Ты — тест.");
 }
 
+/* The embedding server is named and sized independently of the reply server: a different model, a different endpoint,
+   and the dimension the client pins every answer against. `embedding_model` is the name the request sends and the
+   label a stored vector carries, so a change is one key and the old rows are skipped instead of compared. */
+TEST_CASE("config: llm accepts a separate embedding endpoint, model and dimension", "[core][config]") {
+    auto parsed = parse_config(config_json(
+        "llm",
+        R"("embedding_endpoint":"http://127.0.0.1:6970","embedding_model":"bge-m3","embedding_dimension":1024)"));
+    REQUIRE(parsed);
+    CHECK(parsed->llm.embedding_endpoint == "http://127.0.0.1:6970");
+    CHECK(parsed->llm.embedding_model == "bge-m3");
+    CHECK(parsed->llm.embedding_dimension == 1024);
+    /* The reply server keeps its own defaults: the two are not the same setting. */
+    CHECK(parsed->llm.endpoint == "http://llama-server-cpu:6969");
+}
+
+TEST_CASE("config: the embedding settings are rejected by name", "[core][config]") {
+    auto cfg = parse_config(config_json("llm", R"("embedding_model":"")"));
+    REQUIRE(!cfg);
+    CHECK(cfg.error().code == ErrorCode::config_invalid);
+    CHECK(cfg.error().message == "llm.embedding_model must be non-empty");
+
+    /* The dimension is checked while the value is still JSON, so 0, a negative and a fractional one are named rather
+       than truncated into a plausible number. */
+    for (const char* dimension : {"0", "-1", "1.9"}) {
+        INFO(dimension);
+        auto bad = parse_config(config_json("llm", fmt::format(R"("embedding_dimension":{})", dimension)));
+        REQUIRE(!bad);
+        CHECK(bad.error().code == ErrorCode::config_invalid);
+        CHECK(bad.error().message.starts_with("llm.embedding_dimension"));
+    }
+
+    const std::string rule =
+        "must be an HTTP(S) base URL without userinfo, query, fragment, whitespace, control bytes, or trailing slash";
+    for (const char* url : {"", "llama-embed:6969", "http://embed/", "http://user:secret@embed:6969"}) {
+        INFO(url);
+        auto bad = parse_config(config_json("llm", fmt::format(R"("embedding_endpoint":"{}")", url)));
+        REQUIRE(!bad);
+        CHECK(bad.error().code == ErrorCode::config_invalid);
+        CHECK(bad.error().message == fmt::format("llm.embedding_endpoint {}", rule));
+        CHECK(!bad.error().message.contains("secret"));
+    }
+}
+
 /* The switch behind the `integration` profile: use_mock routes the reply pipeline to the double and leaves `endpoint`
    naming the real server, so switching back is one boolean instead of a URL to remember. */
 TEST_CASE("config: llm.use_mock is a boolean switch, off by default", "[core][config]") {

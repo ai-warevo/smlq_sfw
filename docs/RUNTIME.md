@@ -40,7 +40,7 @@ The service exposes HTTP on `metrics_bind`.
 | Path | Content |
 |---|---|
 | `/health` | `tg_health_authorized`, `tg_health_connected`, `tg_health_uptime_seconds`, `tg_health_last_received_timestamp_seconds`, `tg_health_last_sent_timestamp_seconds`, and `llm_health_last_ok_timestamp_seconds` |
-| `/metrics` | Health gauges, the received/sent counters, the `tg_message_processing_seconds` and `llm_generation_latency_seconds` histograms, `llm_requests_total` by outcome, the brain lane's `brain_waiting_chats` gauge and `brain_messages_dropped_total` counter, and the conversation store's `memory_save_total` / `memory_read_total` / `memory_delete_total` counters with `sqlite_errors_total{kind}` |
+| `/metrics` | Health gauges, the received/sent counters, the `tg_message_processing_seconds` and `llm_generation_latency_seconds` histograms, `llm_requests_total` by outcome, the brain lane's `brain_waiting_chats` gauge and `brain_messages_dropped_total` counter, the conversation store's `memory_save_total` / `memory_read_total` / `memory_delete_total` counters with `sqlite_errors_total{kind}`, and Recall's `embedding_requests_total` counter with the `memory_search_latency_seconds` and `memory_search_hits` histograms |
 
 Health timestamps are Unix seconds and use `0` before the first event. Status labels are fixed enums; chat and user ids never become labels.
 
@@ -50,6 +50,11 @@ Health timestamps are Unix seconds and use `0` before the first event. Status la
 (`status="ok|error"`), and `sqlite_errors_total{kind="busy|schema|query"}` counts SQLite refusals. A failed write is
 one `Error` line and one counter and never drops a reply; a database that cannot be opened or migrated fails the
 start with exit `3` instead of running without memory ([Memory § Failures](MEMORY.md#failures)).
+
+`embedding_requests_total{status}` counts embedding calls (`ok`, `error`, or `dimension_mismatch` for a server whose
+vector size is not `llm.embedding_dimension`); `memory_search_latency_seconds` is the bounded store search alone and
+`memory_search_hits` is a histogram of the hits one successful search returned. None of them can fail a reply: a
+missed embedding or search lowers the answer's recall and is one `Warn` ([Memory § Recall](MEMORY.md#recall)).
 
 `brain_waiting_chats` is how many chats wait for Brain's one attention lane — one per batch, so a burst in one chat still reads `1`. `brain_messages_dropped_total{reason}` counts what the lane refused: `lane_full` (16 chats already wait and the sender is not the husband) or `inflight` (32 messages are already held). Each drop is one `Warn` with the message's `trace_id` and `chat_id`, and nothing is sent to that chat — no fallback, no "busy" text ([DOMAIN_RULES § Brain](DOMAIN_RULES.md#brain--in-which-order-conversations-are-answered)).
 

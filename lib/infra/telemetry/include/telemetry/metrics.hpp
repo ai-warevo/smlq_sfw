@@ -79,6 +79,9 @@ public:
     void memory_read(core::MemoryStatus status) override;
     void memory_delete(core::MemoryStatus status) override;
     void sqlite_error(core::SqliteErrorKind kind) override;
+    void embedding_request(core::EmbeddingStatus status) override;
+    void observe_memory_search(std::chrono::duration<double> elapsed) override;
+    void memory_search_hits(std::size_t hits) override;
 
     /* Prometheus text exposition of /metrics; for tests. */
     [[nodiscard]] std::string render() const;

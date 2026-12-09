@@ -65,9 +65,9 @@ curl -s http://127.0.0.1:8080/__admin/requests   # what the bot sent
 make local-docker-llm COMPOSE_GPU=1       # the GPU server, published on 127.0.0.1:6969
 ```
 
-`local-docker-llm` always runs under the `local` scenario, which publishes the server on `127.0.0.1:6969`; a host-run bot sets `llm.endpoint` to `http://127.0.0.1:6969`. Both servers map the same host port, so start one at a time; `make local-docker-down` stops them.
+`local-docker-llm` always runs under the `local` scenario, which publishes the reply server on `127.0.0.1:6969` and the embedding server on `127.0.0.1:6970`; a host-run bot sets `llm.endpoint` to `http://127.0.0.1:6969` and `llm.embedding_endpoint` to `http://127.0.0.1:6970`. The CPU and GPU reply servers map the same host port, so start one profile at a time; each target starts both of its servers and `make local-docker-down` stops them.
 
-Both servers read the GGUFs from the `models` volume, and `make local-docker-models` loads them there from `./data/llm` — through the Docker API (`tar | docker run -i`), not a bind, because a bind is resolved by the **daemon**, which cannot see a checkout on a network share.
+Both kinds of server read the GGUFs from the `models` volume, and `make local-docker-models` loads them there from `./data/llm` — through the Docker API (`tar | docker run -i`), not a bind, because a bind is resolved by the **daemon**, which cannot see a checkout on a network share. The embedding GGUF is `nomic-embed-text-v1.5.Q8_0.gguf`, supplied by the operator beside the reply model.
 
 ## Test double for HTTP services
 
@@ -92,4 +92,4 @@ Mappings live in `tools/wiremock/mappings/` and bodies in `tools/wiremock/__file
 | `LLM_TEST_MALFORMED` | `200`, truncated JSON body | a parse failure (`llm_invalid_response`) |
 | `LLM_TEST_EMPTY` | `200`, `finish_reason: "length"`, empty `content` | empty output (`llm_invalid_response`) |
 
-`POST /v1/embeddings` always answers with the deterministic 768-dimension vector in `__files/llm/embeddings-success.json`, for the Recall `embed` seam. The success and empty envelopes were captured from a live llama.cpp server: `content` is pretty-printed JSON with a leading newline, the model emits `actions: []` for no action, `reasoning_content` is filled while `content` stays empty when `max_tokens` runs out mid-thought, and the server answers `200` either way — so `finish_reason` is what tells a complete reply from a cut one. `__files/t2i` and `__files/tts` hold response bodies for the image and voice features and get their mappings with the phase that calls them ([Photos](../todo/mvp_photos.md) and [Voice](../todo/mvp_voice.md)).
+`POST /v1/embeddings` always answers with the deterministic 768-dimension vector in `__files/llm/embeddings-success.json`; `llm.use_mock: true` routes the embedding call to the double as well as the completion, so a run against the double stores and searches vectors exactly as a run against the model would. The success and empty envelopes were captured from a live llama.cpp server: `content` is pretty-printed JSON with a leading newline, the model emits `actions: []` for no action, `reasoning_content` is filled while `content` stays empty when `max_tokens` runs out mid-thought, and the server answers `200` either way — so `finish_reason` is what tells a complete reply from a cut one. `__files/t2i` and `__files/tts` hold response bodies for the image and voice features and get their mappings with the phase that calls them ([Photos](../todo/mvp_photos.md) and [Voice](../todo/mvp_voice.md)).

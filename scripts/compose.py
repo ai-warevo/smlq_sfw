@@ -14,7 +14,7 @@ same reason). Nothing is passed through a shell.
 
 `check` renders every combination with `config --format json` and asserts on the rendered model the rules
 AGENTS.md states in prose: no scenario adds or removes a service except the one the double is, every image is
-pinned by digest or by a tag other than `latest`, and the bot depends on exactly the server its -f files name.
+pinned by digest or by a tag other than `latest`, and the bot depends on exactly the servers its -f files name.
 A rule the checker cannot see break is a rule that is only remembered.
 """
 
@@ -29,6 +29,8 @@ COMPOSE_DIR = "docker"
 SCENARIOS = ("base", "local", "local-wiremock", "prod")
 LLM_PROFILES = ("cpu", "gpu", "integration")
 LLM_SERVER = {"cpu": "llama-server-cpu", "gpu": "llama-server-gpu", "integration": "http-mock"}
+# The embedding server each model profile also starts. The double answers embeddings itself, so integration has none.
+EMBED_SERVER = {"cpu": "llama-embed-cpu", "gpu": "llama-embed-gpu"}
 MOCK = "http-mock"
 SCENARIO_FILES = {
     "base": (),
@@ -138,6 +140,8 @@ def check() -> int:
         # Compose fills in `required: true` for every dependency; compare the condition, which is what the files state.
         depends = {name: spec.get("condition") for name, spec in services.get(BOT, {}).get("depends_on", {}).items()}
         expected = {} if not llm else {LLM_SERVER[llm]: "service_healthy"}
+        if llm in EMBED_SERVER:
+            expected[EMBED_SERVER[llm]] = "service_healthy"
         if depends != expected:
             failures.append(f"{label}: {BOT} depends_on {json.dumps(depends, sort_keys=True)}, expected {json.dumps(expected, sort_keys=True)}")
     if failures:

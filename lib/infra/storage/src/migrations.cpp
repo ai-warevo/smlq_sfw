@@ -32,7 +32,20 @@ CREATE INDEX conversation_messages_chat_time
   ON conversation_messages(chat_id, created_at DESC);
 )sql";
 
-constexpr std::array<std::string_view, 1> kMigrations{kConversationMessages};
+/* Recall's table: one float32 vector per stored message, labelled with the model that produced it and its dimension,
+   so a query only compares vectors of its own kind. The cascade is what keeps retention honest: deleting a message
+   deletes its vector in the same statement. */
+constexpr std::string_view kEmbeddings = R"sql(
+CREATE TABLE embeddings (
+  message_row_id INTEGER PRIMARY KEY REFERENCES conversation_messages(id) ON DELETE CASCADE,
+  model TEXT NOT NULL,
+  dimension INTEGER NOT NULL CHECK(dimension > 0),
+  vector BLOB NOT NULL,
+  created_at TEXT NOT NULL
+);
+)sql";
+
+constexpr std::array<std::string_view, 2> kMigrations{kConversationMessages, kEmbeddings};
 
 /* Runs one statement and reports SQLite's own message on failure. */
 std::string exec(sqlite3* db, std::string_view sql, int& rc) {

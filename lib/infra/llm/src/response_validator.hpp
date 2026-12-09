@@ -27,6 +27,9 @@ namespace aw::smlq_sfw::infra::llm {
 [[nodiscard]] std::expected<core::llm::GenerateResponse, core::Error>
 validate_completion(const HttpResponse& response, const core::TraceId& trace_id);
 
+/* The code an HTTP status maps to, shared with the embedding validator so the two servers cannot drift. */
+[[nodiscard]] core::ErrorCode status_code(std::int64_t status);
+
 } // namespace aw::smlq_sfw::infra::llm
 
 #endif // INFRA_LLM_RESPONSE_VALIDATOR_HPP

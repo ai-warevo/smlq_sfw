@@ -1,13 +1,17 @@
 /** @file budget_prompt_builder.cpp The budget arithmetic: fixed sections capped, the window cut oldest-first by
-    whole messages, the current message as the tail */
+    whole messages, the semantic excerpts behind it, the current message as the tail */
 
 #include "budget_prompt_builder.hpp"
 
 #include "prompt/token_budget.hpp"
 
+#include <fmt/chrono.h>
+#include <fmt/format.h>
+
 #include <algorithm>
-#include <ranges>
 #include <cstddef>
+#include <ranges>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -21,6 +25,14 @@ struct Candidate {
     const char* role;
     std::string text;
 };
+
+/* The section's header. Its tokens are paid before any excerpt; a budget smaller than it would show a header over
+   nothing, so the section is dropped instead. */
+constexpr std::string_view kExcerptHeader = "Ранее в этом разговоре:";
+
+const char* role_of(core::MessageDirection direction) {
+    return direction == core::MessageDirection::outgoing ? "assistant" : "user";
+}
 
 } // namespace
 
@@ -71,6 +83,48 @@ PromptResult BudgetPromptBuilder::build(const PromptRequest& request) const {
         --start;
     }
     result.record.recent_truncated = start > 0;
+
+    /* Recall's section, priority 3: the store ranked the hits by similarity, the prompt shows them chronologically so
+       the model reads a conversation and not a list. A hit already in the window or the burst is not repeated; whole
+       excerpts only, the newest kept and the oldest dropped, the same rule the window follows. */
+    std::vector<core::SearchHit> excerpts;
+    for (const auto& hit : request.excerpts) {
+        if (is_current(hit.message.message_id)) continue;
+        const auto in_window = std::ranges::any_of(
+            candidates.begin() + static_cast<std::ptrdiff_t>(start), candidates.end(),
+            [&](const Candidate& candidate) { return candidate.message_id == hit.message.message_id; });
+        if (!in_window) excerpts.push_back(hit);
+    }
+    std::ranges::sort(excerpts, [](const core::SearchHit& left, const core::SearchHit& right) {
+        if (left.message.created_at != right.message.created_at)
+            return left.message.created_at < right.message.created_at;
+        return left.message.message_id < right.message.message_id;
+    });
+    const std::size_t remaining = PromptBudget::optional_tokens > used ? PromptBudget::optional_tokens - used : 0;
+    const std::size_t excerpt_budget = std::min(PromptBudget::memory_excerpts_tokens, remaining);
+    std::size_t excerpt_start = excerpts.size();
+    std::size_t excerpt_used = detail::estimate_tokens(kExcerptHeader);
+    while (excerpt_start > 0) {
+        const std::size_t tokens = detail::estimate_tokens(excerpts.at(excerpt_start - 1).message.text);
+        if (excerpt_used + tokens > excerpt_budget) break;
+        excerpt_used += tokens;
+        --excerpt_start;
+    }
+    result.record.excerpts_truncated = excerpt_start > 0;
+    if (excerpt_start < excerpts.size()) {
+        std::string section{kExcerptHeader};
+        section += '\n';
+        for (std::size_t index = excerpt_start; index < excerpts.size(); ++index) {
+            const auto& hit = excerpts.at(index);
+            section += fmt::format("- [{:%Y-%m-%d}] {}: {}\n", hit.message.created_at, role_of(hit.message.direction),
+                                   hit.message.text);
+            result.record.excerpt_message_ids.push_back(hit.message.message_id);
+            result.record.excerpt_scores.push_back(hit.score);
+        }
+        result.record.excerpt_model = request.excerpt_model;
+        result.messages.push_back(core::llm::ChatMessage{.role = "system", .content = std::move(section)});
+        result.record.estimated_tokens += excerpt_used;
+    }
 
     for (std::size_t index = start; index < candidates.size(); ++index) {
         const auto& candidate = candidates.at(index);

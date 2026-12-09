@@ -13,8 +13,8 @@
 
 namespace aw::smlq_sfw::infra::storage {
 
-/* The schema statements, in the order `PRAGMA user_version` counts them. One entry per phase: this phase created
-   `conversation_messages`; Recall adds `embeddings`, Facts `facts`, and so on. An entry is appended, never edited:
+/* The schema statements, in the order `PRAGMA user_version` counts them. One entry per phase: Memory created
+   `conversation_messages`, Recall added `embeddings`, Facts `facts`, and so on. An entry is appended, never edited:
    a shipped database already ran the earlier ones. */
 [[nodiscard]] std::span<const std::string_view> migrations();
 
