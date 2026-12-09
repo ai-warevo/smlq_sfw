@@ -1,10 +1,15 @@
 aw_smlq_sfw__add_domain(storage
     SOURCES
+        src/database.cpp
+        src/history_export_parser.cpp
+        src/history_importer.cpp
+        src/sha256.cpp
         src/migrator.cpp
         src/sqlite_memory_store.cpp
         src/sqlite_memory_store_factory.cpp
         src/storage_time.cpp
     TEST_SOURCES
+        tests/history_import_test.cpp
         tests/storage_test.cpp
     DEPS
         smlq_sfw::core
@@ -12,5 +17,6 @@ aw_smlq_sfw__add_domain(storage
         smlq_sfw::telemetry
         smlq_sfw::platform
         SQLite::SQLite3
+        nlohmann_json::nlohmann_json
         fmt::fmt
 )

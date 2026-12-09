@@ -85,6 +85,8 @@ public:
     void facts_written() override;
     void facts_rejected() override;
     void facts_used(std::size_t facts) override;
+    void history_import_record(core::HistoryImportStatus status) override;
+    void history_import_batch() override;
 
     /* Prometheus text exposition of /metrics; for tests. */
     [[nodiscard]] std::string render() const;

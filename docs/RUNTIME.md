@@ -40,7 +40,7 @@ The service exposes HTTP on `metrics_bind`.
 | Path | Content |
 |---|---|
 | `/health` | `tg_health_authorized`, `tg_health_connected`, `tg_health_uptime_seconds`, `tg_health_last_received_timestamp_seconds`, `tg_health_last_sent_timestamp_seconds`, and `llm_health_last_ok_timestamp_seconds` |
-| `/metrics` | Health gauges, the received/sent counters, the `tg_message_processing_seconds` and `llm_generation_latency_seconds` histograms, `llm_requests_total` by outcome, the brain lane's `brain_waiting_chats` gauge and `brain_messages_dropped_total` counter, the conversation store's `memory_save_total` / `memory_read_total` / `memory_delete_total` counters with `sqlite_errors_total{kind}`, Recall's `embedding_requests_total` counter with the `memory_search_latency_seconds` and `memory_search_hits` histograms, and the facts' `facts_written_total`, `facts_rejected_total` and `facts_used_total` counters |
+| `/metrics` | Health gauges, the received/sent counters, the `tg_message_processing_seconds` and `llm_generation_latency_seconds` histograms, `llm_requests_total` by outcome, the brain lane's `brain_waiting_chats` gauge and `brain_messages_dropped_total` counter, the conversation store's `memory_save_total` / `memory_read_total` / `memory_delete_total` counters with `sqlite_errors_total{kind}`, Recall's `embedding_requests_total` counter with the `memory_search_latency_seconds` and `memory_search_hits` histograms, the facts' `facts_written_total`, `facts_rejected_total` and `facts_used_total` counters, and History import's `history_import_records_total{status}` and `history_import_batches_total` counters |
 
 Health timestamps are Unix seconds and use `0` before the first event. Status labels are fixed enums; chat and user ids never become labels.
 
@@ -62,6 +62,12 @@ extraction badly is visible without the log; `facts_used_total` counts the facts
 section's cut, so a floor set too high or a budget too small shows as a counter that stays flat while the store fills.
 None is labelled: a fact's chat and key stay out of the metric set, and the reply's `llm_requests_total` and
 `llm_generation_latency_seconds` do not include the extra call ([Memory § Facts](MEMORY.md#facts)).
+
+`history_import_records_total{status}` counts the export's records by what became of them — `imported` (the store holds
+its row now), `skipped` (a service message, or a media message with no text) or `quarantined` (malformed, logged with
+its record key and reason and left out) — and `history_import_batches_total` counts the committed batches of 500, one
+transaction and its cursor each. They exist only while an import runs, which is a command before the channel
+starts, so the counters of the current process answer "what did this run do" and nothing more.
 
 `brain_waiting_chats` is how many chats wait for Brain's one attention lane — one per batch, so a burst in one chat still reads `1`. `brain_messages_dropped_total{reason}` counts what the lane refused: `lane_full` (16 chats already wait and the sender is not the husband) or `inflight` (32 messages are already held). Each drop is one `Warn` with the message's `trace_id` and `chat_id`, and nothing is sent to that chat — no fallback, no "busy" text ([DOMAIN_RULES § Brain](DOMAIN_RULES.md#brain--in-which-order-conversations-are-answered)).
 

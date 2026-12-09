@@ -75,6 +75,8 @@ constexpr std::array<core::SqliteErrorKind, 3> kSqliteErrorKinds{
     core::SqliteErrorKind::busy, core::SqliteErrorKind::schema, core::SqliteErrorKind::query};
 constexpr std::array<core::EmbeddingStatus, 3> kEmbeddingStatuses{
     core::EmbeddingStatus::ok, core::EmbeddingStatus::error, core::EmbeddingStatus::dimension_mismatch};
+constexpr std::array<core::HistoryImportStatus, 3> kHistoryImportStatuses{
+    core::HistoryImportStatus::imported, core::HistoryImportStatus::skipped, core::HistoryImportStatus::quarantined};
 /* The processing path is the presence pause plus the generation, and a generation may run to its 45-second
    deadline: the histogram has to resolve that range, or every slow reply lands in +Inf. */
 constexpr std::array<double, 16> kProcessingBuckets{0.001, 0.005, 0.01, 0.025, 0.05, 0.1,  0.25, 0.5,
@@ -152,6 +154,18 @@ const char* label(core::EmbeddingStatus status) {
     return "error";
 }
 
+const char* label(core::HistoryImportStatus status) {
+    switch (status) {
+    case core::HistoryImportStatus::imported:
+        return "imported";
+    case core::HistoryImportStatus::skipped:
+        return "skipped";
+    case core::HistoryImportStatus::quarantined:
+        return "quarantined";
+    }
+    return "skipped";
+}
+
 } // namespace
 
 struct Telemetry::Impl {
@@ -175,6 +189,8 @@ struct Telemetry::Impl {
     prometheus::Counter* facts_written = nullptr;
     prometheus::Counter* facts_rejected = nullptr;
     prometheus::Counter* facts_used = nullptr;
+    std::array<prometheus::Counter*, kHistoryImportStatuses.size()> import_records{};
+    prometheus::Counter* import_batches = nullptr;
     /* Declared last: the HTTP server stops first, before anything it reads is destroyed. */
     std::unique_ptr<prometheus::Exposer> exposer;
 };
@@ -276,6 +292,18 @@ std::expected<std::unique_ptr<Telemetry>, core::Error> Telemetry::create(std::st
                             .Help("Facts a reply prompt carried, one increment per fact in its section")
                             .Register(*impl->registry)
                             .Add({});
+    auto& import_records = prometheus::BuildCounter()
+                               .Name("history_import_records_total")
+                               .Help("History-import records by outcome: imported, skipped or quarantined")
+                               .Register(*impl->registry);
+    for (const auto status : kHistoryImportStatuses) {
+        impl->import_records.at(static_cast<std::size_t>(status)) = &import_records.Add({{"status", label(status)}});
+    }
+    impl->import_batches = &prometheus::BuildCounter()
+                                .Name("history_import_batches_total")
+                                .Help("History-import batches committed, one transaction and its cursor each")
+                                .Register(*impl->registry)
+                                .Add({});
 
     try {
         /* The exposer's defaults are two worker threads and no request deadline, and /health shares this server: two
@@ -377,6 +405,14 @@ void Telemetry::facts_rejected() {
 
 void Telemetry::facts_used(std::size_t facts) {
     impl_->facts_used->Increment(static_cast<double>(facts));
+}
+
+void Telemetry::history_import_record(core::HistoryImportStatus status) {
+    impl_->import_records.at(static_cast<std::size_t>(status))->Increment();
+}
+
+void Telemetry::history_import_batch() {
+    impl_->import_batches->Increment();
 }
 
 std::string Telemetry::render() const {

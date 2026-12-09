@@ -7,6 +7,7 @@
 
 #include "sqlite_memory_store.hpp"
 
+#include "sqlite_statement.hpp"
 #include "storage_time.hpp"
 
 #include "telemetry/logger.hpp"
@@ -77,52 +78,6 @@ constexpr const char* kSelectFacts = "SELECT chat_id, key, value, confidence, so
 /* The BLOB is the hash-free float32 array of the host's own order. Both supported platforms are little-endian; a
    big-endian port would have to byte-swap here, and the assertion is what says so instead of silently misreading. */
 static_assert(std::endian::native == std::endian::little);
-
-/* A prepared statement, finalised by its destructor. `rc()` is prepare's result. */
-class Statement {
-public:
-    Statement(sqlite3* db, const char* sql)
-        : rc_(sqlite3_prepare_v2(db, sql, -1, &stmt_, nullptr)) {}
-    ~Statement() {
-        if (stmt_ != nullptr) sqlite3_finalize(stmt_);
-    }
-    Statement(const Statement&) = delete;
-    Statement& operator=(const Statement&) = delete;
-
-    [[nodiscard]] int rc() const { return rc_; }
-    [[nodiscard]] sqlite3_stmt* get() const { return stmt_; }
-
-private:
-    sqlite3_stmt* stmt_ = nullptr;
-    int rc_ = SQLITE_ERROR;
-};
-
-int bind_i64(sqlite3_stmt* stmt, int index, std::int64_t value) {
-    return sqlite3_bind_int64(stmt, index, value);
-}
-
-/* SQLITE_TRANSIENT: SQLite copies the bytes, so a temporary string is safe to bind. */
-int bind_text(sqlite3_stmt* stmt, int index, std::string_view value) {
-    return sqlite3_bind_text(stmt, index, value.data(), static_cast<int>(value.size()), SQLITE_TRANSIENT);
-}
-
-/* SQLITE_TRANSIENT for the same reason: the encoded vector is a temporary the statement must copy. */
-int bind_blob(sqlite3_stmt* stmt, int index, const std::vector<std::uint8_t>& bytes) {
-    return sqlite3_bind_blob(stmt, index, bytes.data(), static_cast<int>(bytes.size()), SQLITE_TRANSIENT);
-}
-
-/* A fact whose message was not kept binds SQL NULL, which is what its column is for. */
-int bind_optional_i64(sqlite3_stmt* stmt, int index, const std::optional<core::MessageId>& value) {
-    return value ? sqlite3_bind_int64(stmt, index, *value) : sqlite3_bind_null(stmt, index);
-}
-
-std::string column_text(sqlite3_stmt* stmt, int index) {
-    const auto* text = sqlite3_column_text(stmt, index);
-    if (text == nullptr) return {};
-    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast) — SQLite hands back the UTF-8 bytes as unsigned char
-    return std::string{reinterpret_cast<const char*>(text),
-                       static_cast<std::size_t>(sqlite3_column_bytes(stmt, index))};
-}
 
 const char* direction_text(core::MessageDirection direction) {
     return direction == core::MessageDirection::outgoing ? "out" : "in";

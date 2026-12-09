@@ -71,6 +71,10 @@ TEST_CASE("telemetry: metrics expose bounded status labels and health gauges", "
         REQUIRE(has(text, "facts_written_total 0\n"));
         REQUIRE(has(text, "facts_rejected_total 0\n"));
         REQUIRE(has(text, "facts_used_total 0\n"));
+        REQUIRE(has(text, R"(history_import_records_total{status="imported"} 0)"));
+        REQUIRE(has(text, R"(history_import_records_total{status="skipped"} 0)"));
+        REQUIRE(has(text, R"(history_import_records_total{status="quarantined"} 0)"));
+        REQUIRE(has(text, "history_import_batches_total 0\n"));
     }
 
     SECTION("events move counters, histogram and health") {
@@ -191,6 +195,21 @@ TEST_CASE("telemetry: metrics expose bounded status labels and health gauges", "
         REQUIRE(has(text, "facts_written_total 2\n"));
         REQUIRE(has(text, "facts_rejected_total 1\n"));
         REQUIRE(has(text, "facts_used_total 5\n"));
+    }
+
+    /* An import reports each record once by what happened to it and each committed batch once: the two counters are
+       how an operator sees a resume, a duplicate re-export and a quarantine without reading the log. */
+    SECTION("the history-import counters follow their outcomes") {
+        telemetry.history_import_record(core::HistoryImportStatus::imported);
+        telemetry.history_import_record(core::HistoryImportStatus::imported);
+        telemetry.history_import_record(core::HistoryImportStatus::skipped);
+        telemetry.history_import_record(core::HistoryImportStatus::quarantined);
+        telemetry.history_import_batch();
+        const auto text = telemetry.render();
+        REQUIRE(has(text, R"(history_import_records_total{status="imported"} 2)"));
+        REQUIRE(has(text, R"(history_import_records_total{status="skipped"} 1)"));
+        REQUIRE(has(text, R"(history_import_records_total{status="quarantined"} 1)"));
+        REQUIRE(has(text, "history_import_batches_total 1\n"));
     }
 
     SECTION("no chat or user identifiers appear in any label") {

@@ -36,6 +36,11 @@ enum class EmbeddingStatus : std::uint8_t { ok, error, dimension_mismatch };
 /* What SQLite refused, for `sqlite_errors_total`: `busy` = locked/busy past the timeout, `schema` = open, migrate
    or corruption, `query` = any other statement failure. */
 enum class SqliteErrorKind : std::uint8_t { busy, schema, query };
+/* One export record's outcome, for `history_import_records_total`: `imported` = its row is in the store now (a
+   re-export colliding on (chat, message) is that same row), `skipped` = it carried nothing to store (a service
+   message, a media message with no text, or one before the cursor), `quarantined` = it was malformed, logged with
+   its key and reason and left out. */
+enum class HistoryImportStatus : std::uint8_t { imported, skipped, quarantined };
 
 /* The one mapping both embedding callers report with: the client's code to the metric's bounded label. */
 [[nodiscard]] constexpr EmbeddingStatus embedding_status(ErrorCode code) noexcept {
@@ -89,6 +94,10 @@ public:
     virtual void facts_rejected() {}
     /* How many facts a reply prompt carried, counted after the section's own cut — zero is the ordinary case. */
     virtual void facts_used(std::size_t /*facts*/) {}
+    /* One record of a history import, by what happened to it. */
+    virtual void history_import_record(HistoryImportStatus /*status*/) {}
+    /* One batch of an import committed: one transaction's rows and the cursor that covers them. */
+    virtual void history_import_batch() {}
 };
 
 } // namespace aw::smlq_sfw::core

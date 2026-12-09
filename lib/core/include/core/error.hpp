@@ -42,6 +42,9 @@ enum class ErrorCode : std::uint16_t {
     /* A fact's confidence, or `facts_for`'s floor, outside 0..1: the store refuses it before any statement runs,
        never clamps it, so a caller's arithmetic error is visible instead of silently stored. */
     fact_confidence_invalid = 404,
+    /* A Telegram JSON export the importer cannot read as one: absent, unreadable, not JSON, or with no chats at all.
+       A single malformed message is quarantined inside a successful import, never this error. */
+    memory_import_invalid = 405,
 
     // Brain errors (5xx)
     brain_processing_fail = 501,
