@@ -18,11 +18,11 @@ namespace aw::smlq_sfw::app::wiring {
    It is not a Brain handler, so a message Brain's lane caps drops is still remembered, and the reply lane's
    `brain_waiting_chats` gauge stays its own. A failed save is the store's own Error line and counter; the writer
    never retries and never blocks a reply. The callbacks own the store, not this object, so an in-flight delivery
-   cannot outlive it. */
+   cannot outlive it. The subscriptions unsubscribe when they are destroyed, so the writer needs no destructor:
+   stop() is the explicit shutdown, and it is idempotent. */
 class MemoryWriter {
 public:
     MemoryWriter(std::shared_ptr<aw::tobus::IEventBus> bus, std::shared_ptr<core::IMemoryStore> store);
-    ~MemoryWriter();
     MemoryWriter(const MemoryWriter&) = delete;
     MemoryWriter& operator=(const MemoryWriter&) = delete;
 

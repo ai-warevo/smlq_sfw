@@ -12,10 +12,6 @@ MemoryWriter::MemoryWriter(std::shared_ptr<aw::tobus::IEventBus> bus, std::share
     : bus_(std::move(bus)),
       store_(std::move(store)) {}
 
-MemoryWriter::~MemoryWriter() {
-    stop();
-}
-
 void MemoryWriter::start() {
     if (incoming_) return;
     const auto store = store_;
