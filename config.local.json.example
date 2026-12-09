@@ -1,0 +1,22 @@
+{
+    "extends": "config.base.json",
+    "llm": {
+        "endpoint": "http://127.0.0.1:6969",
+        "embedding_endpoint": "http://127.0.0.1:6970"
+    },
+    "http_mock": {
+        "endpoint": "http://127.0.0.1:8080"
+    },
+    "storage": {
+        "path": "data/state.sqlite3"
+    },
+    "telegram": {
+        "api_id": 0,
+        "api_hash": "YOUR_API_HASH",
+        "phone": "",
+        "tdlib_db_path": "data/tdlib_db",
+        "tdlib_db_key": "",
+        "husband_user_id": 0,
+        "proxy": ""
+    }
+}

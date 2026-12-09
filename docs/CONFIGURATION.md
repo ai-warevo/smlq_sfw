@@ -1,8 +1,32 @@
 # Configuration
 
-All settings live in `config.json`; copy [`config.json.example`](../config.json.example) before running the bot. Environment variables and `.env` are not used for settings. The only environment input is `SMLQ_CONFIG_PATH`, which selects the configuration file when `--config` is absent.
+## Files
 
-In Compose, the file is mounted read-only at `/app/config.json`. It contains secrets, so it is git-ignored and excluded from the Docker image.
+Settings live in a tracked base plus one override per way to run the bot. [`config.base.json`](../config.base.json)
+carries every shared default and no credentials; each mode's file names it with `"extends": "config.base.json"` and
+overrides only what differs, credentials included. Copy the mode's tracked template before its first run — drop the
+`.example` suffix:
+
+| Target | File | Template |
+|---|---|---|
+| `make local`, `make local-run` | `config.local.json` | `config.local.json.example` |
+| `make local-docker` | `config.local-docker.json` | `config.local-docker.json.example` |
+| `make local-mock` | `config.local-wiremock.json` | `config.local-wiremock.json.example` |
+| `make local-docker-mock` | `config.local-docker-wiremock.json` | `config.local-docker-wiremock.json.example` |
+| `make prod` | `config.prod.json` | `config.prod.json.example` |
+
+The mode files hold the Telegram credentials, so they are git-ignored and kept out of the Docker image;
+`config.base.json` and the templates are tracked. `extends` is one level: the named file (relative to the file that
+names it) is merged under the selected one — objects merge key by key, every scalar or array replaces the base's, the
+selected file wins — and the base may not extend another file. A key neither file names keeps its built-in default;
+an unknown root key names the file that holds it, and a section key is rejected by dot path. Every file is capped at 1
+MiB.
+
+Environment variables and `.env` are not used for settings. The only environment input is `SMLQ_CONFIG_PATH`, which
+selects the configuration file when `--config` is absent; the run targets pass their mode's file as `--config` and a
+command-line `SMLQ_CONFIG_PATH=` overrides it. In Compose, the production overlay mounts `./config.prod.json` at
+`/app/config.json` with `./config.base.json` beside it; the development container reads the mounted tree. Both are
+read-only.
 
 ## Keys
 
@@ -25,7 +49,7 @@ In Compose, the file is mounted read-only at `/app/config.json`. It contains sec
 | `llm.use_mock` | Routes every reply and every embedding to the WireMock test double at `http_mock.endpoint` instead of the model servers, default `false`. The one switch behind the `integration` profile: `llm.endpoint` keeps naming the real server, so switching back is one boolean ([LOCAL § Test double](LOCAL.md#test-double-for-http-services)). The double answers from canned mappings, never from a model; the bot logs a `Warn` at start while it is on. |
 | `http_mock.endpoint` | Base URL of the one WireMock double every HTTP service is mocked by — the LLM's completions and embeddings through `llm.use_mock` now, the image and voice features with their phases — default `http://http-mock:8080` (the Compose service name; `http://127.0.0.1:8080` on the host, where the development override publishes it). Same URL rule as `llm.endpoint`; validated whether or not anything is switched to it. |
 | `llm.model` | The model name sent as `model` in `/v1/chat/completions`, default `gemma-3-12b-it-abliterated.q4_k_m.gguf` (the file the Compose servers load). Non-empty. llama.cpp serves its one loaded model whatever the name, so this is what the request and the log say, not a lookup. |
-| `llm.system_prompt` | The persona every reply is built on, sent as the `system` message before the husband's. The default is Samantha's character (Russian, messenger-short, never out of role, strict JSON output) and `config.json.example` carries it verbatim; non-empty. ~1,100 characters, inside the 1,200-token system budget of the 8,192-token context ([ARCHITECTURE § Event Flow](ARCHITECTURE.md#event-flow)) — a longer replacement is paid on every turn. |
+| `llm.system_prompt` | The persona every reply is built on, sent as the `system` message before the husband's. The default is Samantha's character (Russian, messenger-short, never out of role, strict JSON output) and `config.base.json` carries it verbatim; non-empty. ~1,100 characters, inside the 1,200-token system budget of the 8,192-token context ([ARCHITECTURE § Event Flow](ARCHITECTURE.md#event-flow)) — a longer replacement is paid on every turn. |
 | `llm.embedding_endpoint` | Base URL of the embedding model server, default `http://llama-embed-cpu:6969` (the Compose service name). Under the `gpu` profile set `http://llama-embed-gpu:6969`; a bot run on the host uses `http://127.0.0.1:6970` ([DOCKER § Profiles](DOCKER.md#profiles)). Same URL rule as `llm.endpoint`. |
 | `llm.embedding_model` | The model name sent as `model` to `/v1/embeddings` and written as every stored vector's model, default `nomic-embed-text-v1.5` (the alias the Compose server is started with). Non-empty. A change orphans the old rows — they are skipped, never compared — so the database needs re-embedding to recall under a new model. |
 | `llm.embedding_dimension` | The vector size the model server must answer, default `768`. Positive. The model decides the dimension; a different answer is `embedding_dimension_mismatch`, counted and skipped, so a wrong model is visible in `/metrics` and never breaks a reply ([MEMORY § Recall](MEMORY.md#recall)). |
@@ -37,11 +61,11 @@ In Compose, the file is mounted read-only at `/app/config.json`. It contains sec
 | `telemetry_enabled` | Enables `/metrics` and `/health` (default `true`). Disabling it also fails the container health check. |
 | `metrics_bind` | HTTP endpoint address, default `127.0.0.1:9090`; `host:port` with an IPv6 host in brackets and a port in 1–65535, checked whether or not telemetry is enabled. The endpoint carries no authentication: `/metrics` and `/health` answer anyone who can reach the port, so a non-loopback bind (`0.0.0.0:9090`) is for a scraper on a network you trust, never the public one ([Deployment § Health check](DEPLOYMENT.md#health-check), [Runtime § Health endpoint](RUNTIME.md#health-endpoint)). |
 
-Omitted keys keep built-in defaults, and `config.json.example` carries exactly those defaults. Unknown keys are rejected by path, so a typo never silently takes a default. The `tts` and `image` sections are rejected until a feature reads them.
+Omitted keys keep built-in defaults, and `config.base.json` carries exactly those defaults; a mode file carries only its overrides. Unknown keys are rejected by path, so a typo never silently takes a default. The `tts` and `image` sections are rejected until a feature reads them.
 
 ## Validation
 
-The loader rejects invalid JSON, wrong types, missing required credentials, and out-of-range values. An integral setting must be written as a whole number that fits its type: `1.9`, `1e100` and `4294967297` are rejected by name instead of being truncated or wrapped into a plausible value, and one that is not a number at all fails the same way. Rate limits require both `burst` and `refill_per_sec`, and both must be positive. A proxy must be a supported share link with `server` and a valid port; MTProto also requires `secret`. `llm.endpoint` and `http_mock.endpoint` are HTTP(S) base URLs with a host and without userinfo, query, fragment, whitespace, control bytes or a trailing slash — userinfo is rejected because the resolved configuration is logged. `metrics_bind` is `host:port`, an IPv6 host in brackets, with a port in 1–65535. `llm.model` and `llm.system_prompt` must be non-empty, as must `llm.embedding_model`; `llm.embedding_dimension` is a whole number `> 0`. `storage.path` must be non-empty and `storage.retention_days` positive. The file itself is capped at 1 MiB: a larger one is a `config_read_fail` before it is read, as is one the process cannot allocate. Validation messages name the setting and never the value — `telegram.phone` is checked for its shape (`+` then 5–15 digits, the first not zero) and is never echoed.
+The loader rejects invalid JSON, wrong types, missing required credentials, and out-of-range values. An integral setting must be written as a whole number that fits its type: `1.9`, `1e100` and `4294967297` are rejected by name instead of being truncated or wrapped into a plausible value, and one that is not a number at all fails the same way. Rate limits require both `burst` and `refill_per_sec`, and both must be positive. A proxy must be a supported share link with `server` and a valid port; MTProto also requires `secret`. `llm.endpoint` and `http_mock.endpoint` are HTTP(S) base URLs with a host and without userinfo, query, fragment, whitespace, control bytes or a trailing slash — userinfo is rejected because the resolved configuration is logged. `metrics_bind` is `host:port`, an IPv6 host in brackets, with a port in 1–65535. `llm.model` and `llm.system_prompt` must be non-empty, as must `llm.embedding_model`; `llm.embedding_dimension` is a whole number `> 0`. `storage.path` must be non-empty and `storage.retention_days` positive. Each file is capped at 1 MiB: a larger one is a `config_read_fail` before it is read, as is one the process cannot allocate. Validation messages name the setting and never the value — `telegram.phone` is checked for its shape (`+` then 5–15 digits, the first not zero) and is never echoed.
 
 The config path is selected in this order:
 
@@ -49,11 +73,13 @@ The config path is selected in this order:
 2. `SMLQ_CONFIG_PATH`
 3. `./config.json`
 
-The example uses container paths such as `/var/lib/smlq/tdlib_db`; change them for local runs. A missing configuration file aborts startup because credentials have no built-in defaults.
+`config.base.json` carries the container paths (`/var/lib/smlq/...`); the local templates override them with
+`data/` paths, so a host or development-container run writes into the checkout. A missing configuration file aborts
+startup because credentials have no built-in defaults.
 
 ## Adding a setting
 
-A setting is never added before the feature that reads it — the `tts` and `image` sections an earlier build parsed were removed unread (`llm` returned with the Alpha 2 client that reads it, `storage` with Memory). New setting, all in one change: add the field to its section struct in its header under `core/config/` (one per section, e.g. [`telegram.hpp`](../lib/core/include/core/config/telegram.hpp); its initialiser is the default), its entry in the section's `NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT` macro, its key in the section's key table and its rule in the section's validator (all in `lib/core/src/config/<section>.cpp`), `config.json.example`, the row in the table above, and the default in `config_test.cpp` — which pins every default against this document's literal and asserts that `config.json.example` carries it. The TDLib session database key `telegram.tdlib_db_key` is hex, decoded by `core::parse_tdlib_db_key`; the session directory is made owner-only through `platform::ensure_private_directory`, never `std::filesystem::create_directories` directly.
+A setting is never added before the feature that reads it — the `tts` and `image` sections an earlier build parsed were removed unread (`llm` returned with the Alpha 2 client that reads it, `storage` with Memory). New setting, all in one change: add the field to its section struct in its header under `core/config/` (one per section, e.g. [`telegram.hpp`](../lib/core/include/core/config/telegram.hpp); its initialiser is the default), its entry in the section's `NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT` macro, its key in the section's key table and its rule in the section's validator (all in `lib/core/src/config/<section>.cpp`), its default in `config.base.json` and, only where that mode's value differs, in a mode template, the row in the table above, and the default in `config_test.cpp` — which pins every default against this document's literal and asserts that `config.base.json` carries it. The TDLib session database key `telegram.tdlib_db_key` is hex, decoded by `core::parse_tdlib_db_key`; the session directory is made owner-only through `platform::ensure_private_directory`, never `std::filesystem::create_directories` directly.
 
 ## Security rules
 

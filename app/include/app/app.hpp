@@ -8,7 +8,7 @@
 namespace aw::smlq_sfw::app {
 
 /* The CLI bootstrap and the whole process lifecycle: answers --version/--help before anything is initialised,
-   initialises the logger, loads config.json, runs the configured graph under the signal adapter and maps the
+   initialises the logger, loads the config file, runs the configured graph under the signal adapter and maps the
    outcome to the README's exit codes. A host that is not this CLI wants app/runtime.hpp instead. */
 int run(std::span<char*> argv);
 

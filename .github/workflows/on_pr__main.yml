@@ -20,7 +20,8 @@ on:
       - '.github/workflows/**'
       # The image the release ships is built from these, so a change to them is a change to the artifact.
       - 'docker/**'
-      - 'config.json.example'
+      - 'config.base.json'
+      - 'config.*.json.example'
       - '.dockerignore'
       # docs/** is not listed on purpose: a documentation-only pull request needs no fifteen-minute build.
   merge_group:

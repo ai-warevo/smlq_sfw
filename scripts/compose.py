@@ -1,7 +1,7 @@
 """Run and validate the repository's Compose scenarios: the local/prod Makefile targets and ci-docker-check.
 
 `run` assembles the one command line every target shares. --project-directory is the repository root, so the
-relative paths inside the files (./config.json, ./data, ./tools/wiremock, build.context: .) keep meaning the
+relative paths inside the files (./config.base.json, ./config.prod.json, ./data, ./tools/wiremock, build.context: .) keep meaning the
 root although the files live under docker/ — Compose would otherwise resolve them against the first -f file's
 directory. A scenario is a base file plus its overlays, each a later -f: compose.yml alone is `base`; `local`
 adds the development container and `prod` the production override; --mock replaces `local` with the

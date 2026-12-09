@@ -15,7 +15,7 @@
     {
       "id": 1,
       "title": "Metrics endpoint",
-      "description": "The last Prometheus scrape of the bot's /metrics. DOWN until config.json has \"metrics_bind\": \"0.0.0.0:9090\" — the loopback default is unreachable from another container.",
+      "description": "The last Prometheus scrape of the bot's /metrics. DOWN until config.prod.json has \"metrics_bind\": \"0.0.0.0:9090\" — the loopback default is unreachable from another container.",
       "type": "stat",
       "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },

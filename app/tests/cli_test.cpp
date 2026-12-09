@@ -19,7 +19,7 @@
 
 /*
  * The flags must answer before the logger and the config exist, so every case here drives the production
- * entry point `app::run` in a working directory that holds no config.json: a path that touched either would
+ * entry point `app::run` in a working directory that holds no config file: a path that touched either would
  * fail closed with exit code 1 instead of 0.
  */
 

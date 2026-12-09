@@ -63,6 +63,22 @@ TEST_CASE("config_loader: --config flag beats SMLQ_CONFIG_PATH", "[app][config]"
     REQUIRE(load({"--config=" + flag_file})->logging.file == "from-flag.log");
 }
 
+TEST_CASE("config_loader: an overlay merges the base it extends", "[app][config]") {
+    CleanEnv env;
+    write_file("smlq_cfg_extends_base.json", R"({"logging": {"level": "DEBUG"}})");
+    const auto overlay = write_file(
+        "smlq_cfg_extends_overlay.json",
+        std::string{R"({"extends": "smlq_cfg_extends_base.json", "logging": {"max_size_mb": 8}, "telegram": {)"} +
+            kCredentials + "}}");
+    smlq_test::set_env(kPathEnv, overlay);
+
+    auto cfg = load({});
+    REQUIRE(cfg);
+    CHECK(cfg->logging.level == "DEBUG"); /* the base */
+    CHECK(cfg->logging.max_size_mb == 8); /* the overlay */
+    CHECK(cfg->telegram.api_id == 1);     /* the overlay's credentials satisfy validation */
+}
+
 TEST_CASE("config_loader: explicit missing path fails, missing default path fails closed", "[app][config]") {
     CleanEnv env;
     auto missing = load({"--config", "/nonexistent/smlq.json"});

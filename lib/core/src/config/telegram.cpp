@@ -184,7 +184,7 @@ std::expected<TelegramConfig, std::string> parse_telegram(const nlohmann::json& 
 }
 
 std::string validate_telegram(const TelegramConfig& cfg) {
-    /* Credentials first: config.json.example's placeholders must be named before any derived check fires. */
+    /* Credentials first: the mode templates' placeholders must be named before any derived check fires. */
     if (cfg.api_id <= 0) return "telegram.api_id must be > 0";
     if (!ctre::match<R"([0-9a-fA-F]{32})">(cfg.api_hash)) return "telegram.api_hash must be 32 hexadecimal characters";
     /* The number goes to Telegram as written, and Telegram answers a malformed one only at login time — after the

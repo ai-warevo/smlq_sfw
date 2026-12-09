@@ -373,12 +373,26 @@ class MakeTargetTests(unittest.TestCase):
     def test_local_docker_runs_the_bot_inside_the_development_container(self) -> None:
         up, run = self.script_lines("local-docker")
         self.assertEqual(up[-2:], ["up", "-d"])
-        self.assertEqual(run[-3:], ["smlq_sfw", "make", "local-run"])
+        # The config travels as a make variable, so the container's local-run passes it as --config (the path is
+        # inside the mounted tree, not an env var compose has to know about).
+        self.assertEqual(run[-4:], ["smlq_sfw", "make", "local-run", "SMLQ_CONFIG_PATH=config.local-docker.json"])
         self.assertIn("exec", run)
-        # A second config for the container: a path inside the mounted tree, passed through as a compose exec env.
-        with_config = self.script_lines("local-docker", "SMLQ_CONFIG_PATH=config.docker.json")[1]
-        self.assertIn("-e", with_config)
-        self.assertIn("SMLQ_CONFIG_PATH=config.docker.json", with_config)
+        with_config = self.script_lines("local-docker", "SMLQ_CONFIG_PATH=foo.json")[1]
+        self.assertEqual(with_config[-1], "SMLQ_CONFIG_PATH=foo.json")
+
+    def test_each_run_target_passes_its_own_config_file(self) -> None:
+        """local-run defaults to the host file; the mock and container entry points name theirs. The value reaches the
+        binary as --config, which the printed sub-make recipe shows."""
+        for target, expected in (("local", "config.local.json"), ("local-mock", "config.local-wiremock.json")):
+            with self.subTest(target=target):
+                output = subprocess.run(["make", "--no-print-directory", "-n", target], stdout=subprocess.PIPE,
+                                        encoding="utf-8", cwd=compose.ROOT, check=True).stdout
+                # The parent make runs the local-run sub-make, whose printed recipe carries the flag.
+                self.assertIn(f"--config {expected}", output)
+        for target, expected in (("local-docker", "config.local-docker.json"),
+                                 ("local-docker-mock", "config.local-docker-wiremock.json")):
+            with self.subTest(target=target):
+                self.assertEqual(self.script_lines(target)[1][-1], f"SMLQ_CONFIG_PATH={expected}")
 
     def test_local_mock_starts_the_double_and_the_host_bot(self) -> None:
         argv = self.argv_of("local-mock")
@@ -393,7 +407,7 @@ class MakeTargetTests(unittest.TestCase):
         self.assertIn("--mock", up)
         self.assertEqual(up[-2:], ["up", "-d"])
         self.assertIn("--mock", run)
-        self.assertEqual(run[-3:], ["smlq_sfw", "make", "local-run"])
+        self.assertEqual(run[-4:], ["smlq_sfw", "make", "local-run", "SMLQ_CONFIG_PATH=config.local-docker-wiremock.json"])
 
     def test_local_down_renders_the_widest_local_model(self) -> None:
         """http-mock is defined in compose.local-wiremock.yml alone: a `down` rendered without that file treats the

@@ -103,7 +103,7 @@ void TgChannel::handle_auth_state(td_api::object_ptr<td_api::AuthorizationState>
         break;
 
     case td_api::authorizationStateWaitPhoneNumber::ID: {
-        /* The login is chosen in config.json, not by what goes wrong at runtime: a set telegram.phone logs in by
+        /* The login is chosen in the config, not by what goes wrong at runtime: a set telegram.phone logs in by
            the code Telegram sends to it, an empty one by QR. There is no fallback from one to the other — a
            rejected number is terminal, naming the setting, instead of a QR printed where nobody can scan it. The
            number is a secret for the log like api_hash: the line says which login this is, never to whom. */

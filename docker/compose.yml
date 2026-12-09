@@ -38,7 +38,6 @@ services:
     environment:
       TZ: Asia/Krasnoyarsk
     volumes:
-      - ./config.json:/app/config.json:ro
       - data:/var/lib/smlq
       - db_data:/var/lib/smlq/db
       - models:/var/lib/smlq/models:ro
@@ -168,7 +167,7 @@ services:
 
   # Behind a profile: operator tooling that reads the bot, not a service the bot calls, so nothing depends on it
   # and a bot that is not running is simply a DOWN target. Prometheus scrapes /metrics over smlq-net, which needs
-  # "metrics_bind": "0.0.0.0:9090" in config.json — the default loopback is unreachable from another container.
+  # "metrics_bind": "0.0.0.0:9090" in config.prod.json — the default loopback is unreachable from another container.
   # No command: the image's defaults already use this config path and keep 15 days in /prometheus
   # (DOCKER, Observability profile).
   prometheus:

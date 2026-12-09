@@ -14,13 +14,13 @@
 
 namespace aw::smlq_sfw::telemetry {
 
-/* One ladder for config and the logger: the enum is core's, validated there from config.json. */
+/* One ladder for config and the logger: the enum is core's, validated there from the config. */
 using LogLevel = core::LogLevel;
 
 class Logger {
 public:
     /* The console sink and the flush policy of every sink: Warn and above are written through before the call
-       returns, the rest once a second. Called before config.json is loaded — a config error needs a console to be
+       returns, the rest once a second. Called before the config is loaded — a config error needs a console to be
        reported on — so the file sink is attached afterwards, from the config, by OpenFile(). */
     static void Init(std::string_view appName = "smlq_sfw");
     /* Attaches the file sink: `file` is appended to (a missing parent directory is created) and, whenever it

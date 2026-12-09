@@ -19,7 +19,7 @@
 - **Remembers the conversation** — every accepted message and delivered reply is in one SQLite file; the reply is built from the newest 24 messages inside the 8,192-token budget, and a burst of messages gets one answer ([Memory](docs/MEMORY.md)).
 - **Recalls older conversations** — each message is embedded by a second local model, and the replies' prompt gains up to 8 similar older messages of that chat inside a 2,200-token section; a failed embedding or search only costs the recall, never the reply ([Memory § Recall](docs/MEMORY.md#recall)).
 - **Observable** — `/health` and `/metrics` on one local port, ready for Prometheus ([Runtime](docs/RUNTIME.md#health-endpoint)).
-- **One binary, one `config.json`** — flags, a config file, nothing ambient; the release image runs it read-only with the state on a volume ([Deployment](docs/DEPLOYMENT.md#ways-to-run), [Docker Compose](docs/DOCKER.md#development-and-production-compose)).
+- **One binary, one config** — flags, a base file and its per-mode override, nothing ambient; the release image runs it read-only with the state on a volume ([Deployment](docs/DEPLOYMENT.md#ways-to-run), [Docker Compose](docs/DOCKER.md#development-and-production-compose)).
 
 **Next.** One release per phase and one major feature per release: recall, facts, history import, personality, live reload, mood, initiative, tools, hearing, seeing, live replies, photos, voice, web, contacts, messages and groups are planned — the [Roadmap](docs/ROADMAP.md#planned-phases) is the order.
 
@@ -56,10 +56,10 @@ The design behind this picture: [Architecture](docs/ARCHITECTURE.md).
 
 ## Quick Start
 
-`config.json` is the only input — copy the example and fill `telegram.api_id` and `telegram.api_hash`.
+The base and one mode file are the only input — copy the mode's template and fill `telegram.api_id` and `telegram.api_hash`.
 
 ```bash
-cp config.json.example config.json             # telegram.api_id and telegram.api_hash
+cp config.local.json.example config.local.json # telegram.api_id and telegram.api_hash
 make ext-deps PRESET=clang-22-libcxx-debug     # msvc-debug on Windows
 make deps PRESET=clang-22-libcxx-debug         # clones ../tpl and ../tobus beside the checkout if missing
 make build PRESET=clang-22-libcxx-debug
@@ -73,7 +73,7 @@ Every other way to run — the release image, the development container, the Wir
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md) — module boundaries, event flow, and composition rules
-- [Configuration](docs/CONFIGURATION.md) — every `config.json` key, default, validation rule, and secret policy
+- [Configuration](docs/CONFIGURATION.md) — the config files, every key, default, validation rule, and secret policy
 - [Deployment](docs/DEPLOYMENT.md) — the ways to run, the release image in Compose with a model server, first login, proxy, and session storage
 - [Memory](docs/MEMORY.md) — the conversation database, its schema and retention, and the bounded reply prompt
 - [Running locally](docs/LOCAL.md) — the bot built on the host, the development container, and a host-run bot against the WireMock double or a containerised model server

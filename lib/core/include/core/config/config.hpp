@@ -17,7 +17,7 @@
 namespace aw::smlq_sfw::core {
 
 /* Only what the current phase reads. A setting for a later feature is added here, with its validation and its
-   line in README and config.json.example, by the change that implements the feature — never ahead of it. */
+   line in README and config.base.json, by the change that implements the feature — never ahead of it. */
 struct Config {
     TelegramConfig telegram;
     LlmConfig llm;

@@ -8,7 +8,7 @@ embeddings. This page is the lasting home of the decisions the Memory and Recall
 
 ## The database
 
-One SQLite file, `storage.path` in `config.json`:
+One SQLite file, `storage.path` in the config:
 
 | Setting | Default | Meaning |
 |---|---|---|

@@ -1,4 +1,4 @@
-/** @file config_test.cpp parse_config, the documented defaults, config.json.example as the template */
+/** @file config_test.cpp parse_config, the documented defaults, config.base.json and the mode templates */
 
 #include "core/config.hpp"
 
@@ -8,6 +8,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include <array>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
@@ -69,7 +70,7 @@ TEST_CASE("config: valid full JSON is parsed", "[core][config]") {
 }
 
 /* Every default, against the literals README documents rather than against Config{} itself: this is the test that
-   fails when a default changes without the README, config.json.example and this table changing with it. */
+   fails when a default changes without the README, config.base.json and this table changing with it. */
 TEST_CASE("config: omitted keys keep the documented defaults", "[core][config]") {
     auto cfg = parse_config(
         R"({"telegram": {"api_id": 1, "api_hash": "abcdef0123456789abcdef0123456789", "husband_user_id": 7}})");
@@ -106,7 +107,7 @@ TEST_CASE("config: omitted keys keep the documented defaults", "[core][config]")
     REQUIRE(cfg->llm.system_prompt.starts_with(
         "Ты — Саманта (Samantha Lambarquni), виртуальная жена пользователя в Telegram."));
     REQUIRE(cfg->llm.system_prompt.ends_with("в поле `reply`."));
-    REQUIRE_FALSE(cfg->llm.system_prompt.ends_with('\n'));
+    REQUIRE(!cfg->llm.system_prompt.ends_with('\n'));
     REQUIRE(cfg->storage.path == "/var/lib/smlq/db/state.sqlite3"); /* the db_data volume, on the state root */
     REQUIRE(cfg->storage.retention_days == 365);
     REQUIRE(cfg->logging.level == "INFO");
@@ -117,22 +118,27 @@ TEST_CASE("config: omitted keys keep the documented defaults", "[core][config]")
     REQUIRE(cfg->metrics_bind == "127.0.0.1:9090");
 }
 
-/* The example is the template an operator copies, so its values are the defaults, key for key — checked through the
-   parser, so a value edited in the file without the struct (or the reverse) fails here. The three placeholders are
-   the exception: they must be filled in, and logging.file is the one documented difference (the state volume instead
-   of the working directory, README § Configuration). */
-TEST_CASE("config: config.json.example carries the defaults", "[core][config]") {
-    std::ifstream in(SMLQ_SFW_CONFIG_EXAMPLE);
+/* The base is the template every mode extends, so its values are the defaults, key for key — checked through the
+   parser, so a value edited in the file without the struct (or the reverse) fails here. It carries no credentials:
+   the six telegram fields the modes fill in are absent, not placeholders. */
+TEST_CASE("config: config.base.json carries the defaults", "[core][config]") {
+    const auto path = std::filesystem::path(SMLQ_SFW_ROOT) / "config.base.json";
+    std::ifstream in(path);
     REQUIRE(in.is_open());
     nlohmann::json doc =
         nlohmann::json::parse(std::string{std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()});
-    doc.at("telegram").at("api_id") = 12345;
-    doc.at("telegram").at("api_hash") = kValidHash;
-    doc.at("telegram").at("husband_user_id") = 1;
+    REQUIRE(!doc.contains("extends"));
+    REQUIRE(!doc.at("telegram").contains("api_id"));
+    REQUIRE(!doc.at("telegram").contains("api_hash"));
+    REQUIRE(!doc.at("telegram").contains("phone"));
+    REQUIRE(!doc.at("telegram").contains("husband_user_id"));
+    REQUIRE(!doc.at("telegram").contains("tdlib_db_key"));
+    REQUIRE(!doc.at("telegram").contains("proxy"));
+    doc.update(nlohmann::json{{"telegram", {{"api_id", 12345}, {"api_hash", kValidHash}, {"husband_user_id", 1}}}},
+               /*merge_objects=*/true);
     auto cfg = parse_config(doc.dump());
     REQUIRE(cfg);
-    auto filled = valid_config();
-    filled.logging.file = cfg->logging.file;
+    const auto filled = valid_config();
     REQUIRE(cfg->telegram.api_id == filled.telegram.api_id);
     REQUIRE(cfg->telegram.api_hash == filled.telegram.api_hash);
     REQUIRE(cfg->telegram.husband_user_id == filled.telegram.husband_user_id);
@@ -200,7 +206,7 @@ TEST_CASE("config: a malformed tdlib_db_key is rejected by name without echoing 
         cfg.telegram.tdlib_db_key = key;
         const auto message = validate_config(cfg);
         REQUIRE(message.starts_with("telegram.tdlib_db_key"));
-        REQUIRE_FALSE(message.contains("leaky"));
+        REQUIRE(!message.contains("leaky"));
     }
 
     auto cfg = valid_config();
@@ -210,18 +216,22 @@ TEST_CASE("config: a malformed tdlib_db_key is rejected by name without echoing 
     REQUIRE(validate_config(cfg).empty());
 }
 
-TEST_CASE("config: config.json.example is rejected by name without echoing the placeholder", "[core][config]") {
-    std::ifstream in(SMLQ_SFW_CONFIG_EXAMPLE);
-    REQUIRE(in.is_open());
-    const std::string text{std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
-
-    auto cfg = parse_config(text);
-    REQUIRE_FALSE(cfg);
-    REQUIRE(cfg.error().code == ErrorCode::config_invalid);
-    /* The credential rule, not an unknown-key error: the key check runs first, so a key left in the example after
-       its field left the struct is reported here, by the test that reads the real file. */
-    REQUIRE(cfg.error().message == "telegram.api_id must be > 0");
-    REQUIRE_FALSE(cfg.error().message.contains("YOUR_API_HASH"));
+/* Every mode template resolves its own base and reaches the parser: the only failure is the placeholder credential,
+   reported by name and never echoed. A broken `extends`, a syntax slip or a typo'd key left in a template fails
+   here, by the test that reads the real files. */
+TEST_CASE("config: every mode example is rejected by name without echoing the placeholder", "[core][config]") {
+    const auto root = std::filesystem::path(SMLQ_SFW_ROOT);
+    constexpr auto examples = std::to_array<const char*>(
+        {"config.local.json.example", "config.local-docker.json.example", "config.local-wiremock.json.example",
+         "config.local-docker-wiremock.json.example", "config.prod.json.example"});
+    for (const char* example : examples) {
+        INFO(example);
+        auto cfg = load_config_file(root / example);
+        REQUIRE(!cfg);
+        REQUIRE(cfg.error().code == ErrorCode::config_invalid);
+        CHECK(cfg.error().message.contains("telegram.api_id must be > 0"));
+        CHECK(!cfg.error().message.contains("YOUR_API_HASH"));
+    }
 }
 
 /* CONFIGURATION § Validation: "The file is capped at 1 MiB". The literal, not the constant, so the document cannot
@@ -249,14 +259,14 @@ TEST_CASE("config: a config file is capped at 1 MiB", "[core][config]") {
     const auto over_cap = write(kMaxConfigFileBytes + 1);
     auto refused = load_config_file(over_cap);
     std::filesystem::remove(over_cap);
-    REQUIRE_FALSE(refused);
+    REQUIRE(!refused);
     REQUIRE(refused.error().code == ErrorCode::config_read_fail);
     REQUIRE(refused.error().message.contains("1048576"));
 }
 
 TEST_CASE("config: missing file is config_read_fail", "[core][config]") {
     auto cfg = load_config_file(std::filesystem::path("/nonexistent/smlq_config.json"));
-    REQUIRE_FALSE(cfg);
+    REQUIRE(!cfg);
     REQUIRE(cfg.error().code == ErrorCode::config_read_fail);
 }
 

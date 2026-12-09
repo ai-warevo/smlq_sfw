@@ -1,4 +1,4 @@
-/** @file config_loader.hpp load_config(argv): --config > SMLQ_CONFIG_PATH > ./config.json, then validate */
+/** @file config_loader.hpp load_config(argv): --config > SMLQ_CONFIG_PATH > ./config.json, then `extends` and validate */
 
 #ifndef APP_CONFIG_LOADER_HPP
 #define APP_CONFIG_LOADER_HPP
@@ -11,7 +11,8 @@
 namespace aw::smlq_sfw::app {
 
 /**
- * Loads config.json (`--config <path>` > SMLQ_CONFIG_PATH > ./config.json). The path is the only bootstrap
+ * Loads the selected config file (`--config <path>` > SMLQ_CONFIG_PATH > ./config.json), resolving its one-level
+ * `extends` before validation. The path is the only bootstrap
  * input outside the file; every other setting, secrets included, comes from the JSON.
  * A missing default path yields defaults, which are then validated and rejected for lacking credentials;
  * a missing explicit path is an error.

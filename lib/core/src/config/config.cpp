@@ -1,5 +1,6 @@
 /** @file config.cpp The root of the config: the root-key table, the two root scalars, the document's parse/validate
-    order and the file loader. The sections themselves are parsed and validated next to their structs. */
+    order, the file loader and the one-level `extends` merge. The sections themselves are parsed and validated next to
+    their structs. */
 
 #include "core/config.hpp"
 
@@ -12,6 +13,7 @@
 #include <fstream>
 #include <iterator>
 #include <new>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -23,6 +25,10 @@ namespace {
 
 constexpr auto kRootKeys = std::to_array<std::string_view>(
     {"telegram", "llm", "http_mock", "logging", "storage", "telemetry_enabled", "metrics_bind"});
+
+/* The one root key that is not a setting: the loader merges the named file under the selected one and drops the key
+   before validation, so it never reaches a section. */
+constexpr std::string_view kExtendsKey = "extends";
 
 Error invalid(std::string message) {
     return {ErrorCode::config_invalid, std::move(message)};
@@ -48,33 +54,9 @@ std::expected<MetricsBind, Error> parse_metrics_bind(const nlohmann::json& doc) 
     return std::move(*parsed);
 }
 
-} // namespace
-
-std::string validate_config(const Config& cfg) {
-    if (auto msg = config_detail::validate_telegram(cfg.telegram); !msg.empty()) return msg;
-    if (auto msg = config_detail::validate_llm(cfg.llm); !msg.empty()) return msg;
-    if (auto msg = config_detail::validate_storage(cfg.storage); !msg.empty()) return msg;
-    return config_detail::validate_logging(cfg.logging);
-}
-
-std::expected<Config, Error> parse_config(std::string_view json_text) {
-    /* core may not link platform, so the wipe primitive is out of reach here: the JSON text and the DOM's copies of
-       the secrets are freed unwiped. */
-    /* ponytail: the DOM and the file text keep unwiped secret copies — read the file in app or grant the edge */
-    using nlohmann::json;
-    const json doc = json::parse(json_text, nullptr, /*allow_exceptions=*/false);
-    if (doc.is_discarded()) {
-        return std::unexpected(Error(ErrorCode::config_parse_fail, "config is not valid JSON"));
-    }
-    if (!doc.is_object()) {
-        return std::unexpected(Error(ErrorCode::config_invalid, "config root must be a JSON object"));
-    }
-    /* nlohmann's from_json skips what it is not told to read, so a typo or a setting this build no longer has would
-       otherwise take a default in silence; the message names the key by its dot path and never its value. */
-    if (auto unknown = config_detail::first_unknown_key(doc, "", kRootKeys); !unknown.empty()) {
-        return std::unexpected(Error(ErrorCode::config_invalid, fmt::format("unknown key '{}'", unknown)));
-    }
-
+/* The document's sections and scalars, without the root-key walk and without a file name: the loader checks each
+   file's keys itself, and parse_config() checks the one document it was handed. */
+std::expected<Config, Error> parse_document(const nlohmann::json& doc) {
     Config cfg;
     auto telegram = config_detail::parse_telegram(doc);
     if (!telegram) return std::unexpected(invalid(std::move(telegram.error())));
@@ -104,15 +86,22 @@ std::expected<Config, Error> parse_config(std::string_view json_text) {
     return cfg;
 }
 
-std::expected<Config, Error> load_config_file(const std::filesystem::path& path) {
+/* The file name every error of one document carries; parse_config() has none. */
+std::expected<Config, Error> parse_named(const nlohmann::json& doc, const std::string& name) {
+    auto cfg = parse_document(doc);
+    if (cfg) return cfg;
+    cfg.error().message = fmt::format("{}: {}", name, cfg.error().message);
+    return cfg;
+}
+
+/* One JSON document read whole: its size is the first bound, the parse allows no exceptions, and the root is an
+   object. Errors name the file, so a base file reports itself, never the file that extended it. */
+std::expected<nlohmann::json, Error> read_document(const std::filesystem::path& path) {
+    const auto name = path.string();
     std::ifstream in(path, std::ios::binary);
     if (!in) {
-        return std::unexpected(
-            Error(ErrorCode::config_read_fail, fmt::format("cannot read config file '{}'", path.string())));
+        return std::unexpected(Error(ErrorCode::config_read_fail, fmt::format("cannot read config file '{}'", name)));
     }
-    const auto name = path.string();
-    /* The file is read whole and parsed whole, so its size is the first bound: a file past the ceiling is a wrong
-       path — a log, a database — and reading it first would fill the heap to find that out. */
     std::error_code size_error;
     const auto size = std::filesystem::file_size(path, size_error);
     if (!size_error && size > kMaxConfigFileBytes) {
@@ -122,9 +111,16 @@ std::expected<Config, Error> load_config_file(const std::filesystem::path& path)
     }
     try {
         const std::string text{std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
-        auto cfg = parse_config(text);
-        if (!cfg) cfg.error().message = fmt::format("{}: {}", name, cfg.error().message);
-        return cfg;
+        auto doc = nlohmann::json::parse(text, nullptr, /*allow_exceptions=*/false);
+        if (doc.is_discarded()) {
+            return std::unexpected(
+                Error(ErrorCode::config_parse_fail, fmt::format("{}: config is not valid JSON", name)));
+        }
+        if (!doc.is_object()) {
+            return std::unexpected(
+                Error(ErrorCode::config_invalid, fmt::format("{}: config root must be a JSON object", name)));
+        }
+        return doc;
     } catch (const std::bad_alloc&) {
         return std::unexpected(
             Error(ErrorCode::config_read_fail, fmt::format("config file '{}' is too large to load", name)));
@@ -132,6 +128,82 @@ std::expected<Config, Error> load_config_file(const std::filesystem::path& path)
         return std::unexpected(
             Error(ErrorCode::config_read_fail, fmt::format("config file '{}' is too large to load", name)));
     }
+}
+
+/* The root keys of one document. Nested keys are the sections' own check, so only the root is walked here. */
+std::expected<void, Error> check_keys(const nlohmann::json& doc, const std::string& name) {
+    if (auto unknown = config_detail::first_unknown_key(doc, "", kRootKeys); !unknown.empty()) {
+        return std::unexpected(invalid(fmt::format("{}: unknown key '{}'", name, unknown)));
+    }
+    return {};
+}
+
+} // namespace
+
+std::string validate_config(const Config& cfg) {
+    if (auto msg = config_detail::validate_telegram(cfg.telegram); !msg.empty()) return msg;
+    if (auto msg = config_detail::validate_llm(cfg.llm); !msg.empty()) return msg;
+    if (auto msg = config_detail::validate_storage(cfg.storage); !msg.empty()) return msg;
+    return config_detail::validate_logging(cfg.logging);
+}
+
+std::expected<Config, Error> parse_config(std::string_view json_text) {
+    /* core may not link platform, so the wipe primitive is out of reach here: the JSON text and the DOM's copies of
+       the secrets are freed unwiped. */
+    /* ponytail: the DOM and the file text keep unwiped secret copies — read the file in app or grant the edge */
+    using nlohmann::json;
+    const json doc = json::parse(json_text, nullptr, /*allow_exceptions=*/false);
+    if (doc.is_discarded()) {
+        return std::unexpected(Error(ErrorCode::config_parse_fail, "config is not valid JSON"));
+    }
+    if (!doc.is_object()) {
+        return std::unexpected(Error(ErrorCode::config_invalid, "config root must be a JSON object"));
+    }
+    /* A text document has no path, so there is nothing to resolve `extends` against; only load_config_file can. */
+    if (doc.contains(kExtendsKey)) {
+        return std::unexpected(invalid("extends is resolved only when the config is loaded from a file"));
+    }
+    /* nlohmann's from_json skips what it is not told to read, so a typo or a setting this build no longer has would
+       otherwise take a default in silence; the message names the key by its dot path and never its value. */
+    if (auto unknown = config_detail::first_unknown_key(doc, "", kRootKeys); !unknown.empty()) {
+        return std::unexpected(Error(ErrorCode::config_invalid, fmt::format("unknown key '{}'", unknown)));
+    }
+    return parse_document(doc);
+}
+
+std::expected<Config, Error> load_config_file(const std::filesystem::path& path) {
+    auto child = read_document(path);
+    if (!child) return std::unexpected(std::move(child.error()));
+    const auto name = path.string();
+
+    std::optional<nlohmann::json> extends;
+    if (auto entry = child->find(kExtendsKey); entry != child->end()) {
+        extends = *entry;
+        child->erase(entry);
+    }
+    if (!extends) {
+        if (auto keys = check_keys(*child, name); !keys) return std::unexpected(std::move(keys.error()));
+        return parse_named(*child, name);
+    }
+    if (!extends->is_string() || extends->get<std::string>().empty()) {
+        return std::unexpected(invalid(fmt::format("{}: extends must be a non-empty string", name)));
+    }
+
+    /* Relative to the file that names it, never to the working directory: the mount and the checkout agree on the
+       pair's layout, not on where the process was started. */
+    const std::filesystem::path base_path = path.parent_path() / extends->get<std::string>();
+    auto base = read_document(base_path);
+    if (!base) return std::unexpected(std::move(base.error()));
+    const auto base_name = base_path.string();
+    if (base->contains(kExtendsKey)) {
+        return std::unexpected(invalid(fmt::format("{}: an extended config cannot extend another file", base_name)));
+    }
+    if (auto keys = check_keys(*base, base_name); !keys) return std::unexpected(std::move(keys.error()));
+    if (auto keys = check_keys(*child, name); !keys) return std::unexpected(std::move(keys.error()));
+
+    /* The base under the child: objects merge key by key, every scalar or array in the child replaces the base's. */
+    base->update(*child, /*merge_objects=*/true);
+    return parse_named(*base, name);
 }
 
 } // namespace aw::smlq_sfw::core

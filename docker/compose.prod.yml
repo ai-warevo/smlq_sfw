@@ -6,6 +6,9 @@ services:
       - /tmp
       - /var/run
     volumes:
+      # The selected file and the base it extends are both mounted; the loader resolves `extends` beside the file.
+      - ./config.base.json:/app/config.base.json:ro
+      - ./config.prod.json:/app/config.json:ro
       - data:/var/lib/smlq
       - db_data:/var/lib/smlq/db
       - models:/var/lib/smlq/models:ro

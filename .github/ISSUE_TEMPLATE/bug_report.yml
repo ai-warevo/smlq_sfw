@@ -12,7 +12,7 @@ body:
   - type: textarea
     id: config
     attributes:
-      label: config.json (secrets removed)
+      label: config file (secrets removed)
       description: >-
         Paste the config only if it matters. First remove `telegram.api_hash`, `telegram.phone`,
         `telegram.tdlib_db_key` and the proxy secret in `telegram.proxy` — a config that carries them is a leaked

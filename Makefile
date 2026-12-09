@@ -32,9 +32,9 @@ COMPOSE_SERVICE    ?= smlq_sfw
 # The `name:` of docker/compose.yml; its volumes are <project>_<name>, which local-models mounts by hand.
 COMPOSE_PROJECT    ?= smlq
 COMPOSE_MODELS_SRC ?= data/llm
-# The app's second config source (`--config` > SMLQ_CONFIG_PATH > ./config.json): local-docker and local-docker-mock
-# forward it into the development container, as a path inside the mounted tree, so the container's bot can read a
-# second file.
+# The config file each run target passes to the binary as --config: local-run itself defaults to config.local.json, and
+# every entry point names its mode's file (config.local-docker.json, config.local-wiremock.json, ...). A command-line
+# SMLQ_CONFIG_PATH wins. The binary also reads the same-named environment variable when no --config is given.
 SMLQ_CONFIG_PATH   ?=
 
 .DEFAULT_GOAL := help
@@ -91,6 +91,7 @@ help:
 	@echo "  make local-mock              Bot on the host, every HTTP service is the WireMock double"
 	@echo "  make local-docker-mock       The bot in the development container against the double"
 	@echo "  make prod                    Everything in Docker, the release image"
+	@echo "  Each target passes its own config.<mode>.json; copy that file's .example first (docs/CONFIGURATION.md)."
 	@echo ""
 	@echo "Local Compose helpers (after one of the local targets):"
 	@echo "  make local-down              Stop every local service of every profile, the WireMock double included"

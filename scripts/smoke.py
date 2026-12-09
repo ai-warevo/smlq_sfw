@@ -1,4 +1,4 @@
-"""`make smoke`: the installed binary starts and answers --version and --help with no config.json and no credentials.
+"""`make smoke`: the installed binary starts and answers --version and --help with no config file and no credentials.
 
 The binary's own exit status is checked before its output: a binary that prints the right line and then crashes, or
 that the loader cannot start, fails here with its message instead of behind the status of a grep.

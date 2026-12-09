@@ -22,12 +22,13 @@ std::string help_text() {
     return "Usage: smlq_sfw [OPTIONS]\n"
            "\n"
            "Options:\n"
-           "  --config <path>   config.json location (default: $SMLQ_CONFIG_PATH, else ./config.json)\n"
+           "  --config <path>   configuration file (default: $SMLQ_CONFIG_PATH, else ./config.json)\n"
            "  --config=<path>   same as --config <path>\n"
            "  -v, --version     print version and build information, then exit\n"
            "  -h, --help        print this help, then exit\n"
            "\n"
-           "All settings, Telegram credentials included, live in config.json; see config.json.example.";
+           "All settings, Telegram credentials included, live in the config file; the mode templates extend "
+           "config.base.json.";
 }
 
 std::optional<std::string> cli_text(std::span<char*> argv) {

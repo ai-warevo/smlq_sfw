@@ -9,6 +9,7 @@ aw_smlq_sfw__add_domain(core
         src/config/telegram.cpp
         src/error.cpp
     TEST_SOURCES
+        tests/config_extends_test.cpp
         tests/config_llm_test.cpp
         tests/config_test.cpp
         tests/config_validation_test.cpp
@@ -22,7 +23,8 @@ aw_smlq_sfw__add_domain(core
 )
 
 if(BUILD_TESTING)
-    # The example file is the user-facing template; the tests read the real one so it cannot drift from validate_config().
+    # The tracked config templates (config.base.json and the per-mode .example files) are the user-facing contract; the
+    # tests read the real files so they cannot drift from validate_config() or from each other.
     get_filename_component(SMLQ_SFW_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../.." ABSOLUTE)
-    target_compile_definitions(core_tests PRIVATE SMLQ_SFW_CONFIG_EXAMPLE="${SMLQ_SFW_ROOT}/config.json.example")
+    target_compile_definitions(core_tests PRIVATE SMLQ_SFW_ROOT="${SMLQ_SFW_ROOT}")
 endif()

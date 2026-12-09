@@ -23,7 +23,7 @@ namespace {
 
 constexpr std::string_view kDefaultPath = "config.json";
 
-/* The one environment variable the process reads: where config.json lives. A setting it is not — every setting,
+/* The one environment variable the process reads: where the config file lives. A setting it is not — every setting,
    secrets included, comes from the file. */
 std::string config_path_env() {
     return plat::get_env("SMLQ_CONFIG_PATH").value_or(std::string{});

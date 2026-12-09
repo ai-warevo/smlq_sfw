@@ -2,9 +2,10 @@
 
 ## Ways to run
 
-One input, `config.json`. Five targets cover every place the bot runs; the two servers are chosen independently and
-the dashboards are on by default. `make help` lists every target; the variables are
-`COMPOSE_LLM_BRAIN=<cpu|gpu>`, `COMPOSE_LLM_EMBED=<cpu|gpu>` and `COMPOSE_LLM_OBS=<1|0>`.
+One base, `config.base.json`, plus one override per way to run the bot ([Configuration § Files](CONFIGURATION.md)).
+Five targets cover every place the bot runs; the two servers are chosen independently and the dashboards are on by
+default. `make help` lists every target; the variables are `COMPOSE_LLM_BRAIN=<cpu|gpu>`,
+`COMPOSE_LLM_EMBED=<cpu|gpu>` and `COMPOSE_LLM_OBS=<1|0>`.
 
 | The bot runs… | With the real servers | With the WireMock double |
 |---|---|---|
@@ -12,9 +13,9 @@ the dashboards are on by default. `make help` lists every target; the variables 
 | **In the development container** — `make local-docker` | `make local-models` once per host, then `make local-docker COMPOSE_LLM_BRAIN=cpu` or `gpu` with `COMPOSE_LLM_EMBED` the same; the container waits for both servers' health checks. `llm.endpoint: http://llama-server-cpu:6969` or `http://llama-server-gpu:6969`, with `llm.embedding_endpoint` following the same suffix | `make local-docker-mock`; the container waits for the double. `llm.use_mock: true`, with `http_mock.endpoint` at its default `http://http-mock:8080` |
 | **In the release image** — `make prod-login` once, then `make prod` | `make prod-models` once per host, then `make prod` (or with the two device variables) — the bot runs beside the servers it names and waits for both health checks. The same `llm.endpoint` / `llm.embedding_endpoint` as the container | not available: `--mock` exits 2 under a production scenario — the double never reaches a production graph |
 
-Both kinds of bot read the same `config.json` and differ only in the endpoints: a container one names the Compose
-services, a host-run one the loopback ports. Keep a second file and pass `SMLQ_CONFIG_PATH` (or `--config`) when
-switching ([Running locally](LOCAL.md)). The dashboards are part of every target unless `COMPOSE_LLM_OBS=0`; a
+Every mode has its own override over `config.base.json`, and each target passes its own as `--config`: a container
+one names the Compose services, a host-run one the loopback ports. A command-line `SMLQ_CONFIG_PATH` picks another
+file ([Running locally](LOCAL.md)). The dashboards are part of every target unless `COMPOSE_LLM_OBS=0`; a
 container bot needs `"metrics_bind": "0.0.0.0:9090"`, a host-run bot on Docker Desktop is reached on the default
 loopback bind too ([Docker Compose](DOCKER.md#observability-profile)). `make local-down` and `make prod-down` stop
 the services of every profile, and the helpers (`local-logs`, `local-shell`, `local-config`, `local-models` and the
@@ -25,15 +26,19 @@ the services of every profile, and the helpers (`local-logs`, `local-shell`, `lo
 The production target is the whole graph — the bot, the two servers it names and, by default, the dashboards:
 
 ```bash
+cp config.prod.json.example config.prod.json      # telegram credentials; the file names the device's servers
 make prod                                         # cpu reply + cpu embedding
 make prod COMPOSE_LLM_BRAIN=gpu COMPOSE_LLM_EMBED=gpu
 make prod COMPOSE_LLM_OBS=0                       # the bot and its servers alone
 ```
 
+The production overlay mounts `config.prod.json` at `/app/config.json` and `config.base.json` beside it, both
+read-only; `make prod-login` runs the same service with the same mounts.
+
 The bot waits for both servers' health checks (the fragments under `docker/profiles/`), so its first replies do not
-fall back. `llm.endpoint` and `llm.embedding_endpoint` in `config.json` must name the servers
-`COMPOSE_LLM_BRAIN` / `COMPOSE_LLM_EMBED` start — the CPU and GPU servers have two names each, so one `config.json`
-cannot address both. `make prod-down` stops every service of every profile (a plain `docker compose down` leaves the
+fall back. `llm.endpoint` and `llm.embedding_endpoint` in `config.prod.json` must name the servers
+`COMPOSE_LLM_BRAIN` / `COMPOSE_LLM_EMBED` start — the CPU and GPU servers have two names each, so one file cannot
+address both; the template names the CPU pair. `make prod-down` stops every service of every profile (a plain `docker compose down` leaves the
 profiled servers running); `make prod-logs [COMPOSE_SERVICE=<name>]` follows a container's logs; `make prod-shell`
 opens a bash in the bot container; `make prod-config` renders the merged production model without starting anything,
 and `make prod-models` fills the models volume. The WireMock double is local only: `--mock` is refused under

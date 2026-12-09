@@ -224,7 +224,7 @@ TEST_CASE("app: an unopenable log file is a Warn on the console, never the failu
     CHECK(console.contains("channel start failed"));
 }
 
-/* logging.file in config.json is where the run is written: the parent directory is made, nothing lands in the
+/* logging.file in the config is where the run is written: the parent directory is made, nothing lands in the
    cwd, and a restart appends — the previous run's last records are what explains it. */
 TEST_CASE("app: logging.file names the file the run is logged to, and the next run appends to it", "[app][run]") {
     ScratchCwd cwd;
@@ -269,7 +269,7 @@ TEST_CASE("app: an exception escaping start-up is caught, logged and mapped to a
 
 TEST_CASE("app: a config error returns its own exit code", "[app][run]") {
     ScratchCwd cwd;
-    /* Placeholders from config.json.example: fail closed before any domain object exists. The record goes to the
+    /* Placeholders from the mode templates: fail closed before any domain object exists. The record goes to the
        console only: a config that failed validation is not trusted for a log path either. */
     std::ofstream(cwd.dir / "config.json") << R"({"telegram": {"api_id": 0, "api_hash": "YOUR_API_HASH"}})";
     smlq_test::CaptureStdout capture;

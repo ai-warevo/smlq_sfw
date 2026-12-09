@@ -1,0 +1,19 @@
+{
+    "extends": "config.base.json",
+    "llm": {
+        "use_mock": true
+    },
+    "storage": {
+        "path": "data/state.sqlite3"
+    },
+    "metrics_bind": "0.0.0.0:9090",
+    "telegram": {
+        "api_id": 0,
+        "api_hash": "YOUR_API_HASH",
+        "phone": "",
+        "tdlib_db_path": "data/tdlib_db",
+        "tdlib_db_key": "",
+        "husband_user_id": 0,
+        "proxy": ""
+    }
+}

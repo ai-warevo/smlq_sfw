@@ -24,7 +24,7 @@ services:
     healthcheck:
       disable: true
     ports:
-      # Reached from the host only with "metrics_bind": "0.0.0.0:9090" in config.json (RUNTIME, Metrics endpoint).
+      # Reached from the host only with "metrics_bind": "0.0.0.0:9090" in config.local-docker.json (RUNTIME, Metrics endpoint).
       - "127.0.0.1:9090:9090"
 
   # Loopback publication for a bot run on the host (`make local`) or another
