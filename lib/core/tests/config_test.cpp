@@ -122,7 +122,7 @@ TEST_CASE("config: omitted keys keep the documented defaults", "[core][config]")
    parser, so a value edited in the file without the struct (or the reverse) fails here. It carries no credentials:
    the six telegram fields the modes fill in are absent, not placeholders. */
 TEST_CASE("config: config.base.json carries the defaults", "[core][config]") {
-    const auto path = std::filesystem::path(SMLQ_SFW_ROOT) / "config.base.json";
+    const auto path = std::filesystem::path(SMLQ_SFW_ROOT) / "app" / "config.base.json";
     std::ifstream in(path);
     REQUIRE(in.is_open());
     nlohmann::json doc =
@@ -221,9 +221,10 @@ TEST_CASE("config: a malformed tdlib_db_key is rejected by name without echoing 
    here, by the test that reads the real files. */
 TEST_CASE("config: every mode example is rejected by name without echoing the placeholder", "[core][config]") {
     const auto root = std::filesystem::path(SMLQ_SFW_ROOT);
-    constexpr auto examples = std::to_array<const char*>(
-        {"config.local.json.example", "config.local-docker.json.example", "config.local-wiremock.json.example",
-         "config.local-docker-wiremock.json.example", "config.prod.json.example"});
+    constexpr auto examples =
+        std::to_array<const char*>({"app/config.local.json.example", "app/config.local-docker.json.example",
+                                    "app/config.local-wiremock.json.example",
+                                    "app/config.local-docker-wiremock.json.example", "app/config.prod.json.example"});
     for (const char* example : examples) {
         INFO(example);
         auto cfg = load_config_file(root / example);

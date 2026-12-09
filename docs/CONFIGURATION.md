@@ -2,21 +2,21 @@
 
 ## Files
 
-Settings live in a tracked base plus one override per way to run the bot. [`config.base.json`](../config.base.json)
+Settings live in a tracked base plus one override per way to run the bot. [`config.base.json`](../app/config.base.json)
 carries every shared default and no credentials; each mode's file names it with `"extends": "config.base.json"` and
 overrides only what differs, credentials included. Copy the mode's tracked template before its first run — drop the
 `.example` suffix:
 
 | Target | File | Template |
 |---|---|---|
-| `make local`, `make local-run` | `config.local.json` | `config.local.json.example` |
-| `make local-docker` | `config.local-docker.json` | `config.local-docker.json.example` |
-| `make local-mock` | `config.local-wiremock.json` | `config.local-wiremock.json.example` |
-| `make local-docker-mock` | `config.local-docker-wiremock.json` | `config.local-docker-wiremock.json.example` |
-| `make prod` | `config.prod.json` | `config.prod.json.example` |
+| `make local`, `make local-run` | `app/config.local.json` | `app/config.local.json.example` |
+| `make local-docker` | `app/config.local-docker.json` | `app/config.local-docker.json.example` |
+| `make local-mock` | `app/config.local-wiremock.json` | `app/config.local-wiremock.json.example` |
+| `make local-docker-mock` | `app/config.local-docker-wiremock.json` | `app/config.local-docker-wiremock.json.example` |
+| `make prod` | `app/config.prod.json` | `app/config.prod.json.example` |
 
 The mode files hold the Telegram credentials, so they are git-ignored and kept out of the Docker image;
-`config.base.json` and the templates are tracked. `extends` is one level: the named file (relative to the file that
+`app/config.base.json` and the templates are tracked. `extends` is one level: the named file (relative to the file that
 names it) is merged under the selected one — objects merge key by key, every scalar or array replaces the base's, the
 selected file wins — and the base may not extend another file. A key neither file names keeps its built-in default;
 an unknown root key names the file that holds it, and a section key is rejected by dot path. Every file is capped at 1
@@ -24,9 +24,9 @@ MiB.
 
 Environment variables and `.env` are not used for settings. The only environment input is `SMLQ_CONFIG_PATH`, which
 selects the configuration file when `--config` is absent; the run targets pass their mode's file as `--config` and a
-command-line `SMLQ_CONFIG_PATH=` overrides it. In Compose, the production overlay mounts `./config.prod.json` at
-`/app/config.json` with `./config.base.json` beside it; the development container reads the mounted tree. Both are
-read-only.
+command-line `SMLQ_CONFIG_PATH=` overrides it. In Compose, the production overlay mounts `./app/config.prod.json` at
+`/app/config.json` with `./app/config.base.json` beside it; the development container reads the mounted tree. Both
+are read-only.
 
 ## Keys
 

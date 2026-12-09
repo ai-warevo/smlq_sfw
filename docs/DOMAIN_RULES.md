@@ -17,7 +17,7 @@ it is decided today; the test is what pins it.
 | **Pinned by** | The Catch2 case that asserts the rule, narrowed by a section (`§`) where the case has several. Each carries the rule ID as a tag, uppercase with hyphens (`[RULE-CHAT-03]`); a case that pins several rules carries several tags. |
 
 Defaults cited below are the struct initialisers in [`core/config.hpp`](../lib/core/include/core/config.hpp); every one
-is also in [CONFIGURATION.md](CONFIGURATION.md) and `config.base.json`, which `config_test.cpp` pins against the
+is also in [CONFIGURATION.md](CONFIGURATION.md) and `app/config.base.json`, which `config_test.cpp` pins against the
 README's literal.
 
 Scope: the rules `channel_tg`, `brain`, the `infra/storage` conversation store and the `core` configuration contract decide today, plus the `planned` rules a

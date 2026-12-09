@@ -24,7 +24,7 @@ Keep dependencies and their licenses recorded in [`DEPENDENCIES.md`](DEPENDENCIE
 4. Use Conventional Commits.
 5. Open a pull request with the repository template.
 
-Never commit credentials, `config.local*.json` / `config.prod.json`, TDLib session data, login codes, or other secrets.
+Never commit credentials, `app/config.local*.json` / `app/config.prod.json`, TDLib session data, login codes, or other secrets.
 
 ## Configure and build
 
@@ -36,7 +36,7 @@ make deps PRESET=clang-22-libcxx-debug
 make build PRESET=clang-22-libcxx-debug
 ```
 
-Copy a mode's template ([`config.local.json.example`](../config.local.json.example) for a host run, [Configuration](CONFIGURATION.md) for the rest) only when a runtime configuration is needed. The CLI smoke path does not require credentials:
+Copy a mode's template ([`app/config.local.json.example`](../app/config.local.json.example) for a host run, [Configuration](CONFIGURATION.md) for the rest) only when a runtime configuration is needed. The CLI smoke path does not require credentials:
 
 ```sh
 make smoke PRESET=clang-22-libcxx-debug

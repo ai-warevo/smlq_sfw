@@ -76,10 +76,10 @@ reference/
 *.log
 
 # Local runtime configs (copies of the tracked .example templates, contain secrets). Each mode's file is created from
-# config.<mode>.json.example; config.base.json and the examples are tracked.
+# app/config.<mode>.json.example; app/config.base.json and the examples are tracked.
 /config.json
-/config.local.json
-/config.local-docker.json
-/config.local-wiremock.json
-/config.local-docker-wiremock.json
-/config.prod.json
+/app/config.local.json
+/app/config.local-docker.json
+/app/config.local-wiremock.json
+/app/config.local-docker-wiremock.json
+/app/config.prod.json

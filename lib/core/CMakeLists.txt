@@ -23,7 +23,7 @@ aw_smlq_sfw__add_domain(core
 )
 
 if(BUILD_TESTING)
-    # The tracked config templates (config.base.json and the per-mode .example files) are the user-facing contract; the
+    # The tracked config templates (app/config.base.json and the per-mode .example files) are the user-facing contract; the
     # tests read the real files so they cannot drift from validate_config() or from each other.
     get_filename_component(SMLQ_SFW_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../.." ABSOLUTE)
     target_compile_definitions(core_tests PRIVATE SMLQ_SFW_ROOT="${SMLQ_SFW_ROOT}")

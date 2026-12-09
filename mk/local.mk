@@ -71,7 +71,7 @@ local-clean:
 # make local-run PRESET=gcc-15-debug
 # The file every run target passes to the binary: `SMLQ_CONFIG_PATH=<mode file>` on the command line wins, and the
 # binary itself reads the same variable when no --config is given. `make local-run` alone uses the host file.
-local-run: SMLQ_CONFIG_PATH := $(or $(SMLQ_CONFIG_PATH),config.local.json)
+local-run: SMLQ_CONFIG_PATH := $(or $(SMLQ_CONFIG_PATH),app/config.local.json)
 local-run: build
 	$(SMLQ_BIN) --config $(SMLQ_CONFIG_PATH)
 
@@ -92,14 +92,14 @@ local:
 
 # The bot in the development container too. The image is built once and the source, ./build, ./dist, ./data and the
 # ccache volume are mounted, so a code change rebuilds only what ninja sees stale. `local-run` runs inside the
-# container — Ctrl+C stops the bot, `local-down` the containers. config.local-docker.json must name the Compose
+# container — Ctrl+C stops the bot, `local-down` the containers. app/config.local-docker.json must name the Compose
 # service endpoints (LOCAL, The development container); SMLQ_CONFIG_PATH=<path inside the mounted tree> picks another.
 # make local-docker
 # make local-docker COMPOSE_LLM_BRAIN=gpu
-# make local-docker COMPOSE_LLM_BRAIN=gpu SMLQ_CONFIG_PATH=config.local-docker.json
+# make local-docker COMPOSE_LLM_BRAIN=gpu SMLQ_CONFIG_PATH=app/config.local-docker.json
 local-docker:
 	$(LOCAL_COMPOSE) up -d
-	$(LOCAL_COMPOSE) exec "$(COMPOSE_SERVICE)" make local-run SMLQ_CONFIG_PATH=$(or $(SMLQ_CONFIG_PATH),config.local-docker.json)
+	$(LOCAL_COMPOSE) exec "$(COMPOSE_SERVICE)" make local-run SMLQ_CONFIG_PATH=$(or $(SMLQ_CONFIG_PATH),app/config.local-docker.json)
 
 # The double answers both the completion and the embedding call: set llm.use_mock to true (LOCAL, Test double). The
 # host-run bot reaches it on 127.0.0.1:8080, the container one as http-mock:8080.
@@ -107,13 +107,13 @@ local-docker:
 # make local-mock COMPOSE_LLM_OBS=0
 local-mock:
 	$(LOCAL_MOCK_COMPOSE) up -d http-mock $(LOCAL_OBS_SERVICES)
-	"$(MAKE)" local-run SMLQ_CONFIG_PATH=$(or $(SMLQ_CONFIG_PATH),config.local-wiremock.json)
+	"$(MAKE)" local-run SMLQ_CONFIG_PATH=$(or $(SMLQ_CONFIG_PATH),app/config.local-wiremock.json)
 
 # make local-docker-mock
-# make local-docker-mock SMLQ_CONFIG_PATH=config.local-docker-wiremock.json
+# make local-docker-mock SMLQ_CONFIG_PATH=app/config.local-docker-wiremock.json
 local-docker-mock:
 	$(LOCAL_MOCK_COMPOSE) up -d
-	$(LOCAL_MOCK_COMPOSE) exec "$(COMPOSE_SERVICE)" make local-run SMLQ_CONFIG_PATH=$(or $(SMLQ_CONFIG_PATH),config.local-docker-wiremock.json)
+	$(LOCAL_MOCK_COMPOSE) exec "$(COMPOSE_SERVICE)" make local-run SMLQ_CONFIG_PATH=$(or $(SMLQ_CONFIG_PATH),app/config.local-docker-wiremock.json)
 
 # --profile '*': a down without it leaves every profiled server running (DOCKER, Use service profiles). Rendered with
 # the mock scenario, the widest local model: http-mock lives only in that file, and a `down` whose model lacks a

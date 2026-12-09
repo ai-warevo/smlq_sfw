@@ -5,7 +5,7 @@ Four ways to run the bot on your own machine, and one for production: the bot on
 ## From source, on the host
 
 ```bash
-cp config.local.json.example config.local.json # telegram.api_id and telegram.api_hash
+cp app/config.local.json.example app/config.local.json # telegram.api_id and telegram.api_hash
 make ext-deps PRESET=clang-22-libcxx-debug     # msvc-debug on Windows
 make deps PRESET=clang-22-libcxx-debug         # clones ../tpl and ../tobus beside the checkout if missing
 make build PRESET=clang-22-libcxx-debug
@@ -14,7 +14,8 @@ make smoke PRESET=clang-22-libcxx-debug        # --version and --help, no creden
 make local-run PRESET=clang-22-libcxx-debug    # the bot itself: QR login in the terminal
 ```
 
-The inner loop, the commit gate and the toolchains: [Development](DEVELOPMENT.md#build-loop). Every setting and the secret policy: [Configuration](CONFIGURATION.md). `make local-run` logs in interactively — QR by default, a code with `telegram.phone` set, both described in [Deployment](DEPLOYMENT.md#first-time-login) — into the directory `telegram.tdlib_db_path` names, and the conversation into `storage.path`. [`config.base.json`](../config.base.json) carries the container's `/var/lib/smlq/...` paths and `config.local.json` overrides them with `data/` paths inside the checkout.
+The inner loop, the commit gate and the toolchains: [Development](DEVELOPMENT.md#build-loop). Every setting and the secret policy: [Configuration](CONFIGURATION.md). `make local-run` logs in interactively — QR by default, a code with `telegram.phone` set, both described in [Deployment](DEPLOYMENT.md#first-time-login) — into the directory `telegram.tdlib_db_path` names, and the conversation into `storage.path`. [`app/config.base.json`](../app/config.base.json) carries the container's `/var/lib/smlq/...` paths and
+`app/config.local.json` overrides them with `data/` paths inside the checkout.
 
 `.env` at the repository root is a legacy leftover from before the config files and nothing reads it: delete it rather than fill it in, since a file holding real credentials that no code opens is only a copy to leak. What a local session does need is a `telegram.tdlib_db_key` (`openssl rand -hex 32`, hex in the mode's file): left empty, TDLib encrypts the session under its published default key, so `telegram.tdlib_db_path` contents are readable by whoever gets the directory ([Session at rest](DEPLOYMENT.md#session-at-rest)).
 
@@ -37,7 +38,7 @@ make local COMPOSE_LLM_OBS=0                                  # no dashboards
 `make local` starts the reply server, the embedding server and the dashboards, then builds and runs the host binary —
 the same `local-run` as above, so Ctrl+C stops the bot and `make local-down` the containers. The model loads for a
 while after the servers start; until `http://127.0.0.1:6969/health` answers, the first replies are the fallback text.
-Grafana opens on <http://127.0.0.1:3000/>. `config.local.json` carries the loopback endpoints
+Grafana opens on <http://127.0.0.1:3000/>. `app/config.local.json` carries the loopback endpoints
 (`http://127.0.0.1:6969` and `http://127.0.0.1:6970`), and `metrics_bind` can stay on the default `127.0.0.1:9090`
 under Docker Desktop.
 
@@ -49,11 +50,11 @@ image ([Docker Compose](DOCKER.md#development-and-production-compose)). The imag
 never the image. `make local-run` then runs inside the container.
 
 ```bash
-cp config.local-docker.json.example config.local-docker.json  # telegram credentials, then the device below
+cp app/config.local-docker.json.example app/config.local-docker.json  # credentials, then the device below
 make local-docker COMPOSE_LLM_BRAIN=gpu COMPOSE_LLM_EMBED=gpu  # or `cpu`, the default
 ```
 
-Ctrl+C stops the bot, `make local-down` the containers. The target passes `config.local-docker.json` as `--config` (a
+Ctrl+C stops the bot, `make local-down` the containers. The target passes `app/config.local-docker.json` as `--config` (a
 command-line `SMLQ_CONFIG_PATH=<path inside the mounted tree>` picks another file). Inside the container the bot must
 read the Compose service endpoints — `http://llama-server-cpu:6969` and `http://llama-embed-cpu:6969` in the
 template, the `-gpu` names when those are the servers started — and `"metrics_bind": "0.0.0.0:9090"` ([Observability
@@ -70,16 +71,16 @@ bot code calls them yet.
 ## Test double for HTTP services
 
 `make local-mock` and `make local-docker-mock` swap the model servers for the double: the first starts `http-mock`
-and the host bot with `config.local-wiremock.json`, the second the development container beside it with
-`config.local-docker-wiremock.json` (copy both templates first). Both set `llm.use_mock` to `true`; the host bot
+and the host bot with `app/config.local-wiremock.json`, the second the development container beside it with
+`app/config.local-docker-wiremock.json` (copy both templates first). Both set `llm.use_mock` to `true`; the host bot
 reaches the double on `http://127.0.0.1:8080`, the container one as `http://http-mock:8080` (the base default), and
 `llm.endpoint` keeps naming the real server, so going back to a model is one boolean. The double answers both the
 completion and the embedding call. The two files differ only in that endpoint because the host and the container
 reach the double by different names.
 
 ```bash
-cp config.local-wiremock.json.example config.local-wiremock.json
-cp config.local-docker-wiremock.json.example config.local-docker-wiremock.json
+cp app/config.local-wiremock.json.example app/config.local-wiremock.json
+cp app/config.local-docker-wiremock.json.example app/config.local-docker-wiremock.json
 make local-mock                                  # http-mock + the dashboards + the host bot
 make local-docker-mock                           # the development container against the double
 curl -s http://127.0.0.1:8080/__admin/requests   # what the bot sent

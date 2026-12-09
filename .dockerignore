@@ -9,11 +9,11 @@ db_data/
 ComfyUI-Shared/
 *.env
 config.json
-config.local.json
-config.local-docker.json
-config.local-wiremock.json
-config.local-docker-wiremock.json
-config.prod.json
+app/config.local.json
+app/config.local-docker.json
+app/config.local-wiremock.json
+app/config.local-docker-wiremock.json
+app/config.prod.json
 .git/
 *.o
 *.a

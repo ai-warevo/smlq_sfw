@@ -28,7 +28,7 @@ std::string help_text() {
            "  -h, --help        print this help, then exit\n"
            "\n"
            "All settings, Telegram credentials included, live in the config file; the mode templates extend "
-           "config.base.json.";
+           "app/config.base.json.";
 }
 
 std::optional<std::string> cli_text(std::span<char*> argv) {

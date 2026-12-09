@@ -59,7 +59,7 @@ The design behind this picture: [Architecture](docs/ARCHITECTURE.md).
 The base and one mode file are the only input — copy the mode's template and fill `telegram.api_id` and `telegram.api_hash`.
 
 ```bash
-cp config.local.json.example config.local.json # telegram.api_id and telegram.api_hash
+cp app/config.local.json.example app/config.local.json # telegram.api_id and telegram.api_hash
 make ext-deps PRESET=clang-22-libcxx-debug     # msvc-debug on Windows
 make deps PRESET=clang-22-libcxx-debug         # clones ../tpl and ../tobus beside the checkout if missing
 make build PRESET=clang-22-libcxx-debug

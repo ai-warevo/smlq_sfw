@@ -26,13 +26,13 @@ the services of every profile, and the helpers (`local-logs`, `local-shell`, `lo
 The production target is the whole graph — the bot, the two servers it names and, by default, the dashboards:
 
 ```bash
-cp config.prod.json.example config.prod.json      # telegram credentials; the file names the device's servers
+cp app/config.prod.json.example app/config.prod.json  # telegram credentials; the file names the device's servers
 make prod                                         # cpu reply + cpu embedding
 make prod COMPOSE_LLM_BRAIN=gpu COMPOSE_LLM_EMBED=gpu
 make prod COMPOSE_LLM_OBS=0                       # the bot and its servers alone
 ```
 
-The production overlay mounts `config.prod.json` at `/app/config.json` and `config.base.json` beside it, both
+The production overlay mounts `app/config.prod.json` at `/app/config.json` and `app/config.base.json` beside it, both
 read-only; `make prod-login` runs the same service with the same mounts.
 
 The bot waits for both servers' health checks (the fragments under `docker/profiles/`), so its first replies do not
