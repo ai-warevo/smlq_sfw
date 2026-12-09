@@ -26,6 +26,11 @@ enum class LlmStatus : std::uint8_t { ok, unavailable, timeout, rate_limited, in
 /* Why Brain's runner never passed a message on: `lane_full` = `max_waiting_chats` chats already wait and this one is
    not the husband's; `inflight` = `max_inflight` messages are already held. */
 enum class BrainDropReason : std::uint8_t { lane_full, inflight };
+/* The outcome of one memory-store call; `error` is the failure the store logged and counted. */
+enum class MemoryStatus : std::uint8_t { ok, error };
+/* What SQLite refused, for `sqlite_errors_total`: `busy` = locked/busy past the timeout, `schema` = open, migrate
+   or corruption, `query` = any other statement failure. */
+enum class SqliteErrorKind : std::uint8_t { busy, schema, query };
 
 /**
  * Domains report health and metrics through this interface; telemetry implements it. Every method is a no-op by
@@ -55,6 +60,12 @@ public:
     virtual void set_waiting_chats(std::size_t /*chats*/) {}
     /* One message the runner dropped; the reason names the bound that refused it. */
     virtual void brain_message_dropped(BrainDropReason /*reason*/) {}
+    /* One `IMemoryStore` call, by its outcome; the store reports after it logged the failure. */
+    virtual void memory_save(MemoryStatus /*status*/) {}
+    virtual void memory_read(MemoryStatus /*status*/) {}
+    virtual void memory_delete(MemoryStatus /*status*/) {}
+    /* One SQLite refusal, by what it was; the count and the `Error` line name the same event. */
+    virtual void sqlite_error(SqliteErrorKind /*kind*/) {}
 };
 
 } // namespace aw::smlq_sfw::core

@@ -137,7 +137,9 @@ class LintTests(unittest.TestCase):
             win32.mkdir(parents=True)
             (win32 / "has_windows.cpp").write_text("#include <windows.h>\n", encoding="utf-8")
             (win32 / "plain.cpp").write_text("#include <string>\n", encoding="utf-8")
-            twins = ("lib/shared/platform/src/win32/has_windows.cpp", TWIN)
+            (win32 / "msvc_crt.cpp").write_text("void f() { localtime_s(nullptr, nullptr); }\n", encoding="utf-8")
+            twins = ("lib/shared/platform/src/win32/has_windows.cpp",
+                     "lib/shared/platform/src/win32/msvc_crt.cpp", TWIN)
             status, output = self.run_main(root, tools, make_argv(twins=twins))
         self.assertEqual(status, 1)
         self.assertIn(f"{TWIN} (the other OS's half, in no target here) does not compile", output)

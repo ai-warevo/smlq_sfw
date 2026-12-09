@@ -7,6 +7,8 @@ add_library(${PROJECT_NAME}_app STATIC
     src/runtime.cpp
     src/wiring/graph.cpp
     src/wiring/logging.cpp
+    src/wiring/memory_writer.cpp
+    src/wiring/retention.cpp
     src/wiring/signals.cpp
 )
 aw_smlq_sfw__warn(${PROJECT_NAME}_app)
@@ -30,6 +32,7 @@ target_link_libraries(${PROJECT_NAME}_app
         aw::aw_tobus
     PRIVATE
         smlq_sfw::platform
+        smlq_sfw::storage
         smlq_sfw::build_info
 )
 
@@ -52,8 +55,12 @@ if(BUILD_TESTING)
         tests/cli_test.cpp
         tests/config_loader_test.cpp
         tests/runtime_shutdown_test.cpp
+        tests/test_memory_writer.cpp
+        tests/test_retention.cpp
     )
     aw_smlq_sfw__warn(${PROJECT_NAME}_app_tests)
+    # The tests drive the private wiring pieces (the writer and the retention job) as they are wired.
+    target_include_directories(${PROJECT_NAME}_app_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
     # platform is PRIVATE to the library, so the test header's two OS seams (env, captured stdout) need it here;
     # build_info likewise, because cli_test checks the generated metadata itself.
     target_link_libraries(${PROJECT_NAME}_app_tests

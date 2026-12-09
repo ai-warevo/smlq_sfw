@@ -154,6 +154,20 @@ TEST_CASE("config: tdlib_db_path must be non-empty", "[core][config]") {
     REQUIRE(validate_config(cfg) == "telegram.tdlib_db_path must be non-empty");
 }
 
+TEST_CASE("config: storage.path is required and retention_days must be positive", "[core][config]") {
+    auto empty = valid_config();
+    empty.storage.path.clear();
+    REQUIRE(validate_config(empty) == "storage.path must be non-empty");
+
+    auto zero = valid_config();
+    zero.storage.retention_days = 0;
+    REQUIRE(validate_config(zero) == "storage.retention_days must be > 0");
+
+    auto negative = valid_config();
+    negative.storage.retention_days = -1;
+    REQUIRE(validate_config(negative) == "storage.retention_days must be > 0");
+}
+
 TEST_CASE("config: out-of-range values are rejected", "[core][config][RULE-RATE-00]") {
     auto cfg = valid_config();
     cfg.telegram.contact_rate.burst = 0;

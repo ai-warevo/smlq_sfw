@@ -56,6 +56,13 @@ TEST_CASE("telemetry: metrics expose bounded status labels and health gauges", "
         REQUIRE(has(text, "brain_waiting_chats 0\n"));
         REQUIRE(has(text, R"(brain_messages_dropped_total{reason="lane_full"} 0)"));
         REQUIRE(has(text, R"(brain_messages_dropped_total{reason="inflight"} 0)"));
+        REQUIRE(has(text, R"(memory_save_total{status="ok"} 0)"));
+        REQUIRE(has(text, R"(memory_save_total{status="error"} 0)"));
+        REQUIRE(has(text, R"(memory_read_total{status="ok"} 0)"));
+        REQUIRE(has(text, R"(memory_delete_total{status="ok"} 0)"));
+        REQUIRE(has(text, R"(sqlite_errors_total{kind="busy"} 0)"));
+        REQUIRE(has(text, R"(sqlite_errors_total{kind="schema"} 0)"));
+        REQUIRE(has(text, R"(sqlite_errors_total{kind="query"} 0)"));
     }
 
     SECTION("events move counters, histogram and health") {
@@ -124,6 +131,25 @@ TEST_CASE("telemetry: metrics expose bounded status labels and health gauges", "
         REQUIRE(has(text, R"(brain_messages_dropped_total{reason="inflight"} 1)"));
         telemetry.set_waiting_chats(0);
         REQUIRE(has(telemetry.render(), "brain_waiting_chats 0\n"));
+    }
+
+    SECTION("the conversation store's counters follow its own outcomes") {
+        telemetry.memory_save(core::MemoryStatus::ok);
+        telemetry.memory_save(core::MemoryStatus::error);
+        telemetry.memory_read(core::MemoryStatus::ok);
+        telemetry.memory_delete(core::MemoryStatus::error);
+        telemetry.sqlite_error(core::SqliteErrorKind::busy);
+        telemetry.sqlite_error(core::SqliteErrorKind::query);
+        const auto text = telemetry.render();
+        REQUIRE(has(text, R"(memory_save_total{status="ok"} 1)"));
+        REQUIRE(has(text, R"(memory_save_total{status="error"} 1)"));
+        REQUIRE(has(text, R"(memory_read_total{status="ok"} 1)"));
+        REQUIRE(has(text, R"(memory_read_total{status="error"} 0)"));
+        REQUIRE(has(text, R"(memory_delete_total{status="ok"} 0)"));
+        REQUIRE(has(text, R"(memory_delete_total{status="error"} 1)"));
+        REQUIRE(has(text, R"(sqlite_errors_total{kind="busy"} 1)"));
+        REQUIRE(has(text, R"(sqlite_errors_total{kind="schema"} 0)"));
+        REQUIRE(has(text, R"(sqlite_errors_total{kind="query"} 1)"));
     }
 
     SECTION("no chat or user identifiers appear in any label") {

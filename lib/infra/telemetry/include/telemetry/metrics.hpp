@@ -75,6 +75,10 @@ public:
     void observe_llm_generation(std::chrono::duration<double> elapsed) override;
     void set_waiting_chats(std::size_t chats) override;
     void brain_message_dropped(core::BrainDropReason reason) override;
+    void memory_save(core::MemoryStatus status) override;
+    void memory_read(core::MemoryStatus status) override;
+    void memory_delete(core::MemoryStatus status) override;
+    void sqlite_error(core::SqliteErrorKind kind) override;
 
     /* Prometheus text exposition of /metrics; for tests. */
     [[nodiscard]] std::string render() const;

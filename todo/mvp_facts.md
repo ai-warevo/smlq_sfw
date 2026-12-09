@@ -51,7 +51,7 @@ The bot remembers stable facts about the husband — preferences, plans, commitm
 
 ## Schema
 
-Added to `state.sqlite3` ([Memory § Schema](mvp_memory.md#schema)) by this phase's migration.
+Added to `state.sqlite3` ([Memory § Schema](../docs/MEMORY.md#schema)) by this phase's migration.
 
 ```sql
 CREATE TABLE facts (

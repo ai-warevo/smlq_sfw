@@ -34,6 +34,8 @@ enum class ErrorCode : std::uint16_t {
     // Storage errors (4xx)
     storage_unavailable = 400,
     storage_query_fail = 401,
+    memory_db_busy = 402,
+    memory_schema_error = 403,
 
     // Brain errors (5xx)
     brain_processing_fail = 501,

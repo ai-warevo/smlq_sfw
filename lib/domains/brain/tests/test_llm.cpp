@@ -8,9 +8,13 @@
 
 #include "handlers/echo_handler.hpp"
 #include "handlers/llm_handler.hpp"
+#include "prompt/budget_prompt_builder.hpp"
 #include "testing.hpp"
 
+#include <aw/tpl/threading/cancellation_token_source.hpp>
+#include <aw/tpl/threading/tasks/spawn.hpp>
 #include <aw/tpl/threading/tasks/task.hpp>
+#include <aw/tpl/threading/tasks/task_group.hpp>
 #include <aw/tobus/transports/in_process_bus.hpp>
 #include <catch2/catch_test_macros.hpp>
 #include <spdlog/spdlog.h>
@@ -18,6 +22,9 @@
 #include <array>
 #include <atomic>
 #include <chrono>
+#include <cstddef>
+#include <deque>
+#include <expected>
 #include <future>
 #include <memory>
 #include <mutex>
@@ -49,6 +56,31 @@ struct CountingTelemetry final : core::ITelemetry {
         last_llm_status = status;
     }
     void observe_llm_generation(std::chrono::duration<double>) override { ++generations; }
+};
+
+/* The store, scripted: the handler only reads, so `history` is what it answers with. `fail` is the store's error
+   path, which the handler must survive. */
+struct FakeMemoryStore final : core::IMemoryStore {
+    std::vector<core::MemoryMessage> history;
+    bool fail = false;
+    std::atomic<int> reads{0};
+
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<void, core::Error>> save(core::TraceId,
+                                                                                         core::MemoryMessage) override {
+        co_return std::expected<void, core::Error>{};
+    }
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::vector<core::MemoryMessage>, core::Error>>
+    recent(core::TraceId trace_id, core::ChatId, std::size_t) override {
+        ++reads;
+        if (fail) {
+            co_return std::unexpected(core::Error{core::ErrorCode::storage_query_fail, "scripted", trace_id});
+        }
+        co_return history;
+    }
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::size_t, core::Error>>
+    remove_older_than(core::TraceId, core::Timestamp) override {
+        co_return std::size_t{0};
+    }
 };
 
 /* The model, scripted: records what it was asked and answers with a fixed reply or a fixed error. The answer is
@@ -85,6 +117,7 @@ struct Rig {
     std::shared_ptr<Capture> cap = std::make_shared<Capture>();
     std::shared_ptr<CountingTelemetry> telemetry = std::make_shared<CountingTelemetry>();
     std::shared_ptr<ScriptedLlm> llm = std::make_shared<ScriptedLlm>();
+    std::shared_ptr<FakeMemoryStore> memory = std::make_shared<FakeMemoryStore>();
     btesting::RecordingSleep sleep;
     aw::tobus::Subscription sub_msg;
     aw::tobus::Subscription sub_typing;
@@ -107,13 +140,19 @@ struct Rig {
             });
     }
 
+    [[nodiscard]] std::unique_ptr<LlmHandler>
+    make_handler(std::chrono::milliseconds delay = std::chrono::milliseconds{0},
+                 std::string system_prompt = "you are a companion") const {
+        return std::make_unique<LlmHandler>(bus, telemetry, llm, memory, std::make_shared<BudgetPromptBuilder>(),
+                                            std::make_shared<btesting::FixedDelay>(delay), sleep,
+                                            std::move(system_prompt), btesting::FakeClock{});
+    }
+
     [[nodiscard]] std::unique_ptr<Orchestrator>
     make_brain(std::chrono::milliseconds delay = std::chrono::milliseconds{0},
                std::string system_prompt = "you are a companion") const {
         auto orchestrator = std::make_unique<Orchestrator>(bus, telemetry);
-        orchestrator->add_handler<ch::MessageReceivedEvent>(
-            std::make_unique<LlmHandler>(bus, telemetry, llm, std::make_shared<btesting::FixedDelay>(delay), sleep,
-                                         std::move(system_prompt), btesting::FakeClock{}));
+        orchestrator->add_handler<ch::MessageReceivedEvent>(make_handler(delay, std::move(system_prompt)));
         return orchestrator;
     }
 
@@ -137,6 +176,25 @@ ch::MessageReceivedEvent ping() {
     evt.message.message_id = 5;
     evt.message.text = "hello";
     return evt;
+}
+
+ch::MessageReceivedEvent event(std::int64_t message_id, std::string text) {
+    ch::MessageReceivedEvent evt;
+    evt.trace_id = core::SequentialTraceIdSource::for_index(static_cast<std::uint64_t>(message_id));
+    evt.message.chat_id = 77;
+    evt.message.message_id = message_id;
+    evt.message.text = std::move(text);
+    return evt;
+}
+
+core::MemoryMessage stored(core::MessageId message_id, std::string text, core::MessageDirection direction) {
+    core::MemoryMessage message;
+    message.chat_id = 77;
+    message.message_id = message_id;
+    message.sender_user_id = direction == core::MessageDirection::outgoing ? 1 : 11;
+    message.direction = direction;
+    message.text = std::move(text);
+    return message;
 }
 
 } // namespace
@@ -218,6 +276,82 @@ TEST_CASE("brain: a failed generation publishes the fallback reply and logs the 
 
 /* The status label is the error code the client failed with — the same word the Error line carries — so an
    operator can take a spike on one series straight to its log lines. */
+/* One burst, one answer: the runner hands the whole batch over once, so three messages cost one typing indicator,
+   one presence pause, one generation and one reply — to the last message, with the earlier ones as context. */
+TEST_CASE("brain: a burst is answered once by its last message, with one typing and one pause",
+          "[brain][llm][RULE-BRAIN-02][RULE-MEMORY-04]") {
+    Rig r;
+    auto handler = r.make_handler(std::chrono::milliseconds{4242});
+    aw::tpl::threading::CancellationTokenSource cancel;
+    aw::tpl::threading::tasks::TaskGroup group;
+    aw::tpl::threading::tasks::co_spawn(
+        group,
+        handler->handle_batch(std::deque<ch::MessageReceivedEvent>{event(1, "one"), event(2, "two"), event(3, "three")},
+                              cancel.token()),
+        [](std::exception_ptr) {});
+    group.wait();
+    r.bus->drain().wait();
+
+    REQUIRE(*r.sleep.asked == std::vector<std::chrono::milliseconds>{std::chrono::milliseconds{4242}});
+    REQUIRE(r.llm->calls.load() == 1);
+    REQUIRE(r.memory->reads.load() == 1);
+    {
+        std::scoped_lock lk(r.cap->mu);
+        REQUIRE(r.cap->typing.size() == 1);
+        REQUIRE(r.cap->msgs.size() == 1);
+        REQUIRE(r.cap->msgs.at(0).message.reply_to_message_id == 3);
+    }
+    std::scoped_lock ll(r.llm->mu);
+    REQUIRE(r.llm->last_messages.size() == 4);
+    REQUIRE(r.llm->last_messages.at(0).role == "system");
+    REQUIRE(r.llm->last_messages.at(1).content == "one");
+    REQUIRE(r.llm->last_messages.at(2).content == "two");
+    REQUIRE(r.llm->last_messages.at(3).content == "three");
+}
+
+/* A store that cannot answer is the store's own Error and counter: the reply goes out from the system text and the
+   burst alone, never silence. */
+TEST_CASE("brain: a failed history read is answered from the system text and the burst alone",
+          "[brain][llm][RULE-MEMORY-02]") {
+    Rig r;
+    r.memory->fail = true;
+    auto brain = r.make_brain();
+    brain->start();
+    r.publish_and_settle(*brain, ping());
+
+    REQUIRE(r.memory->reads.load() == 1);
+    {
+        std::scoped_lock lk(r.cap->mu);
+        REQUIRE(r.cap->msgs.size() == 1);
+        REQUIRE(r.cap->msgs.at(0).message.text == "model says hi");
+    }
+    std::scoped_lock ll(r.llm->mu);
+    REQUIRE(r.llm->last_messages.size() == 2);
+    REQUIRE(r.llm->last_messages.at(0).role == "system");
+    REQUIRE(r.llm->last_messages.at(1).content == "hello");
+}
+
+/* The stored window is chronological turns: an outgoing message is the assistant, an incoming one the user, and the
+   current message comes last. */
+TEST_CASE("brain: the stored window reaches the model as alternating turns before the current message",
+          "[brain][llm][RULE-MEMORY-04]") {
+    Rig r;
+    r.memory->history.push_back(stored(11, "her earlier reply", core::MessageDirection::outgoing));
+    r.memory->history.push_back(stored(10, "his earlier question", core::MessageDirection::incoming));
+    auto brain = r.make_brain();
+    brain->start();
+    r.publish_and_settle(*brain, ping());
+
+    std::scoped_lock ll(r.llm->mu);
+    REQUIRE(r.llm->last_messages.size() == 4);
+    REQUIRE(r.llm->last_messages.at(1).role == "user");
+    REQUIRE(r.llm->last_messages.at(1).content == "his earlier question");
+    REQUIRE(r.llm->last_messages.at(2).role == "assistant");
+    REQUIRE(r.llm->last_messages.at(2).content == "her earlier reply");
+    REQUIRE(r.llm->last_messages.at(3).role == "user");
+    REQUIRE(r.llm->last_messages.at(3).content == "hello");
+}
+
 TEST_CASE("brain: a failed generation is reported under the code it failed with", "[brain][llm]") {
     const std::array pairs{std::pair{core::ErrorCode::llm_timeout, core::LlmStatus::timeout},
                            std::pair{core::ErrorCode::llm_rate_limited, core::LlmStatus::rate_limited},

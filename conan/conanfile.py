@@ -22,11 +22,20 @@ class SmlqSfwConan(ConanFile):
         self.requires("libcurl/8.23.0")
         self.requires("openssl/3.3.2")
         self.requires("zlib/1.3.1")
+        # The conversation store behind core::IMemoryStore (Memory). A separate copy from TDLib's: its bundled
+        # SQLite is built with the tdsqlite3_ prefix, so the two never collide at link time.
+        self.requires("sqlite3/3.49.1")
 
     def configure(self):
         # Pull-only exposer: no push gateway, no zlib compression.
         self.options["prometheus-cpp"].with_push = False
         self.options["prometheus-cpp"].with_compression = False
+        # SQLite: the library only. The CLI, extension loading and the unused math/rtree modules stay out — the
+        # store opens one fixed file and never loads an extension.
+        self.options["sqlite3"].build_executable = False
+        self.options["sqlite3"].omit_load_extension = True
+        self.options["sqlite3"].enable_math_functions = False
+        self.options["sqlite3"].enable_rtree = False
         # libcurl: HTTP(S) only, the one protocol core::llm::ILLMClient's adapter opens. Every other protocol is
         # compiled out, so a wrong-scheme endpoint cannot be reached even by a misconfiguration, and the binary
         # carries none of their parsers. The recipe's defaults already give openssl TLS and no HTTP/2. These

@@ -104,6 +104,8 @@ TEST_CASE("config: omitted keys keep the documented defaults", "[core][config]")
         "Ты — Саманта (Samantha Lambarquni), виртуальная жена пользователя в Telegram."));
     REQUIRE(cfg->llm.system_prompt.ends_with("в поле `reply`."));
     REQUIRE_FALSE(cfg->llm.system_prompt.ends_with('\n'));
+    REQUIRE(cfg->storage.path == "/var/lib/smlq/db/state.sqlite3"); /* the db_data volume, on the state root */
+    REQUIRE(cfg->storage.retention_days == 365);
     REQUIRE(cfg->logging.level == "INFO");
     REQUIRE(cfg->logging.file == "smlq_sfw.log"); /* the working directory; the example moves it to the state volume */
     REQUIRE(cfg->logging.max_size_mb == 16);
@@ -154,6 +156,8 @@ TEST_CASE("config: config.json.example carries the defaults", "[core][config]") 
     /* The example carries the persona as one JSON string with \n escapes; parsed, it must be the default byte for
        byte — a typo in either copy fails here rather than silently changing the character. */
     CHECK(cfg->llm.system_prompt == filled.llm.system_prompt);
+    REQUIRE(cfg->storage.path == filled.storage.path);
+    REQUIRE(cfg->storage.retention_days == filled.storage.retention_days);
     REQUIRE(cfg->logging.level == filled.logging.level);
     REQUIRE(cfg->logging.max_size_mb == filled.logging.max_size_mb);
     REQUIRE(cfg->logging.max_files == filled.logging.max_files);

@@ -3,6 +3,8 @@ aw_smlq_sfw__add_domain(brain
         src/handlers/echo_handler.cpp
         src/handlers/llm_handler.cpp
         src/orchestrator/orchestrator.cpp
+        src/prompt/budget_prompt_builder.cpp
+        src/prompt/token_budget.cpp
     TEST_SOURCES
         tests/brain_test.cpp
         tests/test_orchestrator.cpp
@@ -10,6 +12,7 @@ aw_smlq_sfw__add_domain(brain
         tests/test_lane_limits.cpp
         tests/test_echo.cpp
         tests/test_llm.cpp
+        tests/test_prompt.cpp
     DEPS
         smlq_sfw::core
         aw::aw_tobus
@@ -20,10 +23,10 @@ aw_smlq_sfw__add_domain(brain
 )
 
 # The private src/ tree is a ladder, and the list below is the order: a file includes its own directory and the
-# earlier ones only, so a handler can never reach into the factory that composes it. The include is the edge and the
-# check reads the tree on every build that reaches the library (ARCHITECTURE § Domain Boundaries). A phase's new area
-# is a new directory inserted before handlers/.
-set(BRAIN_SRC_LAYERS handlers orchestrator)
+# earlier ones only, so a handler can never reach into the factory that composes it, and the factory can compose the
+# prompt. The include is the edge and the check reads the tree on every build that reaches the library
+# (ARCHITECTURE § Domain Boundaries). A phase's new area is a new directory inserted before handlers/.
+set(BRAIN_SRC_LAYERS prompt handlers orchestrator)
 add_custom_target(brain_src_ladder
     COMMAND ${CMAKE_COMMAND} "-DSRC_DIR=${CMAKE_CURRENT_SOURCE_DIR}/src" "-DMODULE=brain"
             "-DLAYERS=${BRAIN_SRC_LAYERS}"

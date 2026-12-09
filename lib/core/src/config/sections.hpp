@@ -6,6 +6,7 @@
 
 #include "core/config/llm.hpp"
 #include "core/config/logging.hpp"
+#include "core/config/storage.hpp"
 #include "core/config/telegram.hpp"
 
 #include <nlohmann/json.hpp>
@@ -22,12 +23,14 @@ namespace aw::smlq_sfw::core::config_detail {
 [[nodiscard]] std::expected<LlmConfig, std::string> parse_llm(const nlohmann::json& doc);
 [[nodiscard]] std::expected<HttpMockConfig, std::string> parse_http_mock(const nlohmann::json& doc);
 [[nodiscard]] std::expected<LoggingConfig, std::string> parse_logging(const nlohmann::json& doc);
+[[nodiscard]] std::expected<StorageConfig, std::string> parse_storage(const nlohmann::json& doc);
 
 /* The rule text of a section already decoded, or empty. validate_config() calls them in this order: telegram, llm,
-   logging. */
+   storage, logging. */
 [[nodiscard]] std::string validate_telegram(const TelegramConfig& cfg);
 [[nodiscard]] std::string validate_llm(const LlmConfig& cfg);
 [[nodiscard]] std::string validate_logging(const LoggingConfig& cfg);
+[[nodiscard]] std::string validate_storage(const StorageConfig& cfg);
 
 } // namespace aw::smlq_sfw::core::config_detail
 

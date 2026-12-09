@@ -286,11 +286,13 @@ ROWS += [
       ("brain: the husband's message does not preempt a reply that is already running", None)]),
     ("BRAIN", "02",
      "**Coalesced batches.** The waiting queue holds at most one entry per `chat_id`: messages that arrive for a chat "
-     "that is waiting join its batch in `message_id` order, so a burst costs one slot and is answered message by "
-     "message, in id order. A chat that is being handled is not waiting — its next message opens a new entry, one "
-     "however many arrive.",
-     "`HandlerRunner<T>::enqueue` (`waiting_`)", "implemented",
-     [("brain: three events for one chat are taken in message_id order, not arrival order", None)]),
+     "that is waiting join its batch in `message_id` order, so a burst costs one slot and is handed to the handler "
+     "**once**, as one batch in id order — `LlmHandler` answers its last message with the earlier ones as context, the "
+     "default `handle_batch` applies the one-message rule to each. A chat that is being handled is not waiting — its "
+     "next message opens a new entry, one however many arrive.",
+     "`HandlerRunner<T>::enqueue` (`waiting_`); `HandlerRunner<T>::run_batch`", "implemented",
+     [("brain: three events for one chat are taken in message_id order, not arrival order", None),
+      ("brain: a burst is answered once by its last message, with one typing and one pause", None)]),
     ("BRAIN", "03",
      "**The husband first.** The waiting queue is two tiers, FIFO within each: a batch whose message is from "
      "`telegram.husband_user_id` leaves before any other chat's. The predicate is injected by `create_orchestrator` "
@@ -310,6 +312,36 @@ ROWS += [
      [("brain: a contact arriving at a full waiting lane is dropped whole with its trace at Warn", None),
       ("brain: the husband is admitted over a full waiting lane and answered first", None),
       ("brain: a message over the process-wide cap is dropped with its trace at Warn", None)]),
+]
+
+ROWS += [
+    ("MEMORY", "01",
+     "**The conversation is durable.** Every message the channel accepted and every reply Telegram confirmed is stored in the one database (`storage.path`, `/var/lib/smlq/db/state.sqlite3` in Compose), deduplicated by `(chat_id, message_id)` and dated by the message's own Telegram date. The reply's real id comes from `MessageSentEvent`; a failed send stores nothing. A database that cannot be opened or migrated fails the start with exit 3.",
+     "`MemoryWriter` (app/src/wiring/memory_writer.cpp); `TgChannel::handle_send_outcome`; `SqliteMemoryStore::save`",
+     "implemented",
+     [("channel_tg: a delivered message publishes MessageSentEvent with its Telegram id", None),
+      ("app: both conversation facts are stored with their direction and Telegram ids", None),
+      ("storage: the newest window is bounded and newest first, and a duplicate keeps one row", None)]),
+    ("MEMORY", "02",
+     "**A memory failure never costs a reply.** A failed write is one `Error` line and one `sqlite_errors_total` increment and the reply goes out; a failed read answers from the system text and the burst alone. `memory_db_busy` (402) and `memory_schema_error` (403) name the SQLite refusal; nothing on the reply path retries.",
+     "`SqliteMemoryStore` (`report`); `MemoryWriter`; `brain::LlmHandler` (history read)",
+     "implemented",
+     [("brain: a failed history read is answered from the system text and the burst alone", None),
+      ("app: a failed write is left to the store and does not stop the writer", None)]),
+    ("MEMORY", "03",
+     "**Retention is a nightly delete at 03:00 local.** Messages older than `storage.retention_days` (365 by default) are removed by one once-a-day job on the injected clock and calendar; a host whose zone cannot be resolved schedules the next attempt a day later. Facts, embeddings and later tables keep their own retention.",
+     "`RetentionJob::run` (app/src/wiring/retention.cpp); `SqliteMemoryStore::remove_older_than`",
+     "implemented",
+     [("app: the retention job deletes what is older than storage.retention_days when 03:00 arrives", None),
+      ("storage: retention removes only messages older than the cutoff", None)]),
+    ("MEMORY", "04",
+     "**The reply prompt is bounded.** It is the system text, the newest stored window (at most 24 messages, 2,000 tokens) and the current message, inside the 8,192-token context; the window is cut oldest-first by whole messages, the current message keeps its tail, and the cuts are recorded in the prompt record. One burst gets one reply: one typing indicator, one presence pause, one generation.",
+     "`brain::BudgetPromptBuilder`; `brain::detail::estimate_tokens`; `brain::LlmHandler::handle_batch`",
+     "implemented",
+     [("brain: the prompt budget is the documented one", None),
+      ("brain: the stored window is cut oldest-first by whole messages and the cut is recorded", None),
+      ("brain: the stored window reaches the model as alternating turns before the current message", None),
+      ("brain: a burst is answered once by its last message, with one typing and one pause", None)]),
 ]
 
 ROWS += [
@@ -402,10 +434,14 @@ KINDS = {
              "is pinned by the `token_bucket:` unit cases. A limiter drop is never silent: one `Warn` with the trace, the chat "
              "and `error_code=103 (channel_rate_limit)`, naming the gate that refused."),
     "BRAIN": ("Brain — in which order conversations are answered",
-              "One attention lane, decided by `HandlerRunner<T>`: one `handle()` at a time, a coalesced batch per "
+              "One attention lane, decided by `HandlerRunner<T>`: one `handle_batch()` at a time, a coalesced batch per "
               "chat, the husband's batch before any other's, and the two bounds that cap what a runner holds. A "
               "drop is never silent. The per-chat concurrency and the per-chat backlog this replaced were "
               "`RULE-RATE-08`/`09`, retired in task 014; those numbers are not reused."),
+    "MEMORY": ("Memory — what is remembered, and how the reply uses it",
+               "The conversation store is `core::IMemoryStore` over one SQLite file, written by the app's `MemoryWriter` "
+               "and read by `LlmHandler`; the prompt is Brain's own seam. A store failure is only ever observable — it "
+               "never drops a reply. The schema, the migrations and the budget table are [MEMORY.md](MEMORY.md)."),
     "CONTENT": ("Content — what may be sent, and how a refusal is reported", None),
 }
 
@@ -431,7 +467,7 @@ Defaults cited below are the struct initialisers in [`core/config.hpp`](../lib/c
 is also in [CONFIGURATION.md](CONFIGURATION.md) and `config.json.example`, which `config_test.cpp` pins against the
 README's literal.
 
-Scope: the rules `channel_tg`, `brain` and the `core` configuration contract decide today, plus the `planned` rules a
+Scope: the rules `channel_tg`, `brain`, the `infra/storage` conversation store and the `core` configuration contract decide today, plus the `planned` rules a
 reader could otherwise violate by omission — a feature that is off until its phase, or a rule decided for a phase
 that has not started. The limits a future phase will impose on a module that does not exist yet (the LLM retry
 budget, the proactive cooldowns, the image-job caps) stay in the phase plans under `todo/` and enter this catalog

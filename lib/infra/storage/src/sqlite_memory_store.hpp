@@ -1,0 +1,61 @@
+/** @file sqlite_memory_store.hpp SqliteMemoryStore: IMemoryStore over one SQLite connection, serialised by a mutex */
+
+#ifndef STORAGE_SQLITE_MEMORY_STORE_HPP
+#define STORAGE_SQLITE_MEMORY_STORE_HPP
+
+#include "core/storage/memory_store.hpp"
+#include "core/telemetry/itelemetry.hpp"
+
+#include <sqlite3.h>
+
+#include <cstddef>
+#include <expected>
+#include <memory>
+#include <mutex>
+#include <string>
+#include <string_view>
+#include <vector>
+
+namespace aw::smlq_sfw::infra::storage {
+
+/* One connection, one statement at a time. SQLite serialises writers itself; the mutex is what guarantees one writer
+   transaction is open at a time in this process, and it also guards the prepared statements and `sqlite3_errmsg`.
+   The calls are synchronous inside a coroutine: a local file's statements are microseconds, and a busy database is
+   bounded by the 5 s `busy_timeout` the factory sets. */
+class SqliteMemoryStore final : public core::IMemoryStore {
+public:
+    /* Takes ownership of an opened, migrated connection. */
+    SqliteMemoryStore(sqlite3* db, std::shared_ptr<core::ITelemetry> telemetry);
+    ~SqliteMemoryStore() override;
+    SqliteMemoryStore(const SqliteMemoryStore&) = delete;
+    SqliteMemoryStore& operator=(const SqliteMemoryStore&) = delete;
+
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<void, core::Error>>
+    save(core::TraceId trace_id, core::MemoryMessage message) override;
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::vector<core::MemoryMessage>, core::Error>>
+    recent(core::TraceId trace_id, core::ChatId chat_id, std::size_t limit) override;
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::size_t, core::Error>>
+    remove_older_than(core::TraceId trace_id, core::Timestamp cutoff) override;
+
+private:
+    std::expected<void, core::Error> save_now(const core::TraceId& trace_id, const core::MemoryMessage& message);
+    std::expected<std::vector<core::MemoryMessage>, core::Error> recent_now(const core::TraceId& trace_id,
+                                                                            core::ChatId chat_id, std::size_t limit);
+    std::expected<std::size_t, core::Error> remove_now(const core::TraceId& trace_id, core::Timestamp cutoff);
+
+    /* The one place a SQLite failure becomes a `core::Error`: it classifies the code, logs the line and counts
+       `sqlite_errors_total`. The caller still reports the operation's own outcome. */
+    [[nodiscard]] core::Error failure(int rc, std::string_view what, const core::TraceId& trace_id);
+
+    /* The same contract for a failure SQLite did not raise itself (a row this store could not read back). */
+    [[nodiscard]] core::Error report(core::ErrorCode code, core::SqliteErrorKind kind, std::string message,
+                                     const core::TraceId& trace_id);
+
+    sqlite3* db_;
+    std::shared_ptr<core::ITelemetry> telemetry_;
+    std::mutex mutex_;
+};
+
+} // namespace aw::smlq_sfw::infra::storage
+
+#endif // STORAGE_SQLITE_MEMORY_STORE_HPP

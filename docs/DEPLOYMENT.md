@@ -26,7 +26,7 @@ Without `COMPOSE_LLM=` the bot starts at once and its first replies are the fall
 
 ## First-time login
 
-The session lives in `telegram.tdlib_db_path`, normally the `data` volume, so authentication happens once. The configured `telegram.phone` selects the login mode.
+The session lives in `telegram.tdlib_db_path`, normally the `data` volume, so authentication happens once. The conversation lives in `storage.path`, normally the `db_data` volume; back up both together ([Memory](MEMORY.md#the-database)). The configured `telegram.phone` selects the login mode.
 
 With an empty phone (the default), login is by QR. The bot prints an in-process Unicode QR code and waits for Telegram → Settings → Devices → Link Desktop Device. It also prints the `tg://login?token=…` fallback for terminals or scanners that cannot read the QR. That link is a bearer credential and is never written to logs.
 

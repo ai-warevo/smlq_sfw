@@ -6,13 +6,17 @@
 #include "core/events/channel.hpp"
 #include "llm/http_transport.hpp"
 #include "llm/llama_client.hpp"
+#include "platform/local_time.hpp"
+#include "storage/memory_store_factory.hpp"
 #include "telemetry/logger.hpp"
 #include "telemetry/metrics.hpp"
 #include "wiring/signals.hpp"
 
+#include <aw/tpl/threading/tasks/async_sleep.hpp>
 #include <aw/tpl/threading/tasks/task.hpp>
 #include <aw/tobus/transports/in_process_bus.hpp>
 
+#include <chrono>
 #include <exception>
 #include <memory>
 #include <string>
@@ -41,15 +45,27 @@ std::expected<std::unique_ptr<Graph>, int> build_graph(const core::Config& confi
         if (ep) tel::Error("app: bus handler error: {}", describe(ep));
     };
     auto bus = std::make_shared<aw::tobus::InProcessBus>(bus_cfg);
-    auto channel = channel_factory(bus, config.telegram, telemetry);
-    if (!channel) {
-        tel::Critical("app: channel factory returned null");
-        return std::unexpected(kExitFatal);
-    }
 
     auto graph = std::make_unique<Graph>();
     graph->telemetry = std::move(telemetry);
     graph->bus = std::move(bus);
+
+    /* The conversation store outlives every bus delivery that writes it: both the writer's callbacks and Brain hold
+       a shared_ptr, so an in-flight save cannot outlive the connection. A database this build cannot open or
+       migrate stops the start; a later write failure is logged and counted and never blocks a reply. */
+    auto memory = infra::storage::create_memory_store(config.storage.path, graph->telemetry);
+    if (!memory) {
+        tel::Critical("app: conversation database unavailable [{}]: {}", memory.error().code_name(),
+                      memory.error().message);
+        return std::unexpected(kExitFatal);
+    }
+    graph->memory = std::move(*memory);
+
+    auto channel = channel_factory(graph->bus, config.telegram, graph->telemetry);
+    if (!channel) {
+        tel::Critical("app: channel factory returned null");
+        return std::unexpected(kExitFatal);
+    }
     graph->channel = std::move(channel);
 
     /* The channel subscribes to the outbound commands itself; the composition root only owns the process-level
@@ -77,8 +93,18 @@ std::expected<std::unique_ptr<Graph>, int> build_graph(const core::Config& confi
     llm_options.model = config.llm.model;
     graph->orchestrator = brain::create_orchestrator(
         graph->bus, graph->telemetry,
-        std::make_shared<infra::llm::LlamaClient>(std::move(transport), std::move(llm_options)),
+        std::make_shared<infra::llm::LlamaClient>(std::move(transport), std::move(llm_options)), graph->memory,
         config.llm.system_prompt, config.telegram.husband_user_id);
+
+    /* Persistence and retention are the root's: one bus consumer for both directions, and one coroutine that sleeps
+       to local 03:00. Neither runs until the runtime starts the run. */
+    graph->memory_writer = std::make_unique<MemoryWriter>(graph->bus, graph->memory);
+    graph->retention = std::make_unique<RetentionJob>(
+        graph->memory, config.storage.retention_days, [] { return std::chrono::system_clock::now(); },
+        platform::local_calendar, platform::local_time_to_unix,
+        [](std::chrono::milliseconds delay, aw::tpl::threading::CancellationToken token) {
+            return aw::tpl::threading::tasks::async_sleep(delay, token);
+        });
     return graph;
 }
 

@@ -50,7 +50,7 @@ The bot speaks in an approved, versioned style instead of a single static system
 
 ## Schema
 
-Added to `state.sqlite3` ([Memory § Schema](mvp_memory.md#schema)) by this phase's migration.
+Added to `state.sqlite3` ([Memory § Schema](../docs/MEMORY.md#schema)) by this phase's migration.
 
 ```sql
 CREATE TABLE personality_profile (

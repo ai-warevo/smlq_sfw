@@ -20,6 +20,19 @@ struct MessageReceivedEvent {
 };
 static_assert(events::HasTraceFirst<MessageReceivedEvent>);
 
+/* A message this process sent reached Telegram. Published from the send outcome, so it is the only place the bot's
+   own Telegram message id and date exist: a reply is persisted with the id Telegram assigned it, never a synthetic
+   one. A failed send publishes nothing — an undelivered reply is not history. */
+struct MessageSentEvent {
+    TraceId trace_id;
+    ChatId chat_id{};
+    MessageId message_id{};
+    UserId sender_user_id{};
+    Timestamp sent_at;
+    std::string text;
+};
+static_assert(events::HasTraceFirst<MessageSentEvent>);
+
 /* Terminal channel failure (logout, TDLib closed, credentials rejected): the channel will not recover and the
    process should exit. Raised at most once per channel and never for a voluntary stop(). The consumer is the
    runtime, not Brain: Brain cannot act on it, only the composition root can. */

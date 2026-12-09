@@ -43,7 +43,7 @@ The bot learns the conversations that happened before it ran, from a Telegram JS
 
 ## Schema
 
-Added to `state.sqlite3` ([Memory § Schema](mvp_memory.md#schema)) by this phase's migration.
+Added to `state.sqlite3` ([Memory § Schema](../docs/MEMORY.md#schema)) by this phase's migration.
 
 ```sql
 CREATE TABLE import_cursor (

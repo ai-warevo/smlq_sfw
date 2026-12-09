@@ -1,0 +1,16 @@
+aw_smlq_sfw__add_domain(storage
+    SOURCES
+        src/migrations.cpp
+        src/sqlite_memory_store.cpp
+        src/sqlite_memory_store_factory.cpp
+        src/storage_time.cpp
+    TEST_SOURCES
+        tests/storage_test.cpp
+    DEPS
+        smlq_sfw::core
+    PRIVATE_DEPS
+        smlq_sfw::telemetry
+        smlq_sfw::platform
+        SQLite::SQLite3
+        fmt::fmt
+)

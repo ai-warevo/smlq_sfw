@@ -70,6 +70,9 @@ constexpr std::array<core::LlmStatus, 5> kLlmStatuses{core::LlmStatus::ok, core:
                                                       core::LlmStatus::invalid_response};
 constexpr std::array<core::BrainDropReason, 2> kBrainDropReasons{core::BrainDropReason::lane_full,
                                                                  core::BrainDropReason::inflight};
+constexpr std::array<core::MemoryStatus, 2> kMemoryStatuses{core::MemoryStatus::ok, core::MemoryStatus::error};
+constexpr std::array<core::SqliteErrorKind, 3> kSqliteErrorKinds{
+    core::SqliteErrorKind::busy, core::SqliteErrorKind::schema, core::SqliteErrorKind::query};
 /* The processing path is the presence pause plus the generation, and a generation may run to its 45-second
    deadline: the histogram has to resolve that range, or every slow reply lands in +Inf. */
 constexpr std::array<double, 16> kProcessingBuckets{0.001, 0.005, 0.01, 0.025, 0.05, 0.1,  0.25, 0.5,
@@ -114,6 +117,22 @@ const char* label(core::BrainDropReason reason) {
     return reason == core::BrainDropReason::lane_full ? "lane_full" : "inflight";
 }
 
+const char* label(core::MemoryStatus status) {
+    return status == core::MemoryStatus::ok ? "ok" : "error";
+}
+
+const char* label(core::SqliteErrorKind kind) {
+    switch (kind) {
+    case core::SqliteErrorKind::busy:
+        return "busy";
+    case core::SqliteErrorKind::schema:
+        return "schema";
+    case core::SqliteErrorKind::query:
+        return "query";
+    }
+    return "query";
+}
+
 } // namespace
 
 struct Telemetry::Impl {
@@ -127,6 +146,10 @@ struct Telemetry::Impl {
     prometheus::Histogram* llm_generation = nullptr;
     prometheus::Gauge* waiting_chats = nullptr;
     std::array<prometheus::Counter*, kBrainDropReasons.size()> brain_dropped{};
+    std::array<prometheus::Counter*, kMemoryStatuses.size()> memory_saved{};
+    std::array<prometheus::Counter*, kMemoryStatuses.size()> memory_read{};
+    std::array<prometheus::Counter*, kMemoryStatuses.size()> memory_deleted{};
+    std::array<prometheus::Counter*, kSqliteErrorKinds.size()> sqlite_errors{};
     /* Declared last: the HTTP server stops first, before anything it reads is destroyed. */
     std::unique_ptr<prometheus::Exposer> exposer;
 };
@@ -176,6 +199,24 @@ std::expected<std::unique_ptr<Telemetry>, core::Error> Telemetry::create(std::st
                               .Register(*impl->registry);
     for (const auto reason : kBrainDropReasons) {
         impl->brain_dropped.at(static_cast<std::size_t>(reason)) = &brain_dropped.Add({{"reason", label(reason)}});
+    }
+    const auto memory_counter = [&](const char* name, const char* help) {
+        auto& family = prometheus::BuildCounter().Name(name).Help(help).Register(*impl->registry);
+        std::array<prometheus::Counter*, kMemoryStatuses.size()> counters{};
+        for (const auto status : kMemoryStatuses) {
+            counters.at(static_cast<std::size_t>(status)) = &family.Add({{"status", label(status)}});
+        }
+        return counters;
+    };
+    impl->memory_saved = memory_counter("memory_save_total", "Conversation-store writes by outcome");
+    impl->memory_read = memory_counter("memory_read_total", "Conversation-store reads by outcome");
+    impl->memory_deleted = memory_counter("memory_delete_total", "Conversation-store retention deletes by outcome");
+    auto& sqlite_errors = prometheus::BuildCounter()
+                              .Name("sqlite_errors_total")
+                              .Help("SQLite refusals, by what they were: busy, schema or query")
+                              .Register(*impl->registry);
+    for (const auto kind : kSqliteErrorKinds) {
+        impl->sqlite_errors.at(static_cast<std::size_t>(kind)) = &sqlite_errors.Add({{"kind", label(kind)}});
     }
 
     try {
@@ -238,6 +279,22 @@ void Telemetry::set_waiting_chats(std::size_t chats) {
 
 void Telemetry::brain_message_dropped(core::BrainDropReason reason) {
     impl_->brain_dropped.at(static_cast<std::size_t>(reason))->Increment();
+}
+
+void Telemetry::memory_save(core::MemoryStatus status) {
+    impl_->memory_saved.at(static_cast<std::size_t>(status))->Increment();
+}
+
+void Telemetry::memory_read(core::MemoryStatus status) {
+    impl_->memory_read.at(static_cast<std::size_t>(status))->Increment();
+}
+
+void Telemetry::memory_delete(core::MemoryStatus status) {
+    impl_->memory_deleted.at(static_cast<std::size_t>(status))->Increment();
+}
+
+void Telemetry::sqlite_error(core::SqliteErrorKind kind) {
+    impl_->sqlite_errors.at(static_cast<std::size_t>(kind))->Increment();
 }
 
 std::string Telemetry::render() const {

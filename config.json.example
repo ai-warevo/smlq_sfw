@@ -8,6 +8,10 @@
     "http_mock": {
         "endpoint": "http://http-mock:8080"
     },
+    "storage": {
+        "path": "/var/lib/smlq/db/state.sqlite3",
+        "retention_days": 365
+    },
     "logging":{
         "level":"INFO",
         "file":"/var/lib/smlq/smlq_sfw.log",

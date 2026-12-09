@@ -48,7 +48,7 @@ The bot manages contacts, the block list and its own profile through explicit, a
 
 - **Management**: `IChannelManagement`, `AddContactCommand`, `ManagementResponse`, `ConfirmationRequiredEvent`.
 - **Channel**: `channel_tg/src/management/` (a new area before `channel/`), the operations and the audit sink.
-- **Tables**: `management_audit`, `pending_confirmations`, in `state.sqlite3` ([Memory § Schema](mvp_memory.md#schema)) through a `core::IAuditStore` implemented by `lib/infra/storage`; the channel never touches `IMemoryStore`.
+- **Tables**: `management_audit`, `pending_confirmations`, in `state.sqlite3` ([Memory § Schema](../docs/MEMORY.md#schema)) through a `core::IAuditStore` implemented by `lib/infra/storage`; the channel never touches `IMemoryStore`.
 - **Metrics/tests**: permission checks, confirmation expiry, idempotency, flood waits, block-list round trip.
 
 ## Success Criteria

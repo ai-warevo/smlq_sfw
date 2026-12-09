@@ -4,6 +4,7 @@
 #include "platform/console_utf8.hpp"
 #include "platform/env.hpp"
 #include "platform/fd_stream.hpp"
+#include "platform/local_time.hpp"
 #include "platform/process.hpp"
 #include "platform/secret_string.hpp"
 #include "platform/signal.hpp"
@@ -13,6 +14,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <atomic>
+#include <chrono>
 #include <csignal>
 #include <cstdio>
 #include <filesystem>
@@ -110,6 +112,20 @@ TEST_CASE("platform: read_console_line is interrupted by stop while waiting for 
     stop.request_stop();
     reader.join();
     REQUIRE_FALSE(result.has_value());
+}
+
+/* The one consumer is the nightly schedule: a real instant must come back as itself through the host's own zone,
+   whatever it is and whether or not daylight saving is in force. */
+TEST_CASE("platform: local civil time round-trips an instant", "[platform][time]") {
+    const std::int64_t now =
+        std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count();
+    const auto local = plat::local_calendar(now);
+    REQUIRE(local.has_value());
+    if (!local) return;
+    const auto back = plat::local_time_to_unix(*local);
+    REQUIRE(back.has_value());
+    if (!back) return;
+    REQUIRE(*back == now);
 }
 
 TEST_CASE("platform: the environment is set, read back and removed", "[platform][env]") {

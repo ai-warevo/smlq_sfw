@@ -294,6 +294,22 @@ void TgChannel::handle_send_outcome(const td_api::object_ptr<td_api::message>& m
     if (error == nullptr) {
         tel::Debug("channel_tg: message send succeeded chat_id={} msg={} trace_id={}", chat_id, message_id, trace_id);
         telemetry_->message_sent(core::SendStatus::ok);
+        /* The send outcome is the only place the bot's own message id and date exist: Memory stores the reply under
+           this id, never a synthetic one. A text-only reply is the only thing this build sends. */
+        if (message && message->content_ && message->content_->get_id() == td_api::messageText::ID) {
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
+            const auto& content = static_cast<const td_api::messageText&>(*message->content_);
+            core::channel::MessageSentEvent sent;
+            sent.trace_id = trace_id;
+            sent.chat_id = message->chat_id_;
+            sent.message_id = message->id_;
+            if (const auto* sender = user_sender_of(*message); sender != nullptr) {
+                sent.sender_user_id = sender->user_id_;
+            }
+            sent.sent_at = core::Timestamp{std::chrono::seconds{static_cast<std::int64_t>(message->date_)}};
+            if (content.text_) sent.text = content.text_->text_;
+            bus_->publish(std::move(sent));
+        }
         return;
     }
     const core::Error failure(core::ErrorCode::channel_send_fail, error->message_, trace_id);

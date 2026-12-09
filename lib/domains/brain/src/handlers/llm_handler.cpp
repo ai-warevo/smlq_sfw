@@ -1,5 +1,5 @@
-/** @file llm_handler.cpp Alpha 2's rule: typing, the presence pause, ILLMClient::generate, the reply or the
-    fallback, the llm_* metrics */
+/** @file llm_handler.cpp The reply rule: one burst, one typing indicator and presence pause, the bounded prompt,
+    one generation, the reply or the fallback */
 
 #include "handlers/llm_handler.hpp"
 
@@ -35,14 +35,25 @@ core::LlmStatus llm_status(core::ErrorCode code) {
 
 aw::tpl::threading::tasks::Task<void> LlmHandler::handle(core::channel::MessageReceivedEvent evt,
                                                          aw::tpl::threading::CancellationToken cancel) {
-    const auto trace = evt.trace_id;
-    const auto chat_id = evt.message.chat_id;
-    const auto message_id = evt.message.message_id;
-    const auto started = now();
-    tel::Trace("brain: llm start trace={} chat={}", trace, chat_id);
+    std::deque<core::channel::MessageReceivedEvent> batch;
+    batch.push_back(std::move(evt));
+    co_await handle_batch(std::move(batch), cancel);
+}
 
-    /* The typing indicator first, then the presence pause the echo already had: the reply reads as typed, not
-       as a machine answering in 40 milliseconds. */
+/* One burst, one answer. The typing indicator and the presence pause happen once, then the newest stored window and
+   the burst are turned into the bounded prompt, and the model is asked once for the last message. The earlier
+   messages of the burst are context: the husband who sends three messages gets one reply. */
+aw::tpl::threading::tasks::Task<void> LlmHandler::handle_batch(std::deque<core::channel::MessageReceivedEvent> batch,
+                                                               aw::tpl::threading::CancellationToken cancel) {
+    if (batch.empty()) co_return;
+    const auto trace = batch.back().trace_id;
+    const auto chat_id = batch.back().message.chat_id;
+    const auto message_id = batch.back().message.message_id;
+    const auto started = now();
+    tel::Trace("brain: llm start trace={} chat={} burst={}", trace, chat_id, batch.size());
+
+    /* The typing indicator first, then the presence pause the echo already had: the reply reads as typed, not as a
+       machine answering in 40 milliseconds. One of each per burst. */
     bus_->publish(core::channel::SendTypingCommand{trace, chat_id});
     const auto delay_ms = delay_policy_->pick();
     try {
@@ -53,9 +64,26 @@ aw::tpl::threading::tasks::Task<void> LlmHandler::handle(core::channel::MessageR
     }
     if (cancel.is_cancellation_requested()) co_return;
 
+    /* After the pause, so a save the writer is still finishing for the previous turn has landed. A failed read is
+       the store's own Error line and counter; the reply goes out with the system text and the burst alone. */
+    auto history = co_await memory_->recent(trace, chat_id, PromptBudget::recent_message_limit);
+    if (!history) {
+        tel::Warn("brain: history unavailable trace={} chat={} code={} — answering without it", trace, chat_id,
+                  history.error().code_name());
+    }
+    PromptRequest prompt_request;
+    prompt_request.system_prompt = system_prompt_;
+    if (history) prompt_request.history = std::move(*history);
+    for (auto& evt : batch)
+        prompt_request.current.push_back(std::move(evt.message));
+    auto prompt = prompt_->build(prompt_request);
+    tel::Debug("brain: prompt trace={} messages={} selected={} tokens={} recent_cut={} current_cut={} system_cut={}",
+               trace, prompt.messages.size(), prompt.record.selected_message_ids.size(), prompt.record.estimated_tokens,
+               prompt.record.recent_truncated, prompt.record.current_truncated, prompt.record.system_truncated);
+
     core::llm::GenerateRequest request;
     request.trace_id = trace;
-    request.messages = {{std::string{"system"}, system_prompt_}, {std::string{"user"}, evt.message.text}};
+    request.messages = std::move(prompt.messages);
     const auto generation_started = now();
     auto result = co_await llm_->generate(std::move(request), cancel);
     /* Reported before the shutdown check: the completion happened even when its reply must not be published. */

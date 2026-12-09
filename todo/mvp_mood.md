@@ -46,7 +46,7 @@ The bot has a mood that colours what she says and persists, so the same message 
 
 ## Schema
 
-Added to `state.sqlite3` ([Memory § Schema](mvp_memory.md#schema)) by this phase's migration.
+Added to `state.sqlite3` ([Memory § Schema](../docs/MEMORY.md#schema)) by this phase's migration.
 
 ```sql
 CREATE TABLE mood_state (

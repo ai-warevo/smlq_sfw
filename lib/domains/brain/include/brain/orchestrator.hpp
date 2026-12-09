@@ -7,6 +7,7 @@
 #include "brain/handler.hpp"
 #include "core/events/channel.hpp"
 #include "core/llm/illm_client.hpp"
+#include "core/storage/memory_store.hpp"
 #include "core/telemetry/itelemetry.hpp"
 
 #include <aw/tpl/threading/cancellation_token.hpp>
@@ -80,17 +81,17 @@ void Orchestrator::add_handler(std::unique_ptr<Handler<T>> handler, HandlerLimit
                                                   std::move(priority)));
 }
 
-/** Creates the production Orchestrator with its production handler set — the Alpha 2 reply path — wired with
- *  NaturalEchoDelay, async_sleep and the real clock, the set only this domain knows. The composition root calls
- *  it and never names a handler, a policy or a sleeper. Tests build the Orchestrator themselves and add handlers
- *  with fakes. `system_prompt` is the personality text the reply is built on — `llm.system_prompt` from the
- *  config, which the composition root passes through untouched. `husband_user_id` is the one sender whose waiting
- *  batch leaves before any other's (0 = nobody); it is a value the root reads from config, not a collaborator. */
-[[nodiscard]] std::unique_ptr<Orchestrator> create_orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus,
-                                                                std::shared_ptr<core::ITelemetry> telemetry,
-                                                                std::shared_ptr<core::llm::ILLMClient> llm,
-                                                                std::string system_prompt,
-                                                                core::UserId husband_user_id);
+/** Creates the production Orchestrator with its production handler set — the reply path — wired with
+ *  NaturalEchoDelay, async_sleep, the real clock and the budgeted prompt builder, the set only this domain knows.
+ *  The composition root calls it and never names a handler, a policy, a sleeper or a builder. Tests build the
+ *  Orchestrator themselves and add handlers with fakes. `system_prompt` is the personality text the reply is built
+ *  on — `llm.system_prompt` from the config, which the composition root passes through untouched. `husband_user_id`
+ *  is the one sender whose waiting batch leaves before any other's (0 = nobody); it is a value the root reads from
+ *  config, not a collaborator. `memory` is read-only here: the app's MemoryWriter is what stores. */
+[[nodiscard]] std::unique_ptr<Orchestrator>
+create_orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus, std::shared_ptr<core::ITelemetry> telemetry,
+                    std::shared_ptr<core::llm::ILLMClient> llm, std::shared_ptr<core::IMemoryStore> memory,
+                    std::string system_prompt, core::UserId husband_user_id);
 
 } // namespace aw::smlq_sfw::brain
 

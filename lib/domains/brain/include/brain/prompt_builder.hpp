@@ -1,0 +1,71 @@
+/** @file prompt_builder.hpp IPromptBuilder, PromptBudget, PromptRequest/PromptResult/PromptRecord — the reply prompt */
+
+#ifndef BRAIN_PROMPT_BUILDER_HPP
+#define BRAIN_PROMPT_BUILDER_HPP
+
+/* The prompt shape is Brain's own decision and only Brain consumes it, so the seam lives in the domain's public
+   include; core keeps the contracts that cross a boundary. The builder is pure: the caller reads the store and hands
+   it the window, so a prompt is never built from I/O. */
+
+#include "core/channel/message.hpp"
+#include "core/llm/illm_client.hpp"
+#include "core/storage/memory_store.hpp"
+#include "core/types.hpp"
+
+#include <cstddef>
+#include <string>
+#include <vector>
+
+namespace aw::smlq_sfw::brain {
+
+/* The one budget table, owned here and read by every later phase that adds a section: the fixed parts are always
+   paid, the optional ones are ceilings the builder fills in priority order, whole or dropped. The 8,192-token
+   context is the Compose model server's (docs/ARCHITECTURE.md § Event Flow); every number is pinned by
+   test_prompt.cpp, so the prose and the code change together. */
+struct PromptBudget {
+    static constexpr std::size_t context_tokens = 8192;
+    static constexpr std::size_t system_tokens = 1200;
+    static constexpr std::size_t current_message_tokens = 800;
+    /* Reserved by the plan's table; no task-instruction text exists yet — the server enforces the reply schema. */
+    static constexpr std::size_t task_instructions_tokens = 700;
+    static constexpr std::size_t output_tokens = 1100;
+    /* This phase's optional section, and the newest messages the store reads for it. */
+    static constexpr std::size_t recent_context_tokens = 2000;
+    static constexpr std::size_t recent_message_limit = 24;
+    /* What the optional sections share: 8,192 - (1,200 + 800 + 700 + 1,100). */
+    static constexpr std::size_t optional_tokens =
+        context_tokens - system_tokens - current_message_tokens - task_instructions_tokens - output_tokens;
+};
+
+/* The personality text, the stored window (newest first, as the store returns it) and the burst being answered —
+   the last `current` message is the one replied to, the earlier ones are context. */
+struct PromptRequest {
+    std::string system_prompt;
+    std::vector<core::MemoryMessage> history;
+    std::vector<core::channel::IncomingMessage> current;
+};
+
+/* What the prompt did: the ids that reached it, the token estimate and every cut. The handler logs it at Debug; no
+   message text is ever logged. */
+struct PromptRecord {
+    std::vector<core::MessageId> selected_message_ids;
+    std::size_t estimated_tokens = 0;
+    bool recent_truncated = false;
+    bool current_truncated = false;
+    bool system_truncated = false;
+};
+
+struct PromptResult {
+    std::vector<core::llm::ChatMessage> messages;
+    PromptRecord record;
+};
+
+class IPromptBuilder {
+public:
+    virtual ~IPromptBuilder() = default;
+    [[nodiscard]] virtual PromptResult build(const PromptRequest& request) const = 0;
+};
+
+} // namespace aw::smlq_sfw::brain
+
+#endif // BRAIN_PROMPT_BUILDER_HPP

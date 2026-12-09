@@ -73,7 +73,7 @@ help:
 	@echo "  make tdlib-pin               Show how far the TDLib pin is behind upstream (needs the network; never in the gate)"
 	@echo ""
 	@echo "Local developer loop:"
-	@echo "  make local-quick DOMAIN=<d>  Build and run one domain's tests: core|platform|qr|telemetry|llm|channel_tg|brain|app"
+	@echo "  make local-quick DOMAIN=<d>  Build and run one domain's tests: core|platform|qr|telemetry|llm|storage|channel_tg|brain|app"
 	@echo "  make local-gate              Commit gate: format, lines-check, test, lint, rules-check, debt-check, docs-check"
 	@echo "  make local-run               deps -> build -> install -> start dist/<preset>/bin/smlq_sfw"
 	@echo "  make local-lock              Refresh conan/conan.lock with Conan --update (run make deps first); commit the result"

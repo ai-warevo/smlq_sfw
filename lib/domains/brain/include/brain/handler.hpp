@@ -71,6 +71,18 @@ public:
     virtual ~Handler() = default;
     [[nodiscard]] virtual aw::tpl::threading::tasks::Task<void>
     handle(T message, aw::tpl::threading::CancellationToken cancel) = 0;
+
+    /* One chat's waiting batch, in message_id order, handed over once: the runner's entry point. The default is the
+       one-message rule applied to each message in turn; a handler that answers the burst as a whole overrides it.
+       Exceptions and cancellation propagate to the runner, which owns them. */
+    [[nodiscard]] virtual aw::tpl::threading::tasks::Task<void>
+    handle_batch(std::deque<T> batch, aw::tpl::threading::CancellationToken cancel) {
+        while (!batch.empty()) {
+            T message = std::move(batch.front());
+            batch.pop_front();
+            co_await handle(std::move(message), cancel);
+        }
+    }
 };
 
 /* Erased base so the orchestrator can own a mixed set of handlers and start/stop them uniformly. */
@@ -94,8 +106,8 @@ public:
  * pool task and promises no ordering, so the delivery callback only queues — one batch per chat, its messages
  * sorted by the message's own id (Telegram assigns them in sequence within a chat, and the channel publishes them
  * in that order: the one precondition). One `drain_lane()` coroutine, spawned by the enqueue that finds the lane
- * idle, then takes batch after batch: for each message of the batch in order, one `handle()` at a time to
- * completion, and a message from another chat waits for it. Nothing preempts a running reply.
+ * idle, then takes batch after batch: one `handle_batch()` per batch, at most one at a time across all chats, and a
+ * message from another chat waits for it. Nothing preempts a running reply.
  *
  * Between batches the lane reads two tiers off the queue, FIFO within each: the batches whose message is the
  * husband's go before any other chat's (the predicate is injected by `create_orchestrator`; the runner infers
@@ -255,26 +267,23 @@ private:
         }
     }
 
-    /* One batch, message by message, in message_id order, each to completion. Returns false once stop() cancelled
-        a handler: the rest of the batch and the waiting queue are released without a reply and the lane ends. */
+    /* One batch, handed to the handler whole, in message_id order. Returns false once stop() cancelled a handler:
+        the batch and the waiting queue are released without a reply and the lane ends. */
     aw::tpl::threading::tasks::Task<bool> run_batch(std::deque<T> batch) {
-        while (!batch.empty()) {
-            T message = std::move(batch.front());
-            batch.pop_front();
-            try {
-                co_await handler_->handle(std::move(message), cancel_.token());
-            } catch (const aw::tpl::OperationCanceledException&) {
-                /* The message in hand is counted in `inflight_` like the rest of the batch: stop() cancelled it
-                    too, so it goes back with them instead of leaving a slot spent for the rest of the runner's life. */
-                release(std::move(batch), /*in_hand=*/1);
-                co_return false;
-            } catch (...) {
-                on_error(std::current_exception());
-                /* One bad message must not wedge the lane: report it and go on with the next. */
-            }
-            std::scoped_lock lock(mutex_);
-            --inflight_;
+        const std::size_t count = batch.size();
+        try {
+            co_await handler_->handle_batch(std::move(batch), cancel_.token());
+        } catch (const aw::tpl::OperationCanceledException&) {
+            /* The whole batch is counted in `inflight_`: stop() cancelled it, so it goes back instead of leaving
+               slots spent for the rest of the runner's life. */
+            release({}, /*in_hand=*/count);
+            co_return false;
+        } catch (...) {
+            /* A failing handler must not wedge the lane: report it and go on with the next batch. */
+            on_error(std::current_exception());
         }
+        std::scoped_lock lock(mutex_);
+        inflight_ -= count;
         co_return true;
     }
 

@@ -8,7 +8,9 @@ What is delivered, what is planned next, and the rule that keeps the two apart. 
 
 **Alpha 2** — LLM replies through llama.cpp (`core::llm::ILLMClient` as a query, `lib/infra/llm`, `brain::LlmHandler`; the echo retired from production).
 
-The flow is [ARCHITECTURE § Event Flow](ARCHITECTURE.md#event-flow), the reply's request and acceptance are its LLM reply contract, and the rules are cataloged by `RULE-*` ID in [DOMAIN_RULES.md](DOMAIN_RULES.md). A delivered phase's plan is removed once its lasting decisions have a home in `docs/`; what Alpha 2 deferred is listed where it lands — the bounded recent-context prompt in [Memory](../todo/mvp_memory.md) and `ILLMClient::embed` in [Recall](../todo/mvp_recall.md).
+**Memory** — the durable conversation in one SQLite file (`core::IMemoryStore`, `lib/infra/storage`), the bounded recent window built into the reply prompt, one reply per burst, and nightly retention ([MEMORY.md](MEMORY.md)).
+
+The flow is [ARCHITECTURE § Event Flow](ARCHITECTURE.md#event-flow), the reply's request and acceptance are its LLM reply contract, and the rules are cataloged by `RULE-*` ID in [DOMAIN_RULES.md](DOMAIN_RULES.md). A delivered phase's plan is removed once its lasting decisions have a home in `docs/`: Alpha 2's bounded prompt and the conversation store now live in [MEMORY.md](MEMORY.md), and `ILLMClient::embed` is [Recall](../todo/mvp_recall.md).
 
 ## Planned phases
 
@@ -16,24 +18,23 @@ Each phase is one release: one major feature, its tests, its docs, and the remov
 
 | # | Phase | Release delivers |
 |---|---|---|
-| 1 | [Memory](../todo/mvp_memory.md) | a durable conversation, and a reply built from a bounded recent window |
-| 2 | [Recall](../todo/mvp_recall.md) | relevant older conversations in the prompt, through an embedding model server |
-| 3 | [Facts](../todo/mvp_facts.md) | stable facts about the husband, with confidence and provenance |
-| 4 | [History import](../todo/mvp_history_import.md) | the past learned from a Telegram JSON export |
-| 5 | [Personality](../todo/mvp_personality.md) | an approved, versioned style and human typos |
-| 6 | [Live reload](../todo/mvp_reload.md) | a prompt and log level edited without a restart |
-| 7 | [Mood](../todo/mvp_mood.md) | a bounded emotional state that colours the reply |
-| 8 | [Initiative](../todo/mvp_initiative.md) | messages she sends first, within cooldown, budget and quiet hours |
-| 9 | [Tools](../todo/mvp_tools.md) | the model calls typed tools, under one bounded loop |
-| 10 | [Hearing](../todo/mvp_hearing.md) | voice notes transcribed and answered |
-| 11 | [Seeing](../todo/mvp_seeing.md) | photos and stickers described and answered |
-| 12 | [Live replies](../todo/mvp_live_replies.md) | a reply that appears while it is written |
-| 13 | [Photos](../todo/mvp_photos.md) | generated photos through ComfyUI |
-| 14 | [Voice](../todo/mvp_voice.md) | voice messages through Piper |
-| 15 | [Web](../todo/mvp_web.md) | configured public content she can discuss |
-| 16 | [Contacts](../todo/mvp_contacts.md) | contacts, the block list and her profile, owner-confirmed |
-| 17 | [Messages](../todo/mvp_messages.md) | message operations and file transfer, owner-confirmed |
-| 18 | [Groups](../todo/mvp_groups.md) | groups and channels she joins and moderates |
+| 1 | [Recall](../todo/mvp_recall.md) | relevant older conversations in the prompt, through an embedding model server |
+| 2 | [Facts](../todo/mvp_facts.md) | stable facts about the husband, with confidence and provenance |
+| 3 | [History import](../todo/mvp_history_import.md) | the past learned from a Telegram JSON export |
+| 4 | [Personality](../todo/mvp_personality.md) | an approved, versioned style and human typos |
+| 5 | [Live reload](../todo/mvp_reload.md) | a prompt and log level edited without a restart |
+| 6 | [Mood](../todo/mvp_mood.md) | a bounded emotional state that colours the reply |
+| 7 | [Initiative](../todo/mvp_initiative.md) | messages she sends first, within cooldown, budget and quiet hours |
+| 8 | [Tools](../todo/mvp_tools.md) | the model calls typed tools, under one bounded loop |
+| 9 | [Hearing](../todo/mvp_hearing.md) | voice notes transcribed and answered |
+| 10 | [Seeing](../todo/mvp_seeing.md) | photos and stickers described and answered |
+| 11 | [Live replies](../todo/mvp_live_replies.md) | a reply that appears while it is written |
+| 12 | [Photos](../todo/mvp_photos.md) | generated photos through ComfyUI |
+| 13 | [Voice](../todo/mvp_voice.md) | voice messages through Piper |
+| 14 | [Web](../todo/mvp_web.md) | configured public content she can discuss |
+| 15 | [Contacts](../todo/mvp_contacts.md) | contacts, the block list and her profile, owner-confirmed |
+| 16 | [Messages](../todo/mvp_messages.md) | message operations and file transfer, owner-confirmed |
+| 17 | [Groups](../todo/mvp_groups.md) | groups and channels she joins and moderates |
 | — | [Release](../todo/mvp_release.md) | the production deployment of all of it |
 
 ## How the tree grows
@@ -45,7 +46,8 @@ Each phase adds its module where it is read, and the layers stay the four in
   `IChannelManagement`, the media and speech queries, and the events and commands on the bus.
 - **`infra`** — one module per external system: `telemetry`; `http` (the shared transport and worker, promoted by
   [Hearing](../todo/mvp_hearing.md)); `llm` (the llama.cpp model server: chat, embeddings, vision, streaming);
-  `speech` (Piper and Whisper); `comfy` (ComfyUI); `web`; `storage` (the one SQLite database and its migrations).
+  `storage` (the one SQLite database and its migrations); `http` (promoted by Hearing); `speech` (Piper and
+  Whisper); `comfy` (ComfyUI); `web`.
 - **`domains`** — unchanged: `channel_tg` and `brain`. Both `src/` trees are ordered ladders; a feature's new area is
   a new directory in the list, and Brain's own seams (the prompt builder, the character engines, the tool registry)
   live in `brain/`, never in `core`.
@@ -63,7 +65,7 @@ Named as future, with no phase of their own:
 - **Memory debug UI** — a desktop or authenticated web view over memory, prompts and tool traces, worth planning only once memory holds real data.
 - **Full video-frame analysis** — a video note is understood by its thumbnail today; frames need a media dependency and a pipeline no phase requires yet.
 - **Authenticated web search** — a search API beside the allowlisted ingestion of [Web](../todo/mvp_web.md), a different contract from a configured source.
-- **PostgreSQL 16 + pgvector** — the migration seam `IMemoryStore` keeps open behind SQLite, taken when the scaling trigger is reached and recorded as an explicit ADR ([Memory](../todo/mvp_memory.md) and [Release](../todo/mvp_release.md)).
+- **PostgreSQL 16 + pgvector** — the migration seam `IMemoryStore` keeps open behind SQLite, taken when the scaling trigger is reached and recorded as an explicit ADR ([Memory](MEMORY.md) and [Release](../todo/mvp_release.md)).
 
 ## Nothing lands ahead of its phase
 

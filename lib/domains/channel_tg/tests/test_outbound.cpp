@@ -18,6 +18,7 @@
 #include <string>
 
 namespace td_api = td::td_api;
+namespace ch = aw::smlq_sfw::core::channel;
 using aw::smlq_sfw::core::SendStatus;
 using aw::smlq_sfw::core::TraceId;
 using aw::smlq_sfw::core::channel::Attachment;
@@ -328,6 +329,39 @@ TEST_CASE("channel_tg: a delivery outcome is logged under the trace it was sent 
         REQUIRE(logs.line_containing("message send failed").contains("trace_id= error_code="));
         REQUIRE(f.telemetry->sent() == std::vector<SendStatus>{SendStatus::error});
     }
+}
+
+/* The send outcome is the only place the bot's own message id and date exist: Memory stores a delivered reply under
+   the id Telegram assigned it, so the fact carries the id, the chat, the sender and the final text under the trace
+   the command was sent with. */
+TEST_CASE("channel_tg: a delivered message publishes MessageSentEvent with its Telegram id",
+          "[channel_tg][send][RULE-MEMORY-01]") {
+    Fixture f;
+    f.authorize();
+    auto delivered = std::make_shared<std::vector<ch::MessageSentEvent>>();
+    auto subscription = f.bus->subscribe<ch::MessageSentEvent>(
+        // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines) — never suspends
+        [delivered](ch::MessageSentEvent evt) -> aw::tpl::threading::tasks::Task<void> {
+            delivered->push_back(std::move(evt));
+            co_return;
+        });
+
+    f.send_x();
+    auto provisional = f.make_msg(kChat, kSelf, "x", true);
+    provisional->id_ = -1;
+    f.td->respond<td_api::sendMessage>(std::move(provisional));
+    f.settle();
+    auto final_message = f.make_msg(kChat, kSelf, "the reply", true);
+    const auto final_id = final_message->id_;
+    f.td->push_update(td_api::make_object<td_api::updateMessageSendSucceeded>(std::move(final_message), -1));
+    f.settle();
+
+    REQUIRE(delivered->size() == 1);
+    REQUIRE(delivered->at(0).message_id == final_id);
+    REQUIRE(delivered->at(0).chat_id == kChat);
+    REQUIRE(delivered->at(0).sender_user_id == kSelf);
+    REQUIRE(delivered->at(0).trace_id == "0123456789abcdef");
+    REQUIRE(delivered->at(0).text == "the reply");
 }
 
 TEST_CASE("channel_tg: send outcomes are counted", "[channel_tg][telemetry]") {

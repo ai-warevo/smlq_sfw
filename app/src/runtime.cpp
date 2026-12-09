@@ -9,6 +9,7 @@
 #include "wiring/logging.hpp"
 #include "wiring/signals.hpp"
 
+#include <aw/tpl/threading/cancellation_token_source.hpp>
 #include <aw/tpl/threading/tasks/spawn.hpp>
 #include <aw/tpl/threading/tasks/task_group.hpp>
 
@@ -29,6 +30,17 @@ int run_configured(const core::Config& config, ChannelFactory channel_factory, S
     auto built = wiring::build_graph(config, std::move(channel_factory), state);
     if (!built) return built.error();
     const std::unique_ptr<wiring::Graph> graph = std::move(*built);
+
+    /* The writer subscribes before the channel starts, so the first accepted message is already remembered. */
+    graph->memory_writer->start();
+
+    /* The nightly cleanup: one coroutine on the pool, cancelled and joined at shutdown like every other task. */
+    aw::tpl::threading::CancellationTokenSource retention_cancel;
+    aw::tpl::threading::tasks::TaskGroup retention_tasks;
+    aw::tpl::threading::tasks::co_spawn(retention_tasks, graph->retention->run(retention_cancel.token()),
+                                        [](std::exception_ptr ep) {
+                                            if (ep) tel::Error("app: retention failed: {}", wiring::describe(ep));
+                                        });
 
     /* The start guard is a detached task on a pool thread, so it is tracked: the run waits for it below, and its
        error handler captures the run state rather than this frame. */
@@ -64,6 +76,11 @@ int run_configured(const core::Config& config, ChannelFactory channel_factory, S
     graph->bus->drain().wait();
     tel::Info("app: bus drained");
     graph->channel->stop().wait();
+    /* The writer's subscriptions go before the final drain, so every delivery they spawned is finished by the time
+       the run returns; the retention coroutine is asleep for hours and is cancelled, not waited out. */
+    graph->memory_writer->stop();
+    retention_cancel.cancel();
+    retention_tasks.wait();
     /* A start() that was still in flight may only now fail, and its handler writes the run state: waiting for the
        guard is what keeps it off a frame that is going away. It is normally finished long before. */
     start_guard.wait();

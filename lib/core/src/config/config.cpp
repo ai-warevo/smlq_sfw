@@ -21,8 +21,8 @@ namespace aw::smlq_sfw::core {
 
 namespace {
 
-constexpr auto kRootKeys =
-    std::to_array<std::string_view>({"telegram", "llm", "http_mock", "logging", "telemetry_enabled", "metrics_bind"});
+constexpr auto kRootKeys = std::to_array<std::string_view>(
+    {"telegram", "llm", "http_mock", "logging", "storage", "telemetry_enabled", "metrics_bind"});
 
 Error invalid(std::string message) {
     return {ErrorCode::config_invalid, std::move(message)};
@@ -53,6 +53,7 @@ std::expected<MetricsBind, Error> parse_metrics_bind(const nlohmann::json& doc) 
 std::string validate_config(const Config& cfg) {
     if (auto msg = config_detail::validate_telegram(cfg.telegram); !msg.empty()) return msg;
     if (auto msg = config_detail::validate_llm(cfg.llm); !msg.empty()) return msg;
+    if (auto msg = config_detail::validate_storage(cfg.storage); !msg.empty()) return msg;
     return config_detail::validate_logging(cfg.logging);
 }
 
@@ -81,6 +82,8 @@ std::expected<Config, Error> parse_config(std::string_view json_text) {
     if (!llm) return std::unexpected(invalid(std::move(llm.error())));
     auto http_mock = config_detail::parse_http_mock(doc);
     if (!http_mock) return std::unexpected(invalid(std::move(http_mock.error())));
+    auto storage = config_detail::parse_storage(doc);
+    if (!storage) return std::unexpected(invalid(std::move(storage.error())));
     auto logging = config_detail::parse_logging(doc);
     if (!logging) return std::unexpected(invalid(std::move(logging.error())));
     auto telemetry_enabled = parse_telemetry_enabled(doc);
@@ -91,6 +94,7 @@ std::expected<Config, Error> parse_config(std::string_view json_text) {
     cfg.telegram = std::move(*telegram);
     cfg.llm = std::move(*llm);
     cfg.http_mock = std::move(*http_mock);
+    cfg.storage = std::move(*storage);
     cfg.logging = std::move(*logging);
     cfg.telemetry_enabled = *telemetry_enabled;
     cfg.metrics_bind = std::move(*metrics_bind);

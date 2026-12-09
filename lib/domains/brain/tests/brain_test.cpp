@@ -12,9 +12,12 @@
 
 #include <atomic>
 #include <chrono>
+#include <cstddef>
+#include <expected>
 #include <future>
 #include <memory>
 #include <string>
+#include <vector>
 
 namespace aw::smlq_sfw::brain {
 namespace {
@@ -22,6 +25,22 @@ namespace {
 /* The production graph with the model replaced: answers at once with a fixed reply, and counts what it was
    asked. The delay policy and the sleeper are the real ones, so this test pins that the composition root gets
    the production pause — the reply cannot land before the 1.5 s minimum — and that stop() cancels it. */
+/* The production factory reads memory; this test is about the wiring, so an empty store is enough. */
+struct EmptyMemoryStore final : core::IMemoryStore {
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<void, core::Error>> save(core::TraceId,
+                                                                                         core::MemoryMessage) override {
+        co_return std::expected<void, core::Error>{};
+    }
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::vector<core::MemoryMessage>, core::Error>>
+    recent(core::TraceId, core::ChatId, std::size_t) override {
+        co_return std::vector<core::MemoryMessage>{};
+    }
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::size_t, core::Error>>
+    remove_older_than(core::TraceId, core::Timestamp) override {
+        co_return std::size_t{0};
+    }
+};
+
 struct FixedLlm final : core::llm::ILLMClient {
     std::atomic<int> calls{0};
     std::string last_text;
@@ -60,8 +79,8 @@ TEST_CASE("brain: create_orchestrator wires the production set onto a real bus",
         });
     auto llm = std::make_shared<FixedLlm>();
 
-    auto orchestrator =
-        create_orchestrator(bus, std::make_shared<core::ITelemetry>(), llm, "you are a test", core::UserId{});
+    auto orchestrator = create_orchestrator(bus, std::make_shared<core::ITelemetry>(), llm,
+                                            std::make_shared<EmptyMemoryStore>(), "you are a test", core::UserId{});
     REQUIRE(orchestrator != nullptr);
     orchestrator->start();
 

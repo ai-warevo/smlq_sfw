@@ -20,13 +20,15 @@ import sys
 
 # A twin including its own OS's headers (windows.h, termios.h, ...) cannot be checked here and is skipped; the
 # Windows CI job compiles those. So is a twin that calls the MSVC CRT's secure API (getenv_s, _putenv_s,
-# _wsopen_s, ...): those names exist only in the UCRT, so a check against glibc headers would fail on the
-# declaration, not on the code. What remains is checked: that catches the incomplete-type pimpl destructor and
-# plain typos in the twins CI never builds (two shipped that way).
+# _wsopen_s, localtime_s, _mktime64, ...): those names exist only in the UCRT, so a check against glibc headers
+# would fail on the declaration, not on the code. What remains is checked: that catches the incomplete-type pimpl
+# destructor and plain typos in the twins CI never builds (two shipped that way).
 OS_HEADER_PATTERN = re.compile(
     r"<(windows|winsock2|ws2tcpip|conio|termios|unistd|signal|sys/)[^>]*>" r"|<io\.h>|<share\.h>"
 )
-MSVC_CRT_PATTERN = re.compile(r"\b(getenv_s|_putenv_s|_wputenv_s|_wsopen_s|_sopen_s|_wopen_s)\b")
+MSVC_CRT_PATTERN = re.compile(
+    r"\b(getenv_s|_putenv_s|_wputenv_s|_wsopen_s|_sopen_s|_wopen_s|localtime_s|gmtime_s|_mktime64)\b"
+)
 
 
 def run(cmd: list[str]) -> int:

@@ -5,6 +5,7 @@
 
 #include "core/config/llm.hpp"
 #include "core/config/logging.hpp"
+#include "core/config/storage.hpp"
 #include "core/config/telegram.hpp"
 #include "core/error.hpp"
 
@@ -22,6 +23,7 @@ struct Config {
     LlmConfig llm;
     HttpMockConfig http_mock;
     LoggingConfig logging;
+    StorageConfig storage;
     bool telemetry_enabled = true;
     MetricsBind metrics_bind = MetricsBind::parse("127.0.0.1:9090").value();
 };

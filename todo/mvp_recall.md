@@ -53,7 +53,7 @@ The bot finds relevant older conversations for the current message and gives the
 
 ## Schema
 
-Added to `state.sqlite3` ([Memory § Schema](mvp_memory.md#schema)) by this phase's migration.
+Added to `state.sqlite3` ([Memory § Schema](../docs/MEMORY.md#schema)) by this phase's migration.
 
 ```sql
 CREATE TABLE embeddings (

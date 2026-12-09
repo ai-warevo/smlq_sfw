@@ -16,10 +16,11 @@
 - **Telegram login** — QR, a phone code or a 2FA password, in the terminal; the session is cached on disk, so it happens once ([Deployment](docs/DEPLOYMENT.md#first-time-login)).
 - **Answers only who it should** — default deny: the husband plus the contacts Telegram names, and nothing else; every rule is a `RULE-*` ID in [Domain rules](docs/DOMAIN_RULES.md).
 - **Replies from a local model** — llama.cpp over the OpenAI-compatible API, typing simulation and a natural pause first, and a fixed fallback when a generation fails, so a question is never left unanswered ([Architecture](docs/ARCHITECTURE.md#event-flow)).
+- **Remembers the conversation** — every accepted message and delivered reply is in one SQLite file; the reply is built from the newest 24 messages inside the 8,192-token budget, and a burst of messages gets one answer ([Memory](docs/MEMORY.md)).
 - **Observable** — `/health` and `/metrics` on one local port, ready for Prometheus ([Runtime](docs/RUNTIME.md#health-endpoint)).
 - **One binary, one `config.json`** — flags, a config file, nothing ambient; the release image runs it read-only with the state on a volume ([Deployment](docs/DEPLOYMENT.md#ways-to-run), [Docker Compose](docs/DOCKER.md#development-and-production-compose)).
 
-**Next.** One release per phase and one major feature per release: memory, recall, facts, history import, personality, live reload, mood, initiative, tools, hearing, seeing, live replies, photos, voice, web, contacts, messages and groups are planned — the [Roadmap](docs/ROADMAP.md#planned-phases) is the order.
+**Next.** One release per phase and one major feature per release: recall, facts, history import, personality, live reload, mood, initiative, tools, hearing, seeing, live replies, photos, voice, web, contacts, messages and groups are planned — the [Roadmap](docs/ROADMAP.md#planned-phases) is the order.
 
 ## Architecture
 
@@ -73,6 +74,7 @@ Every other way to run — the release image, the development container, the Wir
 - [Architecture](docs/ARCHITECTURE.md) — module boundaries, event flow, and composition rules
 - [Configuration](docs/CONFIGURATION.md) — every `config.json` key, default, validation rule, and secret policy
 - [Deployment](docs/DEPLOYMENT.md) — the ways to run, the release image in Compose with a model server, first login, proxy, and session storage
+- [Memory](docs/MEMORY.md) — the conversation database, its schema and retention, and the bounded reply prompt
 - [Running locally](docs/LOCAL.md) — the bot built on the host, the development container, and a host-run bot against the WireMock double or a containerised model server
 - [Docker Compose](docs/DOCKER.md) — the scenarios and their rules, the overlays, profiles and external services, the observability dashboards
 - [Runtime](docs/RUNTIME.md) — CLI flags, build metadata, exit codes, health, and metrics

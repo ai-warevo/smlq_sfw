@@ -3,6 +3,8 @@
 
 #include "app/runtime.hpp"
 
+#include "test_env.hpp"
+
 #include "core/events/channel.hpp"
 #include "telemetry/logger.hpp"
 
@@ -115,8 +117,10 @@ struct ScopedLogger {
 
 TEST_CASE("app: a terminal event published during shutdown is delivered before the run returns", "[app][run]") {
     ScopedLogger logger;
+    smlq_test::ScratchDatabase db{"runtime"};
     core::Config config;
     config.telemetry_enabled = false;
+    config.storage.path = db.path();
     ManualStop stop;
     std::atomic<bool> started{false};
     std::promise<int> code;
@@ -142,8 +146,10 @@ TEST_CASE("app: a terminal event published during shutdown is delivered before t
 
 TEST_CASE("app: a start that outlives the channel stop is finished before the run returns", "[app][run]") {
     ScopedLogger logger;
+    smlq_test::ScratchDatabase db{"runtime"};
     core::Config config;
     config.telemetry_enabled = false;
+    config.storage.path = db.path();
     ManualStop stop;
     std::atomic<bool> started{false};
     std::atomic<bool> stopping{false};
@@ -171,8 +177,10 @@ TEST_CASE("app: a start that outlives the channel stop is finished before the ru
 
 TEST_CASE("app: a signal that ended one run does not stop the next", "[app][signal]") {
     ScopedLogger logger;
+    smlq_test::ScratchDatabase db{"runtime"};
     core::Config config;
     config.telemetry_enabled = false;
+    config.storage.path = db.path();
 
     /* First run: nothing but SIGTERM ends it. */
     {

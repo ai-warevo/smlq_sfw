@@ -88,6 +88,7 @@ std::size_t count(const std::string& text, std::string_view needle) {
 nlohmann::json unwritable_tdlib_config(const fs::path& dir) {
     return {
         {"telemetry_enabled", false},
+        {"storage", {{"path", (dir / "db" / "state.sqlite3").string()}}},
         {"telegram",
          {{"tdlib_db_path", (dir / "blocker" / "db").string()},
           {"api_id", 1},
@@ -246,8 +247,10 @@ TEST_CASE("app: logging.file names the file the run is logged to, and the next r
 TEST_CASE("app: an exception escaping start-up is caught, logged and mapped to a non-zero code", "[app][run]") {
     ScratchCwd cwd;
     /* The factory stands in for any collaborator that throws while the graph is built. */
+    smlq_test::ScratchDatabase db{"app"};
     aw::smlq_sfw::core::Config config;
     config.telemetry_enabled = false;
+    config.storage.path = db.path();
     aw::smlq_sfw::telemetry::Logger::Init("exception-test");
     /* run_with_signals() does no logger setup: a host that calls it directly attaches the file sink itself. */
     aw::smlq_sfw::telemetry::Logger::OpenFile(cwd.dir / "smlq_sfw.log", 16, 3);
@@ -281,8 +284,10 @@ TEST_CASE("app: a config error returns its own exit code", "[app][run]") {
 TEST_CASE("app: configured graph dispatches commands and stops brain between the channel's two shutdown steps",
           "[app][run]") {
     ScratchCwd cwd;
+    smlq_test::ScratchDatabase db{"app"};
     aw::smlq_sfw::core::Config config;
     config.telemetry_enabled = false;
+    config.storage.path = db.path();
     ManualStop stop;
     std::atomic<bool> started{false};
     std::atomic<bool> stopped{false};
@@ -330,8 +335,10 @@ TEST_CASE("app: configured graph dispatches commands and stops brain between the
 }
 
 TEST_CASE("app: configured graph maps channel start failure", "[app][run]") {
+    smlq_test::ScratchDatabase db{"app"};
     aw::smlq_sfw::core::Config config;
     config.telemetry_enabled = false;
+    config.storage.path = db.path();
     ManualStop stop;
     std::atomic<bool> started{false};
     std::atomic<bool> stopped{false};
@@ -356,8 +363,10 @@ TEST_CASE("app: configured graph maps channel start failure", "[app][run]") {
 }
 TEST_CASE("app: SIGTERM stops configured application within bounded time", "[app][signal]") {
     ScratchCwd cwd;
+    smlq_test::ScratchDatabase db{"app"};
     aw::smlq_sfw::core::Config config;
     config.telemetry_enabled = false;
+    config.storage.path = db.path();
     std::atomic<bool> started{false};
     std::atomic<bool> stopped{false};
     std::atomic<int> sends{0};

@@ -18,6 +18,7 @@ Versions below follow [`conan/conanfile.py`](../conan/conanfile.py), the pinned 
 | prometheus-cpp | 1.3.0 | MIT | Metrics library. Preserve the copyright and permission notice. |
 | ctre | 3.11.0 | Apache-2.0 | Compile-time regular-expression library. Preserve its Apache license and any required NOTICE text when distributing it. |
 | zlib | 1.3.1 | Zlib | TDLib/other transitive compression dependency. Preserve the zlib notice and do not misrepresent the origin of modified versions. |
+| SQLite | 3.49.1 | Public domain (Unlicense) | The conversation database behind `core::IMemoryStore` (`infra/storage`). A separate copy from TDLib's own: its bundled SQLite is built with the `tdsqlite3_` symbol prefix, so the two never collide at link time. Preserve the SQLite blessing/notice in source or distribution documentation. |
 | libcurl | 8.23.0 | curl (MIT-style) | HTTP client behind `core::llm::ILLMClient` (`infra/llm`). Every other protocol is compiled out through the recipe's `with_*` options — on the autotools builds, which is every Linux preset and the release binary; the recipe's CMake path (`msvc-debug`) ignores those options, so a Windows binary carries the full protocol set. Preserve the copyright notice and permission statement. |
 | OpenSSL | 3.3.2 | Apache-2.0 | TLS dependency (TDLib and libcurl). Pinned as a direct requirement so libcurl's `openssl/[>=3 <4]` range resolves to the one copy TDLib links. Preserve the Apache license and any upstream NOTICE material in redistributed binaries or source bundles. |
 | civetweb | 1.16 | MIT | HTTP server dependency used by the metrics stack. Preserve its MIT notice. |
@@ -32,7 +33,6 @@ These are not current project dependencies until they are added to Conan and CMa
 
 | Dependency | Planned license | Integration note |
 |---|---|---|
-| SQLite | Public domain; optional warranty disclaimer/blessing | SQLite is released into the public domain where possible. Preserve the SQLite notice/blessing in source or distribution documentation, and track any separately bundled extensions or compression/TLS components. |
 | libopus, libogg | BSD-3-Clause | In-process OGG/Opus encoding for voice messages ([Voice](../todo/mvp_voice.md)). Preserve the copyright notice and the license text, and confirm both packages' source notices when they enter the lockfile. |
 
 ## License policy

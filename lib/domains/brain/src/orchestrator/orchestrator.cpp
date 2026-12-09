@@ -4,6 +4,7 @@
 #include "brain/orchestrator.hpp"
 
 #include "handlers/llm_handler.hpp"
+#include "prompt/budget_prompt_builder.hpp"
 
 #include "telemetry/logger.hpp"
 
@@ -67,15 +68,18 @@ void Orchestrator::stop() {
 
 std::unique_ptr<Orchestrator> create_orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus,
                                                   std::shared_ptr<core::ITelemetry> telemetry,
-                                                  std::shared_ptr<core::llm::ILLMClient> llm, std::string system_prompt,
+                                                  std::shared_ptr<core::llm::ILLMClient> llm,
+                                                  std::shared_ptr<core::IMemoryStore> memory, std::string system_prompt,
                                                   core::UserId husband_user_id) {
-    /* The production set, and the only place that knows the reply's policy and sleeper: NaturalEchoDelay, the real
-       async_sleep, the real clock. Everything else is the orchestrator's business. The husband is the one sender
-       whose waiting batch leaves first; an unset id (0) matches no sender, so nobody has priority. */
+    /* The production set, and the only place that knows the reply's policy, sleeper and prompt shape:
+       NaturalEchoDelay, the real async_sleep, the real clock, the budgeted builder. Everything else is the
+       orchestrator's business. The husband is the one sender whose waiting batch leaves first; an unset id (0)
+       matches no sender, so nobody has priority. */
     auto orchestrator = std::make_unique<Orchestrator>(bus, telemetry);
     orchestrator->add_handler<core::channel::MessageReceivedEvent>(
         std::make_unique<LlmHandler>(
-            std::move(bus), std::move(telemetry), std::move(llm), std::make_shared<NaturalEchoDelay>(),
+            std::move(bus), std::move(telemetry), std::move(llm), std::move(memory),
+            std::make_shared<BudgetPromptBuilder>(), std::make_shared<NaturalEchoDelay>(),
             [](std::chrono::milliseconds d, aw::tpl::threading::CancellationToken t) {
                 return aw::tpl::threading::tasks::async_sleep(d, t);
             },

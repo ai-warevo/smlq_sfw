@@ -14,7 +14,7 @@ make smoke PRESET=clang-22-libcxx-debug        # --version and --help, no creden
 make local-run PRESET=clang-22-libcxx-debug    # the bot itself: QR login in the terminal
 ```
 
-The inner loop, the commit gate and the toolchains: [Development](DEVELOPMENT.md#build-loop). Every setting and the secret policy: [Configuration](CONFIGURATION.md). `make local-run` logs in interactively — QR by default, a code with `telegram.phone` set, both described in [Deployment](DEPLOYMENT.md#first-time-login) — into the directory `telegram.tdlib_db_path` names; the example's `/var/lib/smlq/tdlib_db` is the container's, so point it somewhere your user can write.
+The inner loop, the commit gate and the toolchains: [Development](DEVELOPMENT.md#build-loop). Every setting and the secret policy: [Configuration](CONFIGURATION.md). `make local-run` logs in interactively — QR by default, a code with `telegram.phone` set, both described in [Deployment](DEPLOYMENT.md#first-time-login) — into the directory `telegram.tdlib_db_path` names, and the conversation into `storage.path`; the example's `/var/lib/smlq/...` paths are the container's, so point both somewhere your user can write.
 
 `.env` at the repository root is a legacy leftover from before `config.json` and nothing reads it: delete it rather than fill it in, since a file holding real credentials that no code opens is only a copy to leak. What a local session does need is a `telegram.tdlib_db_key` (`openssl rand -hex 32`, hex in `config.json`): left empty, TDLib encrypts the session under its published default key, so `telegram.tdlib_db_path` contents are readable by whoever gets the directory ([Session at rest](DEPLOYMENT.md#session-at-rest)).
 
