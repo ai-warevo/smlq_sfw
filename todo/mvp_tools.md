@@ -10,6 +10,7 @@ The bot can act instead of only answering: the model asks for a typed tool, Brai
 - Read-only Telegram tools and one expressive action.
 - A channel query seam, separate from the lifecycle-only `IChannel`.
 - Structured output for a generation that is not a reply stays its own request.
+- An intent-retrieval metatool once the catalog outgrows the prompt.
 
 ## Modules
 
@@ -39,14 +40,34 @@ The bot can act instead of only answering: the model asks for a typed tool, Brai
 ### Tools v1
 
 - `list_chats` (≤50), `view_messages_around` (≤50 before and after), `search_messages` (chat-scoped, ≤50), `search_chats` (titles, ≤20), `react_with_emoji` (fixed allowlist, U+FE0F stripped, `chatAvailableReactions` checked, a refused reaction is result text).
-- Every tool owns its argument validation and returns a compact JSON result; at most 8 tools are registered and their serialized `tools` payload stays within 1,200 characters, paid from the 700-token Task-instructions reserve of the prompt budget.
+- Every tool owns its argument validation and returns a compact JSON result. The registry is bounded at 32 tools; which of them the model sees depends on its size (see below).
 - State-changing tools beyond a reaction arrive with the phases that own their commands (photos, voice, contacts, messages, groups).
+
+### Tool retrieval
+
+- Task 122 adds the metatool and the retrieval mode once the five v1 tools land.
+- The exposed catalog is the prompt's budget, not the registry's: at most 8 tools and 1,200 characters are sent per
+  request, paid from the 700-token Task-instructions reserve. A catalog that fits is exposed whole — the metatool is
+  never exposed and v1 behaves exactly as above.
+- Above that bound the registry switches to retrieval mode: round 1 exposes a single metatool, `find_tools`
+  (`intent` required, `mood` optional), and the model states what it wants to do; `brain::ToolIndex` embeds each
+  tool's search text (name, description, a few Russian context tags) through the same `ILLMClient::embed` recall
+  already uses, ranks by cosine similarity and exposes the top three in the following rounds.
+- The index is built lazily on the first lookup, all or nothing, and never persisted; a failed build retries on the
+  next lookup. Lookups are bounded to two per message and one per round — the reference's duplicate-call lesson —
+  and the exposed payload never exceeds 1,200 characters, so a low-scoring tool is dropped rather than overrunning
+  the budget.
+- A failed index build or an empty lookup exposes every tool instead: retrieval is enrichment, so the model is never
+  left without an action, and the reply is never blocked by a slow or unreachable embedder.
+- A tool executes only when it is in the round's exposure; the registry above the bound is never a list the model
+  can address whole.
 
 ## Observability
 
-- Add `tool_calls_total{tool,status}`, `tool_latency_seconds{tool}` and `llm_tool_rounds`.
+- Add `tool_calls_total{tool,status}`, `tool_latency_seconds{tool}`, `llm_tool_rounds` and
+  `tool_lookup_total{status="ok|empty|fallback"}`.
 - Add `TOOL_UNKNOWN`, `TOOL_ARGUMENTS_INVALID`, `TOOL_TIMEOUT`, `TOOL_UNAVAILABLE`, `TOOL_ROUNDS_EXCEEDED` and `TOOL_CALLS_EXCEEDED`.
-- Never log tool arguments or results.
+- Never log tool arguments, results, a retrieval intent or the query text it produced.
 
 ## Technical Decisions
 
@@ -55,14 +76,15 @@ The bot can act instead of only answering: the model asks for a typed tool, Brai
 3. The loop is bounded in every dimension; a model that keeps asking for tools is stopped by the round cap, not by hope.
 4. Chat scope is a property of the contract, not of each tool's discipline: a query that would cross chats does not exist.
 5. Structured output for a generation that is not a reply is a separate schema-constrained call, not a field bolted onto the reply: a tool turn and a JSON object cannot share one request.
+6. A catalog that outgrows the prompt is retrieved, never truncated: the model asks for an intent, the catalog is searched by meaning, and only the best matches are exposed — with the whole registry as the fallback when retrieval is unavailable.
 
 ## Target Modules & Interfaces
 
 - **Core**: `ToolSpec`, `ToolCall`, `ToolResult`, `IChannelQueries`, `GenerateRequest.response_schema`.
 - **Channel**: `channel_tg/src/queries/`, `RequestKind` entries for the new queries.
-- **Brain**: `ToolRunner`, `ToolRegistry`, one file per tool.
-- **Config**: `llm.tools.max_rounds` (4).
-- **Metrics/tests**: the request carries the native tools, the validator's text/call/both/cut cases, parallel calls, round and call caps, result budget, argument rejection as a result, chat scope, reaction allowlist, cancellation between rounds.
+- **Brain**: `ToolRunner`, `ToolRegistry`, `ToolIndex`, `find_tools`, one file per tool.
+- **Config**: `llm.tools.max_rounds` (4); no setting for retrieval — the threshold reuses the exposure budget.
+- **Metrics/tests**: the request carries the native tools, the validator's text/call/both/cut cases, parallel calls, round and call caps, result budget, argument rejection as a result, chat scope, reaction allowlist, cancellation between rounds; retrieval mode's switch, ranking, exposure swap, lookup caps and both fallbacks.
 
 ## Success Criteria
 
@@ -71,3 +93,5 @@ The bot can act instead of only answering: the model asks for a typed tool, Brai
 - [ ] The round, call, result and time bounds hold; a broken tool still yields a reply.
 - [ ] Every call is one log line and one counter, with no content in either.
 - [ ] The reply turn is plain text; no request sends `response_format` and `tools` together.
+- [ ] A catalog above the exposure bound is answered through a retrieved tool, not a truncated one.
+- [ ] The embedder being down leaves every tool available and the reply unaffected.

@@ -34,8 +34,9 @@ tools or a schema, never both, so `{reply, actions}` and `response_format` retir
    id is synthesized as `call_<round>_<index>`; `finish_reason: "length"` is still a cut, `"tool_calls"` is complete;
    a request with `response_schema` still validates a JSON object and returns it for the caller to parse.
 5. `brain::ToolRegistry` holds the `ToolSpec`s (`create_orchestrator` supplies the production set from task 093, an
-   empty set until then) and asserts at construction that at most 8 tools are registered and the serialized `tools`
-   payload is at most 1,200 characters — the Task-instructions reserve of the prompt budget.
+   empty set until then) and asserts that the exposed `tools` payload is at most 8 tools and 1,200 characters — the
+   Task-instructions reserve of the prompt budget. This task exposes every registered tool; task 122 replaces that
+   with a retrieval mode above the bound.
 6. `brain::ToolRunner` inside `LlmHandler::handle` runs generate → execute every call → append one `role: "tool"`
    message per call id → generate again, bounded by at most 4 rounds, 4 executed calls per round, 1,000 tokens
    (≈3,000 characters) of results in total, 10 s per tool and 90 s per message, with cancellation checked between
@@ -58,8 +59,8 @@ tools or a schema, never both, so `{reply, actions}` and `response_format` retir
 11. `lib/infra/llm/tests/llm_test.cpp` pins the tools request (tools present, no `response_format`, the assistant and
     tool replay) and the validator's text/call/both/neither/cut cases plus parallel calls;
     `lib/domains/brain/tests/test_tools.cpp` pins the round, call, result and time caps, the between-round
-    cancellation, the fallback, an unknown tool, invalid arguments as a self-correctable error result and the
-    registry's size bounds.
+    cancellation, the fallback, an unknown tool, invalid arguments as a self-correctable error result and the exposed
+    payload's bounds.
 12. `make test PRESET=gcc-15-debug` passes; `make asan && make tsan` passes.
 13. `make local-gate PRESET=clang-22-libcxx-debug` → `GATE PASSED`.
 14. One commit: `feat(core,llm,brain): the model may call a native tool, inside one bounded loop`, deleting this task

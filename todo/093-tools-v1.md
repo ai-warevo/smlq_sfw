@@ -35,8 +35,6 @@ bounded, with a reaction allowlist instead of free text.
 10. `make test PRESET=gcc-15-debug` passes; `make asan && make tsan` passes.
 11. `make local-gate PRESET=clang-22-libcxx-debug` → `GATE PASSED`.
 12. One commit: `feat(brain): the five v1 tools`, deleting this task file.
-13. The same commit closes the phase: delete `todo/mvp_tools.md` and move its row in [ROADMAP](../docs/ROADMAP.md)
-    from Planned to Delivered with the one-line summary.
 
 ## Files
 
@@ -46,7 +44,7 @@ bounded, with a reaction allowlist instead of free text.
 2. `scripts/gen_domain_rules.py`, `docs/DOMAIN_RULES.md`.
 3. `lib/core/include/core/telemetry/itelemetry.hpp`, `lib/infra/telemetry/src/metrics.cpp`.
 4. `lib/domains/brain/tests/test_tools.cpp`.
-5. `docs/ARCHITECTURE.md`, `docs/ROADMAP.md`, `todo/mvp_tools.md` (deleted).
+5. `docs/ARCHITECTURE.md`.
 
 ## Dependencies
 
@@ -56,3 +54,4 @@ bounded, with a reaction allowlist instead of free text.
 
 - Every state-changing tool beyond the reaction: photos, voice, contacts, messages and groups own theirs.
 - A second action mechanism beside the tool loop.
+- The metatool and the retrieval mode — task 122.
