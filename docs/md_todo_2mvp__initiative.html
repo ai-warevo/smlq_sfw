@@ -144,7 +144,7 @@ Brain</h2>
 <li>A proactive generation uses the same JSON schema, timeout, retry, per-chat serialization and two-request global cap as the reply path (<a class="el" href="index.html#event-flow" title="Event Flow">ARCHITECTURE § Event Flow</a>).</li>
 <li>Duplicate content, recent user activity and resource limits suppress the intent; the suppression reason is recorded, never retried in a loop.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="observability-6"></a>
+<h1 class="doxsection"><a class="anchor" id="observability-7"></a>
 Observability</h1>
 <ul>
 <li>Add <span class="tt">proactive_attempts_total</span>, <span class="tt">proactive_sent_total</span> and <span class="tt">proactive_suppressed_total{reason}</span>.</li>

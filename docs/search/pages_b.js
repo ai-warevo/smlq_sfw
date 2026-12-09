@@ -11,11 +11,10 @@ var searchData=
   ['brain_8',['Brain',['../md_todo_2mvp__initiative.html#brain',1,'']]],
   ['brain_20—_20in_20which_20order_20conversations_20are_20answered_9',['Brain — in which order conversations are answered',['../md_docs_2DOMAIN__RULES.html#brain--in-which-order-conversations-are-answered',1,'']]],
   ['breaking_10',['Breaking',['../md_CHANGELOG.html#breaking',1,'']]],
-  ['budget_11',['Prompt budget',['../md_todo_2mvp__memory.html#prompt-budget',1,'']]],
+  ['budget_11',['Prompt budget',['../md_docs_2MEMORY.html#prompt-budget',1,'']]],
   ['build_12',['2. Physical Build',['../md_tools_2ComfyUI_2character__spec.html#autotoc_md2-physical-build',1,'']]],
   ['build_13',['Configure and build',['../md_docs_2CONTRIBUTING.html#configure-and-build',1,'']]],
   ['build_20and_20test_14',['Build and Test',['../index.html#build-and-test',1,'']]],
   ['build_20loop_15',['Build loop',['../md_docs_2DEVELOPMENT.html#build-loop',1,'']]],
-  ['builder_16',['Prompt builder',['../md_todo_2mvp__memory.html#prompt-builder',1,'']]],
-  ['burst_17',['One reply per burst',['../md_todo_2mvp__memory.html#one-reply-per-burst',1,'']]]
+  ['burst_16',['One reply per burst',['../md_docs_2MEMORY.html#one-reply-per-burst',1,'']]]
 ];

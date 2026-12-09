@@ -118,17 +118,17 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_todo_2mvp__
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="mvp-mood"></a></p>
-<h1 class="doxsection"><a class="anchor" id="goal-9"></a>
+<h1 class="doxsection"><a class="anchor" id="goal-8"></a>
 Goal</h1>
 <p>The bot has a mood that colours what she says and persists, so the same message can get a warmer or cooler answer without the model inventing an emotion from nothing.</p>
-<h1 class="doxsection"><a class="anchor" id="scope-9"></a>
+<h1 class="doxsection"><a class="anchor" id="scope-8"></a>
 Scope</h1>
 <ul>
 <li>A bounded emotional state per chat.</li>
 <li>Deterministic updates from accepted messages and bounded suggestions from the model.</li>
 <li>A short style guidance section in the prompt.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="modules-9"></a>
+<h1 class="doxsection"><a class="anchor" id="modules-8"></a>
 Modules</h1>
 <h2 class="doxsection"><a class="anchor" id="mood-engine"></a>
 Mood engine</h2>
@@ -138,7 +138,7 @@ Mood engine</h2>
 <li>The model may propose a delta in the reply schema (<span class="tt">mood_delta</span>, bounded); the engine validates and clamps it, so the model never writes state directly.</li>
 <li>The state is loaded on first use and persists in <span class="tt">mood_state</span> (§ Schema), in the memory database.</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="prompt-2"></a>
+<h2 class="doxsection"><a class="anchor" id="prompt-3"></a>
 Prompt</h2>
 <ul>
 <li>The builder gains a short mood guidance section: one label and at most three style instructions, 300 tokens.</li>
@@ -151,7 +151,7 @@ Observability</h1>
 <li>Add <span class="tt">MOOD_STATE_INVALID</span>.</li>
 <li>Log the transition reason and the label, never the message text.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="technical-decisions-9"></a>
+<h1 class="doxsection"><a class="anchor" id="technical-decisions-8"></a>
 Technical Decisions</h1>
 <ol type="1">
 <li>A small continuous model rather than a large emotion taxonomy: explainable, persistable and enough to shape style.</li>
@@ -159,7 +159,7 @@ Technical Decisions</h1>
 <li>A missing row is the neutral baseline with the energy the engine defines, never an error.</li>
 <li>The state is per chat: one contact's conversation does not change the husband's mood.</li>
 </ol>
-<h1 class="doxsection"><a class="anchor" id="target-modules--interfaces-9"></a>
+<h1 class="doxsection"><a class="anchor" id="target-modules--interfaces-8"></a>
 Target Modules &amp; Interfaces</h1>
 <ul>
 <li><b>Mood</b>: <span class="tt">IMoodEngine</span>, <span class="tt">MoodState</span>, <span class="tt">MoodSignal</span> in <span class="tt">brain/src/character/</span>.</li>
@@ -169,7 +169,7 @@ Target Modules &amp; Interfaces</h1>
 </ul>
 <h1 class="doxsection"><a class="anchor" id="schema-3"></a>
 Schema</h1>
-<p>Added to <span class="tt">state.sqlite3</span> (<a class="el" href="md_todo_2mvp__facts.html#schema" title="Schema">Memory § Schema</a>) by this phase's migration.</p>
+<p>Added to <span class="tt">state.sqlite3</span> (<a class="el" href="md_docs_2MEMORY.html#schema" title="Schema">Memory § Schema</a>) by this phase's migration.</p>
 <div class="fragment"><div class="line"><span class="keyword">CREATE</span> <span class="keyword">TABLE</span> mood_state (</div>
 <div class="line">  chat_id <span class="keywordtype">INTEGER</span> <span class="keyword">PRIMARY</span> KEY,</div>
 <div class="line">  valence <span class="keywordtype">REAL</span> <span class="keyword">NOT</span> <span class="stringliteral">NULL</span>,</div>
@@ -177,7 +177,7 @@ Schema</h1>
 <div class="line">  energy <span class="keywordtype">REAL</span> <span class="keyword">NOT</span> <span class="stringliteral">NULL</span>,</div>
 <div class="line">  updated_at TEXT <span class="keyword">NOT</span> <span class="stringliteral">NULL</span></div>
 <div class="line">);</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="success-criteria-9"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="success-criteria-8"></a>
 Success Criteria</h1>
 <ul class="check">
 <li class="unchecked">The bot shows bounded emotional variation in replies.</li>

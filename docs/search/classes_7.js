@@ -1,14 +1,12 @@
 var searchData=
 [
-  ['ichannel_0',['IChannel',['../classaw_1_1smlq__sfw_1_1core_1_1channel_1_1IChannel.html',1,'aw::smlq_sfw::core::channel']]],
-  ['ihttptransport_1',['IHttpTransport',['../classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1IHttpTransport.html',1,'aw::smlq_sfw::infra::llm']]],
-  ['illmclient_2',['ILLMClient',['../classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient.html',1,'aw::smlq_sfw::core::llm']]],
-  ['impl_3',['Impl',['../structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html',1,'aw::smlq_sfw::telemetry::Telemetry']]],
-  ['inboundfacts_4',['InboundFacts',['../structaw_1_1smlq__sfw_1_1channel__tg_1_1InboundFacts.html',1,'aw::smlq_sfw::channel_tg']]],
-  ['incomingmessage_5',['IncomingMessage',['../structaw_1_1smlq__sfw_1_1core_1_1channel_1_1IncomingMessage.html',1,'aw::smlq_sfw::core::channel']]],
-  ['inflightsends_6',['InflightSends',['../classaw_1_1smlq__sfw_1_1channel__tg_1_1InflightSends.html',1,'aw::smlq_sfw::channel_tg']]],
-  ['info_7',['Info',['../structaw_1_1smlq__sfw_1_1telemetry_1_1Info.html',1,'aw::smlq_sfw::telemetry']]],
-  ['integralfield_8',['IntegralField',['../structaw_1_1smlq__sfw_1_1core_1_1config__detail_1_1IntegralField.html',1,'aw::smlq_sfw::core::config_detail']]],
-  ['itdclient_9',['ITdClient',['../classaw_1_1smlq__sfw_1_1channel__tg_1_1ITdClient.html',1,'aw::smlq_sfw::channel_tg']]],
-  ['itelemetry_10',['ITelemetry',['../classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html',1,'aw::smlq_sfw::core']]]
+  ['handler_0',['Handler',['../classaw_1_1smlq__sfw_1_1brain_1_1Handler.html',1,'aw::smlq_sfw::brain']]],
+  ['handler_3c_20core_3a_3achannel_3a_3amessagereceivedevent_20_3e_1',['Handler&lt; core::channel::MessageReceivedEvent &gt;',['../classaw_1_1smlq__sfw_1_1brain_1_1Handler.html',1,'aw::smlq_sfw::brain']]],
+  ['handlerbase_2',['HandlerBase',['../classaw_1_1smlq__sfw_1_1brain_1_1HandlerBase.html',1,'aw::smlq_sfw::brain']]],
+  ['handlerlimits_3',['HandlerLimits',['../structaw_1_1smlq__sfw_1_1brain_1_1HandlerLimits.html',1,'aw::smlq_sfw::brain::HandlerLimits'],['../structHandlerLimits.html',1,'HandlerLimits']]],
+  ['handlerrunner_4',['HandlerRunner',['../classaw_1_1smlq__sfw_1_1brain_1_1HandlerRunner.html',1,'aw::smlq_sfw::brain']]],
+  ['healthstate_5',['HealthState',['../classaw_1_1smlq__sfw_1_1telemetry_1_1HealthState.html',1,'aw::smlq_sfw::telemetry']]],
+  ['httpmockconfig_6',['HttpMockConfig',['../structaw_1_1smlq__sfw_1_1core_1_1HttpMockConfig.html',1,'aw::smlq_sfw::core']]],
+  ['httpresponse_7',['HttpResponse',['../structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1HttpResponse.html',1,'aw::smlq_sfw::infra::llm']]],
+  ['httpworker_8',['HttpWorker',['../classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1HttpWorker.html',1,'aw::smlq_sfw::infra::llm']]]
 ];

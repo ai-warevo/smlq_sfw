@@ -144,13 +144,13 @@ Transcription</h2>
 <li><a class="el" href="structConfig.html">Config</a>: <span class="tt">media.transcription.endpoint</span> (empty means the feature is off), <span class="tt">media.transcription.model</span>, <span class="tt">media.max_file_bytes</span> (20 MiB), <span class="tt">media.voice_max_seconds</span> (300).</li>
 <li>Results are cached by the SHA-256 of the bytes plus the model, 1,000 entries and 64 MiB, oldest evicted; the image cache of <a class="el" href="md_todo_2mvp__seeing.html" title="MVP Seeing">Seeing</a> is a separate store.</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="prompt-1"></a>
+<h2 class="doxsection"><a class="anchor" id="prompt-2"></a>
 Prompt</h2>
 <ul>
 <li>The transcript enters the prompt as a typed field with a provenance line (<span class="tt">[voice note 42 s]</span>), never as a string tag — there is no markup protocol to escape.</li>
 <li><span class="tt">RULE-CHAT-13</span>: a voice note is answered only from an admitted sender, only with a configured transcriber, and only under the caps; anything else is dropped with one named reason and counted <span class="tt">filtered</span>.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="observability-4"></a>
+<h1 class="doxsection"><a class="anchor" id="observability-5"></a>
 Observability</h1>
 <ul>
 <li>Add <span class="tt">media_received_total{kind,status}</span>, <span class="tt">transcription_requests_total{status}</span> and <span class="tt">transcription_latency_seconds</span>.</li>

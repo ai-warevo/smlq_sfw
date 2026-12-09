@@ -11,5 +11,6 @@ var searchData=
   ['fixture_8',['Fixture',['../structchannel__tg__test_1_1Fixture.html#aded25cbfa1b7102fa81faf947976c966',1,'channel_tg_test::Fixture']]],
   ['for_5findex_9',['for_index',['../classaw_1_1smlq__sfw_1_1core_1_1SequentialTraceIdSource.html#ab883707dd72c2f2058918d9ebe521e39',1,'aw::smlq_sfw::core::SequentialTraceIdSource']]],
   ['format_10',['format',['../structfmt_1_1formatter_3_01aw_1_1smlq__sfw_1_1telemetry_1_1Probe_01_4.html#a76c67b3488110e6d7d7b37a8c66674ee',1,'fmt::formatter&lt; aw::smlq_sfw::telemetry::Probe &gt;::format()'],['../structfmt_1_1formatter_3_01aw_1_1smlq__sfw_1_1telemetry_1_1Thrower_01_4.html#abe6f74344a353d1d7e56f4b265d21ba7',1,'fmt::formatter&lt; aw::smlq_sfw::telemetry::Thrower &gt;::format()']]],
-  ['from_5fjson_11',['from_json',['../structnlohmann_1_1adl__serializer_3_01aw_1_1smlq__sfw_1_1core_1_1Endpoint_01_4.html#abf13d2c3b792a24363015d56422d5d9f',1,'nlohmann::adl_serializer&lt; aw::smlq_sfw::core::Endpoint &gt;']]]
+  ['format_5ftimestamp_11',['format_timestamp',['../namespaceaw_1_1smlq__sfw_1_1infra_1_1storage.html#aaef51f3dfafec24c1d671d02c49753b9',1,'aw::smlq_sfw::infra::storage']]],
+  ['from_5fjson_12',['from_json',['../structnlohmann_1_1adl__serializer_3_01aw_1_1smlq__sfw_1_1core_1_1Endpoint_01_4.html#abf13d2c3b792a24363015d56422d5d9f',1,'nlohmann::adl_serializer&lt; aw::smlq_sfw::core::Endpoint &gt;']]]
 ];

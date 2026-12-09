@@ -8,14 +8,17 @@ var namespaceaw_1_1smlq__sfw_1_1core =
     [ "Endpoint", "classaw_1_1smlq__sfw_1_1core_1_1Endpoint.html", "classaw_1_1smlq__sfw_1_1core_1_1Endpoint" ],
     [ "Error", "classaw_1_1smlq__sfw_1_1core_1_1Error.html", "classaw_1_1smlq__sfw_1_1core_1_1Error" ],
     [ "HttpMockConfig", "structaw_1_1smlq__sfw_1_1core_1_1HttpMockConfig.html", "structaw_1_1smlq__sfw_1_1core_1_1HttpMockConfig" ],
+    [ "IMemoryStore", "classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html", "classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore" ],
     [ "ITelemetry", "classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html", "classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" ],
     [ "LlmConfig", "structaw_1_1smlq__sfw_1_1core_1_1LlmConfig.html", "structaw_1_1smlq__sfw_1_1core_1_1LlmConfig" ],
     [ "LoggingConfig", "structaw_1_1smlq__sfw_1_1core_1_1LoggingConfig.html", "structaw_1_1smlq__sfw_1_1core_1_1LoggingConfig" ],
+    [ "MemoryMessage", "structaw_1_1smlq__sfw_1_1core_1_1MemoryMessage.html", "structaw_1_1smlq__sfw_1_1core_1_1MemoryMessage" ],
     [ "MetricsBind", "classaw_1_1smlq__sfw_1_1core_1_1MetricsBind.html", "classaw_1_1smlq__sfw_1_1core_1_1MetricsBind" ],
     [ "ProxyConfig", "structaw_1_1smlq__sfw_1_1core_1_1ProxyConfig.html", "structaw_1_1smlq__sfw_1_1core_1_1ProxyConfig" ],
     [ "RandomTraceIdSource", "classaw_1_1smlq__sfw_1_1core_1_1RandomTraceIdSource.html", "classaw_1_1smlq__sfw_1_1core_1_1RandomTraceIdSource" ],
     [ "RateLimit", "structaw_1_1smlq__sfw_1_1core_1_1RateLimit.html", "structaw_1_1smlq__sfw_1_1core_1_1RateLimit" ],
     [ "SequentialTraceIdSource", "classaw_1_1smlq__sfw_1_1core_1_1SequentialTraceIdSource.html", "classaw_1_1smlq__sfw_1_1core_1_1SequentialTraceIdSource" ],
+    [ "StorageConfig", "structaw_1_1smlq__sfw_1_1core_1_1StorageConfig.html", "structaw_1_1smlq__sfw_1_1core_1_1StorageConfig" ],
     [ "TelegramConfig", "structaw_1_1smlq__sfw_1_1core_1_1TelegramConfig.html", "structaw_1_1smlq__sfw_1_1core_1_1TelegramConfig" ],
     [ "TraceIdSource", "conceptaw_1_1smlq__sfw_1_1core_1_1TraceIdSource.html", null ],
     [ "ChatId", "namespaceaw_1_1smlq__sfw_1_1core.html#a32351094eb4c174f46a59ed94bac32da", null ],
@@ -47,6 +50,8 @@ var namespaceaw_1_1smlq__sfw_1_1core =
       [ "llm_rate_limited", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2edaa0fd6faa99caa089ee27e092cbc24cd3", null ],
       [ "storage_unavailable", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda303043a8c9334ca276be359a181b42e9", null ],
       [ "storage_query_fail", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda5ef615695cb9630da70e6424acb69d5c", null ],
+      [ "memory_db_busy", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda18291937c77cbe00693977c210bc39be", null ],
+      [ "memory_schema_error", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2edaf910edb6a279978822665e4d075e2c29", null ],
       [ "brain_processing_fail", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2edac2f9fd95599074df7ae0b2603c59e8f6", null ],
       [ "config_read_fail", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2edaec6223e4601b8d8a9b28ba75ef666f34", null ],
       [ "config_parse_fail", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda35cc49490a9e236cdf98827a72c7183f", null ],
@@ -67,6 +72,14 @@ var namespaceaw_1_1smlq__sfw_1_1core =
       [ "Error", "namespaceaw_1_1smlq__sfw_1_1core.html#a2b9f2a3d399c9f020ca9ae79dc85864aa902b0d55fddef6f8d651fe1035b7d4bd", null ],
       [ "Critical", "namespaceaw_1_1smlq__sfw_1_1core.html#a2b9f2a3d399c9f020ca9ae79dc85864aa278d01e5af56273bae1bb99a98b370cd", null ]
     ] ],
+    [ "MemoryStatus", "namespaceaw_1_1smlq__sfw_1_1core.html#aaf72955edf936f4962ddee5cbff87d8f", [
+      [ "ok", "namespaceaw_1_1smlq__sfw_1_1core.html#aaf72955edf936f4962ddee5cbff87d8fa444bcb3a3fcf8389296c49467f27e1d6", null ],
+      [ "error", "namespaceaw_1_1smlq__sfw_1_1core.html#aaf72955edf936f4962ddee5cbff87d8facb5e100e5a9a3e7f6d1fd97512215282", null ]
+    ] ],
+    [ "MessageDirection", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1504d91c2ef52ece1034ef14042eb8a", [
+      [ "incoming", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1504d91c2ef52ece1034ef14042eb8aad48f944ac6c78b97d544f98b89b506ca", null ],
+      [ "outgoing", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1504d91c2ef52ece1034ef14042eb8aa1186f94907928a1412cf4ecfdf8bc476", null ]
+    ] ],
     [ "ReceiveStatus", "namespaceaw_1_1smlq__sfw_1_1core.html#ab961773f32ce3dafe3e41e5bace46190", [
       [ "accepted", "namespaceaw_1_1smlq__sfw_1_1core.html#ab961773f32ce3dafe3e41e5bace46190a3e4d891a5df3d6d0d7dd9432a1bc6470", null ],
       [ "filtered", "namespaceaw_1_1smlq__sfw_1_1core.html#ab961773f32ce3dafe3e41e5bace46190adce4a640a8b606a2290c35b8d8d1e9d6", null ]
@@ -75,6 +88,11 @@ var namespaceaw_1_1smlq__sfw_1_1core =
       [ "ok", "namespaceaw_1_1smlq__sfw_1_1core.html#ad6306f89c3af3aa42a6af80e9865d79da444bcb3a3fcf8389296c49467f27e1d6", null ],
       [ "error", "namespaceaw_1_1smlq__sfw_1_1core.html#ad6306f89c3af3aa42a6af80e9865d79dacb5e100e5a9a3e7f6d1fd97512215282", null ],
       [ "dropped", "namespaceaw_1_1smlq__sfw_1_1core.html#ad6306f89c3af3aa42a6af80e9865d79da41d368a58ee26891a6a586ddaaa604f8", null ]
+    ] ],
+    [ "SqliteErrorKind", "namespaceaw_1_1smlq__sfw_1_1core.html#aeca597aab150db292fd0759d526323b8", [
+      [ "busy", "namespaceaw_1_1smlq__sfw_1_1core.html#aeca597aab150db292fd0759d526323b8a8bc1b2f84252c3df4edd53e4aad097a7", null ],
+      [ "schema", "namespaceaw_1_1smlq__sfw_1_1core.html#aeca597aab150db292fd0759d526323b8ac9550d5fad73447fc24ba47f95d1c6b7", null ],
+      [ "query", "namespaceaw_1_1smlq__sfw_1_1core.html#aeca597aab150db292fd0759d526323b8a1b1cc7f086b3f074da452bc3129981eb", null ]
     ] ],
     [ "is_trace_id", "namespaceaw_1_1smlq__sfw_1_1core.html#a93f117ee611c811c8a82ad77ef46b671", null ],
     [ "load_config_file", "namespaceaw_1_1smlq__sfw_1_1core.html#ad70bb4f64392ceaeed864a845ca8635c", null ],
@@ -106,6 +124,7 @@ var namespaceaw_1_1smlq__sfw_1_1core =
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1core.html#a3ccf421f9005f3f8472bb5547ae56eb2", null ],
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1core.html#a9e959d40c71506524c695799ddf66329", null ],
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1core.html#a22230a58684f45d393c233d3db8cbfe7", null ],
+    [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1core.html#a880bc7142eeaf3214a386b599b3efabd", null ],
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1core.html#a41d542169b6b5b2ab9991898bde9820e", null ],
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1core.html#a1199c1faac7b5d0852cb6b674f5a9d55", null ],
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1core.html#a482e12b68c1701d6d6011061bccc4db9", null ],

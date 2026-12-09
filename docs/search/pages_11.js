@@ -12,8 +12,9 @@ var searchData=
   ['host_9',['host',['../md_docs_2LOCAL.html#from-source-on-the-host',1,'From source, on the host'],['../md_docs_2LOCAL.html#one-service-alone-for-running-the-bot-on-the-host',1,'One service alone, for running the bot on the host']]],
   ['how_20a_20refusal_20is_20reported_10',['Content — what may be sent, and how a refusal is reported',['../md_docs_2DOMAIN__RULES.html#content--what-may-be-sent-and-how-a-refusal-is-reported',1,'']]],
   ['how_20much_11',['Rate — how much',['../md_docs_2DOMAIN__RULES.html#rate--how-much',1,'']]],
-  ['how_20the_20tree_20grows_12',['How the tree grows',['../md_docs_2ROADMAP.html#how-the-tree-grows',1,'']]],
-  ['how_20to_20read_20an_20entry_13',['How to read an entry',['../md_docs_2DOMAIN__RULES.html#how-to-read-an-entry',1,'']]],
-  ['http_20services_14',['Test double for HTTP services',['../md_docs_2LOCAL.html#test-double-for-http-services',1,'']]],
-  ['human_20typos_15',['Human typos',['../md_todo_2mvp__personality.html#human-typos',1,'']]]
+  ['how_20the_20reply_20uses_20it_12',['Memory — what is remembered, and how the reply uses it',['../md_docs_2DOMAIN__RULES.html#memory--what-is-remembered-and-how-the-reply-uses-it',1,'']]],
+  ['how_20the_20tree_20grows_13',['How the tree grows',['../md_docs_2ROADMAP.html#how-the-tree-grows',1,'']]],
+  ['how_20to_20read_20an_20entry_14',['How to read an entry',['../md_docs_2DOMAIN__RULES.html#how-to-read-an-entry',1,'']]],
+  ['http_20services_15',['Test double for HTTP services',['../md_docs_2LOCAL.html#test-double-for-http-services',1,'']]],
+  ['human_20typos_16',['Human typos',['../md_todo_2mvp__personality.html#human-typos',1,'']]]
 ];

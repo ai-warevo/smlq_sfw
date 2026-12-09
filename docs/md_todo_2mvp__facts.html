@@ -144,13 +144,13 @@ Extraction</h2>
 <li>Only the husband's chat by default; <span class="tt">facts.extract_contacts</span> (false) is the explicit opt-in for contacts.</li>
 <li>A malformed extraction is one <span class="tt">Warn</span> and one <span class="tt">facts_rejected_total</span> increment; it never touches the reply.</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="prompt"></a>
+<h2 class="doxsection"><a class="anchor" id="prompt-1"></a>
 Prompt</h2>
 <ul>
 <li>The builder gains a "what you know about him" section: at most 20 facts, key and value, 600 tokens inside the shared budget.</li>
 <li>Only facts at or above <span class="tt">facts.min_confidence</span> (0.6) are used; the rest stay stored.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="observability-2"></a>
+<h1 class="doxsection"><a class="anchor" id="observability-3"></a>
 Observability</h1>
 <ul>
 <li>Add <span class="tt">facts_written_total</span>, <span class="tt">facts_rejected_total</span> and <span class="tt">facts_used_total</span>.</li>
@@ -173,9 +173,9 @@ Target Modules &amp; Interfaces</h1>
 <li><b>Tables</b>: <span class="tt">facts</span>.</li>
 <li><b>Metrics/tests</b>: upsert and uniqueness, confidence bounds, contact exclusion, extraction schema rejection, prompt section bound.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="schema"></a>
+<h1 class="doxsection"><a class="anchor" id="schema-1"></a>
 Schema</h1>
-<p>Added to <span class="tt">state.sqlite3</span> (<a class="el" href="#schema" title="Schema">Memory § Schema</a>) by this phase's migration.</p>
+<p>Added to <span class="tt">state.sqlite3</span> (<a class="el" href="md_docs_2MEMORY.html#schema" title="Schema">Memory § Schema</a>) by this phase's migration.</p>
 <div class="fragment"><div class="line"><span class="keyword">CREATE</span> <span class="keyword">TABLE</span> facts (</div>
 <div class="line">  id <span class="keywordtype">INTEGER</span> <span class="keyword">PRIMARY</span> KEY,</div>
 <div class="line">  chat_id <span class="keywordtype">INTEGER</span> <span class="keyword">NOT</span> <span class="stringliteral">NULL</span>,</div>

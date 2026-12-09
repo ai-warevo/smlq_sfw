@@ -6,6 +6,7 @@ var namespaceaw_1_1smlq__sfw_1_1core_1_1channel =
     [ "IChannel", "classaw_1_1smlq__sfw_1_1core_1_1channel_1_1IChannel.html", "classaw_1_1smlq__sfw_1_1core_1_1channel_1_1IChannel" ],
     [ "IncomingMessage", "structaw_1_1smlq__sfw_1_1core_1_1channel_1_1IncomingMessage.html", "structaw_1_1smlq__sfw_1_1core_1_1channel_1_1IncomingMessage" ],
     [ "MessageReceivedEvent", "structaw_1_1smlq__sfw_1_1core_1_1channel_1_1MessageReceivedEvent.html", "structaw_1_1smlq__sfw_1_1core_1_1channel_1_1MessageReceivedEvent" ],
+    [ "MessageSentEvent", "structaw_1_1smlq__sfw_1_1core_1_1channel_1_1MessageSentEvent.html", "structaw_1_1smlq__sfw_1_1core_1_1channel_1_1MessageSentEvent" ],
     [ "OutgoingMessage", "structaw_1_1smlq__sfw_1_1core_1_1channel_1_1OutgoingMessage.html", "structaw_1_1smlq__sfw_1_1core_1_1channel_1_1OutgoingMessage" ],
     [ "SendMessageCommand", "structaw_1_1smlq__sfw_1_1core_1_1channel_1_1SendMessageCommand.html", "structaw_1_1smlq__sfw_1_1core_1_1channel_1_1SendMessageCommand" ],
     [ "SendTypingCommand", "structaw_1_1smlq__sfw_1_1core_1_1channel_1_1SendTypingCommand.html", "structaw_1_1smlq__sfw_1_1core_1_1channel_1_1SendTypingCommand" ],

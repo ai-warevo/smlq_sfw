@@ -23,7 +23,8 @@ var searchData=
   ['count_5fwhere_20',['count_where',['../classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1FakeTdClient.html#a8a389031740e8ff453b837ea9a50d3f0',1,'aw::smlq_sfw::channel_tg::testing::FakeTdClient']]],
   ['create_21',['create',['../classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a006495a3b810eabeb4855ba5c0263384',1,'aw::smlq_sfw::telemetry::Telemetry']]],
   ['create_5fchannel_22',['create_channel',['../namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a5dcb59b4a6ab7b793e7141536b04f662',1,'aw::smlq_sfw::channel_tg::create_channel(std::shared_ptr&lt; aw::tobus::IEventBus &gt; bus, const aw::smlq_sfw::core::TelegramConfig &amp;config, std::shared_ptr&lt; aw::smlq_sfw::core::ITelemetry &gt; telemetry)'],['../namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a1eb87e9f1debc93a942913a8e0ff1a70',1,'aw::smlq_sfw::channel_tg::create_channel(std::shared_ptr&lt; aw::tobus::IEventBus &gt; bus, const aw::smlq_sfw::core::TelegramConfig &amp;config, std::shared_ptr&lt; core::ITelemetry &gt; telemetry)']]],
-  ['create_5forchestrator_23',['create_orchestrator',['../namespaceaw_1_1smlq__sfw_1_1brain.html#a2ffb7c4a94c9901015970bdcd2ef3baa',1,'aw::smlq_sfw::brain']]],
-  ['credential_5fname_24',['credential_name',['../namespaceaw_1_1smlq__sfw_1_1channel__tg.html#aad6e44a6008c6802630fa98fc485b3e2',1,'aw::smlq_sfw::channel_tg']]],
-  ['critical_25',['Critical',['../namespaceaw_1_1smlq__sfw_1_1telemetry.html#a4a342c50bb291da13f9a1fab69978dbe',1,'aw::smlq_sfw::telemetry']]]
+  ['create_5fmemory_5fstore_23',['create_memory_store',['../namespaceaw_1_1smlq__sfw_1_1infra_1_1storage.html#a23be583f629362d737ae2670e21ff1b3',1,'aw::smlq_sfw::infra::storage']]],
+  ['create_5forchestrator_24',['create_orchestrator',['../namespaceaw_1_1smlq__sfw_1_1brain.html#a60e917d0101709e1331e2f9b4a09c7cf',1,'aw::smlq_sfw::brain']]],
+  ['credential_5fname_25',['credential_name',['../namespaceaw_1_1smlq__sfw_1_1channel__tg.html#aad6e44a6008c6802630fa98fc485b3e2',1,'aw::smlq_sfw::channel_tg']]],
+  ['critical_26',['Critical',['../namespaceaw_1_1smlq__sfw_1_1telemetry.html#a4a342c50bb291da13f9a1fab69978dbe',1,'aw::smlq_sfw::telemetry']]]
 ];

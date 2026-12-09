@@ -118,17 +118,17 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_todo_2mvp__
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="mvp-tools"></a></p>
-<h1 class="doxsection"><a class="anchor" id="goal-16"></a>
+<h1 class="doxsection"><a class="anchor" id="goal-15"></a>
 Goal</h1>
 <p>The bot can act instead of only answering: the model asks for a typed tool, Brain executes it on the triggering chat with that sender's authority, and the result returns to the model inside one bounded loop.</p>
-<h1 class="doxsection"><a class="anchor" id="scope-16"></a>
+<h1 class="doxsection"><a class="anchor" id="scope-15"></a>
 Scope</h1>
 <ul>
 <li>One tool contract and one bounded loop per message.</li>
 <li>Read-only Telegram tools and one expressive action.</li>
 <li>A channel query seam, separate from the lifecycle-only <span class="tt">IChannel</span>.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="modules-16"></a>
+<h1 class="doxsection"><a class="anchor" id="modules-15"></a>
 Modules</h1>
 <h2 class="doxsection"><a class="anchor" id="tool-contract"></a>
 Tool contract</h2>
@@ -165,7 +165,7 @@ Observability</h1>
 <li>Add <span class="tt">TOOL_UNKNOWN</span>, <span class="tt">TOOL_ARGUMENTS_INVALID</span>, <span class="tt">TOOL_TIMEOUT</span>, <span class="tt">TOOL_UNAVAILABLE</span> and <span class="tt">TOOL_ROUNDS_EXCEEDED</span>.</li>
 <li>Never log tool arguments or results.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="technical-decisions-16"></a>
+<h1 class="doxsection"><a class="anchor" id="technical-decisions-15"></a>
 Technical Decisions</h1>
 <ol type="1">
 <li>One path for "the model asked for something", so no later phase adds a second action mechanism beside it.</li>
@@ -173,7 +173,7 @@ Technical Decisions</h1>
 <li>The loop is bounded in every dimension; a model that keeps asking for tools is stopped by the round cap, not by hope.</li>
 <li>Chat scope is a property of the contract, not of each tool's discipline: a query that would cross chats does not exist.</li>
 </ol>
-<h1 class="doxsection"><a class="anchor" id="target-modules--interfaces-16"></a>
+<h1 class="doxsection"><a class="anchor" id="target-modules--interfaces-15"></a>
 Target Modules &amp; Interfaces</h1>
 <ul>
 <li><b>Core</b>: <span class="tt">ToolSpec</span>, <span class="tt">ToolCall</span>, <span class="tt">ToolResult</span>, <span class="tt">IChannelQueries</span>.</li>
@@ -182,7 +182,7 @@ Target Modules &amp; Interfaces</h1>
 <li><b><a class="el" href="structConfig.html">Config</a></b>: <span class="tt">llm.tools.max_rounds</span> (4).</li>
 <li><b>Metrics/tests</b>: validator either/or, round and call caps, result budget, chat scope, reaction allowlist, cancellation between rounds.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="success-criteria-16"></a>
+<h1 class="doxsection"><a class="anchor" id="success-criteria-15"></a>
 Success Criteria</h1>
 <ul class="check">
 <li class="unchecked">A question about earlier history is answered by a tool call, not by an empty reply.</li>

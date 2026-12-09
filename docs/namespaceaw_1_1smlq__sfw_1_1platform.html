@@ -122,6 +122,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('namespaceaw_1_
 Classes</h2></td></tr>
 <tr class="memitem:CaptureStream" id="r_CaptureStream"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1platform_1_1CaptureStream.html">CaptureStream</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Redirects a C standard stream (<span class="tt">stdout</span> or <span class="tt">stderr</span>, by the FILE*) into a temporary file for the object's lifetime and restores the previous descriptor on destruction, so everything written through the stream while the object lives is read back with <a class="el" href="classaw_1_1smlq__sfw_1_1platform_1_1CaptureStream.html#a62f107eff6c603b25cb3c64e253a6162">contents()</a>.  <a href="classaw_1_1smlq__sfw_1_1platform_1_1CaptureStream.html#details">More...</a><br /></td></tr>
+<tr class="memitem:LocalCalendar" id="r_LocalCalendar"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1platform_1_1LocalCalendar.html">LocalCalendar</a></td></tr>
 <tr class="memitem:PrivateDirectory" id="r_PrivateDirectory"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1platform_1_1PrivateDirectory.html">PrivateDirectory</a></td></tr>
 <tr class="memitem:ScopedEchoOff" id="r_ScopedEchoOff"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1platform_1_1ScopedEchoOff.html">ScopedEchoOff</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Turns terminal echo off for its lifetime when <span class="tt">disable</span> is set and standard input is a terminal; restores the previous mode on destruction.  <a href="classaw_1_1smlq__sfw_1_1platform_1_1ScopedEchoOff.html#details">More...</a><br /></td></tr>
@@ -145,6 +146,8 @@ Functions</h2></td></tr>
 <tr class="memdesc:a6f49ac10ea6ff6a2e7da3caa2a99111c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets <span class="tt">name</span> to <span class="tt">value</span>.  <br /></td></tr>
 <tr class="memitem:a884991bf4d63a7c1648e3918319e95fd" id="r_a884991bf4d63a7c1648e3918319e95fd"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a884991bf4d63a7c1648e3918319e95fd">unset_env</a> (std::string_view name)</td></tr>
 <tr class="memdesc:a884991bf4d63a7c1648e3918319e95fd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Removes <span class="tt">name</span> from the environment.  <br /></td></tr>
+<tr class="memitem:a9771e567143732fccd9aa6c41fe76330" id="r_a9771e567143732fccd9aa6c41fe76330"><td class="memItemLeft">std::optional&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1platform_1_1LocalCalendar.html">LocalCalendar</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a9771e567143732fccd9aa6c41fe76330">local_calendar</a> (std::int64_t unix_seconds) noexcept</td></tr>
+<tr class="memitem:a6cebd62a6de9eced40a12c83848a462d" id="r_a6cebd62a6de9eced40a12c83848a462d"><td class="memItemLeft">std::optional&lt; std::int64_t &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a6cebd62a6de9eced40a12c83848a462d">local_time_to_unix</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1platform_1_1LocalCalendar.html">LocalCalendar</a> &amp;local) noexcept</td></tr>
 <tr class="memitem:ad3c9d83f3a3f0f6883e66d79b7f0a2d2" id="r_ad3c9d83f3a3f0f6883e66d79b7f0a2d2"><td class="memItemLeft">std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1platform_1_1PrivateDirectory.html">PrivateDirectory</a>, std::error_code &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ad3c9d83f3a3f0f6883e66d79b7f0a2d2">ensure_private_directory</a> (const std::filesystem::path &amp;path)</td></tr>
 <tr class="memdesc:ad3c9d83f3a3f0f6883e66d79b7f0a2d2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Makes <span class="tt">path</span> a directory — creating it and any missing parents — that only the owner may enter, and reports what it had to do.  <br /></td></tr>
 <tr class="memitem:a320988229f7322256cf15390e6a21170" id="r_a320988229f7322256cf15390e6a21170"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a320988229f7322256cf15390e6a21170">run_command</a> (std::initializer_list&lt; std::string_view &gt; argv) noexcept</td></tr>
@@ -274,6 +277,60 @@ Functions</h2></td></tr>
 <p>Returns the value of <span class="tt">name</span>, or empty when it is not set. </p>
 
 <p class="definition">Definition at line <a class="el" href="posix_2env_8cpp_source.html#l00017">17</a> of file <a class="el" href="posix_2env_8cpp_source.html">env.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a9771e567143732fccd9aa6c41fe76330" name="a9771e567143732fccd9aa6c41fe76330"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9771e567143732fccd9aa6c41fe76330">&#9670;&#160;</a></span>local_calendar()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1platform_1_1LocalCalendar.html">LocalCalendar</a> &gt; aw::smlq_sfw::platform::local_calendar </td>
+          <td>(</td>
+          <td class="paramtype">std::int64_t</td>          <td class="paramname"><span class="paramname"><em>unix_seconds</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="posix_2local__time_8cpp_source.html#l00009">9</a> of file <a class="el" href="posix_2local__time_8cpp_source.html">local_time.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a6cebd62a6de9eced40a12c83848a462d" name="a6cebd62a6de9eced40a12c83848a462d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6cebd62a6de9eced40a12c83848a462d">&#9670;&#160;</a></span>local_time_to_unix()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt; std::int64_t &gt; aw::smlq_sfw::platform::local_time_to_unix </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structaw_1_1smlq__sfw_1_1platform_1_1LocalCalendar.html">LocalCalendar</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>local</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="posix_2local__time_8cpp_source.html#l00021">21</a> of file <a class="el" href="posix_2local__time_8cpp_source.html">local_time.cpp</a>.</p>
 
 </div>
 </div>

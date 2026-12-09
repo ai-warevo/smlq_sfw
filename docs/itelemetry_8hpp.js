@@ -17,6 +17,10 @@ var itelemetry_8hpp =
       [ "aw::smlq_sfw::core::LlmStatus::rate_limited", "namespaceaw_1_1smlq__sfw_1_1core.html#ad4320eb08ac9cc8627cca4b9efc9e5c7a63e9ba602869a8b58bbb80c843831cde", null ],
       [ "aw::smlq_sfw::core::LlmStatus::invalid_response", "namespaceaw_1_1smlq__sfw_1_1core.html#ad4320eb08ac9cc8627cca4b9efc9e5c7af12018a4e7e4d82390a0dda77156caa0", null ]
     ] ],
+    [ "aw::smlq_sfw::core::MemoryStatus", "namespaceaw_1_1smlq__sfw_1_1core.html#aaf72955edf936f4962ddee5cbff87d8f", [
+      [ "aw::smlq_sfw::core::MemoryStatus::ok", "namespaceaw_1_1smlq__sfw_1_1core.html#aaf72955edf936f4962ddee5cbff87d8fa444bcb3a3fcf8389296c49467f27e1d6", null ],
+      [ "aw::smlq_sfw::core::MemoryStatus::error", "namespaceaw_1_1smlq__sfw_1_1core.html#aaf72955edf936f4962ddee5cbff87d8facb5e100e5a9a3e7f6d1fd97512215282", null ]
+    ] ],
     [ "aw::smlq_sfw::core::ReceiveStatus", "namespaceaw_1_1smlq__sfw_1_1core.html#ab961773f32ce3dafe3e41e5bace46190", [
       [ "aw::smlq_sfw::core::ReceiveStatus::accepted", "namespaceaw_1_1smlq__sfw_1_1core.html#ab961773f32ce3dafe3e41e5bace46190a3e4d891a5df3d6d0d7dd9432a1bc6470", null ],
       [ "aw::smlq_sfw::core::ReceiveStatus::filtered", "namespaceaw_1_1smlq__sfw_1_1core.html#ab961773f32ce3dafe3e41e5bace46190adce4a640a8b606a2290c35b8d8d1e9d6", null ]
@@ -25,5 +29,10 @@ var itelemetry_8hpp =
       [ "aw::smlq_sfw::core::SendStatus::ok", "namespaceaw_1_1smlq__sfw_1_1core.html#ad6306f89c3af3aa42a6af80e9865d79da444bcb3a3fcf8389296c49467f27e1d6", null ],
       [ "aw::smlq_sfw::core::SendStatus::error", "namespaceaw_1_1smlq__sfw_1_1core.html#ad6306f89c3af3aa42a6af80e9865d79dacb5e100e5a9a3e7f6d1fd97512215282", null ],
       [ "aw::smlq_sfw::core::SendStatus::dropped", "namespaceaw_1_1smlq__sfw_1_1core.html#ad6306f89c3af3aa42a6af80e9865d79da41d368a58ee26891a6a586ddaaa604f8", null ]
+    ] ],
+    [ "aw::smlq_sfw::core::SqliteErrorKind", "namespaceaw_1_1smlq__sfw_1_1core.html#aeca597aab150db292fd0759d526323b8", [
+      [ "aw::smlq_sfw::core::SqliteErrorKind::busy", "namespaceaw_1_1smlq__sfw_1_1core.html#aeca597aab150db292fd0759d526323b8a8bc1b2f84252c3df4edd53e4aad097a7", null ],
+      [ "aw::smlq_sfw::core::SqliteErrorKind::schema", "namespaceaw_1_1smlq__sfw_1_1core.html#aeca597aab150db292fd0759d526323b8ac9550d5fad73447fc24ba47f95d1c6b7", null ],
+      [ "aw::smlq_sfw::core::SqliteErrorKind::query", "namespaceaw_1_1smlq__sfw_1_1core.html#aeca597aab150db292fd0759d526323b8a1b1cc7f086b3f074da452bc3129981eb", null ]
     ] ]
 ];

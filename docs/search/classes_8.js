@@ -1,18 +1,16 @@
 var searchData=
 [
-  ['llamaclient_0',['LlamaClient',['../classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaClient.html',1,'aw::smlq_sfw::infra::llm']]],
-  ['llamaclientoptions_1',['LlamaClientOptions',['../structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaClientOptions.html',1,'aw::smlq_sfw::infra::llm']]],
-  ['llmconfig_2',['LlmConfig',['../structaw_1_1smlq__sfw_1_1core_1_1LlmConfig.html',1,'aw::smlq_sfw::core']]],
-  ['llmhandler_3',['LlmHandler',['../classaw_1_1smlq__sfw_1_1brain_1_1LlmHandler.html',1,'aw::smlq_sfw::brain']]],
-  ['lockedtraceidsource_4',['LockedTraceIdSource',['../classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1LockedTraceIdSource.html',1,'aw::smlq_sfw::channel_tg::testing']]],
-  ['log_5',['Log',['../structaw_1_1smlq__sfw_1_1telemetry_1_1Log.html',1,'aw::smlq_sfw::telemetry']]],
-  ['log_3c_20loglevel_3a_3acritical_2c_20args_2e_2e_2e_20_3e_6',['Log&lt; LogLevel::Critical, Args... &gt;',['../structaw_1_1smlq__sfw_1_1telemetry_1_1Log.html',1,'aw::smlq_sfw::telemetry']]],
-  ['log_3c_20loglevel_3a_3adebug_2c_20args_2e_2e_2e_20_3e_7',['Log&lt; LogLevel::Debug, Args... &gt;',['../structaw_1_1smlq__sfw_1_1telemetry_1_1Log.html',1,'aw::smlq_sfw::telemetry']]],
-  ['log_3c_20loglevel_3a_3aerror_2c_20args_2e_2e_2e_20_3e_8',['Log&lt; LogLevel::Error, Args... &gt;',['../structaw_1_1smlq__sfw_1_1telemetry_1_1Log.html',1,'aw::smlq_sfw::telemetry']]],
-  ['log_3c_20loglevel_3a_3ainfo_2c_20args_2e_2e_2e_20_3e_9',['Log&lt; LogLevel::Info, Args... &gt;',['../structaw_1_1smlq__sfw_1_1telemetry_1_1Log.html',1,'aw::smlq_sfw::telemetry']]],
-  ['log_3c_20loglevel_3a_3atrace_2c_20args_2e_2e_2e_20_3e_10',['Log&lt; LogLevel::Trace, Args... &gt;',['../structaw_1_1smlq__sfw_1_1telemetry_1_1Log.html',1,'aw::smlq_sfw::telemetry']]],
-  ['log_3c_20loglevel_3a_3awarn_2c_20args_2e_2e_2e_20_3e_11',['Log&lt; LogLevel::Warn, Args... &gt;',['../structaw_1_1smlq__sfw_1_1telemetry_1_1Log.html',1,'aw::smlq_sfw::telemetry']]],
-  ['logcapture_12',['LogCapture',['../classaw_1_1smlq__sfw_1_1brain_1_1testing_1_1LogCapture.html',1,'aw::smlq_sfw::brain::testing::LogCapture'],['../classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1LogCapture.html',1,'aw::smlq_sfw::channel_tg::testing::LogCapture'],['../classchannel__tg__test_1_1LogCapture.html',1,'channel_tg_test::LogCapture']]],
-  ['logger_13',['Logger',['../classaw_1_1smlq__sfw_1_1telemetry_1_1Logger.html',1,'aw::smlq_sfw::telemetry']]],
-  ['loggingconfig_14',['LoggingConfig',['../structaw_1_1smlq__sfw_1_1core_1_1LoggingConfig.html',1,'aw::smlq_sfw::core']]]
+  ['ichannel_0',['IChannel',['../classaw_1_1smlq__sfw_1_1core_1_1channel_1_1IChannel.html',1,'aw::smlq_sfw::core::channel']]],
+  ['ihttptransport_1',['IHttpTransport',['../classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1IHttpTransport.html',1,'aw::smlq_sfw::infra::llm']]],
+  ['illmclient_2',['ILLMClient',['../classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient.html',1,'aw::smlq_sfw::core::llm']]],
+  ['imemorystore_3',['IMemoryStore',['../classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html',1,'aw::smlq_sfw::core']]],
+  ['impl_4',['Impl',['../structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html',1,'aw::smlq_sfw::telemetry::Telemetry']]],
+  ['inboundfacts_5',['InboundFacts',['../structaw_1_1smlq__sfw_1_1channel__tg_1_1InboundFacts.html',1,'aw::smlq_sfw::channel_tg']]],
+  ['incomingmessage_6',['IncomingMessage',['../structaw_1_1smlq__sfw_1_1core_1_1channel_1_1IncomingMessage.html',1,'aw::smlq_sfw::core::channel']]],
+  ['inflightsends_7',['InflightSends',['../classaw_1_1smlq__sfw_1_1channel__tg_1_1InflightSends.html',1,'aw::smlq_sfw::channel_tg']]],
+  ['info_8',['Info',['../structaw_1_1smlq__sfw_1_1telemetry_1_1Info.html',1,'aw::smlq_sfw::telemetry']]],
+  ['integralfield_9',['IntegralField',['../structaw_1_1smlq__sfw_1_1core_1_1config__detail_1_1IntegralField.html',1,'aw::smlq_sfw::core::config_detail']]],
+  ['ipromptbuilder_10',['IPromptBuilder',['../classaw_1_1smlq__sfw_1_1brain_1_1IPromptBuilder.html',1,'aw::smlq_sfw::brain']]],
+  ['itdclient_11',['ITdClient',['../classaw_1_1smlq__sfw_1_1channel__tg_1_1ITdClient.html',1,'aw::smlq_sfw::channel_tg']]],
+  ['itelemetry_12',['ITelemetry',['../classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html',1,'aw::smlq_sfw::core']]]
 ];

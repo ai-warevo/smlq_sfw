@@ -130,10 +130,11 @@ What it does</h1>
 <li><b>Telegram login</b> — QR, a phone code or a 2FA password, in the terminal; the session is cached on disk, so it happens once (<a class="el" href="md_docs_2DEPLOYMENT.html#first-time-login" title="First-time login">Deployment</a>).</li>
 <li><b>Answers only who it should</b> — default deny: the husband plus the contacts Telegram names, and nothing else; every rule is a <span class="tt">RULE-*</span> ID in <a class="el" href="md_docs_2DOMAIN__RULES.html" title="Domain rules">Domain rules</a>.</li>
 <li><b>Replies from a local model</b> — llama.cpp over the OpenAI-compatible API, typing simulation and a natural pause first, and a fixed fallback when a generation fails, so a question is never left unanswered (<a class="el" href="index.html#event-flow" title="Event Flow">Architecture</a>).</li>
+<li><b>Remembers the conversation</b> — every accepted message and delivered reply is in one SQLite file; the reply is built from the newest 24 messages inside the 8,192-token budget, and a burst of messages gets one answer (<a class="el" href="md_docs_2MEMORY.html" title="Memory">Memory</a>).</li>
 <li><b>Observable</b> — <span class="tt">/health</span> and <span class="tt">/metrics</span> on one local port, ready for Prometheus (<a class="el" href="md_docs_2RUNTIME.html#health-endpoint" title="Health endpoint">Runtime</a>).</li>
 <li><b>One binary, one <span class="tt">config.json</span></b> — flags, a config file, nothing ambient; the release image runs it read-only with the state on a volume (<a class="el" href="md_docs_2DEPLOYMENT.html#ways-to-run" title="Ways to run">Deployment</a>, <a class="el" href="md_docs_2DOCKER.html#development-and-production-compose" title="Development and production Compose">Docker Compose</a>).</li>
 </ul>
-<p><b>Next.</b> One release per phase and one major feature per release: memory, recall, facts, history import, personality, live reload, mood, initiative, tools, hearing, seeing, live replies, photos, voice, web, contacts, messages and groups are planned — the <a class="el" href="md_docs_2ROADMAP.html#planned-phases" title="Planned phases">Roadmap</a> is the order.</p>
+<p><b>Next.</b> One release per phase and one major feature per release: recall, facts, history import, personality, live reload, mood, initiative, tools, hearing, seeing, live replies, photos, voice, web, contacts, messages and groups are planned — the <a class="el" href="md_docs_2ROADMAP.html#planned-phases" title="Planned phases">Roadmap</a> is the order.</p>
 <h1 class="doxsection"><a class="anchor" id="architecture"></a>
 Architecture</h1>
 <div class="mermaidgraph">
@@ -182,6 +183,7 @@ Documentation</h1>
 <li><a class="el" href="index.html#md_docs_2ARCHITECTURE" title="smlq_sfw Architecture">Architecture</a> — module boundaries, event flow, and composition rules</li>
 <li><a class="el" href="md_docs_2CONFIGURATION.html" title="Configuration">Configuration</a> — every <span class="tt">config.json</span> key, default, validation rule, and secret policy</li>
 <li><a class="el" href="md_docs_2DEPLOYMENT.html" title="Deployment">Deployment</a> — the ways to run, the release image in Compose with a model server, first login, proxy, and session storage</li>
+<li><a class="el" href="md_docs_2MEMORY.html" title="Memory">Memory</a> — the conversation database, its schema and retention, and the bounded reply prompt</li>
 <li><a class="el" href="md_docs_2LOCAL.html" title="Running locally">Running locally</a> — the bot built on the host, the development container, and a host-run bot against the WireMock double or a containerised model server</li>
 <li><a class="el" href="md_docs_2DOCKER.html" title="Docker Compose">Docker Compose</a> — the scenarios and their rules, the overlays, profiles and external services, the observability dashboards</li>
 <li><a class="el" href="md_docs_2RUNTIME.html" title="Runtime">Runtime</a> — CLI flags, build metadata, exit codes, health, and metrics</li>

@@ -127,14 +127,21 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('test__llm_8cpp
 <code>#include &quot;<a class="el" href="trace__id_8hpp_source.html">core/trace_id.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="echo__handler_8hpp_source.html">handlers/echo_handler.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="llm__handler_8hpp_source.html">handlers/llm_handler.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="budget__prompt__builder_8hpp_source.html">prompt/budget_prompt_builder.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="brain_2tests_2testing_8hpp_source.html">testing.hpp</a>&quot;</code><br />
+<code>#include &lt;aw/tpl/threading/cancellation_token_source.hpp&gt;</code><br />
+<code>#include &lt;aw/tpl/threading/tasks/spawn.hpp&gt;</code><br />
 <code>#include &lt;aw/tpl/threading/tasks/task.hpp&gt;</code><br />
+<code>#include &lt;aw/tpl/threading/tasks/task_group.hpp&gt;</code><br />
 <code>#include &lt;aw/tobus/transports/in_process_bus.hpp&gt;</code><br />
 <code>#include &lt;catch2/catch_test_macros.hpp&gt;</code><br />
 <code>#include &lt;spdlog/spdlog.h&gt;</code><br />
 <code>#include &lt;array&gt;</code><br />
 <code>#include &lt;atomic&gt;</code><br />
 <code>#include &lt;chrono&gt;</code><br />
+<code>#include &lt;cstddef&gt;</code><br />
+<code>#include &lt;deque&gt;</code><br />
+<code>#include &lt;expected&gt;</code><br />
 <code>#include &lt;future&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
 <code>#include &lt;mutex&gt;</code><br />
@@ -157,6 +164,9 @@ Functions</h2></td></tr>
 <tr class="memitem:af22b9e1eef0a84fcb70b3bd89c8afee8" id="r_af22b9e1eef0a84fcb70b3bd89c8afee8"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#af22b9e1eef0a84fcb70b3bd89c8afee8">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: the model is asked with the system prompt and the message, under the message's trace&quot;, &quot;[brain][llm]&quot;)</td></tr>
 <tr class="memitem:a994f397204add67d1d39a9da8d081d3b" id="r_a994f397204add67d1d39a9da8d081d3b"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a994f397204add67d1d39a9da8d081d3b">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: llm sleeps the policy's delay after typing and before asking the model&quot;, &quot;[brain][llm]&quot;)</td></tr>
 <tr class="memitem:a8111ce9c93bf26b35d380005b3b1a7ed" id="r_a8111ce9c93bf26b35d380005b3b1a7ed"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a8111ce9c93bf26b35d380005b3b1a7ed">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: a failed generation publishes the fallback reply and logs the error&quot;, &quot;[brain][llm]&quot;)</td></tr>
+<tr class="memitem:abce780188eafaabd0e5b11a514e9bc91" id="r_abce780188eafaabd0e5b11a514e9bc91"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#abce780188eafaabd0e5b11a514e9bc91">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: a burst is answered once by its last message, with one typing and one pause&quot;, &quot;[brain][llm][RULE-BRAIN-02][RULE-MEMORY-04]&quot;)</td></tr>
+<tr class="memitem:a8bd4596bcb8d7ea404d0872244436a2d" id="r_a8bd4596bcb8d7ea404d0872244436a2d"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a8bd4596bcb8d7ea404d0872244436a2d">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: a failed history read is answered from the system text and the burst alone&quot;, &quot;[brain][llm][RULE-MEMORY-02]&quot;)</td></tr>
+<tr class="memitem:a9545a1b15feb9e1669116d1d1e391022" id="r_a9545a1b15feb9e1669116d1d1e391022"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a9545a1b15feb9e1669116d1d1e391022">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: the stored window reaches the model as alternating turns before the current message&quot;, &quot;[brain][llm][RULE-MEMORY-04]&quot;)</td></tr>
 <tr class="memitem:a5d807571d032b613723290c82239f772" id="r_a5d807571d032b613723290c82239f772"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a5d807571d032b613723290c82239f772">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: a failed generation is reported under the code it failed with&quot;, &quot;[brain][llm]&quot;)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>

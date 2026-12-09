@@ -118,17 +118,17 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_todo_2mvp__
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="mvp-seeing"></a></p>
-<h1 class="doxsection"><a class="anchor" id="goal-15"></a>
+<h1 class="doxsection"><a class="anchor" id="goal-14"></a>
 Goal</h1>
 <p>The bot understands photos, stickers and video-note thumbnails: the husband sends an image and she answers with what it shows, instead of dropping the message as non-text.</p>
-<h1 class="doxsection"><a class="anchor" id="scope-15"></a>
+<h1 class="doxsection"><a class="anchor" id="scope-14"></a>
 Scope</h1>
 <ul>
 <li>Image attachments accepted by the channel with their metadata.</li>
 <li>A bounded description through the model server's vision projector.</li>
 <li>The description in the reply prompt, with its provenance.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="modules-15"></a>
+<h1 class="doxsection"><a class="anchor" id="modules-14"></a>
 Modules</h1>
 <h2 class="doxsection"><a class="anchor" id="channel-1"></a>
 Channel</h2>
@@ -145,7 +145,7 @@ Description</h2>
 <li><a class="el" href="structConfig.html">Config</a>: <span class="tt">media.vision_enabled</span> (true), <span class="tt">media.analyse_contacts</span> (false), <span class="tt">media.max_image_bytes</span> (20 MiB), <span class="tt">media.description_max_chars</span> (2,000).</li>
 <li>Descriptions are cached by the SHA-256 of the bytes plus the model and the describer prompt, 1,000 entries and 64 MiB, oldest evicted.</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="prompt-5"></a>
+<h2 class="doxsection"><a class="anchor" id="prompt-6"></a>
 Prompt</h2>
 <ul>
 <li>The description enters the prompt as a typed field with a provenance line (<span class="tt">[photo]</span>, <span class="tt">[sticker]</span>, <span class="tt">[video note]</span>).</li>
@@ -158,7 +158,7 @@ Observability</h1>
 <li>Add <span class="tt">VISION_FAIL</span> and <span class="tt">MEDIA_UNSUPPORTED</span>.</li>
 <li>Never log the description or the bytes at info level.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="technical-decisions-15"></a>
+<h1 class="doxsection"><a class="anchor" id="technical-decisions-14"></a>
 Technical Decisions</h1>
 <ol type="1">
 <li>Vision reuses the reply server and its projector: one model server, no new container.</li>
@@ -166,7 +166,7 @@ Technical Decisions</h1>
 <li>Descriptions are content-keyed, never name-keyed: the same sticker anywhere is described once, and a renamed file is not a new cost.</li>
 <li>Only the husband's images are described by default; a contact's image is a named drop, because describing every contact's picture is a cost with no user.</li>
 </ol>
-<h1 class="doxsection"><a class="anchor" id="target-modules--interfaces-15"></a>
+<h1 class="doxsection"><a class="anchor" id="target-modules--interfaces-14"></a>
 Target Modules &amp; Interfaces</h1>
 <ul>
 <li><b>Core</b>: <span class="tt">IImageDescriber</span>, <span class="tt">ImageRequest</span>, <span class="tt">ImageDescription</span>; <span class="tt"><a class="el" href="test__outbound_8cpp.html#a1f28122bde53afdf665005eb7bc256d2">MediaKind</a></span> and <span class="tt"><a class="el" href="structAttachment.html">Attachment</a></span> extensions.</li>
@@ -175,7 +175,7 @@ Target Modules &amp; Interfaces</h1>
 <li><b><a class="el" href="structConfig.html">Config</a></b>: the <span class="tt">media</span> section above.</li>
 <li><b>Metrics/tests</b>: per-kind acceptance, cap rejection, contact exclusion, request shape, cache identity.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="success-criteria-15"></a>
+<h1 class="doxsection"><a class="anchor" id="success-criteria-14"></a>
 Success Criteria</h1>
 <ul class="check">
 <li class="unchecked">A photo is answered with what it shows.</li>

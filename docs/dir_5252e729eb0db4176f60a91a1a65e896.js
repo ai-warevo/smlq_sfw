@@ -8,5 +8,6 @@ var dir_5252e729eb0db4176f60a91a1a65e896 =
     [ "llm.cpp", "llm_8cpp.html", "llm_8cpp" ],
     [ "logging.cpp", "lib_2core_2src_2config_2logging_8cpp.html", "lib_2core_2src_2config_2logging_8cpp" ],
     [ "sections.hpp", "sections_8hpp.html", "sections_8hpp" ],
+    [ "storage.cpp", "storage_8cpp.html", "storage_8cpp" ],
     [ "telegram.cpp", "telegram_8cpp.html", "telegram_8cpp" ]
 ];

@@ -140,7 +140,7 @@ Importer</h2>
 <li>Embedding work is queued after the message rows commit (when Recall is in the tree); a failed embedding is retried independently of the import.</li>
 <li>A malformed record is counted, quarantined with its source key, and the import continues.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="observability-5"></a>
+<h1 class="doxsection"><a class="anchor" id="observability-6"></a>
 Observability</h1>
 <ul>
 <li>Add <span class="tt">history_import_records_total{status}</span> and <span class="tt">history_import_batches_total</span>.</li>
@@ -163,9 +163,9 @@ Target Modules &amp; Interfaces</h1>
 <li><b>Tables</b>: <span class="tt">import_cursor</span>.</li>
 <li><b>Metrics/tests</b>: batch commit, cursor advance, idempotent rerun, malformed quarantine, UTC normalization.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="schema-1"></a>
+<h1 class="doxsection"><a class="anchor" id="schema-2"></a>
 Schema</h1>
-<p>Added to <span class="tt">state.sqlite3</span> (<a class="el" href="md_todo_2mvp__facts.html#schema" title="Schema">Memory § Schema</a>) by this phase's migration.</p>
+<p>Added to <span class="tt">state.sqlite3</span> (<a class="el" href="md_docs_2MEMORY.html#schema" title="Schema">Memory § Schema</a>) by this phase's migration.</p>
 <div class="fragment"><div class="line"><span class="keyword">CREATE</span> <span class="keyword">TABLE</span> import_cursor (</div>
 <div class="line">  source TEXT <span class="keyword">PRIMARY</span> KEY,</div>
 <div class="line">  file_hash TEXT <span class="keyword">NOT</span> <span class="stringliteral">NULL</span>,</div>

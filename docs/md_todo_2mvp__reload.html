@@ -118,17 +118,17 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_todo_2mvp__
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="mvp-live-reload"></a></p>
-<h1 class="doxsection"><a class="anchor" id="goal-14"></a>
+<h1 class="doxsection"><a class="anchor" id="goal-13"></a>
 Goal</h1>
 <p>The operator edits <span class="tt">config.json</span> and the running bot applies the safe part of it — the system prompt first — without a restart, so personality and mood tuning does not cost a session logout.</p>
-<h1 class="doxsection"><a class="anchor" id="scope-14"></a>
+<h1 class="doxsection"><a class="anchor" id="scope-13"></a>
 Scope</h1>
 <ul>
 <li>A file watcher in <span class="tt">shared/platform</span>.</li>
 <li>A validated swap in the composition root.</li>
 <li>The small set of settings that can change while the bot runs.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="modules-14"></a>
+<h1 class="doxsection"><a class="anchor" id="modules-13"></a>
 Modules</h1>
 <h2 class="doxsection"><a class="anchor" id="watcher"></a>
 Watcher</h2>
@@ -151,14 +151,14 @@ Observability</h1>
 <li>Add <span class="tt">CONFIG_RELOAD_FAILED</span>.</li>
 <li>Log the changed keys, never a setting's value — a reload must not leak a secret into the log.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="technical-decisions-14"></a>
+<h1 class="doxsection"><a class="anchor" id="technical-decisions-13"></a>
 Technical Decisions</h1>
 <ol type="1">
 <li>Validation precedes any swap: a broken edit leaves the running configuration untouched.</li>
 <li>The prompt is read per generation, not captured at construction, so one swap reaches the next reply.</li>
 <li>The reloadable set is small on purpose; a setting joins it when its consumer can be swapped safely, and until then a restart is the documented path.</li>
 </ol>
-<h1 class="doxsection"><a class="anchor" id="target-modules--interfaces-14"></a>
+<h1 class="doxsection"><a class="anchor" id="target-modules--interfaces-13"></a>
 Target Modules &amp; Interfaces</h1>
 <ul>
 <li><b>Platform</b>: <span class="tt">platform::FileWatch</span>, <span class="tt">platform::watch</span>.</li>
@@ -167,7 +167,7 @@ Target Modules &amp; Interfaces</h1>
 <li><b>Telemetry</b>: the level setter.</li>
 <li><b>Metrics/tests</b>: debounce, invalid replacement, prompt swap visible to the next reply, restart-only refusal, no value in the log.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="success-criteria-14"></a>
+<h1 class="doxsection"><a class="anchor" id="success-criteria-13"></a>
 Success Criteria</h1>
 <ul class="check">
 <li class="unchecked">A system-prompt edit takes effect on the next reply without a restart.</li>

@@ -1,23 +1,37 @@
 var namespaceaw_1_1smlq__sfw_1_1brain =
 [
+    [ "detail", "namespaceaw_1_1smlq__sfw_1_1brain_1_1detail.html", [
+      [ "estimate_tokens", "namespaceaw_1_1smlq__sfw_1_1brain_1_1detail.html#a342249897d8b901e8251b770f919aba4", null ],
+      [ "truncate_head", "namespaceaw_1_1smlq__sfw_1_1brain_1_1detail.html#a7d65eed3d565944a83a02e63dc59f029", null ],
+      [ "truncate_tail", "namespaceaw_1_1smlq__sfw_1_1brain_1_1detail.html#a565d2d40038da14d073f968255439823", null ]
+    ] ],
     [ "testing", "namespaceaw_1_1smlq__sfw_1_1brain_1_1testing.html", "namespaceaw_1_1smlq__sfw_1_1brain_1_1testing" ],
+    [ "BudgetPromptBuilder", "classaw_1_1smlq__sfw_1_1brain_1_1BudgetPromptBuilder.html", "classaw_1_1smlq__sfw_1_1brain_1_1BudgetPromptBuilder" ],
     [ "EchoDelayPolicy", "classaw_1_1smlq__sfw_1_1brain_1_1EchoDelayPolicy.html", "classaw_1_1smlq__sfw_1_1brain_1_1EchoDelayPolicy" ],
     [ "EchoHandler", "classaw_1_1smlq__sfw_1_1brain_1_1EchoHandler.html", "classaw_1_1smlq__sfw_1_1brain_1_1EchoHandler" ],
     [ "Handler", "classaw_1_1smlq__sfw_1_1brain_1_1Handler.html", "classaw_1_1smlq__sfw_1_1brain_1_1Handler" ],
     [ "HandlerBase", "classaw_1_1smlq__sfw_1_1brain_1_1HandlerBase.html", "classaw_1_1smlq__sfw_1_1brain_1_1HandlerBase" ],
     [ "HandlerLimits", "structaw_1_1smlq__sfw_1_1brain_1_1HandlerLimits.html", "structaw_1_1smlq__sfw_1_1brain_1_1HandlerLimits" ],
     [ "HandlerRunner", "classaw_1_1smlq__sfw_1_1brain_1_1HandlerRunner.html", "classaw_1_1smlq__sfw_1_1brain_1_1HandlerRunner" ],
+    [ "IPromptBuilder", "classaw_1_1smlq__sfw_1_1brain_1_1IPromptBuilder.html", "classaw_1_1smlq__sfw_1_1brain_1_1IPromptBuilder" ],
     [ "LlmHandler", "classaw_1_1smlq__sfw_1_1brain_1_1LlmHandler.html", "classaw_1_1smlq__sfw_1_1brain_1_1LlmHandler" ],
     [ "NaturalEchoDelay", "classaw_1_1smlq__sfw_1_1brain_1_1NaturalEchoDelay.html", "classaw_1_1smlq__sfw_1_1brain_1_1NaturalEchoDelay" ],
     [ "Orchestrator", "classaw_1_1smlq__sfw_1_1brain_1_1Orchestrator.html", "classaw_1_1smlq__sfw_1_1brain_1_1Orchestrator" ],
+    [ "PromptBudget", "structaw_1_1smlq__sfw_1_1brain_1_1PromptBudget.html", null ],
+    [ "PromptRecord", "structaw_1_1smlq__sfw_1_1brain_1_1PromptRecord.html", "structaw_1_1smlq__sfw_1_1brain_1_1PromptRecord" ],
+    [ "PromptRequest", "structaw_1_1smlq__sfw_1_1brain_1_1PromptRequest.html", "structaw_1_1smlq__sfw_1_1brain_1_1PromptRequest" ],
+    [ "PromptResult", "structaw_1_1smlq__sfw_1_1brain_1_1PromptResult.html", "structaw_1_1smlq__sfw_1_1brain_1_1PromptResult" ],
     [ "ChatKeyed", "conceptaw_1_1smlq__sfw_1_1brain_1_1ChatKeyed.html", null ],
     [ "sleep_fn", "namespaceaw_1_1smlq__sfw_1_1brain.html#ab5de94c21dc78ffbb27bf724262e2e09", null ],
     [ "steady_clock_fn", "namespaceaw_1_1smlq__sfw_1_1brain.html#a4c3ecc98170f6ccea12e292ca2ff098c", null ],
-    [ "create_orchestrator", "namespaceaw_1_1smlq__sfw_1_1brain.html#a2ffb7c4a94c9901015970bdcd2ef3baa", null ],
+    [ "create_orchestrator", "namespaceaw_1_1smlq__sfw_1_1brain.html#a60e917d0101709e1331e2f9b4a09c7cf", null ],
+    [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1brain.html#abce780188eafaabd0e5b11a514e9bc91", null ],
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1brain.html#a5d807571d032b613723290c82239f772", null ],
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1brain.html#a8111ce9c93bf26b35d380005b3b1a7ed", null ],
+    [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1brain.html#a8bd4596bcb8d7ea404d0872244436a2d", null ],
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1brain.html#a378414facd116ea8ba0947c91ef0fe7e", null ],
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1brain.html#a12150f24e63f81318f3578f63cabed9b", null ],
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1brain.html#a994f397204add67d1d39a9da8d081d3b", null ],
-    [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1brain.html#af22b9e1eef0a84fcb70b3bd89c8afee8", null ]
+    [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1brain.html#af22b9e1eef0a84fcb70b3bd89c8afee8", null ],
+    [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1brain.html#a9545a1b15feb9e1669116d1d1e391022", null ]
 ];

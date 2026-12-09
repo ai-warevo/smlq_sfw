@@ -9,6 +9,7 @@ var searchData=
   ['qr_5ftest_2ecpp_6',['qr_test.cpp',['../qr__test_8cpp.html',1,'']]],
   ['qrcode_7',['QrCode',['../structaw_1_1smlq__sfw_1_1qr_1_1QrCode.html',1,'aw::smlq_sfw::qr']]],
   ['queries_8',['Channel queries',['../md_todo_2mvp__tools.html#channel-queries',1,'']]],
-  ['questions_9',['Questions',['../md_docs_2CONTRIBUTING.html#questions',1,'']]],
-  ['quick_20start_10',['Quick Start',['../md_README.html#quick-start',1,'']]]
+  ['query_9',['query',['../namespaceaw_1_1smlq__sfw_1_1core.html#aeca597aab150db292fd0759d526323b8a1b1cc7f086b3f074da452bc3129981eb',1,'aw::smlq_sfw::core']]],
+  ['questions_10',['Questions',['../md_docs_2CONTRIBUTING.html#questions',1,'']]],
+  ['quick_20start_11',['Quick Start',['../md_README.html#quick-start',1,'']]]
 ];

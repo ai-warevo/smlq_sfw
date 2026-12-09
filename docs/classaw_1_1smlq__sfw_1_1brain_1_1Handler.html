@@ -124,6 +124,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classaw_1_1sml
 Public Member Functions</h2></td></tr>
 <tr class="memitem:ade8f52bafd376ccfcc2109165228dccc" id="r_ade8f52bafd376ccfcc2109165228dccc"><td class="memItemLeft">virtual&#160;</td><td class="memItemRight"><a class="el" href="#ade8f52bafd376ccfcc2109165228dccc">~Handler</a> ()=default</td></tr>
 <tr class="memitem:affed32e7c76217b1ced8e4f1777ae34a" id="r_affed32e7c76217b1ced8e4f1777ae34a"><td class="memItemLeft">virtual aw::tpl::threading::tasks::Task&lt; void &gt;&#160;</td><td class="memItemRight"><a class="el" href="#affed32e7c76217b1ced8e4f1777ae34a">handle</a> (T message, aw::tpl::threading::CancellationToken cancel)=0</td></tr>
+<tr class="memitem:ab49d3ce7ac7e6ba5cbc13fb34a1ee7cc" id="r_ab49d3ce7ac7e6ba5cbc13fb34a1ee7cc"><td class="memItemLeft">virtual aw::tpl::threading::tasks::Task&lt; void &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ab49d3ce7ac7e6ba5cbc13fb34a1ee7cc">handle_batch</a> (std::deque&lt; T &gt; batch, aw::tpl::threading::CancellationToken cancel)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><div class="compoundTemplParams">template&lt;class T&gt;<br />
@@ -188,6 +189,41 @@ template&lt;class T&gt; </div>
 </div><div class="memdoc">
 
 <p>Implemented in <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1EchoHandler.html#a7e74b42b64d93ce6a619bcc914d359f2">aw::smlq_sfw::brain::EchoHandler</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1LlmHandler.html#ae027bcdbff31b69723ccf2e99754658e">aw::smlq_sfw::brain::LlmHandler</a>, and <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1testing_1_1GatedHandler.html#a0cd1a57b85a6f5c14f134979b6d0f0fd">aw::smlq_sfw::brain::testing::GatedHandler</a>.</p>
+
+</div>
+</div>
+<a id="ab49d3ce7ac7e6ba5cbc13fb34a1ee7cc" name="ab49d3ce7ac7e6ba5cbc13fb34a1ee7cc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab49d3ce7ac7e6ba5cbc13fb34a1ee7cc">&#9670;&#160;</a></span>handle_batch()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;class T&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual aw::tpl::threading::tasks::Task&lt; void &gt; <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1Handler.html">aw::smlq_sfw::brain::Handler</a>&lt; T &gt;::handle_batch </td>
+          <td>(</td>
+          <td class="paramtype">std::deque&lt; T &gt;</td>          <td class="paramname"><span class="paramname"><em>batch</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">aw::tpl::threading::CancellationToken</td>          <td class="paramname"><span class="paramname"><em>cancel</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reimplemented in <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1LlmHandler.html#abdddf60c870e911577489c50707844bf">aw::smlq_sfw::brain::LlmHandler</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="handler_8hpp_source.html#l00079">79</a> of file <a class="el" href="handler_8hpp_source.html">handler.hpp</a>.</p>
 
 </div>
 </div>

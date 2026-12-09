@@ -151,7 +151,7 @@ Policy</h2>
 <li>Commands carry <span class="tt">trace_id</span>, actor, target and idempotency key, so a retry cannot repeat a destructive operation.</li>
 <li>The operations are registered as tools in the registry of <a class="el" href="md_todo_2mvp__tools.html" title="MVP Tools">Tools</a>, and the tool path and the owner command path are the same code.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="observability-1"></a>
+<h1 class="doxsection"><a class="anchor" id="observability-2"></a>
 Observability</h1>
 <ul>
 <li>Add <span class="tt">management_ops_total{op,status}</span>, <span class="tt">management_latency_seconds</span>, <span class="tt">flood_wait_total</span> and <span class="tt">permission_denied_total</span>.</li>
@@ -172,7 +172,7 @@ Target Modules &amp; Interfaces</h1>
 <ul>
 <li><b>Management</b>: <span class="tt">IChannelManagement</span>, <span class="tt">AddContactCommand</span>, <span class="tt">ManagementResponse</span>, <span class="tt">ConfirmationRequiredEvent</span>.</li>
 <li><b>Channel</b>: <span class="tt">channel_tg/src/management/</span> (a new area before <span class="tt">channel/</span>), the operations and the audit sink.</li>
-<li><b>Tables</b>: <span class="tt">management_audit</span>, <span class="tt">pending_confirmations</span>, in <span class="tt">state.sqlite3</span> (<a class="el" href="md_todo_2mvp__facts.html#schema" title="Schema">Memory § Schema</a>) through a <span class="tt">core::IAuditStore</span> implemented by <span class="tt">lib/infra/storage</span>; the channel never touches <span class="tt">IMemoryStore</span>.</li>
+<li><b>Tables</b>: <span class="tt">management_audit</span>, <span class="tt">pending_confirmations</span>, in <span class="tt">state.sqlite3</span> (<a class="el" href="md_docs_2MEMORY.html#schema" title="Schema">Memory § Schema</a>) through a <span class="tt">core::IAuditStore</span> implemented by <span class="tt">lib/infra/storage</span>; the channel never touches <span class="tt">IMemoryStore</span>.</li>
 <li><b>Metrics/tests</b>: permission checks, confirmation expiry, idempotency, flood waits, block-list round trip.</li>
 </ul>
 <h1 class="doxsection"><a class="anchor" id="success-criteria"></a>

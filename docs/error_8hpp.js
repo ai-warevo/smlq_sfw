@@ -16,6 +16,8 @@ var error_8hpp =
       [ "aw::smlq_sfw::core::ErrorCode::llm_rate_limited", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2edaa0fd6faa99caa089ee27e092cbc24cd3", null ],
       [ "aw::smlq_sfw::core::ErrorCode::storage_unavailable", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda303043a8c9334ca276be359a181b42e9", null ],
       [ "aw::smlq_sfw::core::ErrorCode::storage_query_fail", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda5ef615695cb9630da70e6424acb69d5c", null ],
+      [ "aw::smlq_sfw::core::ErrorCode::memory_db_busy", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda18291937c77cbe00693977c210bc39be", null ],
+      [ "aw::smlq_sfw::core::ErrorCode::memory_schema_error", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2edaf910edb6a279978822665e4d075e2c29", null ],
       [ "aw::smlq_sfw::core::ErrorCode::brain_processing_fail", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2edac2f9fd95599074df7ae0b2603c59e8f6", null ],
       [ "aw::smlq_sfw::core::ErrorCode::config_read_fail", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2edaec6223e4601b8d8a9b28ba75ef666f34", null ],
       [ "aw::smlq_sfw::core::ErrorCode::config_parse_fail", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda35cc49490a9e236cdf98827a72c7183f", null ],

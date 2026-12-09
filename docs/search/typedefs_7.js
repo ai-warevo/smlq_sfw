@@ -1,7 +1,8 @@
 var searchData=
 [
-  ['td_5fclient_5ffn_0',['td_client_fn',['../namespaceaw_1_1smlq__sfw_1_1channel__tg.html#ae562a19d5171f2cdbea656c3ed87de96',1,'aw::smlq_sfw::channel_tg']]],
-  ['timestamp_1',['Timestamp',['../namespaceaw_1_1smlq__sfw_1_1core.html#a77d5b06b331f39bf7c983a922dfeb96f',1,'aw::smlq_sfw::core::Timestamp'],['../namespaceaw_1_1smlq__sfw_1_1core_1_1channel.html#a77d5b06b331f39bf7c983a922dfeb96f',1,'aw::smlq_sfw::core::channel::Timestamp']]],
-  ['trace_5fid_5ffn_2',['trace_id_fn',['../namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a794804f69955076e0e0b5860313b7c24',1,'aw::smlq_sfw::channel_tg']]],
-  ['traceid_3',['TraceId',['../namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322',1,'aw::smlq_sfw::core::TraceId'],['../namespaceaw_1_1smlq__sfw_1_1core_1_1channel.html#ac968983b43f59234869782e69a74b322',1,'aw::smlq_sfw::core::channel::TraceId'],['../namespaceaw_1_1smlq__sfw_1_1channel__tg.html#ac968983b43f59234869782e69a74b322',1,'aw::smlq_sfw::channel_tg::TraceId'],['../namespacechannel__tg__test.html#ac968983b43f59234869782e69a74b322',1,'channel_tg_test::TraceId'],['../test__auth_8cpp.html#ac968983b43f59234869782e69a74b322',1,'TraceId:&#160;types.hpp'],['../test__auth__prompt_8cpp.html#ac968983b43f59234869782e69a74b322',1,'TraceId:&#160;types.hpp'],['../test__connection_8cpp.html#ac968983b43f59234869782e69a74b322',1,'TraceId:&#160;types.hpp'],['../test__lifecycle_8cpp.html#ac968983b43f59234869782e69a74b322',1,'TraceId:&#160;types.hpp'],['../test__outbound_8cpp.html#ac968983b43f59234869782e69a74b322',1,'TraceId:&#160;types.hpp'],['../test__ratelimit_8cpp.html#ac968983b43f59234869782e69a74b322',1,'TraceId:&#160;types.hpp']]]
+  ['secretanswer_0',['SecretAnswer',['../namespacechannel__tg__test.html#a35874f71137ae719eaf9418de64c67c9',1,'channel_tg_test']]],
+  ['signalhandler_1',['SignalHandler',['../namespaceaw_1_1smlq__sfw_1_1platform.html#a50ad2d9e740bd36e748afa5084b5d517',1,'aw::smlq_sfw::platform']]],
+  ['sleep_5ffn_2',['sleep_fn',['../namespaceaw_1_1smlq__sfw_1_1brain.html#ab5de94c21dc78ffbb27bf724262e2e09',1,'aw::smlq_sfw::brain']]],
+  ['steady_5fclock_5ffn_3',['steady_clock_fn',['../namespaceaw_1_1smlq__sfw_1_1brain.html#a4c3ecc98170f6ccea12e292ca2ff098c',1,'aw::smlq_sfw::brain::steady_clock_fn'],['../namespaceaw_1_1smlq__sfw_1_1channel__tg.html#aa0c7962ca2c25541ed9ec1b957e461b4',1,'aw::smlq_sfw::channel_tg::steady_clock_fn']]],
+  ['system_5fclock_5ffn_4',['system_clock_fn',['../namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#a8f371d31e449232f751e77821b96e19e',1,'aw::smlq_sfw::app::wiring']]]
 ];

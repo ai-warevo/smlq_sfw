@@ -8,7 +8,7 @@ var searchData=
   ['cli_2ehpp_5',['cli.hpp',['../cli_8hpp.html',1,'']]],
   ['cli_5ftest_2ecpp_6',['cli_test.cpp',['../cli__test_8cpp.html',1,'']]],
   ['clock_2ehpp_7',['clock.hpp',['../clock_8hpp.html',1,'']]],
-  ['cmakelists_2etxt_8',['CMakeLists.txt',['../app_2CMakeLists_8txt.html',1,'(Global Namespace)'],['../lib_2core_2CMakeLists_8txt.html',1,'(Global Namespace)'],['../lib_2domains_2brain_2CMakeLists_8txt.html',1,'(Global Namespace)'],['../lib_2domains_2channel__tg_2CMakeLists_8txt.html',1,'(Global Namespace)'],['../lib_2infra_2llm_2CMakeLists_8txt.html',1,'(Global Namespace)'],['../lib_2infra_2telemetry_2CMakeLists_8txt.html',1,'(Global Namespace)'],['../lib_2shared_2platform_2CMakeLists_8txt.html',1,'(Global Namespace)'],['../lib_2shared_2qr_2CMakeLists_8txt.html',1,'(Global Namespace)']]],
+  ['cmakelists_2etxt_8',['CMakeLists.txt',['../app_2CMakeLists_8txt.html',1,'(Global Namespace)'],['../lib_2core_2CMakeLists_8txt.html',1,'(Global Namespace)'],['../lib_2domains_2brain_2CMakeLists_8txt.html',1,'(Global Namespace)'],['../lib_2domains_2channel__tg_2CMakeLists_8txt.html',1,'(Global Namespace)'],['../lib_2infra_2llm_2CMakeLists_8txt.html',1,'(Global Namespace)'],['../lib_2infra_2storage_2CMakeLists_8txt.html',1,'(Global Namespace)'],['../lib_2infra_2telemetry_2CMakeLists_8txt.html',1,'(Global Namespace)'],['../lib_2shared_2platform_2CMakeLists_8txt.html',1,'(Global Namespace)'],['../lib_2shared_2qr_2CMakeLists_8txt.html',1,'(Global Namespace)']]],
   ['coding_5fconventions_2emd_9',['CODING_CONVENTIONS.md',['../CODING__CONVENTIONS_8md.html',1,'']]],
   ['common_2ehpp_10',['common.hpp',['../common_8hpp.html',1,'']]],
   ['conanfile_2epy_11',['conanfile.py',['../conanfile_8py.html',1,'']]],
