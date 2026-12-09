@@ -75,5 +75,7 @@ reference/
 # Logs
 *.log
 
-# Local runtime config (copy of config.json.example, contains secrets)
+# Local runtime configs (copies of config.json.example, contain secrets). The second is the container-endpoint
+# copy LOCAL prescribes for `make local-docker` (SMLQ_CONFIG_PATH=config.docker.json).
 /config.json
+/config.docker.json

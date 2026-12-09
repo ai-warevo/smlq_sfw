@@ -9,6 +9,7 @@ db_data/
 ComfyUI-Shared/
 *.env
 config.json
+config.docker.json
 .git/
 *.o
 *.a
