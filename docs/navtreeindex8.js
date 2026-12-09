@@ -1,7 +1,5 @@
 var NAVTREEINDEX8 =
 {
-"structSendMessageCommand.html#a752b0f5a079246e38e9bc92054bbc8c4":[39,0,12,0],
-"structTelegramConfig.html":[39,0,13],
 "structTelegramConfig.html#a15475ea5a240653a8fb3a803ea44a0c5":[39,0,13,3],
 "structTelegramConfig.html#a28bdf941f37a15b2c2db33627a42d6be":[39,0,13,5],
 "structTelegramConfig.html#a3c6c63a4f56a2a492f76752f31e7cd1b":[39,0,13,8],
@@ -249,5 +247,7 @@ var NAVTREEINDEX8 =
 "structaw_1_1smlq__sfw_1_1core_1_1LoggingConfig.html#aada5d2d519b8d853e14f6ab61a721569":[39,0,0,0,3,11,0],
 "structaw_1_1smlq__sfw_1_1core_1_1LoggingConfig.html#adfe02b0ddefecd79935bdca8b37643e2":[37,0,0,0,3,11,1],
 "structaw_1_1smlq__sfw_1_1core_1_1LoggingConfig.html#adfe02b0ddefecd79935bdca8b37643e2":[39,0,0,0,3,11,1],
-"structaw_1_1smlq__sfw_1_1core_1_1MemoryMessage.html":[37,0,0,0,3,12]
+"structaw_1_1smlq__sfw_1_1core_1_1MemoryMessage.html":[37,0,0,0,3,12],
+"structaw_1_1smlq__sfw_1_1core_1_1MemoryMessage.html":[39,0,0,0,3,12],
+"structaw_1_1smlq__sfw_1_1core_1_1MemoryMessage.html#a541d90308136c353698a19c7ba02a8b7":[37,0,0,0,3,12,3]
 };

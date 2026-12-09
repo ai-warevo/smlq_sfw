@@ -460,17 +460,17 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "LICENSE.html",
-"classaw_1_1smlq__sfw_1_1channel__tg_1_1PromptThread.html#afb912886f6442494e96312ef0fa9b02d",
-"classaw_1_1smlq__sfw_1_1core_1_1channel_1_1IChannel.html",
-"conceptaw_1_1smlq__sfw_1_1brain_1_1ChatKeyed.html",
-"index.html#domain-boundaries",
-"md_todo_2mvp__messages.html#file-transfer",
-"namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a5750630ed92d79a3a4f94bd9b3bc2d4aa3cb132df89dd47a4611ae3b8d9293855",
-"namespaceaw_1_1smlq__sfw_1_1telemetry.html#ab0ae9c50536e59e53f71466eb091ceb8",
-"structSendMessageCommand.html#a752b0f5a079246e38e9bc92054bbc8c4",
-"structaw_1_1smlq__sfw_1_1core_1_1MemoryMessage.html",
-"structaw_1_1smlq__sfw_1_1qr_1_1QrCode.html",
-"structchannel__tg__test_1_1TelegramConfig.html#ae2aa99912ab81da55c2b8be414df0dbe"
+"classaw_1_1smlq__sfw_1_1channel__tg_1_1RequestTracker.html",
+"classaw_1_1smlq__sfw_1_1core_1_1channel_1_1IChannel.html#a136e0e538c136991593c32acbfab1e2e",
+"conceptaw_1_1smlq__sfw_1_1core_1_1TraceIdSource.html",
+"index.html#module-dependencies",
+"md_todo_2mvp__messages.html#message-operations",
+"namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a5750630ed92d79a3a4f94bd9b3bc2d4aa58fe2bf826dfd110e0b140b903878e43",
+"namespaceaw_1_1smlq__sfw_1_1telemetry.html#ab6fee16c7ed26a212a9bbe3fabc19e4e",
+"structTelegramConfig.html#a15475ea5a240653a8fb3a803ea44a0c5",
+"structaw_1_1smlq__sfw_1_1core_1_1MemoryMessage.html#a541d90308136c353698a19c7ba02a8b7",
+"structaw_1_1smlq__sfw_1_1qr_1_1QrCode.html#acc0c5321289bb782466026ddc74cd8f7",
+"structchannel__tg__test_1_1TelegramConfig.html#af417893ebad2446300cb79f45ef8b8cb"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';

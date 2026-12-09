@@ -1,7 +1,5 @@
 var NAVTREEINDEX3 =
 {
-"conceptaw_1_1smlq__sfw_1_1brain_1_1ChatKeyed.html":[37,0,0,0,1,17],
-"conceptaw_1_1smlq__sfw_1_1brain_1_1ChatKeyed.html":[38,0,0,0,0],
 "conceptaw_1_1smlq__sfw_1_1core_1_1TraceIdSource.html":[37,0,0,0,3,20],
 "conceptaw_1_1smlq__sfw_1_1core_1_1TraceIdSource.html":[38,0,0,1,1],
 "conceptaw_1_1smlq__sfw_1_1core_1_1events_1_1HasTraceFirst.html":[37,0,0,0,3,2,1],
@@ -249,5 +247,7 @@ var NAVTREEINDEX3 =
 "index.html#build-and-test":[0,7],
 "index.html#configuration":[0,6],
 "index.html#constructor-injection-and-the-composition-root":[0,4],
-"index.html#directory-structure":[0,0]
+"index.html#directory-structure":[0,0],
+"index.html#domain-boundaries":[0,3],
+"index.html#event-flow":[0,2]
 };

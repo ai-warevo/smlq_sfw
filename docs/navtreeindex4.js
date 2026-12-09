@@ -1,7 +1,5 @@
 var NAVTREEINDEX4 =
 {
-"index.html#domain-boundaries":[0,3],
-"index.html#event-flow":[0,2],
 "index.html#module-dependencies":[0,1],
 "index.html#observability":[0,5],
 "inflight__sends_8hpp.html":[40,0,4,1,1,1,5,0],
@@ -249,5 +247,7 @@ var NAVTREEINDEX4 =
 "md_todo_2mvp__live__replies.html#success-criteria-6":[20,6],
 "md_todo_2mvp__live__replies.html#target-modules--interfaces-6":[20,5],
 "md_todo_2mvp__live__replies.html#technical-decisions-6":[20,4],
-"md_todo_2mvp__messages.html":[21]
+"md_todo_2mvp__messages.html":[21],
+"md_todo_2mvp__messages.html#file-transfer":[21,2,1],
+"md_todo_2mvp__messages.html#goal-7":[21,0]
 };

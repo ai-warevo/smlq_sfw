@@ -1,7 +1,5 @@
 var NAVTREEINDEX7 =
 {
-"namespaceaw_1_1smlq__sfw_1_1telemetry.html#ab0ae9c50536e59e53f71466eb091ceb8":[37,0,0,0,7,12],
-"namespaceaw_1_1smlq__sfw_1_1telemetry.html#ab497f7421976583cce1474bd057c5c71":[37,0,0,0,7,13],
 "namespaceaw_1_1smlq__sfw_1_1telemetry.html#ab6fee16c7ed26a212a9bbe3fabc19e4e":[37,0,0,0,7,23],
 "namespaceaw_1_1smlq__sfw_1_1telemetry.html#ac227dd1c98f42846d2c64ea703ed20ae":[37,0,0,0,7,17],
 "namespaceaw_1_1smlq__sfw_1_1telemetry.html#ac31a708c1b6842660222d5591ddd0443":[37,0,0,0,7,19],
@@ -249,5 +247,7 @@ var NAVTREEINDEX7 =
 "structOutgoingMessage.html#a80b31a2f0b0996d14b13e429392cfd4f":[39,0,11,3],
 "structOutgoingMessage.html#aa6f54ec8afa021effe2c956f4edb1dcc":[39,0,11,2],
 "structSendMessageCommand.html":[39,0,12],
-"structSendMessageCommand.html#a20b1264ac66ff8cc50f39fafae5f73d5":[39,0,12,1]
+"structSendMessageCommand.html#a20b1264ac66ff8cc50f39fafae5f73d5":[39,0,12,1],
+"structSendMessageCommand.html#a752b0f5a079246e38e9bc92054bbc8c4":[39,0,12,0],
+"structTelegramConfig.html":[39,0,13]
 };

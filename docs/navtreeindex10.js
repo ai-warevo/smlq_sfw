@@ -1,7 +1,5 @@
 var NAVTREEINDEX10 =
 {
-"structaw_1_1smlq__sfw_1_1qr_1_1QrCode.html":[39,0,0,0,6,1],
-"structaw_1_1smlq__sfw_1_1qr_1_1QrCode.html#acc0c5321289bb782466026ddc74cd8f7":[37,0,0,0,6,1,1],
 "structaw_1_1smlq__sfw_1_1qr_1_1QrCode.html#acc0c5321289bb782466026ddc74cd8f7":[39,0,0,0,6,1,1],
 "structaw_1_1smlq__sfw_1_1qr_1_1QrCode.html#af2fc83485a35f163687dbaf00f026086":[37,0,0,0,6,1,0],
 "structaw_1_1smlq__sfw_1_1qr_1_1QrCode.html#af2fc83485a35f163687dbaf00f026086":[39,0,0,0,6,1,0],
@@ -249,5 +247,7 @@ var NAVTREEINDEX10 =
 "structchannel__tg__test_1_1TelegramConfig.html#ab645166864faf7740b081fc67faf2e2a":[39,0,1,10,0],
 "structchannel__tg__test_1_1TelegramConfig.html#abd889684940ecc6032628a8a082c9614":[37,0,1,10,4],
 "structchannel__tg__test_1_1TelegramConfig.html#abd889684940ecc6032628a8a082c9614":[39,0,1,10,4],
-"structchannel__tg__test_1_1TelegramConfig.html#ae2aa99912ab81da55c2b8be414df0dbe":[37,0,1,10,11]
+"structchannel__tg__test_1_1TelegramConfig.html#ae2aa99912ab81da55c2b8be414df0dbe":[37,0,1,10,11],
+"structchannel__tg__test_1_1TelegramConfig.html#ae2aa99912ab81da55c2b8be414df0dbe":[39,0,1,10,11],
+"structchannel__tg__test_1_1TelegramConfig.html#af417893ebad2446300cb79f45ef8b8cb":[37,0,1,10,7]
 };

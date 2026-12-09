@@ -1,7 +1,5 @@
 var NAVTREEINDEX11 =
 {
-"structchannel__tg__test_1_1TelegramConfig.html#ae2aa99912ab81da55c2b8be414df0dbe":[39,0,1,10,11],
-"structchannel__tg__test_1_1TelegramConfig.html#af417893ebad2446300cb79f45ef8b8cb":[37,0,1,10,7],
 "structchannel__tg__test_1_1TelegramConfig.html#af417893ebad2446300cb79f45ef8b8cb":[39,0,1,10,7],
 "structfmt_1_1formatter_3_01aw_1_1smlq__sfw_1_1telemetry_1_1Probe_01_4.html":[37,0,3,0],
 "structfmt_1_1formatter_3_01aw_1_1smlq__sfw_1_1telemetry_1_1Probe_01_4.html":[39,0,3,0],
