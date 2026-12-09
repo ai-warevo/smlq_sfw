@@ -33,6 +33,8 @@ PINNED = {
     "prometheus": "prom/prometheus:v3.16.0",
     "grafana": "grafana/grafana:13.3.2",
     "http-mock": "wiremock/wiremock:3.13.2",
+    "llama-embed-cpu": "ghcr.io/ggml-org/llama.cpp:server-v1.1.1",
+    "llama-embed-gpu": "ghcr.io/ggml-org/llama.cpp:server-cuda-v1.1.1",
 }
 ROOT_ARG = f"--project-directory={compose.ROOT}"
 
@@ -58,68 +60,87 @@ def files(*names: str) -> list[str]:
 
 class ArgvTests(unittest.TestCase):
     def test_base_graph_is_the_bot_alone_under_no_profile(self) -> None:
-        argv = compose.compose_argv("base", "", profiles_all=False, rest=["up", "-d"])
+        argv = compose.compose_argv("base", "", "", False, profiles_all=False, rest=["up", "-d"])
         self.assertEqual(argv, ["docker", "compose", ROOT_ARG, *files("compose.yml"), "--profile", "", "up", "-d"])
 
     def test_each_scenario_adds_exactly_its_files_after_the_base(self) -> None:
         prefix = ["docker", "compose", ROOT_ARG]
-        for scenario, llm, names in (("local", "", ["compose.local.yml"]), ("prod", "", ["compose.prod.yml"]),
-                                     ("local-wiremock", "integration", ["compose.local.yml", "compose.local-wiremock.yml",
-                                                                        "profiles/llm-integration.yml"])):
-            with self.subTest(scenario=scenario):
-                self.assertEqual(compose.compose_argv(scenario, llm, False, ["config"]),
-                                 prefix + files("compose.yml", *names) + ["--profile", llm, "config"])
+        for scenario, mock, names in (("local", False, ["compose.local.yml"]), ("prod", False, ["compose.prod.yml"]),
+                                      ("local", True, ["compose.local.yml", "compose.local-wiremock.yml",
+                                                       "profiles/mock.yml"])):
+            with self.subTest(scenario=scenario, mock=mock):
+                self.assertEqual(compose.compose_argv(scenario, "", "", mock, False, ["config"]),
+                                 prefix + files("compose.yml", *names) + ["--profile", "integration" if mock else "", "config"])
 
-    def test_llm_adds_its_fragment_last_and_its_profile(self) -> None:
-        """The fragment comes after every scenario file: a later -f overrides an earlier one, so the bot's
-        depends_on is the one this server's file states, whatever the scenario put under it."""
-        self.assertEqual(compose.compose_argv("prod", "cpu", profiles_all=False, rest=["config"]),
-                         ["docker", "compose", ROOT_ARG, *files("compose.yml", "compose.prod.yml", "profiles/llm-cpu.yml"),
-                          "--profile", "cpu", "config"])
-        gpu = compose.compose_argv("local", "gpu", profiles_all=False, rest=["config"])
-        self.assertEqual(gpu[-3:], ["--profile", "gpu", "config"])
-        self.assertIn("docker/profiles/llm-gpu.yml", gpu)
+    def test_the_two_server_choices_add_one_fragment_and_one_profile_each(self) -> None:
+        """The fragments come after every scenario file: a later -f merges into an earlier one, so the bot's
+        depends_on is exactly the two servers the variables name, whatever the scenario put under it."""
+        self.assertEqual(compose.compose_argv("prod", "cpu", "gpu", False, profiles_all=False, rest=["config"]),
+                         ["docker", "compose", ROOT_ARG,
+                          *files("compose.yml", "compose.prod.yml", "profiles/brain-cpu.yml", "profiles/embed-gpu.yml"),
+                          "--profile", "brain-cpu", "--profile", "embed-gpu", "config"])
+        argv = compose.compose_argv("local", "gpu", "cpu", False, profiles_all=False, rest=["up", "-d"])
+        self.assertEqual(argv[-6:], ["--profile", "brain-gpu", "--profile", "embed-cpu", "up", "-d"])
 
-    def test_integration_is_bound_to_the_wiremock_scenario(self) -> None:
-        """COMPOSE_LLM=integration on a local target is the WireMock scenario, with or without the explicit flag;
-        base and prod refuse it before docker is called, so a test double never reaches a production graph."""
-        promoted = compose.compose_argv("local", "integration", profiles_all=False, rest=["up", "-d"])
-        self.assertEqual(promoted, compose.compose_argv("local-wiremock", "integration", profiles_all=False, rest=["up", "-d"]))
-        self.assertEqual(compose.compose_argv("local-wiremock", "", profiles_all=False, rest=["up", "-d"]), promoted)
+    def test_mock_is_bound_to_the_local_scenario(self) -> None:
+        """--mock selects the local-wiremock files; base and prod refuse it before docker is called, so the double
+        never reaches a graph it does not belong to."""
+        argv = compose.compose_argv("local", "", "", True, profiles_all=False, rest=["up", "-d"])
+        self.assertIn("docker/profiles/mock.yml", argv)
+        self.assertEqual(argv[-4:], ["--profile", "integration", "up", "-d"])
         for scenario in ("base", "prod"):
-            with self.subTest(scenario=scenario), contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit) as exit:
-                compose.compose_argv(scenario, "integration", profiles_all=False, rest=["up", "-d"])
+            with self.subTest(scenario=scenario), contextlib.redirect_stderr(io.StringIO()) as err, \
+                    self.assertRaises(SystemExit) as exit:
+                compose.compose_argv(scenario, "", "", True, profiles_all=False, rest=["up", "-d"])
             self.assertEqual(exit.exception.code, 2)
-            self.assertIn("COMPOSE_LLM=integration", err.getvalue())
+            self.assertIn("--mock is local only", err.getvalue())
+
+    def test_the_wiremock_files_need_the_mock_flag(self) -> None:
+        with contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit) as exit:
+            compose.compose_argv("local-wiremock", "", "", False, profiles_all=False, rest=["up", "-d"])
+        self.assertEqual(exit.exception.code, 2)
+        self.assertIn("pass --mock", err.getvalue())
 
     def test_profiles_all_covers_every_service_for_down_and_logs(self) -> None:
-        argv = compose.compose_argv("local", "", profiles_all=True, rest=["down"])
+        argv = compose.compose_argv("local", "", "", False, profiles_all=True, rest=["down"])
         self.assertEqual(argv[-3:], ["--profile", "*", "down"])
 
-    def test_obs_adds_its_profile_beside_the_bare_graph_and_beside_an_llm_profile(self) -> None:
+    def test_obs_adds_its_profile_beside_the_bot_servers(self) -> None:
         """Each service group is its own --profile flag: Compose's --profile takes one value, and a profile named
         twice would start nothing new while the flag for the other group is missing."""
-        self.assertEqual(compose.compose_argv("prod", "", profiles_all=False, rest=["up", "-d"], obs=True)[-4:],
+        self.assertEqual(compose.compose_argv("prod", "", "", False, profiles_all=False, rest=["up", "-d"], obs=True)[-4:],
                          ["--profile", "observability", "up", "-d"])
-        self.assertEqual(compose.compose_argv("prod", "cpu", profiles_all=False, rest=["up", "-d"], obs=True)[-6:],
-                         ["--profile", "cpu", "--profile", "observability", "up", "-d"])
+        self.assertEqual(compose.compose_argv("prod", "cpu", "gpu", False, profiles_all=False, rest=["up", "-d"], obs=True)[-8:],
+                         ["--profile", "brain-cpu", "--profile", "embed-gpu", "--profile", "observability", "up", "-d"])
         # '*' already covers the observability services; a second flag would be redundant.
-        self.assertEqual(compose.compose_argv("prod", "", profiles_all=True, rest=["down"], obs=True)[-3:], ["--profile", "*", "down"])
+        self.assertEqual(compose.compose_argv("prod", "", "", False, profiles_all=True, rest=["down"], obs=True)[-3:],
+                         ["--profile", "*", "down"])
 
 
 class ChoiceTests(unittest.TestCase):
-    def test_an_unknown_llm_exits_2_before_docker_runs(self) -> None:
-        with patch.object(compose.sys, "argv", ["compose.py", "run", "--llm=tpu", "up", "-d"]), \
-                patch.object(compose.subprocess, "run") as docker, contextlib.redirect_stderr(io.StringIO()) as err, \
-                self.assertRaises(SystemExit) as exit:
-            compose.main()
-        self.assertEqual(exit.exception.code, 2)
-        self.assertIn("COMPOSE_LLM='tpu'", err.getvalue())
-        docker.assert_not_called()
+    def test_an_unknown_device_exits_2_before_docker_runs(self) -> None:
+        for flag, name in (("--brain=tpu", "COMPOSE_LLM_BRAIN"), ("--embed=tpu", "COMPOSE_LLM_EMBED")):
+            with self.subTest(flag=flag), patch.object(compose.sys, "argv", ["compose.py", "run", flag, "--brain=cpu" if name == "COMPOSE_LLM_EMBED" else "--embed=cpu", "up", "-d"]), \
+                    patch.object(compose.subprocess, "run") as docker, contextlib.redirect_stderr(io.StringIO()) as err, \
+                    self.assertRaises(SystemExit) as exit:
+                compose.main()
+            self.assertEqual(exit.exception.code, 2)
+            self.assertIn(f"{name}='tpu'", err.getvalue())
+            docker.assert_not_called()
 
     def test_empty_and_known_values_pass(self) -> None:
-        self.assertEqual(compose.choice("", compose.LLM_PROFILES, "COMPOSE_LLM"), "")
-        self.assertEqual(compose.choice("integration", compose.LLM_PROFILES, "COMPOSE_LLM"), "integration")
+        self.assertEqual(compose.choice("", compose.LLM_CHOICES, "COMPOSE_LLM_BRAIN"), "")
+        self.assertEqual(compose.choice("gpu", compose.LLM_CHOICES, "COMPOSE_LLM_EMBED"), "gpu")
+
+    def test_a_mock_run_refuses_the_model_choices_and_a_model_run_needs_both(self) -> None:
+        for argv, message in ((
+                ["compose.py", "run", "--mock", "--brain=cpu", "up", "-d"], "--mock runs no model server"),
+                (["compose.py", "run", "--brain=cpu", "up", "-d"], "both COMPOSE_LLM_BRAIN and COMPOSE_LLM_EMBED")):
+            with self.subTest(argv=argv), patch.object(compose.sys, "argv", argv), \
+                    patch.object(compose.subprocess, "run") as docker, contextlib.redirect_stderr(io.StringIO()) as err:
+                self.assertEqual(compose.main(), 2)
+            self.assertIn(message, err.getvalue())
+            docker.assert_not_called()
 
 
 class RunTests(unittest.TestCase):
@@ -131,29 +152,31 @@ class RunTests(unittest.TestCase):
             return Namespace(returncode=3)
 
         with patch.object(compose.subprocess, "run", fake_run):
-            code = compose.run(Namespace(scenario="prod", llm="gpu", profiles_all=False, obs=False), ["logs", "-f"])
+            code = compose.run(Namespace(scenario="prod", brain="gpu", embed="gpu", mock=False, profiles_all=False, obs=False),
+                               ["logs", "-f"])
         self.assertEqual(code, 3)
         self.assertEqual(recorded[0][2], ROOT_ARG)
-        self.assertEqual(recorded[0][-4:], ["--profile", "gpu", "logs", "-f"])
+        self.assertEqual(recorded[0][-6:], ["--profile", "brain-gpu", "--profile", "embed-gpu", "logs", "-f"])
 
     def test_run_passes_obs_through_as_the_profile_flag(self) -> None:
         recorded: list[list[str]] = []
         with patch.object(compose.subprocess, "run", lambda argv, cwd=None: recorded.append(argv) or Namespace(returncode=0)):
-            compose.run(Namespace(scenario="prod", llm="", profiles_all=False, obs=True), ["up", "-d"])
+            compose.run(Namespace(scenario="prod", brain="", embed="", mock=False, profiles_all=False, obs=True), ["up", "-d"])
         self.assertEqual(recorded[0][-4:], ["--profile", "observability", "up", "-d"])
 
     def test_composes_own_flags_reach_compose_verbatim(self) -> None:
         """`up -d` and `exec … bash` carry docker compose's flags; argparse must not read or reject them."""
-        argv = ["compose.py", "run", "--llm=cpu", "up", "-d", "--remove-orphans"]
+        argv = ["compose.py", "run", "--brain=cpu", "--embed=cpu", "up", "-d", "--remove-orphans"]
         with patch.object(compose.sys, "argv", argv), patch.object(compose.sys, "exit") as exit_, \
                 patch.object(compose.subprocess, "run", return_value=Namespace(returncode=0)) as run_:
             self.assertEqual(compose.main(), 0)
         exit_.assert_not_called()
-        self.assertEqual(run_.call_args.args[0][-5:], ["--profile", "cpu", "up", "-d", "--remove-orphans"])
+        self.assertEqual(run_.call_args.args[0][-7:],
+                         ["--profile", "brain-cpu", "--profile", "embed-cpu", "up", "-d", "--remove-orphans"])
 
     def test_main_reads_its_own_flags_before_the_subcommand(self) -> None:
         """The Makefile passes --obs before the subcommand; argparse's REMAINDER keeps it ours, never compose's."""
-        with patch.object(compose.sys, "argv", ["compose.py", "run", "--obs", "config"]), \
+        with patch.object(compose.sys, "argv", ["compose.py", "run", "--brain=cpu", "--embed=cpu", "--obs", "config"]), \
                 patch.object(compose.subprocess, "run", return_value=Namespace(returncode=0)) as run_:
             compose.main()
         self.assertEqual(run_.call_args.args[0][-3:], ["--profile", "observability", "config"])
@@ -161,7 +184,8 @@ class RunTests(unittest.TestCase):
     def test_run_reports_a_missing_docker_as_127(self) -> None:
         with patch.object(compose.subprocess, "run", side_effect=FileNotFoundError("docker")), \
                 contextlib.redirect_stderr(io.StringIO()):
-            self.assertEqual(compose.run(Namespace(scenario="base", llm="", profiles_all=False, obs=False), ["up"]), 127)
+            self.assertEqual(compose.run(Namespace(scenario="base", brain="", embed="", mock=False, profiles_all=False, obs=False),
+                                         ["up"]), 127)
 
 
 class RenderTests(unittest.TestCase):
@@ -173,93 +197,103 @@ class RenderTests(unittest.TestCase):
             return Namespace(returncode=0, stdout='{"services": {}}', stderr="")
 
         with patch.object(compose.subprocess, "run", fake_run):
-            self.assertEqual(compose.render("local", ""), (0, {"services": {}}))
+            self.assertEqual(compose.render("local", "", "", False), (0, {"services": {}}))
         self.assertEqual(seen[0][-5:], ["--profile", "*", "config", "--format", "json"])
 
     def test_a_failing_render_reports_docker_status_and_stderr(self) -> None:
         with patch.object(compose.subprocess, "run", return_value=Namespace(returncode=15, stdout="", stderr="bad yaml\n")), \
                 contextlib.redirect_stderr(io.StringIO()) as err:
-            self.assertEqual(compose.render("prod", ""), (15, {}))
+            self.assertEqual(compose.render("prod", "", "", False), (15, {}))
         self.assertIn("bad yaml", err.getvalue())
 
 
 class CheckTests(unittest.TestCase):
     @staticmethod
-    def conforming(scenario: str, llm: str) -> tuple[int, dict]:
+    def conforming(scenario: str, brain: str, embed: str, mock: bool) -> tuple[int, dict]:
         """What a correct repository renders for one combination."""
-        dependency = {compose.LLM_SERVER[llm]: "service_healthy"} if llm else None
-        if llm in compose.EMBED_SERVER:
-            dependency[compose.EMBED_SERVER[llm]] = "service_healthy"
-        return 0, model(dependency, include_mock=llm == "integration")
+        dependency = None
+        if mock:
+            dependency = {compose.MOCK: "service_healthy"}
+        elif brain and embed:
+            dependency = {compose.BRAIN_SERVER[brain]: "service_healthy", compose.EMBED_SERVER[embed]: "service_healthy"}
+        return 0, model(dependency, include_mock=mock)
 
     def test_a_conforming_graph_passes_and_renders_every_combination(self) -> None:
-        calls: list[tuple[str, str]] = []
+        calls: list[tuple[str, str, str, bool]] = []
 
-        def render(scenario: str, llm: str) -> tuple[int, dict]:
-            calls.append((scenario, llm))
-            return self.conforming(scenario, llm)
+        def render(scenario: str, brain: str, embed: str, mock: bool) -> tuple[int, dict]:
+            calls.append((scenario, brain, embed, mock))
+            return self.conforming(scenario, brain, embed, mock)
 
         with patch.object(compose, "render", render), contextlib.redirect_stdout(io.StringIO()) as out:
             self.assertEqual(compose.check(), 0)
         self.assertEqual(calls, list(compose.CHECK_COMBINATIONS))
-        self.assertEqual({scenario for scenario, _ in calls}, set(compose.SCENARIOS))
+        self.assertEqual({scenario for scenario, _, _, _ in calls}, set(compose.SCENARIOS))
         self.assertIn(f"COMPOSE OK ({len(compose.CHECK_COMBINATIONS)} combinations)", out.getvalue())
 
     def test_a_depends_on_in_the_base_graph_fails_naming_the_combination(self) -> None:
-        with patch.object(compose, "render", lambda s, l: (0, model({"llama-server-cpu": "service_healthy"}, include_mock=False))), \
+        with patch.object(compose, "render",
+                          lambda s, b, e, m: (0, model({"llama-server-cpu": "service_healthy"}, include_mock=False))), \
                 contextlib.redirect_stderr(io.StringIO()) as err:
             self.assertEqual(compose.check(), 1)
-        self.assertIn("scenario=base llm=none: smlq_sfw depends_on", err.getvalue())
+        self.assertIn("scenario=base brain=none embed=none: smlq_sfw depends_on", err.getvalue())
 
     def test_an_unpinned_image_fails_naming_the_service(self) -> None:
         images = dict(PINNED, **{"comfyui": "ghcr.io/ai-dock/comfyui:latest"})
-        with patch.object(compose, "render", lambda s, l: (0, model(None, images))), contextlib.redirect_stderr(io.StringIO()) as err:
+        with patch.object(compose, "render", lambda s, b, e, m: (0, model(None, images))), \
+                contextlib.redirect_stderr(io.StringIO()) as err:
             self.assertEqual(compose.check(), 1)
         self.assertIn("comfyui image 'ghcr.io/ai-dock/comfyui:latest' is not pinned", err.getvalue())
 
     def test_the_right_server_with_the_wrong_condition_fails(self) -> None:
-        def render(scenario: str, llm: str) -> tuple[int, dict]:
-            wrong = {compose.LLM_SERVER[llm]: "service_started"} if llm else None
-            if llm in compose.EMBED_SERVER:
-                wrong[compose.EMBED_SERVER[llm]] = "service_healthy"
-            return 0, model(wrong, include_mock=llm == "integration")
+        def render(scenario: str, brain: str, embed: str, mock: bool) -> tuple[int, dict]:
+            if mock:
+                return 0, model({compose.MOCK: "service_started"})
+            if brain and embed:
+                return 0, model({compose.BRAIN_SERVER[brain]: "service_started",
+                                 compose.EMBED_SERVER[embed]: "service_healthy"})
+            return 0, model(None)
 
         with patch.object(compose, "render", render), contextlib.redirect_stderr(io.StringIO()) as err:
             self.assertEqual(compose.check(), 1)
         self.assertIn('"llama-server-cpu": "service_started"', err.getvalue())
         self.assertIn('"llama-embed-cpu": "service_healthy"', err.getvalue())
+        self.assertIn('"http-mock": "service_started"', err.getvalue())
 
     def test_a_scenario_that_adds_a_service_fails(self) -> None:
-        def render(scenario: str, llm: str) -> tuple[int, dict]:
-            answer = self.conforming(scenario, llm)[1]
+        def render(scenario: str, brain: str, embed: str, mock: bool) -> tuple[int, dict]:
+            answer = self.conforming(scenario, brain, embed, mock)[1]
             if scenario == "prod":
                 answer["services"]["sidecar"] = {"image": "x:1"}
             return 0, answer
 
         with patch.object(compose, "render", render), contextlib.redirect_stderr(io.StringIO()) as err:
             self.assertEqual(compose.check(), 1)
-        self.assertIn("scenario=prod llm=none: services ['sidecar'] differ from compose.yml", err.getvalue())
+        self.assertIn("scenario=prod brain=none embed=none: services ['sidecar'] differ from compose.yml", err.getvalue())
 
     def test_the_double_in_the_base_graph_fails(self) -> None:
         """The double is defined in compose.local-wiremock.yml alone; a base that carries it would put it into
         the local scenario without the mock, which is the thing the split set out to end."""
-        with patch.object(compose, "render", lambda s, l: (0, model())), contextlib.redirect_stderr(io.StringIO()) as err:
+        with patch.object(compose, "render", lambda s, b, e, m: (0, model())), \
+                contextlib.redirect_stderr(io.StringIO()) as err:
             self.assertEqual(compose.check(), 1)
-        self.assertIn("scenario=base llm=none: http-mock is defined in the base graph", err.getvalue())
+        self.assertIn("scenario=base brain=none embed=none: http-mock is defined in the base graph", err.getvalue())
 
     def test_the_double_in_prod_fails(self) -> None:
-        def render(scenario: str, llm: str) -> tuple[int, dict]:
-            return 0, model(None, include_mock=scenario == "prod" or llm == "integration")
+        def render(scenario: str, brain: str, embed: str, mock: bool) -> tuple[int, dict]:
+            return 0, model(None, include_mock=mock or scenario == "prod")
 
         with patch.object(compose, "render", render), contextlib.redirect_stderr(io.StringIO()) as err:
             self.assertEqual(compose.check(), 1)
-        self.assertIn("scenario=prod llm=none: services ['http-mock'] differ from compose.yml", err.getvalue())
+        self.assertIn("scenario=prod brain=none embed=none: services ['http-mock'] differ from compose.yml", err.getvalue())
 
     def test_a_failing_config_render_is_reported_not_crashed(self) -> None:
-        with patch.object(compose, "render", lambda s, l: (15, {}) if (s, l) == ("local", "gpu") else self.conforming(s, l)), \
+        with patch.object(compose, "render",
+                          lambda s, b, e, m: (15, {}) if (s, b, e, m) == ("local", "cpu", "gpu", False)
+                          else self.conforming(s, b, e, m)), \
                 contextlib.redirect_stderr(io.StringIO()) as err:
             self.assertEqual(compose.check(), 1)
-        self.assertIn("scenario=local llm=gpu: `config` exited with status 15", err.getvalue())
+        self.assertIn("scenario=local brain=cpu embed=gpu: `config` exited with status 15", err.getvalue())
 
 
 class PinnedTests(unittest.TestCase):
@@ -298,77 +332,87 @@ class ScenarioFileTests(unittest.TestCase):
 
 
 class MakeTargetTests(unittest.TestCase):
-    """The Compose targets of the Makefile, by the argv they produce: a host-run bot depends on these shapes. Every
-    COMPOSE_* input is prefixed like CONAN_* and LINT_*: no bare word owns a make namespace."""
+    """The Compose targets of the Makefile, by the argv they produce. Every COMPOSE_* input is prefixed like CONAN_*
+    and LINT_*: no bare word owns a make namespace."""
 
-    def argv_of(self, target: str, *variables: str) -> list[str]:
+    def script_lines(self, target: str, *variables: str) -> list[list[str]]:
         # --no-print-directory: under `make lint` MAKEFLAGS is inherited and the child would print its Entering/
         # Leaving lines; the recipe line is the one that runs the script, whatever else make prints around it.
         output = subprocess.run(["make", "--no-print-directory", "-n", target, *variables], stdout=subprocess.PIPE,
                                 encoding="utf-8", cwd=compose.ROOT, check=True).stdout
-        recipe = [line for line in output.splitlines() if "scripts/compose.py" in line]
-        self.assertEqual(len(recipe), 1, output)
-        return shlex.split(recipe[0])
+        lines = [shlex.split(line) for line in output.splitlines() if "scripts/compose.py" in line]
+        self.assertTrue(lines, output)
+        return lines
 
-    def test_local_up_selects_the_local_scenario(self) -> None:
-        argv = self.argv_of("local-docker-up")
+    def argv_of(self, target: str, *variables: str) -> list[str]:
+        lines = self.script_lines(target, *variables)
+        self.assertEqual(len(lines), 1, lines)
+        return lines[0]
+
+    def test_local_starts_the_servers_and_the_dashboards_then_the_host_bot(self) -> None:
+        argv = self.argv_of("local")
         self.assertIn("--scenario=local", argv)
-        self.assertEqual(argv[-2:], ["up", "-d"])
+        self.assertEqual(argv[3:7], ["--scenario=local", "--brain=cpu", "--embed=cpu", "--obs"])
+        self.assertEqual(argv[-6:], ["up", "-d", "llama-server-cpu", "llama-embed-cpu", "prometheus", "grafana"])
+        output = subprocess.run(["make", "--no-print-directory", "-n", "local"], stdout=subprocess.PIPE,
+                                encoding="utf-8", cwd=compose.ROOT, check=True).stdout
+        self.assertIn('"make" local-run', output)
 
-    def test_prod_up_selects_the_prod_scenario_whatever_the_llm(self) -> None:
-        self.assertIn("--scenario=prod", self.argv_of("prod-up"))
-        self.assertIn("--llm=gpu", self.argv_of("prod-up", "COMPOSE_LLM=gpu"))
+    def test_local_takes_each_device_choice_independently(self) -> None:
+        argv = self.argv_of("local", "COMPOSE_LLM_BRAIN=gpu", "COMPOSE_LLM_EMBED=cpu")
+        self.assertIn("--brain=gpu", argv)
+        self.assertIn("--embed=cpu", argv)
+        self.assertIn("llama-server-gpu", argv)
+        self.assertIn("llama-embed-cpu", argv)
 
-    def test_up_adds_obs_only_when_asked_for(self) -> None:
-        self.assertIn("--obs", self.argv_of("prod-up", "COMPOSE_OBS=1"))
-        self.assertNotIn("--obs", self.argv_of("prod-up"))
-        self.assertNotIn("--obs", self.argv_of("local-docker-up"))
+    def test_local_obs_is_on_by_default_and_switches_off(self) -> None:
+        self.assertIn("--obs", self.argv_of("local"))
+        self.assertNotIn("--obs", self.argv_of("local", "COMPOSE_LLM_OBS=0"))
+        self.assertEqual(self.argv_of("local", "COMPOSE_LLM_OBS=0")[-2:], ["llama-server-cpu", "llama-embed-cpu"])
 
-    def test_llm_defaults_to_the_cpu_server_under_the_local_scenario(self) -> None:
-        argv = self.argv_of("local-docker-llm")
-        self.assertIn("--scenario=local", argv)  # the scenario that publishes 6969/6970 on loopback for a host-run bot
-        self.assertEqual(argv[-4:], ["up", "-d", "llama-server-cpu", "llama-embed-cpu"])
+    def test_local_docker_runs_the_bot_inside_the_development_container(self) -> None:
+        up, run = self.script_lines("local-docker")
+        self.assertEqual(up[-2:], ["up", "-d"])
+        self.assertEqual(run[-3:], ["smlq_sfw", "make", "local-run"])
+        self.assertIn("exec", run)
+        # A second config for the container: a path inside the mounted tree, passed through as a compose exec env.
+        with_config = self.script_lines("local-docker", "SMLQ_CONFIG_PATH=config.docker.json")[1]
+        self.assertIn("-e", with_config)
+        self.assertIn("SMLQ_CONFIG_PATH=config.docker.json", with_config)
 
-    def test_llm_gpu_switch(self) -> None:
-        self.assertEqual(self.argv_of("local-docker-llm", "COMPOSE_GPU=1")[-4:],
-                         ["up", "-d", "llama-server-gpu", "llama-embed-gpu"])
-        self.assertEqual(self.argv_of("prod-llm", "COMPOSE_GPU=1")[-4:],
-                         ["up", "-d", "llama-server-gpu", "llama-embed-gpu"])
+    def test_local_mock_starts_the_double_and_the_host_bot(self) -> None:
+        argv = self.argv_of("local-mock")
+        self.assertIn("--mock", argv)
+        self.assertEqual(argv[-5:], ["up", "-d", "http-mock", "prometheus", "grafana"])
+        output = subprocess.run(["make", "--no-print-directory", "-n", "local-mock"], stdout=subprocess.PIPE,
+                                encoding="utf-8", cwd=compose.ROOT, check=True).stdout
+        self.assertIn('"make" local-run', output)
 
-    def test_obs_alone_starts_only_the_two_dashboards_for_a_host_run_bot(self) -> None:
-        """The host-run bot (make local-run) is scraped through the smlq_sfw_host job; this target brings up the
-        dashboards without the development container the host does not need."""
-        argv = self.argv_of("local-docker-obs")
-        self.assertIn("--scenario=local", argv)
-        self.assertEqual(argv[-4:], ["up", "-d", "prometheus", "grafana"])
-
-    def test_stack_runs_the_sidecars_then_the_bot_by_sub_make(self) -> None:
-        """One target for the host-run setup: the server (the double with COMPOSE_LLM=integration), the dashboards
-        only with COMPOSE_OBS=1, then local-run — in that order, each its own make so PRESET and the COMPOSE_*
-        inputs reach it unchanged."""
-        def sub_makes(*variables: str) -> list[str]:
-            output = subprocess.run(["make", "--no-print-directory", "-n", "local-stack", *variables], stdout=subprocess.PIPE,
-                                    encoding="utf-8", cwd=compose.ROOT, check=True).stdout
-            # The recipe writes "$(MAKE)" quoted, so the echoed line reads "make" <target>.
-            return [line.replace('"', "").split()[1] for line in output.splitlines() if line.replace('"', "").startswith("make local-")]
-
-        self.assertEqual(sub_makes("COMPOSE_GPU=1", "COMPOSE_OBS=1"), ["local-docker-llm", "local-docker-obs", "local-run"])
-        self.assertEqual(sub_makes(), ["local-docker-llm", "local-run"])
-        self.assertEqual(sub_makes("COMPOSE_LLM=integration", "COMPOSE_OBS=1"), ["local-wiremock-up", "local-docker-obs", "local-run"])
-
-    def test_wiremock_up_starts_the_double_under_its_own_scenario(self) -> None:
-        argv = self.argv_of("local-wiremock-up")
-        self.assertIn("--scenario=local-wiremock", argv)
-        self.assertIn("--llm=integration", argv)
-        self.assertEqual(argv[-3:], ["up", "-d", "http-mock"])
+    def test_local_docker_mock_runs_the_bot_inside_the_container_against_the_double(self) -> None:
+        up, run = self.script_lines("local-docker-mock")
+        self.assertIn("--mock", up)
+        self.assertEqual(up[-2:], ["up", "-d"])
+        self.assertIn("--mock", run)
+        self.assertEqual(run[-3:], ["smlq_sfw", "make", "local-run"])
 
     def test_local_down_renders_the_widest_local_model(self) -> None:
         """http-mock is defined in compose.local-wiremock.yml alone: a `down` rendered without that file treats the
         double's container as an orphan and leaves it running."""
-        argv = self.argv_of("local-docker-down")
-        self.assertIn("--scenario=local-wiremock", argv)
+        argv = self.argv_of("local-down")
+        self.assertIn("--scenario=local", argv)
+        self.assertIn("--mock", argv)
         self.assertIn("--profiles-all", argv)
         self.assertEqual(argv[-1], "down")
+
+    def test_prod_is_the_one_production_entry_point(self) -> None:
+        argv = self.argv_of("prod")
+        self.assertIn("--scenario=prod", argv)
+        self.assertIn("--brain=cpu", argv)
+        self.assertIn("--embed=cpu", argv)
+        self.assertIn("--obs", argv)
+        self.assertEqual(argv[-2:], ["up", "-d"])
+        self.assertIn("--brain=gpu", self.argv_of("prod", "COMPOSE_LLM_BRAIN=gpu"))
+        self.assertNotIn("--obs", self.argv_of("prod", "COMPOSE_LLM_OBS=0"))
 
     def test_prod_down_and_logs_reach_every_profile(self) -> None:
         for target in ("prod-down", "prod-logs"):
@@ -378,10 +422,8 @@ class MakeTargetTests(unittest.TestCase):
                 self.assertIn("--profiles-all", argv)
 
     def test_prod_login_runs_the_entrypoint_under_prod_three_times(self) -> None:
-        output = subprocess.run(["make", "--no-print-directory", "-n", "prod-login"], stdout=subprocess.PIPE, encoding="utf-8",
-                                cwd=compose.ROOT, check=True).stdout
-        lines = [shlex.split(line) for line in output.splitlines() if "scripts/compose.py" in line]
-        self.assertEqual(len(lines), 3, output)
+        lines = self.script_lines("prod-login")
+        self.assertEqual(len(lines), 3, lines)
         for line in lines:
             self.assertIn("--scenario=prod", line)
             self.assertNotIn("--scenario=local", line)
@@ -407,14 +449,16 @@ class MakefileTests(unittest.TestCase):
     COMMON = {"build", "test", "deps", "ext-deps", "configure", "ctest-only", "lint", "format", "smoke", "coverage", "asan", "tsan", "rules-check"}
     ZONES = {
         "CI": {"ci-lock-check", "ci-docker-check"},
-        "local-docker": {"local-docker-up", "local-docker-all", "local-docker-down", "local-docker-logs", "local-docker-shell", "local-docker-config", "local-docker-llm",
-                         "local-docker-models", "local-docker-obs", "local-stack"},
-        "local-wiremock": {"local-wiremock-up"},
-        "prod": {"prod-up", "prod-down", "prod-logs", "prod-shell", "prod-login", "prod-config", "prod-llm", "prod-models"},
+        "local": {"local", "local-docker", "local-mock", "local-docker-mock", "local-down", "local-logs", "local-shell",
+                  "local-config", "local-models", "local-run"},
+        "prod": {"prod", "prod-down", "prod-logs", "prod-shell", "prod-login", "prod-config", "prod-models"},
     }
-    # Renamed without an alias on purpose: the old name would keep the ambiguity the split removed.
-    RENAMED = {"lock-check", "docker-check", "docker-up", "docker-down", "docker-logs", "docker-shell", "docker-login",
-               "docker-config", "docker-llm", "docker-wiremock", "docker-models"}
+    # Removed without an alias on purpose: one entry point per place the bot runs, or the ambiguity is back.
+    RENAMED = {"local-stack", "local-docker-up", "local-docker-all", "local-docker-down", "local-docker-logs",
+               "local-docker-shell", "local-docker-config", "local-docker-llm", "local-docker-models", "local-docker-obs",
+               "local-wiremock-up", "prod-up", "prod-llm",
+               "docker-up", "docker-down", "docker-logs", "docker-shell", "docker-login", "docker-config", "docker-llm",
+               "docker-wiremock", "docker-models"}
     _database: str | None = None
 
     @classmethod
@@ -510,7 +554,7 @@ class MakefileTests(unittest.TestCase):
     def test_an_operator_variable_reaches_its_command_quoted(self) -> None:
         """`COMPOSE_SERVICE='x;y'` is one container name, not a command; the coverage paths are quoted too, and the
         removal `local-clean` runs gets `--`."""
-        for target in ("local-docker-logs", "local-docker-shell", "prod-logs", "prod-shell", "prod-login"):
+        for target in ("local-logs", "local-shell", "prod-logs", "prod-shell", "prod-login"):
             with self.subTest(target=target):
                 self.assertIn('"x;y"', self.dry_run(target, "COMPOSE_SERVICE=x;y"))
         self.assertIn('--xml="coverage.xml" --html="htmlcov"', self.dry_run("coverage"))

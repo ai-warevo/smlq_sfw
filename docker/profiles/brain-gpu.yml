@@ -1,0 +1,6 @@
+# Applied by scripts/compose.py for COMPOSE_LLM_BRAIN=gpu: the bot waits for the reply server's health.
+services:
+  smlq_sfw:
+    depends_on:
+      llama-server-gpu:
+        condition: service_healthy

@@ -44,7 +44,7 @@ services:
       - models:/var/lib/smlq/models:ro
     # No depends_on here on purpose: Compose would start a model server to satisfy it even under no profile, and
     # the bot must still run alone. Each LLM profile's dependency lives in its own file,
-    # docker/profiles/llm-<profile>.yml, which scripts/compose.py adds with a later -f (DOCKER, Profiles).
+    # docker/profiles/<brain|embed>-<cpu|gpu>.yml, which scripts/compose.py adds with a later -f (DOCKER, Profiles).
     networks:
       - smlq-net
     healthcheck:
@@ -59,11 +59,11 @@ services:
           cpus: "1.0"
           memory: 2G
 
-  # One service per profile, not one service with two: Compose merges `profiles` by appending, so a shared
-  # name would end up in both profiles with whichever image merged last.
+  # One service per profile: the reply server (brain) and the embedding server pick their device independently
+  # (COMPOSE_LLM_BRAIN / COMPOSE_LLM_EMBED), so each of the four servers owns its own profile.
   llama-server-cpu:
     image: ghcr.io/ggml-org/llama.cpp:server-v1.1.1
-    profiles: ["cpu"]
+    profiles: ["brain-cpu"]
     container_name: llama-server-cpu
     command: *llama-command
     expose:
@@ -76,7 +76,7 @@ services:
 
   llama-server-gpu:
     image: ghcr.io/ggml-org/llama.cpp:server-cuda-v1.1.1
-    profiles: ["gpu"]
+    profiles: ["brain-gpu"]
     container_name: llama-server-gpu
     runtime: nvidia
     environment:
@@ -97,11 +97,10 @@ services:
       - smlq-net
     healthcheck: *llama-healthcheck
 
-  # The embedding server of each profile. Separate services for the same reason the reply servers are separate:
-  # Compose merges `profiles` by appending, so one name cannot belong to both the CPU and the GPU profile.
+  # The embedding server of each device, its own profile for the same reason as the reply servers.
   llama-embed-cpu:
     image: ghcr.io/ggml-org/llama.cpp:server-v1.1.1
-    profiles: ["cpu"]
+    profiles: ["embed-cpu"]
     container_name: llama-embed-cpu
     command: *embed-command
     expose:
@@ -114,7 +113,7 @@ services:
 
   llama-embed-gpu:
     image: ghcr.io/ggml-org/llama.cpp:server-cuda-v1.1.1
-    profiles: ["gpu"]
+    profiles: ["embed-gpu"]
     container_name: llama-embed-gpu
     runtime: nvidia
     environment:

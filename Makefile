@@ -20,20 +20,21 @@ CONFIGURE_STAMP := build/$(PRESET)/.configure.stamp
 SMLQ_BIN         := $(if $(filter Windows_NT,$(OS)),,./)dist/$(PRESET)/bin/smlq_sfw$(if $(filter Windows_NT,$(OS)),.exe)
 
 # ── Compose scenario inputs ──
-# Read by the local-docker-*, local-wiremock-* and prod-* targets in mk/local.mk and mk/prod.mk; CI reads none of
-# them. scripts/compose.py turns them into -f files and --profile flags: COMPOSE_LLM=<cpu|gpu|integration> adds that
-# server and makes the bot wait for it (integration is the WireMock double, local only); COMPOSE_OBS=1 adds the
-# observability profile (Prometheus + Grafana over the bot's /metrics) beside either of those; COMPOSE_GPU=1 picks
-# the CUDA server for the llm targets; COMPOSE_SERVICE is the container logs/shell/login act on.
-COMPOSE_LLM        ?=
-COMPOSE_OBS        ?=
+# Read by the local-* and prod-* targets in mk/local.mk and mk/prod.mk; CI reads none of them. scripts/compose.py
+# turns them into -f files and --profile flags.
+#
+# Two independent device choices — the reply (brain) server and the embedding server — each cpu or gpu, plus the
+# dashboards on or off (their default). COMPOSE_SERVICE is the container logs/shell/login act on.
+COMPOSE_LLM_BRAIN  ?= cpu
+COMPOSE_LLM_EMBED  ?= cpu
+COMPOSE_LLM_OBS    ?= 1
 COMPOSE_SERVICE    ?= smlq_sfw
-COMPOSE_GPU        ?=
-# The `name:` of docker/compose.yml; its volumes are <project>_<name>, which local-docker-models mounts by hand.
+# The `name:` of docker/compose.yml; its volumes are <project>_<name>, which local-models mounts by hand.
 COMPOSE_PROJECT    ?= smlq
 COMPOSE_MODELS_SRC ?= data/llm
-# The app's second config source (`--config` > SMLQ_CONFIG_PATH > ./config.json): local-docker-all forwards it into the
-# development container, as a path inside the mounted tree, so the container's bot can read a second file.
+# The app's second config source (`--config` > SMLQ_CONFIG_PATH > ./config.json): local-docker and local-docker-mock
+# forward it into the development container, as a path inside the mounted tree, so the container's bot can read a
+# second file.
 SMLQ_CONFIG_PATH   ?=
 
 .DEFAULT_GOAL := help
@@ -83,23 +84,24 @@ help:
 	@echo "  make local-update-deps       Pull ../tpl and ../tobus, drop their Conan packages, and make deps again"
 	@echo "  make local-clean             Remove build/, dist/, and coverage artifacts"
 	@echo ""
-	@echo "Local Compose — the development container (dev build, source mounted, bash):"
-	@echo "  make local-docker-up         Up; COMPOSE_LLM=<cpu|gpu|integration> adds that server and makes the container wait for it"
-	@echo "  make local-docker-all        Up and the bot inside the development container (COMPOSE_LLM=<cpu|gpu> COMPOSE_OBS=1)"
-	@echo "  make local-docker-down       Stop every local service of every profile, the WireMock double included"
-	@echo "  make local-docker-logs       Follow COMPOSE_SERVICE's logs (default smlq_sfw)"
-	@echo "  make local-docker-shell      bash in the development container"
-	@echo "  make local-docker-config     Render the merged model (same COMPOSE_* variables), without starting anything"
-	@echo "  make local-docker-llm        Start only the model server, for a bot run on the host; COMPOSE_GPU=1 for CUDA"
-	@echo "  make local-docker-models     Load the GGUFs from ./data/llm into the models volume (once per host); prints their SHA-256"
-	@echo "  make local-docker-obs        Prometheus + Grafana alone, for a bot run on the host (make local-run)"
-	@echo "  make local-stack             The host-run bot with its sidecars: local-docker-llm (local-wiremock-up with COMPOSE_LLM=integration), local-docker-obs with COMPOSE_OBS=1, then local-run"
+	@echo "Ways to run — COMPOSE_LLM_BRAIN=<cpu|gpu>, COMPOSE_LLM_EMBED=<cpu|gpu> (both cpu by default),"
+	@echo "                COMPOSE_LLM_OBS=<1|0> (the dashboards, on by default):"
+	@echo "  make local                   Bot on the host, its servers and dashboards in Docker"
+	@echo "  make local-docker            The bot in the development container too (source and build mounted: cached builds)"
+	@echo "  make local-mock              Bot on the host, every HTTP service is the WireMock double"
+	@echo "  make local-docker-mock       The bot in the development container against the double"
+	@echo "  make prod                    Everything in Docker, the release image"
 	@echo ""
-	@echo "Local WireMock — a bot on the host against the double:"
-	@echo "  make local-wiremock-up       http-mock alone on 127.0.0.1:8080"
+	@echo "Local Compose helpers (after one of the local targets):"
+	@echo "  make local-down              Stop every local service of every profile, the WireMock double included"
+	@echo "  make local-logs              Follow COMPOSE_SERVICE's logs (default smlq_sfw)"
+	@echo "  make local-shell             bash in the development container"
+	@echo "  make local-config            Render the merged model, without starting anything"
+	@echo "  make local-models            Load the GGUFs from ./data/llm into the models volume (once per host); prints their SHA-256"
+	@echo "  make local-run               Build and start the host binary alone, no Docker"
 	@echo ""
-	@echo "Production Compose — the release image, read-only, restart always (same COMPOSE_* variables; integration is refused):"
-	@echo "  make prod-up / prod-down / prod-logs / prod-shell / prod-config / prod-llm / prod-models   As their local-docker-* counterparts"
+	@echo "Production helpers (the same model volumes and COMPOSE_* variables; the double is refused):"
+	@echo "  make prod-down / prod-logs / prod-shell / prod-config / prod-models   As their local counterparts"
 	@echo "  make prod-login              First login: stop the bot, run its entrypoint once with a TTY, start it again"
 	@echo ""
 	@echo "Scenarios and their files: docs/DOCKER.md. Variables: docs/DEVELOPMENT.md."

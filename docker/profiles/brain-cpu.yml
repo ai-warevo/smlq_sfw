@@ -1,0 +1,7 @@
+# Applied by scripts/compose.py for COMPOSE_LLM_BRAIN=cpu: the bot waits for the reply server's health. One file per
+# server choice, so the four combinations are two -f files and Compose merges their depends_on maps.
+services:
+  smlq_sfw:
+    depends_on:
+      llama-server-cpu:
+        condition: service_healthy

@@ -1,0 +1,6 @@
+# Applied by scripts/compose.py for COMPOSE_LLM_EMBED=cpu: the bot waits for the embedding server's health.
+services:
+  smlq_sfw:
+    depends_on:
+      llama-embed-cpu:
+        condition: service_healthy

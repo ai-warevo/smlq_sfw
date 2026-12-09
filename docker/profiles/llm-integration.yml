@@ -1,6 +1,0 @@
-# Applied internally by scripts/compose.py for the local WireMock scenario.
-services:
-  smlq_sfw:
-    depends_on:
-      http-mock:
-        condition: service_healthy

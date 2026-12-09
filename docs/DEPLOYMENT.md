@@ -2,27 +2,42 @@
 
 ## Ways to run
 
-One input, `config.json`. The bot runs in one of three places; the LLM is one of two things in Docker — the real llama.cpp server or the WireMock double. `make help` lists every target; the variables are `COMPOSE_LLM=<cpu|gpu|integration>`, `COMPOSE_OBS=1` and `COMPOSE_GPU=1`.
+One input, `config.json`. Five targets cover every place the bot runs; the two servers are chosen independently and
+the dashboards are on by default. `make help` lists every target; the variables are
+`COMPOSE_LLM_BRAIN=<cpu|gpu>`, `COMPOSE_LLM_EMBED=<cpu|gpu>` and `COMPOSE_LLM_OBS=<1|0>`.
 
-| The bot runs… | …with the real server in Docker | …or with the WireMock double in Docker |
+| The bot runs… | With the real servers | With the WireMock double |
 |---|---|---|
-| **On the host** — `make local-run PRESET=<preset>` | `make local-docker-models` once per host, then `make local-docker-llm` (`COMPOSE_GPU=1` for CUDA): the reply server on `127.0.0.1:6969` and the embedding server on `127.0.0.1:6970`. `llm.endpoint: http://127.0.0.1:6969`, `llm.embedding_endpoint: http://127.0.0.1:6970` | `make local-wiremock-up`, published on `127.0.0.1:8080`. `llm.use_mock: true`, `http_mock.endpoint: http://127.0.0.1:8080` |
-| **In the development container** — `make local-docker-up`, the bot started from `make local-docker-shell` (or `make local-docker-all` for both steps) | `make local-docker-models` once per host, then `make local-docker-up COMPOSE_LLM=cpu` or `gpu`; the container waits for both servers' health checks. `llm.endpoint: http://llama-server-cpu:6969` or `http://llama-server-gpu:6969`, with `llm.embedding_endpoint` following the same suffix | `make local-docker-up COMPOSE_LLM=integration`; the container waits for the double's health check. `llm.use_mock: true`, with `http_mock.endpoint` at its default `http://http-mock:8080` |
-| **In the release image** — `make prod-login` once, then `make prod-up` | `make prod-models` once per host, then `make prod-up COMPOSE_LLM=cpu` or `gpu` — the bot runs beside that profile's reply and embedding servers and waits for both health checks. The same `llm.endpoint` / `llm.embedding_endpoint` as the container | not available: `COMPOSE_LLM=integration` exits 2 under `prod-*` — the double never reaches a production graph |
+| **On the host** — `make local` | `make local-models` once per host, then `make local`: the reply server on `127.0.0.1:6969` and the embedding server on `127.0.0.1:6970`, then the host binary. `llm.endpoint: http://127.0.0.1:6969`, `llm.embedding_endpoint: http://127.0.0.1:6970` | `make local-mock`: the double on `127.0.0.1:8080`. `llm.use_mock: true`, `http_mock.endpoint: http://127.0.0.1:8080` |
+| **In the development container** — `make local-docker` | `make local-models` once per host, then `make local-docker COMPOSE_LLM_BRAIN=cpu` or `gpu` with `COMPOSE_LLM_EMBED` the same; the container waits for both servers' health checks. `llm.endpoint: http://llama-server-cpu:6969` or `http://llama-server-gpu:6969`, with `llm.embedding_endpoint` following the same suffix | `make local-docker-mock`; the container waits for the double. `llm.use_mock: true`, with `http_mock.endpoint` at its default `http://http-mock:8080` |
+| **In the release image** — `make prod-login` once, then `make prod` | `make prod-models` once per host, then `make prod` (or with the two device variables) — the bot runs beside the servers it names and waits for both health checks. The same `llm.endpoint` / `llm.embedding_endpoint` as the container | not available: `--mock` exits 2 under a production scenario — the double never reaches a production graph |
 
-The dashboards fit any cell — `COMPOSE_OBS=1` on the Docker `up`, or `make local-docker-obs` beside a host-run bot: Prometheus scrapes both the Compose service and `host.docker.internal` ([Docker Compose](DOCKER.md#observability-profile)); a container bot needs `"metrics_bind": "0.0.0.0:9090"`, a host-run bot on Docker Desktop is reached on the default loopback bind too. For a host-run bot, `make local-stack` is a cell's targets in one — the server (the double with `COMPOSE_LLM=integration`), the dashboards with `COMPOSE_OBS=1`, then a build and `local-run`; `make local-docker-all` is the container counterpart, the same steps with the bot running inside the development container. The development container mounts the checkout, so its bot and a host-run bot read the same `config.json` and differ only in `llm.endpoint` and `http_mock.endpoint`: switch the value, or point the host bot at a second file with `--config` or `SMLQ_CONFIG_PATH` ([Runtime](RUNTIME.md)). Written up: the host and the development container in [Running locally](LOCAL.md), the release image [below](#starting-the-bot-with-a-model-server), the graph in [Docker Compose](DOCKER.md).
+Both kinds of bot read the same `config.json` and differ only in the endpoints: a container one names the Compose
+services, a host-run one the loopback ports. Keep a second file and pass `SMLQ_CONFIG_PATH` (or `--config`) when
+switching ([Running locally](LOCAL.md)). The dashboards are part of every target unless `COMPOSE_LLM_OBS=0`; a
+container bot needs `"metrics_bind": "0.0.0.0:9090"`, a host-run bot on Docker Desktop is reached on the default
+loopback bind too ([Docker Compose](DOCKER.md#observability-profile)). `make local-down` and `make prod-down` stop
+the services of every profile, and the helpers (`local-logs`, `local-shell`, `local-config`, `local-models` and the
+`prod-*` ones) maintain the stack.
 
 ## Starting the bot with a model server
 
-The bot runs in Compose under the `prod` scenario:
+The production target is the whole graph — the bot, the two servers it names and, by default, the dashboards:
 
 ```bash
-make prod-up                        # the bot alone
-make prod-up COMPOSE_LLM=cpu        # the bot waits for llama-server-cpu and llama-embed-cpu
-make prod-up COMPOSE_LLM=gpu        # same, for llama-server-gpu and llama-embed-gpu
+make prod                                         # cpu reply + cpu embedding
+make prod COMPOSE_LLM_BRAIN=gpu COMPOSE_LLM_EMBED=gpu
+make prod COMPOSE_LLM_OBS=0                       # the bot and its servers alone
 ```
 
-Without `COMPOSE_LLM=` the bot starts at once and its first replies are the fallback text until the server is up — the client retries a connect failure twice, then answers with the fallback; with it, Compose orders the start. `llm.endpoint` and `llm.embedding_endpoint` in `config.json` must name the servers the profile starts — the CPU and GPU servers have two names each, so one `config.json` cannot address both; the double is the exception, reached by `llm.use_mock: true` with `endpoint` left alone ([Configuration](CONFIGURATION.md#keys)). `make prod-down` stops every service of every profile (a plain `docker compose down` leaves the profiled servers running); `make prod-logs [COMPOSE_SERVICE=<name>]` follows a container's logs; `make prod-shell` opens a bash in the bot container; `make prod-config [COMPOSE_LLM=<cpu|gpu>]` renders the merged production model without starting anything, and `make prod-llm [COMPOSE_GPU=1]` starts only the model server. The WireMock double is local only: `COMPOSE_LLM=integration` is refused under `prod-*` with exit 2, and under `local-docker-*` it starts the [development container](LOCAL.md#the-development-container) beside the double ([Test double](LOCAL.md#test-double-for-http-services)).
+The bot waits for both servers' health checks (the fragments under `docker/profiles/`), so its first replies do not
+fall back. `llm.endpoint` and `llm.embedding_endpoint` in `config.json` must name the servers
+`COMPOSE_LLM_BRAIN` / `COMPOSE_LLM_EMBED` start — the CPU and GPU servers have two names each, so one `config.json`
+cannot address both. `make prod-down` stops every service of every profile (a plain `docker compose down` leaves the
+profiled servers running); `make prod-logs [COMPOSE_SERVICE=<name>]` follows a container's logs; `make prod-shell`
+opens a bash in the bot container; `make prod-config` renders the merged production model without starting anything,
+and `make prod-models` fills the models volume. The WireMock double is local only: `--mock` is refused under
+`prod-*` with exit 2, and `make local-docker-mock` is its counterpart ([Test double](LOCAL.md#test-double-for-http-services)).
 
 ## First-time login
 

@@ -1,0 +1,6 @@
+# Applied by scripts/compose.py for --mock: the bot waits for the WireMock double's health.
+services:
+  smlq_sfw:
+    depends_on:
+      http-mock:
+        condition: service_healthy

@@ -1,8 +1,0 @@
-# Applied internally by scripts/compose.py for the local or production CPU scenario.
-services:
-  smlq_sfw:
-    depends_on:
-      llama-server-cpu:
-        condition: service_healthy
-      llama-embed-cpu:
-        condition: service_healthy
