@@ -118,19 +118,308 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('namespaceaw_1_
 </div><!--header-->
 <div class="contents">
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
+Namespaces</h2></td></tr>
+<tr class="memitem:migrations" id="r_migrations"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations.html">migrations</a></td></tr>
+<tr class="memitem:testing" id="r_testing"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1storage_1_1testing.html">testing</a></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
+<tr class="memitem:ExportContents" id="r_ExportContents"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1ExportContents.html">ExportContents</a></td></tr>
+<tr class="memitem:ExportEntry" id="r_ExportEntry"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1ExportEntry.html">ExportEntry</a></td></tr>
+<tr class="memitem:IHistoryImporter" id="r_IHistoryImporter"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1IHistoryImporter.html">IHistoryImporter</a></td></tr>
+<tr class="memitem:ImportSummary" id="r_ImportSummary"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1ImportSummary.html">ImportSummary</a></td></tr>
 <tr class="memitem:SqliteMemoryStore" id="r_SqliteMemoryStore"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html">SqliteMemoryStore</a></td></tr>
+<tr class="memitem:Statement" id="r_Statement"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1Statement.html">Statement</a></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
+Typedefs</h2></td></tr>
+<tr class="memitem:acb8467eeead9e846f3900db1965f08a7" id="r_acb8467eeead9e846f3900db1965f08a7"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#acb8467eeead9e846f3900db1965f08a7">HistoryEmbedHook</a></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
+Enumerations</h2></td></tr>
+<tr class="memitem:a1b8fa0a4b612fa8f4a4eb4b9e56ae541" id="r_a1b8fa0a4b612fa8f4a4eb4b9e56ae541"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#a1b8fa0a4b612fa8f4a4eb4b9e56ae541">ExportEntryKind</a> : std::uint8_t { <a class="el" href="#a1b8fa0a4b612fa8f4a4eb4b9e56ae541a78e731027d8fd50ed642340b7c9a63b3">message</a>
+, <a class="el" href="#a1b8fa0a4b612fa8f4a4eb4b9e56ae541ae52e279299e912838f689d4380c81f4a">skipped</a>
+, <a class="el" href="#a1b8fa0a4b612fa8f4a4eb4b9e56ae541ad67aa223e0c2171d600f68d008d29c33">quarantined</a>
+ }</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:a30dbc95d5720a6a3f827d08e1d2bd93c" id="r_a30dbc95d5720a6a3f827d08e1d2bd93c"><td class="memItemLeft">std::expected&lt; std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1IHistoryImporter.html">IHistoryImporter</a> &gt;, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a30dbc95d5720a6a3f827d08e1d2bd93c">create_history_importer</a> (std::string_view db_path, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html">core::ITelemetry</a> &gt; telemetry)</td></tr>
 <tr class="memitem:a23be583f629362d737ae2670e21ff1b3" id="r_a23be583f629362d737ae2670e21ff1b3"><td class="memItemLeft">std::expected&lt; std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html">core::IMemoryStore</a> &gt;, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a23be583f629362d737ae2670e21ff1b3">create_memory_store</a> (std::string_view db_path, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html">core::ITelemetry</a> &gt; telemetry)</td></tr>
-<tr class="memitem:a63ffc520cc9bddd8b57572420c51c168" id="r_a63ffc520cc9bddd8b57572420c51c168"><td class="memItemLeft">std::span&lt; const std::string_view &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a63ffc520cc9bddd8b57572420c51c168">migrations</a> ()</td></tr>
+<tr class="memitem:acb47fbc0fe15168b21f732704b4a0f59" id="r_acb47fbc0fe15168b21f732704b4a0f59"><td class="memItemLeft">std::expected&lt; sqlite3 *, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#acb47fbc0fe15168b21f732704b4a0f59">open_database</a> (std::string_view db_path, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html">core::ITelemetry</a> &amp;telemetry)</td></tr>
+<tr class="memitem:a00c37ad94f8da313ea25177134eb9315" id="r_a00c37ad94f8da313ea25177134eb9315"><td class="memItemLeft">std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1ExportContents.html">ExportContents</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a00c37ad94f8da313ea25177134eb9315">parse_export</a> (std::string_view text, const <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a> &amp;trace_id)</td></tr>
+<tr class="memitem:a50cbbeb6554e253fbf8b6cfb640642c0" id="r_a50cbbeb6554e253fbf8b6cfb640642c0"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a50cbbeb6554e253fbf8b6cfb640642c0">schema_version</a> ()</td></tr>
 <tr class="memitem:a1a8d05cd24c38661bf271e6a250c7509" id="r_a1a8d05cd24c38661bf271e6a250c7509"><td class="memItemLeft">std::expected&lt; void, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a1a8d05cd24c38661bf271e6a250c7509">migrate</a> (sqlite3 *db)</td></tr>
+<tr class="memitem:af48b4226237f28fc9bebe20028f257a1" id="r_af48b4226237f28fc9bebe20028f257a1"><td class="memItemLeft">std::expected&lt; void, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#af48b4226237f28fc9bebe20028f257a1">rollback_to</a> (sqlite3 *db, int target)</td></tr>
+<tr class="memitem:a2a35fcc4bd3ec878721c2509f148188f" id="r_a2a35fcc4bd3ec878721c2509f148188f"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a2a35fcc4bd3ec878721c2509f148188f">sha256_hex</a> (std::string_view bytes)</td></tr>
+<tr class="memitem:a53873833e598b7c1a91df027eb4e36ac" id="r_a53873833e598b7c1a91df027eb4e36ac"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a53873833e598b7c1a91df027eb4e36ac">bind_i64</a> (sqlite3_stmt *stmt, int index, std::int64_t value)</td></tr>
+<tr class="memitem:a400af50b9e887a0539f0e87b9f3be5ae" id="r_a400af50b9e887a0539f0e87b9f3be5ae"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a400af50b9e887a0539f0e87b9f3be5ae">bind_text</a> (sqlite3_stmt *stmt, int index, std::string_view value)</td></tr>
+<tr class="memitem:afec3a9ac917cd6a1dc9914842d0940cd" id="r_afec3a9ac917cd6a1dc9914842d0940cd"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#afec3a9ac917cd6a1dc9914842d0940cd">bind_blob</a> (sqlite3_stmt *stmt, int index, const std::vector&lt; std::uint8_t &gt; &amp;bytes)</td></tr>
+<tr class="memitem:a0e757de47b69f1264be6ae1ea172b2a7" id="r_a0e757de47b69f1264be6ae1ea172b2a7"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a0e757de47b69f1264be6ae1ea172b2a7">bind_optional_i64</a> (sqlite3_stmt *stmt, int index, const std::optional&lt; <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aa5920828dfcd53c706d7f5e6b62fa85b">core::MessageId</a> &gt; &amp;value)</td></tr>
+<tr class="memitem:afe1b422e1a51f21f46e6d1ffc8d3e5e9" id="r_afe1b422e1a51f21f46e6d1ffc8d3e5e9"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#afe1b422e1a51f21f46e6d1ffc8d3e5e9">column_text</a> (sqlite3_stmt *stmt, int index)</td></tr>
 <tr class="memitem:aaef51f3dfafec24c1d671d02c49753b9" id="r_aaef51f3dfafec24c1d671d02c49753b9"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#aaef51f3dfafec24c1d671d02c49753b9">format_timestamp</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a77d5b06b331f39bf7c983a922dfeb96f">core::Timestamp</a> value)</td></tr>
 <tr class="memitem:a228f903f9e8a7c3b649e946c6f2517bf" id="r_a228f903f9e8a7c3b649e946c6f2517bf"><td class="memItemLeft">std::optional&lt; <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a77d5b06b331f39bf7c983a922dfeb96f">core::Timestamp</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a228f903f9e8a7c3b649e946c6f2517bf">parse_timestamp</a> (std::string_view text)</td></tr>
 </table>
+<a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
+<a id="acb8467eeead9e846f3900db1965f08a7" name="acb8467eeead9e846f3900db1965f08a7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acb8467eeead9e846f3900db1965f08a7">&#9670;&#160;</a></span>HistoryEmbedHook</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#acb8467eeead9e846f3900db1965f08a7">aw::smlq_sfw::infra::storage::HistoryEmbedHook</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<b>Initial value:</b><div class="fragment"><div class="line">std::function&lt;aw::tpl::threading::tasks::Task&lt;std::expected&lt;void, core::Error&gt;&gt;(</div>
+<div class="line">   <a class="code hl_typedef" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a> trace_id, <a class="code hl_struct" href="structaw_1_1smlq__sfw_1_1core_1_1MemoryMessage.html">core::MemoryMessage</a> <a class="code hl_enumvalue" href="#a1b8fa0a4b612fa8f4a4eb4b9e56ae541a78e731027d8fd50ed642340b7c9a63b3">message</a>)&gt;</div>
+<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1core_html_ac968983b43f59234869782e69a74b322"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">aw::smlq_sfw::core::TraceId</a></div><div class="ttdeci">std::string TraceId</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00017">types.hpp:17</a></div></div>
+<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1infra_1_1storage_html_a1b8fa0a4b612fa8f4a4eb4b9e56ae541a78e731027d8fd50ed642340b7c9a63b3"><div class="ttname"><a href="#a1b8fa0a4b612fa8f4a4eb4b9e56ae541a78e731027d8fd50ed642340b7c9a63b3">aw::smlq_sfw::infra::storage::ExportEntryKind::message</a></div><div class="ttdeci">@ message</div><div class="ttdef"><b>Definition</b> <a href="history__export__parser_8hpp_source.html#l00024">history_export_parser.hpp:24</a></div></div>
+<div class="ttc" id="astructaw_1_1smlq__sfw_1_1core_1_1MemoryMessage_html"><div class="ttname"><a href="structaw_1_1smlq__sfw_1_1core_1_1MemoryMessage.html">aw::smlq_sfw::core::MemoryMessage</a></div><div class="ttdef"><b>Definition</b> <a href="memory__store_8hpp_source.html#l00034">memory_store.hpp:34</a></div></div>
+</div><!-- fragment -->
+<p class="definition">Definition at line <a class="el" href="history__importer_8hpp_source.html#l00046">46</a> of file <a class="el" href="history__importer_8hpp_source.html">history_importer.hpp</a>.</p>
+
+</div>
+</div>
+<a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Enumeration Type Documentation</h2>
+<a id="a1b8fa0a4b612fa8f4a4eb4b9e56ae541" name="a1b8fa0a4b612fa8f4a4eb4b9e56ae541"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1b8fa0a4b612fa8f4a4eb4b9e56ae541">&#9670;&#160;</a></span>ExportEntryKind</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="#a1b8fa0a4b612fa8f4a4eb4b9e56ae541">aw::smlq_sfw::infra::storage::ExportEntryKind</a> : std::uint8_t</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel strong">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a1b8fa0a4b612fa8f4a4eb4b9e56ae541a78e731027d8fd50ed642340b7c9a63b3" name="a1b8fa0a4b612fa8f4a4eb4b9e56ae541a78e731027d8fd50ed642340b7c9a63b3"></a>message&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a1b8fa0a4b612fa8f4a4eb4b9e56ae541ae52e279299e912838f689d4380c81f4a" name="a1b8fa0a4b612fa8f4a4eb4b9e56ae541ae52e279299e912838f689d4380c81f4a"></a>skipped&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a1b8fa0a4b612fa8f4a4eb4b9e56ae541ad67aa223e0c2171d600f68d008d29c33" name="a1b8fa0a4b612fa8f4a4eb4b9e56ae541ad67aa223e0c2171d600f68d008d29c33"></a>quarantined&#160;</td><td class="fielddoc"></td></tr>
+</table>
+
+<p class="definition">Definition at line <a class="el" href="history__export__parser_8hpp_source.html#l00024">24</a> of file <a class="el" href="history__export__parser_8hpp_source.html">history_export_parser.hpp</a>.</p>
+
+</div>
+</div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="afec3a9ac917cd6a1dc9914842d0940cd" name="afec3a9ac917cd6a1dc9914842d0940cd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afec3a9ac917cd6a1dc9914842d0940cd">&#9670;&#160;</a></span>bind_blob()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int aw::smlq_sfw::infra::storage::bind_blob </td>
+          <td>(</td>
+          <td class="paramtype">sqlite3_stmt *</td>          <td class="paramname"><span class="paramname"><em>stmt</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>index</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; std::uint8_t &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>bytes</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="sqlite__statement_8hpp_source.html#l00050">50</a> of file <a class="el" href="sqlite__statement_8hpp_source.html">sqlite_statement.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a53873833e598b7c1a91df027eb4e36ac" name="a53873833e598b7c1a91df027eb4e36ac"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a53873833e598b7c1a91df027eb4e36ac">&#9670;&#160;</a></span>bind_i64()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int aw::smlq_sfw::infra::storage::bind_i64 </td>
+          <td>(</td>
+          <td class="paramtype">sqlite3_stmt *</td>          <td class="paramname"><span class="paramname"><em>stmt</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>index</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::int64_t</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="sqlite__statement_8hpp_source.html#l00040">40</a> of file <a class="el" href="sqlite__statement_8hpp_source.html">sqlite_statement.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a0e757de47b69f1264be6ae1ea172b2a7" name="a0e757de47b69f1264be6ae1ea172b2a7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0e757de47b69f1264be6ae1ea172b2a7">&#9670;&#160;</a></span>bind_optional_i64()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int aw::smlq_sfw::infra::storage::bind_optional_i64 </td>
+          <td>(</td>
+          <td class="paramtype">sqlite3_stmt *</td>          <td class="paramname"><span class="paramname"><em>stmt</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>index</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::optional&lt; <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aa5920828dfcd53c706d7f5e6b62fa85b">core::MessageId</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="sqlite__statement_8hpp_source.html#l00055">55</a> of file <a class="el" href="sqlite__statement_8hpp_source.html">sqlite_statement.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a400af50b9e887a0539f0e87b9f3be5ae" name="a400af50b9e887a0539f0e87b9f3be5ae"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a400af50b9e887a0539f0e87b9f3be5ae">&#9670;&#160;</a></span>bind_text()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int aw::smlq_sfw::infra::storage::bind_text </td>
+          <td>(</td>
+          <td class="paramtype">sqlite3_stmt *</td>          <td class="paramname"><span class="paramname"><em>stmt</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>index</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="sqlite__statement_8hpp_source.html#l00045">45</a> of file <a class="el" href="sqlite__statement_8hpp_source.html">sqlite_statement.hpp</a>.</p>
+
+</div>
+</div>
+<a id="afe1b422e1a51f21f46e6d1ffc8d3e5e9" name="afe1b422e1a51f21f46e6d1ffc8d3e5e9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afe1b422e1a51f21f46e6d1ffc8d3e5e9">&#9670;&#160;</a></span>column_text()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string aw::smlq_sfw::infra::storage::column_text </td>
+          <td>(</td>
+          <td class="paramtype">sqlite3_stmt *</td>          <td class="paramname"><span class="paramname"><em>stmt</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>index</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="sqlite__statement_8hpp_source.html#l00059">59</a> of file <a class="el" href="sqlite__statement_8hpp_source.html">sqlite_statement.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a30dbc95d5720a6a3f827d08e1d2bd93c" name="a30dbc95d5720a6a3f827d08e1d2bd93c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a30dbc95d5720a6a3f827d08e1d2bd93c">&#9670;&#160;</a></span>create_history_importer()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::expected&lt; std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1IHistoryImporter.html">IHistoryImporter</a> &gt;, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; aw::smlq_sfw::infra::storage::create_history_importer </td>
+          <td>(</td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>db_path</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html">core::ITelemetry</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>telemetry</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="history__importer_8cpp_source.html#l00291">291</a> of file <a class="el" href="history__importer_8cpp_source.html">history_importer.cpp</a>.</p>
+
+</div>
+</div>
 <a id="a23be583f629362d737ae2670e21ff1b3" name="a23be583f629362d737ae2670e21ff1b3"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a23be583f629362d737ae2670e21ff1b3">&#9670;&#160;</a></span>create_memory_store()</h2>
 
@@ -158,7 +447,7 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="sqlite__memory__store__factory_8cpp_source.html#l00038">38</a> of file <a class="el" href="sqlite__memory__store__factory_8cpp_source.html">sqlite_memory_store_factory.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlite__memory__store__factory_8cpp_source.html#l00019">19</a> of file <a class="el" href="sqlite__memory__store__factory_8cpp_source.html">sqlite_memory_store_factory.cpp</a>.</p>
 
 </div>
 </div>
@@ -212,12 +501,12 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="migrations_8cpp_source.html#l00065">65</a> of file <a class="el" href="migrations_8cpp_source.html">migrations.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="migrator_8cpp_source.html#l00082">82</a> of file <a class="el" href="migrator_8cpp_source.html">migrator.cpp</a>.</p>
 
 </div>
 </div>
-<a id="a63ffc520cc9bddd8b57572420c51c168" name="a63ffc520cc9bddd8b57572420c51c168"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a63ffc520cc9bddd8b57572420c51c168">&#9670;&#160;</a></span>migrations()</h2>
+<a id="acb47fbc0fe15168b21f732704b4a0f59" name="acb47fbc0fe15168b21f732704b4a0f59"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acb47fbc0fe15168b21f732704b4a0f59">&#9670;&#160;</a></span>open_database()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -226,10 +515,14 @@ Functions</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">std::span&lt; const std::string_view &gt; aw::smlq_sfw::infra::storage::migrations </td>
+          <td class="memname">std::expected&lt; sqlite3 *, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; aw::smlq_sfw::infra::storage::open_database </td>
           <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>db_path</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html">core::ITelemetry</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>telemetry</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -239,7 +532,38 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="migrations_8cpp_source.html#l00061">61</a> of file <a class="el" href="migrations_8cpp_source.html">migrations.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="database_8cpp_source.html#l00035">35</a> of file <a class="el" href="database_8cpp_source.html">database.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a00c37ad94f8da313ea25177134eb9315" name="a00c37ad94f8da313ea25177134eb9315"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a00c37ad94f8da313ea25177134eb9315">&#9670;&#160;</a></span>parse_export()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1ExportContents.html">ExportContents</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; aw::smlq_sfw::infra::storage::parse_export </td>
+          <td>(</td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>text</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>trace_id</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="history__export__parser_8cpp_source.html#l00158">158</a> of file <a class="el" href="history__export__parser_8cpp_source.html">history_export_parser.cpp</a>.</p>
 
 </div>
 </div>
@@ -267,6 +591,91 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p class="definition">Definition at line <a class="el" href="storage__time_8cpp_source.html#l00043">43</a> of file <a class="el" href="storage__time_8cpp_source.html">storage_time.cpp</a>.</p>
+
+</div>
+</div>
+<a id="af48b4226237f28fc9bebe20028f257a1" name="af48b4226237f28fc9bebe20028f257a1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af48b4226237f28fc9bebe20028f257a1">&#9670;&#160;</a></span>rollback_to()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::expected&lt; void, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; aw::smlq_sfw::infra::storage::rollback_to </td>
+          <td>(</td>
+          <td class="paramtype">sqlite3 *</td>          <td class="paramname"><span class="paramname"><em>db</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>target</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="migrator_8cpp_source.html#l00100">100</a> of file <a class="el" href="migrator_8cpp_source.html">migrator.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a50cbbeb6554e253fbf8b6cfb640642c0" name="a50cbbeb6554e253fbf8b6cfb640642c0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a50cbbeb6554e253fbf8b6cfb640642c0">&#9670;&#160;</a></span>schema_version()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int aw::smlq_sfw::infra::storage::schema_version </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="migrator_8cpp_source.html#l00078">78</a> of file <a class="el" href="migrator_8cpp_source.html">migrator.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a2a35fcc4bd3ec878721c2509f148188f" name="a2a35fcc4bd3ec878721c2509f148188f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2a35fcc4bd3ec878721c2509f148188f">&#9670;&#160;</a></span>sha256_hex()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string aw::smlq_sfw::infra::storage::sha256_hex </td>
+          <td>(</td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>bytes</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="sha256_8cpp_source.html#l00088">88</a> of file <a class="el" href="sha256_8cpp_source.html">sha256.cpp</a>.</p>
 
 </div>
 </div>

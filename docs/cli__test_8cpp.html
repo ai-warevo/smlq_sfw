@@ -128,6 +128,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('cli__test_8cpp
 <code>#include &lt;ctre.hpp&gt;</code><br />
 <code>#include &lt;fmt/core.h&gt;</code><br />
 <code>#include &lt;filesystem&gt;</code><br />
+<code>#include &lt;fstream&gt;</code><br />
+<code>#include &lt;optional&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
 <code>#include &lt;string_view&gt;</code><br />
 <code>#include &lt;vector&gt;</code><br />
@@ -142,6 +144,8 @@ Functions</h2></td></tr>
 <tr class="memitem:a166ad7f6de53ec49f42e16e6d1ed3cb1" id="r_a166ad7f6de53ec49f42e16e6d1ed3cb1"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a166ad7f6de53ec49f42e16e6d1ed3cb1">TEST_CASE</a> (&quot;cli: flags are honoured anywhere in argv&quot;, &quot;[app][cli]&quot;)</td></tr>
 <tr class="memitem:adcc28a3378ee3f287907133eee70686b" id="r_adcc28a3378ee3f287907133eee70686b"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#adcc28a3378ee3f287907133eee70686b">TEST_CASE</a> (&quot;cli: --version exits 0 where the logger could not initialise&quot;, &quot;[app][cli]&quot;)</td></tr>
 <tr class="memitem:a29f32fd4b538fa25d518ff3770e31676" id="r_a29f32fd4b538fa25d518ff3770e31676"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a29f32fd4b538fa25d518ff3770e31676">TEST_CASE</a> (&quot;cli: cli_text leaves an unflagged run alone&quot;, &quot;[app][cli]&quot;)</td></tr>
+<tr class="memitem:a236a59be17d1ae3f05a568c13e269797" id="r_a236a59be17d1ae3f05a568c13e269797"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a236a59be17d1ae3f05a568c13e269797">TEST_CASE</a> (&quot;cli: --import-history names the export to import&quot;, &quot;[app][cli]&quot;)</td></tr>
+<tr class="memitem:aa5e496b2432b910aa9642a42cd978fad" id="r_aa5e496b2432b910aa9642a42cd978fad"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aa5e496b2432b910aa9642a42cd978fad">TEST_CASE</a> (&quot;cli: --import-history refuses a path it cannot read&quot;, &quot;[app][cli]&quot;)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>--version / --help exit 0 with the baked build metadata </p>
@@ -149,7 +153,7 @@ Functions</h2></td></tr>
 <p class="definition">Definition in file <a class="el" href="cli__test_8cpp_source.html">cli_test.cpp</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="abfc7e67129512bc22c09d111b7a24f1a" name="abfc7e67129512bc22c09d111b7a24f1a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#abfc7e67129512bc22c09d111b7a24f1a">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#abfc7e67129512bc22c09d111b7a24f1a">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/8]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -167,12 +171,58 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cli__test_8cpp_source.html#l00084">84</a> of file <a class="el" href="cli__test_8cpp_source.html">cli_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cli__test_8cpp_source.html#l00096">96</a> of file <a class="el" href="cli__test_8cpp_source.html">cli_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a236a59be17d1ae3f05a568c13e269797" name="a236a59be17d1ae3f05a568c13e269797"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a236a59be17d1ae3f05a568c13e269797">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/8]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;cli: --import-history names the export to import&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[app][cli]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="cli__test_8cpp_source.html#l00131">131</a> of file <a class="el" href="cli__test_8cpp_source.html">cli_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="aa5e496b2432b910aa9642a42cd978fad" name="aa5e496b2432b910aa9642a42cd978fad"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa5e496b2432b910aa9642a42cd978fad">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/8]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;cli: --import-history refuses a path it cannot read&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[app][cli]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="cli__test_8cpp_source.html#l00151">151</a> of file <a class="el" href="cli__test_8cpp_source.html">cli_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="ad97dde85cfe5475352143fdab29799c2" name="ad97dde85cfe5475352143fdab29799c2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad97dde85cfe5475352143fdab29799c2">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ad97dde85cfe5475352143fdab29799c2">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/8]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -190,12 +240,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cli__test_8cpp_source.html#l00075">75</a> of file <a class="el" href="cli__test_8cpp_source.html">cli_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cli__test_8cpp_source.html#l00087">87</a> of file <a class="el" href="cli__test_8cpp_source.html">cli_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="adcc28a3378ee3f287907133eee70686b" name="adcc28a3378ee3f287907133eee70686b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#adcc28a3378ee3f287907133eee70686b">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#adcc28a3378ee3f287907133eee70686b">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/8]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -213,12 +263,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cli__test_8cpp_source.html#l00103">103</a> of file <a class="el" href="cli__test_8cpp_source.html">cli_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cli__test_8cpp_source.html#l00115">115</a> of file <a class="el" href="cli__test_8cpp_source.html">cli_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="abcd03dd7e3d6a5b6d252c9b9ea44f9f5" name="abcd03dd7e3d6a5b6d252c9b9ea44f9f5"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#abcd03dd7e3d6a5b6d252c9b9ea44f9f5">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#abcd03dd7e3d6a5b6d252c9b9ea44f9f5">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/8]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -236,12 +286,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cli__test_8cpp_source.html#l00062">62</a> of file <a class="el" href="cli__test_8cpp_source.html">cli_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cli__test_8cpp_source.html#l00074">74</a> of file <a class="el" href="cli__test_8cpp_source.html">cli_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a29f32fd4b538fa25d518ff3770e31676" name="a29f32fd4b538fa25d518ff3770e31676"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a29f32fd4b538fa25d518ff3770e31676">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a29f32fd4b538fa25d518ff3770e31676">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[7/8]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -259,12 +309,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cli__test_8cpp_source.html#l00112">112</a> of file <a class="el" href="cli__test_8cpp_source.html">cli_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cli__test_8cpp_source.html#l00124">124</a> of file <a class="el" href="cli__test_8cpp_source.html">cli_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a166ad7f6de53ec49f42e16e6d1ed3cb1" name="a166ad7f6de53ec49f42e16e6d1ed3cb1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a166ad7f6de53ec49f42e16e6d1ed3cb1">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a166ad7f6de53ec49f42e16e6d1ed3cb1">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[8/8]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -282,7 +332,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cli__test_8cpp_source.html#l00097">97</a> of file <a class="el" href="cli__test_8cpp_source.html">cli_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cli__test_8cpp_source.html#l00109">109</a> of file <a class="el" href="cli__test_8cpp_source.html">cli_test.cpp</a>.</p>
 
 </div>
 </div>

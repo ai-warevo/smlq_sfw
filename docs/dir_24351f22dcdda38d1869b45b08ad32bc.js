@@ -20,5 +20,5 @@ var dir_24351f22dcdda38d1869b45b08ad32bc =
     [ "test_request_tracker.cpp", "test__request__tracker_8cpp.html", "test__request__tracker_8cpp" ],
     [ "test_roster.cpp", "test__roster_8cpp.html", "test__roster_8cpp" ],
     [ "test_shutdown_race.cpp", "test__shutdown__race_8cpp.html", null ],
-    [ "testing.hpp", "channel__tg_2tests_2testing_8hpp.html", null ]
+    [ "testing.hpp", "domains_2channel__tg_2tests_2testing_8hpp.html", null ]
 ];

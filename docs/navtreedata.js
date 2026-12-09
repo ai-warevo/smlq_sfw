@@ -41,6 +41,7 @@ var NAVTREE =
       [ "Commit messages", "md_docs_2CODING__CONVENTIONS.html#commit-messages", null ]
     ] ],
     [ "Configuration", "md_docs_2CONFIGURATION.html", [
+      [ "Files", "md_docs_2CONFIGURATION.html#files", null ],
       [ "Keys", "md_docs_2CONFIGURATION.html#keys", null ],
       [ "Validation", "md_docs_2CONFIGURATION.html#validation", null ],
       [ "Adding a setting", "md_docs_2CONFIGURATION.html#adding-a-setting", null ],
@@ -97,17 +98,27 @@ var NAVTREE =
     ] ],
     [ "Running locally", "md_docs_2LOCAL.html", [
       [ "From source, on the host", "md_docs_2LOCAL.html#from-source-on-the-host", null ],
+      [ "The ways to run it", "md_docs_2LOCAL.html#the-ways-to-run-it", null ],
       [ "The development container", "md_docs_2LOCAL.html#the-development-container", null ],
-      [ "One service alone, for running the bot on the host", "md_docs_2LOCAL.html#one-service-alone-for-running-the-bot-on-the-host", null ],
       [ "Test double for HTTP services", "md_docs_2LOCAL.html#test-double-for-http-services", null ]
     ] ],
     [ "Memory", "md_docs_2MEMORY.html", [
       [ "The database", "md_docs_2MEMORY.html#the-database", null ],
       [ "Schema", "md_docs_2MEMORY.html#schema", null ],
       [ "Retention", "md_docs_2MEMORY.html#retention", null ],
+      [ "History import", "md_docs_2MEMORY.html#history-import", null ],
       [ "Prompt", "md_docs_2MEMORY.html#prompt", [
         [ "Prompt budget", "md_docs_2MEMORY.html#prompt-budget", null ],
         [ "One reply per burst", "md_docs_2MEMORY.html#one-reply-per-burst", null ]
+      ] ],
+      [ "Recall", "md_docs_2MEMORY.html#recall", [
+        [ "The embedding server", "md_docs_2MEMORY.html#the-embedding-server", null ],
+        [ "Generation and search", "md_docs_2MEMORY.html#generation-and-search", null ],
+        [ "Recall failures", "md_docs_2MEMORY.html#recall-failures", null ]
+      ] ],
+      [ "Facts", "md_docs_2MEMORY.html#facts", [
+        [ "Extraction", "md_docs_2MEMORY.html#extraction", null ],
+        [ "Prompt section", "md_docs_2MEMORY.html#prompt-section", null ]
       ] ],
       [ "Failures", "md_docs_2MEMORY.html#failures", null ],
       [ "Observability", "md_docs_2MEMORY.html#observability-1", null ],
@@ -138,223 +149,184 @@ var NAVTREE =
       [ "Target Modules &amp; Interfaces", "md_todo_2mvp__contacts.html#target-modules--interfaces", null ],
       [ "Success Criteria", "md_todo_2mvp__contacts.html#success-criteria", null ]
     ] ],
-    [ "MVP Facts", "md_todo_2mvp__facts.html", [
-      [ "Goal", "md_todo_2mvp__facts.html#goal-1", null ],
-      [ "Scope", "md_todo_2mvp__facts.html#scope-1", null ],
-      [ "Modules", "md_todo_2mvp__facts.html#modules-1", [
-        [ "Fact store", "md_todo_2mvp__facts.html#fact-store", null ],
-        [ "Extraction", "md_todo_2mvp__facts.html#extraction", null ],
-        [ "Prompt", "md_todo_2mvp__facts.html#prompt-1", null ]
-      ] ],
-      [ "Observability", "md_todo_2mvp__facts.html#observability-3", null ],
-      [ "Technical Decisions", "md_todo_2mvp__facts.html#technical-decisions-1", null ],
-      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__facts.html#target-modules--interfaces-1", null ],
-      [ "Schema", "md_todo_2mvp__facts.html#schema-1", null ],
-      [ "Success Criteria", "md_todo_2mvp__facts.html#success-criteria-1", null ]
-    ] ],
     [ "MVP Groups", "md_todo_2mvp__groups.html", [
-      [ "Goal", "md_todo_2mvp__groups.html#goal-2", null ],
-      [ "Scope", "md_todo_2mvp__groups.html#scope-2", null ],
-      [ "Modules", "md_todo_2mvp__groups.html#modules-2", [
+      [ "Goal", "md_todo_2mvp__groups.html#goal-1", null ],
+      [ "Scope", "md_todo_2mvp__groups.html#scope-1", null ],
+      [ "Modules", "md_todo_2mvp__groups.html#modules-1", [
         [ "Membership", "md_todo_2mvp__groups.html#membership", null ],
         [ "Member status", "md_todo_2mvp__groups.html#member-status", null ],
         [ "Answering in groups", "md_todo_2mvp__groups.html#answering-in-groups", null ]
       ] ],
-      [ "Observability", "md_todo_2mvp__groups.html#observability-4", null ],
-      [ "Technical Decisions", "md_todo_2mvp__groups.html#technical-decisions-2", null ],
-      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__groups.html#target-modules--interfaces-2", null ],
-      [ "Success Criteria", "md_todo_2mvp__groups.html#success-criteria-2", null ]
+      [ "Observability", "md_todo_2mvp__groups.html#observability-3", null ],
+      [ "Technical Decisions", "md_todo_2mvp__groups.html#technical-decisions-1", null ],
+      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__groups.html#target-modules--interfaces-1", null ],
+      [ "Success Criteria", "md_todo_2mvp__groups.html#success-criteria-1", null ]
     ] ],
     [ "MVP Hearing", "md_todo_2mvp__hearing.html", [
-      [ "Goal", "md_todo_2mvp__hearing.html#goal-3", null ],
-      [ "Scope", "md_todo_2mvp__hearing.html#scope-3", null ],
-      [ "Modules", "md_todo_2mvp__hearing.html#modules-3", [
+      [ "Goal", "md_todo_2mvp__hearing.html#goal-2", null ],
+      [ "Scope", "md_todo_2mvp__hearing.html#scope-2", null ],
+      [ "Modules", "md_todo_2mvp__hearing.html#modules-2", [
         [ "Channel", "md_todo_2mvp__hearing.html#channel", null ],
         [ "Transcription", "md_todo_2mvp__hearing.html#transcription", null ],
-        [ "Prompt", "md_todo_2mvp__hearing.html#prompt-2", null ]
+        [ "Prompt", "md_todo_2mvp__hearing.html#prompt-1", null ]
       ] ],
-      [ "Observability", "md_todo_2mvp__hearing.html#observability-5", null ],
-      [ "Technical Decisions", "md_todo_2mvp__hearing.html#technical-decisions-3", null ],
-      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__hearing.html#target-modules--interfaces-3", null ],
-      [ "Success Criteria", "md_todo_2mvp__hearing.html#success-criteria-3", null ]
-    ] ],
-    [ "MVP History import", "md_todo_2mvp__history__import.html", [
-      [ "Goal", "md_todo_2mvp__history__import.html#goal-4", null ],
-      [ "Scope", "md_todo_2mvp__history__import.html#scope-4", null ],
-      [ "Modules", "md_todo_2mvp__history__import.html#modules-4", [
-        [ "Importer", "md_todo_2mvp__history__import.html#importer", null ]
-      ] ],
-      [ "Observability", "md_todo_2mvp__history__import.html#observability-6", null ],
-      [ "Technical Decisions", "md_todo_2mvp__history__import.html#technical-decisions-4", null ],
-      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__history__import.html#target-modules--interfaces-4", null ],
-      [ "Schema", "md_todo_2mvp__history__import.html#schema-2", null ],
-      [ "Success Criteria", "md_todo_2mvp__history__import.html#success-criteria-4", null ]
+      [ "Observability", "md_todo_2mvp__hearing.html#observability-4", null ],
+      [ "Technical Decisions", "md_todo_2mvp__hearing.html#technical-decisions-2", null ],
+      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__hearing.html#target-modules--interfaces-2", null ],
+      [ "Success Criteria", "md_todo_2mvp__hearing.html#success-criteria-2", null ]
     ] ],
     [ "MVP Initiative", "md_todo_2mvp__initiative.html", [
-      [ "Goal", "md_todo_2mvp__initiative.html#goal-5", null ],
-      [ "Scope", "md_todo_2mvp__initiative.html#scope-5", null ],
-      [ "Modules", "md_todo_2mvp__initiative.html#modules-5", [
+      [ "Goal", "md_todo_2mvp__initiative.html#goal-3", null ],
+      [ "Scope", "md_todo_2mvp__initiative.html#scope-3", null ],
+      [ "Modules", "md_todo_2mvp__initiative.html#modules-3", [
         [ "Proactive engine", "md_todo_2mvp__initiative.html#proactive-engine", null ],
         [ "Brain", "md_todo_2mvp__initiative.html#brain", null ]
       ] ],
-      [ "Observability", "md_todo_2mvp__initiative.html#observability-7", null ],
-      [ "Technical Decisions", "md_todo_2mvp__initiative.html#technical-decisions-5", null ],
-      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__initiative.html#target-modules--interfaces-5", null ],
-      [ "Success Criteria", "md_todo_2mvp__initiative.html#success-criteria-5", null ]
+      [ "Observability", "md_todo_2mvp__initiative.html#observability-5", null ],
+      [ "Technical Decisions", "md_todo_2mvp__initiative.html#technical-decisions-3", null ],
+      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__initiative.html#target-modules--interfaces-3", null ],
+      [ "Success Criteria", "md_todo_2mvp__initiative.html#success-criteria-3", null ]
     ] ],
     [ "MVP Live replies", "md_todo_2mvp__live__replies.html", [
-      [ "Goal", "md_todo_2mvp__live__replies.html#goal-6", null ],
-      [ "Scope", "md_todo_2mvp__live__replies.html#scope-6", null ],
-      [ "Modules", "md_todo_2mvp__live__replies.html#modules-6", [
+      [ "Goal", "md_todo_2mvp__live__replies.html#goal-4", null ],
+      [ "Scope", "md_todo_2mvp__live__replies.html#scope-4", null ],
+      [ "Modules", "md_todo_2mvp__live__replies.html#modules-4", [
         [ "Streaming transport", "md_todo_2mvp__live__replies.html#streaming-transport", null ],
-        [ "Provisional edits", "md_todo_2mvp__live__replies.html#provisional-edits", null ]
+        [ "Chunking and delivery", "md_todo_2mvp__live__replies.html#chunking-and-delivery", null ]
       ] ],
-      [ "Observability", "md_todo_2mvp__live__replies.html#observability-8", null ],
-      [ "Technical Decisions", "md_todo_2mvp__live__replies.html#technical-decisions-6", null ],
-      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__live__replies.html#target-modules--interfaces-6", null ],
-      [ "Success Criteria", "md_todo_2mvp__live__replies.html#success-criteria-6", null ]
+      [ "Observability", "md_todo_2mvp__live__replies.html#observability-6", null ],
+      [ "Technical Decisions", "md_todo_2mvp__live__replies.html#technical-decisions-4", null ],
+      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__live__replies.html#target-modules--interfaces-4", null ],
+      [ "Success Criteria", "md_todo_2mvp__live__replies.html#success-criteria-4", null ]
     ] ],
     [ "MVP Messages", "md_todo_2mvp__messages.html", [
-      [ "Goal", "md_todo_2mvp__messages.html#goal-7", null ],
-      [ "Scope", "md_todo_2mvp__messages.html#scope-7", null ],
-      [ "Modules", "md_todo_2mvp__messages.html#modules-7", [
+      [ "Goal", "md_todo_2mvp__messages.html#goal-5", null ],
+      [ "Scope", "md_todo_2mvp__messages.html#scope-5", null ],
+      [ "Modules", "md_todo_2mvp__messages.html#modules-5", [
         [ "Message operations", "md_todo_2mvp__messages.html#message-operations", null ],
         [ "File transfer", "md_todo_2mvp__messages.html#file-transfer", null ]
       ] ],
-      [ "Observability", "md_todo_2mvp__messages.html#observability-9", null ],
-      [ "Technical Decisions", "md_todo_2mvp__messages.html#technical-decisions-7", null ],
-      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__messages.html#target-modules--interfaces-7", null ],
-      [ "Success Criteria", "md_todo_2mvp__messages.html#success-criteria-7", null ]
+      [ "Observability", "md_todo_2mvp__messages.html#observability-7", null ],
+      [ "Technical Decisions", "md_todo_2mvp__messages.html#technical-decisions-5", null ],
+      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__messages.html#target-modules--interfaces-5", null ],
+      [ "Success Criteria", "md_todo_2mvp__messages.html#success-criteria-5", null ]
     ] ],
     [ "MVP Mood", "md_todo_2mvp__mood.html", [
-      [ "Goal", "md_todo_2mvp__mood.html#goal-8", null ],
-      [ "Scope", "md_todo_2mvp__mood.html#scope-8", null ],
-      [ "Modules", "md_todo_2mvp__mood.html#modules-8", [
+      [ "Goal", "md_todo_2mvp__mood.html#goal-6", null ],
+      [ "Scope", "md_todo_2mvp__mood.html#scope-6", null ],
+      [ "Modules", "md_todo_2mvp__mood.html#modules-6", [
         [ "Mood engine", "md_todo_2mvp__mood.html#mood-engine", null ],
-        [ "Prompt", "md_todo_2mvp__mood.html#prompt-3", null ]
+        [ "Prompt", "md_todo_2mvp__mood.html#prompt-2", null ]
       ] ],
-      [ "Observability", "md_todo_2mvp__mood.html#observability-10", null ],
-      [ "Technical Decisions", "md_todo_2mvp__mood.html#technical-decisions-8", null ],
-      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__mood.html#target-modules--interfaces-8", null ],
-      [ "Schema", "md_todo_2mvp__mood.html#schema-3", null ],
-      [ "Success Criteria", "md_todo_2mvp__mood.html#success-criteria-8", null ]
+      [ "Observability", "md_todo_2mvp__mood.html#observability-8", null ],
+      [ "Technical Decisions", "md_todo_2mvp__mood.html#technical-decisions-6", null ],
+      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__mood.html#target-modules--interfaces-6", null ],
+      [ "Schema", "md_todo_2mvp__mood.html#schema-1", null ],
+      [ "Success Criteria", "md_todo_2mvp__mood.html#success-criteria-6", null ]
     ] ],
     [ "MVP Personality", "md_todo_2mvp__personality.html", [
-      [ "Goal", "md_todo_2mvp__personality.html#goal-9", null ],
-      [ "Scope", "md_todo_2mvp__personality.html#scope-9", null ],
-      [ "Modules", "md_todo_2mvp__personality.html#modules-9", [
+      [ "Goal", "md_todo_2mvp__personality.html#goal-7", null ],
+      [ "Scope", "md_todo_2mvp__personality.html#scope-7", null ],
+      [ "Modules", "md_todo_2mvp__personality.html#modules-7", [
         [ "Personality profile", "md_todo_2mvp__personality.html#personality-profile", null ],
-        [ "Prompt", "md_todo_2mvp__personality.html#prompt-4", null ],
+        [ "Prompt", "md_todo_2mvp__personality.html#prompt-3", null ],
         [ "Human typos", "md_todo_2mvp__personality.html#human-typos", null ]
       ] ],
-      [ "Observability", "md_todo_2mvp__personality.html#observability-11", null ],
-      [ "Technical Decisions", "md_todo_2mvp__personality.html#technical-decisions-9", null ],
-      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__personality.html#target-modules--interfaces-9", null ],
-      [ "Schema", "md_todo_2mvp__personality.html#schema-4", null ],
-      [ "Success Criteria", "md_todo_2mvp__personality.html#success-criteria-9", null ]
+      [ "Observability", "md_todo_2mvp__personality.html#observability-9", null ],
+      [ "Technical Decisions", "md_todo_2mvp__personality.html#technical-decisions-7", null ],
+      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__personality.html#target-modules--interfaces-7", null ],
+      [ "Schema", "md_todo_2mvp__personality.html#schema-2", null ],
+      [ "Success Criteria", "md_todo_2mvp__personality.html#success-criteria-7", null ]
     ] ],
     [ "MVP Photos", "md_todo_2mvp__photos.html", [
-      [ "Goal", "md_todo_2mvp__photos.html#goal-10", null ],
-      [ "Scope", "md_todo_2mvp__photos.html#scope-10", null ],
-      [ "Modules", "md_todo_2mvp__photos.html#modules-10", [
+      [ "Goal", "md_todo_2mvp__photos.html#goal-8", null ],
+      [ "Scope", "md_todo_2mvp__photos.html#scope-8", null ],
+      [ "Modules", "md_todo_2mvp__photos.html#modules-8", [
         [ "ComfyUI client", "md_todo_2mvp__photos.html#comfyui-client", null ],
         [ "Prompt and acceptance", "md_todo_2mvp__photos.html#prompt-and-acceptance", null ]
       ] ],
-      [ "Observability", "md_todo_2mvp__photos.html#observability-12", null ],
-      [ "Technical Decisions", "md_todo_2mvp__photos.html#technical-decisions-10", null ],
-      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__photos.html#target-modules--interfaces-10", null ],
-      [ "Success Criteria", "md_todo_2mvp__photos.html#success-criteria-10", null ]
-    ] ],
-    [ "MVP Recall", "md_todo_2mvp__recall.html", [
-      [ "Goal", "md_todo_2mvp__recall.html#goal-11", null ],
-      [ "Scope", "md_todo_2mvp__recall.html#scope-11", null ],
-      [ "Modules", "md_todo_2mvp__recall.html#modules-11", [
-        [ "Embeddings", "md_todo_2mvp__recall.html#embeddings", null ],
-        [ "Semantic router", "md_todo_2mvp__recall.html#semantic-router", null ],
-        [ "Prompt", "md_todo_2mvp__recall.html#prompt-5", null ]
-      ] ],
-      [ "Observability", "md_todo_2mvp__recall.html#observability-13", null ],
-      [ "Technical Decisions", "md_todo_2mvp__recall.html#technical-decisions-11", null ],
-      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__recall.html#target-modules--interfaces-11", null ],
-      [ "Schema", "md_todo_2mvp__recall.html#schema-5", null ],
-      [ "Success Criteria", "md_todo_2mvp__recall.html#success-criteria-11", null ]
+      [ "Observability", "md_todo_2mvp__photos.html#observability-10", null ],
+      [ "Technical Decisions", "md_todo_2mvp__photos.html#technical-decisions-8", null ],
+      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__photos.html#target-modules--interfaces-8", null ],
+      [ "Success Criteria", "md_todo_2mvp__photos.html#success-criteria-8", null ]
     ] ],
     [ "MVP Release", "md_todo_2mvp__release.html", [
-      [ "Goal", "md_todo_2mvp__release.html#goal-12", null ],
-      [ "Scope", "md_todo_2mvp__release.html#scope-12", null ],
-      [ "Modules", "md_todo_2mvp__release.html#modules-12", [
+      [ "Goal", "md_todo_2mvp__release.html#goal-9", null ],
+      [ "Scope", "md_todo_2mvp__release.html#scope-9", null ],
+      [ "Modules", "md_todo_2mvp__release.html#modules-9", [
         [ "Integration", "md_todo_2mvp__release.html#integration", null ],
         [ "Infrastructure", "md_todo_2mvp__release.html#infrastructure", null ],
         [ "Release", "md_todo_2mvp__release.html#release", null ]
       ] ],
-      [ "Observability", "md_todo_2mvp__release.html#observability-14", null ],
-      [ "Technical Decisions", "md_todo_2mvp__release.html#technical-decisions-12", null ],
-      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__release.html#target-modules--interfaces-12", null ],
-      [ "Success Criteria", "md_todo_2mvp__release.html#success-criteria-12", null ]
+      [ "Observability", "md_todo_2mvp__release.html#observability-11", null ],
+      [ "Technical Decisions", "md_todo_2mvp__release.html#technical-decisions-9", null ],
+      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__release.html#target-modules--interfaces-9", null ],
+      [ "Success Criteria", "md_todo_2mvp__release.html#success-criteria-9", null ]
     ] ],
     [ "MVP Live reload", "md_todo_2mvp__reload.html", [
-      [ "Goal", "md_todo_2mvp__reload.html#goal-13", null ],
-      [ "Scope", "md_todo_2mvp__reload.html#scope-13", null ],
-      [ "Modules", "md_todo_2mvp__reload.html#modules-13", [
+      [ "Goal", "md_todo_2mvp__reload.html#goal-10", null ],
+      [ "Scope", "md_todo_2mvp__reload.html#scope-10", null ],
+      [ "Modules", "md_todo_2mvp__reload.html#modules-10", [
         [ "Watcher", "md_todo_2mvp__reload.html#watcher", null ],
         [ "Reload", "md_todo_2mvp__reload.html#reload", null ]
       ] ],
-      [ "Observability", "md_todo_2mvp__reload.html#observability-15", null ],
-      [ "Technical Decisions", "md_todo_2mvp__reload.html#technical-decisions-13", null ],
-      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__reload.html#target-modules--interfaces-13", null ],
-      [ "Success Criteria", "md_todo_2mvp__reload.html#success-criteria-13", null ]
+      [ "Observability", "md_todo_2mvp__reload.html#observability-12", null ],
+      [ "Technical Decisions", "md_todo_2mvp__reload.html#technical-decisions-10", null ],
+      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__reload.html#target-modules--interfaces-10", null ],
+      [ "Success Criteria", "md_todo_2mvp__reload.html#success-criteria-10", null ]
     ] ],
     [ "MVP Seeing", "md_todo_2mvp__seeing.html", [
-      [ "Goal", "md_todo_2mvp__seeing.html#goal-14", null ],
-      [ "Scope", "md_todo_2mvp__seeing.html#scope-14", null ],
-      [ "Modules", "md_todo_2mvp__seeing.html#modules-14", [
+      [ "Goal", "md_todo_2mvp__seeing.html#goal-11", null ],
+      [ "Scope", "md_todo_2mvp__seeing.html#scope-11", null ],
+      [ "Modules", "md_todo_2mvp__seeing.html#modules-11", [
         [ "Channel", "md_todo_2mvp__seeing.html#channel-1", null ],
         [ "Description", "md_todo_2mvp__seeing.html#description", null ],
-        [ "Prompt", "md_todo_2mvp__seeing.html#prompt-6", null ]
+        [ "Prompt", "md_todo_2mvp__seeing.html#prompt-4", null ]
       ] ],
-      [ "Observability", "md_todo_2mvp__seeing.html#observability-16", null ],
-      [ "Technical Decisions", "md_todo_2mvp__seeing.html#technical-decisions-14", null ],
-      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__seeing.html#target-modules--interfaces-14", null ],
-      [ "Success Criteria", "md_todo_2mvp__seeing.html#success-criteria-14", null ]
+      [ "Observability", "md_todo_2mvp__seeing.html#observability-13", null ],
+      [ "Technical Decisions", "md_todo_2mvp__seeing.html#technical-decisions-11", null ],
+      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__seeing.html#target-modules--interfaces-11", null ],
+      [ "Success Criteria", "md_todo_2mvp__seeing.html#success-criteria-11", null ]
     ] ],
     [ "MVP Tools", "md_todo_2mvp__tools.html", [
-      [ "Goal", "md_todo_2mvp__tools.html#goal-15", null ],
-      [ "Scope", "md_todo_2mvp__tools.html#scope-15", null ],
-      [ "Modules", "md_todo_2mvp__tools.html#modules-15", [
+      [ "Goal", "md_todo_2mvp__tools.html#goal-12", null ],
+      [ "Scope", "md_todo_2mvp__tools.html#scope-12", null ],
+      [ "Modules", "md_todo_2mvp__tools.html#modules-12", [
         [ "Tool contract", "md_todo_2mvp__tools.html#tool-contract", null ],
         [ "Loop", "md_todo_2mvp__tools.html#loop", null ],
         [ "Channel queries", "md_todo_2mvp__tools.html#channel-queries", null ],
-        [ "Tools v1", "md_todo_2mvp__tools.html#tools-v1", null ]
+        [ "Tools v1", "md_todo_2mvp__tools.html#tools-v1", null ],
+        [ "Tool retrieval", "md_todo_2mvp__tools.html#tool-retrieval", null ]
       ] ],
-      [ "Observability", "md_todo_2mvp__tools.html#observability-17", null ],
-      [ "Technical Decisions", "md_todo_2mvp__tools.html#technical-decisions-15", null ],
-      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__tools.html#target-modules--interfaces-15", null ],
-      [ "Success Criteria", "md_todo_2mvp__tools.html#success-criteria-15", null ]
+      [ "Observability", "md_todo_2mvp__tools.html#observability-14", null ],
+      [ "Technical Decisions", "md_todo_2mvp__tools.html#technical-decisions-12", null ],
+      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__tools.html#target-modules--interfaces-12", null ],
+      [ "Success Criteria", "md_todo_2mvp__tools.html#success-criteria-12", null ]
     ] ],
     [ "MVP Voice", "md_todo_2mvp__voice.html", [
-      [ "Goal", "md_todo_2mvp__voice.html#goal-16", null ],
-      [ "Scope", "md_todo_2mvp__voice.html#scope-16", null ],
-      [ "Modules", "md_todo_2mvp__voice.html#modules-16", [
+      [ "Goal", "md_todo_2mvp__voice.html#goal-13", null ],
+      [ "Scope", "md_todo_2mvp__voice.html#scope-13", null ],
+      [ "Modules", "md_todo_2mvp__voice.html#modules-13", [
         [ "Piper client", "md_todo_2mvp__voice.html#piper-client", null ],
         [ "Cache", "md_todo_2mvp__voice.html#cache", null ],
         [ "Delivery", "md_todo_2mvp__voice.html#delivery", null ]
       ] ],
-      [ "Observability", "md_todo_2mvp__voice.html#observability-18", null ],
-      [ "Technical Decisions", "md_todo_2mvp__voice.html#technical-decisions-16", null ],
-      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__voice.html#target-modules--interfaces-16", null ],
-      [ "Success Criteria", "md_todo_2mvp__voice.html#success-criteria-16", null ]
+      [ "Observability", "md_todo_2mvp__voice.html#observability-15", null ],
+      [ "Technical Decisions", "md_todo_2mvp__voice.html#technical-decisions-13", null ],
+      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__voice.html#target-modules--interfaces-13", null ],
+      [ "Success Criteria", "md_todo_2mvp__voice.html#success-criteria-13", null ]
     ] ],
     [ "MVP Web", "md_todo_2mvp__web.html", [
-      [ "Goal", "md_todo_2mvp__web.html#goal-17", null ],
-      [ "Scope", "md_todo_2mvp__web.html#scope-17", null ],
-      [ "Modules", "md_todo_2mvp__web.html#modules-17", [
+      [ "Goal", "md_todo_2mvp__web.html#goal-14", null ],
+      [ "Scope", "md_todo_2mvp__web.html#scope-14", null ],
+      [ "Modules", "md_todo_2mvp__web.html#modules-14", [
         [ "Ingestion", "md_todo_2mvp__web.html#ingestion", null ],
-        [ "Prompt", "md_todo_2mvp__web.html#prompt-7", null ]
+        [ "Prompt", "md_todo_2mvp__web.html#prompt-5", null ]
       ] ],
-      [ "Observability", "md_todo_2mvp__web.html#observability-19", null ],
-      [ "Technical Decisions", "md_todo_2mvp__web.html#technical-decisions-17", null ],
-      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__web.html#target-modules--interfaces-17", null ],
-      [ "Success Criteria", "md_todo_2mvp__web.html#success-criteria-17", null ]
+      [ "Observability", "md_todo_2mvp__web.html#observability-16", null ],
+      [ "Technical Decisions", "md_todo_2mvp__web.html#technical-decisions-14", null ],
+      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__web.html#target-modules--interfaces-14", null ],
+      [ "Success Criteria", "md_todo_2mvp__web.html#success-criteria-14", null ]
     ] ],
     [ "AGENTS.md", "md_AGENTS.html", [
       [ "Start here", "md_AGENTS.html#start-here", null ],
@@ -383,32 +355,37 @@ var NAVTREE =
     ] ],
     [ "CHANGELOG", "md_CHANGELOG.html", [
       [ "Changelog", "md_CHANGELOG.html#changelog", [
-        [ "[1.3.0] - 2026-12-07", "md_CHANGELOG.html#autotoc_md130---2026-12-07", [
+        [ "[1.4.0] - 2026-12-09", "md_CHANGELOG.html#autotoc_md140---2026-12-09", [
           [ "Added", "md_CHANGELOG.html#added", null ],
           [ "Changed", "md_CHANGELOG.html#changed", null ],
           [ "Fixed", "md_CHANGELOG.html#fixed", null ]
         ] ],
-        [ "[1.2.0] - 2026-12-06", "md_CHANGELOG.html#autotoc_md120---2026-12-06", [
+        [ "[1.3.0] - 2026-12-07", "md_CHANGELOG.html#autotoc_md130---2026-12-07", [
           [ "Added", "md_CHANGELOG.html#added-1", null ],
           [ "Changed", "md_CHANGELOG.html#changed-1", null ],
           [ "Fixed", "md_CHANGELOG.html#fixed-1", null ]
         ] ],
-        [ "[1.1.0] - 2026-12-06", "md_CHANGELOG.html#autotoc_md110---2026-12-06", [
+        [ "[1.2.0] - 2026-12-06", "md_CHANGELOG.html#autotoc_md120---2026-12-06", [
           [ "Added", "md_CHANGELOG.html#added-2", null ],
           [ "Changed", "md_CHANGELOG.html#changed-2", null ],
           [ "Fixed", "md_CHANGELOG.html#fixed-2", null ]
         ] ],
-        [ "[1.0.0] - 2026-12-05", "md_CHANGELOG.html#autotoc_md100---2026-12-05", [
-          [ "Breaking", "md_CHANGELOG.html#breaking", null ],
+        [ "[1.1.0] - 2026-12-06", "md_CHANGELOG.html#autotoc_md110---2026-12-06", [
           [ "Added", "md_CHANGELOG.html#added-3", null ],
           [ "Changed", "md_CHANGELOG.html#changed-3", null ],
           [ "Fixed", "md_CHANGELOG.html#fixed-3", null ]
         ] ],
+        [ "[1.0.0] - 2026-12-05", "md_CHANGELOG.html#autotoc_md100---2026-12-05", [
+          [ "Breaking", "md_CHANGELOG.html#breaking", null ],
+          [ "Added", "md_CHANGELOG.html#added-4", null ],
+          [ "Changed", "md_CHANGELOG.html#changed-4", null ],
+          [ "Fixed", "md_CHANGELOG.html#fixed-4", null ]
+        ] ],
         [ "[0.0.9] - 2026-12-03", "md_CHANGELOG.html#autotoc_md009---2026-12-03", [
-          [ "Changed", "md_CHANGELOG.html#changed-4", null ]
+          [ "Changed", "md_CHANGELOG.html#changed-5", null ]
         ] ],
         [ "[0.0.8] - 2026-12-02", "md_CHANGELOG.html#autotoc_md008---2026-12-02", [
-          [ "Changed", "md_CHANGELOG.html#changed-5", null ]
+          [ "Changed", "md_CHANGELOG.html#changed-6", null ]
         ] ]
       ] ]
     ] ],
@@ -426,7 +403,7 @@ var NAVTREE =
       [ "Namespace List", "namespaces.html", "namespaces_dup" ],
       [ "Namespace Members", "namespacemembers.html", [
         [ "All", "namespacemembers.html", "namespacemembers_dup" ],
-        [ "Functions", "namespacemembers_func.html", null ],
+        [ "Functions", "namespacemembers_func.html", "namespacemembers_func" ],
         [ "Variables", "namespacemembers_vars.html", null ],
         [ "Typedefs", "namespacemembers_type.html", null ],
         [ "Enumerations", "namespacemembers_enum.html", null ]
@@ -459,18 +436,20 @@ var NAVTREE =
 
 var NAVTREEINDEX =
 [
-"LICENSE.html",
-"classaw_1_1smlq__sfw_1_1channel__tg_1_1RequestTracker.html",
-"classaw_1_1smlq__sfw_1_1core_1_1channel_1_1IChannel.html#a136e0e538c136991593c32acbfab1e2e",
-"conceptaw_1_1smlq__sfw_1_1core_1_1TraceIdSource.html",
-"index.html#module-dependencies",
-"md_todo_2mvp__messages.html#message-operations",
-"namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a5750630ed92d79a3a4f94bd9b3bc2d4aa58fe2bf826dfd110e0b140b903878e43",
-"namespaceaw_1_1smlq__sfw_1_1telemetry.html#ab6fee16c7ed26a212a9bbe3fabc19e4e",
-"structTelegramConfig.html#a15475ea5a240653a8fb3a803ea44a0c5",
-"structaw_1_1smlq__sfw_1_1core_1_1MemoryMessage.html#a541d90308136c353698a19c7ba02a8b7",
-"structaw_1_1smlq__sfw_1_1qr_1_1QrCode.html#acc0c5321289bb782466026ddc74cd8f7",
-"structchannel__tg__test_1_1TelegramConfig.html#af417893ebad2446300cb79f45ef8b8cb"
+"001__conversation__messages_8hpp.html",
+"classaw_1_1smlq__sfw_1_1channel__tg_1_1PromptThread.html#a95d00c37ccf71b5b0ba7aa135261068e",
+"classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#ad81f66e69adebe2ce5c248eb148d5720",
+"classaw_1_1smlq__sfw_1_1telemetry_1_1HealthState.html",
+"dir_8ea79752b511d2aa4ce23dd18e5e0e63.html",
+"md_CHANGELOG.html#added-3",
+"md_todo_2mvp__seeing.html#goal-11",
+"namespaceaw_1_1smlq__sfw_1_1core.html#a2b6c8ed58efe248bfdb8982ce8f49544",
+"namespaceaw_1_1smlq__sfw_1_1platform.html#af037955817008f6fb81119d4c7a08ef4",
+"sqlite__memory__store__factory_8cpp.html",
+"structaw_1_1smlq__sfw_1_1channel__tg_1_1PendingRequest.html#a1f36133a5eb536971e6a15fc0d8de5de",
+"structaw_1_1smlq__sfw_1_1core_1_1channel_1_1OutgoingMessage.html#aa6f54ec8afa021effe2c956f4edb1dcc",
+"structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a91e95ea5651de5c299c1ed21a450fbed",
+"telemetry__test_8cpp_source.html"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';

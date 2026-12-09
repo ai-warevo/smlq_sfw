@@ -124,11 +124,14 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('structaw_1_1sm
 Public Attributes</h2></td></tr>
 <tr class="memitem:a438ff1eebfcd5242bcd45106449f3170" id="r_a438ff1eebfcd5242bcd45106449f3170"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a438ff1eebfcd5242bcd45106449f3170">system_prompt</a></td></tr>
 <tr class="memitem:aa48917a4bd6e0a09a16cb5ec5cae011d" id="r_aa48917a4bd6e0a09a16cb5ec5cae011d"><td class="memItemLeft">std::vector&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1MemoryMessage.html">core::MemoryMessage</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#aa48917a4bd6e0a09a16cb5ec5cae011d">history</a></td></tr>
+<tr class="memitem:a6ef44633ee8adc9fd483d123bb2a75eb" id="r_a6ef44633ee8adc9fd483d123bb2a75eb"><td class="memItemLeft">std::vector&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1SearchHit.html">core::SearchHit</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a6ef44633ee8adc9fd483d123bb2a75eb">excerpts</a></td></tr>
+<tr class="memitem:a59eeab1083e54e62f79c21309b92ba4d" id="r_a59eeab1083e54e62f79c21309b92ba4d"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a59eeab1083e54e62f79c21309b92ba4d">excerpt_model</a></td></tr>
+<tr class="memitem:ae20809c405f728180d3399a9f1b25c17" id="r_ae20809c405f728180d3399a9f1b25c17"><td class="memItemLeft">std::vector&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1UserFact.html">core::UserFact</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ae20809c405f728180d3399a9f1b25c17">facts</a></td></tr>
 <tr class="memitem:a3cd58f3277d9739339dc1c7152a8e519" id="r_a3cd58f3277d9739339dc1c7152a8e519"><td class="memItemLeft">std::vector&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1channel_1_1IncomingMessage.html">core::channel::IncomingMessage</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a3cd58f3277d9739339dc1c7152a8e519">current</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="prompt__builder_8hpp_source.html#l00042">42</a> of file <a class="el" href="prompt__builder_8hpp_source.html">prompt_builder.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="prompt__builder_8hpp_source.html#l00049">49</a> of file <a class="el" href="prompt__builder_8hpp_source.html">prompt_builder.hpp</a>.</p>
 </div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
 <a id="a3cd58f3277d9739339dc1c7152a8e519" name="a3cd58f3277d9739339dc1c7152a8e519"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a3cd58f3277d9739339dc1c7152a8e519">&#9670;&#160;</a></span>current</h2>
@@ -142,7 +145,55 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="prompt__builder_8hpp_source.html#l00045">45</a> of file <a class="el" href="prompt__builder_8hpp_source.html">prompt_builder.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="prompt__builder_8hpp_source.html#l00056">56</a> of file <a class="el" href="prompt__builder_8hpp_source.html">prompt_builder.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a59eeab1083e54e62f79c21309b92ba4d" name="a59eeab1083e54e62f79c21309b92ba4d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a59eeab1083e54e62f79c21309b92ba4d">&#9670;&#160;</a></span>excerpt_model</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string aw::smlq_sfw::brain::PromptRequest::excerpt_model</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="prompt__builder_8hpp_source.html#l00054">54</a> of file <a class="el" href="prompt__builder_8hpp_source.html">prompt_builder.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a6ef44633ee8adc9fd483d123bb2a75eb" name="a6ef44633ee8adc9fd483d123bb2a75eb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6ef44633ee8adc9fd483d123bb2a75eb">&#9670;&#160;</a></span>excerpts</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt;<a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1SearchHit.html">core::SearchHit</a>&gt; aw::smlq_sfw::brain::PromptRequest::excerpts</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="prompt__builder_8hpp_source.html#l00052">52</a> of file <a class="el" href="prompt__builder_8hpp_source.html">prompt_builder.hpp</a>.</p>
+
+</div>
+</div>
+<a id="ae20809c405f728180d3399a9f1b25c17" name="ae20809c405f728180d3399a9f1b25c17"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae20809c405f728180d3399a9f1b25c17">&#9670;&#160;</a></span>facts</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt;<a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1UserFact.html">core::UserFact</a>&gt; aw::smlq_sfw::brain::PromptRequest::facts</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="prompt__builder_8hpp_source.html#l00055">55</a> of file <a class="el" href="prompt__builder_8hpp_source.html">prompt_builder.hpp</a>.</p>
 
 </div>
 </div>
@@ -158,7 +209,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="prompt__builder_8hpp_source.html#l00044">44</a> of file <a class="el" href="prompt__builder_8hpp_source.html">prompt_builder.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="prompt__builder_8hpp_source.html#l00051">51</a> of file <a class="el" href="prompt__builder_8hpp_source.html">prompt_builder.hpp</a>.</p>
 
 </div>
 </div>
@@ -174,7 +225,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="prompt__builder_8hpp_source.html#l00043">43</a> of file <a class="el" href="prompt__builder_8hpp_source.html">prompt_builder.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="prompt__builder_8hpp_source.html#l00050">50</a> of file <a class="el" href="prompt__builder_8hpp_source.html">prompt_builder.hpp</a>.</p>
 
 </div>
 </div>

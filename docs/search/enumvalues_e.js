@@ -5,9 +5,10 @@ var searchData=
   ['self_5fsent_2',['self_sent',['../namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a5750630ed92d79a3a4f94bd9b3bc2d4aa58fe2bf826dfd110e0b140b903878e43',1,'aw::smlq_sfw::channel_tg']]],
   ['send_5fmessage_3',['send_message',['../namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a53f6c9602fe2874767a170fccd053645a0cffdbc0a2bbbbdeea377a8b03e664ae',1,'aw::smlq_sfw::channel_tg']]],
   ['sender_5funknown_4',['sender_unknown',['../namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a5750630ed92d79a3a4f94bd9b3bc2d4aacc9d379dce8222abfc68b2535e4defe9',1,'aw::smlq_sfw::channel_tg']]],
-  ['socks5_5',['socks5',['../structaw_1_1smlq__sfw_1_1core_1_1ProxyConfig.html#af255bb1ad505dc7b5877a0a4359de563ad5b4b6fd1abd4e7e4509ecfcfb3e193d',1,'aw::smlq_sfw::core::ProxyConfig']]],
-  ['storage_5fquery_5ffail_6',['storage_query_fail',['../namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda5ef615695cb9630da70e6424acb69d5c',1,'aw::smlq_sfw::core']]],
-  ['storage_5funavailable_7',['storage_unavailable',['../namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda303043a8c9334ca276be359a181b42e9',1,'aw::smlq_sfw::core']]],
-  ['success_8',['success',['../namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda260ca9dd8a4577fc00b7bd5810298076',1,'aw::smlq_sfw::core']]],
-  ['supergroup_9',['supergroup',['../namespaceaw_1_1smlq__sfw_1_1channel__tg.html#aeaaef0b26a00dc2139aa83854d4adbdfa822fba14ff4ca5db76b3cf9289137995',1,'aw::smlq_sfw::channel_tg']]]
+  ['skipped_5',['skipped',['../namespaceaw_1_1smlq__sfw_1_1core.html#a0722dabd462fa0f08ef9c3a1bfa5ed55ae52e279299e912838f689d4380c81f4a',1,'aw::smlq_sfw::core::skipped'],['../namespaceaw_1_1smlq__sfw_1_1infra_1_1storage.html#a1b8fa0a4b612fa8f4a4eb4b9e56ae541ae52e279299e912838f689d4380c81f4a',1,'aw::smlq_sfw::infra::storage::skipped']]],
+  ['socks5_6',['socks5',['../structaw_1_1smlq__sfw_1_1core_1_1ProxyConfig.html#af255bb1ad505dc7b5877a0a4359de563ad5b4b6fd1abd4e7e4509ecfcfb3e193d',1,'aw::smlq_sfw::core::ProxyConfig']]],
+  ['storage_5fquery_5ffail_7',['storage_query_fail',['../namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda5ef615695cb9630da70e6424acb69d5c',1,'aw::smlq_sfw::core']]],
+  ['storage_5funavailable_8',['storage_unavailable',['../namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda303043a8c9334ca276be359a181b42e9',1,'aw::smlq_sfw::core']]],
+  ['success_9',['success',['../namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda260ca9dd8a4577fc00b7bd5810298076',1,'aw::smlq_sfw::core']]],
+  ['supergroup_10',['supergroup',['../namespaceaw_1_1smlq__sfw_1_1channel__tg.html#aeaaef0b26a00dc2139aa83854d4adbdfa822fba14ff4ca5db76b3cf9289137995',1,'aw::smlq_sfw::channel_tg']]]
 ];

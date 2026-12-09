@@ -10,6 +10,7 @@ var annotated_dup =
             [ "RunState", "structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1RunState.html", "structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1RunState" ],
             [ "SignalStopSource", "classaw_1_1smlq__sfw_1_1app_1_1wiring_1_1SignalStopSource.html", "classaw_1_1smlq__sfw_1_1app_1_1wiring_1_1SignalStopSource" ]
           ] ],
+          [ "RunOptions", "structaw_1_1smlq__sfw_1_1app_1_1RunOptions.html", "structaw_1_1smlq__sfw_1_1app_1_1RunOptions" ],
           [ "StopSource", "classaw_1_1smlq__sfw_1_1app_1_1StopSource.html", "classaw_1_1smlq__sfw_1_1app_1_1StopSource" ]
         ] ],
         [ "brain", "namespaceaw_1_1smlq__sfw_1_1brain.html", [
@@ -85,14 +86,18 @@ var annotated_dup =
           ] ],
           [ "llm", "namespaceaw_1_1smlq__sfw_1_1core_1_1llm.html", [
             [ "ChatMessage", "structaw_1_1smlq__sfw_1_1core_1_1llm_1_1ChatMessage.html", "structaw_1_1smlq__sfw_1_1core_1_1llm_1_1ChatMessage" ],
+            [ "GenerateBound", "structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateBound.html", "structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateBound" ],
             [ "GenerateRequest", "structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateRequest.html", "structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateRequest" ],
             [ "ReplyAction", "structaw_1_1smlq__sfw_1_1core_1_1llm_1_1ReplyAction.html", "structaw_1_1smlq__sfw_1_1core_1_1llm_1_1ReplyAction" ],
             [ "GenerateResponse", "structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateResponse.html", "structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateResponse" ],
+            [ "EmbeddingRequest", "structaw_1_1smlq__sfw_1_1core_1_1llm_1_1EmbeddingRequest.html", "structaw_1_1smlq__sfw_1_1core_1_1llm_1_1EmbeddingRequest" ],
+            [ "EmbeddingResponse", "structaw_1_1smlq__sfw_1_1core_1_1llm_1_1EmbeddingResponse.html", "structaw_1_1smlq__sfw_1_1core_1_1llm_1_1EmbeddingResponse" ],
             [ "ILLMClient", "classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient.html", "classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient" ]
           ] ],
           [ "Config", "structaw_1_1smlq__sfw_1_1core_1_1Config.html", "structaw_1_1smlq__sfw_1_1core_1_1Config" ],
           [ "Endpoint", "classaw_1_1smlq__sfw_1_1core_1_1Endpoint.html", "classaw_1_1smlq__sfw_1_1core_1_1Endpoint" ],
           [ "Error", "classaw_1_1smlq__sfw_1_1core_1_1Error.html", "classaw_1_1smlq__sfw_1_1core_1_1Error" ],
+          [ "FactsConfig", "structaw_1_1smlq__sfw_1_1core_1_1FactsConfig.html", "structaw_1_1smlq__sfw_1_1core_1_1FactsConfig" ],
           [ "HttpMockConfig", "structaw_1_1smlq__sfw_1_1core_1_1HttpMockConfig.html", "structaw_1_1smlq__sfw_1_1core_1_1HttpMockConfig" ],
           [ "IMemoryStore", "classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html", "classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore" ],
           [ "ITelemetry", "classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html", "classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" ],
@@ -103,12 +108,17 @@ var annotated_dup =
           [ "ProxyConfig", "structaw_1_1smlq__sfw_1_1core_1_1ProxyConfig.html", "structaw_1_1smlq__sfw_1_1core_1_1ProxyConfig" ],
           [ "RandomTraceIdSource", "classaw_1_1smlq__sfw_1_1core_1_1RandomTraceIdSource.html", "classaw_1_1smlq__sfw_1_1core_1_1RandomTraceIdSource" ],
           [ "RateLimit", "structaw_1_1smlq__sfw_1_1core_1_1RateLimit.html", "structaw_1_1smlq__sfw_1_1core_1_1RateLimit" ],
+          [ "SearchHit", "structaw_1_1smlq__sfw_1_1core_1_1SearchHit.html", "structaw_1_1smlq__sfw_1_1core_1_1SearchHit" ],
           [ "SequentialTraceIdSource", "classaw_1_1smlq__sfw_1_1core_1_1SequentialTraceIdSource.html", "classaw_1_1smlq__sfw_1_1core_1_1SequentialTraceIdSource" ],
           [ "StorageConfig", "structaw_1_1smlq__sfw_1_1core_1_1StorageConfig.html", "structaw_1_1smlq__sfw_1_1core_1_1StorageConfig" ],
-          [ "TelegramConfig", "structaw_1_1smlq__sfw_1_1core_1_1TelegramConfig.html", "structaw_1_1smlq__sfw_1_1core_1_1TelegramConfig" ]
+          [ "TelegramConfig", "structaw_1_1smlq__sfw_1_1core_1_1TelegramConfig.html", "structaw_1_1smlq__sfw_1_1core_1_1TelegramConfig" ],
+          [ "UserFact", "structaw_1_1smlq__sfw_1_1core_1_1UserFact.html", "structaw_1_1smlq__sfw_1_1core_1_1UserFact" ]
         ] ],
         [ "infra", "namespaceaw_1_1smlq__sfw_1_1infra.html", [
           [ "llm", "namespaceaw_1_1smlq__sfw_1_1infra_1_1llm.html", [
+            [ "testing", "namespaceaw_1_1smlq__sfw_1_1infra_1_1llm_1_1testing.html", [
+              [ "ScriptedTransport", "classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1testing_1_1ScriptedTransport.html", "classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1testing_1_1ScriptedTransport" ]
+            ] ],
             [ "HttpResponse", "structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1HttpResponse.html", "structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1HttpResponse" ],
             [ "HttpWorker", "classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1HttpWorker.html", "classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1HttpWorker" ],
             [ "IHttpTransport", "classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1IHttpTransport.html", "classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1IHttpTransport" ],
@@ -116,7 +126,20 @@ var annotated_dup =
             [ "LlamaClientOptions", "structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaClientOptions.html", "structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaClientOptions" ]
           ] ],
           [ "storage", "namespaceaw_1_1smlq__sfw_1_1infra_1_1storage.html", [
-            [ "SqliteMemoryStore", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore" ]
+            [ "migrations", "namespaceaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations.html", [
+              [ "Migration", "structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations_1_1Migration.html", "structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations_1_1Migration" ]
+            ] ],
+            [ "testing", "namespaceaw_1_1smlq__sfw_1_1infra_1_1storage_1_1testing.html", [
+              [ "RecordingTelemetry", "structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1testing_1_1RecordingTelemetry.html", "structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1testing_1_1RecordingTelemetry" ],
+              [ "LogCapture", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1testing_1_1LogCapture.html", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1testing_1_1LogCapture" ],
+              [ "ScratchExport", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1testing_1_1ScratchExport.html", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1testing_1_1ScratchExport" ]
+            ] ],
+            [ "ExportContents", "structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1ExportContents.html", "structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1ExportContents" ],
+            [ "ExportEntry", "structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1ExportEntry.html", "structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1ExportEntry" ],
+            [ "IHistoryImporter", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1IHistoryImporter.html", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1IHistoryImporter" ],
+            [ "ImportSummary", "structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1ImportSummary.html", "structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1ImportSummary" ],
+            [ "SqliteMemoryStore", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore" ],
+            [ "Statement", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1Statement.html", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1Statement" ]
           ] ]
         ] ],
         [ "platform", "namespaceaw_1_1smlq__sfw_1_1platform.html", [
@@ -175,6 +198,7 @@ var annotated_dup =
     [ "Attachment", "structAttachment.html", "structAttachment" ],
     [ "Config", "structConfig.html", "structConfig" ],
     [ "HandlerLimits", "structHandlerLimits.html", "structHandlerLimits" ],
+    [ "LogCapture", "classLogCapture.html", "classLogCapture" ],
     [ "MessageReceivedEvent", "structMessageReceivedEvent.html", "structMessageReceivedEvent" ],
     [ "Orchestrator", "classOrchestrator.html", "classOrchestrator" ],
     [ "OutgoingMessage", "structOutgoingMessage.html", "structOutgoingMessage" ],

@@ -126,6 +126,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('test__prompt_8
 <code>#include &quot;<a class="el" href="budget__prompt__builder_8hpp_source.html">prompt/budget_prompt_builder.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="token__budget_8hpp_source.html">prompt/token_budget.hpp</a>&quot;</code><br />
 <code>#include &lt;catch2/catch_test_macros.hpp&gt;</code><br />
+<code>#include &lt;fmt/format.h&gt;</code><br />
 <code>#include &lt;chrono&gt;</code><br />
 <code>#include &lt;cstddef&gt;</code><br />
 <code>#include &lt;cstdint&gt;</code><br />
@@ -139,10 +140,16 @@ Functions</h2></td></tr>
 <tr class="memitem:abe4564a7420e8fbee918682eb1719bb4" id="r_abe4564a7420e8fbee918682eb1719bb4"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#abe4564a7420e8fbee918682eb1719bb4">TEST_CASE</a> (&quot;brain: the prompt budget is the documented one&quot;, &quot;[brain][prompt]&quot;)</td></tr>
 <tr class="memitem:ac6bafa4cd7b06c3279a73dc7e4e27f2b" id="r_ac6bafa4cd7b06c3279a73dc7e4e27f2b"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ac6bafa4cd7b06c3279a73dc7e4e27f2b">TEST_CASE</a> (&quot;brain: the token estimate over-counts rather than under-counts&quot;, &quot;[brain][prompt]&quot;)</td></tr>
 <tr class="memitem:a23564ac317c5b6a95a928df6f4b6e59c" id="r_a23564ac317c5b6a95a928df6f4b6e59c"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a23564ac317c5b6a95a928df6f4b6e59c">TEST_CASE</a> (&quot;brain: the prompt is the system text, the stored window and the current message&quot;, &quot;[brain][prompt]&quot;)</td></tr>
+<tr class="memitem:ac4bc8f730b2c6ca6c794a7c45dfefd62" id="r_ac4bc8f730b2c6ca6c794a7c45dfefd62"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ac4bc8f730b2c6ca6c794a7c45dfefd62">TEST_CASE</a> (&quot;brain: the excerpt section is chronological, capped and recorded&quot;, &quot;[brain][prompt]&quot;)</td></tr>
+<tr class="memitem:ab0204cc31840f615653865f4f60b673d" id="r_ab0204cc31840f615653865f4f60b673d"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ab0204cc31840f615653865f4f60b673d">TEST_CASE</a> (&quot;brain: the excerpt section is cut oldest-first by whole messages&quot;, &quot;[brain][prompt]&quot;)</td></tr>
 <tr class="memitem:a2942e401d444481954e6d27b87e0f2b9" id="r_a2942e401d444481954e6d27b87e0f2b9"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a2942e401d444481954e6d27b87e0f2b9">TEST_CASE</a> (&quot;brain: the stored window is cut oldest-first by whole messages and the cut is recorded&quot;, &quot;[brain][prompt]&quot;)</td></tr>
 <tr class="memitem:acf83892a8c792fbf350f8b9ea2165eba" id="r_acf83892a8c792fbf350f8b9ea2165eba"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#acf83892a8c792fbf350f8b9ea2165eba">TEST_CASE</a> (&quot;brain: the burst's earlier messages are context and its last is current&quot;, &quot;[brain][prompt]&quot;)</td></tr>
 <tr class="memitem:a86a0c28ef5992788d30a79809f34e77a" id="r_a86a0c28ef5992788d30a79809f34e77a"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a86a0c28ef5992788d30a79809f34e77a">TEST_CASE</a> (&quot;brain: a burst already stored is not duplicated from the window&quot;, &quot;[brain][prompt]&quot;)</td></tr>
 <tr class="memitem:a1d05056dbd666d0cefdbe3a54ad20eb1" id="r_a1d05056dbd666d0cefdbe3a54ad20eb1"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a1d05056dbd666d0cefdbe3a54ad20eb1">TEST_CASE</a> (&quot;brain: the fixed sections are cut at their caps and the cut is recorded&quot;, &quot;[brain][prompt]&quot;)</td></tr>
+<tr class="memitem:a2abfe6f46e3ebdac2097837063eb12d3" id="r_a2abfe6f46e3ebdac2097837063eb12d3"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a2abfe6f46e3ebdac2097837063eb12d3">TEST_CASE</a> (&quot;brain: the prompt carries the known facts as one system section&quot;, &quot;[brain][prompt]&quot;)</td></tr>
+<tr class="memitem:a1c3dcb38ca97dea7940fcf78c5755533" id="r_a1c3dcb38ca97dea7940fcf78c5755533"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a1c3dcb38ca97dea7940fcf78c5755533">TEST_CASE</a> (&quot;brain: the facts section is capped at 600 tokens and the rest are dropped whole&quot;, &quot;[brain][prompt]&quot;)</td></tr>
+<tr class="memitem:a6273418f5d4922cef9e41d18adf88c14" id="r_a6273418f5d4922cef9e41d18adf88c14"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a6273418f5d4922cef9e41d18adf88c14">TEST_CASE</a> (&quot;brain: the facts section is filled last, after the window and the excerpts&quot;, &quot;[brain][prompt]&quot;)</td></tr>
+<tr class="memitem:aafc2e18c3300e7e5de1f6d822fc72276" id="r_aafc2e18c3300e7e5de1f6d822fc72276"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aafc2e18c3300e7e5de1f6d822fc72276">TEST_CASE</a> (&quot;brain: a chat with no facts gets no facts section&quot;, &quot;[brain][prompt]&quot;)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>The budget table, the estimator, the window's whole-message cut and the burst's ordering. </p>
@@ -150,7 +157,7 @@ Functions</h2></td></tr>
 <p class="definition">Definition in file <a class="el" href="test__prompt_8cpp_source.html">test_prompt.cpp</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="a86a0c28ef5992788d30a79809f34e77a" name="a86a0c28ef5992788d30a79809f34e77a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a86a0c28ef5992788d30a79809f34e77a">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/7]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a86a0c28ef5992788d30a79809f34e77a">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/13]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -168,12 +175,35 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__prompt_8cpp_source.html#l00134">134</a> of file <a class="el" href="test__prompt_8cpp_source.html">test_prompt.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__prompt_8cpp_source.html#l00207">207</a> of file <a class="el" href="test__prompt_8cpp_source.html">test_prompt.cpp</a>.</p>
+
+</div>
+</div>
+<a id="aafc2e18c3300e7e5de1f6d822fc72276" name="aafc2e18c3300e7e5de1f6d822fc72276"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aafc2e18c3300e7e5de1f6d822fc72276">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/13]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;brain: a chat with no facts gets no facts section&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[brain][prompt]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="test__prompt_8cpp_source.html#l00314">314</a> of file <a class="el" href="test__prompt_8cpp_source.html">test_prompt.cpp</a>.</p>
 
 </div>
 </div>
 <a id="acf83892a8c792fbf350f8b9ea2165eba" name="acf83892a8c792fbf350f8b9ea2165eba"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#acf83892a8c792fbf350f8b9ea2165eba">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/7]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#acf83892a8c792fbf350f8b9ea2165eba">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/13]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -191,12 +221,114 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__prompt_8cpp_source.html#l00116">116</a> of file <a class="el" href="test__prompt_8cpp_source.html">test_prompt.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__prompt_8cpp_source.html#l00189">189</a> of file <a class="el" href="test__prompt_8cpp_source.html">test_prompt.cpp</a>.</p>
+
+</div>
+</div>
+<a id="ac4bc8f730b2c6ca6c794a7c45dfefd62" name="ac4bc8f730b2c6ca6c794a7c45dfefd62"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac4bc8f730b2c6ca6c794a7c45dfefd62">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/13]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;brain: the excerpt section is</td>          <td class="paramname"><span class="paramname"><em>chronological</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">capped and recorded&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[brain][prompt]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="test__prompt_8cpp_source.html#l00122">122</a> of file <a class="el" href="test__prompt_8cpp_source.html">test_prompt.cpp</a>.</p>
+
+</div>
+</div>
+<a id="ab0204cc31840f615653865f4f60b673d" name="ab0204cc31840f615653865f4f60b673d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab0204cc31840f615653865f4f60b673d">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/13]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;brain: the excerpt section is cut oldest-first by whole messages&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[brain][prompt]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="test__prompt_8cpp_source.html#l00153">153</a> of file <a class="el" href="test__prompt_8cpp_source.html">test_prompt.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a1c3dcb38ca97dea7940fcf78c5755533" name="a1c3dcb38ca97dea7940fcf78c5755533"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1c3dcb38ca97dea7940fcf78c5755533">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/13]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;brain: the facts section is capped at 600 tokens and the rest are dropped whole&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[brain][prompt]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="test__prompt_8cpp_source.html#l00269">269</a> of file <a class="el" href="test__prompt_8cpp_source.html">test_prompt.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a6273418f5d4922cef9e41d18adf88c14" name="a6273418f5d4922cef9e41d18adf88c14"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6273418f5d4922cef9e41d18adf88c14">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[7/13]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;brain: the facts section is filled last</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">after the window and the excerpts&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[brain][prompt]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="test__prompt_8cpp_source.html#l00293">293</a> of file <a class="el" href="test__prompt_8cpp_source.html">test_prompt.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a1d05056dbd666d0cefdbe3a54ad20eb1" name="a1d05056dbd666d0cefdbe3a54ad20eb1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1d05056dbd666d0cefdbe3a54ad20eb1">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/7]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a1d05056dbd666d0cefdbe3a54ad20eb1">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[8/13]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -214,12 +346,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__prompt_8cpp_source.html#l00149">149</a> of file <a class="el" href="test__prompt_8cpp_source.html">test_prompt.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__prompt_8cpp_source.html#l00222">222</a> of file <a class="el" href="test__prompt_8cpp_source.html">test_prompt.cpp</a>.</p>
 
 </div>
 </div>
 <a id="abe4564a7420e8fbee918682eb1719bb4" name="abe4564a7420e8fbee918682eb1719bb4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#abe4564a7420e8fbee918682eb1719bb4">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/7]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#abe4564a7420e8fbee918682eb1719bb4">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[9/13]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -237,12 +369,35 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__prompt_8cpp_source.html#l00051">51</a> of file <a class="el" href="test__prompt_8cpp_source.html">test_prompt.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__prompt_8cpp_source.html#l00071">71</a> of file <a class="el" href="test__prompt_8cpp_source.html">test_prompt.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a2abfe6f46e3ebdac2097837063eb12d3" name="a2abfe6f46e3ebdac2097837063eb12d3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2abfe6f46e3ebdac2097837063eb12d3">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[10/13]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;brain: the prompt carries the known facts as one system section&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[brain][prompt]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="test__prompt_8cpp_source.html#l00239">239</a> of file <a class="el" href="test__prompt_8cpp_source.html">test_prompt.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a23564ac317c5b6a95a928df6f4b6e59c" name="a23564ac317c5b6a95a928df6f4b6e59c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a23564ac317c5b6a95a928df6f4b6e59c">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/7]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a23564ac317c5b6a95a928df6f4b6e59c">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[11/13]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -265,12 +420,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__prompt_8cpp_source.html#l00070">70</a> of file <a class="el" href="test__prompt_8cpp_source.html">test_prompt.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__prompt_8cpp_source.html#l00093">93</a> of file <a class="el" href="test__prompt_8cpp_source.html">test_prompt.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a2942e401d444481954e6d27b87e0f2b9" name="a2942e401d444481954e6d27b87e0f2b9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2942e401d444481954e6d27b87e0f2b9">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/7]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a2942e401d444481954e6d27b87e0f2b9">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[12/13]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -288,12 +443,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__prompt_8cpp_source.html#l00097">97</a> of file <a class="el" href="test__prompt_8cpp_source.html">test_prompt.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__prompt_8cpp_source.html#l00170">170</a> of file <a class="el" href="test__prompt_8cpp_source.html">test_prompt.cpp</a>.</p>
 
 </div>
 </div>
 <a id="ac6bafa4cd7b06c3279a73dc7e4e27f2b" name="ac6bafa4cd7b06c3279a73dc7e4e27f2b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac6bafa4cd7b06c3279a73dc7e4e27f2b">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[7/7]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ac6bafa4cd7b06c3279a73dc7e4e27f2b">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[13/13]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -311,7 +466,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__prompt_8cpp_source.html#l00062">62</a> of file <a class="el" href="test__prompt_8cpp_source.html">test_prompt.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__prompt_8cpp_source.html#l00085">85</a> of file <a class="el" href="test__prompt_8cpp_source.html">test_prompt.cpp</a>.</p>
 
 </div>
 </div>

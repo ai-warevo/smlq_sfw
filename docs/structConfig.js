@@ -1,5 +1,6 @@
 var structConfig =
 [
+    [ "facts", "structConfig.html#ad9c05ba8672e12731fe0cbe140f02f88", null ],
     [ "http_mock", "structConfig.html#ac196d5cc7a664536b93711cf094dd128", null ],
     [ "llm", "structConfig.html#aabe954c24bcdfe7291b7fdd5c7e3c456", null ],
     [ "logging", "structConfig.html#ab0b6073f4690fbeb3680ac39b31b89fb", null ],

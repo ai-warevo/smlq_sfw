@@ -118,17 +118,17 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_todo_2mvp__
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="mvp-messages"></a></p>
-<h1 class="doxsection"><a class="anchor" id="goal-7"></a>
+<h1 class="doxsection"><a class="anchor" id="goal-5"></a>
 Goal</h1>
 <p>The bot manages messages and files: it pins, deletes, edits, forwards and replies on an owner command, and it uploads and downloads files — every destructive operation confirmed and auditable.</p>
-<h1 class="doxsection"><a class="anchor" id="scope-7"></a>
+<h1 class="doxsection"><a class="anchor" id="scope-5"></a>
 Scope</h1>
 <ul>
 <li>Message operations: pin, delete, edit, forward, reply.</li>
 <li>File transfer: upload and download.</li>
 <li>The same confirmation, idempotency and audit path as contacts.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="modules-7"></a>
+<h1 class="doxsection"><a class="anchor" id="modules-5"></a>
 Modules</h1>
 <h2 class="doxsection"><a class="anchor" id="message-operations"></a>
 Message operations</h2>
@@ -144,14 +144,14 @@ File transfer</h2>
 <li>A file operation is typed (<span class="tt">UploadMediaCommand</span> / a download response) with size and type caps; a download that exceeds the cap is refused before it starts.</li>
 <li>Photos and voice use the same transfer from their own phases; this phase adds the generic command and the caps.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="observability-9"></a>
+<h1 class="doxsection"><a class="anchor" id="observability-7"></a>
 Observability</h1>
 <ul>
 <li>Add <span class="tt">message_ops_total{op,status}</span>, <span class="tt">media_transfer_bytes{direction}</span> and <span class="tt">confirmation_expiry_total</span>.</li>
 <li>Add <span class="tt">MEDIA_TRANSFER_FAIL</span>, <span class="tt">CONFIRMATION_REQUIRED</span> and <span class="tt">CONFIRMATION_EXPIRED</span>.</li>
 <li>Audit actor, operation, target, confirmation id, result and trace id; redact message text.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="technical-decisions-7"></a>
+<h1 class="doxsection"><a class="anchor" id="technical-decisions-5"></a>
 Technical Decisions</h1>
 <ol type="1">
 <li>Destructive operations are separately typed commands, so the confirmation cannot be forgotten by a caller.</li>
@@ -159,7 +159,7 @@ Technical Decisions</h1>
 <li>File transfer is bounded at the channel; a large file is refused with a code rather than streamed into memory.</li>
 <li>Message edits from this phase are management operations; the bot's own live-reply edits are a different command (<a class="el" href="md_todo_2mvp__live__replies.html" title="MVP Live replies">Live replies</a>) and keep their own bucket.</li>
 </ol>
-<h1 class="doxsection"><a class="anchor" id="target-modules--interfaces-7"></a>
+<h1 class="doxsection"><a class="anchor" id="target-modules--interfaces-5"></a>
 Target Modules &amp; Interfaces</h1>
 <ul>
 <li><b>Management</b>: <span class="tt">DeleteMessagesCommand</span>, <span class="tt">SetChatMemberStatusCommand</span> (shared with groups), <span class="tt">UploadMediaCommand</span>, <span class="tt">ManagementResponse</span>.</li>
@@ -167,7 +167,7 @@ Target Modules &amp; Interfaces</h1>
 <li><b>Tables</b>: the audit and confirmation tables of Contacts, in <span class="tt">state.sqlite3</span> through <span class="tt">core::IAuditStore</span>.</li>
 <li><b>Metrics/tests</b>: scope validation, confirmation expiry, idempotency, transfer caps, failure report.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="success-criteria-7"></a>
+<h1 class="doxsection"><a class="anchor" id="success-criteria-5"></a>
 Success Criteria</h1>
 <ul class="check">
 <li class="unchecked">The bot pins, deletes, edits, forwards and replies with the required confirmation.</li>

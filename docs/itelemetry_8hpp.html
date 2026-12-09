@@ -120,7 +120,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('itelemetry_8hp
 
 <p>ITelemetry, the metrics and health contract a domain reports through: label values are enums, because the label set is bounded at compile time and may carry no chat or user id, every method is a no-op by default so the base class doubles as the disabled implementation, and an implementation must be thread-safe — calls arrive from the TDLib receive thread and from coroutine threads.  
 <a href="#details">More...</a></p>
-<div class="textblock"><code>#include &lt;chrono&gt;</code><br />
+<div class="textblock"><code>#include &quot;<a class="el" href="error_8hpp_source.html">core/error.hpp</a>&quot;</code><br />
+<code>#include &lt;chrono&gt;</code><br />
 <code>#include &lt;cstddef&gt;</code><br />
 <code>#include &lt;cstdint&gt;</code><br />
 </div>
@@ -165,10 +166,22 @@ Enumerations</h2></td></tr>
 <tr class="memitem:aaf72955edf936f4962ddee5cbff87d8f" id="r_aaf72955edf936f4962ddee5cbff87d8f"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aaf72955edf936f4962ddee5cbff87d8f">aw::smlq_sfw::core::MemoryStatus</a> : std::uint8_t { <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aaf72955edf936f4962ddee5cbff87d8fa444bcb3a3fcf8389296c49467f27e1d6">aw::smlq_sfw::core::ok</a>
 , <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aaf72955edf936f4962ddee5cbff87d8facb5e100e5a9a3e7f6d1fd97512215282">aw::smlq_sfw::core::error</a>
  }</td></tr>
+<tr class="memitem:af32d6a174a63d1b1a3b2c6554991c2a9" id="r_af32d6a174a63d1b1a3b2c6554991c2a9"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#af32d6a174a63d1b1a3b2c6554991c2a9">aw::smlq_sfw::core::EmbeddingStatus</a> : std::uint8_t { <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#af32d6a174a63d1b1a3b2c6554991c2a9a444bcb3a3fcf8389296c49467f27e1d6">aw::smlq_sfw::core::ok</a>
+, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#af32d6a174a63d1b1a3b2c6554991c2a9acb5e100e5a9a3e7f6d1fd97512215282">aw::smlq_sfw::core::error</a>
+, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#af32d6a174a63d1b1a3b2c6554991c2a9afa5a1299c298ea39fb893169e211ceda">aw::smlq_sfw::core::dimension_mismatch</a>
+ }</td></tr>
 <tr class="memitem:aeca597aab150db292fd0759d526323b8" id="r_aeca597aab150db292fd0759d526323b8"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aeca597aab150db292fd0759d526323b8">aw::smlq_sfw::core::SqliteErrorKind</a> : std::uint8_t { <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aeca597aab150db292fd0759d526323b8a8bc1b2f84252c3df4edd53e4aad097a7">aw::smlq_sfw::core::busy</a>
 , <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aeca597aab150db292fd0759d526323b8ac9550d5fad73447fc24ba47f95d1c6b7">aw::smlq_sfw::core::schema</a>
 , <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aeca597aab150db292fd0759d526323b8a1b1cc7f086b3f074da452bc3129981eb">aw::smlq_sfw::core::query</a>
  }</td></tr>
+<tr class="memitem:a0722dabd462fa0f08ef9c3a1bfa5ed55" id="r_a0722dabd462fa0f08ef9c3a1bfa5ed55"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a0722dabd462fa0f08ef9c3a1bfa5ed55">aw::smlq_sfw::core::HistoryImportStatus</a> : std::uint8_t { <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a0722dabd462fa0f08ef9c3a1bfa5ed55a19290604eee3233f77c10a970658725f">aw::smlq_sfw::core::imported</a>
+, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a0722dabd462fa0f08ef9c3a1bfa5ed55ae52e279299e912838f689d4380c81f4a">aw::smlq_sfw::core::skipped</a>
+, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a0722dabd462fa0f08ef9c3a1bfa5ed55ad67aa223e0c2171d600f68d008d29c33">aw::smlq_sfw::core::quarantined</a>
+ }</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
+Functions</h2></td></tr>
+<tr class="memitem:ab840f38d8393cc5fbbaf3e4222ac3db2" id="r_ab840f38d8393cc5fbbaf3e4222ac3db2"><td class="memItemLeft">constexpr <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#af32d6a174a63d1b1a3b2c6554991c2a9">EmbeddingStatus</a>&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ab840f38d8393cc5fbbaf3e4222ac3db2">aw::smlq_sfw::core::embedding_status</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2ed">ErrorCode</a> code) noexcept</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>ITelemetry, the metrics and health contract a domain reports through: label values are enums, because the label set is bounded at compile time and may carry no chat or user id, every method is a no-op by default so the base class doubles as the disabled implementation, and an implementation must be thread-safe — calls arrive from the TDLib receive thread and from coroutine threads. </p>

@@ -130,6 +130,11 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a1305d41eca703394b2f9d7a0b38792ed" id="r_a1305d41eca703394b2f9d7a0b38792ed"><td class="memItemLeft">std::int32_t&#160;</td><td class="memItemRight"><a class="el" href="#a1305d41eca703394b2f9d7a0b38792ed">max_tokens</a> = 1024</td></tr>
 <tr class="memitem:a51b44b3b405d70d9c12ba739310e5796" id="r_a51b44b3b405d70d9c12ba739310e5796"><td class="memItemLeft">double&#160;</td><td class="memItemRight"><a class="el" href="#a51b44b3b405d70d9c12ba739310e5796">temperature</a> = 0.7</td></tr>
 <tr class="memitem:a997927c8d7dc0ba295740be6c517b296" id="r_a997927c8d7dc0ba295740be6c517b296"><td class="memItemLeft">double&#160;</td><td class="memItemRight"><a class="el" href="#a997927c8d7dc0ba295740be6c517b296">top_p</a> = 0.9</td></tr>
+<tr class="memitem:a4e6a8dce4ee7c6c6db1824181c4cdbc3" id="r_a4e6a8dce4ee7c6c6db1824181c4cdbc3"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a4e6a8dce4ee7c6c6db1824181c4cdbc3">embedding_endpoint</a></td></tr>
+<tr class="memitem:a5ab086243dccb28a653917e4f3732100" id="r_a5ab086243dccb28a653917e4f3732100"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a5ab086243dccb28a653917e4f3732100">embedding_model</a></td></tr>
+<tr class="memitem:a8e494c54c5e4104049c9bbf588a9fcd6" id="r_a8e494c54c5e4104049c9bbf588a9fcd6"><td class="memItemLeft">std::int32_t&#160;</td><td class="memItemRight"><a class="el" href="#a8e494c54c5e4104049c9bbf588a9fcd6">embedding_dimension</a> = 768</td></tr>
+<tr class="memitem:aee3e1b899c56a2ed741e999bb4f03a37" id="r_aee3e1b899c56a2ed741e999bb4f03a37"><td class="memItemLeft">std::chrono::milliseconds&#160;</td><td class="memItemRight"><a class="el" href="#aee3e1b899c56a2ed741e999bb4f03a37">embedding_connect_timeout</a> {2000}</td></tr>
+<tr class="memitem:acd1769b74eac3f62ce82fbb81f7dee59" id="r_acd1769b74eac3f62ce82fbb81f7dee59"><td class="memItemLeft">std::chrono::milliseconds&#160;</td><td class="memItemRight"><a class="el" href="#acd1769b74eac3f62ce82fbb81f7dee59">embedding_total_timeout</a> {10000}</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
@@ -148,6 +153,86 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p class="definition">Definition at line <a class="el" href="llama__client_8hpp_source.html#l00029">29</a> of file <a class="el" href="llama__client_8hpp_source.html">llama_client.hpp</a>.</p>
+
+</div>
+</div>
+<a id="aee3e1b899c56a2ed741e999bb4f03a37" name="aee3e1b899c56a2ed741e999bb4f03a37"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aee3e1b899c56a2ed741e999bb4f03a37">&#9670;&#160;</a></span>embedding_connect_timeout</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::chrono::milliseconds aw::smlq_sfw::infra::llm::LlamaClientOptions::embedding_connect_timeout {2000}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="llama__client_8hpp_source.html#l00044">44</a> of file <a class="el" href="llama__client_8hpp_source.html">llama_client.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a8e494c54c5e4104049c9bbf588a9fcd6" name="a8e494c54c5e4104049c9bbf588a9fcd6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8e494c54c5e4104049c9bbf588a9fcd6">&#9670;&#160;</a></span>embedding_dimension</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::int32_t aw::smlq_sfw::infra::llm::LlamaClientOptions::embedding_dimension = 768</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="llama__client_8hpp_source.html#l00043">43</a> of file <a class="el" href="llama__client_8hpp_source.html">llama_client.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a4e6a8dce4ee7c6c6db1824181c4cdbc3" name="a4e6a8dce4ee7c6c6db1824181c4cdbc3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4e6a8dce4ee7c6c6db1824181c4cdbc3">&#9670;&#160;</a></span>embedding_endpoint</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string aw::smlq_sfw::infra::llm::LlamaClientOptions::embedding_endpoint</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="llama__client_8hpp_source.html#l00041">41</a> of file <a class="el" href="llama__client_8hpp_source.html">llama_client.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a5ab086243dccb28a653917e4f3732100" name="a5ab086243dccb28a653917e4f3732100"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5ab086243dccb28a653917e4f3732100">&#9670;&#160;</a></span>embedding_model</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string aw::smlq_sfw::infra::llm::LlamaClientOptions::embedding_model</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="llama__client_8hpp_source.html#l00042">42</a> of file <a class="el" href="llama__client_8hpp_source.html">llama_client.hpp</a>.</p>
+
+</div>
+</div>
+<a id="acd1769b74eac3f62ce82fbb81f7dee59" name="acd1769b74eac3f62ce82fbb81f7dee59"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acd1769b74eac3f62ce82fbb81f7dee59">&#9670;&#160;</a></span>embedding_total_timeout</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::chrono::milliseconds aw::smlq_sfw::infra::llm::LlamaClientOptions::embedding_total_timeout {10000}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="llama__client_8hpp_source.html#l00045">45</a> of file <a class="el" href="llama__client_8hpp_source.html">llama_client.hpp</a>.</p>
 
 </div>
 </div>

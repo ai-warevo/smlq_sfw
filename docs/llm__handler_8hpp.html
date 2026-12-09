@@ -118,11 +118,12 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('llm__handler_8
 </div><!--header-->
 <div class="contents">
 
-<p>The reply rule: one burst, the typing indicator, the presence pause, the bounded prompt, ILLMClient::generate, the reply or the fallback, the llm_* metrics.  
+<p>The reply rule: one burst, the typing indicator, the presence pause, the recall query and search, the facts the prompt carries, the bounded prompt, ILLMClient::generate, the reply or the fallback, the bounded fact extraction, the llm_*, recall and facts metrics.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="echo__delay_8hpp_source.html">brain/echo_delay.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="handler_8hpp_source.html">brain/handler.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="prompt__builder_8hpp_source.html">brain/prompt_builder.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="facts_8hpp_source.html">core/config/facts.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="core_2include_2core_2events_2channel_8hpp_source.html">core/events/channel.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="illm__client_8hpp_source.html">core/llm/illm_client.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="memory__store_8hpp_source.html">core/storage/memory_store.hpp</a>&quot;</code><br />
@@ -147,7 +148,7 @@ Namespaces</h2></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Abrain" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Abrain"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html">aw::smlq_sfw::brain</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>The reply rule: one burst, the typing indicator, the presence pause, the bounded prompt, ILLMClient::generate, the reply or the fallback, the llm_* metrics. </p>
+<div class="textblock"><p>The reply rule: one burst, the typing indicator, the presence pause, the recall query and search, the facts the prompt carries, the bounded prompt, ILLMClient::generate, the reply or the fallback, the bounded fact extraction, the llm_*, recall and facts metrics. </p>
 
 <p class="definition">Definition in file <a class="el" href="llm__handler_8hpp_source.html">llm_handler.hpp</a>.</p>
 </div></div><!-- contents -->

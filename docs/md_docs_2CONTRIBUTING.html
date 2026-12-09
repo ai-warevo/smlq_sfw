@@ -140,14 +140,14 @@ Development workflow</h1>
 <li>Use Conventional Commits.</li>
 <li>Open a pull request with the repository template.</li>
 </ol>
-<p>Never commit credentials, <span class="tt">config.json</span>, TDLib session data, login codes, or other secrets.</p>
+<p>Never commit credentials, <span class="tt">app/config.local*.json</span> / <span class="tt">app/config.prod.json</span>, TDLib session data, login codes, or other secrets.</p>
 <h1 class="doxsection"><a class="anchor" id="configure-and-build"></a>
 Configure and build</h1>
 <p>Commands use an explicit preset. On Linux, the normal local preset is <span class="tt">clang-22-libcxx-debug</span>; on Windows use <span class="tt">msvc-debug</span>.</p>
 <div class="fragment"><div class="line">make ext-deps PRESET=clang-22-libcxx-debug</div>
 <div class="line">make deps PRESET=clang-22-libcxx-debug</div>
 <div class="line">make build PRESET=clang-22-libcxx-debug</div>
-</div><!-- fragment --><p>Copy <a class="el" href="config_8json_8example.html" title="config.json.example">`config.json.example`</a> only when a runtime configuration is needed. The CLI smoke path does not require credentials:</p>
+</div><!-- fragment --><p>Copy a mode's template (<a class="el" href="config_8local_8json_8example.html" title="app/config.local.json.example">`app/config.local.json.example`</a> for a host run, <a class="el" href="md_docs_2CONFIGURATION.html" title="Configuration">Configuration</a> for the rest) only when a runtime configuration is needed. The CLI smoke path does not require credentials:</p>
 <div class="fragment"><div class="line">make smoke PRESET=clang-22-libcxx-debug</div>
 </div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="checks"></a>
 Checks</h1>

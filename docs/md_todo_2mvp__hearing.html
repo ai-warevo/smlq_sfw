@@ -118,17 +118,17 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_todo_2mvp__
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="mvp-hearing"></a></p>
-<h1 class="doxsection"><a class="anchor" id="goal-3"></a>
+<h1 class="doxsection"><a class="anchor" id="goal-2"></a>
 Goal</h1>
 <p>The bot understands voice notes: a spoken message from the husband is transcribed and answered as if it were typed.</p>
-<h1 class="doxsection"><a class="anchor" id="scope-3"></a>
+<h1 class="doxsection"><a class="anchor" id="scope-2"></a>
 Scope</h1>
 <ul>
 <li>Voice notes accepted by the channel with their metadata.</li>
 <li>A bounded download and a transcription client.</li>
 <li>The transcript in the reply prompt, with its provenance.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="modules-3"></a>
+<h1 class="doxsection"><a class="anchor" id="modules-2"></a>
 Modules</h1>
 <h2 class="doxsection"><a class="anchor" id="channel"></a>
 Channel</h2>
@@ -144,20 +144,20 @@ Transcription</h2>
 <li><a class="el" href="structConfig.html">Config</a>: <span class="tt">media.transcription.endpoint</span> (empty means the feature is off), <span class="tt">media.transcription.model</span>, <span class="tt">media.max_file_bytes</span> (20 MiB), <span class="tt">media.voice_max_seconds</span> (300).</li>
 <li>Results are cached by the SHA-256 of the bytes plus the model, 1,000 entries and 64 MiB, oldest evicted; the image cache of <a class="el" href="md_todo_2mvp__seeing.html" title="MVP Seeing">Seeing</a> is a separate store.</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="prompt-2"></a>
+<h2 class="doxsection"><a class="anchor" id="prompt-1"></a>
 Prompt</h2>
 <ul>
 <li>The transcript enters the prompt as a typed field with a provenance line (<span class="tt">[voice note 42 s]</span>), never as a string tag — there is no markup protocol to escape.</li>
 <li><span class="tt">RULE-CHAT-13</span>: a voice note is answered only from an admitted sender, only with a configured transcriber, and only under the caps; anything else is dropped with one named reason and counted <span class="tt">filtered</span>.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="observability-5"></a>
+<h1 class="doxsection"><a class="anchor" id="observability-4"></a>
 Observability</h1>
 <ul>
 <li>Add <span class="tt">media_received_total{kind,status}</span>, <span class="tt">transcription_requests_total{status}</span> and <span class="tt">transcription_latency_seconds</span>.</li>
 <li>Add <span class="tt">MEDIA_TOO_LARGE</span>, <span class="tt">MEDIA_DOWNLOAD_FAIL</span> and <span class="tt">TRANSCRIPTION_FAIL</span>.</li>
 <li>Never log the transcript, the audio bytes or a file path at info level.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="technical-decisions-3"></a>
+<h1 class="doxsection"><a class="anchor" id="technical-decisions-2"></a>
 Technical Decisions</h1>
 <ol type="1">
 <li>The transcriber is an HTTP adapter behind a <span class="tt">core</span> query, not a TDLib feature: it is testable with the WireMock double and replaceable without touching the channel.</li>
@@ -165,7 +165,7 @@ Technical Decisions</h1>
 <li>An unavailable transcriber is a named drop, not an apology message — the feature is off until an endpoint is configured.</li>
 <li>The transport and worker move to <span class="tt">lib/infra/http</span> with this phase: the first second service module is what makes the shared piece worth extracting, and every later client (<span class="tt">speech</span>, <span class="tt">comfy</span>, <span class="tt">web</span>) links it instead of <span class="tt">infra/llm</span>.</li>
 </ol>
-<h1 class="doxsection"><a class="anchor" id="target-modules--interfaces-3"></a>
+<h1 class="doxsection"><a class="anchor" id="target-modules--interfaces-2"></a>
 Target Modules &amp; Interfaces</h1>
 <ul>
 <li><b>Core</b>: <span class="tt">core/media/imedia.hpp</span>, <span class="tt">ITranscriber</span>, <span class="tt">AudioRequest</span>, <span class="tt">Transcript</span>; <span class="tt">IChannelQueries::download_media</span>.</li>
@@ -174,7 +174,7 @@ Target Modules &amp; Interfaces</h1>
 <li><b><a class="el" href="structConfig.html">Config</a></b>: the <span class="tt">media</span> section above.</li>
 <li><b>Metrics/tests</b>: cap rejection, configured/unconfigured path, multipart request shape, cache identity, no content in logs.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="success-criteria-3"></a>
+<h1 class="doxsection"><a class="anchor" id="success-criteria-2"></a>
 Success Criteria</h1>
 <ul class="check">
 <li class="unchecked">A voice note is answered as if it were typed.</li>

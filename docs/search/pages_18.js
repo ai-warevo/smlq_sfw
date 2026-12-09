@@ -23,10 +23,10 @@ var searchData=
   ['profile_20',['Profile',['../md_todo_2mvp__contacts.html#profile',1,'']]],
   ['profile_21',['profile',['../md_docs_2DOCKER.html#observability-profile',1,'Observability profile'],['../md_todo_2mvp__personality.html#personality-profile',1,'Personality profile']]],
   ['profiles_22',['Profiles',['../md_docs_2DOCKER.html#profiles',1,'']]],
-  ['prompt_23',['Prompt',['../md_docs_2MEMORY.html#prompt',1,'Prompt'],['../md_todo_2mvp__facts.html#prompt-1',1,'Prompt'],['../md_todo_2mvp__hearing.html#prompt-2',1,'Prompt'],['../md_todo_2mvp__mood.html#prompt-3',1,'Prompt'],['../md_todo_2mvp__personality.html#prompt-4',1,'Prompt'],['../md_todo_2mvp__recall.html#prompt-5',1,'Prompt'],['../md_todo_2mvp__seeing.html#prompt-6',1,'Prompt'],['../md_todo_2mvp__web.html#prompt-7',1,'Prompt']]],
+  ['prompt_23',['Prompt',['../md_docs_2MEMORY.html#prompt',1,'Prompt'],['../md_todo_2mvp__hearing.html#prompt-1',1,'Prompt'],['../md_todo_2mvp__mood.html#prompt-2',1,'Prompt'],['../md_todo_2mvp__personality.html#prompt-3',1,'Prompt'],['../md_todo_2mvp__seeing.html#prompt-4',1,'Prompt'],['../md_todo_2mvp__web.html#prompt-5',1,'Prompt']]],
   ['prompt_20and_20acceptance_24',['Prompt and acceptance',['../md_todo_2mvp__photos.html#prompt-and-acceptance',1,'']]],
   ['prompt_20budget_25',['Prompt budget',['../md_docs_2MEMORY.html#prompt-budget',1,'']]],
-  ['provisional_20edits_26',['Provisional edits',['../md_todo_2mvp__live__replies.html#provisional-edits',1,'']]],
+  ['prompt_20section_26',['Prompt section',['../md_docs_2MEMORY.html#prompt-section',1,'']]],
   ['proxy_27',['Proxy',['../md_docs_2DEPLOYMENT.html#proxy',1,'']]],
   ['pull_20requests_28',['Pull requests',['../md_docs_2CONTRIBUTING.html#pull-requests',1,'']]]
 ];

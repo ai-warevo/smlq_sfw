@@ -1,6 +1,11 @@
 var structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaClientOptions =
 [
     [ "connect_timeout", "structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaClientOptions.html#a24bd0f4d11bcb579e1075f3494c401d0", null ],
+    [ "embedding_connect_timeout", "structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaClientOptions.html#aee3e1b899c56a2ed741e999bb4f03a37", null ],
+    [ "embedding_dimension", "structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaClientOptions.html#a8e494c54c5e4104049c9bbf588a9fcd6", null ],
+    [ "embedding_endpoint", "structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaClientOptions.html#a4e6a8dce4ee7c6c6db1824181c4cdbc3", null ],
+    [ "embedding_model", "structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaClientOptions.html#a5ab086243dccb28a653917e4f3732100", null ],
+    [ "embedding_total_timeout", "structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaClientOptions.html#acd1769b74eac3f62ce82fbb81f7dee59", null ],
     [ "endpoint", "structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaClientOptions.html#a880efba51930525db37278f58253c95e", null ],
     [ "max_tokens", "structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaClientOptions.html#a1305d41eca703394b2f9d7a0b38792ed", null ],
     [ "model", "structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaClientOptions.html#a4b75b9a6b96026dfaaff6750902d3558", null ],

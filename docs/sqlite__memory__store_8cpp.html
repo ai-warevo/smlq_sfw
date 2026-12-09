@@ -118,16 +118,25 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('sqlite__memory
 </div><!--header-->
 <div class="contents">
 
-<p>The IMemoryStore over SQLite: insert with dedupe, newest window, retention delete.  
+<p>The IMemoryStore over SQLite: insert with dedupe, newest window, embeddings, the bounded semantic search, retention delete, and the facts upsert and floor.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="sqlite__memory__store_8hpp_source.html">sqlite_memory_store.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="sqlite__statement_8hpp_source.html">sqlite_statement.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="storage__time_8hpp_source.html">storage_time.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="logger_8hpp_source.html">telemetry/logger.hpp</a>&quot;</code><br />
 <code>#include &lt;fmt/core.h&gt;</code><br />
+<code>#include &lt;algorithm&gt;</code><br />
+<code>#include &lt;bit&gt;</code><br />
+<code>#include &lt;cmath&gt;</code><br />
+<code>#include &lt;cstddef&gt;</code><br />
 <code>#include &lt;cstdint&gt;</code><br />
+<code>#include &lt;cstring&gt;</code><br />
+<code>#include &lt;limits&gt;</code><br />
+<code>#include &lt;optional&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
 <code>#include &lt;string_view&gt;</code><br />
 <code>#include &lt;utility&gt;</code><br />
+<code>#include &lt;vector&gt;</code><br />
 </div>
 <p><a href="sqlite__memory__store_8cpp_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -139,7 +148,7 @@ Namespaces</h2></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Ainfra_3A_3Astorage" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Ainfra_3A_3Astorage"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1storage.html">aw::smlq_sfw::infra::storage</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>The IMemoryStore over SQLite: insert with dedupe, newest window, retention delete. </p>
+<div class="textblock"><p>The IMemoryStore over SQLite: insert with dedupe, newest window, embeddings, the bounded semantic search, retention delete, and the facts upsert and floor. </p>
 <p>Every statement runs under one mutex on the calling coroutine's thread: a local file's write is microseconds, and a busy database is bounded by the factory's 5 s busy timeout. </p>
 
 <p class="definition">Definition in file <a class="el" href="sqlite__memory__store_8cpp_source.html">sqlite_memory_store.cpp</a>.</p>

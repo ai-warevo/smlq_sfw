@@ -131,8 +131,9 @@ What it does</h1>
 <li><b>Answers only who it should</b> — default deny: the husband plus the contacts Telegram names, and nothing else; every rule is a <span class="tt">RULE-*</span> ID in <a class="el" href="md_docs_2DOMAIN__RULES.html" title="Domain rules">Domain rules</a>.</li>
 <li><b>Replies from a local model</b> — llama.cpp over the OpenAI-compatible API, typing simulation and a natural pause first, and a fixed fallback when a generation fails, so a question is never left unanswered (<a class="el" href="index.html#event-flow" title="Event Flow">Architecture</a>).</li>
 <li><b>Remembers the conversation</b> — every accepted message and delivered reply is in one SQLite file; the reply is built from the newest 24 messages inside the 8,192-token budget, and a burst of messages gets one answer (<a class="el" href="md_docs_2MEMORY.html" title="Memory">Memory</a>).</li>
+<li><b>Recalls older conversations</b> — each message is embedded by a second local model, and the replies' prompt gains up to 8 similar older messages of that chat inside a 2,200-token section; a failed embedding or search only costs the recall, never the reply (<a class="el" href="md_docs_2MEMORY.html#recall" title="Recall">Memory § Recall</a>).</li>
 <li><b>Observable</b> — <span class="tt">/health</span> and <span class="tt">/metrics</span> on one local port, ready for Prometheus (<a class="el" href="md_docs_2RUNTIME.html#health-endpoint" title="Health endpoint">Runtime</a>).</li>
-<li><b>One binary, one <span class="tt">config.json</span></b> — flags, a config file, nothing ambient; the release image runs it read-only with the state on a volume (<a class="el" href="md_docs_2DEPLOYMENT.html#ways-to-run" title="Ways to run">Deployment</a>, <a class="el" href="md_docs_2DOCKER.html#development-and-production-compose" title="Development and production Compose">Docker Compose</a>).</li>
+<li><b>One binary, one config</b> — flags, a base file and its per-mode override, nothing ambient; the release image runs it read-only with the state on a volume (<a class="el" href="md_docs_2DEPLOYMENT.html#ways-to-run" title="Ways to run">Deployment</a>, <a class="el" href="md_docs_2DOCKER.html#development-and-production-compose" title="Development and production Compose">Docker Compose</a>).</li>
 </ul>
 <p><b>Next.</b> One release per phase and one major feature per release: recall, facts, history import, personality, live reload, mood, initiative, tools, hearing, seeing, live replies, photos, voice, web, contacts, messages and groups are planned — the <a class="el" href="md_docs_2ROADMAP.html#planned-phases" title="Planned phases">Roadmap</a> is the order.</p>
 <h1 class="doxsection"><a class="anchor" id="architecture"></a>
@@ -161,15 +162,15 @@ Tech Stack</h1>
 <li><b>Language:</b> C++23</li>
 <li><b>Build:</b> Make, CMake, Ninja, Conan</li>
 <li><b>Telegram:</b> TDLib (userbot, QR or phone-code auth)</li>
-<li><b>LLM:</b> Gemma 3 12B IT abliterated via llama.cpp (port 6969; local GGUF + mmproj files)</li>
+<li><b>LLM:</b> Gemma 3 12B IT abliterated via llama.cpp for replies (port 6969; local GGUF + mmproj files) and nomic-embed-text-v1.5 for embeddings (a second server, 768 dimensions)</li>
 <li><b>Photos:</b> ComfyUI (Flux 2 Klein, Krea2)</li>
 <li><b>Memory:</b> SQLite (future: PostgreSQL)</li>
 <li><b>Containerization:</b> Docker</li>
 </ul>
 <h1 class="doxsection"><a class="anchor" id="quick-start"></a>
 Quick Start</h1>
-<p><span class="tt">config.json</span> is the only input — copy the example and fill <span class="tt">telegram.api_id</span> and <span class="tt">telegram.api_hash</span>.</p>
-<div class="fragment"><div class="line">cp config.json.example config.json             # telegram.api_id and telegram.api_hash</div>
+<p>The base and one mode file are the only input — copy the mode's template and fill <span class="tt">telegram.api_id</span> and <span class="tt">telegram.api_hash</span>.</p>
+<div class="fragment"><div class="line">cp app/config.local.json.example app/config.local.json # telegram.api_id and telegram.api_hash</div>
 <div class="line">make ext-deps PRESET=clang-22-libcxx-debug     # msvc-debug on Windows</div>
 <div class="line">make deps PRESET=clang-22-libcxx-debug         # clones ../tpl and ../tobus beside the checkout if missing</div>
 <div class="line">make build PRESET=clang-22-libcxx-debug</div>
@@ -181,7 +182,7 @@ Quick Start</h1>
 Documentation</h1>
 <ul>
 <li><a class="el" href="index.html#md_docs_2ARCHITECTURE" title="smlq_sfw Architecture">Architecture</a> — module boundaries, event flow, and composition rules</li>
-<li><a class="el" href="md_docs_2CONFIGURATION.html" title="Configuration">Configuration</a> — every <span class="tt">config.json</span> key, default, validation rule, and secret policy</li>
+<li><a class="el" href="md_docs_2CONFIGURATION.html" title="Configuration">Configuration</a> — the config files, every key, default, validation rule, and secret policy</li>
 <li><a class="el" href="md_docs_2DEPLOYMENT.html" title="Deployment">Deployment</a> — the ways to run, the release image in Compose with a model server, first login, proxy, and session storage</li>
 <li><a class="el" href="md_docs_2MEMORY.html" title="Memory">Memory</a> — the conversation database, its schema and retention, and the bounded reply prompt</li>
 <li><a class="el" href="md_docs_2LOCAL.html" title="Running locally">Running locally</a> — the bot built on the host, the development container, and a host-run bot against the WireMock double or a containerised model server</li>

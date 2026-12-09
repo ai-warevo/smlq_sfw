@@ -128,7 +128,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('test__llm_8cpp
 <code>#include &quot;<a class="el" href="echo__handler_8hpp_source.html">handlers/echo_handler.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="llm__handler_8hpp_source.html">handlers/llm_handler.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="budget__prompt__builder_8hpp_source.html">prompt/budget_prompt_builder.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="brain_2tests_2testing_8hpp_source.html">testing.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>&quot;</code><br />
 <code>#include &lt;aw/tpl/threading/cancellation_token_source.hpp&gt;</code><br />
 <code>#include &lt;aw/tpl/threading/tasks/spawn.hpp&gt;</code><br />
 <code>#include &lt;aw/tpl/threading/tasks/task.hpp&gt;</code><br />
@@ -168,6 +168,9 @@ Functions</h2></td></tr>
 <tr class="memitem:a8bd4596bcb8d7ea404d0872244436a2d" id="r_a8bd4596bcb8d7ea404d0872244436a2d"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a8bd4596bcb8d7ea404d0872244436a2d">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: a failed history read is answered from the system text and the burst alone&quot;, &quot;[brain][llm][RULE-MEMORY-02]&quot;)</td></tr>
 <tr class="memitem:a9545a1b15feb9e1669116d1d1e391022" id="r_a9545a1b15feb9e1669116d1d1e391022"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a9545a1b15feb9e1669116d1d1e391022">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: the stored window reaches the model as alternating turns before the current message&quot;, &quot;[brain][llm][RULE-MEMORY-04]&quot;)</td></tr>
 <tr class="memitem:a5d807571d032b613723290c82239f772" id="r_a5d807571d032b613723290c82239f772"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a5d807571d032b613723290c82239f772">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: a failed generation is reported under the code it failed with&quot;, &quot;[brain][llm]&quot;)</td></tr>
+<tr class="memitem:a02b9fc8df9a3ff8a93e6d8a3d30a563f" id="r_a02b9fc8df9a3ff8a93e6d8a3d30a563f"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a02b9fc8df9a3ff8a93e6d8a3d30a563f">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: the recall query is the last three context messages&quot;, &quot;[brain][llm]&quot;)</td></tr>
+<tr class="memitem:aab884a55f6b4c38c8cf5a2f33f80ae70" id="r_aab884a55f6b4c38c8cf5a2f33f80ae70"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#aab884a55f6b4c38c8cf5a2f33f80ae70">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: the older messages reach the prompt as a bounded excerpt section&quot;, &quot;[brain][llm][RULE-MEMORY-04][RULE-MEMORY-05]&quot;)</td></tr>
+<tr class="memitem:a09abfb13a0b75cc79469b88b4e199a8f" id="r_a09abfb13a0b75cc79469b88b4e199a8f"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a09abfb13a0b75cc79469b88b4e199a8f">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: a failed embedding or search answers without recall&quot;, &quot;[brain][llm][RULE-MEMORY-02][RULE-MEMORY-05]&quot;)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>the reply path: trace and reply_to after typing, the prompt, the pause, the fallback </p>

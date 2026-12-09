@@ -118,17 +118,17 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_todo_2mvp__
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="mvp-live-reload"></a></p>
-<h1 class="doxsection"><a class="anchor" id="goal-13"></a>
+<h1 class="doxsection"><a class="anchor" id="goal-10"></a>
 Goal</h1>
 <p>The operator edits <span class="tt">config.json</span> and the running bot applies the safe part of it — the system prompt first — without a restart, so personality and mood tuning does not cost a session logout.</p>
-<h1 class="doxsection"><a class="anchor" id="scope-13"></a>
+<h1 class="doxsection"><a class="anchor" id="scope-10"></a>
 Scope</h1>
 <ul>
 <li>A file watcher in <span class="tt">shared/platform</span>.</li>
 <li>A validated swap in the composition root.</li>
 <li>The small set of settings that can change while the bot runs.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="modules-13"></a>
+<h1 class="doxsection"><a class="anchor" id="modules-10"></a>
 Modules</h1>
 <h2 class="doxsection"><a class="anchor" id="watcher"></a>
 Watcher</h2>
@@ -144,21 +144,21 @@ Reload</h2>
 <li>Reloadable in this phase: <span class="tt">llm.system_prompt</span> (through <span class="tt">IPromptSource</span> in <span class="tt">brain/include/brain/prompt_source.hpp</span> — the app implements the reloadable holder and the handler asks it on every generation; the seam crosses app into Brain, so it is Brain's public contract, not a <span class="tt">core</span> one) and <span class="tt">logging.level</span> (a level setter on the telemetry logger).</li>
 <li>Everything else is restart-only and logged with the reason; the reloadable table in <a class="el" href="md_docs_2CONFIGURATION.html#adding-a-setting" title="Adding a setting">CONFIGURATION § Adding a setting</a> grows only when a consumer gains a safe apply path.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="observability-15"></a>
+<h1 class="doxsection"><a class="anchor" id="observability-12"></a>
 Observability</h1>
 <ul>
 <li>Add <span class="tt">config_reload_total{result}</span>.</li>
 <li>Add <span class="tt">CONFIG_RELOAD_FAILED</span>.</li>
 <li>Log the changed keys, never a setting's value — a reload must not leak a secret into the log.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="technical-decisions-13"></a>
+<h1 class="doxsection"><a class="anchor" id="technical-decisions-10"></a>
 Technical Decisions</h1>
 <ol type="1">
 <li>Validation precedes any swap: a broken edit leaves the running configuration untouched.</li>
 <li>The prompt is read per generation, not captured at construction, so one swap reaches the next reply.</li>
 <li>The reloadable set is small on purpose; a setting joins it when its consumer can be swapped safely, and until then a restart is the documented path.</li>
 </ol>
-<h1 class="doxsection"><a class="anchor" id="target-modules--interfaces-13"></a>
+<h1 class="doxsection"><a class="anchor" id="target-modules--interfaces-10"></a>
 Target Modules &amp; Interfaces</h1>
 <ul>
 <li><b>Platform</b>: <span class="tt">platform::FileWatch</span>, <span class="tt">platform::watch</span>.</li>
@@ -167,7 +167,7 @@ Target Modules &amp; Interfaces</h1>
 <li><b>Telemetry</b>: the level setter.</li>
 <li><b>Metrics/tests</b>: debounce, invalid replacement, prompt swap visible to the next reply, restart-only refusal, no value in the log.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="success-criteria-13"></a>
+<h1 class="doxsection"><a class="anchor" id="success-criteria-10"></a>
 Success Criteria</h1>
 <ul class="check">
 <li class="unchecked">A system-prompt edit takes effect on the next reply without a restart.</li>

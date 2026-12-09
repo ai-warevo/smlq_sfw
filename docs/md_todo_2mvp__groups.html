@@ -118,10 +118,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_todo_2mvp__
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="mvp-groups"></a></p>
-<h1 class="doxsection"><a class="anchor" id="goal-2"></a>
+<h1 class="doxsection"><a class="anchor" id="goal-1"></a>
 Goal</h1>
 <p>The bot works with groups and channels: on an owner command she joins, leaves, creates and moderates, and she answers in a group only when a setting says so.</p>
-<h1 class="doxsection"><a class="anchor" id="scope-2"></a>
+<h1 class="doxsection"><a class="anchor" id="scope-1"></a>
 Scope</h1>
 <ul>
 <li>Membership: join, leave, create a basic group or supergroup.</li>
@@ -129,7 +129,7 @@ Scope</h1>
 <li>Public discovery through search.</li>
 <li>Group answering behind an off-by-default setting.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="modules-2"></a>
+<h1 class="doxsection"><a class="anchor" id="modules-1"></a>
 Modules</h1>
 <h2 class="doxsection"><a class="anchor" id="membership"></a>
 Membership</h2>
@@ -150,14 +150,14 @@ Answering in groups</h2>
 <li><span class="tt">RULE-CHAT-12</span>: groups and channels are answered only behind an explicit <span class="tt">telegram.*</span> setting that is off by default — a reply in a group is a broadcast and never an accident.</li>
 <li>Management operations on groups are owner commands regardless of that setting.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="observability-4"></a>
+<h1 class="doxsection"><a class="anchor" id="observability-3"></a>
 Observability</h1>
 <ul>
 <li>Add <span class="tt">group_ops_total{op,status}</span>, <span class="tt">group_membership_changes_total</span> and <span class="tt">permission_denied_total</span>.</li>
 <li>Add <span class="tt">TELEGRAM_RATE_LIMIT</span>, <span class="tt">PERMISSION_DENIED</span> and <span class="tt">INVALID_OPERATION</span>.</li>
 <li>Audit actor, chat, member, operation, confirmation id and trace id.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="technical-decisions-2"></a>
+<h1 class="doxsection"><a class="anchor" id="technical-decisions-1"></a>
 Technical Decisions</h1>
 <ol type="1">
 <li>Answering and managing are separate permissions: a setting that allows replies does not allow moderation, and an owner command that manages does not open the chat to replies.</li>
@@ -165,7 +165,7 @@ Technical Decisions</h1>
 <li>Join/leave are reversible and confirmation-free; creation, ban and mute are destructive and confirmation-gated.</li>
 <li>Flood waits use the server's own delay, as in every other management operation.</li>
 </ol>
-<h1 class="doxsection"><a class="anchor" id="target-modules--interfaces-2"></a>
+<h1 class="doxsection"><a class="anchor" id="target-modules--interfaces-1"></a>
 Target Modules &amp; Interfaces</h1>
 <ul>
 <li><b>Management</b>: <span class="tt">IChannelManagement</span> group operations, <span class="tt">SetChatMemberStatusCommand</span>.</li>
@@ -173,7 +173,7 @@ Target Modules &amp; Interfaces</h1>
 <li><b><a class="el" href="structConfig.html">Config</a></b>: the <span class="tt">telegram.*</span> group-answering setting (off by default).</li>
 <li><b>Metrics/tests</b>: join/leave round trip, ban and mute with confirmation, husband protection, non-admin refusal, group-answering default.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="success-criteria-2"></a>
+<h1 class="doxsection"><a class="anchor" id="success-criteria-1"></a>
 Success Criteria</h1>
 <ul class="check">
 <li class="unchecked">The bot joins and leaves groups and channels when enabled.</li>

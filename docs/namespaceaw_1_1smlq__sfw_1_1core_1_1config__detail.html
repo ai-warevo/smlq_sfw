@@ -124,6 +124,8 @@ Classes</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:a4488ce2f15026c3bebe49b57c5e48374" id="r_a4488ce2f15026c3bebe49b57c5e48374"><td class="memItemLeft">std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1FactsConfig.html">FactsConfig</a>, std::string &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a4488ce2f15026c3bebe49b57c5e48374">parse_facts</a> (const nlohmann::json &amp;doc)</td></tr>
+<tr class="memitem:af754ff637dd9590f70cf040782fee8ef" id="r_af754ff637dd9590f70cf040782fee8ef"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#af754ff637dd9590f70cf040782fee8ef">validate_facts</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1FactsConfig.html">FactsConfig</a> &amp;cfg)</td></tr>
 <tr class="memitem:a2d8297f18c2b2d3a7c52fa7f321cb20d" id="r_a2d8297f18c2b2d3a7c52fa7f321cb20d"><td class="memItemLeft">const nlohmann::json *&#160;</td><td class="memItemRight"><a class="el" href="#a2d8297f18c2b2d3a7c52fa7f321cb20d">value_at</a> (const nlohmann::json &amp;object, std::string_view path)</td></tr>
 <tr class="memitem:a278d2dab63a71926f75d4353c3d69c1e" id="r_a278d2dab63a71926f75d4353c3d69c1e"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a278d2dab63a71926f75d4353c3d69c1e">first_unknown_key</a> (const nlohmann::json &amp;object, std::string_view prefix, std::span&lt; const std::string_view &gt; keys)</td></tr>
 <tr class="memitem:a8ed8c85295c542b2d8b9ab072a4f8ad8" id="r_a8ed8c85295c542b2d8b9ab072a4f8ad8"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a8ed8c85295c542b2d8b9ab072a4f8ad8">first_bad_integer</a> (const nlohmann::json &amp;object, std::string_view prefix, std::span&lt; const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1config__detail_1_1IntegralField.html">IntegralField</a> &gt; fields)</td></tr>
@@ -241,6 +243,33 @@ template&lt;typename T&gt; </div>
 
 </div>
 </div>
+<a id="a4488ce2f15026c3bebe49b57c5e48374" name="a4488ce2f15026c3bebe49b57c5e48374"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4488ce2f15026c3bebe49b57c5e48374">&#9670;&#160;</a></span>parse_facts()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1FactsConfig.html">FactsConfig</a>, std::string &gt; aw::smlq_sfw::core::config_detail::parse_facts </td>
+          <td>(</td>
+          <td class="paramtype">const nlohmann::json &amp;</td>          <td class="paramname"><span class="paramname"><em>doc</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="facts_8cpp_source.html#l00030">30</a> of file <a class="el" href="facts_8cpp_source.html">facts.cpp</a>.</p>
+
+</div>
+</div>
 <a id="ad88a7e7bbf2ce77d38c08162cc7ca0d2" name="ad88a7e7bbf2ce77d38c08162cc7ca0d2"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad88a7e7bbf2ce77d38c08162cc7ca0d2">&#9670;&#160;</a></span>parse_http_mock()</h2>
 
@@ -264,7 +293,7 @@ template&lt;typename T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="llm_8cpp_source.html#l00055">55</a> of file <a class="el" href="llm_8cpp_source.html">llm.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="llm_8cpp_source.html#l00068">68</a> of file <a class="el" href="llm_8cpp_source.html">llm.cpp</a>.</p>
 
 </div>
 </div>
@@ -291,7 +320,7 @@ template&lt;typename T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="llm_8cpp_source.html#l00041">41</a> of file <a class="el" href="llm_8cpp_source.html">llm.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="llm_8cpp_source.html#l00048">48</a> of file <a class="el" href="llm_8cpp_source.html">llm.cpp</a>.</p>
 
 </div>
 </div>
@@ -376,6 +405,33 @@ template&lt;typename T&gt; </div>
 
 </div>
 </div>
+<a id="af754ff637dd9590f70cf040782fee8ef" name="af754ff637dd9590f70cf040782fee8ef"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af754ff637dd9590f70cf040782fee8ef">&#9670;&#160;</a></span>validate_facts()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string aw::smlq_sfw::core::config_detail::validate_facts </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1FactsConfig.html">FactsConfig</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>cfg</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="facts_8cpp_source.html#l00041">41</a> of file <a class="el" href="facts_8cpp_source.html">facts.cpp</a>.</p>
+
+</div>
+</div>
 <a id="a8666be6fc602a3b821b81dce10605e0c" name="a8666be6fc602a3b821b81dce10605e0c"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a8666be6fc602a3b821b81dce10605e0c">&#9670;&#160;</a></span>validate_llm()</h2>
 
@@ -399,7 +455,7 @@ template&lt;typename T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="llm_8cpp_source.html#l00069">69</a> of file <a class="el" href="llm_8cpp_source.html">llm.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="llm_8cpp_source.html#l00082">82</a> of file <a class="el" href="llm_8cpp_source.html">llm.cpp</a>.</p>
 
 </div>
 </div>

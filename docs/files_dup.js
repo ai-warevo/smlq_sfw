@@ -7,6 +7,5 @@ var files_dup =
     [ "lib", "dir_97aefd0d527b934f1d99a682da8fe6a9.html", "dir_97aefd0d527b934f1d99a682da8fe6a9" ],
     [ "todo", "dir_741139bff8706fc6fc381123d0cf4970.html", null ],
     [ "tools", "dir_4eeb864c4eec08c7d6b9d3b0352cfdde.html", "dir_4eeb864c4eec08c7d6b9d3b0352cfdde" ],
-    [ "config.json.example", "config_8json_8example.html", null ],
     [ "LICENSE", "LICENSE.html", null ]
 ];

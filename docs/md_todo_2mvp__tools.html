@@ -118,32 +118,38 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_todo_2mvp__
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="mvp-tools"></a></p>
-<h1 class="doxsection"><a class="anchor" id="goal-15"></a>
+<h1 class="doxsection"><a class="anchor" id="goal-12"></a>
 Goal</h1>
 <p>The bot can act instead of only answering: the model asks for a typed tool, Brain executes it on the triggering chat with that sender's authority, and the result returns to the model inside one bounded loop.</p>
-<h1 class="doxsection"><a class="anchor" id="scope-15"></a>
+<h1 class="doxsection"><a class="anchor" id="scope-12"></a>
 Scope</h1>
 <ul>
-<li>One tool contract and one bounded loop per message.</li>
+<li>One tool contract (native OpenAI function calling) and one bounded loop per message.</li>
 <li>Read-only Telegram tools and one expressive action.</li>
 <li>A channel query seam, separate from the lifecycle-only <span class="tt">IChannel</span>.</li>
+<li>Structured output for a generation that is not a reply stays its own request.</li>
+<li>An intent-retrieval metatool once the catalog outgrows the prompt.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="modules-15"></a>
+<h1 class="doxsection"><a class="anchor" id="modules-12"></a>
 Modules</h1>
 <h2 class="doxsection"><a class="anchor" id="tool-contract"></a>
 Tool contract</h2>
 <ul>
-<li><span class="tt">core/llm/tool.hpp</span>: <span class="tt">ToolSpec{name, description, json_schema}</span>, <span class="tt">ToolCall{id, name, arguments_json}</span>, <span class="tt">ToolResult{call_id, content, is_error}</span>; <span class="tt">GenerateRequest.tools</span> and <span class="tt">GenerateResponse.tool_calls</span>.</li>
-<li>The reply schema is extended rather than replaced: a turn is either a non-empty <span class="tt">reply</span> as today, or a <span class="tt">tool_calls</span> array. The validator accepts exactly one of the two, and the final turn of a conversation must carry the reply.</li>
-<li>Native tool tokens are not assumed: the catalog is injected into the system prompt as a bounded block (at most 8 tools, 1,200 characters), and the model answers through the same strict <span class="tt">response_format</span>. Tool results return as an assistant turn carrying the call and a user turn carrying the result JSON; the deployed chat template already merges adjacent same-role messages (<a class="el" href="md_docs_2DOCKER.html#profiles" title="Profiles">DOCKER § Profiles</a>).</li>
-<li>Native OpenAI <span class="tt">tools</span> replaces this encoding when the deployed model and template support it — one adapter change, not a contract change.</li>
+<li><span class="tt">core/llm/tool.hpp</span>: <span class="tt">ToolSpec{name, description, parameters_json}</span>, <span class="tt">ToolCall{id, name, arguments_json}</span>, <span class="tt">ToolResult{call_id, content, is_error}</span>; <span class="tt">GenerateRequest.tools</span> and <span class="tt">GenerateResponse.tool_calls</span>. <span class="tt">ChatMessage</span> gains <span class="tt">tool_calls</span> and <span class="tt">tool_call_id</span>, so the loop can replay an assistant call turn and the results after it.</li>
+<li>Native, not encoded in the reply: the request carries the OpenAI <span class="tt">tools</span> array, <span class="tt">tool_choice: "auto"</span> and <span class="tt">parallel_tool_calls: true</span>, and the deployed <span class="tt">docker/gemma-chat-template.jinja</span> already renders that protocol — the <span class="tt">&lt;tools&gt;</span> preamble, an assistant turn's <span class="tt">&lt;tool_call&gt;</span> blocks and each <span class="tt">role: "tool"</span> result as <span class="tt">&lt;tool_response&gt;</span>, merging the adjacent user turn — because <span class="tt">docker/compose.yml</span> already runs <span class="tt">--jinja</span> with it (<a class="el" href="md_docs_2DOCKER.html#profiles" title="Profiles">DOCKER § Profiles</a>). A working prototype against the same server is <span class="tt">../batrak/src/app/004-tool-call/</span>.</li>
+<li>A reply turn is plain assistant <span class="tt">content</span>, validated as non-empty and at most 4,096 code points; <span class="tt">finish_reason: "length"</span> is a cut reply, <span class="tt">"tool_calls"</span> is a complete turn that asks for work. <span class="tt">response_format</span> is not sent when <span class="tt">tools</span> is — llama.cpp applies one grammar per request and <span class="tt">tools</span> with a <span class="tt">json_schema</span> is the pair that fails; the reply object <span class="tt">{reply, actions}</span> retires with it.</li>
+<li><span class="tt">actions</span> retires too: a photo or a voice note is a tool (<span class="tt">take_photo</span>, <span class="tt">record_audio</span>), so no later phase adds a second action mechanism beside the loop.</li>
+<li>A structured generation that is not a reply uses the same client with an optional <span class="tt">GenerateRequest.response_schema</span>: the adapter sends <span class="tt">response_format</span> only then, checks that the content is a JSON object and hands the text to the caller, which parses and range-checks its own fields. Facts and Mood use that vehicle, never the reply.</li>
+<li>Parallel calls are executed, not ignored: one <span class="tt">role: "tool"</span> message per <span class="tt">tool_call_id</span>, appended before the next request; an id the server omits is synthesized (<span class="tt">call_&lt;round&gt;_&lt;index&gt;</span>) so the replay correlates by construction.</li>
 </ul>
 <h2 class="doxsection"><a class="anchor" id="loop"></a>
 Loop</h2>
 <ul>
-<li><span class="tt">brain::ToolRunner</span> inside <span class="tt">LlmHandler::handle</span>: generate → execute the calls → append the results → generate again.</li>
-<li>Bounds: at most 4 rounds, 4 calls per round, 4,000 characters of tool results total, 10 s per tool and 90 s per message; cancellation is checked between rounds.</li>
-<li>A failing tool becomes an error result for the model, never a chat message; exhausting the bounds publishes the last reply, or the fixed fallback when there is none.</li>
+<li><span class="tt">brain::ToolRunner</span> inside <span class="tt">LlmHandler::handle</span>: generate → execute every call of the turn → append the results → generate again.</li>
+<li>Bounds: at most 4 rounds, 4 executed calls per round, 1,000 tokens of tool results (≈3,000 characters, the Tool results row of <a class="el" href="md_docs_2MEMORY.html#prompt-budget" title="Prompt budget">MEMORY § Prompt budget</a>) in total, 10 s per tool and 90 s per message; cancellation is checked between rounds and between executions.</li>
+<li>Every call is validated before it runs: an unknown name is <span class="tt">TOOL_UNKNOWN</span>; arguments that are not a JSON object, carry an unknown key, a wrong type or an out-of-range value are <span class="tt">TOOL_ARGUMENTS_INVALID</span>; calls past the per-round limit are <span class="tt">TOOL_CALLS_EXCEEDED</span>. Each becomes an error result the model can self-correct from, never a chat message.</li>
+<li>A result that would exceed the remaining result budget is cut at a character boundary (or answered with an explicit budget-exhausted error result), so every <span class="tt">tool_call_id</span> always gets one answer; exhausting the bounds publishes the last text reply, or the fixed fallback when there is none.</li>
+<li>Tool parameter schemas carry descriptions and small enums only: no large <span class="tt">maxLength</span>/<span class="tt">minLength</span>, because the schema-to-grammar conversion can reject the whole request; the range is enforced in C++ and stated in the description.</li>
 </ul>
 <h2 class="doxsection"><a class="anchor" id="channel-queries"></a>
 Channel queries</h2>
@@ -156,33 +162,46 @@ Channel queries</h2>
 Tools v1</h2>
 <ul>
 <li><span class="tt">list_chats</span> (≤50), <span class="tt">view_messages_around</span> (≤50 before and after), <span class="tt">search_messages</span> (chat-scoped, ≤50), <span class="tt">search_chats</span> (titles, ≤20), <span class="tt">react_with_emoji</span> (fixed allowlist, U+FE0F stripped, <span class="tt">chatAvailableReactions</span> checked, a refused reaction is result text).</li>
+<li>Every tool owns its argument validation and returns a compact JSON result. The registry is bounded at 32 tools; which of them the model sees depends on its size (see below).</li>
 <li>State-changing tools beyond a reaction arrive with the phases that own their commands (photos, voice, contacts, messages, groups).</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="observability-17"></a>
+<h2 class="doxsection"><a class="anchor" id="tool-retrieval"></a>
+Tool retrieval</h2>
+<ul>
+<li>Task 122 adds the metatool and the retrieval mode once the five v1 tools land.</li>
+<li>The exposed catalog is the prompt's budget, not the registry's: at most 8 tools and 1,200 characters are sent per request, paid from the 700-token Task-instructions reserve. A catalog that fits is exposed whole — the metatool is never exposed and v1 behaves exactly as above.</li>
+<li>Above that bound the registry switches to retrieval mode: round 1 exposes a single metatool, <span class="tt">find_tools</span> (<span class="tt">intent</span> required, <span class="tt">mood</span> optional), and the model states what it wants to do; <span class="tt">brain::ToolIndex</span> embeds each tool's search text (name, description, a few Russian context tags) through the same <span class="tt">ILLMClient::embed</span> recall already uses, ranks by cosine similarity and exposes the top three in the following rounds.</li>
+<li>The index is built lazily on the first lookup, all or nothing, and never persisted; a failed build retries on the next lookup. Lookups are bounded to two per message and one per round — the reference's duplicate-call lesson — and the exposed payload never exceeds 1,200 characters, so a low-scoring tool is dropped rather than overrunning the budget.</li>
+<li>A failed index build or an empty lookup exposes every tool instead: retrieval is enrichment, so the model is never left without an action, and the reply is never blocked by a slow or unreachable embedder.</li>
+<li>A tool executes only when it is in the round's exposure; the registry above the bound is never a list the model can address whole.</li>
+</ul>
+<h1 class="doxsection"><a class="anchor" id="observability-14"></a>
 Observability</h1>
 <ul>
-<li>Add <span class="tt">tool_calls_total{tool,status}</span>, <span class="tt">tool_latency_seconds{tool}</span> and <span class="tt">llm_tool_rounds</span>.</li>
-<li>Add <span class="tt">TOOL_UNKNOWN</span>, <span class="tt">TOOL_ARGUMENTS_INVALID</span>, <span class="tt">TOOL_TIMEOUT</span>, <span class="tt">TOOL_UNAVAILABLE</span> and <span class="tt">TOOL_ROUNDS_EXCEEDED</span>.</li>
-<li>Never log tool arguments or results.</li>
+<li>Add <span class="tt">tool_calls_total{tool,status}</span>, <span class="tt">tool_latency_seconds{tool}</span>, <span class="tt">llm_tool_rounds</span> and <span class="tt">tool_lookup_total{status="ok|empty|fallback"}</span>.</li>
+<li>Add <span class="tt">TOOL_UNKNOWN</span>, <span class="tt">TOOL_ARGUMENTS_INVALID</span>, <span class="tt">TOOL_TIMEOUT</span>, <span class="tt">TOOL_UNAVAILABLE</span>, <span class="tt">TOOL_ROUNDS_EXCEEDED</span> and <span class="tt">TOOL_CALLS_EXCEEDED</span>.</li>
+<li>Never log tool arguments, results, a retrieval intent or the query text it produced.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="technical-decisions-15"></a>
+<h1 class="doxsection"><a class="anchor" id="technical-decisions-12"></a>
 Technical Decisions</h1>
 <ol type="1">
-<li>One path for "the model asked for something", so no later phase adds a second action mechanism beside it.</li>
+<li>One path for "the model asked for something" — native tool calling — so no later phase adds a second action mechanism beside it, and a reply carries text only.</li>
 <li>A tool is a <span class="tt">core</span> spec plus a Brain-side executor; implementations live in <span class="tt">brain/src/tools/</span> — the ladder directory inserted before <span class="tt">handlers/</span> in <span class="tt"><a class="el" href="lib_2domains_2brain_2CMakeLists_8txt.html">lib/domains/brain/CMakeLists.txt</a></span> — and the registry is built by <span class="tt">create_orchestrator</span> from the injected query and telemetry seams.</li>
 <li>The loop is bounded in every dimension; a model that keeps asking for tools is stopped by the round cap, not by hope.</li>
 <li>Chat scope is a property of the contract, not of each tool's discipline: a query that would cross chats does not exist.</li>
+<li>Structured output for a generation that is not a reply is a separate schema-constrained call, not a field bolted onto the reply: a tool turn and a JSON object cannot share one request.</li>
+<li>A catalog that outgrows the prompt is retrieved, never truncated: the model asks for an intent, the catalog is searched by meaning, and only the best matches are exposed — with the whole registry as the fallback when retrieval is unavailable.</li>
 </ol>
-<h1 class="doxsection"><a class="anchor" id="target-modules--interfaces-15"></a>
+<h1 class="doxsection"><a class="anchor" id="target-modules--interfaces-12"></a>
 Target Modules &amp; Interfaces</h1>
 <ul>
-<li><b>Core</b>: <span class="tt">ToolSpec</span>, <span class="tt">ToolCall</span>, <span class="tt">ToolResult</span>, <span class="tt">IChannelQueries</span>.</li>
+<li><b>Core</b>: <span class="tt">ToolSpec</span>, <span class="tt">ToolCall</span>, <span class="tt">ToolResult</span>, <span class="tt">IChannelQueries</span>, <span class="tt">GenerateRequest.response_schema</span>.</li>
 <li><b>Channel</b>: <span class="tt">channel_tg/src/queries/</span>, <span class="tt">RequestKind</span> entries for the new queries.</li>
-<li><b>Brain</b>: <span class="tt">ToolRunner</span>, <span class="tt">ToolRegistry</span>, one file per tool.</li>
-<li><b><a class="el" href="structConfig.html">Config</a></b>: <span class="tt">llm.tools.max_rounds</span> (4).</li>
-<li><b>Metrics/tests</b>: validator either/or, round and call caps, result budget, chat scope, reaction allowlist, cancellation between rounds.</li>
+<li><b>Brain</b>: <span class="tt">ToolRunner</span>, <span class="tt">ToolRegistry</span>, <span class="tt">ToolIndex</span>, <span class="tt">find_tools</span>, one file per tool.</li>
+<li><b><a class="el" href="structConfig.html">Config</a></b>: <span class="tt">llm.tools.max_rounds</span> (4); no setting for retrieval — the threshold reuses the exposure budget.</li>
+<li><b>Metrics/tests</b>: the request carries the native tools, the validator's text/call/both/cut cases, parallel calls, round and call caps, result budget, argument rejection as a result, chat scope, reaction allowlist, cancellation between rounds; retrieval mode's switch, ranking, exposure swap, lookup caps and both fallbacks.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="success-criteria-15"></a>
+<h1 class="doxsection"><a class="anchor" id="success-criteria-12"></a>
 Success Criteria</h1>
 <ul class="check">
 <li class="unchecked">A question about earlier history is answered by a tool call, not by an empty reply.</li>
@@ -194,7 +213,16 @@ Success Criteria</h1>
 <li class="unchecked">The round, call, result and time bounds hold; a broken tool still yields a reply.</li>
 </ul>
 <ul class="check">
-<li class="unchecked">Every call is one log line and one counter, with no content in either. </li>
+<li class="unchecked">Every call is one log line and one counter, with no content in either.</li>
+</ul>
+<ul class="check">
+<li class="unchecked">The reply turn is plain text; no request sends <span class="tt">response_format</span> and <span class="tt">tools</span> together.</li>
+</ul>
+<ul class="check">
+<li class="unchecked">A catalog above the exposure bound is answered through a retrieved tool, not a truncated one.</li>
+</ul>
+<ul class="check">
+<li class="unchecked">The embedder being down leaves every tool available and the reply unaffected. </li>
 </ul>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->

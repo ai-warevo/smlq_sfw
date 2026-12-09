@@ -130,7 +130,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('posix_2env_8cp
 <div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="comment">/* The three are process-global and POSIX makes none of them thread-safe. The one production read (SMLQ_CONFIG_PATH,</span></div>
 <div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="comment">   in load_config) runs in app::run() before the first thread exists, and the two mutators exist for the tests</span></div>
 <div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="comment">   (app/tests/test_env.hpp), which call them from one thread: a running bot never touches the environment, its</span></div>
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="comment">   settings are in config.json. */</span></div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="comment">   settings are in the config file. */</span></div>
 <div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="comment">// NOLINTBEGIN(concurrency-mt-unsafe)</span></div>
 <div class="foldopen" id="foldopen00017" data-start="{" data-end="}">
 <div class="line"><a id="l00017" name="l00017"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1platform.html#af037955817008f6fb81119d4c7a08ef4">   17</a></span>std::optional&lt;std::string&gt; <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1platform.html#af037955817008f6fb81119d4c7a08ef4">get_env</a>(std::string_view name) {</div>

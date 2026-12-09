@@ -128,9 +128,10 @@ Inheritance diagram for aw::smlq_sfw::core::ITelemetry:</div>
  <div class="center">
   <img src="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.png" usemap="#aw_3A_3Asmlq_5Fsfw_3A_3Acore_3A_3AITelemetry_map" alt=""/>
   <map id="aw_3A_3Asmlq_5Fsfw_3A_3Acore_3A_3AITelemetry_map" name="aw_3A_3Asmlq_5Fsfw_3A_3Acore_3A_3AITelemetry_map">
-<area href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingTelemetry.html" alt="aw::smlq_sfw::brain::testing::RecordingTelemetry" shape="rect" coords="0,56,280,80"/>
-<area href="classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html" title="Prometheus metrics + health, served over HTTP on bind (&quot;host:port&quot;): /metrics all metrics and health ..." alt="aw::smlq_sfw::telemetry::Telemetry" shape="rect" coords="290,56,570,80"/>
-<area href="structchannel__tg__test_1_1RecordingTelemetry.html" alt="channel_tg_test::RecordingTelemetry" shape="rect" coords="580,56,860,80"/>
+<area href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingTelemetry.html" alt="aw::smlq_sfw::brain::testing::RecordingTelemetry" shape="rect" coords="0,56,325,80"/>
+<area href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1testing_1_1RecordingTelemetry.html" alt="aw::smlq_sfw::infra::storage::testing::RecordingTelemetry" shape="rect" coords="335,56,660,80"/>
+<area href="classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html" title="Prometheus metrics + health, served over HTTP on bind (&quot;host:port&quot;): /metrics all metrics and health ..." alt="aw::smlq_sfw::telemetry::Telemetry" shape="rect" coords="670,56,995,80"/>
+<area href="structchannel__tg__test_1_1RecordingTelemetry.html" alt="channel_tg_test::RecordingTelemetry" shape="rect" coords="1005,56,1330,80"/>
   </map>
 </div></div>
 <table class="memberdecls">
@@ -153,12 +154,20 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ae83881a00df73babe0e18f34bf0e8f13" id="r_ae83881a00df73babe0e18f34bf0e8f13"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#ae83881a00df73babe0e18f34bf0e8f13">memory_read</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aaf72955edf936f4962ddee5cbff87d8f">MemoryStatus</a>)</td></tr>
 <tr class="memitem:ad036d4ce94b606a4d15aadd2822eb51b" id="r_ad036d4ce94b606a4d15aadd2822eb51b"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#ad036d4ce94b606a4d15aadd2822eb51b">memory_delete</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aaf72955edf936f4962ddee5cbff87d8f">MemoryStatus</a>)</td></tr>
 <tr class="memitem:a85bb9b68543bf496190aa1dc7a69e0da" id="r_a85bb9b68543bf496190aa1dc7a69e0da"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a85bb9b68543bf496190aa1dc7a69e0da">sqlite_error</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aeca597aab150db292fd0759d526323b8">SqliteErrorKind</a>)</td></tr>
+<tr class="memitem:ad81f66e69adebe2ce5c248eb148d5720" id="r_ad81f66e69adebe2ce5c248eb148d5720"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#ad81f66e69adebe2ce5c248eb148d5720">embedding_request</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#af32d6a174a63d1b1a3b2c6554991c2a9">EmbeddingStatus</a>)</td></tr>
+<tr class="memitem:aeba1bb36332c8f80328db4e31d14baf6" id="r_aeba1bb36332c8f80328db4e31d14baf6"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#aeba1bb36332c8f80328db4e31d14baf6">observe_memory_search</a> (std::chrono::duration&lt; double &gt;)</td></tr>
+<tr class="memitem:a2beb01fa52bbb4d03135cc250e418159" id="r_a2beb01fa52bbb4d03135cc250e418159"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a2beb01fa52bbb4d03135cc250e418159">memory_search_hits</a> (std::size_t)</td></tr>
+<tr class="memitem:a4badc20f079cfa8277dcd68e868d0e56" id="r_a4badc20f079cfa8277dcd68e868d0e56"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a4badc20f079cfa8277dcd68e868d0e56">facts_written</a> ()</td></tr>
+<tr class="memitem:afd2c02b292ef80906ff7dcaa486c22ba" id="r_afd2c02b292ef80906ff7dcaa486c22ba"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#afd2c02b292ef80906ff7dcaa486c22ba">facts_rejected</a> ()</td></tr>
+<tr class="memitem:a5231b1909b7e3bdabdc4b67043372f1e" id="r_a5231b1909b7e3bdabdc4b67043372f1e"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a5231b1909b7e3bdabdc4b67043372f1e">facts_used</a> (std::size_t)</td></tr>
+<tr class="memitem:a12805317b1909bd8dd8780c76accad4b" id="r_a12805317b1909bd8dd8780c76accad4b"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a12805317b1909bd8dd8780c76accad4b">history_import_record</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a0722dabd462fa0f08ef9c3a1bfa5ed55">HistoryImportStatus</a>)</td></tr>
+<tr class="memitem:a5a360a8f3f5a56fd8ff4e9446301b475" id="r_a5a360a8f3f5a56fd8ff4e9446301b475"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a5a360a8f3f5a56fd8ff4e9446301b475">history_import_batch</a> ()</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Domains report health and metrics through this interface; telemetry implements it. </p>
 <p>Every method is a no-op by default, so the base class doubles as the "telemetry disabled" implementation and tests need no fake. Implementations must be thread-safe: calls arrive from the TDLib receive thread and coroutine threads. </p>
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00040">40</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00056">56</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="ac0042340d8ef9337c4328ee0608e952c" name="ac0042340d8ef9337c4328ee0608e952c"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ac0042340d8ef9337c4328ee0608e952c">&#9670;&#160;</a></span>ITelemetry() <span class="overload">[1/2]</span></h2>
@@ -261,7 +270,181 @@ Public Member Functions</h2></td></tr>
 
 <p>Reimplemented in <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingTelemetry.html#a86506a81bd0360bd8b2fc313da56391d">aw::smlq_sfw::brain::testing::RecordingTelemetry</a>, and <a class="el" href="classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#aeb291af926b477258894aaddd9d115b9">aw::smlq_sfw::telemetry::Telemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00062">62</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00078">78</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+
+</div>
+</div>
+<a id="ad81f66e69adebe2ce5c248eb148d5720" name="ad81f66e69adebe2ce5c248eb148d5720"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad81f66e69adebe2ce5c248eb148d5720">&#9670;&#160;</a></span>embedding_request()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void aw::smlq_sfw::core::ITelemetry::embedding_request </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#af32d6a174a63d1b1a3b2c6554991c2a9">EmbeddingStatus</a></td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reimplemented in <a class="el" href="classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a508054cc2536bcfe73900c38633ceb44">aw::smlq_sfw::telemetry::Telemetry</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00086">86</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+
+</div>
+</div>
+<a id="afd2c02b292ef80906ff7dcaa486c22ba" name="afd2c02b292ef80906ff7dcaa486c22ba"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afd2c02b292ef80906ff7dcaa486c22ba">&#9670;&#160;</a></span>facts_rejected()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void aw::smlq_sfw::core::ITelemetry::facts_rejected </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reimplemented in <a class="el" href="classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a06d39007f8267da772fab42497bd0f23">aw::smlq_sfw::telemetry::Telemetry</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00094">94</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a5231b1909b7e3bdabdc4b67043372f1e" name="a5231b1909b7e3bdabdc4b67043372f1e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5231b1909b7e3bdabdc4b67043372f1e">&#9670;&#160;</a></span>facts_used()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void aw::smlq_sfw::core::ITelemetry::facts_used </td>
+          <td>(</td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reimplemented in <a class="el" href="classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#aa0b390719d6fde9d84287623e604df9e">aw::smlq_sfw::telemetry::Telemetry</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00096">96</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a4badc20f079cfa8277dcd68e868d0e56" name="a4badc20f079cfa8277dcd68e868d0e56"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4badc20f079cfa8277dcd68e868d0e56">&#9670;&#160;</a></span>facts_written()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void aw::smlq_sfw::core::ITelemetry::facts_written </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reimplemented in <a class="el" href="classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a03c1d6d70e908c60f8e5be8879c5dfc9">aw::smlq_sfw::telemetry::Telemetry</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00092">92</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a5a360a8f3f5a56fd8ff4e9446301b475" name="a5a360a8f3f5a56fd8ff4e9446301b475"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5a360a8f3f5a56fd8ff4e9446301b475">&#9670;&#160;</a></span>history_import_batch()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void aw::smlq_sfw::core::ITelemetry::history_import_batch </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reimplemented in <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1testing_1_1RecordingTelemetry.html#a33284a58cec88c0dadfb14b85667cb84">aw::smlq_sfw::infra::storage::testing::RecordingTelemetry</a>, and <a class="el" href="classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a503415161c8a94c6a4bb8220d980fb62">aw::smlq_sfw::telemetry::Telemetry</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00100">100</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a12805317b1909bd8dd8780c76accad4b" name="a12805317b1909bd8dd8780c76accad4b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a12805317b1909bd8dd8780c76accad4b">&#9670;&#160;</a></span>history_import_record()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void aw::smlq_sfw::core::ITelemetry::history_import_record </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a0722dabd462fa0f08ef9c3a1bfa5ed55">HistoryImportStatus</a></td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reimplemented in <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1testing_1_1RecordingTelemetry.html#adb1ae214988c0ed77fffe36c54ed30a1">aw::smlq_sfw::infra::storage::testing::RecordingTelemetry</a>, and <a class="el" href="classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#ac96208808a0e8a9def69964a614a4118">aw::smlq_sfw::telemetry::Telemetry</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00098">98</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
 
 </div>
 </div>
@@ -290,7 +473,7 @@ Public Member Functions</h2></td></tr>
 
 <p>Reimplemented in <a class="el" href="classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a4748dafab2f45dc34e761eac62b6f8e1">aw::smlq_sfw::telemetry::Telemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00056">56</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00072">72</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
 
 </div>
 </div>
@@ -319,7 +502,7 @@ Public Member Functions</h2></td></tr>
 
 <p>Reimplemented in <a class="el" href="classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a10f79b550343e8d31a6ec18c78a3ba0f">aw::smlq_sfw::telemetry::Telemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00066">66</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00082">82</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
 
 </div>
 </div>
@@ -346,9 +529,9 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Reimplemented in <a class="el" href="classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a4adf1ca5fc11f71c1a5c6da77ca2ae56">aw::smlq_sfw::telemetry::Telemetry</a>.</p>
+<p>Reimplemented in <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1testing_1_1RecordingTelemetry.html#aeb4b82a16da0481a610a667f871009eb">aw::smlq_sfw::infra::storage::testing::RecordingTelemetry</a>, and <a class="el" href="classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a4adf1ca5fc11f71c1a5c6da77ca2ae56">aw::smlq_sfw::telemetry::Telemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00065">65</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00081">81</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
 
 </div>
 </div>
@@ -375,9 +558,38 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Reimplemented in <a class="el" href="classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a30b44e600c22dcb5567735715dc5864e">aw::smlq_sfw::telemetry::Telemetry</a>.</p>
+<p>Reimplemented in <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1testing_1_1RecordingTelemetry.html#a063c8068a3596dae5937ac8106a0574d">aw::smlq_sfw::infra::storage::testing::RecordingTelemetry</a>, and <a class="el" href="classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a30b44e600c22dcb5567735715dc5864e">aw::smlq_sfw::telemetry::Telemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00064">64</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00080">80</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a2beb01fa52bbb4d03135cc250e418159" name="a2beb01fa52bbb4d03135cc250e418159"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2beb01fa52bbb4d03135cc250e418159">&#9670;&#160;</a></span>memory_search_hits()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void aw::smlq_sfw::core::ITelemetry::memory_search_hits </td>
+          <td>(</td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reimplemented in <a class="el" href="classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a45dbab22229731169d51a6065621d725">aw::smlq_sfw::telemetry::Telemetry</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00090">90</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
 
 </div>
 </div>
@@ -406,7 +618,7 @@ Public Member Functions</h2></td></tr>
 
 <p>Reimplemented in <a class="el" href="classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#aa6860f4897bfd65fb4a3fdb0a22238cf">aw::smlq_sfw::telemetry::Telemetry</a>, and <a class="el" href="structchannel__tg__test_1_1RecordingTelemetry.html#a6d837ec01bdbe667a34225a7f625ed62">channel_tg_test::RecordingTelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00050">50</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00066">66</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
 
 </div>
 </div>
@@ -435,7 +647,7 @@ Public Member Functions</h2></td></tr>
 
 <p>Reimplemented in <a class="el" href="classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a994dca174b8659ebae68262600be1c05">aw::smlq_sfw::telemetry::Telemetry</a>, and <a class="el" href="structchannel__tg__test_1_1RecordingTelemetry.html#a711f035122904328253d0d210cd1a907">channel_tg_test::RecordingTelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00052">52</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00068">68</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
 
 </div>
 </div>
@@ -464,7 +676,36 @@ Public Member Functions</h2></td></tr>
 
 <p>Reimplemented in <a class="el" href="classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a3b2d291d4e76da9c485e0e604403645a">aw::smlq_sfw::telemetry::Telemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00058">58</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00074">74</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+
+</div>
+</div>
+<a id="aeba1bb36332c8f80328db4e31d14baf6" name="aeba1bb36332c8f80328db4e31d14baf6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aeba1bb36332c8f80328db4e31d14baf6">&#9670;&#160;</a></span>observe_memory_search()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void aw::smlq_sfw::core::ITelemetry::observe_memory_search </td>
+          <td>(</td>
+          <td class="paramtype">std::chrono::duration&lt; double &gt;</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reimplemented in <a class="el" href="classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#aee315ee3b940364b615d912309055374">aw::smlq_sfw::telemetry::Telemetry</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00088">88</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
 
 </div>
 </div>
@@ -493,7 +734,7 @@ Public Member Functions</h2></td></tr>
 
 <p>Reimplemented in <a class="el" href="classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a03977cabb99d3b4b85ba66616b764a05">aw::smlq_sfw::telemetry::Telemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00054">54</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00070">70</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
 
 </div>
 </div>
@@ -547,7 +788,7 @@ Public Member Functions</h2></td></tr>
 
 <p>Reimplemented in <a class="el" href="classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#ac9693d311c452cd5cab4db6b457cbe94">aw::smlq_sfw::telemetry::Telemetry</a>, and <a class="el" href="structchannel__tg__test_1_1RecordingTelemetry.html#a7f82c3a7ba5dcade4be7748632fa3598">channel_tg_test::RecordingTelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00047">47</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00063">63</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
 
 </div>
 </div>
@@ -576,7 +817,7 @@ Public Member Functions</h2></td></tr>
 
 <p>Reimplemented in <a class="el" href="classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a4a4af5d8d573a1103eeef1927b20096d">aw::smlq_sfw::telemetry::Telemetry</a>, and <a class="el" href="structchannel__tg__test_1_1RecordingTelemetry.html#ab2323add8e1c71ae5545aab7d982e588">channel_tg_test::RecordingTelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00048">48</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00064">64</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
 
 </div>
 </div>
@@ -605,7 +846,7 @@ Public Member Functions</h2></td></tr>
 
 <p>Reimplemented in <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingTelemetry.html#aaa7288ebdbf497e31e1af04965fa8cdb">aw::smlq_sfw::brain::testing::RecordingTelemetry</a>, and <a class="el" href="classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a12d77d0fa00966044a8f821c41bfacf9">aw::smlq_sfw::telemetry::Telemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00060">60</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00076">76</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
 
 </div>
 </div>
@@ -634,7 +875,7 @@ Public Member Functions</h2></td></tr>
 
 <p>Reimplemented in <a class="el" href="classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#afcbb920439051eb222081a6073d70ef2">aw::smlq_sfw::telemetry::Telemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00068">68</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00084">84</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
 
 </div>
 </div>

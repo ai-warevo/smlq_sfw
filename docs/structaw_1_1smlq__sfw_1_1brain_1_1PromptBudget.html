@@ -129,6 +129,9 @@ Static Public Attributes</h2></td></tr>
 <tr class="memitem:a83b80998eb8f6f84365fb7174019a60d" id="r_a83b80998eb8f6f84365fb7174019a60d"><td class="memItemLeft">static constexpr std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#a83b80998eb8f6f84365fb7174019a60d">output_tokens</a> = 1100</td></tr>
 <tr class="memitem:a8e9dce7b00d4e33ec24bc7b7233ffb91" id="r_a8e9dce7b00d4e33ec24bc7b7233ffb91"><td class="memItemLeft">static constexpr std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#a8e9dce7b00d4e33ec24bc7b7233ffb91">recent_context_tokens</a> = 2000</td></tr>
 <tr class="memitem:ad0b742e2e4d8a0d0a63d1a8a8749ad5e" id="r_ad0b742e2e4d8a0d0a63d1a8a8749ad5e"><td class="memItemLeft">static constexpr std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#ad0b742e2e4d8a0d0a63d1a8a8749ad5e">recent_message_limit</a> = 24</td></tr>
+<tr class="memitem:aad78a9ce60954b487e5788a919e0757b" id="r_aad78a9ce60954b487e5788a919e0757b"><td class="memItemLeft">static constexpr std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#aad78a9ce60954b487e5788a919e0757b">memory_excerpts_tokens</a> = 2200</td></tr>
+<tr class="memitem:a382c078270abe36a420fbb3ca2e41969" id="r_a382c078270abe36a420fbb3ca2e41969"><td class="memItemLeft">static constexpr std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#a382c078270abe36a420fbb3ca2e41969">facts_tokens</a> = 600</td></tr>
+<tr class="memitem:ac287e4801f7a599d2b7f8c4be895c81e" id="r_ac287e4801f7a599d2b7f8c4be895c81e"><td class="memItemLeft">static constexpr std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#ac287e4801f7a599d2b7f8c4be895c81e">facts_limit</a> = 20</td></tr>
 <tr class="memitem:aa938a4037ed38ac2b44ca4f0e2ffd0f0" id="r_aa938a4037ed38ac2b44ca4f0e2ffd0f0"><td class="memItemLeft">static constexpr std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#aa938a4037ed38ac2b44ca4f0e2ffd0f0">optional_tokens</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
@@ -183,6 +186,78 @@ Static Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="ac287e4801f7a599d2b7f8c4be895c81e" name="ac287e4801f7a599d2b7f8c4be895c81e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac287e4801f7a599d2b7f8c4be895c81e">&#9670;&#160;</a></span>facts_limit</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t aw::smlq_sfw::brain::PromptBudget::facts_limit = 20</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="prompt__builder_8hpp_source.html#l00040">40</a> of file <a class="el" href="prompt__builder_8hpp_source.html">prompt_builder.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a382c078270abe36a420fbb3ca2e41969" name="a382c078270abe36a420fbb3ca2e41969"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a382c078270abe36a420fbb3ca2e41969">&#9670;&#160;</a></span>facts_tokens</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t aw::smlq_sfw::brain::PromptBudget::facts_tokens = 600</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="prompt__builder_8hpp_source.html#l00039">39</a> of file <a class="el" href="prompt__builder_8hpp_source.html">prompt_builder.hpp</a>.</p>
+
+</div>
+</div>
+<a id="aad78a9ce60954b487e5788a919e0757b" name="aad78a9ce60954b487e5788a919e0757b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aad78a9ce60954b487e5788a919e0757b">&#9670;&#160;</a></span>memory_excerpts_tokens</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t aw::smlq_sfw::brain::PromptBudget::memory_excerpts_tokens = 2200</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="prompt__builder_8hpp_source.html#l00036">36</a> of file <a class="el" href="prompt__builder_8hpp_source.html">prompt_builder.hpp</a>.</p>
+
+</div>
+</div>
 <a id="aa938a4037ed38ac2b44ca4f0e2ffd0f0" name="aa938a4037ed38ac2b44ca4f0e2ffd0f0"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aa938a4037ed38ac2b44ca4f0e2ffd0f0">&#9670;&#160;</a></span>optional_tokens</h2>
 
@@ -210,7 +285,7 @@ Static Public Attributes</h2></td></tr>
 <div class="ttc" id="astructaw_1_1smlq__sfw_1_1brain_1_1PromptBudget_html_a83b80998eb8f6f84365fb7174019a60d"><div class="ttname"><a href="#a83b80998eb8f6f84365fb7174019a60d">aw::smlq_sfw::brain::PromptBudget::output_tokens</a></div><div class="ttdeci">static constexpr std::size_t output_tokens</div><div class="ttdef"><b>Definition</b> <a href="prompt__builder_8hpp_source.html#l00031">prompt_builder.hpp:31</a></div></div>
 <div class="ttc" id="astructaw_1_1smlq__sfw_1_1brain_1_1PromptBudget_html_ae6ec24da15cfc77cc025821c2f5d1d69"><div class="ttname"><a href="#ae6ec24da15cfc77cc025821c2f5d1d69">aw::smlq_sfw::brain::PromptBudget::context_tokens</a></div><div class="ttdeci">static constexpr std::size_t context_tokens</div><div class="ttdef"><b>Definition</b> <a href="prompt__builder_8hpp_source.html#l00026">prompt_builder.hpp:26</a></div></div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="prompt__builder_8hpp_source.html#l00036">36</a> of file <a class="el" href="prompt__builder_8hpp_source.html">prompt_builder.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="prompt__builder_8hpp_source.html#l00042">42</a> of file <a class="el" href="prompt__builder_8hpp_source.html">prompt_builder.hpp</a>.</p>
 
 </div>
 </div>

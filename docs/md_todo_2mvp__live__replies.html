@@ -118,69 +118,69 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_todo_2mvp__
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="mvp-live-replies"></a></p>
-<h1 class="doxsection"><a class="anchor" id="goal-6"></a>
+<h1 class="doxsection"><a class="anchor" id="goal-4"></a>
 Goal</h1>
-<p>The bot's reply appears while it is being written: one provisional message grows by in-place edits on sentence boundaries, and the final edit is the validated reply. A long generation stops feeling like silence.</p>
-<h1 class="doxsection"><a class="anchor" id="scope-6"></a>
+<p>The bot's reply appears while it is being written: the streamed text is cut at natural sentence and paragraph boundaries and each piece is sent as its own chat message, with a typing indicator and a natural pause before the next. A long generation stops feeling like silence, and the conversation reads like a person sending a few messages rather than a bot that edits one.</p>
+<h1 class="doxsection"><a class="anchor" id="scope-4"></a>
 Scope</h1>
 <ul>
 <li>A streaming completion transport with deadlines that survive a slow model.</li>
-<li>One provisional message, edited in place.</li>
-<li>The validated reply as the only final content.</li>
+<li>Sentence and paragraph chunking of the reply, published as consecutive messages.</li>
+<li>Realistic pacing — typing action and a pause per chunk — with no message ever edited.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="modules-6"></a>
+<h1 class="doxsection"><a class="anchor" id="modules-4"></a>
 Modules</h1>
 <h2 class="doxsection"><a class="anchor" id="streaming-transport"></a>
 Streaming transport</h2>
 <ul>
 <li><span class="tt">lib/infra/llm</span> gains server-sent-event reading in its transport (the model server module; the shared worker stays in <span class="tt">lib/infra/http</span>): first chunk within 30 s, 20 s of silence is a timeout, 120 s total, cancellation checked between chunks and a bounded accumulated body.</li>
-<li><span class="tt">ILLMClient</span> gains a streaming generation whose final value is still the validated <span class="tt">{reply, actions/tool_calls}</span> object; the existing validator runs on the end of the stream, and the streamed text is never trusted as the reply.</li>
+<li><span class="tt">ILLMClient</span> gains a streaming generation that yields plain-text deltas and returns the assembled text, validated as non-empty and at most 4,096 code points; <span class="tt">finish_reason: "length"</span> is a failure only when no complete chunk was published, because the partial tail is never sent.</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="provisional-edits"></a>
-Provisional edits</h2>
+<h2 class="doxsection"><a class="anchor" id="chunking-and-delivery"></a>
+Chunking and delivery</h2>
 <ul>
-<li>The handler extracts the <span class="tt">reply</span> string from the stream as it arrives (escape-aware, the first key of the constrained object), publishes the provisional message once the text reaches 40 characters and ends on a sentence boundary, and edits it at most every 1.5 s.</li>
-<li><span class="tt">EditMessageCommand{trace_id, chat_id, text}</span> in <span class="tt"><a class="el" href="messaging_8hpp.html" title="commands a channel executes: SendMessageCommand, SendTypingCommand">core/events/messaging.hpp</a></span>; the channel resolves the provisional message by the trace id of the send it extends, applies <span class="tt">telegram.edit_rate</span> (burst 1, refill 1/1.5 per s) plus the global ceiling and the 429 pause, and reports a refused edit with one <span class="tt">Warn</span> and no retry.</li>
-<li>The final edit carries the validated reply as the personality phase renders it (typos included). A failed validation edits the provisional message to the fixed fallback text and counts the delivery as a failure; a cancelled stream leaves the last sentence-complete text.</li>
-<li><span class="tt">brain.stream_edits</span> (true) disables the provisional edits; the reply is then sent once, as today.</li>
+<li>The reply is cut at sentence terminators (<span class="tt">.</span>, <span class="tt">!</span>, <span class="tt">?</span>, <span class="tt">…</span>) followed by whitespace or the end, and at paragraph breaks, never mid-word, into pieces of at most 1,000 characters; no empty piece exists and the pieces together are the reply.</li>
+<li>Before each piece after the first, the handler publishes <span class="tt">SendTypingCommand</span> and waits the natural presence pause (<span class="tt">EchoDelayPolicy</span>); the piece is rendered through the Personality phase's reply style (typos included) and published as its own <span class="tt"><a class="el" href="structSendMessageCommand.html">SendMessageCommand</a></span> under the burst's trace.</li>
+<li>Nothing is edited: no <span class="tt">EditMessageCommand</span>, no provisional message, no edit bucket. The chunks are the reply, and the conversation store records each through the existing <span class="tt">MessageSentEvent</span>, so the prompt and recall later see the same several messages the husband saw.</li>
+<li><span class="tt">brain.live_reply</span> (true) disables the chunked delivery: the reply is buffered and sent once, as today.</li>
+<li>A stream that fails before its first chunk publishes the fixed fallback; one that fails later stops and logs, leaving the complete sentences already sent — an unsent tail is never a fragment.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="observability-8"></a>
+<h1 class="doxsection"><a class="anchor" id="observability-6"></a>
 Observability</h1>
 <ul>
-<li>Add <span class="tt">llm_first_token_seconds</span>, <span class="tt">reply_edits_total{status}</span> and <span class="tt">reply_stream_failures_total</span>.</li>
-<li>Add <span class="tt">LLM_STREAM_TIMEOUT</span> and <span class="tt">EDIT_FAILED</span>.</li>
+<li>Add <span class="tt">llm_first_token_seconds</span>, <span class="tt">reply_chunks_total{status}</span> and <span class="tt">reply_stream_failures_total</span>.</li>
+<li>Add <span class="tt">LLM_STREAM_TIMEOUT</span>.</li>
 <li>Never log partial reply text.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="technical-decisions-6"></a>
+<h1 class="doxsection"><a class="anchor" id="technical-decisions-4"></a>
 Technical Decisions</h1>
 <ol type="1">
-<li>One provisional message, never one message per chunk: a streamed reply is one message whose text grows.</li>
-<li>Provisional text ends on a sentence boundary, so a crash or a cancellation leaves a complete sentence rather than a fragment.</li>
-<li>Edits are budgeted like sends — their own per-chat bucket, the global ceiling and the server's flood pause — because Telegram limits edits too.</li>
-<li>Only the <span class="tt">reply</span> field is read from the stream; tool calls and actions are acted on after validation, as in the non-streaming path.</li>
+<li>Consecutive messages, never one growing message: a person in a chat sends several messages, and a bot that edits one text in place reads as a bot; Telegram also limits edits about as tightly as sends.</li>
+<li>Every chunk ends on a sentence or paragraph boundary, so a cancellation or a failure leaves complete thoughts rather than a fragment.</li>
+<li>Pacing is the typing indicator plus the presence pause already injected — no second rate limiter, because each chunk is an ordinary send under the outbound token bucket.</li>
+<li>Only the reply's final text streams: the tool loop's rounds and the structured side calls do not.</li>
 </ol>
-<h1 class="doxsection"><a class="anchor" id="target-modules--interfaces-6"></a>
+<h1 class="doxsection"><a class="anchor" id="target-modules--interfaces-4"></a>
 Target Modules &amp; Interfaces</h1>
 <ul>
 <li><b>LLM</b>: the streaming generation on <span class="tt">ILLMClient</span>, SSE reading in the transport.</li>
-<li><b>Events</b>: <span class="tt">EditMessageCommand</span>.</li>
-<li><b>Channel</b>: <span class="tt">editMessageText</span> dispatch, the provisional-trace lookup, the edit bucket.</li>
-<li><b><a class="el" href="structConfig.html">Config</a></b>: <span class="tt">brain.stream_edits</span> (true), <span class="tt">telegram.edit_rate</span>.</li>
-<li><b>Metrics/tests</b>: SSE parsing (fragments, comments, <span class="tt">[DONE]</span>, split UTF-8), sentence boundary, edit cadence, final edit after a failed validation, cancellation.</li>
+<li><b>Brain</b>: the chunk planner and the handler's delivery loop.</li>
+<li><b><a class="el" href="structConfig.html">Config</a></b>: <span class="tt">brain.live_reply</span> (true).</li>
+<li><b>Metrics/tests</b>: SSE parsing (fragments, comments, <span class="tt">[DONE]</span>, split UTF-8), the boundary and size caps, no mid-word cut, the per-chunk typing indicator and pause on the injected clock, the fallback before the first chunk and the stop after it.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="success-criteria-6"></a>
+<h1 class="doxsection"><a class="anchor" id="success-criteria-4"></a>
 Success Criteria</h1>
 <ul class="check">
-<li class="unchecked">A long reply appears while it is written, as one message edited in place.</li>
+<li class="unchecked">A long reply appears while it is written, as several messages.</li>
 </ul>
 <ul class="check">
-<li class="unchecked">No partial chunk becomes its own message.</li>
+<li class="unchecked">A chunk never ends mid-word, and no message is edited.</li>
 </ul>
 <ul class="check">
 <li class="unchecked">A stream failure still ends with a complete reply or the fallback text.</li>
 </ul>
 <ul class="check">
-<li class="unchecked">Edits respect the per-chat budget and the global ceiling. </li>
+<li class="unchecked">The pacing reads as a person typing: one typing indicator and a pause per chunk. </li>
 </ul>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->

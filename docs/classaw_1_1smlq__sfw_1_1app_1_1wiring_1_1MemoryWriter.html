@@ -122,18 +122,18 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classaw_1_1sml
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a053e95833aa91cfd94fc60c7f2e299f5" id="r_a053e95833aa91cfd94fc60c7f2e299f5"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a053e95833aa91cfd94fc60c7f2e299f5">MemoryWriter</a> (std::shared_ptr&lt; aw::tobus::IEventBus &gt; bus, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html">core::IMemoryStore</a> &gt; store)</td></tr>
+<tr class="memitem:ad410ec41c5779f6fee89068a257705de" id="r_ad410ec41c5779f6fee89068a257705de"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ad410ec41c5779f6fee89068a257705de">MemoryWriter</a> (std::shared_ptr&lt; aw::tobus::IEventBus &gt; bus, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html">core::IMemoryStore</a> &gt; store, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient.html">core::llm::ILLMClient</a> &gt; llm, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html">core::ITelemetry</a> &gt; telemetry)</td></tr>
 <tr class="memitem:a34d34c8280087d234808dfb8d3936174" id="r_a34d34c8280087d234808dfb8d3936174"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a34d34c8280087d234808dfb8d3936174">MemoryWriter</a> (const MemoryWriter &amp;)=delete</td></tr>
-<tr class="memitem:aae52a3bc7540f4de34cf3ff83702fcb2" id="r_aae52a3bc7540f4de34cf3ff83702fcb2"><td class="memItemLeft"><a class="el" href="#a053e95833aa91cfd94fc60c7f2e299f5">MemoryWriter</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#aae52a3bc7540f4de34cf3ff83702fcb2">operator=</a> (const <a class="el" href="#a053e95833aa91cfd94fc60c7f2e299f5">MemoryWriter</a> &amp;)=delete</td></tr>
+<tr class="memitem:aae52a3bc7540f4de34cf3ff83702fcb2" id="r_aae52a3bc7540f4de34cf3ff83702fcb2"><td class="memItemLeft"><a class="el" href="#ad410ec41c5779f6fee89068a257705de">MemoryWriter</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#aae52a3bc7540f4de34cf3ff83702fcb2">operator=</a> (const <a class="el" href="#ad410ec41c5779f6fee89068a257705de">MemoryWriter</a> &amp;)=delete</td></tr>
 <tr class="memitem:ac24413cfa1f904c88a4e4bfc14a416dc" id="r_ac24413cfa1f904c88a4e4bfc14a416dc"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac24413cfa1f904c88a4e4bfc14a416dc">start</a> ()</td></tr>
 <tr class="memitem:a4aec31124e4aa0bcb71ecfe1af35956b" id="r_a4aec31124e4aa0bcb71ecfe1af35956b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a4aec31124e4aa0bcb71ecfe1af35956b">stop</a> ()</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="memory__writer_8hpp_source.html#l00023">23</a> of file <a class="el" href="memory__writer_8hpp_source.html">memory_writer.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="memory__writer_8hpp_source.html#l00029">29</a> of file <a class="el" href="memory__writer_8hpp_source.html">memory_writer.hpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a053e95833aa91cfd94fc60c7f2e299f5" name="a053e95833aa91cfd94fc60c7f2e299f5"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a053e95833aa91cfd94fc60c7f2e299f5">&#9670;&#160;</a></span>MemoryWriter() <span class="overload">[1/2]</span></h2>
+<a id="ad410ec41c5779f6fee89068a257705de" name="ad410ec41c5779f6fee89068a257705de"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad410ec41c5779f6fee89068a257705de">&#9670;&#160;</a></span>MemoryWriter() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -146,12 +146,22 @@ Public Member Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html">core::IMemoryStore</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>store</em></span>&#160;)</td>
+          <td class="paramtype">std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html">core::IMemoryStore</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>store</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient.html">core::llm::ILLMClient</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>llm</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html">core::ITelemetry</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>telemetry</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="memory__writer_8cpp_source.html#l00011">11</a> of file <a class="el" href="memory__writer_8cpp_source.html">memory_writer.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="memory__writer_8cpp_source.html#l00064">64</a> of file <a class="el" href="memory__writer_8cpp_source.html">memory_writer.cpp</a>.</p>
 
 </div>
 </div>
@@ -191,9 +201,9 @@ Public Member Functions</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="#a053e95833aa91cfd94fc60c7f2e299f5">MemoryWriter</a> &amp; aw::smlq_sfw::app::wiring::MemoryWriter::operator= </td>
+          <td class="memname"><a class="el" href="#ad410ec41c5779f6fee89068a257705de">MemoryWriter</a> &amp; aw::smlq_sfw::app::wiring::MemoryWriter::operator= </td>
           <td>(</td>
-          <td class="paramtype">const <a class="el" href="#a053e95833aa91cfd94fc60c7f2e299f5">MemoryWriter</a> &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td class="paramtype">const <a class="el" href="#ad410ec41c5779f6fee89068a257705de">MemoryWriter</a> &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -221,7 +231,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="memory__writer_8cpp_source.html#l00015">15</a> of file <a class="el" href="memory__writer_8cpp_source.html">memory_writer.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="memory__writer_8cpp_source.html#l00071">71</a> of file <a class="el" href="memory__writer_8cpp_source.html">memory_writer.cpp</a>.</p>
 
 </div>
 </div>
@@ -240,7 +250,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="memory__writer_8cpp_source.html#l00046">46</a> of file <a class="el" href="memory__writer_8cpp_source.html">memory_writer.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="memory__writer_8cpp_source.html#l00104">104</a> of file <a class="el" href="memory__writer_8cpp_source.html">memory_writer.cpp</a>.</p>
 
 </div>
 </div>

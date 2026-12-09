@@ -118,13 +118,22 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('llm__handler_8
 </div><!--header-->
 <div class="contents">
 
-<p>The reply rule: one burst, one typing indicator and presence pause, the bounded prompt, one generation, the reply or the fallback.  
+<p>The reply rule: one burst, one typing indicator and presence pause, the query embedding and semantic search, the bounded prompt, one generation, the reply or the fallback, and the bounded fact extraction that follows the published reply.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="llm__handler_8hpp_source.html">handlers/llm_handler.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="logger_8hpp_source.html">telemetry/logger.hpp</a>&quot;</code><br />
 <code>#include &lt;aw/tpl/operation_canceled_exception.hpp&gt;</code><br />
 <code>#include &lt;fmt/core.h&gt;</code><br />
+<code>#include &lt;fmt/ranges.h&gt;</code><br />
+<code>#include &lt;nlohmann/json.hpp&gt;</code><br />
+<code>#include &lt;algorithm&gt;</code><br />
+<code>#include &lt;cstddef&gt;</code><br />
+<code>#include &lt;expected&gt;</code><br />
+<code>#include &lt;ranges&gt;</code><br />
+<code>#include &lt;string&gt;</code><br />
+<code>#include &lt;string_view&gt;</code><br />
 <code>#include &lt;utility&gt;</code><br />
+<code>#include &lt;vector&gt;</code><br />
 </div>
 <p><a href="llm__handler_8cpp_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -135,7 +144,7 @@ Namespaces</h2></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Abrain" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Abrain"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html">aw::smlq_sfw::brain</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>The reply rule: one burst, one typing indicator and presence pause, the bounded prompt, one generation, the reply or the fallback. </p>
+<div class="textblock"><p>The reply rule: one burst, one typing indicator and presence pause, the query embedding and semantic search, the bounded prompt, one generation, the reply or the fallback, and the bounded fact extraction that follows the published reply. </p>
 
 <p class="definition">Definition in file <a class="el" href="llm__handler_8cpp_source.html">llm_handler.cpp</a>.</p>
 </div></div><!-- contents -->

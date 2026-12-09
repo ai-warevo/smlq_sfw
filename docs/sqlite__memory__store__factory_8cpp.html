@@ -118,16 +118,14 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('sqlite__memory
 </div><!--header-->
 <div class="contents">
 
-<p>create_memory_store: create the owner-only directory, open the file, pin its pragmas and migrate it; a failure is storage_unavailable or memory_schema_error, logged here.  
+<p>create_memory_store: the database file's one opener, then the store over it  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="memory__store__factory_8hpp_source.html">storage/memory_store_factory.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="migrations_8hpp_source.html">migrations.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="database_8hpp_source.html">database.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="migrator_8hpp_source.html">migrator.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="sqlite__memory__store_8hpp_source.html">sqlite_memory_store.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="private__dir_8hpp_source.html">platform/private_dir.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="logger_8hpp_source.html">telemetry/logger.hpp</a>&quot;</code><br />
-<code>#include &lt;fmt/core.h&gt;</code><br />
-<code>#include &lt;filesystem&gt;</code><br />
-<code>#include &lt;string&gt;</code><br />
+<code>#include &lt;string_view&gt;</code><br />
 <code>#include &lt;utility&gt;</code><br />
 </div>
 <p><a href="sqlite__memory__store__factory_8cpp_source.html">Go to the source code of this file.</a></p>
@@ -144,7 +142,7 @@ Functions</h2></td></tr>
 <tr class="memitem:a23be583f629362d737ae2670e21ff1b3" id="r_a23be583f629362d737ae2670e21ff1b3"><td class="memItemLeft">std::expected&lt; std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html">core::IMemoryStore</a> &gt;, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1storage.html#a23be583f629362d737ae2670e21ff1b3">aw::smlq_sfw::infra::storage::create_memory_store</a> (std::string_view db_path, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html">core::ITelemetry</a> &gt; telemetry)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>create_memory_store: create the owner-only directory, open the file, pin its pragmas and migrate it; a failure is storage_unavailable or memory_schema_error, logged here. </p>
+<div class="textblock"><p>create_memory_store: the database file's one opener, then the store over it </p>
 
 <p class="definition">Definition in file <a class="el" href="sqlite__memory__store__factory_8cpp_source.html">sqlite_memory_store_factory.cpp</a>.</p>
 </div></div><!-- contents -->

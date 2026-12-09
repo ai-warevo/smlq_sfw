@@ -134,11 +134,19 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:aaca867a5626ffaaa5cc7311adee794fb" id="r_aaca867a5626ffaaa5cc7311adee794fb"><td class="memItemLeft">std::array&lt; prometheus::Counter *, kMemoryStatuses.size()&gt;&#160;</td><td class="memItemRight"><a class="el" href="#aaca867a5626ffaaa5cc7311adee794fb">memory_read</a> {}</td></tr>
 <tr class="memitem:ab2f2fd93f893b638ae990447c19def01" id="r_ab2f2fd93f893b638ae990447c19def01"><td class="memItemLeft">std::array&lt; prometheus::Counter *, kMemoryStatuses.size()&gt;&#160;</td><td class="memItemRight"><a class="el" href="#ab2f2fd93f893b638ae990447c19def01">memory_deleted</a> {}</td></tr>
 <tr class="memitem:a7e50f75695a2f12ec3e9d841fde2a4b2" id="r_a7e50f75695a2f12ec3e9d841fde2a4b2"><td class="memItemLeft">std::array&lt; prometheus::Counter *, kSqliteErrorKinds.size()&gt;&#160;</td><td class="memItemRight"><a class="el" href="#a7e50f75695a2f12ec3e9d841fde2a4b2">sqlite_errors</a> {}</td></tr>
+<tr class="memitem:a3e5d35b9d43072dffd002414fbee9610" id="r_a3e5d35b9d43072dffd002414fbee9610"><td class="memItemLeft">std::array&lt; prometheus::Counter *, kEmbeddingStatuses.size()&gt;&#160;</td><td class="memItemRight"><a class="el" href="#a3e5d35b9d43072dffd002414fbee9610">embeddings</a> {}</td></tr>
+<tr class="memitem:a5f57d25acfa54ef8a7a0c86b1302148a" id="r_a5f57d25acfa54ef8a7a0c86b1302148a"><td class="memItemLeft">prometheus::Histogram *&#160;</td><td class="memItemRight"><a class="el" href="#a5f57d25acfa54ef8a7a0c86b1302148a">memory_search</a> = nullptr</td></tr>
+<tr class="memitem:a82942638e42b4f4fa9c9de396ff25705" id="r_a82942638e42b4f4fa9c9de396ff25705"><td class="memItemLeft">prometheus::Histogram *&#160;</td><td class="memItemRight"><a class="el" href="#a82942638e42b4f4fa9c9de396ff25705">memory_search_hits</a> = nullptr</td></tr>
+<tr class="memitem:a071cfe73d7dca2fdd8651d50e3d13792" id="r_a071cfe73d7dca2fdd8651d50e3d13792"><td class="memItemLeft">prometheus::Counter *&#160;</td><td class="memItemRight"><a class="el" href="#a071cfe73d7dca2fdd8651d50e3d13792">facts_written</a> = nullptr</td></tr>
+<tr class="memitem:aaa3a6e47a20ee52bb9d664d820514e3a" id="r_aaa3a6e47a20ee52bb9d664d820514e3a"><td class="memItemLeft">prometheus::Counter *&#160;</td><td class="memItemRight"><a class="el" href="#aaa3a6e47a20ee52bb9d664d820514e3a">facts_rejected</a> = nullptr</td></tr>
+<tr class="memitem:ad4fb8694681ee4071b5499dbb2561ad8" id="r_ad4fb8694681ee4071b5499dbb2561ad8"><td class="memItemLeft">prometheus::Counter *&#160;</td><td class="memItemRight"><a class="el" href="#ad4fb8694681ee4071b5499dbb2561ad8">facts_used</a> = nullptr</td></tr>
+<tr class="memitem:aa1466cbe2df00f5d9c1ec0e003e32191" id="r_aa1466cbe2df00f5d9c1ec0e003e32191"><td class="memItemLeft">std::array&lt; prometheus::Counter *, kHistoryImportStatuses.size()&gt;&#160;</td><td class="memItemRight"><a class="el" href="#aa1466cbe2df00f5d9c1ec0e003e32191">import_records</a> {}</td></tr>
+<tr class="memitem:ae93217c7a595747f0c1a9256fb967fc8" id="r_ae93217c7a595747f0c1a9256fb967fc8"><td class="memItemLeft">prometheus::Counter *&#160;</td><td class="memItemRight"><a class="el" href="#ae93217c7a595747f0c1a9256fb967fc8">import_batches</a> = nullptr</td></tr>
 <tr class="memitem:a177281add61c65dba1d2ace5ac1c5d50" id="r_a177281add61c65dba1d2ace5ac1c5d50"><td class="memItemLeft">std::unique_ptr&lt; prometheus::Exposer &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a177281add61c65dba1d2ace5ac1c5d50">exposer</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00138">138</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00171">171</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
 </div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
 <a id="a29f3619b1bd693b1d08c0ea8964d4c34" name="a29f3619b1bd693b1d08c0ea8964d4c34"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a29f3619b1bd693b1d08c0ea8964d4c34">&#9670;&#160;</a></span>brain_dropped</h2>
@@ -152,7 +160,23 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00148">148</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00181">181</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a3e5d35b9d43072dffd002414fbee9610" name="a3e5d35b9d43072dffd002414fbee9610"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3e5d35b9d43072dffd002414fbee9610">&#9670;&#160;</a></span>embeddings</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::array&lt;prometheus::Counter*, kEmbeddingStatuses.size()&gt; aw::smlq_sfw::telemetry::Telemetry::Impl::embeddings {}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00186">186</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
 
 </div>
 </div>
@@ -168,7 +192,55 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00154">154</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00195">195</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+
+</div>
+</div>
+<a id="aaa3a6e47a20ee52bb9d664d820514e3a" name="aaa3a6e47a20ee52bb9d664d820514e3a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaa3a6e47a20ee52bb9d664d820514e3a">&#9670;&#160;</a></span>facts_rejected</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">prometheus::Counter* aw::smlq_sfw::telemetry::Telemetry::Impl::facts_rejected = nullptr</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00190">190</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+
+</div>
+</div>
+<a id="ad4fb8694681ee4071b5499dbb2561ad8" name="ad4fb8694681ee4071b5499dbb2561ad8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad4fb8694681ee4071b5499dbb2561ad8">&#9670;&#160;</a></span>facts_used</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">prometheus::Counter* aw::smlq_sfw::telemetry::Telemetry::Impl::facts_used = nullptr</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00191">191</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a071cfe73d7dca2fdd8651d50e3d13792" name="a071cfe73d7dca2fdd8651d50e3d13792"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a071cfe73d7dca2fdd8651d50e3d13792">&#9670;&#160;</a></span>facts_written</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">prometheus::Counter* aw::smlq_sfw::telemetry::Telemetry::Impl::facts_written = nullptr</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00189">189</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
 
 </div>
 </div>
@@ -184,7 +256,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00139">139</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00172">172</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
 
 </div>
 </div>
@@ -200,7 +272,39 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00141">141</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00174">174</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+
+</div>
+</div>
+<a id="ae93217c7a595747f0c1a9256fb967fc8" name="ae93217c7a595747f0c1a9256fb967fc8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae93217c7a595747f0c1a9256fb967fc8">&#9670;&#160;</a></span>import_batches</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">prometheus::Counter* aw::smlq_sfw::telemetry::Telemetry::Impl::import_batches = nullptr</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00193">193</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+
+</div>
+</div>
+<a id="aa1466cbe2df00f5d9c1ec0e003e32191" name="aa1466cbe2df00f5d9c1ec0e003e32191"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa1466cbe2df00f5d9c1ec0e003e32191">&#9670;&#160;</a></span>import_records</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::array&lt;prometheus::Counter*, kHistoryImportStatuses.size()&gt; aw::smlq_sfw::telemetry::Telemetry::Impl::import_records {}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00192">192</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
 
 </div>
 </div>
@@ -216,7 +320,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00145">145</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00178">178</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
 
 </div>
 </div>
@@ -232,7 +336,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00146">146</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00179">179</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
 
 </div>
 </div>
@@ -248,7 +352,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00151">151</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00184">184</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
 
 </div>
 </div>
@@ -264,7 +368,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00150">150</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00183">183</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
 
 </div>
 </div>
@@ -280,7 +384,39 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00149">149</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00182">182</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a5f57d25acfa54ef8a7a0c86b1302148a" name="a5f57d25acfa54ef8a7a0c86b1302148a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5f57d25acfa54ef8a7a0c86b1302148a">&#9670;&#160;</a></span>memory_search</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">prometheus::Histogram* aw::smlq_sfw::telemetry::Telemetry::Impl::memory_search = nullptr</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00187">187</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a82942638e42b4f4fa9c9de396ff25705" name="a82942638e42b4f4fa9c9de396ff25705"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a82942638e42b4f4fa9c9de396ff25705">&#9670;&#160;</a></span>memory_search_hits</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">prometheus::Histogram* aw::smlq_sfw::telemetry::Telemetry::Impl::memory_search_hits = nullptr</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00188">188</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
 
 </div>
 </div>
@@ -296,7 +432,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00144">144</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00177">177</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
 
 </div>
 </div>
@@ -312,7 +448,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00142">142</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00175">175</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
 
 </div>
 </div>
@@ -328,7 +464,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00140">140</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00173">173</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
 
 </div>
 </div>
@@ -344,7 +480,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00143">143</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00176">176</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
 
 </div>
 </div>
@@ -360,7 +496,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00152">152</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00185">185</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
 
 </div>
 </div>
@@ -376,7 +512,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00147">147</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00180">180</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
 
 </div>
 </div>

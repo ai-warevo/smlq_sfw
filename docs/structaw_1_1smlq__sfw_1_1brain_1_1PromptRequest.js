@@ -1,6 +1,9 @@
 var structaw_1_1smlq__sfw_1_1brain_1_1PromptRequest =
 [
     [ "current", "structaw_1_1smlq__sfw_1_1brain_1_1PromptRequest.html#a3cd58f3277d9739339dc1c7152a8e519", null ],
+    [ "excerpt_model", "structaw_1_1smlq__sfw_1_1brain_1_1PromptRequest.html#a59eeab1083e54e62f79c21309b92ba4d", null ],
+    [ "excerpts", "structaw_1_1smlq__sfw_1_1brain_1_1PromptRequest.html#a6ef44633ee8adc9fd483d123bb2a75eb", null ],
+    [ "facts", "structaw_1_1smlq__sfw_1_1brain_1_1PromptRequest.html#ae20809c405f728180d3399a9f1b25c17", null ],
     [ "history", "structaw_1_1smlq__sfw_1_1brain_1_1PromptRequest.html#aa48917a4bd6e0a09a16cb5ec5cae011d", null ],
     [ "system_prompt", "structaw_1_1smlq__sfw_1_1brain_1_1PromptRequest.html#a438ff1eebfcd5242bcd45106449f3170", null ]
 ];

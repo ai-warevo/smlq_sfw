@@ -1,20 +1,5 @@
 var searchData=
 [
-  ['license_0',['LICENSE',['../LICENSE.html',1,'']]],
-  ['llama_5fclient_2ecpp_1',['llama_client.cpp',['../llama__client_8cpp.html',1,'']]],
-  ['llama_5fclient_2ehpp_2',['llama_client.hpp',['../llama__client_8hpp.html',1,'']]],
-  ['llama_5frequest_2ecpp_3',['llama_request.cpp',['../llama__request_8cpp.html',1,'']]],
-  ['llm_2ecpp_4',['llm.cpp',['../llm_8cpp.html',1,'']]],
-  ['llm_2ehpp_5',['llm.hpp',['../llm_8hpp.html',1,'']]],
-  ['llm_5fhandler_2ecpp_6',['llm_handler.cpp',['../llm__handler_8cpp.html',1,'']]],
-  ['llm_5fhandler_2ehpp_7',['llm_handler.hpp',['../llm__handler_8hpp.html',1,'']]],
-  ['llm_5ftest_2ecpp_8',['llm_test.cpp',['../llm__test_8cpp.html',1,'']]],
-  ['local_2emd_9',['LOCAL.md',['../LOCAL_8md.html',1,'']]],
-  ['local_5ftime_2ecpp_10',['local_time.cpp',['../posix_2local__time_8cpp.html',1,'(Global Namespace)'],['../win32_2local__time_8cpp.html',1,'(Global Namespace)']]],
-  ['local_5ftime_2ehpp_11',['local_time.hpp',['../local__time_8hpp.html',1,'']]],
-  ['log_5fcapture_2ehpp_12',['log_capture.hpp',['../log__capture_8hpp.html',1,'']]],
-  ['logger_2ecpp_13',['logger.cpp',['../logger_8cpp.html',1,'']]],
-  ['logger_2ehpp_14',['logger.hpp',['../logger_8hpp.html',1,'']]],
-  ['logging_2ecpp_15',['logging.cpp',['../app_2src_2wiring_2logging_8cpp.html',1,'(Global Namespace)'],['../lib_2core_2src_2config_2logging_8cpp.html',1,'(Global Namespace)']]],
-  ['logging_2ehpp_16',['logging.hpp',['../app_2src_2wiring_2logging_8hpp.html',1,'(Global Namespace)'],['../lib_2core_2include_2core_2config_2logging_8hpp.html',1,'(Global Namespace)']]]
+  ['json_5fsupport_2ecpp_0',['json_support.cpp',['../json__support_8cpp.html',1,'']]],
+  ['json_5fsupport_2ehpp_1',['json_support.hpp',['../json__support_8hpp.html',1,'']]]
 ];

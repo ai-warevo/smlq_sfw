@@ -1,4 +1,5 @@
 var dir_da21205741472e4704792b702b383af9 =
 [
+    [ "history_importer.hpp", "history__importer_8hpp.html", "history__importer_8hpp" ],
     [ "memory_store_factory.hpp", "memory__store__factory_8hpp.html", "memory__store__factory_8hpp" ]
 ];

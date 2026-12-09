@@ -118,7 +118,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('config_8cpp.ht
 </div><!--header-->
 <div class="contents">
 
-<p>The root of the config: the root-key table, the two root scalars, the document's parse/validate order and the file loader.  
+<p>The root of the config: the root-key table, the two root scalars, the document's parse/validate order, the file loader and the one-level <span class="tt">extends</span> merge.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="config_8hpp_source.html">core/config.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="json__support_8hpp_source.html">config/json_support.hpp</a>&quot;</code><br />
@@ -128,6 +128,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('config_8cpp.ht
 <code>#include &lt;fstream&gt;</code><br />
 <code>#include &lt;iterator&gt;</code><br />
 <code>#include &lt;new&gt;</code><br />
+<code>#include &lt;optional&gt;</code><br />
 <code>#include &lt;stdexcept&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
 <code>#include &lt;string_view&gt;</code><br />
@@ -151,7 +152,7 @@ Functions</h2></td></tr>
 <tr class="memdesc:ad70bb4f64392ceaeed864a845ca8635c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads and parses a config file; config_read_fail when it cannot be read or exceeds kMaxConfigFileBytes.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>The root of the config: the root-key table, the two root scalars, the document's parse/validate order and the file loader. </p>
+<div class="textblock"><p>The root of the config: the root-key table, the two root scalars, the document's parse/validate order, the file loader and the one-level <span class="tt">extends</span> merge. </p>
 <p>The sections themselves are parsed and validated next to their structs. </p>
 
 <p class="definition">Definition in file <a class="el" href="config_8cpp_source.html">config.cpp</a>.</p>

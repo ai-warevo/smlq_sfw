@@ -136,8 +136,12 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a1460ef784e0601900e2f41ce1e5a5861" id="r_a1460ef784e0601900e2f41ce1e5a5861"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a1460ef784e0601900e2f41ce1e5a5861">SqliteMemoryStore</a> (const SqliteMemoryStore &amp;)=delete</td></tr>
 <tr class="memitem:a3e49d0249eb19b6723d58d5f36fbaea5" id="r_a3e49d0249eb19b6723d58d5f36fbaea5"><td class="memItemLeft"><a class="el" href="#a612bafc68c3475055bf884593546fefa">SqliteMemoryStore</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a3e49d0249eb19b6723d58d5f36fbaea5">operator=</a> (const <a class="el" href="#a612bafc68c3475055bf884593546fefa">SqliteMemoryStore</a> &amp;)=delete</td></tr>
 <tr class="memitem:a0b194d5a4efaa2c5f8d23ef0a01b1b3b" id="r_a0b194d5a4efaa2c5f8d23ef0a01b1b3b"><td class="memItemLeft">aw::tpl::threading::tasks::Task&lt; std::expected&lt; void, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a0b194d5a4efaa2c5f8d23ef0a01b1b3b">save</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a> trace_id, <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1MemoryMessage.html">core::MemoryMessage</a> message) override</td></tr>
+<tr class="memitem:ab971346497b2bb250bd42761793c959f" id="r_ab971346497b2bb250bd42761793c959f"><td class="memItemLeft">aw::tpl::threading::tasks::Task&lt; std::expected&lt; void, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ab971346497b2bb250bd42761793c959f">save_embedding</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a> trace_id, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32351094eb4c174f46a59ed94bac32da">core::ChatId</a> chat_id, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aa5920828dfcd53c706d7f5e6b62fa85b">core::MessageId</a> message_id, std::string model, std::vector&lt; float &gt; vector) override</td></tr>
 <tr class="memitem:a9fdc534ecf6072a8a04b414f53b0939e" id="r_a9fdc534ecf6072a8a04b414f53b0939e"><td class="memItemLeft">aw::tpl::threading::tasks::Task&lt; std::expected&lt; std::vector&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1MemoryMessage.html">core::MemoryMessage</a> &gt;, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a9fdc534ecf6072a8a04b414f53b0939e">recent</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a> trace_id, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32351094eb4c174f46a59ed94bac32da">core::ChatId</a> chat_id, std::size_t limit) override</td></tr>
+<tr class="memitem:a4b69afb04e95a651fb3a07f51d704fe3" id="r_a4b69afb04e95a651fb3a07f51d704fe3"><td class="memItemLeft">aw::tpl::threading::tasks::Task&lt; std::expected&lt; std::vector&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1SearchHit.html">core::SearchHit</a> &gt;, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a4b69afb04e95a651fb3a07f51d704fe3">similar_messages</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a> trace_id, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32351094eb4c174f46a59ed94bac32da">core::ChatId</a> chat_id, std::string model, std::vector&lt; float &gt; query, std::size_t limit) override</td></tr>
 <tr class="memitem:ad653ff85c397b51440eb087abef02d2c" id="r_ad653ff85c397b51440eb087abef02d2c"><td class="memItemLeft">aw::tpl::threading::tasks::Task&lt; std::expected&lt; std::size_t, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ad653ff85c397b51440eb087abef02d2c">remove_older_than</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a> trace_id, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a77d5b06b331f39bf7c983a922dfeb96f">core::Timestamp</a> cutoff) override</td></tr>
+<tr class="memitem:ab920780b765a0f0ba0d21eae9779b9a5" id="r_ab920780b765a0f0ba0d21eae9779b9a5"><td class="memItemLeft">aw::tpl::threading::tasks::Task&lt; std::expected&lt; void, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ab920780b765a0f0ba0d21eae9779b9a5">upsert_fact</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a> trace_id, <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1UserFact.html">core::UserFact</a> fact) override</td></tr>
+<tr class="memitem:a988609fcdd60293600c6c93ee26044e9" id="r_a988609fcdd60293600c6c93ee26044e9"><td class="memItemLeft">aw::tpl::threading::tasks::Task&lt; std::expected&lt; std::vector&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1UserFact.html">core::UserFact</a> &gt;, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a988609fcdd60293600c6c93ee26044e9">facts_for</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a> trace_id, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32351094eb4c174f46a59ed94bac32da">core::ChatId</a> chat_id, double min_confidence, std::size_t limit) override</td></tr>
 <tr class="inherit_header pub_methods_classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore"><td colspan="2">Public Member Functions inherited from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html">aw::smlq_sfw::core::IMemoryStore</a></td></tr>
 <tr class="memitem:ae178f172ac3d0277b6bfd294246169ac pub_methods_classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore" id="r_ae178f172ac3d0277b6bfd294246169ac"><td class="memItemLeft">virtual&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html#ae178f172ac3d0277b6bfd294246169ac">~IMemoryStore</a> ()=default</td></tr>
 </table>
@@ -164,7 +168,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="sqlite__memory__store_8cpp_source.html#l00076">76</a> of file <a class="el" href="sqlite__memory__store_8cpp_source.html">sqlite_memory_store.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlite__memory__store_8cpp_source.html#l00138">138</a> of file <a class="el" href="sqlite__memory__store_8cpp_source.html">sqlite_memory_store.cpp</a>.</p>
 
 </div>
 </div>
@@ -191,7 +195,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="sqlite__memory__store_8cpp_source.html#l00080">80</a> of file <a class="el" href="sqlite__memory__store_8cpp_source.html">sqlite_memory_store.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlite__memory__store_8cpp_source.html#l00142">142</a> of file <a class="el" href="sqlite__memory__store_8cpp_source.html">sqlite_memory_store.cpp</a>.</p>
 
 </div>
 </div>
@@ -221,6 +225,49 @@ Public Member Functions</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a988609fcdd60293600c6c93ee26044e9" name="a988609fcdd60293600c6c93ee26044e9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a988609fcdd60293600c6c93ee26044e9">&#9670;&#160;</a></span>facts_for()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::tpl::threading::tasks::Task&lt; std::expected&lt; std::vector&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1UserFact.html">core::UserFact</a> &gt;, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt; aw::smlq_sfw::infra::storage::SqliteMemoryStore::facts_for </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a></td>          <td class="paramname"><span class="paramname"><em>trace_id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32351094eb4c174f46a59ed94bac32da">core::ChatId</a></td>          <td class="paramname"><span class="paramname"><em>chat_id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>min_confidence</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>limit</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Implements <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html#a1d00e9c898c1798a6266801e8d50dc85">aw::smlq_sfw::core::IMemoryStore</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="sqlite__memory__store_8cpp_source.html#l00342">342</a> of file <a class="el" href="sqlite__memory__store_8cpp_source.html">sqlite_memory_store.cpp</a>.</p>
+
+</div>
+</div>
 <a id="a3e49d0249eb19b6723d58d5f36fbaea5" name="a3e49d0249eb19b6723d58d5f36fbaea5"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a3e49d0249eb19b6723d58d5f36fbaea5">&#9670;&#160;</a></span>operator=()</h2>
 
@@ -280,7 +327,7 @@ Public Member Functions</h2></td></tr>
 
 <p>Implements <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html#a894e3b0a0e4eec23cca6fc88bdf723cc">aw::smlq_sfw::core::IMemoryStore</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="sqlite__memory__store_8cpp_source.html#l00110">110</a> of file <a class="el" href="sqlite__memory__store_8cpp_source.html">sqlite_memory_store.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlite__memory__store_8cpp_source.html#l00203">203</a> of file <a class="el" href="sqlite__memory__store_8cpp_source.html">sqlite_memory_store.cpp</a>.</p>
 
 </div>
 </div>
@@ -313,7 +360,7 @@ Public Member Functions</h2></td></tr>
 
 <p>Implements <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html#a5e6b6f3d2174f5e0949ff1e2703b52db">aw::smlq_sfw::core::IMemoryStore</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="sqlite__memory__store_8cpp_source.html#l00148">148</a> of file <a class="el" href="sqlite__memory__store_8cpp_source.html">sqlite_memory_store.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlite__memory__store_8cpp_source.html#l00296">296</a> of file <a class="el" href="sqlite__memory__store_8cpp_source.html">sqlite_memory_store.cpp</a>.</p>
 
 </div>
 </div>
@@ -346,7 +393,136 @@ Public Member Functions</h2></td></tr>
 
 <p>Implements <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html#a3c89c775feca3c5d613a89ad3c146efd">aw::smlq_sfw::core::IMemoryStore</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="sqlite__memory__store_8cpp_source.html#l00084">84</a> of file <a class="el" href="sqlite__memory__store_8cpp_source.html">sqlite_memory_store.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlite__memory__store_8cpp_source.html#l00146">146</a> of file <a class="el" href="sqlite__memory__store_8cpp_source.html">sqlite_memory_store.cpp</a>.</p>
+
+</div>
+</div>
+<a id="ab971346497b2bb250bd42761793c959f" name="ab971346497b2bb250bd42761793c959f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab971346497b2bb250bd42761793c959f">&#9670;&#160;</a></span>save_embedding()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::tpl::threading::tasks::Task&lt; std::expected&lt; void, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt; aw::smlq_sfw::infra::storage::SqliteMemoryStore::save_embedding </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a></td>          <td class="paramname"><span class="paramname"><em>trace_id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32351094eb4c174f46a59ed94bac32da">core::ChatId</a></td>          <td class="paramname"><span class="paramname"><em>chat_id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aa5920828dfcd53c706d7f5e6b62fa85b">core::MessageId</a></td>          <td class="paramname"><span class="paramname"><em>message_id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::string</td>          <td class="paramname"><span class="paramname"><em>model</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::vector&lt; float &gt;</td>          <td class="paramname"><span class="paramname"><em>vector</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Implements <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html#a29b500b488c4c9097beb938279ee7bf6">aw::smlq_sfw::core::IMemoryStore</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="sqlite__memory__store_8cpp_source.html#l00172">172</a> of file <a class="el" href="sqlite__memory__store_8cpp_source.html">sqlite_memory_store.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a4b69afb04e95a651fb3a07f51d704fe3" name="a4b69afb04e95a651fb3a07f51d704fe3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4b69afb04e95a651fb3a07f51d704fe3">&#9670;&#160;</a></span>similar_messages()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::tpl::threading::tasks::Task&lt; std::expected&lt; std::vector&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1SearchHit.html">core::SearchHit</a> &gt;, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt; aw::smlq_sfw::infra::storage::SqliteMemoryStore::similar_messages </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a></td>          <td class="paramname"><span class="paramname"><em>trace_id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32351094eb4c174f46a59ed94bac32da">core::ChatId</a></td>          <td class="paramname"><span class="paramname"><em>chat_id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::string</td>          <td class="paramname"><span class="paramname"><em>model</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::vector&lt; float &gt;</td>          <td class="paramname"><span class="paramname"><em>query</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>limit</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Implements <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html#afe21e9a6d9c92c44f55fe7d345c8b85c">aw::smlq_sfw::core::IMemoryStore</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="sqlite__memory__store_8cpp_source.html#l00241">241</a> of file <a class="el" href="sqlite__memory__store_8cpp_source.html">sqlite_memory_store.cpp</a>.</p>
+
+</div>
+</div>
+<a id="ab920780b765a0f0ba0d21eae9779b9a5" name="ab920780b765a0f0ba0d21eae9779b9a5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab920780b765a0f0ba0d21eae9779b9a5">&#9670;&#160;</a></span>upsert_fact()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::tpl::threading::tasks::Task&lt; std::expected&lt; void, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt; aw::smlq_sfw::infra::storage::SqliteMemoryStore::upsert_fact </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a></td>          <td class="paramname"><span class="paramname"><em>trace_id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1UserFact.html">core::UserFact</a></td>          <td class="paramname"><span class="paramname"><em>fact</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Implements <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html#a8c5bb5f720e2f84d7aa66e3f21b18dd0">aw::smlq_sfw::core::IMemoryStore</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="sqlite__memory__store_8cpp_source.html#l00315">315</a> of file <a class="el" href="sqlite__memory__store_8cpp_source.html">sqlite_memory_store.cpp</a>.</p>
 
 </div>
 </div>

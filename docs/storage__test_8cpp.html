@@ -121,7 +121,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('storage__test_
 <p>migration, newest window, dedupe, retention, the text form of a date  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="memory__store__factory_8hpp_source.html">storage/memory_store_factory.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="migrations_8hpp_source.html">migrations.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="migrator_8hpp_source.html">migrator.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="sqlite__memory__store_8hpp_source.html">sqlite_memory_store.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="storage__time_8hpp_source.html">storage_time.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="trace__id_8hpp_source.html">core/trace_id.hpp</a>&quot;</code><br />
@@ -135,19 +135,25 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('storage__test_
 <code>#include &lt;filesystem&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
 <code>#include &lt;optional&gt;</code><br />
+<code>#include &lt;vector&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
+<code>#include &lt;string_view&gt;</code><br />
 <code>#include &lt;utility&gt;</code><br />
 </div>
 <p><a href="storage__test_8cpp_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a180817b83c8e31ebfccba5905f409ebd" id="r_a180817b83c8e31ebfccba5905f409ebd"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a180817b83c8e31ebfccba5905f409ebd">TEST_CASE</a> (&quot;storage: an empty database migrates to schema 1 and reopens with its rows&quot;, &quot;[storage]&quot;)</td></tr>
+<tr class="memitem:a6d14ddf4c2ad41d233cc8dde6483cfad" id="r_a6d14ddf4c2ad41d233cc8dde6483cfad"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a6d14ddf4c2ad41d233cc8dde6483cfad">TEST_CASE</a> (&quot;storage: an empty database migrates to the current schema and reopens with its rows&quot;, &quot;[storage]&quot;)</td></tr>
+<tr class="memitem:a6940c5aa71b93cd68eb35d18e384f090" id="r_a6940c5aa71b93cd68eb35d18e384f090"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a6940c5aa71b93cd68eb35d18e384f090">TEST_CASE</a> (&quot;storage: a migration's down statement undoes its up and the file migrates again&quot;, &quot;[storage]&quot;)</td></tr>
 <tr class="memitem:a0678aa7c91c05f533cd9449a0f2beaa4" id="r_a0678aa7c91c05f533cd9449a0f2beaa4"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a0678aa7c91c05f533cd9449a0f2beaa4">TEST_CASE</a> (&quot;storage: the newest window is bounded and newest first, and a duplicate keeps one row&quot;, &quot;[storage]&quot;)</td></tr>
+<tr class="memitem:a4ba83dc8b849278e4268fabb03f26fb4" id="r_a4ba83dc8b849278e4268fabb03f26fb4"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a4ba83dc8b849278e4268fabb03f26fb4">TEST_CASE</a> (&quot;storage: a semantic search is chat-scoped, ranked and bounded to the newest 32&quot;, &quot;[storage][embedding][RULE-MEMORY-05]&quot;)</td></tr>
+<tr class="memitem:a367009f08ba2255d91424f665d888dff" id="r_a367009f08ba2255d91424f665d888dff"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a367009f08ba2255d91424f665d888dff">TEST_CASE</a> (&quot;storage: an embedding attach is idempotent and a corrupt vector is skipped&quot;, &quot;[storage][embedding]&quot;)</td></tr>
 <tr class="memitem:a5be60607d38082eb80662ce3bd578c44" id="r_a5be60607d38082eb80662ce3bd578c44"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a5be60607d38082eb80662ce3bd578c44">TEST_CASE</a> (&quot;storage: retention removes only messages older than the cutoff&quot;, &quot;[storage]&quot;)</td></tr>
 <tr class="memitem:a0663e58ffaaa7a037f42901888b280ed" id="r_a0663e58ffaaa7a037f42901888b280ed"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a0663e58ffaaa7a037f42901888b280ed">TEST_CASE</a> (&quot;storage: a database from a newer build is refused, never written&quot;, &quot;[storage]&quot;)</td></tr>
 <tr class="memitem:a154e7a3e79e8cf94079e117ab0bd23e1" id="r_a154e7a3e79e8cf94079e117ab0bd23e1"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a154e7a3e79e8cf94079e117ab0bd23e1">TEST_CASE</a> (&quot;storage: a created_at this store did not write is a schema error, not a quiet default&quot;, &quot;[storage]&quot;)</td></tr>
 <tr class="memitem:a284a60018a80bd4dccad3b3b852b7283" id="r_a284a60018a80bd4dccad3b3b852b7283"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a284a60018a80bd4dccad3b3b852b7283">TEST_CASE</a> (&quot;storage: a message date is the fixed-width ISO-8601 text both ways&quot;, &quot;[storage]&quot;)</td></tr>
+<tr class="memitem:a73d25eef4319fc186800257ca4523fc4" id="r_a73d25eef4319fc186800257ca4523fc4"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a73d25eef4319fc186800257ca4523fc4">TEST_CASE</a> (&quot;storage: a fact is one row per chat and key&quot;, &quot;[storage][facts]&quot;)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>migration, newest window, dedupe, retention, the text form of a date </p>
@@ -155,7 +161,7 @@ Functions</h2></td></tr>
 <p class="definition">Definition in file <a class="el" href="storage__test_8cpp_source.html">storage_test.cpp</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="a154e7a3e79e8cf94079e117ab0bd23e1" name="a154e7a3e79e8cf94079e117ab0bd23e1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a154e7a3e79e8cf94079e117ab0bd23e1">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a154e7a3e79e8cf94079e117ab0bd23e1">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/10]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -178,12 +184,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="storage__test_8cpp_source.html#l00201">201</a> of file <a class="el" href="storage__test_8cpp_source.html">storage_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="storage__test_8cpp_source.html#l00361">361</a> of file <a class="el" href="storage__test_8cpp_source.html">storage_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a0663e58ffaaa7a037f42901888b280ed" name="a0663e58ffaaa7a037f42901888b280ed"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0663e58ffaaa7a037f42901888b280ed">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a0663e58ffaaa7a037f42901888b280ed">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/10]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -206,12 +212,35 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="storage__test_8cpp_source.html#l00187">187</a> of file <a class="el" href="storage__test_8cpp_source.html">storage_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="storage__test_8cpp_source.html#l00347">347</a> of file <a class="el" href="storage__test_8cpp_source.html">storage_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a73d25eef4319fc186800257ca4523fc4" name="a73d25eef4319fc186800257ca4523fc4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a73d25eef4319fc186800257ca4523fc4">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/10]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;storage: a fact is one row per chat and key&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[storage][facts]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="storage__test_8cpp_source.html#l00391">391</a> of file <a class="el" href="storage__test_8cpp_source.html">storage_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a284a60018a80bd4dccad3b3b852b7283" name="a284a60018a80bd4dccad3b3b852b7283"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a284a60018a80bd4dccad3b3b852b7283">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a284a60018a80bd4dccad3b3b852b7283">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/10]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -229,12 +258,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="storage__test_8cpp_source.html#l00217">217</a> of file <a class="el" href="storage__test_8cpp_source.html">storage_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="storage__test_8cpp_source.html#l00377">377</a> of file <a class="el" href="storage__test_8cpp_source.html">storage_test.cpp</a>.</p>
 
 </div>
 </div>
-<a id="a180817b83c8e31ebfccba5905f409ebd" name="a180817b83c8e31ebfccba5905f409ebd"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a180817b83c8e31ebfccba5905f409ebd">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/6]</span></h2>
+<a id="a6940c5aa71b93cd68eb35d18e384f090" name="a6940c5aa71b93cd68eb35d18e384f090"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6940c5aa71b93cd68eb35d18e384f090">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/10]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -242,7 +271,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="memname">TEST_CASE </td>
           <td>(</td>
-          <td class="paramtype">&quot;storage: an empty database migrates to schema 1 and reopens with its rows&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+          <td class="paramtype">&quot;storage: a migration's down statement undoes its up and the file migrates again&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -252,12 +281,86 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="storage__test_8cpp_source.html#l00121">121</a> of file <a class="el" href="storage__test_8cpp_source.html">storage_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="storage__test_8cpp_source.html#l00163">163</a> of file <a class="el" href="storage__test_8cpp_source.html">storage_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a4ba83dc8b849278e4268fabb03f26fb4" name="a4ba83dc8b849278e4268fabb03f26fb4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4ba83dc8b849278e4268fabb03f26fb4">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/10]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;storage: a semantic search is chat-</td>          <td class="paramname"><span class="paramname"><em>scoped</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">ranked and bounded to the newest 32&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[storage][embedding][RULE-MEMORY-05]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="storage__test_8cpp_source.html#l00218">218</a> of file <a class="el" href="storage__test_8cpp_source.html">storage_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a367009f08ba2255d91424f665d888dff" name="a367009f08ba2255d91424f665d888dff"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a367009f08ba2255d91424f665d888dff">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[7/10]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;storage: an embedding attach is idempotent and a corrupt vector is skipped&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[storage][embedding]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="storage__test_8cpp_source.html#l00299">299</a> of file <a class="el" href="storage__test_8cpp_source.html">storage_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a6d14ddf4c2ad41d233cc8dde6483cfad" name="a6d14ddf4c2ad41d233cc8dde6483cfad"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6d14ddf4c2ad41d233cc8dde6483cfad">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[8/10]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;storage: an empty database migrates to the current schema and reopens with its rows&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[storage]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="storage__test_8cpp_source.html#l00134">134</a> of file <a class="el" href="storage__test_8cpp_source.html">storage_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a5be60607d38082eb80662ce3bd578c44" name="a5be60607d38082eb80662ce3bd578c44"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5be60607d38082eb80662ce3bd578c44">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a5be60607d38082eb80662ce3bd578c44">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[9/10]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -275,12 +378,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="storage__test_8cpp_source.html#l00167">167</a> of file <a class="el" href="storage__test_8cpp_source.html">storage_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="storage__test_8cpp_source.html#l00327">327</a> of file <a class="el" href="storage__test_8cpp_source.html">storage_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a0678aa7c91c05f533cd9449a0f2beaa4" name="a0678aa7c91c05f533cd9449a0f2beaa4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0678aa7c91c05f533cd9449a0f2beaa4">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a0678aa7c91c05f533cd9449a0f2beaa4">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[10/10]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -303,7 +406,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="storage__test_8cpp_source.html#l00147">147</a> of file <a class="el" href="storage__test_8cpp_source.html">storage_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="storage__test_8cpp_source.html#l00196">196</a> of file <a class="el" href="storage__test_8cpp_source.html">storage_test.cpp</a>.</p>
 
 </div>
 </div>

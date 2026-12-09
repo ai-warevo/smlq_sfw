@@ -4,7 +4,7 @@ var dir_221760598066fc2f928663d61d24c9c9 =
     [ "graph.hpp", "graph_8hpp.html", "graph_8hpp" ],
     [ "logging.cpp", "app_2src_2wiring_2logging_8cpp.html", "app_2src_2wiring_2logging_8cpp" ],
     [ "logging.hpp", "app_2src_2wiring_2logging_8hpp.html", "app_2src_2wiring_2logging_8hpp" ],
-    [ "memory_writer.cpp", "memory__writer_8cpp.html", null ],
+    [ "memory_writer.cpp", "memory__writer_8cpp.html", "memory__writer_8cpp" ],
     [ "memory_writer.hpp", "memory__writer_8hpp.html", "memory__writer_8hpp" ],
     [ "retention.cpp", "retention_8cpp.html", "retention_8cpp" ],
     [ "retention.hpp", "retention_8hpp.html", "retention_8hpp" ],

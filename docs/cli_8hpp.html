@@ -118,11 +118,14 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('cli_8hpp.html'
 </div><!--header-->
 <div class="contents">
 
-<p>--version / --help text, detected before logger and config  
+<p>--version / --help text, detected before logger and config; --import-history's path and its check  
 <a href="#details">More...</a></p>
-<div class="textblock"><code>#include &lt;optional&gt;</code><br />
+<div class="textblock"><code>#include &quot;<a class="el" href="error_8hpp_source.html">core/error.hpp</a>&quot;</code><br />
+<code>#include &lt;expected&gt;</code><br />
+<code>#include &lt;optional&gt;</code><br />
 <code>#include &lt;span&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
+<code>#include &lt;string_view&gt;</code><br />
 </div>
 <p><a href="cli_8hpp_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -137,9 +140,11 @@ Functions</h2></td></tr>
 <tr class="memitem:afd48a9644cc172b0130e5cf51cdff23a" id="r_afd48a9644cc172b0130e5cf51cdff23a"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1app.html#afd48a9644cc172b0130e5cf51cdff23a">aw::smlq_sfw::app::version_text</a> ()</td></tr>
 <tr class="memitem:ab2196e1892ff20b83d65422df97cefc3" id="r_ab2196e1892ff20b83d65422df97cefc3"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1app.html#ab2196e1892ff20b83d65422df97cefc3">aw::smlq_sfw::app::help_text</a> ()</td></tr>
 <tr class="memitem:a0f9122e808af1dee76648e6c7b5fa9e6" id="r_a0f9122e808af1dee76648e6c7b5fa9e6"><td class="memItemLeft">std::optional&lt; std::string &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1app.html#a0f9122e808af1dee76648e6c7b5fa9e6">aw::smlq_sfw::app::cli_text</a> (std::span&lt; char * &gt; argv)</td></tr>
+<tr class="memitem:a6d13a430ddf5570bf3202214c28e1cd1" id="r_a6d13a430ddf5570bf3202214c28e1cd1"><td class="memItemLeft">std::optional&lt; std::string &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1app.html#a6d13a430ddf5570bf3202214c28e1cd1">aw::smlq_sfw::app::flag_value</a> (std::span&lt; char * &gt; argv, std::string_view flag)</td></tr>
+<tr class="memitem:ad42020e63a175a10fdab1cbe5aee3b6f" id="r_ad42020e63a175a10fdab1cbe5aee3b6f"><td class="memItemLeft">std::expected&lt; std::optional&lt; std::string &gt;, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1app.html#ad42020e63a175a10fdab1cbe5aee3b6f">aw::smlq_sfw::app::import_history_flag</a> (std::span&lt; char * &gt; argv)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>--version / --help text, detected before logger and config </p>
+<div class="textblock"><p>--version / --help text, detected before logger and config; --import-history's path and its check </p>
 
 <p class="definition">Definition in file <a class="el" href="cli_8hpp_source.html">cli.hpp</a>.</p>
 </div></div><!-- contents -->
