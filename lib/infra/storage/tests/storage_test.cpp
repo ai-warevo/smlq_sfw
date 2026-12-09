@@ -2,7 +2,7 @@
 
 #include "storage/memory_store_factory.hpp"
 
-#include "migrations.hpp"
+#include "migrator.hpp"
 #include "sqlite_memory_store.hpp"
 #include "storage_time.hpp"
 
@@ -22,6 +22,7 @@
 #include <optional>
 #include <vector>
 #include <string>
+#include <string_view>
 #include <utility>
 
 namespace core = aw::smlq_sfw::core;
@@ -117,6 +118,17 @@ int user_version(sqlite3* db) {
     return version;
 }
 
+bool table_exists(sqlite3* db, std::string_view name) {
+    sqlite3_stmt* stmt = nullptr;
+    REQUIRE(sqlite3_prepare_v2(db, "SELECT count(*) FROM sqlite_master WHERE type='table' AND name=?", -1, &stmt,
+                               nullptr) == SQLITE_OK);
+    sqlite3_bind_text(stmt, 1, name.data(), static_cast<int>(name.size()), SQLITE_STATIC);
+    REQUIRE(sqlite3_step(stmt) == SQLITE_ROW);
+    const bool found = sqlite3_column_int(stmt, 0) > 0;
+    sqlite3_finalize(stmt);
+    return found;
+}
+
 } // namespace
 
 TEST_CASE("storage: an empty database migrates to the current schema and reopens with its rows", "[storage]") {
@@ -129,7 +141,7 @@ TEST_CASE("storage: an empty database migrates to the current schema and reopens
     REQUIRE((*opened)->save(trace(), message(1, "hello", at(1765000000))).result().has_value());
     REQUIRE(telemetry->saves_ok.load() == 1);
 
-    /* A second process: the rows are on disk, and the schema version is the one migration list's size. */
+    /* A second process: the rows are on disk, and the schema version is the number of migration files. */
     auto reopened = storage::create_memory_store(scratch.path(), telemetry);
     REQUIRE(reopened);
     auto rows = (*reopened)->recent(trace(), 7, 10).result();
@@ -141,7 +153,43 @@ TEST_CASE("storage: an empty database migrates to the current schema and reopens
     REQUIRE(rows->at(0).created_at == at(1765000000));
 
     sqlite3* raw = open_raw(scratch.path());
-    REQUIRE(user_version(raw) == static_cast<int>(storage::migrations().size()));
+    REQUIRE(user_version(raw) == storage::schema_version());
+    sqlite3_close(raw);
+}
+
+/* Every migration carries the statements that undo it: a rollback leaves the schema of the previous version, and
+   migrating again rebuilds the current one, so a `down` that no longer matches its `up` fails here instead of in a
+   restore drill. */
+TEST_CASE("storage: a migration's down statement undoes its up and the file migrates again", "[storage]") {
+    ScratchDatabase scratch{"rollback"};
+    sqlite3* raw = open_raw(scratch.path());
+    REQUIRE(storage::migrate(raw));
+    REQUIRE(user_version(raw) == storage::schema_version());
+    REQUIRE(table_exists(raw, "conversation_messages"));
+    REQUIRE(table_exists(raw, "embeddings"));
+
+    REQUIRE(storage::rollback_to(raw, 1));
+    REQUIRE(user_version(raw) == 1);
+    CHECK(table_exists(raw, "conversation_messages"));
+    CHECK_FALSE(table_exists(raw, "embeddings"));
+
+    REQUIRE(storage::migrate(raw));
+    REQUIRE(user_version(raw) == storage::schema_version());
+    REQUIRE(table_exists(raw, "embeddings"));
+
+    REQUIRE(storage::rollback_to(raw, 0));
+    REQUIRE(user_version(raw) == 0);
+    CHECK_FALSE(table_exists(raw, "conversation_messages"));
+
+    REQUIRE(storage::migrate(raw));
+    REQUIRE(user_version(raw) == storage::schema_version());
+    CHECK(table_exists(raw, "conversation_messages"));
+
+    /* A target this file never reached is refused, and nothing is written. */
+    auto beyond = storage::rollback_to(raw, storage::schema_version() + 1);
+    REQUIRE_FALSE(beyond);
+    CHECK(beyond.error().code == core::ErrorCode::memory_schema_error);
+    CHECK(user_version(raw) == storage::schema_version());
     sqlite3_close(raw);
 }
 

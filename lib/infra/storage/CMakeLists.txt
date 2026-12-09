@@ -1,6 +1,6 @@
 aw_smlq_sfw__add_domain(storage
     SOURCES
-        src/migrations.cpp
+        src/migrator.cpp
         src/sqlite_memory_store.cpp
         src/sqlite_memory_store_factory.cpp
         src/storage_time.cpp

@@ -3,7 +3,7 @@
 
 #include "storage/memory_store_factory.hpp"
 
-#include "migrations.hpp"
+#include "migrator.hpp"
 #include "sqlite_memory_store.hpp"
 
 #include "platform/private_dir.hpp"
@@ -71,7 +71,7 @@ create_memory_store(std::string_view db_path, std::shared_ptr<core::ITelemetry> 
         const auto& error = migrated.error();
         return std::unexpected(startup_failure(error.code, error.message, telemetry));
     }
-    tel::Info("storage: conversation database ready path={} schema={}", file, migrations().size());
+    tel::Info("storage: conversation database ready path={} schema={}", file, schema_version());
     return std::make_shared<SqliteMemoryStore>(db, std::move(telemetry));
 }
 

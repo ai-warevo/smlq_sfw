@@ -24,12 +24,16 @@ time behind a mutex, so the same thread never runs two statements at once. The r
 `IMemoryStore::save` (idempotent), `save_embedding` (the vector that follows a save) and `remove_older_than` for
 retention.
 
-**Migrations.** `PRAGMA user_version` counts the migrations that ran; the statements live in
-`lib/infra/storage/src/migrations.cpp`, one entry per phase, each applied in its own transaction. An entry is
-appended, never edited: a shipped file already ran the earlier ones. A file whose version is past this build's list
-is refused with `memory_schema_error`, never written. The list is Memory's `conversation_messages` and Recall's
-`embeddings`; later phases append their tables the same way — Facts `facts`, History import `import_cursor`, Mood
-`mood_state`, Personality its two tables, Web `web_documents`, Contacts the audit and confirmation tables.
+**Migrations.** `PRAGMA user_version` counts the migrations that ran. One migration is one file under
+`lib/infra/storage/src/migrations/`, named after what it creates and holding both halves: its `up` statements and the
+`down` that undoes them exactly. `lib/infra/storage/src/migrator.cpp` lists the files in version order and runs each in
+its own transaction, recording `user_version` in that same transaction. A step is appended, never edited: a shipped
+file already ran the earlier ones. The list is Memory's `conversation_messages` and Recall's `embeddings`; later
+phases append their files the same way — Facts `facts`, History import `import_cursor`, Mood `mood_state`,
+Personality its two tables, Web `web_documents`, Contacts the audit and confirmation tables. A file whose version is
+past this build's list is refused with `memory_schema_error`, never written. `rollback_to` runs the `down` statements
+newest first; the bot itself only migrates up, so rollback is the restore drill and the test that keeps every `down`
+inverse of its `up`.
 
 ## Schema
 
@@ -207,8 +211,9 @@ already in the recent window or the burst is not repeated.
 
 ## Tests
 
-`lib/infra/storage/tests/storage_test.cpp` pins the migration, dedupe, newest window, retention, the date text and
-the bounded semantic search (ranking, chat scope, the 32-row window, model and dimension skips);
+`lib/infra/storage/tests/storage_test.cpp` pins the migration and its rollback/down round trip, dedupe, newest window,
+retention, the date text and the bounded semantic search (ranking, chat scope, the 32-row window, model and dimension
+skips);
 `lib/domains/brain/tests/test_prompt.cpp` the budget, the estimator, every cut and the excerpt section; `test_llm.cpp`
 the one reply per burst, the read-failure path, the recall query and the failed-embedding/search path;
 `lib/infra/llm/tests/embedding_test.cpp` the embedding request, the dimension pin and every rejection;
