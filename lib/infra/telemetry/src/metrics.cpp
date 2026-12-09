@@ -172,6 +172,8 @@ struct Telemetry::Impl {
     std::array<prometheus::Counter*, kEmbeddingStatuses.size()> embeddings{};
     prometheus::Histogram* memory_search = nullptr;
     prometheus::Histogram* memory_search_hits = nullptr;
+    prometheus::Counter* facts_written = nullptr;
+    prometheus::Counter* facts_rejected = nullptr;
     /* Declared last: the HTTP server stops first, before anything it reads is destroyed. */
     std::unique_ptr<prometheus::Exposer> exposer;
 };
@@ -257,6 +259,17 @@ std::expected<std::unique_ptr<Telemetry>, core::Error> Telemetry::create(std::st
                                     .Help("Hits one successful semantic search returned; a failed search reports none")
                                     .Register(*impl->registry)
                                     .Add({}, std::vector<double>(kSearchHitBuckets.begin(), kSearchHitBuckets.end()));
+
+    impl->facts_written = &prometheus::BuildCounter()
+                               .Name("facts_written_total")
+                               .Help("Facts the extraction stored, one increment per written fact")
+                               .Register(*impl->registry)
+                               .Add({});
+    impl->facts_rejected = &prometheus::BuildCounter()
+                                .Name("facts_rejected_total")
+                                .Help("Extractions that stored nothing: a failed call or an answer the schema refused")
+                                .Register(*impl->registry)
+                                .Add({});
 
     try {
         /* The exposer's defaults are two worker threads and no request deadline, and /health shares this server: two
@@ -346,6 +359,14 @@ void Telemetry::observe_memory_search(std::chrono::duration<double> elapsed) {
 
 void Telemetry::memory_search_hits(std::size_t hits) {
     impl_->memory_search_hits->Observe(static_cast<double>(hits));
+}
+
+void Telemetry::facts_written() {
+    impl_->facts_written->Increment();
+}
+
+void Telemetry::facts_rejected() {
+    impl_->facts_rejected->Increment();
 }
 
 std::string Telemetry::render() const {

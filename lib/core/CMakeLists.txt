@@ -2,6 +2,7 @@ aw_smlq_sfw__add_domain(core
     SOURCES
         src/config/address.cpp
         src/config/config.cpp
+        src/config/facts.cpp
         src/config/json_support.cpp
         src/config/llm.cpp
         src/config/logging.cpp

@@ -83,6 +83,10 @@ public:
     virtual void observe_memory_search(std::chrono::duration<double> /*elapsed*/) {}
     /* Hits one successful semantic search returned: 0 is a real answer, a failed search reports nothing here. */
     virtual void memory_search_hits(std::size_t /*hits*/) {}
+    /* One fact the extraction stored, so three accepted facts move the counter by three. */
+    virtual void facts_written() {}
+    /* One extraction that stored nothing: a failed call, or an answer the schema or its bounds refused. */
+    virtual void facts_rejected() {}
 };
 
 } // namespace aw::smlq_sfw::core

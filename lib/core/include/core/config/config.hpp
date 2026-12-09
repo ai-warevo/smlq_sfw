@@ -3,6 +3,7 @@
 #ifndef CORE_CONFIG_CONFIG_HPP
 #define CORE_CONFIG_CONFIG_HPP
 
+#include "core/config/facts.hpp"
 #include "core/config/llm.hpp"
 #include "core/config/logging.hpp"
 #include "core/config/storage.hpp"
@@ -24,6 +25,7 @@ struct Config {
     HttpMockConfig http_mock;
     LoggingConfig logging;
     StorageConfig storage;
+    FactsConfig facts;
     bool telemetry_enabled = true;
     MetricsBind metrics_bind = MetricsBind::parse("127.0.0.1:9090").value();
 };

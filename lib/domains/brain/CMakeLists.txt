@@ -12,11 +12,13 @@ aw_smlq_sfw__add_domain(brain
         tests/test_lane_limits.cpp
         tests/test_echo.cpp
         tests/test_llm.cpp
+        tests/test_facts.cpp
         tests/test_prompt.cpp
     DEPS
         smlq_sfw::core
         aw::aw_tobus
         aw::aw_tpl
+        nlohmann_json::nlohmann_json
         fmt::fmt
     PRIVATE_DEPS
         smlq_sfw::telemetry

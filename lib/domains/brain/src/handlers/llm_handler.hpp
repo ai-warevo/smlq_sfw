@@ -1,5 +1,6 @@
 /** @file llm_handler.hpp The reply rule: one burst, the typing indicator, the presence pause, the recall query and
-    search, the bounded prompt, ILLMClient::generate, the reply or the fallback, the llm_* and recall metrics */
+    search, the bounded prompt, ILLMClient::generate, the reply or the fallback, the bounded fact extraction,
+    the llm_*, recall and facts metrics */
 
 #ifndef BRAIN_SRC_LLM_HANDLER_HPP
 #define BRAIN_SRC_LLM_HANDLER_HPP
@@ -8,6 +9,7 @@
 #include "brain/echo_delay.hpp"
 #include "brain/handler.hpp"
 #include "brain/prompt_builder.hpp"
+#include "core/config/facts.hpp"
 #include "core/events/channel.hpp"
 #include "core/llm/illm_client.hpp"
 #include "core/storage/memory_store.hpp"
@@ -27,14 +29,16 @@ namespace aw::smlq_sfw::brain {
    Alpha 1 presence pause (once for the burst), reads the newest stored window, embeds the last three turns, searches
    the chat for the older ones that are similar, builds the bounded prompt and asks the model once; the last message
    is what the reply answers and the earlier ones are context. A generation that fails after its retries still
-   answers — the fixed fallback, never silence. Every collaborator is injected; a failed history read answers from
-   the system text and the burst alone, and a failed embed or search answers without the older excerpts. */
+   answers — the fixed fallback, never silence. Once the reply is published, the same client is asked once more, with
+   a strict schema and a short bound of its own, which facts the burst stated; that answer only ever reaches the
+   store, never the reply. Every collaborator is injected; a failed history read answers from the system text and
+   the burst alone, and a failed embed, search or extraction answers without what it would have added. */
 class LlmHandler final : public Handler<core::channel::MessageReceivedEvent> {
 public:
     LlmHandler(std::shared_ptr<aw::tobus::IEventBus> bus, std::shared_ptr<core::ITelemetry> telemetry,
                std::shared_ptr<core::llm::ILLMClient> llm, std::shared_ptr<core::IMemoryStore> memory,
                std::shared_ptr<IPromptBuilder> prompt, std::shared_ptr<EchoDelayPolicy> delay_policy, sleep_fn sleep,
-               std::string system_prompt, steady_clock_fn clock)
+               std::string system_prompt, core::FactsConfig facts, core::UserId husband_user_id, steady_clock_fn clock)
         : bus_(std::move(bus)),
           telemetry_(std::move(telemetry)),
           llm_(std::move(llm)),
@@ -43,6 +47,8 @@ public:
           delay_policy_(std::move(delay_policy)),
           sleep_(std::move(sleep)),
           system_prompt_(std::move(system_prompt)),
+          facts_(facts),
+          husband_user_id_(husband_user_id),
           clock_(std::move(clock)) {}
 
     [[nodiscard]] aw::tpl::threading::tasks::Task<void> handle(core::channel::MessageReceivedEvent evt,
@@ -57,6 +63,12 @@ public:
 private:
     [[nodiscard]] std::chrono::steady_clock::time_point now() const { return clock_(); }
 
+    /* The reply's own tail: one bounded generate over `burst` with the facts schema, then one upsert per accepted
+       fact. A failed or refused answer is one Warn and one counter, and the reply is already published. */
+    [[nodiscard]] aw::tpl::threading::tasks::Task<void> extract_facts(core::TraceId trace, core::ChatId chat_id,
+                                                                      core::MessageId message_id, std::string burst,
+                                                                      aw::tpl::threading::CancellationToken cancel);
+
     std::shared_ptr<aw::tobus::IEventBus> bus_;
     std::shared_ptr<core::ITelemetry> telemetry_;
     std::shared_ptr<core::llm::ILLMClient> llm_;
@@ -65,6 +77,9 @@ private:
     std::shared_ptr<EchoDelayPolicy> delay_policy_;
     sleep_fn sleep_;
     std::string system_prompt_;
+    core::FactsConfig facts_;
+    /* 0 is the documented unset value and matches no sender, so nobody's facts are extracted. */
+    core::UserId husband_user_id_{};
     steady_clock_fn clock_;
 };
 

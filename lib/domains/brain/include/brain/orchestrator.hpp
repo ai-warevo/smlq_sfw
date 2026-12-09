@@ -5,6 +5,7 @@
 
 #include "brain/echo_delay.hpp"
 #include "brain/handler.hpp"
+#include "core/config/facts.hpp"
 #include "core/events/channel.hpp"
 #include "core/llm/illm_client.hpp"
 #include "core/storage/memory_store.hpp"
@@ -87,11 +88,13 @@ void Orchestrator::add_handler(std::unique_ptr<Handler<T>> handler, HandlerLimit
  *  Orchestrator themselves and add handlers with fakes. `system_prompt` is the personality text the reply is built
  *  on — `llm.system_prompt` from the config, which the composition root passes through untouched. `husband_user_id`
  *  is the one sender whose waiting batch leaves before any other's (0 = nobody); it is a value the root reads from
- *  config, not a collaborator. `memory` is read-only here: the app's MemoryWriter is what stores. */
+ *  config, not a collaborator. `facts` are the extraction's two switches the reply's tail reads; `memory` is
+ *  read-only as a conversation store here — the app's MemoryWriter is what stores the turns — and the fact store is
+ *  the one thing a handler writes itself, because only the handler knows what the extraction accepted. */
 [[nodiscard]] std::unique_ptr<Orchestrator>
 create_orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus, std::shared_ptr<core::ITelemetry> telemetry,
                     std::shared_ptr<core::llm::ILLMClient> llm, std::shared_ptr<core::IMemoryStore> memory,
-                    std::string system_prompt, core::UserId husband_user_id);
+                    std::string system_prompt, core::UserId husband_user_id, core::FactsConfig facts);
 
 } // namespace aw::smlq_sfw::brain
 

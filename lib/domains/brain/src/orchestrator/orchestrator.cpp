@@ -70,7 +70,7 @@ std::unique_ptr<Orchestrator> create_orchestrator(std::shared_ptr<aw::tobus::IEv
                                                   std::shared_ptr<core::ITelemetry> telemetry,
                                                   std::shared_ptr<core::llm::ILLMClient> llm,
                                                   std::shared_ptr<core::IMemoryStore> memory, std::string system_prompt,
-                                                  core::UserId husband_user_id) {
+                                                  core::UserId husband_user_id, core::FactsConfig facts) {
     /* The production set, and the only place that knows the reply's policy, sleeper and prompt shape:
        NaturalEchoDelay, the real async_sleep, the real clock, the budgeted builder. Everything else is the
        orchestrator's business. The husband is the one sender whose waiting batch leaves first; an unset id (0)
@@ -83,7 +83,7 @@ std::unique_ptr<Orchestrator> create_orchestrator(std::shared_ptr<aw::tobus::IEv
             [](std::chrono::milliseconds d, aw::tpl::threading::CancellationToken t) {
                 return aw::tpl::threading::tasks::async_sleep(d, t);
             },
-            std::move(system_prompt), [] { return std::chrono::steady_clock::now(); }),
+            std::move(system_prompt), facts, husband_user_id, [] { return std::chrono::steady_clock::now(); }),
         /* limits */ {}, [husband = husband_user_id](const core::channel::MessageReceivedEvent& m) {
             return husband != 0 && m.message.sender_user_id == husband;
         });

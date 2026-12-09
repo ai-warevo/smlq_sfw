@@ -7,6 +7,7 @@ aw_smlq_sfw__add_domain(llm
         src/response_validator.cpp
     TEST_SOURCES
         tests/embedding_test.cpp
+        tests/facts_schema_test.cpp
         tests/llm_test.cpp
     DEPS
         smlq_sfw::core

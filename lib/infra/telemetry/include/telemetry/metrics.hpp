@@ -82,6 +82,8 @@ public:
     void embedding_request(core::EmbeddingStatus status) override;
     void observe_memory_search(std::chrono::duration<double> elapsed) override;
     void memory_search_hits(std::size_t hits) override;
+    void facts_written() override;
+    void facts_rejected() override;
 
     /* Prometheus text exposition of /metrics; for tests. */
     [[nodiscard]] std::string render() const;

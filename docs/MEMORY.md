@@ -22,8 +22,9 @@ configured once: WAL (a reader never blocks the writer), foreign keys, `busy_tim
 time behind a mutex, so the same thread never runs two statements at once. The read surface is
 `IMemoryStore::recent` (newest first), `IMemoryStore::similar_messages` (the semantic search) and
 `IMemoryStore::facts_for` (the facts at or above a confidence floor, newest first); the write surface is
-`IMemoryStore::save` (idempotent), `save_embedding` (the vector that follows a save), `upsert_fact` (the fact store)
-and `remove_older_than` for retention.
+`IMemoryStore::save` (idempotent), `save_embedding` (the vector that follows a save), `upsert_fact` (the fact store,
+the one write Brain makes itself: only the handler knows what the extraction accepted) and `remove_older_than` for
+retention.
 
 **Migrations.** `PRAGMA user_version` counts the migrations that ran. One migration is one file under
 `lib/infra/storage/src/migrations/`, named after what it creates and holding both halves: its `up` statements and the
@@ -203,6 +204,44 @@ already in the recent window or the burst is not repeated.
   the store, never compared.
 - A message retention deleted between its save and its attach leaves the attach with nothing to insert: no error.
 
+## Facts
+
+What the bot knows about the husband, beyond the conversation: a key, a value and the confidence the extraction had.
+The store is the `facts` table ([§ Schema](#schema)) behind `IMemoryStore::upsert_fact` and `facts_for`; this section
+is the half that writes it and the switches that bound the writing. The reply prompt's "what you know about him"
+section, with `facts.min_confidence` (0.6), is the next task of the phase.
+
+### Extraction
+
+After a burst's reply is published, `brain::LlmHandler` asks the same `ILLMClient` once more for the facts the burst
+stated. The order is the contract: the reply is already on the bus, so the extraction costs it nothing, and the extra
+call runs as the tail of the handler's own `handle_batch` — one more await on the one lane, under its own short bound
+(10 s per attempt, at most one retry), not a second runner and not a subscription of its own.
+
+- **The input is the burst**, the messages the handler already holds — no store read and no re-read of the reply. The
+  facts come from what the husband wrote, never from what the model invented while answering.
+- **The answer is a second schema.** The request names `response_schema = facts`; the adapter sends
+  `{facts: [{key, value, confidence}]}` as `response_format` and checks only that the answer is one JSON object. The
+  bounds — at most three facts, a key of at most 64 characters, a value of at most 512, a confidence in 0..1 — are
+  the handler's check, because they are the facts' business and not the transport's.
+- **A fact is stored by `(chat_id, key)`**, with the burst's last message id as `source_message_id` and the store's own
+  clock as `updated_at` ([§ Schema](#schema)). A lower-confidence write for the same key changes nothing.
+- **A refused answer stores nothing.** A malformed, over-long, unknown or out-of-range answer is one `Warn` (the reason,
+  never the content) and one `facts_rejected_total` increment; the whole answer goes, so one bad fact costs the others.
+  A fact the store refuses is the store's own `Error` line and counter — `fact_confidence_invalid` included, which the
+  handler does not re-implement — plus one `Warn` naming the key.
+- **Only the husband's chat by default.** `facts.extract_contacts` (false) is the explicit opt-in for a contact, whose
+  message is not his memory. `facts.enabled` (true) is the whole tail's switch.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `facts.enabled` | `true` | Run the extraction after the reply. Off: no extra generation and no fact writes. |
+| `facts.extract_contacts` | `false` | Extract from a contact's chat too. |
+
+None of it reaches the reply: a failed call, a refused answer and a refused write are each logged and counted, and
+nothing else happens. The numbers are pinned by
+`lib/domains/brain/tests/test_facts.cpp`, `lib/infra/llm/tests/facts_schema_test.cpp` and `config_test.cpp`.
+
 ## Failures
 
 - A database this build cannot open or migrate fails the start with `Critical` and exit code 3 — the operator's
@@ -224,6 +263,8 @@ already in the recent window or the burst is not repeated.
   and the writer's stored message alike.
 - `memory_search_latency_seconds` — the semantic search alone (the query embedding excluded), and
   `memory_search_hits` — hits one successful search returned, a histogram because zero is a real answer.
+- `facts_written_total` counts stored facts one by one and `facts_rejected_total` the extractions that stored
+  nothing; the key of a stored fact is one `Debug` line, its value never.
 - The prompt record is one `Debug` line (message count, selected ids, estimate, the three cut flags); the recall
   record is a second one with the excerpt ids, scores, model and cut flag. Message text is never logged, and no chat
   or user id becomes a metric label.
@@ -239,7 +280,9 @@ retention, the date text, the bounded semantic search (ranking, chat scope, the 
 skips) and the facts store (the `(chat_id, key)` upsert, the higher-confidence rule, the read's floor and order, and
 the confidence bounds);
 `lib/domains/brain/tests/test_prompt.cpp` the budget, the estimator, every cut and the excerpt section; `test_llm.cpp`
-the one reply per burst, the read-failure path, the recall query and the failed-embedding/search path;
+the one reply per burst, the read-failure path, the recall query and the failed-embedding/search path; `test_facts.cpp`
+the extraction's schema call, its bound, the contact exclusion, every refused answer, the refused store write and the
+cancelled tail; `lib/infra/llm/tests/facts_schema_test.cpp` the facts request and the one-JSON-object answer;
 `lib/infra/llm/tests/embedding_test.cpp` the embedding request, the dimension pin and every rejection;
 `app/tests/test_memory_writer.cpp` the two directions, the embedding-after-save order and the failed write;
 `app/tests/test_retention.cpp` the next local 03:00 and the cutoff; `channel_tg/tests/test_outbound.cpp` the sent fact

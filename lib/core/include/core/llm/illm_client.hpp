@@ -13,8 +13,11 @@
 #include <aw/tpl/threading/cancellation_token.hpp>
 #include <aw/tpl/threading/tasks/task.hpp>
 
+#include <chrono>
+#include <cstddef>
 #include <cstdint>
 #include <expected>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -26,9 +29,25 @@ struct ChatMessage {
     std::string content;
 };
 
+/* Which schema the server is told to decode to, sent as `response_format`. `reply` is the reply object of
+   docs/ARCHITECTURE.md § Event Flow; `facts` is the extraction's `{facts: [{key, value, confidence}]}`, whose shape
+   the adapter owns with the reply's. The schema is the request's, not the caller's to write: a caller names one, and
+   the two answer shapes stay the adapter's contract. */
+enum class ResponseSchema : std::uint8_t { reply, facts };
+
+/* The caller's own bound on one call, retries included: the reply keeps the client's configured 45 s and two
+   retries, an extraction is one short extra call. Unset on the request, the configured policy applies — a bound can
+   narrow it, never widen it. */
+struct GenerateBound {
+    std::chrono::milliseconds timeout;
+    std::size_t retries = 0;
+};
+
 struct GenerateRequest {
     TraceId trace_id;
     std::vector<ChatMessage> messages;
+    ResponseSchema response_schema = ResponseSchema::reply;
+    std::optional<GenerateBound> bound;
 };
 
 /* The validated reply. `actions` is what the model asked for; Alpha 2 reads `reply` and logs the rest, and the
@@ -41,8 +60,12 @@ struct ReplyAction {
 };
 
 struct GenerateResponse {
+    /* The reply schema's two fields; both empty for a `facts` request, whose answer the caller parses. */
     std::string reply;
     std::vector<ReplyAction> actions;
+    /* A `facts` request's answer: the completion's text, checked to be one JSON object and nothing more. The caller
+       owns the schema's own range checks, because they are its business and not the transport's. */
+    std::string text;
     /* From the server's usage block, for the log and the metrics. */
     std::int32_t prompt_tokens = 0;
     std::int32_t completion_tokens = 0;
@@ -67,8 +90,9 @@ struct EmbeddingResponse {
 class ILLMClient {
 public:
     virtual ~ILLMClient() = default;
-    /* One chat completion. Transient transport failures are retried inside; the caller sees the final outcome.
-       Throws OperationCanceledException when `cancel` fires before a reply is ready. */
+    /* One chat completion, decoded to the schema the request names: a reply arrives in `reply`, a `facts` answer in
+       `text`. Transient transport failures are retried inside, under the request's bound or the configured policy;
+       the caller sees the final outcome. Throws OperationCanceledException when `cancel` fires before it is ready. */
     [[nodiscard]] virtual aw::tpl::threading::tasks::Task<std::expected<GenerateResponse, Error>>
     generate(GenerateRequest request, aw::tpl::threading::CancellationToken cancel) = 0;
 

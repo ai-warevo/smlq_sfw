@@ -354,6 +354,19 @@ ROWS += [
       ("brain: the older messages reach the prompt as a bounded excerpt section", None),
       ("brain: a failed embedding or search answers without recall", None),
       ("app: a failed embedding never loses the stored message", None)]),
+    ("MEMORY", "06",
+     "**Facts come from the husband's words, after the reply.** Once a burst's reply is published, `LlmHandler` makes "
+     "one extra `generate` call on the same client with the `facts` schema — a 10 s deadline per attempt and at most "
+     "one retry, at most three facts of a 64-character key, a 512-character value and a confidence in 0..1 — over the "
+     "burst it already holds, and stores what it accepted through `IMemoryStore::upsert_fact`. A contact's chat "
+     "produces no facts unless `facts.extract_contacts` is set; `facts.enabled` false skips the tail entirely. A "
+     "failed, malformed, over-long or out-of-range answer is one `Warn` and one `facts_rejected_total` increment and "
+     "never touches the reply, and the key is logged at Debug while the value never is.",
+     "`brain::LlmHandler::extract_facts`; `brain::parse_facts`; `infra::llm::make_chat_completion_body`",
+     "implemented",
+     [("brain: a reply is followed by one bounded extraction that stores what it accepted", None),
+      ("brain: a contact's chat produces no facts unless facts.extract_contacts is set", None),
+      ("brain: a malformed or out-of-range extraction is one Warn and one rejection", None)]),
 ]
 
 ROWS += [

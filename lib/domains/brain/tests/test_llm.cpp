@@ -138,7 +138,7 @@ struct ScriptedLlm final : cllm::ILLMClient {
             co_return std::unexpected(core::Error{*fail_with, "scripted failure", request.trace_id});
         }
         co_return cllm::GenerateResponse{
-            .reply = "model says hi", .actions = {}, .prompt_tokens = 5, .completion_tokens = 2};
+            .reply = "model says hi", .actions = {}, .text = {}, .prompt_tokens = 5, .completion_tokens = 2};
     }
     aw::tpl::threading::tasks::Task<std::expected<cllm::EmbeddingResponse, core::Error>>
     embed(cllm::EmbeddingRequest request) override {
@@ -189,9 +189,12 @@ struct Rig {
     [[nodiscard]] std::unique_ptr<LlmHandler>
     make_handler(std::chrono::milliseconds delay = std::chrono::milliseconds{0},
                  std::string system_prompt = "you are a companion") const {
+        /* The reply path only: the facts tail has its own test_facts.cpp, so no second generation or store write
+           here can make a reply assertion flaky. */
         return std::make_unique<LlmHandler>(bus, telemetry, llm, memory, std::make_shared<BudgetPromptBuilder>(),
                                             std::make_shared<btesting::FixedDelay>(delay), sleep,
-                                            std::move(system_prompt), btesting::FakeClock{});
+                                            std::move(system_prompt), core::FactsConfig{.enabled = false},
+                                            core::UserId{}, btesting::FakeClock{});
     }
 
     [[nodiscard]] std::unique_ptr<Orchestrator>

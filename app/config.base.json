@@ -15,6 +15,10 @@
         "path": "/var/lib/smlq/db/state.sqlite3",
         "retention_days": 365
     },
+    "facts": {
+        "enabled": true,
+        "extract_contacts": false
+    },
     "logging": {
         "level": "INFO",
         "file": "smlq_sfw.log",

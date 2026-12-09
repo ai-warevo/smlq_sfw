@@ -66,7 +66,7 @@ struct FixedLlm final : core::llm::ILLMClient {
         ++calls;
         last_text = request.messages.back().content;
         co_return core::llm::GenerateResponse{
-            .reply = "pong", .actions = {}, .prompt_tokens = 3, .completion_tokens = 1};
+            .reply = "pong", .actions = {}, .text = {}, .prompt_tokens = 3, .completion_tokens = 1};
     }
     aw::tpl::threading::tasks::Task<std::expected<core::llm::EmbeddingResponse, core::Error>>
     embed(core::llm::EmbeddingRequest) override {
@@ -99,8 +99,9 @@ TEST_CASE("brain: create_orchestrator wires the production set onto a real bus",
         });
     auto llm = std::make_shared<FixedLlm>();
 
-    auto orchestrator = create_orchestrator(bus, std::make_shared<core::ITelemetry>(), llm,
-                                            std::make_shared<EmptyMemoryStore>(), "you are a test", core::UserId{});
+    auto orchestrator =
+        create_orchestrator(bus, std::make_shared<core::ITelemetry>(), llm, std::make_shared<EmptyMemoryStore>(),
+                            "you are a test", core::UserId{}, core::FactsConfig{});
     REQUIRE(orchestrator != nullptr);
     orchestrator->start();
 

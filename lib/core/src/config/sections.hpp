@@ -4,6 +4,7 @@
 #ifndef CORE_SRC_CONFIG_SECTIONS_HPP
 #define CORE_SRC_CONFIG_SECTIONS_HPP
 
+#include "core/config/facts.hpp"
 #include "core/config/llm.hpp"
 #include "core/config/logging.hpp"
 #include "core/config/storage.hpp"
@@ -24,6 +25,7 @@ namespace aw::smlq_sfw::core::config_detail {
 [[nodiscard]] std::expected<HttpMockConfig, std::string> parse_http_mock(const nlohmann::json& doc);
 [[nodiscard]] std::expected<LoggingConfig, std::string> parse_logging(const nlohmann::json& doc);
 [[nodiscard]] std::expected<StorageConfig, std::string> parse_storage(const nlohmann::json& doc);
+[[nodiscard]] std::expected<FactsConfig, std::string> parse_facts(const nlohmann::json& doc);
 
 /* The rule text of a section already decoded, or empty. validate_config() calls them in this order: telegram, llm,
    storage, logging. */

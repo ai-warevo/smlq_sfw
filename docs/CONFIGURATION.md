@@ -58,6 +58,8 @@ are read-only.
 | `logging.max_size_mb`, `logging.max_files` | Rotation size and retained rotated files. Defaults are `16` MiB and `3`. |
 | `storage.path` | The one SQLite database, default `/var/lib/smlq/db/state.sqlite3` (the Compose `db_data` volume at `/var/lib/smlq/db`). Its parent directory is created owner-only; the file holds the conversation in clear text. Non-empty. A local run needs its own writable path ([Local](LOCAL.md)). |
 | `storage.retention_days` | Raw messages kept, counted from their own Telegram date (default `365`). The nightly cleanup at local 03:00 deletes what is older ([Memory](MEMORY.md#retention)). Must be `> 0`. |
+| `facts.enabled` | Extract facts from the reply's burst after the reply is published, default `true`. Off means no extra generation and no fact writes; the reply path is identical either way ([MEMORY § Facts](MEMORY.md#facts)). |
+| `facts.extract_contacts` | Also extract from a contact's chat, default `false`: a contact's message is not the husband's memory. The husband's chat is the default source, and `telegram.husband_user_id` is what names him. |
 | `telemetry_enabled` | Enables `/metrics` and `/health` (default `true`). Disabling it also fails the container health check. |
 | `metrics_bind` | HTTP endpoint address, default `127.0.0.1:9090`; `host:port` with an IPv6 host in brackets and a port in 1–65535, checked whether or not telemetry is enabled. The endpoint carries no authentication: `/metrics` and `/health` answer anyone who can reach the port, so a non-loopback bind (`0.0.0.0:9090`) is for a scraper on a network you trust, never the public one ([Deployment § Health check](DEPLOYMENT.md#health-check), [Runtime § Health endpoint](RUNTIME.md#health-endpoint)). |
 

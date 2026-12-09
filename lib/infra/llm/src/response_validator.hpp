@@ -27,6 +27,13 @@ namespace aw::smlq_sfw::infra::llm {
 [[nodiscard]] std::expected<core::llm::GenerateResponse, core::Error>
 validate_completion(const HttpResponse& response, const core::TraceId& trace_id);
 
+/* A 2xx envelope of a schema request (`GenerateRequest.response_schema != reply`), validated as far as the transport
+   may: the status and the cut are checked exactly as above and the answer must be one JSON object, which is handed
+   back in `GenerateResponse::text`. What that object holds — the facts array, its bounds, the confidence range — is
+   the caller's schema and stays the caller's check. */
+[[nodiscard]] std::expected<core::llm::GenerateResponse, core::Error>
+validate_schema_completion(const HttpResponse& response, const core::TraceId& trace_id);
+
 /* The code an HTTP status maps to, shared with the embedding validator so the two servers cannot drift. */
 [[nodiscard]] core::ErrorCode status_code(std::int64_t status);
 

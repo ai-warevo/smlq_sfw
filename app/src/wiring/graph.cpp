@@ -98,8 +98,9 @@ std::expected<std::unique_ptr<Graph>, int> build_graph(const core::Config& confi
     llm_options.embedding_model = config.llm.embedding_model;
     llm_options.embedding_dimension = config.llm.embedding_dimension;
     auto llm_client = std::make_shared<infra::llm::LlamaClient>(std::move(transport), std::move(llm_options));
-    graph->orchestrator = brain::create_orchestrator(graph->bus, graph->telemetry, llm_client, graph->memory,
-                                                     config.llm.system_prompt, config.telegram.husband_user_id);
+    graph->orchestrator =
+        brain::create_orchestrator(graph->bus, graph->telemetry, llm_client, graph->memory, config.llm.system_prompt,
+                                   config.telegram.husband_user_id, config.facts);
 
     /* Persistence and retention are the root's: one bus consumer for both directions, and one coroutine that sleeps
        to local 03:00. Neither runs until the runtime starts the run. */

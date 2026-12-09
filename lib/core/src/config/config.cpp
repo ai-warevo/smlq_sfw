@@ -24,7 +24,7 @@ namespace aw::smlq_sfw::core {
 namespace {
 
 constexpr auto kRootKeys = std::to_array<std::string_view>(
-    {"telegram", "llm", "http_mock", "logging", "storage", "telemetry_enabled", "metrics_bind"});
+    {"telegram", "llm", "http_mock", "logging", "storage", "facts", "telemetry_enabled", "metrics_bind"});
 
 /* The one root key that is not a setting: the loader merges the named file under the selected one and drops the key
    before validation, so it never reaches a section. */
@@ -68,6 +68,8 @@ std::expected<Config, Error> parse_document(const nlohmann::json& doc) {
     if (!storage) return std::unexpected(invalid(std::move(storage.error())));
     auto logging = config_detail::parse_logging(doc);
     if (!logging) return std::unexpected(invalid(std::move(logging.error())));
+    auto facts = config_detail::parse_facts(doc);
+    if (!facts) return std::unexpected(invalid(std::move(facts.error())));
     auto telemetry_enabled = parse_telemetry_enabled(doc);
     if (!telemetry_enabled) return std::unexpected(std::move(telemetry_enabled.error()));
     auto metrics_bind = parse_metrics_bind(doc);
@@ -78,6 +80,7 @@ std::expected<Config, Error> parse_document(const nlohmann::json& doc) {
     cfg.http_mock = std::move(*http_mock);
     cfg.storage = std::move(*storage);
     cfg.logging = std::move(*logging);
+    cfg.facts = *facts;
     cfg.telemetry_enabled = *telemetry_enabled;
     cfg.metrics_bind = std::move(*metrics_bind);
     if (auto msg = validate_config(cfg); !msg.empty()) {
