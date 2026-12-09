@@ -407,7 +407,7 @@ class MakefileTests(unittest.TestCase):
     COMMON = {"build", "test", "deps", "ext-deps", "configure", "ctest-only", "lint", "format", "smoke", "coverage", "asan", "tsan", "rules-check"}
     ZONES = {
         "CI": {"ci-lock-check", "ci-docker-check"},
-        "local-docker": {"local-docker-up", "local-docker-down", "local-docker-logs", "local-docker-shell", "local-docker-config", "local-docker-llm",
+        "local-docker": {"local-docker-up", "local-docker-all", "local-docker-down", "local-docker-logs", "local-docker-shell", "local-docker-config", "local-docker-llm",
                          "local-docker-models", "local-docker-obs", "local-stack"},
         "local-wiremock": {"local-wiremock-up"},
         "prod": {"prod-up", "prod-down", "prod-logs", "prod-shell", "prod-login", "prod-config", "prod-llm", "prod-models"},

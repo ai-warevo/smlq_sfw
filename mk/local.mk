@@ -7,8 +7,8 @@
 LOCAL_COMPOSE = $(PYTHON) scripts/compose.py run --scenario=local --llm=$(COMPOSE_LLM) $(if $(COMPOSE_OBS),--obs)
 
 .PHONY: local-update-deps local-lock local-quick local-gate local-clean local-run smoke \
-        local-docker-up local-docker-down local-docker-logs local-docker-shell local-docker-config local-docker-llm \
-        local-docker-models local-docker-obs local-stack local-wiremock-up
+        local-docker-up local-docker-all local-docker-down local-docker-logs local-docker-shell local-docker-config \
+        local-docker-llm local-docker-models local-docker-obs local-stack local-wiremock-up
 
 # make local-update-deps PRESET=clang-22-libcxx-debug
 local-update-deps:
@@ -83,6 +83,18 @@ smoke: build
 # make local-docker-up COMPOSE_OBS=1
 local-docker-up:
 	$(LOCAL_COMPOSE) up -d
+
+# The container counterpart of local-stack: the development container, the model server (COMPOSE_LLM=<cpu|gpu>, whose
+# profile the container waits for) and, with COMPOSE_OBS=1, the dashboards, then `make local-run` inside the container.
+# That builds from the mounted tree and ./build — the image is built once and never again for a code change — and
+# blocks until Ctrl+C; `local-docker-down` stops the containers afterwards. The GGUFs still go in once per host with
+# local-docker-models, and config.json must name the Compose service endpoints (LOCAL, The development container); a
+# second file for the container goes in as SMLQ_CONFIG_PATH=<path inside the mounted tree>.
+# make local-docker-all COMPOSE_LLM=gpu
+# make local-docker-all COMPOSE_LLM=gpu COMPOSE_OBS=1 SMLQ_CONFIG_PATH=config.docker.json
+local-docker-all:
+	"$(MAKE)" local-docker-up
+	$(LOCAL_COMPOSE) exec $(if $(SMLQ_CONFIG_PATH),-e SMLQ_CONFIG_PATH=$(SMLQ_CONFIG_PATH)) "$(COMPOSE_SERVICE)" make local-run
 
 # --profile '*': a down without it leaves every profiled server running (Docker, Use service profiles). Rendered with
 # the local-wiremock scenario, the widest local model: http-mock lives only in that file, and a `down` whose model

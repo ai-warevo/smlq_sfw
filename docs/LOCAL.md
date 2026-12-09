@@ -34,7 +34,7 @@ The model loads for a while after the server starts; until `http://127.0.0.1:696
 
 ## The development container
 
-The `local` scenario is the development container ([Docker Compose](DOCKER.md#development-and-production-compose)): `bash` with the source tree mounted, the bot started from that shell, never by the target. Docker with the compose plugin, and the GGUFs in `./data/llm` ([Profiles](DOCKER.md#profiles)); the first start builds the development image.
+The `local` scenario is the development container ([Docker Compose](DOCKER.md#development-and-production-compose)): `bash` with the source tree mounted, the bot started from that shell — or by `local-docker-all`, which is the same `up` and then `make local-run` inside the container. Docker with the compose plugin, and the GGUFs in `./data/llm` ([Profiles](DOCKER.md#profiles)); the first start builds the development image.
 
 ```bash
 make local-docker-models                               # once per host: GGUFs + chat template into the models volume; prints their SHA-256
@@ -43,6 +43,8 @@ make local-docker-shell                                # bash in the container �
 make local-docker-logs                                 # follow a container's logs; COMPOSE_SERVICE=<name> picks another
 make local-docker-down                                 # stops every local service, the WireMock double included
 ```
+
+`make local-docker-all COMPOSE_LLM=gpu COMPOSE_OBS=1` is those first steps in one: it starts the graph and then runs `make local-run` in the development container, which builds from the mounted tree and `./build` and starts the bot — Ctrl+C stops the bot, `local-docker-down` the containers. The image is built once and never again for a code change: the source, `build/`, `dist/`, `data/` and the ccache volume are mounted, so the container rebuilds only the targets ninja sees as stale. The first build inside it compiles the Conan dependencies for the container's preset (`gcc-15-debug`); the container keeps them in its writable layer, so they survive `docker compose stop` but not `local-docker-down`. A second config for the container goes in as `SMLQ_CONFIG_PATH=config.docker.json`, a path inside the mounted tree.
 
 `COMPOSE_LLM=cpu` picks the CPU server, and the container waits for the server's health check. `llm.endpoint` in `config.json` must name the server you started (`http://llama-server-gpu:6969` or `http://llama-server-cpu:6969`); `COMPOSE_LLM=integration` swaps the scenario for the double ([below](#test-double-for-http-services)). Grafana opens at <http://127.0.0.1:3000/> with `"metrics_bind": "0.0.0.0:9090"` in `config.json` — the dashboard is the home page, and the bot started from the shell is scraped like any other ([Observability profile](DOCKER.md#observability-profile)).
 

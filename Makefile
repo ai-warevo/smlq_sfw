@@ -32,6 +32,9 @@ COMPOSE_GPU        ?=
 # The `name:` of docker/compose.yml; its volumes are <project>_<name>, which local-docker-models mounts by hand.
 COMPOSE_PROJECT    ?= smlq
 COMPOSE_MODELS_SRC ?= data/llm
+# The app's second config source (`--config` > SMLQ_CONFIG_PATH > ./config.json): local-docker-all forwards it into the
+# development container, as a path inside the mounted tree, so the container's bot can read a second file.
+SMLQ_CONFIG_PATH   ?=
 
 .DEFAULT_GOAL := help
 
@@ -82,6 +85,7 @@ help:
 	@echo ""
 	@echo "Local Compose — the development container (dev build, source mounted, bash):"
 	@echo "  make local-docker-up         Up; COMPOSE_LLM=<cpu|gpu|integration> adds that server and makes the container wait for it"
+	@echo "  make local-docker-all        Up and the bot inside the development container (COMPOSE_LLM=<cpu|gpu> COMPOSE_OBS=1)"
 	@echo "  make local-docker-down       Stop every local service of every profile, the WireMock double included"
 	@echo "  make local-docker-logs       Follow COMPOSE_SERVICE's logs (default smlq_sfw)"
 	@echo "  make local-docker-shell      bash in the development container"
