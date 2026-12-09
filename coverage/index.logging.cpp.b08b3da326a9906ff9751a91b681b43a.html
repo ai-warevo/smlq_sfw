@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-09 17:01:54</td>
+      <td>2026-12-10 01:35:42</td>
     </tr>
   </table>
 </div>
@@ -41,9 +41,9 @@
     </tr>
     <tr>
       <th scope="row">Lines:</th>
-      <td>21</td>
-      <td>26</td>
-      <td class="coverage-medium">80.8%</td>
+      <td>22</td>
+      <td>27</td>
+      <td class="coverage-medium">81.5%</td>
     </tr>
     <tr>
       <th scope="row">Functions:</th>
@@ -73,7 +73,7 @@
       <th>Call count</th>
       <th>Block coverage</th>
     </tr>
-    <tr><td><a href="#l14">aw::smlq_sfw::app::wiring::configure_logging(aw::smlq_sfw::core::Config const&amp;) (line 14)</a></td><td>called 12 times, returned 12 times</td><td>76.0%</td></tr>
+    <tr><td><a href="#l14">aw::smlq_sfw::app::wiring::configure_logging(aw::smlq_sfw::core::Config const&amp;) (line 14)</a></td><td>called 14 times, returned 14 times</td><td>76.0%</td></tr>
   </table>
 </details>
 
@@ -183,7 +183,7 @@
       <td class="lineno"><a id="l14" href="#l14">14</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">12</td>
+      <td class="linecount coveredLine">14</td>
       <td class="src coveredLine"><span class="kt">int</span><span class="w"> </span><span class="nf">configure_logging</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">core</span><span class="o">::</span><span class="n">Config</span><span class="o">&amp;</span><span class="w"> </span><span class="n">config</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -206,11 +206,11 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">1/1</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 2 taken 12 times.</div>
+          <div class="takenBranch">&check; Branch 2 taken 14 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">12</td>
+      <td class="linecount coveredLine">14</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">level</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">core</span><span class="o">::</span><span class="n">parse_log_level</span><span class="p">(</span><span class="n">config</span><span class="p">.</span><span class="n">logging</span><span class="p">.</span><span class="n">level</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -220,11 +220,11 @@
         <summary class="linebranchSummary">1/2</summary>
         <div class="linebranchContents">
           <div class="notTakenBranch">&cross; Branch 1 not taken.</div>
-          <div class="takenBranch">&check; Branch 2 taken 12 times.</div>
+          <div class="takenBranch">&check; Branch 2 taken 14 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">12</td>
+      <td class="linecount partialCoveredLine">14</td>
       <td class="src partialCoveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">level</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -254,11 +254,11 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">1/1</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 2 taken 12 times.</div>
+          <div class="takenBranch">&check; Branch 2 taken 14 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">12</td>
+      <td class="linecount coveredLine">14</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">telemetry</span><span class="o">::</span><span class="n">Logger</span><span class="o">::</span><span class="n">SetLevel</span><span class="p">(</span><span class="o">*</span><span class="n">level</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -281,11 +281,11 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">1/1</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 2 taken 12 times.</div>
+          <div class="takenBranch">&check; Branch 2 taken 14 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">12</td>
+      <td class="linecount coveredLine">14</td>
       <td class="src coveredLine"><span class="w">              </span><span class="n">core</span><span class="o">::</span><span class="n">log_level_name</span><span class="p">(</span><span class="o">*</span><span class="n">level</span><span class="p">));</span></td>
     </tr>
     <tr class="source-line">
@@ -313,14 +313,14 @@
       <td class="lineno"><a id="l29" href="#l29">29</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">12</td>
+      <td class="linecount coveredLine">14</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">tg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">config</span><span class="p">.</span><span class="n">telegram</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l30" href="#l30">30</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">12</td>
+      <td class="linecount coveredLine">14</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">tel</span><span class="o">::</span><span class="n">Debug</span><span class="p">(</span><span class="s">&quot;config: telegram api_id={} husband_user_id={} tdlib_db_path=&#39;{}&#39; auth_max_attempts={} &quot;</span></td>
     </tr>
     <tr class="source-line">
@@ -334,7 +334,7 @@
       <td class="lineno"><a id="l32" href="#l32">32</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">12</td>
+      <td class="linecount coveredLine">14</td>
       <td class="src coveredLine"><span class="w">               </span><span class="n">tg</span><span class="p">.</span><span class="n">api_id</span><span class="p">,</span><span class="w"> </span><span class="n">tg</span><span class="p">.</span><span class="n">husband_user_id</span><span class="p">,</span><span class="w"> </span><span class="n">tg</span><span class="p">.</span><span class="n">tdlib_db_path</span><span class="p">,</span><span class="w"> </span><span class="n">tg</span><span class="p">.</span><span class="n">auth_max_attempts</span><span class="p">,</span><span class="w"> </span><span class="n">tg</span><span class="p">.</span><span class="n">connect_timeout_sec</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
@@ -343,40 +343,40 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">1/2</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 1 taken 12 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 14 times.</div>
           <div class="notTakenBranch">&cross; Branch 2 not taken.</div>
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">12</td>
+      <td class="linecount partialCoveredLine">14</td>
       <td class="src partialCoveredLine"><span class="w">               </span><span class="n">tg</span><span class="p">.</span><span class="n">connect_attempts</span><span class="p">,</span><span class="w"> </span><span class="n">tg</span><span class="p">.</span><span class="n">receive_failure_limit</span><span class="p">,</span><span class="w"> </span><span class="n">tg</span><span class="p">.</span><span class="n">phone</span><span class="p">.</span><span class="n">empty</span><span class="p">()</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">&quot;unset&quot;</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s">&quot;set&quot;</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l34" href="#l34">34</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">24</td>
+      <td class="linecount coveredLine">28</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">tel</span><span class="o">::</span><span class="n">Debug</span><span class="p">(</span><span class="s">&quot;config: rates contact={}/{} husband={}/{} message={}/{} outbound={}/{}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">tg</span><span class="p">.</span><span class="n">contact_rate</span><span class="p">.</span><span class="n">burst</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l35" href="#l35">35</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">12</td>
+      <td class="linecount coveredLine">14</td>
       <td class="src coveredLine"><span class="w">               </span><span class="n">tg</span><span class="p">.</span><span class="n">contact_rate</span><span class="p">.</span><span class="n">refill_per_sec</span><span class="p">,</span><span class="w"> </span><span class="n">tg</span><span class="p">.</span><span class="n">husband_rate</span><span class="p">.</span><span class="n">burst</span><span class="p">,</span><span class="w"> </span><span class="n">tg</span><span class="p">.</span><span class="n">husband_rate</span><span class="p">.</span><span class="n">refill_per_sec</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l36" href="#l36">36</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">12</td>
+      <td class="linecount coveredLine">14</td>
       <td class="src coveredLine"><span class="w">               </span><span class="n">tg</span><span class="p">.</span><span class="n">message_rate</span><span class="p">.</span><span class="n">burst</span><span class="p">,</span><span class="w"> </span><span class="n">tg</span><span class="p">.</span><span class="n">message_rate</span><span class="p">.</span><span class="n">refill_per_sec</span><span class="p">,</span><span class="w"> </span><span class="n">tg</span><span class="p">.</span><span class="n">outbound_rate</span><span class="p">.</span><span class="n">burst</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l37" href="#l37">37</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">12</td>
+      <td class="linecount coveredLine">14</td>
       <td class="src coveredLine"><span class="w">               </span><span class="n">tg</span><span class="p">.</span><span class="n">outbound_rate</span><span class="p">.</span><span class="n">refill_per_sec</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -390,109 +390,130 @@
       <td class="lineno"><a id="l39" href="#l39">39</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">12</td>
+      <td class="linecount coveredLine">14</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">tel</span><span class="o">::</span><span class="n">Debug</span><span class="p">(</span><span class="s">&quot;config: logging.file=&#39;{}&#39; max_size_mb={} max_files={} telemetry={} metrics_bind=&#39;{}&#39;&quot;</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l40" href="#l40">40</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">12</td>
+      <td class="linecount coveredLine">14</td>
       <td class="src coveredLine"><span class="w">               </span><span class="n">config</span><span class="p">.</span><span class="n">logging</span><span class="p">.</span><span class="n">file</span><span class="p">,</span><span class="w"> </span><span class="n">config</span><span class="p">.</span><span class="n">logging</span><span class="p">.</span><span class="n">max_size_mb</span><span class="p">,</span><span class="w"> </span><span class="n">config</span><span class="p">.</span><span class="n">logging</span><span class="p">.</span><span class="n">max_files</span><span class="p">,</span><span class="w"> </span><span class="n">config</span><span class="p">.</span><span class="n">telemetry_enabled</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l41" href="#l41">41</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">12</td>
+      <td class="linecount coveredLine">14</td>
       <td class="src coveredLine"><span class="w">               </span><span class="n">config</span><span class="p">.</span><span class="n">metrics_bind</span><span class="p">.</span><span class="n">str</span><span class="p">());</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l42" href="#l42">42</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">12</td>
-      <td class="src coveredLine"><span class="w">    </span><span class="n">tel</span><span class="o">::</span><span class="n">Debug</span><span class="p">(</span><span class="s">&quot;config: llm.endpoint=&#39;{}&#39; model=&#39;{}&#39; system_prompt_bytes={} use_mock={} http_mock.endpoint=&#39;{}&#39;&quot;</span><span class="p">,</span></td>
+      <td class="linecount coveredLine">14</td>
+      <td class="src coveredLine"><span class="w">    </span><span class="n">tel</span><span class="o">::</span><span class="n">Debug</span><span class="p">(</span><span class="s">&quot;config: llm.endpoint=&#39;{}&#39; model=&#39;{}&#39; system_prompt_bytes={} use_mock={} http_mock.endpoint=&#39;{}&#39; &quot;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l43" href="#l43">43</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">12</td>
-      <td class="src coveredLine"><span class="w">               </span><span class="n">config</span><span class="p">.</span><span class="n">llm</span><span class="p">.</span><span class="n">endpoint</span><span class="p">.</span><span class="n">str</span><span class="p">(),</span><span class="w"> </span><span class="n">config</span><span class="p">.</span><span class="n">llm</span><span class="p">.</span><span class="n">model</span><span class="p">,</span><span class="w"> </span><span class="n">config</span><span class="p">.</span><span class="n">llm</span><span class="p">.</span><span class="n">system_prompt</span><span class="p">.</span><span class="n">size</span><span class="p">(),</span><span class="w"> </span><span class="n">config</span><span class="p">.</span><span class="n">llm</span><span class="p">.</span><span class="n">use_mock</span><span class="p">,</span></td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">               </span><span class="s">&quot;embedding_endpoint=&#39;{}&#39; embedding_model=&#39;{}&#39; embedding_dimension={}&quot;</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l44" href="#l44">44</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">24</td>
-      <td class="src coveredLine"><span class="w">               </span><span class="n">config</span><span class="p">.</span><span class="n">http_mock</span><span class="p">.</span><span class="n">endpoint</span><span class="p">.</span><span class="n">str</span><span class="p">());</span></td>
+      <td class="linecount coveredLine">14</td>
+      <td class="src coveredLine"><span class="w">               </span><span class="n">config</span><span class="p">.</span><span class="n">llm</span><span class="p">.</span><span class="n">endpoint</span><span class="p">.</span><span class="n">str</span><span class="p">(),</span><span class="w"> </span><span class="n">config</span><span class="p">.</span><span class="n">llm</span><span class="p">.</span><span class="n">model</span><span class="p">,</span><span class="w"> </span><span class="n">config</span><span class="p">.</span><span class="n">llm</span><span class="p">.</span><span class="n">system_prompt</span><span class="p">.</span><span class="n">size</span><span class="p">(),</span><span class="w"> </span><span class="n">config</span><span class="p">.</span><span class="n">llm</span><span class="p">.</span><span class="n">use_mock</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l45" href="#l45">45</a></td>
       <td class="linebranch">
-        <details class="linebranchDetails">
-        <summary class="linebranchSummary">1/2</summary>
-        <div class="linebranchContents">
-          <div class="notTakenBranch">&cross; Branch 0 not taken.</div>
-          <div class="takenBranch">&check; Branch 1 taken 12 times.</div>
-        </div>
-        </details>
       </td>
-      <td class="linecount partialCoveredLine">12</td>
-      <td class="src partialCoveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">config</span><span class="p">.</span><span class="n">llm</span><span class="p">.</span><span class="n">use_mock</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
+      <td class="linecount coveredLine">14</td>
+      <td class="src coveredLine"><span class="w">               </span><span class="n">config</span><span class="p">.</span><span class="n">http_mock</span><span class="p">.</span><span class="n">endpoint</span><span class="p">.</span><span class="n">str</span><span class="p">(),</span><span class="w"> </span><span class="n">config</span><span class="p">.</span><span class="n">llm</span><span class="p">.</span><span class="n">embedding_endpoint</span><span class="p">.</span><span class="n">str</span><span class="p">(),</span><span class="w"> </span><span class="n">config</span><span class="p">.</span><span class="n">llm</span><span class="p">.</span><span class="n">embedding_model</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l46" href="#l46">46</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="w">        </span><span class="n">tel</span><span class="o">::</span><span class="n">Warn</span><span class="p">(</span><span class="s">&quot;app: llm.use_mock=true — replies come from the WireMock double at &#39;{}&#39;, not from a model&quot;</span><span class="p">,</span></td>
+      <td class="linecount coveredLine">28</td>
+      <td class="src coveredLine"><span class="w">               </span><span class="n">config</span><span class="p">.</span><span class="n">llm</span><span class="p">.</span><span class="n">embedding_dimension</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l47" href="#l47">47</a></td>
       <td class="linebranch">
+        <details class="linebranchDetails">
+        <summary class="linebranchSummary">1/2</summary>
+        <div class="linebranchContents">
+          <div class="notTakenBranch">&cross; Branch 0 not taken.</div>
+          <div class="takenBranch">&check; Branch 1 taken 14 times.</div>
+        </div>
+        </details>
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="w">                  </span><span class="n">config</span><span class="p">.</span><span class="n">http_mock</span><span class="p">.</span><span class="n">endpoint</span><span class="p">.</span><span class="n">str</span><span class="p">());</span></td>
+      <td class="linecount partialCoveredLine">14</td>
+      <td class="src partialCoveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">config</span><span class="p">.</span><span class="n">llm</span><span class="p">.</span><span class="n">use_mock</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l48" href="#l48">48</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="p">}</span></td>
+      <td class="linecount uncoveredLine">&cross;</td>
+      <td class="src uncoveredLine"><span class="w">        </span><span class="n">tel</span><span class="o">::</span><span class="n">Warn</span><span class="p">(</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l49" href="#l49">49</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">12</td>
-      <td class="src coveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">kExitOk</span><span class="p">;</span></td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">            </span><span class="s">&quot;app: llm.use_mock=true — replies and embeddings come from the WireMock double at &#39;{}&#39;, not from a model&quot;</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l50" href="#l50">50</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount "></td>
-      <td class="src "><span class="p">}</span></td>
+      <td class="linecount uncoveredLine">&cross;</td>
+      <td class="src uncoveredLine"><span class="w">            </span><span class="n">config</span><span class="p">.</span><span class="n">http_mock</span><span class="p">.</span><span class="n">endpoint</span><span class="p">.</span><span class="n">str</span><span class="p">());</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l51" href="#l51">51</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "></td>
+      <td class="src "><span class="w">    </span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l52" href="#l52">52</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount coveredLine">14</td>
+      <td class="src coveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">kExitOk</span><span class="p">;</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l53" href="#l53">53</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="p">}</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l54" href="#l54">54</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l55" href="#l55">55</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
       <td class="src "><span class="p">}</span><span class="w"> </span><span class="c1">// namespace aw::smlq_sfw::app::wiring</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l53" href="#l53">53</a></td>
+      <td class="lineno"><a id="l56" href="#l56">56</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
