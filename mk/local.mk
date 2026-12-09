@@ -10,6 +10,15 @@ LOCAL_OBS_SERVICES = $(if $(filter 1,$(COMPOSE_LLM_OBS)),prometheus grafana)
 LOCAL_COMPOSE      = $(PYTHON) scripts/compose.py run --scenario=local --brain=$(COMPOSE_LLM_BRAIN) \
                      --embed=$(COMPOSE_LLM_EMBED) $(LOCAL_OBS)
 LOCAL_MOCK_COMPOSE = $(PYTHON) scripts/compose.py run --scenario=local --mock $(LOCAL_OBS)
+# The dev container's Conan cache lives in its writable layer while build/<preset> is a host bind whose `.deps.stamp`
+# outlives `make local-down`: after a recreated container lost the cache, the generated CMakeDeps files still name
+# package folders under /root/.conan2 that are gone, and configure stops at find_package with "Library 'aw_tpl' not
+# found in package". Drop the stamp when any named folder is missing, so the local-run that follows runs `make deps`
+# in the container instead of trusting the stale stamp.
+LOCAL_DEPS_CHECK   = sh -c 'for d in $$(sed -n \
+                     "s/^set([A-Za-z0-9_]*_PACKAGE_FOLDER_[A-Z_]* \"\([^\"]*\)\")/\1/p" \
+                     build/$${PRESET}/*-data.cmake 2>/dev/null | sort -u); do \
+                     [ -d "$$d" ] || { rm -f build/$${PRESET}/.deps.stamp; echo "Conan cache lost $$d: rebuilding dependencies"; break; }; done'
 
 .PHONY: local-update-deps local-lock local-quick local-gate local-clean local-run smoke \
         local local-docker local-mock local-docker-mock local-down local-logs local-shell local-config local-models
@@ -99,6 +108,7 @@ local:
 # make local-docker COMPOSE_LLM_BRAIN=gpu SMLQ_CONFIG_PATH=app/config.local-docker.json
 local-docker:
 	$(LOCAL_COMPOSE) up -d
+	$(LOCAL_COMPOSE) exec "$(COMPOSE_SERVICE)" $(LOCAL_DEPS_CHECK)
 	$(LOCAL_COMPOSE) exec "$(COMPOSE_SERVICE)" make local-run SMLQ_CONFIG_PATH=$(or $(SMLQ_CONFIG_PATH),app/config.local-docker.json)
 
 # The double answers both the completion and the embedding call: set llm.use_mock to true (LOCAL, Test double). The
@@ -113,6 +123,7 @@ local-mock:
 # make local-docker-mock SMLQ_CONFIG_PATH=app/config.local-docker-wiremock.json
 local-docker-mock:
 	$(LOCAL_MOCK_COMPOSE) up -d
+	$(LOCAL_MOCK_COMPOSE) exec "$(COMPOSE_SERVICE)" $(LOCAL_DEPS_CHECK)
 	$(LOCAL_MOCK_COMPOSE) exec "$(COMPOSE_SERVICE)" make local-run SMLQ_CONFIG_PATH=$(or $(SMLQ_CONFIG_PATH),app/config.local-docker-wiremock.json)
 
 # --profile '*': a down without it leaves every profiled server running (DOCKER, Use service profiles). Rendered with

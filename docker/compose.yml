@@ -10,11 +10,17 @@ x-service-healthcheck: &service-healthcheck
 # --alias fixes the model id clients send: without it the server advertises the mount path
 # (/models/gemma-3-12b-it-abliterated.q4_k_m.gguf), which changes with the volume layout.
 x-llama-command: &llama-command
-  ["--host", "0.0.0.0", "--port", "6969", "--ctx-size", "8192",
+  ["--host", "0.0.0.0", "--port", "6969",
    "--model", "/models/gemma-3-12b-it-abliterated.q4_k_m.gguf",
    "--mmproj", "/models/mmproj-mlabonne_gemma-3-12b-it-abliterated-f16.gguf",
    "--alias", "gemma-3-12b-it-abliterated",
-   "--jinja", "--chat-template-file", "/models/gemma-chat-template.jinja"]
+   "--jinja", "--chat-template-file", "/models/gemma-chat-template.jinja",
+   "--ctx-size", "32768", "--parallel", "1",
+   "-fa", "on", "--cache-type-k", "q8_0", "--cache-type-v", "q8_0",
+   "--n-gpu-layers", "99", "--threads", "8",
+   "--batch-size", "2048", "--ubatch-size", "1024",
+   "--temp", "1.0", "--top-p", "0.95", "--top-k", "64",
+   "--min-p", "0.0", "--repeat-penalty", "1.0"]
 
 x-llama-healthcheck: &llama-healthcheck
   <<: *service-healthcheck
@@ -61,7 +67,7 @@ services:
   # One service per profile: the reply server (brain) and the embedding server pick their device independently
   # (COMPOSE_LLM_BRAIN / COMPOSE_LLM_EMBED), so each of the four servers owns its own profile.
   llama-server-cpu:
-    image: ghcr.io/ggml-org/llama.cpp:server-v1.1.1
+    image: ghcr.io/ggml-org/llama.cpp:server@sha256:41988e510b6fe0a0b5b9be00a9dbf91d9f0fa691da173d7b06d97d370329fe84
     profiles: ["brain-cpu"]
     container_name: llama-server-cpu
     command: *llama-command
@@ -74,7 +80,7 @@ services:
     healthcheck: *llama-healthcheck
 
   llama-server-gpu:
-    image: ghcr.io/ggml-org/llama.cpp:server-cuda-v1.1.1
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda@sha256:6bbf1bd33f7f5e12bbeb6d6f08c1df30367bb03727521bc222e286ee083eb5e3
     profiles: ["brain-gpu"]
     container_name: llama-server-gpu
     runtime: nvidia
@@ -98,7 +104,7 @@ services:
 
   # The embedding server of each device, its own profile for the same reason as the reply servers.
   llama-embed-cpu:
-    image: ghcr.io/ggml-org/llama.cpp:server-v1.1.1
+    image: ghcr.io/ggml-org/llama.cpp:server@sha256:41988e510b6fe0a0b5b9be00a9dbf91d9f0fa691da173d7b06d97d370329fe84
     profiles: ["embed-cpu"]
     container_name: llama-embed-cpu
     command: *embed-command
@@ -111,7 +117,7 @@ services:
     healthcheck: *llama-healthcheck
 
   llama-embed-gpu:
-    image: ghcr.io/ggml-org/llama.cpp:server-cuda-v1.1.1
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda@sha256:6bbf1bd33f7f5e12bbeb6d6f08c1df30367bb03727521bc222e286ee083eb5e3
     profiles: ["embed-gpu"]
     container_name: llama-embed-gpu
     runtime: nvidia

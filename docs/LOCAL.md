@@ -60,7 +60,9 @@ read the Compose service endpoints — `http://llama-server-cpu:6969` and `http:
 template, the `-gpu` names when those are the servers started — and `"metrics_bind": "0.0.0.0:9090"` ([Observability
 profile](DOCKER.md#observability-profile)), both already in the template. The first build inside the container
 compiles the Conan dependencies for its preset (`gcc-15-debug`); they live in the container's writable layer, so they
-survive `docker compose stop` but not `make local-down`.
+survive `docker compose stop` but not `make local-down`. The mounted `build/` keeps its stamps across that `down`, so
+`make local-docker` checks the dependency folders the stamps were minted against and, when the recreated container no
+longer has them, drops the stamp and rebuilds the dependencies itself instead of failing in `find_package`.
 
 `make local-shell` opens a bash in that container, `make local-logs` follows a service's logs
 (`COMPOSE_SERVICE=<name>` picks another), `make local-config` renders the merged model without starting anything, and

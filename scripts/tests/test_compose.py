@@ -10,9 +10,11 @@ code, the diagnostics — never on a copy of its logic.
 import contextlib
 import importlib.util
 import io
+import os
 import re
 import shlex
 import subprocess
+import tempfile
 import unittest
 from argparse import Namespace
 from pathlib import Path
@@ -371,14 +373,37 @@ class MakeTargetTests(unittest.TestCase):
         self.assertEqual(self.argv_of("local", "COMPOSE_LLM_OBS=0")[-2:], ["llama-server-cpu", "llama-embed-cpu"])
 
     def test_local_docker_runs_the_bot_inside_the_development_container(self) -> None:
-        up, run = self.script_lines("local-docker")
+        up, check, run = self.script_lines("local-docker")
         self.assertEqual(up[-2:], ["up", "-d"])
+        # Between the two: the dependency check in the container, which drops a stamp whose Conan package folders
+        # the recreated container no longer has (LOCAL, The development container).
+        self.assertEqual(check[-2], "-c")
+        self.assertIn(".deps.stamp", check[-1])
         # The config travels as a make variable, so the container's local-run passes it as --config (the path is
         # inside the mounted tree, not an env var compose has to know about).
         self.assertEqual(run[-4:], ["smlq_sfw", "make", "local-run", "SMLQ_CONFIG_PATH=app/config.local-docker.json"])
         self.assertIn("exec", run)
-        with_config = self.script_lines("local-docker", "SMLQ_CONFIG_PATH=foo.json")[1]
+        with_config = self.script_lines("local-docker", "SMLQ_CONFIG_PATH=foo.json")[2]
         self.assertEqual(with_config[-1], "SMLQ_CONFIG_PATH=foo.json")
+
+    def test_the_local_docker_dependency_check_drops_a_stamp_the_cache_no_longer_backs(self) -> None:
+        """The check runs in the container before local-run: a package folder the generated CMakeDeps files name but
+        the cache no longer has must drop the stamp, or the sub-make trusts it and configure fails in find_package
+        (LOCAL, The development container)."""
+        script = self.script_lines("local-docker")[1][-1]
+        with tempfile.TemporaryDirectory() as root:
+            build, package = Path(root, "build", "gcc-15-debug"), Path(root, "package")
+            build.mkdir(parents=True)
+            package.mkdir()
+            (build / "aw_tpl-debug-x86_64-data.cmake").write_text(f'set(aw_tpl_PACKAGE_FOLDER_DEBUG "{package}")\n',
+                                                                  encoding="utf-8")
+            environment = {**os.environ, "PRESET": "gcc-15-debug"}
+            (build / ".deps.stamp").touch()
+            subprocess.run(["sh", "-c", script], cwd=root, env=environment, capture_output=True, check=True)
+            self.assertTrue((build / ".deps.stamp").exists())
+            package.rmdir()
+            subprocess.run(["sh", "-c", script], cwd=root, env=environment, capture_output=True, check=True)
+            self.assertFalse((build / ".deps.stamp").exists())
 
     def test_each_run_target_passes_its_own_config_file(self) -> None:
         """local-run defaults to the host file; the mock and container entry points name theirs. The value reaches the
@@ -392,7 +417,7 @@ class MakeTargetTests(unittest.TestCase):
         for target, expected in (("local-docker", "app/config.local-docker.json"),
                                  ("local-docker-mock", "app/config.local-docker-wiremock.json")):
             with self.subTest(target=target):
-                self.assertEqual(self.script_lines(target)[1][-1], f"SMLQ_CONFIG_PATH={expected}")
+                self.assertEqual(self.script_lines(target)[2][-1], f"SMLQ_CONFIG_PATH={expected}")
 
     def test_local_mock_starts_the_double_and_the_host_bot(self) -> None:
         argv = self.argv_of("local-mock")
@@ -403,9 +428,10 @@ class MakeTargetTests(unittest.TestCase):
         self.assertIn('"make" local-run', output)
 
     def test_local_docker_mock_runs_the_bot_inside_the_container_against_the_double(self) -> None:
-        up, run = self.script_lines("local-docker-mock")
+        up, check, run = self.script_lines("local-docker-mock")
         self.assertIn("--mock", up)
         self.assertEqual(up[-2:], ["up", "-d"])
+        self.assertIn("--mock", check)
         self.assertIn("--mock", run)
         self.assertEqual(run[-4:], ["smlq_sfw", "make", "local-run", "SMLQ_CONFIG_PATH=app/config.local-docker-wiremock.json"])
 
