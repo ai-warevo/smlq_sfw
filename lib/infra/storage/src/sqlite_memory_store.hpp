@@ -42,6 +42,10 @@ public:
                      std::size_t limit) override;
     [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::size_t, core::Error>>
     remove_older_than(core::TraceId trace_id, core::Timestamp cutoff) override;
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<void, core::Error>>
+    upsert_fact(core::TraceId trace_id, core::UserFact fact) override;
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::vector<core::UserFact>, core::Error>>
+    facts_for(core::TraceId trace_id, core::ChatId chat_id, double min_confidence, std::size_t limit) override;
 
 private:
     std::expected<void, core::Error> save_now(const core::TraceId& trace_id, const core::MemoryMessage& message);
@@ -55,6 +59,9 @@ private:
                                                                         const std::vector<float>& query,
                                                                         std::size_t limit);
     std::expected<std::size_t, core::Error> remove_now(const core::TraceId& trace_id, core::Timestamp cutoff);
+    std::expected<void, core::Error> upsert_fact_now(const core::TraceId& trace_id, const core::UserFact& fact);
+    std::expected<std::vector<core::UserFact>, core::Error>
+    facts_now(const core::TraceId& trace_id, core::ChatId chat_id, double min_confidence, std::size_t limit);
 
     /* The one place a SQLite failure becomes a `core::Error`: it classifies the code, logs the line and counts
        `sqlite_errors_total`. The caller still reports the operation's own outcome. */

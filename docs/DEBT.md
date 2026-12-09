@@ -17,7 +17,7 @@ deleting the marker and regenerating this page in the same commit, so the row go
 | `tg_channel_factory.hpp` | `lib/domains/channel_tg/src/channel/tg_channel_factory.hpp:40` | 3 s is a fixed value | a telegram.* setting only if an operator must tune the stop timeout. |
 | `tg_channel_impl.hpp` | `lib/domains/channel_tg/src/channel/tg_channel_impl.hpp:90` | no send is queued, so a third part in the burst window is lost | queue it if a feature needs more. |
 | `sqlite_memory_store.cpp` | `lib/infra/storage/src/sqlite_memory_store.cpp:6` | a busy wait blocks a pool thread | a storage thread if it ever starves the pool. |
-| `sqlite_memory_store.cpp` | `lib/infra/storage/src/sqlite_memory_store.cpp:256` | application-side cosine over the newest 32 rows | a vector extension or pgvector if the window binds. |
+| `sqlite_memory_store.cpp` | `lib/infra/storage/src/sqlite_memory_store.cpp:293` | application-side cosine over the newest 32 rows | a vector extension or pgvector if the window binds. |
 | `console_line.cpp` | `lib/shared/platform/src/win32/console_line.cpp:14` | never exercised on a real Windows console, so input never arrives | implement with ReadConsoleW. |
 | `process.cpp` | `lib/shared/platform/src/win32/process.cpp:88` | no timeout, so a hung child blocks the caller | add one if run_command ever launches a daemon. |
 | `terminal_echo.cpp` | `lib/shared/platform/src/win32/terminal_echo.cpp:14` | no echo-off, so a Windows login echoes the password | SetConsoleMode once a console is exercised. |

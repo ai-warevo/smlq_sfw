@@ -1,5 +1,5 @@
 /** @file sqlite_memory_store.cpp The IMemoryStore over SQLite: insert with dedupe, newest window, embeddings, the
-    bounded semantic search, retention delete.
+    bounded semantic search, retention delete, and the facts upsert and floor.
 
     Every statement runs under one mutex on the calling coroutine's thread: a local file's write is microseconds, and
     a busy database is bounded by the factory's 5 s busy timeout. */
@@ -58,6 +58,22 @@ constexpr const char* kSelectSearch =
     "WHERE m.chat_id = ? AND e.model = ? AND e.dimension = ? "
     "ORDER BY m.created_at DESC, m.id DESC LIMIT ?";
 
+/* One statement carries the fact store's two rules: `(chat_id, key)` is the row (a new value updates it instead of
+   appending), and the `WHERE` clause on the update is the higher-confidence-wins contract — a less confident write
+   leaves the stored value, confidence and `updated_at` untouched. `updated_at` is SQLite's own clock in the store's
+   fixed-width text form, as an embedding's `created_at` is, so no caller needs a clock. */
+constexpr const char* kUpsertFact =
+    "INSERT INTO facts (chat_id, key, value, confidence, source_message_id, updated_at) "
+    "VALUES (?, ?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%SZ','now')) "
+    "ON CONFLICT(chat_id, key) DO UPDATE SET "
+    "value = excluded.value, confidence = excluded.confidence, "
+    "source_message_id = excluded.source_message_id, updated_at = excluded.updated_at "
+    "WHERE excluded.confidence >= facts.confidence";
+/* The floor is compared in the statement, so the caller adds no second opinion; `id` breaks a tie of writes inside one
+   clock second, because `updated_at` is whole seconds. */
+constexpr const char* kSelectFacts = "SELECT chat_id, key, value, confidence, source_message_id, updated_at FROM facts "
+                                     "WHERE chat_id = ? AND confidence >= ? ORDER BY updated_at DESC, id DESC LIMIT ?";
+
 /* The BLOB is the hash-free float32 array of the host's own order. Both supported platforms are little-endian; a
    big-endian port would have to byte-swap here, and the assertion is what says so instead of silently misreading. */
 static_assert(std::endian::native == std::endian::little);
@@ -95,6 +111,11 @@ int bind_blob(sqlite3_stmt* stmt, int index, const std::vector<std::uint8_t>& by
     return sqlite3_bind_blob(stmt, index, bytes.data(), static_cast<int>(bytes.size()), SQLITE_TRANSIENT);
 }
 
+/* A fact whose message was not kept binds SQL NULL, which is what its column is for. */
+int bind_optional_i64(sqlite3_stmt* stmt, int index, const std::optional<core::MessageId>& value) {
+    return value ? sqlite3_bind_int64(stmt, index, *value) : sqlite3_bind_null(stmt, index);
+}
+
 std::string column_text(sqlite3_stmt* stmt, int index) {
     const auto* text = sqlite3_column_text(stmt, index);
     if (text == nullptr) return {};
@@ -105,6 +126,22 @@ std::string column_text(sqlite3_stmt* stmt, int index) {
 
 const char* direction_text(core::MessageDirection direction) {
     return direction == core::MessageDirection::outgoing ? "out" : "in";
+}
+
+/* 0..1 and a real number: a NaN or an infinity is no place on the confidence scale, and SQLite would store a NaN as
+   NULL rather than refuse it, so the check has to happen before the bind. */
+bool confidence_in_range(double value) {
+    return std::isfinite(value) && value >= 0.0 && value <= 1.0;
+}
+
+/* The one refusal of a confidence outside 0..1, logged like every other failure. It is no SQLite refusal — the
+   statement never runs — so it counts no `sqlite_errors_total`. */
+core::Error invalid_confidence(std::string_view what, double value, const core::TraceId& trace_id) {
+    const core::Error error{core::ErrorCode::fact_confidence_invalid,
+                            fmt::format("{}: confidence {} is outside 0..1", what, value), trace_id};
+    tel::Error("storage: {} trace_id={} code={} ({})", error.message, trace_id, static_cast<int>(error.code),
+               error.code_name());
+    return error;
 }
 
 std::optional<std::vector<std::uint8_t>> encode_vector(const std::vector<float>& vector) {
@@ -318,6 +355,76 @@ std::expected<std::size_t, core::Error> SqliteMemoryStore::remove_now(const core
         return std::unexpected(failure(step, "retention", trace_id));
     }
     return static_cast<std::size_t>(sqlite3_changes(db_));
+}
+
+aw::tpl::threading::tasks::Task<std::expected<void, core::Error>> SqliteMemoryStore::upsert_fact(core::TraceId trace_id,
+                                                                                                 core::UserFact fact) {
+    auto result = upsert_fact_now(trace_id, fact);
+    telemetry_->memory_save(result ? core::MemoryStatus::ok : core::MemoryStatus::error);
+    co_return result;
+}
+
+std::expected<void, core::Error> SqliteMemoryStore::upsert_fact_now(const core::TraceId& trace_id,
+                                                                    const core::UserFact& fact) {
+    if (!confidence_in_range(fact.confidence))
+        return std::unexpected(invalid_confidence("upsert_fact", fact.confidence, trace_id));
+    std::scoped_lock lock(mutex_);
+    Statement stmt(db_, kUpsertFact);
+    if (stmt.rc() != SQLITE_OK) return std::unexpected(failure(stmt.rc(), "upsert_fact", trace_id));
+    int rc = bind_i64(stmt.get(), 1, fact.chat_id);
+    if (rc == SQLITE_OK) rc = bind_text(stmt.get(), 2, fact.key);
+    if (rc == SQLITE_OK) rc = bind_text(stmt.get(), 3, fact.value);
+    if (rc == SQLITE_OK) rc = sqlite3_bind_double(stmt.get(), 4, fact.confidence);
+    if (rc == SQLITE_OK) rc = bind_optional_i64(stmt.get(), 5, fact.source_message_id);
+    if (rc != SQLITE_OK) return std::unexpected(failure(rc, "upsert_fact", trace_id));
+    if (const int step = sqlite3_step(stmt.get()); step != SQLITE_DONE) {
+        return std::unexpected(failure(step, "upsert_fact", trace_id));
+    }
+    return {};
+}
+
+aw::tpl::threading::tasks::Task<std::expected<std::vector<core::UserFact>, core::Error>>
+SqliteMemoryStore::facts_for(core::TraceId trace_id, core::ChatId chat_id, double min_confidence, std::size_t limit) {
+    auto result = facts_now(trace_id, chat_id, min_confidence, limit);
+    telemetry_->memory_read(result ? core::MemoryStatus::ok : core::MemoryStatus::error);
+    co_return result;
+}
+
+std::expected<std::vector<core::UserFact>, core::Error> SqliteMemoryStore::facts_now(const core::TraceId& trace_id,
+                                                                                     core::ChatId chat_id,
+                                                                                     double min_confidence,
+                                                                                     std::size_t limit) {
+    if (!confidence_in_range(min_confidence)) {
+        return std::unexpected(invalid_confidence("facts_for", min_confidence, trace_id));
+    }
+    if (limit == 0) return std::vector<core::UserFact>{};
+    std::scoped_lock lock(mutex_);
+    Statement stmt(db_, kSelectFacts);
+    if (stmt.rc() != SQLITE_OK) return std::unexpected(failure(stmt.rc(), "facts_for", trace_id));
+    int rc = bind_i64(stmt.get(), 1, chat_id);
+    if (rc == SQLITE_OK) rc = sqlite3_bind_double(stmt.get(), 2, min_confidence);
+    if (rc == SQLITE_OK) rc = bind_i64(stmt.get(), 3, static_cast<std::int64_t>(limit));
+    if (rc != SQLITE_OK) return std::unexpected(failure(rc, "facts_for", trace_id));
+
+    std::vector<core::UserFact> rows;
+    while ((rc = sqlite3_step(stmt.get())) == SQLITE_ROW) {
+        core::UserFact fact;
+        fact.chat_id = sqlite3_column_int64(stmt.get(), 0);
+        fact.key = column_text(stmt.get(), 1);
+        fact.value = column_text(stmt.get(), 2);
+        fact.confidence = sqlite3_column_double(stmt.get(), 3);
+        if (sqlite3_column_type(stmt.get(), 4) != SQLITE_NULL)
+            fact.source_message_id = sqlite3_column_int64(stmt.get(), 4);
+        const auto updated = parse_timestamp(column_text(stmt.get(), 5));
+        if (!updated) {
+            return std::unexpected(report(core::ErrorCode::memory_schema_error, core::SqliteErrorKind::schema,
+                                          "facts_for: stored updated_at is not the store's ISO-8601 form", trace_id));
+        }
+        fact.updated_at = *updated;
+        rows.push_back(std::move(fact));
+    }
+    if (rc != SQLITE_DONE) return std::unexpected(failure(rc, "facts_for", trace_id));
+    return rows;
 }
 
 core::Error SqliteMemoryStore::report(core::ErrorCode code, core::SqliteErrorKind kind, std::string message,

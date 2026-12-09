@@ -20,16 +20,17 @@ reaches a domain. The parent directory is created owner-only (`platform::ensure_
 the conversation in clear text, and a 0700 directory is what keeps it private on the volume. The connection is
 configured once: WAL (a reader never blocks the writer), foreign keys, `busy_timeout=5000`, and one statement at a
 time behind a mutex, so the same thread never runs two statements at once. The read surface is
-`IMemoryStore::recent` (newest first) and `IMemoryStore::similar_messages` (the semantic search); the write surface is
-`IMemoryStore::save` (idempotent), `save_embedding` (the vector that follows a save) and `remove_older_than` for
-retention.
+`IMemoryStore::recent` (newest first), `IMemoryStore::similar_messages` (the semantic search) and
+`IMemoryStore::facts_for` (the facts at or above a confidence floor, newest first); the write surface is
+`IMemoryStore::save` (idempotent), `save_embedding` (the vector that follows a save), `upsert_fact` (the fact store)
+and `remove_older_than` for retention.
 
 **Migrations.** `PRAGMA user_version` counts the migrations that ran. One migration is one file under
 `lib/infra/storage/src/migrations/`, named after what it creates and holding both halves: its `up` statements and the
 `down` that undoes them exactly. `lib/infra/storage/src/migrator.cpp` lists the files in version order and runs each in
 its own transaction, recording `user_version` in that same transaction. A step is appended, never edited: a shipped
-file already ran the earlier ones. The list is Memory's `conversation_messages` and Recall's `embeddings`; later
-phases append their files the same way — Facts `facts`, History import `import_cursor`, Mood `mood_state`,
+file already ran the earlier ones. The list is Memory's `conversation_messages`, Recall's `embeddings` and Facts'
+`facts`; later phases append their files the same way — History import `import_cursor`, Mood `mood_state`,
 Personality its two tables, Web `web_documents`, Contacts the audit and confirmation tables. A file whose version is
 past this build's list is refused with `memory_schema_error`, never written. `rollback_to` runs the `down` statements
 newest first; the bot itself only migrates up, so rollback is the restore drill and the test that keeps every `down`
@@ -59,6 +60,17 @@ CREATE TABLE embeddings (
   vector BLOB NOT NULL,
   created_at TEXT NOT NULL
 );
+
+CREATE TABLE facts (
+  id INTEGER PRIMARY KEY,
+  chat_id INTEGER NOT NULL,
+  key TEXT NOT NULL,
+  value TEXT NOT NULL,
+  confidence REAL NOT NULL CHECK(confidence >= 0 AND confidence <= 1),
+  source_message_id INTEGER,
+  updated_at TEXT NOT NULL,
+  UNIQUE(chat_id, key)
+);
 ```
 
 - `message_id` is Telegram's own id in both directions. A reply's id exists only in the send outcome, so the channel
@@ -75,6 +87,14 @@ CREATE TABLE embeddings (
 - `vector` is the float32 array as a SQLite BLOB, little-endian, `dimension * 4` bytes; a BLOB of another length is a
   row this build did not write and is skipped, never reinterpreted.
 - `created_at` is SQLite's own UTC clock in the same fixed-width text form as a message date.
+- `UNIQUE(chat_id, key)` is the fact store's identity: a fact is one row, so a new value replaces the old one instead
+  of growing a second, and a key alone never identifies a row across chats.
+- `confidence` is 0..1 in the schema and in the store. A write or a floor outside it is `fact_confidence_invalid`
+  before any statement runs, never clamped; a write less confident than the stored one leaves the stored value,
+  confidence and `updated_at` untouched — the more confident answer wins.
+- `source_message_id` is the message a fact was extracted from, absent when that message was not kept. `updated_at`
+  is the store's own UTC clock in the same fixed-width form, so it is the read's order (`facts_for`, newest first) and
+  needs no caller's clock.
 
 ## Retention
 
@@ -191,7 +211,7 @@ already in the recent window or the burst is not repeated.
   is one line and one counter and never drops a reply; a failed read answers from the system text and the burst.
 - Codes: `memory_db_busy` (402, SQLite busy/locked), `memory_schema_error` (403, open/migrate/corrupt/a row this
   store did not write), `storage_query_fail` (401, any other statement failure), `storage_unavailable` (400, the file
-  cannot be opened at startup).
+  cannot be opened at startup), `fact_confidence_invalid` (404, a fact's confidence or the read's floor outside 0..1).
 - `MemoryWriter` is an ordinary bus consumer, not a Brain handler: a message Brain's lane caps still reaches the
   store, and the reply lane's `brain_waiting_chats` gauge stays its own.
 
@@ -215,8 +235,9 @@ already in the recent window or the burst is not repeated.
 ## Tests
 
 `lib/infra/storage/tests/storage_test.cpp` pins the migration and its rollback/down round trip, dedupe, newest window,
-retention, the date text and the bounded semantic search (ranking, chat scope, the 32-row window, model and dimension
-skips);
+retention, the date text, the bounded semantic search (ranking, chat scope, the 32-row window, model and dimension
+skips) and the facts store (the `(chat_id, key)` upsert, the higher-confidence rule, the read's floor and order, and
+the confidence bounds);
 `lib/domains/brain/tests/test_prompt.cpp` the budget, the estimator, every cut and the excerpt section; `test_llm.cpp`
 the one reply per burst, the read-failure path, the recall query and the failed-embedding/search path;
 `lib/infra/llm/tests/embedding_test.cpp` the embedding request, the dimension pin and every rejection;

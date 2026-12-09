@@ -39,6 +39,9 @@ enum class ErrorCode : std::uint16_t {
     storage_query_fail = 401,
     memory_db_busy = 402,
     memory_schema_error = 403,
+    /* A fact's confidence, or `facts_for`'s floor, outside 0..1: the store refuses it before any statement runs,
+       never clamps it, so a caller's arithmetic error is visible instead of silently stored. */
+    fact_confidence_invalid = 404,
 
     // Brain errors (5xx)
     brain_processing_fail = 501,

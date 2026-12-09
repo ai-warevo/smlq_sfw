@@ -106,6 +106,14 @@ struct FakeMemoryStore final : core::IMemoryStore {
     remove_older_than(core::TraceId, core::Timestamp) override {
         co_return std::size_t{0};
     }
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<void, core::Error>>
+    upsert_fact(core::TraceId, core::UserFact) override {
+        co_return std::expected<void, core::Error>{};
+    }
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::vector<core::UserFact>, core::Error>>
+    facts_for(core::TraceId, core::ChatId, double, std::size_t) override {
+        co_return std::vector<core::UserFact>{};
+    }
 };
 
 /* The model, scripted: records what it was asked and answers with a fixed reply or a fixed error. The answer is

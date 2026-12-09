@@ -1,4 +1,5 @@
-/** @file memory_store.hpp IMemoryStore, MemoryMessage, MessageDirection, SearchHit — the durable conversation contract */
+/** @file memory_store.hpp IMemoryStore, MemoryMessage, MessageDirection, SearchHit, UserFact — the durable memory
+    contract: the conversation and the facts Brain knows about it */
 
 #ifndef CORE_STORAGE_MEMORY_STORE_HPP
 #define CORE_STORAGE_MEMORY_STORE_HPP
@@ -17,6 +18,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <expected>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -44,6 +46,20 @@ struct MemoryMessage {
 struct SearchHit {
     MemoryMessage message;
     float score = 0.0F;
+};
+
+/* One thing the bot knows about a chat: a key, the value it stands for, how sure the extraction was and where it came
+   from. The store keys it by `(chat_id, key)`, so a new value updates the row instead of appending a second, and a
+   write less confident than the stored one changes nothing. `updated_at` is the store's own UTC clock (the
+   embeddings' `created_at` rule), so no caller needs a clock: a writer leaves it default and a reader gets it back.
+   `source_message_id` is absent when the message behind a fact was not kept. */
+struct UserFact {
+    ChatId chat_id{};
+    std::string key;
+    std::string value;
+    double confidence = 0.0;
+    std::optional<MessageId> source_message_id;
+    Timestamp updated_at;
 };
 
 /* A semantic search never scans the whole conversation: it ranks the newest kSearchCandidates messages of one chat
@@ -85,6 +101,19 @@ public:
        destructive call; it runs nightly on the app's schedule, and the embeddings cascade with their rows. */
     [[nodiscard]] virtual aw::tpl::threading::tasks::Task<std::expected<std::size_t, Error>>
     remove_older_than(TraceId trace_id, Timestamp cutoff) = 0;
+
+    /* Stores one fact, keyed by `(chat_id, key)`: a new value replaces the row's value and confidence, and a write
+       whose confidence is lower than the stored one leaves the stored value and confidence in place — the more
+       confident answer wins. A confidence outside 0..1 is refused with `fact_confidence_invalid` before any
+       statement runs, never clamped. */
+    [[nodiscard]] virtual aw::tpl::threading::tasks::Task<std::expected<void, Error>> upsert_fact(TraceId trace_id,
+                                                                                                  UserFact fact) = 0;
+
+    /* At most `limit` facts of one chat at or above `min_confidence`, newest-updated first. `min_confidence` outside
+       0..1 is `fact_confidence_invalid` before any statement runs; the floor is the prompt's setting, never a
+       threshold the caller applies to rows it already has. */
+    [[nodiscard]] virtual aw::tpl::threading::tasks::Task<std::expected<std::vector<UserFact>, Error>>
+    facts_for(TraceId trace_id, ChatId chat_id, double min_confidence, std::size_t limit) = 0;
 };
 
 } // namespace aw::smlq_sfw::core

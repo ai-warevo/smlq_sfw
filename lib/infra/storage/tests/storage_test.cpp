@@ -384,3 +384,89 @@ TEST_CASE("storage: a message date is the fixed-width ISO-8601 text both ways", 
     REQUIRE_FALSE(storage::parse_timestamp("2025-13-09T03:00:00Z"));
     REQUIRE_FALSE(storage::parse_timestamp("2025-12-09"));
 }
+
+/* A fact is one row per (chat, key): the upsert replaces it rather than appending, a lower-confidence write never
+   overwrites a higher-confidence row, the read is floored and ordered by freshness, and a confidence off the 0..1
+   scale is refused before any statement runs. */
+TEST_CASE("storage: a fact is one row per chat and key", "[storage][facts]") {
+    ScratchDatabase scratch{"facts"};
+    auto telemetry = std::make_shared<RecordingTelemetry>();
+    auto store = storage::create_memory_store(scratch.path(), telemetry);
+    REQUIRE(store);
+
+    const auto fact = [](core::ChatId chat_id, std::string key, std::string value, double confidence) {
+        core::UserFact row;
+        row.chat_id = chat_id;
+        row.key = std::move(key);
+        row.value = std::move(value);
+        row.confidence = confidence;
+        return row;
+    };
+
+    SECTION("a second write to a key replaces the row, and a lower confidence does not") {
+        REQUIRE((*store)->upsert_fact(trace(), fact(7, "coffee", "black", 0.8)).result());
+        REQUIRE(telemetry->saves_ok.load() == 1);
+        REQUIRE((*store)->upsert_fact(trace(), fact(7, "coffee", "with sugar", 0.9)).result());
+        REQUIRE((*store)->upsert_fact(trace(), fact(7, "coffee", "with milk", 0.2)).result());
+        auto sourced = fact(7, "city", "Riga", 0.8);
+        sourced.source_message_id = 12;
+        REQUIRE((*store)->upsert_fact(trace(), sourced).result());
+
+        auto rows = (*store)->facts_for(trace(), 7, 0.0, 20).result();
+        REQUIRE(rows);
+        REQUIRE(rows->size() == 2); /* three writes to one key, one row */
+        CHECK(rows->at(0).key == "city");
+        CHECK(rows->at(0).source_message_id == 12);
+        CHECK(rows->at(0).updated_at.time_since_epoch().count() > 0);
+        CHECK(rows->at(1).key == "coffee");
+        CHECK(rows->at(1).value == "with sugar");
+        CHECK(rows->at(1).confidence == 0.9);
+        CHECK_FALSE(rows->at(1).source_message_id);
+
+        /* The key alone is not the identity: another chat's fact is a row of its own. */
+        REQUIRE((*store)->upsert_fact(trace(), fact(8, "coffee", "latte", 0.5)).result());
+        auto other = (*store)->facts_for(trace(), 8, 0.0, 20).result();
+        REQUIRE(other);
+        REQUIRE(other->size() == 1);
+        CHECK(other->front().value == "latte");
+    }
+
+    SECTION("the read is floored, bounded and newest-updated first") {
+        REQUIRE((*store)->upsert_fact(trace(), fact(7, "a", "1", 0.9)).result());
+        REQUIRE((*store)->upsert_fact(trace(), fact(7, "b", "2", 0.4)).result());
+        REQUIRE((*store)->upsert_fact(trace(), fact(7, "c", "3", 0.7)).result());
+        /* Distinct freshness, because writes inside one clock second share `updated_at`. */
+        {
+            sqlite3* raw = open_raw(scratch.path());
+            exec_raw(raw, "UPDATE facts SET updated_at = '2025-01-01T00:00:00Z' WHERE key = 'a'");
+            exec_raw(raw, "UPDATE facts SET updated_at = '2025-01-02T00:00:00Z' WHERE key = 'b'");
+            exec_raw(raw, "UPDATE facts SET updated_at = '2025-01-03T00:00:00Z' WHERE key = 'c'");
+            sqlite3_close(raw);
+        }
+        auto rows = (*store)->facts_for(trace(), 7, 0.6, 20).result();
+        REQUIRE(rows);
+        REQUIRE(rows->size() == 2); /* b is below the floor */
+        CHECK(rows->at(0).key == "c");
+        CHECK(rows->at(1).key == "a");
+
+        auto bounded = (*store)->facts_for(trace(), 7, 0.0, 1).result();
+        REQUIRE(bounded);
+        REQUIRE(bounded->size() == 1);
+        CHECK(bounded->front().key == "c");
+        auto none = (*store)->facts_for(trace(), 7, 0.0, 0).result();
+        REQUIRE(none);
+        CHECK(none->empty());
+    }
+
+    SECTION("a confidence outside 0..1 is refused, never clamped, and writes nothing") {
+        auto write = (*store)->upsert_fact(trace(), fact(7, "bad", "x", 1.5)).result();
+        REQUIRE_FALSE(write);
+        CHECK(write.error().code == core::ErrorCode::fact_confidence_invalid);
+        auto floor = (*store)->facts_for(trace(), 7, -0.5, 20).result();
+        REQUIRE_FALSE(floor);
+        CHECK(floor.error().code == core::ErrorCode::fact_confidence_invalid);
+        auto rows = (*store)->facts_for(trace(), 7, 0.0, 20).result();
+        REQUIRE(rows);
+        CHECK(rows->empty());
+    }
+}

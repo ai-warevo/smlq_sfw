@@ -43,6 +43,8 @@ std::string_view Error::code_name() const noexcept {
         return "memory_db_busy";
     case ErrorCode::memory_schema_error:
         return "memory_schema_error";
+    case ErrorCode::fact_confidence_invalid:
+        return "fact_confidence_invalid";
     case ErrorCode::brain_processing_fail:
         return "brain_processing_fail";
     case ErrorCode::config_read_fail:

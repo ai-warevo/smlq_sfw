@@ -90,6 +90,13 @@ struct FakeStore final : core::IMemoryStore {
         cutoffs.push_back(cutoff);
         co_return std::size_t{3};
     }
+    [[nodiscard]] tasks::Task<std::expected<void, core::Error>> upsert_fact(core::TraceId, core::UserFact) override {
+        co_return std::expected<void, core::Error>{};
+    }
+    [[nodiscard]] tasks::Task<std::expected<std::vector<core::UserFact>, core::Error>>
+    facts_for(core::TraceId, core::ChatId, double, std::size_t) override {
+        co_return std::vector<core::UserFact>{};
+    }
 };
 
 /* A clock the test advances by hand: the job reads it before the wait and after it. */
