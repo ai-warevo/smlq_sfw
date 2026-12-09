@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-09 12:43:05</td>
+      <td>2026-12-09 13:45:45</td>
     </tr>
   </table>
 </div>
@@ -73,13 +73,13 @@
       <th>Call count</th>
       <th>Block coverage</th>
     </tr>
-    <tr><td><a href="#l75">aw::smlq_sfw::channel_tg::chat_kind_of(td::td_api::ChatType const&amp;) (line 75)</a></td><td>called 143 times, returned 143 times</td><td>88.0%</td></tr>
+    <tr><td><a href="#l75">aw::smlq_sfw::channel_tg::chat_kind_of(td::td_api::ChatType const&amp;) (line 75)</a></td><td>called 144 times, returned 144 times</td><td>88.0%</td></tr>
     <tr><td><a href="#l105">aw::smlq_sfw::channel_tg::connection_is_established(int) (line 105)</a></td><td>called 15 times, returned 15 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l55">aw::smlq_sfw::channel_tg::connection_state_name(td::td_api::ConnectionState const&amp;) (line 55)</a></td><td>called 23 times, returned 23 times</td><td>71.0%</td></tr>
     <tr><td><a href="#l20">aw::smlq_sfw::channel_tg::is_retryable_auth_error(td::td_api::error const&amp;) (line 20)</a></td><td>called 4 times, returned 4 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l27">aw::smlq_sfw::channel_tg::is_valid_tg_login_link(std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;) (line 27)</a></td><td>called 14 times, returned 14 times</td><td>89.0%</td></tr>
     <tr><td><a href="#l35">aw::smlq_sfw::channel_tg::make_td_proxy(aw::smlq_sfw::core::ProxyConfig) (line 35)</a></td><td>called 3 times, returned 3 times</td><td>91.0%</td></tr>
-    <tr><td><a href="#l90">aw::smlq_sfw::channel_tg::sender_kind_of(td::td_api::UserType const&amp;) (line 90)</a></td><td>called 427 times, returned 427 times</td><td>86.0%</td></tr>
+    <tr><td><a href="#l90">aw::smlq_sfw::channel_tg::sender_kind_of(td::td_api::UserType const&amp;) (line 90)</a></td><td>called 430 times, returned 430 times</td><td>86.0%</td></tr>
   </table>
 </details>
 
@@ -663,7 +663,7 @@
       <td class="lineno"><a id="l75" href="#l75">75</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">143</td>
+      <td class="linecount coveredLine">144</td>
       <td class="src coveredLine"><span class="n">ChatKind</span><span class="w"> </span><span class="n">chat_kind_of</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">td_api</span><span class="o">::</span><span class="n">ChatType</span><span class="o">&amp;</span><span class="w"> </span><span class="n">type</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -672,7 +672,7 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">4/5</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 1 taken 139 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 140 times.</div>
           <div class="takenBranch">&check; Branch 2 taken 2 times.</div>
           <div class="takenBranch">&check; Branch 3 taken 1 times.</div>
           <div class="takenBranch">&check; Branch 4 taken 1 times.</div>
@@ -680,21 +680,21 @@
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">143</td>
+      <td class="linecount partialCoveredLine">144</td>
       <td class="src partialCoveredLine"><span class="w">    </span><span class="k">switch</span><span class="w"> </span><span class="p">(</span><span class="n">type</span><span class="p">.</span><span class="n">get_id</span><span class="p">())</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l77" href="#l77">77</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">139</td>
+      <td class="linecount coveredLine">140</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">td_api</span><span class="o">::</span><span class="no">chatTypePrivate</span><span class="o">::</span><span class="no">ID</span><span class="p">:</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l78" href="#l78">78</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">139</td>
+      <td class="linecount coveredLine">140</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">ChatKind</span><span class="o">::</span><span class="n">private_chat</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -778,7 +778,7 @@
       <td class="lineno"><a id="l90" href="#l90">90</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">427</td>
+      <td class="linecount coveredLine">430</td>
       <td class="src coveredLine"><span class="n">SenderKind</span><span class="w"> </span><span class="n">sender_kind_of</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">td_api</span><span class="o">::</span><span class="n">UserType</span><span class="o">&amp;</span><span class="w"> </span><span class="n">type</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -787,28 +787,28 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">3/4</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 1 taken 425 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 428 times.</div>
           <div class="takenBranch">&check; Branch 2 taken 1 times.</div>
           <div class="takenBranch">&check; Branch 3 taken 1 times.</div>
           <div class="notTakenBranch">&cross; Branch 4 not taken.</div>
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">427</td>
+      <td class="linecount partialCoveredLine">430</td>
       <td class="src partialCoveredLine"><span class="w">    </span><span class="k">switch</span><span class="w"> </span><span class="p">(</span><span class="n">type</span><span class="p">.</span><span class="n">get_id</span><span class="p">())</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l92" href="#l92">92</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">425</td>
+      <td class="linecount coveredLine">428</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">td_api</span><span class="o">::</span><span class="no">userTypeRegular</span><span class="o">::</span><span class="no">ID</span><span class="p">:</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l93" href="#l93">93</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">425</td>
+      <td class="linecount coveredLine">428</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">SenderKind</span><span class="o">::</span><span class="n">regular</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
