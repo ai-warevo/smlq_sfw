@@ -9,6 +9,7 @@ import contextlib
 import importlib.util
 import io
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -63,7 +64,7 @@ class DepsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             conan = FakeConan()
             status, output = self.run_main(Path(tmp), conan, self.create_argv("recipes/tpl", "recipes/ext"))
-        self.assertEqual((status, output), (0, ""))
+        self.assertEqual((status, output), (0, "conan create recipes/tpl\nconan create recipes/ext\n"))
         self.assertEqual(
             conan.commands,
             [
@@ -78,7 +79,7 @@ class DepsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             conan = FakeConan(7)
             status, output = self.run_main(Path(tmp), conan, self.create_argv("recipes/tpl", "recipes/ext"))
-        self.assertEqual((status, output), (7, ""))
+        self.assertEqual((status, output), (7, "conan create recipes/tpl\n"))
         self.assertEqual(len(conan.commands), 1)
 
     def test_install_creates_the_output_folder_and_returns_zero(self) -> None:
@@ -87,7 +88,7 @@ class DepsTests(unittest.TestCase):
             conan = FakeConan()
             status, output = self.run_main(root, conan, self.install_argv(root))
             self.assertTrue((root / "out").is_dir())
-        self.assertEqual((status, output), (0, ""))
+        self.assertEqual((status, output), (0, "conan install (clang-22-libcxx-debug)\n"))
         self.assertEqual(conan.commands, [[
             "conan", "install", str(root / "conanfile.py"), f"--lockfile={root / 'conan.lock'}",
             "--lockfile-partial", f"-pr:a={PROFILE}", "-s", f"build_type={BUILD_TYPE}",
@@ -108,6 +109,17 @@ class DepsTests(unittest.TestCase):
             status = deps.run(["smlq-sfw-no-such-tool"])
         self.assertEqual(status, 127)
         self.assertIn("ERROR: smlq-sfw-no-such-tool not found on PATH", err.getvalue())
+
+    def test_run_keeps_successful_output_back_and_replays_a_failing_one(self) -> None:
+        succeeds = [sys.executable, "-c", "print('kept back')"]
+        fails = [sys.executable, "-c", "print('third-party warning'); raise SystemExit(3)"]
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            self.assertEqual(deps.run(succeeds), 0)
+            self.assertEqual(deps.run(fails), 3)
+        self.assertEqual(out.getvalue(), "")
+        self.assertNotIn("kept back", err.getvalue())
+        self.assertIn("third-party warning", err.getvalue())
 
     def test_a_conan_generated_user_presets_file_is_removed_and_a_hand_written_one_kept(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

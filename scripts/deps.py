@@ -5,6 +5,10 @@ and conan/recipes/ (make ext-deps), built from source when the cache has no matc
 install: `conan install` the conanfile with the committed partial lock into build/<preset>, which generates the CMake
 toolchain and presets there (never a root CMakeUserPresets.json — see remove_stale_conan_user_presets). A failure names
 the usual cause: a remote without a matching binary.
+
+Each Conan command's output is held back and replayed only when it fails — a cold cache compiles third-party packages
+whose own compilers warn about code this repository does not own. One line per command says what is running, so a
+long build is not silent, and the exit status is still the command's.
 """
 
 import argparse
@@ -17,12 +21,23 @@ USER_PRESETS = "CMakeUserPresets.json"
 
 
 def run(cmd: list[str]) -> int:
-    """Run a tool by argument list (never through a shell) and return its status; 127 when it is not on PATH."""
+    """Run a tool by argument list (never through a shell) and return its status; 127 when it is not on PATH.
+
+    The output is held back and replayed only when the command fails: a cold Conan cache builds third-party
+    packages from source, and their compilers warn about code this repository does not own, which is noise in
+    `make lint`'s log. A failure still prints the whole log — the compiler error is in it. Both streams are merged
+    so a diagnostic keeps its note and caret lines, and undecodable bytes are replaced, never raised.
+    """
     try:
-        return subprocess.run(cmd).returncode
+        result = subprocess.run(
+            cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace"
+        )
     except FileNotFoundError:
         print(f"ERROR: {cmd[0]} not found on PATH", file=sys.stderr)
         return 127
+    if result.returncode:
+        sys.stderr.write(result.stdout if result.stdout.endswith("\n") else result.stdout + "\n")
+    return result.returncode
 
 
 def remove_stale_conan_user_presets(path: Path) -> None:
@@ -63,6 +78,7 @@ def main() -> int:
 
     if args.command == "create":
         for recipe in args.recipes:
+            print(f"conan create {recipe}", file=sys.stderr)
             status = run([
                 "conan", "create", recipe, f"-pr:a={args.profile}", "-s", f"build_type={args.build_type}",
                 "--build=missing",
@@ -73,6 +89,7 @@ def main() -> int:
 
     Path(args.output).mkdir(parents=True, exist_ok=True)
     remove_stale_conan_user_presets(Path(USER_PRESETS))
+    print(f"conan install ({args.preset})", file=sys.stderr)
     status = run([
         "conan", "install", args.file, f"--lockfile={args.lockfile}", "--lockfile-partial",
         f"-pr:a={args.profile}", "-s", f"build_type={args.build_type}",

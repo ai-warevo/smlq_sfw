@@ -53,6 +53,8 @@ The gate formats, runs `lines-check` (every C++ file under `app/` and `lib/` —
 
 Every dependency, `tpl` and `tobus` included, is a Conan requirement turned into an imported target — never `add_subdirectory` or FetchContent.
 
+Conan builds a package its cache lacks from source, and that third-party compiler warns about code this repository does not own; `scripts/deps.py` holds every Conan command's output back and prints it only when the command fails, so `make deps` and `make lint` show this project's own warnings — and a dependency build that fails still dumps its whole log.
+
 After changing `conan/conanfile.py`, regenerate and commit the lockfile:
 
 ```bash
