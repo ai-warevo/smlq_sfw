@@ -1,5 +1,5 @@
 /** @file memory_writer.cpp The two subscriptions and their field mapping; the store owns the failure reporting, and
-    the embedding follows the save */
+    the embedding follows the save — the same embedding half History import calls per imported message */
 
 #include "wiring/memory_writer.hpp"
 
@@ -7,6 +7,7 @@
 
 #include <aw/tpl/threading/tasks/task.hpp>
 
+#include <expected>
 #include <utility>
 
 namespace tel = aw::smlq_sfw::telemetry;
@@ -14,9 +15,24 @@ namespace tel = aw::smlq_sfw::telemetry;
 namespace aw::smlq_sfw::app::wiring {
 namespace {
 
+/* The embedding half of the write: the message row is already there, and the vector hangs off it. The returned error
+   is the embedding's, for the caller's own Warn — History import counts it with the record's source, the writer with
+   the message's ids — and there is no retry: the next message is a better use of the embedding server than a second
+   attempt at this one. */
+aw::tpl::threading::tasks::Task<std::expected<void, core::Error>>
+attach_embedding(std::shared_ptr<core::IMemoryStore> store, std::shared_ptr<core::llm::ILLMClient> llm,
+                 std::shared_ptr<core::ITelemetry> telemetry, core::TraceId trace, core::ChatId chat_id,
+                 core::MessageId message_id, std::string text) {
+    auto embedding = co_await llm->embed(core::llm::EmbeddingRequest{.trace_id = trace, .input = text});
+    telemetry->embedding_request(embedding ? core::EmbeddingStatus::ok
+                                           : core::embedding_status(embedding.error().code));
+    if (!embedding) co_return std::unexpected(std::move(embedding.error()));
+    (void)co_await store->save_embedding(trace, chat_id, message_id, embedding->model, std::move(embedding->vector));
+    co_return std::expected<void, core::Error>{};
+}
+
 /* The write order is the contract: the message is stored first, so a missing or mismatched embedding can only cost
-   the recall of that message, never the message itself. One Warn and one counter per skip; no retry — the next
-   message is a better use of the embedding server than a second attempt at this one. */
+   the recall of that message, never the message itself. */
 aw::tpl::threading::tasks::Task<void> remember(std::shared_ptr<core::IMemoryStore> store,
                                                std::shared_ptr<core::llm::ILLMClient> llm,
                                                std::shared_ptr<core::ITelemetry> telemetry, core::TraceId trace,
@@ -25,18 +41,25 @@ aw::tpl::threading::tasks::Task<void> remember(std::shared_ptr<core::IMemoryStor
     const auto message_id = message.message_id;
     const auto text = message.text;
     if (!co_await store->save(trace, std::move(message))) co_return;
-    auto embedding = co_await llm->embed(core::llm::EmbeddingRequest{.trace_id = trace, .input = text});
-    telemetry->embedding_request(embedding ? core::EmbeddingStatus::ok
-                                           : core::embedding_status(embedding.error().code));
-    if (!embedding) {
+    if (auto attached = co_await attach_embedding(store, llm, telemetry, trace, chat_id, message_id, text); !attached) {
         tel::Warn("app: embedding skipped trace={} chat={} msg={} code={} — the message stays stored", trace, chat_id,
-                  message_id, embedding.error().code_name());
-        co_return;
+                  message_id, attached.error().code_name());
     }
-    (void)co_await store->save_embedding(trace, chat_id, message_id, embedding->model, std::move(embedding->vector));
 }
 
 } // namespace
+
+infra::storage::HistoryEmbedHook make_embed_hook(std::shared_ptr<core::IMemoryStore> store,
+                                                 std::shared_ptr<core::llm::ILLMClient> llm,
+                                                 std::shared_ptr<core::ITelemetry> telemetry) {
+    // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines) — by value, and they outlive the hook
+    return [store = std::move(store), llm = std::move(llm), telemetry = std::move(telemetry)](
+               core::TraceId trace,
+               core::MemoryMessage message) -> aw::tpl::threading::tasks::Task<std::expected<void, core::Error>> {
+        co_return co_await attach_embedding(store, llm, telemetry, trace, message.chat_id, message.message_id,
+                                            std::move(message.text));
+    };
+}
 
 MemoryWriter::MemoryWriter(std::shared_ptr<aw::tobus::IEventBus> bus, std::shared_ptr<core::IMemoryStore> store,
                            std::shared_ptr<core::llm::ILLMClient> llm, std::shared_ptr<core::ITelemetry> telemetry)

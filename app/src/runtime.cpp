@@ -23,13 +23,22 @@ namespace tel = aw::smlq_sfw::telemetry;
 
 namespace aw::smlq_sfw::app {
 
-int run_configured(const core::Config& config, ChannelFactory channel_factory, StopSource& stop_source) {
+int run_configured(const core::Config& config, ChannelFactory channel_factory, StopSource& stop_source,
+                   const RunOptions& options) {
     if (const int configured = wiring::configure_logging(config); configured != kExitOk) return configured;
 
     auto state = std::make_shared<wiring::RunState>(stop_source);
     auto built = wiring::build_graph(config, std::move(channel_factory), state);
     if (!built) return built.error();
     const std::unique_ptr<wiring::Graph> graph = std::move(*built);
+
+    /* --import-history is a command before the bot exists: the operator reads what landed, and a failed import ends
+       the run here — nothing is subscribed, nothing has started, and the channel is never reached. */
+    if (options.import_history) {
+        if (const int imported = wiring::import_history(config, *options.import_history, options, *graph);
+            imported != kExitOk)
+            return imported;
+    }
 
     /* The writer subscribes before the channel starts, so the first accepted message is already remembered. */
     graph->memory_writer->start();
@@ -95,7 +104,7 @@ int run_configured(const core::Config& config, ChannelFactory channel_factory, S
     return state->exit_code.load(std::memory_order_acquire);
 }
 
-int run_with_signals(const core::Config& config, ChannelFactory channel_factory) {
+int run_with_signals(const core::Config& config, ChannelFactory channel_factory, const RunOptions& options) {
     int code = kExitFatal;
     try {
         /* Declared before the handler guard so it dies after it: the slot is cleared before the source is gone and
@@ -103,7 +112,7 @@ int run_with_signals(const core::Config& config, ChannelFactory channel_factory)
         wiring::SignalStopSource stop_source;
         /* The guard restores the previous handlers on every exit path, including the exceptions caught below. */
         const platform::ScopedSignalHandlers signal_handlers{wiring::on_signal};
-        code = run_configured(config, std::move(channel_factory), stop_source);
+        code = run_configured(config, std::move(channel_factory), stop_source, options);
     } catch (const std::exception& e) {
         tel::Critical("app: fatal error: {}", e.what());
     } catch (...) {

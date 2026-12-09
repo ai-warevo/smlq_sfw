@@ -9,6 +9,8 @@
 #include "core/storage/memory_store.hpp"
 #include "core/telemetry/itelemetry.hpp"
 
+#include "storage/history_importer.hpp"
+
 #include <aw/tobus/event_bus.hpp>
 #include <aw/tobus/subscription.hpp>
 
@@ -45,6 +47,14 @@ private:
     std::optional<aw::tobus::Subscription> incoming_;
     std::optional<aw::tobus::Subscription> outgoing_;
 };
+
+/* The embedding half of the writer's `remember`, for a caller that stored its own message already: one embed of the
+   message's text and the vector attached to that (chat, message) row. A failed embedding is one `Warn` and one
+   counter, and the stored message is untouched. History import's per-message hook is exactly this, which is why it
+   is not private to the writer. */
+[[nodiscard]] infra::storage::HistoryEmbedHook make_embed_hook(std::shared_ptr<core::IMemoryStore> store,
+                                                               std::shared_ptr<core::llm::ILLMClient> llm,
+                                                               std::shared_ptr<core::ITelemetry> telemetry);
 
 } // namespace aw::smlq_sfw::app::wiring
 

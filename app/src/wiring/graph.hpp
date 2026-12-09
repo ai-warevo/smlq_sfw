@@ -16,6 +16,7 @@
 #include <expected>
 #include <memory>
 #include <optional>
+#include <string>
 
 namespace aw::smlq_sfw::app::wiring {
 
@@ -38,6 +39,8 @@ struct Graph {
     std::shared_ptr<core::ITelemetry> telemetry;
     std::shared_ptr<aw::tobus::IEventBus> bus;
     std::shared_ptr<core::IMemoryStore> memory;
+    /* The one model client of the run: Brain's handler, the writer and the import's embedding hook share it. */
+    std::shared_ptr<core::llm::ILLMClient> llm;
     std::unique_ptr<core::channel::IChannel> channel;
     std::unique_ptr<brain::Orchestrator> orchestrator;
     std::unique_ptr<MemoryWriter> memory_writer;
@@ -51,6 +54,13 @@ struct Graph {
    when the channel factory returns nothing or the database cannot be opened or migrated. */
 [[nodiscard]] std::expected<std::unique_ptr<Graph>, int>
 build_graph(const core::Config& config, ChannelFactory channel_factory, const std::shared_ptr<RunState>& state);
+
+/* Runs `--import-history`'s one command over the built graph: the export's rows land in the store, each followed by
+   its embedding through the writer's own routine, and the outcome is one summary record (source, hash, counts,
+   elapsed) or one `Error` naming the code — never a message's text. A rerun of an export the store already holds
+   writes nothing. Returns `kExitOk`, or `kExitFatal` when the import could not run or refused the file. */
+[[nodiscard]] int import_history(const core::Config& config, const std::string& path, const RunOptions& options,
+                                 const Graph& graph);
 
 } // namespace aw::smlq_sfw::app::wiring
 

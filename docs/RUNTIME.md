@@ -5,10 +5,19 @@
 | Flag | Effect |
 |---|---|
 | `--config <path>`, `--config=<path>` | Configuration file; otherwise `SMLQ_CONFIG_PATH`, then `./config.json` |
+| `--import-history <path>`, `--import-history=<path>` | Import a Telegram JSON export before the channel starts, then run |
 | `-v`, `--version` | Print version and build metadata, then exit `0` |
 | `-h`, `--help` | Print usage, then exit `0` |
 
 `--version` and `--help` run before the logger, configuration, or TDLib are touched. They work in an empty directory and without credentials, which is what `make smoke` runs against the installed binary.
+
+`--import-history` is a command, not a background job: the run imports the export it names — after the graph is built
+and before anything subscribes — prints one summary record, and then starts the channel as usual
+([Memory § History import](MEMORY.md#history-import)). The record carries the source, the file hash, the imported,
+skipped and quarantined counts, the committed batches and the elapsed time; a message's text never reaches the log.
+The file's content is its identity, so importing the same export twice writes nothing. A path the process cannot read
+is refused before TDLib or the channel exists (exit `1`), and a failed import ends the run with exit `3` instead of
+starting the bot on a memory the operator believed had imported.
 
 Example output:
 
@@ -27,9 +36,9 @@ CMake writes the values into the binary on every build from `VERSION`, the prese
 | Code | Meaning |
 |---|---|
 | `0` | Requested shutdown by SIGINT/SIGTERM, `--version`, or `--help` |
-| `1` | Configuration error, inability to bind `metrics_bind`, or libcurl failing to initialise |
+| `1` | Configuration error, inability to bind `metrics_bind`, libcurl failing to initialise, or `--import-history` without a path or with a file it cannot read |
 | `2` | Telegram channel terminated on its own, TDLib rejected the configured proxy/session, receive failures reached their limit, or Telegram remained unreachable for the configured connection budget |
-| `3` | Startup failure such as an unwritable TDLib path or a conversation database that cannot be opened or migrated, or an unexpected exception |
+| `3` | Startup failure such as an unwritable TDLib path or a conversation database that cannot be opened or migrated, a failed `--import-history` import, or an unexpected exception |
 
 A non-zero exit allows Compose restart policies and supervisors to take over.
 

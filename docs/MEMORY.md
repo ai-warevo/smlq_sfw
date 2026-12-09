@@ -30,8 +30,8 @@ retention.
 `lib/infra/storage/src/migrations/`, named after what it creates and holding both halves: its `up` statements and the
 `down` that undoes them exactly. `lib/infra/storage/src/migrator.cpp` lists the files in version order and runs each in
 its own transaction, recording `user_version` in that same transaction. A step is appended, never edited: a shipped
-file already ran the earlier ones. The list is Memory's `conversation_messages`, Recall's `embeddings` and Facts'
-`facts`; later phases append their files the same way — History import `import_cursor`, Mood `mood_state`,
+file already ran the earlier ones. The list is Memory's `conversation_messages`, Recall's `embeddings`, Facts'
+`facts` and History import's `import_cursor`; later phases append their files the same way — Mood `mood_state`,
 Personality its two tables, Web `web_documents`, Contacts the audit and confirmation tables. A file whose version is
 past this build's list is refused with `memory_schema_error`, never written. `rollback_to` runs the `down` statements
 newest first; the bot itself only migrates up, so rollback is the restore drill and the test that keeps every `down`
@@ -72,6 +72,13 @@ CREATE TABLE facts (
   updated_at TEXT NOT NULL,
   UNIQUE(chat_id, key)
 );
+
+CREATE TABLE import_cursor (
+  source TEXT PRIMARY KEY,
+  file_hash TEXT NOT NULL,
+  last_record_key TEXT,
+  updated_at TEXT NOT NULL
+);
 ```
 
 - `message_id` is Telegram's own id in both directions. A reply's id exists only in the send outcome, so the channel
@@ -79,7 +86,7 @@ CREATE TABLE facts (
 - `created_at` is the message's own date (TDLib's `date_`, UTC) as `YYYY-MM-DDTHH:MM:SSZ`, whole seconds. It is the
   ordering and retention key; the fixed width is what makes the TEXT comparison and the index work.
 - `direction` is `in` for an accepted message and `out` for a delivered reply; a failed send is not stored.
-- `source` is `live` for what this process saw; History import will write `imported`.
+- `source` is `live` for what this process saw and `imported` for a row History import wrote.
 - `UNIQUE(chat_id, message_id)` is the deduplication: a redelivered message after a restart keeps one row.
 - `message_row_id` keys an embedding by the message row itself, so the cascade deletes it with the message and no
   retention job has to know about vectors.
@@ -96,6 +103,12 @@ CREATE TABLE facts (
 - `source_message_id` is the message a fact was extracted from, absent when that message was not kept. `updated_at`
   is the store's own UTC clock in the same fixed-width form, so it is the read's order (`facts_for`, newest first) and
   needs no caller's clock.
+- `import_cursor`'s `source` is the export path a file was imported from, and `file_hash` is that file's SHA-256:
+  the content is the identity, so the same export re-exported under another name is recognised and writes nothing.
+  `last_record_key` is the last entry the last committed batch consumed — `<chat_id>:<message_id>`, or `record:<n>`
+  for a record that carried none — empty when a run stored nothing, so a rerun can tell "nothing yet" from
+  "everything that already landed". The row commits in the same transaction as the messages it covers
+  ([§ History import](#history-import)).
 
 ## Retention
 
@@ -106,6 +119,41 @@ the sleeper are injected: `platform::local_calendar` / `platform::local_time_to_
 is the sleeper. A host whose zone cannot be resolved schedules the next attempt a day out rather than running at a
 wrong hour. This job deletes raw messages only; the embeddings cascade with their rows, and Facts and later tables
 keep their own retention.
+
+## History import
+
+The conversations that happened before the bot ran arrive as a Telegram JSON export (`core.telegram.org/import-export`)
+through one command, `--import-history <path>`: the operator names the file, the run parses it and writes the messages,
+prints one summary record, and only then starts the channel. It is a command and not a background job precisely so
+the operator sees what landed before she answers anybody ([RUNTIME § Command line](RUNTIME.md#command-line)).
+
+- **A record is a message or nothing.** The `message` records of `chats.list[]` — or a single-chat export's root —
+  become rows through the same `IMemoryStore::save` the live path uses: `created_at` is the record's own
+  `date_unixtime` (the UTC instant, never the local `date` beside it), `direction` is `out` when `from_id` is the
+  export's own `personal_information` user and `in` otherwise, and `source` is `imported`. A service message, and a
+  media message with no text to say, are `skipped`: they were never memory. `left_chats` is not imported at all — it
+  is not a conversation the bot is in.
+- **The file's content is its identity.** The importer hashes the export (SHA-256, carried in `import_cursor`) and
+  looks the cursor up by hash, so a re-export of the same content is recognised as already applied under any file
+  name and writes nothing; the summary then answers `already_applied` with the counts at zero. Re-running the same
+  command after an interruption finishes the file instead of repeating what landed.
+- **Batches of 500, and the cursor inside the same transaction.** Each batch's messages and the `import_cursor` row
+  that covers them commit together, so an interrupted run resumes after its last committed batch and a failed
+  statement rolls the whole batch back — the cursor never names a row that is not there. A re-export whose content
+  changed has no cursor under its new hash and starts from its first record.
+- **A malformed record is quarantined, never fatal.** A record that is not an object, or has no id, or has no
+  `date_unixtime` — and a chat without an id — is counted, logged once with its record key
+  (`<chat_id>:<message_id>`, or `record:<n>`) and a fixed reason, and left out; the run goes on. Only a file that is
+  not JSON at all, or has no chats, refuses the run with `memory_import_invalid`.
+- **The embedding follows the commit**, one message at a time, through the same routine the live writer uses: a
+  failed embedding is one `Warn` and the message stays imported ([§ Recall](#recall)).
+- **The log names the export, never its text.** The summary carries the source, the hash, the counts and the elapsed
+  time; a message's text is not logged at any level.
+
+The importer opens its own connection on the same database file, so a batch's transaction covers exactly this run's
+rows and cursor and nothing the process is doing elsewhere. The command is a start-up step of `run_configured`: a
+failed import returns exit code `3` with the channel never started, and a path that is not a readable file is refused
+as a usage error (exit `1`) before TDLib is touched ([RUNTIME § Exit codes](RUNTIME.md#exit-codes)).
 
 ## Prompt
 
@@ -276,7 +324,9 @@ failed read.
   is one line and one counter and never drops a reply; a failed read answers from the system text and the burst.
 - Codes: `memory_db_busy` (402, SQLite busy/locked), `memory_schema_error` (403, open/migrate/corrupt/a row this
   store did not write), `storage_query_fail` (401, any other statement failure), `storage_unavailable` (400, the file
-  cannot be opened at startup), `fact_confidence_invalid` (404, a fact's confidence or the read's floor outside 0..1).
+  cannot be opened at startup), `fact_confidence_invalid` (404, a fact's confidence or the read's floor outside 0..1),
+  `memory_import_invalid` (405, an export the importer cannot read as one — absent, unreadable, not JSON, or with no
+  chats; a single malformed record inside it is quarantined and the import goes on).
 - `MemoryWriter` is an ordinary bus consumer, not a Brain handler: a message Brain's lane caps still reaches the
   store, and the reply lane's `brain_waiting_chats` gauge stays its own.
 
@@ -291,6 +341,9 @@ failed read.
   `memory_search_hits` — hits one successful search returned, a histogram because zero is a real answer.
 - `facts_written_total` counts stored facts one by one, `facts_rejected_total` the extractions that stored nothing and
   `facts_used_total` the facts a reply prompt carried; the key of a stored fact is one `Debug` line, its value never.
+- `history_import_records_total{status="imported|skipped|quarantined"}` and `history_import_batches_total` count one
+  import's records by outcome and its committed batches of 500; they exist only while the command runs, so the current
+  process answers "what did this run do" ([RUNTIME § Health endpoint](RUNTIME.md#health-endpoint)).
 - The prompt record is one `Debug` line (message count, selected ids, estimate, the three cut flags); the recall
   record is a second one with the excerpt ids, scores, model and cut flag. Message text is never logged, and no chat
   or user id becomes a metric label.
@@ -312,6 +365,12 @@ exclusion, every refused answer, the refused store write and the cancelled tail;
 store is asked with, the below-floor fact that stays out of the prompt, and the failed facts read;
 `lib/infra/llm/tests/facts_schema_test.cpp` the facts request and the one-JSON-object answer;
 `lib/infra/llm/tests/embedding_test.cpp` the embedding request, the dimension pin and every rejection;
-`app/tests/test_memory_writer.cpp` the two directions, the embedding-after-save order and the failed write;
-`app/tests/test_retention.cpp` the next local 03:00 and the cutoff; `channel_tg/tests/test_outbound.cpp` the sent fact
-and its real id; `platform_test.cpp` the local calendar round-trip; `config_llm_test.cpp` the embedding settings.
+`lib/infra/storage/tests/history_import_test.cpp` the export's digest, its UTC instant and direction, the batch and
+its cursor, the idempotent rerun, the resume, the quarantine and the embedding hook;
+`app/tests/test_import_history.cpp` `--import-history`'s summary record and the no-channel-start-on-failure
+path;
+`app/tests/cli_test.cpp` the flag's two forms and its usage refusal;
+`app/tests/test_memory_writer.cpp` the two directions, the embedding-after-save order, the failed write and the
+embedding half History import binds; `app/tests/test_retention.cpp` the next local 03:00 and the cutoff;
+`channel_tg/tests/test_outbound.cpp` the sent fact and its real id; `platform_test.cpp` the local calendar round-trip;
+`config_llm_test.cpp` the embedding settings.

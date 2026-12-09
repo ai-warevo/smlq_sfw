@@ -1,5 +1,6 @@
 /** @file test_memory_writer.cpp The app's MemoryWriter: both facts persist with their direction and their embedding,
-    a failure is left to the store, and start/stop are idempotent */
+    a failure is left to the store, start/stop are idempotent, and the embedding half it shares with History import
+    attaches to a row someone else stored */
 
 #include "core/events/channel.hpp"
 #include "core/llm/illm_client.hpp"
@@ -253,4 +254,48 @@ TEST_CASE("app: a failed embedding never loses the stored message", "[app][memor
     REQUIRE(store->saved.size() == 2);
     REQUIRE(store->embedding_ids == std::vector<core::MessageId>{3});
     REQUIRE(telemetry->ok.load() == 1);
+}
+
+/* The hoisted embedding half, as History import binds it: the vector hangs off the row the caller already stored, and
+   a failed embed is the returned error — one Warn at the caller — with no second write. */
+TEST_CASE("app: the embedding hook attaches a stored message's vector", "[app][memory]") {
+    auto store = std::make_shared<FakeStore>();
+    auto llm = std::make_shared<FakeLlm>();
+    auto telemetry = std::make_shared<RecordingTelemetry>();
+    const auto hook = app::make_embed_hook(store, llm, telemetry);
+    core::MemoryMessage message;
+    message.chat_id = 7;
+    message.message_id = 55;
+    message.sender_user_id = 11;
+    message.direction = core::MessageDirection::incoming;
+    message.text = "imported";
+    message.created_at = at(1);
+
+    REQUIRE(hook(core::SequentialTraceIdSource::for_index(6), message).result());
+    {
+        std::scoped_lock lock(store->mu);
+        /* No save: the importer owns the row, and the hook only attaches the vector to it. */
+        REQUIRE(store->saved.empty());
+        REQUIRE(store->order == std::vector<std::string>{"embedding"});
+        REQUIRE(store->embedding_ids == std::vector<core::MessageId>{55});
+        REQUIRE(store->embedding_models == std::vector<std::string>{"nomic-embed-test"});
+        REQUIRE(store->embedding_vectors == std::vector<std::vector<float>>{{1.0F, 0.0F}});
+    }
+    {
+        std::scoped_lock lock(llm->mu);
+        REQUIRE(llm->embedded == std::vector<std::string>{"imported"});
+    }
+    REQUIRE(telemetry->ok.load() == 1);
+
+    llm->fail_with = core::ErrorCode::llm_unavailable;
+    message.message_id = 56;
+    message.text = "second";
+    const auto refused = hook(core::SequentialTraceIdSource::for_index(7), message).result();
+    REQUIRE_FALSE(refused);
+    REQUIRE(refused.error().code == core::ErrorCode::llm_unavailable);
+    {
+        std::scoped_lock lock(store->mu);
+        REQUIRE(store->embedding_ids == std::vector<core::MessageId>{55});
+    }
+    REQUIRE(telemetry->error.load() == 1);
 }

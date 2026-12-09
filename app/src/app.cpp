@@ -40,15 +40,22 @@ int run(std::span<char*> argv) {
            trusted. The file comes from the config once it is validated. */
         telemetry::Logger::Init("smlq_sfw");
         auto cfg = load_config(argv);
+        auto import_path = import_history_flag(argv);
         if (!cfg) {
             tel::Critical("app: config error [{}]: {}", cfg.error().code_name(), cfg.error().message);
+            code = kExitConfig;
+        } else if (!import_path) {
+            /* A usage error in argv: the console sink is the only one this early, and nothing has been built. */
+            tel::Critical("app: import error [{}]: {}", import_path.error().code_name(), import_path.error().message);
             code = kExitConfig;
         } else {
             /* Nothing below needs the secrets: the guard wipes the config's copies once the run is over. */
             const ConfigWipe wipe{*cfg};
             telemetry::Logger::OpenFile(cfg->logging.file, static_cast<std::size_t>(cfg->logging.max_size_mb),
                                         static_cast<std::size_t>(cfg->logging.max_files));
-            code = run_with_signals(*cfg, channel_tg::create_channel);
+            RunOptions options;
+            options.import_history = *import_path;
+            code = run_with_signals(*cfg, channel_tg::create_channel, options);
         }
     } catch (const std::exception& e) {
         tel::Critical("app: fatal error: {}", e.what());

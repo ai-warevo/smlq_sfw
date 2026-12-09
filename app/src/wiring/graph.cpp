@@ -4,9 +4,11 @@
 #include "wiring/graph.hpp"
 
 #include "core/events/channel.hpp"
+#include "core/trace_id.hpp"
 #include "llm/http_transport.hpp"
 #include "llm/llama_client.hpp"
 #include "platform/local_time.hpp"
+#include "storage/history_importer.hpp"
 #include "storage/memory_store_factory.hpp"
 #include "telemetry/logger.hpp"
 #include "telemetry/metrics.hpp"
@@ -98,6 +100,7 @@ std::expected<std::unique_ptr<Graph>, int> build_graph(const core::Config& confi
     llm_options.embedding_model = config.llm.embedding_model;
     llm_options.embedding_dimension = config.llm.embedding_dimension;
     auto llm_client = std::make_shared<infra::llm::LlamaClient>(std::move(transport), std::move(llm_options));
+    graph->llm = llm_client;
     graph->orchestrator =
         brain::create_orchestrator(graph->bus, graph->telemetry, llm_client, graph->memory, config.llm.system_prompt,
                                    config.telegram.husband_user_id, config.facts);
@@ -112,6 +115,39 @@ std::expected<std::unique_ptr<Graph>, int> build_graph(const core::Config& confi
             return aw::tpl::threading::tasks::async_sleep(delay, token);
         });
     return graph;
+}
+
+int import_history(const core::Config& config, const std::string& path, const RunOptions& options, const Graph& graph) {
+    auto importer = options.history_importer;
+    if (!importer) {
+        /* The importer opens its own connection on storage.path, so a batch's transaction covers exactly this run's
+           rows and cursor. A database that cannot be opened is a start-up failure, like the store's own. */
+        auto opened = infra::storage::create_history_importer(config.storage.path, graph.telemetry);
+        if (!opened) {
+            tel::Critical("app: history import unavailable [{}]: {}", opened.error().code_name(),
+                          opened.error().message);
+            return kExitFatal;
+        }
+        importer = std::move(*opened);
+    }
+    /* The command is synchronous by design: nothing is subscribed until it returns, so the run's own thread is the
+       one that waits for it, and the channel is reached only with the import finished. */
+    core::RandomTraceIdSource trace_id;
+    const auto started = std::chrono::steady_clock::now();
+    const auto summary =
+        importer->import(trace_id(), path, make_embed_hook(graph.memory, graph.llm, graph.telemetry)).result();
+    const auto elapsed =
+        std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - started);
+    if (!summary) {
+        tel::Error("app: history import failed source={} code={}: {}", path, summary.error().code_name(),
+                   summary.error().message);
+        return kExitFatal;
+    }
+    tel::Info("app: history import done source={} hash={} imported={} skipped={} quarantined={} batches={} "
+              "already_applied={} elapsed_ms={}",
+              summary->source, summary->file_hash, summary->imported, summary->skipped, summary->quarantined,
+              summary->batches, summary->already_applied, elapsed.count());
+    return kExitOk;
 }
 
 } // namespace aw::smlq_sfw::app::wiring

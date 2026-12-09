@@ -55,6 +55,7 @@ if(BUILD_TESTING)
         tests/cli_test.cpp
         tests/config_loader_test.cpp
         tests/runtime_shutdown_test.cpp
+        tests/test_import_history.cpp
         tests/test_memory_writer.cpp
         tests/test_retention.cpp
     )
@@ -67,6 +68,7 @@ if(BUILD_TESTING)
         PRIVATE
             ${PROJECT_NAME}_app
             smlq_sfw::platform
+            smlq_sfw::storage
             smlq_sfw::build_info
             Catch2::Catch2WithMain
     )

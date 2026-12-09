@@ -7,11 +7,15 @@
 #include "core/config.hpp"
 #include "core/telemetry/itelemetry.hpp"
 
+#include "storage/history_importer.hpp"
+
 #include <aw/tobus/event_bus.hpp>
 
 #include <functional>
 #include <memory>
+#include <optional>
 #include <span>
+#include <string>
 
 namespace aw::smlq_sfw::app {
 
@@ -40,18 +44,31 @@ public:
 using ChannelFactory = std::function<std::unique_ptr<core::channel::IChannel>(
     std::shared_ptr<aw::tobus::IEventBus>, const core::TelegramConfig&, std::shared_ptr<core::ITelemetry>)>;
 
+/* What the host asks of the run besides serving the channel. `import_history` is `--import-history`'s export path:
+   the run imports it once, before anything subscribes, so the operator sees what landed before the bot answers.
+   `history_importer` is the importer that command runs — absent in production, where the storage module's own is
+   opened on `storage.path`, and a fake in a test that pins the summary without a database. It is only read when
+   `import_history` is set. */
+struct RunOptions {
+    std::optional<std::string> import_history;
+    std::shared_ptr<infra::storage::IHistoryImporter> history_importer;
+};
+
 /* Runs the configured application graph — bus, channel, brain, telemetry — until the host asks it to stop, a
    signal arrives, the channel dies, or start-up fails. Takes no argv and performs no process-level side effect
    beyond the logger's level: a CLI, a TUI, a GUI or a library host all call this with their own StopSource. The
    caller owns the stop source and the channel factory; both must outlive the call. The config is read, never
    modified: a host that keeps it wipes its secret strings with `app::wipe_config_secrets` when the run returns —
-   `app::run` does, from a scope guard that covers the exception path too. Returns an exit code. */
-int run_configured(const core::Config& config, ChannelFactory channel_factory, StopSource& stop_source);
+   `app::run` does, from a scope guard that covers the exception path too. A `RunOptions::import_history` export is
+   imported after the graph is built and before the channel starts; a failed import returns `kExitFatal` with the
+   channel never started. Returns an exit code. */
+int run_configured(const core::Config& config, ChannelFactory channel_factory, StopSource& stop_source,
+                   const RunOptions& options = {});
 
 /* The production signal adapter: SIGINT/SIGTERM set a flag the runtime observes, and a second signal during
    shutdown terminates the process as the default disposition would. Exposed so the bounded-signal test drives
-   the same path with a fake channel. */
-int run_with_signals(const core::Config& config, ChannelFactory channel_factory);
+   the same path with a fake channel. `options` is `run_configured`'s. */
+int run_with_signals(const core::Config& config, ChannelFactory channel_factory, const RunOptions& options = {});
 
 } // namespace aw::smlq_sfw::app
 
