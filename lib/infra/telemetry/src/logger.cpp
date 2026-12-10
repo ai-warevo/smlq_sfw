@@ -92,6 +92,8 @@ void Logger::Shutdown() {
 }
 
 void Logger::SetLevel(LogLevel level) {
+    /* The registry's one logger, set under its lock: each logger's level is a single atomic that gates the record
+       before any sink sees it, so a reload changing it while records are written costs no line and loses none. */
     spdlog::set_level(ToSpdlog(level));
 }
 

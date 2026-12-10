@@ -90,9 +90,10 @@ applies the part of an edit that has a safe apply path. Everything else is **res
 | Setting | On reload |
 |---|---|
 | `llm.system_prompt` | Applied: the reply asks its source on every generation, so the next reply is the new persona |
+| `logging.level` | Applied: the one level setter on the logger, so both sinks filter at the new threshold from the next record on |
 | every other key | Restart-only — refused with one `Info` naming the key |
 
-A key joins the reloadable set — this table, the applied branch in [`app/src/config_reload.cpp`](../app/src/config_reload.cpp) and its test — only when its consumer can be swapped safely ([ROADMAP § Planned phases](ROADMAP.md#planned-phases)); `logging.level` follows in task 085. The replacement goes through the same `core::load_config_file` the start-up used, so a file that fails the read, the parse, the unknown-key check or any validation rule changes nothing and one `Error` with `config_reload_failed` names the rule that broke — the setting, never its value. `config_reload_total{result}` counts the attempts ([RUNTIME § Live reload](RUNTIME.md#live-reload)).
+A key joins the reloadable set — this table, the applied branch in [`app/src/config_reload.cpp`](../app/src/config_reload.cpp) and its test — only when its consumer has a safe apply path: a setter that can be swapped while the bot runs, without rebuilding the graph or reopening a resource, and that is safe under concurrent use. A resource opened once at start-up (the log file, the TDLib session, the HTTP transport) has none, so its key is restart-only until a phase gives it one. The replacement goes through the same `core::load_config_file` the start-up used, so a file that fails the read, the parse, the unknown-key check or any validation rule changes nothing and one `Error` with `config_reload_failed` names the rule that broke — the setting, never its value. `config_reload_total{result}` counts the attempts ([RUNTIME § Live reload](RUNTIME.md#live-reload)).
 
 ## Adding a setting
 

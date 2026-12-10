@@ -126,9 +126,11 @@ quiet window: an edit is applied within half a second, and an editor's several f
 run whose host named no file has no watcher and every setting is restart-only, which is the one `Info` the start logs.
 
 A replacement is accepted only through the same `core::load_config_file` and validation the start-up ran. What is
-reloadable is [CONFIGURATION § What a reload applies](CONFIGURATION.md#what-a-reload-applies); everything else is
-refused with one `Info` naming the key while the running value stays, because a setting with no safe apply path must
-not look applied. The thread is joined on shutdown, so no reload writes the prompt source while the teardown runs,
-and a watch that cannot be made at all is one `Error` and no thread — the run goes on, restart-only.
+reloadable is [CONFIGURATION § What a reload applies](CONFIGURATION.md#what-a-reload-applies) — `llm.system_prompt`
+through the prompt source, and `logging.level` through the logger's one level setter, applied after the line that names
+the change so that line is still written; everything else is refused with one `Info` naming the key while the running
+value stays, because a setting with no safe apply path must not look applied. The thread is joined on shutdown, so no
+reload writes the prompt source while the teardown runs, and a watch that cannot be made at all is one `Error` and no
+thread — the run goes on, restart-only.
 
 See [Configuration](CONFIGURATION.md) for all settings and [Deployment](DEPLOYMENT.md) for the Compose health-check policy.

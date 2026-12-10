@@ -171,6 +171,31 @@ TEST_CASE("telemetry: a filtered-out record is never formatted", "[telemetry]") 
     Logger::Shutdown();
 }
 
+/* The level a settled record obeys, both sinks at once: the file sink stops receiving what is below it and the drop
+   happens before the record is formatted, so the console sink never sees it either. Raising it again is the same
+   call, which is the shape a config reload uses. */
+TEST_CASE("telemetry: SetLevel filters both sinks and passes what it keeps", "[telemetry]") {
+    ScratchLog scratch;
+    Logger::Init("test");
+    Logger::OpenFile(scratch.file, 1, 1);
+    REQUIRE(sink_count() == 2);
+    bool formatted = false;
+
+    Logger::SetLevel(LogLevel::Info);
+    Debug("dropped below the level {}", Probe{&formatted});
+    Info("kept at the level {}", 7);
+    REQUIRE_FALSE(formatted);
+
+    Logger::SetLevel(LogLevel::Trace);
+    Debug("kept again {}", 8);
+    Logger::Shutdown();
+
+    const auto log = slurp(scratch.file);
+    REQUIRE(log.contains("kept at the level 7"));
+    REQUIRE_FALSE(log.contains("dropped below the level"));
+    REQUIRE(log.contains("kept again 8"));
+}
+
 /* A formatter is user code, and log calls sit in destructors and noexcept paths: one that throws must not escape.
    The record is dropped, the failure is on stderr, and the logger goes on. */
 TEST_CASE("telemetry: a formatter that throws drops the record and reports it on stderr, never propagates",

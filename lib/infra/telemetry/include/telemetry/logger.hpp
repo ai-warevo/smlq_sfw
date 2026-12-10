@@ -30,6 +30,10 @@ public:
     static void OpenFile(const std::filesystem::path& file, std::size_t max_size_mb, std::size_t max_files);
     /* Flushes every sink, then tears the registry down. Safe to call again; late callers are dropped. */
     static void Shutdown();
+    /* The filtering level, on every sink at once: it is one atomic on the logger, checked before a record is
+       formatted and before either sink is handed it, so both obey the new threshold from the same instruction. A
+       writer in flight is filtered by the old level or the new one, never by neither — which is what lets a reload
+       call it while the bot logs. */
     static void SetLevel(LogLevel level);
     static bool ShouldLog(LogLevel level) noexcept;
     static void LogImpl(LogLevel level, std::source_location loc, std::string_view msg);

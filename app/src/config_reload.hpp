@@ -40,9 +40,9 @@ private:
 
 /* One thread watching the config file the run loaded. An editor's save is several filesystem events, so a change
    only starts the debounce: the file is re-read after a whole quiet window, and applied only after the same
-   `core::load_config_file` the start-up used accepted it. The reloadable set is deliberately small — the prompt in
-   this phase — and every other changed key is named once in the log as restart-only, because a setting with no safe
-   apply path must not look applied.
+   `core::load_config_file` the start-up used accepted it. The reloadable set is deliberately small — the system prompt
+   and the log level — and every other changed key is named once in the log as restart-only, because a setting with no
+   safe apply path must not look applied.
 
    The watch is on the file's directory, so an editor that writes a temporary file and renames it over the config —
    the atomic replace most editors make — is seen as a change of the name rather than the end of the watch. A watch
@@ -51,7 +51,8 @@ class ConfigReloader {
 public:
     /* `path` is the file the run loaded and `current` the configuration the graph was built from, which is what a
        replacement is diffed against and a copy of which this object owns (and wipes) until it is replaced;
-       `prompt` is the one consumer with a safe apply path. */
+       `prompt` is the app's reloadable `llm.system_prompt`. The other reloadable key, `logging.level`, is applied
+       through the process logger, which this class already logs to. */
     ConfigReloader(std::filesystem::path path, std::shared_ptr<ConfigPromptSource> prompt,
                    std::shared_ptr<core::ITelemetry> telemetry, core::Config current);
     ~ConfigReloader();

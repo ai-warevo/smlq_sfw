@@ -20,9 +20,11 @@ namespace aw::smlq_sfw::app {
 
 namespace {
 
-/* The one key this phase applies, and the only name in `changed_keys` whose change survives the reload. A key joins
-   this list — and the reloadable table in docs/CONFIGURATION.md — only when its consumer has a safe apply path. */
-constexpr std::string_view kReloadableKey = "llm.system_prompt";
+/* The two keys this phase applies, and the only names in `changed_keys` whose change survives the reload. A key joins
+   this list — and the reloadable table in docs/CONFIGURATION.md — only when its consumer has a safe apply path: the
+   prompt is one string behind a mutex, and the log level is one atomic setter. */
+constexpr std::string_view kPromptKey = "llm.system_prompt";
+constexpr std::string_view kLogLevelKey = "logging.level";
 
 /* The debounce and the poll window are one number on purpose: the thread polls with this timeout, so a change
    followed by a whole quiet window of it is the debounce, and an interrupted listen is answered within it too.
@@ -187,21 +189,31 @@ core::ReloadResult ConfigReloader::reload() {
 
     auto next = std::move(*candidate);
     const auto changed = changed_keys(current_, next);
+    /* The level to apply once the record that names it is written: a change to WARN must not drop its own line. */
+    std::optional<core::LogLevel> level;
     bool applied = false;
     for (const auto& key : changed) {
-        if (key == kReloadableKey) {
+        if (key == kPromptKey) {
             /* The swap every later generation reads. The text is never logged: the log names keys. */
             prompt_->set(next.llm.system_prompt);
-            applied = true;
+        } else if (key == kLogLevelKey) {
+            /* Validation accepted the name, so the one level table answers; nothing to apply if it somehow did not. */
+            const auto parsed = core::parse_log_level(next.logging.level);
+            if (!parsed) continue;
+            level = parsed;
+        } else {
+            tel::Info("app: config reload: '{}' is restart-only — no safe apply path, the running value stays", key);
             continue;
         }
-        tel::Info("app: config reload: '{}' is restart-only — no safe apply path, the running value stays", key);
+        applied = true;
+        tel::Info("app: config reload applied '{}'", key);
     }
     /* The baseline follows the accepted file whether or not anything applied, so the next edit is diffed against what
        this one accepted. The copy it replaces is this object's own, so it is wiped rather than dropped. */
     wipe_config_secrets(current_);
     current_ = std::move(next);
-    if (applied) tel::Info("app: config reload applied '{}'", kReloadableKey);
+    /* Last, so the lines above are written at the level the operator had until this reload. */
+    if (level) tel::Logger::SetLevel(*level);
     auto result = core::ReloadResult::restart_only;
     if (applied) {
         result = core::ReloadResult::applied;

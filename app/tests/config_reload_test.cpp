@@ -56,10 +56,11 @@ struct Scratch {
     }
 };
 
-/* A document validation accepts: the prompt, the credentials it requires, and an optional phone — the secret a
-   restart-only case changes. */
-nlohmann::json config_with(std::string prompt, std::string phone = {}) {
+/* A document validation accepts: the prompt, the credentials it requires, the level (the default one unless a case
+   changes it) and an optional phone — the secret a restart-only case changes. */
+nlohmann::json config_with(std::string prompt, std::string phone = {}, std::string level = "INFO") {
     return {{"telemetry_enabled", false},
+            {"logging", {{"level", std::move(level)}}},
             {"llm", {{"system_prompt", std::move(prompt)}}},
             {"telegram",
              {{"api_id", 1},
@@ -176,6 +177,39 @@ TEST_CASE("config_reload: a restart-only change names its key and never its valu
     const auto text = logs.contents();
     CHECK(text.contains("'telegram.phone' is restart-only"));
     CHECK_FALSE(text.contains("+79990001122"));
+}
+
+/* The second reloadable key: the level reaches the running logger through its one setter, so what is below it is
+   dropped from both sinks and what is at or above it is written — the line that names the change included, because it
+   precedes the change. */
+TEST_CASE("config_reload: a validated log level is applied to the running logger", "[app][reload]") {
+    Scratch scratch;
+    scratch.write(config_with("old persona").dump());
+    CaseLog logs(scratch.log);
+    auto telemetry = std::make_shared<RecordingTelemetry>();
+    auto prompt = std::make_shared<app::ConfigPromptSource>("old persona");
+    auto current = core::load_config_file(scratch.config);
+    REQUIRE(current.has_value());
+    app::ConfigReloader reloader(scratch.config, prompt, telemetry, *current);
+
+    scratch.write(config_with("old persona", "", "ERROR").dump());
+    REQUIRE(reloader.reload() == core::ReloadResult::applied);
+
+    CHECK_FALSE(tel::Logger::ShouldLog(tel::LogLevel::Info));
+    CHECK(tel::Logger::ShouldLog(tel::LogLevel::Error));
+    tel::Info("dropped at the new level");
+    tel::Error("written at the new level");
+    /* A second edit lifts it again: a level is not a one-way trip, and validation is what decides the set of values. */
+    scratch.write(config_with("old persona", "", "TRACE").dump());
+    REQUIRE(reloader.reload() == core::ReloadResult::applied);
+    CHECK(tel::Logger::ShouldLog(tel::LogLevel::Trace));
+    tel::Debug("written after the level rose");
+    const auto text = logs.contents();
+    CHECK(text.contains("app: config reload applied 'logging.level'"));
+    CHECK_FALSE(text.contains("dropped at the new level"));
+    CHECK(text.contains("written at the new level"));
+    CHECK(text.contains("written after the level rose"));
+    CHECK(prompt->current() == "old persona");
 }
 
 /* The thread, through the real watch: the replacement is written under another name and renamed over the config, so

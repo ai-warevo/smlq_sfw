@@ -21,7 +21,7 @@
 - **Observable** — `/health` and `/metrics` on one local port, ready for Prometheus ([Runtime](docs/RUNTIME.md#health-endpoint)).
 - **One binary, one config** — flags, a base file and its per-mode override, nothing ambient; the release image runs it read-only with the state on a volume ([Deployment](docs/DEPLOYMENT.md#ways-to-run), [Docker Compose](docs/DOCKER.md#development-and-production-compose)).
 
-**Next.** One release per phase and one major feature per release: recall, facts, history import, personality, live reload, mood, initiative, tools, hearing, seeing, live replies, photos, voice, web, contacts, messages and groups are planned — the [Roadmap](docs/ROADMAP.md#planned-phases) is the order.
+**Next.** One release per phase and one major feature per release: mood, initiative, tools, hearing, seeing, live replies, photos, voice, web, contacts, messages and groups are planned — the [Roadmap](docs/ROADMAP.md#planned-phases) is the order.
 
 ## Architecture
 

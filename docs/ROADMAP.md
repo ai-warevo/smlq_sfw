@@ -18,7 +18,9 @@ What is delivered, what is planned next, and the rule that keeps the two apart. 
 
 **Personality** — the style is an approved, versioned profile instead of a setting that drifts: `--approve-personality` redacts and appends a version, the reply reads the newest one and the prompt carries its persona and style examples, and the reply is rendered with the character's typos on the way out ([MEMORY.md § Personality](MEMORY.md#personality), [§ Human typos](MEMORY.md#human-typos)).
 
-The flow is [ARCHITECTURE § Event Flow](ARCHITECTURE.md#event-flow), the reply's request and acceptance are its LLM reply contract, and the rules are cataloged by `RULE-*` ID in [DOMAIN_RULES.md](DOMAIN_RULES.md). A delivered phase's plan is removed once its lasting decisions have a home in `docs/`: the bounded prompt and the conversation store now live in [MEMORY.md](MEMORY.md), Recall's embeddings and semantic section in [MEMORY.md § Recall](MEMORY.md#recall), the facts' store, extraction and prompt section in [MEMORY.md § Facts](MEMORY.md#facts), History import's command and cursor in [MEMORY.md § History import](MEMORY.md#history-import), and Personality's profile, engine and typos in [MEMORY.md § Personality](MEMORY.md#personality).
+**Live reload** — the running bot watches the file it was started with: a valid edit is applied after a 250 ms quiet window without a restart — the system prompt reaches the next reply and the log level its setter — and every other changed key is named once as restart-only, while a replacement that fails validation changes nothing ([CONFIGURATION § What a reload applies](CONFIGURATION.md#what-a-reload-applies), [RUNTIME § Live reload](RUNTIME.md#live-reload)).
+
+The flow is [ARCHITECTURE § Event Flow](ARCHITECTURE.md#event-flow), the reply's request and acceptance are its LLM reply contract, and the rules are cataloged by `RULE-*` ID in [DOMAIN_RULES.md](DOMAIN_RULES.md). A delivered phase's plan is removed once its lasting decisions have a home in `docs/`: the bounded prompt and the conversation store now live in [MEMORY.md](MEMORY.md), Recall's embeddings and semantic section in [MEMORY.md § Recall](MEMORY.md#recall), the facts' store, extraction and prompt section in [MEMORY.md § Facts](MEMORY.md#facts), History import's command and cursor in [MEMORY.md § History import](MEMORY.md#history-import), Personality's profile, engine and typos in [MEMORY.md § Personality](MEMORY.md#personality), and Live reload's watcher, reloadable set and thread in [RUNTIME § Live reload](RUNTIME.md#live-reload) and [CONFIGURATION § What a reload applies](CONFIGURATION.md#what-a-reload-applies).
 
 ## Planned phases
 
@@ -26,19 +28,18 @@ Each phase is one release: one major feature, its tests, its docs, and the remov
 
 | # | Phase | Release delivers |
 |---|---|---|
-| 1 | [Live reload](../todo/mvp_reload.md) | a prompt and log level edited without a restart |
-| 2 | [Mood](../todo/mvp_mood.md) | a bounded emotional state that colours the reply |
-| 3 | [Initiative](../todo/mvp_initiative.md) | messages she sends first, within cooldown, budget and quiet hours |
-| 4 | [Tools](../todo/mvp_tools.md) | the model calls typed tools, under one bounded loop |
-| 5 | [Hearing](../todo/mvp_hearing.md) | voice notes transcribed and answered |
-| 6 | [Seeing](../todo/mvp_seeing.md) | photos and stickers described and answered |
-| 7 | [Live replies](../todo/mvp_live_replies.md) | a reply that appears while it is written |
-| 8 | [Photos](../todo/mvp_photos.md) | generated photos through ComfyUI |
-| 9 | [Voice](../todo/mvp_voice.md) | voice messages through Piper |
-| 10 | [Web](../todo/mvp_web.md) | configured public content she can discuss |
-| 11 | [Contacts](../todo/mvp_contacts.md) | contacts, the block list and her profile, owner-confirmed |
-| 12 | [Messages](../todo/mvp_messages.md) | message operations and file transfer, owner-confirmed |
-| 13 | [Groups](../todo/mvp_groups.md) | groups and channels she joins and moderates |
+| 1 | [Mood](../todo/mvp_mood.md) | a bounded emotional state that colours the reply |
+| 2 | [Initiative](../todo/mvp_initiative.md) | messages she sends first, within cooldown, budget and quiet hours |
+| 3 | [Tools](../todo/mvp_tools.md) | the model calls typed tools, under one bounded loop |
+| 4 | [Hearing](../todo/mvp_hearing.md) | voice notes transcribed and answered |
+| 5 | [Seeing](../todo/mvp_seeing.md) | photos and stickers described and answered |
+| 6 | [Live replies](../todo/mvp_live_replies.md) | a reply that appears while it is written |
+| 7 | [Photos](../todo/mvp_photos.md) | generated photos through ComfyUI |
+| 8 | [Voice](../todo/mvp_voice.md) | voice messages through Piper |
+| 9 | [Web](../todo/mvp_web.md) | configured public content she can discuss |
+| 10 | [Contacts](../todo/mvp_contacts.md) | contacts, the block list and her profile, owner-confirmed |
+| 11 | [Messages](../todo/mvp_messages.md) | message operations and file transfer, owner-confirmed |
+| 12 | [Groups](../todo/mvp_groups.md) | groups and channels she joins and moderates |
 | — | [Release](../todo/mvp_release.md) | the production deployment of all of it |
 
 ## Retrieval backlog
