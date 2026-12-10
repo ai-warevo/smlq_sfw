@@ -38,6 +38,13 @@ aw_smlq_sfw__add_domain(brain
         smlq_sfw::telemetry
 )
 
+# The prompt budget's cuts sit on UTF-8 boundaries; the target exists only under SMLQ_FUZZ (the
+# clang-22-libstdcxx-fuzz preset); see docs/FUZZING.md.
+aw_smlq_sfw__add_fuzz_target(brain token_budget
+    SOURCE tests/fuzz/token_budget_fuzz.cpp
+    CORPUS tests/fuzz/corpus/token_budget
+)
+
 # The private src/ tree is a ladder, and the list below is the order: a file includes its own directory and the
 # earlier ones only, so a handler can never reach into the factory that composes it, and the factory can compose the
 # prompt. The include is the edge and the check reads the tree on every build that reaches the library

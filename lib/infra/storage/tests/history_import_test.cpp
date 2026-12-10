@@ -4,6 +4,7 @@
 #include "storage/history_importer.hpp"
 #include "storage/memory_store_factory.hpp"
 
+#include "history_export_parser.hpp"
 #include "sha256.hpp"
 
 #include "testing.hpp"
@@ -184,6 +185,25 @@ TEST_CASE("storage: an interrupted import resumes at its cursor", "[storage][his
     CHECK(row_count(raw) == 5);
     CHECK(cursor_key(raw) == "7:5");
     sqlite3_close(raw);
+}
+
+/* The fuzzer found this: `date_unixtime` is an arbitrary int64, and a seconds value past the millisecond range
+   overflowed the conversion to Timestamp. The parser now refuses the record instead of wrapping the instant. */
+TEST_CASE("storage: an export date outside the timestamp range is quarantined", "[storage][history]") {
+    const std::string document = R"({"chats":{"list":[{"id":7,"messages":[
+        {"id":1,"date_unixtime":9223372036854775807,"text":"CANARY high"},
+        {"id":2,"date_unixtime":-9223372036854775808,"text":"CANARY low"}
+    ]}]}})";
+    auto parsed = storage::parse_export(document, trace());
+    REQUIRE(parsed);
+    REQUIRE(parsed->entries.size() == 2);
+    CHECK(parsed->entries.at(0).key == "7:1");
+    CHECK(parsed->entries.at(1).key == "7:2");
+    for (const auto& entry : parsed->entries) {
+        CHECK(entry.kind == storage::ExportEntryKind::quarantined);
+        CHECK(entry.reason == "the message date is outside the supported range");
+        CHECK(entry.message.text.empty());
+    }
 }
 
 /* A record the export cannot describe is counted, logged with its key and its reason, and left out; the well-formed

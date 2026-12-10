@@ -1,0 +1,1 @@
+{"choices": [{"finish_reason": "stop", "message": {"role": "assistant", "content": "{\"reply\": \"Привет!\", \"actions\": []}"}}], "usage": {"prompt_tokens": 7, "completion_tokens": 3}}

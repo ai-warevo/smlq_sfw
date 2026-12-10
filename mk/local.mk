@@ -20,7 +20,7 @@ LOCAL_DEPS_CHECK   = sh -c 'for d in $$(sed -n \
                      build/$${PRESET}/*-data.cmake 2>/dev/null | sort -u); do \
                      [ -d "$$d" ] || { rm -f build/$${PRESET}/.deps.stamp; echo "Conan cache lost $$d: rebuilding dependencies"; break; }; done'
 
-.PHONY: local-update-deps local-lock local-quick local-gate local-clean local-run smoke traces trace eval \
+.PHONY: local-update-deps local-lock local-quick local-gate local-clean local-run smoke traces trace eval fuzz \
         local local-docker local-mock local-docker-mock local-down local-logs local-shell local-config local-models
 
 # make local-update-deps PRESET=clang-22-libcxx-debug
@@ -114,6 +114,40 @@ trace: build
 eval:
 	$(PYTHON) scripts/eval.py --config $(or $(CONFIG),app/config.local.json) \
 		$(if $(CASES),--cases $(CASES),) $(if $(TOOLS),--tools $(TOOLS),) $(EVAL_ARGS)
+
+# The libFuzzer smoke run: its own sanitizer tree (the preset carries -fsanitize=fuzzer,address,undefined), built only
+# as the targets themselves and run against the checked-in seed corpora. The corpus under lib/ stays read-only; new
+# units libFuzzer finds go to the build tree, and a crash's reproducer goes beside them. Bounded per target: FUZZ_RUNS
+# and FUZZ_TIME stop the run, so a green `make fuzz` is a smoke check, not a fuzzing campaign.
+# make fuzz
+# make fuzz FUZZ_RUNS=5000 FUZZ_TIME=30
+# make fuzz FUZZ_TIMEOUT=10
+FUZZ_PRESET     ?= clang-22-libstdcxx-fuzz
+FUZZ_RUNS       ?= 2000
+FUZZ_TIME       ?= 10
+FUZZ_TIMEOUT    ?= 5
+FUZZ_MANIFEST    = build/$(FUZZ_PRESET)/fuzz-targets.txt
+FUZZ_CORPUS_DIR  = build/$(FUZZ_PRESET)/fuzz/corpus
+FUZZ_ARTIFACT_DIR = build/$(FUZZ_PRESET)/fuzz/artifacts
+
+fuzz:
+	@"$(MAKE)" configure PRESET=$(FUZZ_PRESET)
+	@targets=$$(cut -d'|' -f1 $(FUZZ_MANIFEST) | sed 's|^.*/||' | tr '\n' ' '); \
+		cmake --build --preset $(FUZZ_PRESET) --config Debug --parallel --target $$targets
+	@set -eu; \
+		mkdir -p "$(FUZZ_CORPUS_DIR)" "$(FUZZ_ARTIFACT_DIR)"; \
+		while IFS='|' read -r binary corpus max_len; do \
+			[ -n "$$binary" ] || continue; \
+			target=$$(basename "$$binary" .exe); \
+			mkdir -p "$(FUZZ_CORPUS_DIR)/$$target" "$(FUZZ_ARTIFACT_DIR)/$$target"; \
+			max_args=; \
+			if [ -n "$$max_len" ]; then max_args="-max_len=$$max_len"; fi; \
+			echo "fuzz: $$target -- $(FUZZ_RUNS) runs, $(FUZZ_TIME)s cap"; \
+			"$$binary" -runs=$(FUZZ_RUNS) -max_total_time=$(FUZZ_TIME) -timeout=$(FUZZ_TIMEOUT) $$max_args \
+				-artifact_prefix="$(FUZZ_ARTIFACT_DIR)/$$target/" \
+				"$(FUZZ_CORPUS_DIR)/$$target" "$$corpus"; \
+		done < $(FUZZ_MANIFEST)
+
 
 # make smoke PRESET=clang-22-libcxx-debug
 smoke: build

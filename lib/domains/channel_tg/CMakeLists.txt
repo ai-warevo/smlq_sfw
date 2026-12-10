@@ -49,6 +49,14 @@ aw_smlq_sfw__add_domain(channel_tg
         Td::TdStatic
 )
 
+# The 4096-unit split must never cut inside a code point; MAX_LEN lets the fuzzer grow past the boundary. The target
+# exists only under SMLQ_FUZZ (the clang-22-libstdcxx-fuzz preset); see docs/FUZZING.md.
+aw_smlq_sfw__add_fuzz_target(channel_tg outbound_text
+    SOURCE tests/fuzz/outbound_text_fuzz.cpp
+    CORPUS tests/fuzz/corpus/outbound_text
+    MAX_LEN 8192
+)
+
 # The private src/ tree is a ladder, and the list below is the order: a file includes its own directory and the
 # earlier ones only, so a policy can never reach into the channel class that composes it. The include is the edge and
 # the check reads the tree on every build that reaches the library — a header-only edit needs no reconfigure for it to

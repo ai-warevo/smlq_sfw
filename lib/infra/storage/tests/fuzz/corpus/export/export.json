@@ -1,0 +1,1 @@
+{"personal_information": {"user_id": 42}, "chats": {"list": [{"id": 7, "messages": [{"id": 1, "type": "message", "date_unixtime": "1577836800", "from_id": "user42", "text": "hello"}, {"id": 2, "type": "message", "date_unixtime": 1577836801, "from_id": "user99", "text": [{"type": "bold", "text": "I "}, "said it"]}, {"id": 3, "type": "service", "date_unixtime": "1577836802"}]}]}}

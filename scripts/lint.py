@@ -4,10 +4,12 @@ The steps run fail-fast, in the order the recipe always ran them. The clang-22 t
 passes --skip-if-missing only for the explicit LINT_SKIP=1 opt-out, because a skip that reads as success is how an
 unlinted change reaches CI. The two file lists arrive as NUL-separated files written by `find -print0`, never as
 argv: a name in a contributor's branch may hold a space, a `;` or a newline, and a list on the command line would
-come back as shell words. Every source under app/ and lib/ must be in the lint tree's compile_commands.json, or
-clang-tidy cannot see it. The other OS's platform twins are in no CMake target on this host, so the ones that
-include only standard headers are syntax-checked here; the other OS's CI job compiles the rest. Last, every object
-the database names must exist: an EXCLUDE_FROM_ALL target missing from --targets would otherwise be linted by nobody.
+come back as shell words. Every source under app/ and lib/ outside tests/fuzz must be in the lint tree's
+compile_commands.json, or clang-tidy cannot see it; a fuzz target is compiled only under SMLQ_FUZZ, so `make fuzz`
+builds it in its own sanitizer tree and the recipe leaves it out of the sources list (clang-format still checks it).
+The other OS's platform twins are in no CMake target on this host, so the ones that include only standard headers are
+syntax-checked here; the other OS's CI job compiles the rest. Last, every object the database names must exist: an
+EXCLUDE_FROM_ALL target missing from --targets would otherwise be linted by nobody.
 """
 
 import argparse

@@ -80,6 +80,7 @@ Every other way to run — the release image, the development container, the Wir
 - [Docker Compose](docs/DOCKER.md) — the scenarios and their rules, the overlays, profiles and external services, the observability dashboards
 - [Runtime](docs/RUNTIME.md) — CLI flags, build metadata, exit codes, health, and metrics
 - [AI evals](docs/EVALS.md) — the on-demand model regression suite for prompts, persona, recall, tools and the confirmation behaviour
+- [Fuzzing](docs/FUZZING.md) — the libFuzzer targets over the config, export, model-answer and text-splitting parsers
 - [Development](docs/DEVELOPMENT.md) — toolchains, presets, Make targets, Conan, lint, and local workflow
 - [Contributing](docs/CONTRIBUTING.md) — contribution and pull request expectations
 - [Security](SECURITY.md) — what is a vulnerability here and how to report one

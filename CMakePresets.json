@@ -63,6 +63,22 @@
             }
         },
         {
+            "name": "clang-22-libstdcxx-fuzz",
+            "displayName": "Clang 22 (libstdc++) libFuzzer",
+            "inherits": "clang-22-libstdcxx-debug",
+            "condition": {
+                "type": "equals",
+                "lhs": "${hostSystemName}",
+                "rhs": "Linux"
+            },
+            "cacheVariables": {
+                "SMLQ_FUZZ": "ON",
+                "CMAKE_CXX_FLAGS": "-O1 -g -fsanitize=fuzzer-no-link,address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=undefined",
+                "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=address,undefined",
+                "CMAKE_SHARED_LINKER_FLAGS": "-fsanitize=address,undefined"
+            }
+        },
+        {
             "name": "gcc-15-debug",
             "displayName": "GCC 15 Debug",
             "inherits": "base-debug"
@@ -153,6 +169,10 @@
         {
             "name": "clang-22-libcxx-lint",
             "configurePreset": "clang-22-libcxx-lint"
+        },
+        {
+            "name": "clang-22-libstdcxx-fuzz",
+            "configurePreset": "clang-22-libstdcxx-fuzz"
         },
         {
             "name": "gcc-15-debug",

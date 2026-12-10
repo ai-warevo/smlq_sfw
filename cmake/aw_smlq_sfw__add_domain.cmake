@@ -4,11 +4,13 @@ include_guard(GLOBAL)
 #   aw_smlq_sfw__warn.cmake               compiler warning flags for one first-party target
 #   aw_smlq_sfw__platform_sources.cmake   the host's twin of each PLATFORM_SOURCES primitive
 #   aw_smlq_sfw__domain_tests.cmake       the Catch2 test binary behind BUILD_TESTING
+#   aw_smlq_sfw__fuzz.cmake               the libFuzzer targets behind SMLQ_FUZZ
 #   aw_smlq_sfw__check_domain_graph.cmake the layered-graph guard the root CMakeLists.txt runs last
 # Every file is included once (include_guard GLOBAL), so the public names exist after this include alone.
 include(aw_smlq_sfw__warn)
 include(aw_smlq_sfw__platform_sources)
 include(aw_smlq_sfw__domain_tests)
+include(aw_smlq_sfw__fuzz)
 include(aw_smlq_sfw__check_domain_graph)
 
 # Register a domain static library and its Catch2 unit tests

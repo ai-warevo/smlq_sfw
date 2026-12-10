@@ -4,8 +4,9 @@
 
 # ── Toolchains & Conan ──
 # Sanitizer presets keep their suffix: their Conan profiles include the base profile and instrument the first-party
-# libraries, so the sanitizers see inside aw::tpl and aw::tobus.
-CONAN_PROFILE := $(if $(filter %-asan %-tsan,$(PRESET)),$(PRESET),$(subst .,-,$(basename $(subst -,.,$(PRESET)))))
+# libraries, so the sanitizers see inside aw::tpl and aw::tobus. The fuzz preset keeps its suffix too: its profile is
+# the clang-22-libstdcxx closure (the libFuzzer runtime is built against libstdc++), under its own name (FUZZING).
+CONAN_PROFILE := $(if $(filter %-asan %-tsan %-fuzz,$(PRESET)),$(PRESET),$(subst .,-,$(basename $(subst -,.,$(PRESET)))))
 CONAN_PROFILE_PATH := conan/profiles/$(CONAN_PROFILE)
 CONAN_ARGS    = --profile=$(CONAN_PROFILE_PATH) --build-type=$(BUILD_TYPE)
 CONAN_DEPS_BUILD ?= missing

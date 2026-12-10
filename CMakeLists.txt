@@ -22,6 +22,14 @@ if(SMLQ_WARNINGS_AS_ERRORS)
     set(CMAKE_COMPILE_WARNING_AS_ERROR ON)
 endif()
 
+# The libFuzzer targets live in each module's tests/fuzz/ and are configured only under this option, so the normal
+# presets never see them. They need Clang's fuzzer runtime; clang-22-libstdcxx-fuzz is the preset that turns this on and
+# adds the matching -fsanitize flags. Option, not preset name, so a direct `cmake -DSMLQ_FUZZ=ON` works too.
+option(SMLQ_FUZZ "Build the libFuzzer targets (Clang only; see docs/FUZZING.md)" OFF)
+if(SMLQ_FUZZ AND NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    message(FATAL_ERROR "smlq_sfw: SMLQ_FUZZ needs Clang's libFuzzer; configure with the clang-22-libstdcxx-fuzz preset")
+endif()
+
 # GNU ld needs minutes per TDLib-linked binary, lld under a second. Debug only: release artifacts keep their linker.
 # GCC finds ld.lld only through -B.
 find_program(SMLQ_SFW_LLD ld.lld HINTS /usr/lib/llvm-22/bin)
@@ -107,6 +115,10 @@ add_subdirectory(lib/infra/storage)
 add_subdirectory(lib/domains/channel_tg)
 add_subdirectory(lib/domains/brain)
 add_subdirectory(app)
+
+# Every fuzz target registered along the way, as one manifest `make fuzz` reads: the fuzz executable, its seed corpus
+# and its input cap, one line each. No-op unless SMLQ_FUZZ is on.
+aw_smlq_sfw__finalize_fuzz_targets()
 
 # Every domain is registered now: refuse a cyclic or core-backwards graph before anything is built.
 aw_smlq_sfw__check_domain_graph()

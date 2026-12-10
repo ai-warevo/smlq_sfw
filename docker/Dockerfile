@@ -37,6 +37,7 @@ RUN apt-get update && \
         gperf \
         libc++-22-dev \
         libc++abi-22-dev \
+        libclang-rt-22-dev \
         libssl-dev \
         libxml2-dev \
         lld-22 \

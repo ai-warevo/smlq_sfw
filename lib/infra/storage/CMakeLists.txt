@@ -26,3 +26,11 @@ aw_smlq_sfw__add_domain(storage
         nlohmann_json::nlohmann_json
         fmt::fmt
 )
+
+# A Telegram export is a file from outside the process, and parse_export() reads it whole. The target exists only under
+# SMLQ_FUZZ (the clang-22-libstdcxx-fuzz preset); see docs/FUZZING.md.
+aw_smlq_sfw__add_fuzz_target(storage export
+    SOURCE tests/fuzz/export_fuzz.cpp
+    CORPUS tests/fuzz/corpus/export
+    DEPS smlq_sfw::telemetry
+)

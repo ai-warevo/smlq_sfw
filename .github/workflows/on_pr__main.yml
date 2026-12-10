@@ -84,6 +84,24 @@ jobs:
       test_cmd: make test
       working_directory: .
 
+  # Every parser here reads bytes from outside the process: a config file, a Telegram export, a model answer, a
+  # message to split. This job is the fuzzing preset as a bounded smoke check — the seed corpora and a few seconds of
+  # mutation per target — so a crash or a sanitizer finding fails the PR that introduced it. The real campaign is a
+  # developer's `make fuzz FUZZ_RUNS=...`; this is the floor CI keeps.
+  fuzz:
+    name: Fuzz smoke
+    runs-on: ubuntu-26.04
+    timeout-minutes: 25
+    container: ghcr.io/ai-warevo/smlq_sfw/ci-cpp23:clang-22-libstdcxx
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The CI image carries clang but not compiler-rt (the fuzzer's runtime lives in a separate package), and the
+      # image is rebuilt by its own push workflow, so a PR installs the one package its job needs.
+      - name: libFuzzer runtime
+        run: apt-get update && apt-get install -y --no-install-recommends libclang-rt-22-dev
+      - name: Bounded libFuzzer run
+        run: make fuzz FUZZ_RUNS=2000 FUZZ_TIME=10
+
   # The called workflow's report job declares `contents: write`, and GitHub validates that envelope when the run
   # starts — a call job granting less fails the whole run as `startup_failure`, with no jobs and no logs — so the
   # calling job declares what the callee asks for. `deploy_pages` and `deploy_badge` are false, so nothing is

@@ -24,6 +24,17 @@ aw_smlq_sfw__add_domain(core
         ctre::ctre
 )
 
+# The untrusted text each of these parses: a config file a user edits and a proxy link pasted from Telegram. The
+# targets exist only under SMLQ_FUZZ (the clang-22-libstdcxx-fuzz preset); see docs/FUZZING.md.
+aw_smlq_sfw__add_fuzz_target(core config
+    SOURCE tests/fuzz/config_fuzz.cpp
+    CORPUS tests/fuzz/corpus/config
+)
+aw_smlq_sfw__add_fuzz_target(core telegram_text
+    SOURCE tests/fuzz/telegram_text_fuzz.cpp
+    CORPUS tests/fuzz/corpus/telegram_text
+)
+
 if(BUILD_TESTING)
     # The tracked config templates (app/config.base.json and the per-mode .example files) are the user-facing contract; the
     # tests read the real files so they cannot drift from validate_config() or from each other.

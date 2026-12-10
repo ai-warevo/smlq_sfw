@@ -104,6 +104,14 @@ ExportEntry skipped(std::string key, std::string reason) {
     return entry;
 }
 
+/* A Timestamp is milliseconds: a seconds value outside these bounds would overflow the seconds-to-milliseconds
+   conversion, so the export's instant is range-checked before it becomes one. The bounds are the truncating seconds
+   of the millisecond type's own limits, so the conversion back never leaves the type. */
+constexpr std::int64_t kMaxTimestampSeconds =
+    std::chrono::duration_cast<std::chrono::seconds>(core::Timestamp::max().time_since_epoch()).count();
+constexpr std::int64_t kMinTimestampSeconds =
+    std::chrono::duration_cast<std::chrono::seconds>(core::Timestamp::min().time_since_epoch()).count();
+
 /* One record of one chat: the (chat, message) pair when it has one, the UTC instant from `date_unixtime`, the
    direction the owner id implies, and the text. Every refusal is a fixed sentence, never a field of the record. */
 ExportEntry parse_message(const json& message, std::int64_t chat_id, std::optional<std::int64_t> owner,
@@ -121,6 +129,9 @@ ExportEntry parse_message(const json& message, std::int64_t chat_id, std::option
     }
     const auto date = read_i64(message, "date_unixtime");
     if (!date) return quarantined(key, "the message has no date_unixtime");
+    if (*date < kMinTimestampSeconds || *date > kMaxTimestampSeconds) {
+        return quarantined(key, "the message date is outside the supported range");
+    }
     std::string text = text_of(message);
     if (text.empty()) return skipped(key, "the message carries no text");
 

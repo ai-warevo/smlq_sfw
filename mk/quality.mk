@@ -53,7 +53,10 @@ LINT_DIR         := build/lint
 LINT_FORMAT_LIST := $(LINT_DIR)/format-files.list
 LINT_SOURCE_LIST := $(LINT_DIR)/sources.list
 LINT_SOURCE_FIND := find $(CPP_DIRS) -type f \( -name '*.cpp' -o -name '*.cxx' -o -name '*.c' \) \
-                      -not -path '*/src/$(OTHER_OS_SRC)/*' -not -name '$(OTHER_OS_SRC)_test.cpp' -print0
+                      -not -path '*/src/$(OTHER_OS_SRC)/*' -not -name '$(OTHER_OS_SRC)_test.cpp' \
+                      -not -path '*/tests/fuzz/*' -print0
+# The fuzz targets are compiled only under SMLQ_FUZZ, so they have no compile command in the lint tree; `make fuzz`
+# builds them in their own sanitizer tree, and CPP_FIND above still puts them through clang-format here.
 
 .PHONY: format docs lint asan tsan coverage
 
