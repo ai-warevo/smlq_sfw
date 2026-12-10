@@ -25,6 +25,7 @@ using aw::smlq_sfw::core::channel::Attachment;
 using aw::smlq_sfw::core::channel::MediaKind;
 using aw::smlq_sfw::core::channel::OutgoingMessage;
 using aw::smlq_sfw::core::channel::SendMessageCommand;
+using aw::smlq_sfw::core::channel::SetReactionCommand;
 
 namespace {
 
@@ -375,3 +376,37 @@ TEST_CASE("channel_tg: send outcomes are counted", "[channel_tg][telemetry]") {
 }
 
 } // namespace
+
+/* The one expressive action: the command names the chat, the message and the emoji, and TDLib is asked for exactly
+   that. A reaction replaces the message's whole reaction set with the one the command carries. */
+TEST_CASE("channel_tg: a reaction command sends setMessageReactions for that chat and message",
+          "[channel_tg][send][RULE-ACCESS-09]") {
+    Fixture f;
+    f.authorize();
+    f.td->clear_sent();
+
+    f.react(kChat, 77, "\xF0\x9F\x91\x8D");
+
+    REQUIRE(f.td->sent_function_ids() == std::vector<std::int32_t>{td_api::setMessageReactions::ID});
+    REQUIRE(f.td->with_request<td_api::setMessageReactions>([](const td_api::setMessageReactions& request) {
+        if (request.chat_id_ != kChat || request.message_id_ != 77) return false;
+        if (request.reaction_types_.size() != 1 || request.reaction_types_.front() == nullptr) return false;
+        if (request.reaction_types_.front()->get_id() != td_api::reactionTypeEmoji::ID) return false;
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI; the id was just checked
+        const auto& reaction = static_cast<const td_api::reactionTypeEmoji&>(*request.reaction_types_.front());
+        return reaction.emoji_ == "\xF0\x9F\x91\x8D" && !request.is_big_;
+    }));
+}
+
+TEST_CASE("channel_tg: a reaction published after stop() began never reaches the client", "[channel_tg][send]") {
+    Fixture f;
+    f.authorize();
+    f.td->clear_sent();
+
+    /* The subscription is cancelled first thing in stop(), so a command the drain still delivers is not sent. */
+    f.channel->stop().wait();
+    f.bus->publish(SetReactionCommand{"0123456789abcdef", kChat, 77, "\xE2\x9D\xA4"});
+    f.bus->drain().wait();
+
+    REQUIRE(f.td->sent_function_ids() == std::vector<std::int32_t>{td_api::close::ID});
+}

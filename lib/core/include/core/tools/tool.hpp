@@ -59,6 +59,9 @@ struct ToolCatalog {
 struct ToolInvocation {
     TraceId trace_id;
     ChatId chat_id{};
+    /* The message the turn answers, or 0 for a turn that answers none (a proactive one): a tool that reads or marks a
+       message has one anchor, and it is the same chat the invocation already carries. */
+    MessageId message_id{};
     UserId sender_user_id{};
     ToolCall call;
     /* The per-call deadline, ten seconds being the turn loop's per-tool bound: a caller may narrow it, and the

@@ -44,6 +44,13 @@ inline constexpr std::array<core::ProactiveSuppression, 7> kProactiveSuppression
     core::ProactiveSuppression::cooldown, core::ProactiveSuppression::daily_budget,
     core::ProactiveSuppression::activity, core::ProactiveSuppression::duplicate,
     core::ProactiveSuppression::resource};
+/* Every tool a build ships, plus the label an unregistered name is counted under: the series exist before the first
+   call, so a dashboard does not come alive one tool at a time. */
+inline constexpr std::array<core::ToolName, 6> kToolNames{
+    core::ToolName::unknown,         core::ToolName::list_chats,   core::ToolName::view_messages_around,
+    core::ToolName::search_messages, core::ToolName::search_chats, core::ToolName::react_with_emoji};
+inline constexpr std::array<core::ToolStatus, 3> kToolStatuses{core::ToolStatus::ok, core::ToolStatus::refused,
+                                                               core::ToolStatus::error};
 /* The processing path is the presence pause plus the generation, and a generation may run to its 45-second
    deadline: the histogram has to resolve that range, or every slow reply lands in +Inf. */
 inline constexpr std::array<double, 16> kProcessingBuckets{0.001, 0.005, 0.01, 0.025, 0.05, 0.1,  0.25, 0.5,
@@ -59,6 +66,10 @@ inline constexpr std::array<double, 5> kSearchHitBuckets{0.0, 1.0, 2.0, 4.0, 8.0
 /* One round is a plain reply; the loop's own ceiling is the last bucket, so a turn that reached it is the +Inf edge
    rather than another number. */
 inline constexpr std::array<double, 4> kToolRoundBuckets{1.0, 2.0, 3.0, 4.0};
+/* A tool call is one in-process query or one TDLib request, and its executor's deadline is ten seconds: the top
+   bucket is that bound, so a call that was cut is the +Inf edge rather than another number. */
+inline constexpr std::array<double, 12> kToolCallBuckets{0.005, 0.01, 0.025, 0.05, 0.1, 0.25,
+                                                         0.5,   1.0,  2.5,   5.0,  7.5, 10.0};
 
 inline const char* label(core::ReceiveStatus status) {
     return status == core::ReceiveStatus::accepted ? "accepted" : "filtered";
@@ -165,6 +176,14 @@ inline const char* label(core::DeferredStatus status) {
 
 inline const char* label(core::ProactiveSuppression reason) {
     return core::proactive_suppression_name(reason).data();
+}
+
+inline const char* label(core::ToolName tool) {
+    return core::tool_name(tool).data();
+}
+
+inline const char* label(core::ToolStatus status) {
+    return core::tool_status_name(status).data();
 }
 
 } // namespace aw::smlq_sfw::telemetry

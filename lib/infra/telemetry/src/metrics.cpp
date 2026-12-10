@@ -1,10 +1,12 @@
-/** @file metrics.cpp The bodies behind metrics.hpp: the Prometheus counters, gauges and histogram ITelemetry
-    increments, HealthState's collectors, and the exposer that answers /metrics and /health. */
+/** @file metrics.cpp The registry the process builds: the Prometheus counters, gauges and histograms `ITelemetry`
+    increments, HealthState's collector, and the exposer that answers /metrics and /health. What a domain reports is
+    metrics_report.cpp's. */
 
 #include "telemetry/metrics.hpp"
 
 #include "telemetry/logger.hpp"
 
+#include "metrics_impl.hpp"
 #include "metrics_labels.hpp"
 
 #include <prometheus/counter.h>
@@ -24,86 +26,31 @@
 
 namespace aw::smlq_sfw::telemetry {
 
-namespace {
-
-/* Prometheus gauges for HealthState; registered on /health and /metrics. */
-class HealthCollectable final : public prometheus::Collectable {
-public:
-    explicit HealthCollectable(const HealthState& state)
-        : state_(state) {}
-
-    [[nodiscard]] std::vector<prometheus::MetricFamily> Collect() const override {
-        std::vector<prometheus::MetricFamily> families;
-        const auto gauge = [&](const char* name, const char* help, double value) {
-            prometheus::MetricFamily family;
-            family.name = name;
-            family.help = help;
-            family.type = prometheus::MetricType::Gauge;
-            family.metric.emplace_back();
-            family.metric.back().gauge.value = value;
-            families.push_back(std::move(family));
-        };
-        gauge("tg_health_authorized", "1 when the Telegram session is authorized, else 0",
-              state_.authorized() ? 1.0 : 0.0);
-        gauge("tg_health_connected", "1 when the transport can reach Telegram, else 0 (authorized alone is not enough)",
-              state_.connected() ? 1.0 : 0.0);
-        gauge("tg_health_uptime_seconds", "Seconds since process start", state_.uptime_seconds());
-        gauge("tg_health_last_received_timestamp_seconds", "Unix time of the last accepted message, 0 = never",
-              static_cast<double>(state_.last_received()));
-        gauge("tg_health_last_sent_timestamp_seconds", "Unix time of the last delivered message, 0 = never",
-              static_cast<double>(state_.last_sent()));
-        gauge("llm_health_last_ok_timestamp_seconds",
-              "Unix time of the last successful completion, 0 = never; informational, not part of the container health "
-              "check",
-              static_cast<double>(state_.last_llm_ok()));
-        return families;
-    }
-
-private:
-    const HealthState& state_;
-};
-
-} // namespace
-
-struct Telemetry::Impl {
-    HealthState health;
-    std::shared_ptr<prometheus::Registry> registry = std::make_shared<prometheus::Registry>();
-    std::shared_ptr<HealthCollectable> health_collectable = std::make_shared<HealthCollectable>(health);
-    std::array<prometheus::Counter*, kReceiveStatuses.size()> received{};
-    std::array<prometheus::Counter*, kSendStatuses.size()> sent{};
-    prometheus::Histogram* processing = nullptr;
-    std::array<prometheus::Counter*, kLlmStatuses.size()> llm{};
-    prometheus::Histogram* llm_generation = nullptr;
-    prometheus::Histogram* llm_tool_rounds = nullptr;
-    prometheus::Gauge* waiting_chats = nullptr;
-    std::array<prometheus::Counter*, kBrainDropReasons.size()> brain_dropped{};
-    std::array<prometheus::Counter*, kMemoryStatuses.size()> memory_saved{};
-    std::array<prometheus::Counter*, kMemoryStatuses.size()> memory_read{};
-    std::array<prometheus::Counter*, kMemoryStatuses.size()> memory_deleted{};
-    std::array<prometheus::Counter*, kSqliteErrorKinds.size()> sqlite_errors{};
-    std::array<prometheus::Counter*, kEmbeddingStatuses.size()> embeddings{};
-    prometheus::Histogram* memory_search = nullptr;
-    prometheus::Histogram* memory_search_hits = nullptr;
-    prometheus::Counter* facts_written = nullptr;
-    prometheus::Counter* facts_rejected = nullptr;
-    prometheus::Counter* facts_used = nullptr;
-    std::array<prometheus::Counter*, kHistoryImportStatuses.size()> import_records{};
-    prometheus::Counter* import_batches = nullptr;
-    /* A family, not an array: the label is an approved version number, so the series follow the approvals. */
-    prometheus::Family<prometheus::Counter>* personality_loads = nullptr;
-    prometheus::Counter* personality_redactions = nullptr;
-    std::array<prometheus::Counter*, kReloadResults.size()> reloads{};
-    std::array<prometheus::Counter*, kMoodLabels.size()> mood_updates{};
-    prometheus::Counter* mood_loads = nullptr;
-    prometheus::Counter* proactive_attempts = nullptr;
-    prometheus::Counter* proactive_sent = nullptr;
-    std::array<prometheus::Counter*, kProactiveSuppressions.size()> proactive_suppressed{};
-    std::array<prometheus::Counter*, kActivityStates.size()> activity_states{};
-    std::array<prometheus::Counter*, kDeferredStatuses.size()> deferred{};
-    prometheus::Gauge* deferred_pending = nullptr;
-    /* Declared last: the HTTP server stops first, before anything it reads is destroyed. */
-    std::unique_ptr<prometheus::Exposer> exposer;
-};
+std::vector<prometheus::MetricFamily> HealthCollectable::Collect() const {
+    std::vector<prometheus::MetricFamily> families;
+    const auto gauge = [&](const char* name, const char* help, double value) {
+        prometheus::MetricFamily family;
+        family.name = name;
+        family.help = help;
+        family.type = prometheus::MetricType::Gauge;
+        family.metric.emplace_back();
+        family.metric.back().gauge.value = value;
+        families.push_back(std::move(family));
+    };
+    gauge("tg_health_authorized", "1 when the Telegram session is authorized, else 0", state_.authorized() ? 1.0 : 0.0);
+    gauge("tg_health_connected", "1 when the transport can reach Telegram, else 0 (authorized alone is not enough)",
+          state_.connected() ? 1.0 : 0.0);
+    gauge("tg_health_uptime_seconds", "Seconds since process start", state_.uptime_seconds());
+    gauge("tg_health_last_received_timestamp_seconds", "Unix time of the last accepted message, 0 = never",
+          static_cast<double>(state_.last_received()));
+    gauge("tg_health_last_sent_timestamp_seconds", "Unix time of the last delivered message, 0 = never",
+          static_cast<double>(state_.last_sent()));
+    gauge("llm_health_last_ok_timestamp_seconds",
+          "Unix time of the last successful completion, 0 = never; informational, not part of the container health "
+          "check",
+          static_cast<double>(state_.last_llm_ok()));
+    return families;
+}
 
 std::expected<std::unique_ptr<Telemetry>, core::Error> Telemetry::create(std::string_view bind) {
     auto impl = std::make_unique<Impl>();
@@ -303,6 +250,28 @@ std::expected<std::unique_ptr<Telemetry>, core::Error> Telemetry::create(std::st
                                   .Register(*impl->registry)
                                   .Add({});
 
+    /* The tools' two: every call by its registry label and outcome, and the same call's time. A tool's name, its
+       arguments and its result are the model's words, so neither is ever a label; the label set is the enum, and it
+       is complete before the first call. */
+    auto& tool_calls = prometheus::BuildCounter()
+                           .Name("tool_calls_total")
+                           .Help("Tool calls by tool and outcome: ok, refused (the model corrects) or error")
+                           .Register(*impl->registry);
+    for (const auto tool : kToolNames) {
+        for (const auto status : kToolStatuses) {
+            impl->tool_calls.at(static_cast<std::size_t>(tool)).at(static_cast<std::size_t>(status)) =
+                &tool_calls.Add({{"tool", label(tool)}, {"status", label(status)}});
+        }
+    }
+    auto& tool_latency = prometheus::BuildHistogram()
+                             .Name("tool_latency_seconds")
+                             .Help("Time of one tool call, from the argument gate to the answer")
+                             .Register(*impl->registry);
+    for (const auto tool : kToolNames) {
+        impl->tool_latency.at(static_cast<std::size_t>(tool)) = &tool_latency.Add(
+            {{"tool", label(tool)}}, std::vector<double>(kToolCallBuckets.begin(), kToolCallBuckets.end()));
+    }
+
     try {
         /* The exposer's defaults are two worker threads and no request deadline, and /health shares this server: two
            slow or half-open scrapes would occupy both threads and leave the container health check unanswered.
@@ -325,151 +294,5 @@ std::expected<std::unique_ptr<Telemetry>, core::Error> Telemetry::create(std::st
 Telemetry::Telemetry(std::unique_ptr<Impl> impl)
     : impl_(std::move(impl)) {}
 Telemetry::~Telemetry() = default;
-
-void Telemetry::set_authorized(bool authorized) {
-    impl_->health.set_authorized(authorized);
-}
-
-void Telemetry::set_connection_state(core::ConnectionState state) {
-    impl_->health.set_connected(state == core::ConnectionState::ready);
-}
-
-void Telemetry::message_received(core::ReceiveStatus status) {
-    impl_->received.at(static_cast<std::size_t>(status))->Increment();
-    if (status == core::ReceiveStatus::accepted) impl_->health.stamp_received();
-}
-
-void Telemetry::message_sent(core::SendStatus status) {
-    impl_->sent.at(static_cast<std::size_t>(status))->Increment();
-    if (status == core::SendStatus::ok) impl_->health.stamp_sent();
-}
-
-void Telemetry::observe_processing(std::chrono::duration<double> elapsed) {
-    impl_->processing->Observe(elapsed.count());
-}
-
-void Telemetry::llm_request(core::LlmStatus status) {
-    impl_->llm.at(static_cast<std::size_t>(status))->Increment();
-    if (status == core::LlmStatus::ok) impl_->health.stamp_llm_ok();
-}
-
-void Telemetry::observe_llm_generation(std::chrono::duration<double> elapsed) {
-    impl_->llm_generation->Observe(elapsed.count());
-}
-
-void Telemetry::observe_tool_rounds(std::size_t rounds) {
-    impl_->llm_tool_rounds->Observe(static_cast<double>(rounds));
-}
-
-void Telemetry::set_waiting_chats(std::size_t chats) {
-    impl_->waiting_chats->Set(static_cast<double>(chats));
-}
-
-void Telemetry::brain_message_dropped(core::BrainDropReason reason) {
-    impl_->brain_dropped.at(static_cast<std::size_t>(reason))->Increment();
-}
-
-void Telemetry::memory_save(core::MemoryStatus status) {
-    impl_->memory_saved.at(static_cast<std::size_t>(status))->Increment();
-}
-
-void Telemetry::memory_read(core::MemoryStatus status) {
-    impl_->memory_read.at(static_cast<std::size_t>(status))->Increment();
-}
-
-void Telemetry::memory_delete(core::MemoryStatus status) {
-    impl_->memory_deleted.at(static_cast<std::size_t>(status))->Increment();
-}
-
-void Telemetry::sqlite_error(core::SqliteErrorKind kind) {
-    impl_->sqlite_errors.at(static_cast<std::size_t>(kind))->Increment();
-}
-
-void Telemetry::embedding_request(core::EmbeddingStatus status) {
-    impl_->embeddings.at(static_cast<std::size_t>(status))->Increment();
-}
-
-void Telemetry::observe_memory_search(std::chrono::duration<double> elapsed) {
-    impl_->memory_search->Observe(elapsed.count());
-}
-
-void Telemetry::memory_search_hits(std::size_t hits) {
-    impl_->memory_search_hits->Observe(static_cast<double>(hits));
-}
-
-void Telemetry::facts_written() {
-    impl_->facts_written->Increment();
-}
-
-void Telemetry::facts_rejected() {
-    impl_->facts_rejected->Increment();
-}
-
-void Telemetry::facts_used(std::size_t facts) {
-    impl_->facts_used->Increment(static_cast<double>(facts));
-}
-
-void Telemetry::history_import_record(core::HistoryImportStatus status) {
-    impl_->import_records.at(static_cast<std::size_t>(status))->Increment();
-}
-
-void Telemetry::history_import_batch() {
-    impl_->import_batches->Increment();
-}
-
-void Telemetry::personality_profile_load(std::int64_t version) {
-    impl_->personality_loads->Add({{"version", std::to_string(version)}}).Increment();
-}
-
-void Telemetry::personality_redaction(std::size_t removed) {
-    impl_->personality_redactions->Increment(static_cast<double>(removed));
-}
-
-void Telemetry::config_reload(core::ReloadResult result) {
-    impl_->reloads.at(static_cast<std::size_t>(result))->Increment();
-}
-
-void Telemetry::mood_update(core::MoodLabel label) {
-    impl_->mood_updates.at(static_cast<std::size_t>(label))->Increment();
-}
-
-void Telemetry::mood_state_load() {
-    impl_->mood_loads->Increment();
-}
-
-void Telemetry::proactive_attempt() {
-    impl_->proactive_attempts->Increment();
-}
-
-void Telemetry::proactive_suppressed(core::ProactiveSuppression reason) {
-    impl_->proactive_suppressed.at(static_cast<std::size_t>(reason))->Increment();
-}
-
-void Telemetry::proactive_sent() {
-    impl_->proactive_sent->Increment();
-}
-
-void Telemetry::activity_state(core::ActivityState state) {
-    impl_->activity_states.at(static_cast<std::size_t>(state))->Increment();
-}
-
-void Telemetry::turn_deferred(core::DeferredStatus status) {
-    impl_->deferred.at(static_cast<std::size_t>(status))->Increment();
-}
-
-void Telemetry::set_deferred_pending(std::size_t turns) {
-    impl_->deferred_pending->Set(static_cast<double>(turns));
-}
-
-std::string Telemetry::render() const {
-    auto families = impl_->registry->Collect();
-    for (auto& family : impl_->health_collectable->Collect())
-        families.push_back(std::move(family));
-    return prometheus::TextSerializer().Serialize(families);
-}
-
-const HealthState& Telemetry::health() const noexcept {
-    return impl_->health;
-}
 
 } // namespace aw::smlq_sfw::telemetry

@@ -16,9 +16,9 @@ deleting the marker and regenerating this page in the same commit, so the row go
 | `token_budget.hpp` | `lib/domains/brain/src/prompt/token_budget.hpp:15` | a byte estimate, not a tokenizer | a SentencePiece model if the budget ever binds. |
 | `tg_channel_auth.cpp` | `lib/domains/channel_tg/src/channel/tg_channel_auth.cpp:264` | TDLib and the tty keep their own copies | mlock/PR_SET_DUMPABLE if a core dump enters scope. |
 | `tg_channel_factory.hpp` | `lib/domains/channel_tg/src/channel/tg_channel_factory.hpp:41` | 3 s is a fixed value | a telegram.* setting only if an operator must tune the stop timeout. |
-| `tg_channel_impl.hpp` | `lib/domains/channel_tg/src/channel/tg_channel_impl.hpp:91` | no send is queued, so a third part in the burst window is lost | queue it if a feature needs more. |
+| `tg_channel_impl.hpp` | `lib/domains/channel_tg/src/channel/tg_channel_impl.hpp:92` | no send is queued, so a third part in the burst window is lost | queue it if a feature needs more. |
 | `channel_queries.hpp` | `lib/domains/channel_tg/src/queries/channel_queries.hpp:35` | 5 s is a fixed value | a telegram.* setting only if an operator must tune it. |
-| `tool_executor.cpp` | `lib/domains/tools/src/executor/tool_executor.cpp:125` | a hung provider outlives its call | a timer-only token cancelling the loser is the thorough form. |
+| `tool_executor.cpp` | `lib/domains/tools/src/executor/tool_executor.cpp:152` | a hung provider outlives its call | a timer-only token cancelling the loser is the thorough form. |
 | `history_importer.hpp` | `lib/infra/storage/include/storage/history_importer.hpp:45` | one serial embedding call per message | a batched request if a long import binds on latency. |
 | `history_importer.cpp` | `lib/infra/storage/src/history_importer.cpp:70` | the export is held and parsed whole in RAM | a streaming reader if a multi-gigabyte export binds. |
 | `sqlite_deferred_turn_store.cpp` | `lib/infra/storage/src/sqlite_deferred_turn_store.cpp:6` | a busy wait blocks a pool thread | a storage thread if it ever starves the pool. |

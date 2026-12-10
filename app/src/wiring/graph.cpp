@@ -95,8 +95,8 @@ std::expected<std::unique_ptr<Graph>, int> build_graph(const core::Config& confi
         return std::unexpected(kExitFatal);
     }
     graph->channel = std::move(parts.channel);
-    /* The read side is not the graph's yet: the channel owns it, and a run that never queries loses nothing by dropping
-       it here. The tools phase is what hands it to the tool executor. */
+    /* The read side goes to the tool executor and nowhere else: the root holds no query object a turn could call, and
+       a channel without one (a fake, never the production factory) registers no channel tool rather than a broken one. */
 
     /* The channel subscribes to the outbound commands itself; the composition root only owns the process-level
        reaction to a dead channel. */
@@ -132,9 +132,9 @@ std::expected<std::unique_ptr<Graph>, int> build_graph(const core::Config& confi
     /* The system prompt the reply is built on, behind the holder the reload thread writes: one value, so a swap is
        what the next generation reads rather than a second copy nothing updates. */
     graph->prompt_source = std::make_shared<ConfigPromptSource>(config.llm.system_prompt);
-    /* The tool executor: the domain owns the registry, the validation and the execution, the root only builds it and
-       hands it over, and the catalog it starts with is empty until the tools phase registers its providers. */
-    graph->tools = tools::create_tool_executor(graph->telemetry);
+    /* The tool executor: the domain owns the registry, the validation and the execution, the root only hands it the
+       channel's read side and the bus, and the catalog is the five tools that build ships. */
+    graph->tools = tools::create_tool_executor(graph->telemetry, parts.queries, graph->bus);
     /* The handler's client is wrapped once, here: every generation it makes is one step of the turn's journal, and the
        raw client stays what the writer and the import use for their embeddings. Null writer means no wrap at all. */
     auto traced_llm = graph->trace_writer ? brain::trace_llm_client(llm_client, graph->trace_writer,

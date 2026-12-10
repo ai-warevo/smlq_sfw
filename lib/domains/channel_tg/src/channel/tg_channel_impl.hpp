@@ -45,12 +45,13 @@ namespace td_api = ::td::td_api;
 
 /* The session: the lifecycle state machine, the receive loop, the authorization flow, the proxy and the session key,
    the dispatcher, and the send path — everything that genuinely shares one thread and a handful of atomics. Declared
-   once here and defined across five translation units, each a cohesive part of it:
+   once here and defined across six translation units, each a cohesive part of it:
    tg_channel.cpp (the lifecycle and its subscriptions), tg_channel_loop.cpp (open() and the receive loop with its
    connect windows and bounded shutdown), tg_channel_client.cpp (the client snapshot and the terminal, authorization
    and bucket marks), tg_channel_auth.cpp (what TDLib volunteers and asks for until the session is ready: the update
-   dispatcher and the login), tg_channel_traffic.cpp (the send path, the answers to requests and the inbound
-   messages) and tg_channel_factory.cpp (the production factories and the console sources).
+   dispatcher and the login), tg_channel_traffic.cpp (the send path and the inbound messages),
+   tg_channel_responses.cpp (what an answer becomes: a query's is handed over, every other applied) and
+   tg_channel_factory.cpp (the production factories and the console sources).
    Private to the module: reachable only through make_channel (tg_channel_factory.hpp), never named outside src/. */
 class TgChannel : public core::channel::IChannel {
 public:
@@ -92,6 +93,11 @@ public:
     void send(core::channel::OutgoingMessage message, core::TraceId trace_id);
 
     void send_typing(core::ChatId chat_id, core::TraceId trace_id);
+
+    /* One reaction on one message of the chat the command names. A refusal is Telegram's own answer (a message it does
+       not let anyone react to, a reaction the chat stopped offering), so it is logged under the command's trace like
+       any rejected send and never retried: the reaction is an aside to the reply, not a delivery owed to anyone. */
+    void send_reaction(core::ChatId chat_id, core::MessageId message_id, std::string emoji, core::TraceId trace_id);
 
     /* The read side over this session, for the factory that hands both halves out. Null only before the constructor
        finished, which no caller sees. */
@@ -218,7 +224,8 @@ private:
        the channel's half of the unit: what a value sends and what a missing one means, decided here, run there. */
     void request_prompt(AuthCredential kind);
 
-    /* ----- tg_channel_traffic.cpp: the send path, the answers to requests, the inbound messages ----- */
+    /* ----- tg_channel_traffic.cpp: the send path and the inbound messages; tg_channel_responses.cpp: the answers
+       to requests ----- */
 
     /* A command that cannot be sent as asked is rejected whole, never sent in part: the text without its media
        would be an execution the publisher could not see. One Error line with the trace and the stable code, and
@@ -345,6 +352,7 @@ private:
     /* Created by start(); cancelled first thing in stop(). */
     std::optional<aw::tobus::Subscription> send_sub_;
     std::optional<aw::tobus::Subscription> typing_sub_;
+    std::optional<aw::tobus::Subscription> reaction_sub_;
     core::TelegramConfig config_;
     qr_renderer_fn qr_renderer_;
     td_client_fn td_client_factory_;

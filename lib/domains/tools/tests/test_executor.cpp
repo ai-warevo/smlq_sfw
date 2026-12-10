@@ -30,6 +30,12 @@ namespace threading = aw::tpl::threading;
 
 namespace {
 
+/* The executor measures a call on an injected clock; the cases below do not read the numbers, so it is the real one.
+   Named apart from `<ctime>`'s `clock`, whose overload would make the name unconvertible to the clock the ctor takes. */
+std::chrono::steady_clock::time_point steady_now() {
+    return std::chrono::steady_clock::now();
+}
+
 /* One call as the turn loop will make it: the model's id, the trace it belongs to, and the chat and sender whose
    authority it runs under. */
 core::ToolInvocation call(std::string name, std::string arguments) {
@@ -58,7 +64,7 @@ struct ProbeProvider final : tools::IToolProvider {
     bool is_error = false;
     std::shared_ptr<std::atomic<int>> runs = std::make_shared<std::atomic<int>>(0);
 
-    [[nodiscard]] std::vector<core::ToolSpec> specs() const override { return {spec}; }
+    [[nodiscard]] std::vector<tools::CatalogEntry> tools() const override { return {{core::ToolName::unknown, spec}}; }
 
     [[nodiscard]] tasks::Task<std::expected<core::ToolResult, core::Error>>
     execute(core::ToolInvocation invocation, nlohmann::json, threading::CancellationToken) override {
@@ -72,7 +78,9 @@ struct ProbeProvider final : tools::IToolProvider {
 struct SlowProvider final : tools::IToolProvider {
     std::shared_ptr<std::atomic<bool>> done = std::make_shared<std::atomic<bool>>(false);
 
-    [[nodiscard]] std::vector<core::ToolSpec> specs() const override { return {{"slow", "waits", "{}"}}; }
+    [[nodiscard]] std::vector<tools::CatalogEntry> tools() const override {
+        return {{core::ToolName::unknown, {"slow", "waits", "{}"}}};
+    }
 
     [[nodiscard]] tasks::Task<std::expected<core::ToolResult, core::Error>>
     execute(core::ToolInvocation, nlohmann::json, threading::CancellationToken cancel) override {
@@ -92,7 +100,9 @@ struct SlowProvider final : tools::IToolProvider {
 
 /* A tool whose own machinery fails: the executor must answer an `Error`, never let the exception out of the call. */
 struct ThrowingProvider final : tools::IToolProvider {
-    [[nodiscard]] std::vector<core::ToolSpec> specs() const override { return {{"broken", "throws", "{}"}}; }
+    [[nodiscard]] std::vector<tools::CatalogEntry> tools() const override {
+        return {{core::ToolName::unknown, {"broken", "throws", "{}"}}};
+    }
 
     [[nodiscard]] tasks::Task<std::expected<core::ToolResult, core::Error>>
     execute(core::ToolInvocation, nlohmann::json, threading::CancellationToken) override {
@@ -104,7 +114,7 @@ struct ThrowingProvider final : tools::IToolProvider {
 } // namespace
 
 TEST_CASE("tools: the production executor serves an empty catalog", "[tools]") {
-    const auto executor = tools::create_tool_executor(std::make_shared<core::ITelemetry>());
+    const auto executor = tools::create_tool_executor(std::make_shared<core::ITelemetry>(), nullptr, nullptr);
     REQUIRE(executor != nullptr);
 
     const auto catalog = executor->list_tools("0123456789abcdef");
@@ -118,7 +128,7 @@ TEST_CASE("tools: the production executor serves an empty catalog", "[tools]") {
 }
 
 TEST_CASE("tools: a registered tool is listed and answers under the call's id", "[tools]") {
-    auto executor = std::make_shared<tools::ToolExecutor>(std::make_shared<core::ITelemetry>());
+    auto executor = std::make_shared<tools::ToolExecutor>(std::make_shared<core::ITelemetry>(), steady_now);
     auto probe = std::make_unique<ProbeProvider>();
     probe->answer = R"({"ok":true})";
     const auto runs = probe->runs;
@@ -141,7 +151,7 @@ TEST_CASE("tools: a registered tool is listed and answers under the call's id", 
 }
 
 TEST_CASE("tools: arguments that are not a JSON object never reach the provider", "[tools]") {
-    auto executor = std::make_shared<tools::ToolExecutor>(std::make_shared<core::ITelemetry>());
+    auto executor = std::make_shared<tools::ToolExecutor>(std::make_shared<core::ITelemetry>(), steady_now);
     auto probe = std::make_unique<ProbeProvider>();
     const auto runs = probe->runs;
     executor->add_provider(std::move(probe));
@@ -155,7 +165,7 @@ TEST_CASE("tools: arguments that are not a JSON object never reach the provider"
 }
 
 TEST_CASE("tools: a tool past its deadline is cut, not waited for", "[tools]") {
-    auto executor = std::make_shared<tools::ToolExecutor>(std::make_shared<core::ITelemetry>());
+    auto executor = std::make_shared<tools::ToolExecutor>(std::make_shared<core::ITelemetry>(), steady_now);
     auto slow = std::make_unique<SlowProvider>();
     const auto done = slow->done;
     executor->add_provider(std::move(slow));
@@ -174,7 +184,7 @@ TEST_CASE("tools: a tool past its deadline is cut, not waited for", "[tools]") {
 
 TEST_CASE("tools: a result over the cap is cut at a code point boundary", "[tools]") {
     const auto run = [](std::string answer) {
-        auto executor = std::make_shared<tools::ToolExecutor>(std::make_shared<core::ITelemetry>());
+        auto executor = std::make_shared<tools::ToolExecutor>(std::make_shared<core::ITelemetry>(), steady_now);
         auto probe = std::make_unique<ProbeProvider>();
         probe->answer = std::move(answer);
         executor->add_provider(std::move(probe));
@@ -194,7 +204,7 @@ TEST_CASE("tools: a result over the cap is cut at a code point boundary", "[tool
 }
 
 TEST_CASE("tools: a provider that throws is an unavailable tool, never a failed turn", "[tools]") {
-    auto executor = std::make_shared<tools::ToolExecutor>(std::make_shared<core::ITelemetry>());
+    auto executor = std::make_shared<tools::ToolExecutor>(std::make_shared<core::ITelemetry>(), steady_now);
     executor->add_provider(std::make_unique<ThrowingProvider>());
 
     const auto answered = executor->execute(call("broken", "{}"), threading::CancellationToken{}).result();

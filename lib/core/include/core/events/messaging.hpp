@@ -1,4 +1,4 @@
-/** @file messaging.hpp commands a channel executes: SendMessageCommand, SendTypingCommand */
+/** @file messaging.hpp commands a channel executes: SendMessageCommand, SendTypingCommand, SetReactionCommand */
 
 #ifndef CORE_EVENTS_MESSAGING_HPP
 #define CORE_EVENTS_MESSAGING_HPP
@@ -11,6 +11,7 @@
 #include "core/types.hpp"
 
 #include <optional>
+#include <string>
 
 namespace aw::smlq_sfw::core::channel {
 
@@ -27,6 +28,17 @@ struct SendTypingCommand {
     ChatId chat_id{};
 };
 static_assert(events::HasTraceFirst<SendTypingCommand>);
+
+/* Put one reaction on one message. A reaction is not a message: it writes no text and adds nothing to the history,
+   and it goes through a command like every other Telegram state change, so the composition root holds no channel
+   handle a tool could drive. `emoji` is a single one the command's publisher has already checked against the chat. */
+struct SetReactionCommand {
+    TraceId trace_id;
+    ChatId chat_id{};
+    MessageId message_id{};
+    std::string emoji;
+};
+static_assert(events::HasTraceFirst<SetReactionCommand>);
 
 } // namespace aw::smlq_sfw::core::channel
 

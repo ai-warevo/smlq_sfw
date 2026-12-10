@@ -83,6 +83,54 @@ enum class ActivityState : std::uint8_t { sleeping, idle, chatting };
    label. */
 enum class DeferredStatus : std::uint8_t { scheduled, resumed, superseded, expired, failed };
 
+/* The bounded vocabulary of the tools, for `tool_calls_total` and `tool_latency_seconds`: one value per tool a build
+   ships, plus `unknown` for a name the registry does not serve. A tool's name, its arguments and its result are the
+   model's words and never a label — this list is the registry's own, and it grows in the same commit as the tool it
+   names. */
+enum class ToolName : std::uint8_t {
+    unknown,
+    list_chats,
+    view_messages_around,
+    search_messages,
+    search_chats,
+    react_with_emoji
+};
+/* `ok` = the call answered; `refused` = the tool declined with a result the model reads and corrects from;
+   `error` = the executor answered a code (an unknown name, arguments it could not parse, a deadline, a failure). */
+enum class ToolStatus : std::uint8_t { ok, refused, error };
+
+/* The spelling of a tool in the metric set and in the log, the one table both use. */
+[[nodiscard]] constexpr std::string_view tool_name(ToolName tool) noexcept {
+    switch (tool) {
+    case ToolName::unknown:
+        return "unknown";
+    case ToolName::list_chats:
+        return "list_chats";
+    case ToolName::view_messages_around:
+        return "view_messages_around";
+    case ToolName::search_messages:
+        return "search_messages";
+    case ToolName::search_chats:
+        return "search_chats";
+    case ToolName::react_with_emoji:
+        return "react_with_emoji";
+    }
+    return "unknown";
+}
+
+/* The spelling of a call's outcome in the metric set and in the log, the one table both use. */
+[[nodiscard]] constexpr std::string_view tool_status_name(ToolStatus status) noexcept {
+    switch (status) {
+    case ToolStatus::ok:
+        return "ok";
+    case ToolStatus::refused:
+        return "refused";
+    case ToolStatus::error:
+        return "error";
+    }
+    return "error";
+}
+
 /* The spelling of a mood label in the metric set and in the log, the one table both use. */
 [[nodiscard]] constexpr std::string_view mood_label_name(MoodLabel label) noexcept {
     switch (label) {
@@ -182,6 +230,11 @@ public:
     /* One turn's tool loop: how many generations it made. One is a plain reply, so the histogram says how often the
        model asked for work and whether the loop's round bound was reached. */
     virtual void observe_tool_rounds(std::size_t /*rounds*/) {}
+    /* One tool call the executor ran, by the tool's bounded label and its outcome — never the name the model wrote,
+       its arguments or its result. */
+    virtual void tool_call(ToolName /*tool*/, ToolStatus /*status*/) {}
+    /* The same call's time, from the gate to the answer: the registry's label and nothing else. */
+    virtual void observe_tool_execution(ToolName /*tool*/, std::chrono::duration<double> /*elapsed*/) {}
     /* Chats waiting for Brain's one lane: the waiting batches, not the messages in them. */
     virtual void set_waiting_chats(std::size_t /*chats*/) {}
     /* One message the runner dropped; the reason names the bound that refused it. */

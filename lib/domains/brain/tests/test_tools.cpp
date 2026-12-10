@@ -290,6 +290,13 @@ TEST_CASE("brain: a round runs four calls and answers the rest with the exceeded
     REQUIRE(r.run(4, cancel) == nullptr);
 
     REQUIRE(r.executor->invocations.size() == 4);
+    /* Every call carries the turn's own chat, message and sender, which is what a tool acts on: the model's arguments
+       name no chat, so there is nothing for it to point elsewhere (RULE-ACCESS-09). */
+    for (const auto& invocation : r.executor->invocations) {
+        REQUIRE(invocation.chat_id == 77);
+        REQUIRE(invocation.message_id == 5);
+        REQUIRE(invocation.sender_user_id == 424242);
+    }
     const auto& replay = r.llm->seen.at(1);
     REQUIRE(tool_content(replay, "c5").contains("tool_calls_exceeded"));
 }

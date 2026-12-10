@@ -53,6 +53,14 @@ struct HistoryMessage {
     std::string text;
 };
 
+/* What a chat offers as reactions: `all` is Telegram's own set, otherwise exactly `emoji`. A chat TDLib could not
+   describe in either form answers neither, which is the fail-closed reading — a reaction nobody confirmed the chat
+   offers is refused rather than sent and left to fail at Telegram. */
+struct AvailableReactions {
+    bool all = false;
+    std::vector<std::string> emoji;
+};
+
 /* The channel's read side. A failing query is a stable `ErrorCode` of this seam (`channel_query_fail` — TDLib
    refused it, the session is gone, or the implementation's own deadline passed), logged once before it is returned;
    a coroutine therefore always completes, even when TDLib never answers. */
@@ -78,6 +86,11 @@ public:
     /* Up to kMaxSearchedChats chats whose title or username matches `query`: titles and metadata, never a message. */
     [[nodiscard]] virtual aw::tpl::threading::tasks::Task<std::expected<std::vector<ChatInfo>, Error>>
     search_chats(TraceId trace_id, std::string query) = 0;
+
+    /* What `chat_id` offers as reactions, so a caller that is about to publish one can refuse what the chat does not
+       take instead of telling the model it happened. */
+    [[nodiscard]] virtual aw::tpl::threading::tasks::Task<std::expected<AvailableReactions, Error>>
+    available_reactions(TraceId trace_id, ChatId chat_id) = 0;
 };
 
 /* What a channel factory hands back: the lifecycle half and the read side, created together because they share one

@@ -1,0 +1,170 @@
+/** @file metrics_report.cpp What a domain reports: one body per `ITelemetry` call, each moving the family it names */
+
+/* Split from metrics.cpp when that file crossed the 500-line ceiling: the registry the process builds (the families
+   and the exposer) is metrics.cpp's and the state is metrics_impl.hpp's; these are the calls a domain makes. */
+
+#include "metrics_impl.hpp"
+
+#include <prometheus/text_serializer.h>
+
+#include <cstddef>
+#include <cstdint>
+#include <utility>
+
+namespace aw::smlq_sfw::telemetry {
+
+void Telemetry::set_authorized(bool authorized) {
+    impl_->health.set_authorized(authorized);
+}
+
+void Telemetry::set_connection_state(core::ConnectionState state) {
+    impl_->health.set_connected(state == core::ConnectionState::ready);
+}
+
+void Telemetry::message_received(core::ReceiveStatus status) {
+    impl_->received.at(static_cast<std::size_t>(status))->Increment();
+    if (status == core::ReceiveStatus::accepted) impl_->health.stamp_received();
+}
+
+void Telemetry::message_sent(core::SendStatus status) {
+    impl_->sent.at(static_cast<std::size_t>(status))->Increment();
+    if (status == core::SendStatus::ok) impl_->health.stamp_sent();
+}
+
+void Telemetry::observe_processing(std::chrono::duration<double> elapsed) {
+    impl_->processing->Observe(elapsed.count());
+}
+
+void Telemetry::llm_request(core::LlmStatus status) {
+    impl_->llm.at(static_cast<std::size_t>(status))->Increment();
+    if (status == core::LlmStatus::ok) impl_->health.stamp_llm_ok();
+}
+
+void Telemetry::observe_llm_generation(std::chrono::duration<double> elapsed) {
+    impl_->llm_generation->Observe(elapsed.count());
+}
+
+void Telemetry::observe_tool_rounds(std::size_t rounds) {
+    impl_->llm_tool_rounds->Observe(static_cast<double>(rounds));
+}
+
+void Telemetry::tool_call(core::ToolName tool, core::ToolStatus status) {
+    impl_->tool_calls.at(static_cast<std::size_t>(tool)).at(static_cast<std::size_t>(status))->Increment();
+}
+
+void Telemetry::observe_tool_execution(core::ToolName tool, std::chrono::duration<double> elapsed) {
+    impl_->tool_latency.at(static_cast<std::size_t>(tool))->Observe(elapsed.count());
+}
+
+void Telemetry::set_waiting_chats(std::size_t chats) {
+    impl_->waiting_chats->Set(static_cast<double>(chats));
+}
+
+void Telemetry::brain_message_dropped(core::BrainDropReason reason) {
+    impl_->brain_dropped.at(static_cast<std::size_t>(reason))->Increment();
+}
+
+void Telemetry::memory_save(core::MemoryStatus status) {
+    impl_->memory_saved.at(static_cast<std::size_t>(status))->Increment();
+}
+
+void Telemetry::memory_read(core::MemoryStatus status) {
+    impl_->memory_read.at(static_cast<std::size_t>(status))->Increment();
+}
+
+void Telemetry::memory_delete(core::MemoryStatus status) {
+    impl_->memory_deleted.at(static_cast<std::size_t>(status))->Increment();
+}
+
+void Telemetry::sqlite_error(core::SqliteErrorKind kind) {
+    impl_->sqlite_errors.at(static_cast<std::size_t>(kind))->Increment();
+}
+
+void Telemetry::embedding_request(core::EmbeddingStatus status) {
+    impl_->embeddings.at(static_cast<std::size_t>(status))->Increment();
+}
+
+void Telemetry::observe_memory_search(std::chrono::duration<double> elapsed) {
+    impl_->memory_search->Observe(elapsed.count());
+}
+
+void Telemetry::memory_search_hits(std::size_t hits) {
+    impl_->memory_search_hits->Observe(static_cast<double>(hits));
+}
+
+void Telemetry::facts_written() {
+    impl_->facts_written->Increment();
+}
+
+void Telemetry::facts_rejected() {
+    impl_->facts_rejected->Increment();
+}
+
+void Telemetry::facts_used(std::size_t facts) {
+    impl_->facts_used->Increment(static_cast<double>(facts));
+}
+
+void Telemetry::history_import_record(core::HistoryImportStatus status) {
+    impl_->import_records.at(static_cast<std::size_t>(status))->Increment();
+}
+
+void Telemetry::history_import_batch() {
+    impl_->import_batches->Increment();
+}
+
+void Telemetry::personality_profile_load(std::int64_t version) {
+    impl_->personality_loads->Add({{"version", std::to_string(version)}}).Increment();
+}
+
+void Telemetry::personality_redaction(std::size_t removed) {
+    impl_->personality_redactions->Increment(static_cast<double>(removed));
+}
+
+void Telemetry::config_reload(core::ReloadResult result) {
+    impl_->reloads.at(static_cast<std::size_t>(result))->Increment();
+}
+
+void Telemetry::mood_update(core::MoodLabel label) {
+    impl_->mood_updates.at(static_cast<std::size_t>(label))->Increment();
+}
+
+void Telemetry::mood_state_load() {
+    impl_->mood_loads->Increment();
+}
+
+void Telemetry::proactive_attempt() {
+    impl_->proactive_attempts->Increment();
+}
+
+void Telemetry::proactive_suppressed(core::ProactiveSuppression reason) {
+    impl_->proactive_suppressed.at(static_cast<std::size_t>(reason))->Increment();
+}
+
+void Telemetry::proactive_sent() {
+    impl_->proactive_sent->Increment();
+}
+
+void Telemetry::activity_state(core::ActivityState state) {
+    impl_->activity_states.at(static_cast<std::size_t>(state))->Increment();
+}
+
+void Telemetry::turn_deferred(core::DeferredStatus status) {
+    impl_->deferred.at(static_cast<std::size_t>(status))->Increment();
+}
+
+void Telemetry::set_deferred_pending(std::size_t turns) {
+    impl_->deferred_pending->Set(static_cast<double>(turns));
+}
+
+std::string Telemetry::render() const {
+    auto families = impl_->registry->Collect();
+    for (auto& family : impl_->health_collectable->Collect())
+        families.push_back(std::move(family));
+    return prometheus::TextSerializer().Serialize(families);
+}
+
+const HealthState& Telemetry::health() const noexcept {
+    return impl_->health;
+}
+
+} // namespace aw::smlq_sfw::telemetry

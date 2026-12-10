@@ -1,5 +1,5 @@
-/** @file channel_queries.cpp The four chat-scoped queries: one TDLib request each, awaited in a pending slot, cut to
-    bound and chat, and turned into core DTOs; a failure is one log line and one channel_query_fail */
+/** @file channel_queries.cpp The chat-scoped queries: one TDLib request each, awaited in a pending slot, cut to bound
+    and chat, and turned into core DTOs; a failure is one log line and one channel_query_fail */
 
 #include "queries/channel_queries.hpp"
 
@@ -83,6 +83,32 @@ template <typename Result>
     return info;
 }
 
+/* What a getChat answer says the chat takes as reactions: Telegram's own set, or the ones it names. A null, or a kind
+   this build does not know, answers neither — the fail-closed reading, since a reaction nobody confirmed the chat
+   offers would be refused by Telegram after the caller said it happened. */
+[[nodiscard]] channel::AvailableReactions reactions_of(const td_api::chat& chat) {
+    channel::AvailableReactions reactions;
+    if (chat.available_reactions_ == nullptr) return reactions;
+    switch (chat.available_reactions_->get_id()) {
+    case td_api::chatAvailableReactionsAll::ID:
+        reactions.all = true;
+        break;
+    case td_api::chatAvailableReactionsSome::ID: {
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI; the id was just checked
+        const auto& some = static_cast<const td_api::chatAvailableReactionsSome&>(*chat.available_reactions_);
+        for (const auto& reaction : some.reactions_) {
+            if (reaction == nullptr || reaction->get_id() != td_api::reactionTypeEmoji::ID) continue;
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI; the id was checked
+            reactions.emoji.push_back(static_cast<const td_api::reactionTypeEmoji&>(*reaction).emoji_);
+        }
+        break;
+    }
+    default:
+        break;
+    }
+    return reactions;
+}
+
 /* One message as a query reports it: its place in the chat, the user who sent it when Telegram names one, and its text
    when the content is text — a message this build cannot read still marks its place with an empty text. */
 [[nodiscard]] channel::HistoryMessage history_of(const td_api::message& msg) {
@@ -122,7 +148,7 @@ ChannelQueries::ChannelQueries(send_fn send, clock_fn clock)
     : transport_(std::move(send)),
       clock_(std::move(clock)) {}
 
-/* ----- the four queries ----- */
+/* ----- the queries ----- */
 
 tasks::Task<std::expected<std::vector<channel::ChatInfo>, core::Error>>
 ChannelQueries::list_chats(core::TraceId trace_id) {
@@ -188,6 +214,13 @@ ChannelQueries::search_chats(core::TraceId trace_id, std::string query) {
     co_return co_await chats_of(trace_id, ids->chat_ids_, channel::kMaxSearchedChats);
 }
 
+tasks::Task<std::expected<channel::AvailableReactions, core::Error>>
+ChannelQueries::available_reactions(core::TraceId trace_id, core::ChatId chat_id) {
+    auto view = co_await chat_view(trace_id, chat_id);
+    if (!view) co_return failed(RequestKind::chat_info, std::move(view.error()));
+    co_return std::move(view->reactions);
+}
+
 /* ----- the request and its parts ----- */
 
 tasks::Task<PendingQueries::Answer> ChannelQueries::request(RequestKind kind, core::TraceId trace_id,
@@ -221,6 +254,13 @@ ChannelQueries::history(RequestKind kind, core::TraceId trace_id, core::ChatId c
 
 tasks::Task<std::expected<channel::ChatInfo, core::Error>> ChannelQueries::chat_info(core::TraceId trace_id,
                                                                                      core::ChatId chat_id) {
+    auto view = co_await chat_view(trace_id, chat_id);
+    if (!view) co_return std::unexpected(std::move(view.error()));
+    co_return std::move(view->info);
+}
+
+tasks::Task<std::expected<ChannelQueries::ChatView, core::Error>> ChannelQueries::chat_view(core::TraceId trace_id,
+                                                                                            core::ChatId chat_id) {
     auto answer =
         co_await request(RequestKind::chat_info, trace_id, chat_id, td_api::make_object<td_api::getChat>(chat_id));
     if (!answer) co_return std::unexpected(std::move(answer.error()));
@@ -231,7 +271,7 @@ tasks::Task<std::expected<channel::ChatInfo, core::Error>> ChannelQueries::chat_
         co_return std::unexpected(core::Error{
             kFailed, fmt::format("getChat answered chat_id={} for chat_id={}", chat->id_, chat_id), trace_id});
     }
-    co_return chat_info_of(*chat);
+    co_return ChatView{chat_info_of(*chat), reactions_of(*chat)};
 }
 
 tasks::Task<std::expected<std::vector<channel::ChatInfo>, core::Error>>

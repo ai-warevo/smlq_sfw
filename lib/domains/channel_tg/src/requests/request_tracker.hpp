@@ -35,6 +35,7 @@ enum class RequestKind : std::uint8_t {
     send_message,        /* sendMessage */
     typing,              /* sendChatAction */
     view_messages,       /* viewMessages */
+    reaction,            /* setMessageReactions */
     proxy_add,           /* addProxy, enabled */
     proxy_disable,       /* disableProxy: no proxy is configured */
     close,               /* close: the end of stop(), answered by authorizationStateClosed */
@@ -84,6 +85,8 @@ struct PendingRequest {
         return "sendChatAction";
     case RequestKind::view_messages:
         return "viewMessages";
+    case RequestKind::reaction:
+        return "setMessageReactions";
     case RequestKind::proxy_add:
         return "addProxy";
     case RequestKind::proxy_disable:
@@ -135,6 +138,7 @@ struct PendingRequest {
     case RequestKind::send_message:
     case RequestKind::typing:
     case RequestKind::view_messages:
+    case RequestKind::reaction:
         return core::ErrorCode::channel_send_fail;
     case RequestKind::proxy_add:
     case RequestKind::proxy_disable:

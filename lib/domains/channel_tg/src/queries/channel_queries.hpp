@@ -66,6 +66,9 @@ public:
     [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::vector<core::channel::ChatInfo>, core::Error>>
     search_chats(core::TraceId trace_id, std::string query) override;
 
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<core::channel::AvailableReactions, core::Error>>
+    available_reactions(core::TraceId trace_id, core::ChatId chat_id) override;
+
     /* ----- the session's half: receive thread, or the thread that stops the channel ----- */
 
     /* The answer to the request registered under this slot. A slot already settled is a no-op. */
@@ -103,6 +106,15 @@ private:
     /* One getChat, as the title and metadata of a chat a chat query reports; no log. */
     [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<core::channel::ChatInfo, core::Error>>
     chat_info(core::TraceId trace_id, core::ChatId chat_id);
+
+    /* One getChat answer: what a chat reports and what it takes as reactions, read together because they are one
+       request and one answer. No log. */
+    struct ChatView {
+        core::channel::ChatInfo info;
+        core::channel::AvailableReactions reactions;
+    };
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<ChatView, core::Error>>
+    chat_view(core::TraceId trace_id, core::ChatId chat_id);
 
     /* The ids as ChatInfo, at most `cap`, in the order Telegram returned them; no log. */
     [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::vector<core::channel::ChatInfo>, core::Error>>

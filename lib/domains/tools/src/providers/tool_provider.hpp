@@ -1,4 +1,4 @@
-/** @file tool_provider.hpp IToolProvider — a provider's side of the executor: the specs it contributes and the one call
+/** @file tool_provider.hpp IToolProvider — a provider's side of the executor: the tools it contributes and the one call
     it runs */
 
 #ifndef TOOLS_SRC_PROVIDERS_TOOL_PROVIDER_HPP
@@ -10,6 +10,7 @@
 
 #include "core/error.hpp"
 #include "core/tools/tool.hpp"
+#include "registry/tool_registry.hpp"
 
 #include <aw/tpl/threading/cancellation_token.hpp>
 #include <aw/tpl/threading/tasks/task.hpp>
@@ -21,7 +22,7 @@
 
 namespace aw::smlq_sfw::tools {
 
-/* One contributor to the catalog. `specs` is read once, when the executor registers the provider; `execute` runs one
+/* One contributor to the catalog. `tools` is read once, when the executor registers the provider; `execute` runs one
    call of one of those tools.
    The executor owns what every tool shares — the argument gate, the per-call deadline (the token is cancelled at it)
    and the result cap — so a provider owns only its own fields, its own range checks and its answer. The call id is
@@ -34,8 +35,9 @@ public:
     IToolProvider(const IToolProvider&) = delete;
     IToolProvider& operator=(const IToolProvider&) = delete;
 
-    /* The tools this provider brings, in the order they should be exposed. */
-    [[nodiscard]] virtual std::vector<core::ToolSpec> specs() const = 0;
+    /* The tools this provider brings, in the order they should be exposed: one entry is one callable name and the
+       bounded label the executor counts its calls under. */
+    [[nodiscard]] virtual std::vector<CatalogEntry> tools() const = 0;
 
     /* Runs one call, with the arguments the executor's gate already parsed as a JSON object: what a field must be
        stays here, because only the tool knows its schema. A refusal the model should read and recover from is a

@@ -1,12 +1,20 @@
 aw_smlq_sfw__add_domain(tools
     SOURCES
         src/executor/tool_executor.cpp
+        src/providers/list_chats.cpp
+        src/providers/react_with_emoji.cpp
+        src/providers/search_chats.cpp
+        src/providers/search_messages.cpp
+        src/providers/tool_json.cpp
+        src/providers/view_messages_around.cpp
         src/registry/tool_registry.cpp
         src/validate/arguments.cpp
     TEST_SOURCES
+        tests/test_channel_tools.cpp
         tests/test_executor.cpp
     DEPS
         smlq_sfw::core
+        aw::aw_tobus
         aw::aw_tpl
         fmt::fmt
     PRIVATE_DEPS

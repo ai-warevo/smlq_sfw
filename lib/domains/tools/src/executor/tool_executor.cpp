@@ -3,6 +3,7 @@
 
 #include "executor/tool_executor.hpp"
 
+#include "providers/channel_tools.hpp"
 #include "validate/arguments.hpp"
 
 #include "telemetry/logger.hpp"
@@ -87,13 +88,21 @@ std::expected<core::ToolResult, core::Error> refuse(core::Error error, std::stri
     return std::unexpected(std::move(error));
 }
 
+/* What the answer means for the counter and the line: a result the model corrects from is a refusal, a result is an
+   answer, and an `Error` is the executor's own failure. */
+core::ToolStatus status_of(const std::expected<core::ToolResult, core::Error>& answered) {
+    if (!answered) return core::ToolStatus::error;
+    return answered->is_error ? core::ToolStatus::refused : core::ToolStatus::ok;
+}
+
 } // namespace
 
-ToolExecutor::ToolExecutor(std::shared_ptr<core::ITelemetry> telemetry)
-    : telemetry_(std::move(telemetry)) {}
+ToolExecutor::ToolExecutor(std::shared_ptr<core::ITelemetry> telemetry, clock_fn clock)
+    : telemetry_(std::move(telemetry)),
+      clock_(std::move(clock)) {}
 
 void ToolExecutor::add_provider(std::unique_ptr<IToolProvider> provider) {
-    registry_.add(providers_.size(), provider->specs());
+    registry_.add(providers_.size(), provider->tools());
     providers_.push_back(std::move(provider));
 }
 
@@ -103,6 +112,24 @@ core::ToolCatalog ToolExecutor::list_tools(core::TraceId) const {
 
 tasks::Task<std::expected<core::ToolResult, core::Error>> ToolExecutor::execute(core::ToolInvocation invocation,
                                                                                 threading::CancellationToken cancel) {
+    /* The label is read before the call, from the registry: a name the model wrote becomes a series only through the
+       enum, and a name nobody serves is `unknown`. The trace outlives the invocation, which the body takes by value. */
+    const auto trace = invocation.trace_id;
+    const auto label = registry_.label_of(invocation.call.name);
+    const auto started = clock_();
+    auto answered = co_await run(std::move(invocation), cancel);
+    const auto status = status_of(answered);
+    telemetry_->tool_call(label, status);
+    telemetry_->observe_tool_execution(label, std::chrono::duration<double>(clock_() - started));
+    /* A failed call logged itself, before it was answered: one line per call, and never the arguments or the result. */
+    if (status == core::ToolStatus::error) co_return answered;
+    tel::Debug("tools: call trace_id={} tool={} status={} bytes={}", trace, core::tool_name(label),
+               core::tool_status_name(status), answered->content.size());
+    co_return answered;
+}
+
+tasks::Task<std::expected<core::ToolResult, core::Error>> ToolExecutor::run(core::ToolInvocation invocation,
+                                                                            threading::CancellationToken cancel) {
     const auto trace = invocation.trace_id;
     const auto tool = invocation.call.name;
     /* Read before the invocation moves into the provider: the executor stamps the id its answer must carry back. */
@@ -151,18 +178,37 @@ tasks::Task<std::expected<core::ToolResult, core::Error>> ToolExecutor::execute(
         }
     }
     if (!answered) {
+        /* A provider that failed without a trace is stamped with the call's, so the one line names the turn it belongs
+           to; one that carries its own keeps it. */
+        if (answered.error().trace_id.empty()) answered.error().trace_id = trace;
         co_return refuse(std::move(answered.error()), tool);
     }
     answered->call_id = call_id;
     answered->content = std::string{capped(answered->content)};
-    tel::Debug("tools: call ok trace_id={} tool={} bytes={}", trace, tool, answered->content.size());
     co_return answered;
 }
 
-std::shared_ptr<core::IToolExecutor> create_tool_executor(std::shared_ptr<core::ITelemetry> telemetry) {
+std::shared_ptr<core::IToolExecutor> create_tool_executor(std::shared_ptr<core::ITelemetry> telemetry,
+                                                          std::shared_ptr<core::channel::IChannelQueries> queries,
+                                                          std::shared_ptr<aw::tobus::IEventBus> bus) {
     /* The one place a concrete provider may be named: a build's provider set is added here with the phase that ships
-       it, and nothing above this factory names one. */
-    return std::make_shared<ToolExecutor>(std::move(telemetry));
+       it, and nothing above this factory names one. A channel without a read side registers no read tool — a state
+       `ChannelParts` allows and a real channel never is — so the catalog is the set that can actually answer. */
+    auto executor = std::make_shared<ToolExecutor>(std::move(telemetry), std::chrono::steady_clock::now);
+    if (!queries) {
+        tel::Warn("tools: no channel read side — the channel tools are not registered");
+        return executor;
+    }
+    executor->add_provider(make_list_chats_tool(queries));
+    executor->add_provider(make_view_messages_around_tool(queries));
+    executor->add_provider(make_search_messages_tool(queries));
+    executor->add_provider(make_search_chats_tool(queries));
+    if (!bus) {
+        tel::Warn("tools: no event bus — react_with_emoji is not registered");
+        return executor;
+    }
+    executor->add_provider(make_reaction_tool(std::move(bus), std::move(queries)));
+    return executor;
 }
 
 } // namespace aw::smlq_sfw::tools

@@ -66,7 +66,7 @@ ToolRunner::ToolRunner(std::shared_ptr<core::llm::ILLMClient> llm, std::shared_p
       clock_(std::move(clock)) {}
 
 aw::tpl::threading::tasks::Task<std::expected<ToolRunOutcome, core::Error>>
-ToolRunner::run(core::TraceId trace_id, core::ChatId chat_id, core::UserId sender_user_id,
+ToolRunner::run(core::TraceId trace_id, core::ChatId chat_id, core::MessageId message_id, core::UserId sender_user_id,
                 std::vector<core::llm::ChatMessage> messages, aw::tpl::threading::CancellationToken cancel) {
     /* A setting of 0 or a negative number is the same as one: a turn is always asked at least once. */
     const auto max_rounds = static_cast<std::size_t>(std::max<std::int32_t>(max_rounds_, 1));
@@ -163,8 +163,9 @@ ToolRunner::run(core::TraceId trace_id, core::ChatId chat_id, core::UserId sende
                     error_content(core::ErrorCode::tool_calls_exceeded, "the turn's tool-result budget is exhausted"),
                     true};
             } else {
-                core::ToolInvocation invocation{trace_id, chat_id, sender_user_id, call,
-                                                std::min(kToolTimeout, kMessageBudget - elapsed())};
+                core::ToolInvocation invocation{trace_id,   chat_id,
+                                                message_id, sender_user_id,
+                                                call,       std::min(kToolTimeout, kMessageBudget - elapsed())};
                 auto executed = co_await tools_->execute(invocation, cancel);
                 /* A failed call is a result the model reads and corrects from; a cancelled turn has no model left,
                    so it leaves as the loop's own cancellation. */

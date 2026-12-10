@@ -55,12 +55,14 @@ public:
                std::shared_ptr<core::ITelemetry> telemetry, std::int32_t max_rounds,
                std::function<std::chrono::steady_clock::time_point()> clock);
 
-    /* The prompt's messages in, the reply that ends the turn out. Every generation is one `llm_requests_total`
+    /* `message_id` is the message the turn answers, 0 for a proactive turn that answers none: a tool that reads or
+       marks a message takes it from here, never from an argument the model wrote.
+       The prompt's messages in, the reply that ends the turn out. Every generation is one `llm_requests_total`
        increment, one generation observation and, at the end, one `llm_tool_rounds` observation, with the same code the
        log carries. Throws OperationCanceledException when the token fires between rounds or between executions: the
        turn is gone, so no result is owed to anyone. */
     [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<ToolRunOutcome, core::Error>>
-    run(core::TraceId trace_id, core::ChatId chat_id, core::UserId sender_user_id,
+    run(core::TraceId trace_id, core::ChatId chat_id, core::MessageId message_id, core::UserId sender_user_id,
         std::vector<core::llm::ChatMessage> messages, aw::tpl::threading::CancellationToken cancel);
 
 private:

@@ -287,7 +287,9 @@ aw::tpl::threading::tasks::Task<void> TurnPipeline::run(TurnInput input, aw::tpl
        Its bounds and its per-generation reporting are `ToolRunner`'s; what stays here is what a turn does with the
        answer — the publication, the fallback and the two tails. */
     ToolRunner runner{llm_, tools_, telemetry_, tools_config_.max_rounds, clock_};
-    auto result = co_await runner.run(trace, chat_id, sender_user_id, std::move(prompt.messages), cancel);
+    /* A proactive turn answers no message, so its sequence number — not a message id — never reaches a tool. */
+    auto result = co_await runner.run(trace, chat_id, proactive ? 0 : message_id, sender_user_id,
+                                      std::move(prompt.messages), cancel);
 
     core::channel::SendMessageCommand cmd;
     cmd.trace_id = trace;

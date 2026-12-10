@@ -1,7 +1,7 @@
 /** @file test_queries.cpp The channel's read side: chat scope, the contract's bounds, the empty answer and the one
     failure line — driven through the real receive loop and the fake TDLib */
 
-/* The four queries of core::channel::IChannelQueries. TDLib is scripted by the fake client, so what these cases pin is
+/* The channel's queries of core::channel::IChannelQueries. TDLib is scripted by the fake client, so what these cases pin is
    what the channel asked, what it did with the answer, and what a caller sees: the DTOs of a chat-scoped read, never a
    TDLib object and never another chat's message. */
 
@@ -280,4 +280,55 @@ TEST_CASE("queries: stopping the channel answers a waiting query instead of leav
     REQUIRE_FALSE(answer.has_value());
     CHECK(answer.error().code == ErrorCode::channel_query_fail);
     CHECK(answer.error().message.contains("the channel stopped"));
+}
+
+TEST_CASE("queries: available_reactions answers what the chat offers, and nothing for a chat it cannot describe",
+          "[channel_tg][queries]") {
+    Fixture f;
+
+    SECTION("the chat lists its reactions") {
+        auto pending = f.queries->available_reactions(trace_id(), kChat);
+        REQUIRE(f.td->wait_for_function(td_api::getChat::ID, kWait));
+        /* A custom reaction is not an emoji, so it is not one this build could send: it is left out of the answer
+           rather than handed to a caller that would have to know the difference. */
+        std::vector<td_api::object_ptr<td_api::ReactionType>> offered;
+        offered.emplace_back(td_api::make_object<td_api::reactionTypeEmoji>("👍"));
+        offered.emplace_back(td_api::make_object<td_api::reactionTypeEmoji>("🔥"));
+        offered.emplace_back(td_api::make_object<td_api::reactionTypeCustomEmoji>(12345));
+        auto chat = make_chat(kChat, "Husband");
+        chat->available_reactions_ = td_api::make_object<td_api::chatAvailableReactionsSome>(std::move(offered), 3);
+        f.td->respond<td_api::getChat>(std::move(chat));
+
+        const auto answer = pending.result();
+        REQUIRE(answer.has_value());
+        CHECK_FALSE(answer->all);
+        CHECK(answer->emoji == std::vector<std::string>{"👍", "🔥"});
+        /* One getChat of the one chat the caller named. */
+        REQUIRE(f.td->with_request<td_api::getChat>(
+            [](const td_api::getChat& request) { return request.chat_id_ == kChat; }));
+    }
+
+    SECTION("the chat takes Telegram's own set") {
+        auto pending = f.queries->available_reactions(trace_id(), kChat);
+        REQUIRE(f.td->wait_for_function(td_api::getChat::ID, kWait));
+        auto chat = make_chat(kChat, "Husband");
+        chat->available_reactions_ = td_api::make_object<td_api::chatAvailableReactionsAll>(1);
+        f.td->respond<td_api::getChat>(std::move(chat));
+
+        const auto answer = pending.result();
+        REQUIRE(answer.has_value());
+        CHECK(answer->all);
+        CHECK(answer->emoji.empty());
+    }
+
+    SECTION("a chat TDLib does not describe offers no reaction") {
+        auto pending = f.queries->available_reactions(trace_id(), kChat);
+        REQUIRE(f.td->wait_for_function(td_api::getChat::ID, kWait));
+        f.td->respond<td_api::getChat>(make_chat(kChat, "Husband"));
+
+        const auto answer = pending.result();
+        REQUIRE(answer.has_value());
+        CHECK_FALSE(answer->all);
+        CHECK(answer->emoji.empty());
+    }
 }

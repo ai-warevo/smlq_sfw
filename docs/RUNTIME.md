@@ -101,7 +101,7 @@ The service exposes HTTP on `metrics_bind`.
 | Path | Content |
 |---|---|
 | `/health` | `tg_health_authorized`, `tg_health_connected`, `tg_health_uptime_seconds`, `tg_health_last_received_timestamp_seconds`, `tg_health_last_sent_timestamp_seconds`, and `llm_health_last_ok_timestamp_seconds` |
-| `/metrics` | Health gauges, the received/sent counters, the `tg_message_processing_seconds`, `llm_generation_latency_seconds` and `llm_tool_rounds` histograms, `llm_requests_total` by outcome, the brain lane's `brain_waiting_chats` gauge and `brain_messages_dropped_total` counter, the conversation store's `memory_save_total` / `memory_read_total` / `memory_delete_total` counters with `sqlite_errors_total{kind}`, Recall's `embedding_requests_total` counter with the `memory_search_latency_seconds` and `memory_search_hits` histograms, the facts' `facts_written_total`, `facts_rejected_total` and `facts_used_total` counters, History import's `history_import_records_total{status}` and `history_import_batches_total` counters, the personality's `personality_profile_load_total{version}` and `personality_redaction_total` counters, the reload's `config_reload_total{result}` counter, the mood's `mood_updates_total{label}` counter with `mood_state_load_total`, and Initiative's `proactive_attempts_total`, `proactive_sent_total` and `proactive_suppressed_total{reason}` counters |
+| `/metrics` | Health gauges, the received/sent counters, the `tg_message_processing_seconds`, `llm_generation_latency_seconds` and `llm_tool_rounds` histograms, `llm_requests_total` by outcome, the brain lane's `brain_waiting_chats` gauge and `brain_messages_dropped_total` counter, the conversation store's `memory_save_total` / `memory_read_total` / `memory_delete_total` counters with `sqlite_errors_total{kind}`, Recall's `embedding_requests_total` counter with the `memory_search_latency_seconds` and `memory_search_hits` histograms, the facts' `facts_written_total`, `facts_rejected_total` and `facts_used_total` counters, History import's `history_import_records_total{status}` and `history_import_batches_total` counters, the personality's `personality_profile_load_total{version}` and `personality_redaction_total` counters, the reload's `config_reload_total{result}` counter, the mood's `mood_updates_total{label}` counter with `mood_state_load_total`, the tools' `tool_calls_total{tool,status}` counter and `tool_latency_seconds{tool}` histogram, and Initiative's `proactive_attempts_total`, `proactive_sent_total` and `proactive_suppressed_total{reason}` counters |
 
 Health timestamps are Unix seconds and use `0` before the first event. Status labels are fixed enums; chat and user ids never become labels.
 
@@ -135,6 +135,14 @@ starts, so the counters of the current process answer "what did this run do" and
 than an id, and a series appears only for a version a reply actually used. `personality_redaction_total` counts the
 items the redactor removed — before an approval reached the table and again before a stored profile reached the
 prompt — never their text ([Memory § Personality](MEMORY.md#personality)).
+
+`tool_calls_total{tool,status}` counts every tool call the executor ran: `ok` is an answer, `refused` a result the
+model reads and corrects from (a reaction the chat does not offer, an argument the schema does not name), `error` a
+code the executor answered (an unknown name, arguments that are not a JSON object, the 10 s deadline, a failed query);
+`tool_latency_seconds{tool}` is the same call's time, from the argument gate to the answer. `tool` is the registry's own
+enum — one value per tool the build ships, plus `unknown` for a name nobody serves — never the name, an argument or a
+result the model wrote, and a call is one `Debug` line (`Error` when it failed) with its `trace_id`, its label and its
+status.
 
 `config_reload_total{result}` counts the attempts to apply an edited configuration file: `applied` (a reloadable key
 was swapped), `restart_only` (the file was valid but every changed key needs a restart), `unchanged` (the file was

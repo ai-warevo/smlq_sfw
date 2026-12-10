@@ -94,6 +94,13 @@ TEST_CASE("telemetry: metrics expose bounded status labels and health gauges", "
         REQUIRE(has(text, R"(proactive_suppressed_total{reason="quiet_hours"} 0)"));
         REQUIRE(has(text, R"(proactive_suppressed_total{reason="cooldown"} 0)"));
         REQUIRE(has(text, R"(proactive_suppressed_total{reason="daily_budget"} 0)"));
+        /* The tools' two: every tool of the build has its series before the first call, and an unregistered name is
+           counted under `unknown` rather than a label the model wrote. */
+        REQUIRE(has(text, R"(tool_calls_total{status="ok",tool="list_chats"} 0)"));
+        REQUIRE(has(text, R"(tool_calls_total{status="refused",tool="react_with_emoji"} 0)"));
+        REQUIRE(has(text, R"(tool_calls_total{status="error",tool="unknown"} 0)"));
+        REQUIRE(has(text, R"(tool_latency_seconds_count{status="",tool="search_messages"} 0)") == false);
+        REQUIRE(has(text, R"(tool_latency_seconds_count{tool="search_messages"} 0)"));
     }
 
     SECTION("events move counters, histogram and health") {
@@ -293,6 +300,13 @@ TEST_CASE("telemetry: metrics expose bounded status labels and health gauges", "
         REQUIRE(has(text, R"(proactive_suppressed_total{reason="activity"} 1)"));
         REQUIRE(has(text, R"(proactive_suppressed_total{reason="disabled"} 0)"));
         REQUIRE(has(text, R"(proactive_suppressed_total{reason="daily_budget"} 0)"));
+        /* The tools' two: every tool of the build has its series before the first call, and an unregistered name is
+           counted under `unknown` rather than a label the model wrote. */
+        REQUIRE(has(text, R"(tool_calls_total{status="ok",tool="list_chats"} 0)"));
+        REQUIRE(has(text, R"(tool_calls_total{status="refused",tool="react_with_emoji"} 0)"));
+        REQUIRE(has(text, R"(tool_calls_total{status="error",tool="unknown"} 0)"));
+        REQUIRE(has(text, R"(tool_latency_seconds_count{status="",tool="search_messages"} 0)") == false);
+        REQUIRE(has(text, R"(tool_latency_seconds_count{tool="search_messages"} 0)"));
         REQUIRE(has(text, R"(proactive_suppressed_total{reason="duplicate"} 0)"));
         REQUIRE(has(text, R"(proactive_suppressed_total{reason="resource"} 0)"));
     }
@@ -322,6 +336,23 @@ TEST_CASE("telemetry: metrics expose bounded status labels and health gauges", "
         REQUIRE(has(text, R"(turn_deferred_total{status="expired"} 0)"));
         REQUIRE(has(text, R"(turn_deferred_total{status="failed"} 0)"));
         REQUIRE(has(text, "deferred_turns_pending 1\n"));
+    }
+
+    /* The tools' two families: the outcome is one of three words and the tool is the registry's own enum, so neither
+       an argument nor a result can ever widen the label set. */
+    SECTION("a tool call moves its counter and its latency under the registry's label") {
+        telemetry.tool_call(core::ToolName::search_messages, core::ToolStatus::ok);
+        telemetry.tool_call(core::ToolName::search_messages, core::ToolStatus::refused);
+        telemetry.tool_call(core::ToolName::search_messages, core::ToolStatus::refused);
+        telemetry.tool_call(core::ToolName::react_with_emoji, core::ToolStatus::ok);
+        telemetry.observe_tool_execution(core::ToolName::search_messages, std::chrono::milliseconds(20));
+        const auto text = telemetry.render();
+        REQUIRE(has(text, R"(tool_calls_total{status="ok",tool="search_messages"} 1)"));
+        REQUIRE(has(text, R"(tool_calls_total{status="refused",tool="search_messages"} 2)"));
+        REQUIRE(has(text, R"(tool_calls_total{status="ok",tool="react_with_emoji"} 1)"));
+        REQUIRE(has(text, R"(tool_calls_total{status="error",tool="list_chats"} 0)"));
+        REQUIRE(has(text, R"(tool_latency_seconds_count{tool="search_messages"} 1)"));
+        REQUIRE(has(text, R"(tool_latency_seconds_count{tool="list_chats"} 0)"));
     }
 
     SECTION("no chat or user identifiers appear in any label") {

@@ -39,6 +39,8 @@ namespace testing = aw::smlq_sfw::channel_tg::testing;
 
 /* Captures what the channel logs for one test (fakes/log_capture.hpp). Declare it before the Fixture, so the channel
     is stopped before the sink goes away. */
+using aw::smlq_sfw::core::MessageId;
+using aw::smlq_sfw::core::channel::SetReactionCommand;
 using testing::LogCapture;
 
 /* A started channel driven through its real receive loop. Everything a test queues goes into the fake client;
@@ -285,6 +287,17 @@ struct Fixture {
         SendTypingCommand cmd;
         cmd.trace_id = std::move(trace);
         cmd.chat_id = chat;
+        bus->publish(std::move(cmd));
+        settle();
+    }
+
+    /* The one state-changing command a tool publishes: a reaction on a message of a chat. */
+    void react(ChatId chat, MessageId message_id, std::string emoji, TraceId trace = "0123456789abcdef") const {
+        SetReactionCommand cmd;
+        cmd.trace_id = std::move(trace);
+        cmd.chat_id = chat;
+        cmd.message_id = message_id;
+        cmd.emoji = std::move(emoji);
         bus->publish(std::move(cmd));
         settle();
     }

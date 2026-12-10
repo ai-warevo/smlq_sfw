@@ -62,6 +62,7 @@ TgChannel::~TgChannel() {
        lifecycle bookkeeping. */
     send_sub_.reset();
     typing_sub_.reset();
+    reaction_sub_.reset();
     accepting_ = false;
     closing_ = true;
     prompt_thread_.stop();
@@ -153,6 +154,7 @@ aw::tpl::threading::tasks::Task<void> TgChannel::stop() {
     /* First, so no new delivery enters send() while the client is being torn down. */
     send_sub_.reset();
     typing_sub_.reset();
+    reaction_sub_.reset();
 
     /* Before closing_, so a prompt still waiting for the operator cannot send a code after the close. */
     prompt_thread_.stop();
@@ -190,6 +192,14 @@ void TgChannel::subscribe_to_commands() {
         [this](core::channel::SendTypingCommand cmd) -> aw::tpl::threading::tasks::Task<void> {
             tel::Trace("channel_tg: SendTypingCommand trace={} chat={}", cmd.trace_id, cmd.chat_id);
             send_typing(cmd.chat_id, std::move(cmd.trace_id));
+            co_return;
+        });
+    reaction_sub_ = bus_->subscribe<core::channel::SetReactionCommand>(
+        // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines) — never suspends
+        [this](core::channel::SetReactionCommand cmd) -> aw::tpl::threading::tasks::Task<void> {
+            tel::Debug("channel_tg: SetReactionCommand trace={} chat={} msg={}", cmd.trace_id, cmd.chat_id,
+                       cmd.message_id);
+            send_reaction(cmd.chat_id, cmd.message_id, std::move(cmd.emoji), std::move(cmd.trace_id));
             co_return;
         });
 }
