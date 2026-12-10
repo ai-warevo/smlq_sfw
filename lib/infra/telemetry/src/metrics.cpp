@@ -5,6 +5,8 @@
 
 #include "telemetry/logger.hpp"
 
+#include "metrics_labels.hpp"
+
 #include <prometheus/counter.h>
 #include <prometheus/exposer.h>
 #include <prometheus/gauge.h>
@@ -61,128 +63,6 @@ private:
     const HealthState& state_;
 };
 
-constexpr std::array<core::ReceiveStatus, 2> kReceiveStatuses{core::ReceiveStatus::accepted,
-                                                              core::ReceiveStatus::filtered};
-constexpr std::array<core::SendStatus, 3> kSendStatuses{core::SendStatus::ok, core::SendStatus::error,
-                                                        core::SendStatus::dropped};
-constexpr std::array<core::LlmStatus, 5> kLlmStatuses{core::LlmStatus::ok, core::LlmStatus::unavailable,
-                                                      core::LlmStatus::timeout, core::LlmStatus::rate_limited,
-                                                      core::LlmStatus::invalid_response};
-constexpr std::array<core::BrainDropReason, 2> kBrainDropReasons{core::BrainDropReason::lane_full,
-                                                                 core::BrainDropReason::inflight};
-constexpr std::array<core::MemoryStatus, 2> kMemoryStatuses{core::MemoryStatus::ok, core::MemoryStatus::error};
-constexpr std::array<core::SqliteErrorKind, 3> kSqliteErrorKinds{
-    core::SqliteErrorKind::busy, core::SqliteErrorKind::schema, core::SqliteErrorKind::query};
-constexpr std::array<core::EmbeddingStatus, 3> kEmbeddingStatuses{
-    core::EmbeddingStatus::ok, core::EmbeddingStatus::error, core::EmbeddingStatus::dimension_mismatch};
-constexpr std::array<core::HistoryImportStatus, 3> kHistoryImportStatuses{
-    core::HistoryImportStatus::imported, core::HistoryImportStatus::skipped, core::HistoryImportStatus::quarantined};
-constexpr std::array<core::ReloadResult, 4> kReloadResults{core::ReloadResult::applied,
-                                                           core::ReloadResult::restart_only,
-                                                           core::ReloadResult::unchanged, core::ReloadResult::invalid};
-/* The processing path is the presence pause plus the generation, and a generation may run to its 45-second
-   deadline: the histogram has to resolve that range, or every slow reply lands in +Inf. */
-constexpr std::array<double, 16> kProcessingBuckets{0.001, 0.005, 0.01, 0.025, 0.05, 0.1,  0.25, 0.5,
-                                                    1.0,   2.5,   5.0,  10.0,  20.0, 30.0, 45.0, 60.0};
-/* Up to the generation deadline, so the top bucket is the timeout itself. */
-constexpr std::array<double, 13> kGenerationBuckets{0.05, 0.1, 0.25, 0.5,  1.0,  2.0, 3.0,
-                                                    5.0,  8.0, 12.0, 20.0, 30.0, 45.0};
-/* A local SQLite search over 32 rows is sub-millisecond; the top bucket still resolves a stalled disk. */
-constexpr std::array<double, 13> kSearchBuckets{0.0001, 0.00025, 0.0005, 0.001, 0.0025, 0.005, 0.01,
-                                                0.025,  0.05,    0.1,    0.25,  0.5,    1.0};
-/* The candidate window is 32 and the answer is at most 8, so 8 is the top bucket. */
-constexpr std::array<double, 5> kSearchHitBuckets{0.0, 1.0, 2.0, 4.0, 8.0};
-
-const char* label(core::ReceiveStatus status) {
-    return status == core::ReceiveStatus::accepted ? "accepted" : "filtered";
-}
-
-const char* label(core::SendStatus status) {
-    switch (status) {
-    case core::SendStatus::ok:
-        return "ok";
-    case core::SendStatus::error:
-        return "error";
-    case core::SendStatus::dropped:
-        return "dropped";
-    }
-    return "error";
-}
-
-const char* label(core::LlmStatus status) {
-    switch (status) {
-    case core::LlmStatus::ok:
-        return "ok";
-    case core::LlmStatus::unavailable:
-        return "unavailable";
-    case core::LlmStatus::timeout:
-        return "timeout";
-    case core::LlmStatus::rate_limited:
-        return "rate_limited";
-    case core::LlmStatus::invalid_response:
-        return "invalid_response";
-    }
-    return "unavailable";
-}
-
-const char* label(core::BrainDropReason reason) {
-    return reason == core::BrainDropReason::lane_full ? "lane_full" : "inflight";
-}
-
-const char* label(core::MemoryStatus status) {
-    return status == core::MemoryStatus::ok ? "ok" : "error";
-}
-
-const char* label(core::SqliteErrorKind kind) {
-    switch (kind) {
-    case core::SqliteErrorKind::busy:
-        return "busy";
-    case core::SqliteErrorKind::schema:
-        return "schema";
-    case core::SqliteErrorKind::query:
-        return "query";
-    }
-    return "query";
-}
-
-const char* label(core::EmbeddingStatus status) {
-    switch (status) {
-    case core::EmbeddingStatus::ok:
-        return "ok";
-    case core::EmbeddingStatus::error:
-        return "error";
-    case core::EmbeddingStatus::dimension_mismatch:
-        return "dimension_mismatch";
-    }
-    return "error";
-}
-
-const char* label(core::HistoryImportStatus status) {
-    switch (status) {
-    case core::HistoryImportStatus::imported:
-        return "imported";
-    case core::HistoryImportStatus::skipped:
-        return "skipped";
-    case core::HistoryImportStatus::quarantined:
-        return "quarantined";
-    }
-    return "skipped";
-}
-
-const char* label(core::ReloadResult result) {
-    switch (result) {
-    case core::ReloadResult::applied:
-        return "applied";
-    case core::ReloadResult::restart_only:
-        return "restart_only";
-    case core::ReloadResult::unchanged:
-        return "unchanged";
-    case core::ReloadResult::invalid:
-        return "invalid";
-    }
-    return "invalid";
-}
-
 } // namespace
 
 struct Telemetry::Impl {
@@ -212,6 +92,8 @@ struct Telemetry::Impl {
     prometheus::Family<prometheus::Counter>* personality_loads = nullptr;
     prometheus::Counter* personality_redactions = nullptr;
     std::array<prometheus::Counter*, kReloadResults.size()> reloads{};
+    std::array<prometheus::Counter*, kMoodLabels.size()> mood_updates{};
+    prometheus::Counter* mood_loads = nullptr;
     /* Declared last: the HTTP server stops first, before anything it reads is destroyed. */
     std::unique_ptr<prometheus::Exposer> exposer;
 };
@@ -346,6 +228,20 @@ std::expected<std::unique_ptr<Telemetry>, core::Error> Telemetry::create(std::st
     for (const auto result : kReloadResults) {
         impl->reloads.at(static_cast<std::size_t>(result)) = &reloads.Add({{"result", label(result)}});
     }
+    /* Mood's two: the transition by the label it left (the three components stay off the metric set), and how often a
+       chat's state was read. */
+    auto& mood_updates = prometheus::BuildCounter()
+                             .Name("mood_updates_total")
+                             .Help("Mood updates applied, by the label they left: sad, neutral or happy")
+                             .Register(*impl->registry);
+    for (const auto mood : kMoodLabels) {
+        impl->mood_updates.at(static_cast<std::size_t>(mood)) = &mood_updates.Add({{"label", label(mood)}});
+    }
+    impl->mood_loads = &prometheus::BuildCounter()
+                            .Name("mood_state_load_total")
+                            .Help("Reads of a chat's mood state, the load inside an update included")
+                            .Register(*impl->registry)
+                            .Add({});
 
     try {
         /* The exposer's defaults are two worker threads and no request deadline, and /health shares this server: two
@@ -467,6 +363,14 @@ void Telemetry::personality_redaction(std::size_t removed) {
 
 void Telemetry::config_reload(core::ReloadResult result) {
     impl_->reloads.at(static_cast<std::size_t>(result))->Increment();
+}
+
+void Telemetry::mood_update(core::MoodLabel label) {
+    impl_->mood_updates.at(static_cast<std::size_t>(label))->Increment();
+}
+
+void Telemetry::mood_state_load() {
+    impl_->mood_loads->Increment();
 }
 
 std::string Telemetry::render() const {

@@ -167,6 +167,7 @@ TEST_CASE("storage: a migration's down statement undoes its up and the file migr
     REQUIRE(user_version(raw) == storage::schema_version());
     REQUIRE(table_exists(raw, "conversation_messages"));
     REQUIRE(table_exists(raw, "embeddings"));
+    REQUIRE(table_exists(raw, "mood_state"));
 
     REQUIRE(storage::rollback_to(raw, 1));
     REQUIRE(user_version(raw) == 1);
@@ -180,6 +181,7 @@ TEST_CASE("storage: a migration's down statement undoes its up and the file migr
     REQUIRE(storage::rollback_to(raw, 0));
     REQUIRE(user_version(raw) == 0);
     CHECK_FALSE(table_exists(raw, "conversation_messages"));
+    CHECK_FALSE(table_exists(raw, "mood_state"));
 
     REQUIRE(storage::migrate(raw));
     REQUIRE(user_version(raw) == storage::schema_version());

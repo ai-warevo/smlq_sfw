@@ -68,6 +68,14 @@ struct EmptyMemoryStore final : core::IMemoryStore {
     save_personality_profile(core::TraceId, core::ProfileVersion, std::vector<core::StyleExample>) override {
         co_return std::expected<void, core::Error>{};
     }
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::optional<core::MoodRecord>, core::Error>>
+    mood_state(core::TraceId, core::ChatId) override {
+        co_return std::optional<core::MoodRecord>{};
+    }
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<void, core::Error>>
+    save_mood_state(core::TraceId, core::MoodRecord) override {
+        co_return std::expected<void, core::Error>{};
+    }
 };
 
 struct FixedLlm final : core::llm::ILLMClient {

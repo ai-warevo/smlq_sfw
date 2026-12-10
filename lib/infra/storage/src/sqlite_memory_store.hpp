@@ -52,6 +52,10 @@ public:
     [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<void, core::Error>>
     save_personality_profile(core::TraceId trace_id, core::ProfileVersion version,
                              std::vector<core::StyleExample> examples) override;
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::optional<core::MoodRecord>, core::Error>>
+    mood_state(core::TraceId trace_id, core::ChatId chat_id) override;
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<void, core::Error>>
+    save_mood_state(core::TraceId trace_id, core::MoodRecord record) override;
 
 private:
     std::expected<void, core::Error> save_now(const core::TraceId& trace_id, const core::MemoryMessage& message);
@@ -72,6 +76,9 @@ private:
     std::expected<void, core::Error> save_personality_now(const core::TraceId& trace_id,
                                                           const core::ProfileVersion& version,
                                                           const std::vector<core::StyleExample>& examples);
+    std::expected<std::optional<core::MoodRecord>, core::Error> mood_now(const core::TraceId& trace_id,
+                                                                         core::ChatId chat_id);
+    std::expected<void, core::Error> save_mood_now(const core::TraceId& trace_id, const core::MoodRecord& record);
 
     /* The one place a SQLite failure becomes a `core::Error`: it classifies the code, logs the line and counts
        `sqlite_errors_total`. The caller still reports the operation's own outcome. */

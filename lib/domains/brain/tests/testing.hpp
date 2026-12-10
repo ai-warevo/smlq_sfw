@@ -9,6 +9,7 @@
 
 #include "brain/orchestrator.hpp"
 #include "brain/prompt_source.hpp"
+#include "core/storage/memory_store.hpp"
 #include "handlers/echo_handler.hpp"
 
 #include <aw/tpl/threading/tasks/async_sleep.hpp>
@@ -17,9 +18,11 @@
 #include <spdlog/sinks/base_sink.h>
 #include <spdlog/spdlog.h>
 
+#include <array>
 #include <atomic>
 #include <chrono>
 #include <cstdint>
+#include <expected>
 #include <functional>
 #include <memory>
 #include <mutex>
@@ -119,12 +122,18 @@ struct RecordingTelemetry final : core::ITelemetry {
     std::atomic<int> profile_loads{0};
     std::atomic<std::int64_t> loaded_version{-1};
     std::atomic<int> redacted{0};
+    /* What the mood engine reported: the updates each label was left in, and the state reads. */
+    std::array<std::atomic<int>, 3> mood_updates{};
+    std::atomic<int> mood_loads{0};
 
     void personality_profile_load(std::int64_t version) override {
         profile_loads.fetch_add(1);
         loaded_version.store(version);
     }
     void personality_redaction(std::size_t removed) override { redacted.fetch_add(static_cast<int>(removed)); }
+
+    void mood_update(core::MoodLabel label) override { mood_updates.at(static_cast<std::size_t>(label)).fetch_add(1); }
+    void mood_state_load() override { mood_loads.fetch_add(1); }
 
     void set_waiting_chats(std::size_t chats) override { waiting_chats.store(static_cast<int>(chats)); }
     void brain_message_dropped(core::BrainDropReason reason) override {
@@ -133,6 +142,56 @@ struct RecordingTelemetry final : core::ITelemetry {
         } else {
             inflight_drops.fetch_add(1);
         }
+    }
+};
+
+/* The `core::IMemoryStore` surface a Brain test does not script: every read is empty and every write succeeds. A
+   fake in a test file derives from it and overrides the one or two calls its case is about, so a new store method is
+   answered here once instead of in every fake. */
+struct NullMemoryStore : core::IMemoryStore {
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<void, core::Error>> save(core::TraceId,
+                                                                                         core::MemoryMessage) override {
+        co_return std::expected<void, core::Error>{};
+    }
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<void, core::Error>>
+    save_embedding(core::TraceId, core::ChatId, core::MessageId, std::string, std::vector<float>) override {
+        co_return std::expected<void, core::Error>{};
+    }
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::vector<core::MemoryMessage>, core::Error>>
+    recent(core::TraceId, core::ChatId, std::size_t) override {
+        co_return std::vector<core::MemoryMessage>{};
+    }
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::vector<core::SearchHit>, core::Error>>
+    similar_messages(core::TraceId, core::ChatId, std::string, std::vector<float>, std::size_t) override {
+        co_return std::vector<core::SearchHit>{};
+    }
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::size_t, core::Error>>
+    remove_older_than(core::TraceId, core::Timestamp) override {
+        co_return std::size_t{0};
+    }
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<void, core::Error>>
+    upsert_fact(core::TraceId, core::UserFact) override {
+        co_return std::expected<void, core::Error>{};
+    }
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::vector<core::UserFact>, core::Error>>
+    facts_for(core::TraceId, core::ChatId, double, std::size_t) override {
+        co_return std::vector<core::UserFact>{};
+    }
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::optional<core::PersonalityProfile>, core::Error>>
+    current_personality(core::TraceId) override {
+        co_return std::optional<core::PersonalityProfile>{};
+    }
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<void, core::Error>>
+    save_personality_profile(core::TraceId, core::ProfileVersion, std::vector<core::StyleExample>) override {
+        co_return std::expected<void, core::Error>{};
+    }
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::optional<core::MoodRecord>, core::Error>>
+    mood_state(core::TraceId, core::ChatId) override {
+        co_return std::optional<core::MoodRecord>{};
+    }
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<void, core::Error>>
+    save_mood_state(core::TraceId, core::MoodRecord) override {
+        co_return std::expected<void, core::Error>{};
     }
 };
 

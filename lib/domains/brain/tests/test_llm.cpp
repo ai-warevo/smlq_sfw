@@ -71,7 +71,7 @@ struct CountingTelemetry final : core::ITelemetry {
 
 /* The store, scripted: the handler only reads, so `history` is what it answers with. `fail` is the store's error
    path, which the handler must survive. */
-struct FakeMemoryStore final : core::IMemoryStore {
+struct FakeMemoryStore final : btesting::NullMemoryStore {
     std::vector<core::MemoryMessage> history;
     std::vector<core::SearchHit> hits;
     bool fail = false;
@@ -79,14 +79,6 @@ struct FakeMemoryStore final : core::IMemoryStore {
     std::atomic<int> reads{0};
     std::atomic<int> searches{0};
 
-    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<void, core::Error>> save(core::TraceId,
-                                                                                         core::MemoryMessage) override {
-        co_return std::expected<void, core::Error>{};
-    }
-    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<void, core::Error>>
-    save_embedding(core::TraceId, core::ChatId, core::MessageId, std::string, std::vector<float>) override {
-        co_return std::expected<void, core::Error>{};
-    }
     [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::vector<core::MemoryMessage>, core::Error>>
     recent(core::TraceId trace_id, core::ChatId, std::size_t) override {
         ++reads;
@@ -102,26 +94,6 @@ struct FakeMemoryStore final : core::IMemoryStore {
             co_return std::unexpected(core::Error{core::ErrorCode::storage_query_fail, "scripted", trace_id});
         }
         co_return hits;
-    }
-    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::size_t, core::Error>>
-    remove_older_than(core::TraceId, core::Timestamp) override {
-        co_return std::size_t{0};
-    }
-    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<void, core::Error>>
-    upsert_fact(core::TraceId, core::UserFact) override {
-        co_return std::expected<void, core::Error>{};
-    }
-    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::vector<core::UserFact>, core::Error>>
-    facts_for(core::TraceId, core::ChatId, double, std::size_t) override {
-        co_return std::vector<core::UserFact>{};
-    }
-    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::optional<core::PersonalityProfile>, core::Error>>
-    current_personality(core::TraceId) override {
-        co_return std::optional<core::PersonalityProfile>{};
-    }
-    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<void, core::Error>>
-    save_personality_profile(core::TraceId, core::ProfileVersion, std::vector<core::StyleExample>) override {
-        co_return std::expected<void, core::Error>{};
     }
 };
 

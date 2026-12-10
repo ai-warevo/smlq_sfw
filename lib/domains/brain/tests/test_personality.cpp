@@ -77,6 +77,14 @@ struct ProfileStore final : core::IMemoryStore {
         ++saves;
         co_return std::expected<void, core::Error>{};
     }
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::optional<core::MoodRecord>, core::Error>>
+    mood_state(core::TraceId, core::ChatId) override {
+        co_return std::optional<core::MoodRecord>{};
+    }
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<void, core::Error>>
+    save_mood_state(core::TraceId, core::MoodRecord) override {
+        co_return std::expected<void, core::Error>{};
+    }
 };
 
 /* The bool form of an equality, so a failed check names the case and never decomposes its bytes: Catch2 prints the

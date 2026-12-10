@@ -51,6 +51,9 @@ enum class ErrorCode : std::uint16_t {
     /* The approved personality cannot be read: no version stored, or a read that failed. The reply path answers
        `llm.system_prompt` with no examples and logs a Warn, so this code never fails a reply. */
     personality_data_unavailable = 502,
+    /* A stored mood row this build cannot use: a read that failed, or a component that is non-finite or outside its
+       bound. The mood engine answers the neutral baseline with one Warn, so this code never fails a reply. */
+    mood_state_invalid = 503,
 
     // Config errors (6xx)
     config_read_fail = 600,

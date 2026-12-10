@@ -21,19 +21,20 @@ the conversation in clear text, and a 0700 directory is what keeps it private on
 configured once: WAL (a reader never blocks the writer), foreign keys, `busy_timeout=5000`, and one statement at a
 time behind a mutex, so the same thread never runs two statements at once. The read surface is
 `IMemoryStore::recent` (newest first), `IMemoryStore::similar_messages` (the semantic search),
-`IMemoryStore::facts_for` (the facts at or above a confidence floor, newest first) and
-`IMemoryStore::current_personality` (the newest approved profile with its examples); the write surface is
-`IMemoryStore::save` (idempotent), `save_embedding` (the vector that follows a save), `upsert_fact` (the fact store,
-the one write Brain makes itself: only the handler knows what the extraction accepted), `save_personality_profile`
-(the operator's approval — an append, never an edit) and `remove_older_than` for retention.
+`IMemoryStore::facts_for` (the facts at or above a confidence floor, newest first),
+`IMemoryStore::current_personality` (the newest approved profile with its examples) and
+`IMemoryStore::mood_state` (one chat's mood, or none); the write surface is `IMemoryStore::save` (idempotent),
+`save_embedding` (the vector that follows a save), `upsert_fact` (the fact store, the one write Brain makes itself:
+only the handler knows what the extraction accepted), `save_personality_profile` (the operator's approval — an append,
+never an edit), `save_mood_state` (one row per chat, replaced) and `remove_older_than` for retention.
 
 **Migrations.** `PRAGMA user_version` counts the migrations that ran. One migration is one file under
 `lib/infra/storage/src/migrations/`, named after what it creates and holding both halves: its `up` statements and the
 `down` that undoes them exactly. `lib/infra/storage/src/migrator.cpp` lists the files in version order and runs each in
 its own transaction, recording `user_version` in that same transaction. A step is appended, never edited: a shipped
 file already ran the earlier ones. The list is Memory's `conversation_messages`, Recall's `embeddings`, Facts'
-`facts`, History import's `import_cursor` and Personality's `personality_profile` and `personality_example`; later
-phases append their files the same way — Mood's `mood_state`, Web's `web_documents`, Contacts' audit and confirmation
+`facts`, History import's `import_cursor`, Personality's `personality_profile` and `personality_example` and Mood's
+`mood_state`; later phases append their files the same way — Web's `web_documents`, Contacts' audit and confirmation
 tables. A file whose version is
 past this build's list is refused with `memory_schema_error`, never written. `rollback_to` runs the `down` statements
 newest first; the bot itself only migrates up, so rollback is the restore drill and the test that keeps every `down`
@@ -92,6 +93,14 @@ CREATE TABLE personality_example (
   version INTEGER NOT NULL REFERENCES personality_profile(version),
   text TEXT NOT NULL
 );
+
+CREATE TABLE mood_state (
+  chat_id INTEGER PRIMARY KEY,
+  valence REAL NOT NULL,
+  arousal REAL NOT NULL,
+  energy REAL NOT NULL,
+  updated_at TEXT NOT NULL
+);
 ```
 
 - `message_id` is Telegram's own id in both directions. A reply's id exists only in the send outcome, so the channel
@@ -129,6 +138,11 @@ CREATE TABLE personality_example (
 - `personality_example.text` is one approved style example, keyed to the version it was approved with. The foreign
   key is why a version can never be read with half its examples, and the pair commits in one transaction
   ([§ Personality](#personality)).
+- `mood_state` is one row per chat, the chat id being the key: one contact's conversation never moves the husband's
+  mood. The three components carry no `CHECK` because their bounds are Brain's code, not the schema's — the engine
+  clamps on every write and refuses an out-of-bounds row on read — and `updated_at` is the engine's own clock in the
+  same fixed-width UTC form as a message date, because the next return-toward-baseline step is measured from it
+  ([§ Mood](#mood)).
 
 ## Retention
 
@@ -221,6 +235,38 @@ the reply unchanged and draws nothing at all ([CONFIGURATION § Keys](CONFIGURAT
 - **What was said is what is stored.** The rendered text is what `SendMessageCommand` carries, so the text Telegram
   echoes in `MessageSentEvent` — and the `MemoryWriter` stores under the bot's own message id — is the rendered one
   ([§ Prompt](#prompt)). The fallback reply is rendered the same way: it is one more thing a person would have typed.
+
+## Mood
+
+A mood is a small continuous state per chat that colours the reply's style: three bounded components — valence
+−1..1, arousal and energy 0..1 — that a deterministic step moves back toward a neutral baseline and that one bounded
+signal may additionally move. It is not an emotion taxonomy: three numbers explain themselves, and the label is derived
+rather than stored. `brain::IMoodEngine` owns it and `mood_state` stores it, one row per chat, so one contact's
+conversation never moves the husband's mood.
+
+- **One update per accepted message, and nothing held between calls.** `LlmHandler` applies one `IMoodEngine::update`
+  per reply once the model's proposal arrives with a later task; the row is the whole state, and a second engine over
+  the same store reads what the first one wrote ([RUNTIME § Health endpoint](RUNTIME.md#health-endpoint) for the
+  counters).
+- **The baseline is the default.** A chat with no row answers `MoodState{}` — valence 0, arousal 0.5, energy 0.5, label
+  `neutral` — and its first message applies no elapsed-time step: there is no quiet period behind it. A missing row is
+  never an error and never a Warn.
+- **The return toward the baseline is linear in the time since the stored instant.** `brain::return_toward_baseline`
+  closes `elapsed / 1 h` of each component's gap, at most the whole gap, on the injected clock: an hour of quiet is the
+  baseline, more is still the baseline, and a clock that moved back is no step at all. The engine writes the instant it
+  used, floored to the store's whole seconds, so the next step starts from exactly what it stored.
+- **The engine clamps and derives the label.** The step and the signal are added and every component is clamped at its
+  bound, so an out-of-range proposal cannot leave the range; the label is `happy` at a valence of `+0.2` or more, `sad`
+  at `-0.2` or less, `neutral` between — a ±0.2 dead zone, so a small move is not a mood swing.
+- **A row this build cannot use is one Warn and the baseline.** A non-finite or out-of-bounds component, and a read
+  that failed, are `mood_state_invalid` (503) at Warn, and the engine answers the neutral baseline; the next update
+  starts from that baseline and writes it, so the unusable row is replaced rather than kept. The write is the one
+  failure `update` returns: it changes nothing and moves no counter, and a reply is never held up by a mood.
+- **The label is the only part that leaves the engine.** `mood_updates_total{label}` counts an applied update by the
+  band it left, `mood_state_load_total` a read of a chat's state — the load inside an update included — and the one
+  `Debug` line carries the label and the three components. The message text never reaches the engine at all. The mood
+  itself is reply-free: it colours a sentence when the phase's prompt task fills the budget's Mood row
+  ([§ Prompt budget](#prompt-budget)).
 
 ## Prompt
 
@@ -402,7 +448,8 @@ failed read.
   `memory_import_invalid` (405, an export the importer cannot read as one — absent, unreadable, not JSON, or with no
   chats; a single malformed record inside it is quarantined and the import goes on), `personality_data_unavailable`
   (502, no approved profile, a failed profile read or a row the store cannot parse — one `Warn` and the reply goes
-  out on `llm.system_prompt`, never a failed reply).
+  out on `llm.system_prompt`, never a failed reply), `mood_state_invalid` (503, a mood row that is non-finite or
+  outside its bounds, or a read that failed — one `Warn` and the neutral baseline, never a failed reply).
 - `MemoryWriter` is an ordinary bus consumer, not a Brain handler: a message Brain's lane caps still reaches the
   store, and the reply lane's `brain_waiting_chats` gauge stays its own.
 
@@ -424,6 +471,9 @@ failed read.
   fallback persona, and `personality_redaction_total` the items the redactor removed — before an approval reached the
   table and before a stored profile reached the prompt. The version is a small integer, not an id; the text never
   becomes a label.
+- `mood_updates_total{label="sad|neutral|happy"}` counts the mood updates by the band they left — the three components
+  are never labels — and `mood_state_load_total` the reads of a chat's state, the load inside an update included
+  ([§ Mood](#mood)).
 - The prompt record is one `Debug` line (message count, selected ids, estimate, the recent/current/system cut
   flags); the recall record is a second one with the excerpt ids, scores, model and cut flag, and the personality
   record a third with the example count and its cut flag. Message text is never logged, and no chat or user id
@@ -438,7 +488,10 @@ failed read.
 `lib/infra/storage/tests/storage_test.cpp` pins the migration and its rollback/down round trip, dedupe, newest window,
 retention, the date text, the bounded semantic search (ranking, chat scope, the 32-row window, model and dimension
 skips) and the facts store (the `(chat_id, key)` upsert, the higher-confidence rule, the read's floor and order, and
-the confidence bounds);
+the confidence bounds); `mood_store_test.cpp` the mood row's round trip, one row per chat, the replacing write and a
+row the store cannot date; `lib/domains/brain/tests/test_mood.cpp` the neutral baseline, the label thresholds, the
+fractional return toward it, the clamps at every bound, one write per update, the determinism of the same signal, the
+persisted row across an engine reload, the Warn for a row this build cannot use and the two counters;
 `lib/domains/brain/tests/test_prompt.cpp` the budget, the estimator, every cut, the excerpt section and the facts and
 personality sections' caps, priorities and whole-item cuts; `test_llm.cpp` the one reply per burst, the read-failure
 path, the recall query and the failed-embedding/search path; `test_facts.cpp` the extraction's schema call, its bound,

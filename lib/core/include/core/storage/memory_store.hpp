@@ -1,6 +1,6 @@
 /** @file memory_store.hpp IMemoryStore, MemoryMessage, MessageDirection, SearchHit, UserFact, StyleExample,
-    ProfileVersion, PersonalityProfile — the durable memory contract: the conversation, the facts Brain knows about it
-    and the approved personality it speaks in */
+    ProfileVersion, PersonalityProfile, MoodRecord — the durable memory contract: the conversation, the facts Brain knows
+    about it, the approved personality it speaks in and the mood of one chat */
 
 #ifndef CORE_STORAGE_MEMORY_STORE_HPP
 #define CORE_STORAGE_MEMORY_STORE_HPP
@@ -84,6 +84,17 @@ struct PersonalityProfile {
     std::vector<StyleExample> examples;
 };
 
+/* One chat's mood as the row holds it: the three components before Brain's bounds are applied, and the instant the
+   engine last wrote them. Unlike a fact's `updated_at`, this one is the caller's: the return-toward-baseline step is
+   measured from it, so the engine's own clock is what must be stored and read back. */
+struct MoodRecord {
+    ChatId chat_id{};
+    double valence = 0.0;
+    double arousal = 0.0;
+    double energy = 0.0;
+    Timestamp updated_at;
+};
+
 /* A semantic search never scans the whole conversation: it ranks the newest kSearchCandidates messages of one chat
    that carry an embedding of the query's model and dimension, and returns the best kSearchHits of them. Both are
    contract numbers, pinned by docs/MEMORY.md and storage_test.cpp. */
@@ -148,6 +159,17 @@ public:
        refused by the primary key rather than overwriting an approved record. */
     [[nodiscard]] virtual aw::tpl::threading::tasks::Task<std::expected<void, Error>>
     save_personality_profile(TraceId trace_id, ProfileVersion version, std::vector<StyleExample> examples) = 0;
+
+    /* The mood row of one chat, or nullopt while the chat has none — the ordinary first message, not a failure. The
+       engine applies its own bounds and decides what an unusable row means, so the store answers the numbers it
+       holds; only the row's own form (its `updated_at`) is the schema error here. */
+    [[nodiscard]] virtual aw::tpl::threading::tasks::Task<std::expected<std::optional<MoodRecord>, Error>>
+    mood_state(TraceId trace_id, ChatId chat_id) = 0;
+
+    /* Writes one chat's mood, replacing the row it had: one row per chat, so a write never appends. `updated_at` is
+       bound as given, because it is the engine's clock on the next step. */
+    [[nodiscard]] virtual aw::tpl::threading::tasks::Task<std::expected<void, Error>>
+    save_mood_state(TraceId trace_id, MoodRecord record) = 0;
 };
 
 } // namespace aw::smlq_sfw::core

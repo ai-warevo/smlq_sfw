@@ -1,5 +1,6 @@
 aw_smlq_sfw__add_domain(brain
     SOURCES
+        src/character/mood_engine.cpp
         src/character/personality_engine.cpp
         src/character/redactor.cpp
         src/character/reply_style.cpp
@@ -15,6 +16,7 @@ aw_smlq_sfw__add_domain(brain
         tests/test_lane_limits.cpp
         tests/test_echo.cpp
         tests/test_llm.cpp
+        tests/test_mood.cpp
         tests/test_facts.cpp
         tests/test_facts_prompt.cpp
         tests/test_prompt.cpp

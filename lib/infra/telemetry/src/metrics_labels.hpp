@@ -1,0 +1,147 @@
+/** @file metrics_labels.hpp The bounded label vocabularies and the histogram buckets the metric registry is built
+    from: one spelling per enum value, the table the series and a log line share */
+
+#ifndef TELEMETRY_METRICS_LABELS_HPP
+#define TELEMETRY_METRICS_LABELS_HPP
+
+/* A private src/ header, not an include/: this is the registry's own vocabulary. Split from metrics.cpp when that file
+   crossed the 500-line ceiling — the buckets and the label spellings are one responsibility, apart from the exposer. */
+
+#include "core/telemetry/itelemetry.hpp"
+
+#include <array>
+
+namespace aw::smlq_sfw::telemetry {
+
+inline constexpr std::array<core::ReceiveStatus, 2> kReceiveStatuses{core::ReceiveStatus::accepted,
+                                                                     core::ReceiveStatus::filtered};
+inline constexpr std::array<core::SendStatus, 3> kSendStatuses{core::SendStatus::ok, core::SendStatus::error,
+                                                               core::SendStatus::dropped};
+inline constexpr std::array<core::LlmStatus, 5> kLlmStatuses{core::LlmStatus::ok, core::LlmStatus::unavailable,
+                                                             core::LlmStatus::timeout, core::LlmStatus::rate_limited,
+                                                             core::LlmStatus::invalid_response};
+inline constexpr std::array<core::BrainDropReason, 2> kBrainDropReasons{core::BrainDropReason::lane_full,
+                                                                        core::BrainDropReason::inflight};
+inline constexpr std::array<core::MemoryStatus, 2> kMemoryStatuses{core::MemoryStatus::ok, core::MemoryStatus::error};
+inline constexpr std::array<core::SqliteErrorKind, 3> kSqliteErrorKinds{
+    core::SqliteErrorKind::busy, core::SqliteErrorKind::schema, core::SqliteErrorKind::query};
+inline constexpr std::array<core::EmbeddingStatus, 3> kEmbeddingStatuses{
+    core::EmbeddingStatus::ok, core::EmbeddingStatus::error, core::EmbeddingStatus::dimension_mismatch};
+inline constexpr std::array<core::HistoryImportStatus, 3> kHistoryImportStatuses{
+    core::HistoryImportStatus::imported, core::HistoryImportStatus::skipped, core::HistoryImportStatus::quarantined};
+inline constexpr std::array<core::ReloadResult, 4> kReloadResults{
+    core::ReloadResult::applied, core::ReloadResult::restart_only, core::ReloadResult::unchanged,
+    core::ReloadResult::invalid};
+inline constexpr std::array<core::MoodLabel, 3> kMoodLabels{core::MoodLabel::sad, core::MoodLabel::neutral,
+                                                            core::MoodLabel::happy};
+/* The processing path is the presence pause plus the generation, and a generation may run to its 45-second
+   deadline: the histogram has to resolve that range, or every slow reply lands in +Inf. */
+inline constexpr std::array<double, 16> kProcessingBuckets{0.001, 0.005, 0.01, 0.025, 0.05, 0.1,  0.25, 0.5,
+                                                           1.0,   2.5,   5.0,  10.0,  20.0, 30.0, 45.0, 60.0};
+/* Up to the generation deadline, so the top bucket is the timeout itself. */
+inline constexpr std::array<double, 13> kGenerationBuckets{0.05, 0.1, 0.25, 0.5,  1.0,  2.0, 3.0,
+                                                           5.0,  8.0, 12.0, 20.0, 30.0, 45.0};
+/* A local SQLite search over 32 rows is sub-millisecond; the top bucket still resolves a stalled disk. */
+inline constexpr std::array<double, 13> kSearchBuckets{0.0001, 0.00025, 0.0005, 0.001, 0.0025, 0.005, 0.01,
+                                                       0.025,  0.05,    0.1,    0.25,  0.5,    1.0};
+/* The candidate window is 32 and the answer is at most 8, so 8 is the top bucket. */
+inline constexpr std::array<double, 5> kSearchHitBuckets{0.0, 1.0, 2.0, 4.0, 8.0};
+
+inline const char* label(core::ReceiveStatus status) {
+    return status == core::ReceiveStatus::accepted ? "accepted" : "filtered";
+}
+
+inline const char* label(core::SendStatus status) {
+    switch (status) {
+    case core::SendStatus::ok:
+        return "ok";
+    case core::SendStatus::error:
+        return "error";
+    case core::SendStatus::dropped:
+        return "dropped";
+    }
+    return "error";
+}
+
+inline const char* label(core::LlmStatus status) {
+    switch (status) {
+    case core::LlmStatus::ok:
+        return "ok";
+    case core::LlmStatus::unavailable:
+        return "unavailable";
+    case core::LlmStatus::timeout:
+        return "timeout";
+    case core::LlmStatus::rate_limited:
+        return "rate_limited";
+    case core::LlmStatus::invalid_response:
+        return "invalid_response";
+    }
+    return "unavailable";
+}
+
+inline const char* label(core::BrainDropReason reason) {
+    return reason == core::BrainDropReason::lane_full ? "lane_full" : "inflight";
+}
+
+inline const char* label(core::MemoryStatus status) {
+    return status == core::MemoryStatus::ok ? "ok" : "error";
+}
+
+inline const char* label(core::SqliteErrorKind kind) {
+    switch (kind) {
+    case core::SqliteErrorKind::busy:
+        return "busy";
+    case core::SqliteErrorKind::schema:
+        return "schema";
+    case core::SqliteErrorKind::query:
+        return "query";
+    }
+    return "query";
+}
+
+inline const char* label(core::EmbeddingStatus status) {
+    switch (status) {
+    case core::EmbeddingStatus::ok:
+        return "ok";
+    case core::EmbeddingStatus::error:
+        return "error";
+    case core::EmbeddingStatus::dimension_mismatch:
+        return "dimension_mismatch";
+    }
+    return "error";
+}
+
+inline const char* label(core::HistoryImportStatus status) {
+    switch (status) {
+    case core::HistoryImportStatus::imported:
+        return "imported";
+    case core::HistoryImportStatus::skipped:
+        return "skipped";
+    case core::HistoryImportStatus::quarantined:
+        return "quarantined";
+    }
+    return "skipped";
+}
+
+inline const char* label(core::ReloadResult result) {
+    switch (result) {
+    case core::ReloadResult::applied:
+        return "applied";
+    case core::ReloadResult::restart_only:
+        return "restart_only";
+    case core::ReloadResult::unchanged:
+        return "unchanged";
+    case core::ReloadResult::invalid:
+        return "invalid";
+    }
+    return "invalid";
+}
+
+/* The one table the metric set and the log share, so a series and its line spell the label the same way. */
+inline const char* label(core::MoodLabel mood) {
+    return core::mood_label_name(mood).data();
+}
+
+} // namespace aw::smlq_sfw::telemetry
+
+#endif // TELEMETRY_METRICS_LABELS_HPP

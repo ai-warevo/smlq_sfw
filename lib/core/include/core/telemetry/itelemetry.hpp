@@ -11,6 +11,7 @@
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
+#include <string_view>
 
 namespace aw::smlq_sfw::core {
 
@@ -45,6 +46,22 @@ enum class HistoryImportStatus : std::uint8_t { imported, skipped, quarantined }
    the replacement was valid but only keys with no safe apply path changed, `unchanged` = the file was rewritten and
    nothing in it changed, `invalid` = the replacement was refused and the running configuration stays. */
 enum class ReloadResult : std::uint8_t { applied, restart_only, unchanged, invalid };
+/* The one part of a mood that becomes a label: the state's valence in three bands. The three components and the chat
+   they belong to never reach a metric. */
+enum class MoodLabel : std::uint8_t { sad, neutral, happy };
+
+/* The spelling of a mood label in the metric set and in the log, the one table both use. */
+[[nodiscard]] constexpr std::string_view mood_label_name(MoodLabel label) noexcept {
+    switch (label) {
+    case MoodLabel::sad:
+        return "sad";
+    case MoodLabel::neutral:
+        return "neutral";
+    case MoodLabel::happy:
+        return "happy";
+    }
+    return "neutral";
+}
 
 /* The one mapping both embedding callers report with: the client's code to the metric's bounded label. */
 [[nodiscard]] constexpr EmbeddingStatus embedding_status(ErrorCode code) noexcept {
@@ -110,6 +127,10 @@ public:
     virtual void personality_redaction(std::size_t /*removed*/) {}
     /* One attempt to apply the edited configuration file to the running process, by what became of it. */
     virtual void config_reload(ReloadResult /*result*/) {}
+    /* One applied mood update, by the label it left; the three components never become labels. */
+    virtual void mood_update(MoodLabel /*label*/) {}
+    /* One read of a chat's mood state, the load an update performs included. */
+    virtual void mood_state_load() {}
 };
 
 } // namespace aw::smlq_sfw::core
