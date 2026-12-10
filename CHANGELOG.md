@@ -7,6 +7,44 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com),
 and this project adheres to [Semantic Versioning](https://semver.org).
 
+## [1.5.0] - 2026-12-10
+
+### Added
+
+- [edbf587](https://github.com/ai-warevo/smlq_sfw/commit/edbf5878c3c8d33e086c0864984b5c14d0342fec) fuzz the untrusted parsers
+- [52afcb2](https://github.com/ai-warevo/smlq_sfw/commit/52afcb295a51226549ba7e8d258cd0df3d2b4f0e) trace every turn step and run AI evals
+- [6a47426](https://github.com/ai-warevo/smlq_sfw/commit/6a47426822558fe37b1ce118907c70cb5535c559) mood colours the reply prompt
+- [c33420d](https://github.com/ai-warevo/smlq_sfw/commit/c33420d3dfbaaa0ff6cef573903f7bca2d7a060a) style examples are chosen by mood
+- [b907302](https://github.com/ai-warevo/smlq_sfw/commit/b907302cd0ce217c3fb5533564649747a71f0bdd) the model may propose a bounded mood delta
+- [ae521e8](https://github.com/ai-warevo/smlq_sfw/commit/ae521e8d22cb8b8e214c147ac02f8e959077d754) a bounded mood is persisted per chat
+- [603db6d](https://github.com/ai-warevo/smlq_sfw/commit/603db6de91f7143aa1b142ad8d574b999fbc3f88) the log level reloads, the rest needs a restart
+- [37a9106](https://github.com/ai-warevo/smlq_sfw/commit/37a91068713d2ac40492252578fb81d0a230cd20) the system prompt reloads without a restart
+- [e1092b9](https://github.com/ai-warevo/smlq_sfw/commit/e1092b9a28a244b83c22cd585eab7f0d9d47e784) the configuration file is watched
+- [22a06af](https://github.com/ai-warevo/smlq_sfw/commit/22a06afce1db7a110e79ace97b3ba61a336b1301) replies carry the character's typos
+- [00ef9f9](https://github.com/ai-warevo/smlq_sfw/commit/00ef9f934545e4188bff69f11601700b5ad412b8) the approved style reaches the prompt
+- [387d3e8](https://github.com/ai-warevo/smlq_sfw/commit/387d3e8c4f0b91f9245acd79c111326866deb47f) an approved profile is read, never edited
+- [2e08df7](https://github.com/ai-warevo/smlq_sfw/commit/2e08df77e4797df549a337ed429377ee8522f643) --import-history imports before the bot starts
+- [8b9d306](https://github.com/ai-warevo/smlq_sfw/commit/8b9d3066a3521c08f9746f4d0029555bfb8d6f80) a Telegram JSON export imports into memory
+- [4197309](https://github.com/ai-warevo/smlq_sfw/commit/41973091c36cefe5a10ac1bcdc0ca7ffd0ce5234) the prompt uses the facts it knows
+- [f65b5ca](https://github.com/ai-warevo/smlq_sfw/commit/f65b5cabe3d9a86bb99e60b9047b7bf7b4114c75) a reply is followed by a bounded fact extraction
+- [9c307ec](https://github.com/ai-warevo/smlq_sfw/commit/9c307ec04ecabc193c19d1f32ca380e55ee443f5) a fact is one row per chat and key
+- [e706d6a](https://github.com/ai-warevo/smlq_sfw/commit/e706d6ab9619f44522c14dc7764407a0c7309e9a) a tracked base file with one override per run mode
+- [0d314d8](https://github.com/ai-warevo/smlq_sfw/commit/0d314d8b8b7f03e97f4368df48e715292c23975f) local-docker-all runs the bot inside the development container
+- [c1ac3f7](https://github.com/ai-warevo/smlq_sfw/commit/c1ac3f718128fd06c104bce10a24c772412c1264) embedding and recall panels on the dashboard
+- [f7bca82](https://github.com/ai-warevo/smlq_sfw/commit/f7bca829161ea314e98c8925c353aaed4bd82026) older similar conversations in the reply prompt
+
+### Changed
+
+- [4d4a8df](https://github.com/ai-warevo/smlq_sfw/commit/4d4a8df2ba5459a22c8edc0e43d8d6ada76ec850) the datasets live under tools/evals
+- [cd41b34](https://github.com/ai-warevo/smlq_sfw/commit/cd41b3421c954b5a7e28ed8394a687259c2b3616) keep the config files under app/
+- [6b72ac9](https://github.com/ai-warevo/smlq_sfw/commit/6b72ac9dd291d20a63efbdf4d0ca9852810a0516) one run target per place the bot runs
+- [f2b379c](https://github.com/ai-warevo/smlq_sfw/commit/f2b379ce2fa0ddc5d85ed5e589a1e4d307faa6de) one file per migration with an up and a down
+
+### Fixed
+
+- [39569f0](https://github.com/ai-warevo/smlq_sfw/commit/39569f0c5dbd3394af8abaea8ebfd5e3962190c7) pass the docs, gcc-asan and MSVC jobs
+- [323fd1b](https://github.com/ai-warevo/smlq_sfw/commit/323fd1b2c6648b44538fd9c3a1f0ed3b354d24df) ignore the container-endpoint config the run docs prescribe
+
 ## [1.4.0] - 2026-12-09
 
 ### Added
