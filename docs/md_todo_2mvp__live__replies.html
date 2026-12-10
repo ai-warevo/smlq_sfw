@@ -139,6 +139,7 @@ Streaming transport</h2>
 <h2 class="doxsection"><a class="anchor" id="chunking-and-delivery"></a>
 Chunking and delivery</h2>
 <ul>
+<li>The cut and the delivery loop are stages of the turn pipeline (<span class="tt">TurnPipeline</span>, task 133), so an inbound, proactive or deferred turn delivers the same way.</li>
 <li>The reply is cut at sentence terminators (<span class="tt">.</span>, <span class="tt">!</span>, <span class="tt">?</span>, <span class="tt">…</span>) followed by whitespace or the end, and at paragraph breaks, never mid-word, into pieces of at most 1,000 characters; no empty piece exists and the pieces together are the reply.</li>
 <li>Before each piece after the first, the handler publishes <span class="tt">SendTypingCommand</span> and waits the natural presence pause (<span class="tt">EchoDelayPolicy</span>); the piece is rendered through the Personality phase's reply style (typos included) and published as its own <span class="tt"><a class="el" href="structSendMessageCommand.html">SendMessageCommand</a></span> under the burst's trace.</li>
 <li>Nothing is edited: no <span class="tt">EditMessageCommand</span>, no provisional message, no edit bucket. The chunks are the reply, and the conversation store records each through the existing <span class="tt">MessageSentEvent</span>, so the prompt and recall later see the same several messages the husband saw.</li>

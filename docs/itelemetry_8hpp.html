@@ -124,6 +124,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('itelemetry_8hp
 <code>#include &lt;chrono&gt;</code><br />
 <code>#include &lt;cstddef&gt;</code><br />
 <code>#include &lt;cstdint&gt;</code><br />
+<code>#include &lt;string_view&gt;</code><br />
 </div>
 <p><a href="itelemetry_8hpp_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -178,9 +179,20 @@ Enumerations</h2></td></tr>
 , <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a0722dabd462fa0f08ef9c3a1bfa5ed55ae52e279299e912838f689d4380c81f4a">aw::smlq_sfw::core::skipped</a>
 , <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a0722dabd462fa0f08ef9c3a1bfa5ed55ad67aa223e0c2171d600f68d008d29c33">aw::smlq_sfw::core::quarantined</a>
  }</td></tr>
+<tr class="memitem:a839a521b083a13e76d208c81ccddbc1a" id="r_a839a521b083a13e76d208c81ccddbc1a"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a839a521b083a13e76d208c81ccddbc1a">aw::smlq_sfw::core::ReloadResult</a> : std::uint8_t { <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a839a521b083a13e76d208c81ccddbc1aaad8437d4bf608f79c1f0de5b5f54d31b">aw::smlq_sfw::core::applied</a>
+, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a839a521b083a13e76d208c81ccddbc1aa657e3eb71878da9c3e8899cfba70c836">aw::smlq_sfw::core::restart_only</a>
+, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a839a521b083a13e76d208c81ccddbc1aa8d7b3d6b83c0a517eac07e1aac94b773">aw::smlq_sfw::core::unchanged</a>
+, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a839a521b083a13e76d208c81ccddbc1aafedb2d84cafe20862cb4399751a8a7e3">aw::smlq_sfw::core::invalid</a>
+ }</td></tr>
+<tr class="memitem:a32d97c70620746f6200baef3944830e5" id="r_a32d97c70620746f6200baef3944830e5"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32d97c70620746f6200baef3944830e5">aw::smlq_sfw::core::MoodLabel</a> : std::uint8_t { <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32d97c70620746f6200baef3944830e5a49f0bad299687c62334182178bfd75d8">aw::smlq_sfw::core::sad</a>
+, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32d97c70620746f6200baef3944830e5a5da248ea6840aca1ae2b417b17982a89">aw::smlq_sfw::core::neutral</a>
+, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32d97c70620746f6200baef3944830e5a56ab24c15b72a457069c5ea42fcfc640">aw::smlq_sfw::core::happy</a>
+, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32d97c70620746f6200baef3944830e5acb5e100e5a9a3e7f6d1fd97512215282">aw::smlq_sfw::core::error</a>
+ }</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:a18f238e529ed88c8b8ac08829205293a" id="r_a18f238e529ed88c8b8ac08829205293a"><td class="memItemLeft">constexpr std::string_view&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a18f238e529ed88c8b8ac08829205293a">aw::smlq_sfw::core::mood_label_name</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32d97c70620746f6200baef3944830e5">MoodLabel</a> label) noexcept</td></tr>
 <tr class="memitem:ab840f38d8393cc5fbbaf3e4222ac3db2" id="r_ab840f38d8393cc5fbbaf3e4222ac3db2"><td class="memItemLeft">constexpr <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#af32d6a174a63d1b1a3b2c6554991c2a9">EmbeddingStatus</a>&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ab840f38d8393cc5fbbaf3e4222ac3db2">aw::smlq_sfw::core::embedding_status</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2ed">ErrorCode</a> code) noexcept</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>

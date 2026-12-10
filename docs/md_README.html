@@ -135,7 +135,7 @@ What it does</h1>
 <li><b>Observable</b> — <span class="tt">/health</span> and <span class="tt">/metrics</span> on one local port, ready for Prometheus (<a class="el" href="md_docs_2RUNTIME.html#health-endpoint" title="Health endpoint">Runtime</a>).</li>
 <li><b>One binary, one config</b> — flags, a base file and its per-mode override, nothing ambient; the release image runs it read-only with the state on a volume (<a class="el" href="md_docs_2DEPLOYMENT.html#ways-to-run" title="Ways to run">Deployment</a>, <a class="el" href="md_docs_2DOCKER.html#development-and-production-compose" title="Development and production Compose">Docker Compose</a>).</li>
 </ul>
-<p><b>Next.</b> One release per phase and one major feature per release: recall, facts, history import, personality, live reload, mood, initiative, tools, hearing, seeing, live replies, photos, voice, web, contacts, messages and groups are planned — the <a class="el" href="md_docs_2ROADMAP.html#planned-phases" title="Planned phases">Roadmap</a> is the order.</p>
+<p><b>Next.</b> One release per phase and one major feature per release: mood, initiative, tools, hearing, seeing, live replies, photos, voice, web, contacts, messages and groups are planned — the <a class="el" href="md_docs_2ROADMAP.html#planned-phases" title="Planned phases">Roadmap</a> is the order.</p>
 <h1 class="doxsection"><a class="anchor" id="architecture"></a>
 Architecture</h1>
 <div class="mermaidgraph">
@@ -188,6 +188,8 @@ Documentation</h1>
 <li><a class="el" href="md_docs_2LOCAL.html" title="Running locally">Running locally</a> — the bot built on the host, the development container, and a host-run bot against the WireMock double or a containerised model server</li>
 <li><a class="el" href="md_docs_2DOCKER.html" title="Docker Compose">Docker Compose</a> — the scenarios and their rules, the overlays, profiles and external services, the observability dashboards</li>
 <li><a class="el" href="md_docs_2RUNTIME.html" title="Runtime">Runtime</a> — CLI flags, build metadata, exit codes, health, and metrics</li>
+<li><a class="el" href="md_docs_2EVALS.html" title="AI evals">AI evals</a> — the on-demand model regression suite for prompts, persona, recall, tools and the confirmation behaviour</li>
+<li><a class="el" href="md_docs_2FUZZING.html" title="Fuzzing">Fuzzing</a> — the libFuzzer targets over the config, export, model-answer and text-splitting parsers</li>
 <li><a class="el" href="md_docs_2DEVELOPMENT.html" title="Development">Development</a> — toolchains, presets, Make targets, Conan, lint, and local workflow</li>
 <li><a class="el" href="md_docs_2CONTRIBUTING.html" title="Contributing to aw::smlq_sfw">Contributing</a> — contribution and pull request expectations</li>
 <li><a class="el" href="md_SECURITY.html" title="Security policy">Security</a> — what is a vulnerability here and how to report one</li>

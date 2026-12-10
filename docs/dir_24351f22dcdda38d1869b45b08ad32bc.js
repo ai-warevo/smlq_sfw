@@ -2,6 +2,7 @@ var dir_24351f22dcdda38d1869b45b08ad32bc =
 [
     [ "fakes", "dir_dea9b94bae024c7d4dc61f65ba114a03.html", "dir_dea9b94bae024c7d4dc61f65ba114a03" ],
     [ "fixtures", "dir_4b9089a12c9042e8ef6a56f6f5b8b766.html", "dir_4b9089a12c9042e8ef6a56f6f5b8b766" ],
+    [ "fuzz", "dir_ce4139bb87d45b07ecc88779f35b3b2a.html", "dir_ce4139bb87d45b07ecc88779f35b3b2a" ],
     [ "channel_fixture.hpp", "channel__fixture_8hpp.html", null ],
     [ "posix_test.cpp", "domains_2channel__tg_2tests_2posix__test_8cpp.html", "domains_2channel__tg_2tests_2posix__test_8cpp" ],
     [ "test_auth.cpp", "test__auth_8cpp.html", "test__auth_8cpp" ],

@@ -1,5 +1,6 @@
 var structaw_1_1smlq__sfw_1_1core_1_1Config =
 [
+    [ "brain", "structaw_1_1smlq__sfw_1_1core_1_1Config.html#ac2fa1fc433edd487cd56dc40791ea7e5", null ],
     [ "facts", "structaw_1_1smlq__sfw_1_1core_1_1Config.html#ad9c05ba8672e12731fe0cbe140f02f88", null ],
     [ "http_mock", "structaw_1_1smlq__sfw_1_1core_1_1Config.html#ac196d5cc7a664536b93711cf094dd128", null ],
     [ "llm", "structaw_1_1smlq__sfw_1_1core_1_1Config.html#aabe954c24bcdfe7291b7fdd5c7e3c456", null ],

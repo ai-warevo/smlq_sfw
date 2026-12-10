@@ -118,9 +118,11 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('cli_8hpp.html'
 </div><!--header-->
 <div class="contents">
 
-<p>--version / --help text, detected before logger and config; --import-history's path and its check  
+<p>--version / --help text, detected before logger and config; --import-history's, &ndash;approve-personality's and the trace commands' values and their checks  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="error_8hpp_source.html">core/error.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="types_8hpp_source.html">core/types.hpp</a>&quot;</code><br />
+<code>#include &lt;cstddef&gt;</code><br />
 <code>#include &lt;expected&gt;</code><br />
 <code>#include &lt;optional&gt;</code><br />
 <code>#include &lt;span&gt;</code><br />
@@ -129,6 +131,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('cli_8hpp.html'
 </div>
 <p><a href="cli_8hpp_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Classes</h2></td></tr>
+<tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Aapp_3A_3ATraceCommand" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Aapp_3A_3ATraceCommand"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1TraceCommand.html">aw::smlq_sfw::app::TraceCommand</a></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
 Namespaces</h2></td></tr>
 <tr class="memitem:aw" id="r_aw"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw.html">aw</a></td></tr>
@@ -142,9 +148,11 @@ Functions</h2></td></tr>
 <tr class="memitem:a0f9122e808af1dee76648e6c7b5fa9e6" id="r_a0f9122e808af1dee76648e6c7b5fa9e6"><td class="memItemLeft">std::optional&lt; std::string &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1app.html#a0f9122e808af1dee76648e6c7b5fa9e6">aw::smlq_sfw::app::cli_text</a> (std::span&lt; char * &gt; argv)</td></tr>
 <tr class="memitem:a6d13a430ddf5570bf3202214c28e1cd1" id="r_a6d13a430ddf5570bf3202214c28e1cd1"><td class="memItemLeft">std::optional&lt; std::string &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1app.html#a6d13a430ddf5570bf3202214c28e1cd1">aw::smlq_sfw::app::flag_value</a> (std::span&lt; char * &gt; argv, std::string_view flag)</td></tr>
 <tr class="memitem:ad42020e63a175a10fdab1cbe5aee3b6f" id="r_ad42020e63a175a10fdab1cbe5aee3b6f"><td class="memItemLeft">std::expected&lt; std::optional&lt; std::string &gt;, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1app.html#ad42020e63a175a10fdab1cbe5aee3b6f">aw::smlq_sfw::app::import_history_flag</a> (std::span&lt; char * &gt; argv)</td></tr>
+<tr class="memitem:a8e92d62cfd89c3268ac80ef7c459dc48" id="r_a8e92d62cfd89c3268ac80ef7c459dc48"><td class="memItemLeft">std::expected&lt; std::optional&lt; std::string &gt;, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1app.html#a8e92d62cfd89c3268ac80ef7c459dc48">aw::smlq_sfw::app::approve_personality_flag</a> (std::span&lt; char * &gt; argv)</td></tr>
+<tr class="memitem:a0cc3f3fa0aa7c6b614524a91ce895685" id="r_a0cc3f3fa0aa7c6b614524a91ce895685"><td class="memItemLeft">std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1TraceCommand.html">TraceCommand</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1app.html#a0cc3f3fa0aa7c6b614524a91ce895685">aw::smlq_sfw::app::trace_command</a> (std::span&lt; char * &gt; argv)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>--version / --help text, detected before logger and config; --import-history's path and its check </p>
+<div class="textblock"><p>--version / --help text, detected before logger and config; --import-history's, &ndash;approve-personality's and the trace commands' values and their checks </p>
 
 <p class="definition">Definition in file <a class="el" href="cli_8hpp_source.html">cli.hpp</a>.</p>
 </div></div><!-- contents -->

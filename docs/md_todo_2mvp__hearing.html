@@ -148,6 +148,7 @@ Transcription</h2>
 Prompt</h2>
 <ul>
 <li>The transcript enters the prompt as a typed field with a provenance line (<span class="tt">[voice note 42 s]</span>), never as a string tag — there is no markup protocol to escape.</li>
+<li>The transcript is also stored beside its message and embedded (task 130), so a voice note is recallable months later instead of being answered once and lost.</li>
 <li><span class="tt">RULE-CHAT-13</span>: a voice note is answered only from an admitted sender, only with a configured transcriber, and only under the caps; anything else is dropped with one named reason and counted <span class="tt">filtered</span>.</li>
 </ul>
 <h1 class="doxsection"><a class="anchor" id="observability-4"></a>

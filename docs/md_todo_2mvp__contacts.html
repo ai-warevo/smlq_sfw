@@ -149,7 +149,7 @@ Policy</h2>
 <li><span class="tt">RULE-ACCESS-08</span>: every management operation requires an owner command, and a destructive or privileged one a second explicit confirmation with a short-lived nonce and an audit record.</li>
 <li>Per-method and per-chat token buckets plus TDLib flood-wait pauses; a flood-wait operation is never retried before the server-provided delay.</li>
 <li>Commands carry <span class="tt">trace_id</span>, actor, target and idempotency key, so a retry cannot repeat a destructive operation.</li>
-<li>The operations are registered as tools in the registry of <a class="el" href="md_todo_2mvp__tools.html" title="MVP Tools">Tools</a>, and the tool path and the owner command path are the same code.</li>
+<li>The operations are registered as tools in the <span class="tt">domains/tools</span> registry through <span class="tt">core::IChannelManagement</span>, and the tool path and the owner command path are the same code.</li>
 </ul>
 <h1 class="doxsection"><a class="anchor" id="observability-2"></a>
 Observability</h1>

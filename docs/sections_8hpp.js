@@ -1,5 +1,6 @@
 var sections_8hpp =
 [
+    [ "aw::smlq_sfw::core::config_detail::parse_brain", "namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#a489e986bb4b55b7b45fa9c25bc41b625", null ],
     [ "aw::smlq_sfw::core::config_detail::parse_facts", "namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#a4488ce2f15026c3bebe49b57c5e48374", null ],
     [ "aw::smlq_sfw::core::config_detail::parse_http_mock", "namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#ad88a7e7bbf2ce77d38c08162cc7ca0d2", null ],
     [ "aw::smlq_sfw::core::config_detail::parse_llm", "namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#ae16b4f7be8700415d4e8753c7a5a71ab", null ],

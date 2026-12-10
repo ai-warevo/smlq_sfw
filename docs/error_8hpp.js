@@ -22,8 +22,11 @@ var error_8hpp =
       [ "aw::smlq_sfw::core::ErrorCode::fact_confidence_invalid", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda8bbedd82709608e14607d2d2999fa3f1", null ],
       [ "aw::smlq_sfw::core::ErrorCode::memory_import_invalid", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda3320370b4c161663d5e264147f3afdd0", null ],
       [ "aw::smlq_sfw::core::ErrorCode::brain_processing_fail", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2edac2f9fd95599074df7ae0b2603c59e8f6", null ],
+      [ "aw::smlq_sfw::core::ErrorCode::personality_data_unavailable", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2edadb0c30bf3f420709b9df73ae22c34c4f", null ],
+      [ "aw::smlq_sfw::core::ErrorCode::mood_state_invalid", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda7af315002a3d7c34b6823febfb1f5fb4", null ],
       [ "aw::smlq_sfw::core::ErrorCode::config_read_fail", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2edaec6223e4601b8d8a9b28ba75ef666f34", null ],
       [ "aw::smlq_sfw::core::ErrorCode::config_parse_fail", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda35cc49490a9e236cdf98827a72c7183f", null ],
-      [ "aw::smlq_sfw::core::ErrorCode::config_invalid", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2edad9d5f17184d7265eef76a70e8bab6339", null ]
+      [ "aw::smlq_sfw::core::ErrorCode::config_invalid", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2edad9d5f17184d7265eef76a70e8bab6339", null ],
+      [ "aw::smlq_sfw::core::ErrorCode::config_reload_failed", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda0af433a4d07c64cb769b95a36da9e957", null ]
     ] ]
 ];

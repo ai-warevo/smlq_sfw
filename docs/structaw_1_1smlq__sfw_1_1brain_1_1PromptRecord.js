@@ -8,7 +8,10 @@ var structaw_1_1smlq__sfw_1_1brain_1_1PromptRecord =
     [ "excerpts_truncated", "structaw_1_1smlq__sfw_1_1brain_1_1PromptRecord.html#a138d3679aa077dac9a1471c84854515c", null ],
     [ "facts_included", "structaw_1_1smlq__sfw_1_1brain_1_1PromptRecord.html#adbb55702d86660139e03645164ea7423", null ],
     [ "facts_truncated", "structaw_1_1smlq__sfw_1_1brain_1_1PromptRecord.html#aa9f08842835ce25f9eecd6faa2656760", null ],
+    [ "mood_truncated", "structaw_1_1smlq__sfw_1_1brain_1_1PromptRecord.html#a22c7b1bf2977ff2019a09d92b2dc83ae", null ],
     [ "recent_truncated", "structaw_1_1smlq__sfw_1_1brain_1_1PromptRecord.html#a217e85c0cd9d00748369c1b145da2708", null ],
     [ "selected_message_ids", "structaw_1_1smlq__sfw_1_1brain_1_1PromptRecord.html#a822a07212bf4ec28ac49a0dc2248988f", null ],
+    [ "style_examples_included", "structaw_1_1smlq__sfw_1_1brain_1_1PromptRecord.html#a2b95b5248b701acba00dbf9d840cf691", null ],
+    [ "style_examples_truncated", "structaw_1_1smlq__sfw_1_1brain_1_1PromptRecord.html#a8c29dccfb4bf2638774b1eb4e4e4f788", null ],
     [ "system_truncated", "structaw_1_1smlq__sfw_1_1brain_1_1PromptRecord.html#aa4fcb60dae9f27b5ae0a17b74a39151d", null ]
 ];

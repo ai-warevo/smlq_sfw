@@ -122,15 +122,15 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classaw_1_1sml
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:ae536711867838465cd2ae7b68bd6ab84" id="r_ae536711867838465cd2ae7b68bd6ab84"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ae536711867838465cd2ae7b68bd6ab84">RetentionJob</a> (std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html">core::IMemoryStore</a> &gt; store, int retention_days, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#a8f371d31e449232f751e77821b96e19e">system_clock_fn</a> now, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#a458d14eced7e777f588426a4b503d22a">local_calendar_fn</a> local, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#a32ee7e8770303c9d6c637ac5ac4a0884">local_to_unix_fn</a> to_unix, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#a84b8ede0f945fb6b518231f8e5867f89">retention_sleep_fn</a> sleep)</td></tr>
+<tr class="memitem:a126abf183e3d51513bb041528f53a3fd" id="r_a126abf183e3d51513bb041528f53a3fd"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a126abf183e3d51513bb041528f53a3fd">RetentionJob</a> (std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html">core::IMemoryStore</a> &gt; store, int retention_days, int trace_retention_days, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#a04973cec60ffd05d35fb53dfe8b90b61">trace_prune_fn</a> prune_traces, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#a8f371d31e449232f751e77821b96e19e">system_clock_fn</a> now, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#a458d14eced7e777f588426a4b503d22a">local_calendar_fn</a> local, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#a32ee7e8770303c9d6c637ac5ac4a0884">local_to_unix_fn</a> to_unix, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#a84b8ede0f945fb6b518231f8e5867f89">retention_sleep_fn</a> sleep)</td></tr>
 <tr class="memitem:adaa610698b3ae7c9825a55dcc20f0df1" id="r_adaa610698b3ae7c9825a55dcc20f0df1"><td class="memItemLeft">aw::tpl::threading::tasks::Task&lt; void &gt;&#160;</td><td class="memItemRight"><a class="el" href="#adaa610698b3ae7c9825a55dcc20f0df1">run</a> (aw::tpl::threading::CancellationToken cancel)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="retention_8hpp_source.html#l00040">40</a> of file <a class="el" href="retention_8hpp_source.html">retention.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="retention_8hpp_source.html#l00047">47</a> of file <a class="el" href="retention_8hpp_source.html">retention.hpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="ae536711867838465cd2ae7b68bd6ab84" name="ae536711867838465cd2ae7b68bd6ab84"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae536711867838465cd2ae7b68bd6ab84">&#9670;&#160;</a></span>RetentionJob()</h2>
+<a id="a126abf183e3d51513bb041528f53a3fd" name="a126abf183e3d51513bb041528f53a3fd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a126abf183e3d51513bb041528f53a3fd">&#9670;&#160;</a></span>RetentionJob()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -144,6 +144,16 @@ Public Member Functions</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>retention_days</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>trace_retention_days</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#a04973cec60ffd05d35fb53dfe8b90b61">trace_prune_fn</a></td>          <td class="paramname"><span class="paramname"><em>prune_traces</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -196,7 +206,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="retention_8cpp_source.html#l00059">59</a> of file <a class="el" href="retention_8cpp_source.html">retention.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="retention_8cpp_source.html#l00062">62</a> of file <a class="el" href="retention_8cpp_source.html">retention.cpp</a>.</p>
 
 </div>
 </div>

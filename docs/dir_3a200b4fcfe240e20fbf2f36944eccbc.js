@@ -6,6 +6,7 @@ var dir_3a200b4fcfe240e20fbf2f36944eccbc =
     [ "llm", "dir_042b9ce00da0f88a65577696a47f4f59.html", "dir_042b9ce00da0f88a65577696a47f4f59" ],
     [ "storage", "dir_63eba3c52d8af51614222a086e3a25b4.html", "dir_63eba3c52d8af51614222a086e3a25b4" ],
     [ "telemetry", "dir_5a6caa6b60621554a8bf9d1b724784c7.html", "dir_5a6caa6b60621554a8bf9d1b724784c7" ],
+    [ "trace", "dir_724b870bd83c254eba4e8cb6d3e9143e.html", "dir_724b870bd83c254eba4e8cb6d3e9143e" ],
     [ "config.hpp", "config_8hpp.html", null ],
     [ "error.hpp", "error_8hpp.html", "error_8hpp" ],
     [ "trace_id.hpp", "trace__id_8hpp.html", "trace__id_8hpp" ],

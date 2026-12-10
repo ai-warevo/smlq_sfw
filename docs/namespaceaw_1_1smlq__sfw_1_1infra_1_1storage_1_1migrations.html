@@ -128,6 +128,10 @@ Variables</h2></td></tr>
 <tr class="memitem:a0fa93fb029916c1cb309bde2f19a5c67" id="r_a0fa93fb029916c1cb309bde2f19a5c67"><td class="memItemLeft">constexpr <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations_1_1Migration.html">Migration</a>&#160;</td><td class="memItemRight"><a class="el" href="#a0fa93fb029916c1cb309bde2f19a5c67">kEmbeddings</a></td></tr>
 <tr class="memitem:a070c3455d10af6f8718f0a0d45f4f853" id="r_a070c3455d10af6f8718f0a0d45f4f853"><td class="memItemLeft">constexpr <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations_1_1Migration.html">Migration</a>&#160;</td><td class="memItemRight"><a class="el" href="#a070c3455d10af6f8718f0a0d45f4f853">kFacts</a></td></tr>
 <tr class="memitem:ac003667d9d95dff7874d1c20e2c53d97" id="r_ac003667d9d95dff7874d1c20e2c53d97"><td class="memItemLeft">constexpr <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations_1_1Migration.html">Migration</a>&#160;</td><td class="memItemRight"><a class="el" href="#ac003667d9d95dff7874d1c20e2c53d97">kImportCursor</a></td></tr>
+<tr class="memitem:a49bfa81dc702bfacadbaf42a3fd0a8f9" id="r_a49bfa81dc702bfacadbaf42a3fd0a8f9"><td class="memItemLeft">constexpr <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations_1_1Migration.html">Migration</a>&#160;</td><td class="memItemRight"><a class="el" href="#a49bfa81dc702bfacadbaf42a3fd0a8f9">kPersonality</a></td></tr>
+<tr class="memitem:a5fc6e4b348245177b314c1605c13074c" id="r_a5fc6e4b348245177b314c1605c13074c"><td class="memItemLeft">constexpr <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations_1_1Migration.html">Migration</a>&#160;</td><td class="memItemRight"><a class="el" href="#a5fc6e4b348245177b314c1605c13074c">kMoodState</a></td></tr>
+<tr class="memitem:ac67a2290929a8c11b44a3a00038aa34a" id="r_ac67a2290929a8c11b44a3a00038aa34a"><td class="memItemLeft">constexpr <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations_1_1Migration.html">Migration</a>&#160;</td><td class="memItemRight"><a class="el" href="#ac67a2290929a8c11b44a3a00038aa34a">kStyleExampleMood</a></td></tr>
+<tr class="memitem:abe4c16c6b36f0c102a23a2768306c448" id="r_abe4c16c6b36f0c102a23a2768306c448"><td class="memItemLeft">constexpr <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations_1_1Migration.html">Migration</a>&#160;</td><td class="memItemRight"><a class="el" href="#abe4c16c6b36f0c102a23a2768306c448">kTurnTraces</a></td></tr>
 </table>
 <a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
 <a id="a346d9fd95676eb6929bf0a9342d441f7" name="a346d9fd95676eb6929bf0a9342d441f7"></a>
@@ -291,6 +295,167 @@ Variables</h2></td></tr>
 <div class="line"><span class="stringliteral">}</span></div>
 </div><!-- fragment -->
 <p class="definition">Definition at line <a class="el" href="004__import__cursor_8hpp_source.html#l00013">13</a> of file <a class="el" href="004__import__cursor_8hpp_source.html">004_import_cursor.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a5fc6e4b348245177b314c1605c13074c" name="a5fc6e4b348245177b314c1605c13074c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5fc6e4b348245177b314c1605c13074c">&#9670;&#160;</a></span>kMoodState</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations_1_1Migration.html">Migration</a> aw::smlq_sfw::infra::storage::migrations::kMoodState</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<b>Initial value:</b><div class="fragment"><div class="line">{</div>
+<div class="line">    .name = <span class="stringliteral">&quot;mood_state&quot;</span>,</div>
+<div class="line">    .up = R<span class="stringliteral">&quot;sql(</span></div>
+<div class="line"><span class="stringliteral">CREATE TABLE mood_state (</span></div>
+<div class="line"><span class="stringliteral">  chat_id INTEGER PRIMARY KEY,</span></div>
+<div class="line"><span class="stringliteral">  valence REAL NOT NULL,</span></div>
+<div class="line"><span class="stringliteral">  arousal REAL NOT NULL,</span></div>
+<div class="line"><span class="stringliteral">  energy REAL NOT NULL,</span></div>
+<div class="line"><span class="stringliteral">  updated_at TEXT NOT NULL</span></div>
+<div class="line"><span class="stringliteral">);</span></div>
+<div class="line"><span class="stringliteral">)sql&quot;,</span></div>
+<div class="line"><span class="stringliteral">    .down = R</span><span class="stringliteral">&quot;sql(</span></div>
+<div class="line"><span class="stringliteral">DROP TABLE mood_state;</span></div>
+<div class="line"><span class="stringliteral">)sql&quot;,</span></div>
+<div class="line"><span class="stringliteral">}</span></div>
+</div><!-- fragment -->
+<p class="definition">Definition at line <a class="el" href="006__mood__state_8hpp_source.html#l00015">15</a> of file <a class="el" href="006__mood__state_8hpp_source.html">006_mood_state.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a49bfa81dc702bfacadbaf42a3fd0a8f9" name="a49bfa81dc702bfacadbaf42a3fd0a8f9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a49bfa81dc702bfacadbaf42a3fd0a8f9">&#9670;&#160;</a></span>kPersonality</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations_1_1Migration.html">Migration</a> aw::smlq_sfw::infra::storage::migrations::kPersonality</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<b>Initial value:</b><div class="fragment"><div class="line">{</div>
+<div class="line">    .name = <span class="stringliteral">&quot;personality&quot;</span>,</div>
+<div class="line">    .up = R<span class="stringliteral">&quot;sql(</span></div>
+<div class="line"><span class="stringliteral">CREATE TABLE personality_profile (</span></div>
+<div class="line"><span class="stringliteral">  version INTEGER PRIMARY KEY,</span></div>
+<div class="line"><span class="stringliteral">  system_prompt TEXT NOT NULL,</span></div>
+<div class="line"><span class="stringliteral">  approved_at TEXT NOT NULL</span></div>
+<div class="line"><span class="stringliteral">);</span></div>
+<div class="line"><span class="stringliteral">CREATE TABLE personality_example (</span></div>
+<div class="line"><span class="stringliteral">  id INTEGER PRIMARY KEY,</span></div>
+<div class="line"><span class="stringliteral">  version INTEGER NOT NULL REFERENCES personality_profile(version),</span></div>
+<div class="line"><span class="stringliteral">  text TEXT NOT NULL</span></div>
+<div class="line"><span class="stringliteral">);</span></div>
+<div class="line"><span class="stringliteral">)sql&quot;,</span></div>
+<div class="line"><span class="stringliteral">    .down = R</span><span class="stringliteral">&quot;sql(</span></div>
+<div class="line"><span class="stringliteral">DROP TABLE personality_example;</span></div>
+<div class="line"><span class="stringliteral">DROP TABLE personality_profile;</span></div>
+<div class="line"><span class="stringliteral">)sql&quot;,</span></div>
+<div class="line"><span class="stringliteral">}</span></div>
+</div><!-- fragment -->
+<p class="definition">Definition at line <a class="el" href="005__personality_8hpp_source.html#l00014">14</a> of file <a class="el" href="005__personality_8hpp_source.html">005_personality.hpp</a>.</p>
+
+</div>
+</div>
+<a id="ac67a2290929a8c11b44a3a00038aa34a" name="ac67a2290929a8c11b44a3a00038aa34a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac67a2290929a8c11b44a3a00038aa34a">&#9670;&#160;</a></span>kStyleExampleMood</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations_1_1Migration.html">Migration</a> aw::smlq_sfw::infra::storage::migrations::kStyleExampleMood</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<b>Initial value:</b><div class="fragment"><div class="line">{</div>
+<div class="line">    .name = <span class="stringliteral">&quot;style_example_mood&quot;</span>,</div>
+<div class="line">    .up = R<span class="stringliteral">&quot;sql(</span></div>
+<div class="line"><span class="stringliteral">ALTER TABLE personality_example ADD COLUMN mood TEXT NOT NULL DEFAULT &#39;&#39;;</span></div>
+<div class="line"><span class="stringliteral">)sql&quot;,</span></div>
+<div class="line"><span class="stringliteral">    .down = R</span><span class="stringliteral">&quot;sql(</span></div>
+<div class="line"><span class="stringliteral">ALTER TABLE personality_example DROP COLUMN mood;</span></div>
+<div class="line"><span class="stringliteral">)sql&quot;,</span></div>
+<div class="line"><span class="stringliteral">}</span></div>
+</div><!-- fragment -->
+<p class="definition">Definition at line <a class="el" href="007__style__example__mood_8hpp_source.html#l00015">15</a> of file <a class="el" href="007__style__example__mood_8hpp_source.html">007_style_example_mood.hpp</a>.</p>
+
+</div>
+</div>
+<a id="abe4c16c6b36f0c102a23a2768306c448" name="abe4c16c6b36f0c102a23a2768306c448"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abe4c16c6b36f0c102a23a2768306c448">&#9670;&#160;</a></span>kTurnTraces</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations_1_1Migration.html">Migration</a> aw::smlq_sfw::infra::storage::migrations::kTurnTraces</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<b>Initial value:</b><div class="fragment"><div class="line">{</div>
+<div class="line">    .name = <span class="stringliteral">&quot;turn_traces&quot;</span>,</div>
+<div class="line">    .up = R<span class="stringliteral">&quot;sql(</span></div>
+<div class="line"><span class="stringliteral">CREATE TABLE turn_traces (</span></div>
+<div class="line"><span class="stringliteral">  trace_id TEXT NOT NULL,</span></div>
+<div class="line"><span class="stringliteral">  step_index INTEGER NOT NULL,</span></div>
+<div class="line"><span class="stringliteral">  node_name TEXT NOT NULL,</span></div>
+<div class="line"><span class="stringliteral">  tokens_in INTEGER NOT NULL,</span></div>
+<div class="line"><span class="stringliteral">  tokens_out INTEGER NOT NULL,</span></div>
+<div class="line"><span class="stringliteral">  latency_ms INTEGER NOT NULL,</span></div>
+<div class="line"><span class="stringliteral">  tool_calls TEXT NOT NULL DEFAULT &#39;&#39;,</span></div>
+<div class="line"><span class="stringliteral">  status TEXT NOT NULL,</span></div>
+<div class="line"><span class="stringliteral">  created_at TEXT NOT NULL,</span></div>
+<div class="line"><span class="stringliteral">  PRIMARY KEY (trace_id, step_index)</span></div>
+<div class="line"><span class="stringliteral">);</span></div>
+<div class="line"><span class="stringliteral">CREATE INDEX turn_traces_created_at ON turn_traces (created_at);</span></div>
+<div class="line"><span class="stringliteral">)sql&quot;,</span></div>
+<div class="line"><span class="stringliteral">    .down = R</span><span class="stringliteral">&quot;sql(</span></div>
+<div class="line"><span class="stringliteral">DROP INDEX turn_traces_created_at;</span></div>
+<div class="line"><span class="stringliteral">DROP TABLE turn_traces;</span></div>
+<div class="line"><span class="stringliteral">)sql&quot;,</span></div>
+<div class="line"><span class="stringliteral">}</span></div>
+</div><!-- fragment -->
+<p class="definition">Definition at line <a class="el" href="008__turn__traces_8hpp_source.html#l00015">15</a> of file <a class="el" href="008__turn__traces_8hpp_source.html">008_turn_traces.hpp</a>.</p>
 
 </div>
 </div>

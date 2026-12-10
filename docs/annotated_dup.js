@@ -10,8 +10,11 @@ var annotated_dup =
             [ "RunState", "structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1RunState.html", "structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1RunState" ],
             [ "SignalStopSource", "classaw_1_1smlq__sfw_1_1app_1_1wiring_1_1SignalStopSource.html", "classaw_1_1smlq__sfw_1_1app_1_1wiring_1_1SignalStopSource" ]
           ] ],
+          [ "ConfigPromptSource", "classaw_1_1smlq__sfw_1_1app_1_1ConfigPromptSource.html", "classaw_1_1smlq__sfw_1_1app_1_1ConfigPromptSource" ],
+          [ "ConfigReloader", "classaw_1_1smlq__sfw_1_1app_1_1ConfigReloader.html", "classaw_1_1smlq__sfw_1_1app_1_1ConfigReloader" ],
           [ "RunOptions", "structaw_1_1smlq__sfw_1_1app_1_1RunOptions.html", "structaw_1_1smlq__sfw_1_1app_1_1RunOptions" ],
-          [ "StopSource", "classaw_1_1smlq__sfw_1_1app_1_1StopSource.html", "classaw_1_1smlq__sfw_1_1app_1_1StopSource" ]
+          [ "StopSource", "classaw_1_1smlq__sfw_1_1app_1_1StopSource.html", "classaw_1_1smlq__sfw_1_1app_1_1StopSource" ],
+          [ "TraceCommand", "structaw_1_1smlq__sfw_1_1app_1_1TraceCommand.html", "structaw_1_1smlq__sfw_1_1app_1_1TraceCommand" ]
         ] ],
         [ "brain", "namespaceaw_1_1smlq__sfw_1_1brain.html", [
           [ "testing", "namespaceaw_1_1smlq__sfw_1_1brain_1_1testing.html", [
@@ -20,6 +23,8 @@ var annotated_dup =
             [ "RecordingSleep", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingSleep.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingSleep" ],
             [ "FakeClock", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1FakeClock.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1FakeClock" ],
             [ "RecordingTelemetry", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingTelemetry.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingTelemetry" ],
+            [ "NullMemoryStore", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore" ],
+            [ "TestPromptSource", "classaw_1_1smlq__sfw_1_1brain_1_1testing_1_1TestPromptSource.html", "classaw_1_1smlq__sfw_1_1brain_1_1testing_1_1TestPromptSource" ],
             [ "Gate", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1Gate.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1Gate" ],
             [ "OrderLog", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1OrderLog.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1OrderLog" ],
             [ "GateState", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1GateState.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1GateState" ],
@@ -32,14 +37,21 @@ var annotated_dup =
           [ "HandlerBase", "classaw_1_1smlq__sfw_1_1brain_1_1HandlerBase.html", "classaw_1_1smlq__sfw_1_1brain_1_1HandlerBase" ],
           [ "HandlerLimits", "structaw_1_1smlq__sfw_1_1brain_1_1HandlerLimits.html", "structaw_1_1smlq__sfw_1_1brain_1_1HandlerLimits" ],
           [ "HandlerRunner", "classaw_1_1smlq__sfw_1_1brain_1_1HandlerRunner.html", "classaw_1_1smlq__sfw_1_1brain_1_1HandlerRunner" ],
+          [ "IMoodEngine", "classaw_1_1smlq__sfw_1_1brain_1_1IMoodEngine.html", "classaw_1_1smlq__sfw_1_1brain_1_1IMoodEngine" ],
+          [ "IPersonalityEngine", "classaw_1_1smlq__sfw_1_1brain_1_1IPersonalityEngine.html", "classaw_1_1smlq__sfw_1_1brain_1_1IPersonalityEngine" ],
           [ "IPromptBuilder", "classaw_1_1smlq__sfw_1_1brain_1_1IPromptBuilder.html", "classaw_1_1smlq__sfw_1_1brain_1_1IPromptBuilder" ],
+          [ "IPromptSource", "classaw_1_1smlq__sfw_1_1brain_1_1IPromptSource.html", "classaw_1_1smlq__sfw_1_1brain_1_1IPromptSource" ],
           [ "LlmHandler", "classaw_1_1smlq__sfw_1_1brain_1_1LlmHandler.html", "classaw_1_1smlq__sfw_1_1brain_1_1LlmHandler" ],
+          [ "MoodSignal", "structaw_1_1smlq__sfw_1_1brain_1_1MoodSignal.html", "structaw_1_1smlq__sfw_1_1brain_1_1MoodSignal" ],
+          [ "MoodState", "structaw_1_1smlq__sfw_1_1brain_1_1MoodState.html", "structaw_1_1smlq__sfw_1_1brain_1_1MoodState" ],
           [ "NaturalEchoDelay", "classaw_1_1smlq__sfw_1_1brain_1_1NaturalEchoDelay.html", "classaw_1_1smlq__sfw_1_1brain_1_1NaturalEchoDelay" ],
           [ "Orchestrator", "classaw_1_1smlq__sfw_1_1brain_1_1Orchestrator.html", "classaw_1_1smlq__sfw_1_1brain_1_1Orchestrator" ],
           [ "PromptBudget", "structaw_1_1smlq__sfw_1_1brain_1_1PromptBudget.html", null ],
           [ "PromptRecord", "structaw_1_1smlq__sfw_1_1brain_1_1PromptRecord.html", "structaw_1_1smlq__sfw_1_1brain_1_1PromptRecord" ],
           [ "PromptRequest", "structaw_1_1smlq__sfw_1_1brain_1_1PromptRequest.html", "structaw_1_1smlq__sfw_1_1brain_1_1PromptRequest" ],
-          [ "PromptResult", "structaw_1_1smlq__sfw_1_1brain_1_1PromptResult.html", "structaw_1_1smlq__sfw_1_1brain_1_1PromptResult" ]
+          [ "PromptResult", "structaw_1_1smlq__sfw_1_1brain_1_1PromptResult.html", "structaw_1_1smlq__sfw_1_1brain_1_1PromptResult" ],
+          [ "RedactionResult", "structaw_1_1smlq__sfw_1_1brain_1_1RedactionResult.html", "structaw_1_1smlq__sfw_1_1brain_1_1RedactionResult" ],
+          [ "ReplyStyle", "classaw_1_1smlq__sfw_1_1brain_1_1ReplyStyle.html", "classaw_1_1smlq__sfw_1_1brain_1_1ReplyStyle" ]
         ] ],
         [ "channel_tg", "namespaceaw_1_1smlq__sfw_1_1channel__tg.html", [
           [ "testing", "namespaceaw_1_1smlq__sfw_1_1channel__tg_1_1testing.html", [
@@ -94,6 +106,7 @@ var annotated_dup =
             [ "EmbeddingResponse", "structaw_1_1smlq__sfw_1_1core_1_1llm_1_1EmbeddingResponse.html", "structaw_1_1smlq__sfw_1_1core_1_1llm_1_1EmbeddingResponse" ],
             [ "ILLMClient", "classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient.html", "classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient" ]
           ] ],
+          [ "BrainConfig", "structaw_1_1smlq__sfw_1_1core_1_1BrainConfig.html", "structaw_1_1smlq__sfw_1_1core_1_1BrainConfig" ],
           [ "Config", "structaw_1_1smlq__sfw_1_1core_1_1Config.html", "structaw_1_1smlq__sfw_1_1core_1_1Config" ],
           [ "Endpoint", "classaw_1_1smlq__sfw_1_1core_1_1Endpoint.html", "classaw_1_1smlq__sfw_1_1core_1_1Endpoint" ],
           [ "Error", "classaw_1_1smlq__sfw_1_1core_1_1Error.html", "classaw_1_1smlq__sfw_1_1core_1_1Error" ],
@@ -101,17 +114,23 @@ var annotated_dup =
           [ "HttpMockConfig", "structaw_1_1smlq__sfw_1_1core_1_1HttpMockConfig.html", "structaw_1_1smlq__sfw_1_1core_1_1HttpMockConfig" ],
           [ "IMemoryStore", "classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html", "classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore" ],
           [ "ITelemetry", "classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html", "classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" ],
+          [ "ITurnTraceWriter", "classaw_1_1smlq__sfw_1_1core_1_1ITurnTraceWriter.html", "classaw_1_1smlq__sfw_1_1core_1_1ITurnTraceWriter" ],
           [ "LlmConfig", "structaw_1_1smlq__sfw_1_1core_1_1LlmConfig.html", "structaw_1_1smlq__sfw_1_1core_1_1LlmConfig" ],
           [ "LoggingConfig", "structaw_1_1smlq__sfw_1_1core_1_1LoggingConfig.html", "structaw_1_1smlq__sfw_1_1core_1_1LoggingConfig" ],
           [ "MemoryMessage", "structaw_1_1smlq__sfw_1_1core_1_1MemoryMessage.html", "structaw_1_1smlq__sfw_1_1core_1_1MemoryMessage" ],
           [ "MetricsBind", "classaw_1_1smlq__sfw_1_1core_1_1MetricsBind.html", "classaw_1_1smlq__sfw_1_1core_1_1MetricsBind" ],
+          [ "MoodRecord", "structaw_1_1smlq__sfw_1_1core_1_1MoodRecord.html", "structaw_1_1smlq__sfw_1_1core_1_1MoodRecord" ],
+          [ "PersonalityProfile", "structaw_1_1smlq__sfw_1_1core_1_1PersonalityProfile.html", "structaw_1_1smlq__sfw_1_1core_1_1PersonalityProfile" ],
+          [ "ProfileVersion", "structaw_1_1smlq__sfw_1_1core_1_1ProfileVersion.html", "structaw_1_1smlq__sfw_1_1core_1_1ProfileVersion" ],
           [ "ProxyConfig", "structaw_1_1smlq__sfw_1_1core_1_1ProxyConfig.html", "structaw_1_1smlq__sfw_1_1core_1_1ProxyConfig" ],
           [ "RandomTraceIdSource", "classaw_1_1smlq__sfw_1_1core_1_1RandomTraceIdSource.html", "classaw_1_1smlq__sfw_1_1core_1_1RandomTraceIdSource" ],
           [ "RateLimit", "structaw_1_1smlq__sfw_1_1core_1_1RateLimit.html", "structaw_1_1smlq__sfw_1_1core_1_1RateLimit" ],
           [ "SearchHit", "structaw_1_1smlq__sfw_1_1core_1_1SearchHit.html", "structaw_1_1smlq__sfw_1_1core_1_1SearchHit" ],
           [ "SequentialTraceIdSource", "classaw_1_1smlq__sfw_1_1core_1_1SequentialTraceIdSource.html", "classaw_1_1smlq__sfw_1_1core_1_1SequentialTraceIdSource" ],
           [ "StorageConfig", "structaw_1_1smlq__sfw_1_1core_1_1StorageConfig.html", "structaw_1_1smlq__sfw_1_1core_1_1StorageConfig" ],
+          [ "StyleExample", "structaw_1_1smlq__sfw_1_1core_1_1StyleExample.html", "structaw_1_1smlq__sfw_1_1core_1_1StyleExample" ],
           [ "TelegramConfig", "structaw_1_1smlq__sfw_1_1core_1_1TelegramConfig.html", "structaw_1_1smlq__sfw_1_1core_1_1TelegramConfig" ],
+          [ "TurnStep", "structaw_1_1smlq__sfw_1_1core_1_1TurnStep.html", "structaw_1_1smlq__sfw_1_1core_1_1TurnStep" ],
           [ "UserFact", "structaw_1_1smlq__sfw_1_1core_1_1UserFact.html", "structaw_1_1smlq__sfw_1_1core_1_1UserFact" ]
         ] ],
         [ "infra", "namespaceaw_1_1smlq__sfw_1_1infra.html", [
@@ -139,11 +158,14 @@ var annotated_dup =
             [ "IHistoryImporter", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1IHistoryImporter.html", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1IHistoryImporter" ],
             [ "ImportSummary", "structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1ImportSummary.html", "structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1ImportSummary" ],
             [ "SqliteMemoryStore", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore" ],
-            [ "Statement", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1Statement.html", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1Statement" ]
+            [ "Statement", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1Statement.html", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1Statement" ],
+            [ "TurnTraceRow", "structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1TurnTraceRow.html", "structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1TurnTraceRow" ],
+            [ "TurnTraceSummary", "structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1TurnTraceSummary.html", "structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1TurnTraceSummary" ]
           ] ]
         ] ],
         [ "platform", "namespaceaw_1_1smlq__sfw_1_1platform.html", [
           [ "CaptureStream", "classaw_1_1smlq__sfw_1_1platform_1_1CaptureStream.html", "classaw_1_1smlq__sfw_1_1platform_1_1CaptureStream" ],
+          [ "FileWatch", "classaw_1_1smlq__sfw_1_1platform_1_1FileWatch.html", "classaw_1_1smlq__sfw_1_1platform_1_1FileWatch" ],
           [ "LocalCalendar", "structaw_1_1smlq__sfw_1_1platform_1_1LocalCalendar.html", "structaw_1_1smlq__sfw_1_1platform_1_1LocalCalendar" ],
           [ "PrivateDirectory", "structaw_1_1smlq__sfw_1_1platform_1_1PrivateDirectory.html", "structaw_1_1smlq__sfw_1_1platform_1_1PrivateDirectory" ],
           [ "ScopedEchoOff", "classaw_1_1smlq__sfw_1_1platform_1_1ScopedEchoOff.html", "classaw_1_1smlq__sfw_1_1platform_1_1ScopedEchoOff" ],

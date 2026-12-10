@@ -4,5 +4,9 @@ var dir_67400e4f2232f9e87d5373576f9f9ce8 =
     [ "002_embeddings.hpp", "002__embeddings_8hpp.html", "002__embeddings_8hpp" ],
     [ "003_facts.hpp", "003__facts_8hpp.html", "003__facts_8hpp" ],
     [ "004_import_cursor.hpp", "004__import__cursor_8hpp.html", "004__import__cursor_8hpp" ],
+    [ "005_personality.hpp", "005__personality_8hpp.html", "005__personality_8hpp" ],
+    [ "006_mood_state.hpp", "006__mood__state_8hpp.html", "006__mood__state_8hpp" ],
+    [ "007_style_example_mood.hpp", "007__style__example__mood_8hpp.html", "007__style__example__mood_8hpp" ],
+    [ "008_turn_traces.hpp", "008__turn__traces_8hpp.html", "008__turn__traces_8hpp" ],
     [ "migration.hpp", "migration_8hpp.html", "migration_8hpp" ]
 ];

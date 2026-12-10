@@ -1,7 +1,8 @@
 var searchData=
 [
-  ['senderkind_0',['SenderKind',['../namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a2c705363a81ddcce55021a4514a78660',1,'aw::smlq_sfw::channel_tg']]],
-  ['sendrejection_1',['SendRejection',['../namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a55b6bedcf662c131f2ca0202ccc1b130',1,'aw::smlq_sfw::channel_tg']]],
-  ['sendstatus_2',['SendStatus',['../namespaceaw_1_1smlq__sfw_1_1core.html#ad6306f89c3af3aa42a6af80e9865d79d',1,'aw::smlq_sfw::core::SendStatus'],['../namespacechannel__tg__test.html#ad6306f89c3af3aa42a6af80e9865d79d',1,'channel_tg_test::SendStatus'],['../test__auth_8cpp.html#ad6306f89c3af3aa42a6af80e9865d79d',1,'SendStatus:&#160;itelemetry.hpp'],['../test__lifecycle_8cpp.html#ad6306f89c3af3aa42a6af80e9865d79d',1,'SendStatus:&#160;itelemetry.hpp'],['../test__outbound_8cpp.html#ad6306f89c3af3aa42a6af80e9865d79d',1,'SendStatus:&#160;itelemetry.hpp'],['../test__ratelimit_8cpp.html#ad6306f89c3af3aa42a6af80e9865d79d',1,'SendStatus:&#160;itelemetry.hpp']]],
-  ['sqliteerrorkind_3',['SqliteErrorKind',['../namespaceaw_1_1smlq__sfw_1_1core.html#aeca597aab150db292fd0759d526323b8',1,'aw::smlq_sfw::core']]]
+  ['receivestatus_0',['ReceiveStatus',['../namespaceaw_1_1smlq__sfw_1_1core.html#ab961773f32ce3dafe3e41e5bace46190',1,'aw::smlq_sfw::core::ReceiveStatus'],['../namespacechannel__tg__test.html#ab961773f32ce3dafe3e41e5bace46190',1,'channel_tg_test::ReceiveStatus'],['../test__inbound__filter_8cpp.html#ab961773f32ce3dafe3e41e5bace46190',1,'ReceiveStatus:&#160;itelemetry.hpp'],['../test__inbound__publish_8cpp.html#ab961773f32ce3dafe3e41e5bace46190',1,'ReceiveStatus:&#160;itelemetry.hpp'],['../test__lifecycle_8cpp.html#ab961773f32ce3dafe3e41e5bace46190',1,'ReceiveStatus:&#160;itelemetry.hpp']]],
+  ['refusal_1',['Refusal',['../classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1RefusingBus.html#accb8ba1612412922e92260258d9312d0',1,'aw::smlq_sfw::channel_tg::testing::RefusingBus']]],
+  ['reloadresult_2',['ReloadResult',['../namespaceaw_1_1smlq__sfw_1_1core.html#a839a521b083a13e76d208c81ccddbc1a',1,'aw::smlq_sfw::core']]],
+  ['requestkind_3',['RequestKind',['../namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a53f6c9602fe2874767a170fccd053645',1,'aw::smlq_sfw::channel_tg']]],
+  ['responseschema_4',['ResponseSchema',['../namespaceaw_1_1smlq__sfw_1_1core_1_1llm.html#ac0d91e34690d3b5f99563064850fae7e',1,'aw::smlq_sfw::core::llm']]]
 ];

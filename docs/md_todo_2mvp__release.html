@@ -135,6 +135,7 @@ Modules</h1>
 Integration</h2>
 <ul>
 <li>Telegram Channel: auth, event loop, filter, presence, media, tools, management and moderation.</li>
+<li>Tools: the registry, the argument validation, the local and MCP providers, and the executor with its timeout and fail-open policy.</li>
 <li>Brain: prompt builder, memory, recall, facts, mood, personality, initiative, tool loop and live replies.</li>
 <li>External services: llama.cpp reply server, the embedding server, ComfyUI, Piper, transcription and vision, web ingestion.</li>
 <li><span class="tt">aw::tobus</span> event bus, the shared events, and <span class="tt">aw::tpl</span> async runtime.</li>
@@ -144,7 +145,7 @@ Infrastructure</h2>
 <ul>
 <li><span class="tt">docker/compose.yml</span>, the local and prod overlays and the CPU/GPU profiles as they stand (<a class="el" href="md_docs_2DOCKER.html" title="Docker Compose">DOCKER</a>).</li>
 <li><span class="tt">llama-server</span> CPU/GPU profiles, the embedding server, ComfyUI, Piper, and the persistent <span class="tt">data/</span>, <span class="tt">db_data/</span>, <span class="tt">models</span> and <span class="tt">ComfyUI-Shared</span> volumes.</li>
-<li>The infrastructure modules: <span class="tt">infra/telemetry</span>, <span class="tt">infra/http</span> (the shared transport and worker), <span class="tt">infra/llm</span> (the model server), <span class="tt">infra/speech</span>, <span class="tt">infra/comfy</span>, <span class="tt">infra/web</span>, <span class="tt">infra/storage</span>.</li>
+<li>The infrastructure modules: <span class="tt">infra/telemetry</span>, <span class="tt">infra/http</span> (the shared transport and worker), <span class="tt">infra/llm</span> (the model server), <span class="tt">infra/speech</span>, <span class="tt">infra/comfy</span>, <span class="tt">infra/web</span>, <span class="tt">infra/character_spec</span>, <span class="tt">infra/mcp</span>, <span class="tt">infra/storage</span>.</li>
 <li>Readiness and liveness, structured logs, Prometheus metrics, graceful signal drain, backup rotation, migrations and the operator runbook.</li>
 </ul>
 <h2 class="doxsection"><a class="anchor" id="release"></a>
@@ -177,7 +178,7 @@ Target Modules &amp; Interfaces</h1>
 <li><b>Application</b>: release composition root, signal/shutdown coordinator, readiness/liveness, configuration validator.</li>
 <li><b>Transport</b>: <span class="tt">IEventBus</span> with <span class="tt">aw::tobus::InProcessBus</span>, <span class="tt">EventBusConfig</span>, <span class="tt">EventBusFactory</span>, retained subscriptions.</li>
 <li><b>Channel</b>: the complete <span class="tt">IChannel</span>, <span class="tt">IChannelQueries</span> and <span class="tt">IChannelManagement</span> implementation, with <span class="tt">IAuditStore</span> for its audit and confirmations.</li>
-<li><b>Brain</b>: the orchestrator over <span class="tt">ILLMClient</span>, <span class="tt">IMemoryStore</span>, the prompt builder, the character engines (mood, personality, proactive) and the tool registry.</li>
+<li><b>Brain</b>: the orchestrator over <span class="tt">ILLMClient</span>, <span class="tt">IMemoryStore</span>, the prompt builder, the character engines (mood, personality, proactive) and the tools domain injected as <span class="tt">core::IToolExecutor</span>.</li>
 <li><b>External services</b>: <span class="tt">IImageGenerator</span>, <span class="tt">ITTSClient</span>, <span class="tt">IWebContentSource</span>, <span class="tt">ITranscriber</span>, <span class="tt">IImageDescriber</span>.</li>
 <li><b>Persistence</b>: every table in the one <span class="tt">state.sqlite3</span>, its numbered migrations, backup/restore and the integrity check.</li>
 <li><b>Tests</b>: end-to-end fake-service pipeline, restart/session persistence, migration and backup restore, readiness transitions, graceful drain, rate limits, release smoke.</li>

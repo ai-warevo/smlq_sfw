@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['historyimportstatus_0',['HistoryImportStatus',['../namespaceaw_1_1smlq__sfw_1_1core.html#a0722dabd462fa0f08ef9c3a1bfa5ed55',1,'aw::smlq_sfw::core']]]
+  ['fileevent_0',['FileEvent',['../namespaceaw_1_1smlq__sfw_1_1platform.html#afc683afe84040f13b3b21cf05ca90995',1,'aw::smlq_sfw::platform']]]
 ];

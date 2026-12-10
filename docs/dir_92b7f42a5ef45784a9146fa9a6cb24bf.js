@@ -3,10 +3,13 @@ var dir_92b7f42a5ef45784a9146fa9a6cb24bf =
     [ "app_test.cpp", "app__test_8cpp.html", "app__test_8cpp" ],
     [ "cli_test.cpp", "cli__test_8cpp.html", "cli__test_8cpp" ],
     [ "config_loader_test.cpp", "config__loader__test_8cpp.html", "config__loader__test_8cpp" ],
+    [ "config_reload_test.cpp", "config__reload__test_8cpp.html", "config__reload__test_8cpp" ],
     [ "runtime_shutdown_test.cpp", "runtime__shutdown__test_8cpp.html", "runtime__shutdown__test_8cpp" ],
     [ "tdlib_leak_probe.cpp", "tdlib__leak__probe_8cpp.html", "tdlib__leak__probe_8cpp" ],
+    [ "test_approve_personality.cpp", "test__approve__personality_8cpp.html", "test__approve__personality_8cpp" ],
     [ "test_env.hpp", "test__env_8hpp.html", "test__env_8hpp" ],
     [ "test_import_history.cpp", "test__import__history_8cpp.html", "test__import__history_8cpp" ],
     [ "test_memory_writer.cpp", "test__memory__writer_8cpp.html", "test__memory__writer_8cpp" ],
-    [ "test_retention.cpp", "test__retention_8cpp.html", "test__retention_8cpp" ]
+    [ "test_retention.cpp", "test__retention_8cpp.html", "test__retention_8cpp" ],
+    [ "test_traces.cpp", "test__traces_8cpp.html", "test__traces_8cpp" ]
 ];

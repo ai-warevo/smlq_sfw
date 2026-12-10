@@ -1,5 +1,6 @@
 var structConfig =
 [
+    [ "brain", "structConfig.html#ac2fa1fc433edd487cd56dc40791ea7e5", null ],
     [ "facts", "structConfig.html#ad9c05ba8672e12731fe0cbe140f02f88", null ],
     [ "http_mock", "structConfig.html#ac196d5cc7a664536b93711cf094dd128", null ],
     [ "llm", "structConfig.html#aabe954c24bcdfe7291b7fdd5c7e3c456", null ],

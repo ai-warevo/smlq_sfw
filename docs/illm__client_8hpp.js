@@ -15,6 +15,7 @@ var illm__client_8hpp =
     ] ],
     [ "aw::smlq_sfw::core::llm::ResponseSchema", "namespaceaw_1_1smlq__sfw_1_1core_1_1llm.html#ac0d91e34690d3b5f99563064850fae7e", [
       [ "aw::smlq_sfw::core::llm::ResponseSchema::reply", "namespaceaw_1_1smlq__sfw_1_1core_1_1llm.html#ac0d91e34690d3b5f99563064850fae7eae84afaab83ecb301b3d97ce4174d2773", null ],
-      [ "aw::smlq_sfw::core::llm::ResponseSchema::facts", "namespaceaw_1_1smlq__sfw_1_1core_1_1llm.html#ac0d91e34690d3b5f99563064850fae7eaf133323155121390aee89d77c925091c", null ]
+      [ "aw::smlq_sfw::core::llm::ResponseSchema::facts", "namespaceaw_1_1smlq__sfw_1_1core_1_1llm.html#ac0d91e34690d3b5f99563064850fae7eaf133323155121390aee89d77c925091c", null ],
+      [ "aw::smlq_sfw::core::llm::ResponseSchema::mood", "namespaceaw_1_1smlq__sfw_1_1core_1_1llm.html#ac0d91e34690d3b5f99563064850fae7eadc27c0e30cacf9b64bc66bc26f09c89a", null ]
     ] ]
 ];

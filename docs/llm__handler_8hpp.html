@@ -118,11 +118,15 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('llm__handler_8
 </div><!--header-->
 <div class="contents">
 
-<p>The reply rule: one burst, the typing indicator, the presence pause, the recall query and search, the facts the prompt carries, the bounded prompt, ILLMClient::generate, the reply or the fallback, the bounded fact extraction, the llm_*, recall and facts metrics.  
+<p>The reply rule: one burst, the typing indicator, the presence pause, the recall query and search, the facts the prompt carries, the approved profile, the bounded prompt, ILLMClient::generate, the reply or the fallback, the reply's rendered typos, the bounded fact extraction, the bounded mood proposal, the llm_*, recall, facts and mood metrics.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="echo__delay_8hpp_source.html">brain/echo_delay.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="handler_8hpp_source.html">brain/handler.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="mood_8hpp_source.html">brain/mood.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="lib_2domains_2brain_2include_2brain_2personality_8hpp_source.html">brain/personality.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="prompt__builder_8hpp_source.html">brain/prompt_builder.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="prompt__source_8hpp_source.html">brain/prompt_source.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="reply__style_8hpp_source.html">character/reply_style.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="facts_8hpp_source.html">core/config/facts.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="core_2include_2core_2events_2channel_8hpp_source.html">core/events/channel.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="illm__client_8hpp_source.html">core/llm/illm_client.hpp</a>&quot;</code><br />
@@ -134,6 +138,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('llm__handler_8
 <code>#include &lt;deque&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
+<code>#include &lt;string_view&gt;</code><br />
 </div>
 <p><a href="llm__handler_8hpp_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -148,7 +153,7 @@ Namespaces</h2></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Abrain" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Abrain"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html">aw::smlq_sfw::brain</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>The reply rule: one burst, the typing indicator, the presence pause, the recall query and search, the facts the prompt carries, the bounded prompt, ILLMClient::generate, the reply or the fallback, the bounded fact extraction, the llm_*, recall and facts metrics. </p>
+<div class="textblock"><p>The reply rule: one burst, the typing indicator, the presence pause, the recall query and search, the facts the prompt carries, the approved profile, the bounded prompt, ILLMClient::generate, the reply or the fallback, the reply's rendered typos, the bounded fact extraction, the bounded mood proposal, the llm_*, recall, facts and mood metrics. </p>
 
 <p class="definition">Definition in file <a class="el" href="llm__handler_8hpp_source.html">llm_handler.hpp</a>.</p>
 </div></div><!-- contents -->

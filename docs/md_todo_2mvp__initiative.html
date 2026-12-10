@@ -135,12 +135,13 @@ Proactive engine</h2>
 <ul>
 <li><span class="tt">IProactiveEngine</span> in <span class="tt">brain/src/character/</span>: <span class="tt">tick()</span>, <span class="tt">on_event()</span>, <span class="tt">allow()</span>, <span class="tt">ProactivePolicy</span>. The engine and its policy are Brain's own (one implementation, one consumer), so they stay in the domain; the files live in the <span class="tt">character/</span> ladder directory. Only <span class="tt">ProactiveIntentEvent</span> crosses to the bus, and that stays in <span class="tt">core/events/</span>.</li>
 <li>A 60-second tick over the injected clock plus the event triggers a phase names; an eligible intent becomes <span class="tt">ProactiveIntentEvent{trace_id, reason, due_at}</span> on the bus.</li>
-<li>Policy: a six-hour per-chat cooldown, two proactive messages per chat per day, quiet hours 22:00–08:00 local; the owner can override quiet hours explicitly.</li>
+<li>Policy: a six-hour per-chat cooldown, two proactive messages per chat per day, the shared <span class="tt">quiet_hours</span> window 22:00–08:00 local; the owner can override quiet hours explicitly. The shared window is what <a class="el" href="md_todo_2mvp__presence.html" title="MVP Presence">MVP Presence</a>'s sleep gate reads too, so "night" has one definition.</li>
 </ul>
 <h2 class="doxsection"><a class="anchor" id="brain"></a>
 Brain</h2>
 <ul>
-<li>Brain remains the only decision maker: it subscribes to <span class="tt">ProactiveIntentEvent</span>, checks the policy, requests a generation and publishes <span class="tt"><a class="el" href="structSendMessageCommand.html">SendMessageCommand</a></span>.</li>
+<li>The reply path is first extracted into <span class="tt">brain::TurnPipeline</span> (task 133), so this phase's handler calls the same context, generation and send stages as an inbound turn; task 134 later feeds the intent through the one turn trigger.</li>
+<li>Brain remains the only decision maker: it consumes the intent, checks the policy, requests a generation and publishes <span class="tt"><a class="el" href="structSendMessageCommand.html">SendMessageCommand</a></span>.</li>
 <li>A proactive generation uses the same reply generation path, timeout, retry, validation, per-chat serialization and two-request global cap as the reply path (<a class="el" href="index.html#event-flow" title="Event Flow">ARCHITECTURE § Event Flow</a>); the reply is plain text, and the tool loop applies once Tools lands.</li>
 <li>Duplicate content, recent user activity and resource limits suppress the intent; the suppression reason is recorded, never retried in a loop.</li>
 </ul>

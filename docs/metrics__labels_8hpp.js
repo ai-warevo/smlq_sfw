@@ -1,0 +1,27 @@
+var metrics__labels_8hpp =
+[
+    [ "aw::smlq_sfw::telemetry::label", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#a71ce57a2f8ba05fceff03932b7d9f957", null ],
+    [ "aw::smlq_sfw::telemetry::label", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#aefd238dcec6e0decfec4a31dc5e5df70", null ],
+    [ "aw::smlq_sfw::telemetry::label", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#a8cb1f7756d8200f05279016e714b4ad9", null ],
+    [ "aw::smlq_sfw::telemetry::label", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#aa2b8f897a6000fd1ae55aac9261d3f4e", null ],
+    [ "aw::smlq_sfw::telemetry::label", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#afdc403792f92687157edd981ca01ecf3", null ],
+    [ "aw::smlq_sfw::telemetry::label", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#adcbed940b4172fbd536042935b2184a1", null ],
+    [ "aw::smlq_sfw::telemetry::label", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#a69311f30d8a0dc2989452f9a868d19f8", null ],
+    [ "aw::smlq_sfw::telemetry::label", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#ae68fce873c0892e43771618f535df85d", null ],
+    [ "aw::smlq_sfw::telemetry::label", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#a022cc0a0f19d6076bcfcc6cddafaad27", null ],
+    [ "aw::smlq_sfw::telemetry::label", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#af46c472087cae5f78c05c0f0c8b1fa3d", null ],
+    [ "aw::smlq_sfw::telemetry::kBrainDropReasons", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#af12bb67266cf37a99b2f8c961ca477dc", null ],
+    [ "aw::smlq_sfw::telemetry::kEmbeddingStatuses", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#a89892c2f03bf48b0ed1d16345090ed64", null ],
+    [ "aw::smlq_sfw::telemetry::kGenerationBuckets", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#ae03c3bbf2b2c5a7cc758217d73f22b71", null ],
+    [ "aw::smlq_sfw::telemetry::kHistoryImportStatuses", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#a23342071bbc07d196ce3a50b76bcda3b", null ],
+    [ "aw::smlq_sfw::telemetry::kLlmStatuses", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#a968906e01ec0e019a02cb9829849ccb0", null ],
+    [ "aw::smlq_sfw::telemetry::kMemoryStatuses", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#aea1e77d2312eaf531004a32b5583347c", null ],
+    [ "aw::smlq_sfw::telemetry::kMoodLabels", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#a9dcc424d8759060b98a6c358bc6767fd", null ],
+    [ "aw::smlq_sfw::telemetry::kProcessingBuckets", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#ae8348b331d5460f49a62442251a4a97e", null ],
+    [ "aw::smlq_sfw::telemetry::kReceiveStatuses", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#a11cb657005c0f34d63caaeda6b9e7413", null ],
+    [ "aw::smlq_sfw::telemetry::kReloadResults", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#a0d2042738831704ac7ec0c6b285231ef", null ],
+    [ "aw::smlq_sfw::telemetry::kSearchBuckets", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#aac60884192f2997f6b924c1d1349364d", null ],
+    [ "aw::smlq_sfw::telemetry::kSearchHitBuckets", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#a72812446632c68f115a6cf9f92336f42", null ],
+    [ "aw::smlq_sfw::telemetry::kSendStatuses", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#a5c73a344641c56b776c46936a9df8ffa", null ],
+    [ "aw::smlq_sfw::telemetry::kSqliteErrorKinds", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#a5c28d056a96c0ff2ef071b6a07671de8", null ]
+];

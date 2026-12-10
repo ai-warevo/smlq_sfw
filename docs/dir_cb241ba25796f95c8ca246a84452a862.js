@@ -4,6 +4,7 @@ var dir_cb241ba25796f95c8ca246a84452a862 =
     [ "console_utf8.hpp", "console__utf8_8hpp.html", "console__utf8_8hpp" ],
     [ "env.hpp", "env_8hpp.html", "env_8hpp" ],
     [ "fd_stream.hpp", "fd__stream_8hpp.html", "fd__stream_8hpp" ],
+    [ "file_watch.hpp", "file__watch_8hpp.html", "file__watch_8hpp" ],
     [ "local_time.hpp", "local__time_8hpp.html", "local__time_8hpp" ],
     [ "private_dir.hpp", "private__dir_8hpp.html", "private__dir_8hpp" ],
     [ "process.hpp", "process_8hpp.html", "process_8hpp" ],

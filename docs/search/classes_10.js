@@ -19,5 +19,6 @@ var searchData=
   ['state_16',['State',['../structaw_1_1smlq__sfw_1_1platform_1_1ScopedEchoOff_1_1State.html',1,'aw::smlq_sfw::platform::ScopedEchoOff::State'],['../structaw_1_1smlq__sfw_1_1platform_1_1ScopedSignalHandlers_1_1State.html',1,'aw::smlq_sfw::platform::ScopedSignalHandlers::State']]],
   ['statement_17',['Statement',['../classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1Statement.html',1,'aw::smlq_sfw::infra::storage']]],
   ['stopsource_18',['StopSource',['../classaw_1_1smlq__sfw_1_1app_1_1StopSource.html',1,'aw::smlq_sfw::app']]],
-  ['storageconfig_19',['StorageConfig',['../structaw_1_1smlq__sfw_1_1core_1_1StorageConfig.html',1,'aw::smlq_sfw::core']]]
+  ['storageconfig_19',['StorageConfig',['../structaw_1_1smlq__sfw_1_1core_1_1StorageConfig.html',1,'aw::smlq_sfw::core']]],
+  ['styleexample_20',['StyleExample',['../structaw_1_1smlq__sfw_1_1core_1_1StyleExample.html',1,'aw::smlq_sfw::core']]]
 ];

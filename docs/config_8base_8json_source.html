@@ -132,45 +132,49 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('config_8base_8
 <div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span>    },</div>
 <div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span>    &quot;storage&quot;: {</div>
 <div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span>        &quot;path&quot;: &quot;/var/lib/smlq/db/state.sqlite3&quot;,</div>
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span>        &quot;retention_days&quot;: 365</div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span>    },</div>
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>    &quot;facts&quot;: {</div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>        &quot;enabled&quot;: true,</div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>        &quot;extract_contacts&quot;: false,</div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>        &quot;min_confidence&quot;: 0.6</div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>    },</div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>    &quot;logging&quot;: {</div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>        &quot;level&quot;: &quot;INFO&quot;,</div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>        &quot;file&quot;: &quot;smlq_sfw.log&quot;,</div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>        &quot;max_size_mb&quot;: 16,</div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>        &quot;max_files&quot;: 3</div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>    },</div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>    &quot;telegram&quot;: {</div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>        &quot;tdlib_db_path&quot;: &quot;/var/lib/smlq/tdlib_db&quot;,</div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>        &quot;auth_max_attempts&quot;: 3,</div>
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>        &quot;connect_timeout_sec&quot;: 60,</div>
-<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>        &quot;connect_attempts&quot;: 5,</div>
-<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>        &quot;receive_failure_limit&quot;: 3,</div>
-<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>        &quot;contact_rate&quot;: {</div>
-<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>            &quot;burst&quot;: 3,</div>
-<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>            &quot;refill_per_sec&quot;: 0.3333333333333333</div>
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>        },</div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>        &quot;husband_rate&quot;: {</div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>            &quot;burst&quot;: 20,</div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>            &quot;refill_per_sec&quot;: 2</div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span>        &quot;retention_days&quot;: 365,</div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span>        &quot;trace_retention_days&quot;: 7</div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>    },</div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>    &quot;facts&quot;: {</div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>        &quot;enabled&quot;: true,</div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>        &quot;extract_contacts&quot;: false,</div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>        &quot;min_confidence&quot;: 0.6</div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>    },</div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>    &quot;brain&quot;: {</div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>        &quot;typos_enabled&quot;: true</div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>    },</div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>    &quot;logging&quot;: {</div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>        &quot;level&quot;: &quot;INFO&quot;,</div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>        &quot;file&quot;: &quot;smlq_sfw.log&quot;,</div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>        &quot;max_size_mb&quot;: 16,</div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>        &quot;max_files&quot;: 3</div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>    },</div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>    &quot;telegram&quot;: {</div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>        &quot;tdlib_db_path&quot;: &quot;/var/lib/smlq/tdlib_db&quot;,</div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>        &quot;auth_max_attempts&quot;: 3,</div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>        &quot;connect_timeout_sec&quot;: 60,</div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>        &quot;connect_attempts&quot;: 5,</div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>        &quot;receive_failure_limit&quot;: 3,</div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>        &quot;contact_rate&quot;: {</div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>            &quot;burst&quot;: 3,</div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>            &quot;refill_per_sec&quot;: 0.3333333333333333</div>
 <div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>        },</div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>        &quot;message_rate&quot;: {</div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>            &quot;burst&quot;: 2,</div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>            &quot;refill_per_sec&quot;: 0.3333333333333333</div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>        &quot;husband_rate&quot;: {</div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>            &quot;burst&quot;: 20,</div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>            &quot;refill_per_sec&quot;: 2</div>
 <div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>        },</div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>        &quot;outbound_rate&quot;: {</div>
-<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>            &quot;burst&quot;: 20,</div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>        &quot;message_rate&quot;: {</div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>            &quot;burst&quot;: 2,</div>
 <div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>            &quot;refill_per_sec&quot;: 0.3333333333333333</div>
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>        }</div>
-<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>    },</div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>    &quot;telemetry_enabled&quot;: true,</div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>    &quot;metrics_bind&quot;: &quot;127.0.0.1:9090&quot;</div>
-<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>}</div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>        },</div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>        &quot;outbound_rate&quot;: {</div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>            &quot;burst&quot;: 20,</div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>            &quot;refill_per_sec&quot;: 0.3333333333333333</div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>        }</div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>    },</div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>    &quot;telemetry_enabled&quot;: true,</div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>    &quot;metrics_bind&quot;: &quot;127.0.0.1:9090&quot;</div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>}</div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->
