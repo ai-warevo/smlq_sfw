@@ -9,6 +9,7 @@
 #include "config_reload.hpp"
 #include "wiring/memory_writer.hpp"
 #include "wiring/retention.hpp"
+#include "wiring/turn_intake.hpp"
 
 #include "core/storage/memory_store.hpp"
 #include "core/trace/turn_trace.hpp"
@@ -35,10 +36,10 @@ struct RunState {
     StopSource* stop_source;
 };
 
-/* The collaborators one run owns, in the order the shutdown disposes of them: the proactive tick is cancelled before
-   the orchestrator stops, the orchestrator stops before the bus drains, the writer's subscriptions are cancelled before
-   the final drain, the channel stops last, and the root's channel-error subscription is cancelled after the final
-   drain. */
+/* The collaborators one run owns, in the order the shutdown disposes of them: the proactive tick and the turn intake
+   are cancelled before the orchestrator stops, the orchestrator stops before the bus drains, the writer's subscriptions
+   are cancelled before the final drain, the channel stops last, and the root's channel-error subscription is cancelled
+   after the final drain. */
 struct Graph {
     std::shared_ptr<core::ITelemetry> telemetry;
     std::shared_ptr<aw::tobus::IEventBus> bus;
@@ -53,6 +54,9 @@ struct Graph {
     /* The engine that writes first: it publishes one intent and subscribes to nothing, so it is not one of the
        orchestrator's handlers — the run owns its tick coroutine and cancels it at shutdown. */
     std::unique_ptr<brain::IProactiveEngine> proactive;
+    /* What turns MessageReceivedEvent and ProactiveIntentEvent into the one TurnRequestEvent: the graph's own
+       subscription, cancelled by the root before the bus is drained. */
+    std::unique_ptr<TurnIntake> turn_intake;
     std::unique_ptr<MemoryWriter> memory_writer;
     std::unique_ptr<RetentionJob> retention;
     /* The debug journal's writer, when it could be opened; null means the run is simply untraced. Declared after the

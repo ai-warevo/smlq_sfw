@@ -9,7 +9,7 @@
 #include "core/trace_id.hpp"
 
 #include "handlers/echo_handler.hpp"
-#include "handlers/llm_handler.hpp"
+#include "handlers/turn_handler.hpp"
 #include "prompt/budget_prompt_builder.hpp"
 #include "testing.hpp"
 
@@ -36,6 +36,7 @@
 #include <vector>
 
 namespace ch = aw::smlq_sfw::core::channel;
+namespace events = aw::smlq_sfw::core::events;
 namespace cllm = aw::smlq_sfw::core::llm;
 namespace btesting = aw::smlq_sfw::brain::testing;
 
@@ -178,23 +179,23 @@ struct Rig {
             });
     }
 
-    [[nodiscard]] std::unique_ptr<LlmHandler> make_handler(std::chrono::milliseconds delay = {}) const {
+    [[nodiscard]] std::unique_ptr<TurnHandler> make_handler(std::chrono::milliseconds delay = {}) const {
         /* The reply path only: the facts tail has its own test_facts.cpp, so no second generation or store write
            here can make a reply assertion flaky. */
-        return std::make_unique<LlmHandler>(std::make_shared<TurnPipeline>(
+        return std::make_unique<TurnHandler>(std::make_shared<TurnPipeline>(
             bus, telemetry, llm, memory, std::make_shared<BudgetPromptBuilder>(),
             create_personality_engine(memory, telemetry), btesting::make_mood_engine(memory, telemetry), prompt_source,
             ReplyStyle{false, {}}, std::make_shared<btesting::FixedDelay>(delay), sleep,
-            core::FactsConfig{.enabled = false}, core::UserId{}, btesting::FakeClock{}));
+            core::FactsConfig{.enabled = false}, core::UserId{}, btesting::FakeClock{}, btesting::FixedWallClock{}));
     }
 
     [[nodiscard]] std::unique_ptr<Orchestrator> make_brain(std::chrono::milliseconds delay = {}) const {
         auto orchestrator = std::make_unique<Orchestrator>(bus, telemetry);
-        orchestrator->add_handler<ch::MessageReceivedEvent>(make_handler(delay));
+        orchestrator->add_handler<events::TurnRequestEvent>(make_handler(delay));
         return orchestrator;
     }
 
-    void publish_and_settle(Orchestrator& brain, ch::MessageReceivedEvent evt) const {
+    void publish_and_settle(Orchestrator& brain, events::TurnRequestEvent evt) const {
         auto completed = telemetry->completed.get_future();
         bus->publish(std::move(evt));
         REQUIRE(completed.wait_for(std::chrono::seconds{2}) == std::future_status::ready);
@@ -207,22 +208,28 @@ core::TraceId ping_trace() {
     return core::SequentialTraceIdSource::for_index(0x0123456789abcdef);
 }
 
-ch::MessageReceivedEvent ping() {
+/* The turn the intake publishes for one accepted message: the same translation, so the rig drives the handler with
+   what the bus carries. */
+events::TurnRequestEvent turn_for(ch::MessageReceivedEvent evt) {
+    return events::request_for(evt);
+}
+
+events::TurnRequestEvent ping() {
     ch::MessageReceivedEvent evt;
     evt.trace_id = ping_trace();
     evt.message.chat_id = 77;
     evt.message.message_id = 5;
     evt.message.text = "hello";
-    return evt;
+    return turn_for(std::move(evt));
 }
 
-ch::MessageReceivedEvent event(std::int64_t message_id, std::string text) {
+events::TurnRequestEvent event(std::int64_t message_id, std::string text) {
     ch::MessageReceivedEvent evt;
     evt.trace_id = core::SequentialTraceIdSource::for_index(static_cast<std::uint64_t>(message_id));
     evt.message.chat_id = 77;
     evt.message.message_id = message_id;
     evt.message.text = std::move(text);
-    return evt;
+    return turn_for(std::move(evt));
 }
 
 core::MemoryMessage stored(core::MessageId message_id, std::string text, core::MessageDirection direction) {
@@ -325,7 +332,7 @@ TEST_CASE("brain: a burst is answered once by its last message, with one typing 
     aw::tpl::threading::tasks::TaskGroup group;
     aw::tpl::threading::tasks::co_spawn(
         group,
-        handler->handle_batch(std::deque<ch::MessageReceivedEvent>{event(1, "one"), event(2, "two"), event(3, "three")},
+        handler->handle_batch(std::deque<events::TurnRequestEvent>{event(1, "one"), event(2, "two"), event(3, "three")},
                               cancel.token()),
         [](std::exception_ptr) {});
     group.wait();

@@ -10,7 +10,7 @@
 #include "core/trace_id.hpp"
 
 #include "character/reply_style.hpp"
-#include "handlers/llm_handler.hpp"
+#include "handlers/turn_handler.hpp"
 #include "prompt/budget_prompt_builder.hpp"
 #include "testing.hpp"
 
@@ -39,6 +39,7 @@
 #include <vector>
 
 namespace ch = aw::smlq_sfw::core::channel;
+namespace events = aw::smlq_sfw::core::events;
 namespace cllm = aw::smlq_sfw::core::llm;
 namespace btesting = aw::smlq_sfw::brain::testing;
 
@@ -187,19 +188,19 @@ struct Rig {
             });
     }
 
-    [[nodiscard]] std::unique_ptr<LlmHandler> make_handler(core::FactsConfig facts = {},
-                                                           core::UserId husband = kHusband) const {
-        return std::make_unique<LlmHandler>(std::make_shared<TurnPipeline>(
+    [[nodiscard]] std::unique_ptr<TurnHandler> make_handler(core::FactsConfig facts = {},
+                                                            core::UserId husband = kHusband) const {
+        return std::make_unique<TurnHandler>(std::make_shared<TurnPipeline>(
             bus, telemetry, llm, memory, std::make_shared<BudgetPromptBuilder>(),
             create_personality_engine(memory, telemetry), btesting::make_mood_engine(memory, telemetry),
             std::make_shared<btesting::TestPromptSource>("you are a companion"), ReplyStyle{false, {}},
             std::make_shared<btesting::FixedDelay>(std::chrono::milliseconds{0}), sleep, facts, husband,
-            btesting::FakeClock{}));
+            btesting::FakeClock{}, btesting::FixedWallClock{}));
     }
 
     /* The handler, run to completion on this rig's token: a reply and its tail, or the exception the runner would
        catch. The published commands are drained afterwards, so a test reads the bus once everything ran. */
-    std::exception_ptr run(LlmHandler& handler, std::deque<ch::MessageReceivedEvent> batch) const {
+    std::exception_ptr run(TurnHandler& handler, std::deque<events::TurnRequestEvent> batch) const {
         aw::tpl::threading::tasks::TaskGroup group;
         std::exception_ptr failure;
         aw::tpl::threading::tasks::co_spawn(group, handler.handle_batch(std::move(batch), cancel.token()),
@@ -218,18 +219,20 @@ std::string fact_json(std::string key, std::string value) {
         .dump();
 }
 
-ch::MessageReceivedEvent message(core::MessageId message_id, std::string text, core::UserId sender = kHusband) {
+/* The turn the intake publishes for one accepted message: the same translation, so the rig speaks the bus's own
+   shape. */
+events::TurnRequestEvent message(core::MessageId message_id, std::string text, core::UserId sender = kHusband) {
     ch::MessageReceivedEvent evt;
     evt.trace_id = core::SequentialTraceIdSource::for_index(static_cast<std::uint64_t>(message_id));
     evt.message.chat_id = 77;
     evt.message.message_id = message_id;
     evt.message.sender_user_id = sender;
     evt.message.text = std::move(text);
-    return evt;
+    return events::request_for(evt);
 }
 
-std::deque<ch::MessageReceivedEvent> burst() {
-    return std::deque<ch::MessageReceivedEvent>{message(1, "пью только зелёный чай"), message(2, "и я инженер")};
+std::deque<events::TurnRequestEvent> burst() {
+    return std::deque<events::TurnRequestEvent>{message(1, "пью только зелёный чай"), message(2, "и я инженер")};
 }
 
 } // namespace

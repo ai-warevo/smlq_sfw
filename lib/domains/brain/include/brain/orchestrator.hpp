@@ -34,8 +34,8 @@ namespace aw::smlq_sfw::brain {
 /*
  * Orchestrator owns the handlers and their shared lifetime: one cancellation source and one task group for all of
  * them, so stop() is a single, ordered shutdown. It subscribes to nothing itself and holds no business rule —
- * the reply path is `TurnPipeline`, and the handler that feeds it is `LlmHandler`; neither is a method here. Handlers
- * are injected; the composition root (create_orchestrator) decides which ones make up the product.
+ * a turn's stages are `TurnPipeline`, and the one handler that feeds it is `TurnHandler`; neither is a method here.
+ * Handlers are injected; the composition root (create_orchestrator) decides which ones make up the product.
  */
 class Orchestrator {
 public:
@@ -47,10 +47,11 @@ public:
     Orchestrator& operator=(const Orchestrator&) = delete;
 
     /* Adds a handler before start(). The orchestrator takes ownership and binds it to the shared lifetime. The
-        handler's work goes through one lane, ordered by `priority` between batches and bounded by `limits`. */
+        handler's work goes through one lane, batched by `batch_key`, ordered by `priority` between batches and bounded
+        by `limits`. */
     template <class T>
     void add_handler(std::unique_ptr<Handler<T>> handler, HandlerLimits limits = {},
-                     std::function<bool(const T&)> priority = {});
+                     std::function<bool(const T&)> priority = {}, std::function<BatchKey(const T&)> batch_key = {});
 
     /* Subscribes every handler. Idempotent while running. After stop() it is refused with an Error and nothing is
         resubscribed: a stopped orchestrator is terminal, and the root builds a new one for a new run (a handler's
@@ -78,13 +79,13 @@ private:
     bool stopped_{false};
 };
 
-/* `limits` bound the handler's work and `priority` decides between its waiting batches (HandlerLimits); the defaults
- *  are the production bound and no priority. */
+/* `limits` bound the handler's work, `batch_key` decides what one batch is and `priority` decides between the waiting
+ *  ones (HandlerLimits, BatchKey); the defaults are the production bound, one batch per chat and no priority. */
 template <class T>
 void Orchestrator::add_handler(std::unique_ptr<Handler<T>> handler, HandlerLimits limits,
-                               std::function<bool(const T&)> priority) {
+                               std::function<bool(const T&)> priority, std::function<BatchKey(const T&)> batch_key) {
     add_runner(std::make_unique<HandlerRunner<T>>(bus_, std::move(handler), cancel_, tasks_, telemetry_, limits,
-                                                  std::move(priority)));
+                                                  std::move(priority), std::move(batch_key)));
 }
 
 /* What the factory hands the composition root: the set of handlers and, beside it, the engine that writes first.
@@ -95,10 +96,11 @@ struct BrainAssembly {
     std::unique_ptr<IProactiveEngine> proactive;
 };
 
-/** Creates the production Orchestrator with its production handler set — the reply's handler and the proactive
- *  intent's, both over the one turn pipeline — wired with NaturalEchoDelay, async_sleep, the real clock and the
- *  budgeted prompt builder, the set only this domain knows, plus the proactive engine over its one policy. The composition root calls it and never names a
- *  handler, a policy, a sleeper or a builder. Tests build the Orchestrator themselves and add handlers with fakes.
+/** Creates the production Orchestrator with its production handler set — the one turn handler, over the one turn
+ *  pipeline, for every trigger — wired with NaturalEchoDelay, async_sleep, the two real clocks and the budgeted prompt
+ *  builder, the set only this domain knows, plus the proactive engine over its one policy. The composition root calls
+ *  it and never names a handler, a policy, a sleeper or a builder. Tests build the Orchestrator themselves and add
+ *  handlers with fakes.
  *  `prompt_source` is the persona the reply is built on — `llm.system_prompt` behind the app's reloadable holder, which
  *  the composition root passes through untouched and the pipeline reads per generation. `husband_user_id` is the one
  *  sender whose waiting batch leaves before any other's (0 = nobody), and the chat the proactive engine writes first

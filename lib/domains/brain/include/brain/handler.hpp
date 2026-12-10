@@ -65,6 +65,16 @@ struct MessageKey {
     core::MessageId sequence{};
 };
 
+/* What the runner batches by: one conversation and one kind of work in it. Two messages join a batch only when both
+   match, so an inbound burst and a proactive turn of one chat are two batches and never one turn; a handler with one
+   kind of message leaves `kind` at 0 and keeps the one-entry-per-chat rule the lane always had. */
+struct BatchKey {
+    core::ChatId chat_id{};
+    std::uint8_t kind{0};
+
+    friend constexpr bool operator==(const BatchKey&, const BatchKey&) noexcept = default;
+};
+
 template <ChatKeyed T>
 [[nodiscard]] constexpr MessageKey key_of(const T& message) noexcept {
     if constexpr (MessageKeyed<T>)
@@ -74,7 +84,7 @@ template <ChatKeyed T>
 }
 
 /* What bounds a runner's work. `max_inflight` counts every message the runner holds — waiting in a batch or being
-    handled — across all chats: the memory a burst can cost. `max_waiting_chats` bounds how many chats may wait for
+    handled — across all chats: the memory a burst can cost. `max_waiting_chats` bounds how many batches may wait for
     the lane at once; the husband's own batch is admitted over it, so a contact's flood never costs him his place. A
     message that does not fit is dropped with its trace at Warn; the bus is one-way, so there is nobody to tell. */
 struct HandlerLimits {
@@ -129,12 +139,14 @@ public:
  * has its exception routed to the log, and sees cancellation through `cancel`.
  *
  * The bot is a companion, not a support desk: there is one attention lane. The bus runs each delivery as its own
- * pool task and promises no ordering, so the delivery callback only queues — one batch per chat, its messages
- * sorted by their own key (`key_of`: a message's id, an intent's sequence). Telegram assigns a chat's messages in
- * sequence and the channel publishes them in that order, and an engine numbers its intents as it publishes them:
- * monotonic keys in publish order are the one precondition. One `drain_lane()` coroutine, spawned by the enqueue that
- * finds the lane idle, then takes batch after batch: one `handle_batch()` per batch, at most one at a time across all
- * chats, and a message from another chat waits for it. Nothing preempts a running reply.
+ * pool task and promises no ordering, so the delivery callback only queues — one batch per `BatchKey`, its messages
+ * sorted by their own key (`key_of`: a message's id, an intent's sequence). The key is the chat by default and the
+ * chat and the kind of work when a handler receives more than one (the turn handler: an inbound burst is never one
+ * batch with a proactive turn). Telegram assigns a chat's messages in sequence and the channel publishes them in that
+ * order, and an engine numbers its intents as it publishes them: monotonic keys in publish order are the one
+ * precondition. One `drain_lane()` coroutine, spawned by the enqueue that finds the lane idle, then takes batch after
+ * batch: one `handle_batch()` per batch, at most one at a time across all chats and kinds, and a message from another
+ * chat waits for it. Nothing preempts a running reply.
  *
  * Between batches the lane reads two tiers off the queue, FIFO within each: the batches whose message is the
  * husband's go before any other chat's (the predicate is injected by `create_orchestrator`; the runner infers
@@ -159,14 +171,15 @@ public:
     HandlerRunner(std::shared_ptr<aw::tobus::IEventBus> bus, std::unique_ptr<Handler<T>> handler,
                   aw::tpl::threading::CancellationTokenSource& cancel, aw::tpl::threading::tasks::TaskGroup& tasks,
                   std::shared_ptr<core::ITelemetry> telemetry, HandlerLimits limits = {},
-                  std::function<bool(const T&)> priority = {})
+                  std::function<bool(const T&)> priority = {}, std::function<BatchKey(const T&)> batch_key = {})
         : bus_(std::move(bus)),
           handler_(std::move(handler)),
           cancel_(cancel),
           tasks_(tasks),
           telemetry_(std::move(telemetry)),
           limits_(limits),
-          priority_(std::move(priority)) {}
+          priority_(std::move(priority)),
+          batch_key_(std::move(batch_key)) {}
 
     void start() override {
         /* The shared token is cancelled and `stopping_` is set for good: subscribing again would look alive while
@@ -205,10 +218,10 @@ public:
     }
 
 private:
-    /* One chat's waiting batch. `priority` is the injected predicate's answer for that chat's message, evaluated
-        once at enqueue; `batch` is kept in the message's own key order. */
+    /* One batch's waiting queue. `priority` is the injected predicate's answer for the batch's first message,
+        evaluated once at enqueue; `batch` is kept in the message's own key order. */
     struct Waiting {
-        core::ChatId chat_id{};
+        BatchKey key;
         bool priority = false;
         std::deque<T> batch;
     };
@@ -217,7 +230,9 @@ private:
         for this, never for a handler. A message that does not fit is logged and counted outside the lock: a log
         line under `mutex_` would serialise every delivery in the process. */
     void enqueue(T message) {
-        const auto key = key_of(message);
+        /* The batch the message joins. The default — no predicate — is the chat alone, which is one batch per
+           conversation; a handler that receives more than one kind of message passes a key that names the kind too. */
+        const auto key = batch_key_ ? batch_key_(message) : BatchKey{key_of(message).chat_id, 0};
         const auto chat_id = key.chat_id;
         const auto trace_id = message.trace_id;
         const bool priority = priority_ && priority_(message);
@@ -230,15 +245,15 @@ private:
             if (inflight_ >= limits_.max_inflight) {
                 dropped = true;
                 reason = core::BrainDropReason::inflight;
-            } else if (auto it = find_batch(chat_id); it != waiting_.end()) {
-                /* The chat already waits: join its batch. No size check — the batch is bounded by max_inflight. */
+            } else if (auto it = find_batch(key); it != waiting_.end()) {
+                /* The batch already waits: join it. No size check — the batch is bounded by max_inflight. */
                 insert_ordered(it->batch, std::move(message));
                 ++inflight_;
             } else if (!priority && waiting_.size() >= limits_.max_waiting_chats) {
                 dropped = true;
                 reason = core::BrainDropReason::lane_full;
             } else {
-                waiting_.push_back(Waiting{chat_id, priority, {}});
+                waiting_.push_back(Waiting{key, priority, {}});
                 waiting_.back().batch.push_back(std::move(message));
                 ++inflight_;
                 spawn = !lane_running_;
@@ -323,8 +338,8 @@ private:
         return waiting_.begin();
     }
 
-    [[nodiscard]] std::deque<Waiting>::iterator find_batch(core::ChatId chat_id) {
-        return std::ranges::find(waiting_, chat_id, &Waiting::chat_id);
+    [[nodiscard]] std::deque<Waiting>::iterator find_batch(const BatchKey& key) {
+        return std::ranges::find(waiting_, key, &Waiting::key);
     }
 
     static void insert_ordered(std::deque<T>& batch, T message) {
@@ -370,6 +385,8 @@ private:
     std::shared_ptr<core::ITelemetry> telemetry_;
     HandlerLimits limits_;
     std::function<bool(const T&)> priority_;
+    /* What a batch is: absent means the chat alone, one batch per conversation (see BatchKey). */
+    std::function<BatchKey(const T&)> batch_key_;
     std::optional<aw::tobus::Subscription> subscription_;
     std::atomic<bool> stopping_{false};
     /* Guards waiting_, lane_running_ and inflight_, which change together. Never held across a co_await. */

@@ -8,7 +8,7 @@
 #include "core/trace_id.hpp"
 
 #include "character/reply_style.hpp"
-#include "handlers/llm_handler.hpp"
+#include "handlers/turn_handler.hpp"
 #include "prompt/budget_prompt_builder.hpp"
 #include "testing.hpp"
 
@@ -33,6 +33,7 @@
 
 namespace brain = aw::smlq_sfw::brain;
 namespace core = aw::smlq_sfw::core;
+namespace events = aw::smlq_sfw::core::events;
 namespace cllm = aw::smlq_sfw::core::llm;
 namespace ch = aw::smlq_sfw::core::channel;
 namespace tasks = aw::tpl::threading::tasks;
@@ -134,34 +135,35 @@ struct Rig {
         std::make_shared<btesting::TestPromptSource>("you are a companion");
     btesting::RecordingSleep sleep;
 
-    [[nodiscard]] std::unique_ptr<brain::LlmHandler> make_handler() const {
-        return std::make_unique<brain::LlmHandler>(std::make_shared<brain::TurnPipeline>(
+    [[nodiscard]] std::unique_ptr<brain::TurnHandler> make_handler() const {
+        return std::make_unique<brain::TurnHandler>(std::make_shared<brain::TurnPipeline>(
             bus, telemetry, model, store, std::make_shared<brain::BudgetPromptBuilder>(),
             brain::create_personality_engine(store, telemetry), btesting::make_mood_engine(store, telemetry), prompt,
             brain::ReplyStyle{false, {}}, std::make_shared<btesting::FixedDelay>(std::chrono::milliseconds{0}), sleep,
-            core::FactsConfig{.enabled = false}, core::UserId{}, btesting::FakeClock{}));
+            core::FactsConfig{.enabled = false}, core::UserId{}, btesting::FakeClock{}, btesting::FixedWallClock{}));
     }
 
     /* One generation on this rig's token, drained: the handler runs on the calling thread, and the bus is read after
        everything it published has been delivered (nothing subscribes here, so only the drain matters). */
-    void run(brain::LlmHandler& handler, ch::MessageReceivedEvent evt) const {
+    void run(brain::TurnHandler& handler, events::TurnRequestEvent turn) const {
         aw::tpl::threading::CancellationTokenSource cancel;
         tasks::TaskGroup group;
         tasks::co_spawn(group,
-                        handler.handle_batch(std::deque<ch::MessageReceivedEvent>{std::move(evt)}, cancel.token()),
+                        handler.handle_batch(std::deque<events::TurnRequestEvent>{std::move(turn)}, cancel.token()),
                         [](std::exception_ptr) {});
         group.wait();
         bus->drain().wait();
     }
 };
 
-ch::MessageReceivedEvent message(std::string text) {
+/* The turn the intake publishes for one accepted message (core/events/turn.hpp). */
+events::TurnRequestEvent message(std::string text) {
     ch::MessageReceivedEvent evt;
     evt.trace_id = core::SequentialTraceIdSource::for_index(1);
     evt.message.chat_id = 77;
     evt.message.message_id = 5;
     evt.message.text = std::move(text);
-    return evt;
+    return events::request_for(evt);
 }
 
 core::PersonalityProfile profile(std::int64_t version, std::string prompt, std::vector<std::string> examples) {

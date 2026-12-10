@@ -279,17 +279,20 @@ ROWS += [
 
 ROWS += [
     ("BRAIN", "01",
-     "**One lane.** At most one `handle()` runs at a time across all chats: a message from another chat waits until "
-     "the reply that is running is done, and nothing preempts it — priority reorders the waiting queue only.",
-     "`HandlerRunner<T>::drain_lane`", "implemented",
+     "**One lane, every turn.** At most one `handle()` runs at a time across all chats and triggers: an inbound burst, a "
+     "proactive turn and a deferred one queue on one `HandlerRunner`, a batch from another chat — or of another trigger "
+     "— waits until the turn that is running is done, and nothing preempts it: priority reorders the waiting queue only, "
+     "and the batch key keeps the triggers apart without giving either a second lane.",
+     "`brain::TurnHandler`; `HandlerRunner<T>::drain_lane`", "implemented",
      [("brain: a second chat waits until the first reply is done", None),
-      ("brain: the husband's message does not preempt a reply that is already running", None)]),
+      ("brain: the husband's message does not preempt a reply that is already running", None),
+      ("brain: an inbound turn and a proactive turn of one chat are two batches on the one lane", None)]),
     ("BRAIN", "02",
-     "**Coalesced batches.** The waiting queue holds at most one entry per `chat_id`: messages that arrive for a chat "
-     "that is waiting join its batch in `message_id` order, so a burst costs one slot and is handed to the handler "
-     "**once**, as one batch in id order — `LlmHandler` answers its last message with the earlier ones as context, the "
-     "default `handle_batch` applies the one-message rule to each. A chat that is being handled is not waiting — its "
-     "next message opens a new entry, one however many arrive.",
+     "**Coalesced batches.** The waiting queue holds at most one entry per batch key — the chat and the trigger: "
+     "messages that arrive for a batch that is waiting join it in `message_id` order, so a burst costs one slot and is "
+     "handed to the handler **once**, as one batch in id order — `brain::TurnHandler` answers its last message with the "
+     "earlier ones as context, the default `handle_batch` applies the one-message rule to each. A batch that is being "
+     "handled is not waiting — its next message opens a new entry, one however many arrive.",
      "`HandlerRunner<T>::enqueue` (`waiting_`); `HandlerRunner<T>::run_batch`", "implemented",
      [("brain: three events for one chat are taken in message_id order, not arrival order", None),
       ("brain: a burst is answered once by its last message, with one typing and one pause", None)]),
@@ -355,7 +358,7 @@ ROWS += [
       ("brain: a failed embedding or search answers without recall", None),
       ("app: a failed embedding never loses the stored message", None)]),
     ("MEMORY", "06",
-     "**Facts come from the husband's words, after the reply.** Once a burst's reply is published, `LlmHandler` makes "
+     "**Facts come from the husband's words, after the reply.** Once a burst's reply is published, the turn makes "
      "one extra `generate` call on the same client with the `facts` schema — a 10 s deadline per attempt and at most "
      "one retry, at most three facts of a 64-character key, a 512-character value and a confidence in 0..1 — over the "
      "burst it already holds, and stores what it accepted through `IMemoryStore::upsert_fact`. A contact's chat "
@@ -469,7 +472,8 @@ KINDS = {
              "and `error_code=103 (channel_rate_limit)`, naming the gate that refused."),
     "BRAIN": ("Brain — in which order conversations are answered",
               "One attention lane, decided by `HandlerRunner<T>`: one `handle_batch()` at a time, a coalesced batch per "
-              "chat, the husband's batch before any other's, and the two bounds that cap what a runner holds. A "
+              "chat and trigger, the husband's batch before any other's, and the two bounds that cap what a runner "
+              "holds. A "
               "drop is never silent. The per-chat concurrency and the per-chat backlog this replaced were "
               "`RULE-RATE-08`/`09`, retired in task 014; those numbers are not reused."),
     "MEMORY": ("Memory — what is remembered, and how the reply uses it",

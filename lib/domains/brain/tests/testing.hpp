@@ -113,6 +113,13 @@ struct FakeClock {
     void advance(std::chrono::milliseconds d) { t += d; }
 };
 
+/* The wall clock a rig fixes: the activity gate measures a stored message against it, so a case that is not about
+   that gate leaves it at the epoch and every stored message is old enough. A case about the gate sets it itself. */
+struct FixedWallClock {
+    std::chrono::system_clock::time_point t;
+    [[nodiscard]] std::chrono::system_clock::time_point operator()() const { return t; }
+};
+
 /* What the runner reports: the gauge's last value and both drop counters, written from a pool thread and read by
    the test, so they are atomics. */
 struct RecordingTelemetry final : core::ITelemetry {

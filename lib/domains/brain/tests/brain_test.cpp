@@ -4,6 +4,7 @@
 #include "brain/orchestrator.hpp"
 #include "core/events/channel.hpp"
 #include "core/events/messaging.hpp"
+#include "core/events/turn.hpp"
 #include "core/llm/illm_client.hpp"
 
 #include "testing.hpp"
@@ -97,11 +98,12 @@ struct FixedLlm final : core::llm::ILLMClient {
 
 } // namespace
 
-/* create_orchestrator is the production wiring: NaturalEchoDelay, async_sleep and the real clock, the set the
+/* create_orchestrator is the production wiring: NaturalEchoDelay, async_sleep and the two clocks, the set the
    composition root must not name. Its contract is that it builds an orchestrator that participates in a real bus
    and shuts down cleanly; the delay policy's range is NaturalEchoDelay's own test, the reply path is test_llm's.
    What is observable from outside is what the handler puts on the bus: the typing indicator, which precedes the
-   production delay, and the reply, which follows it — and a stop() that does not wait the delay out. */
+   production delay, and the reply, which follows it — and a stop() that does not wait the delay out. The bus
+   carries the turn request the app's intake publishes, so that is what this publishes. */
 TEST_CASE("brain: create_orchestrator wires the production set onto a real bus", "[brain]") {
     auto bus = std::make_shared<aw::tobus::InProcessBus>();
     std::promise<void> typing_sent;
@@ -137,7 +139,7 @@ TEST_CASE("brain: create_orchestrator wires the production set onto a real bus",
     evt.message.message_id = 1;
     evt.message.text = "ping";
     auto typed = typing_sent.get_future();
-    bus->publish(evt);
+    bus->publish(core::events::request_for(evt));
     REQUIRE(typed.wait_for(std::chrono::seconds{2}) == std::future_status::ready);
     /* Still inside the production presence pause: the model has not been asked yet. */
     REQUIRE(llm->calls.load() == 0);

@@ -103,19 +103,30 @@ constexpr std::string_view kProactiveInstruction =
     "Сейчас он молчит. Напиши ему одно короткое сообщение от себя: мысль, вопрос или то, что вспомнилось из вашего "
     "разговора. Не объясняй, почему пишешь, не извиняйся и не повторяй то, что уже говорила.";
 
+/* How fresh his newest message has to be for the chat to be his to continue: the reply path answers what it has just
+   received, and writing first on top of that would talk over it. Half an hour is a conversation, not a ping. */
+/* ponytail: the window is a constant — the presence phase's activity engine, with `presence.chatting_window_min`. */
+constexpr std::chrono::minutes kActivityWindow{30};
+
+/* Whether the chat's newest stored message is his and recent enough that the next word is the reply path's to say. A
+   message dated after `now` — a clock that moved between the tick and this read — counts as recent too. */
+[[nodiscard]] bool he_is_talking(const core::MemoryMessage& newest, std::chrono::system_clock::time_point now) {
+    if (newest.direction != core::MessageDirection::incoming) return false;
+    return now - newest.created_at < kActivityWindow;
+}
+
 } // namespace
 
 /* One turn, one answer. The typing indicator and the presence pause happen once, then the newest stored window and
    the burst are turned into the bounded prompt, and the model is asked once for the last message. The earlier
    messages of the burst are context: the husband who sends three messages gets one reply. A proactive turn runs the
-   same stages with no burst: the stored window and its instruction are the prompt, and the three gates below — no
-   fallback, no repeat, no tails — are what an unrequested message needs. */
-aw::tpl::threading::tasks::Task<TurnResult> TurnPipeline::run(TurnInput input,
-                                                              aw::tpl::threading::CancellationToken cancel) {
+   same stages with no burst: the stored window and its instruction are the prompt, and the four gates below — he is
+   not talking, no fallback, no repeat, no tails — are what an unrequested message needs. */
+aw::tpl::threading::tasks::Task<void> TurnPipeline::run(TurnInput input, aw::tpl::threading::CancellationToken cancel) {
     /* A proactive turn has nothing to answer — the instruction below takes the burst's place — so only a reply needs
        one, and an empty burst on that path is the misuse the guard refuses. */
-    const bool proactive = input.trigger == TurnTrigger::proactive;
-    if (input.current.empty() && !proactive) co_return TurnResult{};
+    const bool proactive = input.trigger == core::events::TurnTrigger::proactive;
+    if (input.current.empty() && !proactive) co_return;
     const auto trace = input.trace_id;
     const auto chat_id = input.chat_id;
     /* The id a reply answers. A proactive turn has an intent's sequence instead, which is the chat's order and not a
@@ -125,6 +136,22 @@ aw::tpl::threading::tasks::Task<TurnResult> TurnPipeline::run(TurnInput input,
     tel::Trace("brain: llm start trace={} chat={} sequence={} burst={}", trace, chat_id, input.sequence,
                input.current.size());
 
+    /* The gate an unrequested message needs before its first stage: if he is talking, the conversation is the reply
+       path's to continue, so this occurrence ends here — before the typing indicator, so a suppressed turn shows
+       nothing at all. One bounded read of the chat's newest message; a failed read is the store's own Error line and
+       the turn goes ahead, because the store already degrades the prompt it feeds and a transient I/O error must not
+       drop a message the policy allowed. */
+    if (proactive) {
+        auto newest = co_await memory_->recent(trace, chat_id, 1);
+        if (!newest) {
+            tel::Warn("proactive: activity unknown trace_id={} chat_id={} code={} — writing anyway", trace, chat_id,
+                      newest.error().code_name());
+        } else if (!newest->empty() && he_is_talking(newest->front(), wall_())) {
+            suppress(trace, chat_id, input.sequence, core::ProactiveSuppression::activity);
+            co_return;
+        }
+    }
+
     /* The typing indicator first, then the presence pause the echo already had: the reply reads as typed, not as a
        machine answering in 40 milliseconds. One of each per burst. */
     bus_->publish(core::channel::SendTypingCommand{trace, chat_id});
@@ -133,9 +160,9 @@ aw::tpl::threading::tasks::Task<TurnResult> TurnPipeline::run(TurnInput input,
         co_await sleep_(delay_ms, cancel);
     } catch (const aw::tpl::OperationCanceledException&) {
         tel::Debug("brain: llm cancelled during the presence pause trace={}", trace);
-        co_return TurnResult{};
+        co_return;
     }
-    if (cancel.is_cancellation_requested()) co_return TurnResult{};
+    if (cancel.is_cancellation_requested()) co_return;
 
     /* Whether this burst feeds the fact store at all: the option, and the sender — only the husband's chat by
        default, because a contact's message is not his memory. The burst text is taken now, because the prompt below
@@ -192,7 +219,7 @@ aw::tpl::threading::tasks::Task<TurnResult> TurnPipeline::run(TurnInput input,
             }
         }
     }
-    if (cancel.is_cancellation_requested()) co_return TurnResult{};
+    if (cancel.is_cancellation_requested()) co_return;
 
     /* The facts the store knows about him, at or above the floor: the prompt's "what I know" section. Best-effort like
        recall — a failed read is one Warn and the reply goes out without them. */
@@ -281,24 +308,36 @@ aw::tpl::threading::tasks::Task<TurnResult> TurnPipeline::run(TurnInput input,
         const auto& error = result.error();
         tel::Error("brain: llm failed trace={} chat={} code={}: {}", trace, chat_id, error.code_name(), error.message);
         /* Only a reply takes the fallback: an unrequested message that says she cannot answer answers nothing, so the
-           turn ends here and its handler records the suppression. */
-        if (proactive) co_return TurnResult{.outcome = TurnOutcome::failed};
+           turn ends here and the suppression is what it leaves. */
+        if (proactive) {
+            suppress(trace, chat_id, input.sequence, core::ProactiveSuppression::resource);
+            co_return;
+        }
         cmd.message.text = std::string{kFallbackReply};
     }
     /* The generation may have returned just as stop() cancelled; never publish once shutdown began. The check and
        the publish are not atomic — a stop that lands between them still puts one command on the bus — which is the
        contract, not a gap a lock here could close: the composition root drains once more after stop() returned, so
        that command reaches a consumer that is still alive. */
-    if (cancel.is_cancellation_requested()) co_return TurnResult{};
+    if (cancel.is_cancellation_requested()) co_return;
     /* The rendered reply, not the model's: this is the text Telegram echoes in MessageSentEvent, so the conversation
        history stores what was actually said — the fallback included, which is one more thing a person would have
        typed. The duplicate gate reads the rendered text for the same reason: that is what the store kept. */
     const auto rendered = style_.render(cmd.message.text);
     /* A proactive turn that would repeat her own last message is not written — saying the same thing twice unprompted
        is the one thing a companion may not do. A reply always answers, so it has no such gate. */
-    if (proactive && rendered == last_reply) co_return TurnResult{.outcome = TurnOutcome::duplicate};
+    if (proactive && rendered == last_reply) {
+        suppress(trace, chat_id, input.sequence, core::ProactiveSuppression::duplicate);
+        co_return;
+    }
     cmd.message.text = rendered;
     bus_->publish(cmd);
+    /* An unrequested message that reached the bus is the one thing this direction produces, so it is recorded as
+       such — the text never is. */
+    if (proactive) {
+        tel::Info("proactive: sent trace_id={} chat_id={} sequence={}", trace, chat_id, input.sequence);
+        telemetry_->proactive_sent();
+    }
     telemetry_->observe_processing(now() - started);
     /* The two tails, in this order: after the reply, on the same client and the same lane. A fact comes from what the
        husband wrote — never from what the model invented in the reply — and the reply is not made to wait for either.
@@ -309,7 +348,15 @@ aw::tpl::threading::tasks::Task<TurnResult> TurnPipeline::run(TurnInput input,
         if (extract) co_await extract_facts(trace, chat_id, message_id, burst, cancel);
         co_await update_mood(trace, chat_id, burst, cancel);
     }
-    co_return TurnResult{.outcome = TurnOutcome::published};
+}
+
+void TurnPipeline::suppress(core::TraceId trace, core::ChatId chat_id, core::MessageId sequence,
+                            core::ProactiveSuppression reason) const {
+    /* One record and one increment per suppressed occurrence, and never a text: a suppression is known by its reason,
+       not by the words that would have been said. */
+    tel::Debug("proactive: intent suppressed trace_id={} chat_id={} sequence={} reason={}", trace, chat_id, sequence,
+               core::proactive_suppression_name(reason));
+    telemetry_->proactive_suppressed(reason);
 }
 
 } // namespace aw::smlq_sfw::brain

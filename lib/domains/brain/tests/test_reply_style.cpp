@@ -8,7 +8,7 @@
 #include "core/trace_id.hpp"
 
 #include "character/reply_style.hpp"
-#include "handlers/llm_handler.hpp"
+#include "handlers/turn_handler.hpp"
 #include "prompt/budget_prompt_builder.hpp"
 #include "testing.hpp"
 
@@ -32,6 +32,7 @@
 
 namespace brain = aw::smlq_sfw::brain;
 namespace core = aw::smlq_sfw::core;
+namespace events = aw::smlq_sfw::core::events;
 namespace cllm = aw::smlq_sfw::core::llm;
 namespace ch = aw::smlq_sfw::core::channel;
 namespace tasks = aw::tpl::threading::tasks;
@@ -126,17 +127,17 @@ struct Rig {
     std::shared_ptr<Model> model = std::make_shared<Model>();
     btesting::RecordingSleep sleep;
 
-    [[nodiscard]] std::unique_ptr<brain::LlmHandler> make_handler(brain::ReplyStyle style) const {
-        return std::make_unique<brain::LlmHandler>(std::make_shared<brain::TurnPipeline>(
+    [[nodiscard]] std::unique_ptr<brain::TurnHandler> make_handler(brain::ReplyStyle style) const {
+        return std::make_unique<brain::TurnHandler>(std::make_shared<brain::TurnPipeline>(
             bus, telemetry, model, store, std::make_shared<brain::BudgetPromptBuilder>(),
             brain::create_personality_engine(store, telemetry), btesting::make_mood_engine(store, telemetry),
             std::make_shared<btesting::TestPromptSource>("you are a companion"), std::move(style),
             std::make_shared<btesting::FixedDelay>(std::chrono::milliseconds{0}), sleep,
-            core::FactsConfig{.enabled = false}, core::UserId{}, btesting::FakeClock{}));
+            core::FactsConfig{.enabled = false}, core::UserId{}, btesting::FakeClock{}, btesting::FixedWallClock{}));
     }
 
     /* One generation on this rig's token, drained; the text the handler published is what comes back. */
-    std::string run(brain::LlmHandler& handler) const {
+    std::string run(brain::TurnHandler& handler) const {
         auto sent = std::make_shared<std::vector<std::string>>();
         auto subscription = bus->subscribe<ch::SendMessageCommand>(
             // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines) — never suspends
@@ -144,6 +145,7 @@ struct Rig {
                 sent->push_back(cmd.message.text);
                 co_return;
             });
+        /* The turn the intake publishes for one accepted message (core/events/turn.hpp). */
         ch::MessageReceivedEvent evt;
         evt.trace_id = core::SequentialTraceIdSource::for_index(1);
         evt.message.chat_id = 77;
@@ -151,9 +153,9 @@ struct Rig {
         evt.message.text = "hello";
         aw::tpl::threading::CancellationTokenSource cancel;
         tasks::TaskGroup group;
-        tasks::co_spawn(group,
-                        handler.handle_batch(std::deque<ch::MessageReceivedEvent>{std::move(evt)}, cancel.token()),
-                        [](std::exception_ptr) {});
+        tasks::co_spawn(
+            group, handler.handle_batch(std::deque<events::TurnRequestEvent>{events::request_for(evt)}, cancel.token()),
+            [](std::exception_ptr) {});
         group.wait();
         bus->drain().wait();
         subscription.cancel();

@@ -8,10 +8,11 @@
 #include "core/config/facts.hpp"
 #include "core/events/channel.hpp"
 #include "core/events/proactive.hpp"
+#include "core/events/turn.hpp"
 #include "core/llm/illm_client.hpp"
 #include "core/trace_id.hpp"
 
-#include "character/proactive_intent_handler.hpp"
+#include "handlers/turn_handler.hpp"
 #include "prompt/budget_prompt_builder.hpp"
 #include "testing.hpp"
 
@@ -106,8 +107,8 @@ struct Capture {
     std::vector<ch::SendMessageCommand> msgs;
 };
 
-/* The production shape with every real-time element replaced: the one pipeline the reply's handler and the intent's
-   share, and the intent's handler over it. */
+/* The production shape with every real-time element replaced: the one turn pipeline, its handler, and the wall clock
+   the activity gate measures the chat's newest message against. */
 struct Rig {
     std::shared_ptr<aw::tobus::InProcessBus> bus = std::make_shared<aw::tobus::InProcessBus>();
     std::shared_ptr<Capture> cap = std::make_shared<Capture>();
@@ -135,19 +136,20 @@ struct Rig {
             brain::create_personality_engine(store, telemetry), btesting::make_mood_engine(store, telemetry),
             std::make_shared<btesting::TestPromptSource>("you are a companion"), brain::ReplyStyle{false, {}},
             std::make_shared<btesting::FixedDelay>(std::chrono::milliseconds{0}), sleep,
-            core::FactsConfig{.enabled = false}, core::UserId{}, btesting::FakeClock{});
+            core::FactsConfig{.enabled = false}, core::UserId{}, btesting::FakeClock{},
+            btesting::FixedWallClock{due_at()});
     }
 
-    [[nodiscard]] std::unique_ptr<brain::ProactiveIntentHandler> make_handler() const {
-        return std::make_unique<brain::ProactiveIntentHandler>(make_pipeline(), store, telemetry);
+    [[nodiscard]] std::unique_ptr<brain::TurnHandler> make_handler() const {
+        return std::make_unique<brain::TurnHandler>(make_pipeline());
     }
 
-    /* One intent, handled to completion on this rig's token and then drained: the exception a stop would raise, or
-       null. */
-    std::exception_ptr run(brain::ProactiveIntentHandler& handler, events::ProactiveIntentEvent intent) const {
+    /* One intent, translated as the app's intake translates it and handled to completion on this rig's token, then
+       drained: the exception a stop would raise, or null. */
+    std::exception_ptr run(brain::TurnHandler& handler, events::ProactiveIntentEvent intent) const {
         tasks::TaskGroup group;
         std::exception_ptr failure;
-        tasks::co_spawn(group, handler.handle(std::move(intent), cancel.token()),
+        tasks::co_spawn(group, handler.handle(events::request_for(intent), cancel.token()),
                         [&failure](std::exception_ptr ep) { failure = ep; });
         group.wait();
         bus->drain().wait();
@@ -183,7 +185,7 @@ events::ProactiveIntentEvent intent_for(core::TraceId trace, core::MessageId seq
 
 /* An allowed intent is one message, generated and published by the same pipeline a reply runs: no reply-to, the intent's
    own trace, and the character's typo pass — which a case disables — on the way out. It reaches the bus through the
-   run's wiring, which is what puts this handler on `(chat_id, sequence)`. */
+   run's wiring, which is what puts the translated request on the turn's one lane. */
 TEST_CASE("brain: an accepted intent publishes exactly one message", "[brain][proactive]") {
     Rig r;
     /* Her own last word is the chat's newest message and it is old, so nothing keeps her from writing. */
@@ -192,9 +194,9 @@ TEST_CASE("brain: an accepted intent publishes exactly one message", "[brain][pr
     const auto intent = intent_for(core::SequentialTraceIdSource::for_index(11));
 
     auto orchestrator = std::make_unique<brain::Orchestrator>(r.bus, r.telemetry);
-    orchestrator->add_handler<events::ProactiveIntentEvent>(r.make_handler());
+    orchestrator->add_handler<events::TurnRequestEvent>(r.make_handler());
     orchestrator->start();
-    r.bus->publish(intent);
+    r.bus->publish(events::request_for(intent));
     REQUIRE(btesting::wait_until([&r] { return r.sent() == 1; }));
     orchestrator->stop();
 
@@ -279,8 +281,10 @@ TEST_CASE("brain: a stop before the publish sends nothing", "[brain][proactive]"
 
     tasks::TaskGroup group;
     std::exception_ptr failure;
-    tasks::co_spawn(group, handler->handle(intent_for(core::SequentialTraceIdSource::for_index(1)), r.cancel.token()),
-                    [&failure](std::exception_ptr ep) { failure = ep; });
+    tasks::co_spawn(
+        group,
+        handler->handle(events::request_for(intent_for(core::SequentialTraceIdSource::for_index(1))), r.cancel.token()),
+        [&failure](std::exception_ptr ep) { failure = ep; });
     REQUIRE(btesting::wait_until([&r] { return r.model->entered.load(); }));
     r.cancel.cancel();
     group.wait();

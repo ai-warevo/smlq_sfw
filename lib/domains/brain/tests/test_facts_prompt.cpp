@@ -9,7 +9,7 @@
 #include "core/trace_id.hpp"
 
 #include "character/reply_style.hpp"
-#include "handlers/llm_handler.hpp"
+#include "handlers/turn_handler.hpp"
 #include "prompt/budget_prompt_builder.hpp"
 #include "testing.hpp"
 
@@ -33,6 +33,7 @@
 #include <vector>
 
 namespace ch = aw::smlq_sfw::core::channel;
+namespace events = aw::smlq_sfw::core::events;
 namespace cllm = aw::smlq_sfw::core::llm;
 namespace btesting = aw::smlq_sfw::brain::testing;
 
@@ -168,20 +169,20 @@ struct Rig {
 
     /* The extraction is off in every case here: this file is the reply's prompt, and a second generation would only
        make the reply's own assertions noisier. The read is not the tail's switch — that is what these pin. */
-    [[nodiscard]] std::unique_ptr<LlmHandler> make_handler() const {
-        return std::make_unique<LlmHandler>(std::make_shared<TurnPipeline>(
+    [[nodiscard]] std::unique_ptr<TurnHandler> make_handler() const {
+        return std::make_unique<TurnHandler>(std::make_shared<TurnPipeline>(
             bus, telemetry, llm, memory, std::make_shared<BudgetPromptBuilder>(),
             create_personality_engine(memory, telemetry), btesting::make_mood_engine(memory, telemetry),
             std::make_shared<btesting::TestPromptSource>("you are a companion"), ReplyStyle{false, {}},
             std::make_shared<btesting::FixedDelay>(std::chrono::milliseconds{0}), sleep,
             core::FactsConfig{.enabled = false, .extract_contacts = false, .min_confidence = kFloor}, core::UserId{},
-            btesting::FakeClock{}));
+            btesting::FakeClock{}, btesting::FixedWallClock{}));
     }
 
-    void run(LlmHandler& handler, ch::MessageReceivedEvent evt) const {
+    void run(TurnHandler& handler, events::TurnRequestEvent turn) const {
         aw::tpl::threading::tasks::TaskGroup group;
         aw::tpl::threading::tasks::co_spawn(
-            group, handler.handle_batch(std::deque<ch::MessageReceivedEvent>{std::move(evt)}, cancel.token()),
+            group, handler.handle_batch(std::deque<events::TurnRequestEvent>{std::move(turn)}, cancel.token()),
             [](std::exception_ptr) {});
         group.wait();
         bus->drain().wait();
@@ -197,13 +198,14 @@ core::UserFact fact(std::string key, std::string value, double confidence) {
     return row;
 }
 
-ch::MessageReceivedEvent message() {
+/* The turn the intake publishes for one accepted message (core/events/turn.hpp). */
+events::TurnRequestEvent message() {
     ch::MessageReceivedEvent evt;
     evt.trace_id = core::SequentialTraceIdSource::for_index(1);
     evt.message.chat_id = 77;
     evt.message.message_id = 5;
     evt.message.text = "hello";
-    return evt;
+    return events::request_for(evt);
 }
 
 } // namespace

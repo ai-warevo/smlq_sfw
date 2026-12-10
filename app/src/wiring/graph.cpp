@@ -15,6 +15,7 @@
 #include "telemetry/logger.hpp"
 #include "telemetry/metrics.hpp"
 #include "wiring/signals.hpp"
+#include "wiring/turn_intake.hpp"
 
 #include <aw/tpl/threading/tasks/async_sleep.hpp>
 #include <aw/tpl/threading/tasks/task.hpp>
@@ -126,6 +127,10 @@ std::expected<std::unique_ptr<Graph>, int> build_graph(const core::Config& confi
                                               config.brain, config.proactive, config.quiet_hours);
     graph->orchestrator = std::move(created.orchestrator);
     graph->proactive = std::move(created.proactive);
+    /* The intake subscribes before anything publishes: the channel's messages and the engine's intents are translated
+       into the turn request from the first one on, and the turn handler is subscribed by orchestrator->start() before
+       the channel starts. */
+    graph->turn_intake = std::make_unique<TurnIntake>(graph->bus);
 
     /* Persistence and retention are the root's: one bus consumer for both directions, and one coroutine that sleeps
        to local 03:00. Neither runs until the runtime starts the run. */

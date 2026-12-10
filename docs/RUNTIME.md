@@ -152,16 +152,16 @@ message text nor the proposal's answer is logged ([Memory § Mood](MEMORY.md#moo
 `proactive_suppressed_total{reason}` counts what did not become a message: the policy's four bounds — `disabled`
 (`proactive.enabled` is false), `quiet_hours` (the local clock is inside `quiet_hours.start`–`end`, or the host's zone
 could not be read at all), `cooldown` (the chat's last intent is inside `proactive.cooldown_hours`), `daily_budget`
-(the chat has used `proactive.daily_budget` for its local calendar day) — and the three gates an allowed intent meets on
-its way to a turn: `activity` (his newest message is younger than half an hour, so the next word is the reply path's),
-`duplicate` (the generated text would repeat her own last message) and `resource` (the model could not answer, and an
-unrequested message takes no fallback). `proactive_sent_total` counts what did reach the bus, so attempts minus sent
+(the chat has used `proactive.daily_budget` for its local calendar day) — and the three gates the turn's first stage
+meets on the way to a message: `activity` (his newest message is younger than half an hour, so the next word is the
+reply path's), `duplicate` (the generated text would repeat her own last message) and `resource` (the model could not
+answer, and an unrequested message takes no fallback). `proactive_sent_total` counts what did reach the bus, so attempts minus sent
 minus suppressed is what a bound refused or a shutdown cancelled. A suppressed occurrence is one `Debug` line with its
-`trace_id`, the trigger and the reason, an allowed tick is one `Info` naming the due time, and a sent one is one `Info`
+`trace_id`, the chat and the reason, an allowed tick is one `Info` naming the due time, and a sent one is one `Info`
 with the trace — the generated text never reaches any of them
 ([ARCHITECTURE § Event Flow](ARCHITECTURE.md#event-flow)).
 
-`brain_waiting_chats` is how many chats wait for Brain's one attention lane — one per batch, so a burst in one chat still reads `1`. `brain_messages_dropped_total{reason}` counts what the lane refused: `lane_full` (16 chats already wait and the sender is not the husband) or `inflight` (32 messages are already held). Each drop is one `Warn` with the message's `trace_id` and `chat_id`, and nothing is sent to that chat — no fallback, no "busy" text ([DOMAIN_RULES § Brain](DOMAIN_RULES.md#brain--in-which-order-conversations-are-answered)).
+`brain_waiting_chats` is how many batches wait for Brain's one attention lane — one per `(chat_id, trigger)`, so a burst in one chat still reads `1`, and a proactive turn waiting behind an inbound one reads `2`. `brain_messages_dropped_total{reason}` counts what the lane refused: `lane_full` (16 chats already wait and the sender is not the husband) or `inflight` (32 messages are already held). Each drop is one `Warn` with the message's `trace_id` and `chat_id`, and nothing is sent to that chat — no fallback, no "busy" text ([DOMAIN_RULES § Brain](DOMAIN_RULES.md#brain--in-which-order-conversations-are-answered)).
 
 `/health` always returns HTTP 200, so a deployment check must inspect both gauges:
 
@@ -174,6 +174,22 @@ curl -fsS http://127.0.0.1:9090/health \
 An authorized cached session can still be stuck in `connecting` when Telegram is blocked. `tg_health_connected` turns on only after TDLib reports `connectionStateReady`; if it does not arrive within `telegram.connect_timeout_sec`, the channel terminates with exit `2` and an operator action in the log.
 
 The endpoint is unauthenticated. Keep `metrics_bind` on loopback unless a protected network needs scraping — the Compose `observability` profile is that case: its Prometheus reaches the bot over `smlq-net`, which needs `0.0.0.0:9090` ([DOCKER § Observability profile](DOCKER.md#observability-profile)). To expose it from the development Compose container, set `metrics_bind` to `0.0.0.0:9090`; `docker/compose.local.yml` publishes it only on `127.0.0.1:9090`.
+
+## Startup and shutdown
+
+`run_configured` starts in dependency order and stops in the reverse. Start: the logging sinks, the graph (telemetry,
+the bus, the conversation store, the trace writer, the channel, the root's channel-error subscription, the model
+client and its tracing wrapper, the prompt source, Brain's handlers and the proactive engine, the turn intake, the
+writer and the retention job), the reload watcher, `--import-history`'s command, the writer's and Brain's
+subscriptions, the nightly cleanup, the proactive tick, and the channel last.
+
+Shutdown is the order [runtime.cpp](../app/src/runtime.cpp) encodes and [ARCHITECTURE § Event
+Flow](ARCHITECTURE.md#event-flow) explains: `channel->stop_accepting()` → the proactive tick's cancellation, joined →
+the **turn intake's `stop()`**, so no request is published after the turn handler's subscription is gone → Brain's
+`stop()` (which joins its lane and delivers what it published on the way out) → the trace writer → the reload thread →
+the bus's `drain()` → `channel->stop()` → the writer's subscriptions → the retention coroutine → the start guard →
+one last `drain()` and the channel-error subscription. A stop that ran in another order would leave a publisher
+working after its consumer was gone.
 
 ## Live reload
 

@@ -1,5 +1,5 @@
 /** @file orchestrator.cpp the registry: start()/stop() over the runner set; the production factory (the one turn
-    pipeline, its reply handler, the two engines it reads and the proactive engine) */
+    pipeline, the one turn handler, the two engines it reads and the proactive engine) */
 
 #include "brain/orchestrator.hpp"
 
@@ -7,9 +7,8 @@
 #include "brain/personality.hpp"
 #include "brain/turn_pipeline.hpp"
 #include "character/proactive_engine.hpp"
-#include "character/proactive_intent_handler.hpp"
 #include "character/reply_style.hpp"
-#include "handlers/llm_handler.hpp"
+#include "handlers/turn_handler.hpp"
 #include "prompt/budget_prompt_builder.hpp"
 
 #include "telemetry/logger.hpp"
@@ -103,10 +102,7 @@ create_orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus, std::shared_ptr<c
        NaturalEchoDelay, the real async_sleep, the two real clocks, the budgeted builder, the profile reader and the
        mood engine over the same store, and the typo pass with its one generator. The pipeline is built once and
        injected, so a later trigger's handler runs the same stages. The husband is the one sender whose waiting batch
-       leaves first; an unset id (0) matches no sender, so nobody has priority. The proactive handler reads the chat's
-       newest message for its activity gate, so the store is taken before the pipeline owns it: one store, two
-       readers. */
-    auto store = memory;
+       leaves first; an unset id (0) matches no sender, so nobody has priority. */
     auto personality = create_personality_engine(memory, telemetry);
     auto mood = create_mood_engine(memory, telemetry, [] {
         return std::chrono::time_point_cast<core::Timestamp::duration>(std::chrono::system_clock::now());
@@ -118,18 +114,21 @@ create_orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus, std::shared_ptr<c
         [](std::chrono::milliseconds d, aw::tpl::threading::CancellationToken t) {
             return aw::tpl::threading::tasks::async_sleep(d, t);
         },
-        facts, husband_user_id, [] { return std::chrono::steady_clock::now(); });
+        facts, husband_user_id, [] { return std::chrono::steady_clock::now(); },
+        [] { return std::chrono::system_clock::now(); });
     auto orchestrator = std::make_unique<Orchestrator>(bus, telemetry);
-    orchestrator->add_handler<core::channel::MessageReceivedEvent>(
-        std::make_unique<LlmHandler>(pipeline),
-        /* limits */ {}, [husband = husband_user_id](const core::channel::MessageReceivedEvent& m) {
-            return husband != 0 && m.message.sender_user_id == husband;
+    /* The one lane, for every trigger: the batch is keyed by `(chat_id, trigger)`, so an inbound burst and a proactive
+       turn of one chat are two batches and never one reply, and the husband's batch leaves before any other's — a
+       proactive request has no sender, so it stays in the ordinary tier. */
+    orchestrator->add_handler<core::events::TurnRequestEvent>(
+        std::make_unique<TurnHandler>(std::move(pipeline)),
+        /* limits */ {},
+        [husband = husband_user_id](const core::events::TurnRequestEvent& turn) {
+            return husband != 0 && !turn.messages.empty() && turn.messages.back().sender_user_id == husband;
+        },
+        [](const core::events::TurnRequestEvent& turn) {
+            return BatchKey{turn.chat_id, static_cast<std::uint8_t>(turn.trigger)};
         });
-    /* The intent's lane: the same pipeline, a runner keyed by the intent's own `(chat_id, sequence)`, so one chat's
-       occurrences are one turn after another and an intent never joins an inbound burst. No priority: the proactive
-       engine writes to the husband's chat only, and the inbound tier is where a busy chat competes. */
-    orchestrator->add_handler<core::events::ProactiveIntentEvent>(
-        std::make_unique<ProactiveIntentHandler>(std::move(pipeline), std::move(store), telemetry));
     /* The proactive set: one policy for every producer, and the engine whose tick the run owns. The owner's chat is
        the husband's — a private chat's id is its user's — and the wall clock, the sleeper and the trace source are the
        production ones, built here so the run names no clock and no generator. */

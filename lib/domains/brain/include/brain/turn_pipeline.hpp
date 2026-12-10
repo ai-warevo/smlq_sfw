@@ -1,5 +1,5 @@
-/** @file turn_pipeline.hpp TurnTrigger, TurnInput, TurnResult, TurnPipeline — one turn's stages, from the burst to
-    the reply and its two bounded tails */
+/** @file turn_pipeline.hpp TurnInput, TurnPipeline — one turn's stages, from the burst to the reply and its two
+    bounded tails */
 
 #ifndef BRAIN_TURN_PIPELINE_HPP
 #define BRAIN_TURN_PIPELINE_HPP
@@ -13,10 +13,12 @@
 #include "brain/mood.hpp"
 #include "brain/personality.hpp"
 #include "brain/prompt_builder.hpp"
+#include "brain/proactive.hpp"
 #include "brain/prompt_source.hpp"
 #include "character/reply_style.hpp"
 #include "core/channel/message.hpp"
 #include "core/config/facts.hpp"
+#include "core/events/turn.hpp"
 #include "core/llm/illm_client.hpp"
 #include "core/storage/memory_store.hpp"
 #include "core/telemetry/itelemetry.hpp"
@@ -35,32 +37,16 @@
 
 namespace aw::smlq_sfw::brain {
 
-/* Where a turn came from: an inbound burst, a proactive intent, and (from task 134) a deferred one. Brain's own type for
-   now — the intent carries its trigger on the bus — and task 134 moves it, with the trigger event, to
-   `core/events/turn.hpp`. */
-enum class TurnTrigger : std::uint8_t { inbound, proactive, deferred };
-
 /* One turn as the pipeline receives it: the burst in the order it was said, the last message being what the reply
    answers and the earlier ones its context. `sequence` is the turn's ordering id within the chat — an inbound
-   burst's is its last message id — which the runner uses from task 134; `trace_id` is the trace every stage and
-   command carries. */
+   burst's is its last message id — and `trigger` is what asked for it (core/events/turn.hpp); `trace_id` is the trace
+   every stage and command carries. */
 struct TurnInput {
     core::TraceId trace_id;
     core::ChatId chat_id{};
     core::MessageId sequence{};
-    TurnTrigger trigger = TurnTrigger::inbound;
+    core::events::TurnTrigger trigger = core::events::TurnTrigger::inbound;
     std::vector<core::channel::IncomingMessage> current;
-};
-
-/* Why a turn stopped. Only `published` put a `SendMessageCommand` on the bus; the other three are what a proactive
-   intent's handler records a suppression from — the reply's handler reads none of it. `cancelled` is a stop before the
-   publish, `failed` a generation that could not answer and a trigger that takes no fallback, and `duplicate` a
-   proactive turn that would repeat her own last message. */
-enum class TurnOutcome : std::uint8_t { published, cancelled, failed, duplicate };
-
-/* What a turn did. A turn that shutdown cancelled before its publish answers the default, `cancelled`. */
-struct TurnResult {
-    TurnOutcome outcome = TurnOutcome::cancelled;
 };
 
 /* One turn's stages: the typing indicator, the presence pause once for the turn, the newest stored window, the query
@@ -71,10 +57,11 @@ struct TurnResult {
    the fixed fallback, never silence. Every collaborator is injected, and the same stages serve every trigger.
 
    A proactive turn is the same stages with nothing to answer: the prompt's last message is an instruction to write
-   first rather than a burst, there is no reply-to, and the three gates that only an unrequested message needs apply —
-   no fallback (a message saying she cannot answer answers nothing), no repeat of her own last message, and both tails
-   skipped, because both read his words and he said nothing. Each of those is an outcome its handler records, and none
-   is retried: a missed proactive message is not a backlog. */
+   first rather than a burst, there is no reply-to, and the four gates that only an unrequested message needs apply —
+   his newest message is not so recent that the word is the reply path's (`activity`), no fallback (a message saying
+   she cannot answer answers nothing), no repeat of her own last message, and both tails skipped, because both read his
+   words and he said nothing. Each of those is one suppression the pipeline records with its trace, and none is
+   retried: a missed proactive message is not a backlog. */
 class TurnPipeline final {
 public:
     TurnPipeline(std::shared_ptr<aw::tobus::IEventBus> bus, std::shared_ptr<core::ITelemetry> telemetry,
@@ -82,7 +69,7 @@ public:
                  std::shared_ptr<IPromptBuilder> prompt, std::shared_ptr<IPersonalityEngine> personality,
                  std::shared_ptr<IMoodEngine> mood, std::shared_ptr<IPromptSource> prompt_source, ReplyStyle style,
                  std::shared_ptr<EchoDelayPolicy> delay_policy, sleep_fn sleep, core::FactsConfig facts,
-                 core::UserId husband_user_id, steady_clock_fn clock)
+                 core::UserId husband_user_id, steady_clock_fn clock, wall_clock_fn wall)
         : bus_(std::move(bus)),
           telemetry_(std::move(telemetry)),
           llm_(std::move(llm)),
@@ -96,19 +83,25 @@ public:
           sleep_(std::move(sleep)),
           facts_(facts),
           husband_user_id_(husband_user_id),
-          clock_(std::move(clock)) {}
+          clock_(std::move(clock)),
+          wall_(std::move(wall)) {}
 
     /* The turn, run to completion: everything the input needs is read here, the reply goes to the bus, and the two
-       tails follow it on the same lane. A turn that shutdown cancelled before its publish answers `TurnResult{}`, and
-       a proactive turn answers another outcome when one of its gates stopped it. */
-    [[nodiscard]] aw::tpl::threading::tasks::Task<TurnResult> run(TurnInput input,
-                                                                  aw::tpl::threading::CancellationToken cancel);
+       tails follow it on the same lane. A turn that shutdown cancelled before its publish sends and records nothing;
+       a proactive turn records its own suppression when one of its gates stopped it. */
+    [[nodiscard]] aw::tpl::threading::tasks::Task<void> run(TurnInput input,
+                                                            aw::tpl::threading::CancellationToken cancel);
 
     /* What the husband reads when the model could not be reached. */
     static constexpr std::string_view kFallbackReply = "Извини, сейчас не могу ответить. Попробуй чуть позже.";
 
 private:
     [[nodiscard]] std::chrono::steady_clock::time_point now() const { return clock_(); }
+
+    /* One record per suppressed proactive occurrence: the reason and the trace, counted once and never the text. A
+       suppression is final for that occurrence, so nothing here is retried. */
+    void suppress(core::TraceId trace, core::ChatId chat_id, core::MessageId sequence,
+                  core::ProactiveSuppression reason) const;
 
     /* The reply's own tail: one bounded generate over `burst` with the facts schema, then one upsert per accepted
        fact. A failed or refused answer is one Warn and one counter, and the reply is already published. */
@@ -141,6 +134,9 @@ private:
     /* 0 is the documented unset value and matches no sender, so nobody's facts are extracted. */
     core::UserId husband_user_id_{};
     steady_clock_fn clock_;
+    /* The wall clock the activity gate measures his newest message against: a message's own timestamp is the store's,
+       so only a wall clock can say how long ago it was. */
+    wall_clock_fn wall_;
 };
 
 } // namespace aw::smlq_sfw::brain

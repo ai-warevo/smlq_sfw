@@ -100,12 +100,14 @@ int run_configured(const core::Config& config, ChannelFactory channel_factory, S
     tel::Info("app: shutdown initiated");
     /* The order is the point, and each step depends on the one before: the channel stops adding to the bus, and the
        proactive tick — the root's second publisher — stops with it, so Brain can stop without a later event going
-       unhandled; Brain's stop() joins its handlers and delivers what they published on the way out; the drain is the
-       root's own quiescence point, so no command delivery is in flight when the channel tears down. The channel's
-       stop() then settles pending sends, closes TDLib and destroys the client, each bounded and logged. */
+       unhandled; the intake then stops translating, so no request is published after its handler's subscriptions are
+       gone; Brain's stop() joins its handler and delivers what it published on the way out; the drain is the root's own
+       quiescence point, so no command delivery is in flight when the channel tears down. The channel's stop() then
+       settles pending sends, closes TDLib and destroys the client, each bounded and logged. */
     graph->channel->stop_accepting();
     proactive_cancel.cancel();
     proactive_tasks.wait();
+    graph->turn_intake->stop();
     graph->orchestrator->stop();
     /* The brain's lane is joined, so every generation has already enqueued its step: draining here writes them before
        the process (and the logger) goes away. A null writer is an untraced run. */

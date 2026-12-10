@@ -8,7 +8,7 @@
 #include "core/llm/illm_client.hpp"
 #include "core/trace_id.hpp"
 
-#include "handlers/llm_handler.hpp"
+#include "handlers/turn_handler.hpp"
 #include "prompt/budget_prompt_builder.hpp"
 #include "testing.hpp"
 
@@ -35,6 +35,7 @@
 
 namespace btesting = aw::smlq_sfw::brain::testing;
 namespace ch = aw::smlq_sfw::core::channel;
+namespace events = aw::smlq_sfw::core::events;
 namespace cllm = aw::smlq_sfw::core::llm;
 namespace tasks = aw::tpl::threading::tasks;
 
@@ -138,18 +139,18 @@ struct Rig {
 
     /* The real mood engine over this rig's store: the clamp and the write are what the case is about, so only the
        client is scripted. The epoch clock makes the elapsed-time step zero, so the state is the delta exactly. */
-    [[nodiscard]] std::unique_ptr<LlmHandler> make_handler(core::FactsConfig facts = {}) const {
-        return std::make_unique<LlmHandler>(std::make_shared<TurnPipeline>(
+    [[nodiscard]] std::unique_ptr<TurnHandler> make_handler(core::FactsConfig facts = {}) const {
+        return std::make_unique<TurnHandler>(std::make_shared<TurnPipeline>(
             bus, telemetry, llm, memory, std::make_shared<BudgetPromptBuilder>(),
             create_personality_engine(memory, telemetry), btesting::make_mood_engine(memory, telemetry),
             std::make_shared<btesting::TestPromptSource>("you are a companion"), ReplyStyle{false, {}},
             std::make_shared<btesting::FixedDelay>(std::chrono::milliseconds{0}), sleep, facts, kHusband,
-            btesting::FakeClock{}));
+            btesting::FakeClock{}, btesting::FixedWallClock{}));
     }
 
     /* The handler, run to completion on this rig's token, then the bus drained: a reply and its tails, or the
        exception the runner would catch. */
-    std::exception_ptr run(LlmHandler& handler, std::deque<ch::MessageReceivedEvent> batch) const {
+    std::exception_ptr run(TurnHandler& handler, std::deque<events::TurnRequestEvent> batch) const {
         tasks::TaskGroup group;
         std::exception_ptr failure;
         tasks::co_spawn(group, handler.handle_batch(std::move(batch), cancel.token()),
@@ -160,18 +161,20 @@ struct Rig {
     }
 };
 
-ch::MessageReceivedEvent message(core::MessageId message_id, std::string text) {
+/* The turn the intake publishes for one accepted message (core/events/turn.hpp), so the rig drives the handler with
+   what the bus carries. */
+events::TurnRequestEvent message(core::MessageId message_id, std::string text) {
     ch::MessageReceivedEvent evt;
     evt.trace_id = core::SequentialTraceIdSource::for_index(static_cast<std::uint64_t>(message_id));
     evt.message.chat_id = kChat;
     evt.message.message_id = message_id;
     evt.message.sender_user_id = kHusband;
     evt.message.text = std::move(text);
-    return evt;
+    return events::request_for(evt);
 }
 
-std::deque<ch::MessageReceivedEvent> burst() {
-    return std::deque<ch::MessageReceivedEvent>{message(1, "пью только зелёный чай"), message(2, "и я инженер")};
+std::deque<events::TurnRequestEvent> burst() {
+    return std::deque<events::TurnRequestEvent>{message(1, "пью только зелёный чай"), message(2, "и я инженер")};
 }
 
 std::string mood_json(double valence, double arousal, double energy) {

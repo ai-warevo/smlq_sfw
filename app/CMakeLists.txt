@@ -13,6 +13,7 @@ add_library(${PROJECT_NAME}_app STATIC
     src/wiring/memory_writer.cpp
     src/wiring/retention.cpp
     src/wiring/signals.cpp
+    src/wiring/turn_intake.cpp
 )
 aw_smlq_sfw__warn(${PROJECT_NAME}_app)
 
@@ -63,6 +64,7 @@ if(BUILD_TESTING)
         tests/test_memory_writer.cpp
         tests/test_retention.cpp
         tests/test_traces.cpp
+        tests/test_turn_intake.cpp
     )
     # The reload watches a real file through the POSIX half; Windows has the fail-closed stub, so its cases are
     # POSIX-only (a platform trio, never an #ifdef in a test).

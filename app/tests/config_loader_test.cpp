@@ -4,6 +4,8 @@
 
 #include "app/config_loader.hpp"
 
+#include "telemetry/logger.hpp"
+
 #include "test_env.hpp"
 
 #include <catch2/catch_test_macros.hpp>
@@ -16,6 +18,7 @@
 #include <vector>
 
 namespace app = aw::smlq_sfw::app;
+namespace tel = aw::smlq_sfw::telemetry;
 using aw::smlq_sfw::core::Config;
 using aw::smlq_sfw::core::ErrorCode;
 
@@ -30,6 +33,16 @@ constexpr const char* kCredentials =
 struct CleanEnv {
     CleanEnv() { smlq_test::unset_env(kPathEnv); }
     ~CleanEnv() { smlq_test::unset_env(kPathEnv); }
+};
+
+/* The logger a case that asserts on a log line needs: the process-wide one, which another case may have shut down or
+   left with a level above Warn. The CLI initialises it before the config is loaded, and so does a case that reads
+   what the loader logged. */
+struct ScopedLogger {
+    ScopedLogger() { tel::Logger::Init("config-loader-test"); }
+    ~ScopedLogger() { tel::Logger::Shutdown(); }
+    ScopedLogger(const ScopedLogger&) = delete;
+    ScopedLogger& operator=(const ScopedLogger&) = delete;
 };
 
 std::string write_file(const char* name, const std::string& body) {
@@ -103,6 +116,7 @@ TEST_CASE("config_loader: explicit missing path fails, missing default path fail
    the end, so the flag scan starts at index 1 only when there is one, and no argument at all is the default path:
    the Warn, then the fresh config that fails closed. */
 TEST_CASE("config_loader: an empty argv falls back to the default path", "[app][config]") {
+    const ScopedLogger logger;
     CleanEnv env;
     const auto old_cwd = std::filesystem::current_path();
     const auto empty_dir = std::filesystem::temp_directory_path() / "smlq_empty_argv_cwd";

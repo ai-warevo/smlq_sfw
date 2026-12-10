@@ -383,12 +383,13 @@ its prompt is the ask and the server enforces the reply schema.
 
 ### One reply per burst
 
-`HandlerRunner` hands a chat's waiting batch to the handler **once**, in `message_id` order (`RULE-BRAIN-02`).
-`brain::TurnPipeline` answers the batch's last message and keeps the earlier ones as context: one typing indicator, one
-presence pause, one generation, one reply. The stored window is deduplicated against the burst, so a message the
-writer already saved does not appear twice. A proactive intent runs the same pipeline on its own lane with an empty
-burst: the stored window and the instruction are its prompt, nothing is replied to, and the turn's outcome is what its
-handler counts as a send or a suppression ([ARCHITECTURE § Event Flow](ARCHITECTURE.md#event-flow)).
+`HandlerRunner` hands one batch — one chat, one trigger — to the handler **once**, in `message_id` order
+(`RULE-BRAIN-02`). `brain::TurnPipeline` answers the batch's last message and keeps the earlier ones as context: one
+typing indicator, one presence pause, one generation, one reply. The stored window is deduplicated against the burst,
+so a message the writer already saved does not appear twice. A proactive turn is its own batch with an empty burst —
+the same pipeline, the stored window and the instruction as its prompt, nothing replied to — so it can never be folded
+into an inbound burst; the pipeline counts it as a send or one suppression ([ARCHITECTURE § Event
+Flow](ARCHITECTURE.md#event-flow)).
 
 ## Recall
 
