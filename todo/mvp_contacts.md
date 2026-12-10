@@ -28,7 +28,8 @@ The bot manages contacts, the block list and its own profile through explicit, a
 - `RULE-ACCESS-08`: every management operation requires an owner command, and a destructive or privileged one a second explicit confirmation with a short-lived nonce and an audit record.
 - Per-method and per-chat token buckets plus TDLib flood-wait pauses; a flood-wait operation is never retried before the server-provided delay.
 - Commands carry `trace_id`, actor, target and idempotency key, so a retry cannot repeat a destructive operation.
-- The operations are registered as tools in the registry of [Tools](mvp_tools.md), and the tool path and the owner command path are the same code.
+- The operations are registered as tools in the `domains/tools` registry through `core::IChannelManagement`, and the
+  tool path and the owner command path are the same code.
 
 ## Observability
 

@@ -42,7 +42,8 @@ The bot sends photos: on a request she generates an image through ComfyUI, check
 ## Target Modules & Interfaces
 
 - **Image**: `IImageGenerator`, `ImageGenerationRequest`, `ImageGenerationResponse`; the adapter in `lib/infra/comfy/`.
-- **Brain**: the `take_photo` tool in the tool registry of [Tools](mvp_tools.md).
+- **Tools**: the `take_photo` tool in `domains/tools`, with the injected `core::ICharacterSpec` of task 131 and the
+  `IImageGenerator`/`IImageDescriber` queries of this phase.
 - **Channel**: photo upload and send through the media command.
 - **Tables/files**: workflow templates under `ComfyUI-Shared/workflows/`; outputs under `data/user`.
 - **Metrics/tests**: workflow validation, job caps, deadline, acceptance retry bound, explicit-media refusal.

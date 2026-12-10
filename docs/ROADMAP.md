@@ -35,16 +35,19 @@ Each phase is one release: one major feature, its tests, its docs, and the remov
 | 5 | [Hearing](../todo/mvp_hearing.md) | voice notes transcribed and answered |
 | 6 | [Seeing](../todo/mvp_seeing.md) | photos and stickers described and answered |
 | 7 | [Live replies](../todo/mvp_live_replies.md) | a reply that appears while it is written |
-| 8 | [Photos](../todo/mvp_photos.md) | generated photos through ComfyUI |
-| 9 | [Voice](../todo/mvp_voice.md) | voice messages through Piper |
-| 10 | [Web](../todo/mvp_web.md) | configured public content she can discuss |
-| 11 | [Contacts](../todo/mvp_contacts.md) | contacts, the block list and her profile, owner-confirmed |
-| 12 | [Messages](../todo/mvp_messages.md) | message operations and file transfer, owner-confirmed |
-| 13 | [Groups](../todo/mvp_groups.md) | groups and channels she joins and moderates |
+| 8 | [MCP](../todo/mvp_mcp.md) | configured MCP servers contribute tools without MCP details reaching Brain |
+| 9 | [Photos](../todo/mvp_photos.md) | generated photos through ComfyUI |
+| 10 | [Voice](../todo/mvp_voice.md) | voice messages through Piper |
+| 11 | [Web](../todo/mvp_web.md) | configured public content she can discuss |
+| 12 | [Contacts](../todo/mvp_contacts.md) | contacts, the block list and her profile, owner-confirmed |
+| 13 | [Messages](../todo/mvp_messages.md) | message operations and file transfer, owner-confirmed |
+| 14 | [Groups](../todo/mvp_groups.md) | groups and channels she joins and moderates |
 | — | [Release](../todo/mvp_release.md) | the production deployment of all of it |
 
 Presence lands before Tools so the tool loop, the live-reply chunks and the deferred path are stages of one pipeline
-rather than three copies; its prerequisite, task 133, is the first task of Initiative.
+rather than three copies; its prerequisite, task 133, is the first task of Initiative. Tools creates the `tools`
+domain and its executor; MCP lands after Live replies because it reuses the shared `infra/http` transport and its SSE
+reader, and it adds only an `infra` adapter and a provider — never an MCP type in Brain.
 
 ## Retrieval backlog
 
@@ -71,17 +74,19 @@ Each phase adds its module where it is read, and the layers stay the four in
 [AGENTS.md](../AGENTS.md#repository-layout). Inside them the map is fixed by the plans:
 
 - **`core`** — only contracts that cross a boundary: `IMemoryStore`, `IAuditStore`, `IDeferredTurnStore`, `ILLMClient`,
-  `IChannelQueries`, `IChannelManagement`, the media and speech queries, and the events and commands on the bus,
-  `TurnRequestEvent` among them.
+  `IChannelQueries`, `IChannelManagement`, `IToolExecutor`, `ToolCatalog`, `IMcpClient`, `ICharacterSpec`, the media
+  and speech queries, and the events and commands on the bus, `TurnRequestEvent` among them.
 - **`infra`** — one module per external system: `telemetry`; `http` (the shared transport and worker, promoted by
   [Hearing](../todo/mvp_hearing.md)); `llm` (the llama.cpp model server: chat, embeddings, vision, streaming);
-  `storage` (the one SQLite database and its migrations); `http` (promoted by Hearing); `speech` (Piper and
-  Whisper); `comfy` (ComfyUI); `web`.
-- **`domains`** — unchanged: `channel_tg` and `brain`. Both `src/` trees are ordered ladders; a feature's new area is
-  a new directory in the list, and Brain's own seams (the turn pipeline, the prompt builder, the character engines, the
-  tool registry, the deferred scheduler) live in `brain/`, never in `core`.
+  `storage` (the one SQLite database and its migrations); `speech` (Piper and Whisper); `comfy` (ComfyUI); `web`;
+  `character_spec` (the embedded identity and scene brief); `mcp` (the external MCP servers).
+- **`domains`** — `channel_tg`, `brain` and `tools`. Each domain's `src/` tree is an ordered ladder; a feature's new
+  area is a new directory in the list. `tools` owns the registry, the validation, the providers and the execution;
+  Brain's own seams (the turn pipeline, the prompt builder, the character engines, the tool runner and index, the
+  deferred scheduler) live in `brain/`, never in `core`.
 - **`app`** — the composition root: `app/src/wiring/` builds each subsystem — including the turn intake that
-  translates the bus triggers into the one turn event — and `runtime.cpp` owns the lifecycle and the deferred tick.
+  translates the bus triggers into the one turn event, the tools factory and the MCP client — and `runtime.cpp` owns
+  the lifecycle and the deferred tick.
 
 A module arrives with the phase that first calls it: no phase creates a module, a service or a setting ahead of the
 code that reads it.
@@ -103,6 +108,9 @@ Named as future, with no phase of their own:
 - **A graph interpreter and a durable graph state** — the reply is one typed pipeline and its durable state is rows (`deferred_turns`, and later `pending_confirmations`), not a serialized graph; a node registry, edge predicates and a graph snapshot buy nothing until a second, multi-round interrupt exists.
 - **A conversational confirmation resume** — the owner answering a pending confirmation in chat instead of typing a command; the `pending_confirmations` row of [Contacts](../todo/mvp_contacts.md) is already the checkpoint, so this waits until that phase lands and the typed path is exercised.
 - **Mood-coupled availability** — energy shortening the quiet window or slowing the reply pace; it waits until Mood and Presence have data to calibrate against.
+- **A networked tool boundary** — `Brain` holds `core::IToolExecutor` today; a future `BusToolExecutor` implements the same interface by publishing `ExecuteToolCommand{trace_id, call_id, chat_id, sender_user_id, timeout_ms, call}` and awaiting `ToolExecutedEvent{trace_id, call_id, result}` over a networked `aw::tobus` transport, with a bounded pending map and `EventTraits<Json>`. `domains/tools` then moves to its own container without a Brain change, and the monolith adds no event type ahead of that phase.
+- **MCP server sandboxing** — a stdio server runs as the bot's user, under a container or a seccomp profile once an untrusted server is configured; the argv/env rule is the code boundary today, not the security boundary.
+- **MCP authorization flows** — OAuth and token refresh for a remote MCP server; a configured header is the credential now, and a refresh flow waits for a server that needs one.
 
 ## Nothing lands ahead of its phase
 
