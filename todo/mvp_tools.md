@@ -27,7 +27,7 @@ The bot can act instead of only answering: the model asks for a typed tool, Brai
 
 ### Loop
 
-- `brain::ToolRunner` inside `LlmHandler::handle`: generate → execute every call of the turn → append the results → generate again.
+- `brain::ToolRunner` inside the turn pipeline (`TurnPipeline`, which the turn handler calls): generate → execute every call of the turn → append the results → generate again.
 - Bounds: at most 4 rounds, 4 executed calls per round, 1,000 tokens of tool results (≈3,000 characters, the Tool results row of [MEMORY § Prompt budget](../docs/MEMORY.md#prompt-budget)) in total, 10 s per tool and 90 s per message; cancellation is checked between rounds and between executions.
 - Every call is validated before it runs: an unknown name is `TOOL_UNKNOWN`; arguments that are not a JSON object, carry an unknown key, a wrong type or an out-of-range value are `TOOL_ARGUMENTS_INVALID`; calls past the per-round limit are `TOOL_CALLS_EXCEEDED`. Each becomes an error result the model can self-correct from, never a chat message.
 - A result that would exceed the remaining result budget is cut at a character boundary (or answered with an explicit budget-exhausted error result), so every `tool_call_id` always gets one answer; exhausting the bounds publishes the last text reply, or the fixed fallback when there is none.
@@ -83,7 +83,7 @@ The bot can act instead of only answering: the model asks for a typed tool, Brai
 ## Technical Decisions
 
 1. One path for "the model asked for something" — native tool calling — so no later phase adds a second action mechanism beside it, and a reply carries text only.
-2. A tool is a `core` spec plus a Brain-side executor; implementations live in `brain/src/tools/` — the ladder directory inserted before `handlers/` in `lib/domains/brain/CMakeLists.txt` — and the registry is built by `create_orchestrator` from the injected query and telemetry seams.
+2. A tool is a `core` spec plus a Brain-side executor; implementations live in `brain/src/tools/` — the ladder directory inserted before `turn/` in `lib/domains/brain/CMakeLists.txt` — and the registry is built by `create_orchestrator` from the injected query and telemetry seams.
 3. The loop is bounded in every dimension; a model that keeps asking for tools is stopped by the round cap, not by hope.
 4. Chat scope is a property of the contract, not of each tool's discipline: a query that would cross chats does not exist.
 5. Structured output for a generation that is not a reply is a separate schema-constrained call, not a field bolted onto the reply: a tool turn and a JSON object cannot share one request.

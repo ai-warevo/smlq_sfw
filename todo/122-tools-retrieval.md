@@ -63,7 +63,7 @@ is the Tools phase's last task and closes the phase.
 
 1. `lib/domains/brain/src/tools/` — `tool.hpp` and the registry (the mode, the exposure bounds), `tool_index.{hpp,cpp}`,
    `find_tools.cpp`, the five v1 tool files (search text), `lib/domains/brain/CMakeLists.txt`.
-2. `lib/domains/brain/src/handlers/llm_handler.{hpp,cpp}` and the tool runner — the per-round exposure, the
+2. `lib/domains/brain/src/turn/turn_pipeline.{hpp,cpp}` and the tool runner — the per-round exposure, the
    exposed-only execution and the outcome hand-off.
 3. `lib/domains/brain/src/orchestrator/orchestrator.cpp` — the registry construction with the injected
    `ILLMClient` and `ITelemetry`.

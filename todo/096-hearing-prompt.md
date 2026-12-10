@@ -13,7 +13,7 @@ the model can tell a spoken message from a typed one.
 1. `PromptRequest` gains an optional transcript and the attachment kind for the burst's current message; the builder
    renders it as a typed field with the provenance line `[voice note 42 s]` before the text, whole or dropped by the
    existing budget rule, and records the cut.
-2. `LlmHandler` asks the injected `ITranscriber` before building the prompt, only for a message with a voice
+2. `TurnPipeline` asks the injected `ITranscriber` before building the prompt, only for a message with a voice
    attachment; a failed transcription is one `Warn` and a fixed fallback text ("не расслышала, повтори?"), never a
    failed reply and never a retry loop.
 3. A successful transcription publishes `MediaTextEvent` of task 130 with the transcript and the voice kind, so the
@@ -38,7 +38,7 @@ the model can tell a spoken message from a typed one.
 ## Files
 
 1. `lib/domains/brain/include/brain/prompt_builder.hpp`, `lib/domains/brain/src/prompt/budget_prompt_builder.cpp`.
-2. `lib/domains/brain/src/handlers/llm_handler.{hpp,cpp}`, `lib/domains/brain/src/orchestrator/orchestrator.cpp`.
+2. `lib/domains/brain/src/turn/turn_pipeline.{hpp,cpp}`, `lib/domains/brain/src/orchestrator/orchestrator.cpp`.
 3. `lib/domains/brain/tests/test_llm.cpp`, `lib/domains/brain/tests/test_prompt.cpp`.
 4. `docs/MEMORY.md`, `docs/ARCHITECTURE.md`, `docs/ROADMAP.md`, `todo/mvp_hearing.md` (deleted).
 

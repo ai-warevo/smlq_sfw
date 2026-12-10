@@ -29,7 +29,7 @@ keeps the section bounded and relevant.
 4. `search_web_chunks` ranks the newest `kWebSearchCandidates = 2,000` embedded chunks by cosine, skips a model or
    dimension mismatch and a BLOB of the wrong length, and returns the best eight. A `ponytail:` marker names the
    2,000-chunk scan as the ceiling and a vector extension as the upgrade.
-5. `LlmHandler` reuses the recall query's embedding when the recall ran (task 123's gate may have skipped it); when
+5. `TurnPipeline` reuses the recall query's embedding when the recall ran (task 123's gate may have skipped it); when
    it did not, or the search fails, or there are no hits, the Web section falls back to the newest three documents of
    task 111. No second embedding call is made for the web section.
 6. The prompt's Web section (priority 5, 2,000 tokens) takes the retrieved chunks inside the same untrusted quoted
@@ -58,7 +58,7 @@ keeps the section bounded and relevant.
 4. `app/src/wiring/web_ingest.{hpp,cpp}`, `app/src/wiring/graph.{hpp,cpp}` (the client wiring),
    `app/tests/`.
 5. `lib/domains/brain/include/brain/prompt_builder.hpp`,
-   `lib/domains/brain/src/prompt/budget_prompt_builder.cpp`, `lib/domains/brain/src/handlers/llm_handler.cpp`.
+   `lib/domains/brain/src/prompt/budget_prompt_builder.cpp`, `lib/domains/brain/src/turn/turn_pipeline.cpp`.
 6. `lib/core/include/core/telemetry/itelemetry.hpp`, `lib/infra/telemetry/src/metrics.cpp`.
 7. `docs/MEMORY.md`, `todo/mvp_web.md`, `todo/111-web-prompt.md`, `scripts/gen_domain_rules.py`,
    `docs/DOMAIN_RULES.md`.

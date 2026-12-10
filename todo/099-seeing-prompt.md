@@ -12,7 +12,7 @@ without a markup protocol.
 
 1. `PromptRequest` gains the burst's optional image description and its kind; the builder renders the provenance line
    and the description as a typed field, whole or dropped by the existing budget rule, and records the cut.
-2. `LlmHandler` asks the injected `IImageDescriber` before building the prompt, only for a message carrying an image
+2. `TurnPipeline` asks the injected `IImageDescriber` before building the prompt, only for a message carrying an image
    attachment; a failed description is one `Warn` and the fixed fallback text, never a failed reply and never a retry
    loop.
 3. A successful description publishes `MediaTextEvent` of task 130 with the description and the image kind, so the
@@ -36,7 +36,7 @@ without a markup protocol.
 ## Files
 
 1. `lib/domains/brain/include/brain/prompt_builder.hpp`, `lib/domains/brain/src/prompt/budget_prompt_builder.cpp`.
-2. `lib/domains/brain/src/handlers/llm_handler.{hpp,cpp}`, `lib/domains/brain/src/orchestrator/orchestrator.cpp`.
+2. `lib/domains/brain/src/turn/turn_pipeline.{hpp,cpp}`, `lib/domains/brain/src/orchestrator/orchestrator.cpp`.
 3. `lib/domains/brain/tests/test_llm.cpp`, `lib/domains/brain/tests/test_prompt.cpp`.
 4. `docs/MEMORY.md`, `docs/ARCHITECTURE.md`, `docs/ROADMAP.md`, `todo/mvp_seeing.md` (deleted).
 

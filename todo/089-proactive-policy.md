@@ -20,10 +20,11 @@ advances a clock instead of sleeping.
 3. The policy enforces a six-hour per-chat cooldown, two per chat per calendar day, and quiet hours 22:00–08:00 local
    with a half-open interval; `proactive.ignore_quiet_hours` (false) is the owner's explicit override and nothing else
    bypasses quiet hours.
-4. The `proactive` config section (`enabled` false, `cooldown_hours` 6, `daily_budget` 2, `quiet_start` "22:00",
-   `quiet_end` "08:00", `ignore_quiet_hours` false) arrives by the procedure in
-   [CONFIGURATION § Adding a setting](../docs/CONFIGURATION.md); a malformed `HH:MM` is `config_invalid` by key, and
-   the feature is off until `enabled` is set.
+4. The `quiet_hours` section (`start` "22:00", `end` "08:00") arrives by the procedure in
+   [CONFIGURATION § Adding a setting](../docs/CONFIGURATION.md) because [MVP Presence](mvp_presence.md)'s sleep gate
+   (task 135) reads the same window; the `proactive` section (`enabled` false, `cooldown_hours` 6, `daily_budget` 2,
+   `ignore_quiet_hours` false) arrives beside it. A malformed `HH:MM` is `config_invalid` by key, and the feature is
+   off until `enabled` is set.
 5. `proactive_attempts_total` and `proactive_suppressed_total{reason}` (reason an enum) are served on `/metrics`;
    `PROACTIVE_RATE_LIMIT` and `PROACTIVE_QUIET_HOURS` exist in `core/error.hpp`/`error.cpp`; the log names the trigger
    type and the reason, never generated text.
@@ -40,9 +41,10 @@ advances a clock instead of sleeping.
 1. `lib/core/include/core/events/proactive.hpp`.
 2. `lib/domains/brain/include/brain/proactive.hpp`, `lib/domains/brain/src/character/` (engine and policy),
    `lib/domains/brain/src/orchestrator/orchestrator.cpp`, `lib/domains/brain/CMakeLists.txt`.
-3. `lib/core/include/core/config/proactive.hpp`, `lib/core/src/config/proactive.cpp`,
+3. `lib/core/include/core/config/quiet_hours.hpp`, `lib/core/src/config/quiet_hours.cpp`,
+   `lib/core/include/core/config/proactive.hpp`, `lib/core/src/config/proactive.cpp`,
    `lib/core/include/core/config/config.hpp`, `lib/core/src/config/config.cpp`, `lib/core/src/config/sections.hpp`,
-   `config.json.example`, `lib/core/tests/config_test.cpp`.
+   `app/config.base.json`, `lib/core/tests/config_test.cpp`.
 4. `lib/core/include/core/telemetry/itelemetry.hpp`, `lib/infra/telemetry/src/metrics.cpp`;
    `lib/core/include/core/error.hpp`, `lib/core/src/error.cpp`.
 5. `lib/domains/brain/tests/test_proactive.cpp`, `app/src/runtime.cpp` (the tick coroutine), `docs/CONFIGURATION.md`.

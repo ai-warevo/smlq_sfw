@@ -10,7 +10,7 @@ sentence and paragraph boundaries first, a bounded ceiling second, never mid-wor
 
 ## Acceptance Criteria
 
-1. `brain/src/handlers/reply_chunks.{hpp,cpp}` exposes one pure function that splits a reply into ordered chunks at
+1. `brain/src/turn/reply_chunks.{hpp,cpp}` exposes one pure function that splits a reply into ordered chunks at
    sentence terminators (`.`, `!`, `?`, `…`) followed by whitespace or the end, and at paragraph breaks, never
    mid-word; each chunk keeps the terminator it ends on, and the separator whitespace at a cut belongs to neither
    chunk. The files are declared in `lib/domains/brain/CMakeLists.txt` with their test.
@@ -27,7 +27,7 @@ sentence and paragraph boundaries first, a bounded ceiling second, never mid-wor
 
 ## Files
 
-1. `lib/domains/brain/src/handlers/reply_chunks.{hpp,cpp}`, `lib/domains/brain/CMakeLists.txt`.
+1. `lib/domains/brain/src/turn/reply_chunks.{hpp,cpp}`, `lib/domains/brain/CMakeLists.txt`.
 2. `lib/domains/brain/tests/test_reply_chunks.cpp`.
 
 ## Dependencies

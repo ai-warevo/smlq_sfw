@@ -30,17 +30,21 @@ Each phase is one release: one major feature, its tests, its docs, and the remov
 |---|---|---|
 | 1 | [Mood](../todo/mvp_mood.md) | a bounded emotional state that colours the reply |
 | 2 | [Initiative](../todo/mvp_initiative.md) | messages she sends first, within cooldown, budget and quiet hours |
-| 3 | [Tools](../todo/mvp_tools.md) | the model calls typed tools, under one bounded loop |
-| 4 | [Hearing](../todo/mvp_hearing.md) | voice notes transcribed and answered |
-| 5 | [Seeing](../todo/mvp_seeing.md) | photos and stickers described and answered |
-| 6 | [Live replies](../todo/mvp_live_replies.md) | a reply that appears while it is written |
-| 7 | [Photos](../todo/mvp_photos.md) | generated photos through ComfyUI |
-| 8 | [Voice](../todo/mvp_voice.md) | voice messages through Piper |
-| 9 | [Web](../todo/mvp_web.md) | configured public content she can discuss |
-| 10 | [Contacts](../todo/mvp_contacts.md) | contacts, the block list and her profile, owner-confirmed |
-| 11 | [Messages](../todo/mvp_messages.md) | message operations and file transfer, owner-confirmed |
-| 12 | [Groups](../todo/mvp_groups.md) | groups and channels she joins and moderates |
+| 3 | [Presence](../todo/mvp_presence.md) | she knows when she is awake, and a turn asked while she sleeps is resumed when she wakes |
+| 4 | [Tools](../todo/mvp_tools.md) | the model calls typed tools, under one bounded loop |
+| 5 | [Hearing](../todo/mvp_hearing.md) | voice notes transcribed and answered |
+| 6 | [Seeing](../todo/mvp_seeing.md) | photos and stickers described and answered |
+| 7 | [Live replies](../todo/mvp_live_replies.md) | a reply that appears while it is written |
+| 8 | [Photos](../todo/mvp_photos.md) | generated photos through ComfyUI |
+| 9 | [Voice](../todo/mvp_voice.md) | voice messages through Piper |
+| 10 | [Web](../todo/mvp_web.md) | configured public content she can discuss |
+| 11 | [Contacts](../todo/mvp_contacts.md) | contacts, the block list and her profile, owner-confirmed |
+| 12 | [Messages](../todo/mvp_messages.md) | message operations and file transfer, owner-confirmed |
+| 13 | [Groups](../todo/mvp_groups.md) | groups and channels she joins and moderates |
 | — | [Release](../todo/mvp_release.md) | the production deployment of all of it |
+
+Presence lands before Tools so the tool loop, the live-reply chunks and the deferred path are stages of one pipeline
+rather than three copies; its prerequisite, task 133, is the first task of Initiative.
 
 ## Retrieval backlog
 
@@ -66,16 +70,18 @@ to the planned phase that owns them, and the table names where each lands.
 Each phase adds its module where it is read, and the layers stay the four in
 [AGENTS.md](../AGENTS.md#repository-layout). Inside them the map is fixed by the plans:
 
-- **`core`** — only contracts that cross a boundary: `IMemoryStore`, `IAuditStore`, `ILLMClient`, `IChannelQueries`,
-  `IChannelManagement`, the media and speech queries, and the events and commands on the bus.
+- **`core`** — only contracts that cross a boundary: `IMemoryStore`, `IAuditStore`, `IDeferredTurnStore`, `ILLMClient`,
+  `IChannelQueries`, `IChannelManagement`, the media and speech queries, and the events and commands on the bus,
+  `TurnRequestEvent` among them.
 - **`infra`** — one module per external system: `telemetry`; `http` (the shared transport and worker, promoted by
   [Hearing](../todo/mvp_hearing.md)); `llm` (the llama.cpp model server: chat, embeddings, vision, streaming);
   `storage` (the one SQLite database and its migrations); `http` (promoted by Hearing); `speech` (Piper and
   Whisper); `comfy` (ComfyUI); `web`.
 - **`domains`** — unchanged: `channel_tg` and `brain`. Both `src/` trees are ordered ladders; a feature's new area is
-  a new directory in the list, and Brain's own seams (the prompt builder, the character engines, the tool registry)
-  live in `brain/`, never in `core`.
-- **`app`** — the composition root: `app/src/wiring/` builds each subsystem, `runtime.cpp` owns the lifecycle.
+  a new directory in the list, and Brain's own seams (the turn pipeline, the prompt builder, the character engines, the
+  tool registry, the deferred scheduler) live in `brain/`, never in `core`.
+- **`app`** — the composition root: `app/src/wiring/` builds each subsystem — including the turn intake that
+  translates the bus triggers into the one turn event — and `runtime.cpp` owns the lifecycle and the deferred tick.
 
 A module arrives with the phase that first calls it: no phase creates a module, a service or a setting ahead of the
 code that reads it.
@@ -94,6 +100,9 @@ Named as future, with no phase of their own:
 - **A recall score floor** — a threshold without the observed distribution would silently drop relevant memory; task 123 ships `memory_search_top_score`, and the floor follows only if the data says so.
 - **A prompt archive for generated photos** — past explicit prompts are the husband's private record and the acceptance loop already retries drift; it waits for a decided privacy and retention rule.
 - **Embedding-based fact consolidation** — cosine similarity cannot tell "likes coffee" from "hates coffee"; task 126 reuses the key at extraction instead.
+- **A graph interpreter and a durable graph state** — the reply is one typed pipeline and its durable state is rows (`deferred_turns`, and later `pending_confirmations`), not a serialized graph; a node registry, edge predicates and a graph snapshot buy nothing until a second, multi-round interrupt exists.
+- **A conversational confirmation resume** — the owner answering a pending confirmation in chat instead of typing a command; the `pending_confirmations` row of [Contacts](../todo/mvp_contacts.md) is already the checkpoint, so this waits until that phase lands and the typed path is exercised.
+- **Mood-coupled availability** — energy shortening the quiet window or slowing the reply pace; it waits until Mood and Presence have data to calibrate against.
 
 ## Nothing lands ahead of its phase
 

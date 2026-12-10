@@ -10,7 +10,7 @@ bounded, with a reaction allowlist instead of free text.
 
 ## Acceptance Criteria
 
-1. The registry of task 091 (`brain/src/tools/`, the ladder area before `handlers/`) is filled by
+1. The registry of task 091 (`brain/src/tools/`, the ladder area before `turn/`) is filled by
    `create_orchestrator` from the injected `IChannelQueries`, `ITelemetry` and config, one file per tool, each
    returning a compact JSON result and validating its own arguments (unknown key, wrong type or out of range is an
    error result, never an exception).

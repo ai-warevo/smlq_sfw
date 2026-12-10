@@ -12,14 +12,13 @@ records a suppression instead of retrying it.
 
 1. `ProactiveIntentHandler` is declared in `brain/src/character/` and added by `create_orchestrator`; it consumes
    `ProactiveIntentEvent` and publishes one `SendMessageCommand` for an accepted intent.
-2. The handler runs on the orchestrator's lane: the event type is keyed for the runner without pretending to be a
-   chat message — the runner's key concept is widened to accept an event that carries its own `chat_id` and a
-   monotonic `sequence`, and `MessageReceivedEvent` keeps today's shape and ordering. Per-chat exclusivity holds
-   because the policy's six-hour cooldown means no reply is in flight for that chat; the global request cap is the
-   model client's own bound.
-3. A generation uses the same reply path — plain text, and the tool loop once Tools lands — with the reply's
-   timeout, retry policy and output validation; a failed generation is a suppression, not a retry loop, and the
-   reason is recorded.
+2. The handler calls `TurnPipeline` (task 133) with `TurnTrigger::proactive`, so the reply's context, generation,
+   style, send and fact tail are the same code as an inbound turn. Its `ProactiveIntentEvent` is keyed for the runner
+   by `chat_id` and `sequence`; the runner is a second lane until task 134 makes every trigger one, and per-chat
+   exclusivity holds because the policy's six-hour cooldown means no reply is in flight for that chat.
+3. A generation uses the same reply path through `TurnPipeline` — plain text, and the tool loop once Tools lands — with
+   the reply's timeout, retry policy and output validation; a failed generation is a suppression, not a retry loop, and
+   the reason is recorded.
 4. Suppression is final for that occurrence, never a backlog: duplicate content, recent user activity and a resource
    limit each produce one `proactive_suppressed_total{reason}` increment and one record naming the reason and the
    `trace_id`, with no message sent.
@@ -48,7 +47,7 @@ records a suppression instead of retrying it.
 
 ## Dependencies
 
-- After 089.
+- After 089 and 133.
 
 ## Out of scope
 

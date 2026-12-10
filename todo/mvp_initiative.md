@@ -16,11 +16,16 @@ The bot writes first: on a schedule and on a meaningful trigger she sends one me
 
 - `IProactiveEngine` in `brain/src/character/`: `tick()`, `on_event()`, `allow()`, `ProactivePolicy`. The engine and its policy are Brain's own (one implementation, one consumer), so they stay in the domain; the files live in the `character/` ladder directory. Only `ProactiveIntentEvent` crosses to the bus, and that stays in `core/events/`.
 - A 60-second tick over the injected clock plus the event triggers a phase names; an eligible intent becomes `ProactiveIntentEvent{trace_id, reason, due_at}` on the bus.
-- Policy: a six-hour per-chat cooldown, two proactive messages per chat per day, quiet hours 22:00–08:00 local; the owner can override quiet hours explicitly.
+- Policy: a six-hour per-chat cooldown, two proactive messages per chat per day, the shared `quiet_hours` window
+  22:00–08:00 local; the owner can override quiet hours explicitly. The shared window is what
+  [MVP Presence](mvp_presence.md)'s sleep gate reads too, so "night" has one definition.
 
 ### Brain
 
-- Brain remains the only decision maker: it subscribes to `ProactiveIntentEvent`, checks the policy, requests a generation and publishes `SendMessageCommand`.
+- The reply path is first extracted into `brain::TurnPipeline` (task 133), so this phase's handler calls the same
+  context, generation and send stages as an inbound turn; task 134 later feeds the intent through the one turn trigger.
+- Brain remains the only decision maker: it consumes the intent, checks the policy, requests a generation and
+  publishes `SendMessageCommand`.
 - A proactive generation uses the same reply generation path, timeout, retry, validation, per-chat serialization and two-request global cap as the reply path ([ARCHITECTURE § Event Flow](../docs/ARCHITECTURE.md#event-flow)); the reply is plain text, and the tool loop applies once Tools lands.
 - Duplicate content, recent user activity and resource limits suppress the intent; the suppression reason is recorded, never retried in a loop.
 

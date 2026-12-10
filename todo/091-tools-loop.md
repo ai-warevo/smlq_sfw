@@ -37,10 +37,10 @@ tools or a schema, never both, so `{reply, actions}` and `response_format` retir
    empty set until then) and asserts that the exposed `tools` payload is at most 8 tools and 1,200 characters — the
    Task-instructions reserve of the prompt budget. This task exposes every registered tool; task 122 replaces that
    with a retrieval mode above the bound.
-6. `brain::ToolRunner` inside `LlmHandler::handle` runs generate → execute every call → append one `role: "tool"`
-   message per call id → generate again, bounded by at most 4 rounds, 4 executed calls per round, 1,000 tokens
-   (≈3,000 characters) of results in total, 10 s per tool and 90 s per message, with cancellation checked between
-   rounds and between executions; `llm.tools.max_rounds` (4) is the only new setting.
+6. `brain::ToolRunner` inside `TurnPipeline` (the turn handler of task 134 calls it) runs generate → execute every call
+   → append one `role: "tool"` message per call id → generate again, bounded by at most 4 rounds, 4 executed calls per
+   round, 1,000 tokens (≈3,000 characters) of results in total, 10 s per tool and 90 s per message, with cancellation
+   checked between rounds and between executions; `llm.tools.max_rounds` (4) is the only new setting.
 7. Argument validation happens before execution: `TOOL_UNKNOWN`, `TOOL_ARGUMENTS_INVALID` and `TOOL_CALLS_EXCEEDED`
    are error results the model reads and can self-correct from, never a chat message; a result that exceeds the
    remaining budget is cut at a character boundary or answered with an explicit budget-exhausted error, so every call
@@ -55,7 +55,7 @@ tools or a schema, never both, so `{reply, actions}` and `response_format` retir
    `tools/wiremock/mappings/chat-completions-*.json` speak the plain-text reply; `docs/CONFIGURATION.md`'s
    `llm.system_prompt` row, `app/config.base.json` and `core/config/llm.hpp` drop the "always reply JSON" line.
 10. Every implementation and fake of `ILLMClient` compiles against the new fields, including those in
-    `lib/domains/brain/tests/brain_test.cpp` and `lib/domains/brain/tests/test_llm.cpp`.
+    `lib/domains/brain/tests/brain_test.cpp` and `lib/domains/brain/tests/test_turn.cpp`.
 11. `lib/infra/llm/tests/llm_test.cpp` pins the tools request (tools present, no `response_format`, the assistant and
     tool replay) and the validator's text/call/both/neither/cut cases plus parallel calls;
     `lib/domains/brain/tests/test_tools.cpp` pins the round, call, result and time caps, the between-round
@@ -71,8 +71,8 @@ tools or a schema, never both, so `{reply, actions}` and `response_format` retir
 1. `lib/core/include/core/llm/tool.hpp`, `lib/core/include/core/llm/illm_client.hpp`.
 2. `lib/infra/llm/src/response_validator.{hpp,cpp}`, `lib/infra/llm/src/llama_request.cpp`,
    `lib/infra/llm/tests/llm_test.cpp`.
-3. `lib/domains/brain/src/handlers/llm_handler.{hpp,cpp}`, `lib/domains/brain/src/tools/` (the registry and the
-   runner — a new ladder area before `handlers/`), `lib/domains/brain/CMakeLists.txt`,
+3. `lib/domains/brain/src/turn/turn_pipeline.{hpp,cpp}`, `lib/domains/brain/src/tools/` (the registry and the runner —
+   a new ladder area inserted before `turn/`), `lib/domains/brain/CMakeLists.txt`,
    `lib/domains/brain/include/brain/prompt_builder.hpp` (the budget note), `lib/domains/brain/tests/`.
 4. `lib/core/include/core/error.hpp`, `lib/core/src/error.cpp`; `lib/core/include/core/config/llm.hpp`,
    `lib/core/src/config/llm.cpp`, `app/config.base.json`, `lib/core/tests/config_test.cpp`.

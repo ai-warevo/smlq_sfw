@@ -26,7 +26,7 @@ handler validates and chunks.
 5. `llm_first_token_seconds` and `reply_stream_failures_total` are served on `/metrics`; partial reply text is never
    logged at any level.
 6. Every `ILLMClient` implementation and fake is updated (`LlamaClient`, the fakes in
-   `lib/domains/brain/tests/brain_test.cpp` and `lib/domains/brain/tests/test_llm.cpp`, the transport fake).
+   `lib/domains/brain/tests/brain_test.cpp` and `lib/domains/brain/tests/test_turn.cpp`, the transport fake).
 7. `lib/infra/llm/tests/` pins SSE parsing (fragments, comments, `[DONE]`, split UTF-8), the first-chunk, silence and
    total deadlines, cancellation between chunks, the body bound, the assembled text and the length cut.
 8. `make test PRESET=gcc-15-debug` passes; `make asan && make tsan` passes (the worker threads).

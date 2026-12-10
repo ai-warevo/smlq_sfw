@@ -26,6 +26,8 @@ rather than a bot that edits one.
 
 ### Chunking and delivery
 
+- The cut and the delivery loop are stages of the turn pipeline (`TurnPipeline`, task 133), so an inbound, proactive or
+  deferred turn delivers the same way.
 - The reply is cut at sentence terminators (`.`, `!`, `?`, `…`) followed by whitespace or the end, and at paragraph
   breaks, never mid-word, into pieces of at most 1,000 characters; no empty piece exists and the pieces together are
   the reply.
