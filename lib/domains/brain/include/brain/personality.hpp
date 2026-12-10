@@ -1,5 +1,5 @@
-/** @file personality.hpp IPersonalityEngine, the approved-profile reader, kMaxStyleExamples and redact_personality_text
-    — the persona a reply is built on */
+/** @file personality.hpp IPersonalityEngine, the approved-profile reader, kMaxStyleExamples, kMaxStoredStyleExamples and
+    redact_personality_text — the persona a reply is built on */
 
 #ifndef BRAIN_PERSONALITY_HPP
 #define BRAIN_PERSONALITY_HPP
@@ -19,15 +19,20 @@
 #include <cstdint>
 #include <expected>
 #include <memory>
-#include <span>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace aw::smlq_sfw::brain {
 
-/* At most this many approved examples: a profile that carries more is refused when it is approved, and the prompt
-   section takes no more than this many. Pinned by test_personality.cpp and docs/MEMORY.md. */
+/* At most this many approved examples reach one prompt: the style section takes no more than this many, however large
+   the bank is. Pinned by test_personality.cpp and docs/MEMORY.md. */
 inline constexpr std::size_t kMaxStyleExamples = 5;
+
+/* At most this many examples a profile may be approved with. Larger than the section's cap because the bank has to
+   cover three moods with enough examples left over for an untagged voice anchor. Pinned by test_approve_personality.cpp
+   and docs/MEMORY.md. */
+inline constexpr std::size_t kMaxStoredStyleExamples = 30;
 
 /* What one redaction pass removed: the text with every match replaced by `[redacted]`, and how many matches went. A
    second pass over the result changes nothing, which is what lets the same redactor run again before the prompt. */
@@ -67,8 +72,12 @@ public:
        on. Version 0 is the documented "no profile" marker, so this is the whole rule. */
     [[nodiscard]] virtual std::string_view system_prompt(std::string_view base) const = 0;
 
-    /* The approved examples of the loaded version, in approval order; empty while none was approved. */
-    [[nodiscard]] virtual std::span<const core::StyleExample> style_examples() const = 0;
+    /* The approved examples of the loaded version, ordered for one mood: the ones tagged with that label first, then
+       the untagged ones (the voice anchor that holds for every mood), then the rest, and never more than
+       kMaxStyleExamples. A tag this build does not know is used last, never dropped, and a version that was approved
+       before examples carried tags is all "untagged", so nothing about an older profile changes. No I/O: the sort runs
+       over the profile loaded by the last `refresh`. */
+    [[nodiscard]] virtual std::vector<core::StyleExample> style_examples(core::MoodLabel label) const = 0;
 };
 
 /* The engine over the store. It holds no persona of its own: until a version is approved, the persona is the

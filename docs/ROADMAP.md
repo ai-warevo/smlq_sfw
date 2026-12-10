@@ -61,7 +61,6 @@ to the planned phase that owns them, and the table names where each lands.
 | [124](../todo/124-recall-window.md) | A recalled message is read with its neighbouring turns | standalone |
 | [125](../todo/125-recall-query-rewrite.md) | A short follow-up is rewritten into a standalone query before retrieval | standalone |
 | [126](../todo/126-facts-key-reuse.md) | The fact extraction sees the keys it already has and reuses them | standalone |
-| [127](../todo/127-mood-style-examples.md) | Style examples are chosen by the current mood | [Mood](../todo/mvp_mood.md) |
 | [128](../todo/128-notes-store.md) | A note is stored and found by keyword or meaning | [Tools](../todo/mvp_tools.md) |
 | [129](../todo/129-notes-tools.md) | `remember_note` and `search_notes` | [Tools](../todo/mvp_tools.md) |
 | [130](../todo/130-media-indexing.md) | A transcript or description is stored and searchable | [Hearing](../todo/mvp_hearing.md), [Seeing](../todo/mvp_seeing.md) |

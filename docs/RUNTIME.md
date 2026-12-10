@@ -24,9 +24,10 @@ starting the bot on a memory the operator believed had imported.
 appends it as the next version of the store the running bot reads, prints one record
 (`app: personality approved version=N examples=M redacted=R`), and exits `0` — the bot is started by the next
 invocation and reads what was approved. A profile that is not JSON, is past its documented bounds (a non-empty prompt
-of at most 8,192 bytes, at most five examples of at most 2,000 bytes, a file of at most 64 KiB) or carries an unknown
-key is refused with exit `1` and nothing is written, so the previous version stays in force; a database that cannot be
-opened, read or written is exit `3`. The approval is one command per run: `--import-history` and
+of at most 8,192 bytes, at most thirty examples of at most 2,000 bytes, a file of at most 64 KiB), carries an unknown
+key or an example that is neither a string nor an object of `text` and `mood`, or names a mood outside the three
+labels is refused with exit `1` and nothing is written, so the previous version stays in force; a database that cannot
+be opened, read or written is exit `3`. The approval is one command per run: `--import-history` and
 `--approve-personality` together are refused rather than one silently winning. Neither the persona nor the examples
 ever reach the log ([Memory § Personality](MEMORY.md#personality)).
 

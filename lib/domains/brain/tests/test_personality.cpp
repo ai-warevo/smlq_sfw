@@ -9,6 +9,7 @@
 #include "core/trace_id.hpp"
 
 #include <catch2/catch_test_macros.hpp>
+#include <fmt/core.h>
 
 #include <atomic>
 #include <chrono>
@@ -99,7 +100,7 @@ core::PersonalityProfile profile(std::int64_t version, std::string prompt, std::
     loaded.version.system_prompt = std::move(prompt);
     loaded.version.approved_at = core::Timestamp{std::chrono::seconds{1765000000}};
     for (auto& text : examples)
-        loaded.examples.push_back(core::StyleExample{.text = std::move(text)});
+        loaded.examples.push_back(core::StyleExample{.text = std::move(text), .mood = {}});
     return loaded;
 }
 
@@ -115,7 +116,7 @@ TEST_CASE("brain: the approved profile is what the engine answers, and its versi
     /* Before the first refresh the engine answers the configured persona: a reply is never built on nothing. */
     REQUIRE(engine->system_prompt("fallback persona") == "fallback persona");
     REQUIRE(engine->profile().version.version == 0);
-    REQUIRE(engine->style_examples().empty());
+    REQUIRE(engine->style_examples(core::MoodLabel::neutral).empty());
 
     engine->refresh(trace()).wait();
 
@@ -124,7 +125,7 @@ TEST_CASE("brain: the approved profile is what the engine answers, and its versi
     REQUIRE(engine->profile().version.version == 4);
     REQUIRE(engine->system_prompt("fallback persona") == "Ты — Саманта.");
     REQUIRE(engine->profile().version.approved_at == core::Timestamp{std::chrono::seconds{1765000000}});
-    REQUIRE(engine->style_examples().size() == 2);
+    REQUIRE(engine->style_examples(core::MoodLabel::neutral).size() == 2);
     REQUIRE(engine->profile().examples.at(0).text == "ну привет");
     REQUIRE(engine->profile().examples.at(1).text == "ага, ясно");
     REQUIRE(telemetry->profile_loads.load() == 1);
@@ -133,6 +134,48 @@ TEST_CASE("brain: the approved profile is what the engine answers, and its versi
     /* The version is logged, the text never. */
     REQUIRE(logs.line_containing(spdlog::level::info, "ну привет").empty());
     REQUIRE(logs.line_containing(spdlog::level::info, "Ты — Саманта.").empty());
+}
+
+/* The label decides the order the examples reach the prompt in: the ones approved for that mood first, then the ones
+   approved for any mood, then the rest — an unknown tag is used last, never dropped — and the section's own cap cuts
+   the tail, so a bank that covers three moods still hands over at most five. */
+TEST_CASE("brain: the examples are ordered by the mood label, and an untagged one ranks next", "[brain][personality]") {
+    auto store = std::make_shared<ProfileStore>();
+    core::PersonalityProfile loaded = profile(2, "Ты — Саманта.", {});
+    loaded.examples = {
+        {.text = "весёлый раз", .mood = "happy"},
+        {.text = "чужой тег", .mood = "angry"},
+        {.text = "без тега", .mood = {}},
+        {.text = "грустный раз", .mood = "sad"},
+    };
+    store->answer = loaded;
+    auto engine = brain::create_personality_engine(store, std::make_shared<brain::testing::RecordingTelemetry>());
+    engine->refresh(trace()).wait();
+
+    const auto sad = engine->style_examples(core::MoodLabel::sad);
+    REQUIRE(sad.size() == 4);
+    REQUIRE(sad.at(0).text == "грустный раз");
+    REQUIRE(sad.at(1).text == "без тега");
+    /* The rest keep the approval order: an example for another mood is a voice anchor too, just a worse one. */
+    REQUIRE(sad.at(2).text == "весёлый раз");
+    REQUIRE(sad.at(3).text == "чужой тег");
+
+    const auto neutral = engine->style_examples(core::MoodLabel::neutral);
+    REQUIRE(neutral.at(0).text == "без тега");
+    REQUIRE(neutral.at(1).text == "весёлый раз");
+    REQUIRE(neutral.at(3).text == "грустный раз");
+
+    /* A bank at the approval's own cap is ordered whole and then cut to the section's five. */
+    core::PersonalityProfile bank = profile(3, "Ты — Саманта.", {});
+    for (std::size_t index = 0; index < brain::kMaxStoredStyleExamples; ++index) {
+        bank.examples.push_back({.text = fmt::format("example {}", index), .mood = "happy"});
+    }
+    store->answer = bank;
+    engine->refresh(trace()).wait();
+    const auto happy = engine->style_examples(core::MoodLabel::happy);
+    REQUIRE(happy.size() == brain::kMaxStyleExamples);
+    REQUIRE(happy.at(0).text == "example 0");
+    REQUIRE(happy.at(4).text == "example 4");
 }
 
 TEST_CASE("brain: a store with no approved profile falls back to llm.system_prompt at Warn", "[brain][personality]") {
@@ -145,7 +188,7 @@ TEST_CASE("brain: a store with no approved profile falls back to llm.system_prom
 
     REQUIRE(engine->system_prompt("fallback persona") == "fallback persona");
     REQUIRE(engine->profile().version.version == 0);
-    REQUIRE(engine->style_examples().empty());
+    REQUIRE(engine->style_examples(core::MoodLabel::neutral).empty());
     REQUIRE(telemetry->loaded_version.load() == 0);
     const auto line = logs.line_containing(spdlog::level::warn, "personality unavailable");
     REQUIRE_FALSE(line.empty());
@@ -168,7 +211,7 @@ TEST_CASE("brain: a profile that cannot be read drops the previous one, and the 
     store->fail_with = core::ErrorCode::storage_query_fail;
     engine->refresh(trace()).wait();
     REQUIRE(engine->system_prompt("fallback persona") == "fallback persona");
-    REQUIRE(engine->style_examples().empty());
+    REQUIRE(engine->style_examples(core::MoodLabel::neutral).empty());
     REQUIRE(telemetry->loaded_version.load() == 0);
     REQUIRE_FALSE(logs.line_containing(spdlog::level::warn, "personality unavailable").empty());
     /* There is no write path: an unapproved edit is impossible by construction. */
@@ -189,7 +232,7 @@ TEST_CASE("brain: a stored profile is redacted once more before the prompt", "[b
     REQUIRE(prompt.contains("[redacted]"));
     REQUIRE_FALSE(prompt.contains("916"));
     REQUIRE_FALSE(prompt.contains("sam@example.com"));
-    REQUIRE(engine->style_examples().size() == 1);
+    REQUIRE(engine->style_examples(core::MoodLabel::neutral).size() == 1);
     REQUIRE_FALSE(engine->profile().examples.at(0).text.contains("sk-0123456789"));
     /* Three matches: the phone number, the address and the token. */
     REQUIRE(telemetry->redacted.load() == 3);

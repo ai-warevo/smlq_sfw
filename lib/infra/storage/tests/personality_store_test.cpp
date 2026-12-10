@@ -69,7 +69,7 @@ std::vector<core::StyleExample> examples(std::vector<std::string> texts) {
     std::vector<core::StyleExample> rows;
     rows.reserve(texts.size());
     for (auto& text : texts)
-        rows.push_back(core::StyleExample{.text = std::move(text)});
+        rows.push_back(core::StyleExample{.text = std::move(text), .mood = {}});
     return rows;
 }
 
@@ -115,6 +115,49 @@ TEST_CASE("storage: the newest approved profile is the one a read answers, with 
     REQUIRE(count_rows(raw, "personality_profile") == 2);
     REQUIRE(count_rows(raw, "personality_example") == 3);
     sqlite3_close(raw);
+}
+
+/* The mood tag an example was approved for is stored and read back with it, and a row written before the column
+   existed — or by a raw statement naming no mood — reads as the untagged example the migration's default stands for. */
+TEST_CASE("storage: a style example keeps the mood it was approved for", "[storage]") {
+    ScratchStore scratch{"profile-mood"};
+    auto store = storage::create_memory_store(scratch.path(), std::make_shared<testing::RecordingTelemetry>());
+    REQUIRE(store);
+    auto rows = examples({"грустный раз", "без тега"});
+    rows.at(0).mood = "sad";
+    const auto saved =
+        (*store)->save_personality_profile(testing::trace(), version(1, "Ты — Саманта.", 1765000000), rows).result();
+    REQUIRE(saved.has_value());
+
+    /* The optional is flattened on purpose: a failed read answers version 0, so the assertions below fail by value
+       rather than the case dying on an unchecked optional. */
+    const auto tagged = (*store)
+                            ->current_personality(testing::trace())
+                            .result()
+                            .value_or(std::nullopt)
+                            .value_or(core::PersonalityProfile{});
+    REQUIRE(tagged.version.version == 1);
+    REQUIRE(tagged.examples.size() == 2);
+    REQUIRE(tagged.examples.at(0).text == "грустный раз");
+    REQUIRE(tagged.examples.at(0).mood == "sad");
+    REQUIRE(tagged.examples.at(1).mood.empty());
+
+    /* A version this store did not write, with the column left to its default. */
+    sqlite3* raw = testing::open_raw(scratch.path());
+    testing::exec_raw(raw, "INSERT INTO personality_profile (version, system_prompt, approved_at) "
+                           "VALUES (2, 'Ты — другая.', '2025-12-07T10:00:00Z')");
+    testing::exec_raw(raw, "INSERT INTO personality_example (version, text) VALUES (2, 'старый пример')");
+    sqlite3_close(raw);
+
+    const auto legacy = (*store)
+                            ->current_personality(testing::trace())
+                            .result()
+                            .value_or(std::nullopt)
+                            .value_or(core::PersonalityProfile{});
+    REQUIRE(legacy.version.version == 2);
+    REQUIRE(legacy.examples.size() == 1);
+    REQUIRE(legacy.examples.at(0).text == "старый пример");
+    REQUIRE(legacy.examples.at(0).mood.empty());
 }
 
 /* A version number is claimed once: a second approval of the same number is refused whole, so neither the prompt nor

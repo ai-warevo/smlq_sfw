@@ -63,10 +63,13 @@ struct UserFact {
     Timestamp updated_at;
 };
 
-/* One approved style example: a piece of writing the personality may imitate. The prompt carries the text and
-   nothing else; it is stored already redacted, and the store never interprets it. */
+/* One approved style example: a piece of writing the personality may imitate, and the mood label it was approved for
+   — empty means any mood, otherwise one of `sad`, `neutral` and `happy`. The prompt carries the text and nothing else;
+   it is stored already redacted, and the store never interprets either field: the tag is matched against a label's
+   spelling by Brain, so an unknown one is used last rather than refused by a read. */
 struct StyleExample {
     std::string text;
+    std::string mood;
 };
 
 /* One approved personality version: the persona text and the moment an operator approved it. Version 0 is never

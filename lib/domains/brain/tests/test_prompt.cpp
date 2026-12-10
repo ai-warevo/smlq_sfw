@@ -336,8 +336,8 @@ TEST_CASE("brain: the approved profile's persona and examples are the prompt's s
     request.current.push_back(incoming(21, "now"));
     request.excerpts.push_back(hit(9, "older memory", core::MessageDirection::incoming, 1765100000, 0.8F));
     request.facts.push_back(stored_fact("occupation", "инженер"));
-    request.style_examples.push_back({.text = "Пример раз."});
-    request.style_examples.push_back({.text = "Пример два."});
+    request.style_examples.push_back({.text = "Пример раз.", .mood = {}});
+    request.style_examples.push_back({.text = "Пример два.", .mood = {}});
 
     const auto result = builder.build(request);
     REQUIRE(result.messages.size() == 6); /* persona, recall, facts, personality, window, current */
@@ -379,7 +379,7 @@ TEST_CASE("brain: the personality section carries at most five examples", "[brai
     request.system_prompt = "s";
     request.current.push_back(incoming(21, "now"));
     for (std::size_t index = 0; index < brain::kMaxStyleExamples + 1; ++index) {
-        request.style_examples.push_back({.text = fmt::format("example {}", index)});
+        request.style_examples.push_back({.text = fmt::format("example {}", index), .mood = {}});
     }
 
     const auto result = builder.build(request);
@@ -398,7 +398,7 @@ TEST_CASE("brain: the personality section is capped at 800 tokens and the rest a
     request.system_prompt = "s";
     request.current.push_back(incoming(21, "now"));
     for (std::size_t index = 0; index < brain::kMaxStyleExamples; ++index) {
-        request.style_examples.push_back({.text = text_of(600, static_cast<char>('a' + index))});
+        request.style_examples.push_back({.text = text_of(600, static_cast<char>('a' + index)), .mood = {}});
     }
 
     const auto result = builder.build(request);
@@ -427,7 +427,7 @@ TEST_CASE("brain: the personality section is dropped when the earlier sections s
     for (std::size_t index = 0; index < brain::PromptBudget::facts_limit; ++index) {
         request.facts.push_back(stored_fact(fmt::format("k{}", index), text_of(100, 'v')));
     }
-    request.style_examples.push_back({.text = "Пример."});
+    request.style_examples.push_back({.text = "Пример.", .mood = {}});
 
     const auto result = builder.build(request);
     REQUIRE(result.messages.size() == 6); /* persona, excerpts, facts, the two window turns, current */

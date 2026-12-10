@@ -24,10 +24,10 @@ namespace {
    under the one mutex, so a read never sees a version written between them. The examples come in approval order. */
 constexpr const char* kSelectProfile =
     "SELECT version, system_prompt, approved_at FROM personality_profile ORDER BY version DESC LIMIT 1";
-constexpr const char* kSelectExamples = "SELECT text FROM personality_example WHERE version = ? ORDER BY id";
+constexpr const char* kSelectExamples = "SELECT text, mood FROM personality_example WHERE version = ? ORDER BY id";
 constexpr const char* kInsertProfile =
     "INSERT INTO personality_profile (version, system_prompt, approved_at) VALUES (?, ?, ?)";
-constexpr const char* kInsertExample = "INSERT INTO personality_example (version, text) VALUES (?, ?)";
+constexpr const char* kInsertExample = "INSERT INTO personality_example (version, text, mood) VALUES (?, ?, ?)";
 
 } // namespace
 
@@ -65,7 +65,8 @@ SqliteMemoryStore::personality_now(const core::TraceId& trace_id) {
     rc = bind_i64(examples.get(), 1, loaded.version.version);
     if (rc != SQLITE_OK) return std::unexpected(failure(rc, "current_personality", trace_id));
     while ((rc = sqlite3_step(examples.get())) == SQLITE_ROW) {
-        loaded.examples.push_back(core::StyleExample{.text = column_text(examples.get(), 0)});
+        loaded.examples.push_back(
+            core::StyleExample{.text = column_text(examples.get(), 0), .mood = column_text(examples.get(), 1)});
     }
     if (rc != SQLITE_DONE) return std::unexpected(failure(rc, "current_personality", trace_id));
     return loaded;
@@ -108,6 +109,7 @@ SqliteMemoryStore::save_personality_now(const core::TraceId& trace_id, const cor
         if (row.rc() != SQLITE_OK) return reject(row.rc());
         int rc = bind_i64(row.get(), 1, version.version);
         if (rc == SQLITE_OK) rc = bind_text(row.get(), 2, example.text);
+        if (rc == SQLITE_OK) rc = bind_text(row.get(), 3, example.mood);
         if (rc != SQLITE_OK) return reject(rc);
         if (const int step = sqlite3_step(row.get()); step != SQLITE_DONE) return reject(step);
     }

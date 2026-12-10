@@ -3,6 +3,8 @@
 
 #include "app/personality.hpp"
 
+#include "brain/personality.hpp"
+
 #include "storage/memory_store_factory.hpp"
 #include "telemetry/logger.hpp"
 #include "test_env.hpp"
@@ -26,6 +28,7 @@
 
 namespace fs = std::filesystem;
 namespace app = aw::smlq_sfw::app;
+namespace brain = aw::smlq_sfw::brain;
 namespace core = aw::smlq_sfw::core;
 namespace storage = aw::smlq_sfw::infra::storage;
 
@@ -103,7 +106,7 @@ std::optional<core::PersonalityProfile> stored(const std::string& database) {
     return *current;
 }
 
-std::string profile_json(std::string prompt, std::vector<std::string> examples) {
+std::string profile_json(std::string prompt, nlohmann::json examples) {
     nlohmann::json document = nlohmann::json::object();
     document.emplace("system_prompt", std::move(prompt));
     document.emplace("examples", std::move(examples));
@@ -118,8 +121,9 @@ std::string profile_json(std::string prompt, std::vector<std::string> examples) 
 TEST_CASE("app: --approve-personality redacts before the insert and logs one record", "[app][personality]") {
     ScratchProfile scratch{"approve"};
     const auto config = config_at(scratch.database());
-    const auto path = scratch.file(profile_json(fmt::format("Ты — Саманта. Мой номер {}.", kPhone),
-                                                {fmt::format("Пиши на {}.", kEmail), "ага, ясно"}));
+    const auto path =
+        scratch.file(profile_json(fmt::format("Ты — Саманта. Мой номер {}.", kPhone),
+                                  nlohmann::json::array({fmt::format("Пиши на {}.", kEmail), "ага, ясно"})));
     /* The store keeps whole seconds (docs/MEMORY.md § Schema), so the comparison is on that granularity. */
     const auto before = std::chrono::floor<std::chrono::seconds>(std::chrono::system_clock::now());
 
@@ -142,6 +146,8 @@ TEST_CASE("app: --approve-personality redacts before the insert and logs one rec
     REQUIRE_FALSE(loaded.version.system_prompt.contains("916"));
     REQUIRE_FALSE(loaded.examples.at(0).text.contains(kEmail));
     REQUIRE(loaded.examples.at(1).text == "ага, ясно");
+    /* A bare string is the untagged example: any mood, the voice anchor that was there before tags existed. */
+    REQUIRE(loaded.examples.at(1).mood.empty());
 }
 
 /* A profile is append-only: the second approval is version 2 and the running bot reads it, not the first one. */
@@ -149,10 +155,12 @@ TEST_CASE("app: a second approval appends version 2 and the bot reads it", "[app
     ScratchProfile scratch{"approve-twice"};
     const auto config = config_at(scratch.database());
 
-    const auto first = run(config, scratch.log(), scratch.file(profile_json("Ты — Саманта.", {"пример раз"})));
+    const auto first =
+        run(config, scratch.log(), scratch.file(profile_json("Ты — Саманта.", nlohmann::json::array({"пример раз"}))));
     REQUIRE(first.code == 0);
     const auto second =
-        run(config, scratch.log(), scratch.file(profile_json("Ты — Саманта, версия два.", {"пример два"})));
+        run(config, scratch.log(),
+            scratch.file(profile_json("Ты — Саманта, версия два.", nlohmann::json::array({"пример два"}))));
     REQUIRE(second.code == 0);
     REQUIRE(second.log.contains("app: personality approved version=2 examples=1"));
 
@@ -166,26 +174,71 @@ TEST_CASE("app: a second approval appends version 2 and the bot reads it", "[app
     REQUIRE(loaded.examples.at(0).text == "пример два");
 }
 
+/* The tag an example carries is stored with it, and the bank is the stored cap rather than the section's: thirty
+   examples, because the same five cannot serve a sad, a neutral and a playful turn. A bare string stays the untagged
+   example every earlier profile was approved with. */
+TEST_CASE("app: a tagged example keeps its mood and the bank may hold thirty", "[app][personality]") {
+    ScratchProfile scratch{"approve-tags"};
+    const auto config = config_at(scratch.database());
+    nlohmann::json examples = nlohmann::json::array();
+    examples.push_back({{"text", "грустный раз"}, {"mood", "sad"}});
+    examples.push_back("без тега");
+    for (std::size_t index = 0; index < brain::kMaxStoredStyleExamples - 2; ++index) {
+        examples.push_back({{"text", fmt::format("пример {}", index)}, {"mood", "neutral"}});
+    }
+    REQUIRE(examples.size() == brain::kMaxStoredStyleExamples);
+
+    const auto run_result = run(config, scratch.log(), scratch.file(profile_json("Ты — Саманта.", examples)));
+
+    REQUIRE(run_result.code == 0);
+    REQUIRE(run_result.log.contains(
+        fmt::format("app: personality approved version=1 examples={}", brain::kMaxStoredStyleExamples)));
+    const auto profile = stored(scratch.database());
+    REQUIRE(profile.has_value());
+    // NOLINTNEXTLINE(bugprone-unchecked-optional-access) — the REQUIRE above is the check; Catch2's macro is opaque
+    const auto& loaded = profile.value();
+    REQUIRE(loaded.examples.size() == brain::kMaxStoredStyleExamples);
+    REQUIRE(loaded.examples.at(0).mood == "sad");
+    REQUIRE(loaded.examples.at(1).mood.empty());
+    REQUIRE(loaded.examples.at(2).mood == "neutral");
+}
+
 /* Every refusal happens before a row is written, and the record names the setting, never the text. */
 TEST_CASE("app: a profile the operator got wrong is refused and writes nothing", "[app][personality]") {
     ScratchProfile scratch{"approve-refused"};
     const auto config = config_at(scratch.database());
 
+    nlohmann::json too_many = nlohmann::json::array();
+    for (std::size_t index = 0; index < brain::kMaxStoredStyleExamples + 1; ++index) {
+        too_many.push_back(fmt::format("пример {}", index));
+    }
     struct Case {
         std::string what;
         std::string contents;
         std::string_view message;
     };
     const std::vector<Case> cases{
-        {"empty prompt", profile_json("", {"пример"}), "system_prompt is empty"},
-        {"six examples", profile_json("Ты — Саманта.", {"1", "2", "3", "4", "5", "6"}), "at most 5"},
-        {"unknown key",
-         R"({"system_prompt":"Ты — Саманта.","promt":"x"}), "unknown key 'promt'"},
-        {"example past its bound", profile_json("Ты — Саманта.", {std::string(app::kMaxProfileExampleBytes + 1, 'a')}),
+        {"empty prompt", profile_json("", nlohmann::json::array({"пример"})), "system_prompt is empty"},
+        {"thirty-one examples", profile_json("Ты — Саманта.", too_many), "at most 30"},
+        {"unknown key", R"({"system_prompt":"Ты — Саманта.","promt":"x"})", "unknown key 'promt'"},
+        {"example past its bound",
+         profile_json("Ты — Саманта.", nlohmann::json::array({std::string(app::kMaxProfileExampleBytes + 1, 'a')})),
          "an example exceeds 2000 bytes"},
-        {"not JSON", R"({"system_prompt":")" +
-             std::string(kPhone),
-         "not valid JSON"},
+        {"examples not an array", R"({"system_prompt":"Ты — Саманта.","examples":"x"})",
+         "examples must be an array of strings or objects of text and mood"},
+        {"an example that is neither form", profile_json("Ты — Саманта.", nlohmann::json::array({42})),
+         "every example must be a string or an object of text and mood"},
+        {"an unknown mood",
+         profile_json("Ты — Саманта.", nlohmann::json::array({{{"text", "пример"}, {"mood", "angry"}}})),
+         "an example's mood must be sad, neutral or happy"},
+        {"an empty mood", profile_json("Ты — Саманта.", nlohmann::json::array({{{"text", "пример"}, {"mood", ""}}})),
+         "an example's mood must be sad, neutral or happy"},
+        {"a missing mood", profile_json("Ты — Саманта.", nlohmann::json::array({{{"text", "пример"}}})),
+         "an example's mood must be a string"},
+        {"an unknown key in an example",
+         profile_json("Ты — Саманта.", nlohmann::json::array({{{"text", "пример"}, {"mood", "sad"}, {"tag", "x"}}})),
+         "an example has an unknown key 'tag'"},
+        {"not JSON", R"({"system_prompt":")" + std::string(kPhone), "not valid JSON"},
         {"file past the ceiling", std::string(app::kMaxProfileFileBytes + 1, 'a'), "exceeds 65536 bytes"},
     };
     for (const auto& item : cases) {

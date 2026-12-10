@@ -198,7 +198,8 @@ TEST_CASE("brain: a reply is followed by one bounded mood proposal over the burs
 
     reply_published(r);
     REQUIRE(r.llm->mood_calls == 1);
-    REQUIRE(r.telemetry->mood_loads.load() == 1);
+    /* Two loads of the row: the prompt's own read of the state for the style section, and the one inside the update. */
+    REQUIRE(r.telemetry->mood_loads.load() == 2);
     REQUIRE(r.telemetry->mood_updates.at(kHappyLabel).load() == 1);
     REQUIRE(r.telemetry->mood_updates.at(kErrorLabel).load() == 0);
 
@@ -260,8 +261,8 @@ TEST_CASE("brain: an answer outside the schema changes nothing and is one Warn",
 
         reply_published(r);
         REQUIRE(r.telemetry->mood_updates.at(kErrorLabel).load() == 1);
-        /* Counted as no update of any band, and the engine was not reached at all. */
-        REQUIRE(r.telemetry->mood_loads.load() == 0);
+        /* Counted as no update of any band; the only state read is the prompt's own, before the answer arrived. */
+        REQUIRE(r.telemetry->mood_loads.load() == 1);
         REQUIRE(r.memory->writes == 0);
         REQUIRE_FALSE(r.memory->row.has_value());
         REQUIRE_FALSE(logs.line_containing(spdlog::level::warn, "brain: mood proposal rejected").empty());

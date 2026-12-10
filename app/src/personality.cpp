@@ -4,12 +4,15 @@
 
 #include "app/runtime.hpp"
 #include "brain/personality.hpp"
+#include "core/telemetry/itelemetry.hpp"
 #include "core/trace_id.hpp"
 #include "storage/memory_store_factory.hpp"
 #include "telemetry/logger.hpp"
 
 #include <nlohmann/json.hpp>
 
+#include <algorithm>
+#include <array>
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
@@ -56,9 +59,54 @@ std::unexpected<core::Error> refuse(core::ErrorCode code, std::string message) {
     return std::unexpected(core::Error{code, std::move(message)});
 }
 
-/* `{"system_prompt": "...", "examples": ["...", ...]}`: two keys, no others, so a typo fails by name instead of
-   silently storing a profile without its examples. The version and the approval time are the store's, not the
-   file's: an operator supplies the persona, the command supplies the audit. */
+/* A mood tag is one of the three labels the engine derives, spelled by `core::mood_label_name` — the same table the
+   metric and the log use, so the approval and the lookup can never disagree about how a label is written. `error` is
+   not a tag: it is what a refused proposal is counted as, never a mood an example may be approved for. */
+bool is_mood_tag(std::string_view mood) {
+    constexpr std::array kTags{core::MoodLabel::sad, core::MoodLabel::neutral, core::MoodLabel::happy};
+    return std::ranges::any_of(kTags, [mood](core::MoodLabel label) { return core::mood_label_name(label) == mood; });
+}
+
+/* One example: a bare string (the untagged form every earlier profile used) or an object `{text, mood}`, two keys and
+   no others, where the mood is one of the three labels. The text validation is the same for both forms and runs after
+   the shape, so a malformed object is named as such rather than as an empty example. */
+std::expected<core::StyleExample, core::Error> parse_example(const nlohmann::json& item) {
+    core::StyleExample example;
+    if (item.is_string()) {
+        example.text = item.get<std::string>();
+    } else if (item.is_object()) {
+        for (const auto& [key, value] : item.items()) {
+            if (key != "text" && key != "mood") {
+                return refuse(core::ErrorCode::config_invalid, fmt::format("an example has an unknown key '{}'", key));
+            }
+        }
+        const auto text = item.find("text");
+        if (text == item.end() || !text->is_string()) {
+            return refuse(core::ErrorCode::config_invalid, "an example's text must be a string");
+        }
+        const auto mood = item.find("mood");
+        if (mood == item.end() || !mood->is_string()) {
+            return refuse(core::ErrorCode::config_invalid, "an example's mood must be a string");
+        }
+        example.text = text->get<std::string>();
+        example.mood = mood->get<std::string>();
+        if (!is_mood_tag(example.mood)) {
+            return refuse(core::ErrorCode::config_invalid, "an example's mood must be sad, neutral or happy");
+        }
+    } else {
+        return refuse(core::ErrorCode::config_invalid, "every example must be a string or an object of text and mood");
+    }
+    if (example.text.empty()) return refuse(core::ErrorCode::config_invalid, "an example is empty");
+    if (example.text.size() > kMaxProfileExampleBytes) {
+        return refuse(core::ErrorCode::config_invalid,
+                      fmt::format("an example exceeds {} bytes", kMaxProfileExampleBytes));
+    }
+    return example;
+}
+
+/* `{"system_prompt": "...", "examples": ["...", {"text": "...", "mood": "sad"}, ...]}`: two keys, no others, so a
+   typo fails by name instead of silently storing a profile without its examples. The version and the approval time are
+   the store's, not the file's: an operator supplies the persona, the command supplies the audit. */
 std::expected<core::PersonalityProfile, core::Error> parse_profile(std::string_view text) {
     nlohmann::json document;
     try {
@@ -92,20 +140,18 @@ std::expected<core::PersonalityProfile, core::Error> parse_profile(std::string_v
 
     const auto examples = document.find("examples");
     if (examples == document.end()) return profile;
-    if (!examples->is_array()) return refuse(core::ErrorCode::config_invalid, "examples must be an array of strings");
-    if (examples->size() > brain::kMaxStyleExamples) {
+    if (!examples->is_array()) {
         return refuse(core::ErrorCode::config_invalid,
-                      fmt::format("examples has {} items; at most {}", examples->size(), brain::kMaxStyleExamples));
+                      "examples must be an array of strings or objects of text and mood");
+    }
+    if (examples->size() > brain::kMaxStoredStyleExamples) {
+        return refuse(core::ErrorCode::config_invalid, fmt::format("examples has {} items; at most {}",
+                                                                   examples->size(), brain::kMaxStoredStyleExamples));
     }
     for (const auto& item : *examples) {
-        if (!item.is_string()) return refuse(core::ErrorCode::config_invalid, "every example must be a string");
-        auto example = item.get<std::string>();
-        if (example.empty()) return refuse(core::ErrorCode::config_invalid, "an example is empty");
-        if (example.size() > kMaxProfileExampleBytes) {
-            return refuse(core::ErrorCode::config_invalid,
-                          fmt::format("an example exceeds {} bytes", kMaxProfileExampleBytes));
-        }
-        profile.examples.push_back(core::StyleExample{.text = std::move(example)});
+        auto example = parse_example(item);
+        if (!example) return std::unexpected(example.error());
+        profile.examples.push_back(std::move(*example));
     }
     return profile;
 }

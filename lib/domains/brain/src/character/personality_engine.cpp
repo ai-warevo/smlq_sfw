@@ -7,10 +7,12 @@
 
 #include <fmt/core.h>
 
+#include <algorithm>
 #include <cstdint>
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 namespace tel = aw::smlq_sfw::telemetry;
 
@@ -19,6 +21,14 @@ namespace aw::smlq_sfw::brain {
 namespace {
 
 constexpr std::string_view kFallbackNote = "the reply uses llm.system_prompt";
+
+/* How far an example's tag is from the label being written: the label's own examples first, then the untagged ones,
+   then everything else — a tag this build does not know is used last, never dropped. An empty tag is the "any mood"
+   the approval command writes when the operator gives an example as a bare string. */
+std::uint8_t mood_rank(const std::string& tag, std::string_view wanted) {
+    if (tag.empty()) return 1;
+    return tag == wanted ? 0 : 2;
+}
 
 /* The engine over the store. Version 0 — the loaded profile until a refresh reads a real one — is "no profile" and
    carries no text of its own: the caller's `llm.system_prompt` is what that version answers with. */
@@ -60,7 +70,16 @@ public:
         return current_.version.version == 0 ? base : current_.version.system_prompt;
     }
 
-    [[nodiscard]] std::span<const core::StyleExample> style_examples() const override { return current_.examples; }
+    [[nodiscard]] std::vector<core::StyleExample> style_examples(core::MoodLabel label) const override {
+        std::vector<core::StyleExample> selected = current_.examples;
+        const auto wanted = core::mood_label_name(label);
+        /* Stable, so the approval order survives inside each rank: the section reads as the operator approved it. */
+        std::ranges::stable_sort(selected, [wanted](const core::StyleExample& left, const core::StyleExample& right) {
+            return mood_rank(left.mood, wanted) < mood_rank(right.mood, wanted);
+        });
+        if (selected.size() > kMaxStyleExamples) selected.resize(kMaxStyleExamples);
+        return selected;
+    }
 
 private:
     /* The one Warn a missing profile produces, and the state the reply is built from: the configured persona with

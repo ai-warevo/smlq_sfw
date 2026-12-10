@@ -39,11 +39,14 @@ namespace btesting = aw::smlq_sfw::brain::testing;
 
 namespace {
 
-/* The store the reply reads: the approved profile it answers with, an empty conversation and no facts. `reads`
-   counts the profile reads, so a generation that skipped the profile is visible. */
+/* The store the reply reads: the approved profile it answers with, the mood row the prompt's label comes from, an
+   empty conversation and no facts. `profile_reads` and `mood_reads` count the reads, so a generation that skipped one
+   is visible. */
 struct Store final : core::IMemoryStore {
     std::optional<core::PersonalityProfile> answer;
+    std::optional<core::MoodRecord> mood;
     std::atomic<int> profile_reads{0};
+    std::atomic<int> mood_reads{0};
 
     [[nodiscard]] tasks::Task<std::expected<void, core::Error>> save(core::TraceId, core::MemoryMessage) override {
         co_return std::expected<void, core::Error>{};
@@ -82,7 +85,8 @@ struct Store final : core::IMemoryStore {
     }
     [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::optional<core::MoodRecord>, core::Error>>
     mood_state(core::TraceId, core::ChatId) override {
-        co_return std::optional<core::MoodRecord>{};
+        ++mood_reads;
+        co_return mood;
     }
     [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<void, core::Error>>
     save_mood_state(core::TraceId, core::MoodRecord) override {
@@ -160,7 +164,7 @@ core::PersonalityProfile profile(std::int64_t version, std::string prompt, std::
     value.version.system_prompt = std::move(prompt);
     value.examples.reserve(examples.size());
     for (auto& text : examples)
-        value.examples.push_back({.text = std::move(text)});
+        value.examples.push_back({.text = std::move(text), .mood = {}});
     return value;
 }
 
@@ -218,4 +222,35 @@ TEST_CASE("brain: an approval reaches the next reply's prompt", "[brain][llm][pe
     REQUIRE(r.model->last_messages.at(1).content.contains("- Пример раз.\n"));
     REQUIRE(r.model->last_messages.at(1).content.contains("- Пример два.\n"));
     REQUIRE(r.model->last_messages.at(2).content == "again");
+}
+
+/* The label decides which approved examples fill the style section: a sad state puts the words she wrote sad first, so
+   the voice anchor moves with the tone and a neutral one is anchored by whatever was approved for any mood. */
+TEST_CASE("brain: a sad mood puts the sad example first in the prompt", "[brain][llm][personality][mood]") {
+    Rig r;
+    r.store->mood = core::MoodRecord{
+        .chat_id = 77, .valence = -0.6, .arousal = 0.4, .energy = 0.4, .updated_at = core::Timestamp{}};
+    core::PersonalityProfile approved = profile(2, "ты — одобренный голос", {});
+    approved.examples = {
+        {.text = "весёлый пример", .mood = "happy"},
+        {.text = "без тега", .mood = {}},
+        {.text = "грустный пример", .mood = "sad"},
+    };
+    r.store->answer = approved;
+    auto handler = r.make_handler();
+    r.run(*handler, message("hello"));
+
+    std::scoped_lock lock(r.model->mu);
+    REQUIRE(r.model->last_messages.size() == 3); /* persona, the style examples, the current message */
+    const auto& section = r.model->last_messages.at(1).content;
+    const auto sad = section.find("- грустный пример\n");
+    const auto untagged = section.find("- без тега\n");
+    const auto happy = section.find("- весёлый пример\n");
+    REQUIRE(sad != std::string::npos);
+    REQUIRE(untagged != std::string::npos);
+    REQUIRE(happy != std::string::npos);
+    REQUIRE(sad < untagged);
+    REQUIRE(untagged < happy);
+    /* One read for the prompt, and the tail's own load inside its update: the reply asks for the state once. */
+    REQUIRE(r.store->mood_reads.load() == 2);
 }

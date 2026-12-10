@@ -91,7 +91,8 @@ CREATE TABLE personality_profile (
 CREATE TABLE personality_example (
   id INTEGER PRIMARY KEY,
   version INTEGER NOT NULL REFERENCES personality_profile(version),
-  text TEXT NOT NULL
+  text TEXT NOT NULL,
+  mood TEXT NOT NULL DEFAULT ''
 );
 
 CREATE TABLE mood_state (
@@ -137,7 +138,10 @@ CREATE TABLE mood_state (
   fixed-width UTC form as a message date.
 - `personality_example.text` is one approved style example, keyed to the version it was approved with. The foreign
   key is why a version can never be read with half its examples, and the pair commits in one transaction
-  ([§ Personality](#personality)).
+  ([§ Personality](#personality)). `mood` is the label the example was approved for — `sad`, `neutral` or `happy`, or
+  empty for "any mood" — and carries no `CHECK` for the reason `mood_state`'s components carry none: the labels'
+  spelling is `core::mood_label_name`, and an unknown tag is sorted last by the engine rather than refused by a read.
+  The empty default is what every profile approved before the column existed reads as.
 - `mood_state` is one row per chat, the chat id being the key: one contact's conversation never moves the husband's
   mood. The three components carry no `CHECK` because their bounds are Brain's code, not the schema's — the engine
   clamps on every write and refuses an out-of-bounds row on read — and `updated_at` is the engine's own clock in the
@@ -199,14 +203,22 @@ Brain's side — the running bot has no path back into the table, and the approv
   `{"system_prompt": "...", "examples": ["...", ...]}` — validates it, redacts it and appends it as the next version
   in one transaction, prints one record and exits ([RUNTIME § Command line](RUNTIME.md#command-line)).
   `brain::IPersonalityEngine` reads the newest version with `IMemoryStore::current_personality` and answers it as
-  `system_prompt(base)`, `style_examples()` and the loaded `ProfileVersion` — `base` is the caller's
+  `system_prompt(base)`, `style_examples(label)` and the loaded `ProfileVersion` — `base` is the caller's
   `llm.system_prompt`, the reloadable persona of [CONFIGURATION § What a reload applies](CONFIGURATION.md#what-a-reload-applies),
   which the engine answers with while no version is approved; `LlmHandler` refreshes it once per generation, and the
   prompt carries the answer as the persona and its style section ([§ Prompt](#prompt)).
+- **An example may carry the mood it was approved for.** An `examples` item is a bare string — the untagged example,
+  good for any mood — or an object `{text, mood}`, where `mood` is `sad`, `neutral` or `happy`. The tag is stored
+  with the example, and Brain reads it: `style_examples(label)` answers the examples tagged with the current mood
+  first, then the untagged ones, then the rest, each group in approval order and never more than five, so a sad turn
+  is anchored by the words she wrote sad and a neutral one by the anchor that holds for every tone. A tag this build
+  does not know is used last, never dropped, and an older profile's examples are all untagged ([§ Mood](#mood)).
 - **Validation happens before storage.** The prompt is non-empty and at most 8,192 bytes, the file at most 64 KiB and
-  each example non-empty and at most 2,000 bytes, with at most five examples (the section's own cap). An unknown key
-  is refused by name, as a config file's is; a refused approval writes nothing and the previous version stays in force
-  (exit `1`).
+  each example non-empty and at most 2,000 bytes, with at most thirty examples (`kMaxStoredStyleExamples`: the bank has
+  to cover three moods, while the prompt section still carries at most five). An unknown key is refused by name, as a
+  config file's is, and so is an example that is neither a string nor an object of `text` and `mood`, a mood outside
+  the three labels (empty included) and an object with any other key; a refused approval writes nothing and the
+  previous version stays in force (exit `1`).
 - **Redaction runs before the insert, and again before the prompt.** One pure pass (`brain::redact_personality_text`)
   removes phone numbers, e-mail addresses, tokens (a run of 32+ URL-safe characters) and URLs carrying credentials,
   replacing each with `[redacted]`. The marker is kept, so a stored profile costs nothing when it is swept again and
@@ -271,8 +283,9 @@ conversation never moves the husband's mood.
   starts from that baseline and writes it, so the unusable row is replaced rather than kept. The write is the one
   failure `update` returns: it changes nothing and moves no counter, and a reply is never held up by a mood.
 - **The label is the only part that leaves the engine.** `mood_updates_total{label}` counts an applied update by the
-  band it left and a proposal refused before it, as `error`; `mood_state_load_total` a read of a chat's state — the load
-  inside an update included — and the one `Debug` line carries the label and the three components. The message text
+  band it left and a proposal refused before it, as `error`; `mood_state_load_total` a read of a chat's state — the
+  reply's own read for the prompt's style section and the load inside an update included — and the one `Debug` line
+  carries the label and the three components. The message text
   never reaches the engine at all, and the proposal's text is never logged. The mood
   itself is reply-free: it colours a sentence when the phase's prompt task fills the budget's Mood row
   ([§ Prompt budget](#prompt-budget)).
@@ -292,9 +305,10 @@ selected and the token estimate. The excerpt section is one `system` message aft
 is cut the same way and its ids, scores, model and cut flag are recorded too ([§ Recall](#recall)). The facts section
 follows it — `Что я знаю о собеседнике:` and one `key: value` line per fact, in the store's newest-updated-first order,
 cut by whole facts with the count that reached the prompt and the cut flag in the record ([§ Facts](#facts)).
-Personality's section comes last — `Так я пишу:` and one `- ` line per approved style example, in approval order, at
-most five and each whole; an example that does not fit ends the section, and the count with its cut flag is in the
-record ([§ Personality](#personality)). The reply the model answers with is rendered through the typo pass before it
+Personality's section comes last — `Так я пишу:` and one `- ` line per approved style example, at most five and each
+whole, in the order the chat's mood label picks: the examples approved for that mood first, then the untagged ones,
+then the rest ([§ Personality](#personality)); an example that does not fit ends the section, and the count with its
+cut flag is in the record. The reply the model answers with is rendered through the typo pass before it
 is published, so the stored turn is the rendered text ([§ Human typos](#human-typos)).
 
 ### Prompt budget
@@ -518,15 +532,17 @@ path;
 `app/tests/cli_test.cpp` the flag's two forms and its usage refusal;
 `app/tests/test_memory_writer.cpp` the two directions, the embedding-after-save order, the failed write and the
 embedding half History import binds; `app/tests/test_retention.cpp` the next local 03:00 and the cutoff;
-`lib/infra/storage/tests/personality_store_test.cpp` the newest approved profile with its examples, the append-only
-refusal of a reused version number and a row this build cannot date;
+`lib/infra/storage/tests/personality_store_test.cpp` the newest approved profile with its examples and their mood
+tags, the untagged default of a row written before the column, the append-only refusal of a reused version number and
+a row this build cannot date;
 `lib/domains/brain/tests/test_personality.cpp` the loaded version and its log line, the fallback for a missing or
-unreadable profile, the dropped previous version, the load-time redaction and the redactor itself (its five patterns,
-the kept marker, idempotence); `test_personality_prompt.cpp` the persona and examples in the reply's prompt, the
-fallback when none is approved, and an approval reaching the next generation; `test_reply_style.cpp` the two 2 % draws,
+unreadable profile, the dropped previous version, the label's ordering of the examples (the unknown tag last, the
+five-example cut), the load-time redaction and the redactor itself (its five patterns, the kept marker, idempotence);
+`test_personality_prompt.cpp` the persona and examples in the reply's prompt, the fallback when none is approved, an
+approval reaching the next generation and a sad state putting the sad example first; `test_reply_style.cpp` the two 2 % draws,
 the URL, path and identifier exclusion, a multi-byte character, the RU and EN layouts, the disabled path and the
 rendered text reaching the bus;
 `app/tests/test_approve_personality.cpp` `--approve-personality` end to end: the redacted insert, the one record, the
-second version and every refusal writing nothing;
+second version, a tagged bank of thirty examples and every refusal writing nothing;
 `channel_tg/tests/test_outbound.cpp` the sent fact and its real id; `platform_test.cpp` the local calendar round-trip;
 `config_llm_test.cpp` the embedding settings.

@@ -287,14 +287,17 @@ aw::tpl::threading::tasks::Task<void> LlmHandler::handle_batch(std::deque<core::
        parse — is the engine's Warn and leaves `llm.system_prompt` with no examples, so the prompt reads as it did
        before a profile existed. */
     co_await personality_->refresh(trace);
+    /* The chat's state, read once per generation and before the prompt: its label decides which approved examples fill
+       the style section, so a sad turn is anchored by the words she wrote sad. The engine's read never fails — a
+       missing or unusable row is the neutral baseline — so the reply is never held up by a mood. */
+    const auto mood_state = co_await mood_->state(trace, chat_id);
 
     PromptRequest prompt_request;
     /* The persona source is asked per generation, never captured at construction: a reload that swapped
        `llm.system_prompt` is what this reply is built on. The approved profile wins over it, as it always has. */
     const auto base_prompt = prompt_source_->current();
     prompt_request.system_prompt = std::string{personality_->system_prompt(base_prompt)};
-    const auto style_examples = personality_->style_examples();
-    prompt_request.style_examples.assign(style_examples.begin(), style_examples.end());
+    prompt_request.style_examples = personality_->style_examples(mood_state.label());
     if (history) prompt_request.history = std::move(*history);
     prompt_request.excerpts = std::move(excerpts);
     prompt_request.excerpt_model = std::move(excerpt_model);
