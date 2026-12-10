@@ -1,6 +1,7 @@
 /** @file test_facts_prompt.cpp the read side of the fact store: the floor and the limit the handler asks with, the
     fact below it stored but absent from the prompt, and a failed read answering without the section */
 
+#include "brain/personality.hpp"
 #include "core/events/channel.hpp"
 #include "core/events/messaging.hpp"
 #include "core/llm/illm_client.hpp"
@@ -155,7 +156,8 @@ struct Rig {
     [[nodiscard]] std::unique_ptr<LlmHandler> make_handler() const {
         return std::make_unique<LlmHandler>(
             bus, telemetry, llm, memory, std::make_shared<BudgetPromptBuilder>(),
-            std::make_shared<btesting::FixedDelay>(std::chrono::milliseconds{0}), sleep, "you are a companion",
+            create_personality_engine(memory, telemetry, "you are a companion"),
+            std::make_shared<btesting::FixedDelay>(std::chrono::milliseconds{0}), sleep,
             core::FactsConfig{.enabled = false, .extract_contacts = false, .min_confidence = kFloor}, core::UserId{},
             btesting::FakeClock{});
     }

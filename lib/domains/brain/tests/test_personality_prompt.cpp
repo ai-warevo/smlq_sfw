@@ -1,0 +1,187 @@
+/** @file test_personality_prompt.cpp the approved profile through the reply: the persona replaces llm.system_prompt,
+    the examples follow as one section, and every generation reads the profile again */
+
+#include "brain/personality.hpp"
+#include "core/events/channel.hpp"
+#include "core/llm/illm_client.hpp"
+#include "core/trace_id.hpp"
+
+#include "handlers/llm_handler.hpp"
+#include "prompt/budget_prompt_builder.hpp"
+#include "testing.hpp"
+
+#include <aw/tpl/threading/cancellation_token_source.hpp>
+#include <aw/tpl/threading/tasks/spawn.hpp>
+#include <aw/tpl/threading/tasks/task_group.hpp>
+#include <aw/tobus/transports/in_process_bus.hpp>
+#include <catch2/catch_test_macros.hpp>
+
+#include <atomic>
+#include <chrono>
+#include <cstddef>
+#include <cstdint>
+#include <deque>
+#include <expected>
+#include <memory>
+#include <mutex>
+#include <optional>
+#include <string>
+#include <utility>
+#include <vector>
+
+namespace brain = aw::smlq_sfw::brain;
+namespace core = aw::smlq_sfw::core;
+namespace cllm = aw::smlq_sfw::core::llm;
+namespace ch = aw::smlq_sfw::core::channel;
+namespace tasks = aw::tpl::threading::tasks;
+namespace btesting = aw::smlq_sfw::brain::testing;
+
+namespace {
+
+/* The store the reply reads: the approved profile it answers with, an empty conversation and no facts. `reads`
+   counts the profile reads, so a generation that skipped the profile is visible. */
+struct Store final : core::IMemoryStore {
+    std::optional<core::PersonalityProfile> answer;
+    std::atomic<int> profile_reads{0};
+
+    [[nodiscard]] tasks::Task<std::expected<void, core::Error>> save(core::TraceId, core::MemoryMessage) override {
+        co_return std::expected<void, core::Error>{};
+    }
+    [[nodiscard]] tasks::Task<std::expected<void, core::Error>>
+    save_embedding(core::TraceId, core::ChatId, core::MessageId, std::string, std::vector<float>) override {
+        co_return std::expected<void, core::Error>{};
+    }
+    [[nodiscard]] tasks::Task<std::expected<std::vector<core::MemoryMessage>, core::Error>>
+    recent(core::TraceId, core::ChatId, std::size_t) override {
+        co_return std::vector<core::MemoryMessage>{};
+    }
+    [[nodiscard]] tasks::Task<std::expected<std::vector<core::SearchHit>, core::Error>>
+    similar_messages(core::TraceId, core::ChatId, std::string, std::vector<float>, std::size_t) override {
+        co_return std::vector<core::SearchHit>{};
+    }
+    [[nodiscard]] tasks::Task<std::expected<std::size_t, core::Error>> remove_older_than(core::TraceId,
+                                                                                         core::Timestamp) override {
+        co_return std::size_t{0};
+    }
+    [[nodiscard]] tasks::Task<std::expected<void, core::Error>> upsert_fact(core::TraceId, core::UserFact) override {
+        co_return std::expected<void, core::Error>{};
+    }
+    [[nodiscard]] tasks::Task<std::expected<std::vector<core::UserFact>, core::Error>>
+    facts_for(core::TraceId, core::ChatId, double, std::size_t) override {
+        co_return std::vector<core::UserFact>{};
+    }
+    [[nodiscard]] tasks::Task<std::expected<std::optional<core::PersonalityProfile>, core::Error>>
+    current_personality(core::TraceId) override {
+        ++profile_reads;
+        co_return answer;
+    }
+    [[nodiscard]] tasks::Task<std::expected<void, core::Error>>
+    save_personality_profile(core::TraceId, core::ProfileVersion, std::vector<core::StyleExample>) override {
+        co_return std::expected<void, core::Error>{};
+    }
+};
+
+/* The model, scripted: records the messages it was asked and answers one fixed reply. */
+struct Model final : cllm::ILLMClient {
+    std::vector<cllm::ChatMessage> last_messages;
+    std::mutex mu;
+
+    [[nodiscard]] tasks::Task<std::expected<cllm::GenerateResponse, core::Error>>
+    generate(cllm::GenerateRequest request, aw::tpl::threading::CancellationToken) override {
+        std::scoped_lock lock(mu);
+        last_messages = request.messages;
+        co_return cllm::GenerateResponse{
+            .reply = "ok", .actions = {}, .text = {}, .prompt_tokens = 0, .completion_tokens = 0};
+    }
+    [[nodiscard]] tasks::Task<std::expected<cllm::EmbeddingResponse, core::Error>>
+    embed(cllm::EmbeddingRequest request) override {
+        co_return std::unexpected(
+            core::Error{core::ErrorCode::llm_unavailable, "no embeddings here", request.trace_id});
+    }
+};
+
+struct Rig {
+    std::shared_ptr<aw::tobus::InProcessBus> bus = std::make_shared<aw::tobus::InProcessBus>();
+    std::shared_ptr<btesting::RecordingTelemetry> telemetry = std::make_shared<btesting::RecordingTelemetry>();
+    std::shared_ptr<Store> store = std::make_shared<Store>();
+    std::shared_ptr<Model> model = std::make_shared<Model>();
+    btesting::RecordingSleep sleep;
+
+    [[nodiscard]] std::unique_ptr<brain::LlmHandler> make_handler() const {
+        return std::make_unique<brain::LlmHandler>(
+            bus, telemetry, model, store, std::make_shared<brain::BudgetPromptBuilder>(),
+            brain::create_personality_engine(store, telemetry, "you are a companion"),
+            std::make_shared<btesting::FixedDelay>(std::chrono::milliseconds{0}), sleep,
+            core::FactsConfig{.enabled = false}, core::UserId{}, btesting::FakeClock{});
+    }
+
+    /* One generation on this rig's token, drained: the handler runs on the calling thread, and the bus is read after
+       everything it published has been delivered (nothing subscribes here, so only the drain matters). */
+    void run(brain::LlmHandler& handler, ch::MessageReceivedEvent evt) const {
+        aw::tpl::threading::CancellationTokenSource cancel;
+        tasks::TaskGroup group;
+        tasks::co_spawn(group,
+                        handler.handle_batch(std::deque<ch::MessageReceivedEvent>{std::move(evt)}, cancel.token()),
+                        [](std::exception_ptr) {});
+        group.wait();
+        bus->drain().wait();
+    }
+};
+
+ch::MessageReceivedEvent message(std::string text) {
+    ch::MessageReceivedEvent evt;
+    evt.trace_id = core::SequentialTraceIdSource::for_index(1);
+    evt.message.chat_id = 77;
+    evt.message.message_id = 5;
+    evt.message.text = std::move(text);
+    return evt;
+}
+
+core::PersonalityProfile profile(std::int64_t version, std::string prompt, std::vector<std::string> examples) {
+    core::PersonalityProfile value;
+    value.version.version = version;
+    value.version.system_prompt = std::move(prompt);
+    value.examples.reserve(examples.size());
+    for (auto& text : examples)
+        value.examples.push_back({.text = std::move(text)});
+    return value;
+}
+
+} // namespace
+
+/* A store with no approved version is the ordinary first run: the prompt is llm.system_prompt and the message, with
+   no style section — exactly what it was before a profile existed. */
+TEST_CASE("brain: a reply with no approved profile is on llm.system_prompt", "[brain][llm][personality]") {
+    Rig r;
+    auto handler = r.make_handler();
+    r.run(*handler, message("hello"));
+
+    REQUIRE(r.store->profile_reads.load() == 1);
+    std::scoped_lock lock(r.model->mu);
+    REQUIRE(r.model->last_messages.size() == 2);
+    REQUIRE(r.model->last_messages.at(0).role == "system");
+    REQUIRE(r.model->last_messages.at(0).content == "you are a companion");
+    REQUIRE(r.model->last_messages.at(1).content == "hello");
+}
+
+/* An approval that lands after the handler was built is what the next reply speaks in: the profile is read once per
+   generation, never captured at construction. The persona replaces llm.system_prompt and the examples follow as one
+   system section. */
+TEST_CASE("brain: an approval reaches the next reply's prompt", "[brain][llm][personality]") {
+    Rig r;
+    auto handler = r.make_handler();
+    r.run(*handler, message("hello"));
+
+    r.store->answer = profile(3, "ты — одобренный голос", {"Пример раз.", "Пример два."});
+    r.run(*handler, message("again"));
+
+    REQUIRE(r.store->profile_reads.load() == 2);
+    std::scoped_lock lock(r.model->mu);
+    REQUIRE(r.model->last_messages.size() == 3); /* persona, the style examples, the current message */
+    REQUIRE(r.model->last_messages.at(0).content == "ты — одобренный голос");
+    REQUIRE(r.model->last_messages.at(1).role == "system");
+    REQUIRE(r.model->last_messages.at(1).content.starts_with("Так я пишу:"));
+    REQUIRE(r.model->last_messages.at(1).content.contains("- Пример раз.\n"));
+    REQUIRE(r.model->last_messages.at(1).content.contains("- Пример два.\n"));
+    REQUIRE(r.model->last_messages.at(2).content == "again");
+}

@@ -3,6 +3,7 @@
 
 #include "brain/orchestrator.hpp"
 
+#include "brain/personality.hpp"
 #include "handlers/llm_handler.hpp"
 #include "prompt/budget_prompt_builder.hpp"
 
@@ -72,18 +73,19 @@ std::unique_ptr<Orchestrator> create_orchestrator(std::shared_ptr<aw::tobus::IEv
                                                   std::shared_ptr<core::IMemoryStore> memory, std::string system_prompt,
                                                   core::UserId husband_user_id, core::FactsConfig facts) {
     /* The production set, and the only place that knows the reply's policy, sleeper and prompt shape:
-       NaturalEchoDelay, the real async_sleep, the real clock, the budgeted builder. Everything else is the
-       orchestrator's business. The husband is the one sender whose waiting batch leaves first; an unset id (0)
-       matches no sender, so nobody has priority. */
+       NaturalEchoDelay, the real async_sleep, the real clock, the budgeted builder, the profile reader over the same
+       store. Everything else is the orchestrator's business. The husband is the one sender whose waiting batch leaves
+       first; an unset id (0) matches no sender, so nobody has priority. */
+    auto personality = create_personality_engine(memory, telemetry, std::move(system_prompt));
     auto orchestrator = std::make_unique<Orchestrator>(bus, telemetry);
     orchestrator->add_handler<core::channel::MessageReceivedEvent>(
         std::make_unique<LlmHandler>(
             std::move(bus), std::move(telemetry), std::move(llm), std::move(memory),
-            std::make_shared<BudgetPromptBuilder>(), std::make_shared<NaturalEchoDelay>(),
+            std::make_shared<BudgetPromptBuilder>(), std::move(personality), std::make_shared<NaturalEchoDelay>(),
             [](std::chrono::milliseconds d, aw::tpl::threading::CancellationToken t) {
                 return aw::tpl::threading::tasks::async_sleep(d, t);
             },
-            std::move(system_prompt), facts, husband_user_id, [] { return std::chrono::steady_clock::now(); }),
+            facts, husband_user_id, [] { return std::chrono::steady_clock::now(); }),
         /* limits */ {}, [husband = husband_user_id](const core::channel::MessageReceivedEvent& m) {
             return husband != 0 && m.message.sender_user_id == husband;
         });

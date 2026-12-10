@@ -1,6 +1,7 @@
 /** @file test_llm.cpp the reply path: trace and reply_to after typing, the prompt, the pause, the fallback */
 
 #include "brain/orchestrator.hpp"
+#include "brain/personality.hpp"
 #include "core/events/channel.hpp"
 #include "core/events/messaging.hpp"
 #include "core/llm/illm_client.hpp"
@@ -200,9 +201,9 @@ struct Rig {
         /* The reply path only: the facts tail has its own test_facts.cpp, so no second generation or store write
            here can make a reply assertion flaky. */
         return std::make_unique<LlmHandler>(bus, telemetry, llm, memory, std::make_shared<BudgetPromptBuilder>(),
+                                            create_personality_engine(memory, telemetry, std::move(system_prompt)),
                                             std::make_shared<btesting::FixedDelay>(delay), sleep,
-                                            std::move(system_prompt), core::FactsConfig{.enabled = false},
-                                            core::UserId{}, btesting::FakeClock{});
+                                            core::FactsConfig{.enabled = false}, core::UserId{}, btesting::FakeClock{});
     }
 
     [[nodiscard]] std::unique_ptr<Orchestrator>

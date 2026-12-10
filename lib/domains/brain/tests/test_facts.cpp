@@ -2,6 +2,7 @@
     exclusion, every refused answer and the shutdown path */
 
 #include "brain/orchestrator.hpp"
+#include "brain/personality.hpp"
 #include "core/events/channel.hpp"
 #include "core/events/messaging.hpp"
 #include "core/llm/illm_client.hpp"
@@ -173,8 +174,9 @@ struct Rig {
     [[nodiscard]] std::unique_ptr<LlmHandler> make_handler(core::FactsConfig facts = {},
                                                            core::UserId husband = kHusband) const {
         return std::make_unique<LlmHandler>(bus, telemetry, llm, memory, std::make_shared<BudgetPromptBuilder>(),
+                                            create_personality_engine(memory, telemetry, "you are a companion"),
                                             std::make_shared<btesting::FixedDelay>(std::chrono::milliseconds{0}), sleep,
-                                            "you are a companion", facts, husband, btesting::FakeClock{});
+                                            facts, husband, btesting::FakeClock{});
     }
 
     /* The handler, run to completion on this rig's token: a reply and its tail, or the exception the runner would

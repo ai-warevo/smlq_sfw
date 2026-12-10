@@ -1,6 +1,6 @@
 /** @file llm_handler.hpp The reply rule: one burst, the typing indicator, the presence pause, the recall query and
-    search, the facts the prompt carries, the bounded prompt, ILLMClient::generate, the reply or the fallback, the
-    bounded fact extraction, the llm_*, recall and facts metrics */
+    search, the facts the prompt carries, the approved profile, the bounded prompt, ILLMClient::generate, the reply or
+    the fallback, the bounded fact extraction, the llm_*, recall and facts metrics */
 
 #ifndef BRAIN_SRC_LLM_HANDLER_HPP
 #define BRAIN_SRC_LLM_HANDLER_HPP
@@ -8,6 +8,7 @@
 
 #include "brain/echo_delay.hpp"
 #include "brain/handler.hpp"
+#include "brain/personality.hpp"
 #include "brain/prompt_builder.hpp"
 #include "core/config/facts.hpp"
 #include "core/events/channel.hpp"
@@ -27,26 +28,28 @@ namespace aw::smlq_sfw::brain {
 
 /* The reply rule: one chat's waiting batch is answered once. It acknowledges with the typing indicator, keeps the
    Alpha 1 presence pause (once for the burst), reads the newest stored window, embeds the last three turns, searches
-   the chat for the older ones that are similar, reads the facts at or above `facts.min_confidence`, builds the bounded
-   prompt and asks the model once; the last message is what the reply answers and the earlier ones are context. A generation that fails after its retries still
-   answers — the fixed fallback, never silence. Once the reply is published, the same client is asked once more, with
-   a strict schema and a short bound of its own, which facts the burst stated; that answer only ever reaches the
-   store, never the reply. Every collaborator is injected; a failed history read answers from the system text and
-   the burst alone, and a failed embed, search, facts read or extraction answers without what it would have added. */
+   the chat for the older ones that are similar, reads the facts at or above `facts.min_confidence` and refreshes the
+   approved profile, builds the bounded prompt and asks the model once; the last message is what the reply answers and
+   the earlier ones are context. A generation that fails after its retries still answers — the fixed fallback, never
+   silence. Once the reply is published, the same client is asked once more, with a strict schema and a short bound of
+   its own, which facts the burst stated; that answer only ever reaches the store, never the reply. Every collaborator
+   is injected; a failed history read answers from the system text and the burst alone, and a failed embed, search,
+   facts or profile read answers without what it would have added. */
 class LlmHandler final : public Handler<core::channel::MessageReceivedEvent> {
 public:
     LlmHandler(std::shared_ptr<aw::tobus::IEventBus> bus, std::shared_ptr<core::ITelemetry> telemetry,
                std::shared_ptr<core::llm::ILLMClient> llm, std::shared_ptr<core::IMemoryStore> memory,
-               std::shared_ptr<IPromptBuilder> prompt, std::shared_ptr<EchoDelayPolicy> delay_policy, sleep_fn sleep,
-               std::string system_prompt, core::FactsConfig facts, core::UserId husband_user_id, steady_clock_fn clock)
+               std::shared_ptr<IPromptBuilder> prompt, std::shared_ptr<IPersonalityEngine> personality,
+               std::shared_ptr<EchoDelayPolicy> delay_policy, sleep_fn sleep, core::FactsConfig facts,
+               core::UserId husband_user_id, steady_clock_fn clock)
         : bus_(std::move(bus)),
           telemetry_(std::move(telemetry)),
           llm_(std::move(llm)),
           memory_(std::move(memory)),
           prompt_(std::move(prompt)),
+          personality_(std::move(personality)),
           delay_policy_(std::move(delay_policy)),
           sleep_(std::move(sleep)),
-          system_prompt_(std::move(system_prompt)),
           facts_(facts),
           husband_user_id_(husband_user_id),
           clock_(std::move(clock)) {}
@@ -74,9 +77,9 @@ private:
     std::shared_ptr<core::llm::ILLMClient> llm_;
     std::shared_ptr<core::IMemoryStore> memory_;
     std::shared_ptr<IPromptBuilder> prompt_;
+    std::shared_ptr<IPersonalityEngine> personality_;
     std::shared_ptr<EchoDelayPolicy> delay_policy_;
     sleep_fn sleep_;
-    std::string system_prompt_;
     core::FactsConfig facts_;
     /* 0 is the documented unset value and matches no sender, so nobody's facts are extracted. */
     core::UserId husband_user_id_{};

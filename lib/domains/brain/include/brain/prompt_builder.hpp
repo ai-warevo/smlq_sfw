@@ -38,21 +38,27 @@ struct PromptBudget {
        most facts the handler asks it for — the section is filled after Recall's and gets what is left. */
     static constexpr std::size_t facts_tokens = 600;
     static constexpr std::size_t facts_limit = 20;
+    /* Personality's section, priority 6: the approved style examples, filled after the facts. */
+    static constexpr std::size_t personality_tokens = 800;
     /* What the optional sections share: 8,192 - (1,200 + 800 + 700 + 1,100). */
     static constexpr std::size_t optional_tokens =
         context_tokens - system_tokens - current_message_tokens - task_instructions_tokens - output_tokens;
 };
 
-/* The personality text, the stored window (newest first, as the store returns it), the semantic hits, the facts the
-   store recalled (newest-updated first) and the burst being answered — the last `current` message is the one replied
-   to, the earlier ones are context. */
+/* The persona text, the stored window (newest first, as the store returns it), the semantic hits, the facts the store
+   recalled (newest-updated first), the approved style examples and the burst being answered — the last `current`
+   message is the one replied to, the earlier ones are context. */
 struct PromptRequest {
+    /* The persona: the approved profile's text, or `llm.system_prompt` while none was approved — the handler decides,
+       the builder only pays it in the fixed system cap. */
     std::string system_prompt;
     std::vector<core::MemoryMessage> history;
     std::vector<core::SearchHit> excerpts;
     /* The model that produced the excerpt vectors; recorded so a log line says which space the scores belong to. */
     std::string excerpt_model;
     std::vector<core::UserFact> facts;
+    /* The approved style examples of the loaded profile version, in approval order; empty while none was approved. */
+    std::vector<core::StyleExample> style_examples;
     std::vector<core::channel::IncomingMessage> current;
 };
 
@@ -71,6 +77,9 @@ struct PromptRecord {
     /* How many facts reached the prompt, and whether any the store offered did not fit. */
     std::size_t facts_included = 0;
     bool facts_truncated = false;
+    /* How many approved style examples reached the prompt, and whether any the profile offered did not fit. */
+    std::size_t style_examples_included = 0;
+    bool style_examples_truncated = false;
 };
 
 struct PromptResult {

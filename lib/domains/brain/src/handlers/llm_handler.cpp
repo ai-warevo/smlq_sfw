@@ -1,6 +1,6 @@
 /** @file llm_handler.cpp The reply rule: one burst, one typing indicator and presence pause, the query embedding and
-    semantic search, the bounded prompt, one generation, the reply or the fallback, and the bounded fact extraction
-    that follows the published reply */
+    semantic search, the facts and the approved profile the prompt carries, the bounded prompt, one generation, the
+    reply or the fallback, and the bounded fact extraction that follows the published reply */
 
 #include "handlers/llm_handler.hpp"
 
@@ -264,8 +264,16 @@ aw::tpl::threading::tasks::Task<void> LlmHandler::handle_batch(std::deque<core::
                   recalled_facts.error().code_name());
     }
 
+    /* The approved profile, read once per generation: an approval that lands after this handler was built is what the
+       next reply speaks in. A profile this read cannot answer — none approved, a failed read, a row this build cannot
+       parse — is the engine's Warn and leaves `llm.system_prompt` with no examples, so the prompt reads as it did
+       before a profile existed. */
+    co_await personality_->refresh(trace);
+
     PromptRequest prompt_request;
-    prompt_request.system_prompt = system_prompt_;
+    prompt_request.system_prompt = std::string{personality_->system_prompt()};
+    const auto style_examples = personality_->style_examples();
+    prompt_request.style_examples.assign(style_examples.begin(), style_examples.end());
     if (history) prompt_request.history = std::move(*history);
     prompt_request.excerpts = std::move(excerpts);
     prompt_request.excerpt_model = std::move(excerpt_model);
@@ -288,6 +296,10 @@ aw::tpl::threading::tasks::Task<void> LlmHandler::handle_batch(std::deque<core::
                    prompt.record.facts_truncated);
     }
     telemetry_->facts_used(prompt.record.facts_included);
+    if (prompt.record.style_examples_included > 0 || prompt.record.style_examples_truncated) {
+        tel::Debug("brain: personality in prompt trace={} used={} cut={}", trace, prompt.record.style_examples_included,
+                   prompt.record.style_examples_truncated);
+    }
 
     core::llm::GenerateRequest request;
     request.trace_id = trace;

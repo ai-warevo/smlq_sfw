@@ -1,5 +1,7 @@
-/** @file test_prompt.cpp The budget table, the estimator, the window's whole-message cut and the burst's ordering */
+/** @file test_prompt.cpp The budget table, the estimator, the window's whole-message cut, every section's cap and
+    the burst's ordering */
 
+#include "brain/personality.hpp"
 #include "brain/prompt_builder.hpp"
 #include "core/channel/message.hpp"
 #include "core/storage/memory_store.hpp"
@@ -79,6 +81,7 @@ TEST_CASE("brain: the prompt budget is the documented one", "[brain][prompt]") {
     STATIC_REQUIRE(brain::PromptBudget::memory_excerpts_tokens == 2200);
     STATIC_REQUIRE(brain::PromptBudget::facts_tokens == 600);
     STATIC_REQUIRE(brain::PromptBudget::facts_limit == 20);
+    STATIC_REQUIRE(brain::PromptBudget::personality_tokens == 800);
     STATIC_REQUIRE(brain::PromptBudget::optional_tokens == 4392);
 }
 
@@ -115,8 +118,6 @@ TEST_CASE("brain: the prompt is the system text, the stored window and the curre
     REQUIRE_FALSE(result.record.system_truncated);
 }
 
-/* The window is cut by whole messages, oldest first, at its own 2,000-token ceiling: the two newest fit, the third
-   would cross it and is dropped whole — never half a message. */
 /* Recall's section, priority 3: one system message after the persona, the hits in chronological order with their
    provenance, a hit already in the window or the burst skipped, and the record carrying ids, scores and the model. */
 TEST_CASE("brain: the excerpt section is chronological, capped and recorded", "[brain][prompt]") {
@@ -167,6 +168,8 @@ TEST_CASE("brain: the excerpt section is cut oldest-first by whole messages", "[
     REQUIRE(!result.messages.at(1).content.contains(text_of(2400, 'a')));
 }
 
+/* The window is cut by whole messages, oldest first, at its own 2,000-token ceiling: the two newest fit, the third
+   would cross it and is dropped whole — never half a message. */
 TEST_CASE("brain: the stored window is cut oldest-first by whole messages and the cut is recorded", "[brain][prompt]") {
     brain::BudgetPromptBuilder builder;
     brain::PromptRequest request;
@@ -290,7 +293,7 @@ TEST_CASE("brain: the facts section is capped at 600 tokens and the rest are dro
 /* Priority 4: the window and Recall's section are filled first, so what is left of the shared 4,392 is what the facts
    get. The window takes its full 2,000 and the excerpts 2,016, leaving 376 of the facts' own 600 — ten lines of 36
    tokens rather than the sixteen the full cap would hold. A later phase fills up the budget the same way. */
-TEST_CASE("brain: the facts section is filled last, after the window and the excerpts", "[brain][prompt]") {
+TEST_CASE("brain: the facts section is filled after the window and the excerpts", "[brain][prompt]") {
     brain::BudgetPromptBuilder builder;
     brain::PromptRequest request;
     request.system_prompt = "s";
@@ -321,4 +324,116 @@ TEST_CASE("brain: a chat with no facts gets no facts section", "[brain][prompt]"
     REQUIRE(result.messages.size() == 2);
     REQUIRE(result.record.facts_included == 0);
     REQUIRE_FALSE(result.record.facts_truncated);
+}
+
+/* Personality's section, priority 6: the approved persona is the first system message — it replaced llm.system_prompt —
+   and the examples follow the facts as one section, in approval order. */
+TEST_CASE("brain: the approved profile's persona and examples are the prompt's style section", "[brain][prompt]") {
+    brain::BudgetPromptBuilder builder;
+    brain::PromptRequest request;
+    request.system_prompt = "ты — одобренный голос";
+    request.history.push_back(stored(20, "in the window", core::MessageDirection::incoming));
+    request.current.push_back(incoming(21, "now"));
+    request.excerpts.push_back(hit(9, "older memory", core::MessageDirection::incoming, 1765100000, 0.8F));
+    request.facts.push_back(stored_fact("occupation", "инженер"));
+    request.style_examples.push_back({.text = "Пример раз."});
+    request.style_examples.push_back({.text = "Пример два."});
+
+    const auto result = builder.build(request);
+    REQUIRE(result.messages.size() == 6); /* persona, recall, facts, personality, window, current */
+    REQUIRE(result.messages.at(0).content == "ты — одобренный голос");
+    REQUIRE(result.messages.at(3).role == "system");
+    const auto& section = result.messages.at(3).content;
+    REQUIRE(section.starts_with("Так я пишу:"));
+    REQUIRE(section.contains("- Пример раз.\n"));
+    REQUIRE(section.contains("- Пример два.\n"));
+    /* Style only: the persona and the examples, never a fact, an excerpt or a tool result. */
+    REQUIRE(!section.contains("инженер"));
+    REQUIRE(!section.contains("older memory"));
+    REQUIRE(result.record.style_examples_included == 2);
+    REQUIRE_FALSE(result.record.style_examples_truncated);
+    REQUIRE(result.messages.at(4).content == "in the window");
+    REQUIRE(result.messages.at(5).content == "now");
+}
+
+/* No approved profile is the ordinary first run: llm.system_prompt is the persona and no section is added, so the
+   prompt is exactly what it was before the profile existed. */
+TEST_CASE("brain: no approved profile leaves the persona and adds no section", "[brain][prompt]") {
+    brain::BudgetPromptBuilder builder;
+    brain::PromptRequest request;
+    request.system_prompt = "you are a companion";
+    request.current.push_back(incoming(21, "now"));
+
+    const auto result = builder.build(request);
+    REQUIRE(result.messages.size() == 2);
+    REQUIRE(result.messages.at(0).content == "you are a companion");
+    REQUIRE(result.record.style_examples_included == 0);
+    REQUIRE_FALSE(result.record.style_examples_truncated);
+}
+
+/* At most five examples, however many the profile carries: the sixth is a cut, and the five that fit are whole
+   lines. */
+TEST_CASE("brain: the personality section carries at most five examples", "[brain][prompt]") {
+    brain::BudgetPromptBuilder builder;
+    brain::PromptRequest request;
+    request.system_prompt = "s";
+    request.current.push_back(incoming(21, "now"));
+    for (std::size_t index = 0; index < brain::kMaxStyleExamples + 1; ++index) {
+        request.style_examples.push_back({.text = fmt::format("example {}", index)});
+    }
+
+    const auto result = builder.build(request);
+    REQUIRE(result.record.style_examples_included == brain::kMaxStyleExamples);
+    REQUIRE(result.record.style_examples_truncated);
+    const auto& section = result.messages.at(1).content;
+    REQUIRE(section.contains("- example 4\n"));
+    REQUIRE(!section.contains("- example 5"));
+}
+
+/* The section's own cap: 800 tokens, its header paid first. A 600-byte example is 201 tokens as a line, so three fit
+   (7 + 3 * 201 = 610) and the fourth would cross the cap: it is dropped whole, never cut mid-example. */
+TEST_CASE("brain: the personality section is capped at 800 tokens and the rest are dropped whole", "[brain][prompt]") {
+    brain::BudgetPromptBuilder builder;
+    brain::PromptRequest request;
+    request.system_prompt = "s";
+    request.current.push_back(incoming(21, "now"));
+    for (std::size_t index = 0; index < brain::kMaxStyleExamples; ++index) {
+        request.style_examples.push_back({.text = text_of(600, static_cast<char>('a' + index))});
+    }
+
+    const auto result = builder.build(request);
+    REQUIRE(result.record.style_examples_included == 3);
+    REQUIRE(result.record.style_examples_truncated);
+    const auto& section = result.messages.at(1).content;
+    REQUIRE(brain::detail::estimate_tokens(section) <= brain::PromptBudget::personality_tokens);
+    for (std::size_t index = 0; index < result.record.style_examples_included; ++index) {
+        REQUIRE(section.contains(text_of(600, static_cast<char>('a' + index))));
+    }
+    /* The first example that did not fit is absent whole, not a truncated line. */
+    REQUIRE(!section.contains(text_of(600, 'd')));
+}
+
+/* Priority 6: the window, Recall and the facts take the shared 4,392 first, so the prompt that spends it all has no
+   room for an example — the section is dropped whole, not shown as a header over nothing. */
+TEST_CASE("brain: the personality section is dropped when the earlier sections spend the budget", "[brain][prompt]") {
+    brain::BudgetPromptBuilder builder;
+    brain::PromptRequest request;
+    request.system_prompt = "s";
+    request.history.push_back(stored(2, text_of(3000, 'b'), core::MessageDirection::incoming));
+    request.history.push_back(stored(1, text_of(3000, 'a'), core::MessageDirection::incoming));
+    request.current.push_back(incoming(21, "now"));
+    request.excerpts.push_back(hit(9, text_of(3000, 'y'), core::MessageDirection::outgoing, 1765100000, 0.8F));
+    request.excerpts.push_back(hit(8, text_of(3000, 'x'), core::MessageDirection::incoming, 1765000000, 0.9F));
+    for (std::size_t index = 0; index < brain::PromptBudget::facts_limit; ++index) {
+        request.facts.push_back(stored_fact(fmt::format("k{}", index), text_of(100, 'v')));
+    }
+    request.style_examples.push_back({.text = "Пример."});
+
+    const auto result = builder.build(request);
+    REQUIRE(result.messages.size() == 6); /* persona, excerpts, facts, the two window turns, current */
+    REQUIRE(result.record.style_examples_included == 0);
+    REQUIRE(result.record.style_examples_truncated);
+    for (const auto& message : result.messages) {
+        REQUIRE(!message.content.starts_with("Так я пишу:"));
+    }
 }

@@ -1,8 +1,10 @@
 /** @file budget_prompt_builder.cpp The budget arithmetic: fixed sections capped, the window cut oldest-first by
-    whole messages, the semantic excerpts and the known facts behind it, the current message as the tail */
+    whole messages, the semantic excerpts, the known facts and the approved style examples behind it, the current
+    message as the tail */
 
 #include "budget_prompt_builder.hpp"
 
+#include "brain/personality.hpp"
 #include "prompt/token_budget.hpp"
 
 #include <fmt/chrono.h>
@@ -33,6 +35,9 @@ constexpr std::string_view kExcerptHeader = "Ранее в этом разгов
 /* What the bot knows about him, beside it: the same rule — the header is paid first and a section that cannot hold
    one line is dropped whole. */
 constexpr std::string_view kFactsHeader = "Что я знаю о собеседнике:";
+
+/* The approved style examples, after the facts: the header's tokens are paid first, as for every section. */
+constexpr std::string_view kPersonalityHeader = "Так я пишу:";
 
 const char* role_of(core::MessageDirection direction) {
     return direction == core::MessageDirection::outgoing ? "assistant" : "user";
@@ -157,6 +162,38 @@ PromptResult BudgetPromptBuilder::build(const PromptRequest& request) const {
         section += facts_section;
         result.messages.push_back(core::llm::ChatMessage{.role = "system", .content = std::move(section)});
         result.record.estimated_tokens += facts_used;
+    }
+
+    /* Personality's section, priority 6: the approved examples, at most five and one whole line each. The persona is
+       already the first system message — the handler hands the loaded profile's text in as `system_prompt` — so this
+       section adds style only, after the facts and before the window's turns. A section that cannot hold one example
+       is dropped whole rather than shown as a header over nothing. */
+    const std::size_t facts_spent = facts_included > 0 ? facts_used : 0;
+    const std::size_t personality_room =
+        PromptBudget::optional_tokens > spent + facts_spent ? PromptBudget::optional_tokens - spent - facts_spent : 0;
+    const std::size_t personality_budget = std::min(PromptBudget::personality_tokens, personality_room);
+    const std::size_t examples_offered = std::min(request.style_examples.size(), kMaxStyleExamples);
+    std::size_t personality_used = detail::estimate_tokens(kPersonalityHeader);
+    std::size_t examples_included = 0;
+    std::string personality_lines;
+    if (personality_budget >= personality_used) {
+        for (std::size_t index = 0; index < examples_offered; ++index) {
+            const auto line = fmt::format("- {}\n", request.style_examples.at(index).text);
+            const std::size_t tokens = detail::estimate_tokens(line);
+            if (personality_used + tokens > personality_budget) break;
+            personality_used += tokens;
+            personality_lines += line;
+            ++examples_included;
+        }
+    }
+    result.record.style_examples_included = examples_included;
+    result.record.style_examples_truncated = examples_included < request.style_examples.size();
+    if (examples_included > 0) {
+        std::string section{kPersonalityHeader};
+        section += '\n';
+        section += personality_lines;
+        result.messages.push_back(core::llm::ChatMessage{.role = "system", .content = std::move(section)});
+        result.record.estimated_tokens += personality_used;
     }
 
     for (std::size_t index = start; index < candidates.size(); ++index) {

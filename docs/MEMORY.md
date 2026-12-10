@@ -186,8 +186,8 @@ approval command is the one writer.
   `{"system_prompt": "...", "examples": ["...", ...]}` — validates it, redacts it and appends it as the next version
   in one transaction, prints one record and exits ([RUNTIME § Command line](RUNTIME.md#command-line)).
   `brain::IPersonalityEngine` reads the newest version with `IMemoryStore::current_personality` and answers it as
-  `system_prompt()`, `style_examples()` and the loaded `ProfileVersion`; the prompt's personality section is the
-  step of the phase that consumes it.
+  `system_prompt()`, `style_examples()` and the loaded `ProfileVersion`; `LlmHandler` refreshes it once per
+  generation, and the prompt carries the answer as the persona and its style section ([§ Prompt](#prompt)).
 - **Validation happens before storage.** The prompt is non-empty and at most 8,192 bytes, the file at most 64 KiB and
   each example non-empty and at most 2,000 bytes, with at most five examples (the section's own cap). An unknown key
   is refused by name, as a config file's is; a refused approval writes nothing and the previous version stays in force
@@ -205,17 +205,22 @@ approval command is the one writer.
 
 ## Prompt
 
-The reply prompt is the **system/personality text**, the **semantic excerpts** the store recalled, the **newest
-stored window** of the chat and the **current message**, built by `brain::BudgetPromptBuilder` behind
-`brain::IPromptBuilder`. The handler reads the store and hands the builder the window, the hits and the burst, so the
-builder is pure: no I/O, one deterministic answer. The window is the newest 24 messages (`recent_message_limit`) and
-is cut **oldest first, by whole messages**; a message that does not fit is dropped whole, never cut mid-sentence, and
-the drop is recorded in the prompt record along with the ids that were selected and the token estimate. The excerpt
-section is one `system` message after the persona, `Ранее в этом разговоре:` followed by one
-`- [YYYY-MM-DD] user|assistant: text` line per excerpt, chronological; it is cut the same way and its ids, scores,
-model and cut flag are recorded too ([§ Recall](#recall)). The facts section follows it — `Что я знаю о собеседнике:`
-and one `key: value` line per fact, in the store's newest-updated-first order, cut by whole facts with the count that
-reached the prompt and the cut flag in the record ([§ Facts](#facts)).
+The reply prompt is the **persona**, the **semantic excerpts** the store recalled, the **facts** the store knows, the
+**approved style examples**, the **newest stored window** of the chat and the **current message**, built by
+`brain::BudgetPromptBuilder` behind `brain::IPromptBuilder`. The persona is the loaded profile's `system_prompt`, or
+`llm.system_prompt` while no version was approved; the fixed system cap pays it, so a long approved text is cut at
+1,200 tokens like the setting was. The handler reads the store and hands the builder the window, the hits, the facts,
+the examples and the burst, so the builder is pure: no I/O, one deterministic answer. The window is the newest 24
+messages (`recent_message_limit`) and is cut **oldest first, by whole messages**; a message that does not fit is
+dropped whole, never cut mid-sentence, and the drop is recorded in the prompt record along with the ids that were
+selected and the token estimate. The excerpt section is one `system` message after the persona,
+`Ранее в этом разговоре:` followed by one `- [YYYY-MM-DD] user|assistant: text` line per excerpt, chronological; it
+is cut the same way and its ids, scores, model and cut flag are recorded too ([§ Recall](#recall)). The facts section
+follows it — `Что я знаю о собеседнике:` and one `key: value` line per fact, in the store's newest-updated-first order,
+cut by whole facts with the count that reached the prompt and the cut flag in the record ([§ Facts](#facts)).
+Personality's section comes last — `Так я пишу:` and one `- ` line per approved style example, in approval order, at
+most five and each whole; an example that does not fit ends the section, and the count with its cut flag is in the
+record ([§ Personality](#personality)).
 
 ### Prompt budget
 
@@ -240,10 +245,11 @@ whole, and the drop is recorded.
 
 The 8,192-token context (the Compose model server's) leaves 4,392 for the optional sections after the fixed 3,800;
 the caps add up to more than that on purpose — a phase states its ceiling and the builder decides what fits. Recall's
-section is priority 3 and Facts' is 4, so they are filled after the recent window and before the phases that have no
-section yet; each section takes its own cap or what the earlier ones left, whichever is smaller. A later phase that
-needs a larger cap changes this table in the same change that adds the section, never by adding a second budget. The
-numbers are pinned by `test_prompt.cpp`, so the page and the code move together.
+section is priority 3, Facts' 4 and Personality's 6, so they are filled after the recent window in that order; the
+sections whose phases are still ahead (Tools at 2, Web at 5, Mood at 7) take nothing yet. Each section takes its own
+cap or what the earlier ones left, whichever is smaller. A later phase that needs a larger cap changes this table in
+the same change that adds the section, never by adding a second budget. The numbers are pinned by `test_prompt.cpp`,
+so the page and the code move together.
 
 The token estimate is `ceil(bytes / 3)`: no tokenizer runs in this process, and the number must over-count rather
 than under-count (English is ~4 bytes/token, Russian ~6). It is a deliberate ceiling — `ponytail:` on the estimate
@@ -398,9 +404,10 @@ failed read.
   fallback persona, and `personality_redaction_total` the items the redactor removed — before an approval reached the
   table and before a stored profile reached the prompt. The version is a small integer, not an id; the text never
   becomes a label.
-- The prompt record is one `Debug` line (message count, selected ids, estimate, the three cut flags); the recall
-  record is a second one with the excerpt ids, scores, model and cut flag. Message text is never logged, and no chat
-  or user id becomes a metric label.
+- The prompt record is one `Debug` line (message count, selected ids, estimate, the recent/current/system cut
+  flags); the recall record is a second one with the excerpt ids, scores, model and cut flag, and the personality
+  record a third with the example count and its cut flag. Message text is never logged, and no chat or user id
+  becomes a metric label.
 - The retention result is one `Info` line with the removed count.
 - The observability profile's dashboard has a panel per outcome of the embedding call and one each for the search
   latency and its hits, so a reply without recall is visible without the log
@@ -412,9 +419,10 @@ failed read.
 retention, the date text, the bounded semantic search (ranking, chat scope, the 32-row window, model and dimension
 skips) and the facts store (the `(chat_id, key)` upsert, the higher-confidence rule, the read's floor and order, and
 the confidence bounds);
-`lib/domains/brain/tests/test_prompt.cpp` the budget, the estimator, every cut, the excerpt section and the facts
-section's cap, priority and whole-fact cut; `test_llm.cpp` the one reply per burst, the read-failure path, the recall
-query and the failed-embedding/search path; `test_facts.cpp` the extraction's schema call, its bound, the contact
+`lib/domains/brain/tests/test_prompt.cpp` the budget, the estimator, every cut, the excerpt section and the facts and
+personality sections' caps, priorities and whole-item cuts; `test_llm.cpp` the one reply per burst, the read-failure
+path, the recall query and the failed-embedding/search path; `test_facts.cpp` the extraction's schema call, its bound,
+the contact
 exclusion, every refused answer, the refused store write and the cancelled tail; `test_facts_prompt.cpp` the floor the
 store is asked with, the below-floor fact that stays out of the prompt, and the failed facts read;
 `lib/infra/llm/tests/facts_schema_test.cpp` the facts request and the one-JSON-object answer;
@@ -430,7 +438,8 @@ embedding half History import binds; `app/tests/test_retention.cpp` the next loc
 refusal of a reused version number and a row this build cannot date;
 `lib/domains/brain/tests/test_personality.cpp` the loaded version and its log line, the fallback for a missing or
 unreadable profile, the dropped previous version, the load-time redaction and the redactor itself (its five patterns,
-the kept marker, idempotence);
+the kept marker, idempotence); `test_personality_prompt.cpp` the persona and examples in the reply's prompt, the
+fallback when none is approved, and an approval reaching the next generation;
 `app/tests/test_approve_personality.cpp` `--approve-personality` end to end: the redacted insert, the one record, the
 second version and every refusal writing nothing;
 `channel_tg/tests/test_outbound.cpp` the sent fact and its real id; `platform_test.cpp` the local calendar round-trip;
