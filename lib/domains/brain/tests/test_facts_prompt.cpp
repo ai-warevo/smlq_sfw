@@ -62,6 +62,10 @@ struct FactStore final : core::IMemoryStore {
         co_return std::expected<void, core::Error>{};
     }
     [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<void, core::Error>>
+    attach_media_text(core::TraceId, core::MemoryMessage) override {
+        co_return std::expected<void, core::Error>{};
+    }
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<void, core::Error>>
     save_embedding(core::TraceId, core::ChatId, core::MessageId, std::string, std::vector<float>) override {
         co_return std::expected<void, core::Error>{};
     }

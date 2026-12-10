@@ -33,11 +33,19 @@ namespace aw::smlq_sfw::infra::storage {
 
 namespace {
 
-constexpr const char* kInsert =
-    "INSERT INTO conversation_messages (chat_id, message_id, sender_user_id, direction, text, created_at, source) "
-    "VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(chat_id, message_id) DO NOTHING";
+constexpr const char* kInsert = "INSERT INTO conversation_messages (chat_id, message_id, sender_user_id, direction, "
+                                "text, created_at, source, kind) "
+                                "VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(chat_id, message_id) DO NOTHING";
+/* The media text arrives here, after its message may already have been stored: the insert is the race the event lost,
+   the update is the ordinary path. Only the text and the kind are the event's — the row's ids, sender and date stay
+   the arrival's, which is why nothing else is in the `SET`. */
+constexpr const char* kAttachMediaText =
+    "INSERT INTO conversation_messages (chat_id, message_id, sender_user_id, direction, text, created_at, source, "
+    "kind) "
+    "VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(chat_id, message_id) DO UPDATE SET "
+    "text = excluded.text, kind = excluded.kind";
 constexpr const char* kSelectRecent =
-    "SELECT chat_id, message_id, sender_user_id, direction, text, created_at, source FROM conversation_messages "
+    "SELECT chat_id, message_id, sender_user_id, direction, text, created_at, source, kind FROM conversation_messages "
     "WHERE chat_id = ? ORDER BY created_at DESC, id DESC LIMIT ?";
 constexpr const char* kDeleteOlder = "DELETE FROM conversation_messages WHERE created_at < ?";
 
@@ -54,7 +62,7 @@ constexpr const char* kInsertEmbedding =
    dimension. The join filters first, so the LIMIT counts comparable rows, not messages that happen to have none. */
 constexpr const char* kSelectSearch =
     "SELECT m.chat_id, m.message_id, m.sender_user_id, m.direction, m.text, m.created_at, "
-    "m.source, e.dimension, e.vector "
+    "m.source, m.kind, e.dimension, e.vector "
     "FROM conversation_messages m JOIN embeddings e ON e.message_row_id = m.id "
     "WHERE m.chat_id = ? AND e.model = ? AND e.dimension = ? "
     "ORDER BY m.created_at DESC, m.id DESC LIMIT ?";
@@ -81,6 +89,33 @@ static_assert(std::endian::native == std::endian::little);
 
 const char* direction_text(core::MessageDirection direction) {
     return direction == core::MessageDirection::outgoing ? "out" : "in";
+}
+
+/* The `kind` column's spelling of each kind, pinned by docs/MEMORY.md § Schema: a stored value that is not one of
+   these is a row this store did not write, and the read says so instead of guessing `text`. */
+const char* kind_text(core::MessageKind kind) {
+    switch (kind) {
+    case core::MessageKind::voice:
+        return "voice";
+    case core::MessageKind::image:
+        return "image";
+    case core::MessageKind::sticker:
+        return "sticker";
+    case core::MessageKind::video_note:
+        return "video_note";
+    case core::MessageKind::text:
+        break;
+    }
+    return "text";
+}
+
+std::optional<core::MessageKind> parse_kind(std::string_view text) {
+    if (text == "text") return core::MessageKind::text;
+    if (text == "voice") return core::MessageKind::voice;
+    if (text == "image") return core::MessageKind::image;
+    if (text == "sticker") return core::MessageKind::sticker;
+    if (text == "video_note") return core::MessageKind::video_note;
+    return std::nullopt;
 }
 
 /* 0..1 and a real number: a NaN or an infinity is no place on the confidence scale, and SQLite would store a NaN as
@@ -162,9 +197,36 @@ std::expected<void, core::Error> SqliteMemoryStore::save_now(const core::TraceId
     if (rc == SQLITE_OK) rc = bind_text(stmt.get(), 5, message.text);
     if (rc == SQLITE_OK) rc = bind_text(stmt.get(), 6, format_timestamp(message.created_at));
     if (rc == SQLITE_OK) rc = bind_text(stmt.get(), 7, message.source);
+    if (rc == SQLITE_OK) rc = bind_text(stmt.get(), 8, kind_text(message.kind));
     if (rc != SQLITE_OK) return std::unexpected(failure(rc, "save", trace_id));
     rc = sqlite3_step(stmt.get());
     if (rc != SQLITE_DONE) return std::unexpected(failure(rc, "save", trace_id));
+    return {};
+}
+
+aw::tpl::threading::tasks::Task<std::expected<void, core::Error>>
+SqliteMemoryStore::attach_media_text(core::TraceId trace_id, core::MemoryMessage message) {
+    auto result = attach_media_text_now(trace_id, message);
+    telemetry_->memory_save(result ? core::MemoryStatus::ok : core::MemoryStatus::error);
+    co_return result;
+}
+
+std::expected<void, core::Error> SqliteMemoryStore::attach_media_text_now(const core::TraceId& trace_id,
+                                                                          const core::MemoryMessage& message) {
+    std::scoped_lock lock(mutex_);
+    Statement stmt(db_, kAttachMediaText);
+    if (stmt.rc() != SQLITE_OK) return std::unexpected(failure(stmt.rc(), "attach_media_text", trace_id));
+    int rc = bind_i64(stmt.get(), 1, message.chat_id);
+    if (rc == SQLITE_OK) rc = bind_i64(stmt.get(), 2, message.message_id);
+    if (rc == SQLITE_OK) rc = bind_i64(stmt.get(), 3, message.sender_user_id);
+    if (rc == SQLITE_OK) rc = bind_text(stmt.get(), 4, direction_text(message.direction));
+    if (rc == SQLITE_OK) rc = bind_text(stmt.get(), 5, message.text);
+    if (rc == SQLITE_OK) rc = bind_text(stmt.get(), 6, format_timestamp(message.created_at));
+    if (rc == SQLITE_OK) rc = bind_text(stmt.get(), 7, message.source);
+    if (rc == SQLITE_OK) rc = bind_text(stmt.get(), 8, kind_text(message.kind));
+    if (rc != SQLITE_OK) return std::unexpected(failure(rc, "attach_media_text", trace_id));
+    rc = sqlite3_step(stmt.get());
+    if (rc != SQLITE_DONE) return std::unexpected(failure(rc, "attach_media_text", trace_id));
     return {};
 }
 
@@ -229,8 +291,14 @@ SqliteMemoryStore::recent_now(const core::TraceId& trace_id, core::ChatId chat_i
             return std::unexpected(report(core::ErrorCode::memory_schema_error, core::SqliteErrorKind::schema,
                                           "recent: stored created_at is not the store's ISO-8601 form", trace_id));
         }
+        const auto kind = parse_kind(column_text(stmt.get(), 7));
+        if (!kind) {
+            return std::unexpected(report(core::ErrorCode::memory_schema_error, core::SqliteErrorKind::schema,
+                                          "recent: stored kind is not one this build knows", trace_id));
+        }
         message.created_at = *created;
         message.source = column_text(stmt.get(), 6);
+        message.kind = *kind;
         rows.push_back(std::move(message));
     }
     if (rc != SQLITE_DONE) return std::unexpected(failure(rc, "recent", trace_id));
@@ -268,8 +336,13 @@ SqliteMemoryStore::search_now(const core::TraceId& trace_id, core::ChatId chat_i
                                           "similar_messages: stored created_at is not the store's ISO-8601 form",
                                           trace_id));
         }
+        const auto kind = parse_kind(column_text(stmt.get(), 7));
+        if (!kind) {
+            return std::unexpected(report(core::ErrorCode::memory_schema_error, core::SqliteErrorKind::schema,
+                                          "similar_messages: stored kind is not one this build knows", trace_id));
+        }
         const auto vector =
-            decode_vector(sqlite3_column_blob(stmt.get(), 8), sqlite3_column_bytes(stmt.get(), 8), dimension);
+            decode_vector(sqlite3_column_blob(stmt.get(), 9), sqlite3_column_bytes(stmt.get(), 9), dimension);
         if (!vector) continue;
         const auto score = cosine(query, *vector);
         if (!score) continue;
@@ -282,6 +355,7 @@ SqliteMemoryStore::search_now(const core::TraceId& trace_id, core::ChatId chat_i
         hit.message.text = column_text(stmt.get(), 4);
         hit.message.created_at = *created;
         hit.message.source = column_text(stmt.get(), 6);
+        hit.message.kind = *kind;
         hit.score = static_cast<float>(*score);
         hits.push_back(std::move(hit));
     }

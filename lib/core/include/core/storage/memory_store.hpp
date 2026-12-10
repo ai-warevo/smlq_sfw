@@ -29,9 +29,17 @@ namespace aw::smlq_sfw::core {
    outgoing is the bot. */
 enum class MessageDirection : std::uint8_t { incoming, outgoing };
 
+/* What a stored turn is. A typed message already carries its text when it is stored; a voice note or a photo is
+   stored as an empty placeholder and its normalized text — the transcript, the description — follows from the
+   feature that produced it. `text` is the kind no feature filled in, so a reader that does not know a kind's
+   spelling renders the row the way it always did. */
+enum class MessageKind : std::uint8_t { text, voice, image, sticker, video_note };
+
 /* One stored turn. `created_at` is the message's own date (Telegram's `date_`, UTC), not the moment it was written:
    it is the ordering and retention key. `source` is "live" for a message the bot saw and "imported" for a Telegram
-   JSON export (History import); the store writes it and reads it back unchanged. */
+   JSON export (History import); the store writes it and reads it back unchanged. `kind` is how the message arrived
+   and is what a prompt renders its provenance from: the text of a media message is a transcript or a description,
+   never something he typed. */
 struct MemoryMessage {
     ChatId chat_id{};
     MessageId message_id{};
@@ -40,6 +48,7 @@ struct MemoryMessage {
     std::string text;
     Timestamp created_at;
     std::string source{"live"};
+    MessageKind kind = MessageKind::text;
 };
 
 /* One result of a semantic search: the stored turn and its cosine similarity to the query, 1.0 for identical
@@ -114,6 +123,13 @@ public:
        one row. A write that fails is the caller's to log-and-continue; it never blocks a reply. */
     [[nodiscard]] virtual aw::tpl::threading::tasks::Task<std::expected<void, Error>> save(TraceId trace_id,
                                                                                            MemoryMessage message) = 0;
+
+    /* Stores the normalized text of a media message beside the row its arrival already wrote: it updates that row's
+       text and kind, or inserts the row when the text won the race with the message subscription. The two writes are
+       unordered, so this is an upsert by `(chat_id, message_id)` and never a plain update; everything else in
+       `message` is the arrival's own and is only used by the insert. */
+    [[nodiscard]] virtual aw::tpl::threading::tasks::Task<std::expected<void, Error>>
+    attach_media_text(TraceId trace_id, MemoryMessage message) = 0;
 
     /* Attaches an embedding to an already stored message, keyed by its row. Called after `save` committed, so a
        failed embedding never rolls the message back; a message that is no longer there is a silent no-op. */

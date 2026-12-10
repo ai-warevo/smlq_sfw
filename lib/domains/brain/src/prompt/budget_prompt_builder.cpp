@@ -77,6 +77,26 @@ const char* role_of(core::MessageDirection direction) {
     return direction == core::MessageDirection::outgoing ? "assistant" : "user";
 }
 
+/* How a stored turn says how it arrived: a transcript or a description is prefixed, a typed message is not, so its
+   line stays exactly what every earlier phase built. A prefix, not a tag with a closing half — there is no markup
+   protocol here, so nothing in the text can end the prefix early. The current message's field is the turn's own
+   business and is rendered by the phase that transcribes it. */
+std::string_view provenance(core::MessageKind kind) {
+    switch (kind) {
+    case core::MessageKind::voice:
+        return "[voice note] ";
+    case core::MessageKind::image:
+        return "[photo] ";
+    case core::MessageKind::sticker:
+        return "[sticker] ";
+    case core::MessageKind::video_note:
+        return "[video note] ";
+    case core::MessageKind::text:
+        break;
+    }
+    return {};
+}
+
 } // namespace
 
 PromptResult BudgetPromptBuilder::build(const PromptRequest& request) const {
@@ -114,7 +134,7 @@ PromptResult BudgetPromptBuilder::build(const PromptRequest& request) const {
         candidates.push_back(
             Candidate{.message_id = message.message_id,
                       .role = message.direction == core::MessageDirection::outgoing ? "assistant" : "user",
-                      .text = message.text});
+                      .text = fmt::format("{}{}", provenance(message.kind), message.text)});
     }
     for (std::size_t index = 0; index + 1 < request.current.size(); ++index) {
         candidates.push_back(Candidate{.message_id = request.current.at(index).message_id,
@@ -167,8 +187,8 @@ PromptResult BudgetPromptBuilder::build(const PromptRequest& request) const {
         section += '\n';
         for (std::size_t index = excerpt_start; index < excerpts.size(); ++index) {
             const auto& hit = excerpts.at(index);
-            section += fmt::format("- [{:%Y-%m-%d}] {}: {}\n", hit.message.created_at, role_of(hit.message.direction),
-                                   hit.message.text);
+            section += fmt::format("- [{:%Y-%m-%d}] {}: {}{}\n", hit.message.created_at, role_of(hit.message.direction),
+                                   provenance(hit.message.kind), hit.message.text);
             result.record.excerpt_message_ids.push_back(hit.message.message_id);
             result.record.excerpt_scores.push_back(hit.score);
         }

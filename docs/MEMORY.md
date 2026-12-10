@@ -25,6 +25,7 @@ time behind a mutex, so the same thread never runs two statements at once. The r
 `IMemoryStore::facts_for` (the facts at or above a confidence floor, newest first),
 `IMemoryStore::current_personality` (the newest approved profile with its examples) and
 `IMemoryStore::mood_state` (one chat's mood, or none); the write surface is `IMemoryStore::save` (idempotent),
+`attach_media_text` (the transcript or description of a media message, upserted by its ids),
 `save_embedding` (the vector that follows a save), `upsert_fact` (the fact store, the one write Brain makes itself:
 only the handler knows what the extraction accepted), `save_personality_profile` (the operator's approval — an append,
 never an edit), `save_mood_state` (one row per chat, replaced) and `remove_older_than` for retention.
@@ -34,8 +35,8 @@ never an edit), `save_mood_state` (one row per chat, replaced) and `remove_older
 `down` that undoes them exactly. `lib/infra/storage/src/migrator.cpp` lists the files in version order and runs each in
 its own transaction, recording `user_version` in that same transaction. A step is appended, never edited: a shipped
 file already ran the earlier ones. The list is Memory's `conversation_messages`, Recall's `embeddings`, Facts'
-`facts`, History import's `import_cursor`, Personality's `personality_profile` and `personality_example` and Mood's
-`mood_state` and Tracing's `turn_traces`; later phases append their files the same way — Web's `web_documents`, Contacts' audit and confirmation
+`facts`, History import's `import_cursor`, Personality's `personality_profile` and `personality_example`, Mood's
+`mood_state`, Tracing's `turn_traces` and Media's `kind` column; later phases append their files the same way — Web's `web_documents`, Contacts' audit and confirmation
 tables. A file whose version is
 past this build's list is refused with `memory_schema_error`, never written. `rollback_to` runs the `down` statements
 newest first; the bot itself only migrates up, so rollback is the restore drill and the test that keeps every `down`
@@ -53,10 +54,13 @@ CREATE TABLE conversation_messages (
   text TEXT NOT NULL,
   created_at TEXT NOT NULL,
   source TEXT NOT NULL DEFAULT 'live',
+  kind TEXT NOT NULL DEFAULT 'text',
   UNIQUE(chat_id, message_id)
 );
 CREATE INDEX conversation_messages_chat_time
   ON conversation_messages(chat_id, created_at DESC);
+-- kind is 'text' (the default, and every row written before the column existed), 'voice', 'image', 'sticker' or
+-- 'video_note'; a read of any other value is memory_schema_error, never a quiet 'text'.
 
 CREATE TABLE embeddings (
   message_row_id INTEGER PRIMARY KEY REFERENCES conversation_messages(id) ON DELETE CASCADE,
@@ -348,7 +352,10 @@ The reply prompt is the **persona**, the **semantic excerpts** the store recalle
 the examples, the mood label and the burst, so the builder is pure: no I/O, one deterministic answer. The window is
 the newest 24 messages (`recent_message_limit`) and is cut **oldest first, by whole messages**; a message that does not
 fit is dropped whole, never cut mid-sentence, and the drop is recorded in the prompt record along with the ids that
-were selected and the token estimate. The excerpt section is one `system` message after the persona,
+were selected and the token estimate. A stored media message is rendered with its provenance — `[voice note] `,
+`[photo] `, `[sticker] `, `[video note] ` in front of its text, in the window and in the excerpt section alike — so
+the model can tell a transcript from something he typed; a typed message carries no prefix, and the current message's
+own field belongs to the turn that transcribed it. The excerpt section is one `system` message after the persona,
 `Ранее в этом разговоре:` followed by one `- [YYYY-MM-DD] user|assistant: text` line per excerpt, chronological; it
 is cut the same way and its ids, scores, model and cut flag are recorded too ([§ Recall](#recall)). The facts section
 follows it — `Что я знаю о собеседнике:` and one `key: value` line per fact, in the store's newest-updated-first order,
@@ -577,14 +584,17 @@ failed read.
 `lib/infra/storage/tests/storage_test.cpp` pins the migration and its rollback/down round trip, dedupe, newest window,
 retention, the date text, the bounded semantic search (ranking, chat scope, the 32-row window, model and dimension
 skips) and the facts store (the `(chat_id, key)` upsert, the higher-confidence rule, the read's floor and order, and
-the confidence bounds); `mood_store_test.cpp` the mood row's round trip, one row per chat, the replacing write and a
+the confidence bounds); `media_store_test.cpp` the media text's attach —
+the placeholder updated, the race's insert, one row per chat — the kind both reads return, the refusal of a kind this
+build does not know, and the column's own step with its `down`; `mood_store_test.cpp` the mood row's round trip, one row per chat, the replacing write and a
 row the store cannot date; `lib/domains/brain/tests/test_mood.cpp` the neutral baseline, the label thresholds, the
 fractional return toward it, the clamps at every bound, one write per update, the determinism of the same signal, the
 persisted row across an engine reload, the Warn for a row this build cannot use and the two counters;
 `lib/domains/brain/tests/test_mood_delta.cpp` the proposal's request (schema, bound, output reserve, the burst), a
 delta that moves the state, the clamp, every refused answer, the failed, cancelled and unstored calls, and the tail's
 order behind the facts; `lib/domains/brain/tests/test_prompt.cpp` the budget, the estimator, every cut, the excerpt
-section and the facts and personality sections' caps, priorities and whole-item cuts; `test_prompt_mood.cpp` the mood
+section and the facts and personality sections' caps, priorities and whole-item cuts; `test_prompt_media.cpp` the
+provenance prefix in the window and the recall frame, and the typed message it leaves untouched; `test_prompt_mood.cpp` the mood
 section's label, its three-instruction bound, the style-only rule, the neutral label adding nothing and the priority-7
 drop; `test_llm.cpp` the one reply per burst, the read-failure
 path, the recall query and the failed-embedding/search path; `test_facts.cpp` the extraction's schema call, its bound,
@@ -598,8 +608,9 @@ its cursor, the idempotent rerun, the resume, the quarantine and the embedding h
 `app/tests/test_import_history.cpp` `--import-history`'s summary record and the no-channel-start-on-failure
 path;
 `app/tests/cli_test.cpp` the flag's two forms and its usage refusal;
-`app/tests/test_memory_writer.cpp` the two directions, the embedding-after-save order, the failed write and the
-embedding half History import binds; `app/tests/test_retention.cpp` the next local 03:00 and the cutoff;
+`app/tests/test_memory_writer.cpp` the two directions, the embedding-after-save order, the failed write, the media
+text's attach-then-embed order, a failed attach's one Warn, the empty placeholder that is stored without an
+embedding and the embedding half History import binds; `app/tests/test_retention.cpp` the next local 03:00 and the cutoff;
 `lib/infra/storage/tests/personality_store_test.cpp` the newest approved profile with its examples and their mood
 tags, the untagged default of a row written before the column, the append-only refusal of a reused version number and
 a row this build cannot date;

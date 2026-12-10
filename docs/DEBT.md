@@ -25,7 +25,7 @@ deleting the marker and regenerating this page in the same commit, so the row go
 | `history_importer.cpp` | `lib/infra/storage/src/history_importer.cpp:70` | the export is held and parsed whole in RAM | a streaming reader if a multi-gigabyte export binds. |
 | `sqlite_deferred_turn_store.cpp` | `lib/infra/storage/src/sqlite_deferred_turn_store.cpp:6` | a busy wait blocks a pool thread | a storage thread if it ever starves the pool. |
 | `sqlite_memory_store.cpp` | `lib/infra/storage/src/sqlite_memory_store.cpp:6` | a busy wait blocks a pool thread | a storage thread if it ever starves the pool. |
-| `sqlite_memory_store.cpp` | `lib/infra/storage/src/sqlite_memory_store.cpp:248` | application-side cosine over the newest 32 rows | a vector extension or pgvector if the window binds. |
+| `sqlite_memory_store.cpp` | `lib/infra/storage/src/sqlite_memory_store.cpp:316` | application-side cosine over the newest 32 rows | a vector extension or pgvector if the window binds. |
 | `console_line.cpp` | `lib/shared/platform/src/win32/console_line.cpp:14` | never exercised on a real Windows console, so input never arrives | implement with ReadConsoleW. |
 | `file_watch.cpp` | `lib/shared/platform/src/win32/file_watch.cpp:15` | no Win32 watch, so a reload runs nowhere on Windows | ReadDirectoryChangesW on the parent directory with an overlapped read, filtered to the name. |
 | `process.cpp` | `lib/shared/platform/src/win32/process.cpp:88` | no timeout, so a hung child blocks the caller | add one if run_command ever launches a daemon. |

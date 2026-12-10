@@ -170,8 +170,10 @@ TEST_CASE("storage: the deferred queue's table and index are what its migration 
     REQUIRE(object_count(raw, "table", "deferred_turns") == 1);
     REQUIRE(object_count(raw, "index", "deferred_turns_due_idx") == 1);
 
-    /* The down is the exact inverse: one version lower, the table and its index are gone. */
-    REQUIRE(storage::rollback_to(raw, storage::schema_version() - 1));
+    /* The down is the exact inverse: back to the version before the step that adds it — 8, since the deferred queue is
+       migration 9 — and the table and its index are gone. A later phase appends its own file and never renumbers this
+       one, so the number here is the step's and not "the newest minus one". */
+    REQUIRE(storage::rollback_to(raw, 8));
     CHECK(object_count(raw, "table", "deferred_turns") == 0);
     CHECK(object_count(raw, "index", "deferred_turns_due_idx") == 0);
     REQUIRE(storage::migrate(raw));

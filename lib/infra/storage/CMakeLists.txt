@@ -15,6 +15,7 @@ aw_smlq_sfw__add_domain(storage
     TEST_SOURCES
         tests/deferred_store_test.cpp
         tests/history_import_test.cpp
+        tests/media_store_test.cpp
         tests/mood_store_test.cpp
         tests/personality_store_test.cpp
         tests/storage_test.cpp

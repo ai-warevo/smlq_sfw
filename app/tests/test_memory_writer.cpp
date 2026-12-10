@@ -1,12 +1,15 @@
 /** @file test_memory_writer.cpp The app's MemoryWriter: both facts persist with their direction and their embedding,
-    a failure is left to the store, start/stop are idempotent, and the embedding half it shares with History import
-    attaches to a row someone else stored */
+    a failure is left to the store, the media text attaches to its message and is embedded after it, an empty
+    placeholder is stored without one, start/stop are idempotent, and the embedding half it shares with History
+    import attaches to a row someone else stored */
 
 #include "core/events/channel.hpp"
+#include "core/events/memory.hpp"
 #include "core/llm/illm_client.hpp"
 #include "core/storage/memory_store.hpp"
 #include "core/telemetry/itelemetry.hpp"
 #include "core/trace_id.hpp"
+#include "log_capture.hpp"
 #include "wiring/memory_writer.hpp"
 
 #include <aw/tpl/threading/tasks/task.hpp>
@@ -22,6 +25,7 @@
 #include <mutex>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -31,17 +35,20 @@ namespace tasks = aw::tpl::threading::tasks;
 
 namespace {
 
-/* Records what the writer asked it to store; `fail` turns every save into the store's own failure. The call order is
-   the contract the writer promises: the message is stored before its embedding is attached. */
+/* Records what the writer asked it to store; `fail` turns every save into the store's own failure and `fail_attach`
+   the media attach into its own. The call order is the contract the writer promises: the message is stored — or its
+   media text attached — before its embedding is attached. */
 struct FakeStore final : core::IMemoryStore {
     std::mutex mu;
     std::vector<core::MemoryMessage> saved;
+    std::vector<core::MemoryMessage> attached;
     std::vector<core::MessageId> embedding_ids;
     std::vector<std::string> embedding_models;
     std::vector<std::vector<float>> embedding_vectors;
     std::vector<std::string> order;
     int reads = 0;
     bool fail = false;
+    bool fail_attach = false;
 
     [[nodiscard]] tasks::Task<std::expected<void, core::Error>> save(core::TraceId trace_id,
                                                                      core::MemoryMessage message) override {
@@ -50,6 +57,16 @@ struct FakeStore final : core::IMemoryStore {
         saved.push_back(std::move(message));
         if (fail) {
             co_return std::unexpected(core::Error{core::ErrorCode::storage_query_fail, "scripted", trace_id});
+        }
+        co_return std::expected<void, core::Error>{};
+    }
+    [[nodiscard]] tasks::Task<std::expected<void, core::Error>>
+    attach_media_text(core::TraceId trace_id, core::MemoryMessage message) override {
+        std::scoped_lock lock(mu);
+        order.emplace_back("attach");
+        attached.push_back(std::move(message));
+        if (fail_attach) {
+            co_return std::unexpected(core::Error{core::ErrorCode::memory_schema_error, "scripted", trace_id});
         }
         co_return std::expected<void, core::Error>{};
     }
@@ -326,4 +343,99 @@ TEST_CASE("app: the embedding hook attaches a stored message's vector", "[app][m
         REQUIRE(store->embedding_ids == std::vector<core::MessageId>{55});
     }
     REQUIRE(telemetry->error.load() == 1);
+}
+
+/* The two subscriptions are unordered, so the text may arrive before or after its message row did; either way the
+   store upserts it and the embedding follows the same order as for a typed message. */
+TEST_CASE("app: a media text is attached to its message and embedded after it", "[app][memory][RULE-MEMORY-01]") {
+    auto bus = std::make_shared<aw::tobus::InProcessBus>();
+    auto store = std::make_shared<FakeStore>();
+    auto llm = std::make_shared<FakeLlm>();
+    auto telemetry = std::make_shared<RecordingTelemetry>();
+    app::MemoryWriter writer{bus, store, llm, telemetry};
+    writer.start();
+
+    bus->publish(core::events::MediaTextEvent{core::SequentialTraceIdSource::for_index(8), 7, 100, 11, at(1765000000),
+                                              core::MessageKind::voice, "his spoken words"});
+    bus->drain().wait();
+    writer.stop();
+
+    std::scoped_lock lock(store->mu);
+    REQUIRE(store->attached.size() == 1);
+    REQUIRE(store->attached.front().chat_id == 7);
+    REQUIRE(store->attached.front().message_id == 100);
+    REQUIRE(store->attached.front().sender_user_id == 11);
+    REQUIRE(store->attached.front().direction == core::MessageDirection::incoming);
+    REQUIRE(store->attached.front().created_at == at(1765000000));
+    REQUIRE(store->attached.front().kind == core::MessageKind::voice);
+    REQUIRE(store->attached.front().text == "his spoken words");
+    /* No `save`: the row is the arrival's, and the event only fills in its text. */
+    REQUIRE(store->saved.empty());
+    REQUIRE(store->order == std::vector<std::string>{"attach", "embedding"});
+    REQUIRE(store->embedding_ids == std::vector<core::MessageId>{100});
+    std::scoped_lock llm_lock(llm->mu);
+    REQUIRE(llm->embedded == std::vector<std::string>{"his spoken words"});
+    REQUIRE(telemetry->ok.load() == 1);
+}
+
+/* A store that cannot take the text is one Warn and no embedding: the vector would have no text to stand for, and the
+   reply is not involved. */
+TEST_CASE("app: a failed media attach is one Warn and no embedding", "[app][memory][RULE-MEMORY-01]") {
+    smlq_test::LogCapture capture;
+    auto bus = std::make_shared<aw::tobus::InProcessBus>();
+    auto store = std::make_shared<FakeStore>();
+    auto llm = std::make_shared<FakeLlm>();
+    auto telemetry = std::make_shared<RecordingTelemetry>();
+    store->fail_attach = true;
+    app::MemoryWriter writer{bus, store, llm, telemetry};
+    writer.start();
+
+    bus->publish(core::events::MediaTextEvent{core::SequentialTraceIdSource::for_index(9), 7, 101, 11, at(1765000000),
+                                              core::MessageKind::voice, "lost words"});
+    bus->drain().wait();
+    writer.stop();
+
+    {
+        std::scoped_lock lock(store->mu);
+        REQUIRE(store->attached.size() == 1);
+        REQUIRE(store->embedding_ids.empty());
+    }
+    REQUIRE(llm->embed_calls.load() == 0);
+    REQUIRE_FALSE(capture.warn_containing("app: media text skipped").empty());
+}
+
+/* The arrival of a voice note stores its row with no text yet: an embedding of nothing is not a failure to report,
+   and the MediaTextEvent that follows is the text's real input. */
+TEST_CASE("app: a media message's empty placeholder is stored without an embedding", "[app][memory][RULE-MEMORY-01]") {
+    smlq_test::LogCapture capture;
+    auto bus = std::make_shared<aw::tobus::InProcessBus>();
+    auto store = std::make_shared<FakeStore>();
+    auto llm = std::make_shared<FakeLlm>();
+    auto telemetry = std::make_shared<RecordingTelemetry>();
+    app::MemoryWriter writer{bus, store, llm, telemetry};
+    writer.start();
+
+    const core::channel::Attachment note{.kind = core::channel::MediaKind::voice,
+                                         .file_id = 900,
+                                         .unique_id = "unique-1",
+                                         .size_bytes = 8'192,
+                                         .duration_seconds = 42,
+                                         .data = {}};
+    bus->publish(core::channel::MessageReceivedEvent{core::SequentialTraceIdSource::for_index(10),
+                                                     core::channel::IncomingMessage{.chat_id = 7,
+                                                                                    .message_id = 102,
+                                                                                    .sender_user_id = 11,
+                                                                                    .received_at = at(1765000002),
+                                                                                    .text = {},
+                                                                                    .attachment = note}});
+    bus->drain().wait();
+    writer.stop();
+
+    std::scoped_lock lock(store->mu);
+    REQUIRE(store->saved.size() == 1);
+    REQUIRE(store->saved.front().text.empty());
+    REQUIRE(store->order == std::vector<std::string>{"save"});
+    REQUIRE(llm->embed_calls.load() == 0);
+    /* Silence is the design: the skip is no Warn at all. */
+    REQUIRE(capture.warn_containing("embedding skipped").empty());
 }

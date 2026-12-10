@@ -5,6 +5,7 @@
 #define APP_SRC_WIRING_MEMORY_WRITER_HPP
 
 #include "core/events/channel.hpp"
+#include "core/events/memory.hpp"
 #include "core/llm/illm_client.hpp"
 #include "core/storage/memory_store.hpp"
 #include "core/telemetry/itelemetry.hpp"
@@ -19,7 +20,8 @@
 
 namespace aw::smlq_sfw::app::wiring {
 
-/* Persists the conversation as ordinary bus deliveries: MessageReceivedEvent as 'in', MessageSentEvent as 'out'.
+/* Persists the conversation as ordinary bus deliveries: MessageReceivedEvent as 'in', MessageSentEvent as 'out', and
+   MediaTextEvent as the text and kind of a media message that already has a row or is about to.
    It is not a Brain handler, so a message Brain's lane caps drops is still remembered, and the reply lane's
    `brain_waiting_chats` gauge stays its own. A failed save is the store's own Error line and counter; the writer
    never retries and never blocks a reply. The embedding follows the save, always after it: a failed embedding is one
@@ -33,7 +35,7 @@ public:
     MemoryWriter(const MemoryWriter&) = delete;
     MemoryWriter& operator=(const MemoryWriter&) = delete;
 
-    /* Subscribes both facts. Idempotent while running. */
+    /* Subscribes all three facts. Idempotent while running. */
     void start();
     /* Cancels the subscriptions; a delivery already in flight finishes on its own and needs nothing from this
        object. Idempotent. */
@@ -46,6 +48,7 @@ private:
     std::shared_ptr<core::ITelemetry> telemetry_;
     std::optional<aw::tobus::Subscription> incoming_;
     std::optional<aw::tobus::Subscription> outgoing_;
+    std::optional<aw::tobus::Subscription> media_;
 };
 
 /* The embedding half of the writer's `remember`, for a caller that stored its own message already: one embed of the

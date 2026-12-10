@@ -1,4 +1,4 @@
-/** @file memory_writer.cpp The two subscriptions and their field mapping; the store owns the failure reporting, and
+/** @file memory_writer.cpp The three subscriptions and their field mapping; the store owns the failure reporting, and
     the embedding follows the save — the same embedding half History import calls per imported message */
 
 #include "wiring/memory_writer.hpp"
@@ -32,7 +32,9 @@ attach_embedding(std::shared_ptr<core::IMemoryStore> store, std::shared_ptr<core
 }
 
 /* The write order is the contract: the message is stored first, so a missing or mismatched embedding can only cost
-   the recall of that message, never the message itself. */
+   the recall of that message, never the message itself. An empty text is the media placeholder: its embedding would
+   be the embedding of nothing, and the MediaTextEvent that follows is the text's real input, so it is skipped without
+   a Warn — silence here is the design, not a failure. */
 aw::tpl::threading::tasks::Task<void> remember(std::shared_ptr<core::IMemoryStore> store,
                                                std::shared_ptr<core::llm::ILLMClient> llm,
                                                std::shared_ptr<core::ITelemetry> telemetry, core::TraceId trace,
@@ -41,9 +43,34 @@ aw::tpl::threading::tasks::Task<void> remember(std::shared_ptr<core::IMemoryStor
     const auto message_id = message.message_id;
     const auto text = message.text;
     if (!co_await store->save(trace, std::move(message))) co_return;
+    if (text.empty()) co_return;
     if (auto attached = co_await attach_embedding(store, llm, telemetry, trace, chat_id, message_id, text); !attached) {
         tel::Warn("app: embedding skipped trace={} chat={} msg={} code={} — the message stays stored", trace, chat_id,
                   message_id, attached.error().code_name());
+    }
+}
+
+/* The media text's own write: the row may already be there (the ordinary path) or not yet (the event won the race
+   with the message subscription), so the store upserts it and the embedding follows exactly as it does for a typed
+   message. A failed attach ends the delivery with one Warn and no embedding — the vector would have no text to stand
+   for. */
+aw::tpl::threading::tasks::Task<void> remember_media_text(std::shared_ptr<core::IMemoryStore> store,
+                                                          std::shared_ptr<core::llm::ILLMClient> llm,
+                                                          std::shared_ptr<core::ITelemetry> telemetry,
+                                                          core::TraceId trace, core::MemoryMessage message) {
+    const auto chat_id = message.chat_id;
+    const auto message_id = message.message_id;
+    auto text = message.text;
+    if (auto attached = co_await store->attach_media_text(trace, std::move(message)); !attached) {
+        tel::Warn("app: media text skipped trace={} chat={} msg={} code={} — the text is lost, the reply is not", trace,
+                  chat_id, message_id, attached.error().code_name());
+        co_return;
+    }
+    if (text.empty()) co_return;
+    if (auto embedded = co_await attach_embedding(store, llm, telemetry, trace, chat_id, message_id, std::move(text));
+        !embedded) {
+        tel::Warn("app: embedding skipped trace={} chat={} msg={} code={} — the message stays stored", trace, chat_id,
+                  message_id, embedded.error().code_name());
     }
 }
 
@@ -86,6 +113,20 @@ void MemoryWriter::start() {
             co_await remember(store, llm, telemetry, evt.trace_id, std::move(message));
             co_return;
         });
+    media_ = bus_->subscribe<core::events::MediaTextEvent>(
+        // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines) — by value, and they outlive it
+        [store, llm, telemetry](core::events::MediaTextEvent evt) -> aw::tpl::threading::tasks::Task<void> {
+            core::MemoryMessage message;
+            message.chat_id = evt.chat_id;
+            message.message_id = evt.message_id;
+            message.sender_user_id = evt.sender_user_id;
+            message.direction = core::MessageDirection::incoming;
+            message.text = std::move(evt.text);
+            message.created_at = evt.received_at;
+            message.kind = evt.kind;
+            co_await remember_media_text(store, llm, telemetry, evt.trace_id, std::move(message));
+            co_return;
+        });
     outgoing_ = bus_->subscribe<core::channel::MessageSentEvent>(
         // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines) — by value, and they outlive it
         [store, llm, telemetry](core::channel::MessageSentEvent evt) -> aw::tpl::threading::tasks::Task<void> {
@@ -109,6 +150,10 @@ void MemoryWriter::stop() {
     if (outgoing_) {
         outgoing_->cancel();
         outgoing_.reset();
+    }
+    if (media_) {
+        media_->cancel();
+        media_.reset();
     }
 }
 

@@ -34,6 +34,8 @@ public:
     [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<void, core::Error>>
     save(core::TraceId trace_id, core::MemoryMessage message) override;
     [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<void, core::Error>>
+    attach_media_text(core::TraceId trace_id, core::MemoryMessage message) override;
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<void, core::Error>>
     save_embedding(core::TraceId trace_id, core::ChatId chat_id, core::MessageId message_id, std::string model,
                    std::vector<float> vector) override;
     [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::vector<core::MemoryMessage>, core::Error>>
@@ -59,6 +61,8 @@ public:
 
 private:
     std::expected<void, core::Error> save_now(const core::TraceId& trace_id, const core::MemoryMessage& message);
+    std::expected<void, core::Error> attach_media_text_now(const core::TraceId& trace_id,
+                                                           const core::MemoryMessage& message);
     std::expected<void, core::Error> save_embedding_now(const core::TraceId& trace_id, core::ChatId chat_id,
                                                         core::MessageId message_id, const std::string& model,
                                                         const std::vector<float>& vector);
