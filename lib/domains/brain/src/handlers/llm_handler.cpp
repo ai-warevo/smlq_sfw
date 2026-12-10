@@ -1,7 +1,7 @@
 /** @file llm_handler.cpp The reply rule: one burst, one typing indicator and presence pause, the query embedding and
-    semantic search, the facts and the approved profile the prompt carries, the bounded prompt, one generation, the
-    reply rendered through the typo pass or the fallback, and the two bounded side calls that follow the published
-    reply — the fact extraction and the mood proposal */
+    semantic search, the facts, the approved profile and the mood guidance the prompt carries, the bounded prompt, one
+    generation, the reply rendered through the typo pass or the fallback, and the two bounded side calls that follow the
+    published reply — the fact extraction and the mood proposal */
 
 #include "handlers/llm_handler.hpp"
 
@@ -298,6 +298,10 @@ aw::tpl::threading::tasks::Task<void> LlmHandler::handle_batch(std::deque<core::
     const auto base_prompt = prompt_source_->current();
     prompt_request.system_prompt = std::string{personality_->system_prompt(base_prompt)};
     prompt_request.style_examples = personality_->style_examples(mood_state.label());
+    /* The same read colours the tone: the builder adds the mood's one-line guidance when the state is off the baseline
+       and drops it whole when the prompt has no room. `state` answers the baseline rather than failing, so a mood the
+       store could not read is one Warn inside the engine and a prompt without the section — never a failed reply. */
+    prompt_request.mood = mood_state.label();
     if (history) prompt_request.history = std::move(*history);
     prompt_request.excerpts = std::move(excerpts);
     prompt_request.excerpt_model = std::move(excerpt_model);
@@ -324,6 +328,10 @@ aw::tpl::threading::tasks::Task<void> LlmHandler::handle_batch(std::deque<core::
         tel::Debug("brain: personality in prompt trace={} used={} cut={}", trace, prompt.record.style_examples_included,
                    prompt.record.style_examples_truncated);
     }
+    /* Always logged: the label is the one fact about the tone a reader needs, and the cut says whether the model was
+       told it. */
+    tel::Debug("brain: mood in prompt trace={} label={} cut={}", trace, core::mood_label_name(mood_state.label()),
+               prompt.record.mood_truncated);
 
     core::llm::GenerateRequest request;
     request.trace_id = trace;

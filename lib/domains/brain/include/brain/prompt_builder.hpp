@@ -10,6 +10,7 @@
 #include "core/channel/message.hpp"
 #include "core/llm/illm_client.hpp"
 #include "core/storage/memory_store.hpp"
+#include "core/telemetry/itelemetry.hpp"
 #include "core/types.hpp"
 
 #include <cstddef>
@@ -40,14 +41,16 @@ struct PromptBudget {
     static constexpr std::size_t facts_limit = 20;
     /* Personality's section, priority 6: the approved style examples, filled after the facts. */
     static constexpr std::size_t personality_tokens = 800;
+    /* Mood's section, priority 7: the label and its three fixed style lines, filled last and whole or dropped whole. */
+    static constexpr std::size_t mood_tokens = 300;
     /* What the optional sections share: 8,192 - (1,200 + 800 + 700 + 1,100). */
     static constexpr std::size_t optional_tokens =
         context_tokens - system_tokens - current_message_tokens - task_instructions_tokens - output_tokens;
 };
 
 /* The persona text, the stored window (newest first, as the store returns it), the semantic hits, the facts the store
-   recalled (newest-updated first), the approved style examples and the burst being answered — the last `current`
-   message is the one replied to, the earlier ones are context. */
+   recalled (newest-updated first), the approved style examples, the chat's mood label and the burst being answered — the
+   last `current` message is the one replied to, the earlier ones are context. */
 struct PromptRequest {
     /* The persona: the approved profile's text, or `llm.system_prompt` while none was approved — the handler decides,
        the builder only pays it in the fixed system cap. */
@@ -59,6 +62,9 @@ struct PromptRequest {
     std::vector<core::UserFact> facts;
     /* The approved style examples of the loaded profile version, in approval order; empty while none was approved. */
     std::vector<core::StyleExample> style_examples;
+    /* The chat's mood label, from the same read the examples are picked with. The neutral label is the baseline voice
+       the profile already is, so it adds no section — a request that never set one is the prompt without it. */
+    core::MoodLabel mood = core::MoodLabel::neutral;
     std::vector<core::channel::IncomingMessage> current;
 };
 
@@ -80,6 +86,8 @@ struct PromptRecord {
     /* How many approved style examples reached the prompt, and whether any the profile offered did not fit. */
     std::size_t style_examples_included = 0;
     bool style_examples_truncated = false;
+    /* Whether the mood section was dropped for want of room: it is included whole or not at all. */
+    bool mood_truncated = false;
 };
 
 struct PromptResult {

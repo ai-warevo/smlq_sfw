@@ -1,5 +1,5 @@
-/** @file test_personality_prompt.cpp the approved profile through the reply: the persona replaces llm.system_prompt,
-    the examples follow as one section, and every generation reads the profile again */
+/** @file test_personality_prompt.cpp the style sections of the reply's prompt through the handler: the approved
+    profile's persona and examples, the mood label that picks between them, and the mood's own guidance section */
 
 #include "brain/personality.hpp"
 #include "core/events/channel.hpp"
@@ -45,6 +45,8 @@ namespace {
 struct Store final : core::IMemoryStore {
     std::optional<core::PersonalityProfile> answer;
     std::optional<core::MoodRecord> mood;
+    /* The mood read's error path: the engine turns it into one Warn and the baseline, which is what the reply gets. */
+    bool mood_fail = false;
     std::atomic<int> profile_reads{0};
     std::atomic<int> mood_reads{0};
 
@@ -84,8 +86,11 @@ struct Store final : core::IMemoryStore {
         co_return std::expected<void, core::Error>{};
     }
     [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::optional<core::MoodRecord>, core::Error>>
-    mood_state(core::TraceId, core::ChatId) override {
+    mood_state(core::TraceId trace_id, core::ChatId) override {
         ++mood_reads;
+        if (mood_fail) {
+            co_return std::unexpected(core::Error{core::ErrorCode::storage_query_fail, "scripted", trace_id});
+        }
         co_return mood;
     }
     [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<void, core::Error>>
@@ -241,7 +246,8 @@ TEST_CASE("brain: a sad mood puts the sad example first in the prompt", "[brain]
     r.run(*handler, message("hello"));
 
     std::scoped_lock lock(r.model->mu);
-    REQUIRE(r.model->last_messages.size() == 3); /* persona, the style examples, the current message */
+    /* persona, the style examples, the mood guidance the same state adds, the current message */
+    REQUIRE(r.model->last_messages.size() == 4);
     const auto& section = r.model->last_messages.at(1).content;
     const auto sad = section.find("- грустный пример\n");
     const auto untagged = section.find("- без тега\n");
@@ -253,4 +259,43 @@ TEST_CASE("brain: a sad mood puts the sad example first in the prompt", "[brain]
     REQUIRE(untagged < happy);
     /* One read for the prompt, and the tail's own load inside its update: the reply asks for the state once. */
     REQUIRE(r.store->mood_reads.load() == 2);
+    REQUIRE(r.model->last_messages.at(2).content.starts_with("Настроение: грустное."));
+    REQUIRE(r.model->last_messages.at(3).content == "hello");
+}
+
+/* The same state colours the tone as well as the example order: one guidance section naming the label, after the
+   examples and before the current message. */
+TEST_CASE("brain: a sad mood's guidance section reaches the model", "[brain][llm][personality][mood]") {
+    Rig r;
+    r.store->mood = core::MoodRecord{
+        .chat_id = 77, .valence = -0.6, .arousal = 0.4, .energy = 0.4, .updated_at = core::Timestamp{}};
+    r.store->answer = profile(2, "ты — одобренный голос", {"Пример раз."});
+    auto handler = r.make_handler();
+    r.run(*handler, message("hello"));
+
+    std::scoped_lock lock(r.model->mu);
+    /* persona, the style examples, the mood guidance, the current message */
+    REQUIRE(r.model->last_messages.size() == 4);
+    REQUIRE(r.model->last_messages.at(2).role == "system");
+    REQUIRE(r.model->last_messages.at(2).content.starts_with("Настроение: грустное."));
+    REQUIRE(r.model->last_messages.at(2).content.contains("- Говори тише, мягче и короче.\n"));
+    REQUIRE(r.model->last_messages.at(3).content == "hello");
+}
+
+/* The failure the AC names is the engine's own: a state the store cannot answer is one Warn and the baseline, so the
+   prompt has no section and the generation is asked all the same. Nothing about a mood fails a reply. */
+TEST_CASE("brain: an unreadable mood leaves the prompt without the section", "[brain][llm][personality][mood]") {
+    btesting::LogCapture logs;
+    Rig r;
+    r.store->mood_fail = true;
+    r.store->answer = profile(2, "ты — одобренный голос", {"Пример раз."});
+    auto handler = r.make_handler();
+    r.run(*handler, message("hello"));
+
+    REQUIRE_FALSE(logs.line_containing(spdlog::level::warn, "mood unavailable").empty());
+    std::scoped_lock lock(r.model->mu);
+    REQUIRE(r.model->last_messages.size() == 3); /* persona, the style examples, the current message */
+    for (const auto& asked : r.model->last_messages) {
+        REQUIRE(!asked.content.contains("Настроение:"));
+    }
 }

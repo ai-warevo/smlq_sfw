@@ -1,6 +1,6 @@
 /** @file budget_prompt_builder.cpp The budget arithmetic: fixed sections capped, the window cut oldest-first by
-    whole messages, the semantic excerpts, the known facts and the approved style examples behind it, the current
-    message as the tail */
+    whole messages, the semantic excerpts, the known facts, the approved style examples and the mood guidance behind
+    it, the current message as the tail */
 
 #include "budget_prompt_builder.hpp"
 
@@ -11,9 +11,12 @@
 #include <fmt/format.h>
 
 #include <algorithm>
+#include <array>
 #include <cstddef>
+#include <optional>
 #include <ranges>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -38,6 +41,36 @@ constexpr std::string_view kFactsHeader = "Что я знаю о собесед�
 
 /* The approved style examples, after the facts: the header's tokens are paid first, as for every section. */
 constexpr std::string_view kPersonalityHeader = "Так я пишу:";
+
+/* Mood's section, priority 7: the label and exactly three fixed style lines. The strings are code — a configurable
+   instruction set is not this phase's — and test_prompt_mood.cpp pins them. The header says what the section may not
+   do, because a section about tone must never be read as a licence to change the answer. */
+struct MoodGuidance {
+    std::string_view label;
+    std::array<std::string_view, 3> instructions;
+};
+
+constexpr MoodGuidance kSadGuidance{"грустное",
+                                    {"Говори тише, мягче и короче.", "Не восклицай и не подбадривай через силу.",
+                                     "Будь рядом, а не старайся развеселить."}};
+
+constexpr MoodGuidance kHappyGuidance{
+    "весёлое",
+    {"Говори теплее и живее.", "Позволь себе больше эмоций и восклицаний.", "Фразы короче и легче, ритм бодрее."}};
+
+/* The label's guidance, or nothing: a neutral label is the baseline, which the approved profile already sounds like, so
+   it adds no section. `error` is a metric status no chat is ever in and takes the same path. */
+[[nodiscard]] std::optional<std::string> mood_guidance(core::MoodLabel label) {
+    const MoodGuidance* guidance = nullptr;
+    if (label == core::MoodLabel::sad) guidance = &kSadGuidance;
+    if (label == core::MoodLabel::happy) guidance = &kHappyGuidance;
+    if (guidance == nullptr) return std::nullopt;
+    auto text =
+        fmt::format("Настроение: {}. Это только стиль — смысл, факты и просьбы собеседника важнее.\n", guidance->label);
+    for (const auto& instruction : guidance->instructions)
+        text += fmt::format("- {}\n", instruction);
+    return text;
+}
 
 const char* role_of(core::MessageDirection direction) {
     return direction == core::MessageDirection::outgoing ? "assistant" : "user";
@@ -194,6 +227,25 @@ PromptResult BudgetPromptBuilder::build(const PromptRequest& request) const {
         section += personality_lines;
         result.messages.push_back(core::llm::ChatMessage{.role = "system", .content = std::move(section)});
         result.record.estimated_tokens += personality_used;
+    }
+
+    /* Mood's section, priority 7 and last of the optional ones: the label and three fixed lines, included whole or
+       dropped whole. Its only inputs are the label and those strings, so it can carry no fact, excerpt or tool result —
+       the tone moves and the content does not. A section that does not fit is not shown at all: `mood_truncated` is the
+       record of that. */
+    const std::size_t personality_spent = examples_included > 0 ? personality_used : 0;
+    const std::size_t before_mood = spent + facts_spent + personality_spent;
+    const std::size_t mood_room =
+        PromptBudget::optional_tokens > before_mood ? PromptBudget::optional_tokens - before_mood : 0;
+    const std::size_t mood_budget = std::min(PromptBudget::mood_tokens, mood_room);
+    if (auto section = mood_guidance(request.mood)) {
+        const std::size_t mood_used = detail::estimate_tokens(*section);
+        if (mood_used <= mood_budget) {
+            result.messages.push_back(core::llm::ChatMessage{.role = "system", .content = std::move(*section)});
+            result.record.estimated_tokens += mood_used;
+        } else {
+            result.record.mood_truncated = true;
+        }
     }
 
     for (std::size_t index = start; index < candidates.size(); ++index) {

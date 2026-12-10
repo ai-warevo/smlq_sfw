@@ -285,10 +285,13 @@ conversation never moves the husband's mood.
 - **The label is the only part that leaves the engine.** `mood_updates_total{label}` counts an applied update by the
   band it left and a proposal refused before it, as `error`; `mood_state_load_total` a read of a chat's state — the
   reply's own read for the prompt's style section and the load inside an update included — and the one `Debug` line
-  carries the label and the three components. The message text
-  never reaches the engine at all, and the proposal's text is never logged. The mood
-  itself is reply-free: it colours a sentence when the phase's prompt task fills the budget's Mood row
-  ([§ Prompt budget](#prompt-budget)).
+  carries the label and the three components. The message text never reaches the engine at all, and the proposal's
+  text is never logged.
+- **It colours the reply's style and nothing else.** The reply's own read of the state — one per generation — picks the
+  approved style examples that match the label and fills the prompt's mood section with the label's three fixed style
+  lines ([§ Prompt](#prompt)): a sad turn is anchored by the words she wrote sad and told to speak quietly, and the
+  section says in its own first line that the meaning, the facts and his requests come first. The baseline adds no
+  section, so a neutral chat's prompt is what it was before the mood existed.
 
 ## Prompt
 
@@ -297,19 +300,24 @@ The reply prompt is the **persona**, the **semantic excerpts** the store recalle
 `brain::BudgetPromptBuilder` behind `brain::IPromptBuilder`. The persona is the loaded profile's `system_prompt`, or
 `llm.system_prompt` while no version was approved; the fixed system cap pays it, so a long approved text is cut at
 1,200 tokens like the setting was. The handler reads the store and hands the builder the window, the hits, the facts,
-the examples and the burst, so the builder is pure: no I/O, one deterministic answer. The window is the newest 24
-messages (`recent_message_limit`) and is cut **oldest first, by whole messages**; a message that does not fit is
-dropped whole, never cut mid-sentence, and the drop is recorded in the prompt record along with the ids that were
-selected and the token estimate. The excerpt section is one `system` message after the persona,
+the examples, the mood label and the burst, so the builder is pure: no I/O, one deterministic answer. The window is
+the newest 24 messages (`recent_message_limit`) and is cut **oldest first, by whole messages**; a message that does not
+fit is dropped whole, never cut mid-sentence, and the drop is recorded in the prompt record along with the ids that
+were selected and the token estimate. The excerpt section is one `system` message after the persona,
 `Ранее в этом разговоре:` followed by one `- [YYYY-MM-DD] user|assistant: text` line per excerpt, chronological; it
 is cut the same way and its ids, scores, model and cut flag are recorded too ([§ Recall](#recall)). The facts section
 follows it — `Что я знаю о собеседнике:` and one `key: value` line per fact, in the store's newest-updated-first order,
 cut by whole facts with the count that reached the prompt and the cut flag in the record ([§ Facts](#facts)).
-Personality's section comes last — `Так я пишу:` and one `- ` line per approved style example, at most five and each
-whole, in the order the chat's mood label picks: the examples approved for that mood first, then the untagged ones,
-then the rest ([§ Personality](#personality)); an example that does not fit ends the section, and the count with its
-cut flag is in the record. The reply the model answers with is rendered through the typo pass before it
-is published, so the stored turn is the rendered text ([§ Human typos](#human-typos)).
+Personality's section comes last of the style ones — `Так я пишу:` and one `- ` line per approved style example, at
+most five and each whole, in the order the chat's mood label picks: the examples approved for that mood first, then
+the untagged ones, then the rest ([§ Personality](#personality)); an example that does not fit ends the section, and
+the count with its cut flag is in the record. Mood's section follows it, priority 7: `Настроение: грустное.` (or
+`весёлое.`) and the label's three fixed style lines, whose header says in its first sentence that this is style only
+and meaning, facts and his requests come first — so the section cannot be read as a licence to change the answer. Its
+only inputs are the label and those strings, at most three instructions, so no fact, excerpt, tool result or persona
+text can reach it; it is included whole or dropped whole, and a neutral state adds no section at all, because the
+baseline is the voice the approved profile already gives her ([§ Mood](#mood)). The reply the model answers with is rendered
+through the typo pass before it is published, so the stored turn is the rendered text ([§ Human typos](#human-typos)).
 
 ### Prompt budget
 
@@ -334,8 +342,8 @@ whole, and the drop is recorded.
 
 The 8,192-token context (the Compose model server's) leaves 4,392 for the optional sections after the fixed 3,800;
 the caps add up to more than that on purpose — a phase states its ceiling and the builder decides what fits. Recall's
-section is priority 3, Facts' 4 and Personality's 6, so they are filled after the recent window in that order; the
-sections whose phases are still ahead (Tools at 2, Web at 5, Mood at 7) take nothing yet. Each section takes its own
+section is priority 3, Facts' 4, Personality's 6 and Mood's 7, so they are filled after the recent window in that
+order; the sections whose phases are still ahead (Tools at 2, Web at 5) take nothing yet. Each section takes its own
 cap or what the earlier ones left, whichever is smaller. A later phase that needs a larger cap changes this table in
 the same change that adds the section, never by adding a second budget. The numbers are pinned by `test_prompt.cpp`,
 so the page and the code move together.
@@ -518,7 +526,9 @@ persisted row across an engine reload, the Warn for a row this build cannot use 
 `lib/domains/brain/tests/test_mood_delta.cpp` the proposal's request (schema, bound, output reserve, the burst), a
 delta that moves the state, the clamp, every refused answer, the failed, cancelled and unstored calls, and the tail's
 order behind the facts; `lib/domains/brain/tests/test_prompt.cpp` the budget, the estimator, every cut, the excerpt
-section and the facts and personality sections' caps, priorities and whole-item cuts; `test_llm.cpp` the one reply per burst, the read-failure
+section and the facts and personality sections' caps, priorities and whole-item cuts; `test_prompt_mood.cpp` the mood
+section's label, its three-instruction bound, the style-only rule, the neutral label adding nothing and the priority-7
+drop; `test_llm.cpp` the one reply per burst, the read-failure
 path, the recall query and the failed-embedding/search path; `test_facts.cpp` the extraction's schema call, its bound,
 the contact
 exclusion, every refused answer, the refused store write and the cancelled tail; `test_facts_prompt.cpp` the floor the
@@ -539,7 +549,8 @@ a row this build cannot date;
 unreadable profile, the dropped previous version, the label's ordering of the examples (the unknown tag last, the
 five-example cut), the load-time redaction and the redactor itself (its five patterns, the kept marker, idempotence);
 `test_personality_prompt.cpp` the persona and examples in the reply's prompt, the fallback when none is approved, an
-approval reaching the next generation and a sad state putting the sad example first; `test_reply_style.cpp` the two 2 % draws,
+approval reaching the next generation, a sad state putting the sad example first and its guidance section in the
+prompt, and an unreadable mood leaving the prompt without one; `test_reply_style.cpp` the two 2 % draws,
 the URL, path and identifier exclusion, a multi-byte character, the RU and EN layouts, the disabled path and the
 rendered text reaching the bus;
 `app/tests/test_approve_personality.cpp` `--approve-personality` end to end: the redacted insert, the one record, the

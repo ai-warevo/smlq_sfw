@@ -82,6 +82,7 @@ TEST_CASE("brain: the prompt budget is the documented one", "[brain][prompt]") {
     STATIC_REQUIRE(brain::PromptBudget::facts_tokens == 600);
     STATIC_REQUIRE(brain::PromptBudget::facts_limit == 20);
     STATIC_REQUIRE(brain::PromptBudget::personality_tokens == 800);
+    STATIC_REQUIRE(brain::PromptBudget::mood_tokens == 300);
     STATIC_REQUIRE(brain::PromptBudget::optional_tokens == 4392);
 }
 
