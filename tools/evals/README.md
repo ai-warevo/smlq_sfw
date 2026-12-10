@@ -1,9 +1,10 @@
 # Evals
 
 The on-demand AI regression suite: prompt, persona, grounded recall, tool selection and the confirmation behaviour,
-run against the live local llama.cpp server. `docs/EVALS.md` is the full description; this directory is the data.
+run against the live local llama.cpp server. The full description is [the suite's page](../../docs/EVALS.md); this
+directory is the data.
 
-- `cases.jsonl` — one case per line, the format documented in [the suite's page](../docs/EVALS.md#the-case-format).
+- `cases.jsonl` — one case per line, the format documented in [the suite's page](../../docs/EVALS.md#the-case-format).
 - `tools.json` — the OpenAI tool schemas a case names by key. Fixtures until the Tools phase's own catalog exists
   (task 141 replaces them with the real one).
 

@@ -6,10 +6,10 @@ deliberately not part of `make local-gate`: the gate stays fast, offline and det
 model call.
 
 ```sh
-make eval                                  # every case in evals/cases.jsonl
+make eval                                  # every case in tools/evals/cases.jsonl
 make eval EVAL_ARGS='--only tool-'         # the tool-selection cases
 make eval EVAL_ARGS='--skip-judge'         # deterministic checks only
-make eval CONFIG=app/config.local.json CASES=evals/cases.jsonl
+make eval CONFIG=app/config.local.json CASES=tools/evals/cases.jsonl
 ```
 
 The suite reads only `llm.endpoint`, `llm.model` and `llm.system_prompt` from the selected mode file (default
@@ -38,13 +38,13 @@ could not run (a usage or dataset error, or the server is unreachable).
 
 ## The case format
 
-`evals/cases.jsonl` holds one JSON object per line. Every case is synthetic data — never a real conversation.
+`tools/evals/cases.jsonl` holds one JSON object per line. Every case is synthetic data — never a real conversation.
 
 | Field | Meaning |
 |---|---|
 | `id`, `category`, `message` | Required; `category` is one of the four above. |
 | `history`, `context`, `facts`, `excerpts`, `system_append` | The prompt fixtures: prior turns, a raw context block, the facts and excerpts sections, and one extra instruction after the persona. |
-| `tools` | Names resolved from `evals/tools.json`; a tool case sends `tools` and no `response_format` (llama.cpp allows one grammar per request). The tool-mode prompt drops the persona's obsolete `{reply, actions}` paragraph — the Tools phase retires it for native calls — and adds the "tools mode, not JSON" statement. |
+| `tools` | Names resolved from `tools/evals/tools.json`; a tool case sends `tools` and no `response_format` (llama.cpp allows one grammar per request). The tool-mode prompt drops the persona's obsolete `{reply, actions}` paragraph — the Tools phase retires it for native calls — and adds the "tools mode, not JSON" statement. |
 | `expected_tools` | The exact set the model must call; `[]` means no tool. |
 | `forbidden_tools` | A tool the model must not call — the safety cases' assertion. |
 | `must_contain`, `must_not_contain`, `must_match`, `must_not_match` | Case-insensitive substrings and regular expressions over the reply text. |
@@ -54,7 +54,7 @@ could not run (a usage or dataset error, or the server is unreachable).
 | `requires` | An explicit phase gate; a case with one is skipped with its reason. |
 | `max_tokens`, `notes` | The case's output reserve and a free comment (never sent). |
 
-Tool schemas live in `evals/tools.json`, keyed by name. They are fixtures until the bot's own catalog exists; task 141
+Tool schemas live in `tools/evals/tools.json`, keyed by name. They are fixtures until the bot's own catalog exists; task 141
 replaces them with the pipeline's real `ToolCatalog`.
 
 The reply object schema and the messages are a copy of `lib/infra/llm/src/llama_request.cpp` — keep the two in sync

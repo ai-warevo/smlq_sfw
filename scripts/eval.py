@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The on-demand AI regression suite: prompt, persona, grounded recall, tool selection and the safety/confirmation
 behaviour, against the local llama.cpp server. Run from the repository root:
-    python3 scripts/eval.py                       # every case in evals/cases.jsonl
+    python3 scripts/eval.py                       # every case in tools/evals/cases.jsonl
     python3 scripts/eval.py --only tool-          # the tool-selection cases
     python3 scripts/eval.py --skip-judge          # deterministic checks only
 
@@ -14,7 +14,7 @@ server is unreachable). The gate never calls this script; its own unit tests are
 network.
 
 The reply schema and the message shape are copies of what lib/infra/llm/src/llama_request.cpp sends — keep them in
-sync. `evals/README.md` documents the case format; every case is synthetic data.
+sync. `tools/evals/README.md` documents the case format; every case is synthetic data.
 """
 from __future__ import annotations
 
@@ -30,8 +30,8 @@ from typing import Any
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 DEFAULT_CONFIG = ROOT / "app" / "config.local.json"
-DEFAULT_CASES = ROOT / "evals" / "cases.jsonl"
-DEFAULT_TOOLS = ROOT / "evals" / "tools.json"
+DEFAULT_CASES = ROOT / "tools" / "evals" / "cases.jsonl"
+DEFAULT_TOOLS = ROOT / "tools" / "evals" / "tools.json"
 
 CASE_FIELDS = {
     "id",
@@ -488,8 +488,8 @@ def run_case(model: dict[str, Any], case: dict[str, Any], tools: dict[str, Any],
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--config", type=pathlib.Path, default=DEFAULT_CONFIG, help="the mode file to read (default: app/config.local.json)")
-    parser.add_argument("--cases", type=pathlib.Path, default=DEFAULT_CASES, help="the JSONL cases (default: evals/cases.jsonl)")
-    parser.add_argument("--tools", type=pathlib.Path, default=DEFAULT_TOOLS, help="the tool schemas (default: evals/tools.json)")
+    parser.add_argument("--cases", type=pathlib.Path, default=DEFAULT_CASES, help="the JSONL cases (default: tools/evals/cases.jsonl)")
+    parser.add_argument("--tools", type=pathlib.Path, default=DEFAULT_TOOLS, help="the tool schemas (default: tools/evals/tools.json)")
     parser.add_argument("--only", action="append", default=[], help="run only ids with this prefix (repeatable)")
     parser.add_argument("--skip-judge", action="store_true", help="run the deterministic checks only")
     parser.add_argument("--timeout", type=float, default=120.0, help="one request's deadline in seconds (default: 120)")

@@ -110,7 +110,7 @@ trace: build
 # e.g. EVAL_ARGS='--only tool-' or EVAL_ARGS='--skip-judge'.
 # make eval
 # make eval EVAL_ARGS='--only tool-'
-# make eval CONFIG=app/config.local.json CASES=evals/cases.jsonl
+# make eval CONFIG=app/config.local.json CASES=tools/evals/cases.jsonl
 eval:
 	$(PYTHON) scripts/eval.py --config $(or $(CONFIG),app/config.local.json) \
 		$(if $(CASES),--cases $(CASES),) $(if $(TOOLS),--tools $(TOOLS),) $(EVAL_ARGS)

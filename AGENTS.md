@@ -42,8 +42,8 @@ mk/               the Makefile's modules, one per zone: build.mk, quality.mk, lo
                   and includes them (DEVELOPMENT § Build loop)
 docker/           the Compose graph: compose.yml (the base), the scenario overlays (local, local-wiremock, prod),
                   profiles/ (the depends_on fragments), the dev and CI Dockerfiles (DOCKER § Compose services)
-tools/            outside the build: the agent and ComfyUI specs, and wiremock/ (mappings + __files for the http-mock
-                  test double, LOCAL § Test double for HTTP services)
+tools/            outside the build: the agent and ComfyUI specs, wiremock/ (mappings + __files for the http-mock
+                  test double, LOCAL § Test double for HTTP services) and evals/ (the AI eval datasets, EVALS)
 ```
 
 The folder under `lib/` **is** the layer, and the layer **is** the dependency rule:
