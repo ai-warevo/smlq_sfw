@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-10 19:56:02</td>
+      <td>2026-12-11 04:48:10</td>
     </tr>
   </table>
 </div>
@@ -73,8 +73,8 @@
       <th>Call count</th>
       <th>Block coverage</th>
     </tr>
-    <tr><td><a href="#l36">aw::smlq_sfw::core::config_detail::parse_storage(nlohmann::json_abi_v3_12_0::basic_json&lt;std::map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; const&amp;) (line 36)</a></td><td>called 71 times, returned 71 times</td><td>52.0%</td></tr>
-    <tr><td><a href="#l50">aw::smlq_sfw::core::config_detail::validate_storage[abi:cxx11](aw::smlq_sfw::core::StorageConfig const&amp;) (line 50)</a></td><td>called 73 times, returned 73 times</td><td>73.0%</td></tr>
+    <tr><td><a href="#l36">aw::smlq_sfw::core::config_detail::parse_storage(nlohmann::json_abi_v3_12_0::basic_json&lt;std::map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; const&amp;) (line 36)</a></td><td>called 93 times, returned 93 times</td><td>52.0%</td></tr>
+    <tr><td><a href="#l50">aw::smlq_sfw::core::config_detail::validate_storage[abi:cxx11](aw::smlq_sfw::core::StorageConfig const&amp;) (line 50)</a></td><td>called 87 times, returned 87 times</td><td>73.0%</td></tr>
     <tr><td><a href="#l21">void aw::smlq_sfw::core::from_json&lt;nlohmann::json_abi_v3_12_0::basic_json&lt;std::map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt;, 0&gt;(nlohmann::json_abi_v3_12_0::basic_json&lt;std::map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; const&amp;, aw::smlq_sfw::core::StorageConfig&amp;) (line 21)</a></td><td>called 10 times, returned 10 times</td><td>64.0%</td></tr>
   </table>
 </details>
@@ -358,7 +358,7 @@
       <td class="lineno"><a id="l36" href="#l36">36</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">71</td>
+      <td class="linecount coveredLine">93</td>
       <td class="src coveredLine"><span class="n">std</span><span class="o">::</span><span class="n">expected</span><span class="o">&lt;</span><span class="n">StorageConfig</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&gt;</span><span class="w"> </span><span class="n">parse_storage</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">nlohmann</span><span class="o">::</span><span class="n">json</span><span class="o">&amp;</span><span class="w"> </span><span class="n">doc</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -367,11 +367,11 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">1/1</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 1 taken 71 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 93 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">71</td>
+      <td class="linecount coveredLine">93</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">section</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">doc</span><span class="p">.</span><span class="n">find</span><span class="p">(</span><span class="s">&quot;storage&quot;</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -380,16 +380,16 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">5/6</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 2 taken 71 times.</div>
-          <div class="takenBranch">&check; Branch 4 taken 61 times.</div>
+          <div class="takenBranch">&check; Branch 2 taken 93 times.</div>
+          <div class="takenBranch">&check; Branch 4 taken 83 times.</div>
           <div class="takenBranch">&check; Branch 5 taken 10 times.</div>
-          <div class="takenBranch">&check; Branch 7 taken 61 times.</div>
+          <div class="takenBranch">&check; Branch 7 taken 83 times.</div>
           <div class="notTakenBranch">&cross; Branch 11 not taken.</div>
-          <div class="takenBranch">&check; Branch 12 taken 61 times.</div>
+          <div class="takenBranch">&check; Branch 12 taken 83 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">193</td>
+      <td class="linecount partialCoveredLine">259</td>
       <td class="src partialCoveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">section</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">doc</span><span class="p">.</span><span class="n">end</span><span class="p">())</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">StorageConfig</span><span class="p">{};</span></td>
     </tr>
     <tr class="source-line">
@@ -506,7 +506,7 @@
       <td class="lineno"><a id="l50" href="#l50">50</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">73</td>
+      <td class="linecount coveredLine">87</td>
       <td class="src coveredLine"><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">validate_storage</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">StorageConfig</span><span class="o">&amp;</span><span class="w"> </span><span class="n">cfg</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -523,12 +523,12 @@
         <summary class="linebranchSummary">3/3</summary>
         <div class="linebranchContents">
           <div class="takenBranch">&check; Branch 1 taken 1 times.</div>
-          <div class="takenBranch">&check; Branch 2 taken 72 times.</div>
+          <div class="takenBranch">&check; Branch 2 taken 86 times.</div>
           <div class="takenBranch">&check; Branch 4 taken 1 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">75</td>
+      <td class="linecount coveredLine">89</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">cfg</span><span class="p">.</span><span class="n">path</span><span class="p">.</span><span class="n">empty</span><span class="p">())</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="s">&quot;storage.path must be non-empty&quot;</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -538,12 +538,12 @@
         <summary class="linebranchSummary">3/3</summary>
         <div class="linebranchContents">
           <div class="takenBranch">&check; Branch 0 taken 2 times.</div>
-          <div class="takenBranch">&check; Branch 1 taken 70 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 84 times.</div>
           <div class="takenBranch">&check; Branch 3 taken 2 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">76</td>
+      <td class="linecount coveredLine">90</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">cfg</span><span class="p">.</span><span class="n">retention_days</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="s">&quot;storage.retention_days must be &gt; 0&quot;</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -553,19 +553,19 @@
         <summary class="linebranchSummary">3/3</summary>
         <div class="linebranchContents">
           <div class="takenBranch">&check; Branch 0 taken 2 times.</div>
-          <div class="takenBranch">&check; Branch 1 taken 68 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 82 times.</div>
           <div class="takenBranch">&check; Branch 3 taken 2 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">74</td>
+      <td class="linecount coveredLine">88</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">cfg</span><span class="p">.</span><span class="n">trace_retention_days</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="s">&quot;storage.trace_retention_days must be &gt; 0&quot;</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l55" href="#l55">55</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">68</td>
+      <td class="linecount coveredLine">82</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">{};</span></td>
     </tr>
     <tr class="source-line">
