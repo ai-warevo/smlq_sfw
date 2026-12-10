@@ -78,6 +78,14 @@ inline TelegramConfig husband_config() {
     return c;
 }
 
+/* The media section with a transcriber named: hearing is on, under the documented caps (20 MiB, five minutes). The
+   default MediaConfig — an empty endpoint — is the feature off, which is what every other fixture gets. */
+inline aw::smlq_sfw::core::MediaConfig hearing_config() {
+    aw::smlq_sfw::core::MediaConfig media;
+    media.transcription.endpoint = "http://speech:8000";
+    return media;
+}
+
 /* With telegram.receive_failure_limit set, for the receive loop's exception boundary. */
 inline TelegramConfig receive_limit_config(int limit) {
     TelegramConfig c = husband_config();

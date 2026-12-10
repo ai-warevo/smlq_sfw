@@ -1,7 +1,7 @@
-/** @file test_inbound_policy.cpp Unit pins for the inbound policy: the twelve drop reasons in the filter's fixed
-    order, each reached by facts that pass every earlier check and fail exactly one, plus the strict backlog
-    comparison. No TDLib, channel, bus or clock here: test_inbound_filter.cpp drives the same decide() through the
-    real update path and asserts the log lines. */
+/** @file test_inbound_policy.cpp Unit pins for the inbound policy: the drop reasons in the filter's fixed order, each
+    reached by facts that pass every earlier check and fail exactly one, the strict backlog comparison, and the voice
+    branch's own order. No TDLib, channel, bus or clock here: test_inbound_filter.cpp drives the same decide() through
+    the real update path and asserts the log lines. */
 
 #include "inbound/inbound_policy.hpp"
 
@@ -16,16 +16,25 @@
 namespace {
 
 namespace ctg = aw::smlq_sfw::channel_tg;
+namespace core = aw::smlq_sfw::core;
 using ctg::ChatKind;
 using ctg::decide;
 using ctg::DropReason;
 using ctg::InboundFacts;
+using ctg::MediaRules;
 using ctg::SenderKind;
 
 constexpr std::int64_t kBoundary = 1000;
 
+/* The media section as an operator configures it: a transcriber named and the documented caps. */
+constexpr std::uint64_t kMaxFileBytes = std::uint64_t{20} * 1024U * 1024U;
+
+MediaRules hearing_rules() {
+    return {.transcriber = true, .max_file_bytes = kMaxFileBytes, .voice_max_seconds = 300};
+}
+
 /* The message that passes every check: a text from the admitted husband in a private chat, dated at the boundary,
-   never seen. */
+    never seen. */
 InboundFacts passing_facts() {
     return {.is_outgoing = false,
             .is_self = false,
@@ -39,9 +48,30 @@ InboundFacts passing_facts() {
             .duplicate = false};
 }
 
+/* The voice note the facts carry. Every caller builds its facts with passing_voice(), which sets it. */
+[[nodiscard]] core::channel::Attachment& carried_note(InboundFacts& facts) {
+    // NOLINTNEXTLINE(bugprone-unchecked-optional-access) — passing_voice() always sets the attachment
+    return *facts.media;
+}
+
+/* The same message spoken: no text, a voice note from the husband, a second long and a kilobyte. */
+InboundFacts passing_voice() {
+    auto facts = passing_facts();
+    facts.has_text = false;
+    facts.husband = true;
+    facts.media = core::channel::Attachment{.kind = core::channel::MediaKind::voice,
+                                            .file_id = 7,
+                                            .unique_id = "unique-7",
+                                            .size_bytes = 1024,
+                                            .duration_seconds = 1,
+                                            .data = {}};
+    return facts;
+}
+
 /* One way to break the facts per check, in the filter's order: each breaks exactly one check. Two pairs write one
-   field (chat_kind: chat_unknown / not_private; sender_kind: sender_unknown / not_regular), which the order
-   section below accounts for. */
+    field (chat_kind: chat_unknown / not_private; sender_kind: sender_unknown / not_regular), which the order
+    section below accounts for. The voice branch's reasons are pinned by their own sections below, because two of them
+    change the facts' shape rather than one field. */
 struct Break {
     DropReason reason;
     void (*break_it)(InboundFacts&);
@@ -76,75 +106,128 @@ InboundFacts broken(DropReason reason) {
 
 TEST_CASE("inbound_policy: the first failing check names the drop, in the filter's fixed order",
           "[channel_tg][unit][RULE-CHAT-01][RULE-CHAT-02][RULE-CHAT-03][RULE-CHAT-04][RULE-CHAT-05][RULE-CHAT-06]"
-          "[RULE-CHAT-09][RULE-CHAT-10]") {
+          "[RULE-CHAT-09][RULE-CHAT-10][RULE-CHAT-13]") {
+    const auto rules = hearing_rules();
+
     SECTION("every check passes: nothing to drop") {
-        CHECK(decide(passing_facts()) == std::nullopt);
+        CHECK(decide(passing_facts(), rules) == std::nullopt);
     }
     SECTION("outgoing") {
-        CHECK(decide(broken(DropReason::outgoing)) == DropReason::outgoing);
+        CHECK(decide(broken(DropReason::outgoing), rules) == DropReason::outgoing);
     }
     SECTION("self-sent") {
-        CHECK(decide(broken(DropReason::self_sent)) == DropReason::self_sent);
+        CHECK(decide(broken(DropReason::self_sent), rules) == DropReason::self_sent);
     }
     SECTION("chat unknown") {
-        CHECK(decide(broken(DropReason::chat_unknown)) == DropReason::chat_unknown);
+        CHECK(decide(broken(DropReason::chat_unknown), rules) == DropReason::chat_unknown);
     }
     SECTION("not a private chat") {
-        CHECK(decide(broken(DropReason::not_private)) == DropReason::not_private);
+        CHECK(decide(broken(DropReason::not_private), rules) == DropReason::not_private);
     }
     SECTION("non-user sender") {
-        CHECK(decide(broken(DropReason::non_user_sender)) == DropReason::non_user_sender);
+        CHECK(decide(broken(DropReason::non_user_sender), rules) == DropReason::non_user_sender);
     }
     SECTION("sender unknown") {
-        CHECK(decide(broken(DropReason::sender_unknown)) == DropReason::sender_unknown);
+        CHECK(decide(broken(DropReason::sender_unknown), rules) == DropReason::sender_unknown);
     }
     SECTION("not a regular user") {
-        CHECK(decide(broken(DropReason::not_regular)) == DropReason::not_regular);
+        CHECK(decide(broken(DropReason::not_regular), rules) == DropReason::not_regular);
     }
     SECTION("not admitted") {
-        CHECK(decide(broken(DropReason::not_admitted)) == DropReason::not_admitted);
+        CHECK(decide(broken(DropReason::not_admitted), rules) == DropReason::not_admitted);
     }
     SECTION("non-text") {
-        CHECK(decide(broken(DropReason::non_text)) == DropReason::non_text);
+        CHECK(decide(broken(DropReason::non_text), rules) == DropReason::non_text);
     }
     SECTION("backlog before the session was ready") {
-        CHECK(decide(broken(DropReason::before_ready)) == DropReason::before_ready);
+        CHECK(decide(broken(DropReason::before_ready), rules) == DropReason::before_ready);
     }
     SECTION("backlog") {
-        CHECK(decide(broken(DropReason::backlog)) == DropReason::backlog);
+        CHECK(decide(broken(DropReason::backlog), rules) == DropReason::backlog);
     }
     SECTION("duplicate") {
-        CHECK(decide(broken(DropReason::duplicate)) == DropReason::duplicate);
+        CHECK(decide(broken(DropReason::duplicate), rules) == DropReason::duplicate);
     }
 
-    /* Break a whole tail of checks at once — last-first, so that where two checks read one field (chat_unknown and
+    /* A whole tail of checks broken at once — last-first, so that where two checks read one field (chat_unknown and
        not_private read chat_kind, sender_unknown and not_regular read sender_kind) the first broken check's value is
        the one that stands — and the earliest broken check is the reason, whatever fails after it. */
     SECTION("the first failing check wins, whatever fails after it") {
-        std::size_t broken = 0;
+        std::size_t broken_count = 0;
         for (const auto& first : kBreaks) {
-            ++broken;
+            ++broken_count;
             auto facts = passing_facts();
             for (const auto& later : std::views::reverse(kBreaks)) {
                 if (&later >= &first) later.break_it(facts);
             }
-            INFO(broken << " checks fail; the first one decides");
-            CHECK(decide(facts) == first.reason);
+            INFO(broken_count << " checks fail; the first one decides");
+            CHECK(decide(facts, rules) == first.reason);
         }
+    }
+
+    /* The voice branch, in its own order: a message with no text and a voice note from the husband passes; each later
+       check of that branch is reached by a message that passed the earlier ones. */
+    SECTION("a voice note from the husband passes when a transcriber is configured") {
+        CHECK(decide(passing_voice(), rules) == std::nullopt);
+    }
+    SECTION("a contact's voice note is dropped") {
+        auto facts = passing_voice();
+        facts.husband = false;
+        CHECK(decide(facts, rules) == DropReason::media_from_contact);
+    }
+    SECTION("no transcriber is a name, not an apology") {
+        auto facts = passing_voice();
+        auto off = hearing_rules();
+        off.transcriber = false;
+        CHECK(decide(facts, off) == DropReason::media_disabled);
+    }
+    SECTION("a note over the byte cap is dropped") {
+        auto facts = passing_voice();
+        carried_note(facts).size_bytes = kMaxFileBytes + 1;
+        CHECK(decide(facts, rules) == DropReason::media_too_large);
+    }
+    SECTION("a note at the byte cap passes, one byte over does not") {
+        auto facts = passing_voice();
+        carried_note(facts).size_bytes = kMaxFileBytes;
+        CHECK(decide(facts, rules) == std::nullopt);
+        carried_note(facts).size_bytes = kMaxFileBytes + 1;
+        CHECK(decide(facts, rules) == DropReason::media_too_large);
+    }
+    SECTION("a note over the seconds cap is dropped") {
+        auto facts = passing_voice();
+        carried_note(facts).duration_seconds = 301;
+        CHECK(decide(facts, rules) == DropReason::media_too_long);
+    }
+    SECTION("a note exactly at the seconds cap passes") {
+        auto facts = passing_voice();
+        carried_note(facts).duration_seconds = 300;
+        CHECK(decide(facts, rules) == std::nullopt);
+    }
+    SECTION("a photo is still non-text: no phase reads one yet") {
+        auto facts = passing_voice();
+        carried_note(facts).kind = core::channel::MediaKind::photo;
+        CHECK(decide(facts, rules) == DropReason::non_text);
+    }
+    SECTION("the voice branch is checked before the backlog, as the fixed order says") {
+        auto facts = passing_voice();
+        carried_note(facts).duration_seconds = 301;
+        --facts.date;
+        CHECK(decide(facts, rules) == DropReason::media_too_long);
     }
 }
 
 TEST_CASE("inbound_policy: a message dated at the boundary passes and one a second before is backlog",
           "[channel_tg][unit][RULE-CHAT-08]") {
+    const auto rules = hearing_rules();
     auto facts = passing_facts();
     const auto boundary = kBoundary - ctg::kBacklogToleranceSec;
 
     facts.date = boundary;
-    CHECK(decide(facts) == std::nullopt);
+    CHECK(decide(facts, rules) == std::nullopt);
 
     facts.date = boundary - 1;
-    CHECK(decide(facts) == DropReason::backlog);
+    CHECK(decide(facts, rules) == DropReason::backlog);
 
     facts.date = boundary + 3600;
-    CHECK(decide(facts) == std::nullopt);
+    CHECK(decide(facts, rules) == std::nullopt);
 }

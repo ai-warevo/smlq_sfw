@@ -15,6 +15,8 @@
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
+#include <filesystem>
+#include <fstream>
 #include <ranges>
 #include <string>
 #include <string_view>
@@ -70,6 +72,26 @@ td_api::object_ptr<td_api::message> make_history_message(std::int64_t chat, std:
     content->text_->text_ = std::move(text);
     message->content_ = std::move(content);
     return message;
+}
+
+/* A file as TDLib describes it: the size it knows, and its local copy in either state. */
+td_api::object_ptr<td_api::file> make_file(std::int32_t id, std::int64_t size, std::string path = {},
+                                           bool completed = false) {
+    auto file = td_api::make_object<td_api::file>();
+    file->id_ = id;
+    file->size_ = size;
+    file->expected_size_ = size;
+    file->local_ = td_api::make_object<td_api::localFile>(std::move(path), true, false, !completed, completed, 0,
+                                                          completed ? size : 0, completed ? size : 0);
+    file->remote_ = td_api::make_object<td_api::remoteFile>("remote", "unique", false, true, size);
+    return file;
+}
+
+/* A file on disk with this content, so the bytes a download answers are real ones. */
+std::filesystem::path write_temp(const std::string& name, const std::string& content) {
+    const auto path = std::filesystem::temp_directory_path() / name;
+    std::ofstream(path, std::ios::binary) << content;
+    return path;
 }
 
 td_api::object_ptr<td_api::chats> make_chats(std::vector<std::int64_t> ids) {
@@ -331,4 +353,107 @@ TEST_CASE("queries: available_reactions answers what the chat offers, and nothin
         CHECK_FALSE(answer->all);
         CHECK(answer->emoji.empty());
     }
+}
+
+/* The media read (task 092's seam, RULE-CHAT-13): two requests — the file's metadata, then the download — and the bytes
+   read off the path TDLib reports through updateFile. The cap is the one the filter applied, so a file the filter let in
+   is not refused here by a second number. */
+TEST_CASE("queries: download_media answers the file's bytes, after bounding it by the media cap",
+          "[channel_tg][queries][RULE-CHAT-13]") {
+    Fixture f;
+    const auto path = write_temp("smlq_channel_tg_download_test", "voice-bytes");
+
+    auto pending = f.queries->download_media(trace_id(), 42);
+    /* The metadata first: its size is what decides whether this is a download at all. */
+    REQUIRE(f.td->wait_for_function(td_api::getFile::ID, kWait));
+    REQUIRE(f.td->with_request<td_api::getFile>([](const td_api::getFile& request) { return request.file_id_ == 42; }));
+    f.td->respond<td_api::getFile>(make_file(42, 11));
+
+    /* Then the download itself, from the start and to the end of the file: TDLib reports the completion by update. */
+    REQUIRE(f.td->wait_for_function(td_api::downloadFile::ID, kWait));
+    REQUIRE(f.td->with_request<td_api::downloadFile>([](const td_api::downloadFile& request) {
+        return request.file_id_ == 42 && request.offset_ == 0 && request.limit_ == 0 && !request.synchronous_;
+    }));
+    f.td->respond<td_api::downloadFile>(make_file(42, 11));
+    f.td->push_update(td_api::make_object<td_api::updateFile>(make_file(42, 11, path.string(), true)));
+
+    const auto answer = pending.result();
+    std::filesystem::remove(path);
+    REQUIRE(answer.has_value());
+    CHECK(*answer == "voice-bytes");
+}
+
+TEST_CASE("queries: a file over the media cap is refused before it is downloaded",
+          "[channel_tg][queries][RULE-CHAT-13]") {
+    constexpr std::uint64_t kCap = std::uint64_t{20} * 1024U * 1024U;
+    Fixture f;
+
+    auto pending = f.queries->download_media(trace_id(), 43);
+    REQUIRE(f.td->wait_for_function(td_api::getFile::ID, kWait));
+    f.td->respond<td_api::getFile>(make_file(43, static_cast<std::int64_t>(kCap) + 1));
+
+    const auto answer = pending.result();
+    REQUIRE_FALSE(answer.has_value());
+    CHECK(answer.error().code == ErrorCode::channel_query_fail);
+    CHECK(answer.error().trace_id == trace_id());
+    CHECK(answer.error().message.contains("over the 20971520-byte media cap"));
+    /* The one thing the cap is for: no byte of it was asked for. */
+    CHECK(f.count_sent(td_api::downloadFile::ID) == 0);
+}
+
+TEST_CASE("queries: a file TDLib already holds is read without asking for it again",
+          "[channel_tg][queries][RULE-CHAT-13]") {
+    Fixture f;
+    const auto path = write_temp("smlq_channel_tg_cached_test", "cached");
+
+    auto pending = f.queries->download_media(trace_id(), 44);
+    REQUIRE(f.td->wait_for_function(td_api::getFile::ID, kWait));
+    f.td->respond<td_api::getFile>(make_file(44, 6));
+    REQUIRE(f.td->wait_for_function(td_api::downloadFile::ID, kWait));
+    /* Its answer already says the local copy is complete: nothing is waited for. */
+    f.td->respond<td_api::downloadFile>(make_file(44, 6, path.string(), true));
+
+    const auto answer = pending.result();
+    std::filesystem::remove(path);
+    REQUIRE(answer.has_value());
+    CHECK(*answer == "cached");
+}
+
+TEST_CASE("queries: a download that stops without the file fails instead of waiting for its deadline",
+          "[channel_tg][queries][RULE-CHAT-13]") {
+    Fixture f;
+    auto pending = f.queries->download_media(trace_id(), 45);
+    REQUIRE(f.td->wait_for_function(td_api::getFile::ID, kWait));
+    f.td->respond<td_api::getFile>(make_file(45, 8));
+    REQUIRE(f.td->wait_for_function(td_api::downloadFile::ID, kWait));
+    f.td->respond<td_api::downloadFile>(make_file(45, 8));
+    /* Running, then stopped without the file: the slot saw it run, so this is its failure. */
+    f.td->push_update(td_api::make_object<td_api::updateFile>(make_file(45, 8)));
+    auto stopped = make_file(45, 8);
+    stopped->local_->is_downloading_active_ = false;
+    f.td->push_update(td_api::make_object<td_api::updateFile>(std::move(stopped)));
+
+    const auto answer = pending.result();
+    REQUIRE_FALSE(answer.has_value());
+    CHECK(answer.error().code == ErrorCode::channel_query_fail);
+    CHECK(answer.error().message.contains("ended without it"));
+}
+
+TEST_CASE("queries: a download TDLib never completes is answered at its own deadline",
+          "[channel_tg][queries][RULE-CHAT-13]") {
+    Fixture f;
+    auto pending = f.queries->download_media(trace_id(), 46);
+    REQUIRE(f.td->wait_for_function(td_api::getFile::ID, kWait));
+    f.td->respond<td_api::getFile>(make_file(46, 9));
+    REQUIRE(f.td->wait_for_function(td_api::downloadFile::ID, kWait));
+    f.td->respond<td_api::downloadFile>(make_file(46, 9));
+
+    /* The download's own bound, on the injected clock: the 5 s request deadline is for a TDLib answer, not for a file. */
+    f.clock->advance(ctg::kDownloadTimeout + std::chrono::milliseconds{1});
+    f.settle();
+
+    const auto answer = pending.result();
+    REQUIRE_FALSE(answer.has_value());
+    CHECK(answer.error().code == ErrorCode::channel_query_fail);
+    CHECK(answer.error().trace_id == trace_id());
 }

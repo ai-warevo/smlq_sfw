@@ -75,7 +75,7 @@ inline core::Timestamp ts(std::chrono::system_clock::time_point at) {
 /* One message of a burst: the sender and the text the row must keep. */
 inline ch::IncomingMessage message(core::MessageId id, std::string text,
                                    std::chrono::system_clock::time_point received) {
-    return ch::IncomingMessage{kChat, id, kSender, ts(received), std::move(text)};
+    return ch::IncomingMessage{kChat, id, kSender, ts(received), std::move(text), std::nullopt};
 }
 
 /* The production due time over the test's UTC calendar: the pipeline's one seam, fixed to a zone a case can check by

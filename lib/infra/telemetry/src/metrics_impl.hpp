@@ -43,6 +43,8 @@ struct Telemetry::Impl {
     std::shared_ptr<prometheus::Registry> registry = std::make_shared<prometheus::Registry>();
     std::shared_ptr<HealthCollectable> health_collectable = std::make_shared<HealthCollectable>(health);
     std::array<prometheus::Counter*, kReceiveStatuses.size()> received{};
+    /* Two dimensions: the kind of media a message carried and what the filter did with it. */
+    std::array<std::array<prometheus::Counter*, kMediaStatuses.size()>, kMediaKinds.size()> media_received{};
     std::array<prometheus::Counter*, kSendStatuses.size()> sent{};
     prometheus::Histogram* processing = nullptr;
     std::array<prometheus::Counter*, kLlmStatuses.size()> llm{};

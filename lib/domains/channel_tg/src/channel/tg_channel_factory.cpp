@@ -60,18 +60,20 @@ std::optional<platform::SecretString> console_auth_input(AuthCredential kind, st
 
 core::channel::ChannelParts create_channel(std::shared_ptr<aw::tobus::IEventBus> bus,
                                            const core::TelegramConfig& config,
-                                           std::shared_ptr<core::ITelemetry> telemetry) {
+                                           std::shared_ptr<core::ITelemetry> telemetry,
+                                           const core::MediaConfig& media) {
     return make_channel(std::move(bus), config, std::move(telemetry), print_login_qr, console_auth_input,
-                        make_td_client, {}, core::make_random_trace_id_fn());
+                        make_td_client, {}, core::make_random_trace_id_fn(), kShutdownStepTimeout, media);
 }
 
 core::channel::ChannelParts make_channel(std::shared_ptr<aw::tobus::IEventBus> bus, const core::TelegramConfig& config,
                                          std::shared_ptr<core::ITelemetry> telemetry, qr_renderer_fn qr_renderer,
                                          auth_input_fn auth_input, td_client_fn td_client, steady_clock_fn clock,
-                                         trace_id_fn trace_id, std::chrono::milliseconds shutdown_step_timeout) {
+                                         trace_id_fn trace_id, std::chrono::milliseconds shutdown_step_timeout,
+                                         const core::MediaConfig& media) {
     auto channel = std::make_unique<TgChannel>(std::move(bus), config, std::move(telemetry), std::move(qr_renderer),
                                                std::move(auth_input), std::move(td_client), std::move(clock),
-                                               std::move(trace_id), shutdown_step_timeout);
+                                               std::move(trace_id), shutdown_step_timeout, media);
     /* Both halves come from the one session: the queries hold its send and clock, and the channel answers their slots
        on the receive thread, so a caller must never pair one half with another channel's other half. */
     auto queries = channel->queries();

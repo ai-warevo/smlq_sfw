@@ -89,7 +89,7 @@ std::expected<std::unique_ptr<Graph>, int> build_graph(const core::Config& confi
         graph->trace_writer = std::move(*trace_writer);
     }
 
-    auto parts = channel_factory(graph->bus, config.telegram, graph->telemetry);
+    auto parts = channel_factory(graph->bus, config.telegram, graph->telemetry, config.media);
     if (!parts.channel) {
         tel::Critical("app: channel factory returned null");
         return std::unexpected(kExitFatal);

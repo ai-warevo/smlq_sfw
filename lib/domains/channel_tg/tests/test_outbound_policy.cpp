@@ -40,7 +40,7 @@ std::string emoji_run(std::size_t count) {
 TEST_CASE("outbound_policy: an empty text is rejected first, before attachments and authorization",
           "[channel_tg][unit][RULE-CONTENT-01]") {
     OutgoingMessage m;
-    m.attachments.push_back(Attachment{MediaKind::photo, "/tmp/cat.jpg"});
+    m.attachments.push_back(Attachment{.kind = MediaKind::photo, .unique_id = {}, .data = "/tmp/cat.jpg"});
     /* Both flags set so the first check wins on its own: the empty text is refused whatever else is true. */
     REQUIRE(ctg::validate_outbound(m, false) == ctg::SendRejection::empty_text);
     REQUIRE(ctg::validate_outbound(m, true) == ctg::SendRejection::empty_text);
@@ -50,7 +50,7 @@ TEST_CASE("outbound_policy: attachments are rejected second, before authorizatio
           "[channel_tg][unit][RULE-CONTENT-02]") {
     OutgoingMessage m;
     m.text = "look";
-    m.attachments.push_back(Attachment{MediaKind::photo, "/tmp/cat.jpg"});
+    m.attachments.push_back(Attachment{.kind = MediaKind::photo, .unique_id = {}, .data = "/tmp/cat.jpg"});
     REQUIRE(ctg::validate_outbound(m, false) == ctg::SendRejection::attachments);
     REQUIRE(ctg::validate_outbound(m, true) == ctg::SendRejection::attachments);
 }

@@ -45,6 +45,9 @@ enum class RequestKind : std::uint8_t {
     chat_history,    /* getChatHistory */
     search_messages, /* searchChatMessages */
     search_chats,    /* searchChats */
+    /* The media read: the file's metadata, then the download whose bytes arrive through updateFile. */
+    file_info, /* getFile */
+    download,  /* downloadFile */
 };
 
 struct PendingRequest {
@@ -103,6 +106,10 @@ struct PendingRequest {
         return "searchChatMessages";
     case RequestKind::search_chats:
         return "searchChats";
+    case RequestKind::file_info:
+        return "getFile";
+    case RequestKind::download:
+        return "downloadFile";
     }
     return "unknown";
 }
@@ -150,6 +157,8 @@ struct PendingRequest {
     case RequestKind::chat_history:
     case RequestKind::search_messages:
     case RequestKind::search_chats:
+    case RequestKind::file_info:
+    case RequestKind::download:
         return core::ErrorCode::channel_query_fail;
     case RequestKind::parameters:
     case RequestKind::qr_code:

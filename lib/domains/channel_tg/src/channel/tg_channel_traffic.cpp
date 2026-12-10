@@ -227,6 +227,43 @@ const td_api::messageSenderUser* TgChannel::user_sender_of(const td_api::message
     return static_cast<const td_api::messageSenderUser*>(msg.sender_id_.get());
 }
 
+std::optional<core::channel::Attachment> TgChannel::media_of(const td_api::message& msg) {
+    if (!msg.content_) return std::nullopt;
+    core::channel::Attachment attachment;
+    switch (msg.content_->get_id()) {
+    case td_api::messageVoiceNote::ID: {
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI; the id was just checked
+        const auto& content = static_cast<const td_api::messageVoiceNote&>(*msg.content_);
+        if (!content.voice_note_ || !content.voice_note_->voice_) return std::nullopt;
+        attachment.kind = core::channel::MediaKind::voice;
+        attachment.file_id = content.voice_note_->voice_->id_;
+        attachment.duration_seconds = content.voice_note_->duration_;
+        if (content.voice_note_->voice_->remote_)
+            attachment.unique_id = content.voice_note_->voice_->remote_->unique_id_;
+        /* TDLib's own size when it knows it, its estimate when it does not: the cap is checked against the best number
+           the message carries, and the read bounds the bytes a second time. */
+        const auto size = content.voice_note_->voice_->size_ != 0 ? content.voice_note_->voice_->size_
+                                                                  : content.voice_note_->voice_->expected_size_;
+        attachment.size_bytes = size > 0 ? static_cast<std::uint64_t>(size) : 0U;
+        return attachment;
+    }
+    case td_api::messagePhoto::ID:
+        attachment.kind = core::channel::MediaKind::photo;
+        return attachment;
+    case td_api::messageVideo::ID:
+    case td_api::messageVideoNote::ID:
+        attachment.kind = core::channel::MediaKind::video;
+        return attachment;
+    case td_api::messageDocument::ID:
+        attachment.kind = core::channel::MediaKind::document;
+        return attachment;
+    default:
+        /* A sticker, a message this build cannot name, or a service message: the filter drops it as non-text, and the
+           phase that reads it adds its kind to core. */
+        return std::nullopt;
+    }
+}
+
 InboundFacts TgChannel::facts_of(const td_api::message& msg, const td_api::messageSenderUser* sender) const {
     const auto self = roster_.self();
     return {
@@ -240,6 +277,8 @@ InboundFacts TgChannel::facts_of(const td_api::message& msg, const td_api::messa
         .backlog_boundary = backlog_boundary_,
         .date = static_cast<std::int64_t>(msg.date_),
         .duplicate = seen_.contains(msg.chat_id_, msg.id_, now()),
+        .husband = sender != nullptr && roster_.is_husband(sender->user_id_),
+        .media = media_of(msg),
     };
 }
 
@@ -281,6 +320,21 @@ void TgChannel::log_drop(DropReason reason, const td_api::message& msg, core::Us
     case DropReason::non_text:
         tel::Trace("channel_tg: filter drop — non-text content chat={} msg={}", msg.chat_id_, msg.id_);
         break;
+    case DropReason::media_from_contact:
+        tel::Debug("channel_tg: filter drop — a contact's voice note is not transcribed chat={} msg={} sender={}",
+                   msg.chat_id_, msg.id_, sender_uid);
+        break;
+    case DropReason::media_disabled:
+        tel::Debug("channel_tg: filter drop — no transcriber is configured chat={} msg={}", msg.chat_id_, msg.id_);
+        break;
+    case DropReason::media_too_large:
+        tel::Debug("channel_tg: filter drop — voice note is {} bytes, over the {}-byte cap chat={} msg={}",
+                   facts.media->size_bytes, media_.max_file_bytes, msg.chat_id_, msg.id_);
+        break;
+    case DropReason::media_too_long:
+        tel::Debug("channel_tg: filter drop — voice note is {}s, over the {}s cap chat={} msg={}",
+                   facts.media->duration_seconds, media_.voice_max_seconds, msg.chat_id_, msg.id_);
+        break;
     case DropReason::before_ready:
         tel::Debug("channel_tg: filter drop — backlog before the session was ready chat={} msg={}", msg.chat_id_,
                    msg.id_);
@@ -296,13 +350,13 @@ void TgChannel::log_drop(DropReason reason, const td_api::message& msg, core::Us
     // NOLINTEND(bugprone-unchecked-optional-access)
 }
 
-bool TgChannel::accept_message(const td_api::message& msg) const {
+std::optional<DropReason> TgChannel::accept_message(const td_api::message& msg) const {
     const auto* sender = user_sender_of(msg);
     const InboundFacts facts = facts_of(msg, sender);
-    const auto drop = decide(facts);
-    if (!drop) return true;
+    const auto drop = decide(facts, media_rules_);
+    if (!drop) return std::nullopt;
     log_drop(*drop, msg, sender != nullptr ? sender->user_id_ : core::UserId{0}, facts);
-    return false;
+    return drop;
 }
 
 void TgChannel::handle_new_message(td_api::object_ptr<td_api::message> msg) {
@@ -313,19 +367,29 @@ void TgChannel::handle_new_message(td_api::object_ptr<td_api::message> msg) {
         if (!msg->is_outgoing_) telemetry_->message_received(core::ReceiveStatus::filtered);
         return;
     }
-    if (!accept_message(*msg)) {
+    /* What the message carries beyond text, read once: the filter decided on it above and the published event carries
+       the same attachment. */
+    const auto media = media_of(*msg);
+    if (const auto drop = accept_message(*msg)) {
+        /* A medium that arrived and was refused is counted by kind as well: the family answers "how much media, and
+           how much of it was answered", and the DropReason's own line names which reason it was. */
+        if (media) telemetry_->media_received(media->kind, core::MediaStatus::dropped);
         if (!msg->is_outgoing_) telemetry_->message_received(core::ReceiveStatus::filtered);
         return;
     }
 
-    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
-    const auto& text_content = static_cast<const td_api::messageText&>(*msg->content_);
-    const std::string text = text_content.text_ ? text_content.text_->text_ : "";
-
-    if (text.empty()) {
-        tel::Warn("channel_tg: dropped — empty text chat={} msg={}", msg->chat_id_, msg->id_);
-        telemetry_->message_received(core::ReceiveStatus::filtered);
-        return;
+    /* Text, unless the message is the one medium this build answers: a voice note carries no text of its own, and its
+       transcript is the speech phase's (RULE-CHAT-13). */
+    std::string text;
+    if (!media) {
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI; the policy checked text
+        const auto& text_content = static_cast<const td_api::messageText&>(*msg->content_);
+        text = text_content.text_ ? text_content.text_->text_ : "";
+        if (text.empty()) {
+            tel::Warn("channel_tg: dropped — empty text chat={} msg={}", msg->chat_id_, msg->id_);
+            telemetry_->message_received(core::ReceiveStatus::filtered);
+            return;
+        }
     }
 
     /* Throttle before any side effect: no read receipt, no bus event, no reply for flooders. */
@@ -339,8 +403,8 @@ void TgChannel::handle_new_message(td_api::object_ptr<td_api::message> msg) {
     }
 
     const TraceId tid = trace_id_fn_();
-    tel::Info("channel_tg: accepted msg chat={} msg={} trace={} text_len={}", msg->chat_id_, msg->id_, tid,
-              text.size());
+    tel::Info("channel_tg: accepted msg chat={} msg={} trace={} text_len={} has_media={}", msg->chat_id_, msg->id_, tid,
+              text.size(), media.has_value());
 
     core::channel::MessageReceivedEvent evt;
     evt.trace_id = tid;
@@ -350,6 +414,7 @@ void TgChannel::handle_new_message(td_api::object_ptr<td_api::message> msg) {
     evt.message.sender_user_id = sender_uid;
     evt.message.received_at = std::chrono::sys_seconds{std::chrono::seconds{msg->date_}};
     evt.message.text = text;
+    evt.message.attachment = media;
 
     /* Mark as viewed — tells Telegram we've read the message; fire-and-forget */
     tel::Trace("channel_tg: view_messages chat={} msg={}", msg->chat_id_, msg->id_);
@@ -364,6 +429,7 @@ void TgChannel::handle_new_message(td_api::object_ptr<td_api::message> msg) {
     bus_->publish(evt);
     seen_.record(msg->chat_id_, msg->id_, now());
     telemetry_->message_received(core::ReceiveStatus::accepted);
+    if (media) telemetry_->media_received(media->kind, core::MediaStatus::accepted);
     tel::Debug("channel_tg: published MessageReceivedEvent trace={}", tid);
 }
 

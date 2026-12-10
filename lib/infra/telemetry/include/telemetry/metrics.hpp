@@ -69,6 +69,7 @@ public:
     void set_authorized(bool authorized) override;
     void set_connection_state(core::ConnectionState state) override;
     void message_received(core::ReceiveStatus status) override;
+    void media_received(core::channel::MediaKind kind, core::MediaStatus status) override;
     void message_sent(core::SendStatus status) override;
     void observe_processing(std::chrono::duration<double> elapsed) override;
     void llm_request(core::LlmStatus status) override;

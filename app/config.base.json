@@ -42,6 +42,13 @@
         "defer_replies": false,
         "deferred_max_age_hours": 12
     },
+    "media": {
+        "transcription": {
+            "endpoint": ""
+        },
+        "max_file_bytes": 20971520,
+        "voice_max_seconds": 300
+    },
     "logging": {
         "level": "INFO",
         "file": "smlq_sfw.log",

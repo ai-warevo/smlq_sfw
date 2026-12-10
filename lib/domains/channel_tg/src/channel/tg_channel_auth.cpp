@@ -307,6 +307,15 @@ void TgChannel::handle_update_impl(td_api::object_ptr<td_api::Object> update) {
         break;
     }
 
+    case td_api::updateFile::ID: {
+        /* The other half of a download: a file's state arrives as an update, never as the answer to the request that
+           started it, so the query waiting for the bytes is settled here. */
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
+        const auto& u = static_cast<const td_api::updateFile&>(*update);
+        if (u.file_ && queries_) queries_->on_file(*u.file_);
+        break;
+    }
+
     case td_api::updateConnectionState::ID: {
         /* The socket's state decides whether TDLib can deliver anything at all; without this line a
            session that is authorised but WaitingForNetwork looks identical to a working one. */

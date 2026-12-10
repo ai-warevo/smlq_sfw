@@ -51,6 +51,13 @@ inline constexpr std::array<core::ToolName, 6> kToolNames{
     core::ToolName::search_messages, core::ToolName::search_chats, core::ToolName::react_with_emoji};
 inline constexpr std::array<core::ToolStatus, 3> kToolStatuses{core::ToolStatus::ok, core::ToolStatus::refused,
                                                                core::ToolStatus::error};
+/* Every kind a message can carry, `unknown` included — a sticker arrives as unknown and is visibly counted as what this
+   build cannot name — and the two outcomes the inbound filter has. The series exist before the first media arrives. */
+inline constexpr std::array<core::channel::MediaKind, 5> kMediaKinds{
+    core::channel::MediaKind::unknown, core::channel::MediaKind::photo, core::channel::MediaKind::voice,
+    core::channel::MediaKind::video, core::channel::MediaKind::document};
+inline constexpr std::array<core::MediaStatus, 2> kMediaStatuses{core::MediaStatus::accepted,
+                                                                 core::MediaStatus::dropped};
 /* The processing path is the presence pause plus the generation, and a generation may run to its 45-second
    deadline: the histogram has to resolve that range, or every slow reply lands in +Inf. */
 inline constexpr std::array<double, 16> kProcessingBuckets{0.001, 0.005, 0.01, 0.025, 0.05, 0.1,  0.25, 0.5,
@@ -184,6 +191,26 @@ inline const char* label(core::ToolName tool) {
 
 inline const char* label(core::ToolStatus status) {
     return core::tool_status_name(status).data();
+}
+
+inline const char* label(core::channel::MediaKind kind) {
+    switch (kind) {
+    case core::channel::MediaKind::unknown:
+        return "unknown";
+    case core::channel::MediaKind::photo:
+        return "photo";
+    case core::channel::MediaKind::voice:
+        return "voice";
+    case core::channel::MediaKind::video:
+        return "video";
+    case core::channel::MediaKind::document:
+        return "document";
+    }
+    return "unknown";
+}
+
+inline const char* label(core::MediaStatus status) {
+    return status == core::MediaStatus::accepted ? "accepted" : "dropped";
 }
 
 } // namespace aw::smlq_sfw::telemetry

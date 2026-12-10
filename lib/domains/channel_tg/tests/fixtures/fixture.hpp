@@ -62,7 +62,10 @@ struct Fixture {
     std::vector<ChannelErrorEvent> errors_;
     std::vector<ctg::AuthCredential> asked;
     bool is_authorized = false;
-    std::int64_t next_id = 1000;
+    /* mutable: the numbering is handed out by make_msg / make_voice_msg, which a test may call on a const fixture. */
+    mutable std::int64_t next_id = 1000;
+    /* Telegram's own file numbering, handed out by make_voice_msg so two notes are two files. */
+    mutable std::int32_t next_file_id = 7000;
     std::mutex mutex;
     std::condition_variable cv;
 
@@ -70,7 +73,7 @@ struct Fixture {
         TelegramConfig config = husband_config(), ctg::auth_input_fn provider = no_console(),
         ctg::qr_renderer_fn qr_renderer = [](const std::string&) -> int { return 0; }, bool keep_start_traffic = false,
         std::chrono::milliseconds shutdown_step_timeout = std::chrono::milliseconds{0},
-        std::shared_ptr<aw::tobus::IEventBus> custom_bus = {})
+        std::shared_ptr<aw::tobus::IEventBus> custom_bus = {}, core::MediaConfig media = {})
         : bus(custom_bus ? std::move(custom_bus) : std::make_shared<aw::tobus::InProcessBus>()) {
         config.tdlib_db_path = db_path.string();
         auto parts = testing::make_test_channel(
@@ -87,7 +90,7 @@ struct Fixture {
             [td = td]() -> std::shared_ptr<ctg::ITdClient> { return td; },
             [c = clock]() -> std::chrono::steady_clock::time_point { return c->t; },
             /* The factory's default, spelled out because the budget after it is positional. */
-            core::make_trace_id_fn(std::make_shared<testing::LockedTraceIdSource>()), shutdown_step_timeout);
+            core::make_trace_id_fn(std::make_shared<testing::LockedTraceIdSource>()), shutdown_step_timeout, media);
         channel = std::move(parts.channel);
         queries = std::move(parts.queries);
         message_sub = bus->subscribe<MessageReceivedEvent>(
@@ -120,6 +123,12 @@ struct Fixture {
         if (!keep_start_traffic) td->clear_sent();
     }
 
+    /* The same session with a media section: `hearing_config()` turns the voice branch on, the default keeps it off. */
+    explicit Fixture(const core::MediaConfig& media, TelegramConfig config = husband_config())
+        : Fixture(
+              std::move(config), no_console(), [](const std::string&) -> int { return 0; }, false,
+              std::chrono::milliseconds{0}, {}, media) {}
+
     ~Fixture() {
         channel->stop().wait();
         std::error_code ec;
@@ -146,9 +155,10 @@ struct Fixture {
        updateUser with the user's. Each chat is announced once, as TDLib does: make_msg announces a chat it has
        not yet as private, so a test about the filter's use of these facts announces another type — or nothing,
        through announce_chat = false — itself. */
-    std::unordered_set<std::int64_t> announced_chats;
+    /* mutable: a helper a test calls on a const fixture announces its chat there. */
+    mutable std::unordered_set<std::int64_t> announced_chats;
 
-    void know_chat(std::int64_t chat, td_api::object_ptr<td_api::ChatType> type) {
+    void know_chat(std::int64_t chat, td_api::object_ptr<td_api::ChatType> type) const {
         announced_chats.insert(chat);
         auto c = td_api::make_object<td_api::chat>();
         c->id_ = chat;
@@ -183,6 +193,43 @@ struct Fixture {
         content->text_->text_ = text;
         m->content_ = std::move(content);
         return m;
+    }
+
+    /* A voice note: what TDLib hands over for messageVoiceNote — Telegram's file handle, its stable id and the two
+       numbers the caps are checked against. `message_id` comes from the fixture's own counter like any other message. */
+    td_api::object_ptr<td_api::message> make_voice_msg(std::int64_t chat, std::int64_t sender, std::uint64_t size,
+                                                       std::int32_t duration, bool announce_chat = true) const {
+        if (announce_chat && !announced_chats.contains(chat)) {
+            know_chat(chat, td_api::make_object<td_api::chatTypePrivate>());
+        }
+        auto file = td_api::make_object<td_api::file>();
+        file->id_ = next_file_id++;
+        file->size_ = static_cast<std::int64_t>(size);
+        file->expected_size_ = file->size_;
+        file->remote_ = td_api::make_object<td_api::remoteFile>(fmt::format("remote-{}", file->id_),
+                                                                fmt::format("unique-{}", file->id_), false, true,
+                                                                static_cast<std::int64_t>(size));
+        auto voice = td_api::make_object<td_api::voiceNote>();
+        voice->duration_ = duration;
+        voice->mime_type_ = "audio/ogg";
+        voice->voice_ = std::move(file);
+        auto content = td_api::make_object<td_api::messageVoiceNote>();
+        content->voice_note_ = std::move(voice);
+        content->caption_ = td_api::make_object<td_api::formattedText>();
+
+        auto m = td_api::make_object<td_api::message>();
+        m->id_ = next_id++;
+        m->chat_id_ = chat;
+        m->date_ = kServerTime;
+        m->sender_id_ = td_api::make_object<td_api::messageSenderUser>(sender);
+        m->content_ = std::move(content);
+        return m;
+    }
+
+    /* A voice note delivered and settled: the test reads what the filter did with it from the counters and the log. */
+    void feed_voice(std::int64_t sender, std::uint64_t size, std::int32_t duration) const {
+        td->push_update(td_api::make_object<td_api::updateNewMessage>(make_voice_msg(kChat, sender, size, duration)));
+        settle();
     }
 
     void feed(td_api::object_ptr<td_api::message> m) const {

@@ -12,11 +12,14 @@
 #include <cstddef>
 #include <cstdint>
 #include <expected>
+#include <filesystem>
+#include <fstream>
 #include <iterator>
 #include <memory>
 #include <ranges>
 #include <string>
 #include <string_view>
+#include <system_error>
 #include <utility>
 #include <vector>
 
@@ -109,6 +112,13 @@ template <typename Result>
     return reactions;
 }
 
+/* Telegram's own size of a file, in bytes: `size_` when it knows it, `expected_size_` when it only estimates one. 0
+   means neither, which a cap check reads as "no bound to refuse" — the read of the downloaded file bounds it then. */
+[[nodiscard]] std::uint64_t file_bytes(const td_api::file& file) {
+    const auto size = file.size_ != 0 ? file.size_ : file.expected_size_;
+    return size > 0 ? static_cast<std::uint64_t>(size) : 0U;
+}
+
 /* One message as a query reports it: its place in the chat, the user who sent it when Telegram names one, and its text
    when the content is text — a message this build cannot read still marks its place with an empty text. */
 [[nodiscard]] channel::HistoryMessage history_of(const td_api::message& msg) {
@@ -144,9 +154,10 @@ messages_of(const std::vector<td_api::object_ptr<td_api::message>>& in, core::Ch
 
 } // namespace
 
-ChannelQueries::ChannelQueries(send_fn send, clock_fn clock)
+ChannelQueries::ChannelQueries(send_fn send, clock_fn clock, std::uint64_t media_max_bytes)
     : transport_(std::move(send)),
-      clock_(std::move(clock)) {}
+      clock_(std::move(clock)),
+      media_max_bytes_(media_max_bytes) {}
 
 /* ----- the queries ----- */
 
@@ -219,6 +230,88 @@ ChannelQueries::available_reactions(core::TraceId trace_id, core::ChatId chat_id
     auto view = co_await chat_view(trace_id, chat_id);
     if (!view) co_return failed(RequestKind::chat_info, std::move(view.error()));
     co_return std::move(view->reactions);
+}
+
+tasks::Task<std::expected<std::string, core::Error>> ChannelQueries::download_media(core::TraceId trace_id,
+                                                                                    core::FileId file_id) {
+    /* The metadata first: TDLib's own size is what decides whether this is a download at all, and asking for the file
+       would start one above the cap. */
+    auto meta = co_await request(RequestKind::file_info, trace_id, 0, td_api::make_object<td_api::getFile>(file_id));
+    if (!meta) co_return failed(RequestKind::file_info, std::move(meta.error()));
+    const auto* info = as_result<td_api::file>(**meta);
+    if (info == nullptr) {
+        co_return failed(RequestKind::file_info,
+                         shape_error(RequestKind::file_info, trace_id, **meta, td_api::file::ID));
+    }
+    if (const auto bytes = file_bytes(*info); bytes > media_max_bytes_) {
+        co_return failed(RequestKind::file_info,
+                         core::Error{kFailed,
+                                     fmt::format("file_id={} is {} bytes, over the {}-byte media cap", file_id, bytes,
+                                                 media_max_bytes_),
+                                     trace_id});
+    }
+
+    /* The slot exists before the download is asked for, so a completion that beats the suspension is stored in it
+       rather than lost. */
+    auto wait = downloads_.open(file_id, trace_id, clock_() + kDownloadTimeout);
+    auto started = co_await request(RequestKind::download, trace_id, 0,
+                                    td_api::make_object<td_api::downloadFile>(file_id, kDownloadPriority, 0, 0, false));
+    if (!started) {
+        downloads_.drop(wait);
+        co_return failed(RequestKind::download, std::move(started.error()));
+    }
+    const auto* file = as_result<td_api::file>(**started);
+    if (file == nullptr) {
+        downloads_.drop(wait);
+        co_return failed(RequestKind::download,
+                         shape_error(RequestKind::download, trace_id, **started, td_api::file::ID));
+    }
+    std::string path;
+    if (file->local_ != nullptr && file->local_->is_downloading_completed_ && !file->local_->path_.empty()) {
+        /* Already in TDLib's cache: there is nothing to wait for. */
+        downloads_.drop(wait);
+        path = file->local_->path_;
+    } else {
+        auto completed = co_await wait;
+        if (!completed) co_return failed(RequestKind::download, std::move(completed.error()));
+        path = std::move(*completed);
+    }
+
+    auto bytes = co_await read_local(trace_id, path);
+    if (!bytes) co_return std::unexpected(std::move(bytes.error()));
+    /* The file's path is never a log line: TDLib's own id and the size say which file this was without naming the
+       session's disk. */
+    tel::Debug("channel_tg: downloaded trace_id={} file_id={} bytes={}", trace_id, file_id, bytes->size());
+    co_return bytes;
+}
+
+/* The path comes by value: a coroutine's frame outlives its caller, so a reference parameter would outlive the file
+   name it points at. */
+tasks::Task<std::expected<std::string, core::Error>> ChannelQueries::read_local(core::TraceId trace_id,
+                                                                                std::string path) const {
+    std::error_code ec;
+    const auto size = std::filesystem::file_size(path, ec);
+    if (ec) {
+        co_return failed(
+            RequestKind::download,
+            core::Error{kFailed, fmt::format("downloaded file is unreadable: {}", ec.message()), trace_id});
+    }
+    /* The file on disk is the second bound: TDLib reported its size before the download, and the bytes are cut to the
+       cap here as well, so a wrong metadata answer cannot make this return more than the cap. */
+    if (size > media_max_bytes_) {
+        co_return failed(
+            RequestKind::download,
+            core::Error{kFailed,
+                        fmt::format("downloaded file is {} bytes, over the {}-byte media cap", size, media_max_bytes_),
+                        trace_id});
+    }
+    std::ifstream in(path, std::ios::binary);
+    std::string bytes(size, '\0');
+    if (!in.read(bytes.data(), static_cast<std::streamsize>(size))) {
+        co_return failed(RequestKind::download,
+                         core::Error{kFailed, "downloaded file could not be read whole", trace_id});
+    }
+    co_return bytes;
 }
 
 /* ----- the request and its parts ----- */
@@ -305,8 +398,15 @@ void ChannelQueries::reject(std::uint64_t slot, std::int32_t tdlib_code) {
                     std::unexpected(core::Error{kFailed, fmt::format("refused by TDLib with code {}", tdlib_code)}));
 }
 
+void ChannelQueries::on_file(const td_api::file& file) {
+    if (file.local_ == nullptr) return;
+    downloads_.on_file(file.id_, file.local_->is_downloading_active_, file.local_->is_downloading_completed_,
+                       file.local_->path_);
+}
+
 void ChannelQueries::expire(std::chrono::steady_clock::time_point now) {
     pending_.expire(now);
+    downloads_.expire(now);
 }
 
 void ChannelQueries::close(std::string_view reason) {
@@ -315,6 +415,7 @@ void ChannelQueries::close(std::string_view reason) {
         transport_ = nullptr;
     }
     pending_.fail_all(kFailed, reason);
+    downloads_.fail_all(kFailed, reason);
 }
 
 } // namespace aw::smlq_sfw::channel_tg

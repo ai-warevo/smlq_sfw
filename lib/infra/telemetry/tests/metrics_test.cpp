@@ -101,6 +101,10 @@ TEST_CASE("telemetry: metrics expose bounded status labels and health gauges", "
         REQUIRE(has(text, R"(tool_calls_total{status="error",tool="unknown"} 0)"));
         REQUIRE(has(text, R"(tool_latency_seconds_count{status="",tool="search_messages"} 0)") == false);
         REQUIRE(has(text, R"(tool_latency_seconds_count{tool="search_messages"} 0)"));
+        /* The media family: every kind and both outcomes exist before the first media arrives. */
+        REQUIRE(has(text, R"(media_received_total{kind="voice",status="accepted"} 0)"));
+        REQUIRE(has(text, R"(media_received_total{kind="photo",status="dropped"} 0)"));
+        REQUIRE(has(text, R"(media_received_total{kind="unknown",status="accepted"} 0)"));
     }
 
     SECTION("events move counters, histogram and health") {
@@ -353,6 +357,19 @@ TEST_CASE("telemetry: metrics expose bounded status labels and health gauges", "
         REQUIRE(has(text, R"(tool_calls_total{status="error",tool="list_chats"} 0)"));
         REQUIRE(has(text, R"(tool_latency_seconds_count{tool="search_messages"} 1)"));
         REQUIRE(has(text, R"(tool_latency_seconds_count{tool="list_chats"} 0)"));
+    }
+
+    /* The media family answers "how much media arrived, and how much of it was answered": the labels are the kind a
+       message carried and the filter's own answer, never a file id, a path or a duration. */
+    SECTION("media is counted by the kind it carried and the filter's answer") {
+        telemetry.media_received(core::channel::MediaKind::voice, core::MediaStatus::accepted);
+        telemetry.media_received(core::channel::MediaKind::photo, core::MediaStatus::dropped);
+        telemetry.media_received(core::channel::MediaKind::photo, core::MediaStatus::dropped);
+        const auto text = telemetry.render();
+        REQUIRE(has(text, R"(media_received_total{kind="voice",status="accepted"} 1)"));
+        REQUIRE(has(text, R"(media_received_total{kind="photo",status="dropped"} 2)"));
+        REQUIRE(has(text, R"(media_received_total{kind="voice",status="dropped"} 0)"));
+        REQUIRE(has(text, R"(media_received_total{kind="document",status="accepted"} 0)"));
     }
 
     SECTION("no chat or user identifiers appear in any label") {

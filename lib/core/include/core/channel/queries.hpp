@@ -8,7 +8,8 @@
    coroutines, and never a TDLib function. `IChannel` stays lifecycle-only, so the composition root holds no channel
    it could drive around the bus, and the one path to Telegram's data is this seam (docs/ARCHITECTURE.md § Domain
    Boundaries). Chat scope is a property of the contract rather than of each caller's discipline: the two message
-   queries take the one chat they may read, and no query exists that would cross chats. */
+   queries take the one chat they may read, and no query exists that would cross chats. The one read that is not a
+   chat's is a file's bytes, bounded by the media cap rather than by a chat (download_media). */
 
 #include "core/channel/ichannel.hpp"
 #include "core/error.hpp"
@@ -91,6 +92,14 @@ public:
        take instead of telling the model it happened. */
     [[nodiscard]] virtual aw::tpl::threading::tasks::Task<std::expected<AvailableReactions, Error>>
     available_reactions(TraceId trace_id, ChatId chat_id) = 0;
+
+    /* The bytes of one file Telegram holds, as opaque data — never text, never a path, never logged. The caller names
+       the file by Telegram's own handle and gets at most the media cap of it: a file the session reports bigger than
+       that cap is refused before it is downloaded, and the bytes that arrive are cut to it. This is the one read that
+       is not chat-scoped, because a file id is not a chat — what a caller may point it at is its own responsibility,
+       and the only ids this build hands out are an attachment's. */
+    [[nodiscard]] virtual aw::tpl::threading::tasks::Task<std::expected<std::string, Error>>
+    download_media(TraceId trace_id, FileId file_id) = 0;
 };
 
 /* What a channel factory hands back: the lifecycle half and the read side, created together because they share one

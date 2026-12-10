@@ -119,7 +119,7 @@ TEST_CASE("channel_tg: a send with attachments is rejected whole, never sent wit
     OutgoingMessage m;
     m.chat_id = kChat;
     m.text = "look";
-    m.attachments.push_back(Attachment{MediaKind::photo, "/tmp/cat.jpg"});
+    m.attachments.push_back(Attachment{.kind = MediaKind::photo, .unique_id = {}, .data = "/tmp/cat.jpg"});
     f.send(std::move(m));
     REQUIRE(f.td->sent_function_ids().empty());
     REQUIRE(f.telemetry->sent() == std::vector<SendStatus>{SendStatus::dropped});

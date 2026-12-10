@@ -3,9 +3,11 @@
 
 #include "inbound/inbound_policy.hpp"
 
+#include <utility>
+
 namespace aw::smlq_sfw::channel_tg {
 
-std::optional<DropReason> decide(const InboundFacts& facts) {
+std::optional<DropReason> decide(const InboundFacts& facts, const MediaRules& rules) {
     /* Our own messages echo back as updateNewMessage; one from another TDLib session or device is still the account
        itself talking, not somebody to answer. */
     if (facts.is_outgoing) return DropReason::outgoing;
@@ -27,8 +29,21 @@ std::optional<DropReason> decide(const InboundFacts& facts) {
     if (*facts.sender_kind != SenderKind::regular) return DropReason::not_regular;
     if (!facts.admitted) return DropReason::not_admitted;
 
-    /* Service messages carry no messageText content. */
-    if (!facts.has_text) return DropReason::non_text;
+    /* What the message carries: text, or the one medium this build answers. Service messages carry no content of
+       either kind, and a photo, a sticker or a video note is a kind no phase reads yet — the phase that reads one
+       adds its branch here, with its own caps. */
+    if (!facts.has_text) {
+        if (!facts.media) return DropReason::non_text;
+        if (facts.media->kind != core::channel::MediaKind::voice) return DropReason::non_text;
+        /* Hearing is the owner's: a contact is admitted to talk to her, not to have his voice note transcribed. */
+        if (!facts.husband) return DropReason::media_from_contact;
+        /* No endpoint, no transcript: the feature is off until an operator names a server, and the note is dropped by
+           name rather than answered from nothing. */
+        if (!rules.transcriber) return DropReason::media_disabled;
+        /* Both caps are Telegram's own numbers from the message, so they are checked before a byte is downloaded. */
+        if (std::cmp_greater(facts.media->size_bytes, rules.max_file_bytes)) return DropReason::media_too_large;
+        if (facts.media->duration_seconds > rules.voice_max_seconds) return DropReason::media_too_long;
+    }
 
     /* Startup backlog, in Telegram's own seconds. The boundary is cut when the session becomes ready; a message that
        arrives before that is backlog by definition — TDLib delivers none before ready, so this is the filter's own

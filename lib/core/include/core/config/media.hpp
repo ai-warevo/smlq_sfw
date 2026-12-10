@@ -1,0 +1,31 @@
+/** @file media.hpp MediaConfig — the transcriber's address and the caps hearing applies to a voice note */
+
+#ifndef CORE_CONFIG_MEDIA_HPP
+#define CORE_CONFIG_MEDIA_HPP
+
+#include <cstdint>
+#include <string>
+
+namespace aw::smlq_sfw::core {
+
+/* The transcription server, as the speech phase's client reads it: the base URL its paths are appended to. Empty is
+   the documented "feature off" — a voice note is then dropped with a named reason instead of answered from nothing —
+   so the field is text and not an Endpoint, which has no empty value. A non-empty one must still be the same base URL
+   shape, and is checked by that type's rule. The model the request names arrives with the client that sends it. */
+struct MediaTranscriptionConfig {
+    std::string endpoint;
+};
+
+/* What hearing reads besides the settings its own tasks add: the cap on a spoken file, and the cap on the note. Twenty
+   MiB is orders of magnitude above a five-minute Opus note (a few hundred kilobytes) and is first of all the bound on
+   what this process will hold in memory for one download; a note longer than five minutes is not a message to answer,
+   and both caps are checked before anything is downloaded (RULE-CHAT-13). */
+struct MediaConfig {
+    MediaTranscriptionConfig transcription;
+    std::uint64_t max_file_bytes = std::uint64_t{20} * 1024U * 1024U;
+    std::int32_t voice_max_seconds = 300;
+};
+
+} // namespace aw::smlq_sfw::core
+
+#endif // CORE_CONFIG_MEDIA_HPP

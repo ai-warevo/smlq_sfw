@@ -59,6 +59,9 @@ public:
     void rebuild_contacts(const std::vector<core::UserId>& user_ids);
 
     [[nodiscard]] bool is_admitted(core::UserId user_id) const;
+    /* Whether this is the husband himself — the one sender whose voice note is transcribed (RULE-CHAT-13). False for
+       every id while husband_user_id is 0, so nobody is an implicit owner. */
+    [[nodiscard]] bool is_husband(core::UserId user_id) const;
     [[nodiscard]] std::size_t allowlist_size() const;
 
     /* The account's own id, from getMe; 0 until then. */

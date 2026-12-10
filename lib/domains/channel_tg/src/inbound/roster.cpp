@@ -76,6 +76,10 @@ bool Roster::is_admitted(core::UserId user_id) const {
     return contact_user_ids_.contains(user_id);
 }
 
+bool Roster::is_husband(core::UserId user_id) const {
+    return user_id != 0 && user_id == husband_user_id_;
+}
+
 std::size_t Roster::allowlist_size() const {
     return contact_user_ids_.size();
 }

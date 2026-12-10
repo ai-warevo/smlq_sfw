@@ -58,7 +58,7 @@ public:
     TgChannel(std::shared_ptr<aw::tobus::IEventBus> bus, core::TelegramConfig config,
               std::shared_ptr<core::ITelemetry> telemetry, qr_renderer_fn qr_renderer, auth_input_fn auth_input,
               td_client_fn td_client_factory, steady_clock_fn clock, trace_id_fn trace_id,
-              std::chrono::milliseconds shutdown_step_timeout);
+              std::chrono::milliseconds shutdown_step_timeout, core::MediaConfig media);
 
     /* Ensures threads are stopped if stop() was not called. */
     ~TgChannel() override;
@@ -304,6 +304,11 @@ private:
        and keeps the decision in one place. */
     [[nodiscard]] InboundFacts facts_of(const td_api::message& msg, const td_api::messageSenderUser* sender) const;
 
+    /* What a message carries beyond text, as this build names it: the voice note's Telegram handle, its stable id and
+       the two numbers the caps are checked against, or empty for text and for a content kind core has no kind for. One
+       helper, because the filter and the published event must see the same attachment. */
+    [[nodiscard]] static std::optional<core::channel::Attachment> media_of(const td_api::message& msg);
+
     /* One line per drop, in the filter's own words: the reason says which line, the message and the facts carry the
        fields. sender_uid is 0 when the sender is not a user, and only the user-sender lines name it. Debug for the
        access and kind checks, Trace for the rest, as DOMAIN_RULES says; the drop itself is counted by the caller. */
@@ -311,8 +316,8 @@ private:
                   const InboundFacts& facts) const;
 
     /* Accept or drop: the policy decides from the facts, a drop is logged here in the filter's words and counted by
-       the caller. */
-    [[nodiscard]] bool accept_message(const td_api::message& msg) const;
+       the caller — which needs the reason, because a message carrying media is counted by kind as well. */
+    [[nodiscard]] std::optional<DropReason> accept_message(const td_api::message& msg) const;
 
     void load_contacts();
 
@@ -339,7 +344,8 @@ private:
     void handle_send_outcome(const td_api::object_ptr<td_api::message>& message, core::MessageId old_message_id,
                              const td_api::error* error);
 
-    /* Filtered counts every inbound drop: allowlist, dedupe, backlog, empty text, rate limit.
+    /* Filtered counts every inbound drop: allowlist, dedupe, backlog, the media caps, empty text, rate limit; a message
+       carrying a medium is also counted by kind, accepted or dropped (media_received_total).
        Our own sent messages echo back as updateNewMessage; they are not inbound traffic. */
     void handle_new_message(td_api::object_ptr<td_api::message> msg);
 
@@ -354,6 +360,10 @@ private:
     std::optional<aw::tobus::Subscription> typing_sub_;
     std::optional<aw::tobus::Subscription> reaction_sub_;
     core::TelegramConfig config_;
+    /* The media section: the two caps the filter applies before a download, and the endpoint that turns hearing on
+       (empty = off). Declared before the rules derived from it, in the order a member is initialised. */
+    core::MediaConfig media_;
+    MediaRules media_rules_;
     qr_renderer_fn qr_renderer_;
     td_client_fn td_client_factory_;
 

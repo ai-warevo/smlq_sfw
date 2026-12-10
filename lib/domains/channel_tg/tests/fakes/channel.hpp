@@ -29,9 +29,10 @@ inline aw::smlq_sfw::core::channel::ChannelParts make_test_channel(
     },
     td_client_fn td_client = []() -> std::shared_ptr<ITdClient> { return std::make_shared<FakeTdClient>(); },
     steady_clock_fn clock = {}, trace_id_fn trace_id = core::make_trace_id_fn(std::make_shared<LockedTraceIdSource>()),
-    std::chrono::milliseconds shutdown_step_timeout = std::chrono::milliseconds{0}) {
+    std::chrono::milliseconds shutdown_step_timeout = std::chrono::milliseconds{0},
+    const aw::smlq_sfw::core::MediaConfig& media = {}) {
     return make_channel(std::move(bus), config, std::move(telemetry), std::move(qr_renderer), std::move(auth_input),
-                        std::move(td_client), std::move(clock), std::move(trace_id), shutdown_step_timeout);
+                        std::move(td_client), std::move(clock), std::move(trace_id), shutdown_step_timeout, media);
 }
 
 } // namespace aw::smlq_sfw::channel_tg::testing

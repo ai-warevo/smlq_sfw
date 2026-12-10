@@ -29,10 +29,14 @@ namespace platform = aw::smlq_sfw::platform;
 TgChannel::TgChannel(std::shared_ptr<aw::tobus::IEventBus> bus, core::TelegramConfig config,
                      std::shared_ptr<core::ITelemetry> telemetry, qr_renderer_fn qr_renderer, auth_input_fn auth_input,
                      td_client_fn td_client_factory, steady_clock_fn clock, trace_id_fn trace_id,
-                     std::chrono::milliseconds shutdown_step_timeout)
+                     std::chrono::milliseconds shutdown_step_timeout, core::MediaConfig media)
     : bus_(std::move(bus)),
       telemetry_(std::move(telemetry)),
       config_(std::move(config)),
+      media_(std::move(media)),
+      media_rules_{.transcriber = !media_.transcription.endpoint.empty(),
+                   .max_file_bytes = media_.max_file_bytes,
+                   .voice_max_seconds = media_.voice_max_seconds},
       qr_renderer_(std::move(qr_renderer)),
       td_client_factory_(std::move(td_client_factory)),
       prompt_thread_(std::move(auth_input)),
@@ -50,7 +54,7 @@ TgChannel::TgChannel(std::shared_ptr<aw::tobus::IEventBus> bus, core::TelegramCo
                td_api::object_ptr<td_api::Function> request) {
             return send_query(kind, trace, chat, slot, std::move(request));
         },
-        [this] { return now(); });
+        [this] { return now(); }, media_.max_file_bytes);
 }
 
 TgChannel::~TgChannel() {

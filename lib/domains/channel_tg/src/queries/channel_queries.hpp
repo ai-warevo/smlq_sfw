@@ -6,6 +6,7 @@
 #ifndef CHANNEL_TG_SRC_QUERIES_CHANNEL_QUERIES_HPP
 #define CHANNEL_TG_SRC_QUERIES_CHANNEL_QUERIES_HPP
 
+#include "queries/pending_downloads.hpp"
 #include "queries/pending_queries.hpp"
 #include "requests/request_tracker.hpp"
 
@@ -35,6 +36,14 @@ namespace aw::smlq_sfw::channel_tg {
 /* ponytail: 5 s is a fixed value — a telegram.* setting only if an operator must tune it. */
 inline constexpr std::chrono::milliseconds kQueryTimeout{5000};
 
+/* How long a download may take: the 5 s request deadline is for a TDLib answer, and twenty megabytes over a slow link
+   is not one. The bound is the wait for TDLib's completion update, not the transcription that follows. */
+/* ponytail: 30 s is a fixed value — a media.* setting only if an operator must tune it. */
+inline constexpr std::chrono::milliseconds kDownloadTimeout{30000};
+
+/* One file's download priority in TDLib's 1-32 range: above a background sync, below nothing this build sends. */
+inline constexpr std::int32_t kDownloadPriority = 16;
+
 /* IChannelQueries as channel_tg answers it: every method is a coroutine that sends one TDLib request, waits for its
    answer in a PendingQueries slot and turns it into the chat-scoped DTOs of core/channel/queries.hpp. The class knows
    no channel: its send seam is a function the factory fills with the session's own send, and its clock is injected,
@@ -50,7 +59,9 @@ public:
                                        std::uint64_t slot, td_api::object_ptr<td_api::Function> request)>;
     using clock_fn = std::function<std::chrono::steady_clock::time_point()>;
 
-    ChannelQueries(send_fn send, clock_fn clock);
+    /* `media_max_bytes` is the media cap this session downloads under: the same cap the inbound filter applies, read
+       from one section, so a file the filter let in is not re-refused here by a different number. */
+    ChannelQueries(send_fn send, clock_fn clock, std::uint64_t media_max_bytes);
 
     [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::vector<core::channel::ChatInfo>, core::Error>>
     list_chats(core::TraceId trace_id) override;
@@ -69,7 +80,14 @@ public:
     [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<core::channel::AvailableReactions, core::Error>>
     available_reactions(core::TraceId trace_id, core::ChatId chat_id) override;
 
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::string, core::Error>>
+    download_media(core::TraceId trace_id, core::FileId file_id) override;
+
     /* ----- the session's half: receive thread, or the thread that stops the channel ----- */
+
+    /* One updateFile: a download this session is waiting for is answered with the path TDLib wrote it to, or failed
+       when it stopped without the file. Nothing is logged here — the coroutine that asked logs once. */
+    void on_file(const td_api::file& file);
 
     /* The answer to the request registered under this slot. A slot already settled is a no-op. */
     void settle(std::uint64_t slot, PendingQueries::Answer answer);
@@ -116,15 +134,22 @@ private:
     [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<ChatView, core::Error>>
     chat_view(core::TraceId trace_id, core::ChatId chat_id);
 
+    /* The file at `path`, cut to the media cap, or the error that reading it failed; no log. Never returns the path or
+       the bytes: the one Error line names neither. */
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::string, core::Error>>
+    read_local(core::TraceId trace_id, std::string path) const;
+
     /* The ids as ChatInfo, at most `cap`, in the order Telegram returned them; no log. */
     [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::vector<core::channel::ChatInfo>, core::Error>>
     chats_of(core::TraceId trace_id, std::span<const core::ChatId> ids, std::size_t cap);
 
     PendingQueries pending_;
+    PendingDownloads downloads_;
     /* Guards transport_: read on every send, cleared once by close(). */
     mutable std::mutex gate_;
     send_fn transport_;
     clock_fn clock_;
+    std::uint64_t media_max_bytes_;
 };
 
 } // namespace aw::smlq_sfw::channel_tg

@@ -7,6 +7,7 @@
 #include "core/telemetry/itelemetry.hpp"
 
 #include <mutex>
+#include <utility>
 #include <vector>
 
 namespace channel_tg_test {
@@ -30,6 +31,10 @@ struct RecordingTelemetry final : aw::smlq_sfw::core::ITelemetry {
         std::scoped_lock lock(m_);
         sent_.push_back(s);
     }
+    void media_received(aw::smlq_sfw::core::channel::MediaKind kind, aw::smlq_sfw::core::MediaStatus status) override {
+        std::scoped_lock lock(m_);
+        media_.emplace_back(kind, status);
+    }
     [[nodiscard]] std::vector<bool> auth() const {
         std::scoped_lock lock(m_);
         return auth_;
@@ -46,6 +51,11 @@ struct RecordingTelemetry final : aw::smlq_sfw::core::ITelemetry {
         std::scoped_lock lock(m_);
         return sent_;
     }
+    [[nodiscard]] std::vector<std::pair<aw::smlq_sfw::core::channel::MediaKind, aw::smlq_sfw::core::MediaStatus>>
+    media() const {
+        std::scoped_lock lock(m_);
+        return media_;
+    }
 
 private:
     mutable std::mutex m_;
@@ -53,6 +63,7 @@ private:
     std::vector<aw::smlq_sfw::core::ConnectionState> connection_;
     std::vector<aw::smlq_sfw::core::ReceiveStatus> received_;
     std::vector<aw::smlq_sfw::core::SendStatus> sent_;
+    std::vector<std::pair<aw::smlq_sfw::core::channel::MediaKind, aw::smlq_sfw::core::MediaStatus>> media_;
 };
 
 } // namespace channel_tg_test

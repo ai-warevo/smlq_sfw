@@ -142,11 +142,15 @@ ROWS += [
       [("channel_tg: accept filter", "non-user sender is rejected"),
        ("inbound_policy: the first failing check names the drop, in the filter's fixed order", "non-user sender")]),
     ("CHAT", "06",
-     "Only `messageText` content is answered; a service message or any other content type is dropped (`filter drop — "
-     "non-text content`).",
+     "Only `messageText` content is answered, with one exception: a voice note RULE-CHAT-13 admits. Every other content "
+     "type — a service message, a photo, a sticker, a video note — is dropped (`filter drop — non-text content`), and "
+     "the phase that reads one adds its branch with its own caps.",
      "`decide` (`DropReason::non_text`)", "implemented",
       [("channel_tg: accept filter", "non-text content dropped"),
-       ("inbound_policy: the first failing check names the drop, in the filter's fixed order", "non-text")]),
+       ("channel_tg: a photo is still non-text, and counted by kind", None),
+       ("inbound_policy: the first failing check names the drop, in the filter's fixed order", "non-text"),
+       ("inbound_policy: the first failing check names the drop, in the filter's fixed order",
+        "a photo is still non-text: no phase reads one yet")]),
     ("CHAT", "07",
      "A text message with empty text is dropped with one `Warn` (`dropped — empty text chat={c} msg={m}`) and counts "
      "`filtered`.",
@@ -196,10 +200,26 @@ ROWS += [
      "a group is a broadcast and never an accident (mvp_groups.md, Technical Decision 1).",
      "—", "planned (Groups)", []),
     ("CHAT", "13",
-     "A voice note is answered only from an admitted sender, only when a transcriber is configured, and only under the "
-     "caps (20 MiB, five minutes); anything else is dropped with one named reason and counted `filtered` "
-     "(mvp_hearing.md, Technical Decisions 1–3).",
-     "—", "planned (Hearing)", []),
+     "**Hearing.** A voice note is transcribed only from the husband — a contact's note is dropped as `a contact's voice "
+     "note is not transcribed` — only when `media.transcription.endpoint` names a transcriber (an empty endpoint is the "
+     "feature off, dropped as `no transcriber is configured`), and only under the caps: at most "
+     "`media.max_file_bytes` (20 MiB) and `media.voice_max_seconds` (300 s), both checked on the message's own numbers "
+     "before any download. Every refusal is one named `DropReason`, one `filtered` count and one "
+     "`media_received_total{kind=\"voice\",status=\"dropped\"}`; an accepted note is published with its Telegram handle "
+     "(`file_id`, `unique_id`, size, duration) and no text, the transcript being the speech phase's. The bytes are read "
+     "by `IChannelQueries::download_media`, bounded by the same cap (mvp_hearing.md, Technical Decisions 1–3).",
+     "`decide` (`DropReason::media_from_contact`, `media_disabled`, `media_too_large`, `media_too_long`); "
+     "`TgChannel::media_of`; `ChannelQueries::download_media`", "implemented",
+      [("channel_tg: a voice note from the husband is published with its attachment, without a download", None),
+       ("channel_tg: a contact's voice note is dropped, not transcribed", None),
+       ("channel_tg: without a configured transcriber a voice note is a named drop", None),
+       ("channel_tg: an oversized or overlong voice note is refused before a download", None),
+       ("queries: download_media answers the file's bytes, after bounding it by the media cap", None),
+       ("queries: a file over the media cap is refused before it is downloaded", None),
+       ("inbound_policy: the first failing check names the drop, in the filter's fixed order",
+        "a contact's voice note is dropped"),
+       ("inbound_policy: the first failing check names the drop, in the filter's fixed order",
+        "a note over the byte cap is dropped")]),
     ("CHAT", "14",
      "A photo, a sticker or a video-note thumbnail is described only from an admitted sender, only when vision is "
      "enabled, and only under the caps; a contact's image is dropped with one named reason unless "
@@ -488,8 +508,10 @@ KINDS = {
              "Decided by `decide` (inbound_policy) from the `InboundFacts` `TgChannel::accept_message` gathers, in "
              "the order of the table unless the owner says otherwise. Each "
              "drop counts `tg_messages_received_total{status=\"filtered\"}` and is one log line — `Debug` for the "
-             "access and kind checks, `Trace` for outgoing, non-text and duplicate — whose wording the pinned case "
-             "asserts on. The accounting itself (accepted, filtered, and nothing for an own outgoing echo) is pinned by "
+             "access, kind and media checks, `Trace` for outgoing, non-text and duplicate — whose wording the pinned "
+             "case asserts on. A message carrying a medium is also counted by the kind it carried and what the filter "
+             "did with it (`media_received_total{kind,status}`), which is what a refusal by RULE-CHAT-13's caps is "
+             "visible as. The accounting itself (accepted, filtered, and nothing for an own outgoing echo) is pinned by "
              "`channel_tg: inbound messages are counted accepted or filtered`."),
     "RATE": ("Rate — how much",
              "Every bucket is a classic token bucket on the injected steady clock (`steady_clock_fn`), so a test "

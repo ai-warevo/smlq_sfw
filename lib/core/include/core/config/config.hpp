@@ -7,6 +7,7 @@
 #include "core/config/facts.hpp"
 #include "core/config/llm.hpp"
 #include "core/config/logging.hpp"
+#include "core/config/media.hpp"
 #include "core/config/presence.hpp"
 #include "core/config/proactive.hpp"
 #include "core/config/quiet_hours.hpp"
@@ -36,6 +37,9 @@ struct Config {
     QuietHoursConfig quiet_hours;
     ProactiveConfig proactive;
     PresenceConfig presence;
+    /* Hearing: the transcriber's address (empty = off) and the two caps the channel's filter applies before any
+       download. The transcripts themselves arrive with the tasks that read this section. */
+    MediaConfig media;
     bool telemetry_enabled = true;
     MetricsBind metrics_bind = MetricsBind::parse("127.0.0.1:9090").value();
 };

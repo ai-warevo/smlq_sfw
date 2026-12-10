@@ -7,6 +7,7 @@ aw_smlq_sfw__add_domain(core
         src/config/json_support.cpp
         src/config/llm.cpp
         src/config/logging.cpp
+        src/config/media.cpp
         src/config/presence.cpp
         src/config/proactive.cpp
         src/config/quiet_hours.cpp

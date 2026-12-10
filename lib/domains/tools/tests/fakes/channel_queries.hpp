@@ -78,6 +78,13 @@ struct FakeQueries final : channel::IChannelQueries {
         if (failure) co_return std::unexpected(*failure);
         co_return reactions;
     }
+
+    /* No tool of the v1 set downloads anything: the speech phase is the first caller, and it adds its case here. */
+    [[nodiscard]] tasks::Task<std::expected<std::string, aw::smlq_sfw::core::Error>>
+    download_media(aw::smlq_sfw::core::TraceId, aw::smlq_sfw::core::FileId) override {
+        co_return std::unexpected(
+            aw::smlq_sfw::core::Error{aw::smlq_sfw::core::ErrorCode::channel_query_fail, "the fake has no media"});
+    }
 };
 
 /* One chat and one message, the shapes the answers carry: two cases share them rather than restating every field. */

@@ -22,7 +22,8 @@ namespace aw::smlq_sfw::channel_tg {
  *  channel_query_fail once it is gone. */
 aw::smlq_sfw::core::channel::ChannelParts create_channel(std::shared_ptr<aw::tobus::IEventBus> bus,
                                                          const aw::smlq_sfw::core::TelegramConfig& config,
-                                                         std::shared_ptr<aw::smlq_sfw::core::ITelemetry> telemetry);
+                                                         std::shared_ptr<aw::smlq_sfw::core::ITelemetry> telemetry,
+                                                         const aw::smlq_sfw::core::MediaConfig& media);
 
 } // namespace aw::smlq_sfw::channel_tg
 

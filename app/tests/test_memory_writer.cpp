@@ -168,7 +168,8 @@ TEST_CASE("app: both conversation facts are stored with their direction and Tele
                                                                                     .message_id = 100,
                                                                                     .sender_user_id = 11,
                                                                                     .received_at = at(1765000000),
-                                                                                    .text = "from the husband"}});
+                                                                                    .text = "from the husband",
+                                                                                    .attachment = std::nullopt}});
     bus->drain().wait();
     writer.stop();
     writer.stop(); /* idempotent */
@@ -222,10 +223,13 @@ TEST_CASE("app: a failed write is left to the store and does not stop the writer
     app::MemoryWriter writer{bus, store, llm, telemetry};
     writer.start();
 
-    bus->publish(core::channel::MessageReceivedEvent{
-        core::SequentialTraceIdSource::for_index(3),
-        core::channel::IncomingMessage{
-            .chat_id = 7, .message_id = 1, .sender_user_id = 11, .received_at = at(1), .text = {}}});
+    bus->publish(core::channel::MessageReceivedEvent{core::SequentialTraceIdSource::for_index(3),
+                                                     core::channel::IncomingMessage{.chat_id = 7,
+                                                                                    .message_id = 1,
+                                                                                    .sender_user_id = 11,
+                                                                                    .received_at = at(1),
+                                                                                    .text = {},
+                                                                                    .attachment = std::nullopt}});
     bus->drain().wait();
     writer.stop();
 
@@ -247,10 +251,13 @@ TEST_CASE("app: a failed embedding never loses the stored message", "[app][memor
     app::MemoryWriter writer{bus, store, llm, telemetry};
     writer.start();
 
-    bus->publish(core::channel::MessageReceivedEvent{
-        core::SequentialTraceIdSource::for_index(4),
-        core::channel::IncomingMessage{
-            .chat_id = 7, .message_id = 2, .sender_user_id = 11, .received_at = at(2), .text = "first"}});
+    bus->publish(core::channel::MessageReceivedEvent{core::SequentialTraceIdSource::for_index(4),
+                                                     core::channel::IncomingMessage{.chat_id = 7,
+                                                                                    .message_id = 2,
+                                                                                    .sender_user_id = 11,
+                                                                                    .received_at = at(2),
+                                                                                    .text = "first",
+                                                                                    .attachment = std::nullopt}});
     bus->drain().wait();
 
     {
@@ -261,10 +268,13 @@ TEST_CASE("app: a failed embedding never loses the stored message", "[app][memor
     REQUIRE(telemetry->mismatch.load() == 1);
 
     llm->fail_with.reset();
-    bus->publish(core::channel::MessageReceivedEvent{
-        core::SequentialTraceIdSource::for_index(5),
-        core::channel::IncomingMessage{
-            .chat_id = 7, .message_id = 3, .sender_user_id = 11, .received_at = at(3), .text = "second"}});
+    bus->publish(core::channel::MessageReceivedEvent{core::SequentialTraceIdSource::for_index(5),
+                                                     core::channel::IncomingMessage{.chat_id = 7,
+                                                                                    .message_id = 3,
+                                                                                    .sender_user_id = 11,
+                                                                                    .received_at = at(3),
+                                                                                    .text = "second",
+                                                                                    .attachment = std::nullopt}});
     bus->drain().wait();
     writer.stop();
 

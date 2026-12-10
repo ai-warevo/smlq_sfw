@@ -6,6 +6,7 @@
 #ifndef CORE_TELEMETRY_ITELEMETRY_HPP
 #define CORE_TELEMETRY_ITELEMETRY_HPP
 
+#include "core/channel/message.hpp"
 #include "core/error.hpp"
 
 #include <chrono>
@@ -98,6 +99,12 @@ enum class ToolName : std::uint8_t {
 /* `ok` = the call answered; `refused` = the tool declined with a result the model reads and corrects from;
    `error` = the executor answered a code (an unknown name, arguments it could not parse, a deadline, a failure). */
 enum class ToolStatus : std::uint8_t { ok, refused, error };
+
+/* What became of one message carrying media, for `media_received_total`: `accepted` = the filter let it through and it
+   was published (a voice note the speech phase will transcribe), `dropped` = the filter refused it — one of the
+   reasons `DropReason` names in the log, RULE-CHAT-06's non-text or RULE-CHAT-13's caps. The kind is the channel's own
+   `MediaKind`, so a photo counted as `unsupported` is visible before the phase that reads it exists. */
+enum class MediaStatus : std::uint8_t { accepted, dropped };
 
 /* The spelling of a tool in the metric set and in the log, the one table both use. */
 [[nodiscard]] constexpr std::string_view tool_name(ToolName tool) noexcept {
@@ -219,6 +226,9 @@ public:
     virtual void set_connection_state(ConnectionState /*state*/) {}
     /* `accepted` also stamps the last-received time. */
     virtual void message_received(ReceiveStatus /*status*/) {}
+    /* One message carrying media, by the kind it carried and what the filter did with it. Both labels are enums: a
+       file id, a path and a duration are never a series. */
+    virtual void media_received(channel::MediaKind /*kind*/, MediaStatus /*status*/) {}
     /* `ok` also stamps the last-sent time. */
     virtual void message_sent(SendStatus /*status*/) {}
     /* Brain handling time: message received -> reply published. */

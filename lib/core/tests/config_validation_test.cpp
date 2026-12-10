@@ -245,6 +245,48 @@ TEST_CASE("config: the proactive bounds are whole numbers and not negative", "[c
     REQUIRE(validate_config(cfg) == "proactive.daily_budget must be >= 0");
 }
 
+/* The media section's two caps and the one address: an empty endpoint is the feature off (no rule at all), and a
+   written one must be the same base URL llm.endpoint is, refused by key and never echoed. */
+TEST_CASE("config: the media caps and the transcriber's address", "[core][config][RULE-CHAT-13]") {
+    const std::string creds = R"("api_id": 1, "api_hash": "abcdef0123456789abcdef0123456789", "husband_user_id": 1)";
+    const auto parse = [&creds](const std::string& media) {
+        return parse_config(R"({"telegram": {)" + creds + R"(}, "media": )" + media + "}");
+    };
+
+    /* The defaults: the feature is off until an operator names a server, and the documented caps are in place. */
+    auto cfg = valid_config();
+    REQUIRE(cfg.media.transcription.endpoint.empty());
+    REQUIRE(cfg.media.max_file_bytes == 20971520U);
+    REQUIRE(cfg.media.voice_max_seconds == 300);
+    REQUIRE(validate_config(cfg).empty());
+
+    /* A named endpoint is checked as a base URL; the rule names the key and not the text. */
+    auto named = parse(R"({"transcription": {"endpoint": "http://speech:8000"}})");
+    REQUIRE(named);
+    REQUIRE(named->media.transcription.endpoint == "http://speech:8000");
+
+    auto bad = parse(R"({"transcription": {"endpoint": "speech:8000/v1"}})");
+    REQUIRE_FALSE(bad);
+    REQUIRE(bad.error().code == ErrorCode::config_invalid);
+    REQUIRE(bad.error().message.starts_with("media.transcription.endpoint "));
+    REQUIRE_FALSE(bad.error().message.contains("speech:8000"));
+
+    /* 0 is not a cap: the off switch is the empty endpoint, so a zero is a typo and is refused while still JSON. */
+    auto zero = parse(R"({"voice_max_seconds": 0})");
+    REQUIRE_FALSE(zero);
+    REQUIRE(zero.error().code == ErrorCode::config_invalid);
+    REQUIRE(zero.error().message.contains("media.voice_max_seconds"));
+
+    auto zero_bytes = parse(R"({"max_file_bytes": 0})");
+    REQUIRE_FALSE(zero_bytes);
+    REQUIRE(zero_bytes.error().message.contains("media.max_file_bytes"));
+
+    /* A wrong key is named by its dot path, the nested section included. */
+    auto typo = parse(R"({"transcription": {"endpiont": "http://speech:8000"}})");
+    REQUIRE_FALSE(typo);
+    REQUIRE(typo.error().message == "unknown key 'media.transcription.endpiont'");
+}
+
 TEST_CASE("config: out-of-range values are rejected", "[core][config][RULE-RATE-00]") {
     auto cfg = valid_config();
     cfg.telegram.contact_rate.burst = 0;

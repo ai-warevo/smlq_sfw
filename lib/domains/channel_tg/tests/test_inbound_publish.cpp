@@ -36,8 +36,8 @@ using channel_tg_test::kServerTime;
 
 TEST_CASE("channel_tg: factory builds a channel and its read side over one session", "[channel_tg]") {
     auto bus = std::make_shared<aw::tobus::InProcessBus>();
-    const auto parts = aw::smlq_sfw::channel_tg::create_channel(bus, TelegramConfig{},
-                                                                std::make_shared<aw::smlq_sfw::core::ITelemetry>());
+    const auto parts = aw::smlq_sfw::channel_tg::create_channel(
+        bus, TelegramConfig{}, std::make_shared<aw::smlq_sfw::core::ITelemetry>(), core::MediaConfig{});
     REQUIRE(parts.channel != nullptr);
     REQUIRE(parts.queries != nullptr);
 }

@@ -132,6 +132,10 @@ TEST_CASE("config: omitted keys keep the documented defaults", "[core][config]")
     REQUIRE(cfg->presence.chatting_window_min == 10);
     REQUIRE_FALSE(cfg->presence.defer_replies);
     REQUIRE(cfg->presence.deferred_max_age_hours == 12);
+    /* Hearing is off until an operator names a transcriber; the caps are the documented 20 MiB and five minutes. */
+    REQUIRE(cfg->media.transcription.endpoint.empty());
+    REQUIRE(cfg->media.max_file_bytes == 20971520U);
+    REQUIRE(cfg->media.voice_max_seconds == 300);
     REQUIRE(cfg->logging.level == "INFO");
     REQUIRE(cfg->logging.file == "smlq_sfw.log"); /* the working directory; the example moves it to the state volume */
     REQUIRE(cfg->logging.max_size_mb == 16);
@@ -224,6 +228,9 @@ TEST_CASE("config: config.base.json carries the defaults", "[core][config]") {
     REQUIRE(cfg->presence.chatting_window_min == filled.presence.chatting_window_min);
     REQUIRE(cfg->presence.defer_replies == filled.presence.defer_replies);
     REQUIRE(cfg->presence.deferred_max_age_hours == filled.presence.deferred_max_age_hours);
+    REQUIRE(cfg->media.transcription.endpoint == filled.media.transcription.endpoint);
+    REQUIRE(cfg->media.max_file_bytes == filled.media.max_file_bytes);
+    REQUIRE(cfg->media.voice_max_seconds == filled.media.voice_max_seconds);
     REQUIRE(cfg->logging.level == filled.logging.level);
     REQUIRE(cfg->logging.max_size_mb == filled.logging.max_size_mb);
     REQUIRE(cfg->logging.max_files == filled.logging.max_files);

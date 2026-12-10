@@ -26,6 +26,10 @@ void Telemetry::message_received(core::ReceiveStatus status) {
     if (status == core::ReceiveStatus::accepted) impl_->health.stamp_received();
 }
 
+void Telemetry::media_received(core::channel::MediaKind kind, core::MediaStatus status) {
+    impl_->media_received.at(static_cast<std::size_t>(kind)).at(static_cast<std::size_t>(status))->Increment();
+}
+
 void Telemetry::message_sent(core::SendStatus status) {
     impl_->sent.at(static_cast<std::size_t>(status))->Increment();
     if (status == core::SendStatus::ok) impl_->health.stamp_sent();

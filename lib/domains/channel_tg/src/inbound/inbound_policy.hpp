@@ -8,18 +8,29 @@
 
 #include "inbound/roster.hpp"
 
+#include "core/channel/message.hpp"
+
 #include <cstdint>
 #include <optional>
 
 namespace aw::smlq_sfw::channel_tg {
 
 /* Backlog tolerance in seconds: date_ is cut to whole seconds, so a message sent within the start-up second can carry
-   the boundary itself and still be fresh under `<`. Nothing wider — wider slack would answer the last seconds of the
-   backlog. */
+    the boundary itself and still be fresh under `<`. Nothing wider — wider slack would answer the last seconds of the
+    backlog. */
 inline constexpr std::int64_t kBacklogToleranceSec = 0;
 
+/* The media section's rules as the channel derived them from its config: whether a transcriber is configured, and the
+   two caps. Passed beside the facts and not inside them, because this describes the build and the facts describe the
+   message. A cap of 0 never arrives — core's validation refuses one. */
+struct MediaRules {
+    bool transcriber = false;
+    std::uint64_t max_file_bytes = 0;
+    std::int32_t voice_max_seconds = 0;
+};
+
 /* Everything the inbound decision needs about one message, as the channel read it off the td_api message, the roster
-   and the dedup cache. Values only: the policy never sees TDLib, the clock or the channel. */
+    and the dedup cache. Values only: the policy never sees TDLib, the clock or the channel. */
 struct InboundFacts {
     bool is_outgoing;
     /* Sent by the account itself from another session; false when the sender is not a user. */
@@ -34,9 +45,14 @@ struct InboundFacts {
     std::optional<std::int64_t> backlog_boundary;
     std::int64_t date;
     bool duplicate;
+    /* The sender is the husband himself. Admission (above) is what lets a sender talk at all; this is the narrower fact
+       that lets a voice note be transcribed — a contact's spoken message is not the owner's (RULE-CHAT-13). */
+    bool husband = false;
+    /* The media the message carries, when its content is a kind this build names; empty for a text message. */
+    std::optional<core::channel::Attachment> media = std::nullopt;
 };
 
-/* Why an inbound message is not answered — RULE-CHAT-01…10, listed in the order the filter checks them. */
+/* Why an inbound message is not answered — RULE-CHAT-01…10 and 13, listed in the order the filter checks them. */
 enum class DropReason : std::uint8_t {
     outgoing,
     self_sent,
@@ -47,15 +63,21 @@ enum class DropReason : std::uint8_t {
     not_regular,
     not_admitted,
     non_text,
+    /* The voice branch's four, in the order they are checked: the sender is not the husband, no transcriber is
+       configured, the file is over the byte cap, the note is over the seconds cap. */
+    media_from_contact,
+    media_disabled,
+    media_too_large,
+    media_too_long,
     before_ready,
     backlog,
     duplicate
 };
 
 /* The first check the facts fail, or empty for a message to answer. The order is the contract (DOMAIN_RULES), and so
-   is the strict backlog comparison: a message dated at the boundary less the tolerance is fresh, one second older is
-   backlog. Decides, never logs — the channel owns every line. */
-[[nodiscard]] std::optional<DropReason> decide(const InboundFacts& facts);
+    is the strict backlog comparison: a message dated at the boundary less the tolerance is fresh, one second older is
+    backlog. Decides, never logs — the channel owns every line. */
+[[nodiscard]] std::optional<DropReason> decide(const InboundFacts& facts, const MediaRules& rules);
 
 } // namespace aw::smlq_sfw::channel_tg
 

@@ -129,6 +129,8 @@ void TgChannel::handle_request_success(const PendingRequest& request, td_api::Ob
     case RequestKind::chat_history:
     case RequestKind::search_messages:
     case RequestKind::search_chats:
+    case RequestKind::file_info:
+    case RequestKind::download:
         break;
     case RequestKind::proxy_add:
         if (const auto* added = expect<td_api::addedProxy>(result, request)) {

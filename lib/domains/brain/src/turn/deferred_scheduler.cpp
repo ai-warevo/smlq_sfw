@@ -33,8 +33,8 @@ core::events::TurnRequestEvent request_for(const core::TraceId& trace, const std
     request.trigger = core::events::TurnTrigger::deferred;
     request.messages.reserve(rows.size());
     for (const auto& row : rows) {
-        request.messages.push_back(
-            core::channel::IncomingMessage{row.chat_id, row.message_id, row.sender_user_id, row.received_at, row.text});
+        request.messages.push_back(core::channel::IncomingMessage{row.chat_id, row.message_id, row.sender_user_id,
+                                                                  row.received_at, row.text, std::nullopt});
     }
     return request;
 }
