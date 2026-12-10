@@ -140,7 +140,7 @@ struct ScriptedLlm final : cllm::ILLMClient {
         if (request.response_schema == cllm::ResponseSchema::mood) {
             ++mood_calls;
             co_return cllm::GenerateResponse{
-                .reply = {}, .actions = {}, .text = std::string{btesting::kNeutralMoodAnswer}, .prompt_tokens = 0};
+                .reply = {}, .tool_calls = {}, .text = std::string{btesting::kNeutralMoodAnswer}, .prompt_tokens = 0};
         }
         if (request.response_schema == cllm::ResponseSchema::facts) {
             ++extract_calls;
@@ -151,10 +151,10 @@ struct ScriptedLlm final : cllm::ILLMClient {
             if (cancel.is_cancellation_requested()) throw aw::tpl::OperationCanceledException{};
             if (fail_with) co_return std::unexpected(core::Error{*fail_with, "scripted failure", request.trace_id});
             co_return cllm::GenerateResponse{
-                .reply = {}, .actions = {}, .text = answer, .prompt_tokens = 9, .completion_tokens = 3};
+                .reply = {}, .tool_calls = {}, .text = answer, .prompt_tokens = 9, .completion_tokens = 3};
         }
         ++reply_calls;
-        co_return cllm::GenerateResponse{.reply = "model says hi", .actions = {}, .text = {}};
+        co_return cllm::GenerateResponse{.reply = "model says hi", .tool_calls = {}, .text = {}};
     }
     aw::tpl::threading::tasks::Task<std::expected<cllm::EmbeddingResponse, core::Error>>
     embed(cllm::EmbeddingRequest) override {

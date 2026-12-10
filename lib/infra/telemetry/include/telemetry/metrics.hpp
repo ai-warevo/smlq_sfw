@@ -73,6 +73,7 @@ public:
     void observe_processing(std::chrono::duration<double> elapsed) override;
     void llm_request(core::LlmStatus status) override;
     void observe_llm_generation(std::chrono::duration<double> elapsed) override;
+    void observe_tool_rounds(std::size_t rounds) override;
     void set_waiting_chats(std::size_t chats) override;
     void brain_message_dropped(core::BrainDropReason reason) override;
     void memory_save(core::MemoryStatus status) override;

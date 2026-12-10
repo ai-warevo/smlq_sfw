@@ -88,7 +88,7 @@ struct FixedLlm final : core::llm::ILLMClient {
         ++calls;
         last_text = request.messages.back().content;
         co_return core::llm::GenerateResponse{
-            .reply = "pong", .actions = {}, .text = {}, .prompt_tokens = 3, .completion_tokens = 1};
+            .reply = "pong", .tool_calls = {}, .text = {}, .prompt_tokens = 3, .completion_tokens = 1};
     }
     aw::tpl::threading::tasks::Task<std::expected<core::llm::EmbeddingResponse, core::Error>>
     embed(core::llm::EmbeddingRequest) override {
@@ -122,10 +122,11 @@ TEST_CASE("brain: create_orchestrator wires the production set onto a real bus",
         });
     auto llm = std::make_shared<FixedLlm>();
 
-    auto created = create_orchestrator(
-        bus, std::make_shared<core::ITelemetry>(), llm, std::make_shared<EmptyMemoryStore>(), nullptr, nullptr,
-        std::make_shared<testing::TestPromptSource>("you are a test"), testing::kHusbandUserId, core::FactsConfig{},
-        core::BrainConfig{}, core::ProactiveConfig{}, core::QuietHoursConfig{}, core::PresenceConfig{});
+    auto created =
+        create_orchestrator(bus, std::make_shared<core::ITelemetry>(), llm, std::make_shared<EmptyMemoryStore>(),
+                            nullptr, nullptr, std::make_shared<testing::TestPromptSource>("you are a test"),
+                            testing::kHusbandUserId, core::FactsConfig{}, core::BrainConfig{}, core::ProactiveConfig{},
+                            core::QuietHoursConfig{}, core::PresenceConfig{}, core::LlmToolsConfig{});
     REQUIRE(created.orchestrator != nullptr);
     /* The engine is built whether or not initiative is switched on: the policy is what answers `disabled`, so the run
        has one code path and one place that knows the switch. */

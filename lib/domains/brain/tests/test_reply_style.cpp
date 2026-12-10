@@ -107,10 +107,10 @@ struct Model final : cllm::ILLMClient {
     generate(cllm::GenerateRequest request, aw::tpl::threading::CancellationToken) override {
         if (request.response_schema == cllm::ResponseSchema::mood) {
             co_return cllm::GenerateResponse{
-                .reply = {}, .actions = {}, .text = std::string{btesting::kNeutralMoodAnswer}};
+                .reply = {}, .tool_calls = {}, .text = std::string{btesting::kNeutralMoodAnswer}};
         }
         co_return cllm::GenerateResponse{
-            .reply = reply, .actions = {}, .text = {}, .prompt_tokens = 0, .completion_tokens = 0};
+            .reply = reply, .tool_calls = {}, .text = {}, .prompt_tokens = 0, .completion_tokens = 0};
     }
     [[nodiscard]] tasks::Task<std::expected<cllm::EmbeddingResponse, core::Error>>
     embed(cllm::EmbeddingRequest request) override {

@@ -118,7 +118,7 @@ struct ScriptedLlm final : cllm::ILLMClient {
         if (request.response_schema == cllm::ResponseSchema::mood) {
             ++mood_calls;
             co_return cllm::GenerateResponse{
-                .reply = {}, .actions = {}, .text = std::string{btesting::kNeutralMoodAnswer}};
+                .reply = {}, .tool_calls = {}, .text = std::string{btesting::kNeutralMoodAnswer}};
         }
         ++reply_calls;
         std::scoped_lock lock(mu);
@@ -128,7 +128,7 @@ struct ScriptedLlm final : cllm::ILLMClient {
             co_return std::unexpected(core::Error{*fail_with, "scripted failure", request.trace_id});
         }
         co_return cllm::GenerateResponse{
-            .reply = "model says hi", .actions = {}, .text = {}, .prompt_tokens = 5, .completion_tokens = 2};
+            .reply = "model says hi", .tool_calls = {}, .text = {}, .prompt_tokens = 5, .completion_tokens = 2};
     }
     aw::tpl::threading::tasks::Task<std::expected<cllm::EmbeddingResponse, core::Error>>
     embed(cllm::EmbeddingRequest request) override {

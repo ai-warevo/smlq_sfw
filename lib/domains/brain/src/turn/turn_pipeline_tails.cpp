@@ -136,8 +136,9 @@ aw::tpl::threading::tasks::Task<void> TurnPipeline::extract_facts(core::TraceId 
     request.trace_id = trace;
     request.response_schema = core::llm::ResponseSchema::facts;
     request.bound = core::llm::GenerateBound{kExtractionTimeout, kExtractionRetries};
-    request.messages.push_back({.role = "system", .content = std::string{kExtractionInstruction}});
-    request.messages.push_back({.role = "user", .content = std::string{burst}});
+    request.messages.push_back(
+        {.role = "system", .content = std::string{kExtractionInstruction}, .tool_calls = {}, .tool_call_id = {}});
+    request.messages.push_back({.role = "user", .content = std::string{burst}, .tool_calls = {}, .tool_call_id = {}});
     auto answer = co_await llm_->generate(std::move(request), cancel);
     if (!answer) {
         tel::Warn("brain: fact extraction failed trace={} chat={} code={}", trace, chat_id, answer.error().code_name());
@@ -182,8 +183,9 @@ aw::tpl::threading::tasks::Task<void> TurnPipeline::update_mood(core::TraceId tr
     request.trace_id = trace;
     request.response_schema = core::llm::ResponseSchema::mood;
     request.bound = core::llm::GenerateBound{kMoodDeltaTimeout, 0, kMoodDeltaMaxTokens};
-    request.messages.push_back({.role = "system", .content = std::string{kMoodDeltaInstruction}});
-    request.messages.push_back({.role = "user", .content = std::string{burst}});
+    request.messages.push_back(
+        {.role = "system", .content = std::string{kMoodDeltaInstruction}, .tool_calls = {}, .tool_call_id = {}});
+    request.messages.push_back({.role = "user", .content = std::string{burst}, .tool_calls = {}, .tool_call_id = {}});
     try {
         auto answer = co_await llm_->generate(std::move(request), cancel);
         if (!answer) {

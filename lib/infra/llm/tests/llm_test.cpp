@@ -1,11 +1,12 @@
-/** @file llm_test.cpp scripted transport: request shape, every retry path, every malformed shape, the cap */
+/** @file llm_test.cpp scripted transport: the request shapes (plain, tools, replay), every retry path, the body cap
+    and the worker's two bounds. The validator's own answers are validator_test.cpp's — one file, one responsibility */
 
 #include "llm/http_worker.hpp"
 #include "llm/llama_client.hpp"
 
+#include "completion_fake.hpp"
 #include "core/trace_id.hpp"
 #include "response_body_cap.hpp"
-#include "response_validator.hpp"
 #include "transport_fake.hpp"
 
 #include "telemetry/logger.hpp"
@@ -23,7 +24,6 @@
 #include <exception>
 #include <memory>
 #include <string>
-#include <string_view>
 #include <thread>
 #include <vector>
 
@@ -34,33 +34,9 @@ using aw::tpl::threading::tasks::TaskGroup;
 namespace aw::smlq_sfw::infra::llm {
 namespace {
 
-/* An OpenAI-compatible completion envelope around `content`, the way llama.cpp writes it. */
-std::string envelope(std::string content, std::string finish_reason = "stop", std::int64_t status = 200) {
-    nlohmann::json body = {{"choices",
-                            {{{"finish_reason", std::move(finish_reason)},
-                              {"index", 0},
-                              {"message", {{"role", "assistant"}, {"content", std::move(content)}}}}}},
-                           {"model", "/models/x.gguf"},
-                           {"usage", {{"prompt_tokens", 7}, {"completion_tokens", 3}, {"total_tokens", 10}}}};
-    return HttpResponse{status, body.dump()}.body;
-}
-
-HttpResponse ok(std::string content) {
-    return {200, envelope(std::move(content))};
-}
-
-/* The content object with one image action whose prompt is `prompt`: the shape that exercises the prompt limit. */
-std::string with_prompt(std::string prompt) {
-    return nlohmann::json{
-        {"reply", "hi"},
-        {"actions", nlohmann::json::array({nlohmann::json{{"kind", "image"}, {"prompt", std::move(prompt)}}})}}
-        .dump();
-}
-
-/* The content object with reply `reply` and no actions: the shape that exercises the reply limit. */
-std::string with_reply(std::string reply) {
-    return nlohmann::json{{"reply", std::move(reply)}, {"actions", nlohmann::json::array()}}.dump();
-}
+using testing::envelope;
+using testing::ok;
+using testing::trace;
 
 LlamaClientOptions options() {
     LlamaClientOptions o;
@@ -71,15 +47,11 @@ LlamaClientOptions options() {
     return o;
 }
 
-/* The trace every request carries, from the source the convention names — not a hand-built string. */
-core::TraceId trace() {
-    return core::SequentialTraceIdSource::for_index(0x0123456789abcdef);
-}
-
 cllm::GenerateRequest request() {
     cllm::GenerateRequest r;
     r.trace_id = trace();
-    r.messages = {{"system", "you are a test"}, {"user", "hello"}};
+    r.messages = {{.role = "system", .content = "you are a test", .tool_calls = {}, .tool_call_id = {}},
+                  {.role = "user", .content = "hello", .tool_calls = {}, .tool_call_id = {}}};
     return r;
 }
 
@@ -95,11 +67,12 @@ Task<int> runs_on(HttpWorker* worker, std::atomic<bool>* ran) {
 
 } // namespace
 
-/* The request is the LLM reply contract: the model, the messages in order, the sampling, and the reply schema
-   under response_format. Compared field by field so a drift from docs/ARCHITECTURE.md § Event Flow fails here. */
-TEST_CASE("llm: the request carries the model, the messages, the sampling and the reply schema", "[llm]") {
+/* The request is the LLM reply contract: the model, the messages in order and the sampling — and no schema, because a
+   reply is a plain text turn now. Compared field by field so a drift from docs/ARCHITECTURE.md § Event Flow fails
+   here. */
+TEST_CASE("llm: a plain reply request carries the model, the messages and the sampling, and no schema", "[llm]") {
     auto transport = std::make_shared<testing::ScriptedTransport>();
-    transport->replies.emplace_back(ok(R"({"reply":"Hi","actions":[]})"));
+    transport->replies.emplace_back(ok("Привет!"));
     LlamaClient client(transport, options(), 1);
     REQUIRE(client.generate(request(), {}).result());
     REQUIRE(transport->calls.load() == 1);
@@ -113,16 +86,60 @@ TEST_CASE("llm: the request carries the model, the messages, the sampling and th
     REQUIRE(body.at("messages").size() == 2);
     REQUIRE(body.at("messages").at(0) == nlohmann::json{{"role", "system"}, {"content", "you are a test"}});
     REQUIRE(body.at("messages").at(1) == nlohmann::json{{"role", "user"}, {"content", "hello"}});
-    const auto& schema = body.at("response_format").at("json_schema").at("schema");
-    REQUIRE(body.at("response_format").at("type") == "json_schema");
-    REQUIRE(schema.at("type") == "object");
-    REQUIRE(schema.at("additionalProperties") == false);
-    REQUIRE(schema.at("required") == nlohmann::json{"reply", "actions"});
-    REQUIRE(schema.at("properties").at("reply") ==
-            nlohmann::json{{"type", "string"}, {"minLength", 1}, {"maxLength", 4096}});
-    REQUIRE(schema.at("properties").at("actions").at("maxItems") == 4);
-    REQUIRE(schema.at("properties").at("actions").at("items").at("properties").at("kind").at("enum") ==
-            nlohmann::json{"none", "image", "voice"});
+    REQUIRE_FALSE(body.contains("response_format"));
+    REQUIRE_FALSE(body.contains("tools"));
+    REQUIRE(body.size() == 6);
+}
+
+/* A tool request carries the native payload the deployed template renders, and no `response_format`: llama.cpp
+   applies one grammar per request, so the two never travel together. */
+TEST_CASE("llm: a tool request carries the native tools, the automatic choice and no response_format", "[llm]") {
+    auto transport = std::make_shared<testing::ScriptedTransport>();
+    transport->replies.emplace_back(ok("проверю"));
+    LlamaClient client(transport, options(), 1);
+    auto with_tools = request();
+    with_tools.tools.push_back(core::ToolSpec{"look", "посмотреть вокруг", R"({"type":"object"})"});
+    REQUIRE(client.generate(with_tools, {}).result());
+
+    const auto body = nlohmann::json::parse(transport->bodies.front());
+    REQUIRE_FALSE(body.contains("response_format"));
+    REQUIRE(body.at("tool_choice") == "auto");
+    REQUIRE(body.at("parallel_tool_calls") == true);
+    REQUIRE(body.at("tools").size() == 1);
+    const auto& function = body.at("tools").at(0).at("function");
+    REQUIRE(body.at("tools").at(0).at("type") == "function");
+    REQUIRE(function.at("name") == "look");
+    REQUIRE(function.at("description") == "посмотреть вокруг");
+    REQUIRE(function.at("parameters") == nlohmann::json{{"type", "object"}});
+    REQUIRE(body.size() == 9);
+}
+
+/* The replay: an assistant turn carries the calls it asked for, and the tool turns that answer them carry the ids, in
+   the shape docker/gemma-chat-template.jinja renders. */
+TEST_CASE("llm: an assistant call turn and its results are replayed under their ids", "[llm]") {
+    auto transport = std::make_shared<testing::ScriptedTransport>();
+    transport->replies.emplace_back(ok("готово"));
+    LlamaClient client(transport, options(), 1);
+    auto replay = request();
+    replay.tools.push_back(core::ToolSpec{"look", "посмотреть", R"({"type":"object"})"});
+    replay.messages.push_back(core::llm::ChatMessage{.role = "assistant",
+                                                     .content = "",
+                                                     .tool_calls = {core::ToolCall{"c1", "look", R"({"q":"x"})"}},
+                                                     .tool_call_id = {}});
+    replay.messages.push_back(
+        core::llm::ChatMessage{.role = "tool", .content = R"({"ok":true})", .tool_calls = {}, .tool_call_id = "c1"});
+    REQUIRE(client.generate(replay, {}).result());
+
+    const auto messages = nlohmann::json::parse(transport->bodies.front()).at("messages");
+    REQUIRE(messages.size() == 4);
+    REQUIRE(messages.at(1) == nlohmann::json{{"role", "user"}, {"content", "hello"}});
+    const auto& assistant = messages.at(2);
+    REQUIRE(assistant.at("role") == "assistant");
+    REQUIRE(assistant.at("tool_calls").size() == 1);
+    REQUIRE(assistant.at("tool_calls").at(0) ==
+            nlohmann::json{
+                {"id", "c1"}, {"type", "function"}, {"function", {{"name", "look"}, {"arguments", R"({"q":"x"})"}}}});
+    REQUIRE(messages.at(3) == nlohmann::json{{"role", "tool"}, {"content", R"({"ok":true})"}, {"tool_call_id", "c1"}});
 }
 
 /* Pins the numbers docs/ARCHITECTURE.md § Event Flow states: "a 2 s connect and a 45 s total deadline per attempt,
@@ -135,16 +152,14 @@ TEST_CASE("llm: the documented deadlines and retries are the defaults", "[llm]")
     REQUIRE(defaults.max_tokens == 1024);
 }
 
-TEST_CASE("llm: a valid completion becomes the reply, its actions and its token counts", "[llm]") {
+TEST_CASE("llm: a valid completion becomes the plain reply and its token counts", "[llm]") {
     auto transport = std::make_shared<testing::ScriptedTransport>();
-    transport->replies.emplace_back(ok(R"({"reply":"Привет!","actions":[{"kind":"image","prompt":"a cat"}]})"));
+    transport->replies.emplace_back(ok("Привет!"));
     LlamaClient client(transport, options(), 1);
     auto result = client.generate(request(), {}).result();
     REQUIRE(result);
     CHECK(result->reply == "Привет!");
-    REQUIRE(result->actions.size() == 1);
-    CHECK(result->actions.front().kind == cllm::ActionKind::image);
-    CHECK(result->actions.front().prompt == "a cat");
+    CHECK(result->tool_calls.empty());
     CHECK(result->prompt_tokens == 7);
     CHECK(result->completion_tokens == 3);
 }
@@ -175,7 +190,7 @@ TEST_CASE("llm: 429 is retried twice and then reported as rate limited", "[llm]"
 TEST_CASE("llm: a 500 followed by a success stops retrying", "[llm]") {
     auto transport = std::make_shared<testing::ScriptedTransport>();
     transport->replies.emplace_back(HttpResponse{503, ""});
-    transport->replies.emplace_back(ok(R"({"reply":"recovered","actions":[]})"));
+    transport->replies.emplace_back(ok("recovered"));
     LlamaClient client(transport, options(), 1);
     auto result = client.generate(request(), {}).result();
     REQUIRE(result);
@@ -198,7 +213,7 @@ TEST_CASE("llm: a connect failure is retried like a 5xx", "[llm]") {
     auto transport = std::make_shared<testing::ScriptedTransport>();
     transport->replies.emplace_back(
         std::unexpected(core::Error(core::ErrorCode::llm_unavailable, "curl: reset", trace())));
-    transport->replies.emplace_back(ok(R"({"reply":"second try","actions":[]})"));
+    transport->replies.emplace_back(ok("second try"));
     LlamaClient client(transport, options(), 1);
     auto result = client.generate(request(), {}).result();
     REQUIRE(result);
@@ -219,70 +234,6 @@ TEST_CASE("llm: a 400 is reported at once as an invalid response and never retri
     CHECK(transport->calls.load() == 1);
 }
 
-TEST_CASE("llm: malformed and empty completions are invalid responses", "[llm]") {
-    struct Shape {
-        const char* name;
-        HttpResponse response;
-    };
-    const std::vector<Shape> shapes = {
-        /* A valid prefix cut mid-string: the connection or the body ended early. */
-        {"truncated body", {200, R"json({"choices":[{"message":{"content":"{\"reply\":\"hi")json"}},
-        {"not an object", ok("just prose, no JSON")},
-        {"empty string content", ok("")},
-        {"missing actions", ok(R"({"reply":"hi"})")},
-        {"extra key", ok(R"({"reply":"hi","actions":[],"extra":1})")},
-        {"empty reply", ok(R"({"reply":"","actions":[]}")},
-        {"unknown kind", ok(R"({"reply":"hi","actions":[{"kind":"dance"}]})")},
-        {"a key the schema does not have", ok(R"({"reply":"hi","actions":[{"kind":"image","other":"x"}]})")},
-        {"reply over 4096 characters", ok(with_reply(std::string(4097, 'a')))},
-        {"action prompt over 512 characters", ok(with_prompt(std::string(513, 'a')))},
-        {"too many actions",
-         ok(R"({"reply":"hi","actions":[{"kind":"none"},{"kind":"none"},{"kind":"none"},{"kind":"none"},{"kind":"none"}]})")},
-        {"cut by max_tokens, empty content", {200, envelope("", "length")}},
-        {"no choices", {200, R"({"choices":[]})"}},
-        {"not JSON at all", {200, "<html>oops</html>"}},
-    };
-    for (const auto& shape : shapes) {
-        auto result = validate_completion(shape.response, trace());
-        INFO("shape: " << shape.name);
-        REQUIRE_FALSE(result);
-        CHECK(result.error().code == core::ErrorCode::llm_invalid_response);
-    }
-}
-
-/* A no-action reply is `actions: []` on the wire, the shape the model actually emits; it is valid. */
-TEST_CASE("llm: an empty actions list is a valid reply", "[llm]") {
-    auto result = validate_completion(ok("{\n  \"reply\": \"Привет!\",\n  \"actions\": []\n}"), trace());
-    REQUIRE(result);
-    CHECK(result->reply == "Привет!");
-    CHECK(result->actions.empty());
-}
-
-/* The limits are the schema's, in characters: 300 Cyrillic characters are 600 bytes and well inside 512. And a
-   null on the wire is a missing field, not a rejection — nlohmann's value() throws on it, and an exception out
-   of the validator would leave the question without even the fallback. */
-TEST_CASE("llm: limits count characters as the schema does, and a null field is a missing one", "[llm]") {
-    std::string cyrillic;
-    for (int i = 0; i < 300; ++i)
-        cyrillic += "я";
-    REQUIRE(cyrillic.size() == 600);
-    auto accepted = validate_completion(ok(with_prompt(cyrillic)), trace());
-    REQUIRE(accepted);
-    CHECK(accepted->actions.front().prompt == cyrillic);
-    auto at_limit = validate_completion(ok(with_reply(std::string(4096, 'a'))), trace());
-    REQUIRE(at_limit);
-    CHECK(at_limit->reply.size() == 4096);
-
-    auto nulls = nlohmann::json::parse(envelope(R"({"reply":"hi","actions":[]})"));
-    nulls.at("choices").at(0).at("finish_reason") = nullptr;
-    nulls.at("usage") = {{"prompt_tokens", nullptr}, {"completion_tokens", 3}};
-    auto tolerates = validate_completion({200, nulls.dump()}, trace());
-    REQUIRE(tolerates);
-    CHECK(tolerates->reply == "hi");
-    CHECK(tolerates->prompt_tokens == 0);
-    CHECK(tolerates->completion_tokens == 3);
-}
-
 /* Pins the ceiling docs/ARCHITECTURE.md § Event Flow states: "the body is capped at 1 MiB after transparent
    decompression". It is enforced by a short write — the only failure signal libcurl takes from a write callback,
    which it turns into CURLE_WRITE_ERROR and the transport into llm_unavailable. "At" is allowed: the cap is on the
@@ -297,30 +248,6 @@ TEST_CASE("llm: the response body ceiling accepts what fits and refuses what cro
     CHECK(body == "12345678");
     CHECK(append_capped(body, "9", 1, limit) == 0); /* over: refused whole, not truncated */
     CHECK(body == "12345678");
-}
-
-/* The usage block is the server's word, and it must not be able to throw the reply away. nlohmann's
-   get<int32_t>() static_casts, so an oversized count silently arrives negative — int64's maximum reads as -1 — and
-   the log and the metric would report it as fact. Clamped, and a negative count reads as zero. */
-TEST_CASE("llm: an oversized usage block is clamped and the reply still arrives", "[llm]") {
-    auto envelope_with_usage = [](std::int64_t prompt, std::uint64_t completion) {
-        auto body = nlohmann::json::parse(envelope(R"({"reply":"hi","actions":[]})"));
-        body.at("usage") = {{"prompt_tokens", prompt}, {"completion_tokens", completion}, {"total_tokens", 10}};
-        return HttpResponse{200, body.dump()};
-    };
-    constexpr auto kMaxCount = std::numeric_limits<std::int32_t>::max();
-    auto result = validate_completion(
-        envelope_with_usage(std::numeric_limits<std::int64_t>::max(), std::numeric_limits<std::uint64_t>::max()),
-        trace());
-    REQUIRE(result);
-    CHECK(result->reply == "hi");
-    CHECK(result->prompt_tokens == kMaxCount);
-    CHECK(result->completion_tokens == kMaxCount);
-    /* Negative is the same refusal: the metrics take a count, not a signed artefact of a bad response. */
-    auto negative = validate_completion(envelope_with_usage(-5, 3), trace());
-    REQUIRE(negative);
-    CHECK(negative->prompt_tokens == 0);
-    CHECK(negative->completion_tokens == 3);
 }
 
 /* The concurrency cap is the number of worker threads: a third request waits until one of two finishes. */
@@ -341,7 +268,7 @@ TEST_CASE("llm: the worker runs at most `concurrency` calls at once and the rest
             while (released.load() == 0)
                 std::this_thread::sleep_for(std::chrono::milliseconds{1});
             --in_flight;
-            return HttpResponse{200, envelope(R"({"reply":"ok","actions":[]})")};
+            return HttpResponse{200, envelope("ok")};
         }
     };
     auto transport = std::make_shared<GateTransport>();
@@ -431,7 +358,7 @@ TEST_CASE("llm: a mood request carries the mood schema and narrows the output re
     CHECK(schema.at("properties").at("valence_delta") == component);
     CHECK(schema.at("properties").at("arousal_delta") == component);
     CHECK(schema.at("properties").at("energy_delta") == component);
-    /* No tools: the request body has the seven keys of the completion contract and nothing a tool loop would add. */
+    /* No tools: the request body has the six completion keys and its own schema, nothing a tool loop would add. */
     CHECK(body.size() == 7);
 }
 

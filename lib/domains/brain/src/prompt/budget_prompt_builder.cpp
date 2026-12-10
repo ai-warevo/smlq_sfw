@@ -84,7 +84,8 @@ PromptResult BudgetPromptBuilder::build(const PromptRequest& request) const {
 
     const auto system_text = detail::truncate_head(request.system_prompt, PromptBudget::system_tokens);
     result.record.system_truncated = detail::estimate_tokens(request.system_prompt) > PromptBudget::system_tokens;
-    result.messages.push_back(core::llm::ChatMessage{.role = "system", .content = system_text});
+    result.messages.push_back(
+        core::llm::ChatMessage{.role = "system", .content = system_text, .tool_calls = {}, .tool_call_id = {}});
     result.record.estimated_tokens += detail::estimate_tokens(system_text);
 
     /* A turn with nothing to answer — a proactive one — is told what to do instead: its instruction stands where a
@@ -172,7 +173,8 @@ PromptResult BudgetPromptBuilder::build(const PromptRequest& request) const {
             result.record.excerpt_scores.push_back(hit.score);
         }
         result.record.excerpt_model = request.excerpt_model;
-        result.messages.push_back(core::llm::ChatMessage{.role = "system", .content = std::move(section)});
+        result.messages.push_back(core::llm::ChatMessage{
+            .role = "system", .content = std::move(section), .tool_calls = {}, .tool_call_id = {}});
         result.record.estimated_tokens += excerpt_used;
     }
 
@@ -201,7 +203,8 @@ PromptResult BudgetPromptBuilder::build(const PromptRequest& request) const {
         std::string section{kFactsHeader};
         section += '\n';
         section += facts_section;
-        result.messages.push_back(core::llm::ChatMessage{.role = "system", .content = std::move(section)});
+        result.messages.push_back(core::llm::ChatMessage{
+            .role = "system", .content = std::move(section), .tool_calls = {}, .tool_call_id = {}});
         result.record.estimated_tokens += facts_used;
     }
 
@@ -233,7 +236,8 @@ PromptResult BudgetPromptBuilder::build(const PromptRequest& request) const {
         std::string section{kPersonalityHeader};
         section += '\n';
         section += personality_lines;
-        result.messages.push_back(core::llm::ChatMessage{.role = "system", .content = std::move(section)});
+        result.messages.push_back(core::llm::ChatMessage{
+            .role = "system", .content = std::move(section), .tool_calls = {}, .tool_call_id = {}});
         result.record.estimated_tokens += personality_used;
     }
 
@@ -249,7 +253,8 @@ PromptResult BudgetPromptBuilder::build(const PromptRequest& request) const {
     if (auto section = mood_guidance(request.mood)) {
         const std::size_t mood_used = detail::estimate_tokens(*section);
         if (mood_used <= mood_budget) {
-            result.messages.push_back(core::llm::ChatMessage{.role = "system", .content = std::move(*section)});
+            result.messages.push_back(core::llm::ChatMessage{
+                .role = "system", .content = std::move(*section), .tool_calls = {}, .tool_call_id = {}});
             result.record.estimated_tokens += mood_used;
         } else {
             result.record.mood_truncated = true;
@@ -258,12 +263,14 @@ PromptResult BudgetPromptBuilder::build(const PromptRequest& request) const {
 
     for (std::size_t index = start; index < candidates.size(); ++index) {
         const auto& candidate = candidates.at(index);
-        result.messages.push_back(core::llm::ChatMessage{.role = candidate.role, .content = candidate.text});
+        result.messages.push_back(core::llm::ChatMessage{
+            .role = candidate.role, .content = candidate.text, .tool_calls = {}, .tool_call_id = {}});
         result.record.selected_message_ids.push_back(candidate.message_id);
     }
     /* Last, as the turn: the message being answered or the instruction that starts the turn. The instruction has no id
        — it is not a stored message — so it is the one tail `selected_message_ids` does not name. */
-    result.messages.push_back(core::llm::ChatMessage{.role = "user", .content = own_text});
+    result.messages.push_back(
+        core::llm::ChatMessage{.role = "user", .content = own_text, .tool_calls = {}, .tool_call_id = {}});
     if (!instruction_turn) result.record.selected_message_ids.push_back(request.current.back().message_id);
 
     result.record.estimated_tokens += used + detail::estimate_tokens(own_text);

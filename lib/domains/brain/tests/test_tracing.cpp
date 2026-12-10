@@ -52,7 +52,7 @@ struct ScriptedLlm final : cllm::ILLMClient {
         last_schema = request.response_schema;
         if (fail_with) co_return std::unexpected(core::Error{*fail_with, "scripted failure", request.trace_id});
         co_return cllm::GenerateResponse{
-            .reply = "SECRET REPLY TEXT", .actions = {}, .text = {}, .prompt_tokens = 120, .completion_tokens = 7};
+            .reply = "SECRET REPLY TEXT", .tool_calls = {}, .text = {}, .prompt_tokens = 120, .completion_tokens = 7};
     }
     [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<cllm::EmbeddingResponse, core::Error>>
     embed(cllm::EmbeddingRequest) override {

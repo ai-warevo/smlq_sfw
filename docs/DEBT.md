@@ -9,7 +9,7 @@ deleting the marker and regenerating this page in the same commit, so the row go
 
 | Marker | File:line | Ceiling | Upgrade path |
 |---|---|---|---|
-| `illm_client.hpp` | `lib/core/include/core/llm/illm_client.hpp:79` | raw message text, no `search_document:`/`search_query:` prefix | a per-model prefix pair if recall quality binds. |
+| `illm_client.hpp` | `lib/core/include/core/llm/illm_client.hpp:86` | raw message text, no `search_document:`/`search_query:` prefix | a per-model prefix pair if recall quality binds. |
 | `config.cpp` | `lib/core/src/config/config.cpp:173` | the DOM and the file text keep unwiped secret copies | read the file in app or grant the edge |
 | `handler.hpp` | `lib/domains/brain/include/brain/handler.hpp:275` | a throw inside co_spawn strands its group count | make add transactional in aw::tpl. |
 | `mood_engine.cpp` | `lib/domains/brain/src/character/mood_engine.cpp:61` | the load and the write are two store calls, so two updates of one chat at the same instant lose one | Brain's one lane serialises a chat's turns; an update-and-return in the store when a second writer appears. |

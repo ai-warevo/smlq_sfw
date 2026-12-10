@@ -6,6 +6,8 @@
 
 #include "brain/turn_pipeline.hpp"
 
+#include "tools/tool_runner.hpp"
+
 #include "telemetry/logger.hpp"
 
 #include <aw/tpl/operation_canceled_exception.hpp>
@@ -69,21 +71,6 @@ std::string recall_query_text(const std::vector<core::MemoryMessage>& history,
     return query;
 }
 
-/* `llm_unavailable` and any code outside the `ILLMClient` contract (ARCHITECTURE § Event Flow) both mean that no
-   usable reply arrived, which is what the label already says. */
-core::LlmStatus llm_status(core::ErrorCode code) {
-    switch (code) {
-    case core::ErrorCode::llm_timeout:
-        return core::LlmStatus::timeout;
-    case core::ErrorCode::llm_rate_limited:
-        return core::LlmStatus::rate_limited;
-    case core::ErrorCode::llm_invalid_response:
-        return core::LlmStatus::invalid_response;
-    default:
-        return core::LlmStatus::unavailable;
-    }
-}
-
 /* What both tails read: the burst in the order it was said, one message per line — the husband's own words, not the
    reply the model invented, and not a second read of the store. The burst's own bound (RULE-BRAIN-02/04) is what caps
    this: the runner holds at most 32 messages and hands a chat's batch over whole. */
@@ -128,6 +115,9 @@ aw::tpl::threading::tasks::Task<void> TurnPipeline::run(TurnInput input, aw::tpl
     /* The id a reply answers. A proactive turn has an intent's sequence instead, which is the chat's order and not a
        message, and it is sent as a reply to nothing. */
     const auto message_id = input.current.empty() ? input.sequence : input.current.back().message_id;
+    /* Whose authority a tool call carries: the burst's last sender. A proactive turn has no sender, and a tool it
+       asks for runs with nobody's authority, which the executor's chat scope is what protects. */
+    const auto sender_user_id = input.current.empty() ? core::UserId{} : input.current.back().sender_user_id;
     const auto started = now();
     tel::Trace("brain: llm start trace={} chat={} sequence={} burst={}", trace, chat_id, input.sequence,
                input.current.size());
@@ -293,14 +283,11 @@ aw::tpl::threading::tasks::Task<void> TurnPipeline::run(TurnInput input, aw::tpl
     tel::Debug("brain: mood in prompt trace={} label={} cut={}", trace, core::mood_label_name(mood_state.label()),
                prompt.record.mood_truncated);
 
-    core::llm::GenerateRequest request;
-    request.trace_id = trace;
-    request.messages = std::move(prompt.messages);
-    const auto generation_started = now();
-    auto result = co_await llm_->generate(std::move(request), cancel);
-    /* Reported before the shutdown check: the completion happened even when its reply must not be published. */
-    telemetry_->observe_llm_generation(now() - generation_started);
-    telemetry_->llm_request(result ? core::LlmStatus::ok : llm_status(result.error().code));
+    /* The bounded tool loop: one generation when the model just answers, one more per round while it asks for work.
+       Its bounds and its per-generation reporting are `ToolRunner`'s; what stays here is what a turn does with the
+       answer — the publication, the fallback and the two tails. */
+    ToolRunner runner{llm_, tools_, telemetry_, tools_config_.max_rounds, clock_};
+    auto result = co_await runner.run(trace, chat_id, sender_user_id, std::move(prompt.messages), cancel);
 
     core::channel::SendMessageCommand cmd;
     cmd.trace_id = trace;
@@ -309,9 +296,10 @@ aw::tpl::threading::tasks::Task<void> TurnPipeline::run(TurnInput input, aw::tpl
     if (!proactive) cmd.message.reply_to_message_id = message_id;
     if (result) {
         cmd.message.text = std::move(result->reply);
-        tel::Info("brain: llm reply trace={} chat={} reply_len={} prompt_tokens={} completion_tokens={} actions={}",
+        tel::Info("brain: llm reply trace={} chat={} reply_len={} prompt_tokens={} completion_tokens={} rounds={} "
+                  "calls={}",
                   trace, chat_id, cmd.message.text.size(), result->prompt_tokens, result->completion_tokens,
-                  result->actions.size());
+                  result->rounds, result->calls);
     } else {
         const auto& error = result.error();
         tel::Error("brain: llm failed trace={} chat={} code={}: {}", trace, chat_id, error.code_name(), error.message);

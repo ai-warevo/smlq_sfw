@@ -1,5 +1,5 @@
-/** @file response_validator.cpp envelope -> GenerateResponse; finish_reason "length" is a cut reply; a schema answer
-    (facts, mood) is one JSON object, handed back as text */
+/** @file response_validator.cpp envelope -> GenerateResponse: a plain text turn, a tool-call turn or both;
+    finish_reason "length" is a cut turn; a schema answer (facts, mood) is one JSON object, handed back as text */
 
 #include "response_validator.hpp"
 
@@ -9,12 +9,12 @@
 #include <nlohmann/json.hpp>
 
 #include <algorithm>
-#include <array>
 #include <cstdint>
 #include <limits>
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 namespace tel = aw::smlq_sfw::telemetry;
 namespace aw::smlq_sfw::infra::llm {
@@ -31,11 +31,12 @@ std::expected<core::llm::GenerateResponse, core::Error> reject(const core::Trace
     return std::unexpected(rejected(trace_id, what));
 }
 
-/* The schema's maxLength values, counted as JSON Schema counts them: characters. In bytes, 16,384 would let a
-   16,384-character ASCII reply through, and 512 would reject a 300-character Cyrillic prompt. */
+/* The reply's own bounds: a text turn is at most 4,096 characters, as characters are counted (a 4,096-character
+   Cyrillic reply is 8,192 bytes and still fits), and one turn asks for at most four calls, each argument object at most
+   8 KiB. Beyond either the model is refused, and the reply path answers its fallback. */
 constexpr std::size_t kMaxReplyChars = 4096;
-constexpr std::size_t kMaxActions = 4;
-constexpr std::size_t kMaxPromptChars = 512;
+constexpr std::size_t kMaxToolCalls = 4;
+constexpr std::size_t kMaxArgumentsBytes = std::size_t{8} * 1024;
 /* GenerateResponse stores the counts as int32; anything larger is clamped rather than thrown away. */
 constexpr std::int32_t kMaxTokenCount = std::numeric_limits<std::int32_t>::max();
 
@@ -46,19 +47,14 @@ std::size_t code_points(std::string_view text) {
         std::ranges::count_if(text, [](char byte) { return (static_cast<unsigned char>(byte) & 0xC0) != 0x80; }));
 }
 
-/* `kind` as the schema names it, or empty for a value the schema does not have. */
-std::optional<core::llm::ActionKind> action_kind(const std::string& kind) {
-    if (kind == "none") return core::llm::ActionKind::none;
-    if (kind == "image") return core::llm::ActionKind::image;
-    if (kind == "voice") return core::llm::ActionKind::voice;
-    return std::nullopt;
-}
-
-/* A 2xx envelope's `choices[0]` message: the content and the usage counts, before either answer shape is looked at.
-   Both validators start here, so a reply and an extraction cannot disagree about what a refused status, a shortened
-   completion or a missing message means. */
+/* A 2xx envelope's `choices[0]` message: the text, the calls it asked for and the usage counts, before the answer
+   shape is looked at. Both validators start here, so a reply and an extraction cannot disagree about what a refused
+   status, a shortened completion or a missing message means. */
 struct Completion {
     std::string content;
+    /* The raw `tool_calls` value; null when the turn asked for nothing. The reply validator is what reads it — a
+       structured side call sends no tools, so an answer that carries calls is one the caller never asked for. */
+    nlohmann::json tool_calls;
     std::int32_t prompt_tokens = 0;
     std::int32_t completion_tokens = 0;
 };
@@ -86,16 +82,19 @@ std::expected<Completion, core::Error> completion(const HttpResponse& response, 
         return std::unexpected(rejected(trace_id, "completion has no message object"));
     }
     const auto& message = choice.at("message");
-    if (!message.contains("content") || !message.at("content").is_string()) {
-        return std::unexpected(rejected(trace_id, "completion has no string message.content"));
-    }
-    /* The server returns 200 with empty content when max_tokens ends the reply before any JSON was emitted
-       (the thinking consumed the budget). Report the cut, not a parse error on an empty string. */
+    /* The server returns 200 with empty content when max_tokens ends the turn before it was complete (the thinking
+       consumed the budget). Report the cut, not a parse error on an empty string. */
     if (finish == "length")
         return std::unexpected(rejected(trace_id, "reply cut by max_tokens before it was complete"));
 
     Completion out;
-    out.content = message.at("content").get<std::string>();
+    /* A call-only turn answers with a null or an empty content, so anything but a string reads as no text. A user
+       message is never written that way by the client, but the field is the server's. */
+    if (message.contains("content") && message.at("content").is_string())
+        out.content = message.at("content").get<std::string>();
+    else if (message.contains("content") && !message.at("content").is_null())
+        return std::unexpected(rejected(trace_id, "completion's message.content is not a string"));
+    if (message.contains("tool_calls")) out.tool_calls = message.at("tool_calls");
     /* The usage block feeds the log and the metrics; a missing or null count reads as zero, never as a reason to
        throw the reply away. A count the server sends past the type is clamped rather than narrowed by nlohmann's
        get<int32_t>(), which static_casts: 2^63-1 arrives as -1, and a negative token count is a log line and a
@@ -118,6 +117,52 @@ std::expected<Completion, core::Error> completion(const HttpResponse& response, 
     return out;
 }
 
+/* The calls one turn asked for, each with its arguments left as the model wrote them. An id may be absent or repeated
+   — the loop synthesizes one per call — and everything else is refused: a call the model cannot describe is a turn the
+   reply path retries rather than a tool the executor is asked to guess at. */
+std::expected<std::vector<core::ToolCall>, core::Error> parse_calls(const nlohmann::json& raw,
+                                                                    const core::TraceId& trace_id) {
+    using nlohmann::json;
+    std::vector<core::ToolCall> calls;
+    if (raw.is_null()) return calls;
+    if (!raw.is_array()) return std::unexpected(rejected(trace_id, "tool_calls is not an array"));
+    if (raw.size() > kMaxToolCalls)
+        return std::unexpected(rejected(trace_id, "a turn asked for more than 4 tool calls"));
+    calls.reserve(raw.size());
+    for (const auto& entry : raw) {
+        if (!entry.is_object() || !entry.contains("function") || !entry.at("function").is_object())
+            return std::unexpected(rejected(trace_id, "a tool call is not an object with a function"));
+        const auto& function = entry.at("function");
+        if (!function.contains("name") || !function.at("name").is_string() ||
+            function.at("name").get<std::string>().empty())
+            return std::unexpected(rejected(trace_id, "a tool call has no string name"));
+        core::ToolCall call;
+        /* An id the server omitted, repeated or wrote as a number is the loop's to synthesize; it knows the round. */
+        if (entry.contains("id") && entry.at("id").is_string()) call.id = entry.at("id").get<std::string>();
+        call.name = function.at("name").get<std::string>();
+        /* No arguments is a call a tool with no parameters accepts, so it reads as the empty object. A server may
+           also write the object inline instead of as a string; both become the text the tool's gate parses. */
+        call.arguments_json = "{}";
+        if (function.contains("arguments")) {
+            const auto& arguments = function.at("arguments");
+            if (arguments.is_string())
+                call.arguments_json = arguments.get<std::string>();
+            else if (arguments.is_object())
+                call.arguments_json = arguments.dump();
+            else
+                return std::unexpected(
+                    rejected(trace_id, "a tool call's arguments are neither a string nor an object"));
+            const auto parsed = json::parse(call.arguments_json, nullptr, false);
+            if (parsed.is_discarded() || !parsed.is_object())
+                return std::unexpected(rejected(trace_id, "a tool call's arguments are not a JSON object"));
+            if (call.arguments_json.size() > kMaxArgumentsBytes)
+                return std::unexpected(rejected(trace_id, "a tool call's arguments are over 8 KiB"));
+        }
+        calls.push_back(std::move(call));
+    }
+    return calls;
+}
+
 } // namespace
 
 /* 429 is the rate limit; 408 and 5xx are the server's own transient trouble; anything else that is not 2xx is a
@@ -130,55 +175,22 @@ core::ErrorCode status_code(std::int64_t status) {
 
 std::expected<core::llm::GenerateResponse, core::Error> validate_completion(const HttpResponse& response,
                                                                             const core::TraceId& trace_id) {
-    using nlohmann::json;
-    auto text = completion(response, trace_id);
-    if (!text) return std::unexpected(std::move(text.error()));
-
-    const auto payload = json::parse(text->content, nullptr, false);
-    if (payload.is_discarded() || !payload.is_object()) return reject(trace_id, "content is not a JSON object");
-    if (payload.size() != 2 || !payload.contains("reply") || !payload.contains("actions")) {
-        return reject(trace_id, "content must have exactly the keys reply and actions");
-    }
-    if (!payload.at("reply").is_string()) return reject(trace_id, "reply is not a string");
-    std::string reply_text = payload.at("reply").get<std::string>();
-    if (reply_text.empty() || code_points(reply_text) > kMaxReplyChars)
-        return reject(trace_id, "reply length is out of range");
-    const auto& actions = payload.at("actions");
-    if (!actions.is_array() || actions.size() > kMaxActions) {
-        return reject(trace_id, "actions is not an array of at most 4");
-    }
-
-    std::vector<core::llm::ReplyAction> parsed;
-    parsed.reserve(actions.size());
-    for (const auto& action : actions) {
-        if (!action.is_object() || action.empty() || action.size() > 2 || !action.contains("kind") ||
-            !action.at("kind").is_string()) {
-            return reject(trace_id, "action is not an object with a string kind");
-        }
-        /* additionalProperties is false in the schema: a second key is the prompt or nothing. */
-        if (action.size() == 2 && !action.contains("prompt")) {
-            return reject(trace_id, "action has a key other than kind and prompt");
-        }
-        const auto kind = action_kind(action.at("kind").get<std::string>());
-        if (!kind) return reject(trace_id, "action kind is not none, image or voice");
-        std::string prompt;
-        if (action.contains("prompt")) {
-            if (!action.at("prompt").is_string() ||
-                code_points(action.at("prompt").get<std::string>()) > kMaxPromptChars) {
-                return reject(trace_id, "action prompt is not a string of at most 512 characters");
-            }
-            prompt = action.at("prompt").get<std::string>();
-        }
-        parsed.push_back(core::llm::ReplyAction{*kind, std::move(prompt)});
-    }
+    auto turn = completion(response, trace_id);
+    if (!turn) return std::unexpected(std::move(turn.error()));
+    auto calls = parse_calls(turn->tool_calls, trace_id);
+    if (!calls) return std::unexpected(std::move(calls.error()));
+    /* A turn with neither is nothing to answer: not a reply, not work. A text turn is the reply itself; a turn that
+       asked for work may carry text too, and that text is context for the caller, not the reply. */
+    if (turn->content.empty() && calls->empty()) return reject(trace_id, "a turn has neither text nor a tool call");
+    if (code_points(turn->content) > kMaxReplyChars) return reject(trace_id, "reply is over 4096 characters");
 
     core::llm::GenerateResponse out;
-    out.reply = std::move(reply_text);
-    out.actions = std::move(parsed);
-    out.prompt_tokens = text->prompt_tokens;
-    out.completion_tokens = text->completion_tokens;
-    tel::Debug("llm: completion ok trace_id={} prompt_tokens={} completion_tokens={} actions={}", trace_id,
-               out.prompt_tokens, out.completion_tokens, out.actions.size());
+    out.reply = std::move(turn->content);
+    out.tool_calls = std::move(*calls);
+    out.prompt_tokens = turn->prompt_tokens;
+    out.completion_tokens = turn->completion_tokens;
+    tel::Debug("llm: completion ok trace_id={} prompt_tokens={} completion_tokens={} chars={} calls={}", trace_id,
+               out.prompt_tokens, out.completion_tokens, out.reply.size(), out.tool_calls.size());
     return out;
 }
 

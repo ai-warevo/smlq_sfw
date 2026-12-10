@@ -50,6 +50,7 @@ TEST_CASE("config: an unknown key is rejected by name, never ignored", "[core][c
          "telegram.contact_rate.burts"},
         {R"({"logging": {"level": "INFO", "flie": "x"}, "telegram": {)" + creds + "}}", "logging.flie"},
         {R"({"metrcs_bind": "127.0.0.1:9090", "telegram": {)" + creds + "}}", "metrcs_bind"},
+        {R"({"llm": {"tools": {"max_round": 4}}} )", "llm.tools.max_round"}, /* a typo inside a nested section */
         {R"({"quiet_hours": {"strt": "22:00"}, "telegram": {)" + creds + "}}", "quiet_hours.strt"},
         {R"({"proactive": {"enable": true}, "telegram": {)" + creds + "}}", "proactive.enable"},
         /* A secret in an unknown key is named by the key, never by its value. */
@@ -352,6 +353,8 @@ TEST_CASE("config: an integral setting must be a whole number inside its type", 
         {R"({"telegram":{"api_id":1,)" + hash + R"(,"husband_user_id":9223372036854775808}})",
          "telegram.husband_user_id must be between"},
         {R"({"logging":{"max_size_mb":1e100},"telegram":{)" + creds + "}}", "logging.max_size_mb must be an integer"},
+        {R"({"llm":{"tools":{"max_rounds":0}},"telegram":{)" + creds + "}}", "llm.tools.max_rounds must be between"},
+        {R"({"llm":{"tools":{"max_rounds":17}},"telegram":{)" + creds + "}}", "llm.tools.max_rounds must be between"},
     };
     for (const auto& [json, expected] : cases) {
         INFO(json);
@@ -365,6 +368,11 @@ TEST_CASE("config: an integral setting must be a whole number inside its type", 
     REQUIRE(parse_config(R"({"telegram":{"api_id":2147483647,)" + hash + R"(,"husband_user_id":1}})"));
     REQUIRE_FALSE(parse_config(R"({"telegram":{"api_id":2147483648,)" + hash + R"(,"husband_user_id":1}})"));
     REQUIRE(parse_config(R"({"telegram":{"api_id":1,)" + hash + R"(,"husband_user_id":9223372036854775807}})"));
+    /* The tool loop's own range, both edges inclusive: one round is a plain reply, sixteen is already a broken model. */
+    REQUIRE(parse_config(R"({"llm":{"tools":{"max_rounds":1}},"telegram":{"api_id":1,)" + hash +
+                         R"(,"husband_user_id":1}})"));
+    REQUIRE(parse_config(R"({"llm":{"tools":{"max_rounds":16}},"telegram":{"api_id":1,)" + hash +
+                         R"(,"husband_user_id":1}})"));
 }
 
 TEST_CASE("config: proxy share links parse into server, port and type", "[core][config]") {

@@ -95,7 +95,7 @@ that appears only in earlier context does not match. Markers are a test input an
 
 | Marker in the last user message | Response | What it exercises |
 |---|---|---|
-| *(none)* | `200`, `finish_reason: "stop"`, a valid `{reply, actions}` in `message.content` | the happy path |
+| *(none)* | `200`, `finish_reason: "stop"`, a plain-text `message.content` | the happy path |
 | `LLM_TEST_UNAVAILABLE` | connection reset | connect failure (`llm_unavailable`) |
 | `LLM_TEST_500` | `500` on every call | both retries, then the fallback reply; `curl http://127.0.0.1:8080/__admin/requests` shows three attempts |
 | `LLM_TEST_429` | `429` with `Retry-After: 1` | the rate-limited path |
@@ -112,9 +112,10 @@ at Debug instead of one `Warn` per reply ([Memory § Facts](MEMORY.md#facts), [�
 
 `POST /v1/embeddings` always answers with the deterministic 768-dimension vector in `__files/llm/embeddings-success.json`;
 `llm.use_mock: true` routes the embedding call to the double as well as the completion, so a run against the double
-stores and searches vectors exactly as a run against the model would. The success and empty envelopes were captured
-from a live llama.cpp server: `content` is pretty-printed JSON with a leading newline, the model emits `actions: []`
-for no action, `reasoning_content` is filled while `content` stays empty when `max_tokens` runs out mid-thought, and
-the server answers `200` either way — so `finish_reason` is what tells a complete reply from a cut one. `__files/t2i`
+stores and searches vectors exactly as a run against the model would. The envelopes were captured from a live llama.cpp
+server: a reply turn is plain assistant `content` (the mock's is one greeting), `reasoning_content` is filled while
+`content` stays empty when `max_tokens` runs out mid-thought, and the server answers `200` either way — so
+`finish_reason` is what tells a complete turn from a cut one. The mock has no tool scenario: the tool catalog is empty
+until task 093 registers the five v1 tools, so a mock run's request carries no `tools` payload. `__files/t2i`
 and `__files/tts` hold response bodies for the image and voice features and get their mappings with the phase that
 calls them ([Photos](../todo/mvp_photos.md) and [Voice](../todo/mvp_voice.md)).

@@ -83,6 +83,12 @@ enum class ErrorCode : std::uint16_t {
     tool_timeout = 702,
     /* The provider could not run: it threw, or the thing behind it — the channel, the network — is unavailable. */
     tool_unavailable = 703,
+    /* The loop's own bounds stopped the turn before a text reply: `llm.tools.max_rounds` generations, or the 90 s a
+       message may spend on tools. The reply path publishes the fixed fallback; nothing was refused by a tool. */
+    tool_rounds_exceeded = 704,
+    /* The model asked for more calls in one round than the loop executes (four). The extra calls are answered with
+       this error result and never run. */
+    tool_calls_exceeded = 705,
 };
 
 /* The one failure value of every std::expected-returning contract and of every terminal ChannelErrorEvent: a

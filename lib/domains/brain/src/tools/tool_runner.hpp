@@ -1,0 +1,76 @@
+/** @file tool_runner.hpp ToolRunner — one message's bounded generate → call → generate loop, inside TurnPipeline */
+
+#ifndef BRAIN_SRC_TOOLS_TOOL_RUNNER_HPP
+#define BRAIN_SRC_TOOLS_TOOL_RUNNER_HPP
+
+/* The loop every tool phase plugs into: the model is asked, the calls it asks for are executed through
+   `core::IToolExecutor`, their results are appended as `role: "tool"` turns, and it is asked again — at most
+   `llm.tools.max_rounds` times. Brain holds the loop and nothing that executes: the registry, the argument gate and
+   the providers are `domains/tools` behind the injected core query.
+   Four rounds may each cost a generation and four tools, so every dimension has its own bound and the loop stops on
+   the first one it crosses, never on hope. A tool that fails is an error result the model reads and corrects from —
+   the answer is still published — while a generation that fails is the reply path's own failure and its fallback. */
+
+#include "core/llm/illm_client.hpp"
+#include "core/telemetry/itelemetry.hpp"
+#include "core/tools/executor.hpp"
+#include "core/types.hpp"
+
+#include <aw/tpl/threading/cancellation_token.hpp>
+#include <aw/tpl/threading/tasks/task.hpp>
+
+#include <chrono>
+#include <cstddef>
+#include <cstdint>
+#include <expected>
+#include <functional>
+#include <memory>
+#include <string>
+#include <vector>
+
+namespace aw::smlq_sfw::brain {
+
+/* The loop's fixed numbers, each the plan's: four calls a round, 1,000 tokens of results in total, ten seconds a tool
+   and ninety seconds a message. `llm.tools.max_rounds` is the one an operator can change. */
+inline constexpr std::size_t kMaxCallsPerRound = 4;
+inline constexpr std::size_t kResultBudgetTokens = 1000;
+inline constexpr std::chrono::milliseconds kToolTimeout{10'000};
+inline constexpr std::chrono::milliseconds kMessageBudget{90'000};
+
+/* What one message's loop produced: the text it ends with, the last generation's usage for the log, and how much work
+   it took. A turn that never asked for anything is one round and no calls. */
+struct ToolRunOutcome {
+    std::string reply;
+    std::int32_t prompt_tokens = 0;
+    std::int32_t completion_tokens = 0;
+    std::size_t rounds = 0;
+    std::size_t calls = 0;
+};
+
+class ToolRunner final {
+public:
+    /* `llm` and `tools` are the injected collaborators — absent `tools` means a turn with no catalog to offer — and
+       `clock` is the turn's own steady clock, so a test can advance the bounds by hand. */
+    ToolRunner(std::shared_ptr<core::llm::ILLMClient> llm, std::shared_ptr<core::IToolExecutor> tools,
+               std::shared_ptr<core::ITelemetry> telemetry, std::int32_t max_rounds,
+               std::function<std::chrono::steady_clock::time_point()> clock);
+
+    /* The prompt's messages in, the reply that ends the turn out. Every generation is one `llm_requests_total`
+       increment, one generation observation and, at the end, one `llm_tool_rounds` observation, with the same code the
+       log carries. Throws OperationCanceledException when the token fires between rounds or between executions: the
+       turn is gone, so no result is owed to anyone. */
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<ToolRunOutcome, core::Error>>
+    run(core::TraceId trace_id, core::ChatId chat_id, core::UserId sender_user_id,
+        std::vector<core::llm::ChatMessage> messages, aw::tpl::threading::CancellationToken cancel);
+
+private:
+    std::shared_ptr<core::llm::ILLMClient> llm_;
+    std::shared_ptr<core::IToolExecutor> tools_;
+    std::shared_ptr<core::ITelemetry> telemetry_;
+    std::int32_t max_rounds_;
+    std::function<std::chrono::steady_clock::time_point()> clock_;
+};
+
+} // namespace aw::smlq_sfw::brain
+
+#endif // BRAIN_SRC_TOOLS_TOOL_RUNNER_HPP

@@ -1,0 +1,64 @@
+/** @file completion_fake.hpp The completion envelopes the two llm tests write: a text turn, a tool turn, and the
+    trace every request carries — the shapes llama.cpp answers with, built one place so both files agree */
+
+#ifndef INFRA_LLM_TESTS_COMPLETION_FAKE_HPP
+#define INFRA_LLM_TESTS_COMPLETION_FAKE_HPP
+
+/* Test support for infra/llm, next to the scripted transport: an OpenAI-compatible envelope around one turn. */
+
+#include "core/trace_id.hpp"
+#include "llm/http_transport.hpp"
+
+#include <nlohmann/json.hpp>
+
+#include <cstdint>
+#include <string>
+#include <utility>
+
+namespace aw::smlq_sfw::infra::llm::testing {
+
+/* An OpenAI-compatible completion envelope around `content`, the way llama.cpp writes it. */
+inline std::string envelope(std::string content, std::string finish_reason = "stop", std::int64_t status = 200) {
+    nlohmann::json body = {{"choices",
+                            {{{"finish_reason", std::move(finish_reason)},
+                              {"index", 0},
+                              {"message", {{"role", "assistant"}, {"content", std::move(content)}}}}}},
+                           {"model", "/models/x.gguf"},
+                           {"usage", {{"prompt_tokens", 7}, {"completion_tokens", 3}, {"total_tokens", 10}}}};
+    return HttpResponse{status, body.dump()}.body;
+}
+
+inline HttpResponse ok(std::string content) {
+    return {200, envelope(std::move(content))};
+}
+
+/* An envelope whose message carries `calls` as its raw `tool_calls` value and `content` as its text: the shape a
+   server answers a call turn with. */
+inline HttpResponse tool_turn(const nlohmann::json& content, nlohmann::json calls,
+                              std::string finish_reason = "tool_calls") {
+    nlohmann::json message = {{"role", "assistant"}, {"content", content}, {"tool_calls", std::move(calls)}};
+    nlohmann::json choice = {
+        {"finish_reason", std::move(finish_reason)}, {"index", 0}, {"message", std::move(message)}};
+    nlohmann::json body = {{"choices", nlohmann::json::array({std::move(choice)})},
+                           {"usage", {{"prompt_tokens", 7}, {"completion_tokens", 3}}}};
+    return {200, body.dump()};
+}
+
+/* One call as a server writes it: `arguments` is the wire value, a JSON string or an object. */
+inline nlohmann::json wire_call(std::string id, std::string name, nlohmann::json arguments) {
+    if (id.empty()) {
+        return {{"type", "function"}, {"function", {{"name", std::move(name)}, {"arguments", std::move(arguments)}}}};
+    }
+    return {{"id", std::move(id)},
+            {"type", "function"},
+            {"function", {{"name", std::move(name)}, {"arguments", std::move(arguments)}}}};
+}
+
+/* The trace every request carries, from the source the convention names — not a hand-built string. */
+inline core::TraceId trace() {
+    return core::SequentialTraceIdSource::for_index(0x0123456789abcdef);
+}
+
+} // namespace aw::smlq_sfw::infra::llm::testing
+
+#endif // INFRA_LLM_TESTS_COMPLETION_FAKE_HPP

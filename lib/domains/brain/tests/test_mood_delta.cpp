@@ -91,7 +91,7 @@ struct ScriptedLlm final : cllm::ILLMClient {
         if (request.response_schema != cllm::ResponseSchema::mood) {
             std::scoped_lock lock(mu);
             schemas.push_back(request.response_schema);
-            co_return cllm::GenerateResponse{.reply = "model says hi", .actions = {}, .text = R"({"facts": []})"};
+            co_return cllm::GenerateResponse{.reply = "model says hi", .tool_calls = {}, .text = R"({"facts": []})"};
         }
         {
             std::scoped_lock lock(mu);
@@ -102,7 +102,7 @@ struct ScriptedLlm final : cllm::ILLMClient {
         if (on_mood) on_mood();
         if (cancel.is_cancellation_requested()) throw aw::tpl::OperationCanceledException{};
         if (mood_fail) co_return std::unexpected(core::Error{*mood_fail, "scripted failure", request.trace_id});
-        co_return cllm::GenerateResponse{.reply = {}, .actions = {}, .text = mood_answer};
+        co_return cllm::GenerateResponse{.reply = {}, .tool_calls = {}, .text = mood_answer};
     }
 
     [[nodiscard]] tasks::Task<std::expected<cllm::EmbeddingResponse, core::Error>>

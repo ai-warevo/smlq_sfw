@@ -179,6 +179,9 @@ public:
     virtual void llm_request(LlmStatus /*status*/) {}
     /* The generate call alone: typing indicator and presence pause excluded, the client's retries included. */
     virtual void observe_llm_generation(std::chrono::duration<double> /*elapsed*/) {}
+    /* One turn's tool loop: how many generations it made. One is a plain reply, so the histogram says how often the
+       model asked for work and whether the loop's round bound was reached. */
+    virtual void observe_tool_rounds(std::size_t /*rounds*/) {}
     /* Chats waiting for Brain's one lane: the waiting batches, not the messages in them. */
     virtual void set_waiting_chats(std::size_t /*chats*/) {}
     /* One message the runner dropped; the reason names the bound that refused it. */

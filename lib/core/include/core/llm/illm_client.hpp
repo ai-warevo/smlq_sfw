@@ -8,6 +8,7 @@
    and embedding model servers. */
 
 #include "core/error.hpp"
+#include "core/tools/tool.hpp"
 #include "core/types.hpp"
 
 #include <aw/tpl/threading/cancellation_token.hpp>
@@ -23,17 +24,23 @@
 
 namespace aw::smlq_sfw::core::llm {
 
-/* One turn of a chat in OpenAI chat format: `role` is "system", "user" or "assistant". */
+/* One turn of a chat in OpenAI chat format: `role` is "system", "user", "assistant" or "tool". An assistant turn
+   that asked for work carries the `tool_calls` it asked for; the `tool` turn that answers one carries the call's id
+   in `tool_call_id` and its result as `content`. `content` is the plain text of the turn — the reply is no longer a
+   JSON object — and is empty on a call-only assistant turn. */
 struct ChatMessage {
     std::string role;
     std::string content;
+    std::vector<core::ToolCall> tool_calls;
+    std::string tool_call_id;
 };
 
-/* Which schema the server is told to decode to, sent as `response_format`. `reply` is the reply object of
-   docs/ARCHITECTURE.md § Event Flow; `facts` is the extraction's `{facts: [{key, value, confidence}]}` and `mood` the
-   proposal's `{valence_delta, arousal_delta, energy_delta}`, whose shapes the adapter owns with the reply's. The
-   schema is the request's, not the caller's to write: a caller names one, and the three answer shapes stay the
-   adapter's contract. */
+/* Which schema the server is told to decode to, sent as `response_format`. `reply` is a plain text turn — or a
+   tool-call turn — and sends no schema at all; `facts` is the extraction's `{facts: [{key, value, confidence}]}` and
+   `mood` the proposal's `{valence_delta, arousal_delta, energy_delta}`, whose shapes the adapter owns with the
+   reply's. The schema is the request's, not the caller's to write: a caller names one, and the answer shapes stay
+   the adapter's contract. A request with `tools` never sends a schema: llama.cpp applies one grammar per request, so
+   a tool turn and a JSON object cannot share one. */
 enum class ResponseSchema : std::uint8_t { reply, facts, mood };
 
 /* The caller's own bound on one call, retries included: the reply keeps the client's configured 45 s and two
@@ -51,21 +58,21 @@ struct GenerateRequest {
     std::vector<ChatMessage> messages;
     ResponseSchema response_schema = ResponseSchema::reply;
     std::optional<GenerateBound> bound;
+    /* The tools the model may call on this request: the exposed catalog `brain::ToolRunner` reads from
+       `core::IToolExecutor::list_tools`. Empty means no tool turn is possible; with tools the request carries no
+       `response_format`, because the server applies one grammar per request. */
+    std::vector<core::ToolSpec> tools;
 };
 
-/* The validated reply. `actions` is what the model asked for; Alpha 2 reads `reply` and logs the rest, and the
-   image and voice kinds become real work in RC 1. */
-enum class ActionKind : std::uint8_t { none, image, voice };
-
-struct ReplyAction {
-    ActionKind kind = ActionKind::none;
-    std::string prompt; /* present only for image and voice */
-};
-
+/* One validated turn: the plain text of it, or the calls the model asked for, or both — a turn that said something
+   and then asked for work carries the text as context and the calls as the work. */
 struct GenerateResponse {
-    /* The reply schema's two fields; both empty for a `facts` request, whose answer the caller parses. */
+    /* The assistant's text; empty on a call-only turn. For a `facts` or `mood` request both this and `tool_calls` are
+       empty and the answer is in `text`. */
     std::string reply;
-    std::vector<ReplyAction> actions;
+    /* The calls the model asked for, with their arguments exactly as it wrote them: validating them is the
+       executor's gate. An id the server omitted is empty here, and the runner synthesizes one per call. */
+    std::vector<core::ToolCall> tool_calls;
     /* A `facts` request's answer: the completion's text, checked to be one JSON object and nothing more. The caller
        owns the schema's own range checks, because they are its business and not the transport's. */
     std::string text;
@@ -93,9 +100,9 @@ struct EmbeddingResponse {
 class ILLMClient {
 public:
     virtual ~ILLMClient() = default;
-    /* One chat completion, decoded to the schema the request names: a reply arrives in `reply`, a `facts` answer in
-       `text`. Transient transport failures are retried inside, under the request's bound or the configured policy;
-       the caller sees the final outcome. Throws OperationCanceledException when `cancel` fires before it is ready. */
+    /* One chat completion: a plain text turn, a tool-call turn, or the JSON object a `facts`/`mood` request names.
+       Transient transport failures are retried inside, under the request's bound or the configured policy; the
+       caller sees the final outcome. Throws OperationCanceledException when `cancel` fires before it is ready. */
     [[nodiscard]] virtual aw::tpl::threading::tasks::Task<std::expected<GenerateResponse, Error>>
     generate(GenerateRequest request, aw::tpl::threading::CancellationToken cancel) = 0;
 

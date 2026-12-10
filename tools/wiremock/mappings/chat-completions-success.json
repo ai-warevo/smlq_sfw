@@ -18,7 +18,7 @@
           "index": 0,
           "message": {
             "role": "assistant",
-            "content": "\n  \"reply\": \"Привет! Я всегда на связи, готов помочь или просто поболтать. А у тебя как настроение?\",\n  \"actions\": []\n",
+            "content": "Привет! Я всегда на связи, готова помочь или просто поболтать. А у тебя как настроение?",
             "reasoning_content": "Here's a thinking process:\n\n1.  **Analyze User Input:** greeting, Russian, one or two short sentences.\n\n2.  **Formulate Response:** warm, concise. Ready.✅"
           }
         }
@@ -31,7 +31,9 @@
         "completion_tokens": 361,
         "prompt_tokens": 49,
         "total_tokens": 410,
-        "prompt_tokens_details": {"cached_tokens": 0}
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
       },
       "id": "chatcmpl-n5zoWEn6xOSFGjYJEocTUCnpNPDHG3G2",
       "timings": {

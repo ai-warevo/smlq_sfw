@@ -57,8 +57,9 @@ could not run (a usage or dataset error, or the server is unreachable).
 Tool schemas live in `tools/evals/tools.json`, keyed by name. They are fixtures until the bot's own catalog exists; task 141
 replaces them with the pipeline's real `ToolCatalog`.
 
-The reply object schema and the messages are a copy of `lib/infra/llm/src/llama_request.cpp` — keep the two in sync
-when the reply contract changes. The suite's own tests live in `scripts/tests/test_eval.py`, touch no network, and run
+The harness's reply object is its own copy of the retired `{reply, actions}` schema — the bot's reply is a plain text
+turn since the Tools phase, and the harness keeps grading the model's JSON until task 141 switches it to the turn
+pipeline's own shape. The suite's own tests live in `scripts/tests/test_eval.py`, touch no network, and run
 with `make lint`.
 
 ## Limits

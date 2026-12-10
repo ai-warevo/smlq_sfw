@@ -378,7 +378,7 @@ whole, and the drop is recorded.
 | Task instructions | 700 | fixed |
 | Output reserve (`max_tokens`) | 1,100 | fixed |
 | Recent context (Memory) | 2,000 | 1 |
-| Tool results (Tools) | 1,000 | 2 |
+| Tool results (Tools) | 1,000 (≈3,000 characters) | 2 |
 | Memory excerpts (Recall) | 2,200 | 3 |
 | Facts (Facts) | 600 | 4 |
 | Web documents (Web) | 2,000 | 5 |
@@ -388,8 +388,11 @@ whole, and the drop is recorded.
 The 8,192-token context (the Compose model server's) leaves 4,392 for the optional sections after the fixed 3,800;
 the caps add up to more than that on purpose — a phase states its ceiling and the builder decides what fits. Recall's
 section is priority 3, Facts' 4, Personality's 6 and Mood's 7, so they are filled after the recent window in that
-order; the sections whose phases are still ahead (Tools at 2, Web at 5) take nothing yet. Each section takes its own
-cap or what the earlier ones left, whichever is smaller. A later phase that needs a larger cap changes this table in
+order, and Web's section (priority 5) takes nothing until that phase lands. Tool results are priority 2 but are not
+the builder's section: `brain::ToolRunner` fills them inside the loop, one `role: "tool"` turn per call, and cuts the
+last result that would cross the 1,000-token (≈3,000-character) ceiling at a character boundary, answering every call
+past it with an explicit budget error so the replay still correlates. Each builder section takes its own cap or what
+the earlier ones left, whichever is smaller. A later phase that needs a larger cap changes this table in
 the same change that adds the section, never by adding a second budget. The numbers are pinned by `test_prompt.cpp`,
 so the page and the code move together.
 
@@ -398,10 +401,12 @@ than under-count (English is ~4 bytes/token, Russian ~6). It is a deliberate cei
 names the upgrade. The current message keeps its tail at its cap (the ask), the system text keeps its head (the
 persona), and both cuts are recorded.
 
-The task-instruction slot is what a turn with nothing to answer spends: a proactive turn's prompt ends with one
+The task-instruction slot is also what the tool loop's exposure is paid from: a reply's request carries at most
+eight tools and 1,200 characters of `tools` payload (`brain::exposed_tools`), and a catalog over that bound is cut in
+catalog order — task 122 replaces the cut with retrieval. A proactive turn's prompt ends with one
 `brain::TurnPipeline` instruction ("write first, don't explain, don't repeat") in the place a reply's last message
-takes, capped at 700 tokens and recorded as `current_truncated` like any other tail. A reply leaves the slot unspent —
-its prompt is the ask and the server enforces the reply schema.
+takes, capped at 700 tokens and recorded as `current_truncated` like any other tail. A reply with no tools leaves the
+slot unspent.
 
 ### One reply per burst
 

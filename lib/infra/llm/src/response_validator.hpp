@@ -20,10 +20,10 @@ namespace aw::smlq_sfw::infra::llm {
    The distinctions the handler branches on:
      - 429                      → llm_rate_limited
      - 408 and 5xx              → llm_unavailable
-     - other 4xx, bad JSON, a reply cut by max_tokens (finish_reason "length" with empty content),
-       schema violations        → llm_invalid_response
+     - other 4xx, bad JSON, a turn cut by max_tokens (finish_reason "length"), a malformed call,
+       an empty turn            → llm_invalid_response
    The server answers 200 with an empty `content` when the token budget ends mid-thought, so `finish_reason`,
-   not the status, tells a complete reply from a cut one. */
+   not the status, tells a complete turn from a cut one. A turn is a plain text reply, a tool-call turn, or both. */
 [[nodiscard]] std::expected<core::llm::GenerateResponse, core::Error>
 validate_completion(const HttpResponse& response, const core::TraceId& trace_id);
 

@@ -93,7 +93,7 @@ struct Model final : cllm::ILLMClient {
     [[nodiscard]] tasks::Task<std::expected<cllm::GenerateResponse, core::Error>>
     generate(cllm::GenerateRequest /*request*/, aw::tpl::threading::CancellationToken) override {
         calls.fetch_add(1);
-        co_return cllm::GenerateResponse{.reply = "ответ", .actions = {}, .text = {}};
+        co_return cllm::GenerateResponse{.reply = "ответ", .tool_calls = {}, .text = {}};
     }
     [[nodiscard]] tasks::Task<std::expected<cllm::EmbeddingResponse, core::Error>>
     embed(cllm::EmbeddingRequest request) override {

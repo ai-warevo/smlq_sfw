@@ -22,7 +22,7 @@ TEST_CASE("core: error codes have names", "[core]") {
 }
 
 TEST_CASE("core: every error code has a stable name", "[core]") {
-    const std::array<std::pair<ErrorCode, std::string_view>, 33> table{{
+    const std::array<std::pair<ErrorCode, std::string_view>, 35> table{{
         {ErrorCode::success, "success"},
         {ErrorCode::channel_auth_fail, "channel_auth_fail"},
         {ErrorCode::channel_connection_fail, "channel_connection_fail"},
@@ -56,6 +56,8 @@ TEST_CASE("core: every error code has a stable name", "[core]") {
         {ErrorCode::tool_arguments_invalid, "tool_arguments_invalid"},
         {ErrorCode::tool_timeout, "tool_timeout"},
         {ErrorCode::tool_unavailable, "tool_unavailable"},
+        {ErrorCode::tool_rounds_exceeded, "tool_rounds_exceeded"},
+        {ErrorCode::tool_calls_exceeded, "tool_calls_exceeded"},
     }};
     for (const auto& [code, name] : table) {
         REQUIRE(Error(code, "m").code_name() == name);

@@ -19,6 +19,7 @@
 #include "character/reply_style.hpp"
 #include "core/channel/message.hpp"
 #include "core/config/facts.hpp"
+#include "core/config/llm.hpp"
 #include "core/config/presence.hpp"
 #include "core/events/turn.hpp"
 #include "core/llm/illm_client.hpp"
@@ -55,7 +56,8 @@ struct TurnInput {
 
 /* One turn's stages: the typing indicator, the presence pause once for the turn, the newest stored window, the query
    embedding and the chat's similar older messages, the facts at or above `facts.min_confidence`, the approved profile
-   and the chat's mood, the bounded prompt, one generation, the reply rendered by the injected `ReplyStyle` in the
+   and the chat's mood, the bounded prompt, the bounded tool loop (`brain::ToolRunner`: one generation, or one per
+   round while the model asks for work), the reply rendered by the injected `ReplyStyle` in the
    order the channel sends and the history keeps it, the publish, and the two bounded side calls that follow the
    reply — the fact extraction and the mood proposal. A reply whose generation fails after its retries still answers —
    the fixed fallback, never silence. Every collaborator is injected, and the same stages serve every trigger.
@@ -76,7 +78,8 @@ public:
                  std::shared_ptr<EchoDelayPolicy> delay_policy, sleep_fn sleep, core::FactsConfig facts,
                  core::UserId husband_user_id, steady_clock_fn clock, wall_clock_fn wall,
                  std::shared_ptr<core::IDeferredTurnStore> deferred = {}, core::PresenceConfig presence = {},
-                 next_quiet_end_fn next_quiet_end = {}, std::shared_ptr<core::IToolExecutor> tools = {})
+                 next_quiet_end_fn next_quiet_end = {}, std::shared_ptr<core::IToolExecutor> tools = {},
+                 core::LlmToolsConfig tools_config = {})
         : bus_(std::move(bus)),
           telemetry_(std::move(telemetry)),
           llm_(std::move(llm)),
@@ -96,7 +99,8 @@ public:
           deferred_(std::move(deferred)),
           presence_(presence),
           next_quiet_end_(std::move(next_quiet_end)),
-          tools_(std::move(tools)) {}
+          tools_(std::move(tools)),
+          tools_config_(tools_config) {}
 
     /* The turn, run to completion: everything the input needs is read here, the reply goes to the bus, and the two
        tails follow it on the same lane. A turn that shutdown cancelled before its publish sends and records nothing;
@@ -166,6 +170,8 @@ private:
     /* The one path a tool call takes, injected as `core`'s query so this domain links no executor and no provider:
        absent means the turn has no tools to call, which is what a rig that is not about them gets. */
     std::shared_ptr<core::IToolExecutor> tools_;
+    /* The loop's one tunable — `llm.tools.max_rounds` — while its other bounds are `ToolRunner`'s own constants. */
+    core::LlmToolsConfig tools_config_;
 };
 
 } // namespace aw::smlq_sfw::brain

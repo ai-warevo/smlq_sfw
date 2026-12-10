@@ -75,6 +75,10 @@ std::string_view Error::code_name() const noexcept {
         return "tool_timeout";
     case ErrorCode::tool_unavailable:
         return "tool_unavailable";
+    case ErrorCode::tool_rounds_exceeded:
+        return "tool_rounds_exceeded";
+    case ErrorCode::tool_calls_exceeded:
+        return "tool_calls_exceeded";
     }
     return "unknown";
 }

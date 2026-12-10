@@ -8,6 +8,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 
 namespace aw::smlq_sfw::core::config_detail {
 
@@ -38,9 +39,11 @@ std::string first_bad_integer(const nlohmann::json& object, std::string_view pre
         if (value->is_number_float()) return fmt::format("{} must be an integer (no fraction or exponent)", name);
         bool outside = false;
         if (value->is_number_unsigned()) {
-            /* Above zero, and every floor here is negative: only the ceiling can be crossed. A value past int64 is
-               read as unsigned by nlohmann, so reading it back as int64 would wrap rather than compare. */
-            outside = value->get<std::uint64_t>() > static_cast<std::uint64_t>(field.max);
+            /* nlohmann reads a non-negative integer as unsigned, so a positive floor can be under it too — a floor
+               of zero or below cannot. A value past int64 is read as unsigned the same way, so reading it back as
+               int64 would wrap rather than compare. */
+            const auto raw = value->get<std::uint64_t>();
+            outside = std::cmp_greater(raw, field.max) || (field.min > 0 && std::cmp_less(raw, field.min));
         } else {
             const auto number = value->get<std::int64_t>();
             outside = number < field.min || number > field.max;

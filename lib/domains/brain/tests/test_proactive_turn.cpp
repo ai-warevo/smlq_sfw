@@ -91,7 +91,7 @@ struct Model final : cllm::ILLMClient {
                 co_await tasks::async_sleep(std::chrono::milliseconds{1}, cancel);
         }
         if (fail) co_return std::unexpected(core::Error{*fail, "scripted model failure", request.trace_id});
-        co_return cllm::GenerateResponse{.reply = reply, .actions = {}, .text = {}};
+        co_return cllm::GenerateResponse{.reply = reply, .tool_calls = {}, .text = {}};
     }
 
     [[nodiscard]] tasks::Task<std::expected<cllm::EmbeddingResponse, core::Error>>

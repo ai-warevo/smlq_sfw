@@ -138,10 +138,10 @@ std::expected<std::unique_ptr<Graph>, int> build_graph(const core::Config& confi
     auto traced_llm = graph->trace_writer ? brain::trace_llm_client(llm_client, graph->trace_writer,
                                                                     [] { return std::chrono::steady_clock::now(); })
                                           : llm_client;
-    auto created =
-        brain::create_orchestrator(graph->bus, graph->telemetry, std::move(traced_llm), graph->memory, graph->deferred,
-                                   graph->tools, graph->prompt_source, config.telegram.husband_user_id, config.facts,
-                                   config.brain, config.proactive, config.quiet_hours, config.presence);
+    auto created = brain::create_orchestrator(graph->bus, graph->telemetry, std::move(traced_llm), graph->memory,
+                                              graph->deferred, graph->tools, graph->prompt_source,
+                                              config.telegram.husband_user_id, config.facts, config.brain,
+                                              config.proactive, config.quiet_hours, config.presence, config.llm.tools);
     graph->orchestrator = std::move(created.orchestrator);
     graph->proactive = std::move(created.proactive);
     /* The intake subscribes before anything publishes: the channel's messages and the engine's intents are translated

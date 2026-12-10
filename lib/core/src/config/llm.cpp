@@ -19,17 +19,23 @@
 
 namespace aw::smlq_sfw::core {
 
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(LlmToolsConfig, max_rounds)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(LlmConfig, endpoint, model, system_prompt, use_mock, embedding_endpoint,
-                                                embedding_model, embedding_dimension)
+                                                embedding_model, embedding_dimension, tools)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(HttpMockConfig, endpoint)
 
 namespace {
 
-constexpr auto kLlmKeys = std::to_array<std::string_view>(
-    {"endpoint", "model", "system_prompt", "use_mock", "embedding_endpoint", "embedding_model", "embedding_dimension"});
+constexpr auto kLlmKeys =
+    std::to_array<std::string_view>({"endpoint", "model", "system_prompt", "use_mock", "embedding_endpoint",
+                                     "embedding_model", "embedding_dimension", "tools"});
+constexpr auto kLlmToolKeys = std::to_array<std::string_view>({"max_rounds"});
 constexpr auto kHttpMockKeys = std::to_array<std::string_view>({"endpoint"});
 constexpr auto kLlmIntegers = std::to_array<config_detail::IntegralField>(
-    {{.path = "/embedding_dimension", .min = 1, .max = std::numeric_limits<std::int32_t>::max()}});
+    {{.path = "/embedding_dimension", .min = 1, .max = std::numeric_limits<std::int32_t>::max()},
+     /* One round is a plain reply and sixteen is already a broken model; the loop's own 90 s bounds a runaway
+        anyway, so this is the operator's ceiling, not the safety net. */
+     {.path = "/tools/max_rounds", .min = 1, .max = 16}});
 
 /* Names the endpoint setting the document holds when its own parser rejects it; empty otherwise. The type would
    reject it too, but only once the DOM is decoded, where the throw cannot name the key. */
@@ -57,6 +63,11 @@ std::expected<LlmConfig, std::string> parse_llm(const nlohmann::json& doc) {
         }
         if (auto bad = first_bad_endpoint(*section, "/embedding_endpoint", "llm.embedding_endpoint"); !bad.empty()) {
             return std::unexpected(std::move(bad));
+        }
+        if (const auto* tools = config_detail::value_at(*section, "/tools"); tools != nullptr && tools->is_object()) {
+            if (auto unknown = first_unknown_key(*tools, "llm.tools.", kLlmToolKeys); !unknown.empty()) {
+                return std::unexpected(fmt::format("unknown key '{}'", unknown));
+            }
         }
         if (auto bad = first_bad_integer(*section, "llm.", kLlmIntegers); !bad.empty()) {
             return std::unexpected(std::move(bad));
@@ -88,6 +99,7 @@ std::string validate_llm(const LlmConfig& cfg) {
     /* The integral bound is checked while the DOM is still JSON (parse_llm); this is the same rule for a Config
        built in code, which the tests and a future host may do. */
     if (cfg.embedding_dimension <= 0) return "llm.embedding_dimension must be > 0";
+    if (cfg.tools.max_rounds < 1) return "llm.tools.max_rounds must be >= 1";
     return {};
 }
 

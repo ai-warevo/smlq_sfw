@@ -147,6 +147,8 @@ struct RecordingTelemetry final : core::ITelemetry {
     /* What the deferred queue reported: one slot per `core::DeferredStatus`, and the pending gauge's last value. */
     std::array<std::atomic<int>, 5> deferred_statuses{};
     std::atomic<int> deferred_pending{-1};
+    /* The tool loop's one observation: the last round count a turn reported. */
+    std::atomic<int> tool_rounds{-1};
 
     void personality_profile_load(std::int64_t version) override {
         profile_loads.fetch_add(1);
@@ -169,6 +171,7 @@ struct RecordingTelemetry final : core::ITelemetry {
         deferred_statuses.at(static_cast<std::size_t>(status)).fetch_add(1);
     }
     void set_deferred_pending(std::size_t turns) override { deferred_pending.store(static_cast<int>(turns)); }
+    void observe_tool_rounds(std::size_t rounds) override { tool_rounds.store(static_cast<int>(rounds)); }
 
     void set_waiting_chats(std::size_t chats) override { waiting_chats.store(static_cast<int>(chats)); }
     void brain_message_dropped(core::BrainDropReason reason) override {

@@ -74,6 +74,7 @@ struct Telemetry::Impl {
     prometheus::Histogram* processing = nullptr;
     std::array<prometheus::Counter*, kLlmStatuses.size()> llm{};
     prometheus::Histogram* llm_generation = nullptr;
+    prometheus::Histogram* llm_tool_rounds = nullptr;
     prometheus::Gauge* waiting_chats = nullptr;
     std::array<prometheus::Counter*, kBrainDropReasons.size()> brain_dropped{};
     std::array<prometheus::Counter*, kMemoryStatuses.size()> memory_saved{};
@@ -138,6 +139,11 @@ std::expected<std::unique_ptr<Telemetry>, core::Error> Telemetry::create(std::st
                                 .Help("Time of one completion, the client's retries included")
                                 .Register(*impl->registry)
                                 .Add({}, std::vector<double>(kGenerationBuckets.begin(), kGenerationBuckets.end()));
+    impl->llm_tool_rounds = &prometheus::BuildHistogram()
+                                 .Name("llm_tool_rounds")
+                                 .Help("Generations one message's tool loop made: 1 is a plain reply")
+                                 .Register(*impl->registry)
+                                 .Add({}, std::vector<double>(kToolRoundBuckets.begin(), kToolRoundBuckets.end()));
     impl->waiting_chats = &prometheus::BuildGauge()
                                .Name("brain_waiting_chats")
                                .Help("Chats waiting for Brain's one attention lane")
@@ -349,6 +355,10 @@ void Telemetry::llm_request(core::LlmStatus status) {
 
 void Telemetry::observe_llm_generation(std::chrono::duration<double> elapsed) {
     impl_->llm_generation->Observe(elapsed.count());
+}
+
+void Telemetry::observe_tool_rounds(std::size_t rounds) {
+    impl_->llm_tool_rounds->Observe(static_cast<double>(rounds));
 }
 
 void Telemetry::set_waiting_chats(std::size_t chats) {

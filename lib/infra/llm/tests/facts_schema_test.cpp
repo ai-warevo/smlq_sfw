@@ -44,7 +44,8 @@ LlamaClientOptions options() {
 cllm::GenerateRequest facts_request() {
     cllm::GenerateRequest r;
     r.trace_id = core::SequentialTraceIdSource::for_index(0x0123456789abcdef);
-    r.messages = {{"system", "you are a test"}, {"user", "hello"}};
+    r.messages = {{.role = "system", .content = "you are a test", .tool_calls = {}, .tool_call_id = {}},
+                  {.role = "user", .content = "hello", .tool_calls = {}, .tool_call_id = {}}};
     r.response_schema = cllm::ResponseSchema::facts;
     return r;
 }
@@ -62,7 +63,7 @@ TEST_CASE("llm: a facts request carries the extraction schema and returns text",
     REQUIRE(result);
     CHECK(result->text == R"({"facts": [{"key": "a", "value": "b", "confidence": 0.5}]})");
     CHECK(result->reply.empty());
-    CHECK(result->actions.empty());
+    CHECK(result->tool_calls.empty());
     CHECK(result->prompt_tokens == 7);
 
     const auto body = nlohmann::json::parse(transport->bodies.front());

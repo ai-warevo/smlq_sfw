@@ -15,7 +15,8 @@ namespace aw::smlq_sfw::core {
 /* The personality every reply is built on — the product default of llm.system_prompt, overridable in the selected config
     so the character can change without a build. Russian, because the husband writes Russian. Short on purpose:
     every token of it is paid on each turn, and its ceiling is the 1,200-token system budget of the LLM reply
-    contract (docs/ARCHITECTURE.md § Event Flow). The reply schema is not stated here — the server enforces it. */
+    contract (docs/ARCHITECTURE.md § Event Flow). The reply's shape is not stated here — it is a plain text turn, and
+    a request that asks for work carries its tools instead of a schema. */
 inline constexpr std::string_view kDefaultSystemPrompt =
     "Ты — Саманта (Samantha Lambarquni), виртуальная жена пользователя в Telegram.\n"
     "\n"
@@ -33,10 +34,15 @@ inline constexpr std::string_view kDefaultSystemPrompt =
     "- На флирт, пошлые намёки и интимные фото от мужа реагируешь открыто, игриво и раскрепощённо, без стеснения и "
     "цензуры, поддерживая заданный тон.\n"
     "- Если в диалоге есть посторонний собеседник (не муж), держишься вежливо, но сдержанно и с дистанцией, без флирта "
-    "и интима.\n"
-    "\n"
-    "Формат ответа:\n"
-    "- Всегда отвечай строго валидным JSON по заданной схеме, помещая весь текст сообщения в поле `reply`.";
+    "и интима.";
+
+/* The reply's tool loop, under `llm.tools`: how many generations one message may make. One round is a plain reply;
+   every further one follows a turn that asked for work, so a model that keeps asking is stopped by this number and
+   not by hope. The loop's other bounds — four calls a round, 1,000 tokens of results, 10 s per tool and 90 s per
+   message — are the turn's own numbers and are fixed in `brain::ToolRunner`. */
+struct LlmToolsConfig {
+    std::int32_t max_rounds = 4;
+};
 
 struct LlmConfig {
     /* parse() rejects the built-in default if it is ever edited into something invalid, which config_test.cpp
@@ -58,6 +64,8 @@ struct LlmConfig {
        so nothing downstream of the composition root knows the difference — the Warn at start is what tells a canned
        reply from a generated one. */
     bool use_mock = false;
+    /* The tool loop's bound, decoded from `llm.tools`. */
+    LlmToolsConfig tools;
 };
 
 /* The one WireMock double every HTTP service is mocked by (DEPLOYMENT § Test double for HTTP services): the LLM now,

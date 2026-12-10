@@ -106,8 +106,10 @@ TEST_CASE("config: omitted keys keep the documented defaults", "[core][config]")
        example is checked below to carry — so the C++ default, the example and this document cannot drift apart. */
     REQUIRE(cfg->llm.system_prompt.starts_with(
         "Ты — Саманта (Samantha Lambarquni), виртуальная жена пользователя в Telegram."));
-    REQUIRE(cfg->llm.system_prompt.ends_with("в поле `reply`."));
+    REQUIRE(cfg->llm.system_prompt.ends_with("и интима."));
     REQUIRE(!cfg->llm.system_prompt.ends_with('\n'));
+    /* The reply's tool loop: one message may ask for work at most this many times. */
+    REQUIRE(cfg->llm.tools.max_rounds == 4);
     REQUIRE(cfg->storage.path == "/var/lib/smlq/db/state.sqlite3"); /* the db_data volume, on the state root */
     REQUIRE(cfg->storage.retention_days == 365);
     REQUIRE(cfg->storage.trace_retention_days == 7);
@@ -205,6 +207,7 @@ TEST_CASE("config: config.base.json carries the defaults", "[core][config]") {
     /* The example carries the persona as one JSON string with \n escapes; parsed, it must be the default byte for
        byte — a typo in either copy fails here rather than silently changing the character. */
     CHECK(cfg->llm.system_prompt == filled.llm.system_prompt);
+    CHECK(cfg->llm.tools.max_rounds == filled.llm.tools.max_rounds);
     REQUIRE(cfg->storage.path == filled.storage.path);
     REQUIRE(cfg->storage.retention_days == filled.storage.retention_days);
     REQUIRE(cfg->storage.trace_retention_days == filled.storage.trace_retention_days);

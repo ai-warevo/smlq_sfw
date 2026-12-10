@@ -127,13 +127,13 @@ struct PromptLlm final : cllm::ILLMClient {
     generate(cllm::GenerateRequest request, aw::tpl::threading::CancellationToken) override {
         if (request.response_schema == cllm::ResponseSchema::mood) {
             co_return cllm::GenerateResponse{
-                .reply = {}, .actions = {}, .text = std::string{btesting::kNeutralMoodAnswer}};
+                .reply = {}, .tool_calls = {}, .text = std::string{btesting::kNeutralMoodAnswer}};
         }
         {
             std::scoped_lock lock(mu);
             last_messages = request.messages;
         }
-        co_return cllm::GenerateResponse{.reply = "model says hi", .actions = {}, .text = {}};
+        co_return cllm::GenerateResponse{.reply = "model says hi", .tool_calls = {}, .text = {}};
     }
     aw::tpl::threading::tasks::Task<std::expected<cllm::EmbeddingResponse, core::Error>>
     embed(cllm::EmbeddingRequest) override {
