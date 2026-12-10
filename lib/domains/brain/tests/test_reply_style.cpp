@@ -131,6 +131,7 @@ struct Rig {
         return std::make_unique<brain::TurnHandler>(std::make_shared<brain::TurnPipeline>(
             bus, telemetry, model, store, std::make_shared<brain::BudgetPromptBuilder>(),
             brain::create_personality_engine(store, telemetry), btesting::make_mood_engine(store, telemetry),
+            btesting::make_activity_engine(telemetry),
             std::make_shared<btesting::TestPromptSource>("you are a companion"), std::move(style),
             std::make_shared<btesting::FixedDelay>(std::chrono::milliseconds{0}), sleep,
             core::FactsConfig{.enabled = false}, core::UserId{}, btesting::FakeClock{}, btesting::FixedWallClock{}));

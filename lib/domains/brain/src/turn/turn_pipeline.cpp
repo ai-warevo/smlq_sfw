@@ -18,6 +18,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <expected>
+#include <optional>
 #include <ranges>
 #include <string>
 #include <string_view>
@@ -103,16 +104,11 @@ constexpr std::string_view kProactiveInstruction =
     "Сейчас он молчит. Напиши ему одно короткое сообщение от себя: мысль, вопрос или то, что вспомнилось из вашего "
     "разговора. Не объясняй, почему пишешь, не извиняйся и не повторяй то, что уже говорила.";
 
-/* How fresh his newest message has to be for the chat to be his to continue: the reply path answers what it has just
-   received, and writing first on top of that would talk over it. Half an hour is a conversation, not a ping. */
-/* ponytail: the window is a constant — the presence phase's activity engine, with `presence.chatting_window_min`. */
-constexpr std::chrono::minutes kActivityWindow{30};
-
-/* Whether the chat's newest stored message is his and recent enough that the next word is the reply path's to say. A
-   message dated after `now` — a clock that moved between the tick and this read — counts as recent too. */
-[[nodiscard]] bool he_is_talking(const core::MemoryMessage& newest, std::chrono::system_clock::time_point now) {
-    if (newest.direction != core::MessageDirection::incoming) return false;
-    return now - newest.created_at < kActivityWindow;
+/* The chat's last inbound message as the activity engine reads it: the newest stored message when he wrote it, and
+   nothing when the chat's newest is her own reply — one bounded read, and only what it can actually say. */
+[[nodiscard]] std::optional<core::Timestamp> last_inbound(const std::vector<core::MemoryMessage>& newest) {
+    if (newest.empty() || newest.front().direction != core::MessageDirection::incoming) return std::nullopt;
+    return newest.front().created_at;
 }
 
 } // namespace
@@ -120,8 +116,8 @@ constexpr std::chrono::minutes kActivityWindow{30};
 /* One turn, one answer. The typing indicator and the presence pause happen once, then the newest stored window and
    the burst are turned into the bounded prompt, and the model is asked once for the last message. The earlier
    messages of the burst are context: the husband who sends three messages gets one reply. A proactive turn runs the
-   same stages with no burst: the stored window and its instruction are the prompt, and the four gates below — he is
-   not talking, no fallback, no repeat, no tails — are what an unrequested message needs. */
+   same stages with no burst: the stored window and its instruction are the prompt, and the four gates below — the
+   chat is not `chatting`, no fallback, no repeat, no tails — are what an unrequested message needs. */
 aw::tpl::threading::tasks::Task<void> TurnPipeline::run(TurnInput input, aw::tpl::threading::CancellationToken cancel) {
     /* A proactive turn has nothing to answer — the instruction below takes the burst's place — so only a reply needs
        one, and an empty burst on that path is the misuse the guard refuses. */
@@ -136,17 +132,20 @@ aw::tpl::threading::tasks::Task<void> TurnPipeline::run(TurnInput input, aw::tpl
     tel::Trace("brain: llm start trace={} chat={} sequence={} burst={}", trace, chat_id, input.sequence,
                input.current.size());
 
-    /* The gate an unrequested message needs before its first stage: if he is talking, the conversation is the reply
-       path's to continue, so this occurrence ends here — before the typing indicator, so a suppressed turn shows
-       nothing at all. One bounded read of the chat's newest message; a failed read is the store's own Error line and
-       the turn goes ahead, because the store already degrades the prompt it feeds and a transient I/O error must not
-       drop a message the policy allowed. */
+    /* The gate an unrequested message needs before its first stage: if the chat is `chatting`, the conversation is
+       the reply path's to continue, so this occurrence ends here — before the typing indicator, so a suppressed turn
+       shows nothing at all. The state is the presence phase's one answer (`brain::IActivityEngine`), so the window is
+       `presence.chatting_window_min` and the shared night has one definition with the policy's; only `chatting` is
+       this gate's business, because an intent the policy allowed is refused for the night before it is published.
+       One bounded read of the chat's newest message; a failed read is the store's own Error line and the turn goes
+       ahead, because the store already degrades the prompt it feeds and a transient I/O error must not drop a message
+       the policy allowed. */
     if (proactive) {
         auto newest = co_await memory_->recent(trace, chat_id, 1);
         if (!newest) {
             tel::Warn("proactive: activity unknown trace_id={} chat_id={} code={} — writing anyway", trace, chat_id,
                       newest.error().code_name());
-        } else if (!newest->empty() && he_is_talking(newest->front(), wall_())) {
+        } else if (activity_->state(chat_id, wall_(), last_inbound(*newest)) == ActivityState::chatting) {
             suppress(trace, chat_id, input.sequence, core::ProactiveSuppression::activity);
             co_return;
         }

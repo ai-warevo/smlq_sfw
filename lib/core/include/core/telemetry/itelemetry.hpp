@@ -69,6 +69,13 @@ enum class ProactiveSuppression : std::uint8_t {
     resource
 };
 
+/* Whether she is available now, the one answer the presence phase's engine gives: `sleeping` = the local clock is
+   inside the shared `quiet_hours` window (or the host's zone could not be read, the night being the safe side),
+   `chatting` = his last message is younger than `presence.chatting_window_min`, `idle` = neither. There is no `busy`:
+   a message from another chat waits for Brain's one lane instead of being a state of hers (`RULE-BRAIN-01`). The
+   engine's header carries the definition; the enum lives here because the state is a metric label. */
+enum class ActivityState : std::uint8_t { sleeping, idle, chatting };
+
 /* The spelling of a mood label in the metric set and in the log, the one table both use. */
 [[nodiscard]] constexpr std::string_view mood_label_name(MoodLabel label) noexcept {
     switch (label) {
@@ -109,6 +116,19 @@ enum class ProactiveSuppression : std::uint8_t {
         return "resource";
     }
     return "disabled";
+}
+
+/* The spelling of an activity state in the metric set and in the log, the one table both use. */
+[[nodiscard]] constexpr std::string_view activity_state_name(ActivityState state) noexcept {
+    switch (state) {
+    case ActivityState::sleeping:
+        return "sleeping";
+    case ActivityState::idle:
+        return "idle";
+    case ActivityState::chatting:
+        return "chatting";
+    }
+    return "idle";
 }
 
 /**
@@ -180,6 +200,9 @@ public:
     virtual void proactive_suppressed(ProactiveSuppression /*reason*/) {}
     /* One proactive message a turn published: the intent became a `SendMessageCommand`. */
     virtual void proactive_sent() {}
+    /* One answer of the activity engine, by the state it answered: the state the polite gate and the proactive policy
+       both read, so the series says how often each of the three was the situation. */
+    virtual void activity_state(ActivityState /*state*/) {}
 };
 
 } // namespace aw::smlq_sfw::core

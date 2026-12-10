@@ -134,6 +134,7 @@ struct Rig {
         return std::make_shared<brain::TurnPipeline>(
             bus, telemetry, model, store, std::make_shared<brain::BudgetPromptBuilder>(),
             brain::create_personality_engine(store, telemetry), btesting::make_mood_engine(store, telemetry),
+            btesting::make_activity_engine(telemetry),
             std::make_shared<btesting::TestPromptSource>("you are a companion"), brain::ReplyStyle{false, {}},
             std::make_shared<btesting::FixedDelay>(std::chrono::milliseconds{0}), sleep,
             core::FactsConfig{.enabled = false}, core::UserId{}, btesting::FakeClock{},
@@ -219,8 +220,8 @@ TEST_CASE("brain: an accepted intent publishes exactly one message", "[brain][pr
     REQUIRE(r.model->last.messages.back().content.contains("пишешь"));
 }
 
-/* The activity gate: the next word belongs to the reply path while his message is fresh, and half an hour later it is
-   hers again. The boundary is half-open, like every other bound in the phase. */
+/* The activity gate: the next word belongs to the reply path while his message is fresh — `presence.chatting_window_min`
+   minutes, ten by default — and the window is half-open, like every other bound in the phase. */
 TEST_CASE("brain: his recent message hands the conversation to the reply path", "[brain][proactive]") {
     Rig r;
     SECTION("a message from five minutes ago suppresses the intent before any generation") {
@@ -232,8 +233,8 @@ TEST_CASE("brain: his recent message hands the conversation to the reply path", 
         REQUIRE(r.refusals(core::ProactiveSuppression::activity) == 1);
         REQUIRE(r.telemetry->proactive_sends.load() == 0);
     }
-    SECTION("half an hour later the chat is hers to open") {
-        r.store->history = {stored(3, "привет", core::MessageDirection::incoming, due_at() - std::chrono::minutes{30})};
+    SECTION("once the window has passed the chat is hers to open") {
+        r.store->history = {stored(3, "привет", core::MessageDirection::incoming, due_at() - std::chrono::minutes{10})};
         auto handler = r.make_handler();
         REQUIRE(r.run(*handler, intent_for(core::SequentialTraceIdSource::for_index(1))) == nullptr);
         REQUIRE(r.sent() == 1);

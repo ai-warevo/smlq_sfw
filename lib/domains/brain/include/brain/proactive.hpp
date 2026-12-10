@@ -11,11 +11,13 @@
    consumes that intent.
 
    Nothing here reads the clock, the host's zone or a generator of its own: the composition root passes the wall clock,
-   the calendar (`platform::local_calendar` by default) and the trace-id source, and a test hands in fixed ones. */
+   the calendar (`platform::local_calendar` by default) and the trace-id source, and a test hands in fixed ones. The
+   night is not this header's: the policy asks the injected `IActivityEngine`, which is the one definition the presence
+   gate reads too. */
 
+#include "brain/activity.hpp"
 #include "brain/echo_delay.hpp"
 #include "core/config/proactive.hpp"
-#include "core/config/quiet_hours.hpp"
 #include "core/telemetry/itelemetry.hpp"
 #include "core/trace_id.hpp"
 #include "core/types.hpp"
@@ -42,9 +44,6 @@ inline constexpr std::chrono::seconds kProactiveTick{60};
 /* The wall clock the engine reads; the composition root passes the real one, a test a hand-set one. */
 using wall_clock_fn = std::function<std::chrono::system_clock::time_point()>;
 
-/* The host's civil time, injected the same way: production is `platform::local_calendar`, a test a fixed zone. */
-using local_calendar_fn = std::function<std::optional<platform::LocalCalendar>(std::int64_t)>;
-
 /* The reason the owner's chat may not be written to now, or nothing when it may. A refusal is the ordinary answer —
    most ticks are refused — so it is a value the engine records, never an error. */
 using ProactiveRefusal = std::optional<core::ProactiveSuppression>;
@@ -59,7 +58,7 @@ using ProactiveRefusal = std::optional<core::ProactiveSuppression>;
    tick, so the record needs no lock. */
 class ProactivePolicy {
 public:
-    ProactivePolicy(core::ProactiveConfig config, core::QuietHoursConfig quiet_hours);
+    ProactivePolicy(core::ProactiveConfig config, std::shared_ptr<IActivityEngine> activity);
 
     /* The decision for `chat_id` at `now`, whose local civil time is `local`. An allowed call is a written one. */
     [[nodiscard]] ProactiveRefusal refuse(core::ChatId chat_id, std::chrono::system_clock::time_point now,
@@ -74,11 +73,11 @@ private:
         int written = 0;
     };
 
-    [[nodiscard]] bool quiet(const platform::LocalCalendar& local) const noexcept;
     [[nodiscard]] static int day_key(const platform::LocalCalendar& local) noexcept;
 
     core::ProactiveConfig config_;
-    core::QuietHoursConfig quiet_hours_;
+    /* The one state of "is it night", shared with the turn's own gate: `sleeping` is the policy's quiet hours. */
+    std::shared_ptr<IActivityEngine> activity_;
     std::unordered_map<core::ChatId, Record> records_;
 };
 

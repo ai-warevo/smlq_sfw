@@ -9,6 +9,7 @@
 #include "brain/prompt_source.hpp"
 #include "core/config/brain.hpp"
 #include "core/config/facts.hpp"
+#include "core/config/presence.hpp"
 #include "core/config/proactive.hpp"
 #include "core/config/quiet_hours.hpp"
 #include "core/events/channel.hpp"
@@ -106,15 +107,17 @@ struct BrainAssembly {
  *  sender whose waiting batch leaves before any other's (0 = nobody), and the chat the proactive engine writes first
  *  to, the husband's private chat being his user id; it is a value the root reads from config, not a collaborator.
  *  `facts` are the extraction's two switches the reply's tail reads; `brain` is the reply's own switch — whether it
- *  goes out with the character's typos — and the generator it needs is built here and nowhere else; `proactive` and
- *  `quiet_hours` are the bounds of writing first, whose policy and engine are built here. `memory` is read-only as a
+ *  goes out with the character's typos — and the generator it needs is built here and nowhere else; `proactive`,
+ *  `quiet_hours` and `presence` are the bounds of writing first and the window the derived activity state reads,
+ *  whose one engine, policy and tick are built here. `memory` is read-only as a
  *  conversation store here — the app's MemoryWriter is what stores the turns — and the fact store is the one thing the
  *  pipeline writes itself, because only the pipeline knows what the extraction accepted. */
 [[nodiscard]] BrainAssembly
 create_orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus, std::shared_ptr<core::ITelemetry> telemetry,
                     std::shared_ptr<core::llm::ILLMClient> llm, std::shared_ptr<core::IMemoryStore> memory,
                     std::shared_ptr<IPromptSource> prompt_source, core::UserId husband_user_id, core::FactsConfig facts,
-                    core::BrainConfig brain, core::ProactiveConfig proactive, core::QuietHoursConfig quiet_hours);
+                    core::BrainConfig brain, core::ProactiveConfig proactive, core::QuietHoursConfig quiet_hours,
+                    core::PresenceConfig presence);
 
 } // namespace aw::smlq_sfw::brain
 

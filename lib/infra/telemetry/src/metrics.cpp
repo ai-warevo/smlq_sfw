@@ -97,6 +97,7 @@ struct Telemetry::Impl {
     prometheus::Counter* proactive_attempts = nullptr;
     prometheus::Counter* proactive_sent = nullptr;
     std::array<prometheus::Counter*, kProactiveSuppressions.size()> proactive_suppressed{};
+    std::array<prometheus::Counter*, kActivityStates.size()> activity_states{};
     /* Declared last: the HTTP server stops first, before anything it reads is destroyed. */
     std::unique_ptr<prometheus::Exposer> exposer;
 };
@@ -269,6 +270,16 @@ std::expected<std::unique_ptr<Telemetry>, core::Error> Telemetry::create(std::st
         impl->proactive_suppressed.at(static_cast<std::size_t>(reason)) =
             &proactive_suppressed.Add({{"reason", label(reason)}});
     }
+    /* Presence: one series per state the engine answered, so a run says how much of it was night, how much was an
+       idle chat and how much a conversation. */
+    auto& activity_states = prometheus::BuildCounter()
+                                .Name("activity_state_total")
+                                .Help("Answers of the activity engine, by the state it answered: sleeping, idle or "
+                                      "chatting")
+                                .Register(*impl->registry);
+    for (const auto state : kActivityStates) {
+        impl->activity_states.at(static_cast<std::size_t>(state)) = &activity_states.Add({{"state", label(state)}});
+    }
 
     try {
         /* The exposer's defaults are two worker threads and no request deadline, and /health shares this server: two
@@ -410,6 +421,10 @@ void Telemetry::proactive_suppressed(core::ProactiveSuppression reason) {
 
 void Telemetry::proactive_sent() {
     impl_->proactive_sent->Increment();
+}
+
+void Telemetry::activity_state(core::ActivityState state) {
+    impl_->activity_states.at(static_cast<std::size_t>(state))->Increment();
 }
 
 std::string Telemetry::render() const {

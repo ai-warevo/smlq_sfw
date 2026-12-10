@@ -1,5 +1,6 @@
 aw_smlq_sfw__add_domain(brain
     SOURCES
+        src/character/activity.cpp
         src/character/mood_delta.cpp
         src/character/mood_engine.cpp
         src/character/proactive_engine.cpp
@@ -16,6 +17,7 @@ aw_smlq_sfw__add_domain(brain
         src/turn/turn_pipeline_tails.cpp
     TEST_SOURCES
         tests/brain_test.cpp
+        tests/test_activity.cpp
         tests/test_orchestrator.cpp
         tests/test_lane_order.cpp
         tests/test_lane_limits.cpp

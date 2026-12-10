@@ -7,6 +7,7 @@
 /* Test support for brain. Lives in tests/, not include/: it is the production set of injected collaborators with
    every real-time and random element replaced by a deterministic one. */
 
+#include "brain/activity.hpp"
 #include "brain/mood.hpp"
 #include "brain/orchestrator.hpp"
 #include "brain/prompt_source.hpp"
@@ -26,6 +27,7 @@
 #include <expected>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <mutex>
 #include <string>
 #include <string_view>
@@ -139,6 +141,9 @@ struct RecordingTelemetry final : core::ITelemetry {
     std::atomic<int> proactive_attempts{0};
     std::atomic<int> proactive_sends{0};
     std::array<std::atomic<int>, 7> proactive_refusals{};
+    /* What the activity engine answered: one slot per `core::ActivityState`, so a case reads the same series
+       `/metrics` carries. */
+    std::array<std::atomic<int>, 3> activity_states{};
 
     void personality_profile_load(std::int64_t version) override {
         profile_loads.fetch_add(1);
@@ -154,6 +159,9 @@ struct RecordingTelemetry final : core::ITelemetry {
         proactive_refusals.at(static_cast<std::size_t>(reason)).fetch_add(1);
     }
     void proactive_sent() override { proactive_sends.fetch_add(1); }
+    void activity_state(core::ActivityState state) override {
+        activity_states.at(static_cast<std::size_t>(state)).fetch_add(1);
+    }
 
     void set_waiting_chats(std::size_t chats) override { waiting_chats.store(static_cast<int>(chats)); }
     void brain_message_dropped(core::BrainDropReason reason) override {
@@ -226,6 +234,38 @@ inline constexpr std::string_view kNeutralMoodAnswer =
 inline std::shared_ptr<IMoodEngine> make_mood_engine(const std::shared_ptr<core::IMemoryStore>& store,
                                                      const std::shared_ptr<core::ITelemetry>& telemetry) {
     return create_mood_engine(store, telemetry, [] { return core::Timestamp{}; });
+}
+
+/* The test's zone is UTC, so an instant a case names is the local time a reader can check by hand: `utc_at` builds
+   one from 2026-01-<day> at the hour and minute the case writes, and `utc_calendar` reads it back the way
+   `platform::local_calendar` reads a host's zone. A month that is always 31 days long keeps the arithmetic between two
+   cases simple. */
+inline std::chrono::system_clock::time_point utc_at(int day, int hour, int minute) {
+    const auto instant = std::chrono::sys_days{std::chrono::year{2026} / 1 / day} + std::chrono::hours{hour} +
+                         std::chrono::minutes{minute};
+    return std::chrono::system_clock::time_point{
+        std::chrono::duration_cast<std::chrono::seconds>(instant.time_since_epoch())};
+}
+
+inline std::optional<platform::LocalCalendar> utc_calendar(std::int64_t unix_seconds) {
+    const auto instant = std::chrono::sys_seconds{std::chrono::seconds{unix_seconds}};
+    const auto day = std::chrono::floor<std::chrono::days>(instant);
+    const std::chrono::year_month_day date{day};
+    const std::chrono::hh_mm_ss parts{instant - day};
+    return platform::LocalCalendar{static_cast<int>(date.year()),
+                                   static_cast<int>(static_cast<unsigned>(date.month())),
+                                   static_cast<int>(static_cast<unsigned>(date.day())),
+                                   static_cast<int>(parts.hours().count()),
+                                   static_cast<int>(parts.minutes().count()),
+                                   static_cast<int>(parts.seconds().count())};
+}
+
+/* The activity engine over that zone and the production windows: the quiet hours and the chatting window at their
+   documented defaults unless a case passes its own, so a case that is not about the state still has one. */
+[[nodiscard]] inline std::shared_ptr<IActivityEngine>
+make_activity_engine(const std::shared_ptr<core::ITelemetry>& telemetry, core::QuietHoursConfig quiet_hours = {},
+                     core::PresenceConfig presence = {}) {
+    return create_activity_engine(quiet_hours, presence, telemetry, utc_calendar);
 }
 
 /* The persona the reply is built on, as a value a test may replace between generations — which is exactly what the

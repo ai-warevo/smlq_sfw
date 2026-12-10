@@ -95,6 +95,7 @@ public:
     void proactive_attempt() override;
     void proactive_suppressed(core::ProactiveSuppression reason) override;
     void proactive_sent() override;
+    void activity_state(core::ActivityState state) override;
 
     /* Prometheus text exposition of /metrics; for tests. */
     [[nodiscard]] std::string render() const;

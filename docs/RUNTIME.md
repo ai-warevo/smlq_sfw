@@ -153,13 +153,20 @@ message text nor the proposal's answer is logged ([Memory § Mood](MEMORY.md#moo
 (`proactive.enabled` is false), `quiet_hours` (the local clock is inside `quiet_hours.start`–`end`, or the host's zone
 could not be read at all), `cooldown` (the chat's last intent is inside `proactive.cooldown_hours`), `daily_budget`
 (the chat has used `proactive.daily_budget` for its local calendar day) — and the three gates the turn's first stage
-meets on the way to a message: `activity` (his newest message is younger than half an hour, so the next word is the
-reply path's), `duplicate` (the generated text would repeat her own last message) and `resource` (the model could not
-answer, and an unrequested message takes no fallback). `proactive_sent_total` counts what did reach the bus, so attempts minus sent
+meets on the way to a message: `activity` (the chat is `chatting` — his newest message is younger than
+`presence.chatting_window_min`, ten minutes by default — so the next word is the reply path's), `duplicate` (the
+generated text would repeat her own last message) and `resource` (the model could not answer, and an unrequested
+message takes no fallback). `proactive_sent_total` counts what did reach the bus, so attempts minus sent
 minus suppressed is what a bound refused or a shutdown cancelled. A suppressed occurrence is one `Debug` line with its
 `trace_id`, the chat and the reason, an allowed tick is one `Info` naming the due time, and a sent one is one `Info`
 with the trace — the generated text never reaches any of them
 ([ARCHITECTURE § Event Flow](ARCHITECTURE.md#event-flow)).
+
+`activity_state_total{state}` counts the answers of `brain::IActivityEngine`, the one verdict the gate and the policy
+read: `sleeping` (inside `quiet_hours.start`–`end` local, or the host's zone could not be read at all), `chatting` (his
+last message younger than `presence.chatting_window_min`) and `idle` (neither). The state is derived on every read — no
+table, no persistence — and each answer is also one `Debug` line with the state and the chat; the message's text never
+reaches either ([ARCHITECTURE § Event Flow](ARCHITECTURE.md#event-flow)).
 
 `brain_waiting_chats` is how many batches wait for Brain's one attention lane — one per `(chat_id, trigger)`, so a burst in one chat still reads `1`, and a proactive turn waiting behind an inbound one reads `2`. `brain_messages_dropped_total{reason}` counts what the lane refused: `lane_full` (16 chats already wait and the sender is not the husband) or `inflight` (32 messages are already held). Each drop is one `Warn` with the message's `trace_id` and `chat_id`, and nothing is sent to that chat — no fallback, no "busy" text ([DOMAIN_RULES § Brain](DOMAIN_RULES.md#brain--in-which-order-conversations-are-answered)).
 

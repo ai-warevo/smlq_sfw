@@ -184,9 +184,10 @@ struct Rig {
            here can make a reply assertion flaky. */
         return std::make_unique<TurnHandler>(std::make_shared<TurnPipeline>(
             bus, telemetry, llm, memory, std::make_shared<BudgetPromptBuilder>(),
-            create_personality_engine(memory, telemetry), btesting::make_mood_engine(memory, telemetry), prompt_source,
-            ReplyStyle{false, {}}, std::make_shared<btesting::FixedDelay>(delay), sleep,
-            core::FactsConfig{.enabled = false}, core::UserId{}, btesting::FakeClock{}, btesting::FixedWallClock{}));
+            create_personality_engine(memory, telemetry), btesting::make_mood_engine(memory, telemetry),
+            btesting::make_activity_engine(telemetry), prompt_source, ReplyStyle{false, {}},
+            std::make_shared<btesting::FixedDelay>(delay), sleep, core::FactsConfig{.enabled = false}, core::UserId{},
+            btesting::FakeClock{}, btesting::FixedWallClock{}));
     }
 
     [[nodiscard]] std::unique_ptr<Orchestrator> make_brain(std::chrono::milliseconds delay = {}) const {

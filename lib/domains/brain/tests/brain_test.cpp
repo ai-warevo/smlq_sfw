@@ -125,7 +125,7 @@ TEST_CASE("brain: create_orchestrator wires the production set onto a real bus",
     auto created = create_orchestrator(
         bus, std::make_shared<core::ITelemetry>(), llm, std::make_shared<EmptyMemoryStore>(),
         std::make_shared<testing::TestPromptSource>("you are a test"), testing::kHusbandUserId, core::FactsConfig{},
-        core::BrainConfig{}, core::ProactiveConfig{}, core::QuietHoursConfig{});
+        core::BrainConfig{}, core::ProactiveConfig{}, core::QuietHoursConfig{}, core::PresenceConfig{});
     REQUIRE(created.orchestrator != nullptr);
     /* The engine is built whether or not initiative is switched on: the policy is what answers `disabled`, so the run
        has one code path and one place that knows the switch. */

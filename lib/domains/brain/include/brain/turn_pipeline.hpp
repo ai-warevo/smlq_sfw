@@ -8,6 +8,7 @@
    later tasks run the same code, and a phase that adds a stage (tools, hearing, seeing, live replies) adds it once.
    A seam only Brain consumes, so it lives in the domain's public include and never in `core`. */
 
+#include "brain/activity.hpp"
 #include "brain/echo_delay.hpp"
 #include "brain/handler.hpp"
 #include "brain/mood.hpp"
@@ -58,7 +59,7 @@ struct TurnInput {
 
    A proactive turn is the same stages with nothing to answer: the prompt's last message is an instruction to write
    first rather than a burst, there is no reply-to, and the four gates that only an unrequested message needs apply —
-   his newest message is not so recent that the word is the reply path's (`activity`), no fallback (a message saying
+   the chat is not `chatting` (so the word is not the reply path's, `activity`), no fallback (a message saying
    she cannot answer answers nothing), no repeat of her own last message, and both tails skipped, because both read his
    words and he said nothing. Each of those is one suppression the pipeline records with its trace, and none is
    retried: a missed proactive message is not a backlog. */
@@ -67,7 +68,8 @@ public:
     TurnPipeline(std::shared_ptr<aw::tobus::IEventBus> bus, std::shared_ptr<core::ITelemetry> telemetry,
                  std::shared_ptr<core::llm::ILLMClient> llm, std::shared_ptr<core::IMemoryStore> memory,
                  std::shared_ptr<IPromptBuilder> prompt, std::shared_ptr<IPersonalityEngine> personality,
-                 std::shared_ptr<IMoodEngine> mood, std::shared_ptr<IPromptSource> prompt_source, ReplyStyle style,
+                 std::shared_ptr<IMoodEngine> mood, std::shared_ptr<IActivityEngine> activity,
+                 std::shared_ptr<IPromptSource> prompt_source, ReplyStyle style,
                  std::shared_ptr<EchoDelayPolicy> delay_policy, sleep_fn sleep, core::FactsConfig facts,
                  core::UserId husband_user_id, steady_clock_fn clock, wall_clock_fn wall)
         : bus_(std::move(bus)),
@@ -77,6 +79,7 @@ public:
           prompt_(std::move(prompt)),
           personality_(std::move(personality)),
           mood_(std::move(mood)),
+          activity_(std::move(activity)),
           prompt_source_(std::move(prompt_source)),
           style_(std::move(style)),
           delay_policy_(std::move(delay_policy)),
@@ -125,6 +128,9 @@ private:
     std::shared_ptr<IPersonalityEngine> personality_;
     /* What the second tail's proposal is handed to: the engine clamps it and owns the row. */
     std::shared_ptr<IMoodEngine> mood_;
+    /* The one answer to "can she answer now": a proactive turn whose chat is `chatting` is the reply path's, and the
+       window it reads is `presence.chatting_window_min` rather than a constant of this file. */
+    std::shared_ptr<IActivityEngine> activity_;
     /* Read on every generation: the persona the config supplies, which a reload replaces in place. */
     std::shared_ptr<IPromptSource> prompt_source_;
     ReplyStyle style_;

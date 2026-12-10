@@ -125,6 +125,9 @@ TEST_CASE("config: omitted keys keep the documented defaults", "[core][config]")
     REQUIRE(cfg->proactive.cooldown_hours == 6);
     REQUIRE(cfg->proactive.daily_budget == 2);
     REQUIRE_FALSE(cfg->proactive.ignore_quiet_hours);
+    /* A conversation is ten minutes: his message younger than that is `chatting`, and the turn's gate leaves the next
+       word to the reply path. */
+    REQUIRE(cfg->presence.chatting_window_min == 10);
     REQUIRE(cfg->logging.level == "INFO");
     REQUIRE(cfg->logging.file == "smlq_sfw.log"); /* the working directory; the example moves it to the state volume */
     REQUIRE(cfg->logging.max_size_mb == 16);
@@ -213,6 +216,7 @@ TEST_CASE("config: config.base.json carries the defaults", "[core][config]") {
     REQUIRE(cfg->proactive.cooldown_hours == filled.proactive.cooldown_hours);
     REQUIRE(cfg->proactive.daily_budget == filled.proactive.daily_budget);
     REQUIRE(cfg->proactive.ignore_quiet_hours == filled.proactive.ignore_quiet_hours);
+    REQUIRE(cfg->presence.chatting_window_min == filled.presence.chatting_window_min);
     REQUIRE(cfg->logging.level == filled.logging.level);
     REQUIRE(cfg->logging.max_size_mb == filled.logging.max_size_mb);
     REQUIRE(cfg->logging.max_files == filled.logging.max_files);

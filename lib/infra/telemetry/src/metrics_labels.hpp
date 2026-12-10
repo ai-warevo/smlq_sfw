@@ -34,6 +34,8 @@ inline constexpr std::array<core::ReloadResult, 4> kReloadResults{
     core::ReloadResult::invalid};
 inline constexpr std::array<core::MoodLabel, 4> kMoodLabels{core::MoodLabel::sad, core::MoodLabel::neutral,
                                                             core::MoodLabel::happy, core::MoodLabel::error};
+inline constexpr std::array<core::ActivityState, 3> kActivityStates{
+    core::ActivityState::sleeping, core::ActivityState::idle, core::ActivityState::chatting};
 inline constexpr std::array<core::ProactiveSuppression, 7> kProactiveSuppressions{
     core::ProactiveSuppression::disabled, core::ProactiveSuppression::quiet_hours,
     core::ProactiveSuppression::cooldown, core::ProactiveSuppression::daily_budget,
@@ -145,6 +147,10 @@ inline const char* label(core::ReloadResult result) {
 /* The one table the metric set and the log share, so a series and its line spell the label the same way. */
 inline const char* label(core::MoodLabel mood) {
     return core::mood_label_name(mood).data();
+}
+
+inline const char* label(core::ActivityState state) {
+    return core::activity_state_name(state).data();
 }
 
 inline const char* label(core::ProactiveSuppression reason) {

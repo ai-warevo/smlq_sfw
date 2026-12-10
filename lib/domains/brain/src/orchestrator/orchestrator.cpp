@@ -3,12 +3,14 @@
 
 #include "brain/orchestrator.hpp"
 
+#include "brain/activity.hpp"
 #include "brain/mood.hpp"
 #include "brain/personality.hpp"
 #include "brain/turn_pipeline.hpp"
 #include "character/proactive_engine.hpp"
 #include "character/reply_style.hpp"
 #include "handlers/turn_handler.hpp"
+#include "platform/local_time.hpp"
 #include "prompt/budget_prompt_builder.hpp"
 
 #include "telemetry/logger.hpp"
@@ -93,11 +95,13 @@ void Orchestrator::stop() {
     tel::Info("brain: orchestrator stopped");
 }
 
-BrainAssembly
-create_orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus, std::shared_ptr<core::ITelemetry> telemetry,
-                    std::shared_ptr<core::llm::ILLMClient> llm, std::shared_ptr<core::IMemoryStore> memory,
-                    std::shared_ptr<IPromptSource> prompt_source, core::UserId husband_user_id, core::FactsConfig facts,
-                    core::BrainConfig brain, core::ProactiveConfig proactive, core::QuietHoursConfig quiet_hours) {
+BrainAssembly create_orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus,
+                                  std::shared_ptr<core::ITelemetry> telemetry,
+                                  std::shared_ptr<core::llm::ILLMClient> llm,
+                                  std::shared_ptr<core::IMemoryStore> memory,
+                                  std::shared_ptr<IPromptSource> prompt_source, core::UserId husband_user_id,
+                                  core::FactsConfig facts, core::BrainConfig brain, core::ProactiveConfig proactive,
+                                  core::QuietHoursConfig quiet_hours, core::PresenceConfig presence) {
     /* The production set, and the only place that knows the turn's policy, sleeper, prompt shape and randomness:
        NaturalEchoDelay, the real async_sleep, the two real clocks, the budgeted builder, the profile reader and the
        mood engine over the same store, and the typo pass with its one generator. The pipeline is built once and
@@ -107,9 +111,14 @@ create_orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus, std::shared_ptr<c
     auto mood = create_mood_engine(memory, telemetry, [] {
         return std::chrono::time_point_cast<core::Timestamp::duration>(std::chrono::system_clock::now());
     });
+    /* The one answer to "can she answer now", built over the shared night and the configured window: the proactive
+       policy and the turn's gate are its only two readers, and both get this object, so there is one definition of
+       the night and one of a conversation. */
+    std::shared_ptr<IActivityEngine> activity =
+        create_activity_engine(quiet_hours, presence, telemetry, platform::local_calendar);
     auto pipeline = std::make_shared<TurnPipeline>(
         bus, telemetry, std::move(llm), std::move(memory), std::make_shared<BudgetPromptBuilder>(),
-        std::move(personality), std::move(mood), std::move(prompt_source),
+        std::move(personality), std::move(mood), activity, std::move(prompt_source),
         ReplyStyle{brain.typos_enabled, make_typo_draw()}, std::make_shared<NaturalEchoDelay>(),
         [](std::chrono::milliseconds d, aw::tpl::threading::CancellationToken t) {
             return aw::tpl::threading::tasks::async_sleep(d, t);
@@ -132,7 +141,7 @@ create_orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus, std::shared_ptr<c
     /* The proactive set: one policy for every producer, and the engine whose tick the run owns. The owner's chat is
        the husband's — a private chat's id is its user's — and the wall clock, the sleeper and the trace source are the
        production ones, built here so the run names no clock and no generator. */
-    auto policy = std::make_shared<ProactivePolicy>(proactive, quiet_hours);
+    auto policy = std::make_shared<ProactivePolicy>(proactive, std::move(activity));
     auto engine = create_proactive_engine(
         std::move(bus), std::move(telemetry), std::move(policy), static_cast<core::ChatId>(husband_user_id),
         [] { return std::chrono::system_clock::now(); },

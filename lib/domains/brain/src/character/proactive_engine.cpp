@@ -16,9 +16,9 @@ namespace tel = aw::smlq_sfw::telemetry;
 
 namespace aw::smlq_sfw::brain {
 
-ProactivePolicy::ProactivePolicy(core::ProactiveConfig config, core::QuietHoursConfig quiet_hours)
+ProactivePolicy::ProactivePolicy(core::ProactiveConfig config, std::shared_ptr<IActivityEngine> activity)
     : config_(config),
-      quiet_hours_(quiet_hours) {}
+      activity_(std::move(activity)) {}
 
 ProactiveRefusal ProactivePolicy::refuse(core::ChatId chat_id, std::chrono::system_clock::time_point now,
                                          const platform::LocalCalendar& local) {
@@ -26,7 +26,12 @@ ProactiveRefusal ProactivePolicy::refuse(core::ChatId chat_id, std::chrono::syst
        that violates two of them is counted as the first, so the series answer "what is the first bound that stops
        her" rather than an arbitrary pick. */
     if (!config_.enabled) return core::ProactiveSuppression::disabled;
-    if (!config_.ignore_quiet_hours && quiet(local)) return core::ProactiveSuppression::quiet_hours;
+    /* The night is the engine's answer, not a second copy of the window: a chat is `sleeping` exactly when the window
+       says so, and the owner's override is the only way past it. No last-inbound is passed — this answer is about the
+       clock, and a conversation does not stop the night. */
+    if (!config_.ignore_quiet_hours && activity_->state(chat_id, now, std::nullopt) == ActivityState::sleeping) {
+        return core::ProactiveSuppression::quiet_hours;
+    }
 
     auto& record = records_[chat_id];
     /* A duration, not a calendar day: the six hours run from the moment the last intent went out, and a clock that
@@ -43,16 +48,6 @@ ProactiveRefusal ProactivePolicy::refuse(core::ChatId chat_id, std::chrono::syst
     record.day = today;
     record.written = written + 1;
     return std::nullopt;
-}
-
-bool ProactivePolicy::quiet(const platform::LocalCalendar& local) const noexcept {
-    const auto minute = static_cast<std::uint16_t>((local.hour * 60) + local.minute);
-    const auto start = quiet_hours_.start_minute;
-    const auto end = quiet_hours_.end_minute;
-    /* Half-open [start, end): 22:00 is night and 08:00 is morning, and the default window wraps midnight — which is
-       the union of "at or after start" and "before end". Equal ends are refused by the loader, so the first branch
-       never describes an empty window. */
-    return start <= end ? (minute >= start && minute < end) : (minute >= start || minute < end);
 }
 
 int ProactivePolicy::day_key(const platform::LocalCalendar& local) noexcept {

@@ -297,6 +297,18 @@ TEST_CASE("telemetry: metrics expose bounded status labels and health gauges", "
         REQUIRE(has(text, R"(proactive_suppressed_total{reason="resource"} 0)"));
     }
 
+    /* The presence engine answers with one of three states, and every answer is one series: the label is the enum, so
+       a run says how much of it was night, how much was an idle chat and how much a conversation. */
+    SECTION("the activity state is a counter by the state the engine answered") {
+        telemetry.activity_state(core::ActivityState::sleeping);
+        telemetry.activity_state(core::ActivityState::chatting);
+        telemetry.activity_state(core::ActivityState::chatting);
+        const auto text = telemetry.render();
+        REQUIRE(has(text, R"(activity_state_total{state="sleeping"} 1)"));
+        REQUIRE(has(text, R"(activity_state_total{state="chatting"} 2)"));
+        REQUIRE(has(text, R"(activity_state_total{state="idle"} 0)"));
+    }
+
     SECTION("no chat or user identifiers appear in any label") {
         telemetry.message_received(core::ReceiveStatus::accepted);
         const auto text = telemetry.render();

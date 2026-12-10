@@ -36,38 +36,20 @@ namespace {
 /* The chat she writes first to; any nonzero id would do. */
 constexpr core::ChatId kOwnerChat = 424242;
 
-/* The test's zone is UTC, so every instant is one a reader can check by hand: 2026-01-<day> at the local time the case
-   names. A month that is always 31 days long keeps the offsets between two cases in a day's arithmetic. */
-std::chrono::system_clock::time_point at(int day, int hour, int minute) {
-    const auto instant = std::chrono::sys_days{std::chrono::year{2026} / 1 / day} + std::chrono::hours{hour} +
-                         std::chrono::minutes{minute};
-    return std::chrono::system_clock::time_point{
-        std::chrono::duration_cast<std::chrono::seconds>(instant.time_since_epoch())};
-}
-
-/* The calendar the engine is handed for that instant: the same fields, read back the way platform::local_calendar
-   reads a host's zone. */
-std::optional<plat::LocalCalendar> utc_calendar(std::int64_t unix_seconds) {
-    const auto instant = std::chrono::sys_seconds{std::chrono::seconds{unix_seconds}};
-    const auto day = std::chrono::floor<std::chrono::days>(instant);
-    const std::chrono::year_month_day date{day};
-    const std::chrono::hh_mm_ss parts{instant - day};
-    return plat::LocalCalendar{static_cast<int>(date.year()),
-                               static_cast<int>(static_cast<unsigned>(date.month())),
-                               static_cast<int>(static_cast<unsigned>(date.day())),
-                               static_cast<int>(parts.hours().count()),
-                               static_cast<int>(parts.minutes().count()),
-                               static_cast<int>(parts.seconds().count())};
-}
-
 std::int64_t seconds_of(std::chrono::system_clock::time_point value) {
     return std::chrono::duration_cast<std::chrono::seconds>(value.time_since_epoch()).count();
+}
+
+/* The activity engine over that same calendar: the policy's night is the engine's answer, so the two cannot disagree. */
+std::shared_ptr<brain::IActivityEngine> utc_activity() {
+    return brain::create_activity_engine(core::QuietHoursConfig{}, core::PresenceConfig{},
+                                         std::make_shared<core::ITelemetry>(), btesting::utc_calendar);
 }
 
 /* The policy's answer for one moment, with the calendar the engine would hand it. */
 std::optional<core::ProactiveSuppression> refusal(brain::ProactivePolicy& policy,
                                                   std::chrono::system_clock::time_point now) {
-    const auto local = utc_calendar(seconds_of(now));
+    const auto local = btesting::utc_calendar(seconds_of(now));
     REQUIRE(local.has_value());
     if (!local) return std::nullopt; /* the REQUIRE above already failed the case */
     return policy.refuse(kOwnerChat, now, *local);
@@ -110,33 +92,33 @@ struct SleepThenCancel {
 /* The cooldown is a duration from the last intent, and its boundary is half-open: the sixth hour is a new moment, one
    second earlier is not. */
 TEST_CASE("brain: one proactive write per cooldown, measured from the intent's own moment", "[brain][proactive]") {
-    brain::ProactivePolicy policy{enabled_config(), core::QuietHoursConfig{}};
-    REQUIRE_FALSE(refusal(policy, at(15, 12, 0))); /* allowed, and recorded */
-    REQUIRE(refusal(policy, at(15, 12, 1)) == core::ProactiveSuppression::cooldown);
-    REQUIRE(refusal(policy, at(15, 17, 59)) == core::ProactiveSuppression::cooldown);
-    REQUIRE_FALSE(refusal(policy, at(15, 18, 0))); /* exactly six hours later */
+    brain::ProactivePolicy policy{enabled_config(), utc_activity()};
+    REQUIRE_FALSE(refusal(policy, btesting::utc_at(15, 12, 0))); /* allowed, and recorded */
+    REQUIRE(refusal(policy, btesting::utc_at(15, 12, 1)) == core::ProactiveSuppression::cooldown);
+    REQUIRE(refusal(policy, btesting::utc_at(15, 17, 59)) == core::ProactiveSuppression::cooldown);
+    REQUIRE_FALSE(refusal(policy, btesting::utc_at(15, 18, 0))); /* exactly six hours later */
 }
 
 /* Two a chat a day, counted on the local calendar the operator lives by: a day's budget is spent before midnight and
    whole again after it. */
 TEST_CASE("brain: the daily budget is two per local calendar day and resets after midnight", "[brain][proactive]") {
-    brain::ProactivePolicy policy{enabled_config(), core::QuietHoursConfig{}};
-    REQUIRE_FALSE(refusal(policy, at(15, 8, 0)));
-    REQUIRE_FALSE(refusal(policy, at(15, 14, 0)));
+    brain::ProactivePolicy policy{enabled_config(), utc_activity()};
+    REQUIRE_FALSE(refusal(policy, btesting::utc_at(15, 8, 0)));
+    REQUIRE_FALSE(refusal(policy, btesting::utc_at(15, 14, 0)));
     /* Six hours after the second, so the cooldown has passed and the day's two are what stop it. */
-    REQUIRE(refusal(policy, at(15, 20, 0)) == core::ProactiveSuppression::daily_budget);
+    REQUIRE(refusal(policy, btesting::utc_at(15, 20, 0)) == core::ProactiveSuppression::daily_budget);
     /* Midnight has passed and so have twelve hours: the new day starts with its two. */
-    REQUIRE_FALSE(refusal(policy, at(16, 8, 0)));
-    REQUIRE_FALSE(refusal(policy, at(16, 14, 0)));
-    REQUIRE(refusal(policy, at(16, 20, 0)) == core::ProactiveSuppression::daily_budget);
+    REQUIRE_FALSE(refusal(policy, btesting::utc_at(16, 8, 0)));
+    REQUIRE_FALSE(refusal(policy, btesting::utc_at(16, 14, 0)));
+    REQUIRE(refusal(policy, btesting::utc_at(16, 20, 0)) == core::ProactiveSuppression::daily_budget);
 }
 
 /* Night is half-open 22:00–08:00: 22:00 belongs to it and 08:00 does not, and a fresh policy keeps the cooldown out of
    each section's way. */
 TEST_CASE("brain: quiet hours are the half-open window 22:00 to 08:00", "[brain][proactive]") {
     const auto answer_at = [](int hour, int minute) {
-        brain::ProactivePolicy policy{enabled_config(), core::QuietHoursConfig{}};
-        return refusal(policy, at(15, hour, minute));
+        brain::ProactivePolicy policy{enabled_config(), utc_activity()};
+        return refusal(policy, btesting::utc_at(15, hour, minute));
     };
     SECTION("21:59 is still day") {
         REQUIRE_FALSE(answer_at(21, 59));
@@ -158,25 +140,25 @@ TEST_CASE("brain: quiet hours are the half-open window 22:00 to 08:00", "[brain]
 /* The owner's override is explicit and total: with it set the night is an ordinary time, and nothing else — not a
    cooldown, not a budget — bypasses the window. */
 TEST_CASE("brain: proactive.ignore_quiet_hours is the owner's one override", "[brain][proactive]") {
-    brain::ProactivePolicy quiet{enabled_config(), core::QuietHoursConfig{}};
-    REQUIRE(refusal(quiet, at(15, 23, 0)) == core::ProactiveSuppression::quiet_hours);
+    brain::ProactivePolicy quiet{enabled_config(), utc_activity()};
+    REQUIRE(refusal(quiet, btesting::utc_at(15, 23, 0)) == core::ProactiveSuppression::quiet_hours);
 
     auto overridden = enabled_config();
     overridden.ignore_quiet_hours = true;
-    brain::ProactivePolicy awake{overridden, core::QuietHoursConfig{}};
-    REQUIRE_FALSE(refusal(awake, at(15, 23, 0)));
+    brain::ProactivePolicy awake{overridden, utc_activity()};
+    REQUIRE_FALSE(refusal(awake, btesting::utc_at(15, 23, 0)));
 }
 
 /* Off by default: a companion that writes first before being asked to is spam, so the switch alone decides and comes
    before every other bound — the override of night included. */
 TEST_CASE("brain: initiative is off until proactive.enabled is set", "[brain][proactive]") {
-    brain::ProactivePolicy off{core::ProactiveConfig{}, core::QuietHoursConfig{}};
-    REQUIRE(refusal(off, at(15, 12, 0)) == core::ProactiveSuppression::disabled);
+    brain::ProactivePolicy off{core::ProactiveConfig{}, utc_activity()};
+    REQUIRE(refusal(off, btesting::utc_at(15, 12, 0)) == core::ProactiveSuppression::disabled);
 
     auto override_only = core::ProactiveConfig{};
     override_only.ignore_quiet_hours = true;
-    brain::ProactivePolicy still_off{override_only, core::QuietHoursConfig{}};
-    REQUIRE(refusal(still_off, at(15, 23, 0)) == core::ProactiveSuppression::disabled);
+    brain::ProactivePolicy still_off{override_only, utc_activity()};
+    REQUIRE(refusal(still_off, btesting::utc_at(15, 23, 0)) == core::ProactiveSuppression::disabled);
 }
 
 /* One intent per allowed tick, its trace and sequence its own, and a refused tick counted by its reason with nothing
@@ -193,20 +175,20 @@ TEST_CASE("brain: an allowed tick publishes one intent and a refused one is only
             co_return;
         });
     btesting::LogCapture log;
-    const auto clock = at(15, 12, 0);
+    const auto clock = btesting::utc_at(15, 12, 0);
     brain::ProactiveEngine engine{bus,
                                   telemetry,
-                                  std::make_shared<brain::ProactivePolicy>(enabled_config(), core::QuietHoursConfig{}),
+                                  std::make_shared<brain::ProactivePolicy>(enabled_config(), utc_activity()),
                                   kOwnerChat,
                                   [clock] { return clock; },
                                   btesting::RecordingSleep{},
                                   core::make_trace_id_fn(std::make_shared<core::SequentialTraceIdSource>()),
-                                  &utc_calendar};
+                                  btesting::utc_calendar};
 
-    REQUIRE(engine.tick(at(15, 12, 0)));
+    REQUIRE(engine.tick(btesting::utc_at(15, 12, 0)));
     /* One minute later the cooldown is still on, and nothing is published for that occurrence. */
-    REQUIRE_FALSE(engine.tick(at(15, 12, 1)));
-    REQUIRE(engine.tick(at(15, 18, 0)));
+    REQUIRE_FALSE(engine.tick(btesting::utc_at(15, 12, 1)));
+    REQUIRE(engine.tick(btesting::utc_at(15, 18, 0)));
 
     const auto delivered = [&captured] {
         std::scoped_lock lock(captured->mu);
@@ -224,7 +206,7 @@ TEST_CASE("brain: an allowed tick publishes one intent and a refused one is only
         REQUIRE(first.chat_id == kOwnerChat);
         REQUIRE(first.sequence == 1);
         REQUIRE(first.reason == events::ProactiveTrigger::timer);
-        REQUIRE(first.due_at == std::chrono::time_point_cast<core::Timestamp::duration>(at(15, 12, 0)));
+        REQUIRE(first.due_at == std::chrono::time_point_cast<core::Timestamp::duration>(btesting::utc_at(15, 12, 0)));
         REQUIRE(first.trace_id == core::SequentialTraceIdSource::for_index(1));
         REQUIRE(intents.at(1).sequence == 2);
         REQUIRE(intents.at(1).trace_id == core::SequentialTraceIdSource::for_index(3));
@@ -244,13 +226,13 @@ TEST_CASE("brain: a tick that cannot read the local calendar writes nothing", "[
     const auto no_zone = [](std::int64_t) -> std::optional<plat::LocalCalendar> { return std::nullopt; };
     brain::ProactiveEngine engine{std::make_shared<aw::tobus::InProcessBus>(),
                                   telemetry,
-                                  std::make_shared<brain::ProactivePolicy>(enabled_config(), core::QuietHoursConfig{}),
+                                  std::make_shared<brain::ProactivePolicy>(enabled_config(), utc_activity()),
                                   kOwnerChat,
-                                  [] { return at(15, 12, 0); },
+                                  [] { return btesting::utc_at(15, 12, 0); },
                                   btesting::RecordingSleep{},
                                   core::make_trace_id_fn(std::make_shared<core::SequentialTraceIdSource>()),
                                   no_zone};
-    REQUIRE_FALSE(engine.tick(at(15, 12, 0)));
+    REQUIRE_FALSE(engine.tick(btesting::utc_at(15, 12, 0)));
     REQUIRE(telemetry->proactive_attempts.load() == 1);
     REQUIRE(
         telemetry->proactive_refusals.at(static_cast<std::size_t>(core::ProactiveSuppression::quiet_hours)).load() ==
@@ -264,12 +246,12 @@ TEST_CASE("brain: the tick coroutine asks once a minute and ends on cancel", "[b
     auto sleep = SleepThenCancel{};
     brain::ProactiveEngine engine{std::make_shared<aw::tobus::InProcessBus>(),
                                   telemetry,
-                                  std::make_shared<brain::ProactivePolicy>(enabled_config(), core::QuietHoursConfig{}),
+                                  std::make_shared<brain::ProactivePolicy>(enabled_config(), utc_activity()),
                                   kOwnerChat,
-                                  [] { return at(15, 12, 0); },
+                                  [] { return btesting::utc_at(15, 12, 0); },
                                   sleep,
                                   core::make_trace_id_fn(std::make_shared<core::SequentialTraceIdSource>()),
-                                  &utc_calendar};
+                                  btesting::utc_calendar};
     aw::tpl::threading::CancellationTokenSource cancel;
     tasks::TaskGroup group;
     std::exception_ptr error;

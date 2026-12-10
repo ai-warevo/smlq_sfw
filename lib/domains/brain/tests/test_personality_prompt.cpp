@@ -138,8 +138,9 @@ struct Rig {
     [[nodiscard]] std::unique_ptr<brain::TurnHandler> make_handler() const {
         return std::make_unique<brain::TurnHandler>(std::make_shared<brain::TurnPipeline>(
             bus, telemetry, model, store, std::make_shared<brain::BudgetPromptBuilder>(),
-            brain::create_personality_engine(store, telemetry), btesting::make_mood_engine(store, telemetry), prompt,
-            brain::ReplyStyle{false, {}}, std::make_shared<btesting::FixedDelay>(std::chrono::milliseconds{0}), sleep,
+            brain::create_personality_engine(store, telemetry), btesting::make_mood_engine(store, telemetry),
+            btesting::make_activity_engine(telemetry), prompt, brain::ReplyStyle{false, {}},
+            std::make_shared<btesting::FixedDelay>(std::chrono::milliseconds{0}), sleep,
             core::FactsConfig{.enabled = false}, core::UserId{}, btesting::FakeClock{}, btesting::FixedWallClock{}));
     }
 

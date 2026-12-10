@@ -124,7 +124,7 @@ std::expected<std::unique_ptr<Graph>, int> build_graph(const core::Config& confi
                                           : llm_client;
     auto created = brain::create_orchestrator(graph->bus, graph->telemetry, std::move(traced_llm), graph->memory,
                                               graph->prompt_source, config.telegram.husband_user_id, config.facts,
-                                              config.brain, config.proactive, config.quiet_hours);
+                                              config.brain, config.proactive, config.quiet_hours, config.presence);
     graph->orchestrator = std::move(created.orchestrator);
     graph->proactive = std::move(created.proactive);
     /* The intake subscribes before anything publishes: the channel's messages and the engine's intents are translated
