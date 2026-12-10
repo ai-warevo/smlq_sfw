@@ -12,6 +12,7 @@
 #include <expected>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -46,6 +47,11 @@ public:
     upsert_fact(core::TraceId trace_id, core::UserFact fact) override;
     [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::vector<core::UserFact>, core::Error>>
     facts_for(core::TraceId trace_id, core::ChatId chat_id, double min_confidence, std::size_t limit) override;
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::optional<core::PersonalityProfile>, core::Error>>
+    current_personality(core::TraceId trace_id) override;
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<void, core::Error>>
+    save_personality_profile(core::TraceId trace_id, core::ProfileVersion version,
+                             std::vector<core::StyleExample> examples) override;
 
 private:
     std::expected<void, core::Error> save_now(const core::TraceId& trace_id, const core::MemoryMessage& message);
@@ -62,6 +68,10 @@ private:
     std::expected<void, core::Error> upsert_fact_now(const core::TraceId& trace_id, const core::UserFact& fact);
     std::expected<std::vector<core::UserFact>, core::Error>
     facts_now(const core::TraceId& trace_id, core::ChatId chat_id, double min_confidence, std::size_t limit);
+    std::expected<std::optional<core::PersonalityProfile>, core::Error> personality_now(const core::TraceId& trace_id);
+    std::expected<void, core::Error> save_personality_now(const core::TraceId& trace_id,
+                                                          const core::ProfileVersion& version,
+                                                          const std::vector<core::StyleExample>& examples);
 
     /* The one place a SQLite failure becomes a `core::Error`: it classifies the code, logs the line and counts
        `sqlite_errors_total`. The caller still reports the operation's own outcome. */

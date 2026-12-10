@@ -18,6 +18,7 @@
 
 #include <atomic>
 #include <chrono>
+#include <cstdint>
 #include <functional>
 #include <memory>
 #include <mutex>
@@ -113,6 +114,16 @@ struct RecordingTelemetry final : core::ITelemetry {
     std::atomic<int> waiting_chats{-1};
     std::atomic<int> lane_full_drops{0};
     std::atomic<int> inflight_drops{0};
+    /* What the personality engine reported: the version of the last load and how much one pass removed. */
+    std::atomic<int> profile_loads{0};
+    std::atomic<std::int64_t> loaded_version{-1};
+    std::atomic<int> redacted{0};
+
+    void personality_profile_load(std::int64_t version) override {
+        profile_loads.fetch_add(1);
+        loaded_version.store(version);
+    }
+    void personality_redaction(std::size_t removed) override { redacted.fetch_add(static_cast<int>(removed)); }
 
     void set_waiting_chats(std::size_t chats) override { waiting_chats.store(static_cast<int>(chats)); }
     void brain_message_dropped(core::BrainDropReason reason) override {

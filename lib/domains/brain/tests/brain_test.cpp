@@ -16,6 +16,7 @@
 #include <expected>
 #include <future>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -54,6 +55,16 @@ struct EmptyMemoryStore final : core::IMemoryStore {
     [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::vector<core::UserFact>, core::Error>>
     facts_for(core::TraceId, core::ChatId, double, std::size_t) override {
         co_return std::vector<core::UserFact>{};
+    }
+    /* Personality arrives with its own phase: the profile is not what this case scripts, so the surface answers the
+       empty store and a save that stores nothing. */
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::optional<core::PersonalityProfile>, core::Error>>
+    current_personality(core::TraceId) override {
+        co_return std::optional<core::PersonalityProfile>{};
+    }
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<void, core::Error>>
+    save_personality_profile(core::TraceId, core::ProfileVersion, std::vector<core::StyleExample>) override {
+        co_return std::expected<void, core::Error>{};
     }
 };
 

@@ -191,6 +191,9 @@ struct Telemetry::Impl {
     prometheus::Counter* facts_used = nullptr;
     std::array<prometheus::Counter*, kHistoryImportStatuses.size()> import_records{};
     prometheus::Counter* import_batches = nullptr;
+    /* A family, not an array: the label is an approved version number, so the series follow the approvals. */
+    prometheus::Family<prometheus::Counter>* personality_loads = nullptr;
+    prometheus::Counter* personality_redactions = nullptr;
     /* Declared last: the HTTP server stops first, before anything it reads is destroyed. */
     std::unique_ptr<prometheus::Exposer> exposer;
 };
@@ -304,6 +307,18 @@ std::expected<std::unique_ptr<Telemetry>, core::Error> Telemetry::create(std::st
                                 .Help("History-import batches committed, one transaction and its cursor each")
                                 .Register(*impl->registry)
                                 .Add({});
+    /* The label is the approved profile's version, 0 being the fallback persona: a small integer, not an id, and a
+       series appears only for a version a reply was actually built on. */
+    impl->personality_loads = &prometheus::BuildCounter()
+                                   .Name("personality_profile_load_total")
+                                   .Help("Reply prompts by the personality profile version they were built on; "
+                                         "0 is the fallback llm.system_prompt")
+                                   .Register(*impl->registry);
+    impl->personality_redactions = &prometheus::BuildCounter()
+                                        .Name("personality_redaction_total")
+                                        .Help("Items the personality redactor removed before they reached the prompt")
+                                        .Register(*impl->registry)
+                                        .Add({});
 
     try {
         /* The exposer's defaults are two worker threads and no request deadline, and /health shares this server: two
@@ -413,6 +428,14 @@ void Telemetry::history_import_record(core::HistoryImportStatus status) {
 
 void Telemetry::history_import_batch() {
     impl_->import_batches->Increment();
+}
+
+void Telemetry::personality_profile_load(std::int64_t version) {
+    impl_->personality_loads->Add({{"version", std::to_string(version)}}).Increment();
+}
+
+void Telemetry::personality_redaction(std::size_t removed) {
+    impl_->personality_redactions->Increment(static_cast<double>(removed));
 }
 
 std::string Telemetry::render() const {

@@ -1,5 +1,6 @@
-/** @file memory_store.hpp IMemoryStore, MemoryMessage, MessageDirection, SearchHit, UserFact — the durable memory
-    contract: the conversation and the facts Brain knows about it */
+/** @file memory_store.hpp IMemoryStore, MemoryMessage, MessageDirection, SearchHit, UserFact, StyleExample,
+    ProfileVersion, PersonalityProfile — the durable memory contract: the conversation, the facts Brain knows about it
+    and the approved personality it speaks in */
 
 #ifndef CORE_STORAGE_MEMORY_STORE_HPP
 #define CORE_STORAGE_MEMORY_STORE_HPP
@@ -62,6 +63,27 @@ struct UserFact {
     Timestamp updated_at;
 };
 
+/* One approved style example: a piece of writing the personality may imitate. The prompt carries the text and
+   nothing else; it is stored already redacted, and the store never interprets it. */
+struct StyleExample {
+    std::string text;
+};
+
+/* One approved personality version: the persona text and the moment an operator approved it. Version 0 is never
+   stored — it is the fallback `llm.system_prompt` a reader answers with while no version exists. A profile is
+   append-only: a change is the next version, so the table is the audit trail and no row is ever rewritten. */
+struct ProfileVersion {
+    std::int64_t version = 0;
+    std::string system_prompt;
+    Timestamp approved_at;
+};
+
+/* A version with the examples approved alongside it: what a read answers and what the reply path builds on. */
+struct PersonalityProfile {
+    ProfileVersion version;
+    std::vector<StyleExample> examples;
+};
+
 /* A semantic search never scans the whole conversation: it ranks the newest kSearchCandidates messages of one chat
    that carry an embedding of the query's model and dimension, and returns the best kSearchHits of them. Both are
    contract numbers, pinned by docs/MEMORY.md and storage_test.cpp. */
@@ -114,6 +136,18 @@ public:
        threshold the caller applies to rows it already has. */
     [[nodiscard]] virtual aw::tpl::threading::tasks::Task<std::expected<std::vector<UserFact>, Error>>
     facts_for(TraceId trace_id, ChatId chat_id, double min_confidence, std::size_t limit) = 0;
+
+    /* The newest approved personality profile with its examples, or nullopt while none was approved — a store with
+       no profile is the ordinary first run, not a failure. There is no update: an approval appends the next
+       version, so a reply always reads one whole profile and its history stays auditable. */
+    [[nodiscard]] virtual aw::tpl::threading::tasks::Task<std::expected<std::optional<PersonalityProfile>, Error>>
+    current_personality(TraceId trace_id) = 0;
+
+    /* Appends one approved version and its examples in one transaction, so a version never appears with half its
+       examples. `version` is the number the approval computed from `current_personality`; a number already stored is
+       refused by the primary key rather than overwriting an approved record. */
+    [[nodiscard]] virtual aw::tpl::threading::tasks::Task<std::expected<void, Error>>
+    save_personality_profile(TraceId trace_id, ProfileVersion version, std::vector<StyleExample> examples) = 0;
 };
 
 } // namespace aw::smlq_sfw::core

@@ -114,6 +114,14 @@ struct FakeMemoryStore final : core::IMemoryStore {
     facts_for(core::TraceId, core::ChatId, double, std::size_t) override {
         co_return std::vector<core::UserFact>{};
     }
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::optional<core::PersonalityProfile>, core::Error>>
+    current_personality(core::TraceId) override {
+        co_return std::optional<core::PersonalityProfile>{};
+    }
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<void, core::Error>>
+    save_personality_profile(core::TraceId, core::ProfileVersion, std::vector<core::StyleExample>) override {
+        co_return std::expected<void, core::Error>{};
+    }
 };
 
 /* The model, scripted: records what it was asked and answers with a fixed reply or a fixed error. The answer is

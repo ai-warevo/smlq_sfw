@@ -98,6 +98,12 @@ public:
     virtual void history_import_record(HistoryImportStatus /*status*/) {}
     /* One batch of an import committed: one transaction's rows and the cursor that covers them. */
     virtual void history_import_batch() {}
+    /* The approved profile version a reply was built on; 0 is the fallback persona, no profile at all. A bounded
+       integer, so it can be a label: approvals are rare and the series count follows them. */
+    virtual void personality_profile_load(std::int64_t /*version*/) {}
+    /* How many items one redaction pass removed, counted by the pass and never by kind: the removed text itself
+       never leaves the redactor. */
+    virtual void personality_redaction(std::size_t /*removed*/) {}
 };
 
 } // namespace aw::smlq_sfw::core

@@ -4,6 +4,7 @@ add_library(${PROJECT_NAME}_app STATIC
     src/app.cpp
     src/cli.cpp
     src/config_loader.cpp
+    src/personality.cpp
     src/runtime.cpp
     src/wiring/graph.cpp
     src/wiring/logging.cpp
@@ -55,6 +56,7 @@ if(BUILD_TESTING)
         tests/cli_test.cpp
         tests/config_loader_test.cpp
         tests/runtime_shutdown_test.cpp
+        tests/test_approve_personality.cpp
         tests/test_import_history.cpp
         tests/test_memory_writer.cpp
         tests/test_retention.cpp

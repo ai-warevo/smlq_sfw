@@ -1,4 +1,5 @@
-/** @file cli_test.cpp --version / --help exit 0 with the baked build metadata */
+/** @file cli_test.cpp --version / --help exit 0 with the baked build metadata; the two operator commands' paths and
+    their usage refusals */
 
 #include "app/app.hpp"
 #include "app/cli.hpp"
@@ -67,6 +68,16 @@ std::expected<std::optional<std::string>, aw::smlq_sfw::core::Error> parse_impor
     for (auto& arg : args)
         argv.push_back(arg.data());
     return app::import_history_flag(std::span<char*>{argv});
+}
+
+/* approve_personality_flag over a synthetic argv, the same way. */
+std::expected<std::optional<std::string>, aw::smlq_sfw::core::Error> parse_approve(std::vector<std::string> args) {
+    args.insert(args.begin(), "smlq_sfw");
+    std::vector<char*> argv;
+    argv.reserve(args.size());
+    for (auto& arg : args)
+        argv.push_back(arg.data());
+    return app::approve_personality_flag(std::span<char*>{argv});
 }
 
 } // namespace
@@ -165,4 +176,49 @@ TEST_CASE("cli: --import-history refuses a path it cannot read", "[app][cli]") {
         REQUIRE(refused.error().code == aw::smlq_sfw::core::ErrorCode::config_read_fail);
         CHECK(refused.error().message.contains(path));
     }
+}
+
+/* --approve-personality names the JSON profile one run approves, in both forms and anywhere in argv. */
+TEST_CASE("cli: --approve-personality names the profile to approve", "[app][cli]") {
+    ScratchCwd cwd;
+    const auto profile_path = cwd.dir / "profile.json";
+    std::ofstream{profile_path} << R"({"system_prompt":"x"})";
+    const std::string file = profile_path.string();
+    for (const auto& args : {std::vector<std::string>{"--approve-personality", file},
+                             std::vector<std::string>{"--approve-personality=" + file},
+                             std::vector<std::string>{"--config", "x.json", "--approve-personality", file}}) {
+        const auto parsed = parse_approve(args);
+        REQUIRE(parsed.has_value());
+        REQUIRE(*parsed == std::optional<std::string>{file});
+    }
+    const auto absent = parse_approve({"--config", file});
+    REQUIRE(absent.has_value());
+    REQUIRE_FALSE(absent->has_value());
+}
+
+/* A missing path, a file it cannot read and a second command in the same run are the usage error --config uses:
+   config_read_fail, answered before anything is built. */
+TEST_CASE("cli: --approve-personality refuses a path it cannot read", "[app][cli]") {
+    ScratchCwd cwd;
+    const auto no_value = parse_approve({"--approve-personality"});
+    REQUIRE_FALSE(no_value.has_value());
+    REQUIRE(no_value.error().code == aw::smlq_sfw::core::ErrorCode::config_read_fail);
+    REQUIRE(no_value.error().message == "--approve-personality requires a path");
+
+    const auto empty = parse_approve({"--approve-personality="});
+    REQUIRE_FALSE(empty.has_value());
+    REQUIRE(empty.error().message == "--approve-personality requires a path");
+
+    for (const auto& path : {(cwd.dir / "missing.json").string(), cwd.dir.string()}) {
+        const auto refused = parse_approve({"--approve-personality", path});
+        REQUIRE_FALSE(refused.has_value());
+        REQUIRE(refused.error().code == aw::smlq_sfw::core::ErrorCode::config_read_fail);
+        CHECK(refused.error().message.contains(path));
+    }
+
+    /* One command per run: with both given, the approval is refused rather than one silently winning. */
+    const auto both = parse_approve({"--approve-personality", (cwd.dir / "missing.json").string(), "--import-history",
+                                     (cwd.dir / "missing.json").string()});
+    REQUIRE_FALSE(both.has_value());
+    CHECK(both.error().message.contains("one run each"));
 }

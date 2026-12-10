@@ -1,5 +1,5 @@
-/** @file cli.cpp version_text / help_text / cli_text (fmt::print output, exit 0), the shared flag scan and
-    --import-history's value with its usage check */
+/** @file cli.cpp version_text / help_text / cli_text (fmt::print output, exit 0), the shared flag scan and the two
+    operator commands' values with their usage checks */
 
 #include "app/cli.hpp"
 
@@ -18,9 +18,9 @@ namespace aw::smlq_sfw::app {
 namespace {
 
 /* Whether `path` is a file this process can open. A directory, a missing file and a file the process may not read
-   would all fail the import the same way, and the command is refused before anything is built, so one sentence
+   would all fail the command the same way, and the command is refused before anything is built, so one sentence
    covers them. */
-bool readable_export(const std::string& path) {
+bool readable_file(const std::string& path) {
     std::error_code ignored;
     if (!std::filesystem::is_regular_file(path, ignored)) return false;
     return std::ifstream{path, std::ios::binary}.is_open();
@@ -45,6 +45,10 @@ std::string help_text() {
            "                    import a Telegram JSON export before the channel starts, then run\n"
            "  --import-history=<path>\n"
            "                    same as --import-history <path>\n"
+           "  --approve-personality <path>\n"
+           "                    approve a JSON profile as the next personality version, then exit\n"
+           "  --approve-personality=<path>\n"
+           "                    same as --approve-personality <path>\n"
            "  -v, --version     print version and build information, then exit\n"
            "  -h, --help        print this help, then exit\n"
            "\n"
@@ -81,9 +85,27 @@ std::expected<std::optional<std::string>, core::Error> import_history_flag(std::
     if (path->empty()) {
         return std::unexpected(core::Error(core::ErrorCode::config_read_fail, "--import-history requires a path"));
     }
-    if (!readable_export(*path)) {
+    if (!readable_file(*path)) {
         return std::unexpected(
             core::Error(core::ErrorCode::config_read_fail, fmt::format("cannot read the export '{}'", *path)));
+    }
+    return path;
+}
+
+std::expected<std::optional<std::string>, core::Error> approve_personality_flag(std::span<char*> argv) {
+    auto path = flag_value(argv, "--approve-personality");
+    if (!path) return std::nullopt;
+    /* Two commands in one run would have one silently win: the operator names one per invocation. */
+    if (flag_value(argv, "--import-history")) {
+        return std::unexpected(core::Error(core::ErrorCode::config_read_fail,
+                                           "--approve-personality and --import-history are one run each"));
+    }
+    if (path->empty()) {
+        return std::unexpected(core::Error(core::ErrorCode::config_read_fail, "--approve-personality requires a path"));
+    }
+    if (!readable_file(*path)) {
+        return std::unexpected(
+            core::Error(core::ErrorCode::config_read_fail, fmt::format("cannot read the profile '{}'", *path)));
     }
     return path;
 }

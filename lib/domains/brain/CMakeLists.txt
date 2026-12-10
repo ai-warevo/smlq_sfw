@@ -1,5 +1,7 @@
 aw_smlq_sfw__add_domain(brain
     SOURCES
+        src/character/personality_engine.cpp
+        src/character/redactor.cpp
         src/handlers/echo_handler.cpp
         src/handlers/llm_handler.cpp
         src/orchestrator/orchestrator.cpp
@@ -15,6 +17,7 @@ aw_smlq_sfw__add_domain(brain
         tests/test_facts.cpp
         tests/test_facts_prompt.cpp
         tests/test_prompt.cpp
+        tests/test_personality.cpp
     DEPS
         smlq_sfw::core
         aw::aw_tobus
@@ -29,7 +32,7 @@ aw_smlq_sfw__add_domain(brain
 # earlier ones only, so a handler can never reach into the factory that composes it, and the factory can compose the
 # prompt. The include is the edge and the check reads the tree on every build that reaches the library
 # (ARCHITECTURE § Domain Boundaries). A phase's new area is a new directory inserted before handlers/.
-set(BRAIN_SRC_LAYERS prompt handlers orchestrator)
+set(BRAIN_SRC_LAYERS character prompt handlers orchestrator)
 add_custom_target(brain_src_ladder
     COMMAND ${CMAKE_COMMAND} "-DSRC_DIR=${CMAKE_CURRENT_SOURCE_DIR}/src" "-DMODULE=brain"
             "-DLAYERS=${BRAIN_SRC_LAYERS}"

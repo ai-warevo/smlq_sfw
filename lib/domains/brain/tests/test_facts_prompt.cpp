@@ -93,6 +93,16 @@ struct FactStore final : core::IMemoryStore {
         }
         co_return answer;
     }
+    /* Personality arrives with its own phase: the profile is not what this case scripts, so the surface answers the
+       empty store and a save that stores nothing. */
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::optional<core::PersonalityProfile>, core::Error>>
+    current_personality(core::TraceId) override {
+        co_return std::optional<core::PersonalityProfile>{};
+    }
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<void, core::Error>>
+    save_personality_profile(core::TraceId, core::ProfileVersion, std::vector<core::StyleExample>) override {
+        co_return std::expected<void, core::Error>{};
+    }
 };
 
 /* The model, recording the prompt it was handed. The reply is fixed: this file is about what reached it. */

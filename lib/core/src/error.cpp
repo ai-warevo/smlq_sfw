@@ -49,6 +49,8 @@ std::string_view Error::code_name() const noexcept {
         return "memory_import_invalid";
     case ErrorCode::brain_processing_fail:
         return "brain_processing_fail";
+    case ErrorCode::personality_data_unavailable:
+        return "personality_data_unavailable";
     case ErrorCode::config_read_fail:
         return "config_read_fail";
     case ErrorCode::config_parse_fail:

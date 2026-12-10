@@ -48,6 +48,9 @@ enum class ErrorCode : std::uint16_t {
 
     // Brain errors (5xx)
     brain_processing_fail = 501,
+    /* The approved personality cannot be read: no version stored, or a read that failed. The reply path answers
+       `llm.system_prompt` with no examples and logs a Warn, so this code never fails a reply. */
+    personality_data_unavailable = 502,
 
     // Config errors (6xx)
     config_read_fail = 600,

@@ -5,6 +5,7 @@
 
 #include "app/cli.hpp"
 #include "app/config_loader.hpp"
+#include "app/personality.hpp"
 #include "app/runtime.hpp"
 #include "channel_tg/tg_channel.hpp"
 #include "telemetry/logger.hpp"
@@ -41,6 +42,7 @@ int run(std::span<char*> argv) {
         telemetry::Logger::Init("smlq_sfw");
         auto cfg = load_config(argv);
         auto import_path = import_history_flag(argv);
+        auto approve_path = approve_personality_flag(argv);
         if (!cfg) {
             tel::Critical("app: config error [{}]: {}", cfg.error().code_name(), cfg.error().message);
             code = kExitConfig;
@@ -48,14 +50,24 @@ int run(std::span<char*> argv) {
             /* A usage error in argv: the console sink is the only one this early, and nothing has been built. */
             tel::Critical("app: import error [{}]: {}", import_path.error().code_name(), import_path.error().message);
             code = kExitConfig;
+        } else if (!approve_path) {
+            tel::Critical("app: personality error [{}]: {}", approve_path.error().code_name(),
+                          approve_path.error().message);
+            code = kExitConfig;
         } else {
             /* Nothing below needs the secrets: the guard wipes the config's copies once the run is over. */
             const ConfigWipe wipe{*cfg};
             telemetry::Logger::OpenFile(cfg->logging.file, static_cast<std::size_t>(cfg->logging.max_size_mb),
                                         static_cast<std::size_t>(cfg->logging.max_files));
-            RunOptions options;
-            options.import_history = *import_path;
-            code = run_with_signals(*cfg, channel_tg::create_channel, options);
+            if (*approve_path) {
+                /* The approval is its own command: it appends a version and leaves, so the bot is started by the
+                   next invocation and reads what was just approved. */
+                code = approve_personality(*cfg, **approve_path);
+            } else {
+                RunOptions options;
+                options.import_history = *import_path;
+                code = run_with_signals(*cfg, channel_tg::create_channel, options);
+            }
         }
     } catch (const std::exception& e) {
         tel::Critical("app: fatal error: {}", e.what());

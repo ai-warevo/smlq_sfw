@@ -20,19 +20,21 @@ reaches a domain. The parent directory is created owner-only (`platform::ensure_
 the conversation in clear text, and a 0700 directory is what keeps it private on the volume. The connection is
 configured once: WAL (a reader never blocks the writer), foreign keys, `busy_timeout=5000`, and one statement at a
 time behind a mutex, so the same thread never runs two statements at once. The read surface is
-`IMemoryStore::recent` (newest first), `IMemoryStore::similar_messages` (the semantic search) and
-`IMemoryStore::facts_for` (the facts at or above a confidence floor, newest first); the write surface is
+`IMemoryStore::recent` (newest first), `IMemoryStore::similar_messages` (the semantic search),
+`IMemoryStore::facts_for` (the facts at or above a confidence floor, newest first) and
+`IMemoryStore::current_personality` (the newest approved profile with its examples); the write surface is
 `IMemoryStore::save` (idempotent), `save_embedding` (the vector that follows a save), `upsert_fact` (the fact store,
-the one write Brain makes itself: only the handler knows what the extraction accepted) and `remove_older_than` for
-retention.
+the one write Brain makes itself: only the handler knows what the extraction accepted), `save_personality_profile`
+(the operator's approval — an append, never an edit) and `remove_older_than` for retention.
 
 **Migrations.** `PRAGMA user_version` counts the migrations that ran. One migration is one file under
 `lib/infra/storage/src/migrations/`, named after what it creates and holding both halves: its `up` statements and the
 `down` that undoes them exactly. `lib/infra/storage/src/migrator.cpp` lists the files in version order and runs each in
 its own transaction, recording `user_version` in that same transaction. A step is appended, never edited: a shipped
 file already ran the earlier ones. The list is Memory's `conversation_messages`, Recall's `embeddings`, Facts'
-`facts` and History import's `import_cursor`; later phases append their files the same way — Mood `mood_state`,
-Personality its two tables, Web `web_documents`, Contacts the audit and confirmation tables. A file whose version is
+`facts`, History import's `import_cursor` and Personality's `personality_profile` and `personality_example`; later
+phases append their files the same way — Mood's `mood_state`, Web's `web_documents`, Contacts' audit and confirmation
+tables. A file whose version is
 past this build's list is refused with `memory_schema_error`, never written. `rollback_to` runs the `down` statements
 newest first; the bot itself only migrates up, so rollback is the restore drill and the test that keeps every `down`
 inverse of its `up`.
@@ -79,6 +81,17 @@ CREATE TABLE import_cursor (
   last_record_key TEXT,
   updated_at TEXT NOT NULL
 );
+
+CREATE TABLE personality_profile (
+  version INTEGER PRIMARY KEY,
+  system_prompt TEXT NOT NULL,
+  approved_at TEXT NOT NULL
+);
+CREATE TABLE personality_example (
+  id INTEGER PRIMARY KEY,
+  version INTEGER NOT NULL REFERENCES personality_profile(version),
+  text TEXT NOT NULL
+);
 ```
 
 - `message_id` is Telegram's own id in both directions. A reply's id exists only in the send outcome, so the channel
@@ -109,6 +122,13 @@ CREATE TABLE import_cursor (
   for a record that carried none — empty when a run stored nothing, so a rerun can tell "nothing yet" from
   "everything that already landed". The row commits in the same transaction as the messages it covers
   ([§ History import](#history-import)).
+- `personality_profile`'s `version` is the primary key and the audit trail: an approval appends the next number and
+  never rewrites an earlier row, so a reply always reads one whole approved profile and the history stays auditable.
+  `system_prompt` is the persona text, already redacted; `approved_at` is the approval's instant in the same
+  fixed-width UTC form as a message date.
+- `personality_example.text` is one approved style example, keyed to the version it was approved with. The foreign
+  key is why a version can never be read with half its examples, and the pair commits in one transaction
+  ([§ Personality](#personality)).
 
 ## Retention
 
@@ -154,6 +174,34 @@ The importer opens its own connection on the same database file, so a batch's tr
 rows and cursor and nothing the process is doing elsewhere. The command is a start-up step of `run_configured`: a
 failed import returns exit code `3` with the channel never started, and a path that is not a readable file is refused
 as a usage error (exit `1`) before TDLib is touched ([RUNTIME § Exit codes](RUNTIME.md#exit-codes)).
+
+## Personality
+
+The persona is a versioned data record rather than a setting that drifts: the bot speaks in an approved, auditable
+style ([MVP Personality](../todo/mvp_personality.md)). A profile version is the persona text plus the style examples
+approved with it, and it is read-only from Brain's side — the running bot has no path back into the table, and the
+approval command is the one writer.
+
+- **The operator writes, the bot reads.** `--approve-personality <path>` reads one JSON file —
+  `{"system_prompt": "...", "examples": ["...", ...]}` — validates it, redacts it and appends it as the next version
+  in one transaction, prints one record and exits ([RUNTIME § Command line](RUNTIME.md#command-line)).
+  `brain::IPersonalityEngine` reads the newest version with `IMemoryStore::current_personality` and answers it as
+  `system_prompt()`, `style_examples()` and the loaded `ProfileVersion`; the prompt's personality section is the
+  step of the phase that consumes it.
+- **Validation happens before storage.** The prompt is non-empty and at most 8,192 bytes, the file at most 64 KiB and
+  each example non-empty and at most 2,000 bytes, with at most five examples (the section's own cap). An unknown key
+  is refused by name, as a config file's is; a refused approval writes nothing and the previous version stays in force
+  (exit `1`).
+- **Redaction runs before the insert, and again before the prompt.** One pure pass (`brain::redact_personality_text`)
+  removes phone numbers, e-mail addresses, tokens (a run of 32+ URL-safe characters) and URLs carrying credentials,
+  replacing each with `[redacted]`. The marker is kept, so a stored profile costs nothing when it is swept again and
+  the pass is idempotent; the approval runs it before the row is written and the engine runs it again on load, so a
+  row edited outside the command still cannot reach the prompt unredacted. Neither the text nor what was removed is
+  logged at any level: the approval record names the version, the example count and how many items went.
+- **A missing or unreadable profile never fails a reply.** A database with no approved version, a read that fails and
+  a row this build cannot parse all leave the reply on `llm.system_prompt` with no examples, one `Warn` naming
+  `personality_data_unavailable` (502) and `personality_profile_load_total{version="0"}` ([§ Failures](#failures)).
+  A version that cannot be read now is not kept either: the fallback replaces it.
 
 ## Prompt
 
@@ -326,7 +374,9 @@ failed read.
   store did not write), `storage_query_fail` (401, any other statement failure), `storage_unavailable` (400, the file
   cannot be opened at startup), `fact_confidence_invalid` (404, a fact's confidence or the read's floor outside 0..1),
   `memory_import_invalid` (405, an export the importer cannot read as one — absent, unreadable, not JSON, or with no
-  chats; a single malformed record inside it is quarantined and the import goes on).
+  chats; a single malformed record inside it is quarantined and the import goes on), `personality_data_unavailable`
+  (502, no approved profile, a failed profile read or a row the store cannot parse — one `Warn` and the reply goes
+  out on `llm.system_prompt`, never a failed reply).
 - `MemoryWriter` is an ordinary bus consumer, not a Brain handler: a message Brain's lane caps still reaches the
   store, and the reply lane's `brain_waiting_chats` gauge stays its own.
 
@@ -344,6 +394,10 @@ failed read.
 - `history_import_records_total{status="imported|skipped|quarantined"}` and `history_import_batches_total` count one
   import's records by outcome and its committed batches of 500; they exist only while the command runs, so the current
   process answers "what did this run do" ([RUNTIME § Health endpoint](RUNTIME.md#health-endpoint)).
+- `personality_profile_load_total{version}` counts the profile reads by the version they loaded, `0` being the
+  fallback persona, and `personality_redaction_total` the items the redactor removed — before an approval reached the
+  table and before a stored profile reached the prompt. The version is a small integer, not an id; the text never
+  becomes a label.
 - The prompt record is one `Debug` line (message count, selected ids, estimate, the three cut flags); the recall
   record is a second one with the excerpt ids, scores, model and cut flag. Message text is never logged, and no chat
   or user id becomes a metric label.
@@ -372,5 +426,12 @@ path;
 `app/tests/cli_test.cpp` the flag's two forms and its usage refusal;
 `app/tests/test_memory_writer.cpp` the two directions, the embedding-after-save order, the failed write and the
 embedding half History import binds; `app/tests/test_retention.cpp` the next local 03:00 and the cutoff;
+`lib/infra/storage/tests/personality_store_test.cpp` the newest approved profile with its examples, the append-only
+refusal of a reused version number and a row this build cannot date;
+`lib/domains/brain/tests/test_personality.cpp` the loaded version and its log line, the fallback for a missing or
+unreadable profile, the dropped previous version, the load-time redaction and the redactor itself (its five patterns,
+the kept marker, idempotence);
+`app/tests/test_approve_personality.cpp` `--approve-personality` end to end: the redacted insert, the one record, the
+second version and every refusal writing nothing;
 `channel_tg/tests/test_outbound.cpp` the sent fact and its real id; `platform_test.cpp` the local calendar round-trip;
 `config_llm_test.cpp` the embedding settings.

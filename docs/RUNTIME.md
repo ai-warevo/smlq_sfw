@@ -6,6 +6,7 @@
 |---|---|
 | `--config <path>`, `--config=<path>` | Configuration file; otherwise `SMLQ_CONFIG_PATH`, then `./config.json` |
 | `--import-history <path>`, `--import-history=<path>` | Import a Telegram JSON export before the channel starts, then run |
+| `--approve-personality <path>`, `--approve-personality=<path>` | Approve a JSON personality profile as the next version, print one record, then exit |
 | `-v`, `--version` | Print version and build metadata, then exit `0` |
 | `-h`, `--help` | Print usage, then exit `0` |
 
@@ -18,6 +19,16 @@ skipped and quarantined counts, the committed batches and the elapsed time; a me
 The file's content is its identity, so importing the same export twice writes nothing. A path the process cannot read
 is refused before TDLib or the channel exists (exit `1`), and a failed import ends the run with exit `3` instead of
 starting the bot on a memory the operator believed had imported.
+
+`--approve-personality` is an operator command of its own: it reads the profile file, validates it, redacts it and
+appends it as the next version of the store the running bot reads, prints one record
+(`app: personality approved version=N examples=M redacted=R`), and exits `0` — the bot is started by the next
+invocation and reads what was approved. A profile that is not JSON, is past its documented bounds (a non-empty prompt
+of at most 8,192 bytes, at most five examples of at most 2,000 bytes, a file of at most 64 KiB) or carries an unknown
+key is refused with exit `1` and nothing is written, so the previous version stays in force; a database that cannot be
+opened, read or written is exit `3`. The approval is one command per run: `--import-history` and
+`--approve-personality` together are refused rather than one silently winning. Neither the persona nor the examples
+ever reach the log ([Memory § Personality](MEMORY.md#personality)).
 
 Example output:
 
@@ -35,10 +46,10 @@ CMake writes the values into the binary on every build from `VERSION`, the prese
 
 | Code | Meaning |
 |---|---|
-| `0` | Requested shutdown by SIGINT/SIGTERM, `--version`, or `--help` |
-| `1` | Configuration error, inability to bind `metrics_bind`, libcurl failing to initialise, or `--import-history` without a path or with a file it cannot read |
+| `0` | Requested shutdown by SIGINT/SIGTERM, `--version`, `--help`, or an approved `--approve-personality` |
+| `1` | Configuration error, inability to bind `metrics_bind`, libcurl failing to initialise, `--import-history` without a path or with a file it cannot read, or `--approve-personality` with a path it cannot read, a profile that is not JSON, or one past its bounds |
 | `2` | Telegram channel terminated on its own, TDLib rejected the configured proxy/session, receive failures reached their limit, or Telegram remained unreachable for the configured connection budget |
-| `3` | Startup failure such as an unwritable TDLib path or a conversation database that cannot be opened or migrated, a failed `--import-history` import, or an unexpected exception |
+| `3` | Startup failure such as an unwritable TDLib path, a conversation database that cannot be opened or migrated, a personality database that cannot be opened or written, a failed `--import-history` import, or an unexpected exception |
 
 A non-zero exit allows Compose restart policies and supervisors to take over.
 
@@ -49,7 +60,7 @@ The service exposes HTTP on `metrics_bind`.
 | Path | Content |
 |---|---|
 | `/health` | `tg_health_authorized`, `tg_health_connected`, `tg_health_uptime_seconds`, `tg_health_last_received_timestamp_seconds`, `tg_health_last_sent_timestamp_seconds`, and `llm_health_last_ok_timestamp_seconds` |
-| `/metrics` | Health gauges, the received/sent counters, the `tg_message_processing_seconds` and `llm_generation_latency_seconds` histograms, `llm_requests_total` by outcome, the brain lane's `brain_waiting_chats` gauge and `brain_messages_dropped_total` counter, the conversation store's `memory_save_total` / `memory_read_total` / `memory_delete_total` counters with `sqlite_errors_total{kind}`, Recall's `embedding_requests_total` counter with the `memory_search_latency_seconds` and `memory_search_hits` histograms, the facts' `facts_written_total`, `facts_rejected_total` and `facts_used_total` counters, and History import's `history_import_records_total{status}` and `history_import_batches_total` counters |
+| `/metrics` | Health gauges, the received/sent counters, the `tg_message_processing_seconds` and `llm_generation_latency_seconds` histograms, `llm_requests_total` by outcome, the brain lane's `brain_waiting_chats` gauge and `brain_messages_dropped_total` counter, the conversation store's `memory_save_total` / `memory_read_total` / `memory_delete_total` counters with `sqlite_errors_total{kind}`, Recall's `embedding_requests_total` counter with the `memory_search_latency_seconds` and `memory_search_hits` histograms, the facts' `facts_written_total`, `facts_rejected_total` and `facts_used_total` counters, History import's `history_import_records_total{status}` and `history_import_batches_total` counters, and the personality's `personality_profile_load_total{version}` and `personality_redaction_total` counters |
 
 Health timestamps are Unix seconds and use `0` before the first event. Status labels are fixed enums; chat and user ids never become labels.
 
@@ -77,6 +88,12 @@ its row now), `skipped` (a service message, or a media message with no text) or 
 its record key and reason and left out) — and `history_import_batches_total` counts the committed batches of 500, one
 transaction and its cursor each. They exist only while an import runs, which is a command before the channel
 starts, so the counters of the current process answer "what did this run do" and nothing more.
+
+`personality_profile_load_total{version}` counts the reply prompts by the approved profile version they were built on,
+`0` being the fallback `llm.system_prompt` with no examples; the label is the version number, a small integer rather
+than an id, and a series appears only for a version a reply actually used. `personality_redaction_total` counts the
+items the redactor removed — before an approval reached the table and again before a stored profile reached the
+prompt — never their text ([Memory § Personality](MEMORY.md#personality)).
 
 `brain_waiting_chats` is how many chats wait for Brain's one attention lane — one per batch, so a burst in one chat still reads `1`. `brain_messages_dropped_total{reason}` counts what the lane refused: `lane_full` (16 chats already wait and the sender is not the husband) or `inflight` (32 messages are already held). Each drop is one `Warn` with the message's `trace_id` and `chat_id`, and nothing is sent to that chat — no fallback, no "busy" text ([DOMAIN_RULES § Brain](DOMAIN_RULES.md#brain--in-which-order-conversations-are-answered)).
 

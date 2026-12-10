@@ -75,6 +75,9 @@ TEST_CASE("telemetry: metrics expose bounded status labels and health gauges", "
         REQUIRE(has(text, R"(history_import_records_total{status="skipped"} 0)"));
         REQUIRE(has(text, R"(history_import_records_total{status="quarantined"} 0)"));
         REQUIRE(has(text, "history_import_batches_total 0\n"));
+        /* The load counter has no series until a version was loaded, and redaction starts at zero. */
+        REQUIRE(has(text, "personality_redaction_total 0\n"));
+        REQUIRE_FALSE(has(text, "personality_profile_load_total"));
     }
 
     SECTION("events move counters, histogram and health") {
@@ -143,6 +146,19 @@ TEST_CASE("telemetry: metrics expose bounded status labels and health gauges", "
         REQUIRE(has(text, R"(brain_messages_dropped_total{reason="inflight"} 1)"));
         telemetry.set_waiting_chats(0);
         REQUIRE(has(telemetry.render(), "brain_waiting_chats 0\n"));
+    }
+
+    /* The profile's series appear per approved version, 0 being the fallback persona: a reply on the fallback and one
+       on version 3 are two series, and the redaction counter counts the items, not the passes. */
+    SECTION("the personality counters follow the loaded version and the redaction") {
+        telemetry.personality_profile_load(0);
+        telemetry.personality_profile_load(3);
+        telemetry.personality_profile_load(3);
+        telemetry.personality_redaction(2);
+        const auto text = telemetry.render();
+        REQUIRE(has(text, R"(personality_profile_load_total{version="0"} 1)"));
+        REQUIRE(has(text, R"(personality_profile_load_total{version="3"} 2)"));
+        REQUIRE(has(text, "personality_redaction_total 2\n"));
     }
 
     SECTION("the conversation store's counters follow its own outcomes") {

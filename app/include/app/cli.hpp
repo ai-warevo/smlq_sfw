@@ -1,4 +1,5 @@
-/** @file cli.hpp --version / --help text, detected before logger and config; --import-history's path and its check */
+/** @file cli.hpp --version / --help text, detected before logger and config; --import-history's and
+    --approve-personality's paths and their checks */
 
 #ifndef APP_CLI_HPP
 #define APP_CLI_HPP
@@ -35,6 +36,12 @@ namespace aw::smlq_sfw::app {
    without a path — when it carries none or names something that is not a readable file. Read before the config is
    trusted, so a typo costs neither TDLib nor the channel. */
 [[nodiscard]] std::expected<std::optional<std::string>, core::Error> import_history_flag(std::span<char*> argv);
+
+/* `--approve-personality <path>` / `--approve-personality=<path>`: the JSON profile one run approves, then exits.
+   No value when the flag is absent (nullopt inside) and a usage error — the same `config_read_fail` — when it
+   carries none, names something that is not a readable file, or is combined with `--import-history`: one command
+   per run. Read before the config is trusted, so a typo costs neither TDLib nor the channel. */
+[[nodiscard]] std::expected<std::optional<std::string>, core::Error> approve_personality_flag(std::span<char*> argv);
 
 } // namespace aw::smlq_sfw::app
 
