@@ -8,6 +8,7 @@
 
 #include <cstdio>
 #include <fstream>
+#include <system_error>
 #include <utility>
 
 namespace aw::smlq_sfw::platform {
@@ -48,7 +49,10 @@ CaptureStream::~CaptureStream() {
         return;
     }
     ::close(saved_fd_);
-    std::filesystem::remove(file_);
+    /* A destructor cannot report a removal failure: the file stays behind, exactly as it does when the restore
+       itself failed. */
+    std::error_code remove_error;
+    std::filesystem::remove(file_, remove_error);
 }
 
 std::string CaptureStream::contents() const {

@@ -1,5 +1,14 @@
 /** @file redactor.cpp redact_personality_text: the four patterns that never reach storage or the prompt */
 
+/* GCC 15.2's -Wmaybe-uninitialized misreads the libstdc++ regex NFA's own std::function moves inside <regex>; the
+   CI's gcc-15 preset builds that compiler with -Werror. GCC 15.3 fixed the false positive, so the pragma covers
+   this file — the regex instantiations reach the callers too — and goes away once the CI image's g++ is past 15.2.
+   It precedes the includes because GCC attributes the warning to the header text it inlines from. */
+#if defined(__GNUC__) && !defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
+#endif
+
 #include "brain/personality.hpp"
 
 #include <regex>
@@ -94,3 +103,7 @@ std::size_t redact_profile(core::PersonalityProfile& profile) {
 }
 
 } // namespace aw::smlq_sfw::brain
+
+#if defined(__GNUC__) && !defined(__clang__)
+#pragma GCC diagnostic pop
+#endif

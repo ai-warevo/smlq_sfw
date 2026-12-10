@@ -79,9 +79,13 @@ TEST_CASE("app: --trace prints one turn and answers an unknown id with a line", 
     (*writer)->stop();
     const auto config = config_for(scratch.path());
 
-    smlq_test::CaptureStdout capture;
-    REQUIRE(app::print_trace(config, trace) == app::kExitOk);
-    REQUIRE(capture.str().contains("tools=take_photo"));
+    {
+        /* One capture at a time: CaptureStream's contract is not reentrant, and on Win32 a nested capture leaves
+           stdout pointing at the first capture's file, so its removal fails and the destructor throws. */
+        smlq_test::CaptureStdout capture;
+        REQUIRE(app::print_trace(config, trace) == app::kExitOk);
+        REQUIRE(capture.str().contains("tools=take_photo"));
+    }
 
     smlq_test::CaptureStdout unknown;
     REQUIRE(app::print_trace(config, core::SequentialTraceIdSource::for_index(9)) == app::kExitOk);

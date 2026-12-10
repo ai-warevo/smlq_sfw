@@ -58,15 +58,15 @@ to the planned phase that owns them, and the table names where each lands.
 
 | Task | Change | Lands |
 |---|---|---|
-| [123](../todo/123-recall-gatekeeper.md) | A low-information turn skips the recall embedding and section | standalone |
-| [124](../todo/124-recall-window.md) | A recalled message is read with its neighbouring turns | standalone |
-| [125](../todo/125-recall-query-rewrite.md) | A short follow-up is rewritten into a standalone query before retrieval | standalone |
-| [126](../todo/126-facts-key-reuse.md) | The fact extraction sees the keys it already has and reuses them | standalone |
-| [128](../todo/128-notes-store.md) | A note is stored and found by keyword or meaning | [Tools](../todo/mvp_tools.md) |
-| [129](../todo/129-notes-tools.md) | `remember_note` and `search_notes` | [Tools](../todo/mvp_tools.md) |
-| [130](../todo/130-media-indexing.md) | A transcript or description is stored and searchable | [Hearing](../todo/mvp_hearing.md), [Seeing](../todo/mvp_seeing.md) |
-| [131](../todo/131-character-spec.md) | The character spec is an identity core plus scene modules | [Photos](../todo/mvp_photos.md) |
-| [132](../todo/132-web-chunks.md) | Web documents are chunked and the turn retrieves the best | [Web](../todo/mvp_web.md) |
+| `123` | A low-information turn skips the recall embedding and section | standalone |
+| `124` | A recalled message is read with its neighbouring turns | standalone |
+| `125` | A short follow-up is rewritten into a standalone query before retrieval | standalone |
+| `126` | The fact extraction sees the keys it already has and reuses them | standalone |
+| `128` | A note is stored and found by keyword or meaning | [Tools](../todo/mvp_tools.md) |
+| `129` | `remember_note` and `search_notes` | [Tools](../todo/mvp_tools.md) |
+| `130` | A transcript or description is stored and searchable | [Hearing](../todo/mvp_hearing.md), [Seeing](../todo/mvp_seeing.md) |
+| `131` | The character spec is an identity core plus scene modules | [Photos](../todo/mvp_photos.md) |
+| `132` | Web documents are chunked and the turn retrieves the best | [Web](../todo/mvp_web.md) |
 
 ## How the tree grows
 
