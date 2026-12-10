@@ -5,11 +5,13 @@
 
 #include "core/events/channel.hpp"
 #include "core/trace_id.hpp"
+#include "brain/tracing_llm_client.hpp"
 #include "llm/http_transport.hpp"
 #include "llm/llama_client.hpp"
 #include "platform/local_time.hpp"
 #include "storage/history_importer.hpp"
 #include "storage/memory_store_factory.hpp"
+#include "storage/turn_trace_store.hpp"
 #include "telemetry/logger.hpp"
 #include "telemetry/metrics.hpp"
 #include "wiring/signals.hpp"
@@ -63,6 +65,16 @@ std::expected<std::unique_ptr<Graph>, int> build_graph(const core::Config& confi
     }
     graph->memory = std::move(*memory);
 
+    /* The debug journal shares the file but not the store's connection: its writer is asynchronous, and a journal it
+       cannot open costs the run its traces and nothing else — a Warn, then the bot runs untraced. */
+    auto trace_writer = infra::storage::create_turn_trace_writer(config.storage.path, graph->telemetry);
+    if (!trace_writer) {
+        tel::Warn("app: turn trace journal unavailable [{}]: {} — running untraced", trace_writer.error().code_name(),
+                  trace_writer.error().message);
+    } else {
+        graph->trace_writer = std::move(*trace_writer);
+    }
+
     auto channel = channel_factory(graph->bus, config.telegram, graph->telemetry);
     if (!channel) {
         tel::Critical("app: channel factory returned null");
@@ -104,16 +116,24 @@ std::expected<std::unique_ptr<Graph>, int> build_graph(const core::Config& confi
     /* The system prompt the reply is built on, behind the holder the reload thread writes: one value, so a swap is
        what the next generation reads rather than a second copy nothing updates. */
     graph->prompt_source = std::make_shared<ConfigPromptSource>(config.llm.system_prompt);
+    /* The handler's client is wrapped once, here: every generation it makes is one step of the turn's journal, and the
+       raw client stays what the writer and the import use for their embeddings. Null writer means no wrap at all. */
+    auto traced_llm = graph->trace_writer ? brain::trace_llm_client(llm_client, graph->trace_writer,
+                                                                    [] { return std::chrono::steady_clock::now(); })
+                                          : llm_client;
     graph->orchestrator =
-        brain::create_orchestrator(graph->bus, graph->telemetry, llm_client, graph->memory, graph->prompt_source,
-                                   config.telegram.husband_user_id, config.facts, config.brain);
+        brain::create_orchestrator(graph->bus, graph->telemetry, std::move(traced_llm), graph->memory,
+                                   graph->prompt_source, config.telegram.husband_user_id, config.facts, config.brain);
 
     /* Persistence and retention are the root's: one bus consumer for both directions, and one coroutine that sleeps
        to local 03:00. Neither runs until the runtime starts the run. */
     graph->memory_writer = std::make_unique<MemoryWriter>(graph->bus, graph->memory, llm_client, graph->telemetry);
     graph->retention = std::make_unique<RetentionJob>(
-        graph->memory, config.storage.retention_days, [] { return std::chrono::system_clock::now(); },
-        platform::local_calendar, platform::local_time_to_unix,
+        graph->memory, config.storage.retention_days, config.storage.trace_retention_days,
+        [telemetry = graph->telemetry, path = config.storage.path](core::Timestamp cutoff) {
+            return infra::storage::prune_turn_traces(path, cutoff, *telemetry);
+        },
+        [] { return std::chrono::system_clock::now(); }, platform::local_calendar, platform::local_time_to_unix,
         [](std::chrono::milliseconds delay, aw::tpl::threading::CancellationToken token) {
             return aw::tpl::threading::tasks::async_sleep(delay, token);
         });

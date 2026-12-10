@@ -13,7 +13,8 @@
     },
     "storage": {
         "path": "/var/lib/smlq/db/state.sqlite3",
-        "retention_days": 365
+        "retention_days": 365,
+        "trace_retention_days": 7
     },
     "facts": {
         "enabled": true,

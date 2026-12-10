@@ -7,6 +7,7 @@ add_library(${PROJECT_NAME}_app STATIC
     src/config_reload.cpp
     src/personality.cpp
     src/runtime.cpp
+    src/traces.cpp
     src/wiring/graph.cpp
     src/wiring/logging.cpp
     src/wiring/memory_writer.cpp
@@ -61,6 +62,7 @@ if(BUILD_TESTING)
         tests/test_import_history.cpp
         tests/test_memory_writer.cpp
         tests/test_retention.cpp
+        tests/test_traces.cpp
     )
     # The reload watches a real file through the POSIX half; Windows has the fail-closed stub, so its cases are
     # POSIX-only (a platform trio, never an #ifdef in a test).

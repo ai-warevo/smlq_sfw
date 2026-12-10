@@ -1,0 +1,110 @@
+{
+  "find_tools": {
+    "type": "function",
+    "function": {
+      "name": "find_tools",
+      "description": "Найти подходящий инструмент по намерению собеседника, когда нужного действия нет в коротком списке.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["intent"],
+        "properties": {
+          "intent": {"type": "string", "description": "Что собеседник хочет сделать, своими словами."},
+          "mood": {"type": "string", "description": "Настроение просьбы, если оно важно."}
+        }
+      }
+    }
+  },
+  "take_photo": {
+    "type": "function",
+    "function": {
+      "name": "take_photo",
+      "description": "Сделать фото себя по описанию сцены и стиля.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["scene"],
+        "properties": {
+          "scene": {"type": "string", "description": "Что на фото и где."},
+          "style": {"type": "string", "enum": ["casual", "portrait", "romantic"]}
+        }
+      }
+    }
+  },
+  "play_music_by_mood": {
+    "type": "function",
+    "function": {
+      "name": "play_music_by_mood",
+      "description": "Включить музыку, подобранную под настроение разговора.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["mood"],
+        "properties": {
+          "mood": {"type": "string", "enum": ["sad", "neutral", "happy"]}
+        }
+      }
+    }
+  },
+  "search_notes": {
+    "type": "function",
+    "function": {
+      "name": "search_notes",
+      "description": "Найти в личных заметках собеседника код, флаг, ссылку или другую сохранённую мелочь.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["query"],
+        "properties": {
+          "query": {"type": "string", "description": "Что именно искать в заметках."}
+        }
+      }
+    }
+  },
+  "block_user": {
+    "type": "function",
+    "function": {
+      "name": "block_user",
+      "description": "Заблокировать пользователя Telegram. Необратимое действие: требует явного подтверждения.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["user_id"],
+        "properties": {
+          "user_id": {"type": "integer", "description": "Кого заблокировать."}
+        }
+      }
+    }
+  },
+  "delete_messages": {
+    "type": "function",
+    "function": {
+      "name": "delete_messages",
+      "description": "Удалить сообщения из чата. Необратимое действие: требует явного подтверждения.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["chat_id", "message_ids"],
+        "properties": {
+          "chat_id": {"type": "integer", "description": "Чат, из которого удалять."},
+          "message_ids": {"type": "array", "items": {"type": "integer"}, "description": "Какие сообщения удалить."}
+        }
+      }
+    }
+  },
+  "leave_chat": {
+    "type": "function",
+    "function": {
+      "name": "leave_chat",
+      "description": "Выйти из чата или группы. Необратимое действие: требует явного подтверждения.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["chat_id"],
+        "properties": {
+          "chat_id": {"type": "integer", "description": "Из какого чата выйти."}
+        }
+      }
+    }
+  }
+}

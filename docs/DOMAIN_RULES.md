@@ -26,7 +26,7 @@ that has not started. The limits a future phase will impose on a module that doe
 budget, the proactive cooldowns, the image-job caps) stay in the phase plans under `todo/` and enter this catalog
 with the module that first implements them.
 
-49 rules: 42 implemented, 7 planned.
+50 rules: 43 implemented, 7 planned.
 
 ## Access — who may interact
 
@@ -114,6 +114,7 @@ The conversation store is `core::IMemoryStore` over one SQLite file, written by 
 | **RULE-CONTENT-07** | **Secrets never reach the log** at any level: the QR login link (validated against `^tg://login\?token=[A-Za-z0-9_-]+$` before it reaches the renderer or the log), login codes, 2FA passwords, `api_hash`, `phone`, the `tdlib_db_key` bytes, and a proxy's secret and credentials (a proxy is logged as `server:port (kind)`). A rejected credential is named by kind and TDLib's code, never by value. | `is_valid_tg_login_link` (auth_helpers.cpp); `TgChannel::handle_auth_state` / `request_prompt` (tg_channel_auth.cpp) | implemented | `channel_tg: QR login link is validated before it reaches the renderer`<br>`channel_tg: the QR login link never reaches the log`<br>`channel_tg: a configured tdlib_db_key reaches setTdlibParameters as bytes and never the log`<br>`channel_tg: a phone number Telegram rejects is terminal, names telegram.phone and never echoes the number`<br>`channel_tg: a proxy TDLib rejects is terminal config_invalid and its secret is never logged` |
 | **RULE-CONTENT-08** | **Explicit media is the husband's alone.** Explicit/NSFW generated photos and audio are authorised on the husband's request only — never a contact's, never a proactive intent — and are refused otherwise with the rule named. Lands with the Photos and Voice phases, behind a `core` seam that receives the sender's identity from the message (mvp_photos.md and mvp_voice.md, Technical Decision 4). | — | planned (Photos and Voice) | — |
 | **RULE-CONTENT-09** | **A streamed reply arrives as consecutive chat messages.** The streamed text is cut at sentence and paragraph boundaries, and each piece is sent as its own message with a typing indicator and a natural pause before the next — never one growing message and never an edit; a stream that fails before its first piece falls back to the fixed text, and one that fails later stops without retracting what was sent (mvp_live_replies.md, Technical Decisions 1–4). | — | planned (Live replies) | — |
+| **RULE-CONTENT-10** | **The turn journal is metadata only.** A `turn_traces` row holds the trace id, step index, node, token counts, latency, tool names, status and time; message text, reply prose, prompts, tool arguments and tool results are never written there or logged. A trace write that fails is one `Warn` and never changes a reply. | `infra::storage::SqliteTurnTraceWriter`; `brain::TracingLlmClient` | implemented | `storage: a turn trace row carries metadata only`<br>`storage: a failed trace write is one Warn and the turn goes on`<br>`brain: a traced generation records its counts and never its text` |
 
 ## Gaps
 

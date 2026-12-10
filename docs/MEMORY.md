@@ -14,6 +14,7 @@ One SQLite file, `storage.path` in the config:
 |---|---|---|
 | `storage.path` | `/var/lib/smlq/db/state.sqlite3` | The one database file. Compose mounts the `db_data` volume at `/var/lib/smlq/db`, so a backup and a restore stay one file. |
 | `storage.retention_days` | `365` | Raw messages kept, by their own Telegram date; the nightly cleanup deletes what is older. |
+| `storage.trace_retention_days` | `7` | Debug-journal rows kept, by the store's own UTC clock; the same nightly cleanup deletes what is older ([Runtime § Turn traces](RUNTIME.md#turn-traces)). |
 
 `lib/infra/storage` owns the file; `core::IMemoryStore` is the seam Brain reads through, so the database choice never
 reaches a domain. The parent directory is created owner-only (`platform::ensure_private_directory`): the file holds
@@ -34,7 +35,7 @@ never an edit), `save_mood_state` (one row per chat, replaced) and `remove_older
 its own transaction, recording `user_version` in that same transaction. A step is appended, never edited: a shipped
 file already ran the earlier ones. The list is Memory's `conversation_messages`, Recall's `embeddings`, Facts'
 `facts`, History import's `import_cursor`, Personality's `personality_profile` and `personality_example` and Mood's
-`mood_state`; later phases append their files the same way — Web's `web_documents`, Contacts' audit and confirmation
+`mood_state` and Tracing's `turn_traces`; later phases append their files the same way — Web's `web_documents`, Contacts' audit and confirmation
 tables. A file whose version is
 past this build's list is refused with `memory_schema_error`, never written. `rollback_to` runs the `down` statements
 newest first; the bot itself only migrates up, so rollback is the restore drill and the test that keeps every `down`
@@ -102,6 +103,20 @@ CREATE TABLE mood_state (
   energy REAL NOT NULL,
   updated_at TEXT NOT NULL
 );
+
+CREATE TABLE turn_traces (
+  trace_id TEXT NOT NULL,
+  step_index INTEGER NOT NULL,
+  node_name TEXT NOT NULL,
+  tokens_in INTEGER NOT NULL,
+  tokens_out INTEGER NOT NULL,
+  latency_ms INTEGER NOT NULL,
+  tool_calls TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (trace_id, step_index)
+);
+CREATE INDEX turn_traces_created_at ON turn_traces (created_at);
 ```
 
 - `message_id` is Telegram's own id in both directions. A reply's id exists only in the send outcome, so the channel
@@ -147,6 +162,12 @@ CREATE TABLE mood_state (
   clamps on every write and refuses an out-of-bounds row on read — and `updated_at` is the engine's own clock in the
   same fixed-width UTC form as a message date, because the next return-toward-baseline step is measured from it
   ([§ Mood](#mood)).
+- `turn_traces` is the debug journal, one row per turn step, keyed by `(trace_id, step_index)` and pruned on its own
+  shorter clock. It carries metadata only — the node, the token counts, the latency, the tool names, the status and the
+  time — and has no column for a message, a reply, a prompt, a tool argument or a tool result ([Runtime § Turn
+  traces](RUNTIME.md#turn-traces)). `step_index` is assigned by the writer from the trace's current maximum, so one
+  turn's steps stay one sequence whatever produced them, and `created_at` is the store's UTC clock in the same
+  fixed-width form every date here uses.
 
 ## Retention
 
@@ -156,7 +177,9 @@ the sleeper are injected: `platform::local_calendar` / `platform::local_time_to_
 (libc++ 22 exposes no `std::chrono` time-zone database), `std::chrono::system_clock` is the clock, and `async_sleep`
 is the sleeper. A host whose zone cannot be resolved schedules the next attempt a day out rather than running at a
 wrong hour. This job deletes raw messages only; the embeddings cascade with their rows, and Facts and later tables
-keep their own retention.
+keep their own retention. The same wake-up also calls the trace prune with `now - storage.trace_retention_days`: one
+`DELETE` through its own connection, one `Info` line with the count, and a failure is one `Warn` that never stops the
+message cleanup.
 
 ## History import
 

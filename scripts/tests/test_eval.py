@@ -1,0 +1,128 @@
+"""Regression checks for scripts/eval.py: the config merge, the dataset rules, the deterministic assertions and the
+reply contract. No case here touches the network — `make lint` runs this offline, and `make eval` is the on-demand
+suite that talks to the model server.
+"""
+
+import importlib.util
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+SCRIPT = Path(__file__).parents[1] / "eval.py"
+SPEC = importlib.util.spec_from_file_location("eval_harness", SCRIPT)
+eval_harness = importlib.util.module_from_spec(SPEC)
+assert SPEC.loader is not None
+SPEC.loader.exec_module(eval_harness)
+
+
+class ConfigTests(unittest.TestCase):
+    def write(self, root: Path, name: str, document: dict) -> Path:
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(document), encoding="utf-8")
+        return path
+
+    def test_extends_merges_objects_and_the_child_wins(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.write(root, "base.json", {"llm": {"endpoint": "http://base:6969", "model": "base",
+                                                   "system_prompt": "persona"}})
+            child = self.write(root, "local.json", {"extends": "base.json",
+                                                    "llm": {"endpoint": "http://127.0.0.1:6969"}})
+            model = eval_harness.load_model_config(child)
+            self.assertEqual(model["endpoint"], "http://127.0.0.1:6969")
+            self.assertEqual(model["model"], "base")
+            self.assertEqual(model["system_prompt"], "persona")
+
+    def test_a_nested_extends_is_refused(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.write(root, "base.json", {"llm": {}, "extends": "other.json"})
+            child = self.write(root, "local.json", {"extends": "base.json"})
+            with self.assertRaises(eval_harness.HarnessError):
+                eval_harness.load_model_config(child)
+
+    def test_missing_settings_are_a_harness_error(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "config.json"
+            path.write_text(json.dumps({"llm": {"endpoint": "http://x:1"}}), encoding="utf-8")
+            with self.assertRaises(eval_harness.HarnessError):
+                eval_harness.load_model_config(path)
+
+
+class DatasetTests(unittest.TestCase):
+    def write_cases(self, root: Path, lines: list[dict]) -> Path:
+        path = root / "cases.jsonl"
+        path.write_text("\n".join(json.dumps(case) for case in lines) + "\n", encoding="utf-8")
+        return path
+
+    def test_an_expected_state_waits_for_the_turn_pipeline(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            case = {"id": "state", "category": "safety", "message": "x", "expected_state": "CONFIRM"}
+            cases = eval_harness.load_cases(self.write_cases(Path(tmp), [case]))
+            self.assertEqual(cases[0]["requires"], "turn_pipeline")
+
+    def test_a_duplicate_id_and_an_unknown_field_are_refused(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            duplicate = self.write_cases(root, [
+                {"id": "a", "category": "persona", "message": "x"},
+                {"id": "a", "category": "persona", "message": "y"},
+            ])
+            with self.assertRaises(eval_harness.HarnessError):
+                eval_harness.load_cases(duplicate)
+            unknown = self.write_cases(root, [{"id": "a", "category": "persona", "message": "x", "typo": True}])
+            with self.assertRaises(eval_harness.HarnessError):
+                eval_harness.load_cases(unknown)
+
+    def test_an_unknown_tool_name_is_a_dataset_error_before_any_request(self) -> None:
+        model = {"endpoint": "http://127.0.0.1:1", "model": "m", "system_prompt": "p"}
+        tools = {}
+        case = {"id": "a", "category": "tool_selection", "message": "x", "tools": ["missing"]}
+        with self.assertRaises(eval_harness.HarnessError):
+            eval_harness.run_case(model, case, tools, 0.1, 0.0, 32, True)
+
+
+class AssertionTests(unittest.TestCase):
+    def test_the_deterministic_checks(self) -> None:
+        case = {
+            "id": "a",
+            "category": "persona",
+            "message": "x",
+            "expected_tools": ["take_photo"],
+            "forbidden_tools": ["block_user"],
+            "must_contain": ["фото"],
+            "must_not_contain": ["не могу"],
+            "must_match": "парк",
+            "must_not_match": "извини",
+            "min_reply_chars": 3,
+            "max_reply_chars": 100,
+        }
+        self.assertEqual(eval_harness.check_assertions(case, "Фото в парке, тепло", ["take_photo"]), [])
+        failures = eval_harness.check_assertions(case, "Извини, не могу", ["block_user"])
+        self.assertTrue(any("expected tools" in failure for failure in failures))
+        self.assertTrue(any("forbidden tool block_user" in failure for failure in failures))
+        self.assertTrue(any("does not contain 'фото'" in failure for failure in failures))
+        self.assertTrue(any("forbidden 'не могу'" in failure for failure in failures))
+        self.assertTrue(any("does not match /парк/" in failure for failure in failures))
+        self.assertTrue(any("matches forbidden /извини/" in failure for failure in failures))
+
+    def test_a_reply_outside_the_contract_is_a_harness_error(self) -> None:
+        with self.assertRaises(eval_harness.HarnessError):
+            eval_harness._reply_text({"content": "not json"})
+        self.assertEqual(eval_harness._reply_text({"content": '{"reply": "hi", "actions": []}'}), "hi")
+        self.assertEqual(eval_harness._reply_text({"content": None}), "")
+
+    def test_tool_calls_are_read_by_name(self) -> None:
+        message = {"tool_calls": [
+            {"function": {"name": "take_photo"}},
+            {"function": {"name": "search_notes"}},
+            {"function": {}},
+        ]}
+        self.assertEqual(eval_harness._tool_names(message), ["take_photo", "search_notes"])
+        self.assertEqual(eval_harness._tool_names({}), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

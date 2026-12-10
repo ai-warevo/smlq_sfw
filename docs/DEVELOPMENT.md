@@ -47,6 +47,10 @@ Before a code commit, run the complete gate:
 make local-gate PRESET=<preset>
 ```
 
+The debug journal and the AI suite are on-demand commands, never part of the gate: `make traces` and `make trace
+TRACE=<id>` print the recent turns and one turn's steps from the run's database ([Runtime § Turn traces](RUNTIME.md#turn-traces)),
+and `make eval` runs the model regression suite against the live local server ([AI evals](EVALS.md)).
+
 The gate formats, runs `lines-check` (every C++ file under `app/` and `lib/` — a source, a header, a template/inline unit or a module unit, whatever its extension — is at or below 500 lines, blank lines and comments counted), builds, tests, lints, and runs `rules-check` (the domain rule catalog must match the rows that generate it and cite only test cases that exist), `debt-check` (every `ponytail:` marker under `app/` and `lib/` is in [DEBT.md](DEBT.md), which is generated from them) and `docs-check` (every `docs/*.md` page is linked from `README.md`, every `local-*`/`prod-*`/`ci-*` target is named in a page, and every relative link and `#anchor` resolves). CI runs `docs-check` and `lines-check` as their own jobs in `on_pr_push__main_docs` on every pull request and every push to `main`: text only, so a documentation-only pull request costs a checkout and a script. Lint runs on the clang-22 toolchain; CI lints on Linux and builds/tests on Windows. On Windows, `LINT_SKIP=1` is an explicit local opt-out, and CI performs the first lint there.
 
 ## Conan and lockfiles

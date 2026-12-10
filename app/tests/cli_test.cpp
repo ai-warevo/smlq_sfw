@@ -80,6 +80,16 @@ std::expected<std::optional<std::string>, aw::smlq_sfw::core::Error> parse_appro
     return app::approve_personality_flag(std::span<char*>{argv});
 }
 
+/* trace_command over a synthetic argv, the same way. */
+std::expected<app::TraceCommand, aw::smlq_sfw::core::Error> parse_trace(std::vector<std::string> args) {
+    args.insert(args.begin(), "smlq_sfw");
+    std::vector<char*> argv;
+    argv.reserve(args.size());
+    for (auto& arg : args)
+        argv.push_back(arg.data());
+    return app::trace_command(std::span<char*>{argv});
+}
+
 } // namespace
 
 TEST_CASE("cli: baked build metadata has the documented shape", "[app][cli]") {
@@ -221,4 +231,34 @@ TEST_CASE("cli: --approve-personality refuses a path it cannot read", "[app][cli
                                      (cwd.dir / "missing.json").string()});
     REQUIRE_FALSE(both.has_value());
     CHECK(both.error().message.contains("one run each"));
+}
+
+/* The two journal commands: --traces lists, --trace names one, --limit bounds the list, and one command per run. */
+TEST_CASE("cli: the trace commands name one journal query", "[app][cli]") {
+    const auto absent = parse_trace({});
+    REQUIRE(absent.has_value());
+    REQUIRE_FALSE(absent->list);
+    REQUIRE_FALSE(absent->trace.has_value());
+    REQUIRE(absent->limit == 20);
+
+    const auto listed = parse_trace({"--traces", "--limit", "5"});
+    REQUIRE(listed.has_value());
+    REQUIRE(listed->list);
+    REQUIRE(listed->limit == 5);
+
+    const auto one = parse_trace({"--trace", "0000000000000001"});
+    REQUIRE(one.has_value());
+    REQUIRE_FALSE(one->list);
+    REQUIRE(one->trace == std::optional<std::string>{"0000000000000001"});
+    REQUIRE(parse_trace({"--trace=0000000000000001"})->trace == one->trace);
+
+    for (const auto& args :
+         {std::vector<std::string>{"--traces", "--trace", "0000000000000001"},
+          std::vector<std::string>{"--trace", "not-a-trace-id"}, std::vector<std::string>{"--trace"},
+          std::vector<std::string>{"--traces", "--limit", "0"}, std::vector<std::string>{"--traces", "--limit", "501"},
+          std::vector<std::string>{"--traces", "--limit", "5x"}, std::vector<std::string>{"--traces", "--limit"}}) {
+        const auto refused = parse_trace(args);
+        REQUIRE_FALSE(refused.has_value());
+        REQUIRE(refused.error().code == aw::smlq_sfw::core::ErrorCode::config_read_fail);
+    }
 }

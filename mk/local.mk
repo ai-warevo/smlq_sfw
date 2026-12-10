@@ -20,7 +20,7 @@ LOCAL_DEPS_CHECK   = sh -c 'for d in $$(sed -n \
                      build/$${PRESET}/*-data.cmake 2>/dev/null | sort -u); do \
                      [ -d "$$d" ] || { rm -f build/$${PRESET}/.deps.stamp; echo "Conan cache lost $$d: rebuilding dependencies"; break; }; done'
 
-.PHONY: local-update-deps local-lock local-quick local-gate local-clean local-run smoke \
+.PHONY: local-update-deps local-lock local-quick local-gate local-clean local-run smoke traces trace eval \
         local local-docker local-mock local-docker-mock local-down local-logs local-shell local-config local-models
 
 # make local-update-deps PRESET=clang-22-libcxx-debug
@@ -77,12 +77,43 @@ local-clean:
 	cmake -E rm -rf build dist
 	cmake -E rm -rf -- "$(COVERAGE_HTML)" "$(COVERAGE_XML)"
 
+# The journal and the eval suite's inputs: the config each command reads, the recent-turn bound, the one trace id and
+# the eval suite's passthrough. All overridable on the command line; `make traces` alone uses the host file.
+TRACE   ?=
+LIMIT   ?= 20
+CONFIG  ?= app/config.local.json
+CASES   ?=
+TOOLS   ?=
+EVAL_ARGS ?=
+
 # make local-run PRESET=gcc-15-debug
 # The file every run target passes to the binary: `SMLQ_CONFIG_PATH=<mode file>` on the command line wins, and the
 # binary itself reads the same variable when no --config is given. `make local-run` alone uses the host file.
 local-run: SMLQ_CONFIG_PATH := $(or $(SMLQ_CONFIG_PATH),app/config.local.json)
 local-run: build
 	$(SMLQ_BIN) --config $(SMLQ_CONFIG_PATH)
+
+# The debug journal's two inspection commands, over the file the run target uses. `LIMIT` bounds the recent list
+# (1..500); `TRACE` is the 16-hex id `make traces` printed. Neither starts the bot or needs Telegram.
+# make traces
+# make traces LIMIT=5 SMLQ_CONFIG_PATH=app/config.local.json
+# make trace TRACE=0000000000000001
+traces: build
+	$(SMLQ_BIN) --traces --limit $(or $(LIMIT),20) --config $(or $(SMLQ_CONFIG_PATH),app/config.local.json)
+
+trace: build
+	@test -n "$(TRACE)" || { echo "usage: make trace TRACE=<16-character trace id>" >&2; exit 2; }
+	$(SMLQ_BIN) --trace $(TRACE) --config $(or $(SMLQ_CONFIG_PATH),app/config.local.json)
+
+# The on-demand AI regression suite. It needs the local llama.cpp server (make local, or the Compose brain service), so
+# it is never part of local-gate; its own unit tests under scripts/tests are. `EVAL_ARGS` passes through to the script,
+# e.g. EVAL_ARGS='--only tool-' or EVAL_ARGS='--skip-judge'.
+# make eval
+# make eval EVAL_ARGS='--only tool-'
+# make eval CONFIG=app/config.local.json CASES=evals/cases.jsonl
+eval:
+	$(PYTHON) scripts/eval.py --config $(or $(CONFIG),app/config.local.json) \
+		$(if $(CASES),--cases $(CASES),) $(if $(TOOLS),--tools $(TOOLS),) $(EVAL_ARGS)
 
 # make smoke PRESET=clang-22-libcxx-debug
 smoke: build

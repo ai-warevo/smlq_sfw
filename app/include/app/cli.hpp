@@ -1,11 +1,13 @@
-/** @file cli.hpp --version / --help text, detected before logger and config; --import-history's and
-    --approve-personality's paths and their checks */
+/** @file cli.hpp --version / --help text, detected before logger and config; --import-history's,
+    --approve-personality's and the trace commands' values and their checks */
 
 #ifndef APP_CLI_HPP
 #define APP_CLI_HPP
 
 #include "core/error.hpp"
+#include "core/types.hpp"
 
+#include <cstddef>
 #include <expected>
 #include <optional>
 #include <span>
@@ -13,6 +15,14 @@
 #include <string_view>
 
 namespace aw::smlq_sfw::app {
+
+/* What one run's argv asks of the trace journal: none (both fields empty), the recent turns up to `limit`, or one
+   turn's steps. One command per run, like the import and the approval. */
+struct TraceCommand {
+    bool list = false;
+    std::optional<core::TraceId> trace;
+    std::size_t limit = 20;
+};
 
 /* The text `smlq_sfw --version` prints: version and git revision first, then the configure-time toolchain
    (smlq_sfw/build_info.hpp). */
@@ -42,6 +52,12 @@ namespace aw::smlq_sfw::app {
    carries none, names something that is not a readable file, or is combined with `--import-history`: one command
    per run. Read before the config is trusted, so a typo costs neither TDLib nor the channel. */
 [[nodiscard]] std::expected<std::optional<std::string>, core::Error> approve_personality_flag(std::span<char*> argv);
+
+/* `--traces` / `--trace <id>` with optional `--limit <n>`: the journal inspection command. No command at all is not
+   nullopt — both members stay unset — and a usage error is the same `config_read_fail` the other flags answer with:
+   the two commands together, `--trace` without a value or with something that is not a trace id, or a limit outside
+   1..500. Read before the config is trusted, so a typo costs neither TDLib nor the channel. */
+[[nodiscard]] std::expected<TraceCommand, core::Error> trace_command(std::span<char*> argv);
 
 } // namespace aw::smlq_sfw::app
 

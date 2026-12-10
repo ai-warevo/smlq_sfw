@@ -110,6 +110,7 @@ TEST_CASE("config: omitted keys keep the documented defaults", "[core][config]")
     REQUIRE(!cfg->llm.system_prompt.ends_with('\n'));
     REQUIRE(cfg->storage.path == "/var/lib/smlq/db/state.sqlite3"); /* the db_data volume, on the state root */
     REQUIRE(cfg->storage.retention_days == 365);
+    REQUIRE(cfg->storage.trace_retention_days == 7);
     /* Facts are extracted after every reply, for the husband's chat only, and recalled at 0.6 confidence. */
     REQUIRE(cfg->facts.enabled);
     REQUIRE_FALSE(cfg->facts.extract_contacts);
@@ -176,6 +177,7 @@ TEST_CASE("config: config.base.json carries the defaults", "[core][config]") {
     CHECK(cfg->llm.system_prompt == filled.llm.system_prompt);
     REQUIRE(cfg->storage.path == filled.storage.path);
     REQUIRE(cfg->storage.retention_days == filled.storage.retention_days);
+    REQUIRE(cfg->storage.trace_retention_days == filled.storage.trace_retention_days);
     REQUIRE(cfg->facts.enabled == filled.facts.enabled);
     REQUIRE(cfg->facts.extract_contacts == filled.facts.extract_contacts);
     REQUIRE(cfg->facts.min_confidence == filled.facts.min_confidence);

@@ -10,6 +10,7 @@
 #include "wiring/retention.hpp"
 
 #include "core/storage/memory_store.hpp"
+#include "core/trace/turn_trace.hpp"
 
 #include <aw/tobus/subscription.hpp>
 
@@ -49,6 +50,9 @@ struct Graph {
     std::unique_ptr<brain::Orchestrator> orchestrator;
     std::unique_ptr<MemoryWriter> memory_writer;
     std::unique_ptr<RetentionJob> retention;
+    /* The debug journal's writer, when it could be opened; null means the run is simply untraced. Declared after the
+       orchestrator so the brain stops before the queue is drained, and stopped explicitly in runtime.cpp. */
+    std::shared_ptr<core::ITurnTraceWriter> trace_writer;
     std::optional<aw::tobus::Subscription> channel_errors;
 };
 

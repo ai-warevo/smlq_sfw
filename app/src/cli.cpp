@@ -3,11 +3,15 @@
 
 #include "app/cli.hpp"
 
+#include "core/trace_id.hpp"
+
 #include "smlq_sfw/build_info.hpp"
 
 #include <fmt/core.h>
 
 #include <algorithm>
+#include <charconv>
+#include <cstddef>
 #include <filesystem>
 #include <fstream>
 #include <string>
@@ -17,6 +21,9 @@ namespace aw::smlq_sfw::app {
 
 namespace {
 
+constexpr std::size_t kDefaultTraceLimit = 20;
+constexpr std::size_t kMaxTraceLimit = 500;
+
 /* Whether `path` is a file this process can open. A directory, a missing file and a file the process may not read
    would all fail the command the same way, and the command is refused before anything is built, so one sentence
    covers them. */
@@ -24,6 +31,12 @@ bool readable_file(const std::string& path) {
     std::error_code ignored;
     if (!std::filesystem::is_regular_file(path, ignored)) return false;
     return std::ifstream{path, std::ios::binary}.is_open();
+}
+
+/* A boolean flag: unlike `flag_value`, it never consumes the next word, so `--traces --limit 5` stays two flags. */
+bool flag_present(std::span<char*> argv, std::string_view flag) {
+    const auto args = argv.subspan(std::min<std::size_t>(argv.size(), 1));
+    return std::ranges::find(args, flag) != args.end();
 }
 
 } // namespace
@@ -49,6 +62,10 @@ std::string help_text() {
            "                    approve a JSON profile as the next personality version, then exit\n"
            "  --approve-personality=<path>\n"
            "                    same as --approve-personality <path>\n"
+           "  --traces          print the recent turn traces from the configured database, then exit\n"
+           "  --trace <id>      print one turn's steps, then exit\n"
+           "  --trace=<id>      same as --trace <id>\n"
+           "  --limit <n>       how many recent turns --traces prints (default 20, at most 500)\n"
            "  -v, --version     print version and build information, then exit\n"
            "  -h, --help        print this help, then exit\n"
            "\n"
@@ -108,6 +125,45 @@ std::expected<std::optional<std::string>, core::Error> approve_personality_flag(
             core::Error(core::ErrorCode::config_read_fail, fmt::format("cannot read the profile '{}'", *path)));
     }
     return path;
+}
+
+std::expected<TraceCommand, core::Error> trace_command(std::span<char*> argv) {
+    const bool list = flag_present(argv, "--traces");
+    auto trace = flag_value(argv, "--trace");
+    auto limit_text = flag_value(argv, "--limit");
+
+    TraceCommand command;
+    if (list && trace) {
+        return std::unexpected(core::Error(core::ErrorCode::config_read_fail, "--traces and --trace are one run each"));
+    }
+    command.list = list;
+    if (trace) {
+        if (trace->empty()) {
+            return std::unexpected(core::Error(core::ErrorCode::config_read_fail, "--trace requires an id"));
+        }
+        if (!core::is_trace_id(*trace)) {
+            return std::unexpected(
+                core::Error(core::ErrorCode::config_read_fail,
+                            fmt::format("--trace '{}' is not a 16-character lowercase hexadecimal trace id", *trace)));
+        }
+        command.trace = std::move(*trace);
+    }
+    if (limit_text) {
+        if (limit_text->empty()) {
+            return std::unexpected(core::Error(core::ErrorCode::config_read_fail, "--limit requires a number"));
+        }
+        std::size_t value = 0;
+        const auto parsed = std::from_chars(limit_text->data(), limit_text->data() + limit_text->size(), value);
+        if (parsed.ec != std::errc{} || parsed.ptr != limit_text->data() + limit_text->size() || value == 0 ||
+            value > kMaxTraceLimit) {
+            return std::unexpected(core::Error(core::ErrorCode::config_read_fail,
+                                               fmt::format("--limit must be between 1 and {}", kMaxTraceLimit)));
+        }
+        command.limit = value;
+    } else {
+        command.limit = kDefaultTraceLimit;
+    }
+    return command;
 }
 
 } // namespace aw::smlq_sfw::app

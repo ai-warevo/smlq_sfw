@@ -161,7 +161,12 @@ TEST_CASE("app: the cleanup runs at the next local 03:00, never now and never ye
 TEST_CASE("app: the retention job deletes what is older than storage.retention_days when 03:00 arrives",
           "[app][memory][RULE-MEMORY-03]") {
     auto store = std::make_shared<FakeStore>();
-    app::RetentionJob job{store, 365, StepClock{}, &utc_calendar, &utc_to_unix, CancelOnSecondSleep{}};
+    auto trace_cutoffs = std::make_shared<std::vector<core::Timestamp>>();
+    const auto prune = [trace_cutoffs](core::Timestamp cutoff) -> std::expected<std::size_t, core::Error> {
+        trace_cutoffs->push_back(cutoff);
+        return std::size_t{4};
+    };
+    app::RetentionJob job{store, 365, 7, prune, StepClock{}, &utc_calendar, &utc_to_unix, CancelOnSecondSleep{}};
     aw::tpl::threading::CancellationTokenSource cancel;
     tasks::TaskGroup group;
     std::exception_ptr error;
@@ -173,4 +178,8 @@ TEST_CASE("app: the retention job deletes what is older than storage.retention_d
     REQUIRE(store->cutoffs.size() == 1);
     const auto expected = std::chrono::floor<std::chrono::milliseconds>(clock_at(kThreeAm) - std::chrono::days{365});
     REQUIRE(store->cutoffs.at(0) == expected);
+    REQUIRE(trace_cutoffs->size() == 1);
+    const auto expected_trace =
+        std::chrono::floor<std::chrono::milliseconds>(clock_at(kThreeAm) - std::chrono::days{7});
+    REQUIRE(trace_cutoffs->at(0) == expected_trace);
 }

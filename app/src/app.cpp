@@ -7,6 +7,7 @@
 #include "app/config_loader.hpp"
 #include "app/personality.hpp"
 #include "app/runtime.hpp"
+#include "app/traces.hpp"
 #include "channel_tg/tg_channel.hpp"
 #include "telemetry/logger.hpp"
 
@@ -47,6 +48,7 @@ int run(std::span<char*> argv) {
         auto cfg = load_config(argv, &config_path);
         auto import_path = import_history_flag(argv);
         auto approve_path = approve_personality_flag(argv);
+        auto trace = trace_command(argv);
         if (!cfg) {
             tel::Critical("app: config error [{}]: {}", cfg.error().code_name(), cfg.error().message);
             code = kExitConfig;
@@ -58,12 +60,23 @@ int run(std::span<char*> argv) {
             tel::Critical("app: personality error [{}]: {}", approve_path.error().code_name(),
                           approve_path.error().message);
             code = kExitConfig;
+        } else if (!trace) {
+            tel::Critical("app: trace error [{}]: {}", trace.error().code_name(), trace.error().message);
+            code = kExitConfig;
+        } else if ((trace->list || trace->trace) && (*import_path || *approve_path)) {
+            /* One operator command per run: two would have one silently win. */
+            tel::Critical("app: --traces/--trace and --import-history/--approve-personality are one run each");
+            code = kExitConfig;
         } else {
             /* Nothing below needs the secrets: the guard wipes the config's copies once the run is over. */
             const ConfigWipe wipe{*cfg};
             telemetry::Logger::OpenFile(cfg->logging.file, static_cast<std::size_t>(cfg->logging.max_size_mb),
                                         static_cast<std::size_t>(cfg->logging.max_files));
-            if (*approve_path) {
+            if (trace->list) {
+                code = print_traces(*cfg, trace->limit);
+            } else if (trace->trace) {
+                code = print_trace(*cfg, *trace->trace);
+            } else if (*approve_path) {
                 /* The approval is its own command: it appends a version and leaves, so the bot is started by the
                    next invocation and reads what was just approved. */
                 code = approve_personality(*cfg, **approve_path);

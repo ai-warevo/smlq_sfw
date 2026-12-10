@@ -78,6 +78,7 @@ std::vector<std::string> changed_keys(const core::Config& was, const core::Confi
     note("logging.max_files", was.logging.max_files, now.logging.max_files);
     note("storage.path", was.storage.path, now.storage.path);
     note("storage.retention_days", was.storage.retention_days, now.storage.retention_days);
+    note("storage.trace_retention_days", was.storage.trace_retention_days, now.storage.trace_retention_days);
     note("facts.enabled", was.facts.enabled, now.facts.enabled);
     note("facts.extract_contacts", was.facts.extract_contacts, now.facts.extract_contacts);
     note("facts.min_confidence", was.facts.min_confidence, now.facts.min_confidence);

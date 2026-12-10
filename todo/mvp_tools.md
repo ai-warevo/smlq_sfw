@@ -19,7 +19,8 @@ the model inside one bounded loop.
 
 The phase's tasks are 137 (the domain and its executor), 091 (the native protocol and the loop), 092/093 (the channel
 queries and the first five tools), 128/129 (the notes store and its tools) and 122 (the retrieval, which closes the
-phase).
+phase). Task 141 follows the phase: it switches the model-level eval suite to the real turn pipeline so
+`expected_tools` and `expected_state` are asserted from what the bot actually did.
 
 ## Modules
 

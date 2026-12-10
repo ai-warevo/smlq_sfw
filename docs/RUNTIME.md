@@ -7,6 +7,9 @@
 | `--config <path>`, `--config=<path>` | Configuration file; otherwise `SMLQ_CONFIG_PATH`, then `./config.json` |
 | `--import-history <path>`, `--import-history=<path>` | Import a Telegram JSON export before the channel starts, then run |
 | `--approve-personality <path>`, `--approve-personality=<path>` | Approve a JSON personality profile as the next version, print one record, then exit |
+| `--traces` | Print the recent turn traces from the configured database, then exit |
+| `--trace <id>`, `--trace=<id>` | Print one turn's steps, then exit |
+| `--limit <n>` | How many recent turns `--traces` prints (default `20`, at most `500`) |
 | `-v`, `--version` | Print version and build metadata, then exit `0` |
 | `-h`, `--help` | Print usage, then exit `0` |
 
@@ -31,6 +34,13 @@ be opened, read or written is exit `3`. The approval is one command per run: `--
 `--approve-personality` together are refused rather than one silently winning. Neither the persona nor the examples
 ever reach the log ([Memory § Personality](MEMORY.md#personality)).
 
+`--traces` and `--trace` are the debug journal's two inspection commands ([§ Turn traces](#turn-traces)). `--traces`
+prints up to `--limit` recent turns, each aggregated by its `trace_id` with its step count, token totals, latency, the
+tools its steps called and its error count, followed by the per-step breakdown. `--trace` prints one turn. Both read
+`storage.path` from the selected config, never start the graph and never need Telegram credentials; a well-formed id
+the journal does not know prints `no steps`, and a missing or unreadable database is exit `3`. One command per run:
+either of them together with `--import-history` or `--approve-personality` is refused.
+
 Example output:
 
 ```text
@@ -48,11 +58,41 @@ CMake writes the values into the binary on every build from `VERSION`, the prese
 | Code | Meaning |
 |---|---|
 | `0` | Requested shutdown by SIGINT/SIGTERM, `--version`, `--help`, or an approved `--approve-personality` |
-| `1` | Configuration error, inability to bind `metrics_bind`, libcurl failing to initialise, `--import-history` without a path or with a file it cannot read, or `--approve-personality` with a path it cannot read, a profile that is not JSON, or one past its bounds |
+| `1` | Configuration error, inability to bind `metrics_bind`, libcurl failing to initialise, `--import-history` without a path or with a file it cannot read, `--approve-personality` with a path it cannot read, a profile that is not JSON or one past its bounds, or a trace command whose id or limit is not the documented shape |
 | `2` | Telegram channel terminated on its own, TDLib rejected the configured proxy/session, receive failures reached their limit, or Telegram remained unreachable for the configured connection budget |
-| `3` | Startup failure such as an unwritable TDLib path, a conversation database that cannot be opened or migrated, a personality database that cannot be opened or written, a failed `--import-history` import, or an unexpected exception |
+| `3` | Startup failure such as an unwritable TDLib path, a conversation database that cannot be opened or migrated, a personality database that cannot be opened or written, a failed `--import-history` import, a trace command whose database is missing or unreadable, or an unexpected exception |
 
 A non-zero exit allows Compose restart policies and supervisors to take over.
+
+## Turn traces
+
+Every LLM generation of a turn is one row in `turn_traces`, in the same SQLite file as the conversation, keyed by the
+turn's `trace_id`. The row is metadata only: `step_index`, `node_name` (`model_turn`, `facts_extract`, `mood_proposal`
+today; `query_rewrite`, `tool_exec` and `confirm_interrupt` arrive with their phases), `tokens_in`, `tokens_out`,
+`latency_ms`, `tool_calls` (the names the model asked for, comma-separated), `status` (`ok`, `error`, `timeout`,
+`fallback`) and `created_at`. There is no column — and no log line — for a message, a reply, a prompt, a tool argument
+or a tool result; a field that cannot hold content cannot leak it.
+
+The composition root wraps the one `ILLMClient` in `brain::TracingLlmClient`, so every generation the reply handler
+makes is recorded without the handler knowing. A write is asynchronous: the writer owns a second connection and a
+bounded queue, `record()` only enqueues, and the turn never waits on SQLite. A failed or dropped write is one `Warn`
+and nothing else — tracing can never fail a reply. `stop()` drains the queue after Brain's lane is joined, so the last
+turn's steps land before the process exits.
+
+The rows are pruned with the conversation: `storage.trace_retention_days` (default `7`) is how long the journal is
+kept, and the same nightly 03:00 cleanup deletes what is older ([Memory § Retention](MEMORY.md#retention),
+[Configuration](CONFIGURATION.md#keys)).
+
+`make traces` and `make trace TRACE=<id>` are the convenience wrappers over the two flags and use the run's config
+file; `--traces --limit 5` and `--trace 0000000000000001` are the commands themselves. The output is the aggregate a
+reader greps by trace id:
+
+```text
+0000000000000001 steps=3 tokens=1230/49 ms=4120 tools=find_tools,take_photo errors=0 at=...
+   1 model_turn     ok       in=1200 out=40 ms=3800 tools=-
+   2 tool_exec      ok       in=0    out=0  ms=40   tools=find_tools
+   3 model_turn     ok       in=30   out=9  ms=280  tools=-
+```
 
 ## Health endpoint
 

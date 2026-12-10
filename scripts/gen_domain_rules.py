@@ -439,6 +439,14 @@ ROWS += [
      "the fixed text, and one that fails later stops without retracting what was sent "
      "(mvp_live_replies.md, Technical Decisions 1–4).",
      "—", "planned (Live replies)", []),
+    ("CONTENT", "10",
+     "**The turn journal is metadata only.** A `turn_traces` row holds the trace id, step index, node, token counts, "
+     "latency, tool names, status and time; message text, reply prose, prompts, tool arguments and tool results are "
+     "never written there or logged. A trace write that fails is one `Warn` and never changes a reply.",
+     "`infra::storage::SqliteTurnTraceWriter`; `brain::TracingLlmClient`", "implemented",
+     [("storage: a turn trace row carries metadata only", None),
+      ("storage: a failed trace write is one Warn and the turn goes on", None),
+      ("brain: a traced generation records its counts and never its text", None)]),
 ]
 
 # Implemented rules no Catch2 case asserts today. An entry here is a debt with a named owner in the backlog, never a

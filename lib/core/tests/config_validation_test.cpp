@@ -166,6 +166,14 @@ TEST_CASE("config: storage.path is required and retention_days must be positive"
     auto negative = valid_config();
     negative.storage.retention_days = -1;
     REQUIRE(validate_config(negative) == "storage.retention_days must be > 0");
+
+    auto trace_zero = valid_config();
+    trace_zero.storage.trace_retention_days = 0;
+    REQUIRE(validate_config(trace_zero) == "storage.trace_retention_days must be > 0");
+
+    auto trace_negative = valid_config();
+    trace_negative.storage.trace_retention_days = -1;
+    REQUIRE(validate_config(trace_negative) == "storage.trace_retention_days must be > 0");
 }
 
 /* A floor outside the schema's own 0..1 is a typo, caught at start rather than recalled as "everything" or

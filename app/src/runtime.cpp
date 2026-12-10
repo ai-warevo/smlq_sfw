@@ -96,6 +96,9 @@ int run_configured(const core::Config& config, ChannelFactory channel_factory, S
        client, each bounded and logged. */
     graph->channel->stop_accepting();
     graph->orchestrator->stop();
+    /* The brain's lane is joined, so every generation has already enqueued its step: draining here writes them before
+       the process (and the logger) goes away. A null writer is an untraced run. */
+    if (graph->trace_writer) graph->trace_writer->stop();
     /* Nothing reads the prompt once Brain stopped, and the channel can no longer publish: the watcher is joined
        here, before the drain, so no reload writes the source while the teardown runs. */
     if (reloader) reloader->stop();
