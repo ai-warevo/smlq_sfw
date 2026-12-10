@@ -123,7 +123,7 @@ TEST_CASE("brain: create_orchestrator wires the production set onto a real bus",
     auto llm = std::make_shared<FixedLlm>();
 
     auto created = create_orchestrator(
-        bus, std::make_shared<core::ITelemetry>(), llm, std::make_shared<EmptyMemoryStore>(), nullptr,
+        bus, std::make_shared<core::ITelemetry>(), llm, std::make_shared<EmptyMemoryStore>(), nullptr, nullptr,
         std::make_shared<testing::TestPromptSource>("you are a test"), testing::kHusbandUserId, core::FactsConfig{},
         core::BrainConfig{}, core::ProactiveConfig{}, core::QuietHoursConfig{}, core::PresenceConfig{});
     REQUIRE(created.orchestrator != nullptr);

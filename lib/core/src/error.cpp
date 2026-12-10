@@ -67,6 +67,14 @@ std::string_view Error::code_name() const noexcept {
         return "config_invalid";
     case ErrorCode::config_reload_failed:
         return "config_reload_failed";
+    case ErrorCode::tool_unknown:
+        return "tool_unknown";
+    case ErrorCode::tool_arguments_invalid:
+        return "tool_arguments_invalid";
+    case ErrorCode::tool_timeout:
+        return "tool_timeout";
+    case ErrorCode::tool_unavailable:
+        return "tool_unavailable";
     }
     return "unknown";
 }

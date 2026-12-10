@@ -31,8 +31,9 @@ lib/shared/       leaf utilities, link nothing smlq_sfw::: platform (OS primitiv
 lib/infra/        implementations behind a core interface, never on the bus: telemetry (logging, metrics,
                   health), llm (the llama.cpp HTTP adapter), storage (the one SQLite conversation store). A module
                   arrives with the phase that first calls it, never ahead of it as a stub
-lib/domains/      event-bus participants, isolated from one another: channel_tg (TDLib ↔ IChannel), brain
-                  (business logic orchestrator)
+lib/domains/      isolated from one another, each reached only through core contracts: channel_tg (TDLib ↔ IChannel),
+                  brain (business logic orchestrator), tools (the tool registry, validation and execution behind
+                  core::IToolExecutor)
 docs/             architecture, conventions, rules — what is built and binding; ROADMAP.md indexes the phase plans
 todo/             what is next: backlog tasks `NNN-*.md` (one commit each) and phase plans `mvp_<phase>.md`
 scripts/          Python 3 standard-library helpers for the Makefile's multi-step targets (deps, lint, lock, coverage, smoke,
@@ -53,7 +54,7 @@ The folder under `lib/` **is** the layer, and the layer **is** the dependency ru
 | `core` | `core` | nothing |
 | `shared` | `platform`, `qr` | nothing |
 | `infra` | `telemetry` | `core`, `shared`, `infra` |
-| `domains` | `channel_tg`, `brain` | `core`, `shared`, `infra` — **never another `domains/` module** |
+| `domains` | `channel_tg`, `brain`, `tools` | `core`, `shared`, `infra` — **never another `domains/` module** |
 
 Where new code goes: a contract another module implements → `core/`; a dependency-free capability → `shared/`; an implementation of a `core` interface → `infra/`; anything that publishes or subscribes on `IEventBus` → `domains/`. `aw_smlq_sfw__check_domain_graph()` (root `CMakeLists.txt`) fails the configure on any edge outside this table, so the rule is enforced, not remembered. Each file's role is its own `/** @file */` block; `make docs` renders the tree into `build/doxygen/html/` ([§ Comments](#comments)).
 

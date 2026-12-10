@@ -14,6 +14,7 @@
 
 #include "core/storage/deferred_turn_store.hpp"
 #include "core/storage/memory_store.hpp"
+#include "core/tools/executor.hpp"
 #include "core/trace/turn_trace.hpp"
 
 #include <aw/tobus/subscription.hpp>
@@ -54,6 +55,10 @@ struct Graph {
     std::shared_ptr<ConfigPromptSource> prompt_source;
     /* The one model client of the run: Brain's handler, the writer and the import's embedding hook share it. */
     std::shared_ptr<core::llm::ILLMClient> llm;
+    /* The tool executor Brain's turn calls go through: `domains/tools` behind the `core` query, so the root links no
+       provider and Brain links the domain not at all. It needs no shutdown step of its own — a call is one coroutine
+       on the lane that is already joined. */
+    std::shared_ptr<core::IToolExecutor> tools;
     std::unique_ptr<core::channel::IChannel> channel;
     std::unique_ptr<brain::Orchestrator> orchestrator;
     /* The engine that writes first: it publishes one intent and subscribes to nothing, so it is not one of the

@@ -1,0 +1,71 @@
+/** @file tool.hpp ToolSpec, ToolCall, ToolResult, ToolCatalog, ToolInvocation — the value-typed tool contract */
+
+#ifndef CORE_TOOLS_TOOL_HPP
+#define CORE_TOOLS_TOOL_HPP
+
+/* What a tool is on both sides of the seam: the model asks for one by name with a JSON object of arguments
+   (`ToolCall`), the set it may ask for is `ToolCatalog`, and the answer is `ToolResult`. Every struct is a plain
+   value — copyable, no pointer, no provider, HTTP or MCP type — so the in-process executor and a networked one that
+   serialises an invocation onto a command share these types instead of a protocol (docs/ROADMAP.md § Beyond the
+   plans). */
+
+#include "core/types.hpp"
+
+#include <chrono>
+#include <cstdint>
+#include <string>
+#include <vector>
+
+namespace aw::smlq_sfw::core {
+
+/* One tool as the model sees it: the name it calls, the description that tells it when to, and the JSON Schema of the
+   arguments. The schema travels serialized because that is the form a request sends; keeping it the provider's text
+   is also what keeps this layer free of a tool's own argument type. */
+struct ToolSpec {
+    std::string name;
+    std::string description;
+    std::string parameters_json;
+};
+
+/* One call the model asked for: the id its result must carry back, the name, and the arguments exactly as the model
+   wrote them. The arguments stay an unparsed string here — validating them is the executor's gate, and a malformed
+   call is an answer for the model to recover from, not a parse failure of the turn. */
+struct ToolCall {
+    std::string id;
+    std::string name;
+    std::string arguments_json;
+};
+
+/* One answer to one call. `content` is what the model reads next: a compact JSON object for a query tool, or the
+   sentence a tool explains its refusal with. `is_error` marks a refusal the model should read and self-correct from
+   (an unavailable reaction, a range the tool refuses); an executor failure is an `Error` instead. */
+struct ToolResult {
+    std::string call_id;
+    std::string content;
+    bool is_error = false;
+};
+
+/* The catalog the model may call: the specs and the version they were read at. `version` counts the registrations
+   that shaped the catalog, so 0 is the empty catalog a build without a provider has, and a reader that cached the
+   catalog sees a new number whenever the set can have changed. */
+struct ToolCatalog {
+    std::int32_t version = 0;
+    std::vector<ToolSpec> specs;
+};
+
+/* One execution: whose turn asked, under whose authority, with what deadline. `trace_id` comes first so the struct
+   can travel as the body of a command when execution moves to its own container; the chat is the triggering chat, so
+   a tool's scope is a property of what it is handed rather than of each provider's discipline. */
+struct ToolInvocation {
+    TraceId trace_id;
+    ChatId chat_id{};
+    UserId sender_user_id{};
+    ToolCall call;
+    /* The per-call deadline, ten seconds being the turn loop's per-tool bound: a caller may narrow it, and the
+       executor enforces whatever it finds. */
+    std::chrono::milliseconds timeout{10'000};
+};
+
+} // namespace aw::smlq_sfw::core
+
+#endif // CORE_TOOLS_TOOL_HPP

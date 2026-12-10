@@ -71,6 +71,18 @@ enum class ErrorCode : std::uint16_t {
        validation, so the running configuration stays exactly as it was. The message names the setting, never its
        value. */
     config_reload_failed = 603,
+
+    // Tool errors (7xx)
+    /* The model named a tool this build does not register. An error result it reads and corrects from, never a failed
+       turn. */
+    tool_unknown = 700,
+    /* The call's arguments are not a JSON object: likewise an error result, and the provider never runs. A field's
+       type, key set and range are the tool's own check, beside this gate. */
+    tool_arguments_invalid = 701,
+    /* The per-call deadline passed before the provider answered. The executor cut the wait; the turn goes on. */
+    tool_timeout = 702,
+    /* The provider could not run: it threw, or the thing behind it — the channel, the network — is unavailable. */
+    tool_unavailable = 703,
 };
 
 /* The one failure value of every std::expected-returning contract and of every terminal ChannelErrorEvent: a

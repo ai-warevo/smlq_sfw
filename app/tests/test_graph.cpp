@@ -1,0 +1,68 @@
+/** @file test_graph.cpp the built graph's tool executor: the domain's product, injected as the core query Brain
+    holds, with the catalog a build without providers starts on */
+
+#include "wiring/graph.hpp"
+
+#include "core/channel/ichannel.hpp"
+#include "core/config.hpp"
+#include "core/telemetry/itelemetry.hpp"
+#include "core/tools/executor.hpp"
+
+#include <aw/tobus/event_bus.hpp>
+#include <aw/tpl/threading/tasks/task.hpp>
+
+#include <catch2/catch_test_macros.hpp>
+#include <memory>
+#include <string>
+#include <utility>
+
+#include "test_env.hpp"
+
+namespace app = aw::smlq_sfw::app;
+namespace core = aw::smlq_sfw::core;
+namespace tasks = aw::tpl::threading::tasks;
+
+namespace {
+
+/* build_graph builds, never starts: nothing is ever called on this channel, and the graph's disposal is what the
+   case checks did not crash. */
+struct IdleChannel final : core::channel::IChannel {
+    tasks::Task<void> start() override { co_return; }
+    tasks::Task<void> stop() override { co_return; }
+    void stop_accepting() override {}
+};
+
+/* The host's stop seam, which the graph only stores. */
+struct NoStop final : app::StopSource {
+    [[nodiscard]] bool stop_requested() const noexcept override { return false; }
+    void request_stop() noexcept override {}
+};
+
+} // namespace
+
+TEST_CASE("app: the graph builds with the tool executor injected", "[app]") {
+    smlq_test::ScratchDatabase db{"graph"};
+    core::Config config;
+    /* No /metrics endpoint: a case must not bind a port the other tests or a parallel binary may hold. */
+    config.telemetry_enabled = false;
+    config.storage.path = db.path();
+
+    NoStop stop;
+    const auto graph = app::wiring::build_graph(
+        config,
+        [](std::shared_ptr<aw::tobus::IEventBus>, const core::TelegramConfig&, std::shared_ptr<core::ITelemetry>) {
+            return std::make_unique<IdleChannel>();
+        },
+        std::make_shared<app::wiring::RunState>(stop));
+    INFO("build_graph exit code " << (graph ? 0 : graph.error()));
+    REQUIRE(graph.has_value());
+
+    /* The executor is the tools domain's own product, held as `core`'s query so the root links no provider and Brain
+       the domain not at all; a build with no provider serves the empty catalog and refuses every call. */
+    REQUIRE((*graph)->tools != nullptr);
+    const auto catalog = (*graph)->tools->list_tools("0123456789abcdef");
+    REQUIRE(catalog.version == 0);
+    REQUIRE(catalog.specs.empty());
+    /* And it reached Brain: the graph's factory built the orchestrator over the pipeline that holds it. */
+    REQUIRE((*graph)->orchestrator != nullptr);
+}

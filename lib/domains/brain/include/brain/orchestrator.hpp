@@ -17,6 +17,7 @@
 #include "core/storage/deferred_turn_store.hpp"
 #include "core/storage/memory_store.hpp"
 #include "core/telemetry/itelemetry.hpp"
+#include "core/tools/executor.hpp"
 
 #include <aw/tpl/threading/cancellation_token.hpp>
 #include <aw/tpl/threading/cancellation_token_source.hpp>
@@ -114,13 +115,15 @@ struct BrainAssembly {
  *  conversation store here — the app's MemoryWriter is what stores the turns — and the fact store is the one thing the
  *  pipeline writes itself, because only the pipeline knows what the extraction accepted. `deferred` is the sleep gate's
  *  queue: the pipeline stores a message it cannot answer tonight, and the app's own tick resumes it from this same
- *  store. */
+ *  store. `tools` is the executor a turn's tool calls go through — the app's `domains/tools` behind `core`'s query, so
+ *  this factory names no registry, provider or MCP type — and the pipeline holds it for the loop that will call it. */
 [[nodiscard]] BrainAssembly
 create_orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus, std::shared_ptr<core::ITelemetry> telemetry,
                     std::shared_ptr<core::llm::ILLMClient> llm, std::shared_ptr<core::IMemoryStore> memory,
-                    std::shared_ptr<core::IDeferredTurnStore> deferred, std::shared_ptr<IPromptSource> prompt_source,
-                    core::UserId husband_user_id, core::FactsConfig facts, core::BrainConfig brain,
-                    core::ProactiveConfig proactive, core::QuietHoursConfig quiet_hours, core::PresenceConfig presence);
+                    std::shared_ptr<core::IDeferredTurnStore> deferred, std::shared_ptr<core::IToolExecutor> tools,
+                    std::shared_ptr<IPromptSource> prompt_source, core::UserId husband_user_id, core::FactsConfig facts,
+                    core::BrainConfig brain, core::ProactiveConfig proactive, core::QuietHoursConfig quiet_hours,
+                    core::PresenceConfig presence);
 
 } // namespace aw::smlq_sfw::brain
 

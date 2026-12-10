@@ -95,14 +95,13 @@ void Orchestrator::stop() {
     tel::Info("brain: orchestrator stopped");
 }
 
-BrainAssembly create_orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus,
-                                  std::shared_ptr<core::ITelemetry> telemetry,
-                                  std::shared_ptr<core::llm::ILLMClient> llm,
-                                  std::shared_ptr<core::IMemoryStore> memory,
-                                  std::shared_ptr<core::IDeferredTurnStore> deferred,
-                                  std::shared_ptr<IPromptSource> prompt_source, core::UserId husband_user_id,
-                                  core::FactsConfig facts, core::BrainConfig brain, core::ProactiveConfig proactive,
-                                  core::QuietHoursConfig quiet_hours, core::PresenceConfig presence) {
+BrainAssembly
+create_orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus, std::shared_ptr<core::ITelemetry> telemetry,
+                    std::shared_ptr<core::llm::ILLMClient> llm, std::shared_ptr<core::IMemoryStore> memory,
+                    std::shared_ptr<core::IDeferredTurnStore> deferred, std::shared_ptr<core::IToolExecutor> tools,
+                    std::shared_ptr<IPromptSource> prompt_source, core::UserId husband_user_id, core::FactsConfig facts,
+                    core::BrainConfig brain, core::ProactiveConfig proactive, core::QuietHoursConfig quiet_hours,
+                    core::PresenceConfig presence) {
     /* The production set, and the only place that knows the turn's policy, sleeper, prompt shape and randomness:
        NaturalEchoDelay, the real async_sleep, the two real clocks, the budgeted builder, the profile reader and the
        mood engine over the same store, and the typo pass with its one generator. The pipeline is built once and
@@ -130,7 +129,10 @@ BrainAssembly create_orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus,
            already reads, in the one direction the gate needs (local time back to an instant). */
         [quiet_hours](std::chrono::system_clock::time_point now) {
             return next_quiet_end(quiet_hours, now, platform::local_calendar, platform::local_time_to_unix);
-        });
+        },
+        /* The tool executor the app built: Brain holds the `core` query, so a call is a coroutine method here and the
+           runner that answers it lives in another domain. */
+        std::move(tools));
     auto orchestrator = std::make_unique<Orchestrator>(bus, telemetry);
     /* The one lane, for every trigger: the batch is keyed by `(chat_id, trigger)`, so an inbound burst and a proactive
        turn of one chat are two batches and never one reply, and the husband's batch leaves before any other's — a

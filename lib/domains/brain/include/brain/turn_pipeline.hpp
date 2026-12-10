@@ -25,6 +25,7 @@
 #include "core/storage/deferred_turn_store.hpp"
 #include "core/storage/memory_store.hpp"
 #include "core/telemetry/itelemetry.hpp"
+#include "core/tools/executor.hpp"
 #include "core/types.hpp"
 
 #include <aw/tpl/threading/cancellation_token.hpp>
@@ -75,7 +76,7 @@ public:
                  std::shared_ptr<EchoDelayPolicy> delay_policy, sleep_fn sleep, core::FactsConfig facts,
                  core::UserId husband_user_id, steady_clock_fn clock, wall_clock_fn wall,
                  std::shared_ptr<core::IDeferredTurnStore> deferred = {}, core::PresenceConfig presence = {},
-                 next_quiet_end_fn next_quiet_end = {})
+                 next_quiet_end_fn next_quiet_end = {}, std::shared_ptr<core::IToolExecutor> tools = {})
         : bus_(std::move(bus)),
           telemetry_(std::move(telemetry)),
           llm_(std::move(llm)),
@@ -94,7 +95,8 @@ public:
           wall_(std::move(wall)),
           deferred_(std::move(deferred)),
           presence_(presence),
-          next_quiet_end_(std::move(next_quiet_end)) {}
+          next_quiet_end_(std::move(next_quiet_end)),
+          tools_(std::move(tools)) {}
 
     /* The turn, run to completion: everything the input needs is read here, the reply goes to the bus, and the two
        tails follow it on the same lane. A turn that shutdown cancelled before its publish sends and records nothing;
@@ -161,6 +163,9 @@ private:
     core::PresenceConfig presence_;
     /* When the night ends, from the shared window and the host's calendar: the due time of everything stored tonight. */
     next_quiet_end_fn next_quiet_end_;
+    /* The one path a tool call takes, injected as `core`'s query so this domain links no executor and no provider:
+       absent means the turn has no tools to call, which is what a rig that is not about them gets. */
+    std::shared_ptr<core::IToolExecutor> tools_;
 };
 
 } // namespace aw::smlq_sfw::brain

@@ -37,6 +37,7 @@ target_link_libraries(${PROJECT_NAME}_app
     PRIVATE
         smlq_sfw::platform
         smlq_sfw::storage
+        smlq_sfw::tools
         smlq_sfw::build_info
 )
 
@@ -61,6 +62,7 @@ if(BUILD_TESTING)
         tests/runtime_shutdown_test.cpp
         tests/test_approve_personality.cpp
         tests/test_import_history.cpp
+        tests/test_graph.cpp
         tests/test_memory_writer.cpp
         tests/test_retention.cpp
         tests/test_traces.cpp

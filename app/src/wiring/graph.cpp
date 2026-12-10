@@ -15,6 +15,7 @@
 #include "storage/turn_trace_store.hpp"
 #include "telemetry/logger.hpp"
 #include "telemetry/metrics.hpp"
+#include "tools/tool_executor.hpp"
 #include "wiring/signals.hpp"
 #include "wiring/turn_intake.hpp"
 
@@ -129,6 +130,9 @@ std::expected<std::unique_ptr<Graph>, int> build_graph(const core::Config& confi
     /* The system prompt the reply is built on, behind the holder the reload thread writes: one value, so a swap is
        what the next generation reads rather than a second copy nothing updates. */
     graph->prompt_source = std::make_shared<ConfigPromptSource>(config.llm.system_prompt);
+    /* The tool executor: the domain owns the registry, the validation and the execution, the root only builds it and
+       hands it over, and the catalog it starts with is empty until the tools phase registers its providers. */
+    graph->tools = tools::create_tool_executor(graph->telemetry);
     /* The handler's client is wrapped once, here: every generation it makes is one step of the turn's journal, and the
        raw client stays what the writer and the import use for their embeddings. Null writer means no wrap at all. */
     auto traced_llm = graph->trace_writer ? brain::trace_llm_client(llm_client, graph->trace_writer,
@@ -136,8 +140,8 @@ std::expected<std::unique_ptr<Graph>, int> build_graph(const core::Config& confi
                                           : llm_client;
     auto created =
         brain::create_orchestrator(graph->bus, graph->telemetry, std::move(traced_llm), graph->memory, graph->deferred,
-                                   graph->prompt_source, config.telegram.husband_user_id, config.facts, config.brain,
-                                   config.proactive, config.quiet_hours, config.presence);
+                                   graph->tools, graph->prompt_source, config.telegram.husband_user_id, config.facts,
+                                   config.brain, config.proactive, config.quiet_hours, config.presence);
     graph->orchestrator = std::move(created.orchestrator);
     graph->proactive = std::move(created.proactive);
     /* The intake subscribes before anything publishes: the channel's messages and the engine's intents are translated

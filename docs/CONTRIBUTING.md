@@ -11,7 +11,7 @@ The project is a modular C++23 Telegram bot. New code belongs in the layer that 
 - `lib/core/` contains contracts, events, types, configuration, and errors.
 - `lib/shared/` contains dependency-free reusable capabilities and platform primitives.
 - `lib/infra/` contains implementations behind core interfaces.
-- `lib/domains/` contains event-bus participants; domain modules do not depend on one another directly.
+- `lib/domains/` contains the domains — the event-bus participants and the executor behind a core query; domain modules do not depend on one another directly.
 - `app/` is the composition root and the only place that assembles concrete services.
 
 Keep dependencies and their licenses recorded in [`DEPENDENCIES.md`](DEPENDENCIES.md).

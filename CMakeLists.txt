@@ -114,6 +114,7 @@ add_subdirectory(lib/infra/llm)
 add_subdirectory(lib/infra/storage)
 add_subdirectory(lib/domains/channel_tg)
 add_subdirectory(lib/domains/brain)
+add_subdirectory(lib/domains/tools)
 add_subdirectory(app)
 
 # Every fuzz target registered along the way, as one manifest `make fuzz` reads: the fuzz executable, its seed corpus
