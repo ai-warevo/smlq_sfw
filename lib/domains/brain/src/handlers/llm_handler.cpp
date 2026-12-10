@@ -26,8 +26,8 @@ aw::tpl::threading::tasks::Task<void> LlmHandler::handle_batch(std::deque<core::
     input.current.reserve(batch.size());
     for (auto& evt : batch)
         input.current.push_back(std::move(evt.message));
-    /* The result says whether the turn published; the reply path reads nothing from it yet — task 090 records a
-       proactive turn's suppression from it — so it is taken and dropped here. */
+    /* Nothing here reads the outcome: a reply's turn either published or was cancelled by the stop that is taking the
+       run down, and neither is this handler's to record. A proactive intent's handler is the one that reads it. */
     [[maybe_unused]] const auto result = co_await pipeline_->run(std::move(input), cancel);
 }
 

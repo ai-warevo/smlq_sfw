@@ -95,6 +95,7 @@ struct Telemetry::Impl {
     std::array<prometheus::Counter*, kMoodLabels.size()> mood_updates{};
     prometheus::Counter* mood_loads = nullptr;
     prometheus::Counter* proactive_attempts = nullptr;
+    prometheus::Counter* proactive_sent = nullptr;
     std::array<prometheus::Counter*, kProactiveSuppressions.size()> proactive_suppressed{};
     /* Declared last: the HTTP server stops first, before anything it reads is destroyed. */
     std::unique_ptr<prometheus::Exposer> exposer;
@@ -245,18 +246,25 @@ std::expected<std::unique_ptr<Telemetry>, core::Error> Telemetry::create(std::st
                             .Help("Reads of a chat's mood state, the load inside an update included")
                             .Register(*impl->registry)
                             .Add({});
-    /* Initiative's two: every tenth of a minute the engine asks the policy, and a refused tick is counted by the
-       bound that refused it — the difference between the two counters is what was written first. */
+    /* Initiative's three: every tenth of a minute the engine asks the policy, a suppressed occurrence is counted by
+       the bound or gate that stopped it, and a sent one is the message that went out — attempts minus sent minus
+       suppressed is what a bound refused or a shutdown cancelled. */
     impl->proactive_attempts = &prometheus::BuildCounter()
                                     .Name("proactive_attempts_total")
                                     .Help("Proactive ticks that asked the policy, whatever the answer")
                                     .Register(*impl->registry)
                                     .Add({});
-    auto& proactive_suppressed = prometheus::BuildCounter()
-                                     .Name("proactive_suppressed_total")
-                                     .Help("Proactive ticks the bounds refused, by the bound: disabled, quiet_hours, "
-                                           "cooldown or daily_budget")
-                                     .Register(*impl->registry);
+    impl->proactive_sent = &prometheus::BuildCounter()
+                                .Name("proactive_sent_total")
+                                .Help("Proactive messages a turn published")
+                                .Register(*impl->registry)
+                                .Add({});
+    auto& proactive_suppressed =
+        prometheus::BuildCounter()
+            .Name("proactive_suppressed_total")
+            .Help("Proactive messages not written, by the first bound or gate that stopped them: disabled, "
+                  "quiet_hours, cooldown, daily_budget, activity, duplicate or resource")
+            .Register(*impl->registry);
     for (const auto reason : kProactiveSuppressions) {
         impl->proactive_suppressed.at(static_cast<std::size_t>(reason)) =
             &proactive_suppressed.Add({{"reason", label(reason)}});
@@ -398,6 +406,10 @@ void Telemetry::proactive_attempt() {
 
 void Telemetry::proactive_suppressed(core::ProactiveSuppression reason) {
     impl_->proactive_suppressed.at(static_cast<std::size_t>(reason))->Increment();
+}
+
+void Telemetry::proactive_sent() {
+    impl_->proactive_sent->Increment();
 }
 
 std::string Telemetry::render() const {

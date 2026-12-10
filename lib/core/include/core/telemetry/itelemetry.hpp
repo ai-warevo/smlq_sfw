@@ -52,11 +52,22 @@ enum class ReloadResult : std::uint8_t { applied, restart_only, unchanged, inval
    family. */
 enum class MoodLabel : std::uint8_t { sad, neutral, happy, error };
 
-/* Why a proactive tick was not written: `disabled` = `proactive.enabled` is false, `quiet_hours` = the local clock is
-   inside the shared window, `cooldown` = the chat's last write is inside `proactive.cooldown_hours`, `daily_budget` =
-   the chat has used `proactive.daily_budget` for its calendar day. Never a chat id and never the generated text: one
-   reason per refused occurrence. */
-enum class ProactiveSuppression : std::uint8_t { disabled, quiet_hours, cooldown, daily_budget };
+/* Why a proactive message was not written. The policy's four, asked by the tick: `disabled` = `proactive.enabled` is
+   false, `quiet_hours` = the local clock is inside the shared window, `cooldown` = the chat's last write is inside
+   `proactive.cooldown_hours`, `daily_budget` = the chat has used `proactive.daily_budget` for its calendar day. The
+   intent's three, asked once the intent is on the bus: `activity` = he wrote moments ago, so the conversation is the
+   reply path's to continue, `duplicate` = the text would repeat her own last message, `resource` = the model could not
+   answer and an unrequested message takes no fallback. Never a chat id and never the generated text: one reason per
+   suppressed occurrence. */
+enum class ProactiveSuppression : std::uint8_t {
+    disabled,
+    quiet_hours,
+    cooldown,
+    daily_budget,
+    activity,
+    duplicate,
+    resource
+};
 
 /* The spelling of a mood label in the metric set and in the log, the one table both use. */
 [[nodiscard]] constexpr std::string_view mood_label_name(MoodLabel label) noexcept {
@@ -90,6 +101,12 @@ enum class ProactiveSuppression : std::uint8_t { disabled, quiet_hours, cooldown
         return "cooldown";
     case ProactiveSuppression::daily_budget:
         return "daily_budget";
+    case ProactiveSuppression::activity:
+        return "activity";
+    case ProactiveSuppression::duplicate:
+        return "duplicate";
+    case ProactiveSuppression::resource:
+        return "resource";
     }
     return "disabled";
 }
@@ -161,6 +178,8 @@ public:
     virtual void proactive_attempt() {}
     /* One tick the policy refused, by the bound that refused it. */
     virtual void proactive_suppressed(ProactiveSuppression /*reason*/) {}
+    /* One proactive message a turn published: the intent became a `SendMessageCommand`. */
+    virtual void proactive_sent() {}
 };
 
 } // namespace aw::smlq_sfw::core

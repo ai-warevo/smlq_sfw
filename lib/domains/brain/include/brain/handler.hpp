@@ -38,14 +38,40 @@ namespace aw::smlq_sfw::brain {
     (a test's hand-advanced clock), so it lives with the handlers, not with the orchestrator. */
 using steady_clock_fn = std::function<std::chrono::steady_clock::time_point()>;
 
-/* A message the runner can line up per conversation: an id to serialise on, the message's own sequence within
-    that conversation, and a trace to name a drop by. */
+/* A message the runner can line up per conversation. Two shapes carry the three things it needs: an inbound event,
+   whose message holds the chat and the id that orders it, and a proactive intent, which has no message at all and
+   numbers its occurrences itself — the runner infers nothing from either, it just needs the pair. */
 template <class T>
-concept ChatKeyed = requires(const T& message) {
+concept MessageKeyed = requires(const T& message) {
     { message.message.chat_id } -> std::convertible_to<core::ChatId>;
     { message.message.message_id } -> std::convertible_to<core::MessageId>;
     { message.trace_id } -> std::convertible_to<core::TraceId>;
 };
+
+template <class T>
+concept IntentKeyed = requires(const T& message) {
+    { message.chat_id } -> std::convertible_to<core::ChatId>;
+    { message.sequence } -> std::convertible_to<core::MessageId>;
+    { message.trace_id } -> std::convertible_to<core::TraceId>;
+};
+
+template <class T>
+concept ChatKeyed = MessageKeyed<T> || IntentKeyed<T>;
+
+/* What the runner orders by: the chat a message belongs to and the id that places it inside that chat. One occurrence
+   of a proactive intent is its own place (`sequence`), since no message id exists to be one. */
+struct MessageKey {
+    core::ChatId chat_id{};
+    core::MessageId sequence{};
+};
+
+template <ChatKeyed T>
+[[nodiscard]] constexpr MessageKey key_of(const T& message) noexcept {
+    if constexpr (MessageKeyed<T>)
+        return MessageKey{message.message.chat_id, message.message.message_id};
+    else
+        return MessageKey{message.chat_id, message.sequence};
+}
 
 /* What bounds a runner's work. `max_inflight` counts every message the runner holds — waiting in a batch or being
     handled — across all chats: the memory a burst can cost. `max_waiting_chats` bounds how many chats may wait for
@@ -104,19 +130,20 @@ public:
  *
  * The bot is a companion, not a support desk: there is one attention lane. The bus runs each delivery as its own
  * pool task and promises no ordering, so the delivery callback only queues — one batch per chat, its messages
- * sorted by the message's own id (Telegram assigns them in sequence within a chat, and the channel publishes them
- * in that order: the one precondition). One `drain_lane()` coroutine, spawned by the enqueue that finds the lane
- * idle, then takes batch after batch: one `handle_batch()` per batch, at most one at a time across all chats, and a
- * message from another chat waits for it. Nothing preempts a running reply.
+ * sorted by their own key (`key_of`: a message's id, an intent's sequence). Telegram assigns a chat's messages in
+ * sequence and the channel publishes them in that order, and an engine numbers its intents as it publishes them:
+ * monotonic keys in publish order are the one precondition. One `drain_lane()` coroutine, spawned by the enqueue that
+ * finds the lane idle, then takes batch after batch: one `handle_batch()` per batch, at most one at a time across all
+ * chats, and a message from another chat waits for it. Nothing preempts a running reply.
  *
  * Between batches the lane reads two tiers off the queue, FIFO within each: the batches whose message is the
  * husband's go before any other chat's (the predicate is injected by `create_orchestrator`; the runner infers
  * nothing from ids). The lane starts by awaiting the bus's `drain()`, which completes once every delivery started
  * before it has run its (enqueue-only) callback, so the burst published so far is queued before the first batch is
  * taken. That barrier is a snapshot — it covers what was published before it, nothing later — and it is enough
- * precisely because ids are monotonic in publish order: a message published after the barrier has a higher id than
+ * precisely because keys are monotonic in publish order: a message published after the barrier has a higher key than
  * everything already in its chat's batch, so taking the batch now is still that chat's order. A publisher that
- * emitted a lower id after a higher one inside that window would be reordered; the channel never does.
+ * emitted a lower key after a higher one inside that window would be reordered; neither producer does.
  *
  * `HandlerLimits` bounds what the runner holds (RULE-BRAIN-04): `max_waiting_chats` batches wait, the husband's
  * admission exempt, and `max_inflight` counts every message. A drop is one `Warn` with its trace, one
@@ -179,7 +206,7 @@ public:
 
 private:
     /* One chat's waiting batch. `priority` is the injected predicate's answer for that chat's message, evaluated
-        once at enqueue; `batch` is kept in `message_id` order. */
+        once at enqueue; `batch` is kept in the message's own key order. */
     struct Waiting {
         core::ChatId chat_id{};
         bool priority = false;
@@ -190,7 +217,8 @@ private:
         for this, never for a handler. A message that does not fit is logged and counted outside the lock: a log
         line under `mutex_` would serialise every delivery in the process. */
     void enqueue(T message) {
-        const auto chat_id = message.message.chat_id;
+        const auto key = key_of(message);
+        const auto chat_id = key.chat_id;
         const auto trace_id = message.trace_id;
         const bool priority = priority_ && priority_(message);
         bool dropped = false;
@@ -300,8 +328,8 @@ private:
     }
 
     static void insert_ordered(std::deque<T>& batch, T message) {
-        batch.insert(std::ranges::lower_bound(batch, message.message.message_id, {},
-                                              [](const T& m) { return m.message.message_id; }),
+        batch.insert(std::ranges::lower_bound(batch, key_of(message).sequence, {},
+                                              [](const T& m) { return key_of(m).sequence; }),
                      std::move(message));
     }
 

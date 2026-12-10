@@ -376,12 +376,19 @@ than under-count (English is ~4 bytes/token, Russian ~6). It is a deliberate cei
 names the upgrade. The current message keeps its tail at its cap (the ask), the system text keeps its head (the
 persona), and both cuts are recorded.
 
+The task-instruction slot is what a turn with nothing to answer spends: a proactive turn's prompt ends with one
+`brain::TurnPipeline` instruction ("write first, don't explain, don't repeat") in the place a reply's last message
+takes, capped at 700 tokens and recorded as `current_truncated` like any other tail. A reply leaves the slot unspent —
+its prompt is the ask and the server enforces the reply schema.
+
 ### One reply per burst
 
 `HandlerRunner` hands a chat's waiting batch to the handler **once**, in `message_id` order (`RULE-BRAIN-02`).
 `brain::TurnPipeline` answers the batch's last message and keeps the earlier ones as context: one typing indicator, one
 presence pause, one generation, one reply. The stored window is deduplicated against the burst, so a message the
-writer already saved does not appear twice.
+writer already saved does not appear twice. A proactive intent runs the same pipeline on its own lane with an empty
+burst: the stored window and the instruction are its prompt, nothing is replied to, and the turn's outcome is what its
+handler counts as a send or a suppression ([ARCHITECTURE § Event Flow](ARCHITECTURE.md#event-flow)).
 
 ## Recall
 

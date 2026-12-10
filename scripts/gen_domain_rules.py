@@ -504,8 +504,8 @@ README's literal.
 Scope: the rules `channel_tg`, `brain`, the `infra/storage` conversation store and the `core` configuration contract decide today, plus the `planned` rules a
 reader could otherwise violate by omission — a feature that is off until its phase, or a rule decided for a phase
 that has not started. The limits a future phase will impose on a module that does not exist yet (the LLM retry
-budget, the proactive cooldowns, the image-job caps) stay in the phase plans under `todo/` and enter this catalog
-with the module that first implements them.
+budget, the image-job caps) stay in the phase plans under `todo/` and enter this catalog with the module that first
+implements them.
 """
 
 

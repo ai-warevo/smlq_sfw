@@ -1,6 +1,7 @@
 /** @file budget_prompt_builder.cpp The budget arithmetic: fixed sections capped, the window cut oldest-first by
     whole messages, the semantic excerpts, the known facts, the approved style examples and the mood guidance behind
-    it, the current message as the tail */
+    it, and the turn's own text as the tail — the message being answered, or the instruction of a turn that answers
+    nothing */
 
 #include "budget_prompt_builder.hpp"
 
@@ -86,12 +87,19 @@ PromptResult BudgetPromptBuilder::build(const PromptRequest& request) const {
     result.messages.push_back(core::llm::ChatMessage{.role = "system", .content = system_text});
     result.record.estimated_tokens += detail::estimate_tokens(system_text);
 
-    /* The runner always hands the handler a non-empty burst; the guard keeps a misuse from reading past the end. */
-    if (request.current.empty()) return result;
+    /* A turn with nothing to answer — a proactive one — is told what to do instead: its instruction stands where a
+       reply's burst stands, out of the task-instruction slot, and it is the prompt's last message. A request with
+       neither is the misuse the guard refuses, before anything reads past the end of an empty burst. */
+    const bool instruction_turn = request.current.empty();
+    if (instruction_turn && request.instruction.empty()) return result;
 
-    const auto& current = request.current.back();
-    const auto current_text = detail::truncate_tail(current.text, PromptBudget::current_message_tokens);
-    result.record.current_truncated = detail::estimate_tokens(current.text) > PromptBudget::current_message_tokens;
+    /* The turn's own text, and the cap it is paid from: a reply's last message out of the current-message slot, an
+       instruction out of the task-instruction one. Both keep their tail, which is the ask. */
+    const auto& own = instruction_turn ? request.instruction : request.current.back().text;
+    const std::size_t own_cap =
+        instruction_turn ? PromptBudget::task_instructions_tokens : PromptBudget::current_message_tokens;
+    const auto own_text = detail::truncate_tail(own, own_cap);
+    result.record.current_truncated = detail::estimate_tokens(own) > own_cap;
 
     const auto is_current = [&](core::MessageId id) {
         return std::ranges::any_of(request.current, [id](const auto& message) { return message.message_id == id; });
@@ -253,10 +261,12 @@ PromptResult BudgetPromptBuilder::build(const PromptRequest& request) const {
         result.messages.push_back(core::llm::ChatMessage{.role = candidate.role, .content = candidate.text});
         result.record.selected_message_ids.push_back(candidate.message_id);
     }
-    result.messages.push_back(core::llm::ChatMessage{.role = "user", .content = current_text});
-    result.record.selected_message_ids.push_back(current.message_id);
+    /* Last, as the turn: the message being answered or the instruction that starts the turn. The instruction has no id
+       — it is not a stored message — so it is the one tail `selected_message_ids` does not name. */
+    result.messages.push_back(core::llm::ChatMessage{.role = "user", .content = own_text});
+    if (!instruction_turn) result.record.selected_message_ids.push_back(request.current.back().message_id);
 
-    result.record.estimated_tokens += used + detail::estimate_tokens(current_text);
+    result.record.estimated_tokens += used + detail::estimate_tokens(own_text);
     return result;
 }
 

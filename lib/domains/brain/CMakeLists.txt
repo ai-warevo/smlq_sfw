@@ -3,6 +3,7 @@ aw_smlq_sfw__add_domain(brain
         src/character/mood_delta.cpp
         src/character/mood_engine.cpp
         src/character/proactive_engine.cpp
+        src/character/proactive_intent_handler.cpp
         src/character/personality_engine.cpp
         src/character/redactor.cpp
         src/character/reply_style.cpp
@@ -13,6 +14,7 @@ aw_smlq_sfw__add_domain(brain
         src/prompt/budget_prompt_builder.cpp
         src/prompt/token_budget.cpp
         src/turn/turn_pipeline.cpp
+        src/turn/turn_pipeline_tails.cpp
     TEST_SOURCES
         tests/brain_test.cpp
         tests/test_orchestrator.cpp
@@ -29,6 +31,7 @@ aw_smlq_sfw__add_domain(brain
         tests/test_personality.cpp
         tests/test_personality_prompt.cpp
         tests/test_proactive.cpp
+        tests/test_proactive_turn.cpp
         tests/test_reply_style.cpp
         tests/test_tracing.cpp
     DEPS

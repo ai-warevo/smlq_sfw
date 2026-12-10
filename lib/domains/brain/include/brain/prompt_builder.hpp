@@ -27,7 +27,8 @@ struct PromptBudget {
     static constexpr std::size_t context_tokens = 8192;
     static constexpr std::size_t system_tokens = 1200;
     static constexpr std::size_t current_message_tokens = 800;
-    /* Reserved by the plan's table; no task-instruction text exists yet — the server enforces the reply schema. */
+    /* The slot a turn with nothing to answer is paid from: a proactive instruction is the prompt's task instruction,
+       and a reply leaves it unspent (the server enforces the reply schema). */
     static constexpr std::size_t task_instructions_tokens = 700;
     static constexpr std::size_t output_tokens = 1100;
     /* This phase's optional section, and the newest messages the store reads for it. */
@@ -66,6 +67,10 @@ struct PromptRequest {
        the profile already is, so it adds no section — a request that never set one is the prompt without it. */
     core::MoodLabel mood = core::MoodLabel::neutral;
     std::vector<core::channel::IncomingMessage> current;
+    /* A turn with nothing to answer — a proactive one — carries this instead of a burst: what the model is told to do,
+       paid from the task-instruction slot and sent as the prompt's last message. Empty for a reply, which answers
+       `current.back()`; both set is the misuse the builder ignores. */
+    std::string instruction;
 };
 
 /* What the prompt did: the ids that reached it, the token estimate and every cut. The handler logs it at Debug; no
@@ -77,6 +82,7 @@ struct PromptRecord {
     std::string excerpt_model;
     std::size_t estimated_tokens = 0;
     bool recent_truncated = false;
+    /* The turn's own text — the burst's last message or a proactive instruction — was cut at its own cap. */
     bool current_truncated = false;
     bool system_truncated = false;
     bool excerpts_truncated = false;

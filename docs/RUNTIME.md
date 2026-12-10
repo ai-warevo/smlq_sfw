@@ -101,7 +101,7 @@ The service exposes HTTP on `metrics_bind`.
 | Path | Content |
 |---|---|
 | `/health` | `tg_health_authorized`, `tg_health_connected`, `tg_health_uptime_seconds`, `tg_health_last_received_timestamp_seconds`, `tg_health_last_sent_timestamp_seconds`, and `llm_health_last_ok_timestamp_seconds` |
-| `/metrics` | Health gauges, the received/sent counters, the `tg_message_processing_seconds` and `llm_generation_latency_seconds` histograms, `llm_requests_total` by outcome, the brain lane's `brain_waiting_chats` gauge and `brain_messages_dropped_total` counter, the conversation store's `memory_save_total` / `memory_read_total` / `memory_delete_total` counters with `sqlite_errors_total{kind}`, Recall's `embedding_requests_total` counter with the `memory_search_latency_seconds` and `memory_search_hits` histograms, the facts' `facts_written_total`, `facts_rejected_total` and `facts_used_total` counters, History import's `history_import_records_total{status}` and `history_import_batches_total` counters, the personality's `personality_profile_load_total{version}` and `personality_redaction_total` counters, the reload's `config_reload_total{result}` counter, the mood's `mood_updates_total{label}` counter with `mood_state_load_total`, and Initiative's `proactive_attempts_total` counter with `proactive_suppressed_total{reason}` |
+| `/metrics` | Health gauges, the received/sent counters, the `tg_message_processing_seconds` and `llm_generation_latency_seconds` histograms, `llm_requests_total` by outcome, the brain lane's `brain_waiting_chats` gauge and `brain_messages_dropped_total` counter, the conversation store's `memory_save_total` / `memory_read_total` / `memory_delete_total` counters with `sqlite_errors_total{kind}`, Recall's `embedding_requests_total` counter with the `memory_search_latency_seconds` and `memory_search_hits` histograms, the facts' `facts_written_total`, `facts_rejected_total` and `facts_used_total` counters, History import's `history_import_records_total{status}` and `history_import_batches_total` counters, the personality's `personality_profile_load_total{version}` and `personality_redaction_total` counters, the reload's `config_reload_total{result}` counter, the mood's `mood_updates_total{label}` counter with `mood_state_load_total`, and Initiative's `proactive_attempts_total`, `proactive_sent_total` and `proactive_suppressed_total{reason}` counters |
 
 Health timestamps are Unix seconds and use `0` before the first event. Status labels are fixed enums; chat and user ids never become labels.
 
@@ -149,13 +149,17 @@ carries a chat id or a component: the engine's one `Debug` line has the label an
 message text nor the proposal's answer is logged ([Memory § Mood](MEMORY.md#mood)).
 
 `proactive_attempts_total` counts the ticks that asked the policy — one a minute while the bot runs — and
-`proactive_suppressed_total{reason}` counts the ones it refused: `disabled` (`proactive.enabled` is false),
-`quiet_hours` (the local clock is inside `quiet_hours.start`–`end`, or the host's zone could not be read at all),
-`cooldown` (the chat's last intent is inside `proactive.cooldown_hours`) or `daily_budget` (the chat has used
-`proactive.daily_budget` for its local calendar day). The difference between the two families is what was written
-first. A refused tick is one `Debug` line with its `trace_id`, the trigger and the reason, and an allowed one is one
-`Info` naming the due time — the generated text never reaches either, and it is not generated until the intent is
-consumed ([ARCHITECTURE § Event Flow](ARCHITECTURE.md#event-flow)).
+`proactive_suppressed_total{reason}` counts what did not become a message: the policy's four bounds — `disabled`
+(`proactive.enabled` is false), `quiet_hours` (the local clock is inside `quiet_hours.start`–`end`, or the host's zone
+could not be read at all), `cooldown` (the chat's last intent is inside `proactive.cooldown_hours`), `daily_budget`
+(the chat has used `proactive.daily_budget` for its local calendar day) — and the three gates an allowed intent meets on
+its way to a turn: `activity` (his newest message is younger than half an hour, so the next word is the reply path's),
+`duplicate` (the generated text would repeat her own last message) and `resource` (the model could not answer, and an
+unrequested message takes no fallback). `proactive_sent_total` counts what did reach the bus, so attempts minus sent
+minus suppressed is what a bound refused or a shutdown cancelled. A suppressed occurrence is one `Debug` line with its
+`trace_id`, the trigger and the reason, an allowed tick is one `Info` naming the due time, and a sent one is one `Info`
+with the trace — the generated text never reaches any of them
+([ARCHITECTURE § Event Flow](ARCHITECTURE.md#event-flow)).
 
 `brain_waiting_chats` is how many chats wait for Brain's one attention lane — one per batch, so a burst in one chat still reads `1`. `brain_messages_dropped_total{reason}` counts what the lane refused: `lane_full` (16 chats already wait and the sender is not the husband) or `inflight` (32 messages are already held). Each drop is one `Warn` with the message's `trace_id` and `chat_id`, and nothing is sent to that chat — no fallback, no "busy" text ([DOMAIN_RULES § Brain](DOMAIN_RULES.md#brain--in-which-order-conversations-are-answered)).
 

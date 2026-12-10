@@ -275,20 +275,26 @@ TEST_CASE("telemetry: metrics expose bounded status labels and health gauges", "
         REQUIRE(has(text, "mood_state_load_total 2\n"));
     }
 
-    /* Every tick asks the policy once, and a refusal is counted by the bound that refused it: the difference between
-       the two families is what was written first, which is the number an operator watches. */
-    SECTION("the proactive counters separate what asked from what was refused") {
+    /* Every tick asks the policy once, a suppression is counted by the bound or gate that stopped it, and a message
+       that went out is the third family: attempts minus sent minus suppressed is the number an operator watches. */
+    SECTION("the proactive counters separate what asked, what was sent and what was refused") {
         telemetry.proactive_attempt();
         telemetry.proactive_attempt();
         telemetry.proactive_attempt();
         telemetry.proactive_suppressed(core::ProactiveSuppression::cooldown);
         telemetry.proactive_suppressed(core::ProactiveSuppression::quiet_hours);
+        telemetry.proactive_suppressed(core::ProactiveSuppression::activity);
+        telemetry.proactive_sent();
         const auto text = telemetry.render();
         REQUIRE(has(text, "proactive_attempts_total 3\n"));
+        REQUIRE(has(text, "proactive_sent_total 1\n"));
         REQUIRE(has(text, R"(proactive_suppressed_total{reason="cooldown"} 1)"));
         REQUIRE(has(text, R"(proactive_suppressed_total{reason="quiet_hours"} 1)"));
+        REQUIRE(has(text, R"(proactive_suppressed_total{reason="activity"} 1)"));
         REQUIRE(has(text, R"(proactive_suppressed_total{reason="disabled"} 0)"));
         REQUIRE(has(text, R"(proactive_suppressed_total{reason="daily_budget"} 0)"));
+        REQUIRE(has(text, R"(proactive_suppressed_total{reason="duplicate"} 0)"));
+        REQUIRE(has(text, R"(proactive_suppressed_total{reason="resource"} 0)"));
     }
 
     SECTION("no chat or user identifiers appear in any label") {

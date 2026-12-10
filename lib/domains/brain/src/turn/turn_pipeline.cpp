@@ -1,7 +1,8 @@
 /** @file turn_pipeline.cpp The turn's stages: one typing indicator and presence pause, the query embedding and
-    semantic search, the facts, the approved profile and the mood guidance the prompt carries, the bounded prompt, one
-    generation, the reply rendered through the typo pass or the fallback, and the two bounded side calls that follow the
-    published reply — the fact extraction and the mood proposal */
+    semantic search, the facts, the approved profile and the mood guidance the prompt carries, the bounded prompt — the
+    burst being answered, or the instruction of a turn with nothing to answer — one generation, the reply rendered
+    through the typo pass or the fallback, and the two bounded side calls that follow the published reply: the fact
+    extraction and the mood proposal */
 
 #include "brain/turn_pipeline.hpp"
 
@@ -11,7 +12,6 @@
 
 #include <fmt/core.h>
 #include <fmt/ranges.h>
-#include <nlohmann/json.hpp>
 
 #include <algorithm>
 #include <chrono>
@@ -83,87 +83,6 @@ core::LlmStatus llm_status(core::ErrorCode code) {
     }
 }
 
-/* The extraction's bound: one short generation on the reply client, after the reply is out. Ten seconds and one
-   retry are the plan's numbers — the tail may hold the one lane, so it gets a fifth of the reply's own deadline and
-   half its retries, and a server that is slow twice is not asked again. */
-constexpr std::chrono::milliseconds kExtractionTimeout{10'000};
-constexpr std::size_t kExtractionRetries = 1;
-
-/* What the model is told to write. The schema itself is the adapter's and travels as `response_format`, so the text
-   only says what a fact is; the bounds and the range check below are the same three facts, 64/512 characters and a
-   0..1 confidence that docs/MEMORY.md § Facts states and the schema repeats. */
-constexpr std::string_view kExtractionInstruction =
-    "Ты извлекаешь устойчивые факты о собеседнике из его собственных сообщений. "
-    "Верни строго валидный JSON по заданной схеме: поле facts со списком фактов, у каждого key, value и confidence. "
-    "key — короткое английское имя в snake_case (например, favourite_drink); "
-    "value — короткая фраза на русском, как сказал бы он сам; "
-    "confidence — число от 0 до 1, насколько ты уверен в факте. "
-    "Не больше трёх фактов: только то, что он сообщил о себе — предпочтения, планы, обещания. "
-    "Если фактов нет, верни пустой список.";
-
-constexpr std::size_t kMaxFacts = 3;
-constexpr std::size_t kMaxFactKeyChars = 64;
-constexpr std::size_t kMaxFactValueChars = 512;
-
-/* One fact as the answer stated it, before the store keys it by chat. */
-struct ExtractedFact {
-    std::string key;
-    std::string value;
-    double confidence = 0.0;
-};
-
-/* Code points, as the schema's maxLength counts them: a 512-character Russian value is 1,024 bytes. Every string
-   here came out of a nlohmann parse, so its UTF-8 is valid — a byte that does not continue a sequence starts one. */
-std::size_t code_points(std::string_view text) {
-    return static_cast<std::size_t>(
-        std::ranges::count_if(text, [](char byte) { return (static_cast<unsigned char>(byte) & 0xC0) != 0x80; }));
-}
-
-/* The answer as facts, or the one reason it is not one. The whole answer is accepted or refused as a unit: a reply
-   with one bad fact is a reply the model got wrong, and counting it once is what the metric means. A server may
-   ignore its schema, so every bound is checked here too — the object holds exactly `facts`, an array of at most
-   three, each exactly key, value and confidence, the numbers short and the confidence in 0..1. */
-std::expected<std::vector<ExtractedFact>, std::string_view> parse_facts(const std::string& text) {
-    using nlohmann::json;
-    const auto doc = json::parse(text, nullptr, false);
-    if (doc.is_discarded() || !doc.is_object() || doc.size() != 1 || !doc.contains("facts")) {
-        return std::unexpected(std::string_view{"the answer is not an object holding only facts"});
-    }
-    const auto& facts = doc.at("facts");
-    if (!facts.is_array() || facts.size() > kMaxFacts) {
-        return std::unexpected(std::string_view{"facts is not an array of at most 3"});
-    }
-    std::vector<ExtractedFact> parsed;
-    parsed.reserve(facts.size());
-    for (const auto& fact : facts) {
-        if (!fact.is_object() || fact.size() != 3 || !fact.contains("key") || !fact.contains("value") ||
-            !fact.contains("confidence")) {
-            return std::unexpected(std::string_view{"a fact is not an object of exactly key, value and confidence"});
-        }
-        if (!fact.at("key").is_string() || !fact.at("value").is_string()) {
-            return std::unexpected(std::string_view{"a fact's key or value is not a string"});
-        }
-        const auto key = fact.at("key").get<std::string>();
-        const auto value = fact.at("value").get<std::string>();
-        if (key.empty() || code_points(key) > kMaxFactKeyChars) {
-            return std::unexpected(std::string_view{"a fact's key length is out of range"});
-        }
-        if (value.empty() || code_points(value) > kMaxFactValueChars) {
-            return std::unexpected(std::string_view{"a fact's value length is out of range"});
-        }
-        const auto& confidence = fact.at("confidence");
-        if (!confidence.is_number()) return std::unexpected(std::string_view{"a fact's confidence is not a number"});
-        const auto score = confidence.get<double>();
-        /* Not clamped and not skipped: an answer outside the range is the schema broken, so the answer goes. JSON
-           has no NaN, so a parsed number is an ordinary one and the two comparisons are exhaustive. */
-        if (score < 0.0 || score > 1.0) {
-            return std::unexpected(std::string_view{"a fact's confidence is outside 0..1"});
-        }
-        parsed.push_back(ExtractedFact{key, value, score});
-    }
-    return parsed;
-}
-
 /* What both tails read: the burst in the order it was said, one message per line — the husband's own words, not the
    reply the model invented, and not a second read of the store. The burst's own bound (RULE-BRAIN-02/04) is what caps
    this: the runner holds at most 32 messages and hands a chat's batch over whole. */
@@ -177,32 +96,31 @@ std::string burst_text(const std::vector<core::channel::IncomingMessage>& curren
     return text;
 }
 
-/* The proposal's bound: three numbers need no more than this, and a mood is worth less than a second wait — so one
-   attempt at ten seconds, where the extraction gets its single retry. */
-constexpr std::chrono::milliseconds kMoodDeltaTimeout{10'000};
-constexpr std::int32_t kMoodDeltaMaxTokens = 64;
-
-/* What the model is told to write. The schema — three deltas in ±1 — travels as `response_format`; this text only says
-   what a delta means, and the parse below refuses anything the schema would have refused. The model proposes, the
-   engine decides: no label, no taxonomy, and nothing here can leave the state's bounds. */
-constexpr std::string_view kMoodDeltaInstruction =
-    "Ты оцениваешь, как разговор повлиял на настроение собеседницы. Верни строго валидный JSON по заданной схеме: "
-    "поля valence_delta, arousal_delta и energy_delta — три числа от -1 до 1. "
-    "valence_delta — насколько разговор стал теплее (+) или холоднее (-) по словам собеседника; "
-    "arousal_delta — насколько он взбудоражен; energy_delta — сколько в нём энергии. "
-    "Сдвиги небольшие, обычно десятые доли: если настроение не изменилось, верни нули.";
+/* What a proactive turn is told instead of a message to answer: one short message of her own, and none of the three
+   things a model does when it is asked to open a conversation — explaining itself, apologising, or repeating what it
+   already said. The persona supplies the voice, this supplies the occasion, and it is the prompt's last message. */
+constexpr std::string_view kProactiveInstruction =
+    "Сейчас он молчит. Напиши ему одно короткое сообщение от себя: мысль, вопрос или то, что вспомнилось из вашего "
+    "разговора. Не объясняй, почему пишешь, не извиняйся и не повторяй то, что уже говорила.";
 
 } // namespace
 
 /* One turn, one answer. The typing indicator and the presence pause happen once, then the newest stored window and
    the burst are turned into the bounded prompt, and the model is asked once for the last message. The earlier
-   messages of the burst are context: the husband who sends three messages gets one reply. */
+   messages of the burst are context: the husband who sends three messages gets one reply. A proactive turn runs the
+   same stages with no burst: the stored window and its instruction are the prompt, and the three gates below — no
+   fallback, no repeat, no tails — are what an unrequested message needs. */
 aw::tpl::threading::tasks::Task<TurnResult> TurnPipeline::run(TurnInput input,
                                                               aw::tpl::threading::CancellationToken cancel) {
-    if (input.current.empty()) co_return TurnResult{};
+    /* A proactive turn has nothing to answer — the instruction below takes the burst's place — so only a reply needs
+       one, and an empty burst on that path is the misuse the guard refuses. */
+    const bool proactive = input.trigger == TurnTrigger::proactive;
+    if (input.current.empty() && !proactive) co_return TurnResult{};
     const auto trace = input.trace_id;
     const auto chat_id = input.chat_id;
-    const auto message_id = input.current.back().message_id;
+    /* The id a reply answers. A proactive turn has an intent's sequence instead, which is the chat's order and not a
+       message, and it is sent as a reply to nothing. */
+    const auto message_id = input.current.empty() ? input.sequence : input.current.back().message_id;
     const auto started = now();
     tel::Trace("brain: llm start trace={} chat={} sequence={} burst={}", trace, chat_id, input.sequence,
                input.current.size());
@@ -222,8 +140,8 @@ aw::tpl::threading::tasks::Task<TurnResult> TurnPipeline::run(TurnInput input,
     /* Whether this burst feeds the fact store at all: the option, and the sender — only the husband's chat by
        default, because a contact's message is not his memory. The burst text is taken now, because the prompt below
        takes the messages by move, and both tails must read what he wrote rather than what the model answered. */
-    const bool extract =
-        facts_.enabled && (facts_.extract_contacts || input.current.back().sender_user_id == husband_user_id_);
+    const bool extract = facts_.enabled && !input.current.empty() &&
+                         (facts_.extract_contacts || input.current.back().sender_user_id == husband_user_id_);
     const auto burst = burst_text(input.current);
 
     /* After the pause, so a save the writer is still finishing for the previous turn has landed. A failed read is
@@ -232,6 +150,17 @@ aw::tpl::threading::tasks::Task<TurnResult> TurnPipeline::run(TurnInput input,
     if (!history) {
         tel::Warn("brain: history unavailable trace={} chat={} code={} — answering without it", trace, chat_id,
                   history.error().code_name());
+    }
+    /* Her last word, which a proactive turn may not repeat: the newest stored message that went out. Read here
+       because the prompt takes the history next, and only a proactive turn needs it. */
+    std::string last_reply;
+    if (proactive && history && !history->empty()) {
+        for (const auto& message : *history) {
+            if (message.direction == core::MessageDirection::outgoing) {
+                last_reply = message.text;
+                break;
+            }
+        }
     }
     /* Recall: the query is embedded first, then the chat's newest embedded messages are ranked against it. Both are
        best-effort — a failure is one Warn and one counter and the reply simply goes out without older context. */
@@ -301,6 +230,9 @@ aw::tpl::threading::tasks::Task<TurnResult> TurnPipeline::run(TurnInput input,
     prompt_request.excerpt_model = std::move(excerpt_model);
     prompt_request.facts = std::move(facts);
     prompt_request.current = std::move(input.current);
+    /* A turn with nothing to answer is told what to do: this is the prompt's last message, out of the
+       task-instruction slot a reply leaves unspent. */
+    if (proactive) prompt_request.instruction = std::string{kProactiveInstruction};
     auto prompt = prompt_->build(prompt_request);
     tel::Debug("brain: prompt trace={} messages={} selected={} tokens={} recent_cut={} current_cut={} system_cut={}",
                trace, prompt.messages.size(), prompt.record.selected_message_ids.size(), prompt.record.estimated_tokens,
@@ -338,7 +270,8 @@ aw::tpl::threading::tasks::Task<TurnResult> TurnPipeline::run(TurnInput input,
     core::channel::SendMessageCommand cmd;
     cmd.trace_id = trace;
     cmd.message.chat_id = chat_id;
-    cmd.message.reply_to_message_id = message_id;
+    /* A reply answers a message; a proactive turn opens the conversation, so it has no reply-to. */
+    if (!proactive) cmd.message.reply_to_message_id = message_id;
     if (result) {
         cmd.message.text = std::move(result->reply);
         tel::Info("brain: llm reply trace={} chat={} reply_len={} prompt_tokens={} completion_tokens={} actions={}",
@@ -347,6 +280,9 @@ aw::tpl::threading::tasks::Task<TurnResult> TurnPipeline::run(TurnInput input,
     } else {
         const auto& error = result.error();
         tel::Error("brain: llm failed trace={} chat={} code={}: {}", trace, chat_id, error.code_name(), error.message);
+        /* Only a reply takes the fallback: an unrequested message that says she cannot answer answers nothing, so the
+           turn ends here and its handler records the suppression. */
+        if (proactive) co_return TurnResult{.outcome = TurnOutcome::failed};
         cmd.message.text = std::string{kFallbackReply};
     }
     /* The generation may have returned just as stop() cancelled; never publish once shutdown began. The check and
@@ -356,113 +292,24 @@ aw::tpl::threading::tasks::Task<TurnResult> TurnPipeline::run(TurnInput input,
     if (cancel.is_cancellation_requested()) co_return TurnResult{};
     /* The rendered reply, not the model's: this is the text Telegram echoes in MessageSentEvent, so the conversation
        history stores what was actually said — the fallback included, which is one more thing a person would have
-       typed. */
-    cmd.message.text = style_.render(cmd.message.text);
+       typed. The duplicate gate reads the rendered text for the same reason: that is what the store kept. */
+    const auto rendered = style_.render(cmd.message.text);
+    /* A proactive turn that would repeat her own last message is not written — saying the same thing twice unprompted
+       is the one thing a companion may not do. A reply always answers, so it has no such gate. */
+    if (proactive && rendered == last_reply) co_return TurnResult{.outcome = TurnOutcome::duplicate};
+    cmd.message.text = rendered;
     bus_->publish(cmd);
     telemetry_->observe_processing(now() - started);
     /* The two tails, in this order: after the reply, on the same client and the same lane. A fact comes from what the
        husband wrote — never from what the model invented in the reply — and the reply is not made to wait for either.
        The mood proposal reads the same burst, so it judges his words too rather than grading the model's own answer.
-       A failed generation skips both: the server that just spent its retries and its deadline is not asked again. */
-    if (result) {
+       A failed generation skips both — the server that just spent its retries and its deadline is not asked again —
+       and so does a proactive turn, which has no burst for either tail to read. */
+    if (result && !burst.empty()) {
         if (extract) co_await extract_facts(trace, chat_id, message_id, burst, cancel);
         co_await update_mood(trace, chat_id, burst, cancel);
     }
-    co_return TurnResult{.published = true};
-}
-
-/* One strict answer over the burst, then one store write per accepted fact. Everything that can go wrong here is
-   observable and nothing here touches the reply: a failed call is one Warn and `facts_rejected_total`, an answer the
-   schema refuses is one Warn with the reason and the same counter, and a fact the store refuses is the store's own
-   Error line (its `fact_confidence_invalid` included) plus one Warn naming the key. Nothing is retried beyond the
-   request's own single retry. */
-aw::tpl::threading::tasks::Task<void> TurnPipeline::extract_facts(core::TraceId trace, core::ChatId chat_id,
-                                                                  core::MessageId message_id, std::string_view burst,
-                                                                  aw::tpl::threading::CancellationToken cancel) {
-    core::llm::GenerateRequest request;
-    request.trace_id = trace;
-    request.response_schema = core::llm::ResponseSchema::facts;
-    request.bound = core::llm::GenerateBound{kExtractionTimeout, kExtractionRetries};
-    request.messages.push_back({.role = "system", .content = std::string{kExtractionInstruction}});
-    request.messages.push_back({.role = "user", .content = std::string{burst}});
-    auto answer = co_await llm_->generate(std::move(request), cancel);
-    if (!answer) {
-        tel::Warn("brain: fact extraction failed trace={} chat={} code={}", trace, chat_id, answer.error().code_name());
-        telemetry_->facts_rejected();
-        co_return;
-    }
-    auto facts = parse_facts(answer->text);
-    if (!facts) {
-        tel::Warn("brain: facts rejected trace={} chat={} reason={}", trace, chat_id, facts.error());
-        telemetry_->facts_rejected();
-        co_return;
-    }
-    for (const auto& extracted : *facts) {
-        core::UserFact fact;
-        fact.chat_id = chat_id;
-        fact.key = extracted.key;
-        fact.value = extracted.value;
-        fact.confidence = extracted.confidence;
-        fact.source_message_id = message_id;
-        auto written = co_await memory_->upsert_fact(trace, std::move(fact));
-        if (!written) {
-            /* The key stays out of this line: it is the fact's Debug line that names it, never a Warn about a
-               refusal a log reader would grep by code. */
-            tel::Warn("brain: fact not stored trace={} chat={} code={}", trace, chat_id, written.error().code_name());
-            continue;
-        }
-        /* The key is logged, the value never: a fact is the husband's own words about his life. */
-        tel::Debug("brain: fact stored trace={} chat={} key='{}'", trace, chat_id, extracted.key);
-        telemetry_->facts_written();
-    }
-    co_return;
-}
-
-/* One bounded proposal over the burst, its answer parsed and clamped by the engine, one update per reply. Everything
-   that can go wrong here is one Warn and one `mood_updates_total{label=error}`: a failed call, an answer the schema
-   refuses, and a stop that cancelled the call. Nothing here touches the reply or the store — the engine owns the row,
-   and a failed write is the engine's own Warn, counted by nobody as a mood update. */
-aw::tpl::threading::tasks::Task<void> TurnPipeline::update_mood(core::TraceId trace, core::ChatId chat_id,
-                                                                std::string_view burst,
-                                                                aw::tpl::threading::CancellationToken cancel) {
-    core::llm::GenerateRequest request;
-    request.trace_id = trace;
-    request.response_schema = core::llm::ResponseSchema::mood;
-    request.bound = core::llm::GenerateBound{kMoodDeltaTimeout, 0, kMoodDeltaMaxTokens};
-    request.messages.push_back({.role = "system", .content = std::string{kMoodDeltaInstruction}});
-    request.messages.push_back({.role = "user", .content = std::string{burst}});
-    try {
-        auto answer = co_await llm_->generate(std::move(request), cancel);
-        if (!answer) {
-            tel::Warn("brain: mood proposal failed trace={} chat={} code={} — the reply is already out", trace, chat_id,
-                      answer.error().code_name());
-            telemetry_->mood_update(core::MoodLabel::error);
-            co_return;
-        }
-        auto delta = parse_mood_delta(answer->text);
-        if (!delta) {
-            tel::Warn("brain: mood proposal rejected trace={} chat={} reason={} — the state is unchanged", trace,
-                      chat_id, delta.error());
-            telemetry_->mood_update(core::MoodLabel::error);
-            co_return;
-        }
-        auto updated = co_await mood_->update(trace, chat_id, *delta);
-        if (!updated) {
-            /* The engine logged the failure; it counted no update, because no state moved. */
-            tel::Warn("brain: mood proposal not stored trace={} chat={} code={}", trace, chat_id,
-                      updated.error().code_name());
-            co_return;
-        }
-        tel::Debug("brain: mood proposal applied trace={} chat={} label={}", trace, chat_id,
-                   core::mood_label_name(updated->label()));
-    } catch (const aw::tpl::OperationCanceledException&) {
-        /* The last tail there is: a stop that lands here has nothing left to cancel, so the handler completes
-           normally instead of asking the runner to catch an exception a side feature threw. */
-        tel::Warn("brain: mood proposal cancelled trace={} chat={} — the reply is already out, the state is unchanged",
-                  trace, chat_id);
-        telemetry_->mood_update(core::MoodLabel::error);
-    }
-    co_return;
+    co_return TurnResult{.outcome = TurnOutcome::published};
 }
 
 } // namespace aw::smlq_sfw::brain

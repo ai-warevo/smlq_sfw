@@ -35,8 +35,9 @@
 
 namespace aw::smlq_sfw::brain {
 
-/* Where a turn came from. Brain's own type for now — only `inbound` has a producer — and task 134 moves it, with the
-   trigger event, to `core/events/turn.hpp`. */
+/* Where a turn came from: an inbound burst, a proactive intent, and (from task 134) a deferred one. Brain's own type for
+   now — the intent carries its trigger on the bus — and task 134 moves it, with the trigger event, to
+   `core/events/turn.hpp`. */
 enum class TurnTrigger : std::uint8_t { inbound, proactive, deferred };
 
 /* One turn as the pipeline receives it: the burst in the order it was said, the last message being what the reply
@@ -51,19 +52,29 @@ struct TurnInput {
     std::vector<core::channel::IncomingMessage> current;
 };
 
-/* What a turn did: `published` is true once a `SendMessageCommand` reached the bus, false when shutdown cancelled the
-   turn first or (from task 090) when the trigger's gate refused it. The reply handler ignores it; the proactive one
-   records a suppression from it. */
+/* Why a turn stopped. Only `published` put a `SendMessageCommand` on the bus; the other three are what a proactive
+   intent's handler records a suppression from — the reply's handler reads none of it. `cancelled` is a stop before the
+   publish, `failed` a generation that could not answer and a trigger that takes no fallback, and `duplicate` a
+   proactive turn that would repeat her own last message. */
+enum class TurnOutcome : std::uint8_t { published, cancelled, failed, duplicate };
+
+/* What a turn did. A turn that shutdown cancelled before its publish answers the default, `cancelled`. */
 struct TurnResult {
-    bool published = false;
+    TurnOutcome outcome = TurnOutcome::cancelled;
 };
 
 /* One turn's stages: the typing indicator, the presence pause once for the turn, the newest stored window, the query
    embedding and the chat's similar older messages, the facts at or above `facts.min_confidence`, the approved profile
    and the chat's mood, the bounded prompt, one generation, the reply rendered by the injected `ReplyStyle` in the
    order the channel sends and the history keeps it, the publish, and the two bounded side calls that follow the
-   reply — the fact extraction and the mood proposal. A generation that fails after its retries still answers — the
-   fixed fallback, never silence. Every collaborator is injected, and the same stages serve every trigger. */
+   reply — the fact extraction and the mood proposal. A reply whose generation fails after its retries still answers —
+   the fixed fallback, never silence. Every collaborator is injected, and the same stages serve every trigger.
+
+   A proactive turn is the same stages with nothing to answer: the prompt's last message is an instruction to write
+   first rather than a burst, there is no reply-to, and the three gates that only an unrequested message needs apply —
+   no fallback (a message saying she cannot answer answers nothing), no repeat of her own last message, and both tails
+   skipped, because both read his words and he said nothing. Each of those is an outcome its handler records, and none
+   is retried: a missed proactive message is not a backlog. */
 class TurnPipeline final {
 public:
     TurnPipeline(std::shared_ptr<aw::tobus::IEventBus> bus, std::shared_ptr<core::ITelemetry> telemetry,
@@ -88,7 +99,8 @@ public:
           clock_(std::move(clock)) {}
 
     /* The turn, run to completion: everything the input needs is read here, the reply goes to the bus, and the two
-       tails follow it on the same lane. A turn that shutdown cancelled before its publish answers `TurnResult{}`. */
+       tails follow it on the same lane. A turn that shutdown cancelled before its publish answers `TurnResult{}`, and
+       a proactive turn answers another outcome when one of its gates stopped it. */
     [[nodiscard]] aw::tpl::threading::tasks::Task<TurnResult> run(TurnInput input,
                                                                   aw::tpl::threading::CancellationToken cancel);
 

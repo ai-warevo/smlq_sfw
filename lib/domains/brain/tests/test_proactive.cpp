@@ -15,6 +15,7 @@
 #include <aw/tpl/threading/tasks/task_group.hpp>
 #include <catch2/catch_test_macros.hpp>
 
+#include <algorithm>
 #include <chrono>
 #include <cstdint>
 #include <exception>
@@ -214,14 +215,19 @@ TEST_CASE("brain: an allowed tick publishes one intent and a refused one is only
     REQUIRE(btesting::wait_until([&delivered] { return delivered() == 2; }));
     {
         std::scoped_lock lock(captured->mu);
-        const auto& first = captured->intents.at(0);
+        /* The bus promises no delivery order, so the two intents are read by their own sequence: an intent has no
+           message id, and the engine's counter is what places it in the chat. */
+        auto intents = captured->intents;
+        REQUIRE(intents.size() == 2);
+        std::ranges::sort(intents, {}, &events::ProactiveIntentEvent::sequence);
+        const auto& first = intents.at(0);
         REQUIRE(first.chat_id == kOwnerChat);
-        REQUIRE(first.sequence == 1); /* a proactive turn has no message id: the engine numbers it */
+        REQUIRE(first.sequence == 1);
         REQUIRE(first.reason == events::ProactiveTrigger::timer);
         REQUIRE(first.due_at == std::chrono::time_point_cast<core::Timestamp::duration>(at(15, 12, 0)));
         REQUIRE(first.trace_id == core::SequentialTraceIdSource::for_index(1));
-        REQUIRE(captured->intents.at(1).sequence == 2);
-        REQUIRE(captured->intents.at(1).trace_id == core::SequentialTraceIdSource::for_index(3));
+        REQUIRE(intents.at(1).sequence == 2);
+        REQUIRE(intents.at(1).trace_id == core::SequentialTraceIdSource::for_index(3));
     }
     REQUIRE(telemetry->proactive_attempts.load() == 3);
     REQUIRE(telemetry->proactive_refusals.at(static_cast<std::size_t>(core::ProactiveSuppression::cooldown)).load() ==

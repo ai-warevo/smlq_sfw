@@ -119,6 +119,48 @@ TEST_CASE("brain: the prompt is the system text, the stored window and the curre
     REQUIRE_FALSE(result.record.system_truncated);
 }
 
+/* A turn with nothing to answer — a proactive one — is told what to do instead: the instruction is the prompt's last
+   message, the stored window is still the context, and it is the one tail no stored message id names. */
+TEST_CASE("brain: a turn with nothing to answer ends with its instruction", "[brain][prompt]") {
+    brain::BudgetPromptBuilder builder;
+    brain::PromptRequest request;
+    request.system_prompt = "you are a companion";
+    request.history.push_back(stored(11, "her earlier reply", core::MessageDirection::outgoing));
+    request.instruction = "write first";
+
+    const auto result = builder.build(request);
+    REQUIRE(result.messages.size() == 3); /* persona, the window, the instruction */
+    REQUIRE(result.messages.at(1).role == "assistant");
+    REQUIRE(result.messages.at(1).content == "her earlier reply");
+    REQUIRE(result.messages.at(2).role == "user");
+    REQUIRE(result.messages.at(2).content == "write first");
+    REQUIRE(result.record.selected_message_ids == std::vector<core::MessageId>{11});
+    REQUIRE_FALSE(result.record.current_truncated);
+
+    /* Paid from the task-instruction slot, not the current-message one: 700 tokens is its cap, and past it the tail is
+       what is kept. */
+    request.instruction = text_of(2100);
+    REQUIRE_FALSE(builder.build(request).record.current_truncated);
+    request.instruction = text_of(3000);
+    const auto cut = builder.build(request);
+    REQUIRE(cut.record.current_truncated);
+    REQUIRE(cut.messages.back().content == text_of(2100));
+}
+
+/* A request with neither a burst nor an instruction is the misuse the guard refuses: the persona alone, never a read
+   past the end of an empty burst. */
+TEST_CASE("brain: a request with nothing to answer is the persona alone", "[brain][prompt]") {
+    brain::BudgetPromptBuilder builder;
+    brain::PromptRequest request;
+    request.system_prompt = "you are a companion";
+    request.history.push_back(stored(11, "her earlier reply", core::MessageDirection::outgoing));
+
+    const auto result = builder.build(request);
+    REQUIRE(result.messages.size() == 1);
+    REQUIRE(result.messages.at(0).role == "system");
+    REQUIRE(result.record.selected_message_ids.empty());
+}
+
 /* Recall's section, priority 3: one system message after the persona, the hits in chronological order with their
    provenance, a hit already in the window or the burst skipped, and the record carrying ids, scores and the model. */
 TEST_CASE("brain: the excerpt section is chronological, capped and recorded", "[brain][prompt]") {

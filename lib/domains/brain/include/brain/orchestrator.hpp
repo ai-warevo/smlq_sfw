@@ -95,9 +95,9 @@ struct BrainAssembly {
     std::unique_ptr<IProactiveEngine> proactive;
 };
 
-/** Creates the production Orchestrator with its production handler set — the reply's handler over the one turn
- *  pipeline — wired with NaturalEchoDelay, async_sleep, the real clock and the budgeted prompt builder, the set only
- *  this domain knows, plus the proactive engine over its one policy. The composition root calls it and never names a
+/** Creates the production Orchestrator with its production handler set — the reply's handler and the proactive
+ *  intent's, both over the one turn pipeline — wired with NaturalEchoDelay, async_sleep, the real clock and the
+ *  budgeted prompt builder, the set only this domain knows, plus the proactive engine over its one policy. The composition root calls it and never names a
  *  handler, a policy, a sleeper or a builder. Tests build the Orchestrator themselves and add handlers with fakes.
  *  `prompt_source` is the persona the reply is built on — `llm.system_prompt` behind the app's reloadable holder, which
  *  the composition root passes through untouched and the pipeline reads per generation. `husband_user_id` is the one

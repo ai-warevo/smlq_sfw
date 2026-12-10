@@ -94,6 +94,7 @@ public:
     void mood_state_load() override;
     void proactive_attempt() override;
     void proactive_suppressed(core::ProactiveSuppression reason) override;
+    void proactive_sent() override;
 
     /* Prometheus text exposition of /metrics; for tests. */
     [[nodiscard]] std::string render() const;

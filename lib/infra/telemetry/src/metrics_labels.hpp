@@ -34,9 +34,11 @@ inline constexpr std::array<core::ReloadResult, 4> kReloadResults{
     core::ReloadResult::invalid};
 inline constexpr std::array<core::MoodLabel, 4> kMoodLabels{core::MoodLabel::sad, core::MoodLabel::neutral,
                                                             core::MoodLabel::happy, core::MoodLabel::error};
-inline constexpr std::array<core::ProactiveSuppression, 4> kProactiveSuppressions{
-    core::ProactiveSuppression::disabled, core::ProactiveSuppression::quiet_hours, core::ProactiveSuppression::cooldown,
-    core::ProactiveSuppression::daily_budget};
+inline constexpr std::array<core::ProactiveSuppression, 7> kProactiveSuppressions{
+    core::ProactiveSuppression::disabled, core::ProactiveSuppression::quiet_hours,
+    core::ProactiveSuppression::cooldown, core::ProactiveSuppression::daily_budget,
+    core::ProactiveSuppression::activity, core::ProactiveSuppression::duplicate,
+    core::ProactiveSuppression::resource};
 /* The processing path is the presence pause plus the generation, and a generation may run to its 45-second
    deadline: the histogram has to resolve that range, or every slow reply lands in +Inf. */
 inline constexpr std::array<double, 16> kProcessingBuckets{0.001, 0.005, 0.01, 0.025, 0.05, 0.1,  0.25, 0.5,
