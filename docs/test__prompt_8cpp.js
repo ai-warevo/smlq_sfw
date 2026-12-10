@@ -2,6 +2,8 @@ var test__prompt_8cpp =
 [
     [ "TEST_CASE", "test__prompt_8cpp.html#a86a0c28ef5992788d30a79809f34e77a", null ],
     [ "TEST_CASE", "test__prompt_8cpp.html#aafc2e18c3300e7e5de1f6d822fc72276", null ],
+    [ "TEST_CASE", "test__prompt_8cpp.html#a4e6fa6f040795485a9b8e71975047187", null ],
+    [ "TEST_CASE", "test__prompt_8cpp.html#a042339796a5caee04224e77b0dd59328", null ],
     [ "TEST_CASE", "test__prompt_8cpp.html#a64e96da3b70200a6ac06ff2ffe29cffb", null ],
     [ "TEST_CASE", "test__prompt_8cpp.html#a86fc6475b3b16ffddd0fcbaf6bbf93fb", null ],
     [ "TEST_CASE", "test__prompt_8cpp.html#acf83892a8c792fbf350f8b9ea2165eba", null ],

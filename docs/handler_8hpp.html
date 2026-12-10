@@ -149,6 +149,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('handler_8hpp.h
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
+<tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Abrain_3A_3AMessageKey" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Abrain_3A_3AMessageKey"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1MessageKey.html">aw::smlq_sfw::brain::MessageKey</a></td></tr>
+<tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Abrain_3A_3ABatchKey" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Abrain_3A_3ABatchKey"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1BatchKey.html">aw::smlq_sfw::brain::BatchKey</a></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Abrain_3A_3AHandlerLimits" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Abrain_3A_3AHandlerLimits"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1HandlerLimits.html">aw::smlq_sfw::brain::HandlerLimits</a></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Abrain_3A_3AHandler_3C_20T_20_3E" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Abrain_3A_3AHandler_3C_20T_20_3E"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1Handler.html">aw::smlq_sfw::brain::Handler&lt; T &gt;</a></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Abrain_3A_3AHandlerBase" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Abrain_3A_3AHandlerBase"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1HandlerBase.html">aw::smlq_sfw::brain::HandlerBase</a></td></tr>
@@ -162,11 +164,18 @@ Namespaces</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-concepts" class="groupheader"><a id="concepts" name="concepts"></a>
 Concepts</h2></td></tr>
+<tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Abrain_3A_3AMessageKeyed" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Abrain_3A_3AMessageKeyed"><td class="memItemLeft">concept &#160;</td><td class="memItemRight"><a class="el" href="conceptaw_1_1smlq__sfw_1_1brain_1_1MessageKeyed.html">aw::smlq_sfw::brain::MessageKeyed</a></td></tr>
+<tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Abrain_3A_3AIntentKeyed" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Abrain_3A_3AIntentKeyed"><td class="memItemLeft">concept &#160;</td><td class="memItemRight"><a class="el" href="conceptaw_1_1smlq__sfw_1_1brain_1_1IntentKeyed.html">aw::smlq_sfw::brain::IntentKeyed</a></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Abrain_3A_3AChatKeyed" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Abrain_3A_3AChatKeyed"><td class="memItemLeft">concept &#160;</td><td class="memItemRight"><a class="el" href="conceptaw_1_1smlq__sfw_1_1brain_1_1ChatKeyed.html">aw::smlq_sfw::brain::ChatKeyed</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
 Typedefs</h2></td></tr>
 <tr class="memitem:a4c3ecc98170f6ccea12e292ca2ff098c" id="r_a4c3ecc98170f6ccea12e292ca2ff098c"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a4c3ecc98170f6ccea12e292ca2ff098c">aw::smlq_sfw::brain::steady_clock_fn</a> = std::function&lt;std::chrono::steady_clock::time_point()&gt;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
+Functions</h2></td></tr>
+<tr class="memitem:a3ba676d73e99383f65bb891fdd540ad0" id="r_a3ba676d73e99383f65bb891fdd540ad0"><td class="memTemplParams" colspan="2">template&lt;ChatKeyed T&gt; </td></tr>
+<tr class="memitem:a3ba676d73e99383f65bb891fdd540ad0 template"><td class="memItemLeft">constexpr <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1MessageKey.html">MessageKey</a>&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a3ba676d73e99383f65bb891fdd540ad0">aw::smlq_sfw::brain::key_of</a> (const T &amp;message) noexcept</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Handler&lt;T&gt; (a feature's reaction to one message) + HandlerRunner&lt;T&gt;. </p>

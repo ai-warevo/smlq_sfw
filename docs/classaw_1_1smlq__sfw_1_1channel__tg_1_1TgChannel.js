@@ -1,8 +1,10 @@
 var classaw_1_1smlq__sfw_1_1channel__tg_1_1TgChannel =
 [
-    [ "TgChannel", "classaw_1_1smlq__sfw_1_1channel__tg_1_1TgChannel.html#aeda12b15eb90c38cf60ca75dfc5a4cd2", null ],
+    [ "TgChannel", "classaw_1_1smlq__sfw_1_1channel__tg_1_1TgChannel.html#afb6deb5540774b85a8b57777ab12f009", null ],
     [ "~TgChannel", "classaw_1_1smlq__sfw_1_1channel__tg_1_1TgChannel.html#a751cb5f6e47185016df4d919c1679f55", null ],
+    [ "queries", "classaw_1_1smlq__sfw_1_1channel__tg_1_1TgChannel.html#ae0d7fa95ea7f92363a7e5980eb9c0763", null ],
     [ "send", "classaw_1_1smlq__sfw_1_1channel__tg_1_1TgChannel.html#aec16d145acd06f2c5d4f6bffa446f44d", null ],
+    [ "send_reaction", "classaw_1_1smlq__sfw_1_1channel__tg_1_1TgChannel.html#a59ac777fbdfb57f2223b50dd2303b2b0", null ],
     [ "send_typing", "classaw_1_1smlq__sfw_1_1channel__tg_1_1TgChannel.html#a9d30eed894066a9b51cba605a078c010", null ],
     [ "start", "classaw_1_1smlq__sfw_1_1channel__tg_1_1TgChannel.html#ab2029d9de5d5de21dae7d6e36bd76ef0", null ],
     [ "stop", "classaw_1_1smlq__sfw_1_1channel__tg_1_1TgChannel.html#a6d4e1b0ac7db8fafc6373c6282bdb8d1", null ],

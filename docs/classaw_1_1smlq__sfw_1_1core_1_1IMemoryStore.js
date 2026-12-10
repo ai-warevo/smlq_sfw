@@ -1,6 +1,7 @@
 var classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore =
 [
     [ "~IMemoryStore", "classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html#ae178f172ac3d0277b6bfd294246169ac", null ],
+    [ "attach_media_text", "classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html#a84b2a390270828f3638a5863e73a0f66", null ],
     [ "current_personality", "classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html#ac9d03796f5efd9c1770a458d49bd1bcd", null ],
     [ "facts_for", "classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html#a1d00e9c898c1798a6266801e8d50dc85", null ],
     [ "mood_state", "classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html#a58d240cf8c5f2a66c20959272e46dc8f", null ],

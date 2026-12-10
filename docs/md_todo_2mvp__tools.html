@@ -118,10 +118,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_todo_2mvp__
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="mvp-tools"></a></p>
-<h1 class="doxsection"><a class="anchor" id="goal-11"></a>
+<h1 class="doxsection"><a class="anchor" id="goal-9"></a>
 Goal</h1>
 <p>The bot can act instead of only answering: the model asks for a typed tool, Brain decides it and owns the loop, and a sibling <span class="tt">domains/tools</span> domain executes it on the triggering chat with that sender's authority — the result returns to the model inside one bounded loop.</p>
-<h1 class="doxsection"><a class="anchor" id="scope-11"></a>
+<h1 class="doxsection"><a class="anchor" id="scope-9"></a>
 Scope</h1>
 <ul>
 <li>One tool contract (native OpenAI function calling) and one bounded loop per message.</li>
@@ -133,12 +133,12 @@ Scope</h1>
 <li>A note store the model writes and searches through two tools (tasks 128 and 129), so a code, a flag or a link the user asked it to keep survives the conversation that buried it.</li>
 </ul>
 <p>The phase's tasks are 137 (the domain and its executor), 091 (the native protocol and the loop), 092/093 (the channel queries and the first five tools), 128/129 (the notes store and its tools) and 122 (the retrieval, which closes the phase). Task 141 follows the phase: it switches the model-level eval suite to the real turn pipeline so <span class="tt">expected_tools</span> and <span class="tt">expected_state</span> are asserted from what the bot actually did.</p>
-<h1 class="doxsection"><a class="anchor" id="modules-11"></a>
+<h1 class="doxsection"><a class="anchor" id="modules-9"></a>
 Modules</h1>
 <h2 class="doxsection"><a class="anchor" id="tool-contract"></a>
 Tool contract</h2>
 <ul>
-<li><span class="tt">core/tools/tool.hpp</span>: <span class="tt">ToolSpec{name, description, parameters_json}</span>, <span class="tt">ToolCall{id, name, arguments_json}</span>, <span class="tt">ToolResult{call_id, content, is_error}</span>, <span class="tt">ToolCatalog{version, specs}</span> and <span class="tt">ToolInvocation{trace_id, chat_id, sender_user_id, call, timeout}</span>; <span class="tt">core/tools/executor.hpp</span> declares <span class="tt">core::IToolExecutor</span> (<span class="tt">list_tools</span>, <span class="tt">execute</span>). <span class="tt">GenerateRequest.tools</span> and <span class="tt">GenerateResponse.tool_calls</span> carry the same values, so the model's wire contract and the in-process contract are one set of types. <span class="tt">ChatMessage</span> gains <span class="tt">tool_calls</span> and <span class="tt">tool_call_id</span>, so the loop can replay an assistant call turn and the results after it.</li>
+<li><span class="tt"><a class="el" href="tool_8hpp.html" title="ToolSpec, ToolCall, ToolResult, ToolCatalog, ToolInvocation — the value-typed tool contract.">core/tools/tool.hpp</a></span>: <span class="tt">ToolSpec{name, description, parameters_json}</span>, <span class="tt">ToolCall{id, name, arguments_json}</span>, <span class="tt">ToolResult{call_id, content, is_error}</span>, <span class="tt">ToolCatalog{version, specs}</span> and <span class="tt">ToolInvocation{trace_id, chat_id, sender_user_id, call, timeout}</span>; <span class="tt"><a class="el" href="executor_8hpp.html" title="IToolExecutor — the query a turn&#39;s tool calls go through.">core/tools/executor.hpp</a></span> declares <span class="tt"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IToolExecutor.html">core::IToolExecutor</a></span> (<span class="tt">list_tools</span>, <span class="tt">execute</span>). <span class="tt">GenerateRequest.tools</span> and <span class="tt">GenerateResponse.tool_calls</span> carry the same values, so the model's wire contract and the in-process contract are one set of types. <span class="tt">ChatMessage</span> gains <span class="tt">tool_calls</span> and <span class="tt">tool_call_id</span>, so the loop can replay an assistant call turn and the results after it.</li>
 <li>Native, not encoded in the reply: the request carries the OpenAI <span class="tt">tools</span> array, <span class="tt">tool_choice: "auto"</span> and <span class="tt">parallel_tool_calls: true</span>, and the deployed <span class="tt">docker/gemma-chat-template.jinja</span> already renders that protocol — the <span class="tt">&lt;tools&gt;</span> preamble, an assistant turn's <span class="tt">&lt;tool_call&gt;</span> blocks and each <span class="tt">role: "tool"</span> result as <span class="tt">&lt;tool_response&gt;</span>, merging the adjacent user turn — because <span class="tt">docker/compose.yml</span> already runs <span class="tt">--jinja</span> with it (<a class="el" href="md_docs_2DOCKER.html#profiles" title="Profiles">DOCKER § Profiles</a>). A working prototype against the same server is <span class="tt">../batrak/src/app/004-tool-call/</span>.</li>
 <li>A reply turn is plain assistant <span class="tt">content</span>, validated as non-empty and at most 4,096 code points; <span class="tt">finish_reason: "length"</span> is a cut reply, <span class="tt">"tool_calls"</span> is a complete turn that asks for work. <span class="tt">response_format</span> is not sent when <span class="tt">tools</span> is — llama.cpp applies one grammar per request and <span class="tt">tools</span> with a <span class="tt">json_schema</span> is the pair that fails; the reply object <span class="tt">{reply, actions}</span> retires with it.</li>
 <li><span class="tt">actions</span> retires too: a photo or a voice note is a tool (<span class="tt">take_photo</span>, <span class="tt">record_audio</span>), so no later phase adds a second action mechanism beside the loop.</li>
@@ -148,7 +148,7 @@ Tool contract</h2>
 <h2 class="doxsection"><a class="anchor" id="loop"></a>
 Loop</h2>
 <ul>
-<li><span class="tt">brain::ToolRunner</span> inside the turn pipeline (<span class="tt">TurnPipeline</span>, which the turn handler calls): generate → execute every call of the turn through <span class="tt">core::IToolExecutor::execute</span> → append the results → generate again.</li>
+<li><span class="tt"><a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1ToolRunner.html">brain::ToolRunner</a></span> inside the turn pipeline (<span class="tt">TurnPipeline</span>, which the turn handler calls): generate → execute every call of the turn through <span class="tt"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IToolExecutor.html#a6de6730b3c1e1adbf9a0be7178a51618">core::IToolExecutor::execute</a></span> → append the results → generate again.</li>
 <li>Bounds: at most 4 rounds, 4 executed calls per round, 1,000 tokens of tool results (≈3,000 characters, the Tool results row of <a class="el" href="md_docs_2MEMORY.html#prompt-budget" title="Prompt budget">MEMORY § Prompt budget</a>) in total, 10 s per tool and 90 s per message; cancellation is checked between rounds and between executions. The executor enforces the per-call deadline and the 8 KiB result cap too, so a hung provider cannot hold the lane even if the loop's own timer is late.</li>
 <li>Every call is validated before it runs: an unknown name is <span class="tt">TOOL_UNKNOWN</span>; arguments that are not a JSON object, carry an unknown key, a wrong type or an out-of-range value are <span class="tt">TOOL_ARGUMENTS_INVALID</span>; calls past the per-round limit are <span class="tt">TOOL_CALLS_EXCEEDED</span>. Each becomes an error result the model can self-correct from, never a chat message.</li>
 <li>A result that would exceed the remaining result budget is cut at a character boundary (or answered with an explicit budget-exhausted error result), so every <span class="tt">tool_call_id</span> always gets one answer; exhausting the bounds publishes the last text reply, or the fixed fallback when there is none.</li>
@@ -157,7 +157,7 @@ Loop</h2>
 <h2 class="doxsection"><a class="anchor" id="channel-queries"></a>
 Channel queries</h2>
 <ul>
-<li><span class="tt">core/channel/queries.hpp</span>: <span class="tt">IChannelQueries</span> — <span class="tt">list_chats</span>, <span class="tt">history_around</span>, <span class="tt">search_messages</span>, <span class="tt">search_chats</span>. <span class="tt">IChannel</span> stays lifecycle-only, so the composition root still holds no channel it could drive around the bus.</li>
+<li><span class="tt"><a class="el" href="queries_8hpp.html" title="IChannelQueries — the channel&#39;s read side, chat-scoped by contract, plus the parts a channel factory ...">core/channel/queries.hpp</a></span>: <span class="tt">IChannelQueries</span> — <span class="tt">list_chats</span>, <span class="tt">history_around</span>, <span class="tt">search_messages</span>, <span class="tt">search_chats</span>. <span class="tt">IChannel</span> stays lifecycle-only, so the composition root still holds no channel it could drive around the bus.</li>
 <li>Implemented in <span class="tt">channel_tg</span> as a new <span class="tt">src/queries/</span> area inserted before <span class="tt">channel/</span>; the ladder check enforces the order.</li>
 <li>Every query is chat-scoped: <span class="tt">history_around</span> and <span class="tt">search_messages</span> read only the triggering chat; <span class="tt">list_chats</span> and <span class="tt">search_chats</span> return titles and metadata, never message text from another chat.</li>
 </ul>
@@ -173,7 +173,7 @@ Tool retrieval</h2>
 <ul>
 <li>Task 122 adds the metatool and the retrieval mode once the five v1 tools land.</li>
 <li>The exposed catalog is the prompt's budget, not the registry's: at most 8 tools and 1,200 characters are sent per request, paid from the 700-token Task-instructions reserve. A catalog that fits is exposed whole — the metatool is never exposed and v1 behaves exactly as above.</li>
-<li>Above that bound the registry switches to retrieval mode: round 1 exposes a single metatool, <span class="tt">find_tools</span> (<span class="tt">intent</span> required, <span class="tt">mood</span> optional), and the model states what it wants to do; <span class="tt">brain::ToolIndex</span> reads the catalog through <span class="tt">core::IToolExecutor::list_tools()</span>, embeds each tool's search text (name, description, a few Russian context tags) through the same <span class="tt">ILLMClient::embed</span> recall already uses, ranks by cosine similarity and exposes the top three in the following rounds.</li>
+<li>Above that bound the registry switches to retrieval mode: round 1 exposes a single metatool, <span class="tt">find_tools</span> (<span class="tt">intent</span> required, <span class="tt">mood</span> optional), and the model states what it wants to do; <span class="tt">brain::ToolIndex</span> reads the catalog through <span class="tt"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IToolExecutor.html#ab3e4490eb7910513e64cadd191bb6081">core::IToolExecutor::list_tools()</a></span>, embeds each tool's search text (name, description, a few Russian context tags) through the same <span class="tt">ILLMClient::embed</span> recall already uses, ranks by cosine similarity and exposes the top three in the following rounds.</li>
 <li>The index is built lazily on the first lookup, all or nothing, and never persisted; a failed build retries on the next lookup. Lookups are bounded to two per message and one per round — the reference's duplicate-call lesson — and the exposed payload never exceeds 1,200 characters, so a low-scoring tool is dropped rather than overrunning the budget.</li>
 <li>A failed index build or an empty lookup exposes every tool instead: retrieval is enrichment, so the model is never left without an action, and the reply is never blocked by a slow or unreachable embedder.</li>
 <li>A tool executes only when it is in the round's exposure; the registry above the bound is never a list the model can address whole.</li>
@@ -185,24 +185,24 @@ Notes</h2>
 <li><span class="tt">remember_note</span> keeps a reference snippet the user asked to keep; <span class="tt">search_notes</span> finds one by exact keyword (the codes and flags embeddings are worst at) or by meaning, keyword hits first.</li>
 <li>A note is the user's own reference data: never logged, never extracted automatically, and never deleted by message retention. Message retention and a note's own lifetime are separate decisions.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="observability-13"></a>
+<h1 class="doxsection"><a class="anchor" id="observability-11"></a>
 Observability</h1>
 <ul>
 <li>The tools domain reports <span class="tt">tool_calls_total{tool,status}</span> and <span class="tt">tool_latency_seconds{tool}</span> (the tool label is a bounded enum from its registry); Brain reports <span class="tt">llm_tool_rounds</span> (the loop) and <span class="tt">tool_lookup_total{status="ok|empty|fallback"}</span> (the retrieval).</li>
 <li>Add <span class="tt">TOOL_UNKNOWN</span>, <span class="tt">TOOL_ARGUMENTS_INVALID</span>, <span class="tt">TOOL_TIMEOUT</span>, <span class="tt">TOOL_UNAVAILABLE</span>, <span class="tt">TOOL_ROUNDS_EXCEEDED</span> and <span class="tt">TOOL_CALLS_EXCEEDED</span>.</li>
 <li>Never log tool arguments, results, a retrieval intent or the query text it produced.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="technical-decisions-11"></a>
+<h1 class="doxsection"><a class="anchor" id="technical-decisions-9"></a>
 Technical Decisions</h1>
 <ol type="1">
 <li>One path for "the model asked for something" — native tool calling — so no later phase adds a second action mechanism beside it, and a reply carries text only.</li>
-<li>A tool is a <span class="tt">core</span> spec plus an executor in a sibling domain: <span class="tt">brain</span> holds only the loop and the exposure, and <span class="tt">domains/tools</span> holds the registry, the validation, the routing and the providers. The app injects the executor as <span class="tt">core::IToolExecutor</span>, so a networked executor replaces the implementation, not the caller.</li>
+<li>A tool is a <span class="tt">core</span> spec plus an executor in a sibling domain: <span class="tt">brain</span> holds only the loop and the exposure, and <span class="tt">domains/tools</span> holds the registry, the validation, the routing and the providers. The app injects the executor as <span class="tt"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IToolExecutor.html">core::IToolExecutor</a></span>, so a networked executor replaces the implementation, not the caller.</li>
 <li>The loop is bounded in every dimension; a model that keeps asking for tools is stopped by the round cap, not by hope.</li>
 <li>Chat scope is a property of the contract, not of each tool's discipline: a query that would cross chats does not exist.</li>
 <li>Structured output for a generation that is not a reply is a separate schema-constrained call, not a field bolted onto the reply: a tool turn and a JSON object cannot share one request.</li>
 <li>A catalog that outgrows the prompt is retrieved, never truncated: the model asks for an intent, the catalog is searched by meaning, and only the best matches are exposed — with the whole registry as the fallback when retrieval is unavailable.</li>
 </ol>
-<h1 class="doxsection"><a class="anchor" id="target-modules--interfaces-11"></a>
+<h1 class="doxsection"><a class="anchor" id="target-modules--interfaces-9"></a>
 Target Modules &amp; Interfaces</h1>
 <ul>
 <li><b>Core</b>: <span class="tt">ToolSpec</span>, <span class="tt">ToolCall</span>, <span class="tt">ToolResult</span>, <span class="tt">ToolCatalog</span>, <span class="tt">ToolInvocation</span>, <span class="tt">IToolExecutor</span>, <span class="tt">IChannelQueries</span>, <span class="tt">GenerateRequest.response_schema</span>.</li>
@@ -213,7 +213,7 @@ Target Modules &amp; Interfaces</h1>
 <li><b><a class="el" href="structConfig.html">Config</a></b>: <span class="tt">llm.tools.max_rounds</span> (4); no setting for retrieval — the threshold reuses the exposure budget.</li>
 <li><b>Metrics/tests</b>: the request carries the native tools, the validator's text/call/both/cut cases, parallel calls, round and call caps, result budget, argument rejection as a result, chat scope, reaction allowlist, cancellation between rounds; retrieval mode's switch, ranking, exposure swap, lookup caps and both fallbacks.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="success-criteria-11"></a>
+<h1 class="doxsection"><a class="anchor" id="success-criteria-9"></a>
 Success Criteria</h1>
 <ul class="check">
 <li class="unchecked">A question about earlier history is answered by a tool call, not by an empty reply.</li>

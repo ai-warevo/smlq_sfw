@@ -120,7 +120,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('itelemetry_8hp
 
 <p>ITelemetry, the metrics and health contract a domain reports through: label values are enums, because the label set is bounded at compile time and may carry no chat or user id, every method is a no-op by default so the base class doubles as the disabled implementation, and an implementation must be thread-safe — calls arrive from the TDLib receive thread and from coroutine threads.  
 <a href="#details">More...</a></p>
-<div class="textblock"><code>#include &quot;<a class="el" href="error_8hpp_source.html">core/error.hpp</a>&quot;</code><br />
+<div class="textblock"><code>#include &quot;<a class="el" href="message_8hpp_source.html">core/channel/message.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="error_8hpp_source.html">core/error.hpp</a>&quot;</code><br />
 <code>#include &lt;chrono&gt;</code><br />
 <code>#include &lt;cstddef&gt;</code><br />
 <code>#include &lt;cstdint&gt;</code><br />
@@ -189,11 +190,62 @@ Enumerations</h2></td></tr>
 , <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32d97c70620746f6200baef3944830e5a56ab24c15b72a457069c5ea42fcfc640">aw::smlq_sfw::core::happy</a>
 , <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32d97c70620746f6200baef3944830e5acb5e100e5a9a3e7f6d1fd97512215282">aw::smlq_sfw::core::error</a>
  }</td></tr>
+<tr class="memitem:a115463f1844bafa2969d4304a4c51aba" id="r_a115463f1844bafa2969d4304a4c51aba"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a115463f1844bafa2969d4304a4c51aba">aw::smlq_sfw::core::ProactiveSuppression</a> : std::uint8_t { <br />
+&#160;&#160;<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a115463f1844bafa2969d4304a4c51abaa075ae3d2fc31640504f814f60e5ef713">aw::smlq_sfw::core::disabled</a>
+, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a115463f1844bafa2969d4304a4c51abaa54d259f24ec67345b3d716b0c786916d">aw::smlq_sfw::core::quiet_hours</a>
+, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a115463f1844bafa2969d4304a4c51abaa59c659396e8d30a10effe3566f8b782d">aw::smlq_sfw::core::cooldown</a>
+, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a115463f1844bafa2969d4304a4c51abaa4a044d95a6e3e2369c6a47c41c20128b">aw::smlq_sfw::core::daily_budget</a>
+, <br />
+&#160;&#160;<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a115463f1844bafa2969d4304a4c51abaa69a256025f66e4ce5d15c9dd7225d357">aw::smlq_sfw::core::activity</a>
+, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a115463f1844bafa2969d4304a4c51abaa24f1b0a79473250c195c7fb84e393392">aw::smlq_sfw::core::duplicate</a>
+, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a115463f1844bafa2969d4304a4c51abaa96ab4e163f4ee03aaa4d1051aa51d204">aw::smlq_sfw::core::resource</a>
+<br />
+ }</td></tr>
+<tr class="memitem:aa43521a440ff3e6ffbb6a4375557bc23" id="r_aa43521a440ff3e6ffbb6a4375557bc23"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aa43521a440ff3e6ffbb6a4375557bc23">aw::smlq_sfw::core::ActivityState</a> : std::uint8_t { <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aa43521a440ff3e6ffbb6a4375557bc23ad98cb5df35fc9e0f42fb883d794ad12f">aw::smlq_sfw::core::sleeping</a>
+, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aa43521a440ff3e6ffbb6a4375557bc23aec2f993aec2c27fc750119ab17b16cdb">aw::smlq_sfw::core::idle</a>
+, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aa43521a440ff3e6ffbb6a4375557bc23a10df33c61841f1a9ae60a31fc994a615">aw::smlq_sfw::core::chatting</a>
+ }</td></tr>
+<tr class="memitem:a6f3dee533d5e7c4014934e6ae310dcc0" id="r_a6f3dee533d5e7c4014934e6ae310dcc0"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a6f3dee533d5e7c4014934e6ae310dcc0">aw::smlq_sfw::core::DeferredStatus</a> : std::uint8_t { <br />
+&#160;&#160;<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a6f3dee533d5e7c4014934e6ae310dcc0a638a6d925c422c868b28b9562498ea1d">aw::smlq_sfw::core::scheduled</a>
+, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a6f3dee533d5e7c4014934e6ae310dcc0a121ad2eb76415d284215a4c9deddf79c">aw::smlq_sfw::core::resumed</a>
+, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a6f3dee533d5e7c4014934e6ae310dcc0a382fa69b4a5ff1a290d502df1ee98010">aw::smlq_sfw::core::superseded</a>
+, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a6f3dee533d5e7c4014934e6ae310dcc0ac4bfb2a0bab0e91bc7dcfbe3bbec246e">aw::smlq_sfw::core::expired</a>
+, <br />
+&#160;&#160;<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a6f3dee533d5e7c4014934e6ae310dcc0a26934eb377001f66e37289a5c93fe284">aw::smlq_sfw::core::failed</a>
+<br />
+ }</td></tr>
+<tr class="memitem:a8c555943431fc1660973b134c4de96ac" id="r_a8c555943431fc1660973b134c4de96ac"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96ac">aw::smlq_sfw::core::ToolName</a> : std::uint8_t { <br />
+&#160;&#160;<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96acaad921d60486366258809553a3db49a4a">aw::smlq_sfw::core::unknown</a>
+, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96aca360e38eba1620074800064ed71ca900e">aw::smlq_sfw::core::list_chats</a>
+, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96acac5b80fba9eb3efbdb99af2430f67728b">aw::smlq_sfw::core::view_messages_around</a>
+, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96aca81fa7ceab3ba4d39cded6c7a456635dc">aw::smlq_sfw::core::search_messages</a>
+, <br />
+&#160;&#160;<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96aca7d1acbfa1607a474914a8325b24308f1">aw::smlq_sfw::core::search_chats</a>
+, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96acaddb80289e781df41292ed4ee3720cd4b">aw::smlq_sfw::core::react_with_emoji</a>
+<br />
+ }</td></tr>
+<tr class="memitem:a7cc0e96a4b88aec953b9f446408cdca5" id="r_a7cc0e96a4b88aec953b9f446408cdca5"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a7cc0e96a4b88aec953b9f446408cdca5">aw::smlq_sfw::core::ToolStatus</a> : std::uint8_t { <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a7cc0e96a4b88aec953b9f446408cdca5a444bcb3a3fcf8389296c49467f27e1d6">aw::smlq_sfw::core::ok</a>
+, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a7cc0e96a4b88aec953b9f446408cdca5a723634aa8cde73188d4661bb3fe81ce4">aw::smlq_sfw::core::refused</a>
+, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a7cc0e96a4b88aec953b9f446408cdca5acb5e100e5a9a3e7f6d1fd97512215282">aw::smlq_sfw::core::error</a>
+ }</td></tr>
+<tr class="memitem:acc26b4eefa0082da22f3619aba773c74" id="r_acc26b4eefa0082da22f3619aba773c74"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#acc26b4eefa0082da22f3619aba773c74">aw::smlq_sfw::core::MediaStatus</a> : std::uint8_t { <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#acc26b4eefa0082da22f3619aba773c74a3e4d891a5df3d6d0d7dd9432a1bc6470">aw::smlq_sfw::core::accepted</a>
+, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#acc26b4eefa0082da22f3619aba773c74a41d368a58ee26891a6a586ddaaa604f8">aw::smlq_sfw::core::dropped</a>
+ }</td></tr>
+<tr class="memitem:a977bc7dd5a9bead281c312d92e76b691" id="r_a977bc7dd5a9bead281c312d92e76b691"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a977bc7dd5a9bead281c312d92e76b691">aw::smlq_sfw::core::TranscriptionStatus</a> : std::uint8_t { <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a977bc7dd5a9bead281c312d92e76b691a444bcb3a3fcf8389296c49467f27e1d6">aw::smlq_sfw::core::ok</a>
+, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a977bc7dd5a9bead281c312d92e76b691acb5e100e5a9a3e7f6d1fd97512215282">aw::smlq_sfw::core::error</a>
+, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a977bc7dd5a9bead281c312d92e76b691a90272dda245ae1fb3cf197e91a8689dc">aw::smlq_sfw::core::timeout</a>
+ }</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:afe77c509753f74ae0fbc4b774765ed68" id="r_afe77c509753f74ae0fbc4b774765ed68"><td class="memItemLeft">constexpr std::string_view&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#afe77c509753f74ae0fbc4b774765ed68">aw::smlq_sfw::core::transcription_status_name</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a977bc7dd5a9bead281c312d92e76b691">TranscriptionStatus</a> status) noexcept</td></tr>
+<tr class="memitem:a0c2eefedda980fa97ce6c7d02f9e4438" id="r_a0c2eefedda980fa97ce6c7d02f9e4438"><td class="memItemLeft">constexpr std::string_view&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a0c2eefedda980fa97ce6c7d02f9e4438">aw::smlq_sfw::core::tool_name</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96ac">ToolName</a> tool) noexcept</td></tr>
+<tr class="memitem:ac3c5386c22b1ced07e0eb39453cf1fdd" id="r_ac3c5386c22b1ced07e0eb39453cf1fdd"><td class="memItemLeft">constexpr std::string_view&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac3c5386c22b1ced07e0eb39453cf1fdd">aw::smlq_sfw::core::tool_status_name</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a7cc0e96a4b88aec953b9f446408cdca5">ToolStatus</a> status) noexcept</td></tr>
 <tr class="memitem:a18f238e529ed88c8b8ac08829205293a" id="r_a18f238e529ed88c8b8ac08829205293a"><td class="memItemLeft">constexpr std::string_view&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a18f238e529ed88c8b8ac08829205293a">aw::smlq_sfw::core::mood_label_name</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32d97c70620746f6200baef3944830e5">MoodLabel</a> label) noexcept</td></tr>
 <tr class="memitem:ab840f38d8393cc5fbbaf3e4222ac3db2" id="r_ab840f38d8393cc5fbbaf3e4222ac3db2"><td class="memItemLeft">constexpr <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#af32d6a174a63d1b1a3b2c6554991c2a9">EmbeddingStatus</a>&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ab840f38d8393cc5fbbaf3e4222ac3db2">aw::smlq_sfw::core::embedding_status</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2ed">ErrorCode</a> code) noexcept</td></tr>
+<tr class="memitem:a64183942c116de9204d011ebd4725b87" id="r_a64183942c116de9204d011ebd4725b87"><td class="memItemLeft">constexpr std::string_view&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a64183942c116de9204d011ebd4725b87">aw::smlq_sfw::core::proactive_suppression_name</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a115463f1844bafa2969d4304a4c51aba">ProactiveSuppression</a> reason) noexcept</td></tr>
+<tr class="memitem:a97947935cc410272b3395671e1cf2515" id="r_a97947935cc410272b3395671e1cf2515"><td class="memItemLeft">constexpr std::string_view&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a97947935cc410272b3395671e1cf2515">aw::smlq_sfw::core::activity_state_name</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aa43521a440ff3e6ffbb6a4375557bc23">ActivityState</a> state) noexcept</td></tr>
+<tr class="memitem:ad83907910bc5fc69caa0c72f31d36e1b" id="r_ad83907910bc5fc69caa0c72f31d36e1b"><td class="memItemLeft">constexpr std::string_view&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ad83907910bc5fc69caa0c72f31d36e1b">aw::smlq_sfw::core::deferred_status_name</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a6f3dee533d5e7c4014934e6ae310dcc0">DeferredStatus</a> status) noexcept</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>ITelemetry, the metrics and health contract a domain reports through: label values are enums, because the label set is bounded at compile time and may carry no chat or user id, every method is a no-op by default so the base class doubles as the disabled implementation, and an implementation must be thread-safe — calls arrive from the TDLib receive thread and from coroutine threads. </p>

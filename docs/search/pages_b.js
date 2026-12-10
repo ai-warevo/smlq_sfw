@@ -9,13 +9,12 @@ var searchData=
   ['bot_20with_20a_20model_20server_6',['Starting the bot with a model server',['../md_docs_2DEPLOYMENT.html#starting-the-bot-with-a-model-server',1,'']]],
   ['boundaries_7',['Domain Boundaries',['../index.html#domain-boundaries',1,'']]],
   ['boundaries_8',['Repository access boundaries',['../md_AGENTS.html#repository-access-boundaries',1,'']]],
-  ['brain_9',['Brain',['../md_todo_2mvp__initiative.html#brain',1,'']]],
-  ['brain_20—_20in_20which_20order_20conversations_20are_20answered_10',['Brain — in which order conversations are answered',['../md_docs_2DOMAIN__RULES.html#brain--in-which-order-conversations-are-answered',1,'']]],
-  ['breaking_11',['Breaking',['../md_CHANGELOG.html#breaking',1,'']]],
-  ['budget_12',['Prompt budget',['../md_docs_2MEMORY.html#prompt-budget',1,'']]],
-  ['build_13',['3. Body Build',['../md_tools_2ComfyUI_2character__spec.html#autotoc_md3-body-build',1,'']]],
-  ['build_14',['Configure and build',['../md_docs_2CONTRIBUTING.html#configure-and-build',1,'']]],
-  ['build_20and_20test_15',['Build and Test',['../index.html#build-and-test',1,'']]],
-  ['build_20loop_16',['Build loop',['../md_docs_2DEVELOPMENT.html#build-loop',1,'']]],
-  ['burst_17',['One reply per burst',['../md_docs_2MEMORY.html#one-reply-per-burst',1,'']]]
+  ['brain_20—_20in_20which_20order_20conversations_20are_20answered_9',['Brain — in which order conversations are answered',['../md_docs_2DOMAIN__RULES.html#brain--in-which-order-conversations-are-answered',1,'']]],
+  ['breaking_10',['Breaking',['../md_CHANGELOG.html#breaking',1,'']]],
+  ['budget_11',['Prompt budget',['../md_docs_2MEMORY.html#prompt-budget',1,'']]],
+  ['build_12',['3. Body Build',['../md_tools_2ComfyUI_2character__spec.html#autotoc_md3-body-build',1,'']]],
+  ['build_13',['Configure and build',['../md_docs_2CONTRIBUTING.html#configure-and-build',1,'']]],
+  ['build_20and_20test_14',['Build and Test',['../index.html#build-and-test',1,'']]],
+  ['build_20loop_15',['Build loop',['../md_docs_2DEVELOPMENT.html#build-loop',1,'']]],
+  ['burst_16',['One reply per burst',['../md_docs_2MEMORY.html#one-reply-per-burst',1,'']]]
 ];

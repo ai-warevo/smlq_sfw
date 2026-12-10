@@ -1,5 +1,11 @@
 var searchData=
 [
-  ['ok_0',['ok',['../namespaceaw_1_1smlq__sfw_1_1core.html#ad6306f89c3af3aa42a6af80e9865d79da444bcb3a3fcf8389296c49467f27e1d6',1,'aw::smlq_sfw::core::ok'],['../namespaceaw_1_1smlq__sfw_1_1core.html#ad4320eb08ac9cc8627cca4b9efc9e5c7a444bcb3a3fcf8389296c49467f27e1d6',1,'aw::smlq_sfw::core::ok'],['../namespaceaw_1_1smlq__sfw_1_1core.html#aaf72955edf936f4962ddee5cbff87d8fa444bcb3a3fcf8389296c49467f27e1d6',1,'aw::smlq_sfw::core::ok'],['../namespaceaw_1_1smlq__sfw_1_1core.html#af32d6a174a63d1b1a3b2c6554991c2a9a444bcb3a3fcf8389296c49467f27e1d6',1,'aw::smlq_sfw::core::ok'],['../namespaceaw_1_1smlq__sfw_1_1core.html#ab5eea9fcbe43844d42d38d2f4546b5a7a444bcb3a3fcf8389296c49467f27e1d6',1,'aw::smlq_sfw::core::ok']]],
-  ['outgoing_1',['outgoing',['../namespaceaw_1_1smlq__sfw_1_1core.html#ae1504d91c2ef52ece1034ef14042eb8aa1186f94907928a1412cf4ecfdf8bc476',1,'aw::smlq_sfw::core::outgoing'],['../namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a5750630ed92d79a3a4f94bd9b3bc2d4aa1186f94907928a1412cf4ecfdf8bc476',1,'aw::smlq_sfw::channel_tg::outgoing']]]
+  ['neutral_0',['neutral',['../namespaceaw_1_1smlq__sfw_1_1core.html#a32d97c70620746f6200baef3944830e5a5da248ea6840aca1ae2b417b17982a89',1,'aw::smlq_sfw::core']]],
+  ['non_5ftext_1',['non_text',['../namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a5750630ed92d79a3a4f94bd9b3bc2d4aa37209ba54ddc088171b709aee989e5d0',1,'aw::smlq_sfw::channel_tg']]],
+  ['non_5fuser_5fsender_2',['non_user_sender',['../namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a5750630ed92d79a3a4f94bd9b3bc2d4aadcd7820d56b523fff237fc2f99ed87ea',1,'aw::smlq_sfw::channel_tg']]],
+  ['none_3',['none',['../classaw_1_1smlq__sfw_1_1channel__tg_1_1Roster.html#a112a2aceaa473330313b5321a3ee599ea334c4a4c42fdb79d7ebc3e73b517e6f8',1,'aw::smlq_sfw::channel_tg::Roster::none'],['../classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1RefusingBus.html#accb8ba1612412922e92260258d9312d0a334c4a4c42fdb79d7ebc3e73b517e6f8',1,'aw::smlq_sfw::channel_tg::testing::RefusingBus::none']]],
+  ['not_5fadmitted_4',['not_admitted',['../namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a5750630ed92d79a3a4f94bd9b3bc2d4aa3cb132df89dd47a4611ae3b8d9293855',1,'aw::smlq_sfw::channel_tg']]],
+  ['not_5fauthorized_5',['not_authorized',['../namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a55b6bedcf662c131f2ca0202ccc1b130a89a15d5a10ea1b37e1719c52c3507c0a',1,'aw::smlq_sfw::channel_tg']]],
+  ['not_5fprivate_6',['not_private',['../namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a5750630ed92d79a3a4f94bd9b3bc2d4aaad1ef1088971261e46fd3647ab61192a',1,'aw::smlq_sfw::channel_tg']]],
+  ['not_5fregular_7',['not_regular',['../namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a5750630ed92d79a3a4f94bd9b3bc2d4aab73e261bfaa1c0ffd9ea0e0139750aeb',1,'aw::smlq_sfw::channel_tg']]]
 ];

@@ -121,6 +121,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('tg__channel_8h
 <p>create_channel — the only public header, and it is TDLib-free  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="ichannel_8hpp_source.html">core/channel/ichannel.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="queries_8hpp_source.html">core/channel/queries.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="config_8hpp_source.html">core/config.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="itelemetry_8hpp_source.html">core/telemetry/itelemetry.hpp</a>&quot;</code><br />
 <code>#include &lt;aw/tobus/event_bus.hpp&gt;</code><br />
@@ -136,8 +137,8 @@ Namespaces</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a5dcb59b4a6ab7b793e7141536b04f662" id="r_a5dcb59b4a6ab7b793e7141536b04f662"><td class="memItemLeft">std::unique_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1channel_1_1IChannel.html">aw::smlq_sfw::core::channel::IChannel</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a5dcb59b4a6ab7b793e7141536b04f662">aw::smlq_sfw::channel_tg::create_channel</a> (std::shared_ptr&lt; aw::tobus::IEventBus &gt; bus, const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1TelegramConfig.html">aw::smlq_sfw::core::TelegramConfig</a> &amp;config, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html">aw::smlq_sfw::core::ITelemetry</a> &gt; telemetry)</td></tr>
-<tr class="memdesc:a5dcb59b4a6ab7b793e7141536b04f662"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a <a class="el" href="classaw_1_1smlq__sfw_1_1channel__tg_1_1TgChannel.html">TgChannel</a> backed by TDLib.  <br /></td></tr>
+<tr class="memitem:a367fbe9964a6a773606b2f72a6a2842c" id="r_a367fbe9964a6a773606b2f72a6a2842c"><td class="memItemLeft"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1channel_1_1ChannelParts.html">aw::smlq_sfw::core::channel::ChannelParts</a>&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a367fbe9964a6a773606b2f72a6a2842c">aw::smlq_sfw::channel_tg::create_channel</a> (std::shared_ptr&lt; aw::tobus::IEventBus &gt; bus, const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1TelegramConfig.html">aw::smlq_sfw::core::TelegramConfig</a> &amp;config, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html">aw::smlq_sfw::core::ITelemetry</a> &gt; telemetry, const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1MediaConfig.html">aw::smlq_sfw::core::MediaConfig</a> &amp;media)</td></tr>
+<tr class="memdesc:a367fbe9964a6a773606b2f72a6a2842c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a <a class="el" href="classaw_1_1smlq__sfw_1_1channel__tg_1_1TgChannel.html">TgChannel</a> backed by TDLib, with its read side.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>create_channel — the only public header, and it is TDLib-free </p>

@@ -126,7 +126,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('prompt__source
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span> </div>
 <div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceaw_1_1smlq__sfw_1_1brain.html">aw::smlq_sfw::brain</a> {</div>
 <div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span> </div>
-<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="comment">/* `llm.system_prompt`, the persona a reply is built on while no profile is approved. `LlmHandler` asks it on every</span></div>
+<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="comment">/* `llm.system_prompt`, the persona a reply is built on while no profile is approved. `TurnPipeline` asks it on every</span></div>
 <div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="comment">   generation instead of capturing the text at construction, so a value swapped into the implementation is what the</span></div>
 <div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="comment">   next reply speaks in — the seam a live reload needs. It lives in brain&#39;s public contract and not in `core` because</span></div>
 <div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="comment">   the app owns the reloadable holder and Brain only reads it: the seam crosses the app into this domain.</span></div>
@@ -149,7 +149,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('prompt__source
 <div class="ttc" id="aclassaw_1_1smlq__sfw_1_1brain_1_1IPromptSource_html"><div class="ttname"><a href="classaw_1_1smlq__sfw_1_1brain_1_1IPromptSource.html">aw::smlq_sfw::brain::IPromptSource</a></div><div class="ttdef"><b>Definition</b> <a href="#l00018">prompt_source.hpp:18</a></div></div>
 <div class="ttc" id="aclassaw_1_1smlq__sfw_1_1brain_1_1IPromptSource_html_a3682c5784d1d14c1f5c5f7e0c510b853"><div class="ttname"><a href="classaw_1_1smlq__sfw_1_1brain_1_1IPromptSource.html#a3682c5784d1d14c1f5c5f7e0c510b853">aw::smlq_sfw::brain::IPromptSource::~IPromptSource</a></div><div class="ttdeci">virtual ~IPromptSource()=default</div></div>
 <div class="ttc" id="aclassaw_1_1smlq__sfw_1_1brain_1_1IPromptSource_html_a96833c6211896eacbc87bdd10cfbe63d"><div class="ttname"><a href="classaw_1_1smlq__sfw_1_1brain_1_1IPromptSource.html#a96833c6211896eacbc87bdd10cfbe63d">aw::smlq_sfw::brain::IPromptSource::current</a></div><div class="ttdeci">virtual std::string current() const =0</div></div>
-<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1brain_html"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1brain.html">aw::smlq_sfw::brain</a></div><div class="ttdef"><b>Definition</b> <a href="echo__delay_8hpp_source.html#l00016">echo_delay.hpp:16</a></div></div>
+<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1brain_html"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1brain.html">aw::smlq_sfw::brain</a></div><div class="ttdef"><b>Definition</b> <a href="include_2brain_2activity_8hpp_source.html#l00029">activity.hpp:29</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->

@@ -126,7 +126,7 @@ Classes</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:ae8da2d70f87203f5049f904cb9197fd1" id="r_ae8da2d70f87203f5049f904cb9197fd1"><td class="memItemLeft"><a class="el" href="structaw_1_1smlq__sfw_1_1channel__tg_1_1RequestTracker_1_1Registration.html">Registration</a>&#160;</td><td class="memItemRight"><a class="el" href="#ae8da2d70f87203f5049f904cb9197fd1">register_request</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a53f6c9602fe2874767a170fccd053645">RequestKind</a> kind, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a> trace_id, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32351094eb4c174f46a59ed94bac32da">core::ChatId</a> chat_id)</td></tr>
+<tr class="memitem:a05a38d56222d7b63a23c05fcf07095d5" id="r_a05a38d56222d7b63a23c05fcf07095d5"><td class="memItemLeft"><a class="el" href="structaw_1_1smlq__sfw_1_1channel__tg_1_1RequestTracker_1_1Registration.html">Registration</a>&#160;</td><td class="memItemRight"><a class="el" href="#a05a38d56222d7b63a23c05fcf07095d5">register_request</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a53f6c9602fe2874767a170fccd053645">RequestKind</a> kind, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a> trace_id, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32351094eb4c174f46a59ed94bac32da">core::ChatId</a> chat_id, std::uint64_t slot=0)</td></tr>
 <tr class="memitem:a4f746899c3a23a6f182c7841fe5b0df6" id="r_a4f746899c3a23a6f182c7841fe5b0df6"><td class="memItemLeft">std::optional&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1channel__tg_1_1PendingRequest.html">PendingRequest</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a4f746899c3a23a6f182c7841fe5b0df6">take</a> (std::uint64_t req_id)</td></tr>
 <tr class="memitem:a87f368037ca3065cb0560dec23c53774" id="r_a87f368037ca3065cb0560dec23c53774"><td class="memItemLeft">std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#a87f368037ca3065cb0560dec23c53774">count</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a53f6c9602fe2874767a170fccd053645">RequestKind</a> kind) const</td></tr>
 </table><table class="memberdecls">
@@ -136,7 +136,7 @@ Static Public Attributes</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="request__tracker_8hpp_source.html#l00141">141</a> of file <a class="el" href="request__tracker_8hpp_source.html">request_tracker.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="request__tracker_8hpp_source.html#l00179">179</a> of file <a class="el" href="request__tracker_8hpp_source.html">request_tracker.hpp</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="a87f368037ca3065cb0560dec23c53774" name="a87f368037ca3065cb0560dec23c53774"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a87f368037ca3065cb0560dec23c53774">&#9670;&#160;</a></span>count()</h2>
@@ -165,8 +165,8 @@ Static Public Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="ae8da2d70f87203f5049f904cb9197fd1" name="ae8da2d70f87203f5049f904cb9197fd1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae8da2d70f87203f5049f904cb9197fd1">&#9670;&#160;</a></span>register_request()</h2>
+<a id="a05a38d56222d7b63a23c05fcf07095d5" name="a05a38d56222d7b63a23c05fcf07095d5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a05a38d56222d7b63a23c05fcf07095d5">&#9670;&#160;</a></span>register_request()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -187,7 +187,12 @@ Static Public Attributes</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32351094eb4c174f46a59ed94bac32da">core::ChatId</a></td>          <td class="paramname"><span class="paramname"><em>chat_id</em></span>&#160;)</td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32351094eb4c174f46a59ed94bac32da">core::ChatId</a></td>          <td class="paramname"><span class="paramname"><em>chat_id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::uint64_t</td>          <td class="paramname"><span class="paramname"><em>slot</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -249,7 +254,7 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="request__tracker_8hpp_source.html#l00143">143</a> of file <a class="el" href="request__tracker_8hpp_source.html">request_tracker.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="request__tracker_8hpp_source.html#l00181">181</a> of file <a class="el" href="request__tracker_8hpp_source.html">request_tracker.hpp</a>.</p>
 
 </div>
 </div>

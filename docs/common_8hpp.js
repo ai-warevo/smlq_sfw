@@ -17,6 +17,7 @@ var common_8hpp =
     [ "channel_tg_test::ReceiveStatus", "namespacechannel__tg__test.html#ab961773f32ce3dafe3e41e5bace46190", null ],
     [ "channel_tg_test::SendStatus", "namespacechannel__tg__test.html#ad6306f89c3af3aa42a6af80e9865d79d", null ],
     [ "channel_tg_test::answer_from", "namespacechannel__tg__test.html#ade7bd9e6f41951c79d5e5e2e2bd13707", null ],
+    [ "channel_tg_test::hearing_config", "namespacechannel__tg__test.html#ae0084b47dd192354261a1e33338594bd", null ],
     [ "channel_tg_test::husband_config", "namespacechannel__tg__test.html#a7fb0c5d8833ff92ad6a3d79884e0fbad", null ],
     [ "channel_tg_test::no_console", "namespacechannel__tg__test.html#ab4f37a06fe06f514786914f46d92ca6e", null ],
     [ "channel_tg_test::receive_limit_config", "namespacechannel__tg__test.html#ae30c6032bd1285d7febb11f5bebd609b", null ],

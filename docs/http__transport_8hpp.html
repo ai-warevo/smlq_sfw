@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.18.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>smlq_sfw: lib/infra/llm/include/llm/http_transport.hpp File Reference</title>
+<title>smlq_sfw: lib/infra/http/include/http/http_transport.hpp File Reference</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="dynsections.js"></script>
 <script type="text/javascript" src="codefolding.js"></script>
@@ -125,25 +125,27 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('http__transpor
 <code>#include &lt;chrono&gt;</code><br />
 <code>#include &lt;cstdint&gt;</code><br />
 <code>#include &lt;expected&gt;</code><br />
+<code>#include &lt;memory&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
 </div>
 <p><a href="http__transport_8hpp_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
-<tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Ainfra_3A_3Allm_3A_3AHttpResponse" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Ainfra_3A_3Allm_3A_3AHttpResponse"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1HttpResponse.html">aw::smlq_sfw::infra::llm::HttpResponse</a></td></tr>
-<tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Ainfra_3A_3Allm_3A_3AIHttpTransport" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Ainfra_3A_3Allm_3A_3AIHttpTransport"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1IHttpTransport.html">aw::smlq_sfw::infra::llm::IHttpTransport</a></td></tr>
+<tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Ainfra_3A_3Ahttp_3A_3AHttpResponse" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Ainfra_3A_3Ahttp_3A_3AHttpResponse"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpResponse.html">aw::smlq_sfw::infra::http::HttpResponse</a></td></tr>
+<tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Ainfra_3A_3Ahttp_3A_3AHttpRequest" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Ainfra_3A_3Ahttp_3A_3AHttpRequest"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpRequest.html">aw::smlq_sfw::infra::http::HttpRequest</a></td></tr>
+<tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Ainfra_3A_3Ahttp_3A_3AIHttpTransport" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Ainfra_3A_3Ahttp_3A_3AIHttpTransport"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1http_1_1IHttpTransport.html">aw::smlq_sfw::infra::http::IHttpTransport</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
 Namespaces</h2></td></tr>
 <tr class="memitem:aw" id="r_aw"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw.html">aw</a></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw" id="r_aw_3A_3Asmlq_5Fsfw"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw.html">aw::smlq_sfw</a></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Ainfra" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Ainfra"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra.html">aw::smlq_sfw::infra</a></td></tr>
-<tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Ainfra_3A_3Allm" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Ainfra_3A_3Allm"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1llm.html">aw::smlq_sfw::infra::llm</a></td></tr>
+<tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Ainfra_3A_3Ahttp" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Ainfra_3A_3Ahttp"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1http.html">aw::smlq_sfw::infra::http</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a1709b2d931aa333cce999f9728f8a437" id="r_a1709b2d931aa333cce999f9728f8a437"><td class="memItemLeft">std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1IHttpTransport.html">IHttpTransport</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1llm.html#a1709b2d931aa333cce999f9728f8a437">aw::smlq_sfw::infra::llm::make_curl_transport</a> ()</td></tr>
+<tr class="memitem:a93a86cde26ea0bdaf5ebfd3e9872bd14" id="r_a93a86cde26ea0bdaf5ebfd3e9872bd14"><td class="memItemLeft">std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1http_1_1IHttpTransport.html">IHttpTransport</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1http.html#a93a86cde26ea0bdaf5ebfd3e9872bd14">aw::smlq_sfw::infra::http::make_curl_transport</a> ()</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>IHttpTransport: one blocking POST; make_curl_transport (libcurl). </p>
@@ -162,7 +164,7 @@ Functions</h2></td></tr>
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="navelem"><a href="dir_97aefd0d527b934f1d99a682da8fe6a9.html">lib</a></li><li class="navelem"><a href="dir_3492a1708769699b1a47ef1ba0d7ec14.html">infra</a></li><li class="navelem"><a href="dir_d2dd7f2be020043fb44cc0125c0dfe51.html">llm</a></li><li class="navelem"><a href="dir_582266450bdb728e77aec619b5289945.html">include</a></li><li class="navelem"><a href="dir_c692df1b461513c07dda8d584dcf2ec2.html">llm</a></li><li class="navelem"><a href="http__transport_8hpp.html">http_transport.hpp</a></li>
+    <li class="navelem"><a href="dir_97aefd0d527b934f1d99a682da8fe6a9.html">lib</a></li><li class="navelem"><a href="dir_3492a1708769699b1a47ef1ba0d7ec14.html">infra</a></li><li class="navelem"><a href="dir_9069d45f503f60914af09e4596664346.html">http</a></li><li class="navelem"><a href="dir_9bf60118c4bfd92993307bf675532833.html">include</a></li><li class="navelem"><a href="dir_9254c0781ee7d4e5d26f2e7e3ede24de.html">http</a></li><li class="navelem"><a href="http__transport_8hpp.html">http_transport.hpp</a></li>
     <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
   </ul>
 </div>

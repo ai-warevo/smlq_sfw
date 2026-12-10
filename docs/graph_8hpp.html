@@ -121,11 +121,16 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('graph_8hpp.htm
 <p>build_graph, RunState and Graph — the object graph one run owns, private to app/src/wiring/  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="runtime_8hpp_source.html">app/runtime.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="deferred_8hpp_source.html">brain/deferred.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="orchestrator_8hpp_source.html">brain/orchestrator.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="domains_2brain_2include_2brain_2proactive_8hpp_source.html">brain/proactive.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="config__reload_8hpp_source.html">config_reload.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="memory__writer_8hpp_source.html">wiring/memory_writer.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="retention_8hpp_source.html">wiring/retention.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="turn__intake_8hpp_source.html">wiring/turn_intake.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="core_2include_2core_2storage_2deferred__turn__store_8hpp_source.html">core/storage/deferred_turn_store.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="memory__store_8hpp_source.html">core/storage/memory_store.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="executor_8hpp_source.html">core/tools/executor.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="turn__trace_8hpp_source.html">core/trace/turn_trace.hpp</a>&quot;</code><br />
 <code>#include &lt;aw/tobus/subscription.hpp&gt;</code><br />
 <code>#include &lt;atomic&gt;</code><br />
@@ -150,7 +155,7 @@ Namespaces</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a1a4b244ec152beb84f8a7d7576b5ef2d" id="r_a1a4b244ec152beb84f8a7d7576b5ef2d"><td class="memItemLeft">std::expected&lt; std::unique_ptr&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1Graph.html">Graph</a> &gt;, int &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#a1a4b244ec152beb84f8a7d7576b5ef2d">aw::smlq_sfw::app::wiring::build_graph</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1Config.html">core::Config</a> &amp;config, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1app.html#a2ddde977df3903a86bfd1af76137f631">ChannelFactory</a> channel_factory, const std::shared_ptr&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1RunState.html">RunState</a> &gt; &amp;state)</td></tr>
+<tr class="memitem:a1a4b244ec152beb84f8a7d7576b5ef2d" id="r_a1a4b244ec152beb84f8a7d7576b5ef2d"><td class="memItemLeft">std::expected&lt; std::unique_ptr&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1Graph.html">Graph</a> &gt;, int &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#a1a4b244ec152beb84f8a7d7576b5ef2d">aw::smlq_sfw::app::wiring::build_graph</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1Config.html">core::Config</a> &amp;config, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1app.html#ab31c7487f6c4c2e826c57b98012778ce">ChannelFactory</a> channel_factory, const std::shared_ptr&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1RunState.html">RunState</a> &gt; &amp;state)</td></tr>
 <tr class="memitem:a13614a49e4293cca7e8d23a1f97213ef" id="r_a13614a49e4293cca7e8d23a1f97213ef"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#a13614a49e4293cca7e8d23a1f97213ef">aw::smlq_sfw::app::wiring::import_history</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1Config.html">core::Config</a> &amp;config, const std::string &amp;path, const <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1RunOptions.html">RunOptions</a> &amp;options, const <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1Graph.html">Graph</a> &amp;graph)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>

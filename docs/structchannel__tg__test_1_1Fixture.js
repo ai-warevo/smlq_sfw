@@ -1,6 +1,7 @@
 var structchannel__tg__test_1_1Fixture =
 [
-    [ "Fixture", "structchannel__tg__test_1_1Fixture.html#aded25cbfa1b7102fa81faf947976c966", null ],
+    [ "Fixture", "structchannel__tg__test_1_1Fixture.html#a0aeb396f477ba1d7693d076e2d0a7b2c", null ],
+    [ "Fixture", "structchannel__tg__test_1_1Fixture.html#a99171b9d9ee78442e357dc50bde7cd78", null ],
     [ "~Fixture", "structchannel__tg__test_1_1Fixture.html#a257416bdc1a7a6b334cf6c4104a8e1d5", null ],
     [ "auth", "structchannel__tg__test_1_1Fixture.html#a5a1d69fe17fabff92fdf96234a98972e", null ],
     [ "authorize", "structchannel__tg__test_1_1Fixture.html#a8f31f4ed74e5699aa4604fc891bf98df", null ],
@@ -12,12 +13,15 @@ var structchannel__tg__test_1_1Fixture =
     [ "feed_duplicate", "structchannel__tg__test_1_1Fixture.html#af4b3a458b86bfa5c34b1840753856e1a", null ],
     [ "feed_n", "structchannel__tg__test_1_1Fixture.html#a97064c13d8884b3f84bb28e5667ab489", null ],
     [ "feed_unannounced", "structchannel__tg__test_1_1Fixture.html#a9376139cbfae392e86b633426ab5c73d", null ],
-    [ "know_chat", "structchannel__tg__test_1_1Fixture.html#a16fae0defcdf008856588d852272cee2", null ],
+    [ "feed_voice", "structchannel__tg__test_1_1Fixture.html#ae1d23d2b388600b8f884f1afed81bade", null ],
+    [ "know_chat", "structchannel__tg__test_1_1Fixture.html#a8e0a3c713ace4047e771b906feaba518", null ],
     [ "know_user", "structchannel__tg__test_1_1Fixture.html#af9913a438fa74b4aef25b68b675f3a47", null ],
     [ "load_contacts", "structchannel__tg__test_1_1Fixture.html#a73395ef071ccb5fbfa7089f82209f34b", null ],
     [ "make_msg", "structchannel__tg__test_1_1Fixture.html#acab69811d670aa53e730f402c0074992", null ],
+    [ "make_voice_msg", "structchannel__tg__test_1_1Fixture.html#a848cf9a2d11c2ccd783e9be69babb30e", null ],
     [ "published", "structchannel__tg__test_1_1Fixture.html#a1f9146d48ba6c0e6d98c2ff047cc0a39", null ],
     [ "push_state", "structchannel__tg__test_1_1Fixture.html#a9ccd8eab4a827ce5cd26b3c3db4bfba6", null ],
+    [ "react", "structchannel__tg__test_1_1Fixture.html#a2ff46eaf9a935f72d496bc41fd668381", null ],
     [ "reported_errors", "structchannel__tg__test_1_1Fixture.html#aa9940e01abb15a47604396023af0d130", null ],
     [ "send", "structchannel__tg__test_1_1Fixture.html#a6f12d646c19879cfe0d6a31db832d24e", null ],
     [ "send_to", "structchannel__tg__test_1_1Fixture.html#a6d2a7c1ce2a291139fc5f75b37908e7a", null ],
@@ -42,7 +46,9 @@ var structchannel__tg__test_1_1Fixture =
     [ "is_authorized", "structchannel__tg__test_1_1Fixture.html#a7b635a617d65a6af00165566d3cc5d76", null ],
     [ "message_sub", "structchannel__tg__test_1_1Fixture.html#a84a009768d24e290c0bda334fd54726d", null ],
     [ "mutex", "structchannel__tg__test_1_1Fixture.html#a8afa41c4fd8a9c0e3e9604d48220e64f", null ],
+    [ "next_file_id", "structchannel__tg__test_1_1Fixture.html#a4e4ef10e6b29605cac56782e0751aa59", null ],
     [ "next_id", "structchannel__tg__test_1_1Fixture.html#af475bd37c7cd90002ecd04668379c95c", null ],
+    [ "queries", "structchannel__tg__test_1_1Fixture.html#a5f2ba9aa7f6b0c34301c5853c47141d5", null ],
     [ "td", "structchannel__tg__test_1_1Fixture.html#a74c966644b1850e9a04bef8180d4c03a", null ],
     [ "telemetry", "structchannel__tg__test_1_1Fixture.html#a8039e19931ffa10f6c3bd321cc62c5f6", null ]
 ];

@@ -142,10 +142,16 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ac9693d311c452cd5cab4db6b457cbe94" id="r_ac9693d311c452cd5cab4db6b457cbe94"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac9693d311c452cd5cab4db6b457cbe94">set_authorized</a> (bool authorized) override</td></tr>
 <tr class="memitem:a4a4af5d8d573a1103eeef1927b20096d" id="r_a4a4af5d8d573a1103eeef1927b20096d"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a4a4af5d8d573a1103eeef1927b20096d">set_connection_state</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aba2fc4f69fe77558574fdb20cb694f27">core::ConnectionState</a> state) override</td></tr>
 <tr class="memitem:aa6860f4897bfd65fb4a3fdb0a22238cf" id="r_aa6860f4897bfd65fb4a3fdb0a22238cf"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aa6860f4897bfd65fb4a3fdb0a22238cf">message_received</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ab961773f32ce3dafe3e41e5bace46190">core::ReceiveStatus</a> status) override</td></tr>
+<tr class="memitem:a4e632c674733057a7477dacb9c730f6d" id="r_a4e632c674733057a7477dacb9c730f6d"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a4e632c674733057a7477dacb9c730f6d">media_received</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1channel.html#a1f28122bde53afdf665005eb7bc256d2">core::channel::MediaKind</a> kind, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#acc26b4eefa0082da22f3619aba773c74">core::MediaStatus</a> status) override</td></tr>
+<tr class="memitem:ab45ac3ce2d22b51eed8a8a52adee3c56" id="r_ab45ac3ce2d22b51eed8a8a52adee3c56"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ab45ac3ce2d22b51eed8a8a52adee3c56">transcription_request</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a977bc7dd5a9bead281c312d92e76b691">core::TranscriptionStatus</a> status) override</td></tr>
+<tr class="memitem:a596bad8cd2798e9abff4204ceb3bf836" id="r_a596bad8cd2798e9abff4204ceb3bf836"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a596bad8cd2798e9abff4204ceb3bf836">observe_transcription_latency</a> (std::chrono::duration&lt; double &gt; elapsed) override</td></tr>
 <tr class="memitem:a994dca174b8659ebae68262600be1c05" id="r_a994dca174b8659ebae68262600be1c05"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a994dca174b8659ebae68262600be1c05">message_sent</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ad6306f89c3af3aa42a6af80e9865d79d">core::SendStatus</a> status) override</td></tr>
 <tr class="memitem:a03977cabb99d3b4b85ba66616b764a05" id="r_a03977cabb99d3b4b85ba66616b764a05"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a03977cabb99d3b4b85ba66616b764a05">observe_processing</a> (std::chrono::duration&lt; double &gt; elapsed) override</td></tr>
 <tr class="memitem:a4748dafab2f45dc34e761eac62b6f8e1" id="r_a4748dafab2f45dc34e761eac62b6f8e1"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a4748dafab2f45dc34e761eac62b6f8e1">llm_request</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ad4320eb08ac9cc8627cca4b9efc9e5c7">core::LlmStatus</a> status) override</td></tr>
 <tr class="memitem:a3b2d291d4e76da9c485e0e604403645a" id="r_a3b2d291d4e76da9c485e0e604403645a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a3b2d291d4e76da9c485e0e604403645a">observe_llm_generation</a> (std::chrono::duration&lt; double &gt; elapsed) override</td></tr>
+<tr class="memitem:a90f4c6884417166fc6ee7e248f10ac74" id="r_a90f4c6884417166fc6ee7e248f10ac74"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a90f4c6884417166fc6ee7e248f10ac74">observe_tool_rounds</a> (std::size_t rounds) override</td></tr>
+<tr class="memitem:aeb1079605363dd00ce25ddc4381f6fde" id="r_aeb1079605363dd00ce25ddc4381f6fde"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aeb1079605363dd00ce25ddc4381f6fde">tool_call</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96ac">core::ToolName</a> tool, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a7cc0e96a4b88aec953b9f446408cdca5">core::ToolStatus</a> status) override</td></tr>
+<tr class="memitem:aba53427be7f02ee357b031becb716584" id="r_aba53427be7f02ee357b031becb716584"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aba53427be7f02ee357b031becb716584">observe_tool_execution</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96ac">core::ToolName</a> tool, std::chrono::duration&lt; double &gt; elapsed) override</td></tr>
 <tr class="memitem:a12d77d0fa00966044a8f821c41bfacf9" id="r_a12d77d0fa00966044a8f821c41bfacf9"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a12d77d0fa00966044a8f821c41bfacf9">set_waiting_chats</a> (std::size_t chats) override</td></tr>
 <tr class="memitem:aeb291af926b477258894aaddd9d115b9" id="r_aeb291af926b477258894aaddd9d115b9"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aeb291af926b477258894aaddd9d115b9">brain_message_dropped</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ad39713d5a1889f1f30a48ea62548b7ae">core::BrainDropReason</a> reason) override</td></tr>
 <tr class="memitem:a30b44e600c22dcb5567735715dc5864e" id="r_a30b44e600c22dcb5567735715dc5864e"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a30b44e600c22dcb5567735715dc5864e">memory_save</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aaf72955edf936f4962ddee5cbff87d8f">core::MemoryStatus</a> status) override</td></tr>
@@ -165,6 +171,12 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ab744e3249ea5d582e3a10be141d6a3be" id="r_ab744e3249ea5d582e3a10be141d6a3be"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ab744e3249ea5d582e3a10be141d6a3be">config_reload</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a839a521b083a13e76d208c81ccddbc1a">core::ReloadResult</a> result) override</td></tr>
 <tr class="memitem:a2e7c66e3d6cb15d46ac7f1246119883b" id="r_a2e7c66e3d6cb15d46ac7f1246119883b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a2e7c66e3d6cb15d46ac7f1246119883b">mood_update</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32d97c70620746f6200baef3944830e5">core::MoodLabel</a> label) override</td></tr>
 <tr class="memitem:ad0c05d19aa3462dfee045ba470fa7786" id="r_ad0c05d19aa3462dfee045ba470fa7786"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ad0c05d19aa3462dfee045ba470fa7786">mood_state_load</a> () override</td></tr>
+<tr class="memitem:af656a1070a950a8947a1cab48648e68a" id="r_af656a1070a950a8947a1cab48648e68a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#af656a1070a950a8947a1cab48648e68a">proactive_attempt</a> () override</td></tr>
+<tr class="memitem:a984f68eb8ae3f8fc1a540e396f839fbd" id="r_a984f68eb8ae3f8fc1a540e396f839fbd"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a984f68eb8ae3f8fc1a540e396f839fbd">proactive_suppressed</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a115463f1844bafa2969d4304a4c51aba">core::ProactiveSuppression</a> reason) override</td></tr>
+<tr class="memitem:a20c3c3d594062574fcfe4e56bff3c344" id="r_a20c3c3d594062574fcfe4e56bff3c344"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a20c3c3d594062574fcfe4e56bff3c344">proactive_sent</a> () override</td></tr>
+<tr class="memitem:ae238d5c7f7e68955ebb4ea4b1f4658e8" id="r_ae238d5c7f7e68955ebb4ea4b1f4658e8"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ae238d5c7f7e68955ebb4ea4b1f4658e8">activity_state</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aa43521a440ff3e6ffbb6a4375557bc23">core::ActivityState</a> state) override</td></tr>
+<tr class="memitem:a0412c84abfe3626a9388b57382eb12ef" id="r_a0412c84abfe3626a9388b57382eb12ef"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a0412c84abfe3626a9388b57382eb12ef">turn_deferred</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a6f3dee533d5e7c4014934e6ae310dcc0">core::DeferredStatus</a> status) override</td></tr>
+<tr class="memitem:ab7b14fa7c6c585d7488b959729e9ea0a" id="r_ab7b14fa7c6c585d7488b959729e9ea0a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ab7b14fa7c6c585d7488b959729e9ea0a">set_deferred_pending</a> (std::size_t turns) override</td></tr>
 <tr class="memitem:a2b2fd982b4631bcf11e2fe8b12eb54e0" id="r_a2b2fd982b4631bcf11e2fe8b12eb54e0"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a2b2fd982b4631bcf11e2fe8b12eb54e0">render</a> () const</td></tr>
 <tr class="memitem:aa462059db5824b30a023d8225a0ddc54" id="r_aa462059db5824b30a023d8225a0ddc54"><td class="memItemLeft">const <a class="el" href="classaw_1_1smlq__sfw_1_1telemetry_1_1HealthState.html">HealthState</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#aa462059db5824b30a023d8225a0ddc54">health</a> () const noexcept</td></tr>
 <tr class="inherit_header pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry"><td colspan="2">Public Member Functions inherited from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html">aw::smlq_sfw::core::ITelemetry</a></td></tr>
@@ -209,6 +221,35 @@ Static Public Member Functions</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="ae238d5c7f7e68955ebb4ea4b1f4658e8" name="ae238d5c7f7e68955ebb4ea4b1f4658e8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae238d5c7f7e68955ebb4ea4b1f4658e8">&#9670;&#160;</a></span>activity_state()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void aw::smlq_sfw::telemetry::Telemetry::activity_state </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aa43521a440ff3e6ffbb6a4375557bc23">core::ActivityState</a></td>          <td class="paramname"><span class="paramname"><em>state</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a1620809bd76d7581727a8b71efb0d007">aw::smlq_sfw::core::ITelemetry</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="metrics__report_8cpp_source.html#l00159">159</a> of file <a class="el" href="metrics__report_8cpp_source.html">metrics_report.cpp</a>.</p>
+
+</div>
+</div>
 <a id="aeb291af926b477258894aaddd9d115b9" name="aeb291af926b477258894aaddd9d115b9"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aeb291af926b477258894aaddd9d115b9">&#9670;&#160;</a></span>brain_message_dropped()</h2>
 
@@ -234,7 +275,7 @@ Static Public Member Functions</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a799c92f19104bfb3895d8afeb2d9d3b6">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00305">305</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics__report_8cpp_source.html#l00075">75</a> of file <a class="el" href="metrics__report_8cpp_source.html">metrics_report.cpp</a>.</p>
 
 </div>
 </div>
@@ -263,7 +304,7 @@ Static Public Member Functions</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a8961bb1d4a704ffaa8e103054754ad64">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00365">365</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics__report_8cpp_source.html#l00135">135</a> of file <a class="el" href="metrics__report_8cpp_source.html">metrics_report.cpp</a>.</p>
 
 </div>
 </div>
@@ -290,7 +331,7 @@ Static Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00101">101</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00055">55</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
 
 </div>
 </div>
@@ -319,7 +360,7 @@ Static Public Member Functions</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#ad81f66e69adebe2ce5c248eb148d5720">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00325">325</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics__report_8cpp_source.html#l00095">95</a> of file <a class="el" href="metrics__report_8cpp_source.html">metrics_report.cpp</a>.</p>
 
 </div>
 </div>
@@ -348,7 +389,7 @@ Static Public Member Functions</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#afd2c02b292ef80906ff7dcaa486c22ba">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00341">341</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics__report_8cpp_source.html#l00111">111</a> of file <a class="el" href="metrics__report_8cpp_source.html">metrics_report.cpp</a>.</p>
 
 </div>
 </div>
@@ -377,7 +418,7 @@ Static Public Member Functions</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a5231b1909b7e3bdabdc4b67043372f1e">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00345">345</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics__report_8cpp_source.html#l00115">115</a> of file <a class="el" href="metrics__report_8cpp_source.html">metrics_report.cpp</a>.</p>
 
 </div>
 </div>
@@ -406,7 +447,7 @@ Static Public Member Functions</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a4badc20f079cfa8277dcd68e868d0e56">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00337">337</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics__report_8cpp_source.html#l00107">107</a> of file <a class="el" href="metrics__report_8cpp_source.html">metrics_report.cpp</a>.</p>
 
 </div>
 </div>
@@ -433,7 +474,7 @@ Static Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00384">384</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics__report_8cpp_source.html#l00178">178</a> of file <a class="el" href="metrics__report_8cpp_source.html">metrics_report.cpp</a>.</p>
 
 </div>
 </div>
@@ -462,7 +503,7 @@ Static Public Member Functions</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a5a360a8f3f5a56fd8ff4e9446301b475">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00353">353</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics__report_8cpp_source.html#l00123">123</a> of file <a class="el" href="metrics__report_8cpp_source.html">metrics_report.cpp</a>.</p>
 
 </div>
 </div>
@@ -491,7 +532,7 @@ Static Public Member Functions</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a12805317b1909bd8dd8780c76accad4b">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00349">349</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics__report_8cpp_source.html#l00119">119</a> of file <a class="el" href="metrics__report_8cpp_source.html">metrics_report.cpp</a>.</p>
 
 </div>
 </div>
@@ -520,7 +561,40 @@ Static Public Member Functions</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a339712940f9a33a7b23fb8a45502c836">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00292">292</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics__report_8cpp_source.html#l00050">50</a> of file <a class="el" href="metrics__report_8cpp_source.html">metrics_report.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a4e632c674733057a7477dacb9c730f6d" name="a4e632c674733057a7477dacb9c730f6d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4e632c674733057a7477dacb9c730f6d">&#9670;&#160;</a></span>media_received()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void aw::smlq_sfw::telemetry::Telemetry::media_received </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1channel.html#a1f28122bde53afdf665005eb7bc256d2">core::channel::MediaKind</a></td>          <td class="paramname"><span class="paramname"><em>kind</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#acc26b4eefa0082da22f3619aba773c74">core::MediaStatus</a></td>          <td class="paramname"><span class="paramname"><em>status</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a7fc77098a7a63057ca86df088f11065c">aw::smlq_sfw::core::ITelemetry</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="metrics__report_8cpp_source.html#l00029">29</a> of file <a class="el" href="metrics__report_8cpp_source.html">metrics_report.cpp</a>.</p>
 
 </div>
 </div>
@@ -549,7 +623,7 @@ Static Public Member Functions</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#ad036d4ce94b606a4d15aadd2822eb51b">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00317">317</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics__report_8cpp_source.html#l00087">87</a> of file <a class="el" href="metrics__report_8cpp_source.html">metrics_report.cpp</a>.</p>
 
 </div>
 </div>
@@ -578,7 +652,7 @@ Static Public Member Functions</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#ae83881a00df73babe0e18f34bf0e8f13">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00313">313</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics__report_8cpp_source.html#l00083">83</a> of file <a class="el" href="metrics__report_8cpp_source.html">metrics_report.cpp</a>.</p>
 
 </div>
 </div>
@@ -607,7 +681,7 @@ Static Public Member Functions</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a4c2635ee2207562088c5c96c318d169b">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00309">309</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics__report_8cpp_source.html#l00079">79</a> of file <a class="el" href="metrics__report_8cpp_source.html">metrics_report.cpp</a>.</p>
 
 </div>
 </div>
@@ -636,7 +710,7 @@ Static Public Member Functions</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a2beb01fa52bbb4d03135cc250e418159">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00333">333</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics__report_8cpp_source.html#l00103">103</a> of file <a class="el" href="metrics__report_8cpp_source.html">metrics_report.cpp</a>.</p>
 
 </div>
 </div>
@@ -665,7 +739,7 @@ Static Public Member Functions</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#afcb6c3c79a4b6ffdce09aca74e1e7c01">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00278">278</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics__report_8cpp_source.html#l00024">24</a> of file <a class="el" href="metrics__report_8cpp_source.html">metrics_report.cpp</a>.</p>
 
 </div>
 </div>
@@ -694,7 +768,7 @@ Static Public Member Functions</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#abf8a00b6faef67362b4c9692bdc8934b">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00283">283</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics__report_8cpp_source.html#l00041">41</a> of file <a class="el" href="metrics__report_8cpp_source.html">metrics_report.cpp</a>.</p>
 
 </div>
 </div>
@@ -723,7 +797,7 @@ Static Public Member Functions</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a7c7cf6eb7abb0c0e9a00d11d4120569b">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00373">373</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics__report_8cpp_source.html#l00143">143</a> of file <a class="el" href="metrics__report_8cpp_source.html">metrics_report.cpp</a>.</p>
 
 </div>
 </div>
@@ -752,7 +826,7 @@ Static Public Member Functions</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#aabc95dc6ca6e333106929c663552dbff">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00369">369</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics__report_8cpp_source.html#l00139">139</a> of file <a class="el" href="metrics__report_8cpp_source.html">metrics_report.cpp</a>.</p>
 
 </div>
 </div>
@@ -781,7 +855,7 @@ Static Public Member Functions</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a09c78143761da4a9c499b20bf2db573f">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00297">297</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics__report_8cpp_source.html#l00055">55</a> of file <a class="el" href="metrics__report_8cpp_source.html">metrics_report.cpp</a>.</p>
 
 </div>
 </div>
@@ -810,7 +884,7 @@ Static Public Member Functions</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#aeba1bb36332c8f80328db4e31d14baf6">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00329">329</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics__report_8cpp_source.html#l00099">99</a> of file <a class="el" href="metrics__report_8cpp_source.html">metrics_report.cpp</a>.</p>
 
 </div>
 </div>
@@ -839,7 +913,98 @@ Static Public Member Functions</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a5c187a345031637b11a7aa1f04ef9b59">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00288">288</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics__report_8cpp_source.html#l00046">46</a> of file <a class="el" href="metrics__report_8cpp_source.html">metrics_report.cpp</a>.</p>
+
+</div>
+</div>
+<a id="aba53427be7f02ee357b031becb716584" name="aba53427be7f02ee357b031becb716584"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aba53427be7f02ee357b031becb716584">&#9670;&#160;</a></span>observe_tool_execution()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void aw::smlq_sfw::telemetry::Telemetry::observe_tool_execution </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96ac">core::ToolName</a></td>          <td class="paramname"><span class="paramname"><em>tool</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::chrono::duration&lt; double &gt;</td>          <td class="paramname"><span class="paramname"><em>elapsed</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#ad52a0586ca2c00ca6b3fd65f0986bb5a">aw::smlq_sfw::core::ITelemetry</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="metrics__report_8cpp_source.html#l00067">67</a> of file <a class="el" href="metrics__report_8cpp_source.html">metrics_report.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a90f4c6884417166fc6ee7e248f10ac74" name="a90f4c6884417166fc6ee7e248f10ac74"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a90f4c6884417166fc6ee7e248f10ac74">&#9670;&#160;</a></span>observe_tool_rounds()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void aw::smlq_sfw::telemetry::Telemetry::observe_tool_rounds </td>
+          <td>(</td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>rounds</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#aff6ce43d97b2de1c2f0916a700cfe315">aw::smlq_sfw::core::ITelemetry</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="metrics__report_8cpp_source.html#l00059">59</a> of file <a class="el" href="metrics__report_8cpp_source.html">metrics_report.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a596bad8cd2798e9abff4204ceb3bf836" name="a596bad8cd2798e9abff4204ceb3bf836"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a596bad8cd2798e9abff4204ceb3bf836">&#9670;&#160;</a></span>observe_transcription_latency()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void aw::smlq_sfw::telemetry::Telemetry::observe_transcription_latency </td>
+          <td>(</td>
+          <td class="paramtype">std::chrono::duration&lt; double &gt;</td>          <td class="paramname"><span class="paramname"><em>elapsed</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a18da79d327d2611832e7479488f60377">aw::smlq_sfw::core::ITelemetry</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="metrics__report_8cpp_source.html#l00037">37</a> of file <a class="el" href="metrics__report_8cpp_source.html">metrics_report.cpp</a>.</p>
 
 </div>
 </div>
@@ -868,7 +1033,7 @@ Static Public Member Functions</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a27aadd6237cb7ee0f1ed6df6e7ef73b2">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00357">357</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics__report_8cpp_source.html#l00127">127</a> of file <a class="el" href="metrics__report_8cpp_source.html">metrics_report.cpp</a>.</p>
 
 </div>
 </div>
@@ -897,7 +1062,94 @@ Static Public Member Functions</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a420b520f3da6507dcb0871fbd2126bee">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00361">361</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics__report_8cpp_source.html#l00131">131</a> of file <a class="el" href="metrics__report_8cpp_source.html">metrics_report.cpp</a>.</p>
+
+</div>
+</div>
+<a id="af656a1070a950a8947a1cab48648e68a" name="af656a1070a950a8947a1cab48648e68a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af656a1070a950a8947a1cab48648e68a">&#9670;&#160;</a></span>proactive_attempt()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void aw::smlq_sfw::telemetry::Telemetry::proactive_attempt </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#af5259f34c2e15d0ba3170a674df21d5d">aw::smlq_sfw::core::ITelemetry</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="metrics__report_8cpp_source.html#l00147">147</a> of file <a class="el" href="metrics__report_8cpp_source.html">metrics_report.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a20c3c3d594062574fcfe4e56bff3c344" name="a20c3c3d594062574fcfe4e56bff3c344"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a20c3c3d594062574fcfe4e56bff3c344">&#9670;&#160;</a></span>proactive_sent()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void aw::smlq_sfw::telemetry::Telemetry::proactive_sent </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a6a7b1fcf1669f4fcfa18c4462522094b">aw::smlq_sfw::core::ITelemetry</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="metrics__report_8cpp_source.html#l00155">155</a> of file <a class="el" href="metrics__report_8cpp_source.html">metrics_report.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a984f68eb8ae3f8fc1a540e396f839fbd" name="a984f68eb8ae3f8fc1a540e396f839fbd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a984f68eb8ae3f8fc1a540e396f839fbd">&#9670;&#160;</a></span>proactive_suppressed()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void aw::smlq_sfw::telemetry::Telemetry::proactive_suppressed </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a115463f1844bafa2969d4304a4c51aba">core::ProactiveSuppression</a></td>          <td class="paramname"><span class="paramname"><em>reason</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#ab745c6e3209125df1a6ea2954e715601">aw::smlq_sfw::core::ITelemetry</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="metrics__report_8cpp_source.html#l00151">151</a> of file <a class="el" href="metrics__report_8cpp_source.html">metrics_report.cpp</a>.</p>
 
 </div>
 </div>
@@ -924,7 +1176,7 @@ Static Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00377">377</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics__report_8cpp_source.html#l00171">171</a> of file <a class="el" href="metrics__report_8cpp_source.html">metrics_report.cpp</a>.</p>
 
 </div>
 </div>
@@ -953,7 +1205,7 @@ Static Public Member Functions</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a2000e9f37d6f99ed9faf46e8aa95f051">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00270">270</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics__report_8cpp_source.html#l00016">16</a> of file <a class="el" href="metrics__report_8cpp_source.html">metrics_report.cpp</a>.</p>
 
 </div>
 </div>
@@ -982,7 +1234,36 @@ Static Public Member Functions</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a75e26bae9c6f4b9156579d4fd628307c">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00274">274</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics__report_8cpp_source.html#l00020">20</a> of file <a class="el" href="metrics__report_8cpp_source.html">metrics_report.cpp</a>.</p>
+
+</div>
+</div>
+<a id="ab7b14fa7c6c585d7488b959729e9ea0a" name="ab7b14fa7c6c585d7488b959729e9ea0a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab7b14fa7c6c585d7488b959729e9ea0a">&#9670;&#160;</a></span>set_deferred_pending()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void aw::smlq_sfw::telemetry::Telemetry::set_deferred_pending </td>
+          <td>(</td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>turns</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a96537b254b4bceec666ffd29424b9dcb">aw::smlq_sfw::core::ITelemetry</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="metrics__report_8cpp_source.html#l00167">167</a> of file <a class="el" href="metrics__report_8cpp_source.html">metrics_report.cpp</a>.</p>
 
 </div>
 </div>
@@ -1011,7 +1292,7 @@ Static Public Member Functions</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#ae45b32719d447ae351e4f27240c2d0b6">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00301">301</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics__report_8cpp_source.html#l00071">71</a> of file <a class="el" href="metrics__report_8cpp_source.html">metrics_report.cpp</a>.</p>
 
 </div>
 </div>
@@ -1040,13 +1321,105 @@ Static Public Member Functions</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a85bb9b68543bf496190aa1dc7a69e0da">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="metrics_8cpp_source.html#l00321">321</a> of file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics__report_8cpp_source.html#l00091">91</a> of file <a class="el" href="metrics__report_8cpp_source.html">metrics_report.cpp</a>.</p>
+
+</div>
+</div>
+<a id="aeb1079605363dd00ce25ddc4381f6fde" name="aeb1079605363dd00ce25ddc4381f6fde"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aeb1079605363dd00ce25ddc4381f6fde">&#9670;&#160;</a></span>tool_call()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void aw::smlq_sfw::telemetry::Telemetry::tool_call </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96ac">core::ToolName</a></td>          <td class="paramname"><span class="paramname"><em>tool</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a7cc0e96a4b88aec953b9f446408cdca5">core::ToolStatus</a></td>          <td class="paramname"><span class="paramname"><em>status</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#abb31c79a79a43a3aa60c7de3d220b989">aw::smlq_sfw::core::ITelemetry</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="metrics__report_8cpp_source.html#l00063">63</a> of file <a class="el" href="metrics__report_8cpp_source.html">metrics_report.cpp</a>.</p>
+
+</div>
+</div>
+<a id="ab45ac3ce2d22b51eed8a8a52adee3c56" name="ab45ac3ce2d22b51eed8a8a52adee3c56"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab45ac3ce2d22b51eed8a8a52adee3c56">&#9670;&#160;</a></span>transcription_request()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void aw::smlq_sfw::telemetry::Telemetry::transcription_request </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a977bc7dd5a9bead281c312d92e76b691">core::TranscriptionStatus</a></td>          <td class="paramname"><span class="paramname"><em>status</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#af1f85978ad04b03443392fe0ddafcc08">aw::smlq_sfw::core::ITelemetry</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="metrics__report_8cpp_source.html#l00033">33</a> of file <a class="el" href="metrics__report_8cpp_source.html">metrics_report.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a0412c84abfe3626a9388b57382eb12ef" name="a0412c84abfe3626a9388b57382eb12ef"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0412c84abfe3626a9388b57382eb12ef">&#9670;&#160;</a></span>turn_deferred()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void aw::smlq_sfw::telemetry::Telemetry::turn_deferred </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a6f3dee533d5e7c4014934e6ae310dcc0">core::DeferredStatus</a></td>          <td class="paramname"><span class="paramname"><em>status</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a70de7bbbeb6e99fac41917c684955e6c">aw::smlq_sfw::core::ITelemetry</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="metrics__report_8cpp_source.html#l00163">163</a> of file <a class="el" href="metrics__report_8cpp_source.html">metrics_report.cpp</a>.</p>
 
 </div>
 </div>
 <hr/>The documentation for this class was generated from the following files:<ul>
 <li>lib/infra/telemetry/include/telemetry/<a class="el" href="metrics_8hpp_source.html">metrics.hpp</a></li>
 <li>lib/infra/telemetry/src/<a class="el" href="metrics_8cpp_source.html">metrics.cpp</a></li>
+<li>lib/infra/telemetry/src/<a class="el" href="metrics__report_8cpp_source.html">metrics_report.cpp</a></li>
 </ul>
 </div><!-- contents -->
 </div><!-- doc-content -->

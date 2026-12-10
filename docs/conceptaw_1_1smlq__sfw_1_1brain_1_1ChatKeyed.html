@@ -121,15 +121,13 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('conceptaw_1_1s
 <p><code>#include &lt;<a class="el" href="handler_8hpp_source.html">handler.hpp</a>&gt;</code></p>
 <h2 id="header-conceptdef" class="groupheader">Concept definition</h2>
 <div class="fragment"><div class="line"><span class="keyword">template</span>&lt;<span class="keyword">class</span> T&gt;</div>
-<div class="line"><span class="keyword">concept </span><a class="code hl_concept" href="conceptaw_1_1smlq__sfw_1_1brain_1_1ChatKeyed.html">ChatKeyed</a> = <span class="keyword">requires</span>(<span class="keyword">const</span> T&amp; message) {</div>
-<div class="line">    { message.message.chat_id } -&gt; std::convertible_to&lt;core::ChatId&gt;;</div>
-<div class="line">    { message.message.message_id } -&gt; std::convertible_to&lt;core::MessageId&gt;;</div>
-<div class="line">    { message.trace_id } -&gt; std::convertible_to&lt;core::TraceId&gt;;</div>
-<div class="line">}</div>
-<div class="ttc" id="aconceptaw_1_1smlq__sfw_1_1brain_1_1ChatKeyed_html"><div class="ttname"><a href="conceptaw_1_1smlq__sfw_1_1brain_1_1ChatKeyed.html">aw::smlq_sfw::brain::ChatKeyed</a></div><div class="ttdef"><b>Definition</b> <a href="handler_8hpp_source.html#l00044">handler.hpp:44</a></div></div>
+<div class="line"><span class="keyword">concept </span><a class="code hl_concept" href="conceptaw_1_1smlq__sfw_1_1brain_1_1ChatKeyed.html">ChatKeyed</a> = <a class="code hl_concept" href="conceptaw_1_1smlq__sfw_1_1brain_1_1MessageKeyed.html">MessageKeyed&lt;T&gt;</a> || <a class="code hl_concept" href="conceptaw_1_1smlq__sfw_1_1brain_1_1IntentKeyed.html">IntentKeyed&lt;T&gt;</a></div>
+<div class="ttc" id="aconceptaw_1_1smlq__sfw_1_1brain_1_1ChatKeyed_html"><div class="ttname"><a href="conceptaw_1_1smlq__sfw_1_1brain_1_1ChatKeyed.html">aw::smlq_sfw::brain::ChatKeyed</a></div><div class="ttdef"><b>Definition</b> <a href="handler_8hpp_source.html#l00059">handler.hpp:59</a></div></div>
+<div class="ttc" id="aconceptaw_1_1smlq__sfw_1_1brain_1_1IntentKeyed_html"><div class="ttname"><a href="conceptaw_1_1smlq__sfw_1_1brain_1_1IntentKeyed.html">aw::smlq_sfw::brain::IntentKeyed</a></div><div class="ttdef"><b>Definition</b> <a href="handler_8hpp_source.html#l00052">handler.hpp:52</a></div></div>
+<div class="ttc" id="aconceptaw_1_1smlq__sfw_1_1brain_1_1MessageKeyed_html"><div class="ttname"><a href="conceptaw_1_1smlq__sfw_1_1brain_1_1MessageKeyed.html">aw::smlq_sfw::brain::MessageKeyed</a></div><div class="ttdef"><b>Definition</b> <a href="handler_8hpp_source.html#l00045">handler.hpp:45</a></div></div>
 </div><!-- fragment --><a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="handler_8hpp_source.html#l00044">44</a> of file <a class="el" href="handler_8hpp_source.html">handler.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="handler_8hpp_source.html#l00059">59</a> of file <a class="el" href="handler_8hpp_source.html">handler.hpp</a>.</p>
 </div></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->

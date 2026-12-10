@@ -6,7 +6,7 @@ var namespaceaw_1_1smlq__sfw_1_1app =
     [ "RunOptions", "structaw_1_1smlq__sfw_1_1app_1_1RunOptions.html", "structaw_1_1smlq__sfw_1_1app_1_1RunOptions" ],
     [ "StopSource", "classaw_1_1smlq__sfw_1_1app_1_1StopSource.html", "classaw_1_1smlq__sfw_1_1app_1_1StopSource" ],
     [ "TraceCommand", "structaw_1_1smlq__sfw_1_1app_1_1TraceCommand.html", "structaw_1_1smlq__sfw_1_1app_1_1TraceCommand" ],
-    [ "ChannelFactory", "namespaceaw_1_1smlq__sfw_1_1app.html#a2ddde977df3903a86bfd1af76137f631", null ],
+    [ "ChannelFactory", "namespaceaw_1_1smlq__sfw_1_1app.html#ab31c7487f6c4c2e826c57b98012778ce", null ],
     [ "approve_personality", "namespaceaw_1_1smlq__sfw_1_1app.html#ad5dcec9fb71a0fccaed71250654d9021", null ],
     [ "approve_personality_flag", "namespaceaw_1_1smlq__sfw_1_1app.html#a8e92d62cfd89c3268ac80ef7c459dc48", null ],
     [ "cli_text", "namespaceaw_1_1smlq__sfw_1_1app.html#a0f9122e808af1dee76648e6c7b5fa9e6", null ],

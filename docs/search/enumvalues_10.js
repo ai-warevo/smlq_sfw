@@ -1,7 +1,21 @@
 var searchData=
 [
-  ['timeout_0',['timeout',['../namespaceaw_1_1smlq__sfw_1_1core.html#ad4320eb08ac9cc8627cca4b9efc9e5c7a90272dda245ae1fb3cf197e91a8689dc',1,'aw::smlq_sfw::core::timeout'],['../namespaceaw_1_1smlq__sfw_1_1core.html#ab5eea9fcbe43844d42d38d2f4546b5a7a90272dda245ae1fb3cf197e91a8689dc',1,'aw::smlq_sfw::core::timeout']]],
-  ['tool_5fexec_1',['tool_exec',['../namespaceaw_1_1smlq__sfw_1_1core.html#a3ff4d44ea462322d6959b0dc6babd942ad9a87f27f520d0464e81f8e59fa76285',1,'aw::smlq_sfw::core']]],
-  ['trace_2',['Trace',['../namespaceaw_1_1smlq__sfw_1_1core.html#a2b9f2a3d399c9f020ca9ae79dc85864aadd4ec0ac4e58f7c32a01244ae91150b1',1,'aw::smlq_sfw::core']]],
-  ['typing_3',['typing',['../namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a53f6c9602fe2874767a170fccd053645a6a5df9fcac0cfa3b9b264f372dae311d',1,'aw::smlq_sfw::channel_tg']]]
+  ['sad_0',['sad',['../namespaceaw_1_1smlq__sfw_1_1core.html#a32d97c70620746f6200baef3944830e5a49f0bad299687c62334182178bfd75d8',1,'aw::smlq_sfw::core']]],
+  ['scheduled_1',['scheduled',['../namespaceaw_1_1smlq__sfw_1_1core.html#a6f3dee533d5e7c4014934e6ae310dcc0a638a6d925c422c868b28b9562498ea1d',1,'aw::smlq_sfw::core']]],
+  ['schema_2',['schema',['../namespaceaw_1_1smlq__sfw_1_1core.html#aeca597aab150db292fd0759d526323b8ac9550d5fad73447fc24ba47f95d1c6b7',1,'aw::smlq_sfw::core']]],
+  ['search_5fchats_3',['search_chats',['../namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96aca7d1acbfa1607a474914a8325b24308f1',1,'aw::smlq_sfw::core::search_chats'],['../namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a53f6c9602fe2874767a170fccd053645a7d1acbfa1607a474914a8325b24308f1',1,'aw::smlq_sfw::channel_tg::search_chats']]],
+  ['search_5fmessages_4',['search_messages',['../namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96aca81fa7ceab3ba4d39cded6c7a456635dc',1,'aw::smlq_sfw::core::search_messages'],['../namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a53f6c9602fe2874767a170fccd053645a81fa7ceab3ba4d39cded6c7a456635dc',1,'aw::smlq_sfw::channel_tg::search_messages']]],
+  ['secret_5',['secret',['../namespaceaw_1_1smlq__sfw_1_1channel__tg.html#aeaaef0b26a00dc2139aa83854d4adbdfa5ebe2294ecd0e0f08eab7690d2a6ee69',1,'aw::smlq_sfw::channel_tg']]],
+  ['self_5fsent_6',['self_sent',['../namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a5750630ed92d79a3a4f94bd9b3bc2d4aa58fe2bf826dfd110e0b140b903878e43',1,'aw::smlq_sfw::channel_tg']]],
+  ['send_5fmessage_7',['send_message',['../namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a53f6c9602fe2874767a170fccd053645a0cffdbc0a2bbbbdeea377a8b03e664ae',1,'aw::smlq_sfw::channel_tg']]],
+  ['sender_5funknown_8',['sender_unknown',['../namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a5750630ed92d79a3a4f94bd9b3bc2d4aacc9d379dce8222abfc68b2535e4defe9',1,'aw::smlq_sfw::channel_tg']]],
+  ['skipped_9',['skipped',['../namespaceaw_1_1smlq__sfw_1_1core.html#a0722dabd462fa0f08ef9c3a1bfa5ed55ae52e279299e912838f689d4380c81f4a',1,'aw::smlq_sfw::core::skipped'],['../namespaceaw_1_1smlq__sfw_1_1infra_1_1storage.html#a1b8fa0a4b612fa8f4a4eb4b9e56ae541ae52e279299e912838f689d4380c81f4a',1,'aw::smlq_sfw::infra::storage::skipped']]],
+  ['sleeping_10',['sleeping',['../namespaceaw_1_1smlq__sfw_1_1core.html#aa43521a440ff3e6ffbb6a4375557bc23ad98cb5df35fc9e0f42fb883d794ad12f',1,'aw::smlq_sfw::core']]],
+  ['socks5_11',['socks5',['../structaw_1_1smlq__sfw_1_1core_1_1ProxyConfig.html#af255bb1ad505dc7b5877a0a4359de563ad5b4b6fd1abd4e7e4509ecfcfb3e193d',1,'aw::smlq_sfw::core::ProxyConfig']]],
+  ['sticker_12',['sticker',['../namespaceaw_1_1smlq__sfw_1_1core.html#a3b3290f64db723f1d69925d1f6b27831a9173f7d7444d3161c4dea50f35f5d15f',1,'aw::smlq_sfw::core']]],
+  ['storage_5fquery_5ffail_13',['storage_query_fail',['../namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda5ef615695cb9630da70e6424acb69d5c',1,'aw::smlq_sfw::core']]],
+  ['storage_5funavailable_14',['storage_unavailable',['../namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda303043a8c9334ca276be359a181b42e9',1,'aw::smlq_sfw::core']]],
+  ['success_15',['success',['../namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda260ca9dd8a4577fc00b7bd5810298076',1,'aw::smlq_sfw::core']]],
+  ['supergroup_16',['supergroup',['../namespaceaw_1_1smlq__sfw_1_1channel__tg.html#aeaaef0b26a00dc2139aa83854d4adbdfa822fba14ff4ca5db76b3cf9289137995',1,'aw::smlq_sfw::channel_tg']]],
+  ['superseded_17',['superseded',['../namespaceaw_1_1smlq__sfw_1_1core.html#a6f3dee533d5e7c4014934e6ae310dcc0a382fa69b4a5ff1a290d502df1ee98010',1,'aw::smlq_sfw::core']]]
 ];

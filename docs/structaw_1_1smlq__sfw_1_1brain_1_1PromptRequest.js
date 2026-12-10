@@ -5,6 +5,7 @@ var structaw_1_1smlq__sfw_1_1brain_1_1PromptRequest =
     [ "excerpts", "structaw_1_1smlq__sfw_1_1brain_1_1PromptRequest.html#a6ef44633ee8adc9fd483d123bb2a75eb", null ],
     [ "facts", "structaw_1_1smlq__sfw_1_1brain_1_1PromptRequest.html#ae20809c405f728180d3399a9f1b25c17", null ],
     [ "history", "structaw_1_1smlq__sfw_1_1brain_1_1PromptRequest.html#aa48917a4bd6e0a09a16cb5ec5cae011d", null ],
+    [ "instruction", "structaw_1_1smlq__sfw_1_1brain_1_1PromptRequest.html#a6778fa4f78e9b0b9bf2814f1dfa38605", null ],
     [ "mood", "structaw_1_1smlq__sfw_1_1brain_1_1PromptRequest.html#a2072fe3b1d6d6f1da8eacb8127f8f99c", null ],
     [ "style_examples", "structaw_1_1smlq__sfw_1_1brain_1_1PromptRequest.html#a9614c3a172d532ddf10b3b4db96d85f4", null ],
     [ "system_prompt", "structaw_1_1smlq__sfw_1_1brain_1_1PromptRequest.html#a438ff1eebfcd5242bcd45106449f3170", null ]

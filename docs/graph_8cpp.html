@@ -124,15 +124,18 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('graph_8cpp.htm
 <code>#include &quot;<a class="el" href="core_2include_2core_2events_2channel_8hpp_source.html">core/events/channel.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="trace__id_8hpp_source.html">core/trace_id.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="tracing__llm__client_8hpp_source.html">brain/tracing_llm_client.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="http__transport_8hpp_source.html">llm/http_transport.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="http__transport_8hpp_source.html">http/http_transport.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="llama__client_8hpp_source.html">llm/llama_client.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="local__time_8hpp_source.html">platform/local_time.hpp</a>&quot;</code><br />
+<code>#include &quot;storage/deferred_turn_store.hpp&quot;</code><br />
 <code>#include &quot;<a class="el" href="history__importer_8hpp_source.html">storage/history_importer.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="memory__store__factory_8hpp_source.html">storage/memory_store_factory.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="turn__trace__store_8hpp_source.html">storage/turn_trace_store.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="logger_8hpp_source.html">telemetry/logger.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="metrics_8hpp_source.html">telemetry/metrics.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="include_2tools_2tool__executor_8hpp_source.html">tools/tool_executor.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="signals_8hpp_source.html">wiring/signals.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="turn__intake_8hpp_source.html">wiring/turn_intake.hpp</a>&quot;</code><br />
 <code>#include &lt;aw/tpl/threading/tasks/async_sleep.hpp&gt;</code><br />
 <code>#include &lt;aw/tpl/threading/tasks/task.hpp&gt;</code><br />
 <code>#include &lt;aw/tobus/transports/in_process_bus.hpp&gt;</code><br />
@@ -153,7 +156,7 @@ Namespaces</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a1a4b244ec152beb84f8a7d7576b5ef2d" id="r_a1a4b244ec152beb84f8a7d7576b5ef2d"><td class="memItemLeft">std::expected&lt; std::unique_ptr&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1Graph.html">Graph</a> &gt;, int &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#a1a4b244ec152beb84f8a7d7576b5ef2d">aw::smlq_sfw::app::wiring::build_graph</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1Config.html">core::Config</a> &amp;config, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1app.html#a2ddde977df3903a86bfd1af76137f631">ChannelFactory</a> channel_factory, const std::shared_ptr&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1RunState.html">RunState</a> &gt; &amp;state)</td></tr>
+<tr class="memitem:a1a4b244ec152beb84f8a7d7576b5ef2d" id="r_a1a4b244ec152beb84f8a7d7576b5ef2d"><td class="memItemLeft">std::expected&lt; std::unique_ptr&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1Graph.html">Graph</a> &gt;, int &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#a1a4b244ec152beb84f8a7d7576b5ef2d">aw::smlq_sfw::app::wiring::build_graph</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1Config.html">core::Config</a> &amp;config, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1app.html#ab31c7487f6c4c2e826c57b98012778ce">ChannelFactory</a> channel_factory, const std::shared_ptr&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1RunState.html">RunState</a> &gt; &amp;state)</td></tr>
 <tr class="memitem:a13614a49e4293cca7e8d23a1f97213ef" id="r_a13614a49e4293cca7e8d23a1f97213ef"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#a13614a49e4293cca7e8d23a1f97213ef">aw::smlq_sfw::app::wiring::import_history</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1Config.html">core::Config</a> &amp;config, const std::string &amp;path, const <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1RunOptions.html">RunOptions</a> &amp;options, const <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1Graph.html">Graph</a> &amp;graph)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>

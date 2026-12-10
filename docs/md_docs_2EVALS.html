@@ -147,7 +147,7 @@ The case format</h1>
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">Field  </th><th class="markdownTableHeadNone">Meaning  </th></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><span class="tt">id</span>, <span class="tt">category</span>, <span class="tt">message</span>  </td><td class="markdownTableBodyNone">Required; <span class="tt">category</span> is one of the four above.  </td></tr>
+<td class="markdownTableBodyNone"><span class="tt">id</span>, <span class="tt">category</span>, <span class="tt"><a class="el" href="test__deferred_8cpp.html#a4b3a0e0d0fe5399f33517f3936af638a">message</a></span>  </td><td class="markdownTableBodyNone">Required; <span class="tt">category</span> is one of the four above.  </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">history</span>, <span class="tt">context</span>, <span class="tt">facts</span>, <span class="tt">excerpts</span>, <span class="tt">system_append</span>  </td><td class="markdownTableBodyNone">The prompt fixtures: prior turns, a raw context block, the facts and excerpts sections, and one extra instruction after the persona.  </td></tr>
 <tr class="markdownTableRowOdd">
@@ -170,7 +170,7 @@ The case format</h1>
 <td class="markdownTableBodyNone"><span class="tt">max_tokens</span>, <span class="tt">notes</span>  </td><td class="markdownTableBodyNone">The case's output reserve and a free comment (never sent).  </td></tr>
 </table>
 <p>Tool schemas live in <span class="tt">tools/evals/tools.json</span>, keyed by name. They are fixtures until the bot's own catalog exists; task 141 replaces them with the pipeline's real <span class="tt">ToolCatalog</span>.</p>
-<p>The reply object schema and the messages are a copy of <span class="tt"><a class="el" href="llama__request_8cpp.html" title="/v1/chat/completions body with the reply, the facts or the mood JSON Schema">lib/infra/llm/src/llama_request.cpp</a></span> — keep the two in sync when the reply contract changes. The suite's own tests live in <span class="tt">scripts/tests/test_eval.py</span>, touch no network, and run with <span class="tt">make lint</span>.</p>
+<p>The harness's reply object is its own copy of the retired <span class="tt">{reply, actions}</span> schema — the bot's reply is a plain text turn since the Tools phase, and the harness keeps grading the model's JSON until task 141 switches it to the turn pipeline's own shape. The suite's own tests live in <span class="tt">scripts/tests/test_eval.py</span>, touch no network, and run with <span class="tt">make lint</span>.</p>
 <h1 class="doxsection"><a class="anchor" id="limits"></a>
 Limits</h1>
 <ul>

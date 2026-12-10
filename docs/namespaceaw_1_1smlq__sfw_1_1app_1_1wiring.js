@@ -5,6 +5,7 @@ var namespaceaw_1_1smlq__sfw_1_1app_1_1wiring =
     [ "RetentionJob", "classaw_1_1smlq__sfw_1_1app_1_1wiring_1_1RetentionJob.html", "classaw_1_1smlq__sfw_1_1app_1_1wiring_1_1RetentionJob" ],
     [ "RunState", "structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1RunState.html", "structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1RunState" ],
     [ "SignalStopSource", "classaw_1_1smlq__sfw_1_1app_1_1wiring_1_1SignalStopSource.html", "classaw_1_1smlq__sfw_1_1app_1_1wiring_1_1SignalStopSource" ],
+    [ "TurnIntake", "classaw_1_1smlq__sfw_1_1app_1_1wiring_1_1TurnIntake.html", "classaw_1_1smlq__sfw_1_1app_1_1wiring_1_1TurnIntake" ],
     [ "local_calendar_fn", "namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#a458d14eced7e777f588426a4b503d22a", null ],
     [ "local_to_unix_fn", "namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#a32ee7e8770303c9d6c637ac5ac4a0884", null ],
     [ "retention_sleep_fn", "namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#a84b8ede0f945fb6b518231f8e5867f89", null ],

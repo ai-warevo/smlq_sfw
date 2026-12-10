@@ -1,5 +1,5 @@
 var response__body__cap_8hpp =
 [
-    [ "aw::smlq_sfw::infra::llm::append_capped", "namespaceaw_1_1smlq__sfw_1_1infra_1_1llm.html#a4891f7548897f30b24e90c2310e8b129", null ],
-    [ "aw::smlq_sfw::infra::llm::kMaxResponseBodyBytes", "namespaceaw_1_1smlq__sfw_1_1infra_1_1llm.html#a2fcf7ae9dc257fb47630993ce7207bb5", null ]
+    [ "aw::smlq_sfw::infra::http::append_capped", "namespaceaw_1_1smlq__sfw_1_1infra_1_1http.html#a0f50554ca565351b59e9cc2779fb0485", null ],
+    [ "aw::smlq_sfw::infra::http::kMaxResponseBodyBytes", "namespaceaw_1_1smlq__sfw_1_1infra_1_1http.html#ac6b2c8ab32578ec92df75df0e8e0cf2f", null ]
 ];

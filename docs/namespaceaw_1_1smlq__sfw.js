@@ -7,5 +7,6 @@ var namespaceaw_1_1smlq__sfw =
     [ "infra", "namespaceaw_1_1smlq__sfw_1_1infra.html", "namespaceaw_1_1smlq__sfw_1_1infra" ],
     [ "platform", "namespaceaw_1_1smlq__sfw_1_1platform.html", "namespaceaw_1_1smlq__sfw_1_1platform" ],
     [ "qr", "namespaceaw_1_1smlq__sfw_1_1qr.html", "namespaceaw_1_1smlq__sfw_1_1qr" ],
-    [ "telemetry", "namespaceaw_1_1smlq__sfw_1_1telemetry.html", "namespaceaw_1_1smlq__sfw_1_1telemetry" ]
+    [ "telemetry", "namespaceaw_1_1smlq__sfw_1_1telemetry.html", "namespaceaw_1_1smlq__sfw_1_1telemetry" ],
+    [ "tools", "namespaceaw_1_1smlq__sfw_1_1tools.html", "namespaceaw_1_1smlq__sfw_1_1tools" ]
 ];

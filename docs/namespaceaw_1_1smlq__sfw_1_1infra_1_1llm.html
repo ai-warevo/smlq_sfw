@@ -124,22 +124,21 @@ Namespaces</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
-<tr class="memitem:HttpResponse" id="r_HttpResponse"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1HttpResponse.html">HttpResponse</a></td></tr>
-<tr class="memitem:HttpWorker" id="r_HttpWorker"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1HttpWorker.html">HttpWorker</a></td></tr>
-<tr class="memitem:IHttpTransport" id="r_IHttpTransport"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1IHttpTransport.html">IHttpTransport</a></td></tr>
 <tr class="memitem:LlamaClient" id="r_LlamaClient"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaClient.html">LlamaClient</a></td></tr>
 <tr class="memitem:LlamaClientOptions" id="r_LlamaClientOptions"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaClientOptions.html">LlamaClientOptions</a></td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
+Typedefs</h2></td></tr>
+<tr class="memitem:ac968983b43f59234869782e69a74b322" id="r_ac968983b43f59234869782e69a74b322"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#ac968983b43f59234869782e69a74b322">TraceId</a></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a1709b2d931aa333cce999f9728f8a437" id="r_a1709b2d931aa333cce999f9728f8a437"><td class="memItemLeft">std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1IHttpTransport.html">IHttpTransport</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a1709b2d931aa333cce999f9728f8a437">make_curl_transport</a> ()</td></tr>
 <tr class="memitem:ae947ba2c34f86642722e9c52bfa01186" id="r_ae947ba2c34f86642722e9c52bfa01186"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#ae947ba2c34f86642722e9c52bfa01186">make_chat_completion_body</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateRequest.html">core::llm::GenerateRequest</a> &amp;request, const <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaClientOptions.html">LlamaClientOptions</a> &amp;options)</td></tr>
 <tr class="memitem:a865dda29326775b2cb5384591598d370" id="r_a865dda29326775b2cb5384591598d370"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a865dda29326775b2cb5384591598d370">make_embedding_body</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1EmbeddingRequest.html">core::llm::EmbeddingRequest</a> &amp;request, const <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaClientOptions.html">LlamaClientOptions</a> &amp;options)</td></tr>
-<tr class="memitem:a76ab1c8b817d8750361760dee4205969" id="r_a76ab1c8b817d8750361760dee4205969"><td class="memItemLeft">std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1EmbeddingResponse.html">core::llm::EmbeddingResponse</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a76ab1c8b817d8750361760dee4205969">validate_embedding</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1HttpResponse.html">HttpResponse</a> &amp;response, const <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a> &amp;trace_id, const std::string &amp;model, std::int32_t dimension)</td></tr>
-<tr class="memitem:a4891f7548897f30b24e90c2310e8b129" id="r_a4891f7548897f30b24e90c2310e8b129"><td class="memItemLeft">std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#a4891f7548897f30b24e90c2310e8b129">append_capped</a> (std::string &amp;body, const char *data, std::size_t count, std::size_t limit)</td></tr>
+<tr class="memitem:a092b967c4cce9767b34515ddfa770dd7" id="r_a092b967c4cce9767b34515ddfa770dd7"><td class="memItemLeft">std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1EmbeddingResponse.html">core::llm::EmbeddingResponse</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a092b967c4cce9767b34515ddfa770dd7">validate_embedding</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpResponse.html">http::HttpResponse</a> &amp;response, const <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a> &amp;trace_id, const std::string &amp;model, std::int32_t dimension)</td></tr>
 <tr class="memitem:a501e8724ac35f96e947f4e4d41c3e0b6" id="r_a501e8724ac35f96e947f4e4d41c3e0b6"><td class="memItemLeft"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2ed">core::ErrorCode</a>&#160;</td><td class="memItemRight"><a class="el" href="#a501e8724ac35f96e947f4e4d41c3e0b6">status_code</a> (std::int64_t status)</td></tr>
-<tr class="memitem:a7dcea327cc82c398b7078781450e8a68" id="r_a7dcea327cc82c398b7078781450e8a68"><td class="memItemLeft">std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateResponse.html">core::llm::GenerateResponse</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a7dcea327cc82c398b7078781450e8a68">validate_completion</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1HttpResponse.html">HttpResponse</a> &amp;response, const <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a> &amp;trace_id)</td></tr>
-<tr class="memitem:aadd56d6594f8fe46fbddab35664c3779" id="r_aadd56d6594f8fe46fbddab35664c3779"><td class="memItemLeft">std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateResponse.html">core::llm::GenerateResponse</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#aadd56d6594f8fe46fbddab35664c3779">validate_schema_completion</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1HttpResponse.html">HttpResponse</a> &amp;response, const <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a> &amp;trace_id)</td></tr>
+<tr class="memitem:a783acbdd720a9c5f1ba7a7000443e01e" id="r_a783acbdd720a9c5f1ba7a7000443e01e"><td class="memItemLeft">std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateResponse.html">core::llm::GenerateResponse</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a783acbdd720a9c5f1ba7a7000443e01e">validate_completion</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpResponse.html">http::HttpResponse</a> &amp;response, const <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a> &amp;trace_id)</td></tr>
+<tr class="memitem:a32c1ed714f59ff84cdc6c11d9fd99e56" id="r_a32c1ed714f59ff84cdc6c11d9fd99e56"><td class="memItemLeft">std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateResponse.html">core::llm::GenerateResponse</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a32c1ed714f59ff84cdc6c11d9fd99e56">validate_schema_completion</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpResponse.html">http::HttpResponse</a> &amp;response, const <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a> &amp;trace_id)</td></tr>
 <tr class="memitem:ab2bec67b0afb880969d8af5e06336bf9" id="r_ab2bec67b0afb880969d8af5e06336bf9"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ab2bec67b0afb880969d8af5e06336bf9">TEST_CASE</a> (&quot;llm: the embedding defaults are the documented ones&quot;, &quot;[llm][embedding]&quot;)</td></tr>
 <tr class="memitem:a70269088301097df176f3666768bc5ac" id="r_a70269088301097df176f3666768bc5ac"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a70269088301097df176f3666768bc5ac">TEST_CASE</a> (&quot;llm: an embedding request is the configured model and the one input&quot;, &quot;[llm][embedding]&quot;)</td></tr>
 <tr class="memitem:ad6e49e4b0c64eba0f1cf6ae16e8be380" id="r_ad6e49e4b0c64eba0f1cf6ae16e8be380"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ad6e49e4b0c64eba0f1cf6ae16e8be380">TEST_CASE</a> (&quot;llm: a vector of the wrong dimension is embedding_dimension_mismatch, one call only&quot;, &quot;[llm][embedding]&quot;)</td></tr>
@@ -149,70 +148,44 @@ Functions</h2></td></tr>
 <tr class="memitem:ac77820aed37c36922f0cc1bdf73f5ae8" id="r_ac77820aed37c36922f0cc1bdf73f5ae8"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ac77820aed37c36922f0cc1bdf73f5ae8">TEST_CASE</a> (&quot;llm: a facts request carries the extraction schema and returns text&quot;, &quot;[llm]&quot;)</td></tr>
 <tr class="memitem:a0435398b8047cd2c3775b7c737a14570" id="r_a0435398b8047cd2c3775b7c737a14570"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a0435398b8047cd2c3775b7c737a14570">TEST_CASE</a> (&quot;llm: a schema answer that is not one JSON object is rejected&quot;, &quot;[llm]&quot;)</td></tr>
 <tr class="memitem:a032bc70d9331fe73f91cbf3c97cc42f1" id="r_a032bc70d9331fe73f91cbf3c97cc42f1"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a032bc70d9331fe73f91cbf3c97cc42f1">TEST_CASE</a> (&quot;llm: the request's bound sets the deadline and can only narrow the retries&quot;, &quot;[llm]&quot;)</td></tr>
-<tr class="memitem:a84b8347c68596de17dcd9d3f411ad3a0" id="r_a84b8347c68596de17dcd9d3f411ad3a0"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a84b8347c68596de17dcd9d3f411ad3a0">TEST_CASE</a> (&quot;llm: the request carries the model, the messages, the sampling and the reply schema&quot;, &quot;[llm]&quot;)</td></tr>
+<tr class="memitem:a64f98ceedd9bcb6cd7cb60ecf5e40290" id="r_a64f98ceedd9bcb6cd7cb60ecf5e40290"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a64f98ceedd9bcb6cd7cb60ecf5e40290">TEST_CASE</a> (&quot;llm: a plain reply request carries the model, the messages and the sampling, and no schema&quot;, &quot;[llm]&quot;)</td></tr>
+<tr class="memitem:ad958d3a8c6da6d50f4e6531b08fb6dd1" id="r_ad958d3a8c6da6d50f4e6531b08fb6dd1"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ad958d3a8c6da6d50f4e6531b08fb6dd1">TEST_CASE</a> (&quot;llm: a tool request carries the native tools, the automatic choice and no response_format&quot;, &quot;[llm]&quot;)</td></tr>
+<tr class="memitem:aaf30062181f5fcf1b1809584ab927a58" id="r_aaf30062181f5fcf1b1809584ab927a58"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aaf30062181f5fcf1b1809584ab927a58">TEST_CASE</a> (&quot;llm: an assistant call turn and its results are replayed under their ids&quot;, &quot;[llm]&quot;)</td></tr>
 <tr class="memitem:a36b84c94bfdf22cca0291a6990010179" id="r_a36b84c94bfdf22cca0291a6990010179"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a36b84c94bfdf22cca0291a6990010179">TEST_CASE</a> (&quot;llm: the documented deadlines and retries are the defaults&quot;, &quot;[llm]&quot;)</td></tr>
-<tr class="memitem:a0f98f019f1c19346b4e188c1d9353758" id="r_a0f98f019f1c19346b4e188c1d9353758"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a0f98f019f1c19346b4e188c1d9353758">TEST_CASE</a> (&quot;llm: a valid completion becomes the reply, its actions and its token counts&quot;, &quot;[llm]&quot;)</td></tr>
+<tr class="memitem:a663c084282cde03f61a44cafabe539f3" id="r_a663c084282cde03f61a44cafabe539f3"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a663c084282cde03f61a44cafabe539f3">TEST_CASE</a> (&quot;llm: a valid completion becomes the plain reply and its token counts&quot;, &quot;[llm]&quot;)</td></tr>
 <tr class="memitem:a79ae9eac4471030142ccb32d7bf0f93d" id="r_a79ae9eac4471030142ccb32d7bf0f93d"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a79ae9eac4471030142ccb32d7bf0f93d">TEST_CASE</a> (&quot;llm: 500 is retried twice and then reported as unavailable&quot;, &quot;[llm]&quot;)</td></tr>
 <tr class="memitem:a48e17a19ca3b2ab47cf5fe197877441c" id="r_a48e17a19ca3b2ab47cf5fe197877441c"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a48e17a19ca3b2ab47cf5fe197877441c">TEST_CASE</a> (&quot;llm: 429 is retried twice and then reported as rate limited&quot;, &quot;[llm]&quot;)</td></tr>
 <tr class="memitem:a8d25782ec0ee37a50e995d09e7a79911" id="r_a8d25782ec0ee37a50e995d09e7a79911"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a8d25782ec0ee37a50e995d09e7a79911">TEST_CASE</a> (&quot;llm: a 500 followed by a success stops retrying&quot;, &quot;[llm]&quot;)</td></tr>
 <tr class="memitem:abf32128ac8262ccf23d499f369cfb052" id="r_abf32128ac8262ccf23d499f369cfb052"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#abf32128ac8262ccf23d499f369cfb052">TEST_CASE</a> (&quot;llm: a timeout is reported at once and never retried&quot;, &quot;[llm]&quot;)</td></tr>
 <tr class="memitem:a4d966de38edde1e86f4dc3e15094e66a" id="r_a4d966de38edde1e86f4dc3e15094e66a"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a4d966de38edde1e86f4dc3e15094e66a">TEST_CASE</a> (&quot;llm: a connect failure is retried like a 5xx&quot;, &quot;[llm]&quot;)</td></tr>
 <tr class="memitem:ad5484591ab0c151f301f4acd5017a050" id="r_ad5484591ab0c151f301f4acd5017a050"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ad5484591ab0c151f301f4acd5017a050">TEST_CASE</a> (&quot;llm: a 400 is reported at once as an invalid response and never retried&quot;, &quot;[llm]&quot;)</td></tr>
-<tr class="memitem:a25d657bd02c4f1ff27700fbfd856edf5" id="r_a25d657bd02c4f1ff27700fbfd856edf5"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a25d657bd02c4f1ff27700fbfd856edf5">TEST_CASE</a> (&quot;llm: malformed and empty completions are invalid responses&quot;, &quot;[llm]&quot;)</td></tr>
-<tr class="memitem:a433d1e4356af24326cf837dd54280b13" id="r_a433d1e4356af24326cf837dd54280b13"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a433d1e4356af24326cf837dd54280b13">TEST_CASE</a> (&quot;llm: an empty actions list is a valid reply&quot;, &quot;[llm]&quot;)</td></tr>
-<tr class="memitem:a81d926d089b4bab4f29fe7fe46f9c3f2" id="r_a81d926d089b4bab4f29fe7fe46f9c3f2"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a81d926d089b4bab4f29fe7fe46f9c3f2">TEST_CASE</a> (&quot;llm: limits count characters as the schema does, and a null field is a missing one&quot;, &quot;[llm]&quot;)</td></tr>
-<tr class="memitem:ae7cc472d3aaef9edb0488719001f88f3" id="r_ae7cc472d3aaef9edb0488719001f88f3"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ae7cc472d3aaef9edb0488719001f88f3">TEST_CASE</a> (&quot;llm: the response body ceiling accepts what fits and refuses what crosses it&quot;, &quot;[llm]&quot;)</td></tr>
-<tr class="memitem:a45bd748ec7e112a255be99e4e328ff40" id="r_a45bd748ec7e112a255be99e4e328ff40"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a45bd748ec7e112a255be99e4e328ff40">TEST_CASE</a> (&quot;llm: an oversized usage block is clamped and the reply still arrives&quot;, &quot;[llm]&quot;)</td></tr>
 <tr class="memitem:aa98c9ee9b383cdf9f5b781b4d55d7d26" id="r_aa98c9ee9b383cdf9f5b781b4d55d7d26"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aa98c9ee9b383cdf9f5b781b4d55d7d26">TEST_CASE</a> (&quot;llm: the worker runs at most `concurrency` calls at once and the rest wait their turn&quot;, &quot;[llm]&quot;)</td></tr>
 <tr class="memitem:a92574958f7a8dbf4aaadf139ecdce233" id="r_a92574958f7a8dbf4aaadf139ecdce233"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a92574958f7a8dbf4aaadf139ecdce233">TEST_CASE</a> (&quot;llm: a call made after the worker stopped fails instead of waiting forever&quot;, &quot;[llm]&quot;)</td></tr>
 <tr class="memitem:ae99f3072ab4771931545bcc47ecc6fc4" id="r_ae99f3072ab4771931545bcc47ecc6fc4"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ae99f3072ab4771931545bcc47ecc6fc4">TEST_CASE</a> (&quot;llm: a mood request carries the mood schema and narrows the output reserve&quot;, &quot;[llm]&quot;)</td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
-Variables</h2></td></tr>
-<tr class="memitem:a2fcf7ae9dc257fb47630993ce7207bb5" id="r_a2fcf7ae9dc257fb47630993ce7207bb5"><td class="memItemLeft">constexpr std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#a2fcf7ae9dc257fb47630993ce7207bb5">kMaxResponseBodyBytes</a> = 1U &lt;&lt; 20U</td></tr>
+<tr class="memitem:a25d657bd02c4f1ff27700fbfd856edf5" id="r_a25d657bd02c4f1ff27700fbfd856edf5"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a25d657bd02c4f1ff27700fbfd856edf5">TEST_CASE</a> (&quot;llm: malformed and empty completions are invalid responses&quot;, &quot;[llm]&quot;)</td></tr>
+<tr class="memitem:ae280ea3309e75377a6716b7455fdc384" id="r_ae280ea3309e75377a6716b7455fdc384"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ae280ea3309e75377a6716b7455fdc384">TEST_CASE</a> (&quot;llm: a call-only turn is a valid turn and its calls keep their arguments&quot;, &quot;[llm]&quot;)</td></tr>
+<tr class="memitem:a5ebef52f1e01f872e9eefba254c835a0" id="r_a5ebef52f1e01f872e9eefba254c835a0"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a5ebef52f1e01f872e9eefba254c835a0">TEST_CASE</a> (&quot;llm: a turn with neither text nor a call is an invalid response&quot;, &quot;[llm]&quot;)</td></tr>
+<tr class="memitem:a3469eb7464e6b8676f5909333b399f15" id="r_a3469eb7464e6b8676f5909333b399f15"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a3469eb7464e6b8676f5909333b399f15">TEST_CASE</a> (&quot;llm: the reply limit counts characters, and a null field is a missing one&quot;, &quot;[llm]&quot;)</td></tr>
+<tr class="memitem:a45bd748ec7e112a255be99e4e328ff40" id="r_a45bd748ec7e112a255be99e4e328ff40"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a45bd748ec7e112a255be99e4e328ff40">TEST_CASE</a> (&quot;llm: an oversized usage block is clamped and the reply still arrives&quot;, &quot;[llm]&quot;)</td></tr>
 </table>
-<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
-<a id="a4891f7548897f30b24e90c2310e8b129" name="a4891f7548897f30b24e90c2310e8b129"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4891f7548897f30b24e90c2310e8b129">&#9670;&#160;</a></span>append_capped()</h2>
+<a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
+<a id="ac968983b43f59234869782e69a74b322" name="ac968983b43f59234869782e69a74b322"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac968983b43f59234869782e69a74b322">&#9670;&#160;</a></span>TraceId</h2>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">std::size_t aw::smlq_sfw::infra::llm::append_capped </td>
-          <td>(</td>
-          <td class="paramtype">std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>body</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>data</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>count</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>limit</em></span>&#160;)</td>
+          <td class="memname">using <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">aw::smlq_sfw::core::TraceId</a></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="response__body__cap_8hpp_source.html#l00023">23</a> of file <a class="el" href="response__body__cap_8hpp_source.html">response_body_cap.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00021">21</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
 
 </div>
 </div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="ae947ba2c34f86642722e9c52bfa01186" name="ae947ba2c34f86642722e9c52bfa01186"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ae947ba2c34f86642722e9c52bfa01186">&#9670;&#160;</a></span>make_chat_completion_body()</h2>
 
@@ -240,34 +213,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="llama__request_8cpp_source.html#l00067">67</a> of file <a class="el" href="llama__request_8cpp_source.html">llama_request.cpp</a>.</p>
-
-</div>
-</div>
-<a id="a1709b2d931aa333cce999f9728f8a437" name="a1709b2d931aa333cce999f9728f8a437"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1709b2d931aa333cce999f9728f8a437">&#9670;&#160;</a></span>make_curl_transport()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1IHttpTransport.html">IHttpTransport</a> &gt; aw::smlq_sfw::infra::llm::make_curl_transport </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="http__transport_8cpp_source.html#l00108">108</a> of file <a class="el" href="http__transport_8cpp_source.html">http_transport.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="llama__request_8cpp_source.html#l00086">86</a> of file <a class="el" href="llama__request_8cpp_source.html">llama_request.cpp</a>.</p>
 
 </div>
 </div>
@@ -325,12 +271,12 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="response__validator_8cpp_source.html#l00125">125</a> of file <a class="el" href="response__validator_8cpp_source.html">response_validator.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="response__validator_8cpp_source.html#l00170">170</a> of file <a class="el" href="response__validator_8cpp_source.html">response_validator.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a48e17a19ca3b2ab47cf5fe197877441c" name="a48e17a19ca3b2ab47cf5fe197877441c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a48e17a19ca3b2ab47cf5fe197877441c">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/26]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a48e17a19ca3b2ab47cf5fe197877441c">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/28]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -348,12 +294,12 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="llm__test_8cpp_source.html#l00164">164</a> of file <a class="el" href="llm__test_8cpp_source.html">llm_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="llm__test_8cpp_source.html#l00179">179</a> of file <a class="el" href="llm__test_8cpp_source.html">llm_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a79ae9eac4471030142ccb32d7bf0f93d" name="a79ae9eac4471030142ccb32d7bf0f93d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a79ae9eac4471030142ccb32d7bf0f93d">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/26]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a79ae9eac4471030142ccb32d7bf0f93d">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/28]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -371,12 +317,12 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="llm__test_8cpp_source.html#l00152">152</a> of file <a class="el" href="llm__test_8cpp_source.html">llm_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="llm__test_8cpp_source.html#l00167">167</a> of file <a class="el" href="llm__test_8cpp_source.html">llm_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="ad5484591ab0c151f301f4acd5017a050" name="ad5484591ab0c151f301f4acd5017a050"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad5484591ab0c151f301f4acd5017a050">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/26]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ad5484591ab0c151f301f4acd5017a050">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/28]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -394,12 +340,12 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="llm__test_8cpp_source.html#l00212">212</a> of file <a class="el" href="llm__test_8cpp_source.html">llm_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="llm__test_8cpp_source.html#l00229">229</a> of file <a class="el" href="llm__test_8cpp_source.html">llm_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a8d25782ec0ee37a50e995d09e7a79911" name="a8d25782ec0ee37a50e995d09e7a79911"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8d25782ec0ee37a50e995d09e7a79911">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/26]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a8d25782ec0ee37a50e995d09e7a79911">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/28]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -417,12 +363,12 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="llm__test_8cpp_source.html#l00175">175</a> of file <a class="el" href="llm__test_8cpp_source.html">llm_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="llm__test_8cpp_source.html#l00190">190</a> of file <a class="el" href="llm__test_8cpp_source.html">llm_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a92574958f7a8dbf4aaadf139ecdce233" name="a92574958f7a8dbf4aaadf139ecdce233"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a92574958f7a8dbf4aaadf139ecdce233">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/26]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a92574958f7a8dbf4aaadf139ecdce233">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/28]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -440,12 +386,35 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="llm__test_8cpp_source.html#l00381">381</a> of file <a class="el" href="llm__test_8cpp_source.html">llm_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="llm__test_8cpp_source.html#l00294">294</a> of file <a class="el" href="llm__test_8cpp_source.html">llm_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="ae280ea3309e75377a6716b7455fdc384" name="ae280ea3309e75377a6716b7455fdc384"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae280ea3309e75377a6716b7455fdc384">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/28]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::smlq_sfw::infra::llm::TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;llm: a call-only turn is a valid turn and its calls keep their arguments&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[llm]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="validator__test_8cpp_source.html#l00065">65</a> of file <a class="el" href="validator__test_8cpp_source.html">validator_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a4d966de38edde1e86f4dc3e15094e66a" name="a4d966de38edde1e86f4dc3e15094e66a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4d966de38edde1e86f4dc3e15094e66a">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/26]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a4d966de38edde1e86f4dc3e15094e66a">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[7/28]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -463,12 +432,12 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="llm__test_8cpp_source.html#l00197">197</a> of file <a class="el" href="llm__test_8cpp_source.html">llm_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="llm__test_8cpp_source.html#l00214">214</a> of file <a class="el" href="llm__test_8cpp_source.html">llm_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="ac77820aed37c36922f0cc1bdf73f5ae8" name="ac77820aed37c36922f0cc1bdf73f5ae8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac77820aed37c36922f0cc1bdf73f5ae8">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[7/26]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ac77820aed37c36922f0cc1bdf73f5ae8">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[8/28]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -486,12 +455,12 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="facts__schema__test_8cpp_source.html#l00057">57</a> of file <a class="el" href="facts__schema__test_8cpp_source.html">facts_schema_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="facts__schema__test_8cpp_source.html#l00058">58</a> of file <a class="el" href="facts__schema__test_8cpp_source.html">facts_schema_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a2b383145ac1eec47c0bb42857ddee89d" name="a2b383145ac1eec47c0bb42857ddee89d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2b383145ac1eec47c0bb42857ddee89d">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[8/26]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a2b383145ac1eec47c0bb42857ddee89d">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[9/28]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -514,7 +483,7 @@ Variables</h2></td></tr>
 </div>
 </div>
 <a id="ae99f3072ab4771931545bcc47ecc6fc4" name="ae99f3072ab4771931545bcc47ecc6fc4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae99f3072ab4771931545bcc47ecc6fc4">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[9/26]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ae99f3072ab4771931545bcc47ecc6fc4">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[10/28]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -532,12 +501,45 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="llm__test_8cpp_source.html#l00408">408</a> of file <a class="el" href="llm__test_8cpp_source.html">llm_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="llm__test_8cpp_source.html#l00321">321</a> of file <a class="el" href="llm__test_8cpp_source.html">llm_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a64f98ceedd9bcb6cd7cb60ecf5e40290" name="a64f98ceedd9bcb6cd7cb60ecf5e40290"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a64f98ceedd9bcb6cd7cb60ecf5e40290">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[11/28]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::smlq_sfw::infra::llm::TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;llm: a plain reply request carries the</td>          <td class="paramname"><span class="paramname"><em>model</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">the messages and the</td>          <td class="paramname"><span class="paramname"><em>sampling</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">and no schema&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[llm]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="llm__test_8cpp_source.html#l00073">73</a> of file <a class="el" href="llm__test_8cpp_source.html">llm_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a0435398b8047cd2c3775b7c737a14570" name="a0435398b8047cd2c3775b7c737a14570"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0435398b8047cd2c3775b7c737a14570">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[10/26]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a0435398b8047cd2c3775b7c737a14570">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[12/28]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -555,12 +557,12 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="facts__schema__test_8cpp_source.html#l00092">92</a> of file <a class="el" href="facts__schema__test_8cpp_source.html">facts_schema_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="facts__schema__test_8cpp_source.html#l00093">93</a> of file <a class="el" href="facts__schema__test_8cpp_source.html">facts_schema_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="abf32128ac8262ccf23d499f369cfb052" name="abf32128ac8262ccf23d499f369cfb052"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#abf32128ac8262ccf23d499f369cfb052">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[11/26]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#abf32128ac8262ccf23d499f369cfb052">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[13/28]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -578,12 +580,12 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="llm__test_8cpp_source.html#l00186">186</a> of file <a class="el" href="llm__test_8cpp_source.html">llm_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="llm__test_8cpp_source.html#l00203">203</a> of file <a class="el" href="llm__test_8cpp_source.html">llm_test.cpp</a>.</p>
 
 </div>
 </div>
-<a id="a0f98f019f1c19346b4e188c1d9353758" name="a0f98f019f1c19346b4e188c1d9353758"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0f98f019f1c19346b4e188c1d9353758">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[12/26]</span></h2>
+<a id="ad958d3a8c6da6d50f4e6531b08fb6dd1" name="ad958d3a8c6da6d50f4e6531b08fb6dd1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad958d3a8c6da6d50f4e6531b08fb6dd1">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[14/28]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -591,12 +593,12 @@ Variables</h2></td></tr>
         <tr>
           <td class="memname">aw::smlq_sfw::infra::llm::TEST_CASE </td>
           <td>(</td>
-          <td class="paramtype">&quot;llm: a valid completion becomes the</td>          <td class="paramname"><span class="paramname"><em>reply</em></span>, </td>
+          <td class="paramtype">&quot;llm: a tool request carries the native</td>          <td class="paramname"><span class="paramname"><em>tools</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">its actions and its token counts&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+          <td class="paramtype">the automatic choice and no response_format&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -606,12 +608,58 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="llm__test_8cpp_source.html#l00138">138</a> of file <a class="el" href="llm__test_8cpp_source.html">llm_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="llm__test_8cpp_source.html#l00096">96</a> of file <a class="el" href="llm__test_8cpp_source.html">llm_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a5ebef52f1e01f872e9eefba254c835a0" name="a5ebef52f1e01f872e9eefba254c835a0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5ebef52f1e01f872e9eefba254c835a0">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[15/28]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::smlq_sfw::infra::llm::TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;llm: a turn with neither text nor a call is an invalid response&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[llm]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="validator__test_8cpp_source.html#l00088">88</a> of file <a class="el" href="validator__test_8cpp_source.html">validator_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a663c084282cde03f61a44cafabe539f3" name="a663c084282cde03f61a44cafabe539f3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a663c084282cde03f61a44cafabe539f3">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[16/28]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::smlq_sfw::infra::llm::TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;llm: a valid completion becomes the plain reply and its token counts&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[llm]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="llm__test_8cpp_source.html#l00155">155</a> of file <a class="el" href="llm__test_8cpp_source.html">llm_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="ad6e49e4b0c64eba0f1cf6ae16e8be380" name="ad6e49e4b0c64eba0f1cf6ae16e8be380"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad6e49e4b0c64eba0f1cf6ae16e8be380">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[13/26]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ad6e49e4b0c64eba0f1cf6ae16e8be380">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[17/28]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -638,8 +686,31 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="aaf30062181f5fcf1b1809584ab927a58" name="aaf30062181f5fcf1b1809584ab927a58"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaf30062181f5fcf1b1809584ab927a58">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[18/28]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::smlq_sfw::infra::llm::TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;llm: an assistant call turn and its results are replayed under their ids&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[llm]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="llm__test_8cpp_source.html#l00119">119</a> of file <a class="el" href="llm__test_8cpp_source.html">llm_test.cpp</a>.</p>
+
+</div>
+</div>
 <a id="af2daa2830ee49cd2413e236fc286b816" name="af2daa2830ee49cd2413e236fc286b816"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af2daa2830ee49cd2413e236fc286b816">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[14/26]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#af2daa2830ee49cd2413e236fc286b816">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[19/28]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -667,7 +738,7 @@ Variables</h2></td></tr>
 </div>
 </div>
 <a id="a70269088301097df176f3666768bc5ac" name="a70269088301097df176f3666768bc5ac"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a70269088301097df176f3666768bc5ac">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[15/26]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a70269088301097df176f3666768bc5ac">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[20/28]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -689,31 +760,8 @@ Variables</h2></td></tr>
 
 </div>
 </div>
-<a id="a433d1e4356af24326cf837dd54280b13" name="a433d1e4356af24326cf837dd54280b13"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a433d1e4356af24326cf837dd54280b13">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[16/26]</span></h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">aw::smlq_sfw::infra::llm::TEST_CASE </td>
-          <td>(</td>
-          <td class="paramtype">&quot;llm: an empty actions list is a valid reply&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[llm]&#160;)</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="llm__test_8cpp_source.html#l00253">253</a> of file <a class="el" href="llm__test_8cpp_source.html">llm_test.cpp</a>.</p>
-
-</div>
-</div>
 <a id="ad855c6affecd9950304c962c16fb8fd3" name="ad855c6affecd9950304c962c16fb8fd3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad855c6affecd9950304c962c16fb8fd3">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[17/26]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ad855c6affecd9950304c962c16fb8fd3">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[21/28]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -736,7 +784,7 @@ Variables</h2></td></tr>
 </div>
 </div>
 <a id="a45bd748ec7e112a255be99e4e328ff40" name="a45bd748ec7e112a255be99e4e328ff40"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a45bd748ec7e112a255be99e4e328ff40">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[18/26]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a45bd748ec7e112a255be99e4e328ff40">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[22/28]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -754,40 +802,12 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="llm__test_8cpp_source.html#l00304">304</a> of file <a class="el" href="llm__test_8cpp_source.html">llm_test.cpp</a>.</p>
-
-</div>
-</div>
-<a id="a81d926d089b4bab4f29fe7fe46f9c3f2" name="a81d926d089b4bab4f29fe7fe46f9c3f2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a81d926d089b4bab4f29fe7fe46f9c3f2">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[19/26]</span></h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">aw::smlq_sfw::infra::llm::TEST_CASE </td>
-          <td>(</td>
-          <td class="paramtype">&quot;llm: limits count characters as the schema</td>          <td class="paramname"><span class="paramname"><em>does</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">and a null field is a missing one&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[llm]&#160;)</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="llm__test_8cpp_source.html#l00263">263</a> of file <a class="el" href="llm__test_8cpp_source.html">llm_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="validator__test_8cpp_source.html#l00122">122</a> of file <a class="el" href="validator__test_8cpp_source.html">validator_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a25d657bd02c4f1ff27700fbfd856edf5" name="a25d657bd02c4f1ff27700fbfd856edf5"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a25d657bd02c4f1ff27700fbfd856edf5">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[20/26]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a25d657bd02c4f1ff27700fbfd856edf5">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[23/28]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -805,12 +825,12 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="llm__test_8cpp_source.html#l00222">222</a> of file <a class="el" href="llm__test_8cpp_source.html">llm_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="validator__test_8cpp_source.html#l00029">29</a> of file <a class="el" href="validator__test_8cpp_source.html">validator_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a36b84c94bfdf22cca0291a6990010179" name="a36b84c94bfdf22cca0291a6990010179"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a36b84c94bfdf22cca0291a6990010179">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[21/26]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a36b84c94bfdf22cca0291a6990010179">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[24/28]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -828,12 +848,12 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="llm__test_8cpp_source.html#l00130">130</a> of file <a class="el" href="llm__test_8cpp_source.html">llm_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="llm__test_8cpp_source.html#l00147">147</a> of file <a class="el" href="llm__test_8cpp_source.html">llm_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="ab2bec67b0afb880969d8af5e06336bf9" name="ab2bec67b0afb880969d8af5e06336bf9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab2bec67b0afb880969d8af5e06336bf9">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[22/26]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ab2bec67b0afb880969d8af5e06336bf9">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[25/28]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -855,8 +875,8 @@ Variables</h2></td></tr>
 
 </div>
 </div>
-<a id="a84b8347c68596de17dcd9d3f411ad3a0" name="a84b8347c68596de17dcd9d3f411ad3a0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a84b8347c68596de17dcd9d3f411ad3a0">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[23/26]</span></h2>
+<a id="a3469eb7464e6b8676f5909333b399f15" name="a3469eb7464e6b8676f5909333b399f15"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3469eb7464e6b8676f5909333b399f15">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[26/28]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -864,17 +884,12 @@ Variables</h2></td></tr>
         <tr>
           <td class="memname">aw::smlq_sfw::infra::llm::TEST_CASE </td>
           <td>(</td>
-          <td class="paramtype">&quot;llm: the request carries the</td>          <td class="paramname"><span class="paramname"><em>model</em></span>, </td>
+          <td class="paramtype">&quot;llm: the reply limit counts</td>          <td class="paramname"><span class="paramname"><em>characters</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">the</td>          <td class="paramname"><span class="paramname"><em>messages</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">the sampling and the reply schema&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+          <td class="paramtype">and a null field is a missing one&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -884,12 +899,12 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="llm__test_8cpp_source.html#l00100">100</a> of file <a class="el" href="llm__test_8cpp_source.html">llm_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="validator__test_8cpp_source.html#l00097">97</a> of file <a class="el" href="validator__test_8cpp_source.html">validator_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a032bc70d9331fe73f91cbf3c97cc42f1" name="a032bc70d9331fe73f91cbf3c97cc42f1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a032bc70d9331fe73f91cbf3c97cc42f1">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[24/26]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a032bc70d9331fe73f91cbf3c97cc42f1">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[27/28]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -907,35 +922,12 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="facts__schema__test_8cpp_source.html#l00117">117</a> of file <a class="el" href="facts__schema__test_8cpp_source.html">facts_schema_test.cpp</a>.</p>
-
-</div>
-</div>
-<a id="ae7cc472d3aaef9edb0488719001f88f3" name="ae7cc472d3aaef9edb0488719001f88f3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae7cc472d3aaef9edb0488719001f88f3">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[25/26]</span></h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">aw::smlq_sfw::infra::llm::TEST_CASE </td>
-          <td>(</td>
-          <td class="paramtype">&quot;llm: the response body ceiling accepts what fits and refuses what crosses it&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[llm]&#160;)</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="llm__test_8cpp_source.html#l00289">289</a> of file <a class="el" href="llm__test_8cpp_source.html">llm_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="facts__schema__test_8cpp_source.html#l00118">118</a> of file <a class="el" href="facts__schema__test_8cpp_source.html">facts_schema_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="aa98c9ee9b383cdf9f5b781b4d55d7d26" name="aa98c9ee9b383cdf9f5b781b4d55d7d26"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa98c9ee9b383cdf9f5b781b4d55d7d26">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[26/26]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aa98c9ee9b383cdf9f5b781b4d55d7d26">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[28/28]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -953,12 +945,12 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="llm__test_8cpp_source.html#l00326">326</a> of file <a class="el" href="llm__test_8cpp_source.html">llm_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="llm__test_8cpp_source.html#l00240">240</a> of file <a class="el" href="llm__test_8cpp_source.html">llm_test.cpp</a>.</p>
 
 </div>
 </div>
-<a id="a7dcea327cc82c398b7078781450e8a68" name="a7dcea327cc82c398b7078781450e8a68"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7dcea327cc82c398b7078781450e8a68">&#9670;&#160;</a></span>validate_completion()</h2>
+<a id="a783acbdd720a9c5f1ba7a7000443e01e" name="a783acbdd720a9c5f1ba7a7000443e01e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a783acbdd720a9c5f1ba7a7000443e01e">&#9670;&#160;</a></span>validate_completion()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -969,7 +961,7 @@ Variables</h2></td></tr>
         <tr>
           <td class="memname">std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateResponse.html">core::llm::GenerateResponse</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; aw::smlq_sfw::infra::llm::validate_completion </td>
           <td>(</td>
-          <td class="paramtype">const <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1HttpResponse.html">HttpResponse</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>response</em></span>, </td>
+          <td class="paramtype">const <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpResponse.html">http::HttpResponse</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>response</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -984,12 +976,12 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="response__validator_8cpp_source.html#l00131">131</a> of file <a class="el" href="response__validator_8cpp_source.html">response_validator.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="response__validator_8cpp_source.html#l00176">176</a> of file <a class="el" href="response__validator_8cpp_source.html">response_validator.cpp</a>.</p>
 
 </div>
 </div>
-<a id="a76ab1c8b817d8750361760dee4205969" name="a76ab1c8b817d8750361760dee4205969"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a76ab1c8b817d8750361760dee4205969">&#9670;&#160;</a></span>validate_embedding()</h2>
+<a id="a092b967c4cce9767b34515ddfa770dd7" name="a092b967c4cce9767b34515ddfa770dd7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a092b967c4cce9767b34515ddfa770dd7">&#9670;&#160;</a></span>validate_embedding()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1000,7 +992,7 @@ Variables</h2></td></tr>
         <tr>
           <td class="memname">std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1EmbeddingResponse.html">core::llm::EmbeddingResponse</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; aw::smlq_sfw::infra::llm::validate_embedding </td>
           <td>(</td>
-          <td class="paramtype">const <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1HttpResponse.html">HttpResponse</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>response</em></span>, </td>
+          <td class="paramtype">const <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpResponse.html">http::HttpResponse</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>response</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -1029,8 +1021,8 @@ Variables</h2></td></tr>
 
 </div>
 </div>
-<a id="aadd56d6594f8fe46fbddab35664c3779" name="aadd56d6594f8fe46fbddab35664c3779"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aadd56d6594f8fe46fbddab35664c3779">&#9670;&#160;</a></span>validate_schema_completion()</h2>
+<a id="a32c1ed714f59ff84cdc6c11d9fd99e56" name="a32c1ed714f59ff84cdc6c11d9fd99e56"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a32c1ed714f59ff84cdc6c11d9fd99e56">&#9670;&#160;</a></span>validate_schema_completion()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1041,7 +1033,7 @@ Variables</h2></td></tr>
         <tr>
           <td class="memname">std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateResponse.html">core::llm::GenerateResponse</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; aw::smlq_sfw::infra::llm::validate_schema_completion </td>
           <td>(</td>
-          <td class="paramtype">const <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1HttpResponse.html">HttpResponse</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>response</em></span>, </td>
+          <td class="paramtype">const <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpResponse.html">http::HttpResponse</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>response</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -1056,32 +1048,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="response__validator_8cpp_source.html#l00185">185</a> of file <a class="el" href="response__validator_8cpp_source.html">response_validator.cpp</a>.</p>
-
-</div>
-</div>
-<a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
-<a id="a2fcf7ae9dc257fb47630993ce7207bb5" name="a2fcf7ae9dc257fb47630993ce7207bb5"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2fcf7ae9dc257fb47630993ce7207bb5">&#9670;&#160;</a></span>kMaxResponseBodyBytes</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">std::size_t aw::smlq_sfw::infra::llm::kMaxResponseBodyBytes = 1U &lt;&lt; 20U</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="response__body__cap_8hpp_source.html#l00018">18</a> of file <a class="el" href="response__body__cap_8hpp_source.html">response_body_cap.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="response__validator_8cpp_source.html#l00197">197</a> of file <a class="el" href="response__validator_8cpp_source.html">response_validator.cpp</a>.</p>
 
 </div>
 </div>

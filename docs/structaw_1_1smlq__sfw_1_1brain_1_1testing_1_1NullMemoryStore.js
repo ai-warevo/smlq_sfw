@@ -1,5 +1,6 @@
 var structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore =
 [
+    [ "attach_media_text", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a669ee550ed6537334295423f3b8a0b8c", null ],
     [ "current_personality", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a2cbb318dcaa3afd4b8cd55fbbd4bcf39", null ],
     [ "facts_for", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a60331ed3cf8658f8d84d7da7194a587e", null ],
     [ "mood_state", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a71de7ad2f4652cc5359fc902287bdac7", null ],

@@ -3,6 +3,7 @@ var classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore =
     [ "SqliteMemoryStore", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#a612bafc68c3475055bf884593546fefa", null ],
     [ "~SqliteMemoryStore", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#a8f70ed809da7f1bcbf20b4e3a789a646", null ],
     [ "SqliteMemoryStore", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#a1460ef784e0601900e2f41ce1e5a5861", null ],
+    [ "attach_media_text", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#a798c4c9bf804a99cd7f048557048ea96", null ],
     [ "current_personality", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#af218b9f7bde42bfe58d78f923e11c621", null ],
     [ "facts_for", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#a988609fcdd60293600c6c93ee26044e9", null ],
     [ "mood_state", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#af71a9b252c5de6ff03f8371b303f88bd", null ],

@@ -1,6 +1,9 @@
 var structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl =
 [
+    [ "activity_states", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#ad8b069dc977dd9143e4f835f9edb63bd", null ],
     [ "brain_dropped", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a29f3619b1bd693b1d08c0ea8964d4c34", null ],
+    [ "deferred", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a8824e4e813ee3f83ae779e01abd67c26", null ],
+    [ "deferred_pending", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#ac841b99e2f9764c76d63cce8cc0813a5", null ],
     [ "embeddings", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a3e5d35b9d43072dffd002414fbee9610", null ],
     [ "exposer", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a177281add61c65dba1d2ace5ac1c5d50", null ],
     [ "facts_rejected", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#aaa3a6e47a20ee52bb9d664d820514e3a", null ],
@@ -12,6 +15,8 @@ var structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl =
     [ "import_records", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#aa1466cbe2df00f5d9c1ec0e003e32191", null ],
     [ "llm", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a91e95ea5651de5c299c1ed21a450fbed", null ],
     [ "llm_generation", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a35eb6f456f325d097a30b7561ddd1cf4", null ],
+    [ "llm_tool_rounds", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#adf9298f9e45e2be86a92a68e65cfe26f", null ],
+    [ "media_received", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#af9673fb2ac8b76ee5e2c9768b99f3a25", null ],
     [ "memory_deleted", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#ab2f2fd93f893b638ae990447c19def01", null ],
     [ "memory_read", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#aaca867a5626ffaaa5cc7311adee794fb", null ],
     [ "memory_saved", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a97cd32f475e75ae30ccc5c02b3f43cc6", null ],
@@ -21,11 +26,18 @@ var structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl =
     [ "mood_updates", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a24b45f04641a45916f4c2bcb7a6a117f", null ],
     [ "personality_loads", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a8609181107b79c9d4d60ab0a501f42b6", null ],
     [ "personality_redactions", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a2d9e80d0b528f27f5b11bd432fdabb8a", null ],
+    [ "proactive_attempts", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a32b430dcbcabd2aad88629cd59c01136", null ],
+    [ "proactive_sent", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#afbb29385d0a316b21bc55a62d79c2360", null ],
+    [ "proactive_suppressed", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a82f272b9e7f7a70e7192cfcc667bcadf", null ],
     [ "processing", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a46c66833eddea3f4158899757738bf32", null ],
     [ "received", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#aeebdde3cb1ddc2348be6614d36f3c640", null ],
     [ "registry", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a57cd644d303aae97761bd46af773a8f1", null ],
     [ "reloads", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a6275af352dc177f5ee991f6fc7cd62e9", null ],
     [ "sent", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a48931083fd322d2953e4a0f3f07493cf", null ],
     [ "sqlite_errors", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a7e50f75695a2f12ec3e9d841fde2a4b2", null ],
+    [ "tool_calls", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a8b0b027cad303b950fe7086b8deedc69", null ],
+    [ "tool_latency", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#ac04a303bcf32257fec23ec71ae769406", null ],
+    [ "transcription_latency", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a75af0b9ef35436d15605ab1e8397e983", null ],
+    [ "transcriptions", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a4736d8fb7264869424e19034ddbe5eef", null ],
     [ "waiting_chats", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#ae89baa5e32056cfaa27fa73603bcf2d2", null ]
 ];

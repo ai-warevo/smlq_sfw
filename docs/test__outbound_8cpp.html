@@ -139,6 +139,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('test__outbound
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:Attachment" id="r_Attachment"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structAttachment.html">Attachment</a></td></tr>
+<tr class="memitem:SetReactionCommand" id="r_SetReactionCommand"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structSetReactionCommand.html">SetReactionCommand</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
 Typedefs</h2></td></tr>
@@ -148,6 +149,11 @@ Typedefs</h2></td></tr>
 Enumerations</h2></td></tr>
 <tr class="memitem:ad6306f89c3af3aa42a6af80e9865d79d" id="r_ad6306f89c3af3aa42a6af80e9865d79d"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#ad6306f89c3af3aa42a6af80e9865d79d">SendStatus</a> </td></tr>
 <tr class="memitem:a1f28122bde53afdf665005eb7bc256d2" id="r_a1f28122bde53afdf665005eb7bc256d2"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#a1f28122bde53afdf665005eb7bc256d2">MediaKind</a> </td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
+Functions</h2></td></tr>
+<tr class="memitem:aaae885b1f9d9c3598f031ea79adeb3e8" id="r_aaae885b1f9d9c3598f031ea79adeb3e8"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aaae885b1f9d9c3598f031ea79adeb3e8">TEST_CASE</a> (&quot;channel_tg: a reaction command sends setMessageReactions for that chat and message&quot;, &quot;[channel_tg][send][RULE-ACCESS-09]&quot;)</td></tr>
+<tr class="memitem:a0e6fe99b7cb7d6b05ce0e8b56bb41fb7" id="r_a0e6fe99b7cb7d6b05ce0e8b56bb41fb7"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a0e6fe99b7cb7d6b05ce0e8b56bb41fb7">TEST_CASE</a> (&quot;channel_tg: a reaction published after stop() began never reaches the client&quot;, &quot;[channel_tg][send]&quot;)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>What the channel sends: sendMessage, the 4096 split, refusals, outcomes. </p>
@@ -166,7 +172,7 @@ Enumerations</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00017">17</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00021">21</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
 
 </div>
 </div>
@@ -191,7 +197,7 @@ Enumerations</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="message_8hpp_source.html#l00023">23</a> of file <a class="el" href="message_8hpp_source.html">message.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="message_8hpp_source.html#l00024">24</a> of file <a class="el" href="message_8hpp_source.html">message.hpp</a>.</p>
 
 </div>
 </div>
@@ -215,7 +221,54 @@ Enumerations</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00022">22</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00023">23</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="aaae885b1f9d9c3598f031ea79adeb3e8" name="aaae885b1f9d9c3598f031ea79adeb3e8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaae885b1f9d9c3598f031ea79adeb3e8">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;channel_tg: a reaction command sends setMessageReactions for that chat and message&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[channel_tg][send][RULE-ACCESS-09]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="test__outbound_8cpp_source.html#l00382">382</a> of file <a class="el" href="test__outbound_8cpp_source.html">test_outbound.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a0e6fe99b7cb7d6b05ce0e8b56bb41fb7" name="a0e6fe99b7cb7d6b05ce0e8b56bb41fb7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0e6fe99b7cb7d6b05ce0e8b56bb41fb7">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;channel_tg: a reaction published after stop() began never reaches the client&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[channel_tg][send]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="test__outbound_8cpp_source.html#l00401">401</a> of file <a class="el" href="test__outbound_8cpp_source.html">test_outbound.cpp</a>.</p>
 
 </div>
 </div>

@@ -137,6 +137,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a44bd1e26ec63cb22b91115ddae0543c8" id="r_a44bd1e26ec63cb22b91115ddae0543c8"><td class="memItemLeft"><a class="el" href="#a112a2aceaa473330313b5321a3ee599e">ContactChange</a>&#160;</td><td class="memItemRight"><a class="el" href="#a44bd1e26ec63cb22b91115ddae0543c8">apply_contact</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac11de09f290821a4b00ad6940b70bbce">core::UserId</a> user_id, bool is_contact)</td></tr>
 <tr class="memitem:a685259af1b1cc6b043c80589fc0264cb" id="r_a685259af1b1cc6b043c80589fc0264cb"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a685259af1b1cc6b043c80589fc0264cb">rebuild_contacts</a> (const std::vector&lt; <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac11de09f290821a4b00ad6940b70bbce">core::UserId</a> &gt; &amp;user_ids)</td></tr>
 <tr class="memitem:a52de7797b00baf9f2007621b1e92b27f" id="r_a52de7797b00baf9f2007621b1e92b27f"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a52de7797b00baf9f2007621b1e92b27f">is_admitted</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac11de09f290821a4b00ad6940b70bbce">core::UserId</a> user_id) const</td></tr>
+<tr class="memitem:adddac355fd5b5dbbaeb876a29b76ab9a" id="r_adddac355fd5b5dbbaeb876a29b76ab9a"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#adddac355fd5b5dbbaeb876a29b76ab9a">is_husband</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac11de09f290821a4b00ad6940b70bbce">core::UserId</a> user_id) const</td></tr>
 <tr class="memitem:ae4c35e912433650152d6f8816045159a" id="r_ae4c35e912433650152d6f8816045159a"><td class="memItemLeft">std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#ae4c35e912433650152d6f8816045159a">allowlist_size</a> () const</td></tr>
 <tr class="memitem:a36f5e8593118ba5d4e2fcd3797bbc348" id="r_a36f5e8593118ba5d4e2fcd3797bbc348"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a36f5e8593118ba5d4e2fcd3797bbc348">set_self</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac11de09f290821a4b00ad6940b70bbce">core::UserId</a> user_id)</td></tr>
 <tr class="memitem:af8a0c6f7753c813ed8830e330ff1d220" id="r_af8a0c6f7753c813ed8830e330ff1d220"><td class="memItemLeft"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac11de09f290821a4b00ad6940b70bbce">core::UserId</a>&#160;</td><td class="memItemRight"><a class="el" href="#af8a0c6f7753c813ed8830e330ff1d220">self</a> () const</td></tr>
@@ -226,7 +227,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="roster_8cpp_source.html#l00079">79</a> of file <a class="el" href="roster_8cpp_source.html">roster.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="roster_8cpp_source.html#l00083">83</a> of file <a class="el" href="roster_8cpp_source.html">roster.cpp</a>.</p>
 
 </div>
 </div>
@@ -304,6 +305,33 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p class="definition">Definition at line <a class="el" href="roster_8cpp_source.html#l00075">75</a> of file <a class="el" href="roster_8cpp_source.html">roster.cpp</a>.</p>
+
+</div>
+</div>
+<a id="adddac355fd5b5dbbaeb876a29b76ab9a" name="adddac355fd5b5dbbaeb876a29b76ab9a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adddac355fd5b5dbbaeb876a29b76ab9a">&#9670;&#160;</a></span>is_husband()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool aw::smlq_sfw::channel_tg::Roster::is_husband </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac11de09f290821a4b00ad6940b70bbce">core::UserId</a></td>          <td class="paramname"><span class="paramname"><em>user_id</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="roster_8cpp_source.html#l00079">79</a> of file <a class="el" href="roster_8cpp_source.html">roster.cpp</a>.</p>
 
 </div>
 </div>
@@ -395,7 +423,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="roster_8cpp_source.html#l00087">87</a> of file <a class="el" href="roster_8cpp_source.html">roster.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="roster_8cpp_source.html#l00091">91</a> of file <a class="el" href="roster_8cpp_source.html">roster.cpp</a>.</p>
 
 </div>
 </div>
@@ -441,7 +469,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="roster_8cpp_source.html#l00083">83</a> of file <a class="el" href="roster_8cpp_source.html">roster.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="roster_8cpp_source.html#l00087">87</a> of file <a class="el" href="roster_8cpp_source.html">roster.cpp</a>.</p>
 
 </div>
 </div>

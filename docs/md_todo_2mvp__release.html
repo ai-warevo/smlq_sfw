@@ -118,10 +118,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_todo_2mvp__
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="mvp-release"></a></p>
-<h1 class="doxsection"><a class="anchor" id="goal-9"></a>
+<h1 class="doxsection"><a class="anchor" id="goal-7"></a>
 Goal</h1>
 <p>Ship the complete character as one stable production deployment: every feature phase delivered, one process, one configuration, one image — with the operation of it (health, backups, shutdown, runbook) as the release's own work, not as another feature.</p>
-<h1 class="doxsection"><a class="anchor" id="scope-9"></a>
+<h1 class="doxsection"><a class="anchor" id="scope-7"></a>
 Scope</h1>
 <ul>
 <li>The integration of all feature phases into one working system.</li>
@@ -129,7 +129,7 @@ Scope</h1>
 <li>The release build and the deployment pipeline.</li>
 </ul>
 <p>No new feature lands here. A capability that is not delivered by a feature phase (<a class="el" href="md_docs_2ROADMAP.html#planned-phases" title="Planned phases">the ladder</a>) is not part of the release.</p>
-<h1 class="doxsection"><a class="anchor" id="modules-9"></a>
+<h1 class="doxsection"><a class="anchor" id="modules-7"></a>
 Modules</h1>
 <h2 class="doxsection"><a class="anchor" id="integration"></a>
 Integration</h2>
@@ -154,7 +154,7 @@ Release</h2>
 <li>The release CI builds the pinned base image and the Release binary, runs format/tidy/tests/smoke, reports dependency and model hashes, and publishes only through a reviewed deployment action.</li>
 <li>The operator runbook covers QR re-authentication, model replacement, backup restore, database migration, ComfyUI/TTS/transcription failures, disk pressure and rate-limit incidents.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="observability-11"></a>
+<h1 class="doxsection"><a class="anchor" id="observability-9"></a>
 Observability</h1>
 <ul>
 <li>Retain every phase's trace, error-code, log, health and metric requirements.</li>
@@ -162,7 +162,7 @@ Observability</h1>
 <li>Every cross-module and external-service record preserves the 16-character trace id. Metrics use bounded labels and never chat or user ids.</li>
 <li>Readiness fails when TDLib is unauthenticated, the database migration is incomplete, or the selected model server is unavailable; liveness stays independent of a transient external-service failure.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="technical-decisions-9"></a>
+<h1 class="doxsection"><a class="anchor" id="technical-decisions-7"></a>
 Technical Decisions</h1>
 <ol type="1">
 <li>Keep all contexts in one process and <span class="tt">InProcessBus</span> until the measured scaling trigger (70 % CPU or 80 % memory for 15 minutes, or a required independent restart/deployment) is met.</li>
@@ -172,18 +172,18 @@ Technical Decisions</h1>
 <li>Production retries and circuit breaking stay at the external-service adapters that own them; Telegram flood waits use the server's delay; destructive management remains confirmation-gated.</li>
 <li>Event structures and <span class="tt">core</span> interfaces do not change for a later bus transport: network serialization adds <span class="tt">aw::tobus::EventTraits</span> names and codecs plus transport configuration.</li>
 </ol>
-<h1 class="doxsection"><a class="anchor" id="target-modules--interfaces-9"></a>
+<h1 class="doxsection"><a class="anchor" id="target-modules--interfaces-7"></a>
 Target Modules &amp; Interfaces</h1>
 <ul>
 <li><b>Application</b>: release composition root, signal/shutdown coordinator, readiness/liveness, configuration validator.</li>
 <li><b>Transport</b>: <span class="tt">IEventBus</span> with <span class="tt">aw::tobus::InProcessBus</span>, <span class="tt">EventBusConfig</span>, <span class="tt">EventBusFactory</span>, retained subscriptions.</li>
 <li><b>Channel</b>: the complete <span class="tt">IChannel</span>, <span class="tt">IChannelQueries</span> and <span class="tt">IChannelManagement</span> implementation, with <span class="tt">IAuditStore</span> for its audit and confirmations.</li>
-<li><b>Brain</b>: the orchestrator over <span class="tt">ILLMClient</span>, <span class="tt">IMemoryStore</span>, the prompt builder, the character engines (mood, personality, proactive) and the tools domain injected as <span class="tt">core::IToolExecutor</span>.</li>
+<li><b>Brain</b>: the orchestrator over <span class="tt">ILLMClient</span>, <span class="tt">IMemoryStore</span>, the prompt builder, the character engines (mood, personality, proactive) and the tools domain injected as <span class="tt"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IToolExecutor.html">core::IToolExecutor</a></span>.</li>
 <li><b>External services</b>: <span class="tt">IImageGenerator</span>, <span class="tt">ITTSClient</span>, <span class="tt">IWebContentSource</span>, <span class="tt">ITranscriber</span>, <span class="tt">IImageDescriber</span>.</li>
 <li><b>Persistence</b>: every table in the one <span class="tt">state.sqlite3</span>, its numbered migrations, backup/restore and the integrity check.</li>
 <li><b>Tests</b>: end-to-end fake-service pipeline, restart/session persistence, migration and backup restore, readiness transitions, graceful drain, rate limits, release smoke.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="success-criteria-9"></a>
+<h1 class="doxsection"><a class="anchor" id="success-criteria-7"></a>
 Success Criteria</h1>
 <ul class="check">
 <li class="unchecked">All modules work together in the single-process architecture.</li>

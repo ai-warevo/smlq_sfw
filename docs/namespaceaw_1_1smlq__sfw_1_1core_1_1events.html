@@ -121,17 +121,142 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('namespaceaw_1_
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:Envelope" id="r_Envelope"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1events_1_1Envelope.html">Envelope</a></td></tr>
+<tr class="memitem:MediaTextEvent" id="r_MediaTextEvent"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1events_1_1MediaTextEvent.html">MediaTextEvent</a></td></tr>
+<tr class="memitem:ProactiveIntentEvent" id="r_ProactiveIntentEvent"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1events_1_1ProactiveIntentEvent.html">ProactiveIntentEvent</a></td></tr>
+<tr class="memitem:TurnRequestEvent" id="r_TurnRequestEvent"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1events_1_1TurnRequestEvent.html">TurnRequestEvent</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-concepts" class="groupheader"><a id="concepts" name="concepts"></a>
 Concepts</h2></td></tr>
 <tr class="memitem:HasTraceFirst" id="r_HasTraceFirst"><td class="memItemLeft">concept &#160;</td><td class="memItemRight"><a class="el" href="conceptaw_1_1smlq__sfw_1_1core_1_1events_1_1HasTraceFirst.html">HasTraceFirst</a></td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
+Enumerations</h2></td></tr>
+<tr class="memitem:a5f37b428731e0cf9b03fd8f50bcdc5ad" id="r_a5f37b428731e0cf9b03fd8f50bcdc5ad"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#a5f37b428731e0cf9b03fd8f50bcdc5ad">ProactiveTrigger</a> : std::uint8_t { <a class="el" href="#a5f37b428731e0cf9b03fd8f50bcdc5ada2c127bf32ccb4edf2bf22fea5a00e494">timer</a>
+ }</td></tr>
+<tr class="memitem:ac896ae9d07840bd72e89154efd1c76f2" id="r_ac896ae9d07840bd72e89154efd1c76f2"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#ac896ae9d07840bd72e89154efd1c76f2">TurnTrigger</a> : std::uint8_t { <a class="el" href="#ac896ae9d07840bd72e89154efd1c76f2aa8e6fe5b9e68f30a146cefebaa7edcc3">inbound</a>
+, <a class="el" href="#ac896ae9d07840bd72e89154efd1c76f2a649fad33d5dfe9bc2db640f8d09bb099">proactive</a>
+, <a class="el" href="#ac896ae9d07840bd72e89154efd1c76f2a43fff3df3fc0b3417c86dc3040fb2d86">deferred</a>
+ }</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a226cd57eac61caec06852bbc6d4a3841" id="r_a226cd57eac61caec06852bbc6d4a3841"><td class="memTemplParams" colspan="2">template&lt;class T&gt; </td></tr>
 <tr class="memitem:a226cd57eac61caec06852bbc6d4a3841 template"><td class="memItemLeft">constexpr bool&#160;</td><td class="memItemRight"><a class="el" href="#a226cd57eac61caec06852bbc6d4a3841">trace_id_first_or_unchecked</a> ()</td></tr>
+<tr class="memitem:ab488fa5dc6d237686a306b816c230de5" id="r_ab488fa5dc6d237686a306b816c230de5"><td class="memItemLeft"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1events_1_1TurnRequestEvent.html">TurnRequestEvent</a>&#160;</td><td class="memItemRight"><a class="el" href="#ab488fa5dc6d237686a306b816c230de5">request_for</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1channel_1_1MessageReceivedEvent.html">channel::MessageReceivedEvent</a> &amp;message)</td></tr>
+<tr class="memitem:aa2419a0d2f9608117ec1780a25e4890a" id="r_aa2419a0d2f9608117ec1780a25e4890a"><td class="memItemLeft"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1events_1_1TurnRequestEvent.html">TurnRequestEvent</a>&#160;</td><td class="memItemRight"><a class="el" href="#aa2419a0d2f9608117ec1780a25e4890a">request_for</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1events_1_1ProactiveIntentEvent.html">ProactiveIntentEvent</a> &amp;intent)</td></tr>
 </table>
+<a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Enumeration Type Documentation</h2>
+<a id="a5f37b428731e0cf9b03fd8f50bcdc5ad" name="a5f37b428731e0cf9b03fd8f50bcdc5ad"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5f37b428731e0cf9b03fd8f50bcdc5ad">&#9670;&#160;</a></span>ProactiveTrigger</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="#a5f37b428731e0cf9b03fd8f50bcdc5ad">aw::smlq_sfw::core::events::ProactiveTrigger</a> : std::uint8_t</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel strong">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a5f37b428731e0cf9b03fd8f50bcdc5ada2c127bf32ccb4edf2bf22fea5a00e494" name="a5f37b428731e0cf9b03fd8f50bcdc5ada2c127bf32ccb4edf2bf22fea5a00e494"></a>timer&#160;</td><td class="fielddoc"></td></tr>
+</table>
+
+<p class="definition">Definition at line <a class="el" href="core_2include_2core_2events_2proactive_8hpp_source.html#l00019">19</a> of file <a class="el" href="core_2include_2core_2events_2proactive_8hpp_source.html">proactive.hpp</a>.</p>
+
+</div>
+</div>
+<a id="ac896ae9d07840bd72e89154efd1c76f2" name="ac896ae9d07840bd72e89154efd1c76f2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac896ae9d07840bd72e89154efd1c76f2">&#9670;&#160;</a></span>TurnTrigger</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="#ac896ae9d07840bd72e89154efd1c76f2">aw::smlq_sfw::core::events::TurnTrigger</a> : std::uint8_t</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel strong">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ac896ae9d07840bd72e89154efd1c76f2aa8e6fe5b9e68f30a146cefebaa7edcc3" name="ac896ae9d07840bd72e89154efd1c76f2aa8e6fe5b9e68f30a146cefebaa7edcc3"></a>inbound&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="ac896ae9d07840bd72e89154efd1c76f2a649fad33d5dfe9bc2db640f8d09bb099" name="ac896ae9d07840bd72e89154efd1c76f2a649fad33d5dfe9bc2db640f8d09bb099"></a>proactive&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="ac896ae9d07840bd72e89154efd1c76f2a43fff3df3fc0b3417c86dc3040fb2d86" name="ac896ae9d07840bd72e89154efd1c76f2a43fff3df3fc0b3417c86dc3040fb2d86"></a>deferred&#160;</td><td class="fielddoc"></td></tr>
+</table>
+
+<p class="definition">Definition at line <a class="el" href="turn_8hpp_source.html#l00023">23</a> of file <a class="el" href="turn_8hpp_source.html">turn.hpp</a>.</p>
+
+</div>
+</div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="ab488fa5dc6d237686a306b816c230de5" name="ab488fa5dc6d237686a306b816c230de5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab488fa5dc6d237686a306b816c230de5">&#9670;&#160;</a></span>request_for() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1events_1_1TurnRequestEvent.html">TurnRequestEvent</a> aw::smlq_sfw::core::events::request_for </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1channel_1_1MessageReceivedEvent.html">channel::MessageReceivedEvent</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>message</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="turn_8hpp_source.html#l00039">39</a> of file <a class="el" href="turn_8hpp_source.html">turn.hpp</a>.</p>
+
+</div>
+</div>
+<a id="aa2419a0d2f9608117ec1780a25e4890a" name="aa2419a0d2f9608117ec1780a25e4890a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa2419a0d2f9608117ec1780a25e4890a">&#9670;&#160;</a></span>request_for() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1events_1_1TurnRequestEvent.html">TurnRequestEvent</a> aw::smlq_sfw::core::events::request_for </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1events_1_1ProactiveIntentEvent.html">ProactiveIntentEvent</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>intent</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="turn_8hpp_source.html#l00048">48</a> of file <a class="el" href="turn_8hpp_source.html">turn.hpp</a>.</p>
+
+</div>
+</div>
 <a id="a226cd57eac61caec06852bbc6d4a3841" name="a226cd57eac61caec06852bbc6d4a3841"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a226cd57eac61caec06852bbc6d4a3841">&#9670;&#160;</a></span>trace_id_first_or_unchecked()</h2>
 

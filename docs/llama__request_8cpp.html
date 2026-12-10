@@ -118,12 +118,14 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('llama__request
 </div><!--header-->
 <div class="contents">
 
-<p>/v1/chat/completions body with the reply, the facts or the mood JSON Schema  
+<p>/v1/chat/completions body: the messages, the native `tools` payload or the facts/mood JSON Schema, never both  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="llama__client_8hpp_source.html">llm/llama_client.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="logger_8hpp_source.html">telemetry/logger.hpp</a>&quot;</code><br />
 <code>#include &lt;nlohmann/json.hpp&gt;</code><br />
 <code>#include &lt;algorithm&gt;</code><br />
+<code>#include &lt;cstddef&gt;</code><br />
+<code>#include &lt;utility&gt;</code><br />
 </div>
 <p><a href="llama__request_8cpp_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -139,7 +141,7 @@ Functions</h2></td></tr>
 <tr class="memitem:ae947ba2c34f86642722e9c52bfa01186" id="r_ae947ba2c34f86642722e9c52bfa01186"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1llm.html#ae947ba2c34f86642722e9c52bfa01186">aw::smlq_sfw::infra::llm::make_chat_completion_body</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateRequest.html">core::llm::GenerateRequest</a> &amp;request, const <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaClientOptions.html">LlamaClientOptions</a> &amp;options)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>/v1/chat/completions body with the reply, the facts or the mood JSON Schema </p>
+<div class="textblock"><p>/v1/chat/completions body: the messages, the native `tools` payload or the facts/mood JSON Schema, never both </p>
 
 <p class="definition">Definition in file <a class="el" href="llama__request_8cpp_source.html">llama_request.cpp</a>.</p>
 </div></div><!-- contents -->

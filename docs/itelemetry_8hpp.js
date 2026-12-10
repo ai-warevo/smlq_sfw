@@ -1,6 +1,11 @@
 var itelemetry_8hpp =
 [
     [ "aw::smlq_sfw::core::ITelemetry", "classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html", "classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" ],
+    [ "aw::smlq_sfw::core::ActivityState", "namespaceaw_1_1smlq__sfw_1_1core.html#aa43521a440ff3e6ffbb6a4375557bc23", [
+      [ "aw::smlq_sfw::core::ActivityState::sleeping", "namespaceaw_1_1smlq__sfw_1_1core.html#aa43521a440ff3e6ffbb6a4375557bc23ad98cb5df35fc9e0f42fb883d794ad12f", null ],
+      [ "aw::smlq_sfw::core::ActivityState::idle", "namespaceaw_1_1smlq__sfw_1_1core.html#aa43521a440ff3e6ffbb6a4375557bc23aec2f993aec2c27fc750119ab17b16cdb", null ],
+      [ "aw::smlq_sfw::core::ActivityState::chatting", "namespaceaw_1_1smlq__sfw_1_1core.html#aa43521a440ff3e6ffbb6a4375557bc23a10df33c61841f1a9ae60a31fc994a615", null ]
+    ] ],
     [ "aw::smlq_sfw::core::BrainDropReason", "namespaceaw_1_1smlq__sfw_1_1core.html#ad39713d5a1889f1f30a48ea62548b7ae", [
       [ "aw::smlq_sfw::core::BrainDropReason::lane_full", "namespaceaw_1_1smlq__sfw_1_1core.html#ad39713d5a1889f1f30a48ea62548b7aeaa7db17ea74925d0c1b16da31d2a9a5aa", null ],
       [ "aw::smlq_sfw::core::BrainDropReason::inflight", "namespaceaw_1_1smlq__sfw_1_1core.html#ad39713d5a1889f1f30a48ea62548b7aea67ba0270a701fabbed5fa03a805b1e39", null ]
@@ -9,6 +14,13 @@ var itelemetry_8hpp =
       [ "aw::smlq_sfw::core::ConnectionState::waiting", "namespaceaw_1_1smlq__sfw_1_1core.html#aba2fc4f69fe77558574fdb20cb694f27acb05cab65afefab8fd3831d92cfc68be", null ],
       [ "aw::smlq_sfw::core::ConnectionState::connecting", "namespaceaw_1_1smlq__sfw_1_1core.html#aba2fc4f69fe77558574fdb20cb694f27a9a27316fbc5ef38b2a19c202dbdc29b7", null ],
       [ "aw::smlq_sfw::core::ConnectionState::ready", "namespaceaw_1_1smlq__sfw_1_1core.html#aba2fc4f69fe77558574fdb20cb694f27ab2fdab230a2c39f3595a947861863cb7", null ]
+    ] ],
+    [ "aw::smlq_sfw::core::DeferredStatus", "namespaceaw_1_1smlq__sfw_1_1core.html#a6f3dee533d5e7c4014934e6ae310dcc0", [
+      [ "aw::smlq_sfw::core::DeferredStatus::scheduled", "namespaceaw_1_1smlq__sfw_1_1core.html#a6f3dee533d5e7c4014934e6ae310dcc0a638a6d925c422c868b28b9562498ea1d", null ],
+      [ "aw::smlq_sfw::core::DeferredStatus::resumed", "namespaceaw_1_1smlq__sfw_1_1core.html#a6f3dee533d5e7c4014934e6ae310dcc0a121ad2eb76415d284215a4c9deddf79c", null ],
+      [ "aw::smlq_sfw::core::DeferredStatus::superseded", "namespaceaw_1_1smlq__sfw_1_1core.html#a6f3dee533d5e7c4014934e6ae310dcc0a382fa69b4a5ff1a290d502df1ee98010", null ],
+      [ "aw::smlq_sfw::core::DeferredStatus::expired", "namespaceaw_1_1smlq__sfw_1_1core.html#a6f3dee533d5e7c4014934e6ae310dcc0ac4bfb2a0bab0e91bc7dcfbe3bbec246e", null ],
+      [ "aw::smlq_sfw::core::DeferredStatus::failed", "namespaceaw_1_1smlq__sfw_1_1core.html#a6f3dee533d5e7c4014934e6ae310dcc0a26934eb377001f66e37289a5c93fe284", null ]
     ] ],
     [ "aw::smlq_sfw::core::EmbeddingStatus", "namespaceaw_1_1smlq__sfw_1_1core.html#af32d6a174a63d1b1a3b2c6554991c2a9", [
       [ "aw::smlq_sfw::core::EmbeddingStatus::ok", "namespaceaw_1_1smlq__sfw_1_1core.html#af32d6a174a63d1b1a3b2c6554991c2a9a444bcb3a3fcf8389296c49467f27e1d6", null ],
@@ -27,6 +39,10 @@ var itelemetry_8hpp =
       [ "aw::smlq_sfw::core::LlmStatus::rate_limited", "namespaceaw_1_1smlq__sfw_1_1core.html#ad4320eb08ac9cc8627cca4b9efc9e5c7a63e9ba602869a8b58bbb80c843831cde", null ],
       [ "aw::smlq_sfw::core::LlmStatus::invalid_response", "namespaceaw_1_1smlq__sfw_1_1core.html#ad4320eb08ac9cc8627cca4b9efc9e5c7af12018a4e7e4d82390a0dda77156caa0", null ]
     ] ],
+    [ "aw::smlq_sfw::core::MediaStatus", "namespaceaw_1_1smlq__sfw_1_1core.html#acc26b4eefa0082da22f3619aba773c74", [
+      [ "aw::smlq_sfw::core::MediaStatus::accepted", "namespaceaw_1_1smlq__sfw_1_1core.html#acc26b4eefa0082da22f3619aba773c74a3e4d891a5df3d6d0d7dd9432a1bc6470", null ],
+      [ "aw::smlq_sfw::core::MediaStatus::dropped", "namespaceaw_1_1smlq__sfw_1_1core.html#acc26b4eefa0082da22f3619aba773c74a41d368a58ee26891a6a586ddaaa604f8", null ]
+    ] ],
     [ "aw::smlq_sfw::core::MemoryStatus", "namespaceaw_1_1smlq__sfw_1_1core.html#aaf72955edf936f4962ddee5cbff87d8f", [
       [ "aw::smlq_sfw::core::MemoryStatus::ok", "namespaceaw_1_1smlq__sfw_1_1core.html#aaf72955edf936f4962ddee5cbff87d8fa444bcb3a3fcf8389296c49467f27e1d6", null ],
       [ "aw::smlq_sfw::core::MemoryStatus::error", "namespaceaw_1_1smlq__sfw_1_1core.html#aaf72955edf936f4962ddee5cbff87d8facb5e100e5a9a3e7f6d1fd97512215282", null ]
@@ -36,6 +52,15 @@ var itelemetry_8hpp =
       [ "aw::smlq_sfw::core::MoodLabel::neutral", "namespaceaw_1_1smlq__sfw_1_1core.html#a32d97c70620746f6200baef3944830e5a5da248ea6840aca1ae2b417b17982a89", null ],
       [ "aw::smlq_sfw::core::MoodLabel::happy", "namespaceaw_1_1smlq__sfw_1_1core.html#a32d97c70620746f6200baef3944830e5a56ab24c15b72a457069c5ea42fcfc640", null ],
       [ "aw::smlq_sfw::core::MoodLabel::error", "namespaceaw_1_1smlq__sfw_1_1core.html#a32d97c70620746f6200baef3944830e5acb5e100e5a9a3e7f6d1fd97512215282", null ]
+    ] ],
+    [ "aw::smlq_sfw::core::ProactiveSuppression", "namespaceaw_1_1smlq__sfw_1_1core.html#a115463f1844bafa2969d4304a4c51aba", [
+      [ "aw::smlq_sfw::core::ProactiveSuppression::disabled", "namespaceaw_1_1smlq__sfw_1_1core.html#a115463f1844bafa2969d4304a4c51abaa075ae3d2fc31640504f814f60e5ef713", null ],
+      [ "aw::smlq_sfw::core::ProactiveSuppression::quiet_hours", "namespaceaw_1_1smlq__sfw_1_1core.html#a115463f1844bafa2969d4304a4c51abaa54d259f24ec67345b3d716b0c786916d", null ],
+      [ "aw::smlq_sfw::core::ProactiveSuppression::cooldown", "namespaceaw_1_1smlq__sfw_1_1core.html#a115463f1844bafa2969d4304a4c51abaa59c659396e8d30a10effe3566f8b782d", null ],
+      [ "aw::smlq_sfw::core::ProactiveSuppression::daily_budget", "namespaceaw_1_1smlq__sfw_1_1core.html#a115463f1844bafa2969d4304a4c51abaa4a044d95a6e3e2369c6a47c41c20128b", null ],
+      [ "aw::smlq_sfw::core::ProactiveSuppression::activity", "namespaceaw_1_1smlq__sfw_1_1core.html#a115463f1844bafa2969d4304a4c51abaa69a256025f66e4ce5d15c9dd7225d357", null ],
+      [ "aw::smlq_sfw::core::ProactiveSuppression::duplicate", "namespaceaw_1_1smlq__sfw_1_1core.html#a115463f1844bafa2969d4304a4c51abaa24f1b0a79473250c195c7fb84e393392", null ],
+      [ "aw::smlq_sfw::core::ProactiveSuppression::resource", "namespaceaw_1_1smlq__sfw_1_1core.html#a115463f1844bafa2969d4304a4c51abaa96ab4e163f4ee03aaa4d1051aa51d204", null ]
     ] ],
     [ "aw::smlq_sfw::core::ReceiveStatus", "namespaceaw_1_1smlq__sfw_1_1core.html#ab961773f32ce3dafe3e41e5bace46190", [
       [ "aw::smlq_sfw::core::ReceiveStatus::accepted", "namespaceaw_1_1smlq__sfw_1_1core.html#ab961773f32ce3dafe3e41e5bace46190a3e4d891a5df3d6d0d7dd9432a1bc6470", null ],
@@ -57,6 +82,30 @@ var itelemetry_8hpp =
       [ "aw::smlq_sfw::core::SqliteErrorKind::schema", "namespaceaw_1_1smlq__sfw_1_1core.html#aeca597aab150db292fd0759d526323b8ac9550d5fad73447fc24ba47f95d1c6b7", null ],
       [ "aw::smlq_sfw::core::SqliteErrorKind::query", "namespaceaw_1_1smlq__sfw_1_1core.html#aeca597aab150db292fd0759d526323b8a1b1cc7f086b3f074da452bc3129981eb", null ]
     ] ],
+    [ "aw::smlq_sfw::core::ToolName", "namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96ac", [
+      [ "aw::smlq_sfw::core::ToolName::unknown", "namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96acaad921d60486366258809553a3db49a4a", null ],
+      [ "aw::smlq_sfw::core::ToolName::list_chats", "namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96aca360e38eba1620074800064ed71ca900e", null ],
+      [ "aw::smlq_sfw::core::ToolName::view_messages_around", "namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96acac5b80fba9eb3efbdb99af2430f67728b", null ],
+      [ "aw::smlq_sfw::core::ToolName::search_messages", "namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96aca81fa7ceab3ba4d39cded6c7a456635dc", null ],
+      [ "aw::smlq_sfw::core::ToolName::search_chats", "namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96aca7d1acbfa1607a474914a8325b24308f1", null ],
+      [ "aw::smlq_sfw::core::ToolName::react_with_emoji", "namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96acaddb80289e781df41292ed4ee3720cd4b", null ]
+    ] ],
+    [ "aw::smlq_sfw::core::ToolStatus", "namespaceaw_1_1smlq__sfw_1_1core.html#a7cc0e96a4b88aec953b9f446408cdca5", [
+      [ "aw::smlq_sfw::core::ToolStatus::ok", "namespaceaw_1_1smlq__sfw_1_1core.html#a7cc0e96a4b88aec953b9f446408cdca5a444bcb3a3fcf8389296c49467f27e1d6", null ],
+      [ "aw::smlq_sfw::core::ToolStatus::refused", "namespaceaw_1_1smlq__sfw_1_1core.html#a7cc0e96a4b88aec953b9f446408cdca5a723634aa8cde73188d4661bb3fe81ce4", null ],
+      [ "aw::smlq_sfw::core::ToolStatus::error", "namespaceaw_1_1smlq__sfw_1_1core.html#a7cc0e96a4b88aec953b9f446408cdca5acb5e100e5a9a3e7f6d1fd97512215282", null ]
+    ] ],
+    [ "aw::smlq_sfw::core::TranscriptionStatus", "namespaceaw_1_1smlq__sfw_1_1core.html#a977bc7dd5a9bead281c312d92e76b691", [
+      [ "aw::smlq_sfw::core::TranscriptionStatus::ok", "namespaceaw_1_1smlq__sfw_1_1core.html#a977bc7dd5a9bead281c312d92e76b691a444bcb3a3fcf8389296c49467f27e1d6", null ],
+      [ "aw::smlq_sfw::core::TranscriptionStatus::error", "namespaceaw_1_1smlq__sfw_1_1core.html#a977bc7dd5a9bead281c312d92e76b691acb5e100e5a9a3e7f6d1fd97512215282", null ],
+      [ "aw::smlq_sfw::core::TranscriptionStatus::timeout", "namespaceaw_1_1smlq__sfw_1_1core.html#a977bc7dd5a9bead281c312d92e76b691a90272dda245ae1fb3cf197e91a8689dc", null ]
+    ] ],
+    [ "aw::smlq_sfw::core::activity_state_name", "namespaceaw_1_1smlq__sfw_1_1core.html#a97947935cc410272b3395671e1cf2515", null ],
+    [ "aw::smlq_sfw::core::deferred_status_name", "namespaceaw_1_1smlq__sfw_1_1core.html#ad83907910bc5fc69caa0c72f31d36e1b", null ],
     [ "aw::smlq_sfw::core::embedding_status", "namespaceaw_1_1smlq__sfw_1_1core.html#ab840f38d8393cc5fbbaf3e4222ac3db2", null ],
-    [ "aw::smlq_sfw::core::mood_label_name", "namespaceaw_1_1smlq__sfw_1_1core.html#a18f238e529ed88c8b8ac08829205293a", null ]
+    [ "aw::smlq_sfw::core::mood_label_name", "namespaceaw_1_1smlq__sfw_1_1core.html#a18f238e529ed88c8b8ac08829205293a", null ],
+    [ "aw::smlq_sfw::core::proactive_suppression_name", "namespaceaw_1_1smlq__sfw_1_1core.html#a64183942c116de9204d011ebd4725b87", null ],
+    [ "aw::smlq_sfw::core::tool_name", "namespaceaw_1_1smlq__sfw_1_1core.html#a0c2eefedda980fa97ce6c7d02f9e4438", null ],
+    [ "aw::smlq_sfw::core::tool_status_name", "namespaceaw_1_1smlq__sfw_1_1core.html#ac3c5386c22b1ced07e0eb39453cf1fdd", null ],
+    [ "aw::smlq_sfw::core::transcription_status_name", "namespaceaw_1_1smlq__sfw_1_1core.html#afe77c509753f74ae0fbc4b774765ed68", null ]
 ];

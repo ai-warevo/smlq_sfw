@@ -1,6 +1,7 @@
 var types_8hpp =
 [
     [ "aw::smlq_sfw::core::ChatId", "namespaceaw_1_1smlq__sfw_1_1core.html#a32351094eb4c174f46a59ed94bac32da", null ],
+    [ "aw::smlq_sfw::core::FileId", "namespaceaw_1_1smlq__sfw_1_1core.html#a473ccd9d4df1a8ee37a4d62cd86383f2", null ],
     [ "aw::smlq_sfw::core::MessageId", "namespaceaw_1_1smlq__sfw_1_1core.html#aa5920828dfcd53c706d7f5e6b62fa85b", null ],
     [ "aw::smlq_sfw::core::Timestamp", "namespaceaw_1_1smlq__sfw_1_1core.html#a77d5b06b331f39bf7c983a922dfeb96f", null ],
     [ "aw::smlq_sfw::core::TraceId", "namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322", null ],

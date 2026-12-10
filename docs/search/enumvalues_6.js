@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['happy_0',['happy',['../namespaceaw_1_1smlq__sfw_1_1core.html#a32d97c70620746f6200baef3944830e5a56ab24c15b72a457069c5ea42fcfc640',1,'aw::smlq_sfw::core']]]
+  ['group_0',['group',['../namespaceaw_1_1smlq__sfw_1_1core_1_1channel.html#a16c131a6f7d0e8282b66536366a56baeadb0f6f37ebeb6ea09489124345af2a45',1,'aw::smlq_sfw::core::channel']]]
 ];

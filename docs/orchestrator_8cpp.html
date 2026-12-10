@@ -118,19 +118,24 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('orchestrator_8
 </div><!--header-->
 <div class="contents">
 
-<p>the registry: start()/stop() over the runner set; the production factory (LlmHandler only) and its two engines  
+<p>the registry: start()/stop() over the runner set; the production factory (the one turn pipeline, the one turn handler, the two engines it reads and the proactive engine)  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="orchestrator_8hpp_source.html">brain/orchestrator.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="include_2brain_2activity_8hpp_source.html">brain/activity.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="mood_8hpp_source.html">brain/mood.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="lib_2domains_2brain_2include_2brain_2personality_8hpp_source.html">brain/personality.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="turn__pipeline_8hpp_source.html">brain/turn_pipeline.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="proactive__engine_8hpp_source.html">character/proactive_engine.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="reply__style_8hpp_source.html">character/reply_style.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="llm__handler_8hpp_source.html">handlers/llm_handler.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="turn__handler_8hpp_source.html">handlers/turn_handler.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="local__time_8hpp_source.html">platform/local_time.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="budget__prompt__builder_8hpp_source.html">prompt/budget_prompt_builder.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="logger_8hpp_source.html">telemetry/logger.hpp</a>&quot;</code><br />
 <code>#include &lt;aw/tpl/threading/tasks/async_sleep.hpp&gt;</code><br />
 <code>#include &lt;aw/tobus/event_bus.hpp&gt;</code><br />
 <code>#include &lt;chrono&gt;</code><br />
 <code>#include &lt;cstdint&gt;</code><br />
+<code>#include &lt;functional&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
 <code>#include &lt;mutex&gt;</code><br />
 <code>#include &lt;random&gt;</code><br />
@@ -147,11 +152,11 @@ Namespaces</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a7bb2076d99b88111bc9e246338eadc1d" id="r_a7bb2076d99b88111bc9e246338eadc1d"><td class="memItemLeft">std::unique_ptr&lt; <a class="el" href="classOrchestrator.html">Orchestrator</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a7bb2076d99b88111bc9e246338eadc1d">aw::smlq_sfw::brain::create_orchestrator</a> (std::shared_ptr&lt; aw::tobus::IEventBus &gt; bus, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html">core::ITelemetry</a> &gt; telemetry, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient.html">core::llm::ILLMClient</a> &gt; llm, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html">core::IMemoryStore</a> &gt; memory, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1IPromptSource.html">IPromptSource</a> &gt; prompt_source, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac11de09f290821a4b00ad6940b70bbce">core::UserId</a> husband_user_id, <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1FactsConfig.html">core::FactsConfig</a> facts, <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1BrainConfig.html">core::BrainConfig</a> brain)</td></tr>
-<tr class="memdesc:a7bb2076d99b88111bc9e246338eadc1d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates the production <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1Orchestrator.html">Orchestrator</a> with its production handler set — the reply path — wired with <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1NaturalEchoDelay.html">NaturalEchoDelay</a>, async_sleep, the real clock and the budgeted prompt builder, the set only this domain knows.  <br /></td></tr>
+<tr class="memitem:ad04a549cf7584baa7d98920555b0155e" id="r_ad04a549cf7584baa7d98920555b0155e"><td class="memItemLeft"><a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1BrainAssembly.html">BrainAssembly</a>&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#ad04a549cf7584baa7d98920555b0155e">aw::smlq_sfw::brain::create_orchestrator</a> (std::shared_ptr&lt; aw::tobus::IEventBus &gt; bus, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html">core::ITelemetry</a> &gt; telemetry, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient.html">core::llm::ILLMClient</a> &gt; llm, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html">core::IMemoryStore</a> &gt; memory, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IDeferredTurnStore.html">core::IDeferredTurnStore</a> &gt; deferred, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IToolExecutor.html">core::IToolExecutor</a> &gt; tools, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1IPromptSource.html">IPromptSource</a> &gt; prompt_source, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac11de09f290821a4b00ad6940b70bbce">core::UserId</a> husband_user_id, <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1FactsConfig.html">core::FactsConfig</a> facts, <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1BrainConfig.html">core::BrainConfig</a> brain, <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1ProactiveConfig.html">core::ProactiveConfig</a> proactive, <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1QuietHoursConfig.html">core::QuietHoursConfig</a> quiet_hours, <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1PresenceConfig.html">core::PresenceConfig</a> presence, <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1LlmToolsConfig.html">core::LlmToolsConfig</a> llm_tools)</td></tr>
+<tr class="memdesc:ad04a549cf7584baa7d98920555b0155e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates the production <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1Orchestrator.html">Orchestrator</a> with its production handler set — the one turn handler, over the one turn pipeline, for every trigger — wired with <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1NaturalEchoDelay.html">NaturalEchoDelay</a>, async_sleep, the two real clocks and the budgeted prompt builder, the set only this domain knows, plus the proactive engine over its one policy.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>the registry: start()/stop() over the runner set; the production factory (LlmHandler only) and its two engines </p>
+<div class="textblock"><p>the registry: start()/stop() over the runner set; the production factory (the one turn pipeline, the one turn handler, the two engines it reads and the proactive engine) </p>
 
 <p class="definition">Definition in file <a class="el" href="orchestrator_8cpp_source.html">orchestrator.cpp</a>.</p>
 </div></div><!-- contents -->

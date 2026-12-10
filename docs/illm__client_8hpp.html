@@ -121,6 +121,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('illm__client_8
 <p>ILLMClient::generate and ::embed — queries, never bus messages; the request and response types.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="error_8hpp_source.html">core/error.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="tool_8hpp_source.html">core/tools/tool.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="types_8hpp_source.html">core/types.hpp</a>&quot;</code><br />
 <code>#include &lt;aw/tpl/threading/cancellation_token.hpp&gt;</code><br />
 <code>#include &lt;aw/tpl/threading/tasks/task.hpp&gt;</code><br />
@@ -139,7 +140,6 @@ Classes</h2></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Acore_3A_3Allm_3A_3AChatMessage" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Acore_3A_3Allm_3A_3AChatMessage"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1ChatMessage.html">aw::smlq_sfw::core::llm::ChatMessage</a></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Acore_3A_3Allm_3A_3AGenerateBound" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Acore_3A_3Allm_3A_3AGenerateBound"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateBound.html">aw::smlq_sfw::core::llm::GenerateBound</a></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Acore_3A_3Allm_3A_3AGenerateRequest" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Acore_3A_3Allm_3A_3AGenerateRequest"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateRequest.html">aw::smlq_sfw::core::llm::GenerateRequest</a></td></tr>
-<tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Acore_3A_3Allm_3A_3AReplyAction" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Acore_3A_3Allm_3A_3AReplyAction"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1ReplyAction.html">aw::smlq_sfw::core::llm::ReplyAction</a></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Acore_3A_3Allm_3A_3AGenerateResponse" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Acore_3A_3Allm_3A_3AGenerateResponse"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateResponse.html">aw::smlq_sfw::core::llm::GenerateResponse</a></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Acore_3A_3Allm_3A_3AEmbeddingRequest" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Acore_3A_3Allm_3A_3AEmbeddingRequest"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1EmbeddingRequest.html">aw::smlq_sfw::core::llm::EmbeddingRequest</a></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Acore_3A_3Allm_3A_3AEmbeddingResponse" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Acore_3A_3Allm_3A_3AEmbeddingResponse"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1EmbeddingResponse.html">aw::smlq_sfw::core::llm::EmbeddingResponse</a></td></tr>
@@ -157,10 +157,6 @@ Enumerations</h2></td></tr>
 <tr class="memitem:ac0d91e34690d3b5f99563064850fae7e" id="r_ac0d91e34690d3b5f99563064850fae7e"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1llm.html#ac0d91e34690d3b5f99563064850fae7e">aw::smlq_sfw::core::llm::ResponseSchema</a> : std::uint8_t { <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1llm.html#ac0d91e34690d3b5f99563064850fae7eae84afaab83ecb301b3d97ce4174d2773">aw::smlq_sfw::core::llm::reply</a>
 , <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1llm.html#ac0d91e34690d3b5f99563064850fae7eaf133323155121390aee89d77c925091c">aw::smlq_sfw::core::llm::facts</a>
 , <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1llm.html#ac0d91e34690d3b5f99563064850fae7eadc27c0e30cacf9b64bc66bc26f09c89a">aw::smlq_sfw::core::llm::mood</a>
- }</td></tr>
-<tr class="memitem:a0c665d437a9a3a96dc0b9cda4d36a919" id="r_a0c665d437a9a3a96dc0b9cda4d36a919"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1llm.html#a0c665d437a9a3a96dc0b9cda4d36a919">aw::smlq_sfw::core::llm::ActionKind</a> : std::uint8_t { <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1llm.html#a0c665d437a9a3a96dc0b9cda4d36a919a334c4a4c42fdb79d7ebc3e73b517e6f8">aw::smlq_sfw::core::llm::none</a>
-, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1llm.html#a0c665d437a9a3a96dc0b9cda4d36a919a78805a221a988e79ef3f42d7c5bfd418">aw::smlq_sfw::core::llm::image</a>
-, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1llm.html#a0c665d437a9a3a96dc0b9cda4d36a919ab95677216e439d96ec4fba1240a3c1f8">aw::smlq_sfw::core::llm::voice</a>
  }</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>

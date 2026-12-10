@@ -1,13 +1,20 @@
 var searchData=
 [
-  ['pendingrequest_0',['PendingRequest',['../structaw_1_1smlq__sfw_1_1channel__tg_1_1PendingRequest.html',1,'aw::smlq_sfw::channel_tg']]],
-  ['personalityprofile_1',['PersonalityProfile',['../structaw_1_1smlq__sfw_1_1core_1_1PersonalityProfile.html',1,'aw::smlq_sfw::core']]],
-  ['privatedirectory_2',['PrivateDirectory',['../structaw_1_1smlq__sfw_1_1platform_1_1PrivateDirectory.html',1,'aw::smlq_sfw::platform']]],
-  ['profileversion_3',['ProfileVersion',['../structaw_1_1smlq__sfw_1_1core_1_1ProfileVersion.html',1,'aw::smlq_sfw::core']]],
-  ['promptbudget_4',['PromptBudget',['../structaw_1_1smlq__sfw_1_1brain_1_1PromptBudget.html',1,'aw::smlq_sfw::brain']]],
-  ['promptrecord_5',['PromptRecord',['../structaw_1_1smlq__sfw_1_1brain_1_1PromptRecord.html',1,'aw::smlq_sfw::brain']]],
-  ['promptrequest_6',['PromptRequest',['../structaw_1_1smlq__sfw_1_1brain_1_1PromptRequest.html',1,'aw::smlq_sfw::brain']]],
-  ['promptresult_7',['PromptResult',['../structaw_1_1smlq__sfw_1_1brain_1_1PromptResult.html',1,'aw::smlq_sfw::brain']]],
-  ['promptthread_8',['PromptThread',['../classaw_1_1smlq__sfw_1_1channel__tg_1_1PromptThread.html',1,'aw::smlq_sfw::channel_tg']]],
-  ['proxyconfig_9',['ProxyConfig',['../structaw_1_1smlq__sfw_1_1core_1_1ProxyConfig.html',1,'aw::smlq_sfw::core']]]
+  ['pendingdownloads_0',['PendingDownloads',['../classaw_1_1smlq__sfw_1_1channel__tg_1_1PendingDownloads.html',1,'aw::smlq_sfw::channel_tg']]],
+  ['pendingqueries_1',['PendingQueries',['../classaw_1_1smlq__sfw_1_1channel__tg_1_1PendingQueries.html',1,'aw::smlq_sfw::channel_tg']]],
+  ['pendingrequest_2',['PendingRequest',['../structaw_1_1smlq__sfw_1_1channel__tg_1_1PendingRequest.html',1,'aw::smlq_sfw::channel_tg']]],
+  ['personalityprofile_3',['PersonalityProfile',['../structaw_1_1smlq__sfw_1_1core_1_1PersonalityProfile.html',1,'aw::smlq_sfw::core']]],
+  ['presenceconfig_4',['PresenceConfig',['../structaw_1_1smlq__sfw_1_1core_1_1PresenceConfig.html',1,'aw::smlq_sfw::core']]],
+  ['privatedirectory_5',['PrivateDirectory',['../structaw_1_1smlq__sfw_1_1platform_1_1PrivateDirectory.html',1,'aw::smlq_sfw::platform']]],
+  ['proactiveconfig_6',['ProactiveConfig',['../structaw_1_1smlq__sfw_1_1core_1_1ProactiveConfig.html',1,'aw::smlq_sfw::core']]],
+  ['proactiveengine_7',['ProactiveEngine',['../classaw_1_1smlq__sfw_1_1brain_1_1ProactiveEngine.html',1,'aw::smlq_sfw::brain']]],
+  ['proactiveintentevent_8',['ProactiveIntentEvent',['../structaw_1_1smlq__sfw_1_1core_1_1events_1_1ProactiveIntentEvent.html',1,'aw::smlq_sfw::core::events']]],
+  ['proactivepolicy_9',['ProactivePolicy',['../classaw_1_1smlq__sfw_1_1brain_1_1ProactivePolicy.html',1,'aw::smlq_sfw::brain']]],
+  ['profileversion_10',['ProfileVersion',['../structaw_1_1smlq__sfw_1_1core_1_1ProfileVersion.html',1,'aw::smlq_sfw::core']]],
+  ['promptbudget_11',['PromptBudget',['../structaw_1_1smlq__sfw_1_1brain_1_1PromptBudget.html',1,'aw::smlq_sfw::brain']]],
+  ['promptrecord_12',['PromptRecord',['../structaw_1_1smlq__sfw_1_1brain_1_1PromptRecord.html',1,'aw::smlq_sfw::brain']]],
+  ['promptrequest_13',['PromptRequest',['../structaw_1_1smlq__sfw_1_1brain_1_1PromptRequest.html',1,'aw::smlq_sfw::brain']]],
+  ['promptresult_14',['PromptResult',['../structaw_1_1smlq__sfw_1_1brain_1_1PromptResult.html',1,'aw::smlq_sfw::brain']]],
+  ['promptthread_15',['PromptThread',['../classaw_1_1smlq__sfw_1_1channel__tg_1_1PromptThread.html',1,'aw::smlq_sfw::channel_tg']]],
+  ['proxyconfig_16',['ProxyConfig',['../structaw_1_1smlq__sfw_1_1core_1_1ProxyConfig.html',1,'aw::smlq_sfw::core']]]
 ];

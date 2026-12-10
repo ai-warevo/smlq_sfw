@@ -5,5 +5,6 @@ var namespaces_dup =
     [ "conanfile", "namespaceconanfile.html", "namespaceconanfile" ],
     [ "fmt", "namespacefmt.html", "namespacefmt" ],
     [ "nlohmann", "namespacenlohmann.html", "namespacenlohmann" ],
-    [ "smlq_test", "namespacesmlq__test.html", "namespacesmlq__test" ]
+    [ "smlq_test", "namespacesmlq__test.html", "namespacesmlq__test" ],
+    [ "tools_test", "namespacetools__test.html", "namespacetools__test" ]
 ];

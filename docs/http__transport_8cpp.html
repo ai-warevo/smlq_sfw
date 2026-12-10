@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.18.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>smlq_sfw: lib/infra/llm/src/http_transport.cpp File Reference</title>
+<title>smlq_sfw: lib/infra/http/src/http_transport.cpp File Reference</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="dynsections.js"></script>
 <script type="text/javascript" src="codefolding.js"></script>
@@ -118,9 +118,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('http__transpor
 </div><!--header-->
 <div class="contents">
 
-<p>libcurl easy handle per call; NOSIGNAL; deadline -&gt; llm_timeout  
+<p>libcurl easy handle per call; NOSIGNAL; deadline -&gt; http_timeout  
 <a href="#details">More...</a></p>
-<div class="textblock"><code>#include &quot;<a class="el" href="http__transport_8hpp_source.html">llm/http_transport.hpp</a>&quot;</code><br />
+<div class="textblock"><code>#include &quot;<a class="el" href="http__transport_8hpp_source.html">http/http_transport.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="response__body__cap_8hpp_source.html">response_body_cap.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="logger_8hpp_source.html">telemetry/logger.hpp</a>&quot;</code><br />
 <code>#include &lt;curl/curl.h&gt;</code><br />
@@ -137,14 +137,14 @@ Namespaces</h2></td></tr>
 <tr class="memitem:aw" id="r_aw"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw.html">aw</a></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw" id="r_aw_3A_3Asmlq_5Fsfw"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw.html">aw::smlq_sfw</a></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Ainfra" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Ainfra"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra.html">aw::smlq_sfw::infra</a></td></tr>
-<tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Ainfra_3A_3Allm" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Ainfra_3A_3Allm"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1llm.html">aw::smlq_sfw::infra::llm</a></td></tr>
+<tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Ainfra_3A_3Ahttp" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Ainfra_3A_3Ahttp"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1http.html">aw::smlq_sfw::infra::http</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a1709b2d931aa333cce999f9728f8a437" id="r_a1709b2d931aa333cce999f9728f8a437"><td class="memItemLeft">std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1IHttpTransport.html">IHttpTransport</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1llm.html#a1709b2d931aa333cce999f9728f8a437">aw::smlq_sfw::infra::llm::make_curl_transport</a> ()</td></tr>
+<tr class="memitem:a93a86cde26ea0bdaf5ebfd3e9872bd14" id="r_a93a86cde26ea0bdaf5ebfd3e9872bd14"><td class="memItemLeft">std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1http_1_1IHttpTransport.html">IHttpTransport</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1http.html#a93a86cde26ea0bdaf5ebfd3e9872bd14">aw::smlq_sfw::infra::http::make_curl_transport</a> ()</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>libcurl easy handle per call; NOSIGNAL; deadline -&gt; llm_timeout </p>
+<div class="textblock"><p>libcurl easy handle per call; NOSIGNAL; deadline -&gt; http_timeout </p>
 
 <p class="definition">Definition in file <a class="el" href="http__transport_8cpp_source.html">http_transport.cpp</a>.</p>
 </div></div><!-- contents -->
@@ -160,7 +160,7 @@ Functions</h2></td></tr>
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="navelem"><a href="dir_97aefd0d527b934f1d99a682da8fe6a9.html">lib</a></li><li class="navelem"><a href="dir_3492a1708769699b1a47ef1ba0d7ec14.html">infra</a></li><li class="navelem"><a href="dir_d2dd7f2be020043fb44cc0125c0dfe51.html">llm</a></li><li class="navelem"><a href="dir_c6edacdb878efbd251834118cbb4a5ec.html">src</a></li><li class="navelem"><a href="http__transport_8cpp.html">http_transport.cpp</a></li>
+    <li class="navelem"><a href="dir_97aefd0d527b934f1d99a682da8fe6a9.html">lib</a></li><li class="navelem"><a href="dir_3492a1708769699b1a47ef1ba0d7ec14.html">infra</a></li><li class="navelem"><a href="dir_9069d45f503f60914af09e4596664346.html">http</a></li><li class="navelem"><a href="dir_6a3ab7d15fbb3c39e468a36aaf7aa204.html">src</a></li><li class="navelem"><a href="http__transport_8cpp.html">http_transport.cpp</a></li>
     <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
   </ul>
 </div>

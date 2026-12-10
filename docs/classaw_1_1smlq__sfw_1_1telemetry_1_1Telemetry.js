@@ -2,6 +2,7 @@ var classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry =
 [
     [ "Impl", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl" ],
     [ "~Telemetry", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#ab972b2b69f630e11bf5de47d87e73d8a", null ],
+    [ "activity_state", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#ae238d5c7f7e68955ebb4ea4b1f4658e8", null ],
     [ "brain_message_dropped", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#aeb291af926b477258894aaddd9d115b9", null ],
     [ "config_reload", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#ab744e3249ea5d582e3a10be141d6a3be", null ],
     [ "embedding_request", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a508054cc2536bcfe73900c38633ceb44", null ],
@@ -12,6 +13,7 @@ var classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry =
     [ "history_import_batch", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a503415161c8a94c6a4bb8220d980fb62", null ],
     [ "history_import_record", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#ac96208808a0e8a9def69964a614a4118", null ],
     [ "llm_request", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a4748dafab2f45dc34e761eac62b6f8e1", null ],
+    [ "media_received", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a4e632c674733057a7477dacb9c730f6d", null ],
     [ "memory_delete", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a10f79b550343e8d31a6ec18c78a3ba0f", null ],
     [ "memory_read", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a4adf1ca5fc11f71c1a5c6da77ca2ae56", null ],
     [ "memory_save", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a30b44e600c22dcb5567735715dc5864e", null ],
@@ -23,11 +25,21 @@ var classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry =
     [ "observe_llm_generation", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a3b2d291d4e76da9c485e0e604403645a", null ],
     [ "observe_memory_search", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#aee315ee3b940364b615d912309055374", null ],
     [ "observe_processing", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a03977cabb99d3b4b85ba66616b764a05", null ],
+    [ "observe_tool_execution", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#aba53427be7f02ee357b031becb716584", null ],
+    [ "observe_tool_rounds", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a90f4c6884417166fc6ee7e248f10ac74", null ],
+    [ "observe_transcription_latency", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a596bad8cd2798e9abff4204ceb3bf836", null ],
     [ "personality_profile_load", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a5b5a67db690506d44bc16c67f71c4e25", null ],
     [ "personality_redaction", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a1ba9fddd417d1e3de1f9e831b13b4760", null ],
+    [ "proactive_attempt", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#af656a1070a950a8947a1cab48648e68a", null ],
+    [ "proactive_sent", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a20c3c3d594062574fcfe4e56bff3c344", null ],
+    [ "proactive_suppressed", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a984f68eb8ae3f8fc1a540e396f839fbd", null ],
     [ "render", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a2b2fd982b4631bcf11e2fe8b12eb54e0", null ],
     [ "set_authorized", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#ac9693d311c452cd5cab4db6b457cbe94", null ],
     [ "set_connection_state", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a4a4af5d8d573a1103eeef1927b20096d", null ],
+    [ "set_deferred_pending", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#ab7b14fa7c6c585d7488b959729e9ea0a", null ],
     [ "set_waiting_chats", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a12d77d0fa00966044a8f821c41bfacf9", null ],
-    [ "sqlite_error", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#afcbb920439051eb222081a6073d70ef2", null ]
+    [ "sqlite_error", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#afcbb920439051eb222081a6073d70ef2", null ],
+    [ "tool_call", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#aeb1079605363dd00ce25ddc4381f6fde", null ],
+    [ "transcription_request", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#ab45ac3ce2d22b51eed8a8a52adee3c56", null ],
+    [ "turn_deferred", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a0412c84abfe3626a9388b57382eb12ef", null ]
 ];

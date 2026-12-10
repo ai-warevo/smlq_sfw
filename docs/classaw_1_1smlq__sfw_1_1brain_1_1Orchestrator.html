@@ -126,14 +126,14 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:aca5be1c134803fd06bde1a454afcb23b" id="r_aca5be1c134803fd06bde1a454afcb23b"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aca5be1c134803fd06bde1a454afcb23b">~Orchestrator</a> ()</td></tr>
 <tr class="memitem:ab030242e0e319cd5839f9091842919d5" id="r_ab030242e0e319cd5839f9091842919d5"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ab030242e0e319cd5839f9091842919d5">Orchestrator</a> (const <a class="el" href="classOrchestrator.html">Orchestrator</a> &amp;)=delete</td></tr>
 <tr class="memitem:a0f4e1013d602371810e4f5db3f0df57b" id="r_a0f4e1013d602371810e4f5db3f0df57b"><td class="memItemLeft"><a class="el" href="classOrchestrator.html">Orchestrator</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a0f4e1013d602371810e4f5db3f0df57b">operator=</a> (const <a class="el" href="classOrchestrator.html">Orchestrator</a> &amp;)=delete</td></tr>
-<tr class="memitem:ab79ca8a253aa11ac1a3e3ef2b8bcdfe1" id="r_ab79ca8a253aa11ac1a3e3ef2b8bcdfe1"><td class="memTemplParams" colspan="2">template&lt;class T&gt; </td></tr>
-<tr class="memitem:ab79ca8a253aa11ac1a3e3ef2b8bcdfe1 template"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ab79ca8a253aa11ac1a3e3ef2b8bcdfe1">add_handler</a> (std::unique_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1Handler.html">Handler</a>&lt; T &gt; &gt; handler, <a class="el" href="structHandlerLimits.html">HandlerLimits</a> limits={}, std::function&lt; bool(const T &amp;)&gt; priority={})</td></tr>
+<tr class="memitem:a16c8d2509d48c4e49d443dab72f507bf" id="r_a16c8d2509d48c4e49d443dab72f507bf"><td class="memTemplParams" colspan="2">template&lt;class T&gt; </td></tr>
+<tr class="memitem:a16c8d2509d48c4e49d443dab72f507bf template"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a16c8d2509d48c4e49d443dab72f507bf">add_handler</a> (std::unique_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1Handler.html">Handler</a>&lt; T &gt; &gt; handler, <a class="el" href="structHandlerLimits.html">HandlerLimits</a> limits={}, std::function&lt; bool(const T &amp;)&gt; priority={}, std::function&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1BatchKey.html">BatchKey</a>(const T &amp;)&gt; batch_key={})</td></tr>
 <tr class="memitem:a58b89095b9464e6f0a10cc5f12a6ba4a" id="r_a58b89095b9464e6f0a10cc5f12a6ba4a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a58b89095b9464e6f0a10cc5f12a6ba4a">start</a> ()</td></tr>
 <tr class="memitem:a6055e13678aa25080c3eec6cae6c3f58" id="r_a6055e13678aa25080c3eec6cae6c3f58"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a6055e13678aa25080c3eec6cae6c3f58">stop</a> ()</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="orchestrator_8hpp_source.html#l00037">37</a> of file <a class="el" href="orchestrator_8hpp_source.html">orchestrator.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="orchestrator_8hpp_source.html#l00044">44</a> of file <a class="el" href="orchestrator_8hpp_source.html">orchestrator.hpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a0b7bbb9296210f08dfd4ded402174833" name="a0b7bbb9296210f08dfd4ded402174833"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a0b7bbb9296210f08dfd4ded402174833">&#9670;&#160;</a></span>Orchestrator() <span class="overload">[1/2]</span></h2>
@@ -154,7 +154,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="orchestrator_8cpp_source.html#l00045">45</a> of file <a class="el" href="orchestrator_8cpp_source.html">orchestrator.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="orchestrator_8cpp_source.html#l00050">50</a> of file <a class="el" href="orchestrator_8cpp_source.html">orchestrator.cpp</a>.</p>
 
 </div>
 </div>
@@ -173,7 +173,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="orchestrator_8cpp_source.html#l00049">49</a> of file <a class="el" href="orchestrator_8cpp_source.html">orchestrator.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="orchestrator_8cpp_source.html#l00054">54</a> of file <a class="el" href="orchestrator_8cpp_source.html">orchestrator.cpp</a>.</p>
 
 </div>
 </div>
@@ -203,8 +203,8 @@ Public Member Functions</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="ab79ca8a253aa11ac1a3e3ef2b8bcdfe1" name="ab79ca8a253aa11ac1a3e3ef2b8bcdfe1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab79ca8a253aa11ac1a3e3ef2b8bcdfe1">&#9670;&#160;</a></span>add_handler()</h2>
+<a id="a16c8d2509d48c4e49d443dab72f507bf" name="a16c8d2509d48c4e49d443dab72f507bf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a16c8d2509d48c4e49d443dab72f507bf">&#9670;&#160;</a></span>add_handler()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -224,12 +224,17 @@ template&lt;class T&gt; </div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">std::function&lt; bool(const T &amp;)&gt;</td>          <td class="paramname"><span class="paramname"><em>priority</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>&#160;)</td>
+          <td class="paramtype">std::function&lt; bool(const T &amp;)&gt;</td>          <td class="paramname"><span class="paramname"><em>priority</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::function&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1BatchKey.html">BatchKey</a>(const T &amp;)&gt;</td>          <td class="paramname"><span class="paramname"><em>batch_key</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="orchestrator_8hpp_source.html#l00081">81</a> of file <a class="el" href="orchestrator_8hpp_source.html">orchestrator.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="orchestrator_8hpp_source.html#l00089">89</a> of file <a class="el" href="orchestrator_8hpp_source.html">orchestrator.hpp</a>.</p>
 
 </div>
 </div>
@@ -273,7 +278,7 @@ template&lt;class T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="orchestrator_8cpp_source.html#l00063">63</a> of file <a class="el" href="orchestrator_8cpp_source.html">orchestrator.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="orchestrator_8cpp_source.html#l00068">68</a> of file <a class="el" href="orchestrator_8cpp_source.html">orchestrator.cpp</a>.</p>
 
 </div>
 </div>
@@ -292,7 +297,7 @@ template&lt;class T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="orchestrator_8cpp_source.html#l00076">76</a> of file <a class="el" href="orchestrator_8cpp_source.html">orchestrator.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="orchestrator_8cpp_source.html#l00081">81</a> of file <a class="el" href="orchestrator_8cpp_source.html">orchestrator.cpp</a>.</p>
 
 </div>
 </div>

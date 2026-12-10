@@ -118,7 +118,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('test__inbound_
 </div><!--header-->
 <div class="contents">
 
-<p>Unit pins for the inbound policy: the twelve drop reasons in the filter's fixed order, each reached by facts that pass every earlier check and fail exactly one, plus the strict backlog comparison.  
+<p>Unit pins for the inbound policy: the drop reasons in the filter's fixed order, each reached by facts that pass every earlier check and fail exactly one, the strict backlog comparison, and the voice branch's own order.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="inbound__policy_8hpp_source.html">inbound/inbound_policy.hpp</a>&quot;</code><br />
 <code>#include &lt;catch2/catch_test_macros.hpp&gt;</code><br />
@@ -132,11 +132,11 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('test__inbound_
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a7450386080eb84af4fe1a212d367a00b" id="r_a7450386080eb84af4fe1a212d367a00b"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a7450386080eb84af4fe1a212d367a00b">TEST_CASE</a> (&quot;inbound_policy: the first failing check names the drop, in the filter's fixed order&quot;, &quot;[channel_tg][unit][RULE-CHAT-01][RULE-CHAT-02][RULE-CHAT-03][RULE-CHAT-04][RULE-CHAT-05][RULE-CHAT-06]&quot; &quot;[RULE-CHAT-09][RULE-CHAT-10]&quot;)</td></tr>
-<tr class="memitem:a1cb76ebc2ab6fab51f59e96015b15c5d" id="r_a1cb76ebc2ab6fab51f59e96015b15c5d"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a1cb76ebc2ab6fab51f59e96015b15c5d">TEST_CASE</a> (&quot;inbound_policy: a message dated at the boundary passes and one a second before is backlog&quot;, &quot;[channel_tg][unit][RULE-CHAT-08]&quot;)</td></tr>
+<tr class="memitem:a196754e14f9832f9d52825a5db8b2932" id="r_a196754e14f9832f9d52825a5db8b2932"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a196754e14f9832f9d52825a5db8b2932">TEST_CASE</a> (&quot;inbound_policy: the first failing check names the drop, in the filter's fixed order&quot;, &quot;[channel_tg][unit][RULE-CHAT-01][RULE-CHAT-02][RULE-CHAT-03][RULE-CHAT-04][RULE-CHAT-05][RULE-CHAT-06]&quot; &quot;[RULE-CHAT-09][RULE-CHAT-10][RULE-CHAT-13]&quot;)</td></tr>
+<tr class="memitem:a1cb76ebc2ab6fab51f59e96015b15c5d" id="r_a1cb76ebc2ab6fab51f59e96015b15c5d"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a1cb76ebc2ab6fab51f59e96015b15c5d">TEST_CASE</a> (&quot;inbound_policy: a <a class="el" href="test__deferred_8cpp.html#a4b3a0e0d0fe5399f33517f3936af638a">message</a> dated at the boundary passes and one a second before is backlog&quot;, &quot;[channel_tg][unit][RULE-CHAT-08]&quot;)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Unit pins for the inbound policy: the twelve drop reasons in the filter's fixed order, each reached by facts that pass every earlier check and fail exactly one, plus the strict backlog comparison. </p>
+<div class="textblock"><p>Unit pins for the inbound policy: the drop reasons in the filter's fixed order, each reached by facts that pass every earlier check and fail exactly one, the strict backlog comparison, and the voice branch's own order. </p>
 <p>No TDLib, channel, bus or clock here: <a class="el" href="test__inbound__filter_8cpp.html" title="The access and kind rules the filter applies — every case tagged with its RULE-* IDs.">test_inbound_filter.cpp</a> drives the same decide() through the real update path and asserts the log lines. </p>
 
 <p class="definition">Definition in file <a class="el" href="test__inbound__policy_8cpp_source.html">test_inbound_policy.cpp</a>.</p>
@@ -150,7 +150,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="memname">TEST_CASE </td>
           <td>(</td>
-          <td class="paramtype">&quot;inbound_policy: a message dated at the boundary passes and one a second before is backlog&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+          <td class="paramtype">&quot;inbound_policy: a <a class="el" href="test__deferred_8cpp.html#a4b3a0e0d0fe5399f33517f3936af638a">message</a> dated at the boundary passes and one a second before is backlog&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -160,12 +160,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__inbound__policy_8cpp_source.html#l00137">137</a> of file <a class="el" href="test__inbound__policy_8cpp_source.html">test_inbound_policy.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__inbound__policy_8cpp_source.html#l00219">219</a> of file <a class="el" href="test__inbound__policy_8cpp_source.html">test_inbound_policy.cpp</a>.</p>
 
 </div>
 </div>
-<a id="a7450386080eb84af4fe1a212d367a00b" name="a7450386080eb84af4fe1a212d367a00b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7450386080eb84af4fe1a212d367a00b">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/2]</span></h2>
+<a id="a196754e14f9832f9d52825a5db8b2932" name="a196754e14f9832f9d52825a5db8b2932"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a196754e14f9832f9d52825a5db8b2932">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -183,12 +183,12 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">&quot;&quot; &quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[channel_tg][unit][RULE-CHAT-01][RULE-CHAT-02][RULE-CHAT-03][RULE-CHAT-04][RULE-CHAT-05][RULE-CHAT-06][RULE-CHAT-09][RULE-CHAT-10]&#160;)</td>
+          <td class="paramtype">&quot;&quot; &quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[channel_tg][unit][RULE-CHAT-01][RULE-CHAT-02][RULE-CHAT-03][RULE-CHAT-04][RULE-CHAT-05][RULE-CHAT-06][RULE-CHAT-09][RULE-CHAT-10][RULE-CHAT-13]&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__inbound__policy_8cpp_source.html#l00077">77</a> of file <a class="el" href="test__inbound__policy_8cpp_source.html">test_inbound_policy.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__inbound__policy_8cpp_source.html#l00107">107</a> of file <a class="el" href="test__inbound__policy_8cpp_source.html">test_inbound_policy.cpp</a>.</p>
 
 </div>
 </div>

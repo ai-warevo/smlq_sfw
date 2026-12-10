@@ -124,14 +124,18 @@ Directories</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-files" class="groupheader"><a id="files" name="files"></a>
 Files</h2></td></tr>
+<tr class="memitem:completion_5Ffake_2Ehpp" id="r_completion_5Ffake_2Ehpp"><td class="memItemLeft"><a href="completion__fake_8hpp_source.html"><span class="icondoc"><div class="doc-icon"></div></span></a>&#160;</td><td class="memItemRight"><a class="el" href="completion__fake_8hpp.html">completion_fake.hpp</a></td></tr>
+<tr class="memdesc:completion__fake_8hpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">The completion envelopes the two llm tests write: a text turn, a tool turn, and the trace every request carries — the shapes llama.cpp answers with, built one place so both files agree. <br /></td></tr>
 <tr class="memitem:embedding_5Ftest_2Ecpp" id="r_embedding_5Ftest_2Ecpp"><td class="memItemLeft"><a href="embedding__test_8cpp_source.html"><span class="icondoc"><div class="doc-icon"></div></span></a>&#160;</td><td class="memItemRight"><a class="el" href="embedding__test_8cpp.html">embedding_test.cpp</a></td></tr>
 <tr class="memdesc:embedding__test_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">The embedding seam: request shape, the dimension pin, every rejection path. <br /></td></tr>
 <tr class="memitem:facts_5Fschema_5Ftest_2Ecpp" id="r_facts_5Fschema_5Ftest_2Ecpp"><td class="memItemLeft"><a href="facts__schema__test_8cpp_source.html"><span class="icondoc"><div class="doc-icon"></div></span></a>&#160;</td><td class="memItemRight"><a class="el" href="facts__schema__test_8cpp.html">facts_schema_test.cpp</a></td></tr>
 <tr class="memdesc:facts__schema__test_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">The extraction's half of the completion seam: the facts schema in the request body, the answer checked only as one JSON object, and the request's own deadline and retry bound. <br /></td></tr>
 <tr class="memitem:llm_5Ftest_2Ecpp" id="r_llm_5Ftest_2Ecpp"><td class="memItemLeft"><a href="llm__test_8cpp_source.html"><span class="icondoc"><div class="doc-icon"></div></span></a>&#160;</td><td class="memItemRight"><a class="el" href="llm__test_8cpp.html">llm_test.cpp</a></td></tr>
-<tr class="memdesc:llm__test_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">scripted transport: request shape, every retry path, every malformed shape, the cap <br /></td></tr>
+<tr class="memdesc:llm__test_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">scripted transport: the request shapes (plain, tools, replay), every retry path and the worker's two bounds. <br /></td></tr>
 <tr class="memitem:transport_5Ffake_2Ehpp" id="r_transport_5Ffake_2Ehpp"><td class="memItemLeft"><a href="transport__fake_8hpp_source.html"><span class="icondoc"><div class="doc-icon"></div></span></a>&#160;</td><td class="memItemRight"><a class="el" href="transport__fake_8hpp.html">transport_fake.hpp</a></td></tr>
 <tr class="memdesc:transport__fake_8hpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">ScriptedTransport — the IHttpTransport both LLM test files drive. <br /></td></tr>
+<tr class="memitem:validator_5Ftest_2Ecpp" id="r_validator_5Ftest_2Ecpp"><td class="memItemLeft"><a href="validator__test_8cpp_source.html"><span class="icondoc"><div class="doc-icon"></div></span></a>&#160;</td><td class="memItemRight"><a class="el" href="validator__test_8cpp.html">validator_test.cpp</a></td></tr>
+<tr class="memdesc:validator__test_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">the envelope → GenerateResponse step on its own: a text turn, a call turn, both, neither, every malformed shape, the reply's character limit and the usage counts a bad server can send <br /></td></tr>
 </table>
 </div><!-- contents -->
 </div><!-- doc-content -->

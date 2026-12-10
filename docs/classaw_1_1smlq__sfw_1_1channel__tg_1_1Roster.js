@@ -10,6 +10,7 @@ var classaw_1_1smlq__sfw_1_1channel__tg_1_1Roster =
     [ "apply_contact", "classaw_1_1smlq__sfw_1_1channel__tg_1_1Roster.html#a44bd1e26ec63cb22b91115ddae0543c8", null ],
     [ "chat_kind", "classaw_1_1smlq__sfw_1_1channel__tg_1_1Roster.html#a2e52dd69477f0d38eb63315253ae1360", null ],
     [ "is_admitted", "classaw_1_1smlq__sfw_1_1channel__tg_1_1Roster.html#a52de7797b00baf9f2007621b1e92b27f", null ],
+    [ "is_husband", "classaw_1_1smlq__sfw_1_1channel__tg_1_1Roster.html#adddac355fd5b5dbbaeb876a29b76ab9a", null ],
     [ "rebuild_contacts", "classaw_1_1smlq__sfw_1_1channel__tg_1_1Roster.html#a685259af1b1cc6b043c80589fc0264cb", null ],
     [ "remember_chat", "classaw_1_1smlq__sfw_1_1channel__tg_1_1Roster.html#a683341f453d72c59a3c1104335ea5d7e", null ],
     [ "remember_user", "classaw_1_1smlq__sfw_1_1channel__tg_1_1Roster.html#a62456088b7bb461b0d36716786103932", null ],

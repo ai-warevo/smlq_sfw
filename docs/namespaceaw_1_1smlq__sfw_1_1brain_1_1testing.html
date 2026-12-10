@@ -118,12 +118,17 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('namespaceaw_1_
 </div><!--header-->
 <div class="contents">
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
+Namespaces</h2></td></tr>
+<tr class="memitem:deferred" id="r_deferred"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred.html">deferred</a></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:LogCapture" id="r_LogCapture"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1testing_1_1LogCapture.html">LogCapture</a></td></tr>
 <tr class="memitem:FixedDelay" id="r_FixedDelay"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1FixedDelay.html">FixedDelay</a></td></tr>
 <tr class="memitem:RecordingSleep" id="r_RecordingSleep"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingSleep.html">RecordingSleep</a></td></tr>
 <tr class="memitem:FakeClock" id="r_FakeClock"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1FakeClock.html">FakeClock</a></td></tr>
+<tr class="memitem:FixedWallClock" id="r_FixedWallClock"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1FixedWallClock.html">FixedWallClock</a></td></tr>
 <tr class="memitem:RecordingTelemetry" id="r_RecordingTelemetry"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingTelemetry.html">RecordingTelemetry</a></td></tr>
 <tr class="memitem:NullMemoryStore" id="r_NullMemoryStore"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html">NullMemoryStore</a></td></tr>
 <tr class="memitem:TestPromptSource" id="r_TestPromptSource"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1testing_1_1TestPromptSource.html">TestPromptSource</a></td></tr>
@@ -135,6 +140,10 @@ Classes</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:ab5a9d1900891cd3861f3108cdff5026a" id="r_ab5a9d1900891cd3861f3108cdff5026a"><td class="memItemLeft">std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1IMoodEngine.html">IMoodEngine</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ab5a9d1900891cd3861f3108cdff5026a">make_mood_engine</a> (const std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html">core::IMemoryStore</a> &gt; &amp;store, const std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html">core::ITelemetry</a> &gt; &amp;telemetry)</td></tr>
+<tr class="memitem:ae1f9c1785cd87ed53d992a721f227707" id="r_ae1f9c1785cd87ed53d992a721f227707"><td class="memItemLeft">std::chrono::system_clock::time_point&#160;</td><td class="memItemRight"><a class="el" href="#ae1f9c1785cd87ed53d992a721f227707">utc_at</a> (int day, int hour, int minute)</td></tr>
+<tr class="memitem:ad1ae7a12f0da522b9b21d3e602dcd6cf" id="r_ad1ae7a12f0da522b9b21d3e602dcd6cf"><td class="memItemLeft">std::optional&lt; std::int64_t &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ad1ae7a12f0da522b9b21d3e602dcd6cf">utc_to_unix</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1platform_1_1LocalCalendar.html">platform::LocalCalendar</a> &amp;local)</td></tr>
+<tr class="memitem:a4889f0a583d95d20e9293bf5a04de40a" id="r_a4889f0a583d95d20e9293bf5a04de40a"><td class="memItemLeft">std::optional&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1platform_1_1LocalCalendar.html">platform::LocalCalendar</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a4889f0a583d95d20e9293bf5a04de40a">utc_calendar</a> (std::int64_t unix_seconds)</td></tr>
+<tr class="memitem:a80fa20247d128151f8904b4d98ae7c0c" id="r_a80fa20247d128151f8904b4d98ae7c0c"><td class="memItemLeft">std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1IActivityEngine.html">IActivityEngine</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a80fa20247d128151f8904b4d98ae7c0c">make_activity_engine</a> (const std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html">core::ITelemetry</a> &gt; &amp;telemetry, <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1QuietHoursConfig.html">core::QuietHoursConfig</a> quiet_hours={}, <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1PresenceConfig.html">core::PresenceConfig</a> presence={})</td></tr>
 <tr class="memitem:a858db15c0d35108d1ba99c46051fd78d" id="r_a858db15c0d35108d1ba99c46051fd78d"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a858db15c0d35108d1ba99c46051fd78d">is_husband</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1channel_1_1MessageReceivedEvent.html">core::channel::MessageReceivedEvent</a> &amp;m)</td></tr>
 <tr class="memitem:ad041ab62b533076b692a6955158e6bc2" id="r_ad041ab62b533076b692a6955158e6bc2"><td class="memItemLeft"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1channel_1_1MessageReceivedEvent.html">core::channel::MessageReceivedEvent</a>&#160;</td><td class="memItemRight"><a class="el" href="#ad041ab62b533076b692a6955158e6bc2">event_for</a> (std::string_view trace, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32351094eb4c174f46a59ed94bac32da">core::ChatId</a> chat, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aa5920828dfcd53c706d7f5e6b62fa85b">core::MessageId</a> id, std::string_view text, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac11de09f290821a4b00ad6940b70bbce">core::UserId</a> sender=0)</td></tr>
 <tr class="memitem:a5c6f26126b6b797e4f3f7edcdb2d8570" id="r_a5c6f26126b6b797e4f3f7edcdb2d8570"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a5c6f26126b6b797e4f3f7edcdb2d8570">wait_until</a> (const std::function&lt; bool()&gt; &amp;pred)</td></tr>
@@ -188,7 +197,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00314">314</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00398">398</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
 
 </div>
 </div>
@@ -215,7 +224,43 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00240">240</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00324">324</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a80fa20247d128151f8904b4d98ae7c0c" name="a80fa20247d128151f8904b4d98ae7c0c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a80fa20247d128151f8904b4d98ae7c0c">&#9670;&#160;</a></span>make_activity_engine()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1IActivityEngine.html">IActivityEngine</a> &gt; aw::smlq_sfw::brain::testing::make_activity_engine </td>
+          <td>(</td>
+          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html">core::ITelemetry</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>telemetry</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1QuietHoursConfig.html">core::QuietHoursConfig</a></td>          <td class="paramname"><span class="paramname"><em>quiet_hours</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1PresenceConfig.html">core::PresenceConfig</a></td>          <td class="paramname"><span class="paramname"><em>presence</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00292">292</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
 
 </div>
 </div>
@@ -266,7 +311,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00336">336</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00420">420</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
 
 </div>
 </div>
@@ -297,7 +342,97 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00208">208</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00248">248</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+
+</div>
+</div>
+<a id="ae1f9c1785cd87ed53d992a721f227707" name="ae1f9c1785cd87ed53d992a721f227707"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae1f9c1785cd87ed53d992a721f227707">&#9670;&#160;</a></span>utc_at()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::chrono::system_clock::time_point aw::smlq_sfw::brain::testing::utc_at </td>
+          <td>(</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>day</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>hour</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>minute</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00257">257</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a4889f0a583d95d20e9293bf5a04de40a" name="a4889f0a583d95d20e9293bf5a04de40a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4889f0a583d95d20e9293bf5a04de40a">&#9670;&#160;</a></span>utc_calendar()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1platform_1_1LocalCalendar.html">platform::LocalCalendar</a> &gt; aw::smlq_sfw::brain::testing::utc_calendar </td>
+          <td>(</td>
+          <td class="paramtype">std::int64_t</td>          <td class="paramname"><span class="paramname"><em>unix_seconds</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00276">276</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+
+</div>
+</div>
+<a id="ad1ae7a12f0da522b9b21d3e602dcd6cf" name="ad1ae7a12f0da522b9b21d3e602dcd6cf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad1ae7a12f0da522b9b21d3e602dcd6cf">&#9670;&#160;</a></span>utc_to_unix()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt; std::int64_t &gt; aw::smlq_sfw::brain::testing::utc_to_unix </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structaw_1_1smlq__sfw_1_1platform_1_1LocalCalendar.html">platform::LocalCalendar</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>local</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00266">266</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
 
 </div>
 </div>
@@ -324,7 +459,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00326">326</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00410">410</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
 
 </div>
 </div>
@@ -349,7 +484,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00239">239</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00323">323</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
 
 </div>
 </div>
@@ -375,7 +510,7 @@ Variables</h2></td></tr>
 <b>Initial value:</b><div class="fragment"><div class="line">                                                 =</div>
 <div class="line">R<span class="stringliteral">&quot;({&quot;valence_delta&quot;: 0.0, &quot;arousal_delta&quot;: 0.0, &quot;energy_delta&quot;: 0.0})&quot;</span></div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00202">202</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00242">242</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
 
 </div>
 </div>

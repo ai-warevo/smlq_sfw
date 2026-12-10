@@ -121,7 +121,178 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('namespaceaw_1_
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:ScriptedTransport" id="r_ScriptedTransport"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1testing_1_1ScriptedTransport.html">ScriptedTransport</a></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
+Functions</h2></td></tr>
+<tr class="memitem:a4385d2bafb9970fdc63f1db56c2533c2" id="r_a4385d2bafb9970fdc63f1db56c2533c2"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a4385d2bafb9970fdc63f1db56c2533c2">envelope</a> (std::string content, std::string finish_reason=&quot;stop&quot;, std::int64_t status=200)</td></tr>
+<tr class="memitem:a348456846fd66258d6d6635417c88422" id="r_a348456846fd66258d6d6635417c88422"><td class="memItemLeft"><a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpResponse.html">http::HttpResponse</a>&#160;</td><td class="memItemRight"><a class="el" href="#a348456846fd66258d6d6635417c88422">ok</a> (std::string content)</td></tr>
+<tr class="memitem:a47a116a6b7fb8d9a51ec2df01eb48f64" id="r_a47a116a6b7fb8d9a51ec2df01eb48f64"><td class="memItemLeft"><a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpResponse.html">http::HttpResponse</a>&#160;</td><td class="memItemRight"><a class="el" href="#a47a116a6b7fb8d9a51ec2df01eb48f64">tool_turn</a> (const nlohmann::json &amp;content, nlohmann::json calls, std::string finish_reason=&quot;tool_calls&quot;)</td></tr>
+<tr class="memitem:ad3fac27a66af1a9818fa5a88b889db3d" id="r_ad3fac27a66af1a9818fa5a88b889db3d"><td class="memItemLeft">nlohmann::json&#160;</td><td class="memItemRight"><a class="el" href="#ad3fac27a66af1a9818fa5a88b889db3d">wire_call</a> (std::string id, std::string name, nlohmann::json arguments)</td></tr>
+<tr class="memitem:a111fcfdd9f239d3dcf5043f56eaf0409" id="r_a111fcfdd9f239d3dcf5043f56eaf0409"><td class="memItemLeft"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a>&#160;</td><td class="memItemRight"><a class="el" href="#a111fcfdd9f239d3dcf5043f56eaf0409">trace</a> ()</td></tr>
 </table>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="a4385d2bafb9970fdc63f1db56c2533c2" name="a4385d2bafb9970fdc63f1db56c2533c2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4385d2bafb9970fdc63f1db56c2533c2">&#9670;&#160;</a></span>envelope()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string aw::smlq_sfw::infra::llm::testing::envelope </td>
+          <td>(</td>
+          <td class="paramtype">std::string</td>          <td class="paramname"><span class="paramname"><em>content</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::string</td>          <td class="paramname"><span class="paramname"><em>finish_reason</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;stop&quot;</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::int64_t</td>          <td class="paramname"><span class="paramname"><em>status</em></span><span class="paramdefsep"> = </span><span class="paramdefval">200</span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="completion__fake_8hpp_source.html#l00021">21</a> of file <a class="el" href="completion__fake_8hpp_source.html">completion_fake.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a348456846fd66258d6d6635417c88422" name="a348456846fd66258d6d6635417c88422"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a348456846fd66258d6d6635417c88422">&#9670;&#160;</a></span>ok()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpResponse.html">http::HttpResponse</a> aw::smlq_sfw::infra::llm::testing::ok </td>
+          <td>(</td>
+          <td class="paramtype">std::string</td>          <td class="paramname"><span class="paramname"><em>content</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="completion__fake_8hpp_source.html#l00031">31</a> of file <a class="el" href="completion__fake_8hpp_source.html">completion_fake.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a47a116a6b7fb8d9a51ec2df01eb48f64" name="a47a116a6b7fb8d9a51ec2df01eb48f64"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a47a116a6b7fb8d9a51ec2df01eb48f64">&#9670;&#160;</a></span>tool_turn()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpResponse.html">http::HttpResponse</a> aw::smlq_sfw::infra::llm::testing::tool_turn </td>
+          <td>(</td>
+          <td class="paramtype">const nlohmann::json &amp;</td>          <td class="paramname"><span class="paramname"><em>content</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">nlohmann::json</td>          <td class="paramname"><span class="paramname"><em>calls</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::string</td>          <td class="paramname"><span class="paramname"><em>finish_reason</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;tool_calls&quot;</span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="completion__fake_8hpp_source.html#l00037">37</a> of file <a class="el" href="completion__fake_8hpp_source.html">completion_fake.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a111fcfdd9f239d3dcf5043f56eaf0409" name="a111fcfdd9f239d3dcf5043f56eaf0409"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a111fcfdd9f239d3dcf5043f56eaf0409">&#9670;&#160;</a></span>trace()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a> aw::smlq_sfw::infra::llm::testing::trace </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="completion__fake_8hpp_source.html#l00058">58</a> of file <a class="el" href="completion__fake_8hpp_source.html">completion_fake.hpp</a>.</p>
+
+</div>
+</div>
+<a id="ad3fac27a66af1a9818fa5a88b889db3d" name="ad3fac27a66af1a9818fa5a88b889db3d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad3fac27a66af1a9818fa5a88b889db3d">&#9670;&#160;</a></span>wire_call()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">nlohmann::json aw::smlq_sfw::infra::llm::testing::wire_call </td>
+          <td>(</td>
+          <td class="paramtype">std::string</td>          <td class="paramname"><span class="paramname"><em>id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::string</td>          <td class="paramname"><span class="paramname"><em>name</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">nlohmann::json</td>          <td class="paramname"><span class="paramname"><em>arguments</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="completion__fake_8hpp_source.html#l00048">48</a> of file <a class="el" href="completion__fake_8hpp_source.html">completion_fake.hpp</a>.</p>
+
+</div>
+</div>
 </div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">

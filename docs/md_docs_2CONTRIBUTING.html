@@ -127,7 +127,7 @@ Before you start</h1>
 <li><span class="tt">lib/core/</span> contains contracts, events, types, configuration, and errors.</li>
 <li><span class="tt">lib/shared/</span> contains dependency-free reusable capabilities and platform primitives.</li>
 <li><span class="tt">lib/infra/</span> contains implementations behind core interfaces.</li>
-<li><span class="tt">lib/domains/</span> contains event-bus participants; domain modules do not depend on one another directly.</li>
+<li><span class="tt">lib/domains/</span> contains the domains — the event-bus participants and the executor behind a core query; domain modules do not depend on one another directly.</li>
 <li><span class="tt">app/</span> is the composition root and the only place that assembles concrete services.</li>
 </ul>
 <p>Keep dependencies and their licenses recorded in <a class="el" href="md_docs_2DEPENDENCIES.html" title="Dependency licenses"><span class="tt">DEPENDENCIES.md</span></a>.</p>
