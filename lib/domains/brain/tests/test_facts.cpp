@@ -121,12 +121,13 @@ struct RecordingStore final : core::IMemoryStore {
     }
 };
 
-/* The model, scripted per schema: a reply to the reply request and `answer` to the extraction, which is also the
-   place the request's schema and bound are recorded. A cancelled token throws the way `LlamaClient` does, so the
-   shutdown case runs the real path. */
+/* The model, scripted per schema: a reply to the reply request, `answer` to the extraction — which is also the place
+   the request's schema and bound are recorded — and the neutral answer to the mood proposal, which this file does not
+   script. A cancelled token throws the way `LlamaClient` does, so the shutdown case runs the real path. */
 struct ScriptedLlm final : cllm::ILLMClient {
     std::atomic<int> reply_calls{0};
     std::atomic<int> extract_calls{0};
+    std::atomic<int> mood_calls{0};
     std::mutex mu;
     cllm::GenerateRequest last_extraction;
     std::string answer = R"({"facts": []})";
@@ -134,6 +135,11 @@ struct ScriptedLlm final : cllm::ILLMClient {
 
     aw::tpl::threading::tasks::Task<std::expected<cllm::GenerateResponse, core::Error>>
     generate(cllm::GenerateRequest request, aw::tpl::threading::CancellationToken cancel) override {
+        if (request.response_schema == cllm::ResponseSchema::mood) {
+            ++mood_calls;
+            co_return cllm::GenerateResponse{
+                .reply = {}, .actions = {}, .text = std::string{btesting::kNeutralMoodAnswer}, .prompt_tokens = 0};
+        }
         if (request.response_schema == cllm::ResponseSchema::facts) {
             ++extract_calls;
             {
@@ -182,12 +188,12 @@ struct Rig {
 
     [[nodiscard]] std::unique_ptr<LlmHandler> make_handler(core::FactsConfig facts = {},
                                                            core::UserId husband = kHusband) const {
-        return std::make_unique<LlmHandler>(bus, telemetry, llm, memory, std::make_shared<BudgetPromptBuilder>(),
-                                            create_personality_engine(memory, telemetry),
-                                            std::make_shared<btesting::TestPromptSource>("you are a companion"),
-                                            ReplyStyle{false, {}},
-                                            std::make_shared<btesting::FixedDelay>(std::chrono::milliseconds{0}), sleep,
-                                            facts, husband, btesting::FakeClock{});
+        return std::make_unique<LlmHandler>(
+            bus, telemetry, llm, memory, std::make_shared<BudgetPromptBuilder>(),
+            create_personality_engine(memory, telemetry), btesting::make_mood_engine(memory, telemetry),
+            std::make_shared<btesting::TestPromptSource>("you are a companion"), ReplyStyle{false, {}},
+            std::make_shared<btesting::FixedDelay>(std::chrono::milliseconds{0}), sleep, facts, husband,
+            btesting::FakeClock{});
     }
 
     /* The handler, run to completion on this rig's token: a reply and its tail, or the exception the runner would

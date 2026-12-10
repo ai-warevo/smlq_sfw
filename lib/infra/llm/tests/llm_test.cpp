@@ -404,4 +404,35 @@ TEST_CASE("llm: a call made after the worker stopped fails instead of waiting fo
     CHECK(what.contains("stopped"));
 }
 
+/* The proposal's request: its own schema name and three bounded numbers, the caller's output reserve instead of the
+   reply's, and no tools — a mood request is the schema and the burst, nothing else. */
+TEST_CASE("llm: a mood request carries the mood schema and narrows the output reserve", "[llm]") {
+    auto transport = std::make_shared<testing::ScriptedTransport>();
+    transport->replies.emplace_back(ok(R"({"valence_delta": 0.1, "arousal_delta": 0.0, "energy_delta": 0.0})"));
+    LlamaClient client(transport, options(), 1);
+    auto mood = request();
+    mood.response_schema = cllm::ResponseSchema::mood;
+    mood.bound = cllm::GenerateBound{std::chrono::milliseconds{10'000}, 0, 64};
+    auto result = client.generate(mood, {}).result();
+    REQUIRE(result);
+    /* A schema answer is text, never a reply: the two shapes do not mix. */
+    CHECK(result->text == R"({"valence_delta": 0.1, "arousal_delta": 0.0, "energy_delta": 0.0})");
+    CHECK(result->reply.empty());
+
+    const auto body = nlohmann::json::parse(transport->bodies.front());
+    REQUIRE(body.at("max_tokens") == 64);
+    REQUIRE(body.at("response_format").at("type") == "json_schema");
+    REQUIRE(body.at("response_format").at("json_schema").at("name") == "mood");
+    const auto& schema = body.at("response_format").at("json_schema").at("schema");
+    CHECK(schema.at("type") == "object");
+    CHECK(schema.at("additionalProperties") == false);
+    CHECK(schema.at("required") == nlohmann::json{"valence_delta", "arousal_delta", "energy_delta"});
+    const auto component = nlohmann::json{{"type", "number"}, {"minimum", -1}, {"maximum", 1}};
+    CHECK(schema.at("properties").at("valence_delta") == component);
+    CHECK(schema.at("properties").at("arousal_delta") == component);
+    CHECK(schema.at("properties").at("energy_delta") == component);
+    /* No tools: the request body has the seven keys of the completion contract and nothing a tool loop would add. */
+    CHECK(body.size() == 7);
+}
+
 } // namespace aw::smlq_sfw::infra::llm

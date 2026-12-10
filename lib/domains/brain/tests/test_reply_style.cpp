@@ -96,12 +96,17 @@ struct Store final : core::IMemoryStore {
     }
 };
 
-/* The model: one fixed reply, which is what the typo pass then renders. */
+/* The model: one fixed reply, which is what the typo pass then renders, and the neutral mood answer for the side call
+   this file does not script. */
 struct Model final : cllm::ILLMClient {
     std::string reply;
 
     [[nodiscard]] tasks::Task<std::expected<cllm::GenerateResponse, core::Error>>
-    generate(cllm::GenerateRequest, aw::tpl::threading::CancellationToken) override {
+    generate(cllm::GenerateRequest request, aw::tpl::threading::CancellationToken) override {
+        if (request.response_schema == cllm::ResponseSchema::mood) {
+            co_return cllm::GenerateResponse{
+                .reply = {}, .actions = {}, .text = std::string{btesting::kNeutralMoodAnswer}};
+        }
         co_return cllm::GenerateResponse{
             .reply = reply, .actions = {}, .text = {}, .prompt_tokens = 0, .completion_tokens = 0};
     }
@@ -123,7 +128,7 @@ struct Rig {
     [[nodiscard]] std::unique_ptr<brain::LlmHandler> make_handler(brain::ReplyStyle style) const {
         return std::make_unique<brain::LlmHandler>(
             bus, telemetry, model, store, std::make_shared<brain::BudgetPromptBuilder>(),
-            brain::create_personality_engine(store, telemetry),
+            brain::create_personality_engine(store, telemetry), btesting::make_mood_engine(store, telemetry),
             std::make_shared<btesting::TestPromptSource>("you are a companion"), std::move(style),
             std::make_shared<btesting::FixedDelay>(std::chrono::milliseconds{0}), sleep,
             core::FactsConfig{.enabled = false}, core::UserId{}, btesting::FakeClock{});

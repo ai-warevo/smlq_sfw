@@ -104,9 +104,11 @@ that appears only in earlier context does not match. Markers are a test input an
 | `LLM_TEST_EMPTY` | `200`, `finish_reason: "length"`, empty `content` | empty output (`llm_invalid_response`) |
 
 The reply is not the only completion the bot sends: after it, the fact extraction asks the same endpoint with the
-`facts` schema in `response_format`, and `chat-completions-facts.json` is selected by that schema's name rather than by a
-marker, because the burst it reads is the husband's own text. It answers one canned fact, so a mock run stores a fact
-and logs `brain: fact stored` at Debug instead of one `Warn` per reply ([Memory § Facts](MEMORY.md#facts)).
+`facts` schema in `response_format`, and the mood proposal asks it again with the `mood` schema. Both mappings
+(`chat-completions-facts.json` and `chat-completions-mood.json`) are selected by that schema's name rather than by a
+marker, because the burst they read is the husband's own text. They answer one canned fact and a small positive delta,
+so a mock run stores a fact and moves the chat's mood, logging `brain: fact stored` and `brain: mood proposal applied`
+at Debug instead of one `Warn` per reply ([Memory § Facts](MEMORY.md#facts), [§ Mood](MEMORY.md#mood)).
 
 `POST /v1/embeddings` always answers with the deterministic 768-dimension vector in `__files/llm/embeddings-success.json`;
 `llm.use_mock: true` routes the embedding call to the double as well as the completion, so a run against the double

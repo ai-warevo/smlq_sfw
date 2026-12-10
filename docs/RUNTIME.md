@@ -102,9 +102,10 @@ stayed). A refused replacement is also one `Error` with `config_reload_failed` n
 restart-only key is one `Info` naming it — never a value ([§ Live reload](#live-reload)).
 
 `mood_updates_total{label}` counts the applied mood updates by the label they left — `sad`, `neutral` or `happy`, the
-only part of a state that becomes a label — and `mood_state_load_total` the reads of a chat's mood state, the load
-inside an update included. Neither carries a chat id or a component: the engine's one `Debug` line has the label and
-the three components, and the message text never reaches it ([Memory § Mood](MEMORY.md#mood)).
+only part of a state that becomes a label — plus `error` for a model proposal the reply rule refused before the engine
+saw it, and `mood_state_load_total` the reads of a chat's mood state, the load inside an update included. Neither
+carries a chat id or a component: the engine's one `Debug` line has the label and the three components, and neither the
+message text nor the proposal's answer is logged ([Memory § Mood](MEMORY.md#mood)).
 
 `brain_waiting_chats` is how many chats wait for Brain's one attention lane — one per batch, so a burst in one chat still reads `1`. `brain_messages_dropped_total{reason}` counts what the lane refused: `lane_full` (16 chats already wait and the sender is not the husband) or `inflight` (32 messages are already held). Each drop is one `Warn` with the message's `trace_id` and `chat_id`, and nothing is sent to that chat — no fallback, no "busy" text ([DOMAIN_RULES § Brain](DOMAIN_RULES.md#brain--in-which-order-conversations-are-answered)).
 

@@ -97,10 +97,12 @@ struct FakeMemoryStore final : btesting::NullMemoryStore {
     }
 };
 
-/* The model, scripted: records what it was asked and answers with a fixed reply or a fixed error. The answer is
-   ready at once, so the only real-time element left in the graph is the presence pause, which the rig fakes. */
+/* The model, scripted: records what the reply asked and answers with a fixed reply or a fixed error, and answers the
+   mood proposal with the neutral delta without recording it. The answer is ready at once, so the only real-time
+   element left in the graph is the presence pause, which the rig fakes. */
 struct ScriptedLlm final : cllm::ILLMClient {
-    std::atomic<int> calls{0};
+    std::atomic<int> reply_calls{0};
+    std::atomic<int> mood_calls{0};
     std::atomic<int> embed_calls{0};
     std::vector<cllm::ChatMessage> last_messages;
     std::vector<std::string> embedded;
@@ -111,7 +113,12 @@ struct ScriptedLlm final : cllm::ILLMClient {
 
     aw::tpl::threading::tasks::Task<std::expected<cllm::GenerateResponse, core::Error>>
     generate(cllm::GenerateRequest request, aw::tpl::threading::CancellationToken) override {
-        ++calls;
+        if (request.response_schema == cllm::ResponseSchema::mood) {
+            ++mood_calls;
+            co_return cllm::GenerateResponse{
+                .reply = {}, .actions = {}, .text = std::string{btesting::kNeutralMoodAnswer}};
+        }
+        ++reply_calls;
         std::scoped_lock lock(mu);
         last_messages = request.messages;
         last_trace = request.trace_id;
@@ -174,7 +181,8 @@ struct Rig {
         /* The reply path only: the facts tail has its own test_facts.cpp, so no second generation or store write
            here can make a reply assertion flaky. */
         return std::make_unique<LlmHandler>(bus, telemetry, llm, memory, std::make_shared<BudgetPromptBuilder>(),
-                                            create_personality_engine(memory, telemetry), prompt_source,
+                                            create_personality_engine(memory, telemetry),
+                                            btesting::make_mood_engine(memory, telemetry), prompt_source,
                                             ReplyStyle{false, {}}, std::make_shared<btesting::FixedDelay>(delay), sleep,
                                             core::FactsConfig{.enabled = false}, core::UserId{}, btesting::FakeClock{});
     }
@@ -259,7 +267,7 @@ TEST_CASE("brain: the model is asked with the system prompt and the message, und
     r.publish_and_settle(*brain, ping());
 
     std::scoped_lock lk(r.llm->mu);
-    REQUIRE(r.llm->calls.load() == 1);
+    REQUIRE(r.llm->reply_calls.load() == 1);
     REQUIRE(r.llm->last_trace == ping_trace());
     REQUIRE(r.llm->last_messages.size() == 2);
     REQUIRE(r.llm->last_messages.at(0).role == "system");
@@ -279,7 +287,7 @@ TEST_CASE("brain: llm sleeps the policy's delay after typing and before asking t
     REQUIRE(*r.sleep.asked == std::vector<std::chrono::milliseconds>{std::chrono::milliseconds{4242}});
     std::scoped_lock lk(r.cap->mu);
     REQUIRE(r.cap->typing.size() == 1);
-    REQUIRE(r.llm->calls.load() == 1);
+    REQUIRE(r.llm->reply_calls.load() == 1);
 }
 
 /* A generation that fails after the client's own retries is still answered: silence would leave a question
@@ -323,7 +331,7 @@ TEST_CASE("brain: a burst is answered once by its last message, with one typing 
     r.bus->drain().wait();
 
     REQUIRE(*r.sleep.asked == std::vector<std::chrono::milliseconds>{std::chrono::milliseconds{4242}});
-    REQUIRE(r.llm->calls.load() == 1);
+    REQUIRE(r.llm->reply_calls.load() == 1);
     REQUIRE(r.memory->reads.load() == 1);
     {
         std::scoped_lock lk(r.cap->mu);

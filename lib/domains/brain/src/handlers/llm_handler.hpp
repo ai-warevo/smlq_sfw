@@ -1,6 +1,7 @@
 /** @file llm_handler.hpp The reply rule: one burst, the typing indicator, the presence pause, the recall query and
     search, the facts the prompt carries, the approved profile, the bounded prompt, ILLMClient::generate, the reply or
-    the fallback, the reply's rendered typos, the bounded fact extraction, the llm_*, recall and facts metrics */
+    the fallback, the reply's rendered typos, the bounded fact extraction, the bounded mood proposal, the llm_*, recall,
+    facts and mood metrics */
 
 #ifndef BRAIN_SRC_LLM_HANDLER_HPP
 #define BRAIN_SRC_LLM_HANDLER_HPP
@@ -8,6 +9,7 @@
 
 #include "brain/echo_delay.hpp"
 #include "brain/handler.hpp"
+#include "brain/mood.hpp"
 #include "brain/personality.hpp"
 #include "brain/prompt_builder.hpp"
 #include "brain/prompt_source.hpp"
@@ -25,6 +27,7 @@
 #include <deque>
 #include <memory>
 #include <string>
+#include <string_view>
 
 namespace aw::smlq_sfw::brain {
 
@@ -34,16 +37,17 @@ namespace aw::smlq_sfw::brain {
    approved profile, builds the bounded prompt and asks the model once; the last message is what the reply answers and
    the earlier ones are context. A generation that fails after its retries still answers — the fixed fallback, never
    silence. The reply goes out through the injected `ReplyStyle`, so what the channel sends is what the history keeps.
-   Once the reply is published, the same client is asked once more, with a strict schema and a short bound of its own,
-   which facts the burst stated; that answer only ever reaches the store, never the reply. Every collaborator is
-   injected; a failed history read answers from the system text and the burst alone, and a failed embed, search, facts
-   or profile read answers without what it would have added. */
+   Once the reply is published, the same client is asked twice more, each with a strict schema and a short bound of
+   its own: which facts the burst stated, and how far the conversation moved her mood. The first answer only ever
+   reaches the store, the second one only ever the engine's clamp, and neither changes the reply or the burst. Every
+   collaborator is injected; a failed history read answers from the system text and the burst alone, and a failed
+   embed, search, facts or profile read answers without what it would have added. */
 class LlmHandler final : public Handler<core::channel::MessageReceivedEvent> {
 public:
     LlmHandler(std::shared_ptr<aw::tobus::IEventBus> bus, std::shared_ptr<core::ITelemetry> telemetry,
                std::shared_ptr<core::llm::ILLMClient> llm, std::shared_ptr<core::IMemoryStore> memory,
                std::shared_ptr<IPromptBuilder> prompt, std::shared_ptr<IPersonalityEngine> personality,
-               std::shared_ptr<IPromptSource> prompt_source, ReplyStyle style,
+               std::shared_ptr<IMoodEngine> mood, std::shared_ptr<IPromptSource> prompt_source, ReplyStyle style,
                std::shared_ptr<EchoDelayPolicy> delay_policy, sleep_fn sleep, core::FactsConfig facts,
                core::UserId husband_user_id, steady_clock_fn clock)
         : bus_(std::move(bus)),
@@ -52,6 +56,7 @@ public:
           memory_(std::move(memory)),
           prompt_(std::move(prompt)),
           personality_(std::move(personality)),
+          mood_(std::move(mood)),
           prompt_source_(std::move(prompt_source)),
           style_(std::move(style)),
           delay_policy_(std::move(delay_policy)),
@@ -75,8 +80,16 @@ private:
     /* The reply's own tail: one bounded generate over `burst` with the facts schema, then one upsert per accepted
        fact. A failed or refused answer is one Warn and one counter, and the reply is already published. */
     [[nodiscard]] aw::tpl::threading::tasks::Task<void> extract_facts(core::TraceId trace, core::ChatId chat_id,
-                                                                      core::MessageId message_id, std::string burst,
+                                                                      core::MessageId message_id,
+                                                                      std::string_view burst,
                                                                       aw::tpl::threading::CancellationToken cancel);
+
+    /* The reply's second tail, after the facts: one bounded generate over the same burst with the mood schema, its
+       answer parsed into a bounded signal and handed to the engine once. A failed, refused or cancelled answer is one
+       Warn and one `mood_updates_total{label=error}`; the state and the reply stay as they were. */
+    [[nodiscard]] aw::tpl::threading::tasks::Task<void> update_mood(core::TraceId trace, core::ChatId chat_id,
+                                                                    std::string_view burst,
+                                                                    aw::tpl::threading::CancellationToken cancel);
 
     std::shared_ptr<aw::tobus::IEventBus> bus_;
     std::shared_ptr<core::ITelemetry> telemetry_;
@@ -84,6 +97,8 @@ private:
     std::shared_ptr<core::IMemoryStore> memory_;
     std::shared_ptr<IPromptBuilder> prompt_;
     std::shared_ptr<IPersonalityEngine> personality_;
+    /* What the second tail's proposal is handed to: the engine clamps it and owns the row. */
+    std::shared_ptr<IMoodEngine> mood_;
     /* Read on every generation: the persona the config supplies, which a reload replaces in place. */
     std::shared_ptr<IPromptSource> prompt_source_;
     ReplyStyle style_;

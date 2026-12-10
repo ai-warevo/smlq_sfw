@@ -7,6 +7,7 @@
 /* Test support for brain. Lives in tests/, not include/: it is the production set of injected collaborators with
    every real-time and random element replaced by a deterministic one. */
 
+#include "brain/mood.hpp"
 #include "brain/orchestrator.hpp"
 #include "brain/prompt_source.hpp"
 #include "core/storage/memory_store.hpp"
@@ -122,8 +123,9 @@ struct RecordingTelemetry final : core::ITelemetry {
     std::atomic<int> profile_loads{0};
     std::atomic<std::int64_t> loaded_version{-1};
     std::atomic<int> redacted{0};
-    /* What the mood engine reported: the updates each label was left in, and the state reads. */
-    std::array<std::atomic<int>, 3> mood_updates{};
+    /* What the mood engine and the reply's proposal reported: the updates each label was left in (`error` included),
+       and the state reads. */
+    std::array<std::atomic<int>, 4> mood_updates{};
     std::atomic<int> mood_loads{0};
 
     void personality_profile_load(std::int64_t version) override {
@@ -194,6 +196,19 @@ struct NullMemoryStore : core::IMemoryStore {
         co_return std::expected<void, core::Error>{};
     }
 };
+
+/* What a scripted model answers the mood proposal with when the case is about something else: the state it asks for is
+   the one the chat is already in. The shape is the schema's own, so the handler's parse accepts it. */
+inline constexpr std::string_view kNeutralMoodAnswer =
+    R"({"valence_delta": 0.0, "arousal_delta": 0.0, "energy_delta": 0.0})";
+
+/* The mood engine over the rig's own store and telemetry: the reply's second tail asks one on every reply, so a case
+   that does not script the mood still has one and its state is whatever that store answers. The clock is the epoch, so
+   the elapsed-time step is zero — a case about time owns its own engine, as test_mood.cpp's do. */
+inline std::shared_ptr<IMoodEngine> make_mood_engine(const std::shared_ptr<core::IMemoryStore>& store,
+                                                     const std::shared_ptr<core::ITelemetry>& telemetry) {
+    return create_mood_engine(store, telemetry, [] { return core::Timestamp{}; });
+}
 
 /* The persona the reply is built on, as a value a test may replace between generations — which is exactly what the
    app's holder does when a reload swaps `llm.system_prompt`. `current()` copies, like every implementation has to:

@@ -244,10 +244,18 @@ signal may additionally move. It is not an emotion taxonomy: three numbers expla
 rather than stored. `brain::IMoodEngine` owns it and `mood_state` stores it, one row per chat, so one contact's
 conversation never moves the husband's mood.
 
-- **One update per accepted message, and nothing held between calls.** `LlmHandler` applies one `IMoodEngine::update`
-  per reply once the model's proposal arrives with a later task; the row is the whole state, and a second engine over
-  the same store reads what the first one wrote ([RUNTIME § Health endpoint](RUNTIME.md#health-endpoint) for the
-  counters).
+- **One update per reply, and nothing held between calls.** After the reply is published — and after the facts tail when
+  both run — `LlmHandler` makes one extra bounded `generate` call with its own schema, parses the answer and hands that
+  one `MoodSignal` to `IMoodEngine::update`. The row is the whole state, and a second engine over the same store reads
+  what the first one wrote ([RUNTIME § Health endpoint](RUNTIME.md#health-endpoint) for the counters).
+- **The model proposes, the engine decides.** The proposal is a *delta*, never a label or an absolute state: the call
+  reads the burst — his words, not the reply the model just invented — and names `response_schema = mood`, which the
+  adapter sends as `{valence_delta, arousal_delta, energy_delta}`, three numbers in −1..1. The answer is accepted only
+  as an object holding exactly those three keys, each a finite number inside ±1 (the schema's own bound, checked again
+  because a server may ignore its schema). Anything else — a missing or extra field, a string, an out-of-range number,
+  prose, a failed call, a stop inside the call — is one `Warn` with the reason and one
+  `mood_updates_total{label="error"}`, and no state is read or written. A delta that does reach the engine is still
+  clamped by it, so a proposal can ask to leave the bounds and simply cannot.
 - **The baseline is the default.** A chat with no row answers `MoodState{}` — valence 0, arousal 0.5, energy 0.5, label
   `neutral` — and its first message applies no elapsed-time step: there is no quiet period behind it. A missing row is
   never an error and never a Warn.
@@ -256,15 +264,16 @@ conversation never moves the husband's mood.
   baseline, more is still the baseline, and a clock that moved back is no step at all. The engine writes the instant it
   used, floored to the store's whole seconds, so the next step starts from exactly what it stored.
 - **The engine clamps and derives the label.** The step and the signal are added and every component is clamped at its
-  bound, so an out-of-range proposal cannot leave the range; the label is `happy` at a valence of `+0.2` or more, `sad`
+  bound, so a proposal cannot leave the range; the label is `happy` at a valence of `+0.2` or more, `sad`
   at `-0.2` or less, `neutral` between — a ±0.2 dead zone, so a small move is not a mood swing.
 - **A row this build cannot use is one Warn and the baseline.** A non-finite or out-of-bounds component, and a read
   that failed, are `mood_state_invalid` (503) at Warn, and the engine answers the neutral baseline; the next update
   starts from that baseline and writes it, so the unusable row is replaced rather than kept. The write is the one
   failure `update` returns: it changes nothing and moves no counter, and a reply is never held up by a mood.
 - **The label is the only part that leaves the engine.** `mood_updates_total{label}` counts an applied update by the
-  band it left, `mood_state_load_total` a read of a chat's state — the load inside an update included — and the one
-  `Debug` line carries the label and the three components. The message text never reaches the engine at all. The mood
+  band it left and a proposal refused before it, as `error`; `mood_state_load_total` a read of a chat's state — the load
+  inside an update included — and the one `Debug` line carries the label and the three components. The message text
+  never reaches the engine at all, and the proposal's text is never logged. The mood
   itself is reply-free: it colours a sentence when the phase's prompt task fills the budget's Mood row
   ([§ Prompt budget](#prompt-budget)).
 
@@ -471,9 +480,9 @@ failed read.
   fallback persona, and `personality_redaction_total` the items the redactor removed — before an approval reached the
   table and before a stored profile reached the prompt. The version is a small integer, not an id; the text never
   becomes a label.
-- `mood_updates_total{label="sad|neutral|happy"}` counts the mood updates by the band they left — the three components
-  are never labels — and `mood_state_load_total` the reads of a chat's state, the load inside an update included
-  ([§ Mood](#mood)).
+- `mood_updates_total{label="sad|neutral|happy|error"}` counts the mood updates by the band they left — the three
+  components are never labels — and the proposals the handler refused before the engine, as `error`; with
+  `mood_state_load_total` the reads of a chat's state, the load inside an update included ([§ Mood](#mood)).
 - The prompt record is one `Debug` line (message count, selected ids, estimate, the recent/current/system cut
   flags); the recall record is a second one with the excerpt ids, scores, model and cut flag, and the personality
   record a third with the example count and its cut flag. Message text is never logged, and no chat or user id
@@ -492,8 +501,10 @@ the confidence bounds); `mood_store_test.cpp` the mood row's round trip, one row
 row the store cannot date; `lib/domains/brain/tests/test_mood.cpp` the neutral baseline, the label thresholds, the
 fractional return toward it, the clamps at every bound, one write per update, the determinism of the same signal, the
 persisted row across an engine reload, the Warn for a row this build cannot use and the two counters;
-`lib/domains/brain/tests/test_prompt.cpp` the budget, the estimator, every cut, the excerpt section and the facts and
-personality sections' caps, priorities and whole-item cuts; `test_llm.cpp` the one reply per burst, the read-failure
+`lib/domains/brain/tests/test_mood_delta.cpp` the proposal's request (schema, bound, output reserve, the burst), a
+delta that moves the state, the clamp, every refused answer, the failed, cancelled and unstored calls, and the tail's
+order behind the facts; `lib/domains/brain/tests/test_prompt.cpp` the budget, the estimator, every cut, the excerpt
+section and the facts and personality sections' caps, priorities and whole-item cuts; `test_llm.cpp` the one reply per burst, the read-failure
 path, the recall query and the failed-embedding/search path; `test_facts.cpp` the extraction's schema call, its bound,
 the contact
 exclusion, every refused answer, the refused store write and the cancelled tail; `test_facts_prompt.cpp` the floor the

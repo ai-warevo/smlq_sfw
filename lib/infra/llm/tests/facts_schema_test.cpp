@@ -66,6 +66,9 @@ TEST_CASE("llm: a facts request carries the extraction schema and returns text",
     CHECK(result->prompt_tokens == 7);
 
     const auto body = nlohmann::json::parse(transport->bodies.front());
+    /* A bound that names no output reserve keeps the configured one: the extraction asks for a short deadline and one
+       retry, not a shorter answer. */
+    REQUIRE(body.at("max_tokens") == 1024);
     REQUIRE(body.at("response_format").at("type") == "json_schema");
     REQUIRE(body.at("response_format").at("json_schema").at("name") == "facts");
     const auto& schema = body.at("response_format").at("json_schema").at("schema");

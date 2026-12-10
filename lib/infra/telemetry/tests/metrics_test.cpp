@@ -86,6 +86,7 @@ TEST_CASE("telemetry: metrics expose bounded status labels and health gauges", "
         REQUIRE(has(text, R"(mood_updates_total{label="sad"} 0)"));
         REQUIRE(has(text, R"(mood_updates_total{label="neutral"} 0)"));
         REQUIRE(has(text, R"(mood_updates_total{label="happy"} 0)"));
+        REQUIRE(has(text, R"(mood_updates_total{label="error"} 0)"));
         REQUIRE(has(text, "mood_state_load_total 0\n"));
     }
 
@@ -251,18 +252,20 @@ TEST_CASE("telemetry: metrics expose bounded status labels and health gauges", "
         REQUIRE(has(text, R"(config_reload_total{result="invalid"} 2)"));
     }
 
-    /* Mood's transition by the label it left, and every read of a chat's state: the components never become labels,
-       so the series are the three bands and nothing else. */
+    /* Mood's transition by the label it left — `error` included, for a proposal the handler refused — and every read
+       of a chat's state: the components never become labels, so the series are the bands and the refusal. */
     SECTION("the mood counters follow the label and the loads") {
         telemetry.mood_update(core::MoodLabel::happy);
         telemetry.mood_update(core::MoodLabel::sad);
         telemetry.mood_update(core::MoodLabel::sad);
+        telemetry.mood_update(core::MoodLabel::error);
         telemetry.mood_state_load();
         telemetry.mood_state_load();
         const auto text = telemetry.render();
         REQUIRE(has(text, R"(mood_updates_total{label="sad"} 2)"));
         REQUIRE(has(text, R"(mood_updates_total{label="neutral"} 0)"));
         REQUIRE(has(text, R"(mood_updates_total{label="happy"} 1)"));
+        REQUIRE(has(text, R"(mood_updates_total{label="error"} 1)"));
         REQUIRE(has(text, "mood_state_load_total 2\n"));
     }
 

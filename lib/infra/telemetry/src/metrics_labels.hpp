@@ -32,8 +32,8 @@ inline constexpr std::array<core::HistoryImportStatus, 3> kHistoryImportStatuses
 inline constexpr std::array<core::ReloadResult, 4> kReloadResults{
     core::ReloadResult::applied, core::ReloadResult::restart_only, core::ReloadResult::unchanged,
     core::ReloadResult::invalid};
-inline constexpr std::array<core::MoodLabel, 3> kMoodLabels{core::MoodLabel::sad, core::MoodLabel::neutral,
-                                                            core::MoodLabel::happy};
+inline constexpr std::array<core::MoodLabel, 4> kMoodLabels{core::MoodLabel::sad, core::MoodLabel::neutral,
+                                                            core::MoodLabel::happy, core::MoodLabel::error};
 /* The processing path is the presence pause plus the generation, and a generation may run to its 45-second
    deadline: the histogram has to resolve that range, or every slow reply lands in +Inf. */
 inline constexpr std::array<double, 16> kProcessingBuckets{0.001, 0.005, 0.01, 0.025, 0.05, 0.1,  0.25, 0.5,

@@ -1,7 +1,7 @@
 /** @file llm_handler.cpp The reply rule: one burst, one typing indicator and presence pause, the query embedding and
     semantic search, the facts and the approved profile the prompt carries, the bounded prompt, one generation, the
-    reply rendered through the typo pass or the fallback, and the bounded fact extraction that follows the published
-    reply */
+    reply rendered through the typo pass or the fallback, and the two bounded side calls that follow the published
+    reply — the fact extraction and the mood proposal */
 
 #include "handlers/llm_handler.hpp"
 
@@ -14,7 +14,9 @@
 #include <nlohmann/json.hpp>
 
 #include <algorithm>
+#include <chrono>
 #include <cstddef>
+#include <cstdint>
 #include <expected>
 #include <ranges>
 #include <string>
@@ -162,9 +164,9 @@ std::expected<std::vector<ExtractedFact>, std::string_view> parse_facts(const st
     return parsed;
 }
 
-/* What the extraction reads: the burst in the order it was said, one message per line — the husband's own words,
-   not the reply the model invented, and not a second read of the store. The burst's own bound (RULE-BRAIN-02/04)
-   is what caps this: the runner holds at most 32 messages and hands a chat's batch over whole. */
+/* What both tails read: the burst in the order it was said, one message per line — the husband's own words, not the
+   reply the model invented, and not a second read of the store. The burst's own bound (RULE-BRAIN-02/04) is what caps
+   this: the runner holds at most 32 messages and hands a chat's batch over whole. */
 std::string burst_text(const std::deque<core::channel::MessageReceivedEvent>& batch) {
     std::string text;
     for (const auto& evt : batch) {
@@ -174,6 +176,21 @@ std::string burst_text(const std::deque<core::channel::MessageReceivedEvent>& ba
     }
     return text;
 }
+
+/* The proposal's bound: three numbers need no more than this, and a mood is worth less than a second wait — so one
+   attempt at ten seconds, where the extraction gets its single retry. */
+constexpr std::chrono::milliseconds kMoodDeltaTimeout{10'000};
+constexpr std::int32_t kMoodDeltaMaxTokens = 64;
+
+/* What the model is told to write. The schema — three deltas in ±1 — travels as `response_format`; this text only says
+   what a delta means, and the parse below refuses anything the schema would have refused. The model proposes, the
+   engine decides: no label, no taxonomy, and nothing here can leave the state's bounds. */
+constexpr std::string_view kMoodDeltaInstruction =
+    "Ты оцениваешь, как разговор повлиял на настроение собеседницы. Верни строго валидный JSON по заданной схеме: "
+    "поля valence_delta, arousal_delta и energy_delta — три числа от -1 до 1. "
+    "valence_delta — насколько разговор стал теплее (+) или холоднее (-) по словам собеседника; "
+    "arousal_delta — насколько он взбудоражен; energy_delta — сколько в нём энергии. "
+    "Сдвиги небольшие, обычно десятые доли: если настроение не изменилось, верни нули.";
 
 } // namespace
 
@@ -210,10 +227,10 @@ aw::tpl::threading::tasks::Task<void> LlmHandler::handle_batch(std::deque<core::
 
     /* Whether this burst feeds the fact store at all: the option, and the sender — only the husband's chat by
        default, because a contact's message is not his memory. The burst text is taken now, because the prompt below
-       takes the messages by move, and the extraction must read what he wrote rather than what the model answered. */
+       takes the messages by move, and both tails must read what he wrote rather than what the model answered. */
     const bool extract =
         facts_.enabled && (facts_.extract_contacts || batch.back().message.sender_user_id == husband_user_id_);
-    auto burst = extract ? burst_text(batch) : std::string{};
+    const auto burst = burst_text(batch);
 
     /* After the pause, so a save the writer is still finishing for the previous turn has landed. A failed read is
        the store's own Error line and counter; the reply goes out with the system text and the burst alone. */
@@ -339,10 +356,14 @@ aw::tpl::threading::tasks::Task<void> LlmHandler::handle_batch(std::deque<core::
     cmd.message.text = style_.render(cmd.message.text);
     bus_->publish(cmd);
     telemetry_->observe_processing(now() - started);
-    /* The facts tail: after the reply, on the same client and the same lane. A fact comes from what the husband
-       wrote — never from what the model invented in the reply — and the reply is not made to wait for it. A failed
-       generation skips it: the server that just spent its retries and its deadline is not asked a second time. */
-    if (extract && result) co_await extract_facts(trace, chat_id, message_id, std::move(burst), cancel);
+    /* The two tails, in this order: after the reply, on the same client and the same lane. A fact comes from what the
+       husband wrote — never from what the model invented in the reply — and the reply is not made to wait for either.
+       The mood proposal reads the same burst, so it judges his words too rather than grading the model's own answer.
+       A failed generation skips both: the server that just spent its retries and its deadline is not asked again. */
+    if (result) {
+        if (extract) co_await extract_facts(trace, chat_id, message_id, burst, cancel);
+        co_await update_mood(trace, chat_id, burst, cancel);
+    }
     co_return;
 }
 
@@ -352,14 +373,14 @@ aw::tpl::threading::tasks::Task<void> LlmHandler::handle_batch(std::deque<core::
    Error line (its `fact_confidence_invalid` included) plus one Warn naming the key. Nothing is retried beyond the
    request's own single retry. */
 aw::tpl::threading::tasks::Task<void> LlmHandler::extract_facts(core::TraceId trace, core::ChatId chat_id,
-                                                                core::MessageId message_id, std::string burst,
+                                                                core::MessageId message_id, std::string_view burst,
                                                                 aw::tpl::threading::CancellationToken cancel) {
     core::llm::GenerateRequest request;
     request.trace_id = trace;
     request.response_schema = core::llm::ResponseSchema::facts;
     request.bound = core::llm::GenerateBound{kExtractionTimeout, kExtractionRetries};
     request.messages.push_back({.role = "system", .content = std::string{kExtractionInstruction}});
-    request.messages.push_back({.role = "user", .content = std::move(burst)});
+    request.messages.push_back({.role = "user", .content = std::string{burst}});
     auto answer = co_await llm_->generate(std::move(request), cancel);
     if (!answer) {
         tel::Warn("brain: fact extraction failed trace={} chat={} code={}", trace, chat_id, answer.error().code_name());
@@ -389,6 +410,53 @@ aw::tpl::threading::tasks::Task<void> LlmHandler::extract_facts(core::TraceId tr
         /* The key is logged, the value never: a fact is the husband's own words about his life. */
         tel::Debug("brain: fact stored trace={} chat={} key='{}'", trace, chat_id, extracted.key);
         telemetry_->facts_written();
+    }
+    co_return;
+}
+
+/* One bounded proposal over the burst, its answer parsed and clamped by the engine, one update per reply. Everything
+   that can go wrong here is one Warn and one `mood_updates_total{label=error}`: a failed call, an answer the schema
+   refuses, and a stop that cancelled the call. Nothing here touches the reply or the store — the engine owns the row,
+   and a failed write is the engine's own Warn, counted by nobody as a mood update. */
+aw::tpl::threading::tasks::Task<void> LlmHandler::update_mood(core::TraceId trace, core::ChatId chat_id,
+                                                              std::string_view burst,
+                                                              aw::tpl::threading::CancellationToken cancel) {
+    core::llm::GenerateRequest request;
+    request.trace_id = trace;
+    request.response_schema = core::llm::ResponseSchema::mood;
+    request.bound = core::llm::GenerateBound{kMoodDeltaTimeout, 0, kMoodDeltaMaxTokens};
+    request.messages.push_back({.role = "system", .content = std::string{kMoodDeltaInstruction}});
+    request.messages.push_back({.role = "user", .content = std::string{burst}});
+    try {
+        auto answer = co_await llm_->generate(std::move(request), cancel);
+        if (!answer) {
+            tel::Warn("brain: mood proposal failed trace={} chat={} code={} — the reply is already out", trace, chat_id,
+                      answer.error().code_name());
+            telemetry_->mood_update(core::MoodLabel::error);
+            co_return;
+        }
+        auto delta = parse_mood_delta(answer->text);
+        if (!delta) {
+            tel::Warn("brain: mood proposal rejected trace={} chat={} reason={} — the state is unchanged", trace,
+                      chat_id, delta.error());
+            telemetry_->mood_update(core::MoodLabel::error);
+            co_return;
+        }
+        auto updated = co_await mood_->update(trace, chat_id, *delta);
+        if (!updated) {
+            /* The engine logged the failure; it counted no update, because no state moved. */
+            tel::Warn("brain: mood proposal not stored trace={} chat={} code={}", trace, chat_id,
+                      updated.error().code_name());
+            co_return;
+        }
+        tel::Debug("brain: mood proposal applied trace={} chat={} label={}", trace, chat_id,
+                   core::mood_label_name(updated->label()));
+    } catch (const aw::tpl::OperationCanceledException&) {
+        /* The last tail there is: a stop that lands here has nothing left to cancel, so the handler completes
+           normally instead of asking the runner to catch an exception a side feature threw. */
+        tel::Warn("brain: mood proposal cancelled trace={} chat={} — the reply is already out, the state is unchanged",
+                  trace, chat_id);
+        telemetry_->mood_update(core::MoodLabel::error);
     }
     co_return;
 }

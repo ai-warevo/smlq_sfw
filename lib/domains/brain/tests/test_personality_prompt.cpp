@@ -90,13 +90,18 @@ struct Store final : core::IMemoryStore {
     }
 };
 
-/* The model, scripted: records the messages it was asked and answers one fixed reply. */
+/* The model, scripted: records the messages it was asked and answers one fixed reply — and the mood proposal, which
+   is not a prompt, is answered without being recorded. */
 struct Model final : cllm::ILLMClient {
     std::vector<cllm::ChatMessage> last_messages;
     std::mutex mu;
 
     [[nodiscard]] tasks::Task<std::expected<cllm::GenerateResponse, core::Error>>
     generate(cllm::GenerateRequest request, aw::tpl::threading::CancellationToken) override {
+        if (request.response_schema == cllm::ResponseSchema::mood) {
+            co_return cllm::GenerateResponse{
+                .reply = {}, .actions = {}, .text = std::string{btesting::kNeutralMoodAnswer}};
+        }
         std::scoped_lock lock(mu);
         last_messages = request.messages;
         co_return cllm::GenerateResponse{
@@ -122,8 +127,8 @@ struct Rig {
     [[nodiscard]] std::unique_ptr<brain::LlmHandler> make_handler() const {
         return std::make_unique<brain::LlmHandler>(
             bus, telemetry, model, store, std::make_shared<brain::BudgetPromptBuilder>(),
-            brain::create_personality_engine(store, telemetry), prompt, brain::ReplyStyle{false, {}},
-            std::make_shared<btesting::FixedDelay>(std::chrono::milliseconds{0}), sleep,
+            brain::create_personality_engine(store, telemetry), btesting::make_mood_engine(store, telemetry), prompt,
+            brain::ReplyStyle{false, {}}, std::make_shared<btesting::FixedDelay>(std::chrono::milliseconds{0}), sleep,
             core::FactsConfig{.enabled = false}, core::UserId{}, btesting::FakeClock{});
     }
 

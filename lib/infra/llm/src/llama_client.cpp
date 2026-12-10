@@ -81,7 +81,8 @@ LlamaClient::generate(core::llm::GenerateRequest request, aw::tpl::threading::Ca
         }
     }
     if (!response) co_return std::unexpected(std::move(response.error()));
-    if (request.response_schema == core::llm::ResponseSchema::facts)
+    /* Both schema answers are one JSON object the caller parses; only the reply is validated here. */
+    if (request.response_schema != core::llm::ResponseSchema::reply)
         co_return validate_schema_completion(*response, request.trace_id);
     co_return validate_completion(*response, request.trace_id);
 }

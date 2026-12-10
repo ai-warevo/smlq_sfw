@@ -30,17 +30,20 @@ struct ChatMessage {
 };
 
 /* Which schema the server is told to decode to, sent as `response_format`. `reply` is the reply object of
-   docs/ARCHITECTURE.md § Event Flow; `facts` is the extraction's `{facts: [{key, value, confidence}]}`, whose shape
-   the adapter owns with the reply's. The schema is the request's, not the caller's to write: a caller names one, and
-   the two answer shapes stay the adapter's contract. */
-enum class ResponseSchema : std::uint8_t { reply, facts };
+   docs/ARCHITECTURE.md § Event Flow; `facts` is the extraction's `{facts: [{key, value, confidence}]}` and `mood` the
+   proposal's `{valence_delta, arousal_delta, energy_delta}`, whose shapes the adapter owns with the reply's. The
+   schema is the request's, not the caller's to write: a caller names one, and the three answer shapes stay the
+   adapter's contract. */
+enum class ResponseSchema : std::uint8_t { reply, facts, mood };
 
 /* The caller's own bound on one call, retries included: the reply keeps the client's configured 45 s and two
    retries, an extraction is one short extra call. Unset on the request, the configured policy applies — a bound can
-   narrow it, never widen it. */
+   narrow it, never widen it. `max_tokens` narrows the configured output reserve the same way; 0 is the unset value
+   and keeps it. */
 struct GenerateBound {
     std::chrono::milliseconds timeout;
     std::size_t retries = 0;
+    std::int32_t max_tokens = 0;
 };
 
 struct GenerateRequest {

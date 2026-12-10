@@ -115,13 +115,18 @@ struct FactStore final : core::IMemoryStore {
     }
 };
 
-/* The model, recording the prompt it was handed. The reply is fixed: this file is about what reached it. */
+/* The model, recording the prompt it was handed. The reply is fixed — and the mood proposal, which is not a prompt,
+   is answered without being recorded: this file is about what reached the reply. */
 struct PromptLlm final : cllm::ILLMClient {
     std::mutex mu;
     std::vector<cllm::ChatMessage> last_messages;
 
     aw::tpl::threading::tasks::Task<std::expected<cllm::GenerateResponse, core::Error>>
     generate(cllm::GenerateRequest request, aw::tpl::threading::CancellationToken) override {
+        if (request.response_schema == cllm::ResponseSchema::mood) {
+            co_return cllm::GenerateResponse{
+                .reply = {}, .actions = {}, .text = std::string{btesting::kNeutralMoodAnswer}};
+        }
         {
             std::scoped_lock lock(mu);
             last_messages = request.messages;
@@ -165,7 +170,7 @@ struct Rig {
     [[nodiscard]] std::unique_ptr<LlmHandler> make_handler() const {
         return std::make_unique<LlmHandler>(
             bus, telemetry, llm, memory, std::make_shared<BudgetPromptBuilder>(),
-            create_personality_engine(memory, telemetry),
+            create_personality_engine(memory, telemetry), btesting::make_mood_engine(memory, telemetry),
             std::make_shared<btesting::TestPromptSource>("you are a companion"), ReplyStyle{false, {}},
             std::make_shared<btesting::FixedDelay>(std::chrono::milliseconds{0}), sleep,
             core::FactsConfig{.enabled = false, .extract_contacts = false, .min_confidence = kFloor}, core::UserId{},

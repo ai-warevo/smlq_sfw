@@ -228,11 +228,12 @@ std::expected<std::unique_ptr<Telemetry>, core::Error> Telemetry::create(std::st
     for (const auto result : kReloadResults) {
         impl->reloads.at(static_cast<std::size_t>(result)) = &reloads.Add({{"result", label(result)}});
     }
-    /* Mood's two: the transition by the label it left (the three components stay off the metric set), and how often a
-       chat's state was read. */
+    /* Mood's two: the transition by the label it left (the three components stay off the metric set; `error` is a
+       proposal that never reached the engine), and how often a chat's state was read. */
     auto& mood_updates = prometheus::BuildCounter()
                              .Name("mood_updates_total")
-                             .Help("Mood updates applied, by the label they left: sad, neutral or happy")
+                             .Help("Mood updates applied, by the label they left: sad, neutral or happy, and error "
+                                   "for a proposal that was refused")
                              .Register(*impl->registry);
     for (const auto mood : kMoodLabels) {
         impl->mood_updates.at(static_cast<std::size_t>(mood)) = &mood_updates.Add({{"label", label(mood)}});

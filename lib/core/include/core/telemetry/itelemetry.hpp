@@ -47,8 +47,10 @@ enum class HistoryImportStatus : std::uint8_t { imported, skipped, quarantined }
    nothing in it changed, `invalid` = the replacement was refused and the running configuration stays. */
 enum class ReloadResult : std::uint8_t { applied, restart_only, unchanged, invalid };
 /* The one part of a mood that becomes a label: the state's valence in three bands. The three components and the chat
-   they belong to never reach a metric. */
-enum class MoodLabel : std::uint8_t { sad, neutral, happy };
+   they belong to never reach a metric. `error` is never a state's band — it is what a proposal the engine refused is
+   counted as, so `mood_updates_total` answers "how often did the mood move, and how often did it fail to" in one
+   family. */
+enum class MoodLabel : std::uint8_t { sad, neutral, happy, error };
 
 /* The spelling of a mood label in the metric set and in the log, the one table both use. */
 [[nodiscard]] constexpr std::string_view mood_label_name(MoodLabel label) noexcept {
@@ -59,6 +61,8 @@ enum class MoodLabel : std::uint8_t { sad, neutral, happy };
         return "neutral";
     case MoodLabel::happy:
         return "happy";
+    case MoodLabel::error:
+        return "error";
     }
     return "neutral";
 }
@@ -127,7 +131,8 @@ public:
     virtual void personality_redaction(std::size_t /*removed*/) {}
     /* One attempt to apply the edited configuration file to the running process, by what became of it. */
     virtual void config_reload(ReloadResult /*result*/) {}
-    /* One applied mood update, by the label it left; the three components never become labels. */
+    /* One mood update by the label it left — or `error` for a proposal the handler refused before it reached the
+       engine; the three components never become labels. */
     virtual void mood_update(MoodLabel /*label*/) {}
     /* One read of a chat's mood state, the load an update performs included. */
     virtual void mood_state_load() {}

@@ -1,5 +1,5 @@
-/** @file mood.hpp IMoodEngine, MoodState, MoodSignal, return_toward_baseline and the bounds of a chat's mood — the
-    bounded emotional state a reply is coloured by */
+/** @file mood.hpp IMoodEngine, MoodState, MoodSignal, return_toward_baseline, parse_mood_delta and the bounds of a
+    chat's mood — the bounded emotional state a reply is coloured by */
 
 #ifndef BRAIN_MOOD_HPP
 #define BRAIN_MOOD_HPP
@@ -25,6 +25,7 @@
 #include <expected>
 #include <functional>
 #include <memory>
+#include <string_view>
 
 namespace aw::smlq_sfw::brain {
 
@@ -45,6 +46,11 @@ inline constexpr double kMoodSadValence = -0.2;
    `return_toward_baseline` is a plain fraction of the way, not an exponential. */
 inline constexpr std::chrono::milliseconds kMoodRelaxWindow{std::chrono::hours{1}};
 
+/* The most one model proposal may move a component. The schema the adapter sends says the same ±1, and a field
+   outside it is refused rather than clamped: a five-point swing is not a mood, it is an answer that ignored its
+   schema. Pinned by test_mood_delta.cpp and docs/MEMORY.md. */
+inline constexpr double kMoodDeltaLimit = 1.0;
+
 /* One chat's mood. The defaults are the neutral baseline — the component's own midpoint, valence 0 being the
    neutral label — so a chat that has no row yet answers this value. */
 struct MoodState {
@@ -63,6 +69,12 @@ struct MoodSignal {
     double arousal = 0.0;
     double energy = 0.0;
 };
+
+/* The model's proposal as a signal, or the one reason it is not one. The answer holds exactly the three deltas, each
+   a finite number inside ±kMoodDeltaLimit — the schema's own bound, checked here too because a server may ignore its
+   schema — and the whole answer is accepted or refused as a unit. The move it becomes is still clamped by the engine:
+   the model proposes, the engine decides. */
+[[nodiscard]] std::expected<MoodSignal, std::string_view> parse_mood_delta(std::string_view answer);
 
 /* The deterministic half of an update: each component closes `elapsed / kMoodRelaxWindow` of its gap to the baseline,
    at most all of it. A non-positive elapsed — a first update, or a clock that moved back — is no step at all. The same

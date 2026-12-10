@@ -1,8 +1,9 @@
 /** @file orchestrator.cpp the registry: start()/stop() over the runner set; the production factory (LlmHandler
-    only) */
+    only) and its two engines */
 
 #include "brain/orchestrator.hpp"
 
+#include "brain/mood.hpp"
 #include "brain/personality.hpp"
 #include "character/reply_style.hpp"
 #include "handlers/llm_handler.hpp"
@@ -13,6 +14,7 @@
 #include <aw/tpl/threading/tasks/async_sleep.hpp>
 #include <aw/tobus/event_bus.hpp>
 
+#include <chrono>
 #include <cstdint>
 #include <memory>
 #include <mutex>
@@ -94,15 +96,19 @@ create_orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus, std::shared_ptr<c
                     std::shared_ptr<IPromptSource> prompt_source, core::UserId husband_user_id, core::FactsConfig facts,
                     core::BrainConfig brain) {
     /* The production set, and the only place that knows the reply's policy, sleeper, prompt shape and randomness:
-       NaturalEchoDelay, the real async_sleep, the real clock, the budgeted builder, the profile reader over the same
-       store, and the typo pass with its one generator. Everything else is the orchestrator's business. The husband is
-       the one sender whose waiting batch leaves first; an unset id (0) matches no sender, so nobody has priority. */
+       NaturalEchoDelay, the real async_sleep, the two real clocks, the budgeted builder, the profile reader and the
+       mood engine over the same store, and the typo pass with its one generator. Everything else is the orchestrator's
+       business. The husband is the one sender whose waiting batch leaves first; an unset id (0) matches no sender, so
+       nobody has priority. */
     auto personality = create_personality_engine(memory, telemetry);
+    auto mood = create_mood_engine(memory, telemetry, [] {
+        return std::chrono::time_point_cast<core::Timestamp::duration>(std::chrono::system_clock::now());
+    });
     auto orchestrator = std::make_unique<Orchestrator>(bus, telemetry);
     orchestrator->add_handler<core::channel::MessageReceivedEvent>(
         std::make_unique<LlmHandler>(
             std::move(bus), std::move(telemetry), std::move(llm), std::move(memory),
-            std::make_shared<BudgetPromptBuilder>(), std::move(personality), std::move(prompt_source),
+            std::make_shared<BudgetPromptBuilder>(), std::move(personality), std::move(mood), std::move(prompt_source),
             ReplyStyle{brain.typos_enabled, make_typo_draw()}, std::make_shared<NaturalEchoDelay>(),
             [](std::chrono::milliseconds d, aw::tpl::threading::CancellationToken t) {
                 return aw::tpl::threading::tasks::async_sleep(d, t);

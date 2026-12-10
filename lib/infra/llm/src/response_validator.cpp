@@ -1,5 +1,5 @@
-/** @file response_validator.cpp envelope -> GenerateResponse; finish_reason "length" is a cut reply; the facts answer
-    is one JSON object, handed back as text */
+/** @file response_validator.cpp envelope -> GenerateResponse; finish_reason "length" is a cut reply; a schema answer
+    (facts, mood) is one JSON object, handed back as text */
 
 #include "response_validator.hpp"
 
@@ -188,7 +188,7 @@ std::expected<core::llm::GenerateResponse, core::Error> validate_schema_completi
     auto text = completion(response, trace_id);
     if (!text) return std::unexpected(std::move(text.error()));
     /* The transport's whole share of a schema answer: it is one JSON object. What the object must hold is the
-       caller's schema and so the caller's check — a facts array, its bounds, a confidence in 0..1. */
+       caller's schema and so the caller's check — a facts array and its bounds, three deltas inside their own. */
     const auto answer = json::parse(text->content, nullptr, false);
     if (answer.is_discarded() || !answer.is_object()) return reject(trace_id, "answer is not a JSON object");
 
