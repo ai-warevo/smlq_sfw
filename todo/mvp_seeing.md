@@ -28,6 +28,7 @@ The bot understands photos, stickers and video-note thumbnails: the husband send
 ### Prompt
 
 - The description enters the prompt as a typed field with a provenance line (`[photo]`, `[sticker]`, `[video note]`).
+- The description is also stored beside its message and embedded (task 130, the same seam Hearing adds), so a photo or a sticker is recallable later instead of being described once and lost.
 - `RULE-CHAT-14`: an image is described only from an admitted sender, only when vision is enabled, and only under the caps; a contact's image is dropped with one named reason unless `media.analyse_contacts` is set.
 
 ## Observability

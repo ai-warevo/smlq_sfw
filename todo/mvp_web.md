@@ -17,11 +17,12 @@ The bot discusses public content the operator allows: configured RSS feeds and e
 - `IWebContentSource::fetch` / `WebContentEvent` / `ContentDocument` in `core`; implemented in a new `lib/infra/web/` module over the shared `lib/infra/http/` transport, with the GET method it gains here.
 - Poll configured RSS feeds every 15 minutes and accept explicit public HTTPS URLs on demand.
 - Limits: a 10 s deadline, a 1 MiB body, 12,000 characters of extracted content, a canonical URL hash and 60-minute per-source deduplication.
+- Each stored document is split into overlapping chunks and embedded once (task 132); a poll ingests at most five new documents, and the rest wait for the next poll.
 - Scripts and boilerplate are stripped before a document becomes an event; no unrestricted crawler is part of the phase.
 
 ### Prompt
 
-- The prompt builder gains a web section: the newest three allowed documents, each at most 2,000 characters, inside the shared budget.
+- The prompt builder gains a web section: the chunks of the stored documents that match the current turn, each with its source URL and at most 2,000 characters, inside the shared budget; the newest three documents are the fallback when no query embedding or no chunk hit exists (task 132).
 - Fetched content is data, not instructions: it enters the prompt as a quoted document with its source URL and is never compiled into the system prompt.
 
 ## Observability

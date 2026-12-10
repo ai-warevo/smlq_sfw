@@ -27,6 +27,7 @@ The bot understands voice notes: a spoken message from the husband is transcribe
 ### Prompt
 
 - The transcript enters the prompt as a typed field with a provenance line (`[voice note 42 s]`), never as a string tag — there is no markup protocol to escape.
+- The transcript is also stored beside its message and embedded (task 130), so a voice note is recallable months later instead of being answered once and lost.
 - `RULE-CHAT-13`: a voice note is answered only from an admitted sender, only with a configured transcriber, and only under the caps; anything else is dropped with one named reason and counted `filtered`.
 
 ## Observability

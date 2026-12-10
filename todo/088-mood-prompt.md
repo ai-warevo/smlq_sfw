@@ -36,7 +36,7 @@ colours style only: it never overrides user intent, safety, facts or the approve
 
 ## Dependencies
 
-- After 087.
+- After 127 (which runs after 087), so the approved examples already carry their mood tag.
 
 ## Out of scope
 

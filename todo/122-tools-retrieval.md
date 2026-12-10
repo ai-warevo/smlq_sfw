@@ -11,8 +11,8 @@ metatool: the model states what it wants to do, the catalog is searched by meani
 injected into the next round's `tools`. The working prototype is `../batrak/src/app/005-embeddings-metatool/`; its own
 takeaways (duplicate lookups, mood-tag contrast, out-of-range arguments) are pinned here.
 
-This task runs immediately after 093 even though it carries the next free backlog number; it is the Tools phase's last
-task and closes the phase.
+This task runs after 093 and after the notes tools of 128/129 even though it carries the next free backlog number; it
+is the Tools phase's last task and closes the phase.
 
 ## Acceptance Criteria
 
@@ -73,7 +73,8 @@ task and closes the phase.
 
 ## Dependencies
 
-- After 093 (and after the Mood and Facts phases, which need no seam here).
+- After 093 and 128/129 (the notes tools run after 093 and before this task); the Mood and Facts phases need no seam
+  here.
 
 ## Out of scope
 

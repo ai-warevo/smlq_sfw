@@ -22,6 +22,7 @@ The bot sends photos: on a request she generates an image through ComfyUI, check
 ### Prompt and acceptance
 
 - Engineering builds a positive/negative prompt from the character specification, the current conversation and the request; the same bounded generation call as the reply path keeps it in budget.
+- The specification is assembled from its identity core and the scene modules the request touches (task 131), never pasted whole: the face, freckles, piercing sides and mirroring rule are in every prompt, and the body, hair style and wardrobe follow the scene.
 - An accepted image is assessed with the `IImageDescriber` of [Seeing](mvp_seeing.md) (downscaled, one description); a rejected image re-engineers the prompt, at most three attempts per job.
 - Generated files land under `data/user` and are sent through the channel's media command; explicit content is the husband's alone — `RULE-CONTENT-08`, behind a `core` seam that receives the sender's identity from the message.
 

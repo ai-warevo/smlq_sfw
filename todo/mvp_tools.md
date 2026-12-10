@@ -11,6 +11,8 @@ The bot can act instead of only answering: the model asks for a typed tool, Brai
 - A channel query seam, separate from the lifecycle-only `IChannel`.
 - Structured output for a generation that is not a reply stays its own request.
 - An intent-retrieval metatool once the catalog outgrows the prompt.
+- A note store the model writes and searches through two tools (tasks 128 and 129), so a code, a flag or a link the
+  user asked it to keep survives the conversation that buried it.
 
 ## Modules
 
@@ -62,6 +64,15 @@ The bot can act instead of only answering: the model asks for a typed tool, Brai
 - A tool executes only when it is in the round's exposure; the registry above the bound is never a list the model
   can address whole.
 
+### Notes
+
+- Task 128 adds the chat-scoped `notes` and `note_embeddings` tables behind `IMemoryStore`; task 129 adds the two
+  tools of the catalog.
+- `remember_note` keeps a reference snippet the user asked to keep; `search_notes` finds one by exact keyword (the
+  codes and flags embeddings are worst at) or by meaning, keyword hits first.
+- A note is the user's own reference data: never logged, never extracted automatically, and never deleted by message
+  retention. Message retention and a note's own lifetime are separate decisions.
+
 ## Observability
 
 - Add `tool_calls_total{tool,status}`, `tool_latency_seconds{tool}`, `llm_tool_rounds` and
@@ -82,13 +93,16 @@ The bot can act instead of only answering: the model asks for a typed tool, Brai
 
 - **Core**: `ToolSpec`, `ToolCall`, `ToolResult`, `IChannelQueries`, `GenerateRequest.response_schema`.
 - **Channel**: `channel_tg/src/queries/`, `RequestKind` entries for the new queries.
-- **Brain**: `ToolRunner`, `ToolRegistry`, `ToolIndex`, `find_tools`, one file per tool.
+- **Brain**: `ToolRunner`, `ToolRegistry`, `ToolIndex`, `find_tools`, one file per tool (including `remember_note`
+  and `search_notes`).
+- **Storage**: `notes` and `note_embeddings` behind `IMemoryStore` (task 128).
 - **Config**: `llm.tools.max_rounds` (4); no setting for retrieval — the threshold reuses the exposure budget.
 - **Metrics/tests**: the request carries the native tools, the validator's text/call/both/cut cases, parallel calls, round and call caps, result budget, argument rejection as a result, chat scope, reaction allowlist, cancellation between rounds; retrieval mode's switch, ranking, exposure swap, lookup caps and both fallbacks.
 
 ## Success Criteria
 
 - [ ] A question about earlier history is answered by a tool call, not by an empty reply.
+- [ ] A reference snippet the user asked to keep is stored and found later by keyword or meaning.
 - [ ] No tool reads another chat's messages.
 - [ ] The round, call, result and time bounds hold; a broken tool still yields a reply.
 - [ ] Every call is one log line and one counter, with no content in either.

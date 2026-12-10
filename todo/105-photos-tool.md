@@ -11,8 +11,9 @@ not the husband's. [MVP Photos](mvp_photos.md) § Prompt and acceptance, and
 
 ## Acceptance Criteria
 
-1. `take_photo` is a tool in the registry of task 093; it builds a positive/negative prompt from
-   `tools/ComfyUI/character_spec.md`, the current conversation and the request, and calls `IImageGenerator`.
+1. `take_photo` is a tool in the registry of task 093; it builds a positive/negative prompt from the
+   `CharacterSpecLibrary` assembled brief of task 131 (the identity core plus the scene modules the request touches,
+   never the whole file), the current conversation and the request, and calls `IImageGenerator`.
 2. The accepted image is assessed with the `IImageDescriber` of task 098 (downscaled, one description); a rejected
    image re-engineers the prompt at most three attempts per job, and a job that never passes is a code, not a broken
    image.
@@ -42,7 +43,7 @@ not the husband's. [MVP Photos](mvp_photos.md) § Prompt and acceptance, and
 
 ## Dependencies
 
-- After 104.
+- After 104 and 131 (131 runs after 104 and before this task).
 
 ## Out of scope
 

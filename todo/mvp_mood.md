@@ -22,6 +22,8 @@ The bot has a mood that colours what she says and persists, so the same message 
 ### Prompt
 
 - The builder gains a short mood guidance section: one label and at most three style instructions, 300 tokens.
+- The approved style examples carry a mood tag; task 127 picks the examples that match the current label before the
+  section fills, so the voice anchor moves with the tone without a second embedding call.
 - Mood colours style only — it cannot override user intent, safety, facts or the personality profile.
 
 ## Observability

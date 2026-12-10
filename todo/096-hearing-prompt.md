@@ -16,19 +16,23 @@ the model can tell a spoken message from a typed one.
 2. `LlmHandler` asks the injected `ITranscriber` before building the prompt, only for a message with a voice
    attachment; a failed transcription is one `Warn` and a fixed fallback text ("не расслышала, повтори?"), never a
    failed reply and never a retry loop.
-3. The transcript, the audio bytes, the file id and any path never reach a log at any level or a metric label; the
+3. A successful transcription publishes `MediaTextEvent` of task 130 with the transcript and the voice kind, so the
+   normalized text is stored beside the message and embedded for a later recall; a failed transcription publishes
+   nothing. The publish happens before the prompt is built, and the reply never waits for the writer's embedding.
+4. The transcript, the audio bytes, the file id and any path never reach a log at any level or a metric label; the
    `trace_id` and the duration may be logged.
-4. `create_orchestrator` wires the transcriber from the injected seams, and the handler is unchanged when no
+5. `create_orchestrator` wires the transcriber from the injected seams, and the handler is unchanged when no
    transcriber is configured (a voice note cannot reach it in that case — task 094 drops it).
-5. `lib/domains/brain/tests/test_llm.cpp` pins: a transcript reaches the prompt with its provenance, a failed
-   transcription answers the fallback, a typed message's prompt is byte-identical to before, and the reply path does
-   not block on the transcriber's failure.
-6. `docs/MEMORY.md` § Prompt and [ARCHITECTURE § Event Flow](../docs/ARCHITECTURE.md#event-flow) describe the typed
+6. `lib/domains/brain/tests/test_llm.cpp` pins: a transcript reaches the prompt with its provenance, a failed
+   transcription answers the fallback, a typed message's prompt is byte-identical to before, the reply path does not
+   block on the transcriber's failure, and a success publishes exactly one `MediaTextEvent` while a failure publishes
+   none.
+7. `docs/MEMORY.md` § Prompt and [ARCHITECTURE § Event Flow](../docs/ARCHITECTURE.md#event-flow) describe the typed
    field and the fallback.
-7. `make test PRESET=gcc-15-debug` passes; `make asan && make tsan` passes.
-8. `make local-gate PRESET=clang-22-libcxx-debug` → `GATE PASSED`.
-9. One commit: `feat(brain): a transcript is answered as if typed`.
-10. The same commit closes the phase: delete `todo/mvp_hearing.md` and move its row in [ROADMAP](../docs/ROADMAP.md)
+8. `make test PRESET=gcc-15-debug` passes; `make asan && make tsan` passes.
+9. `make local-gate PRESET=clang-22-libcxx-debug` → `GATE PASSED`.
+10. One commit: `feat(brain): a transcript is answered as if typed`.
+11. The same commit closes the phase: delete `todo/mvp_hearing.md` and move its row in [ROADMAP](../docs/ROADMAP.md)
     from Planned to Delivered with the one-line summary.
 
 ## Files
@@ -40,7 +44,7 @@ the model can tell a spoken message from a typed one.
 
 ## Dependencies
 
-- After 095.
+- After 095 and 130 (130 runs after 095 and before this task).
 
 ## Out of scope
 

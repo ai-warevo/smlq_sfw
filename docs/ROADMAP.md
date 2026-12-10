@@ -40,6 +40,25 @@ Each phase is one release: one major feature, its tests, its docs, and the remov
 | 14 | [Groups](../todo/mvp_groups.md) | groups and channels she joins and moderates |
 | — | [Release](../todo/mvp_release.md) | the production deployment of all of it |
 
+## Retrieval backlog
+
+The memory-retrieval ideas. The ones that need no phase of their own change mechanics the Memory, Recall and Facts
+phases already delivered, so each is one standalone task and one commit, taken between phases. The rest are attached
+to the planned phase that owns them, and the table names where each lands.
+
+| Task | Change | Lands |
+|---|---|---|
+| [123](../todo/123-recall-gatekeeper.md) | A low-information turn skips the recall embedding and section | standalone |
+| [124](../todo/124-recall-window.md) | A recalled message is read with its neighbouring turns | standalone |
+| [125](../todo/125-recall-query-rewrite.md) | A short follow-up is rewritten into a standalone query before retrieval | standalone |
+| [126](../todo/126-facts-key-reuse.md) | The fact extraction sees the keys it already has and reuses them | standalone |
+| [127](../todo/127-mood-style-examples.md) | Style examples are chosen by the current mood | [Mood](../todo/mvp_mood.md) |
+| [128](../todo/128-notes-store.md) | A note is stored and found by keyword or meaning | [Tools](../todo/mvp_tools.md) |
+| [129](../todo/129-notes-tools.md) | `remember_note` and `search_notes` | [Tools](../todo/mvp_tools.md) |
+| [130](../todo/130-media-indexing.md) | A transcript or description is stored and searchable | [Hearing](../todo/mvp_hearing.md), [Seeing](../todo/mvp_seeing.md) |
+| [131](../todo/131-character-spec.md) | The character spec is an identity core plus scene modules | [Photos](../todo/mvp_photos.md) |
+| [132](../todo/132-web-chunks.md) | Web documents are chunked and the turn retrieves the best | [Web](../todo/mvp_web.md) |
+
 ## How the tree grows
 
 Each phase adds its module where it is read, and the layers stay the four in
@@ -69,6 +88,10 @@ Named as future, with no phase of their own:
 - **Full video-frame analysis** — a video note is understood by its thumbnail today; frames need a media dependency and a pipeline no phase requires yet.
 - **Authenticated web search** — a search API beside the allowlisted ingestion of [Web](../todo/mvp_web.md), a different contract from a configured source.
 - **PostgreSQL 16 + pgvector** — the migration seam `IMemoryStore` keeps open behind SQLite, taken when the scaling trigger is reached and recorded as an explicit ADR ([Memory](MEMORY.md) and [Release](../todo/mvp_release.md)).
+- **Cross-section context packing** — the builder already passes a section's leftover budget to the later sections; a ranked, diversity-aware pool needs a vector per item and would break the whole-message and whole-fact cuts, so it waits for a prompt census that shows the caps bind.
+- **A recall score floor** — a threshold without the observed distribution would silently drop relevant memory; task 123 ships `memory_search_top_score`, and the floor follows only if the data says so.
+- **A prompt archive for generated photos** — past explicit prompts are the husband's private record and the acceptance loop already retries drift; it waits for a decided privacy and retention rule.
+- **Embedding-based fact consolidation** — cosine similarity cannot tell "likes coffee" from "hates coffee"; task 126 reuses the key at extraction instead.
 
 ## Nothing lands ahead of its phase
 
