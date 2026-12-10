@@ -66,6 +66,15 @@ int run_configured(const core::Config& config, ChannelFactory channel_factory, S
                                             if (ep) tel::Error("app: retention failed: {}", wiring::describe(ep));
                                         });
 
+    /* The engine that writes first: it is asleep for a minute at a time and owns no thread, so it is one more tracked
+       coroutine. Its intent is a bus event, which is why the cancel below has to come before Brain stops. */
+    aw::tpl::threading::CancellationTokenSource proactive_cancel;
+    aw::tpl::threading::tasks::TaskGroup proactive_tasks;
+    aw::tpl::threading::tasks::co_spawn(proactive_tasks, graph->proactive->run(proactive_cancel.token()),
+                                        [](std::exception_ptr ep) {
+                                            if (ep) tel::Error("app: proactive tick failed: {}", wiring::describe(ep));
+                                        });
+
     /* The start guard is a detached task on a pool thread, so it is tracked: the run waits for it below, and its
        error handler captures the run state rather than this frame. */
     aw::tpl::threading::tasks::TaskGroup start_guard;
@@ -89,12 +98,14 @@ int run_configured(const core::Config& config, ChannelFactory channel_factory, S
         tel::Info("app: signal {} received, initiating shutdown", stop_source.signal_number());
     }
     tel::Info("app: shutdown initiated");
-    /* The order is the point, and each step depends on the one before: the channel stops adding to the bus, so
-       Brain can stop without a later event going unhandled; Brain's stop() joins its handlers and delivers what they
-       published on the way out; the drain is the root's own quiescence point, so no command delivery is in flight
-       when the channel tears down. The channel's stop() then settles pending sends, closes TDLib and destroys the
-       client, each bounded and logged. */
+    /* The order is the point, and each step depends on the one before: the channel stops adding to the bus, and the
+       proactive tick — the root's second publisher — stops with it, so Brain can stop without a later event going
+       unhandled; Brain's stop() joins its handlers and delivers what they published on the way out; the drain is the
+       root's own quiescence point, so no command delivery is in flight when the channel tears down. The channel's
+       stop() then settles pending sends, closes TDLib and destroys the client, each bounded and logged. */
     graph->channel->stop_accepting();
+    proactive_cancel.cancel();
+    proactive_tasks.wait();
     graph->orchestrator->stop();
     /* The brain's lane is joined, so every generation has already enqueued its step: draining here writes them before
        the process (and the logger) goes away. A null writer is an untraced run. */

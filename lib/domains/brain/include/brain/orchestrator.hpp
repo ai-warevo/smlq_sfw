@@ -5,9 +5,12 @@
 
 #include "brain/echo_delay.hpp"
 #include "brain/handler.hpp"
+#include "brain/proactive.hpp"
 #include "brain/prompt_source.hpp"
 #include "core/config/brain.hpp"
 #include "core/config/facts.hpp"
+#include "core/config/proactive.hpp"
+#include "core/config/quiet_hours.hpp"
 #include "core/events/channel.hpp"
 #include "core/llm/illm_client.hpp"
 #include "core/storage/memory_store.hpp"
@@ -84,22 +87,32 @@ void Orchestrator::add_handler(std::unique_ptr<Handler<T>> handler, HandlerLimit
                                                   std::move(priority)));
 }
 
+/* What the factory hands the composition root: the set of handlers and, beside it, the engine that writes first.
+   The engine is not a handler — it subscribes to nothing — so it cannot ride the orchestrator's own task group, and
+   the run owns its tick coroutine and cancels it at shutdown. */
+struct BrainAssembly {
+    std::unique_ptr<Orchestrator> orchestrator;
+    std::unique_ptr<IProactiveEngine> proactive;
+};
+
 /** Creates the production Orchestrator with its production handler set — the reply's handler over the one turn
  *  pipeline — wired with NaturalEchoDelay, async_sleep, the real clock and the budgeted prompt builder, the set only
- *  this domain knows. The composition root calls it and never names a handler, a policy, a sleeper or a builder. Tests
- *  build the Orchestrator themselves and add handlers with fakes. `prompt_source` is the persona the reply is built on
- *  — `llm.system_prompt` behind the app's reloadable holder, which the composition root passes through untouched and
- *  the pipeline reads per generation. `husband_user_id` is the one sender whose waiting batch leaves before any other's
- *  (0 = nobody); it is a value the root reads from config, not a collaborator. `facts` are the extraction's two switches the reply's tail reads; `brain` is the
- *  reply's own switch — whether it goes out with the character's typos — and the generator it needs is built here and
- *  nowhere else. `memory` is read-only as a conversation store here —
- *  the app's MemoryWriter is what stores the turns — and the fact store is the one thing the pipeline writes itself,
- *  because only the pipeline knows what the extraction accepted. */
-[[nodiscard]] std::unique_ptr<Orchestrator>
+ *  this domain knows, plus the proactive engine over its one policy. The composition root calls it and never names a
+ *  handler, a policy, a sleeper or a builder. Tests build the Orchestrator themselves and add handlers with fakes.
+ *  `prompt_source` is the persona the reply is built on — `llm.system_prompt` behind the app's reloadable holder, which
+ *  the composition root passes through untouched and the pipeline reads per generation. `husband_user_id` is the one
+ *  sender whose waiting batch leaves before any other's (0 = nobody), and the chat the proactive engine writes first
+ *  to, the husband's private chat being his user id; it is a value the root reads from config, not a collaborator.
+ *  `facts` are the extraction's two switches the reply's tail reads; `brain` is the reply's own switch — whether it
+ *  goes out with the character's typos — and the generator it needs is built here and nowhere else; `proactive` and
+ *  `quiet_hours` are the bounds of writing first, whose policy and engine are built here. `memory` is read-only as a
+ *  conversation store here — the app's MemoryWriter is what stores the turns — and the fact store is the one thing the
+ *  pipeline writes itself, because only the pipeline knows what the extraction accepted. */
+[[nodiscard]] BrainAssembly
 create_orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus, std::shared_ptr<core::ITelemetry> telemetry,
                     std::shared_ptr<core::llm::ILLMClient> llm, std::shared_ptr<core::IMemoryStore> memory,
                     std::shared_ptr<IPromptSource> prompt_source, core::UserId husband_user_id, core::FactsConfig facts,
-                    core::BrainConfig brain);
+                    core::BrainConfig brain, core::ProactiveConfig proactive, core::QuietHoursConfig quiet_hours);
 
 } // namespace aw::smlq_sfw::brain
 

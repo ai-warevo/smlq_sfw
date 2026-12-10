@@ -52,6 +52,12 @@ enum class ReloadResult : std::uint8_t { applied, restart_only, unchanged, inval
    family. */
 enum class MoodLabel : std::uint8_t { sad, neutral, happy, error };
 
+/* Why a proactive tick was not written: `disabled` = `proactive.enabled` is false, `quiet_hours` = the local clock is
+   inside the shared window, `cooldown` = the chat's last write is inside `proactive.cooldown_hours`, `daily_budget` =
+   the chat has used `proactive.daily_budget` for its calendar day. Never a chat id and never the generated text: one
+   reason per refused occurrence. */
+enum class ProactiveSuppression : std::uint8_t { disabled, quiet_hours, cooldown, daily_budget };
+
 /* The spelling of a mood label in the metric set and in the log, the one table both use. */
 [[nodiscard]] constexpr std::string_view mood_label_name(MoodLabel label) noexcept {
     switch (label) {
@@ -71,6 +77,21 @@ enum class MoodLabel : std::uint8_t { sad, neutral, happy, error };
 [[nodiscard]] constexpr EmbeddingStatus embedding_status(ErrorCode code) noexcept {
     return code == ErrorCode::embedding_dimension_mismatch ? EmbeddingStatus::dimension_mismatch
                                                            : EmbeddingStatus::error;
+}
+
+/* The spelling of a suppression in the metric set and in the log, the one table both use. */
+[[nodiscard]] constexpr std::string_view proactive_suppression_name(ProactiveSuppression reason) noexcept {
+    switch (reason) {
+    case ProactiveSuppression::disabled:
+        return "disabled";
+    case ProactiveSuppression::quiet_hours:
+        return "quiet_hours";
+    case ProactiveSuppression::cooldown:
+        return "cooldown";
+    case ProactiveSuppression::daily_budget:
+        return "daily_budget";
+    }
+    return "disabled";
 }
 
 /**
@@ -136,6 +157,10 @@ public:
     virtual void mood_update(MoodLabel /*label*/) {}
     /* One read of a chat's mood state, the load an update performs included. */
     virtual void mood_state_load() {}
+    /* One proactive tick: the policy was asked, whatever the answer. */
+    virtual void proactive_attempt() {}
+    /* One tick the policy refused, by the bound that refused it. */
+    virtual void proactive_suppressed(ProactiveSuppression /*reason*/) {}
 };
 
 } // namespace aw::smlq_sfw::core

@@ -121,9 +121,11 @@ std::expected<std::unique_ptr<Graph>, int> build_graph(const core::Config& confi
     auto traced_llm = graph->trace_writer ? brain::trace_llm_client(llm_client, graph->trace_writer,
                                                                     [] { return std::chrono::steady_clock::now(); })
                                           : llm_client;
-    graph->orchestrator =
-        brain::create_orchestrator(graph->bus, graph->telemetry, std::move(traced_llm), graph->memory,
-                                   graph->prompt_source, config.telegram.husband_user_id, config.facts, config.brain);
+    auto created = brain::create_orchestrator(graph->bus, graph->telemetry, std::move(traced_llm), graph->memory,
+                                              graph->prompt_source, config.telegram.husband_user_id, config.facts,
+                                              config.brain, config.proactive, config.quiet_hours);
+    graph->orchestrator = std::move(created.orchestrator);
+    graph->proactive = std::move(created.proactive);
 
     /* Persistence and retention are the root's: one bus consumer for both directions, and one coroutine that sleeps
        to local 03:00. Neither runs until the runtime starts the run. */

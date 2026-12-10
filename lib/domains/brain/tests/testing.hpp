@@ -127,6 +127,9 @@ struct RecordingTelemetry final : core::ITelemetry {
        and the state reads. */
     std::array<std::atomic<int>, 4> mood_updates{};
     std::atomic<int> mood_loads{0};
+    /* What the proactive engine reported: the ticks that asked the policy, and the refusals by reason. */
+    std::atomic<int> proactive_attempts{0};
+    std::array<std::atomic<int>, 4> proactive_refusals{};
 
     void personality_profile_load(std::int64_t version) override {
         profile_loads.fetch_add(1);
@@ -136,6 +139,11 @@ struct RecordingTelemetry final : core::ITelemetry {
 
     void mood_update(core::MoodLabel label) override { mood_updates.at(static_cast<std::size_t>(label)).fetch_add(1); }
     void mood_state_load() override { mood_loads.fetch_add(1); }
+
+    void proactive_attempt() override { proactive_attempts.fetch_add(1); }
+    void proactive_suppressed(core::ProactiveSuppression reason) override {
+        proactive_refusals.at(static_cast<std::size_t>(reason)).fetch_add(1);
+    }
 
     void set_waiting_chats(std::size_t chats) override { waiting_chats.store(static_cast<int>(chats)); }
     void brain_message_dropped(core::BrainDropReason reason) override {

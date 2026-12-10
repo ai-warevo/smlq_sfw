@@ -50,6 +50,8 @@ TEST_CASE("config: an unknown key is rejected by name, never ignored", "[core][c
          "telegram.contact_rate.burts"},
         {R"({"logging": {"level": "INFO", "flie": "x"}, "telegram": {)" + creds + "}}", "logging.flie"},
         {R"({"metrcs_bind": "127.0.0.1:9090", "telegram": {)" + creds + "}}", "metrcs_bind"},
+        {R"({"quiet_hours": {"strt": "22:00"}, "telegram": {)" + creds + "}}", "quiet_hours.strt"},
+        {R"({"proactive": {"enable": true}, "telegram": {)" + creds + "}}", "proactive.enable"},
         /* A secret in an unknown key is named by the key, never by its value. */
         {R"({"telegram": {"api_hash_secret_backup": "topsecret", )" + creds + "}}", "telegram.api_hash_secret_backup"},
     };
@@ -188,6 +190,58 @@ TEST_CASE("config: facts.min_confidence is the schema's 0..1", "[core][config]")
     REQUIRE(validate_config(cfg) == "facts.min_confidence must be in 0..1");
     cfg.facts.min_confidence = 1.5;
     REQUIRE(validate_config(cfg) == "facts.min_confidence must be in 0..1");
+}
+
+/* The window is the one setting written as text, so the parse is the check: one spelling, a real time of day, and a
+   window with a length. A message that names the key is what an operator can act on. */
+TEST_CASE("config: quiet_hours is a HH:MM window with a length", "[core][config]") {
+    const auto with_window = [](const std::string& start, const std::string& end) {
+        return R"({"telegram": {"api_id": 1, "api_hash": "abcdef0123456789abcdef0123456789", "husband_user_id": 1},
+                   "quiet_hours": {"start": )" +
+               start + R"(, "end": )" + end + "}}";
+    };
+    for (const auto& [start, end] : std::vector<std::pair<std::string, std::string>>{
+             {R"("8:00")", R"("22:00")"},     /* one digit: the file says two */
+             {R"("24:00")", R"("08:00")"},    /* no 24th hour */
+             {R"("22:60")", R"("08:00")"},    /* no 60th minute */
+             {R"("22:00:00")", R"("08:00")"}, /* seconds are not part of a window */
+             {R"(" 22:00")", R"("08:00")"},   /* the colon and the digits, nothing else */
+             {R"(2200)", R"("08:00")"},       /* not a string */
+             {R"("22:00")", R"("22:00")"},    /* a window with no length */
+         }) {
+        INFO(start);
+        INFO(end);
+        auto cfg = parse_config(with_window(start, end));
+        REQUIRE_FALSE(cfg);
+        REQUIRE(cfg.error().code == ErrorCode::config_invalid);
+        /* The key, by its dot path — a wrong type keeps the decoder's own "wrong field type: …" prefix. */
+        REQUIRE(cfg.error().message.contains("quiet_hours.start"));
+    }
+    /* The window that wraps midnight is the shipped one, and a window that does not is legal too. */
+    REQUIRE(parse_config(with_window(R"("22:00")", R"("08:00")")));
+    REQUIRE(parse_config(with_window(R"("01:30")", R"("05:00")")));
+}
+
+TEST_CASE("config: the proactive bounds are whole numbers and not negative", "[core][config]") {
+    const std::string creds = R"("api_id": 1, "api_hash": "abcdef0123456789abcdef0123456789", "husband_user_id": 1)";
+    /* A fraction is a typo the decoder would truncate, so it is refused while the document is still JSON. */
+    auto fractional = parse_config(R"({"telegram": {)" + creds + R"(}, "proactive": {"cooldown_hours": 6.5}})");
+    REQUIRE_FALSE(fractional);
+    REQUIRE(fractional.error().code == ErrorCode::config_invalid);
+    REQUIRE(fractional.error().message == "proactive.cooldown_hours must be an integer (no fraction or exponent)");
+
+    /* 0 is a legal value for both — no cooldown, and never — and only a negative one is a typo. */
+    auto cfg = valid_config();
+    cfg.proactive.cooldown_hours = 0;
+    cfg.proactive.daily_budget = 0;
+    REQUIRE(validate_config(cfg).empty());
+
+    cfg.proactive.cooldown_hours = -1;
+    REQUIRE(validate_config(cfg) == "proactive.cooldown_hours must be >= 0");
+
+    cfg = valid_config();
+    cfg.proactive.daily_budget = -1;
+    REQUIRE(validate_config(cfg) == "proactive.daily_budget must be >= 0");
 }
 
 TEST_CASE("config: out-of-range values are rejected", "[core][config][RULE-RATE-00]") {

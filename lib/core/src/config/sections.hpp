@@ -8,6 +8,8 @@
 #include "core/config/facts.hpp"
 #include "core/config/llm.hpp"
 #include "core/config/logging.hpp"
+#include "core/config/proactive.hpp"
+#include "core/config/quiet_hours.hpp"
 #include "core/config/storage.hpp"
 #include "core/config/telegram.hpp"
 
@@ -28,14 +30,18 @@ namespace aw::smlq_sfw::core::config_detail {
 [[nodiscard]] std::expected<StorageConfig, std::string> parse_storage(const nlohmann::json& doc);
 [[nodiscard]] std::expected<FactsConfig, std::string> parse_facts(const nlohmann::json& doc);
 [[nodiscard]] std::expected<BrainConfig, std::string> parse_brain(const nlohmann::json& doc);
+[[nodiscard]] std::expected<QuietHoursConfig, std::string> parse_quiet_hours(const nlohmann::json& doc);
+[[nodiscard]] std::expected<ProactiveConfig, std::string> parse_proactive(const nlohmann::json& doc);
 
 /* The rule text of a section already decoded, or empty. validate_config() calls them in this order: telegram, llm,
-   storage, logging, facts. */
+   storage, logging, facts, quiet_hours, proactive. */
 [[nodiscard]] std::string validate_telegram(const TelegramConfig& cfg);
 [[nodiscard]] std::string validate_llm(const LlmConfig& cfg);
 [[nodiscard]] std::string validate_logging(const LoggingConfig& cfg);
 [[nodiscard]] std::string validate_storage(const StorageConfig& cfg);
 [[nodiscard]] std::string validate_facts(const FactsConfig& cfg);
+[[nodiscard]] std::string validate_quiet_hours(const QuietHoursConfig& cfg);
+[[nodiscard]] std::string validate_proactive(const ProactiveConfig& cfg);
 
 } // namespace aw::smlq_sfw::core::config_detail
 

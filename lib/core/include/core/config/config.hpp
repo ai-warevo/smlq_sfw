@@ -7,6 +7,8 @@
 #include "core/config/facts.hpp"
 #include "core/config/llm.hpp"
 #include "core/config/logging.hpp"
+#include "core/config/proactive.hpp"
+#include "core/config/quiet_hours.hpp"
 #include "core/config/storage.hpp"
 #include "core/config/telegram.hpp"
 #include "core/error.hpp"
@@ -28,6 +30,10 @@ struct Config {
     StorageConfig storage;
     FactsConfig facts;
     BrainConfig brain;
+    /* The shared night and the bounds of writing first: the proactive policy is their one reader now, the presence
+       gate joins it with its phase. */
+    QuietHoursConfig quiet_hours;
+    ProactiveConfig proactive;
     bool telemetry_enabled = true;
     MetricsBind metrics_bind = MetricsBind::parse("127.0.0.1:9090").value();
 };

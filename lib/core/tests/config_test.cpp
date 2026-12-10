@@ -117,12 +117,37 @@ TEST_CASE("config: omitted keys keep the documented defaults", "[core][config]")
     REQUIRE(cfg->facts.min_confidence == 0.6);
     /* The reply is written as a person types it: the two typos are on until the operator turns them off. */
     REQUIRE(cfg->brain.typos_enabled);
+    /* Night is 22:00 to 08:00 local, as minutes after local midnight, and writing first is off until the owner says
+       otherwise: two messages a chat a day at most, six hours apart, the quiet hours respected. */
+    REQUIRE(cfg->quiet_hours.start_minute == 22 * 60);
+    REQUIRE(cfg->quiet_hours.end_minute == 8 * 60);
+    REQUIRE_FALSE(cfg->proactive.enabled);
+    REQUIRE(cfg->proactive.cooldown_hours == 6);
+    REQUIRE(cfg->proactive.daily_budget == 2);
+    REQUIRE_FALSE(cfg->proactive.ignore_quiet_hours);
     REQUIRE(cfg->logging.level == "INFO");
     REQUIRE(cfg->logging.file == "smlq_sfw.log"); /* the working directory; the example moves it to the state volume */
     REQUIRE(cfg->logging.max_size_mb == 16);
     REQUIRE(cfg->logging.max_files == 3);
     REQUIRE(cfg->telemetry_enabled);
     REQUIRE(cfg->metrics_bind == "127.0.0.1:9090");
+}
+
+/* The one setting written as text: the loader decodes `HH:MM` into minutes after local midnight, so the two readers
+   compare numbers and the file stays readable. */
+TEST_CASE("config: the quiet-hours window is decoded from HH:MM", "[core][config]") {
+    auto cfg = parse_config(
+        R"({"telegram": {"api_id": 1, "api_hash": "abcdef0123456789abcdef0123456789", "husband_user_id": 7},
+            "quiet_hours": {"start": "23:30", "end": "06:15"}})");
+    REQUIRE(cfg);
+    REQUIRE(cfg->quiet_hours.start_minute == (23 * 60) + 30);
+    REQUIRE(cfg->quiet_hours.end_minute == (6 * 60) + 15);
+    /* Midnight itself is a legal end of a window that wraps. */
+    auto midnight = parse_config(
+        R"({"telegram": {"api_id": 1, "api_hash": "abcdef0123456789abcdef0123456789", "husband_user_id": 7},
+            "quiet_hours": {"start": "22:00", "end": "00:00"}})");
+    REQUIRE(midnight);
+    REQUIRE(midnight->quiet_hours.end_minute == 0);
 }
 
 /* The base is the template every mode extends, so its values are the defaults, key for key — checked through the
@@ -182,6 +207,12 @@ TEST_CASE("config: config.base.json carries the defaults", "[core][config]") {
     REQUIRE(cfg->facts.extract_contacts == filled.facts.extract_contacts);
     REQUIRE(cfg->facts.min_confidence == filled.facts.min_confidence);
     REQUIRE(cfg->brain.typos_enabled == filled.brain.typos_enabled);
+    REQUIRE(cfg->quiet_hours.start_minute == filled.quiet_hours.start_minute);
+    REQUIRE(cfg->quiet_hours.end_minute == filled.quiet_hours.end_minute);
+    REQUIRE(cfg->proactive.enabled == filled.proactive.enabled);
+    REQUIRE(cfg->proactive.cooldown_hours == filled.proactive.cooldown_hours);
+    REQUIRE(cfg->proactive.daily_budget == filled.proactive.daily_budget);
+    REQUIRE(cfg->proactive.ignore_quiet_hours == filled.proactive.ignore_quiet_hours);
     REQUIRE(cfg->logging.level == filled.logging.level);
     REQUIRE(cfg->logging.max_size_mb == filled.logging.max_size_mb);
     REQUIRE(cfg->logging.max_files == filled.logging.max_files);

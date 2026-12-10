@@ -53,6 +53,10 @@ std::string_view Error::code_name() const noexcept {
         return "personality_data_unavailable";
     case ErrorCode::mood_state_invalid:
         return "mood_state_invalid";
+    case ErrorCode::proactive_rate_limited:
+        return "proactive_rate_limited";
+    case ErrorCode::proactive_quiet_hours:
+        return "proactive_quiet_hours";
     case ErrorCode::config_read_fail:
         return "config_read_fail";
     case ErrorCode::config_parse_fail:

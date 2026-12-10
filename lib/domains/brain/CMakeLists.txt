@@ -2,6 +2,7 @@ aw_smlq_sfw__add_domain(brain
     SOURCES
         src/character/mood_delta.cpp
         src/character/mood_engine.cpp
+        src/character/proactive_engine.cpp
         src/character/personality_engine.cpp
         src/character/redactor.cpp
         src/character/reply_style.cpp
@@ -27,10 +28,12 @@ aw_smlq_sfw__add_domain(brain
         tests/test_prompt_mood.cpp
         tests/test_personality.cpp
         tests/test_personality_prompt.cpp
+        tests/test_proactive.cpp
         tests/test_reply_style.cpp
         tests/test_tracing.cpp
     DEPS
         smlq_sfw::core
+        smlq_sfw::platform
         aw::aw_tobus
         aw::aw_tpl
         nlohmann_json::nlohmann_json

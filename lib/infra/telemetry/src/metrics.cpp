@@ -94,6 +94,8 @@ struct Telemetry::Impl {
     std::array<prometheus::Counter*, kReloadResults.size()> reloads{};
     std::array<prometheus::Counter*, kMoodLabels.size()> mood_updates{};
     prometheus::Counter* mood_loads = nullptr;
+    prometheus::Counter* proactive_attempts = nullptr;
+    std::array<prometheus::Counter*, kProactiveSuppressions.size()> proactive_suppressed{};
     /* Declared last: the HTTP server stops first, before anything it reads is destroyed. */
     std::unique_ptr<prometheus::Exposer> exposer;
 };
@@ -243,6 +245,22 @@ std::expected<std::unique_ptr<Telemetry>, core::Error> Telemetry::create(std::st
                             .Help("Reads of a chat's mood state, the load inside an update included")
                             .Register(*impl->registry)
                             .Add({});
+    /* Initiative's two: every tenth of a minute the engine asks the policy, and a refused tick is counted by the
+       bound that refused it — the difference between the two counters is what was written first. */
+    impl->proactive_attempts = &prometheus::BuildCounter()
+                                    .Name("proactive_attempts_total")
+                                    .Help("Proactive ticks that asked the policy, whatever the answer")
+                                    .Register(*impl->registry)
+                                    .Add({});
+    auto& proactive_suppressed = prometheus::BuildCounter()
+                                     .Name("proactive_suppressed_total")
+                                     .Help("Proactive ticks the bounds refused, by the bound: disabled, quiet_hours, "
+                                           "cooldown or daily_budget")
+                                     .Register(*impl->registry);
+    for (const auto reason : kProactiveSuppressions) {
+        impl->proactive_suppressed.at(static_cast<std::size_t>(reason)) =
+            &proactive_suppressed.Add({{"reason", label(reason)}});
+    }
 
     try {
         /* The exposer's defaults are two worker threads and no request deadline, and /health shares this server: two
@@ -372,6 +390,14 @@ void Telemetry::mood_update(core::MoodLabel label) {
 
 void Telemetry::mood_state_load() {
     impl_->mood_loads->Increment();
+}
+
+void Telemetry::proactive_attempt() {
+    impl_->proactive_attempts->Increment();
+}
+
+void Telemetry::proactive_suppressed(core::ProactiveSuppression reason) {
+    impl_->proactive_suppressed.at(static_cast<std::size_t>(reason))->Increment();
 }
 
 std::string Telemetry::render() const {

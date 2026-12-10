@@ -5,6 +5,7 @@
 
 #include "app/runtime.hpp"
 #include "brain/orchestrator.hpp"
+#include "brain/proactive.hpp"
 #include "config_reload.hpp"
 #include "wiring/memory_writer.hpp"
 #include "wiring/retention.hpp"
@@ -34,9 +35,10 @@ struct RunState {
     StopSource* stop_source;
 };
 
-/* The collaborators one run owns, in the order the shutdown disposes of them: the orchestrator stops before the bus
-   drains, the writer's subscriptions are cancelled before the final drain, the channel stops last, and the root's
-   channel-error subscription is cancelled after the final drain. */
+/* The collaborators one run owns, in the order the shutdown disposes of them: the proactive tick is cancelled before
+   the orchestrator stops, the orchestrator stops before the bus drains, the writer's subscriptions are cancelled before
+   the final drain, the channel stops last, and the root's channel-error subscription is cancelled after the final
+   drain. */
 struct Graph {
     std::shared_ptr<core::ITelemetry> telemetry;
     std::shared_ptr<aw::tobus::IEventBus> bus;
@@ -48,6 +50,9 @@ struct Graph {
     std::shared_ptr<core::llm::ILLMClient> llm;
     std::unique_ptr<core::channel::IChannel> channel;
     std::unique_ptr<brain::Orchestrator> orchestrator;
+    /* The engine that writes first: it publishes one intent and subscribes to nothing, so it is not one of the
+       orchestrator's handlers — the run owns its tick coroutine and cancels it at shutdown. */
+    std::unique_ptr<brain::IProactiveEngine> proactive;
     std::unique_ptr<MemoryWriter> memory_writer;
     std::unique_ptr<RetentionJob> retention;
     /* The debug journal's writer, when it could be opened; null means the run is simply untraced. Declared after the

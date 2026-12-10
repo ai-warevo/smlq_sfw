@@ -92,6 +92,8 @@ public:
     void config_reload(core::ReloadResult result) override;
     void mood_update(core::MoodLabel label) override;
     void mood_state_load() override;
+    void proactive_attempt() override;
+    void proactive_suppressed(core::ProactiveSuppression reason) override;
 
     /* Prometheus text exposition of /metrics; for tests. */
     [[nodiscard]] std::string render() const;

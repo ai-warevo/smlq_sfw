@@ -1,11 +1,12 @@
 /** @file orchestrator.cpp the registry: start()/stop() over the runner set; the production factory (the one turn
-    pipeline, its reply handler) and its two engines */
+    pipeline, its reply handler, the two engines it reads and the proactive engine) */
 
 #include "brain/orchestrator.hpp"
 
 #include "brain/mood.hpp"
 #include "brain/personality.hpp"
 #include "brain/turn_pipeline.hpp"
+#include "character/proactive_engine.hpp"
 #include "character/reply_style.hpp"
 #include "handlers/llm_handler.hpp"
 #include "prompt/budget_prompt_builder.hpp"
@@ -17,6 +18,7 @@
 
 #include <chrono>
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <mutex>
 #include <random>
@@ -91,11 +93,11 @@ void Orchestrator::stop() {
     tel::Info("brain: orchestrator stopped");
 }
 
-std::unique_ptr<Orchestrator>
+BrainAssembly
 create_orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus, std::shared_ptr<core::ITelemetry> telemetry,
                     std::shared_ptr<core::llm::ILLMClient> llm, std::shared_ptr<core::IMemoryStore> memory,
                     std::shared_ptr<IPromptSource> prompt_source, core::UserId husband_user_id, core::FactsConfig facts,
-                    core::BrainConfig brain) {
+                    core::BrainConfig brain, core::ProactiveConfig proactive, core::QuietHoursConfig quiet_hours) {
     /* The production set, and the only place that knows the turn's policy, sleeper, prompt shape and randomness:
        NaturalEchoDelay, the real async_sleep, the two real clocks, the budgeted builder, the profile reader and the
        mood engine over the same store, and the typo pass with its one generator. The pipeline is built once and
@@ -113,13 +115,24 @@ create_orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus, std::shared_ptr<c
             return aw::tpl::threading::tasks::async_sleep(d, t);
         },
         facts, husband_user_id, [] { return std::chrono::steady_clock::now(); });
-    auto orchestrator = std::make_unique<Orchestrator>(std::move(bus), std::move(telemetry));
+    auto orchestrator = std::make_unique<Orchestrator>(bus, telemetry);
     orchestrator->add_handler<core::channel::MessageReceivedEvent>(
         std::make_unique<LlmHandler>(std::move(pipeline)),
         /* limits */ {}, [husband = husband_user_id](const core::channel::MessageReceivedEvent& m) {
             return husband != 0 && m.message.sender_user_id == husband;
         });
-    return orchestrator;
+    /* The proactive set: one policy for every producer, and the engine whose tick the run owns. The owner's chat is
+       the husband's — a private chat's id is its user's — and the wall clock, the sleeper and the trace source are the
+       production ones, built here so the run names no clock and no generator. */
+    auto policy = std::make_shared<ProactivePolicy>(proactive, quiet_hours);
+    auto engine = create_proactive_engine(
+        std::move(bus), std::move(telemetry), std::move(policy), static_cast<core::ChatId>(husband_user_id),
+        [] { return std::chrono::system_clock::now(); },
+        [](std::chrono::milliseconds d, aw::tpl::threading::CancellationToken t) {
+            return aw::tpl::threading::tasks::async_sleep(d, t);
+        },
+        core::make_random_trace_id_fn());
+    return BrainAssembly{std::move(orchestrator), std::move(engine)};
 }
 
 } // namespace aw::smlq_sfw::brain

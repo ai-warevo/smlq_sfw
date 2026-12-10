@@ -54,6 +54,11 @@ enum class ErrorCode : std::uint16_t {
     /* A stored mood row this build cannot use: a read that failed, or a component that is non-finite or outside its
        bound. The mood engine answers the neutral baseline with one Warn, so this code never fails a reply. */
     mood_state_invalid = 503,
+    /* A proactive moment the bounds refused after the policy had let it through: the chat's cooldown or its daily
+       budget, or the shared quiet hours. The intent is suppressed for that occurrence — recorded and never retried —
+       so neither code fails the run. */
+    proactive_rate_limited = 504,
+    proactive_quiet_hours = 505,
 
     // Config errors (6xx)
     config_read_fail = 600,

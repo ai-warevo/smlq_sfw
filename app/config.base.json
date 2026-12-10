@@ -24,6 +24,16 @@
     "brain": {
         "typos_enabled": true
     },
+    "quiet_hours": {
+        "start": "22:00",
+        "end": "08:00"
+    },
+    "proactive": {
+        "enabled": false,
+        "cooldown_hours": 6,
+        "daily_budget": 2,
+        "ignore_quiet_hours": false
+    },
     "logging": {
         "level": "INFO",
         "file": "smlq_sfw.log",

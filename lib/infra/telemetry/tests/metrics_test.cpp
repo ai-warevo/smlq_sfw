@@ -88,6 +88,12 @@ TEST_CASE("telemetry: metrics expose bounded status labels and health gauges", "
         REQUIRE(has(text, R"(mood_updates_total{label="happy"} 0)"));
         REQUIRE(has(text, R"(mood_updates_total{label="error"} 0)"));
         REQUIRE(has(text, "mood_state_load_total 0\n"));
+        /* Initiative's two: every tick asks, and each bound has its series before it refuses anything. */
+        REQUIRE(has(text, "proactive_attempts_total 0\n"));
+        REQUIRE(has(text, R"(proactive_suppressed_total{reason="disabled"} 0)"));
+        REQUIRE(has(text, R"(proactive_suppressed_total{reason="quiet_hours"} 0)"));
+        REQUIRE(has(text, R"(proactive_suppressed_total{reason="cooldown"} 0)"));
+        REQUIRE(has(text, R"(proactive_suppressed_total{reason="daily_budget"} 0)"));
     }
 
     SECTION("events move counters, histogram and health") {
@@ -267,6 +273,22 @@ TEST_CASE("telemetry: metrics expose bounded status labels and health gauges", "
         REQUIRE(has(text, R"(mood_updates_total{label="happy"} 1)"));
         REQUIRE(has(text, R"(mood_updates_total{label="error"} 1)"));
         REQUIRE(has(text, "mood_state_load_total 2\n"));
+    }
+
+    /* Every tick asks the policy once, and a refusal is counted by the bound that refused it: the difference between
+       the two families is what was written first, which is the number an operator watches. */
+    SECTION("the proactive counters separate what asked from what was refused") {
+        telemetry.proactive_attempt();
+        telemetry.proactive_attempt();
+        telemetry.proactive_attempt();
+        telemetry.proactive_suppressed(core::ProactiveSuppression::cooldown);
+        telemetry.proactive_suppressed(core::ProactiveSuppression::quiet_hours);
+        const auto text = telemetry.render();
+        REQUIRE(has(text, "proactive_attempts_total 3\n"));
+        REQUIRE(has(text, R"(proactive_suppressed_total{reason="cooldown"} 1)"));
+        REQUIRE(has(text, R"(proactive_suppressed_total{reason="quiet_hours"} 1)"));
+        REQUIRE(has(text, R"(proactive_suppressed_total{reason="disabled"} 0)"));
+        REQUIRE(has(text, R"(proactive_suppressed_total{reason="daily_budget"} 0)"));
     }
 
     SECTION("no chat or user identifiers appear in any label") {
