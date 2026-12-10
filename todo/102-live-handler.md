@@ -39,7 +39,8 @@ text that grows by edits.
 
 ## Files
 
-1. `lib/domains/brain/src/turn/turn_pipeline.{hpp,cpp}`, `lib/domains/brain/src/turn/turn_handler.{hpp,cpp}`.
+1. `lib/domains/brain/include/brain/turn_pipeline.hpp`, `lib/domains/brain/src/turn/turn_pipeline.cpp`,
+   `lib/domains/brain/src/turn/turn_handler.{hpp,cpp}`.
 2. `lib/core/include/core/config/brain.hpp`, `lib/core/src/config/brain.cpp`, `app/config.base.json`,
    `lib/core/tests/config_test.cpp`.
 3. `scripts/gen_domain_rules.py`, `docs/DOMAIN_RULES.md`, `docs/ARCHITECTURE.md`, `docs/CONFIGURATION.md`,

@@ -12,10 +12,10 @@ turn that does not warrant historical context.
 
 ## Acceptance Criteria
 
-1. `LlmHandler::handle_batch` decides once, before the recall block, on the burst's **last** message (the one being
+1. `TurnPipeline::run` decides once, before the recall block, on the burst's **last** message (the one being
    answered): after trimming, it must hold at least `kMinInformationalLetters = 4` letters or digits. A message that
    is empty, punctuation-only, emoji-only or shorter (`ok`, `lol`, `brb`, `ага`, `+`) skips recall. The predicate is
-   a pure function in `llm_handler.cpp`'s anonymous namespace and the number is a constant pinned by the test.
+   a pure function in `turn_pipeline.cpp`'s anonymous namespace and the number is a constant pinned by the test.
 2. When the gate skips: no `ILLMClient::embed`, no `IMemoryStore::similar_messages`, and no excerpt section in the
    prompt. The window, the facts, the approved profile, the presence pause and the generation are untouched, and the
    reply still goes out. One `Debug` line names the trace and the skip reason, never the text.
@@ -37,7 +37,7 @@ turn that does not warrant historical context.
 
 ## Files
 
-1. `lib/domains/brain/src/handlers/llm_handler.cpp` — the predicate, the skip and the one decision.
+1. `lib/domains/brain/src/turn/turn_pipeline.cpp` — the predicate, the skip and the one decision.
 2. `lib/core/include/core/telemetry/itelemetry.hpp`, `lib/infra/telemetry/src/metrics.cpp` — the counter and the
    histogram.
 3. `lib/domains/brain/tests/test_llm.cpp`.

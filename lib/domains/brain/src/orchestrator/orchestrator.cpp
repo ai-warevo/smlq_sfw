@@ -1,10 +1,11 @@
-/** @file orchestrator.cpp the registry: start()/stop() over the runner set; the production factory (LlmHandler
-    only) and its two engines */
+/** @file orchestrator.cpp the registry: start()/stop() over the runner set; the production factory (the one turn
+    pipeline, its reply handler) and its two engines */
 
 #include "brain/orchestrator.hpp"
 
 #include "brain/mood.hpp"
 #include "brain/personality.hpp"
+#include "brain/turn_pipeline.hpp"
 #include "character/reply_style.hpp"
 #include "handlers/llm_handler.hpp"
 #include "prompt/budget_prompt_builder.hpp"
@@ -95,25 +96,26 @@ create_orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus, std::shared_ptr<c
                     std::shared_ptr<core::llm::ILLMClient> llm, std::shared_ptr<core::IMemoryStore> memory,
                     std::shared_ptr<IPromptSource> prompt_source, core::UserId husband_user_id, core::FactsConfig facts,
                     core::BrainConfig brain) {
-    /* The production set, and the only place that knows the reply's policy, sleeper, prompt shape and randomness:
+    /* The production set, and the only place that knows the turn's policy, sleeper, prompt shape and randomness:
        NaturalEchoDelay, the real async_sleep, the two real clocks, the budgeted builder, the profile reader and the
-       mood engine over the same store, and the typo pass with its one generator. Everything else is the orchestrator's
-       business. The husband is the one sender whose waiting batch leaves first; an unset id (0) matches no sender, so
-       nobody has priority. */
+       mood engine over the same store, and the typo pass with its one generator. The pipeline is built once and
+       injected, so a later trigger's handler runs the same stages. The husband is the one sender whose waiting batch
+       leaves first; an unset id (0) matches no sender, so nobody has priority. */
     auto personality = create_personality_engine(memory, telemetry);
     auto mood = create_mood_engine(memory, telemetry, [] {
         return std::chrono::time_point_cast<core::Timestamp::duration>(std::chrono::system_clock::now());
     });
-    auto orchestrator = std::make_unique<Orchestrator>(bus, telemetry);
+    auto pipeline = std::make_shared<TurnPipeline>(
+        bus, telemetry, std::move(llm), std::move(memory), std::make_shared<BudgetPromptBuilder>(),
+        std::move(personality), std::move(mood), std::move(prompt_source),
+        ReplyStyle{brain.typos_enabled, make_typo_draw()}, std::make_shared<NaturalEchoDelay>(),
+        [](std::chrono::milliseconds d, aw::tpl::threading::CancellationToken t) {
+            return aw::tpl::threading::tasks::async_sleep(d, t);
+        },
+        facts, husband_user_id, [] { return std::chrono::steady_clock::now(); });
+    auto orchestrator = std::make_unique<Orchestrator>(std::move(bus), std::move(telemetry));
     orchestrator->add_handler<core::channel::MessageReceivedEvent>(
-        std::make_unique<LlmHandler>(
-            std::move(bus), std::move(telemetry), std::move(llm), std::move(memory),
-            std::make_shared<BudgetPromptBuilder>(), std::move(personality), std::move(mood), std::move(prompt_source),
-            ReplyStyle{brain.typos_enabled, make_typo_draw()}, std::make_shared<NaturalEchoDelay>(),
-            [](std::chrono::milliseconds d, aw::tpl::threading::CancellationToken t) {
-                return aw::tpl::threading::tasks::async_sleep(d, t);
-            },
-            facts, husband_user_id, [] { return std::chrono::steady_clock::now(); }),
+        std::make_unique<LlmHandler>(std::move(pipeline)),
         /* limits */ {}, [husband = husband_user_id](const core::channel::MessageReceivedEvent& m) {
             return husband != 0 && m.message.sender_user_id == husband;
         });

@@ -31,8 +31,8 @@ namespace aw::smlq_sfw::brain {
 /*
  * Orchestrator owns the handlers and their shared lifetime: one cancellation source and one task group for all of
  * them, so stop() is a single, ordered shutdown. It subscribes to nothing itself and holds no business rule —
- * Alpha 2's reply pipeline is LlmHandler, and it is not a method here. Handlers are injected; the composition
- * root (create_orchestrator) decides which ones make up the product.
+ * the reply path is `TurnPipeline`, and the handler that feeds it is `LlmHandler`; neither is a method here. Handlers
+ * are injected; the composition root (create_orchestrator) decides which ones make up the product.
  */
 class Orchestrator {
 public:
@@ -84,17 +84,17 @@ void Orchestrator::add_handler(std::unique_ptr<Handler<T>> handler, HandlerLimit
                                                   std::move(priority)));
 }
 
-/** Creates the production Orchestrator with its production handler set — the reply path — wired with
- *  NaturalEchoDelay, async_sleep, the real clock and the budgeted prompt builder, the set only this domain knows.
- *  The composition root calls it and never names a handler, a policy, a sleeper or a builder. Tests build the
- *  Orchestrator themselves and add handlers with fakes. `prompt_source` is the persona the reply is built on —
- *  `llm.system_prompt` behind the app's reloadable holder, which the composition root passes through untouched and the
- *  handler reads per generation. `husband_user_id` is the one sender whose waiting batch leaves before any other's
+/** Creates the production Orchestrator with its production handler set — the reply's handler over the one turn
+ *  pipeline — wired with NaturalEchoDelay, async_sleep, the real clock and the budgeted prompt builder, the set only
+ *  this domain knows. The composition root calls it and never names a handler, a policy, a sleeper or a builder. Tests
+ *  build the Orchestrator themselves and add handlers with fakes. `prompt_source` is the persona the reply is built on
+ *  — `llm.system_prompt` behind the app's reloadable holder, which the composition root passes through untouched and
+ *  the pipeline reads per generation. `husband_user_id` is the one sender whose waiting batch leaves before any other's
  *  (0 = nobody); it is a value the root reads from config, not a collaborator. `facts` are the extraction's two switches the reply's tail reads; `brain` is the
  *  reply's own switch — whether it goes out with the character's typos — and the generator it needs is built here and
  *  nowhere else. `memory` is read-only as a conversation store here —
- *  the app's MemoryWriter is what stores the turns — and the fact store is the one thing a handler writes itself,
- *  because only the handler knows what the extraction accepted. */
+ *  the app's MemoryWriter is what stores the turns — and the fact store is the one thing the pipeline writes itself,
+ *  because only the pipeline knows what the extraction accepted. */
 [[nodiscard]] std::unique_ptr<Orchestrator>
 create_orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus, std::shared_ptr<core::ITelemetry> telemetry,
                     std::shared_ptr<core::llm::ILLMClient> llm, std::shared_ptr<core::IMemoryStore> memory,

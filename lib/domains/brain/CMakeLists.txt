@@ -11,6 +11,7 @@ aw_smlq_sfw__add_domain(brain
         src/orchestrator/orchestrator.cpp
         src/prompt/budget_prompt_builder.cpp
         src/prompt/token_budget.cpp
+        src/turn/turn_pipeline.cpp
     TEST_SOURCES
         tests/brain_test.cpp
         tests/test_orchestrator.cpp
@@ -49,7 +50,7 @@ aw_smlq_sfw__add_fuzz_target(brain token_budget
 # earlier ones only, so a handler can never reach into the factory that composes it, and the factory can compose the
 # prompt. The include is the edge and the check reads the tree on every build that reaches the library
 # (ARCHITECTURE § Domain Boundaries). A phase's new area is a new directory inserted before handlers/.
-set(BRAIN_SRC_LAYERS character prompt handlers orchestrator)
+set(BRAIN_SRC_LAYERS character prompt turn handlers orchestrator)
 add_custom_target(brain_src_ladder
     COMMAND ${CMAKE_COMMAND} "-DSRC_DIR=${CMAKE_CURRENT_SOURCE_DIR}/src" "-DMODULE=brain"
             "-DLAYERS=${BRAIN_SRC_LAYERS}"

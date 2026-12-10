@@ -8,7 +8,7 @@
 
 namespace aw::smlq_sfw::brain {
 
-/* `llm.system_prompt`, the persona a reply is built on while no profile is approved. `LlmHandler` asks it on every
+/* `llm.system_prompt`, the persona a reply is built on while no profile is approved. `TurnPipeline` asks it on every
    generation instead of capturing the text at construction, so a value swapped into the implementation is what the
    next reply speaks in — the seam a live reload needs. It lives in brain's public contract and not in `core` because
    the app owns the reloadable holder and Brain only reads it: the seam crosses the app into this domain.

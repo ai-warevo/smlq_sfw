@@ -2,6 +2,7 @@
     multi-byte character, the RU and EN layouts, the disabled path, and the rendered text reaching the bus */
 
 #include "brain/personality.hpp"
+#include "brain/turn_pipeline.hpp"
 #include "core/events/channel.hpp"
 #include "core/llm/illm_client.hpp"
 #include "core/trace_id.hpp"
@@ -126,12 +127,12 @@ struct Rig {
     btesting::RecordingSleep sleep;
 
     [[nodiscard]] std::unique_ptr<brain::LlmHandler> make_handler(brain::ReplyStyle style) const {
-        return std::make_unique<brain::LlmHandler>(
+        return std::make_unique<brain::LlmHandler>(std::make_shared<brain::TurnPipeline>(
             bus, telemetry, model, store, std::make_shared<brain::BudgetPromptBuilder>(),
             brain::create_personality_engine(store, telemetry), btesting::make_mood_engine(store, telemetry),
             std::make_shared<btesting::TestPromptSource>("you are a companion"), std::move(style),
             std::make_shared<btesting::FixedDelay>(std::chrono::milliseconds{0}), sleep,
-            core::FactsConfig{.enabled = false}, core::UserId{}, btesting::FakeClock{});
+            core::FactsConfig{.enabled = false}, core::UserId{}, btesting::FakeClock{}));
     }
 
     /* One generation on this rig's token, drained; the text the handler published is what comes back. */

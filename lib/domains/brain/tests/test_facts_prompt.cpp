@@ -2,6 +2,7 @@
     fact below it stored but absent from the prompt, and a failed read answering without the section */
 
 #include "brain/personality.hpp"
+#include "brain/turn_pipeline.hpp"
 #include "core/events/channel.hpp"
 #include "core/events/messaging.hpp"
 #include "core/llm/illm_client.hpp"
@@ -168,13 +169,13 @@ struct Rig {
     /* The extraction is off in every case here: this file is the reply's prompt, and a second generation would only
        make the reply's own assertions noisier. The read is not the tail's switch — that is what these pin. */
     [[nodiscard]] std::unique_ptr<LlmHandler> make_handler() const {
-        return std::make_unique<LlmHandler>(
+        return std::make_unique<LlmHandler>(std::make_shared<TurnPipeline>(
             bus, telemetry, llm, memory, std::make_shared<BudgetPromptBuilder>(),
             create_personality_engine(memory, telemetry), btesting::make_mood_engine(memory, telemetry),
             std::make_shared<btesting::TestPromptSource>("you are a companion"), ReplyStyle{false, {}},
             std::make_shared<btesting::FixedDelay>(std::chrono::milliseconds{0}), sleep,
             core::FactsConfig{.enabled = false, .extract_contacts = false, .min_confidence = kFloor}, core::UserId{},
-            btesting::FakeClock{});
+            btesting::FakeClock{}));
     }
 
     void run(LlmHandler& handler, ch::MessageReceivedEvent evt) const {

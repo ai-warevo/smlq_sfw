@@ -324,7 +324,7 @@ ROWS += [
       ("storage: the newest window is bounded and newest first, and a duplicate keeps one row", None)]),
     ("MEMORY", "02",
      "**A memory failure never costs a reply.** A failed write is one `Error` line and one `sqlite_errors_total` increment and the reply goes out; a failed read answers from the system text and the burst alone, and a failed embedding or semantic search answers without the older excerpts. `memory_db_busy` (402) and `memory_schema_error` (403) name the SQLite refusal; nothing on the reply path retries.",
-     "`SqliteMemoryStore` (`report`); `MemoryWriter`; `brain::LlmHandler` (history read, recall)",
+     "`SqliteMemoryStore` (`report`); `MemoryWriter`; `brain::TurnPipeline` (history read, recall)",
      "implemented",
      [("brain: a failed history read is answered from the system text and the burst alone", None),
       ("brain: a failed embedding or search answers without recall", None),
@@ -338,7 +338,7 @@ ROWS += [
       ("storage: retention removes only messages older than the cutoff", None)]),
     ("MEMORY", "04",
      "**The reply prompt is bounded.** It is the system text, the newest stored window (at most 24 messages, 2,000 tokens), the semantic excerpts (at most 8 hits, 2,200 tokens) and the current message, inside the 8,192-token context; each section is cut oldest-first by whole messages, the current message keeps its tail, and the cuts are recorded in the prompt record. One burst gets one reply: one typing indicator, one presence pause, one generation.",
-     "`brain::BudgetPromptBuilder`; `brain::detail::estimate_tokens`; `brain::LlmHandler::handle_batch`",
+     "`brain::BudgetPromptBuilder`; `brain::detail::estimate_tokens`; `brain::TurnPipeline::run`",
      "implemented",
      [("brain: the prompt budget is the documented one", None),
       ("brain: the stored window is cut oldest-first by whole messages and the cut is recorded", None),
@@ -348,7 +348,7 @@ ROWS += [
       ("brain: a burst is answered once by its last message, with one typing and one pause", None)]),
     ("MEMORY", "05",
      "**Recall is chat-scoped and best-effort.** Older excerpts in the reply prompt come only from the chat being answered: at most the top 8 of the newest 32 embedded messages of that chat, ranked by cosine similarity in the store. A vector whose model or dimension differs from the query's is skipped, never compared; the query embeds the last three turns. An embedding is generated after its message is stored, so a failed or mismatched embedding is one `Warn` and one `embedding_requests_total` increment — never a lost message, never a failed reply.",
-     "`SqliteMemoryStore::similar_messages`; `MemoryWriter`; `brain::LlmHandler`",
+     "`SqliteMemoryStore::similar_messages`; `MemoryWriter`; `brain::TurnPipeline`",
      "implemented",
      [("storage: a semantic search is chat-scoped, ranked and bounded to the newest 32", None),
       ("brain: the older messages reach the prompt as a bounded excerpt section", None),
@@ -362,7 +362,7 @@ ROWS += [
      "produces no facts unless `facts.extract_contacts` is set; `facts.enabled` false skips the tail entirely. A "
      "failed, malformed, over-long or out-of-range answer is one `Warn` and one `facts_rejected_total` increment and "
      "never touches the reply, and the key is logged at Debug while the value never is.",
-     "`brain::LlmHandler::extract_facts`; `brain::parse_facts`; `infra::llm::make_chat_completion_body`",
+     "`brain::TurnPipeline::extract_facts`; `brain::parse_facts`; `infra::llm::make_chat_completion_body`",
      "implemented",
      [("brain: a reply is followed by one bounded extraction that stores what it accepted", None),
       ("brain: a contact's chat produces no facts unless facts.extract_contacts is set", None),
@@ -474,7 +474,7 @@ KINDS = {
               "`RULE-RATE-08`/`09`, retired in task 014; those numbers are not reused."),
     "MEMORY": ("Memory — what is remembered, and how the reply uses it",
                "The conversation store is `core::IMemoryStore` over one SQLite file, written by the app's `MemoryWriter` "
-               "and read by `LlmHandler`; the prompt is Brain's own seam. A store failure is only ever observable — it "
+               "and read by `brain::TurnPipeline`; the prompt is Brain's own seam. A store failure is only ever observable — it "
                "never drops a reply. The schema, the migrations and the budget table are [MEMORY.md](MEMORY.md)."),
     "CONTENT": ("Content — what may be sent, and how a refusal is reported", None),
 }

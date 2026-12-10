@@ -30,8 +30,8 @@ core::TurnStepKind kind_of(core::llm::ResponseSchema schema) {
     return core::TurnStepKind::model_turn;
 }
 
-/* A reply that failed is the fallback reply: `LlmHandler` always publishes the fixed text on that path. The two tails
-   answer their own schemas, so a timeout stays a timeout there and any other failure is an error. */
+/* A reply that failed is the fallback reply: `TurnPipeline` always publishes the fixed text on that path. The two
+   tails answer their own schemas, so a timeout stays a timeout there and any other failure is an error. */
 core::TurnStepStatus status_of(core::TurnStepKind kind, const core::Error& error) {
     if (kind == core::TurnStepKind::model_turn) return core::TurnStepStatus::fallback;
     if (error.code == core::ErrorCode::llm_timeout) return core::TurnStepStatus::timeout;

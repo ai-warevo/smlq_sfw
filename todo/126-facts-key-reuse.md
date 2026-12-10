@@ -11,7 +11,7 @@ stored, not the store.
 
 ## Acceptance Criteria
 
-1. Before the extraction call, `LlmHandler::extract_facts` reads the chat's facts through
+1. Before the extraction call, `TurnPipeline::extract_facts` reads the chat's facts through
    `facts_for(trace, chat_id, 0.0, PromptBudget::facts_limit)` — the floor is 0 because even a weak stored fact names
    the key the next one should reuse. A failed read is one `Warn` and the extraction proceeds without the list; the
    reply is already published, so neither path costs a reply.
@@ -35,13 +35,13 @@ stored, not the store.
 
 ## Files
 
-1. `lib/domains/brain/src/handlers/llm_handler.cpp`.
+1. `lib/domains/brain/src/turn/turn_pipeline.cpp`.
 2. `lib/domains/brain/tests/test_facts.cpp`.
 3. `scripts/gen_domain_rules.py`, `docs/DOMAIN_RULES.md`, `docs/MEMORY.md`.
 
 ## Dependencies
 
-- None: Facts and its store are delivered. Runs after 125 when both touch `llm_handler.cpp`.
+- None: Facts and its store are delivered. Runs after 125 when both touch `turn/turn_pipeline.cpp`.
 
 ## Out of scope
 

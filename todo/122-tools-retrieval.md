@@ -67,7 +67,8 @@ is the Tools phase's last task and closes the phase.
 
 1. `lib/domains/brain/src/tools/` — `tool_index.{hpp,cpp}` and `find_tools.cpp` (the mode, the exposure bounds and the
    metatool); `lib/domains/tools/src/registry/` — the five specs' `search_text`; `lib/domains/brain/CMakeLists.txt`.
-2. `lib/domains/brain/src/turn/turn_pipeline.{hpp,cpp}` and the tool runner — the per-round exposure, the
+2. `lib/domains/brain/include/brain/turn_pipeline.hpp`, `lib/domains/brain/src/turn/turn_pipeline.cpp` and the
+   tool runner — the per-round exposure, the
    exposed-only execution and the outcome hand-off.
 3. `lib/domains/brain/src/orchestrator/orchestrator.cpp` — the executor and the index wired with the injected
    `ILLMClient` and `ITelemetry`.

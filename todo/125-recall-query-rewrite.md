@@ -37,7 +37,7 @@ bounded call that fails open to today's query.
 
 ## Files
 
-1. `lib/domains/brain/src/handlers/llm_handler.cpp` — the trigger, the rewrite call and the fallback.
+1. `lib/domains/brain/src/turn/turn_pipeline.cpp` — the trigger, the rewrite call and the fallback.
 2. `lib/core/include/core/telemetry/itelemetry.hpp`, `lib/infra/telemetry/src/metrics.cpp`.
 3. `lib/domains/brain/tests/test_llm.cpp`.
 4. `scripts/gen_domain_rules.py`, `docs/DOMAIN_RULES.md`, `docs/MEMORY.md`, `docs/ARCHITECTURE.md`.

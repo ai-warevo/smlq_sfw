@@ -2,6 +2,7 @@
 
 #include "brain/orchestrator.hpp"
 #include "brain/personality.hpp"
+#include "brain/turn_pipeline.hpp"
 #include "core/events/channel.hpp"
 #include "core/events/messaging.hpp"
 #include "core/llm/illm_client.hpp"
@@ -180,11 +181,11 @@ struct Rig {
     [[nodiscard]] std::unique_ptr<LlmHandler> make_handler(std::chrono::milliseconds delay = {}) const {
         /* The reply path only: the facts tail has its own test_facts.cpp, so no second generation or store write
            here can make a reply assertion flaky. */
-        return std::make_unique<LlmHandler>(bus, telemetry, llm, memory, std::make_shared<BudgetPromptBuilder>(),
-                                            create_personality_engine(memory, telemetry),
-                                            btesting::make_mood_engine(memory, telemetry), prompt_source,
-                                            ReplyStyle{false, {}}, std::make_shared<btesting::FixedDelay>(delay), sleep,
-                                            core::FactsConfig{.enabled = false}, core::UserId{}, btesting::FakeClock{});
+        return std::make_unique<LlmHandler>(std::make_shared<TurnPipeline>(
+            bus, telemetry, llm, memory, std::make_shared<BudgetPromptBuilder>(),
+            create_personality_engine(memory, telemetry), btesting::make_mood_engine(memory, telemetry), prompt_source,
+            ReplyStyle{false, {}}, std::make_shared<btesting::FixedDelay>(delay), sleep,
+            core::FactsConfig{.enabled = false}, core::UserId{}, btesting::FakeClock{}));
     }
 
     [[nodiscard]] std::unique_ptr<Orchestrator> make_brain(std::chrono::milliseconds delay = {}) const {
@@ -302,7 +303,7 @@ TEST_CASE("brain: a failed generation publishes the fallback reply and logs the 
 
     std::scoped_lock lk(r.cap->mu);
     REQUIRE(r.cap->msgs.size() == 1);
-    REQUIRE(r.cap->msgs.at(0).message.text == LlmHandler::kFallbackReply);
+    REQUIRE(r.cap->msgs.at(0).message.text == TurnPipeline::kFallbackReply);
     REQUIRE(r.cap->msgs.at(0).trace_id == ping_trace());
     REQUIRE_FALSE(logs.line_containing(spdlog::level::err, "llm failed").empty());
     /* The completion is counted and timed even though it produced no reply: the fallback must not read as a

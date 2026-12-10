@@ -2,6 +2,7 @@
     engine clamps, and the one Warn and one error status an answer outside the schema produces */
 
 #include "brain/mood.hpp"
+#include "brain/turn_pipeline.hpp"
 
 #include "core/events/channel.hpp"
 #include "core/llm/illm_client.hpp"
@@ -138,12 +139,12 @@ struct Rig {
     /* The real mood engine over this rig's store: the clamp and the write are what the case is about, so only the
        client is scripted. The epoch clock makes the elapsed-time step zero, so the state is the delta exactly. */
     [[nodiscard]] std::unique_ptr<LlmHandler> make_handler(core::FactsConfig facts = {}) const {
-        return std::make_unique<LlmHandler>(
+        return std::make_unique<LlmHandler>(std::make_shared<TurnPipeline>(
             bus, telemetry, llm, memory, std::make_shared<BudgetPromptBuilder>(),
             create_personality_engine(memory, telemetry), btesting::make_mood_engine(memory, telemetry),
             std::make_shared<btesting::TestPromptSource>("you are a companion"), ReplyStyle{false, {}},
             std::make_shared<btesting::FixedDelay>(std::chrono::milliseconds{0}), sleep, facts, kHusband,
-            btesting::FakeClock{});
+            btesting::FakeClock{}));
     }
 
     /* The handler, run to completion on this rig's token, then the bus drained: a reply and its tails, or the

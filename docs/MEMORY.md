@@ -228,7 +228,7 @@ Brain's side — the running bot has no path back into the table, and the approv
   `brain::IPersonalityEngine` reads the newest version with `IMemoryStore::current_personality` and answers it as
   `system_prompt(base)`, `style_examples(label)` and the loaded `ProfileVersion` — `base` is the caller's
   `llm.system_prompt`, the reloadable persona of [CONFIGURATION § What a reload applies](CONFIGURATION.md#what-a-reload-applies),
-  which the engine answers with while no version is approved; `LlmHandler` refreshes it once per generation, and the
+  which the engine answers with while no version is approved; `TurnPipeline` refreshes it once per generation, and the
   prompt carries the answer as the persona and its style section ([§ Prompt](#prompt)).
 - **An example may carry the mood it was approved for.** An `examples` item is a bare string — the untagged example,
   good for any mood — or an object `{text, mood}`, where `mood` is `sad`, `neutral` or `happy`. The tag is stored
@@ -280,7 +280,7 @@ rather than stored. `brain::IMoodEngine` owns it and `mood_state` stores it, one
 conversation never moves the husband's mood.
 
 - **One update per reply, and nothing held between calls.** After the reply is published — and after the facts tail when
-  both run — `LlmHandler` makes one extra bounded `generate` call with its own schema, parses the answer and hands that
+  both run — `TurnPipeline` makes one extra bounded `generate` call with its own schema, parses the answer and hands that
   one `MoodSignal` to `IMoodEngine::update`. The row is the whole state, and a second engine over the same store reads
   what the first one wrote ([RUNTIME § Health endpoint](RUNTIME.md#health-endpoint) for the counters).
 - **The model proposes, the engine decides.** The proposal is a *delta*, never a label or an absolute state: the call
@@ -379,7 +379,7 @@ persona), and both cuts are recorded.
 ### One reply per burst
 
 `HandlerRunner` hands a chat's waiting batch to the handler **once**, in `message_id` order (`RULE-BRAIN-02`).
-`LlmHandler` answers the batch's last message and keeps the earlier ones as context: one typing indicator, one
+`brain::TurnPipeline` answers the batch's last message and keeps the earlier ones as context: one typing indicator, one
 presence pause, one generation, one reply. The stored window is deduplicated against the burst, so a message the
 writer already saved does not appear twice.
 
@@ -438,12 +438,12 @@ back into a reply.
 
 ### Extraction
 
-After a burst's reply is published, `brain::LlmHandler` asks the same `ILLMClient` once more for the facts the burst
+After a burst's reply is published, `brain::TurnPipeline` asks the same `ILLMClient` once more for the facts the burst
 stated. The order is the contract: the reply is already on the bus, so the extraction costs it nothing, and the extra
-call runs as the tail of the handler's own `handle_batch` — one more await on the one lane, under its own short bound
+call runs as the tail of the turn's own `run` — one more await on the one lane, under its own short bound
 (10 s per attempt, at most one retry), not a second runner and not a subscription of its own.
 
-- **The input is the burst**, the messages the handler already holds — no store read and no re-read of the reply. The
+- **The input is the burst**, the messages the turn already holds — no store read and no re-read of the reply. The
   facts come from what the husband wrote, never from what the model invented while answering.
 - **The answer is a second schema.** The request names `response_schema = facts`; the adapter sends
   `{facts: [{key, value, confidence}]}` as `response_format` and checks only that the answer is one JSON object. The
@@ -470,7 +470,7 @@ nothing else happens. The numbers are pinned by
 
 ### Prompt section
 
-The reply prompt carries what the store knows about the chat: `brain::LlmHandler` reads
+The reply prompt carries what the store knows about the chat: `brain::TurnPipeline` reads
 `IMemoryStore::facts_for(chat, facts.min_confidence, 20)` before the prompt is built and hands the rows to
 `brain::BudgetPromptBuilder`, which emits them as one `system` message after the persona and after Recall's excerpts —
 `Что я знаю о собеседнике:` and one `- key: value` line per fact, in the store's newest-updated-first order.

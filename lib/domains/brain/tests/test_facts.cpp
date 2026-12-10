@@ -3,6 +3,7 @@
 
 #include "brain/orchestrator.hpp"
 #include "brain/personality.hpp"
+#include "brain/turn_pipeline.hpp"
 #include "core/events/channel.hpp"
 #include "core/events/messaging.hpp"
 #include "core/llm/illm_client.hpp"
@@ -188,12 +189,12 @@ struct Rig {
 
     [[nodiscard]] std::unique_ptr<LlmHandler> make_handler(core::FactsConfig facts = {},
                                                            core::UserId husband = kHusband) const {
-        return std::make_unique<LlmHandler>(
+        return std::make_unique<LlmHandler>(std::make_shared<TurnPipeline>(
             bus, telemetry, llm, memory, std::make_shared<BudgetPromptBuilder>(),
             create_personality_engine(memory, telemetry), btesting::make_mood_engine(memory, telemetry),
             std::make_shared<btesting::TestPromptSource>("you are a companion"), ReplyStyle{false, {}},
             std::make_shared<btesting::FixedDelay>(std::chrono::milliseconds{0}), sleep, facts, husband,
-            btesting::FakeClock{});
+            btesting::FakeClock{}));
     }
 
     /* The handler, run to completion on this rig's token: a reply and its tail, or the exception the runner would

@@ -2,6 +2,7 @@
     profile's persona and examples, the mood label that picks between them, and the mood's own guidance section */
 
 #include "brain/personality.hpp"
+#include "brain/turn_pipeline.hpp"
 #include "core/events/channel.hpp"
 #include "core/llm/illm_client.hpp"
 #include "core/trace_id.hpp"
@@ -134,11 +135,11 @@ struct Rig {
     btesting::RecordingSleep sleep;
 
     [[nodiscard]] std::unique_ptr<brain::LlmHandler> make_handler() const {
-        return std::make_unique<brain::LlmHandler>(
+        return std::make_unique<brain::LlmHandler>(std::make_shared<brain::TurnPipeline>(
             bus, telemetry, model, store, std::make_shared<brain::BudgetPromptBuilder>(),
             brain::create_personality_engine(store, telemetry), btesting::make_mood_engine(store, telemetry), prompt,
             brain::ReplyStyle{false, {}}, std::make_shared<btesting::FixedDelay>(std::chrono::milliseconds{0}), sleep,
-            core::FactsConfig{.enabled = false}, core::UserId{}, btesting::FakeClock{});
+            core::FactsConfig{.enabled = false}, core::UserId{}, btesting::FakeClock{}));
     }
 
     /* One generation on this rig's token, drained: the handler runs on the calling thread, and the bus is read after

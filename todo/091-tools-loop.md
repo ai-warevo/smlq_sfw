@@ -74,7 +74,8 @@ tools or a schema, never both, so `{reply, actions}` and `response_format` retir
    `core/tools/tool.hpp`.
 2. `lib/infra/llm/src/response_validator.{hpp,cpp}`, `lib/infra/llm/src/llama_request.cpp`,
    `lib/infra/llm/tests/llm_test.cpp`.
-3. `lib/domains/brain/src/turn/turn_pipeline.{hpp,cpp}`, `lib/domains/brain/src/tools/` (the runner and the exposure —
+3. `lib/domains/brain/include/brain/turn_pipeline.hpp`, `lib/domains/brain/src/turn/turn_pipeline.cpp`,
+   `lib/domains/brain/src/tools/` (the runner and the exposure —
    a new ladder area inserted before `turn/`; the registry itself is the tools domain's),
    `lib/domains/brain/CMakeLists.txt`, `lib/domains/brain/include/brain/prompt_builder.hpp` (the budget note),
    `lib/domains/brain/tests/`.

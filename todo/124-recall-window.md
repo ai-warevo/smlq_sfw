@@ -17,7 +17,7 @@ small dialogue.
    vector (not an error). The call is chat-scoped: another chat is never read.
 2. `SqliteMemoryStore` implements it with the `(chat_id, created_at)` index; every `IMemoryStore` implementation and
    test fake is updated.
-3. `LlmHandler` expands each hit returned by `similar_messages` with `kRecallWindowBefore = 2` and
+3. `TurnPipeline` expands each hit returned by `similar_messages` with `kRecallWindowBefore = 2` and
    `kRecallWindowAfter = 2` (pinned constants). At most `core::kSearchHits` expansions run per burst; a failed
    expansion keeps the bare hit and logs one `Warn`, never a failed reply.
 4. `PromptRequest::excerpts` becomes a sequence of `PromptExcerpt{float score; std::vector<core::MemoryMessage>
@@ -43,7 +43,7 @@ small dialogue.
 2. `lib/infra/storage/src/sqlite_memory_store.{hpp,cpp}`, `lib/infra/storage/tests/storage_test.cpp`.
 3. `lib/domains/brain/include/brain/prompt_builder.hpp`,
    `lib/domains/brain/src/prompt/budget_prompt_builder.cpp`.
-4. `lib/domains/brain/src/handlers/llm_handler.cpp`, `lib/domains/brain/tests/test_prompt.cpp`,
+4. `lib/domains/brain/src/turn/turn_pipeline.cpp`, `lib/domains/brain/tests/test_prompt.cpp`,
    `lib/domains/brain/tests/test_llm.cpp`.
 5. `scripts/gen_domain_rules.py`, `docs/DOMAIN_RULES.md`, `docs/MEMORY.md`, `docs/ARCHITECTURE.md`.
 
