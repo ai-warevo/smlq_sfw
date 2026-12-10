@@ -7,6 +7,7 @@
 #define CHANNEL_TG_SRC_TG_CHANNEL_IMPL_HPP
 
 #include "inbound/inbound_policy.hpp"
+#include "queries/channel_queries.hpp"
 #include "requests/inflight_sends.hpp"
 #include "limits/outbound_limiter.hpp"
 #include "auth/prompt_thread.hpp"
@@ -91,6 +92,10 @@ public:
     void send(core::channel::OutgoingMessage message, core::TraceId trace_id);
 
     void send_typing(core::ChatId chat_id, core::TraceId trace_id);
+
+    /* The read side over this session, for the factory that hands both halves out. Null only before the constructor
+       finished, which no caller sees. */
+    [[nodiscard]] std::shared_ptr<ChannelQueries> queries() const noexcept { return queries_; }
 
 private:
     using SteadyClock = std::chrono::steady_clock;
@@ -239,7 +244,26 @@ private:
        here, where every log line of the channel lives. The trace travels with the request so a dropped command can be
        found in the log. */
     void send_tracked_request(RequestKind kind, const core::TraceId& trace_id, core::ChatId chat_id,
-                              td_api::object_ptr<td_api::Function> request);
+                              td_api::object_ptr<td_api::Function> request, std::uint64_t slot = 0);
+
+    /* Registers the request under its slot — zero for a fire-and-forget one — and sends it; false when there is no
+       client left to send it on. The one place a request leaves the channel, shared by every caller; what a send with
+       no client means is each caller's, because a dropped command logs and counts and a dropped query is reported by
+       the coroutine that asked. */
+    [[nodiscard]] bool register_and_send(RequestKind kind, const core::TraceId& trace_id, core::ChatId chat_id,
+                                         std::uint64_t slot, td_api::object_ptr<td_api::Function> request);
+
+    /* A query's request: the shared registration and send, under the awaiting slot, and false — with no log of its own —
+       when the channel is closing or has no session, because the query's one failure line is the coroutine's. */
+    [[nodiscard]] bool send_query(RequestKind kind, const core::TraceId& trace_id, core::ChatId chat_id,
+                                  std::uint64_t slot, td_api::object_ptr<td_api::Function> request);
+
+    /* The receive thread's half of a query: the answer for the request registered under that slot, handed to the
+       coroutine waiting in it — never applied here, because a query's answer is not the channel's state. */
+    void settle_query(std::uint64_t slot, td_api::object_ptr<td_api::Object> result);
+
+    /* The same, for a request TDLib refused: the coroutine reads the code as its query's failure. */
+    void reject_query(std::uint64_t slot, std::int32_t tdlib_code);
 
     /* The client under its mutex: every reader takes a snapshot that outlives the lock, and only the two places that
        own the lifetime — open() and the teardown — write it. */
@@ -314,6 +338,10 @@ private:
 
     std::shared_ptr<aw::tobus::IEventBus> bus_;
     std::shared_ptr<core::ITelemetry> telemetry_;
+    /* The read side, created with the session: it owns the slots a query coroutine waits in, and the receive thread
+       answers them through it. The factory hands out another reference, so a caller that outlives the channel still
+       holds a live object whose send seam close() has already cleared. */
+    std::shared_ptr<ChannelQueries> queries_;
     /* Created by start(); cancelled first thing in stop(). */
     std::optional<aw::tobus::Subscription> send_sub_;
     std::optional<aw::tobus::Subscription> typing_sub_;

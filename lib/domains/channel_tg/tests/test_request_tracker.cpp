@@ -42,6 +42,11 @@ constexpr std::array kAllKinds{
     RequestKind::proxy_add,
     RequestKind::proxy_disable,
     RequestKind::close,
+    RequestKind::list_chats,
+    RequestKind::chat_info,
+    RequestKind::chat_history,
+    RequestKind::search_messages,
+    RequestKind::search_chats,
 };
 constexpr std::array kLoginKinds{RequestKind::parameters, RequestKind::qr_code, RequestKind::phone_number,
                                  RequestKind::code, RequestKind::password};
@@ -119,6 +124,11 @@ TEST_CASE("request_kind: every kind is named by the TDLib call it sends", "[chan
         Named{RequestKind::proxy_add, "addProxy"},
         Named{RequestKind::proxy_disable, "disableProxy"},
         Named{RequestKind::close, "close"},
+        Named{RequestKind::list_chats, "getChats"},
+        Named{RequestKind::chat_info, "getChat"},
+        Named{RequestKind::chat_history, "getChatHistory"},
+        Named{RequestKind::search_messages, "searchChatMessages"},
+        Named{RequestKind::search_chats, "searchChats"},
     };
     static_assert(named.size() == kAllKinds.size());
     for (const auto& [kind, name] : named)
@@ -146,6 +156,11 @@ TEST_CASE("request_kind: a rejected request is reported under a stable core code
         Coded{RequestKind::proxy_add, ErrorCode::config_invalid},
         Coded{RequestKind::proxy_disable, ErrorCode::config_invalid},
         Coded{RequestKind::close, ErrorCode::channel_connection_fail},
+        Coded{RequestKind::list_chats, ErrorCode::channel_query_fail},
+        Coded{RequestKind::chat_info, ErrorCode::channel_query_fail},
+        Coded{RequestKind::chat_history, ErrorCode::channel_query_fail},
+        Coded{RequestKind::search_messages, ErrorCode::channel_query_fail},
+        Coded{RequestKind::search_chats, ErrorCode::channel_query_fail},
     };
     static_assert(coded.size() == kAllKinds.size());
     for (const auto& [kind, code] : coded)

@@ -129,7 +129,8 @@ TEST_CASE("app: a terminal event published during shutdown is delivered before t
     std::thread worker([&] {
         const app::ChannelFactory factory = [&](std::shared_ptr<aw::tobus::IEventBus> bus, const core::TelegramConfig&,
                                                 std::shared_ptr<core::ITelemetry>) {
-            return std::make_unique<TerminalOnStopChannel>(bus, started);
+            return aw::smlq_sfw::core::channel::ChannelParts{std::make_unique<TerminalOnStopChannel>(bus, started),
+                                                             nullptr};
         };
         code.set_value(app::run_configured(config, factory, stop));
     });
@@ -159,7 +160,8 @@ TEST_CASE("app: a start that outlives the channel stop is finished before the ru
     std::thread worker([&] {
         const app::ChannelFactory factory = [&](std::shared_ptr<aw::tobus::IEventBus>, const core::TelegramConfig&,
                                                 std::shared_ptr<core::ITelemetry>) {
-            return std::make_unique<LateFailChannel>(started, stopping);
+            return aw::smlq_sfw::core::channel::ChannelParts{std::make_unique<LateFailChannel>(started, stopping),
+                                                             nullptr};
         };
         code.set_value(app::run_configured(config, factory, stop));
     });
@@ -191,7 +193,8 @@ TEST_CASE("app: a signal that ended one run does not stop the next", "[app][sign
         std::thread worker([&] {
             const app::ChannelFactory factory = [&](std::shared_ptr<aw::tobus::IEventBus>, const core::TelegramConfig&,
                                                     std::shared_ptr<core::ITelemetry>) {
-                return std::make_unique<ManualChannel>(started, stopped);
+                return aw::smlq_sfw::core::channel::ChannelParts{std::make_unique<ManualChannel>(started, stopped),
+                                                                 nullptr};
             };
             code.set_value(app::run_with_signals(config, factory));
         });
@@ -213,7 +216,8 @@ TEST_CASE("app: a signal that ended one run does not stop the next", "[app][sign
     std::thread worker([&] {
         const app::ChannelFactory factory = [&](std::shared_ptr<aw::tobus::IEventBus>, const core::TelegramConfig&,
                                                 std::shared_ptr<core::ITelemetry>) {
-            return std::make_unique<ManualChannel>(started, stopped);
+            return aw::smlq_sfw::core::channel::ChannelParts{std::make_unique<ManualChannel>(started, stopped),
+                                                             nullptr};
         };
         code.set_value(app::run_with_signals(config, factory));
     });

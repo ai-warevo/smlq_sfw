@@ -51,6 +51,8 @@ struct Fixture {
     std::shared_ptr<testing::FakeClock> clock = std::make_shared<testing::FakeClock>();
     std::filesystem::path db_path = std::filesystem::temp_directory_path() / "smlq_channel_tg_test_db";
     std::unique_ptr<aw::smlq_sfw::core::channel::IChannel> channel;
+    /* The read side of the same session: kept here, so a query test drives the channel's own queries. */
+    std::shared_ptr<aw::smlq_sfw::core::channel::IChannelQueries> queries;
     std::optional<aw::tobus::Subscription> message_sub;
     std::optional<aw::tobus::Subscription> error_sub;
     /* Bus handlers run concurrently on the pool, so these are guarded and read back as copies. */
@@ -69,7 +71,7 @@ struct Fixture {
         std::shared_ptr<aw::tobus::IEventBus> custom_bus = {})
         : bus(custom_bus ? std::move(custom_bus) : std::make_shared<aw::tobus::InProcessBus>()) {
         config.tdlib_db_path = db_path.string();
-        channel = testing::make_test_channel(
+        auto parts = testing::make_test_channel(
             bus, config, telemetry, std::move(qr_renderer),
             [this, provider = std::move(provider)](ctg::AuthCredential kind,
                                                    std::stop_token stop) -> std::optional<platform::SecretString> {
@@ -84,6 +86,8 @@ struct Fixture {
             [c = clock]() -> std::chrono::steady_clock::time_point { return c->t; },
             /* The factory's default, spelled out because the budget after it is positional. */
             core::make_trace_id_fn(std::make_shared<testing::LockedTraceIdSource>()), shutdown_step_timeout);
+        channel = std::move(parts.channel);
+        queries = std::move(parts.queries);
         message_sub = bus->subscribe<MessageReceivedEvent>(
             // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines) — never suspends
             [this](MessageReceivedEvent evt) -> aw::tpl::threading::tasks::Task<void> {

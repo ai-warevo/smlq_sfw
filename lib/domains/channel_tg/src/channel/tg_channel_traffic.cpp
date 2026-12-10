@@ -1,6 +1,6 @@
 /** @file tg_channel_traffic.cpp TgChannel's traffic: the send path and its refusals (validated, limited,
     registered, sent), the answers to requests by what was asked, the outcome of a sent message, and the inbound
-    message from the filter to the bus. */
+    message from the filter to the bus. The read side's requests are tg_channel_queries.cpp's. */
 
 #include "channel/tg_channel_impl.hpp"
 
@@ -124,25 +124,28 @@ void TgChannel::send_request(RequestKind kind, const TraceId& trace_id, ChatId c
     send_tracked_request(kind, trace_id, chat_id, std::move(request));
 }
 
-void TgChannel::send_tracked_request(RequestKind kind, const TraceId& trace_id, ChatId chat_id,
-                                     td_api::object_ptr<td_api::Function> request) {
+bool TgChannel::register_and_send(RequestKind kind, const TraceId& trace_id, ChatId chat_id, std::uint64_t slot,
+                                  td_api::object_ptr<td_api::Function> request) {
     /* One snapshot for the whole call: stop() resets the member after the joins, and a delivery that is already
        running would otherwise read it concurrently. The local keeps the client alive until the send returns. */
     const auto client = client_snapshot();
-    if (!client) {
-        const core::Error err(core::ErrorCode::channel_send_fail, "no TDLib client — the channel is not running",
-                              trace_id);
-        tel::Error("channel_tg: {} dropped trace_id={} chat_id={} error_code={} ({}) — {}", request_name(kind),
-                   err.trace_id, chat_id, static_cast<int>(err.code), err.code_name(), err.message);
-        if (kind == RequestKind::send_message) telemetry_->message_sent(core::SendStatus::dropped);
-        return;
-    }
-    const auto registration = request_tracker_.register_request(kind, trace_id, chat_id);
+    if (!client) return false;
+    const auto registration = request_tracker_.register_request(kind, trace_id, chat_id, slot);
     if (registration.forgotten_id != 0) {
         tel::Warn("channel_tg: {} requests in flight — req={} is forgotten and its answer will be untracked",
                   RequestTracker::kMaxPendingRequests, registration.forgotten_id);
     }
     client->send(registration.id, std::move(request));
+    return true;
+}
+
+void TgChannel::send_tracked_request(RequestKind kind, const TraceId& trace_id, ChatId chat_id,
+                                     td_api::object_ptr<td_api::Function> request, std::uint64_t slot) {
+    if (register_and_send(kind, trace_id, chat_id, slot, std::move(request))) return;
+    const core::Error err(core::ErrorCode::channel_send_fail, "no TDLib client — the channel is not running", trace_id);
+    tel::Error("channel_tg: {} dropped trace_id={} chat_id={} error_code={} ({}) — {}", request_name(kind),
+               err.trace_id, chat_id, static_cast<int>(err.code), err.code_name(), err.message);
+    if (kind == RequestKind::send_message) telemetry_->message_sent(core::SendStatus::dropped);
 }
 
 void TgChannel::log_rate_limited(std::string_view what, const TraceId& trace_id, ChatId chat_id,
@@ -170,12 +173,23 @@ void TgChannel::handle_query_response(std::uint64_t req_id, td_api::object_ptr<t
     const auto request = request_tracker_.take(req_id);
     if (result->get_id() == td_api::error::ID) {
         // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI
-        handle_request_error(req_id, request, static_cast<const td_api::error&>(*result));
+        const auto& err = static_cast<const td_api::error&>(*result);
+        /* A query's refusal is the coroutine's to log, once, under the code its seam defines. */
+        if (request && request->slot != 0) {
+            reject_query(request->slot, err.code_);
+            return;
+        }
+        handle_request_error(req_id, request, err);
         return;
     }
     if (!request) {
         tel::Debug("channel_tg: ignoring success for an untracked request req={} result_id={}", req_id,
                    result->get_id());
+        return;
+    }
+    /* A slot means a coroutine asked: its answer is handed over, and never applied to the channel's state here. */
+    if (request->slot != 0) {
+        settle_query(request->slot, std::move(result));
         return;
     }
     handle_request_success(*request, *result);
@@ -257,6 +271,13 @@ void TgChannel::handle_request_success(const PendingRequest& request, td_api::Ob
     case RequestKind::typing:
     case RequestKind::view_messages:
     case RequestKind::close:
+    /* A query's answer never comes through here: a slot means a coroutine asked, and handle_query_response hands it
+       over before this point. The cases stay so the switch remains exhaustive over every kind. */
+    case RequestKind::list_chats:
+    case RequestKind::chat_info:
+    case RequestKind::chat_history:
+    case RequestKind::search_messages:
+    case RequestKind::search_chats:
         break;
     case RequestKind::proxy_add:
         if (const auto* added = expect<td_api::addedProxy>(result, request)) {

@@ -34,10 +34,12 @@ using channel_tg_test::kFriend;
 using channel_tg_test::kHusband;
 using channel_tg_test::kServerTime;
 
-TEST_CASE("channel_tg: factory builds a channel", "[channel_tg]") {
+TEST_CASE("channel_tg: factory builds a channel and its read side over one session", "[channel_tg]") {
     auto bus = std::make_shared<aw::tobus::InProcessBus>();
-    REQUIRE(aw::smlq_sfw::channel_tg::create_channel(bus, TelegramConfig{},
-                                                     std::make_shared<aw::smlq_sfw::core::ITelemetry>()) != nullptr);
+    const auto parts = aw::smlq_sfw::channel_tg::create_channel(bus, TelegramConfig{},
+                                                                std::make_shared<aw::smlq_sfw::core::ITelemetry>());
+    REQUIRE(parts.channel != nullptr);
+    REQUIRE(parts.queries != nullptr);
 }
 
 TEST_CASE("channel_tg: updateNewMessage publishes MessageReceivedEvent", "[channel_tg][dispatch]") {

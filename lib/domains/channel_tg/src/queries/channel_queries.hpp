@@ -1,0 +1,120 @@
+/** @file channel_queries.hpp ChannelQueries — IChannelQueries over the session's request table, plus the receive
+    thread's half that answers it */
+
+/* Private to channel_tg. The guard is hand-written: llvm-header-guard derives guards from include/ paths, which a
+   header outside include/ does not have. */
+#ifndef CHANNEL_TG_SRC_QUERIES_CHANNEL_QUERIES_HPP
+#define CHANNEL_TG_SRC_QUERIES_CHANNEL_QUERIES_HPP
+
+#include "queries/pending_queries.hpp"
+#include "requests/request_tracker.hpp"
+
+#include "core/channel/queries.hpp"
+#include "core/error.hpp"
+
+#include <td/telegram/td_api.h>
+
+#include <aw/tpl/threading/tasks/task.hpp>
+
+#include <chrono>
+#include <cstdint>
+#include <expected>
+#include <functional>
+#include <memory>
+#include <mutex>
+#include <span>
+#include <string>
+#include <string_view>
+#include <vector>
+
+namespace aw::smlq_sfw::channel_tg {
+
+/* How long one request of a query may wait before the query gives up. The tool that asked is bounded too — its
+   executor answers a call after ten seconds — so this is the narrower, inner deadline: a read is local to TDLib
+   except for the history it fills from the network, and a caller of a dead session must not sit on it. */
+/* ponytail: 5 s is a fixed value — a telegram.* setting only if an operator must tune it. */
+inline constexpr std::chrono::milliseconds kQueryTimeout{5000};
+
+/* IChannelQueries as channel_tg answers it: every method is a coroutine that sends one TDLib request, waits for its
+   answer in a PendingQueries slot and turns it into the chat-scoped DTOs of core/channel/queries.hpp. The class knows
+   no channel: its send seam is a function the factory fills with the session's own send, and its clock is injected,
+   so the deadlines are driven by a test rather than by sleeping.
+   The receive thread's half is here too — settle(), reject(), expire() and close() — because the answer and the
+   question are one mechanism: a request is registered by kind, and what arrives for its slot goes back to the
+   coroutine that asked instead of being applied to the channel's state. */
+class ChannelQueries final : public core::channel::IChannelQueries {
+public:
+    /* Registers `request` under the awaiting slot and sends it; false when the session cannot send it, which the
+       query answers without waiting. */
+    using send_fn = std::function<bool(RequestKind kind, const core::TraceId& trace_id, core::ChatId chat_id,
+                                       std::uint64_t slot, td_api::object_ptr<td_api::Function> request)>;
+    using clock_fn = std::function<std::chrono::steady_clock::time_point()>;
+
+    ChannelQueries(send_fn send, clock_fn clock);
+
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::vector<core::channel::ChatInfo>, core::Error>>
+    list_chats(core::TraceId trace_id) override;
+
+    [[nodiscard]] aw::tpl::threading::tasks::Task<
+        std::expected<std::vector<core::channel::HistoryMessage>, core::Error>>
+    history_around(core::TraceId trace_id, core::ChatId chat_id, core::MessageId around_message_id) override;
+
+    [[nodiscard]] aw::tpl::threading::tasks::Task<
+        std::expected<std::vector<core::channel::HistoryMessage>, core::Error>>
+    search_messages(core::TraceId trace_id, core::ChatId chat_id, std::string query) override;
+
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::vector<core::channel::ChatInfo>, core::Error>>
+    search_chats(core::TraceId trace_id, std::string query) override;
+
+    /* ----- the session's half: receive thread, or the thread that stops the channel ----- */
+
+    /* The answer to the request registered under this slot. A slot already settled is a no-op. */
+    void settle(std::uint64_t slot, PendingQueries::Answer answer);
+
+    /* TDLib refused the request: the query's answer is channel_query_fail naming TDLib's code, never its text — a
+       refusal message is not this build's to log. */
+    void reject(std::uint64_t slot, std::int32_t tdlib_code);
+
+    /* Every waiting slot past its deadline is answered: called once per receive iteration, on the injected clock. */
+    void expire(std::chrono::steady_clock::time_point now);
+
+    /* The session is gone — stopped, or destroyed without a stop: no further request is sent and every waiting query
+       is answered instead of left suspended. Idempotent. */
+    void close(std::string_view reason);
+
+private:
+    /* A coroutine never takes a reference parameter: the frame outlives the caller's stack, so the trace travels by
+       value. */
+    [[nodiscard]] aw::tpl::threading::tasks::Task<PendingQueries::Answer>
+    request(RequestKind kind, core::TraceId trace_id, core::ChatId chat_id,
+            td_api::object_ptr<td_api::Function> function);
+
+    /* The send seam, under the gate close() closes: the coroutine side runs on the pool and close() on the thread that
+       stops the channel, so neither may call a transport the other has already dropped. */
+    [[nodiscard]] bool send(RequestKind kind, const core::TraceId& trace_id, core::ChatId chat_id, std::uint64_t slot,
+                            td_api::object_ptr<td_api::Function> function);
+
+    /* One getChatHistory answer, cut to this chat and to `limit`; no log — the public method that asked logs once. */
+    [[nodiscard]] aw::tpl::threading::tasks::Task<
+        std::expected<std::vector<core::channel::HistoryMessage>, core::Error>>
+    history(RequestKind kind, core::TraceId trace_id, core::ChatId chat_id, core::MessageId from_message_id,
+            std::int32_t offset, std::int32_t limit);
+
+    /* One getChat, as the title and metadata of a chat a chat query reports; no log. */
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<core::channel::ChatInfo, core::Error>>
+    chat_info(core::TraceId trace_id, core::ChatId chat_id);
+
+    /* The ids as ChatInfo, at most `cap`, in the order Telegram returned them; no log. */
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::vector<core::channel::ChatInfo>, core::Error>>
+    chats_of(core::TraceId trace_id, std::span<const core::ChatId> ids, std::size_t cap);
+
+    PendingQueries pending_;
+    /* Guards transport_: read on every send, cleared once by close(). */
+    mutable std::mutex gate_;
+    send_fn transport_;
+    clock_fn clock_;
+};
+
+} // namespace aw::smlq_sfw::channel_tg
+
+#endif // CHANNEL_TG_SRC_QUERIES_CHANNEL_QUERIES_HPP

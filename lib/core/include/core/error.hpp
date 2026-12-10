@@ -20,6 +20,9 @@ enum class ErrorCode : std::uint16_t {
     channel_filter_rejected = 102,
     channel_rate_limit = 103,
     channel_send_fail = 104,
+    /* A read-only query could not be answered: TDLib refused it, the session was gone before it was sent, or the
+       implementation's own deadline passed. The caller is a tool, so the model reads an error result instead. */
+    channel_query_fail = 105,
 
     // Bus errors (2xx)
     bus_handler_fail = 200,

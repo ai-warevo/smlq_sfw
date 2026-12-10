@@ -4,6 +4,7 @@
 #define CHANNEL_TG_TG_CHANNEL_HPP
 
 #include "core/channel/ichannel.hpp"
+#include "core/channel/queries.hpp"
 #include "core/config.hpp"
 #include "core/telemetry/itelemetry.hpp"
 
@@ -13,12 +14,15 @@
 
 namespace aw::smlq_sfw::channel_tg {
 
-/** Creates a TgChannel backed by TDLib. It is a full bus participant: start() subscribes it to SendMessageCommand
- *  and SendTypingCommand, and it publishes MessageReceivedEvent and ChannelErrorEvent. `telemetry` receives auth
- *  state and message counters; the composition root passes the real object (a plain core::ITelemetry is the no-op). */
-std::unique_ptr<aw::smlq_sfw::core::channel::IChannel>
-create_channel(std::shared_ptr<aw::tobus::IEventBus> bus, const aw::smlq_sfw::core::TelegramConfig& config,
-               std::shared_ptr<aw::smlq_sfw::core::ITelemetry> telemetry);
+/** Creates a TgChannel backed by TDLib, with its read side. The channel is a full bus participant: start() subscribes
+ *  it to SendMessageCommand and SendTypingCommand, and it publishes MessageReceivedEvent and ChannelErrorEvent.
+ *  `telemetry` receives auth state and message counters; the composition root passes the real object (a plain
+ *  core::ITelemetry is the no-op). The returned queries read the same session the channel owns — one client, one
+ *  receive thread, one request table — so a caller keeps them for the life of the channel and answers
+ *  channel_query_fail once it is gone. */
+aw::smlq_sfw::core::channel::ChannelParts create_channel(std::shared_ptr<aw::tobus::IEventBus> bus,
+                                                         const aw::smlq_sfw::core::TelegramConfig& config,
+                                                         std::shared_ptr<aw::smlq_sfw::core::ITelemetry> telemetry);
 
 } // namespace aw::smlq_sfw::channel_tg
 

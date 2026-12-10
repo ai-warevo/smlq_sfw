@@ -125,10 +125,11 @@ TEST_CASE("channel_tg: a channel destroyed after two concurrent stop() calls own
     const auto cfg = shutdown_config("smlq_channel_tg_two_stops_test");
     const auto db_path = std::filesystem::path{cfg.tdlib_db_path};
     auto fake = std::make_shared<testing::FakeTdClient>();
-    auto channel = testing::make_test_channel(
+    auto parts = testing::make_test_channel(
         std::make_shared<aw::tobus::InProcessBus>(), cfg, std::make_shared<aw::smlq_sfw::core::ITelemetry>(),
         [](const std::string&) -> int { return 0; }, no_console(),
         [fake]() -> std::shared_ptr<ctg::ITdClient> { return fake; });
+    auto& channel = parts.channel;
     channel->start().wait();
 
     std::thread first([&] { channel->stop().wait(); });
@@ -187,13 +188,14 @@ TEST_CASE("channel_tg: a TDLib close that races a voluntary stop() publishes no 
             ++errors;
             co_return;
         });
-    auto channel = testing::make_test_channel(
+    auto parts = testing::make_test_channel(
         bus, cfg, std::make_shared<aw::smlq_sfw::core::ITelemetry>(), [](const std::string&) -> int { return 0; },
         no_console(),
         [&gate, fake]() -> std::shared_ptr<ctg::ITdClient> {
             gate.hold();
             return fake;
         });
+    auto& channel = parts.channel;
 
     std::thread starter([&] { channel->start().wait(); });
     gate.wait_entered(); /* the lifecycle is `starting` and stop() is about to wait for it */

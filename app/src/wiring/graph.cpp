@@ -89,12 +89,14 @@ std::expected<std::unique_ptr<Graph>, int> build_graph(const core::Config& confi
         graph->trace_writer = std::move(*trace_writer);
     }
 
-    auto channel = channel_factory(graph->bus, config.telegram, graph->telemetry);
-    if (!channel) {
+    auto parts = channel_factory(graph->bus, config.telegram, graph->telemetry);
+    if (!parts.channel) {
         tel::Critical("app: channel factory returned null");
         return std::unexpected(kExitFatal);
     }
-    graph->channel = std::move(channel);
+    graph->channel = std::move(parts.channel);
+    /* The read side is not the graph's yet: the channel owns it, and a run that never queries loses nothing by dropping
+       it here. The tools phase is what hands it to the tool executor. */
 
     /* The channel subscribes to the outbound commands itself; the composition root only owns the process-level
        reaction to a dead channel. */

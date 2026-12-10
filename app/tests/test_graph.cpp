@@ -51,7 +51,7 @@ TEST_CASE("app: the graph builds with the tool executor injected", "[app]") {
     const auto graph = app::wiring::build_graph(
         config,
         [](std::shared_ptr<aw::tobus::IEventBus>, const core::TelegramConfig&, std::shared_ptr<core::ITelemetry>) {
-            return std::make_unique<IdleChannel>();
+            return aw::smlq_sfw::core::channel::ChannelParts{std::make_unique<IdleChannel>(), nullptr};
         },
         std::make_shared<app::wiring::RunState>(stop));
     INFO("build_graph exit code " << (graph ? 0 : graph.error()));

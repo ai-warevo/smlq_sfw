@@ -1,6 +1,7 @@
 /** @file core_test.cpp error-code names, enum discriminators, the HasTraceFirst concept */
 
 #include "core/channel/message.hpp"
+#include "core/channel/queries.hpp"
 #include "core/error.hpp"
 #include "core/events/envelope.hpp"
 #include "core/types.hpp"
@@ -22,13 +23,14 @@ TEST_CASE("core: error codes have names", "[core]") {
 }
 
 TEST_CASE("core: every error code has a stable name", "[core]") {
-    const std::array<std::pair<ErrorCode, std::string_view>, 35> table{{
+    const std::array<std::pair<ErrorCode, std::string_view>, 36> table{{
         {ErrorCode::success, "success"},
         {ErrorCode::channel_auth_fail, "channel_auth_fail"},
         {ErrorCode::channel_connection_fail, "channel_connection_fail"},
         {ErrorCode::channel_filter_rejected, "channel_filter_rejected"},
         {ErrorCode::channel_rate_limit, "channel_rate_limit"},
         {ErrorCode::channel_send_fail, "channel_send_fail"},
+        {ErrorCode::channel_query_fail, "channel_query_fail"},
         {ErrorCode::bus_handler_fail, "bus_handler_fail"},
         {ErrorCode::bus_publish_fail, "bus_publish_fail"},
         {ErrorCode::llm_unavailable, "llm_unavailable"},
@@ -62,6 +64,15 @@ TEST_CASE("core: every error code has a stable name", "[core]") {
     for (const auto& [code, name] : table) {
         REQUIRE(Error(code, "m").code_name() == name);
     }
+}
+
+TEST_CASE("core: the channel query bounds are the contract, not each caller's choice", "[core]") {
+    STATIC_REQUIRE(channel::kMaxMessages == 50);
+    STATIC_REQUIRE(channel::kMaxChats == 50);
+    STATIC_REQUIRE(channel::kMaxSearchedChats == 20);
+    /* A query is an ordinary polymorphic contract: the tool executor above it owns one through the interface. */
+    STATIC_REQUIRE(std::has_virtual_destructor_v<channel::IChannelQueries>);
+    STATIC_REQUIRE(!std::is_copy_constructible_v<channel::IChannelQueries>);
 }
 
 TEST_CASE("core: unknown error code maps to 'unknown'", "[core]") {

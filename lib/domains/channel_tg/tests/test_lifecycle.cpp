@@ -260,10 +260,11 @@ TEST_CASE("channel_tg: start() opens the client and kicks off auth; stop() joins
     const auto cfg = lifecycle_config("smlq_channel_tg_lifecycle_test");
     const auto db_path = std::filesystem::path{cfg.tdlib_db_path};
     auto fake = std::make_shared<testing::FakeTdClient>();
-    auto channel = testing::make_test_channel(
+    auto parts = testing::make_test_channel(
         std::make_shared<aw::tobus::InProcessBus>(), cfg, std::make_shared<aw::smlq_sfw::core::ITelemetry>(),
         [](const std::string&) -> int { return 0; }, no_console(),
         [fake]() -> std::shared_ptr<ctg::ITdClient> { return fake; });
+    auto& channel = parts.channel;
     /* Scripted before start(): the receive thread picks it up as soon as it spins, exactly like a TDLib update. */
     fake->push_update(td_api::make_object<td_api::updateAuthorizationState>(
         td_api::make_object<td_api::authorizationStateWaitTdlibParameters>()));
@@ -285,13 +286,14 @@ TEST_CASE("channel_tg: start() opens the client and kicks off auth; stop() joins
 
 TEST_CASE("channel_tg: stop() without start() leaves a channel that start() refuses", "[channel_tg][lifecycle]") {
     int clients = 0;
-    auto channel = testing::make_test_channel(
+    auto parts = testing::make_test_channel(
         std::make_shared<aw::tobus::InProcessBus>(), lifecycle_config("smlq_channel_tg_never_started_test"),
         std::make_shared<aw::smlq_sfw::core::ITelemetry>(), [](const std::string&) -> int { return 0; }, no_console(),
         [&clients]() -> std::shared_ptr<ctg::ITdClient> {
             ++clients;
             return std::make_shared<testing::FakeTdClient>();
         });
+    auto& channel = parts.channel;
 
     channel->stop().wait();
     channel->start().wait();
@@ -325,13 +327,14 @@ TEST_CASE("channel_tg: repeated start() and stop() are no-ops", "[channel_tg][li
 TEST_CASE("channel_tg: stop() during start() waits for it and leaves no thread behind", "[channel_tg][lifecycle]") {
     StartGate gate;
     auto fake = std::make_shared<testing::FakeTdClient>();
-    auto channel = testing::make_test_channel(
+    auto parts = testing::make_test_channel(
         std::make_shared<aw::tobus::InProcessBus>(), lifecycle_config("smlq_channel_tg_stop_during_start_test"),
         std::make_shared<aw::smlq_sfw::core::ITelemetry>(), [](const std::string&) -> int { return 0; }, no_console(),
         [&gate, fake]() -> std::shared_ptr<ctg::ITdClient> {
             gate.hold();
             return fake;
         });
+    auto& channel = parts.channel;
 
     std::thread starter([&]() { channel->start().wait(); });
     gate.wait_entered(); /* the lifecycle is `starting` and will stay so until the gate opens */
@@ -356,10 +359,11 @@ TEST_CASE("channel_tg: stop() during start() waits for it and leaves no thread b
 
 TEST_CASE("channel_tg: a failed start() leaves a channel that stop() closes without hanging",
           "[channel_tg][lifecycle]") {
-    auto channel = testing::make_test_channel(
+    auto parts = testing::make_test_channel(
         std::make_shared<aw::tobus::InProcessBus>(), lifecycle_config("smlq_channel_tg_failed_start_test"),
         std::make_shared<aw::smlq_sfw::core::ITelemetry>(), [](const std::string&) -> int { return 0; }, no_console(),
         []() -> std::shared_ptr<ctg::ITdClient> { throw std::runtime_error("tdlib unavailable"); });
+    auto& channel = parts.channel;
 
     REQUIRE_THROWS_AS(channel->start().wait(), std::runtime_error);
     /* The timeout turns a lifecycle deadlock into a failure instead of a hung suite. */
@@ -377,9 +381,10 @@ TEST_CASE("channel_tg: a subscription the bus refuses fails start() and a later 
     auto bus = std::make_shared<testing::RefusingBus>();
     bus->refuse_subscribes();
     auto fake = std::make_shared<testing::FakeTdClient>();
-    auto channel = testing::make_test_channel(
+    auto parts = testing::make_test_channel(
         bus, cfg, std::make_shared<aw::smlq_sfw::core::ITelemetry>(), [](const std::string&) -> int { return 0; },
         no_console(), [fake]() -> std::shared_ptr<ctg::ITdClient> { return fake; });
+    auto& channel = parts.channel;
 
     REQUIRE_THROWS_AS(channel->start().wait(), std::runtime_error);
     /* Nothing was left running: the client was closed within the shutdown budgets before start() threw, so a
@@ -424,7 +429,7 @@ TEST_CASE("channel_tg: a proxy or key that does not parse fails the start before
     SECTION("an unparsable proxy link") {
         TelegramConfig config = cfg;
         config.proxy = "https://example.com/not-a-telegram-proxy";
-        auto channel = make(config);
+        auto channel = make(config).channel;
         REQUIRE_THROWS_AS(channel->start().wait(), std::runtime_error);
         REQUIRE(clients == 0);
         channel->stop().wait(); /* nothing to join: the failed start left no thread behind */
@@ -432,7 +437,7 @@ TEST_CASE("channel_tg: a proxy or key that does not parse fails the start before
     SECTION("a tdlib_db_key that is not hex") {
         TelegramConfig config = cfg;
         config.tdlib_db_key = "zz";
-        auto channel = make(config);
+        auto channel = make(config).channel;
         REQUIRE_THROWS_AS(channel->start().wait(), std::runtime_error);
         REQUIRE(clients == 0);
         channel->stop().wait();

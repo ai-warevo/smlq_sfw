@@ -41,9 +41,22 @@ TgChannel::TgChannel(std::shared_ptr<aw::tobus::IEventBus> bus, core::TelegramCo
       trace_id_fn_(std::move(trace_id)),
       outbound_limiter_(config_, now_fn_),
       sender_limiter_(config_, now_fn_),
-      roster_(config_) {}
+      roster_(config_) {
+    /* The read side is created with the session, not lazily: it wraps this object's own send and clock, and the factory
+       hands it out beside the channel. The seams are lambdas rather than the members themselves so the two pieces stay
+       independent — the channel knows a ChannelQueries exists, and ChannelQueries never names the channel. */
+    queries_ = std::make_shared<ChannelQueries>(
+        [this](RequestKind kind, const core::TraceId& trace, core::ChatId chat, std::uint64_t slot,
+               td_api::object_ptr<td_api::Function> request) {
+            return send_query(kind, trace, chat, slot, std::move(request));
+        },
+        [this] { return now(); });
+}
 
 TgChannel::~TgChannel() {
+    /* Nothing may still be waiting on a session that is about to end: a query coroutine is answered here, before the
+       members it would read are gone, and no further request can be sent through the cleared seam. */
+    if (queries_) queries_->close("the channel was destroyed");
     /* Subscriptions go first: a handler must never run against a member being destroyed, and the bus may deliver
        until the handle is gone. The loop then closes TDLib within its budgets as it would for stop(), without the
        lifecycle bookkeeping. */
@@ -94,6 +107,9 @@ aw::tpl::threading::tasks::Task<void> TgChannel::start() {
         prompt_thread_.stop();
         closing_ = true;
         if (receive_thread_.joinable()) receive_thread_.join();
+        /* The loop that could still have answered a query is joined: nothing is left to wait for, and a query sent
+           from here on finds no session. */
+        if (queries_) queries_->close("the channel failed to start");
         set_client(nullptr);
         set_lifecycle(Lifecycle::idle);
         throw;
@@ -146,6 +162,9 @@ aw::tpl::threading::tasks::Task<void> TgChannel::stop() {
         tel::Debug("channel_tg: joining receive_thread");
         receive_thread_.join();
     }
+    /* The loop that answers a query is joined above: every coroutine still waiting is answered now rather than left
+       suspended for an answer that cannot come, and a query started after this line finds no session. */
+    if (queries_) queries_->close("the channel stopped");
     const bool had_client = client_snapshot() != nullptr;
     set_client(nullptr);
     if (had_client) tel::Info("channel_tg: TDLib client destroyed");

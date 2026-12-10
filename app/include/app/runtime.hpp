@@ -4,6 +4,7 @@
 #define APP_RUNTIME_HPP
 
 #include "core/channel/ichannel.hpp"
+#include "core/channel/queries.hpp"
 #include "core/config.hpp"
 #include "core/telemetry/itelemetry.hpp"
 
@@ -39,9 +40,10 @@ public:
     [[nodiscard]] virtual int signal_number() const noexcept { return 0; }
 };
 
-/* Builds the channel for the configured graph. Production passes channel_tg::create_channel; a test passes a
-   fake. This is the one slot a different frontend may want to fill differently. */
-using ChannelFactory = std::function<std::unique_ptr<core::channel::IChannel>(
+/* Builds the channel for the configured graph: the lifecycle half and the read side over the same session.
+   Production passes channel_tg::create_channel; a test passes a fake, which answers with no read side. This is the
+   one slot a different frontend may want to fill differently. */
+using ChannelFactory = std::function<core::channel::ChannelParts(
     std::shared_ptr<aw::tobus::IEventBus>, const core::TelegramConfig&, std::shared_ptr<core::ITelemetry>)>;
 
 /* What the host asks of the run besides serving the channel. `import_history` is `--import-history`'s export path:

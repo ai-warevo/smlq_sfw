@@ -117,6 +117,9 @@ void TgChannel::open() {
 }
 
 void TgChannel::receive_one(std::uint64_t& req_id, std::int32_t& object_id) {
+    /* A query whose answer never came is answered with its deadline error, on the same injected clock as every other
+       deadline here: a TDLib that stops answering must not keep a coroutine suspended forever. */
+    if (queries_) queries_->expire(now());
     if (contacts_retry_at_ != SteadyClock::time_point{} && now() >= contacts_retry_at_) {
         contacts_retry_at_ = {};
         load_contacts();

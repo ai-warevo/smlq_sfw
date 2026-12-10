@@ -38,12 +38,21 @@ enum class RequestKind : std::uint8_t {
     proxy_add,           /* addProxy, enabled */
     proxy_disable,       /* disableProxy: no proxy is configured */
     close,               /* close: the end of stop(), answered by authorizationStateClosed */
+    /* The read side: a query's request, answered by the coroutine that asked (IChannelQueries, queries/). */
+    list_chats,      /* getChats */
+    chat_info,       /* getChat */
+    chat_history,    /* getChatHistory */
+    search_messages, /* searchChatMessages */
+    search_chats,    /* searchChats */
 };
 
 struct PendingRequest {
     RequestKind kind;
     core::TraceId trace_id;
     core::ChatId chat_id = 0;
+    /* The awaiting query's slot when a coroutine asked (queries/pending_queries.hpp), 0 for a fire-and-forget request:
+       the receive thread hands a slot's answer to that coroutine instead of applying it here. */
+    std::uint64_t slot = 0;
 
     [[nodiscard]] bool operator==(const PendingRequest&) const = default;
 };
@@ -81,6 +90,16 @@ struct PendingRequest {
         return "disableProxy";
     case RequestKind::close:
         return "close";
+    case RequestKind::list_chats:
+        return "getChats";
+    case RequestKind::chat_info:
+        return "getChat";
+    case RequestKind::chat_history:
+        return "getChatHistory";
+    case RequestKind::search_messages:
+        return "searchChatMessages";
+    case RequestKind::search_chats:
+        return "searchChats";
     }
     return "unknown";
 }
@@ -122,6 +141,12 @@ struct PendingRequest {
         return core::ErrorCode::config_invalid;
     case RequestKind::close:
         return core::ErrorCode::channel_connection_fail;
+    case RequestKind::list_chats:
+    case RequestKind::chat_info:
+    case RequestKind::chat_history:
+    case RequestKind::search_messages:
+    case RequestKind::search_chats:
+        return core::ErrorCode::channel_query_fail;
     case RequestKind::parameters:
     case RequestKind::qr_code:
     case RequestKind::phone_number:
@@ -148,7 +173,8 @@ public:
         std::uint64_t forgotten_id;
     };
 
-    [[nodiscard]] Registration register_request(RequestKind kind, core::TraceId trace_id, core::ChatId chat_id);
+    [[nodiscard]] Registration register_request(RequestKind kind, core::TraceId trace_id, core::ChatId chat_id,
+                                                std::uint64_t slot = 0);
 
     /* Forgets the entry, so a repeated or stale id is just any other untracked response. */
     [[nodiscard]] std::optional<PendingRequest> take(std::uint64_t req_id);

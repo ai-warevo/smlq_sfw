@@ -8,6 +8,7 @@
 #include "td/td_client.hpp"
 
 #include "core/channel/ichannel.hpp"
+#include "core/channel/queries.hpp"
 #include "core/config.hpp"
 #include "core/telemetry/itelemetry.hpp"
 #include "core/trace_id.hpp"
@@ -40,10 +41,11 @@ using trace_id_fn = std::function<aw::smlq_sfw::core::TraceId()>;
 /* ponytail: 3 s is a fixed value — a telegram.* setting only if an operator must tune the stop timeout. */
 inline constexpr std::chrono::milliseconds kShutdownStepTimeout{3000};
 
-/** Builds the channel with every environment dependency injected and no defaults that decide one: create_channel()
- *  passes the production set, tests pass fakes. Nothing here reaches the console, the network or TDLib until
- *  start() is called. The shutdown steps are measured on the injected steady clock like every other deadline. */
-std::unique_ptr<aw::smlq_sfw::core::channel::IChannel>
+/** Builds the channel and its read side with every environment dependency injected and no defaults that decide one:
+ *  create_channel() passes the production set, tests pass fakes. Nothing here reaches the console, the network or
+ *  TDLib until start() is called. The shutdown steps are measured on the injected steady clock like every other
+ *  deadline, and a query's deadline is measured on the same one. */
+aw::smlq_sfw::core::channel::ChannelParts
 make_channel(std::shared_ptr<aw::tobus::IEventBus> bus, const aw::smlq_sfw::core::TelegramConfig& config,
              std::shared_ptr<aw::smlq_sfw::core::ITelemetry> telemetry, qr_renderer_fn qr_renderer,
              auth_input_fn auth_input, td_client_fn td_client, steady_clock_fn clock = {}, trace_id_fn trace_id = {},

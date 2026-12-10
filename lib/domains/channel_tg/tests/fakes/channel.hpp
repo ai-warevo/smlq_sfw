@@ -18,9 +18,9 @@ namespace aw::smlq_sfw::channel_tg::testing {
 
 /* Every default is inert, so no test ever starts a process, reads stdin or builds the real client: a prompt reached
    by accident fails closed instead of hanging. Pass a shared FakeTdClient to observe what the channel sends and a
-   FakeClock to drive the rate limits; start() is what makes the channel open its client. The shutdown steps wait for
-   nothing unless a test passes a budget — a frozen FakeClock would never let one pass. */
-inline std::unique_ptr<aw::smlq_sfw::core::channel::IChannel> make_test_channel(
+   FakeClock to drive the rate limits and a query's deadline; start() is what makes the channel open its client. The
+   shutdown steps wait for nothing unless a test passes a budget — a frozen FakeClock would never let one pass. */
+inline aw::smlq_sfw::core::channel::ChannelParts make_test_channel(
     std::shared_ptr<aw::tobus::IEventBus> bus, const aw::smlq_sfw::core::TelegramConfig& config,
     std::shared_ptr<aw::smlq_sfw::core::ITelemetry> telemetry,
     qr_renderer_fn qr_renderer = [](const std::string&) -> int { return 0; },

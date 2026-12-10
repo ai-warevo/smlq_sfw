@@ -27,8 +27,10 @@ fs::perms mode_of(const fs::path& dir) {
 std::unique_ptr<aw::smlq_sfw::core::channel::IChannel> channel_on(const fs::path& db_path) {
     aw::smlq_sfw::core::TelegramConfig cfg;
     cfg.tdlib_db_path = db_path.string();
+    /* The read side is dropped with the parts: a never-started channel's queries are exercised by test_queries.cpp. */
     return testing::make_test_channel(std::make_shared<aw::tobus::InProcessBus>(), cfg,
-                                      std::make_shared<aw::smlq_sfw::core::ITelemetry>());
+                                      std::make_shared<aw::smlq_sfw::core::ITelemetry>())
+        .channel;
 }
 
 constexpr auto kDbPath = "smlq_channel_tg_dir_mode_test";

@@ -113,7 +113,8 @@ TEST_CASE("app: --import-history imports before the channel starts and logs the 
         const aw::smlq_sfw::app::ChannelFactory factory = [&](std::shared_ptr<aw::tobus::IEventBus>,
                                                               const aw::smlq_sfw::core::TelegramConfig&,
                                                               std::shared_ptr<aw::smlq_sfw::core::ITelemetry>) {
-            return std::make_unique<RecordingChannel>(started, stopped);
+            return aw::smlq_sfw::core::channel::ChannelParts{std::make_unique<RecordingChannel>(started, stopped),
+                                                             nullptr};
         };
         aw::smlq_sfw::app::RunOptions options;
         options.import_history = "export.json";
@@ -164,7 +165,7 @@ TEST_CASE("app: a failed --import-history ends the run before the channel starts
     const aw::smlq_sfw::app::ChannelFactory factory = [&](std::shared_ptr<aw::tobus::IEventBus>,
                                                           const aw::smlq_sfw::core::TelegramConfig&,
                                                           std::shared_ptr<aw::smlq_sfw::core::ITelemetry>) {
-        return std::make_unique<RecordingChannel>(started, stopped);
+        return aw::smlq_sfw::core::channel::ChannelParts{std::make_unique<RecordingChannel>(started, stopped), nullptr};
     };
     aw::smlq_sfw::app::RunOptions options;
     options.import_history = "broken.json";
