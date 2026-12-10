@@ -132,6 +132,15 @@ aw::tpl::threading::tasks::Task<void> TurnPipeline::run(TurnInput input, aw::tpl
     tel::Trace("brain: llm start trace={} chat={} sequence={} burst={}", trace, chat_id, input.sequence,
                input.current.size());
 
+    /* The sleep gate, before the typing indicator and any generation: a message that arrives inside the shared night is
+       stored and resumed when the window ends, so nothing is shown and nothing is generated now. Off unless the
+       operator asked for it (`presence.defer_replies`), and a schedule that cannot be made answers now — the queue
+       changes when a reply is written, never whether it is. */
+    if (input.trigger == core::events::TurnTrigger::inbound && presence_.defer_replies && deferred_ &&
+        activity_->state(chat_id, wall_(), std::nullopt) == ActivityState::sleeping) {
+        if (co_await defer_until_wake(trace, input)) co_return;
+    }
+
     /* The gate an unrequested message needs before its first stage: if the chat is `chatting`, the conversation is
        the reply path's to continue, so this occurrence ends here — before the typing indicator, so a suppressed turn
        shows nothing at all. The state is the presence phase's one answer (`brain::IActivityEngine`), so the window is
@@ -347,6 +356,57 @@ aw::tpl::threading::tasks::Task<void> TurnPipeline::run(TurnInput input, aw::tpl
         if (extract) co_await extract_facts(trace, chat_id, message_id, burst, cancel);
         co_await update_mood(trace, chat_id, burst, cancel);
     }
+}
+
+aw::tpl::threading::tasks::Task<bool> TurnPipeline::defer_until_wake(core::TraceId trace, TurnInput input) {
+    const auto now = wall_();
+    const auto due = next_quiet_end_ ? next_quiet_end_(now) : std::optional<core::Timestamp>{};
+    if (!due) {
+        /* A due time the host's calendar cannot name is not a reason to hold a message: it is answered now, which is
+           what she did before the queue existed. */
+        tel::Warn("deferred: no quiet-window end trace_id={} chat_id={} — answering now", trace, input.chat_id);
+        telemetry_->turn_deferred(core::DeferredStatus::failed);
+        co_return false;
+    }
+    const auto created = std::chrono::time_point_cast<core::Timestamp::duration>(now);
+    std::vector<core::DeferredTurn> saved;
+    saved.reserve(input.current.size());
+    for (const auto& message : input.current) {
+        core::DeferredTurn row;
+        row.chat_id = message.chat_id;
+        row.message_id = message.message_id;
+        row.sender_user_id = message.sender_user_id;
+        row.trace_id = trace;
+        row.text = message.text;
+        row.received_at = message.received_at;
+        row.due_at = *due;
+        row.created_at = created;
+        auto stored = co_await deferred_->save(trace, row);
+        if (!stored) {
+            /* A burst is stored whole or answered now: the rows already written are given back, so the queue can never
+               answer a message this turn is about to answer. */
+            tel::Warn("deferred: schedule failed trace_id={} chat_id={} code={} — answering now", trace, input.chat_id,
+                      stored.error().code_name());
+            telemetry_->turn_deferred(core::DeferredStatus::failed);
+            if (!saved.empty()) {
+                auto removed = co_await deferred_->remove(trace, std::move(saved));
+                if (!removed) {
+                    tel::Warn("deferred: schedule cleanup failed trace_id={} chat_id={} code={}", trace, input.chat_id,
+                              removed.error().code_name());
+                }
+            }
+            co_return false;
+        }
+        saved.push_back(std::move(row));
+    }
+    /* One row per message, and the same due time for the burst: the tick answers them as one turn, unless a newer
+       message of the chat makes them stale first. The trace, the chat and the due time are the whole line. */
+    for (std::size_t index = 0; index < saved.size(); ++index) {
+        telemetry_->turn_deferred(core::DeferredStatus::scheduled);
+    }
+    tel::Info("deferred: scheduled trace_id={} chat_id={} messages={} due_at={}", trace, input.chat_id, saved.size(),
+              std::chrono::duration_cast<std::chrono::seconds>(due->time_since_epoch()).count());
+    co_return true;
 }
 
 void TurnPipeline::suppress(core::TraceId trace, core::ChatId chat_id, core::MessageId sequence,

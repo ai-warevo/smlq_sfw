@@ -4,6 +4,7 @@
 #define APP_SRC_WIRING_GRAPH_HPP
 
 #include "app/runtime.hpp"
+#include "brain/deferred.hpp"
 #include "brain/orchestrator.hpp"
 #include "brain/proactive.hpp"
 #include "config_reload.hpp"
@@ -11,6 +12,7 @@
 #include "wiring/retention.hpp"
 #include "wiring/turn_intake.hpp"
 
+#include "core/storage/deferred_turn_store.hpp"
 #include "core/storage/memory_store.hpp"
 #include "core/trace/turn_trace.hpp"
 
@@ -36,14 +38,17 @@ struct RunState {
     StopSource* stop_source;
 };
 
-/* The collaborators one run owns, in the order the shutdown disposes of them: the proactive tick and the turn intake
-   are cancelled before the orchestrator stops, the orchestrator stops before the bus drains, the writer's subscriptions
-   are cancelled before the final drain, the channel stops last, and the root's channel-error subscription is cancelled
-   after the final drain. */
+/* The collaborators one run owns, in the order the shutdown disposes of them: the deferred tick, the proactive tick and
+   the turn intake are cancelled before the orchestrator stops, the orchestrator stops before the bus drains, the
+   writer's subscriptions are cancelled before the final drain, the channel stops last, and the root's channel-error
+   subscription is cancelled after the final drain. */
 struct Graph {
     std::shared_ptr<core::ITelemetry> telemetry;
     std::shared_ptr<aw::tobus::IEventBus> bus;
     std::shared_ptr<core::IMemoryStore> memory;
+    /* The sleep gate's queue: the reply pipeline writes it and the tick below reads it, so the run holds one of each
+       over the one database file. */
+    std::shared_ptr<core::IDeferredTurnStore> deferred;
     /* `llm.system_prompt` behind the app's reloadable holder: Brain's handler reads it on every generation and the
        reload thread replaces it, so a validated swap reaches the next reply. */
     std::shared_ptr<ConfigPromptSource> prompt_source;
@@ -54,6 +59,9 @@ struct Graph {
     /* The engine that writes first: it publishes one intent and subscribes to nothing, so it is not one of the
        orchestrator's handlers — the run owns its tick coroutine and cancels it at shutdown. */
     std::unique_ptr<brain::IProactiveEngine> proactive;
+    /* The queue's due-time tick: the same kind of producer, publishing the turns the sleep gate stored. The run owns its
+       coroutine and cancels it before Brain stops, so a turn it published on the way out is served. */
+    std::unique_ptr<brain::IDeferredTurnScheduler> deferred_scheduler;
     /* What turns MessageReceivedEvent and ProactiveIntentEvent into the one TurnRequestEvent: the graph's own
        subscription, cancelled by the root before the bus is drained. */
     std::unique_ptr<TurnIntake> turn_intake;
@@ -65,8 +73,9 @@ struct Graph {
     std::optional<aw::tobus::Subscription> channel_errors;
 };
 
-/* Builds the whole graph — telemetry, the bus, the conversation store, the writer and retention job, the channel,
-   the root's channel-error reaction, the LLM client and the orchestrator — without starting anything. Returns the
+/* Builds the whole graph — telemetry, the bus, the conversation store, the deferred queue, the writer and retention
+   job, the channel, the root's channel-error reaction, the LLM client and the orchestrator — without starting
+   anything. Returns the
    exit code on failure: kExitConfig when the metrics endpoint cannot be bound or libcurl cannot start, kExitFatal
    when the channel factory returns nothing or the database cannot be opened or migrated. */
 [[nodiscard]] std::expected<std::unique_ptr<Graph>, int>

@@ -13,10 +13,13 @@ aw_smlq_sfw__add_domain(brain
         src/orchestrator/orchestrator.cpp
         src/prompt/budget_prompt_builder.cpp
         src/prompt/token_budget.cpp
+        src/turn/deferred_scheduler.cpp
         src/turn/turn_pipeline.cpp
         src/turn/turn_pipeline_tails.cpp
     TEST_SOURCES
         tests/brain_test.cpp
+        tests/test_deferred.cpp
+        tests/test_deferred_tick.cpp
         tests/test_activity.cpp
         tests/test_orchestrator.cpp
         tests/test_lane_order.cpp

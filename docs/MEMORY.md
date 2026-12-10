@@ -117,6 +117,19 @@ CREATE TABLE turn_traces (
   PRIMARY KEY (trace_id, step_index)
 );
 CREATE INDEX turn_traces_created_at ON turn_traces (created_at);
+
+CREATE TABLE deferred_turns (
+  chat_id INTEGER NOT NULL,
+  message_id INTEGER NOT NULL,
+  sender_user_id INTEGER NOT NULL,
+  trace_id TEXT NOT NULL,
+  text TEXT NOT NULL,
+  received_at TEXT NOT NULL,
+  due_at TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (chat_id, message_id)
+);
+CREATE INDEX deferred_turns_due_idx ON deferred_turns (due_at);
 ```
 
 - `message_id` is Telegram's own id in both directions. A reply's id exists only in the send outcome, so the channel
@@ -168,6 +181,15 @@ CREATE INDEX turn_traces_created_at ON turn_traces (created_at);
   traces](RUNTIME.md#turn-traces)). `step_index` is assigned by the writer from the trace's current maximum, so one
   turn's steps stay one sequence whatever produced them, and `created_at` is the store's UTC clock in the same
   fixed-width form every date here uses.
+- `deferred_turns` is the sleep gate's queue, not a second conversation: one row per message that arrived inside the
+  shared `quiet_hours`, keyed by `(chat_id, message_id)` so a redelivery after a restart keeps the row it already has.
+  `received_at` is the message's own date (the conversation's `created_at` rule) and `due_at` the first instant after
+  the window, the row's sort key and `deferred_turns_due_idx`'s scan; `text`, `sender_user_id` and `trace_id` are the
+  message and the turn that deferred it, which is what the resumed turn answers. `created_at` is the gate's clock. A
+  row is deleted when the queue's tick publishes its turn — before the publish, so a crash between the two loses that
+  turn rather than sending it twice — and a newer message of the chat or an age past
+  `presence.deferred_max_age_hours` drops it instead of resuming it ([ARCHITECTURE § Event
+  Flow](ARCHITECTURE.md#event-flow)).
 
 ## Retention
 

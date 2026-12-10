@@ -45,6 +45,9 @@ enum class ErrorCode : std::uint16_t {
     /* A Telegram JSON export the importer cannot read as one: absent, unreadable, not JSON, or with no chats at all.
        A single malformed message is quarantined inside a successful import, never this error. */
     memory_import_invalid = 405,
+    /* The deferred-turn queue could not be written or read: the sleep gate logs one Warn and answers the message now
+       rather than losing it, and the schedule tick keeps the row for its next pass. Neither path fails a turn. */
+    deferred_turn_store_failed = 406,
 
     // Brain errors (5xx)
     brain_processing_fail = 501,

@@ -47,6 +47,8 @@ std::string_view Error::code_name() const noexcept {
         return "fact_confidence_invalid";
     case ErrorCode::memory_import_invalid:
         return "memory_import_invalid";
+    case ErrorCode::deferred_turn_store_failed:
+        return "deferred_turn_store_failed";
     case ErrorCode::brain_processing_fail:
         return "brain_processing_fail";
     case ErrorCode::personality_data_unavailable:

@@ -98,6 +98,8 @@ struct Telemetry::Impl {
     prometheus::Counter* proactive_sent = nullptr;
     std::array<prometheus::Counter*, kProactiveSuppressions.size()> proactive_suppressed{};
     std::array<prometheus::Counter*, kActivityStates.size()> activity_states{};
+    std::array<prometheus::Counter*, kDeferredStatuses.size()> deferred{};
+    prometheus::Gauge* deferred_pending = nullptr;
     /* Declared last: the HTTP server stops first, before anything it reads is destroyed. */
     std::unique_ptr<prometheus::Exposer> exposer;
 };
@@ -280,6 +282,20 @@ std::expected<std::unique_ptr<Telemetry>, core::Error> Telemetry::create(std::st
     for (const auto state : kActivityStates) {
         impl->activity_states.at(static_cast<std::size_t>(state)) = &activity_states.Add({{"state", label(state)}});
     }
+    /* The queue's two: every stored turn by what became of it, and how many wait. A scheduled turn is one per row — a
+       sleeping burst of three is three — so scheduled minus resumed, superseded and expired is what the gauge holds. */
+    auto& deferred = prometheus::BuildCounter()
+                         .Name("turn_deferred_total")
+                         .Help("Stored deferred turns by outcome: scheduled, resumed, superseded, expired or failed")
+                         .Register(*impl->registry);
+    for (const auto status : kDeferredStatuses) {
+        impl->deferred.at(static_cast<std::size_t>(status)) = &deferred.Add({{"status", label(status)}});
+    }
+    impl->deferred_pending = &prometheus::BuildGauge()
+                                  .Name("deferred_turns_pending")
+                                  .Help("Messages waiting in the deferred queue after a schedule tick read it")
+                                  .Register(*impl->registry)
+                                  .Add({});
 
     try {
         /* The exposer's defaults are two worker threads and no request deadline, and /health shares this server: two
@@ -425,6 +441,14 @@ void Telemetry::proactive_sent() {
 
 void Telemetry::activity_state(core::ActivityState state) {
     impl_->activity_states.at(static_cast<std::size_t>(state))->Increment();
+}
+
+void Telemetry::turn_deferred(core::DeferredStatus status) {
+    impl_->deferred.at(static_cast<std::size_t>(status))->Increment();
+}
+
+void Telemetry::set_deferred_pending(std::size_t turns) {
+    impl_->deferred_pending->Set(static_cast<double>(turns));
 }
 
 std::string Telemetry::render() const {

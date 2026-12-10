@@ -17,14 +17,17 @@
 
 namespace aw::smlq_sfw::core {
 
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(PresenceConfig, chatting_window_min)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(PresenceConfig, chatting_window_min, defer_replies,
+                                                deferred_max_age_hours)
 
 namespace {
 
-constexpr auto kPresenceKeys = std::to_array<std::string_view>({"chatting_window_min"});
+constexpr auto kPresenceKeys =
+    std::to_array<std::string_view>({"chatting_window_min", "defer_replies", "deferred_max_age_hours"});
 
 constexpr auto kPresenceIntegers = std::to_array<config_detail::IntegralField>({
     {"/chatting_window_min", std::numeric_limits<int>::min(), std::numeric_limits<int>::max()},
+    {"/deferred_max_age_hours", std::numeric_limits<int>::min(), std::numeric_limits<int>::max()},
 });
 
 } // namespace
@@ -46,8 +49,10 @@ std::expected<PresenceConfig, std::string> parse_presence(const nlohmann::json& 
 }
 
 std::string validate_presence(const PresenceConfig& cfg) {
-    /* 0 is legal — the chat is never `chatting` — so only a negative window, which no state can read, is a typo. */
+    /* 0 is legal — the chat is never `chatting`, and every queued turn expires at once — so only a negative, which no
+       reader can make sense of, is a typo. */
     if (cfg.chatting_window_min < 0) return "presence.chatting_window_min must be >= 0";
+    if (cfg.deferred_max_age_hours < 0) return "presence.deferred_max_age_hours must be >= 0";
     return {};
 }
 

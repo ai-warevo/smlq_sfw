@@ -144,6 +144,9 @@ struct RecordingTelemetry final : core::ITelemetry {
     /* What the activity engine answered: one slot per `core::ActivityState`, so a case reads the same series
        `/metrics` carries. */
     std::array<std::atomic<int>, 3> activity_states{};
+    /* What the deferred queue reported: one slot per `core::DeferredStatus`, and the pending gauge's last value. */
+    std::array<std::atomic<int>, 5> deferred_statuses{};
+    std::atomic<int> deferred_pending{-1};
 
     void personality_profile_load(std::int64_t version) override {
         profile_loads.fetch_add(1);
@@ -162,6 +165,10 @@ struct RecordingTelemetry final : core::ITelemetry {
     void activity_state(core::ActivityState state) override {
         activity_states.at(static_cast<std::size_t>(state)).fetch_add(1);
     }
+    void turn_deferred(core::DeferredStatus status) override {
+        deferred_statuses.at(static_cast<std::size_t>(status)).fetch_add(1);
+    }
+    void set_deferred_pending(std::size_t turns) override { deferred_pending.store(static_cast<int>(turns)); }
 
     void set_waiting_chats(std::size_t chats) override { waiting_chats.store(static_cast<int>(chats)); }
     void brain_message_dropped(core::BrainDropReason reason) override {
@@ -245,6 +252,18 @@ inline std::chrono::system_clock::time_point utc_at(int day, int hour, int minut
                          std::chrono::minutes{minute};
     return std::chrono::system_clock::time_point{
         std::chrono::duration_cast<std::chrono::seconds>(instant.time_since_epoch())};
+}
+
+/* The inverse of `utc_calendar`, in the same zone: a day field past the month's end carries into the next month, the
+   way the host's own mktime normalises it, because `next_quiet_end` asks for "day + 1". */
+inline std::optional<std::int64_t> utc_to_unix(const platform::LocalCalendar& local) {
+    if (local.month < 1 || local.month > 12) return std::nullopt;
+    const std::chrono::year_month_day first{
+        std::chrono::year{local.year}, std::chrono::month{static_cast<unsigned>(local.month)}, std::chrono::day{1}};
+    const auto instant = std::chrono::sys_days{first} + std::chrono::days{local.day - 1} +
+                         std::chrono::hours{local.hour} + std::chrono::minutes{local.minute} +
+                         std::chrono::seconds{local.second};
+    return std::chrono::duration_cast<std::chrono::seconds>(instant.time_since_epoch()).count();
 }
 
 inline std::optional<platform::LocalCalendar> utc_calendar(std::int64_t unix_seconds) {

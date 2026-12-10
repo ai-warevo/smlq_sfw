@@ -99,6 +99,7 @@ BrainAssembly create_orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus,
                                   std::shared_ptr<core::ITelemetry> telemetry,
                                   std::shared_ptr<core::llm::ILLMClient> llm,
                                   std::shared_ptr<core::IMemoryStore> memory,
+                                  std::shared_ptr<core::IDeferredTurnStore> deferred,
                                   std::shared_ptr<IPromptSource> prompt_source, core::UserId husband_user_id,
                                   core::FactsConfig facts, core::BrainConfig brain, core::ProactiveConfig proactive,
                                   core::QuietHoursConfig quiet_hours, core::PresenceConfig presence) {
@@ -124,7 +125,12 @@ BrainAssembly create_orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus,
             return aw::tpl::threading::tasks::async_sleep(d, t);
         },
         facts, husband_user_id, [] { return std::chrono::steady_clock::now(); },
-        [] { return std::chrono::system_clock::now(); });
+        [] { return std::chrono::system_clock::now(); }, std::move(deferred), presence,
+        /* The due time of everything stored tonight: the same window and the same host calendar the activity state
+           already reads, in the one direction the gate needs (local time back to an instant). */
+        [quiet_hours](std::chrono::system_clock::time_point now) {
+            return next_quiet_end(quiet_hours, now, platform::local_calendar, platform::local_time_to_unix);
+        });
     auto orchestrator = std::make_unique<Orchestrator>(bus, telemetry);
     /* The one lane, for every trigger: the batch is keyed by `(chat_id, trigger)`, so an inbound burst and a proactive
        turn of one chat are two batches and never one reply, and the husband's batch leaves before any other's — a

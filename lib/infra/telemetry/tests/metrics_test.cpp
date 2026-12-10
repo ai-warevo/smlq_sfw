@@ -309,6 +309,21 @@ TEST_CASE("telemetry: metrics expose bounded status labels and health gauges", "
         REQUIRE(has(text, R"(activity_state_total{state="idle"} 0)"));
     }
 
+    /* The deferred queue reports one series per outcome, each row once, and the gauge of what still waits. */
+    SECTION("the deferred queue is a counter by outcome and a gauge of what waits") {
+        telemetry.turn_deferred(core::DeferredStatus::scheduled);
+        telemetry.turn_deferred(core::DeferredStatus::scheduled);
+        telemetry.turn_deferred(core::DeferredStatus::resumed);
+        telemetry.set_deferred_pending(1);
+        const auto text = telemetry.render();
+        REQUIRE(has(text, R"(turn_deferred_total{status="scheduled"} 2)"));
+        REQUIRE(has(text, R"(turn_deferred_total{status="resumed"} 1)"));
+        REQUIRE(has(text, R"(turn_deferred_total{status="superseded"} 0)"));
+        REQUIRE(has(text, R"(turn_deferred_total{status="expired"} 0)"));
+        REQUIRE(has(text, R"(turn_deferred_total{status="failed"} 0)"));
+        REQUIRE(has(text, "deferred_turns_pending 1\n"));
+    }
+
     SECTION("no chat or user identifiers appear in any label") {
         telemetry.message_received(core::ReceiveStatus::accepted);
         const auto text = telemetry.render();

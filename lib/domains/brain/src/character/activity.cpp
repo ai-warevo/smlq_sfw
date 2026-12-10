@@ -50,6 +50,30 @@ ActivityState ActivityEngine::state(core::ChatId chat_id, std::chrono::system_cl
     return answer(chat_id, ActivityState::idle);
 }
 
+std::optional<core::Timestamp> next_quiet_end(core::QuietHoursConfig quiet_hours,
+                                              std::chrono::system_clock::time_point now, const local_calendar_fn& local,
+                                              const local_to_unix_fn& to_unix) {
+    const auto seconds = std::chrono::duration_cast<std::chrono::seconds>(now.time_since_epoch()).count();
+    const auto local_now = local(seconds);
+    if (!local_now) return std::nullopt;
+    /* Today's end of the window, on the host's own calendar: the fields carry into tomorrow through mktime's own
+       normalisation, which is what makes the wrap and a month end one line instead of arithmetic that DST breaks. */
+    platform::LocalCalendar target = *local_now;
+    target.hour = static_cast<int>(quiet_hours.end_minute) / 60;
+    target.minute = static_cast<int>(quiet_hours.end_minute) % 60;
+    target.second = 0;
+    const auto today = to_unix(target);
+    if (!today) return std::nullopt;
+    auto at = std::chrono::system_clock::time_point{std::chrono::seconds{*today}};
+    if (at <= now) {
+        target.day += 1;
+        const auto tomorrow = to_unix(target);
+        if (!tomorrow) return std::nullopt;
+        at = std::chrono::system_clock::time_point{std::chrono::seconds{*tomorrow}};
+    }
+    return std::chrono::time_point_cast<core::Timestamp::duration>(at);
+}
+
 ActivityState ActivityEngine::answer(core::ChatId chat_id, ActivityState state) const {
     /* The state and the chat, never a message's text: the state is about the room, not about what was said in it. */
     tel::Debug("activity: state={} chat_id={}", core::activity_state_name(state), chat_id);

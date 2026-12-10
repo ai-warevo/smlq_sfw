@@ -4,8 +4,8 @@
 #define CORE_EVENTS_TURN_HPP
 
 /* Brain answers one kind of request whatever asked for it: the channel's accepted message, the engine's proactive
-   intent and — with Presence's deferred queue — a turn resumed from the store all become this event, so one handler and
-   one lane serve every trigger. Each producer keeps its own name on the bus; the composition root's intake translates
+   intent and a turn resumed from the deferred queue all become this event, so one handler and one lane serve every
+   trigger. Each producer keeps its own name on the bus; the composition root's intake translates
    it, and the two translations live here beside the event, so the contract is pinned by a test and not by the app. */
 
 #include "core/channel/message.hpp"
@@ -19,7 +19,7 @@
 namespace aw::smlq_sfw::core::events {
 
 /* What asked for the turn, and — beside the chat — what the runner batches by: an inbound burst and a proactive turn of
-   one chat are two batches, so one never joins the other's burst. `deferred` is the stored turn Presence resumes. */
+   one chat are two batches, so one never joins the other's burst. `deferred` is a turn the queue resumed. */
 enum class TurnTrigger : std::uint8_t { inbound, proactive, deferred };
 
 /* One turn, asked for once. `sequence` is the turn's place in its chat — an inbound burst's is its last message id, an

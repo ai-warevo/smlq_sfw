@@ -24,7 +24,14 @@ What is delivered, what is planned next, and the rule that keeps the two apart. 
 
 **Initiative** — she writes first, within bounds: one `brain::ProactivePolicy` for every producer (a six-hour cooldown, two messages per local calendar day, the shared `quiet_hours` window with `proactive.ignore_quiet_hours` as the owner's override), the minute tick that publishes one `ProactiveIntentEvent` when it allows one, and the turn's one lane, which turns an allowed intent into one message through the reply's own `brain::TurnPipeline` — suppressing the occurrence instead of retrying it when he is talking, when the text would repeat her own last word, or when the model could not answer, with `proactive_sent_total` and `proactive_suppressed_total{reason}` telling the two apart ([ARCHITECTURE § Event Flow](ARCHITECTURE.md#event-flow), [CONFIGURATION § Keys](CONFIGURATION.md#keys)).
 
-The flow is [ARCHITECTURE § Event Flow](ARCHITECTURE.md#event-flow), the reply's request and acceptance are its LLM reply contract, and the rules are cataloged by `RULE-*` ID in [DOMAIN_RULES.md](DOMAIN_RULES.md). A delivered phase's plan is removed once its lasting decisions have a home in `docs/`: the bounded prompt and the conversation store now live in [MEMORY.md](MEMORY.md), Recall's embeddings and semantic section in [MEMORY.md § Recall](MEMORY.md#recall), the facts' store, extraction and prompt section in [MEMORY.md § Facts](MEMORY.md#facts), History import's command and cursor in [MEMORY.md § History import](MEMORY.md#history-import), Personality's profile, engine and typos in [MEMORY.md § Personality](MEMORY.md#personality), Live reload's watcher, reloadable set and thread in [RUNTIME § Live reload](RUNTIME.md#live-reload) and [CONFIGURATION § What a reload applies](CONFIGURATION.md#what-a-reload-applies), Mood's state, engine, proposal and prompt section in [MEMORY.md § Mood](MEMORY.md#mood), and Initiative's policy, intent and turn in [ARCHITECTURE § Event Flow](ARCHITECTURE.md#event-flow) and [CONFIGURATION § Keys](CONFIGURATION.md#keys).
+**Presence** — she knows whether she is awake, and a message that arrives while she sleeps is answered when she wakes: one
+derived `brain::IActivityEngine` (`sleeping`, `idle`, `chatting`) over the shared `quiet_hours` window and
+`presence.chatting_window_min`, the same engine the proactive policy asks for the night, and a durable `deferred_turns`
+queue that stores a sleeping message and resumes it when the window ends — one turn per chat, a newer message
+superseding it, an age past `presence.deferred_max_age_hours` expiring it, and a store failure answering immediately so
+the queue never costs a reply ([ARCHITECTURE § Event Flow](ARCHITECTURE.md#event-flow), [MEMORY § Schema](MEMORY.md#schema), [CONFIGURATION § Keys](CONFIGURATION.md#keys)).
+
+The flow is [ARCHITECTURE § Event Flow](ARCHITECTURE.md#event-flow), the reply's request and acceptance are its LLM reply contract, and the rules are cataloged by `RULE-*` ID in [DOMAIN_RULES.md](DOMAIN_RULES.md). A delivered phase's plan is removed once its lasting decisions have a home in `docs/`: the bounded prompt and the conversation store now live in [MEMORY.md](MEMORY.md), Recall's embeddings and semantic section in [MEMORY.md § Recall](MEMORY.md#recall), the facts' store, extraction and prompt section in [MEMORY.md § Facts](MEMORY.md#facts), History import's command and cursor in [MEMORY.md § History import](MEMORY.md#history-import), Personality's profile, engine and typos in [MEMORY.md § Personality](MEMORY.md#personality), Live reload's watcher, reloadable set and thread in [RUNTIME § Live reload](RUNTIME.md#live-reload) and [CONFIGURATION § What a reload applies](CONFIGURATION.md#what-a-reload-applies), Mood's state, engine, proposal and prompt section in [MEMORY.md § Mood](MEMORY.md#mood), Initiative's policy, intent and turn in [ARCHITECTURE § Event Flow](ARCHITECTURE.md#event-flow) and [CONFIGURATION § Keys](CONFIGURATION.md#keys), and Presence's activity state, sleep gate and deferred queue in [ARCHITECTURE § Event Flow](ARCHITECTURE.md#event-flow), [MEMORY § Schema](MEMORY.md#schema) and [CONFIGURATION § Keys](CONFIGURATION.md#keys).
 
 ## Planned phases
 
@@ -32,23 +39,21 @@ Each phase is one release: one major feature, its tests, its docs, and the remov
 
 | # | Phase | Release delivers |
 |---|---|---|
-| 1 | [Presence](../todo/mvp_presence.md) | she knows when she is awake, and a turn asked while she sleeps is resumed when she wakes |
-| 2 | [Tools](../todo/mvp_tools.md) | the model calls typed tools, under one bounded loop |
-| 3 | [Hearing](../todo/mvp_hearing.md) | voice notes transcribed and answered |
-| 4 | [Seeing](../todo/mvp_seeing.md) | photos and stickers described and answered |
-| 5 | [Live replies](../todo/mvp_live_replies.md) | a reply that appears while it is written |
-| 6 | [MCP](../todo/mvp_mcp.md) | configured MCP servers contribute tools without MCP details reaching Brain |
-| 7 | [Photos](../todo/mvp_photos.md) | generated photos through ComfyUI |
-| 8 | [Voice](../todo/mvp_voice.md) | voice messages through Piper |
-| 9 | [Web](../todo/mvp_web.md) | configured public content she can discuss |
-| 10 | [Contacts](../todo/mvp_contacts.md) | contacts, the block list and her profile, owner-confirmed |
-| 11 | [Messages](../todo/mvp_messages.md) | message operations and file transfer, owner-confirmed |
-| 12 | [Groups](../todo/mvp_groups.md) | groups and channels she joins and moderates |
+| 1 | [Tools](../todo/mvp_tools.md) | the model calls typed tools, under one bounded loop |
+| 2 | [Hearing](../todo/mvp_hearing.md) | voice notes transcribed and answered |
+| 3 | [Seeing](../todo/mvp_seeing.md) | photos and stickers described and answered |
+| 4 | [Live replies](../todo/mvp_live_replies.md) | a reply that appears while it is written |
+| 5 | [MCP](../todo/mvp_mcp.md) | configured MCP servers contribute tools without MCP details reaching Brain |
+| 6 | [Photos](../todo/mvp_photos.md) | generated photos through ComfyUI |
+| 7 | [Voice](../todo/mvp_voice.md) | voice messages through Piper |
+| 8 | [Web](../todo/mvp_web.md) | configured public content she can discuss |
+| 9 | [Contacts](../todo/mvp_contacts.md) | contacts, the block list and her profile, owner-confirmed |
+| 10 | [Messages](../todo/mvp_messages.md) | message operations and file transfer, owner-confirmed |
+| 11 | [Groups](../todo/mvp_groups.md) | groups and channels she joins and moderates |
 | — | [Release](../todo/mvp_release.md) | the production deployment of all of it |
 
-Presence lands before Tools so the tool loop, the live-reply chunks and the deferred path are stages of one pipeline
-rather than three copies; its prerequisite, task 133, is the first task of Initiative. Tools creates the `tools`
-domain and its executor; MCP lands after Live replies because it reuses the shared `infra/http` transport and its SSE
+Presence landed before Tools, so the tool loop and the live-reply chunks are stages of the one pipeline the deferred
+path already runs through instead of three copies. Tools creates the `tools` domain and its executor; MCP lands after Live replies because it reuses the shared `infra/http` transport and its SSE
 reader, and it adds only an `infra` adapter and a provider — never an MCP type in Brain.
 
 ## Retrieval backlog

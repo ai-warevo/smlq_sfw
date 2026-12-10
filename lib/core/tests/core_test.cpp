@@ -22,7 +22,7 @@ TEST_CASE("core: error codes have names", "[core]") {
 }
 
 TEST_CASE("core: every error code has a stable name", "[core]") {
-    const std::array<std::pair<ErrorCode, std::string_view>, 28> table{{
+    const std::array<std::pair<ErrorCode, std::string_view>, 29> table{{
         {ErrorCode::success, "success"},
         {ErrorCode::channel_auth_fail, "channel_auth_fail"},
         {ErrorCode::channel_connection_fail, "channel_connection_fail"},
@@ -42,6 +42,7 @@ TEST_CASE("core: every error code has a stable name", "[core]") {
         {ErrorCode::memory_schema_error, "memory_schema_error"},
         {ErrorCode::fact_confidence_invalid, "fact_confidence_invalid"},
         {ErrorCode::memory_import_invalid, "memory_import_invalid"},
+        {ErrorCode::deferred_turn_store_failed, "deferred_turn_store_failed"},
         {ErrorCode::brain_processing_fail, "brain_processing_fail"},
         {ErrorCode::personality_data_unavailable, "personality_data_unavailable"},
         {ErrorCode::mood_state_invalid, "mood_state_invalid"},

@@ -14,6 +14,7 @@
 #include "core/config/quiet_hours.hpp"
 #include "core/events/channel.hpp"
 #include "core/llm/illm_client.hpp"
+#include "core/storage/deferred_turn_store.hpp"
 #include "core/storage/memory_store.hpp"
 #include "core/telemetry/itelemetry.hpp"
 
@@ -111,13 +112,15 @@ struct BrainAssembly {
  *  `quiet_hours` and `presence` are the bounds of writing first and the window the derived activity state reads,
  *  whose one engine, policy and tick are built here. `memory` is read-only as a
  *  conversation store here — the app's MemoryWriter is what stores the turns — and the fact store is the one thing the
- *  pipeline writes itself, because only the pipeline knows what the extraction accepted. */
+ *  pipeline writes itself, because only the pipeline knows what the extraction accepted. `deferred` is the sleep gate's
+ *  queue: the pipeline stores a message it cannot answer tonight, and the app's own tick resumes it from this same
+ *  store. */
 [[nodiscard]] BrainAssembly
 create_orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus, std::shared_ptr<core::ITelemetry> telemetry,
                     std::shared_ptr<core::llm::ILLMClient> llm, std::shared_ptr<core::IMemoryStore> memory,
-                    std::shared_ptr<IPromptSource> prompt_source, core::UserId husband_user_id, core::FactsConfig facts,
-                    core::BrainConfig brain, core::ProactiveConfig proactive, core::QuietHoursConfig quiet_hours,
-                    core::PresenceConfig presence);
+                    std::shared_ptr<core::IDeferredTurnStore> deferred, std::shared_ptr<IPromptSource> prompt_source,
+                    core::UserId husband_user_id, core::FactsConfig facts, core::BrainConfig brain,
+                    core::ProactiveConfig proactive, core::QuietHoursConfig quiet_hours, core::PresenceConfig presence);
 
 } // namespace aw::smlq_sfw::brain
 

@@ -9,6 +9,7 @@
 #include "llm/http_transport.hpp"
 #include "llm/llama_client.hpp"
 #include "platform/local_time.hpp"
+#include "storage/deferred_turn_store.hpp"
 #include "storage/history_importer.hpp"
 #include "storage/memory_store_factory.hpp"
 #include "storage/turn_trace_store.hpp"
@@ -66,6 +67,17 @@ std::expected<std::unique_ptr<Graph>, int> build_graph(const core::Config& confi
     }
     graph->memory = std::move(*memory);
 
+    /* The sleep gate's queue is a second connection on the same file: a schema this build cannot open stops the start
+       for the same reason the conversation store's does, and a write failure later is the store's own Error line and
+       the gate's one Warn, never a lost reply. */
+    auto deferred = infra::storage::create_deferred_turn_store(config.storage.path, graph->telemetry);
+    if (!deferred) {
+        tel::Critical("app: deferred queue unavailable [{}]: {}", deferred.error().code_name(),
+                      deferred.error().message);
+        return std::unexpected(kExitFatal);
+    }
+    graph->deferred = std::move(*deferred);
+
     /* The debug journal shares the file but not the store's connection: its writer is asynchronous, and a journal it
        cannot open costs the run its traces and nothing else — a Warn, then the bot runs untraced. */
     auto trace_writer = infra::storage::create_turn_trace_writer(config.storage.path, graph->telemetry);
@@ -122,9 +134,10 @@ std::expected<std::unique_ptr<Graph>, int> build_graph(const core::Config& confi
     auto traced_llm = graph->trace_writer ? brain::trace_llm_client(llm_client, graph->trace_writer,
                                                                     [] { return std::chrono::steady_clock::now(); })
                                           : llm_client;
-    auto created = brain::create_orchestrator(graph->bus, graph->telemetry, std::move(traced_llm), graph->memory,
-                                              graph->prompt_source, config.telegram.husband_user_id, config.facts,
-                                              config.brain, config.proactive, config.quiet_hours, config.presence);
+    auto created =
+        brain::create_orchestrator(graph->bus, graph->telemetry, std::move(traced_llm), graph->memory, graph->deferred,
+                                   graph->prompt_source, config.telegram.husband_user_id, config.facts, config.brain,
+                                   config.proactive, config.quiet_hours, config.presence);
     graph->orchestrator = std::move(created.orchestrator);
     graph->proactive = std::move(created.proactive);
     /* The intake subscribes before anything publishes: the channel's messages and the engine's intents are translated
@@ -135,6 +148,15 @@ std::expected<std::unique_ptr<Graph>, int> build_graph(const core::Config& confi
     /* Persistence and retention are the root's: one bus consumer for both directions, and one coroutine that sleeps
        to local 03:00. Neither runs until the runtime starts the run. */
     graph->memory_writer = std::make_unique<MemoryWriter>(graph->bus, graph->memory, llm_client, graph->telemetry);
+    /* The queue's due-time tick: the third producer of a turn behind the channel and the proactive engine, over the
+       store the gate wrote. The run owns its coroutine and cancels it before Brain stops, so the turn its last pass
+       publishes is served by the lane that is still running. */
+    graph->deferred_scheduler = brain::create_deferred_turn_scheduler(
+        graph->bus, graph->deferred, graph->memory, graph->telemetry, config.presence,
+        [] { return std::chrono::system_clock::now(); }, core::make_random_trace_id_fn(),
+        [](std::chrono::milliseconds delay, aw::tpl::threading::CancellationToken token) {
+            return aw::tpl::threading::tasks::async_sleep(delay, token);
+        });
     graph->retention = std::make_unique<RetentionJob>(
         graph->memory, config.storage.retention_days, config.storage.trace_retention_days,
         [telemetry = graph->telemetry, path = config.storage.path](core::Timestamp cutoff) {

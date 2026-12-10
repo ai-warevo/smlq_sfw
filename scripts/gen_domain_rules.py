@@ -315,6 +315,22 @@ ROWS += [
      [("brain: a contact arriving at a full waiting lane is dropped whole with its trace at Warn", None),
       ("brain: the husband is admitted over a full waiting lane and answered first", None),
       ("brain: a message over the process-wide cap is dropped with its trace at Warn", None)]),
+    ("BRAIN", "05",
+     "**A reply asked for in her sleep waits, once.** With `presence.defer_replies` on (off by default), an inbound "
+     "turn whose chat is `sleeping` is stored instead of answered: one `deferred_turns` row per message of the burst, "
+     "due at the first instant after the shared `quiet_hours` window, and no typing indicator, no generation and "
+     "nothing on the bus for it. The queue's tick publishes one `TurnRequestEvent{trigger=deferred}` per chat — the "
+     "stored messages, their sender and their own dates, under a fresh trace — and deletes the rows before publishing, "
+     "so a stored message is answered at most once. A row a newer message of the chat made stale (`superseded`) or one "
+     "older than `presence.deferred_max_age_hours` (`expired`) is dropped instead. A store failure answers the message "
+     "immediately with one `Warn`, so the queue can never cost a reply; every row moves `turn_deferred_total{status}` "
+     "and the tick reports `deferred_turns_pending`.",
+     "`brain::TurnPipeline` (the sleep gate); `brain::DeferredTurnScheduler` (the due tick)", "implemented",
+     [("brain: a sleeping burst schedules and sends nothing", None),
+      ("brain: a schedule that cannot be made answers the message now", None),
+      ("brain: a stored row is resumed by the first tick and leaves no duplicate", None),
+      ("brain: a newer message makes the queued turn stale", None),
+      ("brain: a row past its max age expires instead of resuming", None)]),
 ]
 
 ROWS += [
@@ -474,8 +490,10 @@ KINDS = {
               "One attention lane, decided by `HandlerRunner<T>`: one `handle_batch()` at a time, a coalesced batch per "
               "chat and trigger, the husband's batch before any other's, and the two bounds that cap what a runner "
               "holds. A "
-              "drop is never silent. The per-chat concurrency and the per-chat backlog this replaced were "
-              "`RULE-RATE-08`/`09`, retired in task 014; those numbers are not reused."),
+              "drop is never silent. The sleep gate is the one exception to \"answered now\": a message that arrives "
+              "inside the shared night waits in the deferred queue until the window ends. The per-chat concurrency and "
+              "the per-chat backlog this replaced were `RULE-RATE-08`/`09`, retired in task 014; those numbers are not "
+              "reused."),
     "MEMORY": ("Memory — what is remembered, and how the reply uses it",
                "The conversation store is `core::IMemoryStore` over one SQLite file, written by the app's `MemoryWriter` "
                "and read by `brain::TurnPipeline`; the prompt is Brain's own seam. A store failure is only ever observable — it "

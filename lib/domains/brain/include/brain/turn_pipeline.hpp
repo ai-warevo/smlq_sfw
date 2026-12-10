@@ -19,8 +19,10 @@
 #include "character/reply_style.hpp"
 #include "core/channel/message.hpp"
 #include "core/config/facts.hpp"
+#include "core/config/presence.hpp"
 #include "core/events/turn.hpp"
 #include "core/llm/illm_client.hpp"
+#include "core/storage/deferred_turn_store.hpp"
 #include "core/storage/memory_store.hpp"
 #include "core/telemetry/itelemetry.hpp"
 #include "core/types.hpp"
@@ -71,7 +73,9 @@ public:
                  std::shared_ptr<IMoodEngine> mood, std::shared_ptr<IActivityEngine> activity,
                  std::shared_ptr<IPromptSource> prompt_source, ReplyStyle style,
                  std::shared_ptr<EchoDelayPolicy> delay_policy, sleep_fn sleep, core::FactsConfig facts,
-                 core::UserId husband_user_id, steady_clock_fn clock, wall_clock_fn wall)
+                 core::UserId husband_user_id, steady_clock_fn clock, wall_clock_fn wall,
+                 std::shared_ptr<core::IDeferredTurnStore> deferred = {}, core::PresenceConfig presence = {},
+                 next_quiet_end_fn next_quiet_end = {})
         : bus_(std::move(bus)),
           telemetry_(std::move(telemetry)),
           llm_(std::move(llm)),
@@ -87,7 +91,10 @@ public:
           facts_(facts),
           husband_user_id_(husband_user_id),
           clock_(std::move(clock)),
-          wall_(std::move(wall)) {}
+          wall_(std::move(wall)),
+          deferred_(std::move(deferred)),
+          presence_(presence),
+          next_quiet_end_(std::move(next_quiet_end)) {}
 
     /* The turn, run to completion: everything the input needs is read here, the reply goes to the bus, and the two
        tails follow it on the same lane. A turn that shutdown cancelled before its publish sends and records nothing;
@@ -105,6 +112,11 @@ private:
        suppression is final for that occurrence, so nothing here is retried. */
     void suppress(core::TraceId trace, core::ChatId chat_id, core::MessageId sequence,
                   core::ProactiveSuppression reason) const;
+
+    /* The sleep gate: stores one row per message of the burst, due at the next quiet-window end, and answers whether
+       the turn is now the queue's. False means the caller answers now — the queue took nothing, or took some rows and
+       gave them back. */
+    [[nodiscard]] aw::tpl::threading::tasks::Task<bool> defer_until_wake(core::TraceId trace, TurnInput input);
 
     /* The reply's own tail: one bounded generate over `burst` with the facts schema, then one upsert per accepted
        fact. A failed or refused answer is one Warn and one counter, and the reply is already published. */
@@ -143,6 +155,12 @@ private:
     /* The wall clock the activity gate measures his newest message against: a message's own timestamp is the store's,
        so only a wall clock can say how long ago it was. */
     wall_clock_fn wall_;
+    /* The sleep gate's queue and its two settings; absent means the gate is off, which is what a rig that is not about
+       deferral gets. */
+    std::shared_ptr<core::IDeferredTurnStore> deferred_;
+    core::PresenceConfig presence_;
+    /* When the night ends, from the shared window and the host's calendar: the due time of everything stored tonight. */
+    next_quiet_end_fn next_quiet_end_;
 };
 
 } // namespace aw::smlq_sfw::brain

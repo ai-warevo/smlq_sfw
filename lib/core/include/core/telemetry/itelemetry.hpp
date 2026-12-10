@@ -76,6 +76,13 @@ enum class ProactiveSuppression : std::uint8_t {
    engine's header carries the definition; the enum lives here because the state is a metric label. */
 enum class ActivityState : std::uint8_t { sleeping, idle, chatting };
 
+/* What became of one stored deferred turn, for `turn_deferred_total`: `scheduled` = the sleep gate wrote the row,
+   `resumed` = the due tick published the turn that answers it, `superseded` = a newer message of the chat made it
+   stale before its due time, `expired` = it waited longer than `presence.deferred_max_age_hours`, `failed` = the
+   store refused a write, a read or a delete. The status is the whole vocabulary: a chat id or a text never becomes a
+   label. */
+enum class DeferredStatus : std::uint8_t { scheduled, resumed, superseded, expired, failed };
+
 /* The spelling of a mood label in the metric set and in the log, the one table both use. */
 [[nodiscard]] constexpr std::string_view mood_label_name(MoodLabel label) noexcept {
     switch (label) {
@@ -129,6 +136,23 @@ enum class ActivityState : std::uint8_t { sleeping, idle, chatting };
         return "chatting";
     }
     return "idle";
+}
+
+/* The spelling of a deferred status in the metric set and in the log, the one table both use. */
+[[nodiscard]] constexpr std::string_view deferred_status_name(DeferredStatus status) noexcept {
+    switch (status) {
+    case DeferredStatus::scheduled:
+        return "scheduled";
+    case DeferredStatus::resumed:
+        return "resumed";
+    case DeferredStatus::superseded:
+        return "superseded";
+    case DeferredStatus::expired:
+        return "expired";
+    case DeferredStatus::failed:
+        return "failed";
+    }
+    return "failed";
 }
 
 /**
@@ -203,6 +227,11 @@ public:
     /* One answer of the activity engine, by the state it answered: the state the polite gate and the proactive policy
        both read, so the series says how often each of the three was the situation. */
     virtual void activity_state(ActivityState /*state*/) {}
+    /* One stored deferred turn, by what became of it; the once-per-row count is the row's own story, so scheduled
+       minus resumed, superseded and expired is what is still waiting. */
+    virtual void turn_deferred(DeferredStatus /*status*/) {}
+    /* How many messages wait in the deferred queue after a schedule tick read it. */
+    virtual void set_deferred_pending(std::size_t /*turns*/) {}
 };
 
 } // namespace aw::smlq_sfw::core

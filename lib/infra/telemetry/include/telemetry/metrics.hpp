@@ -96,6 +96,8 @@ public:
     void proactive_suppressed(core::ProactiveSuppression reason) override;
     void proactive_sent() override;
     void activity_state(core::ActivityState state) override;
+    void turn_deferred(core::DeferredStatus status) override;
+    void set_deferred_pending(std::size_t turns) override;
 
     /* Prometheus text exposition of /metrics; for tests. */
     [[nodiscard]] std::string render() const;

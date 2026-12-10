@@ -66,6 +66,16 @@ int run_configured(const core::Config& config, ChannelFactory channel_factory, S
                                             if (ep) tel::Error("app: retention failed: {}", wiring::describe(ep));
                                         });
 
+    /* The queue's due-time tick: one coroutine that reads the rows the sleep gate stored and publishes the turns that
+       answer them. It runs after Brain's handler is subscribed, and the shutdown cancels it before Brain stops, so the
+       turn a last pass published is still served. */
+    aw::tpl::threading::CancellationTokenSource deferred_cancel;
+    aw::tpl::threading::tasks::TaskGroup deferred_tasks;
+    aw::tpl::threading::tasks::co_spawn(deferred_tasks, graph->deferred_scheduler->run(deferred_cancel.token()),
+                                        [](std::exception_ptr ep) {
+                                            if (ep) tel::Error("app: deferred tick failed: {}", wiring::describe(ep));
+                                        });
+
     /* The engine that writes first: it is asleep for a minute at a time and owns no thread, so it is one more tracked
        coroutine. Its intent is a bus event, which is why the cancel below has to come before Brain stops. */
     aw::tpl::threading::CancellationTokenSource proactive_cancel;
@@ -99,12 +109,15 @@ int run_configured(const core::Config& config, ChannelFactory channel_factory, S
     }
     tel::Info("app: shutdown initiated");
     /* The order is the point, and each step depends on the one before: the channel stops adding to the bus, and the
-       proactive tick — the root's second publisher — stops with it, so Brain can stop without a later event going
-       unhandled; the intake then stops translating, so no request is published after its handler's subscriptions are
+       deferred tick — the root's publisher of resumed turns — stops with it, its last pass joined, so the turn it
+       published on the way out is served before the lane stops; then the proactive tick — the root's second
+       publisher — stops too, so Brain can stop without a later event going unhandled; the intake then stops translating, so no request is published after its handler's subscriptions are
        gone; Brain's stop() joins its handler and delivers what it published on the way out; the drain is the root's own
        quiescence point, so no command delivery is in flight when the channel tears down. The channel's stop() then
        settles pending sends, closes TDLib and destroys the client, each bounded and logged. */
     graph->channel->stop_accepting();
+    deferred_cancel.cancel();
+    deferred_tasks.wait();
     proactive_cancel.cancel();
     proactive_tasks.wait();
     graph->turn_intake->stop();

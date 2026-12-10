@@ -35,7 +35,9 @@
         "ignore_quiet_hours": false
     },
     "presence": {
-        "chatting_window_min": 10
+        "chatting_window_min": 10,
+        "defer_replies": false,
+        "deferred_max_age_hours": 12
     },
     "logging": {
         "level": "INFO",
