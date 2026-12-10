@@ -59,7 +59,7 @@ struct Completion {
     std::int32_t completion_tokens = 0;
 };
 
-std::expected<Completion, core::Error> completion(const HttpResponse& response, const core::TraceId& trace_id) {
+std::expected<Completion, core::Error> completion(const http::HttpResponse& response, const core::TraceId& trace_id) {
     using nlohmann::json;
     if (response.status < 200 || response.status >= 300) {
         const auto code = status_code(response.status);
@@ -173,7 +173,7 @@ core::ErrorCode status_code(std::int64_t status) {
     return core::ErrorCode::llm_invalid_response;
 }
 
-std::expected<core::llm::GenerateResponse, core::Error> validate_completion(const HttpResponse& response,
+std::expected<core::llm::GenerateResponse, core::Error> validate_completion(const http::HttpResponse& response,
                                                                             const core::TraceId& trace_id) {
     auto turn = completion(response, trace_id);
     if (!turn) return std::unexpected(std::move(turn.error()));
@@ -194,7 +194,7 @@ std::expected<core::llm::GenerateResponse, core::Error> validate_completion(cons
     return out;
 }
 
-std::expected<core::llm::GenerateResponse, core::Error> validate_schema_completion(const HttpResponse& response,
+std::expected<core::llm::GenerateResponse, core::Error> validate_schema_completion(const http::HttpResponse& response,
                                                                                    const core::TraceId& trace_id) {
     using nlohmann::json;
     auto text = completion(response, trace_id);

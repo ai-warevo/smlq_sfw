@@ -21,7 +21,7 @@ namespace aw::smlq_sfw::infra::llm {
 namespace {
 
 /* An OpenAI-compatible completion envelope around `content`, the way llama.cpp writes it. */
-HttpResponse ok(std::string content, std::string finish_reason = "stop") {
+http::HttpResponse ok(std::string content, std::string finish_reason = "stop") {
     nlohmann::json body = {{"choices",
                             {{{"finish_reason", std::move(finish_reason)},
                               {"index", 0},
@@ -119,7 +119,7 @@ TEST_CASE("llm: the request's bound sets the deadline and can only narrow the re
     {
         auto transport = std::make_shared<testing::ScriptedTransport>();
         for (int i = 0; i < 3; ++i)
-            transport->replies.emplace_back(HttpResponse{500, ""});
+            transport->replies.emplace_back(http::HttpResponse{500, ""});
         LlamaClient client(transport, options(), 1);
         auto bounded = facts_request();
         bounded.bound = cllm::GenerateBound{std::chrono::milliseconds{10'000}, 1};
@@ -135,7 +135,7 @@ TEST_CASE("llm: the request's bound sets the deadline and can only narrow the re
     {
         auto transport = std::make_shared<testing::ScriptedTransport>();
         for (int i = 0; i < 3; ++i)
-            transport->replies.emplace_back(HttpResponse{500, ""});
+            transport->replies.emplace_back(http::HttpResponse{500, ""});
         LlamaClient client(transport, options(), 1);
         auto wider = facts_request();
         wider.bound = cllm::GenerateBound{std::chrono::milliseconds{1'000}, 99};

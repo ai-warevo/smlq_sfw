@@ -19,9 +19,26 @@
 #include <utility>
 
 namespace tel = aw::smlq_sfw::telemetry;
+
 namespace aw::smlq_sfw::infra::llm {
 
-LlamaClient::LlamaClient(std::shared_ptr<IHttpTransport> transport, LlamaClientOptions options, std::size_t concurrency)
+namespace {
+
+/* The transport speaks for every client it serves (`http_unavailable`, `http_timeout`); ILLMClient's contract is the
+   LLM's own vocabulary, and Brain branches on it — a `tracing_llm_client` that could not name a timeout would journal
+   an extraction's deadline as an ordinary failure. The message and the trace are the transport's. */
+core::Error as_llm_failure(core::Error error) {
+    if (error.code == core::ErrorCode::http_unavailable)
+        error.code = core::ErrorCode::llm_unavailable;
+    else if (error.code == core::ErrorCode::http_timeout)
+        error.code = core::ErrorCode::llm_timeout;
+    return error;
+}
+
+} // namespace
+
+LlamaClient::LlamaClient(std::shared_ptr<http::IHttpTransport> transport, LlamaClientOptions options,
+                         std::size_t concurrency)
     : transport_(std::move(transport)),
       options_(std::move(options)),
       worker_(concurrency),
@@ -40,9 +57,14 @@ LlamaClient::embed(core::llm::EmbeddingRequest request) {
     const auto url = options_.embedding_endpoint + "/v1/embeddings";
     /* The blocking curl runs on an embedding worker thread; this coroutine is suspended, not the pool. */
     auto response = co_await embedding_worker_.run([this, &body, &url, trace = request.trace_id] {
-        return transport_->post(url, body, options_.embedding_connect_timeout, options_.embedding_total_timeout, trace);
+        return transport_->post(http::HttpRequest{.url = url,
+                                                  .body = body,
+                                                  .content_type = "application/json",
+                                                  .connect_timeout = options_.embedding_connect_timeout,
+                                                  .total_timeout = options_.embedding_total_timeout,
+                                                  .trace_id = trace});
     });
-    if (!response) co_return std::unexpected(std::move(response.error()));
+    if (!response) co_return std::unexpected(as_llm_failure(std::move(response.error())));
     co_return validate_embedding(*response, request.trace_id, options_.embedding_model, options_.embedding_dimension);
 }
 
@@ -56,21 +78,26 @@ LlamaClient::generate(core::llm::GenerateRequest request, aw::tpl::threading::Ca
     const auto timeout = request.bound ? request.bound->timeout : options_.total_timeout;
     const auto retries = request.bound ? std::min(request.bound->retries, std::size(options_.retry_delays))
                                        : std::size(options_.retry_delays);
-    std::expected<HttpResponse, core::Error> response =
+    std::expected<http::HttpResponse, core::Error> response =
         std::unexpected(core::Error(core::ErrorCode::llm_unavailable, "no request was made", request.trace_id));
     for (std::size_t attempt = 0; attempt <= retries; ++attempt) {
         if (cancel.is_cancellation_requested()) throw aw::tpl::OperationCanceledException{};
         /* The blocking curl runs on a worker thread; this coroutine is suspended, not the pool. */
         response = co_await worker_.run([this, &body, &url, timeout, trace = request.trace_id] {
-            return transport_->post(url, body, options_.connect_timeout, timeout, trace);
+            return transport_->post(http::HttpRequest{.url = url,
+                                                      .body = body,
+                                                      .content_type = "application/json",
+                                                      .connect_timeout = options_.connect_timeout,
+                                                      .total_timeout = timeout,
+                                                      .trace_id = trace});
         });
-        /* Transient only: no response at all because the connection failed (reset, refused, DNS — the transport
-           says llm_unavailable), or an HTTP 408, 429 or 5xx. A timeout is not retried — a second 45-second wait is
-           a worse answer than the first — and no 4xx other than 408/429 ever is: a bad request is the client's bug,
-           and repeating it is not a fix. */
+        /* Transient only: no response at all because the connection failed (reset, refused, DNS — the transport says
+           http_unavailable), or an HTTP 408, 429 or 5xx. A timeout is not retried — a second 45-second wait is a worse
+           answer than the first — and no 4xx other than 408/429 ever is: a bad request is the client's bug, and
+           repeating it is not a fix. */
         const bool transient = response
                                    ? (response->status == 408 || response->status == 429 || response->status >= 500)
-                                   : response.error().code == core::ErrorCode::llm_unavailable;
+                                   : response.error().code == core::ErrorCode::http_unavailable;
         if (!transient) break;
         if (attempt < retries) {
             const auto what = response ? fmt::format("HTTP {}", response->status) : response.error().message;
@@ -80,7 +107,7 @@ LlamaClient::generate(core::llm::GenerateRequest request, aw::tpl::threading::Ca
             co_await aw::tpl::threading::tasks::async_sleep(options_.retry_delays.at(attempt), cancel);
         }
     }
-    if (!response) co_return std::unexpected(std::move(response.error()));
+    if (!response) co_return std::unexpected(as_llm_failure(std::move(response.error())));
     /* Both schema answers are one JSON object the caller parses; only the reply is validated here. */
     if (request.response_schema != core::llm::ResponseSchema::reply)
         co_return validate_schema_completion(*response, request.trace_id);

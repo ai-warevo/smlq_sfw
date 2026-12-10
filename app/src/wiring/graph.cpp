@@ -6,7 +6,7 @@
 #include "core/events/channel.hpp"
 #include "core/trace_id.hpp"
 #include "brain/tracing_llm_client.hpp"
-#include "llm/http_transport.hpp"
+#include "http/http_transport.hpp"
 #include "llm/llama_client.hpp"
 #include "platform/local_time.hpp"
 #include "storage/deferred_turn_store.hpp"
@@ -113,7 +113,7 @@ std::expected<std::unique_ptr<Graph>, int> build_graph(const core::Config& confi
 
     /* The reply path: the LLM client is the one collaborator the composition root picks for Brain (it depends on
        core::llm::ILLMClient, never on libcurl). libcurl failing to start is a configuration fault, not a crash. */
-    auto transport = infra::llm::make_curl_transport();
+    auto transport = infra::http::make_curl_transport();
     if (!transport) {
         tel::Critical("app: libcurl could not be initialised");
         return std::unexpected(kExitConfig);

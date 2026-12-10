@@ -7,7 +7,7 @@
 /* Test support for infra/llm, next to the scripted transport: an OpenAI-compatible envelope around one turn. */
 
 #include "core/trace_id.hpp"
-#include "llm/http_transport.hpp"
+#include "http/http_transport.hpp"
 
 #include <nlohmann/json.hpp>
 
@@ -25,17 +25,17 @@ inline std::string envelope(std::string content, std::string finish_reason = "st
                               {"message", {{"role", "assistant"}, {"content", std::move(content)}}}}}},
                            {"model", "/models/x.gguf"},
                            {"usage", {{"prompt_tokens", 7}, {"completion_tokens", 3}, {"total_tokens", 10}}}};
-    return HttpResponse{status, body.dump()}.body;
+    return http::HttpResponse{status, body.dump()}.body;
 }
 
-inline HttpResponse ok(std::string content) {
+inline http::HttpResponse ok(std::string content) {
     return {200, envelope(std::move(content))};
 }
 
 /* An envelope whose message carries `calls` as its raw `tool_calls` value and `content` as its text: the shape a
    server answers a call turn with. */
-inline HttpResponse tool_turn(const nlohmann::json& content, nlohmann::json calls,
-                              std::string finish_reason = "tool_calls") {
+inline http::HttpResponse tool_turn(const nlohmann::json& content, nlohmann::json calls,
+                                    std::string finish_reason = "tool_calls") {
     nlohmann::json message = {{"role", "assistant"}, {"content", content}, {"tool_calls", std::move(calls)}};
     nlohmann::json choice = {
         {"finish_reason", std::move(finish_reason)}, {"index", 0}, {"message", std::move(message)}};

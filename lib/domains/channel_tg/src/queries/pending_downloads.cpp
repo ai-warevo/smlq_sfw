@@ -92,7 +92,7 @@ void PendingDownloads::on_file(core::FileId file_id, bool active, bool completed
     /* Stopped without finishing. Only a slot that saw the download running can read that as its own failure: an update
        about a file nobody is downloading yet describes TDLib's cache, not this request. */
     for (const auto& state : take(file_id, /*started_only=*/true)) {
-        answer_with(*state, std::unexpected(core::Error{core::ErrorCode::channel_query_fail,
+        answer_with(*state, std::unexpected(core::Error{core::ErrorCode::media_download_fail,
                                                         "the download of the file ended without it"}));
     }
 }
@@ -129,7 +129,7 @@ void PendingDownloads::expire(std::chrono::steady_clock::time_point now) {
     }
     for (const auto& state : expired) {
         answer_with(*state, std::unexpected(core::Error{
-                                core::ErrorCode::channel_query_fail,
+                                core::ErrorCode::media_download_fail,
                                 fmt::format("the download of file_id={} was not completed before its deadline",
                                             state->file_id)}));
     }

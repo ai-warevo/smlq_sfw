@@ -45,6 +45,9 @@ struct Telemetry::Impl {
     std::array<prometheus::Counter*, kReceiveStatuses.size()> received{};
     /* Two dimensions: the kind of media a message carried and what the filter did with it. */
     std::array<std::array<prometheus::Counter*, kMediaStatuses.size()>, kMediaKinds.size()> media_received{};
+    /* The hearing path: one outcome per request, and the latency of the call a cache hit skips. */
+    std::array<prometheus::Counter*, kTranscriptionStatuses.size()> transcriptions{};
+    prometheus::Histogram* transcription_latency = nullptr;
     std::array<prometheus::Counter*, kSendStatuses.size()> sent{};
     prometheus::Histogram* processing = nullptr;
     std::array<prometheus::Counter*, kLlmStatuses.size()> llm{};

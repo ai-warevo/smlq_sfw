@@ -260,12 +260,24 @@ TEST_CASE("config: the media caps and the transcriber's address", "[core][config
     REQUIRE(cfg.media.voice_max_seconds == 300);
     REQUIRE(validate_config(cfg).empty());
 
-    /* A named endpoint is checked as a base URL; the rule names the key and not the text. */
-    auto named = parse(R"({"transcription": {"endpoint": "http://speech:8000"}})");
+    /* A named endpoint is checked as a base URL; the rule names the key and not the text. Hearing is on only when both
+       the address and the model are named: a request that names no model is one the service cannot answer. */
+    auto named = parse(R"({"transcription": {"endpoint": "http://speech:8000", "model": "whisper-small"}})");
     REQUIRE(named);
     REQUIRE(named->media.transcription.endpoint == "http://speech:8000");
+    REQUIRE(named->media.transcription.model == "whisper-small");
 
-    auto bad = parse(R"({"transcription": {"endpoint": "speech:8000/v1"}})");
+    auto unmodelled = parse(R"({"transcription": {"endpoint": "http://speech:8000"}})");
+    REQUIRE_FALSE(unmodelled);
+    REQUIRE(unmodelled.error().code == ErrorCode::config_invalid);
+    REQUIRE(unmodelled.error().message == "media.transcription.model must be non-empty");
+
+    /* A model with no endpoint is hearing off with a leftover: it is never sent, so it is not refused. */
+    auto idle_model = parse(R"({"transcription": {"model": "whisper-small"}})");
+    REQUIRE(idle_model);
+    REQUIRE(idle_model->media.transcription.endpoint.empty());
+
+    auto bad = parse(R"({"transcription": {"endpoint": "speech:8000/v1", "model": "m"}})");
     REQUIRE_FALSE(bad);
     REQUIRE(bad.error().code == ErrorCode::config_invalid);
     REQUIRE(bad.error().message.starts_with("media.transcription.endpoint "));

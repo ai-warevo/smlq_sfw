@@ -106,6 +106,24 @@ enum class ToolStatus : std::uint8_t { ok, refused, error };
    `MediaKind`, so a photo counted as `unsupported` is visible before the phase that reads it exists. */
 enum class MediaStatus : std::uint8_t { accepted, dropped };
 
+/* What became of one transcription request, for `transcription_requests_total`: `ok` = a transcript came back, `error` =
+   no HTTP response, a non-2xx status or a body this client could not read, `timeout` = the adapter's 20-second deadline
+   ended the call. A cache hit moves no series at all — the point of the cache is that no request is made. */
+enum class TranscriptionStatus : std::uint8_t { ok, error, timeout };
+
+/* The spelling of a transcription's outcome in the metric set and in the log, the one table both use. */
+[[nodiscard]] constexpr std::string_view transcription_status_name(TranscriptionStatus status) noexcept {
+    switch (status) {
+    case TranscriptionStatus::ok:
+        return "ok";
+    case TranscriptionStatus::error:
+        return "error";
+    case TranscriptionStatus::timeout:
+        return "timeout";
+    }
+    return "error";
+}
+
 /* The spelling of a tool in the metric set and in the log, the one table both use. */
 [[nodiscard]] constexpr std::string_view tool_name(ToolName tool) noexcept {
     switch (tool) {
@@ -229,6 +247,11 @@ public:
     /* One message carrying media, by the kind it carried and what the filter did with it. Both labels are enums: a
        file id, a path and a duration are never a series. */
     virtual void media_received(channel::MediaKind /*kind*/, MediaStatus /*status*/) {}
+    /* One transcription request, by what became of it: the counter is how an unavailable or a slow speech service is
+       noticed, since a dropped note makes no reply at all. */
+    virtual void transcription_request(TranscriptionStatus /*status*/) {}
+    /* The transcription call alone: the adapter's retry included, the cache hit excluded (there is no call). */
+    virtual void observe_transcription_latency(std::chrono::duration<double> /*elapsed*/) {}
     /* `ok` also stamps the last-sent time. */
     virtual void message_sent(SendStatus /*status*/) {}
     /* Brain handling time: message received -> reply published. */

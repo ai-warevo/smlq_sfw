@@ -58,6 +58,9 @@ inline constexpr std::array<core::channel::MediaKind, 5> kMediaKinds{
     core::channel::MediaKind::video, core::channel::MediaKind::document};
 inline constexpr std::array<core::MediaStatus, 2> kMediaStatuses{core::MediaStatus::accepted,
                                                                  core::MediaStatus::dropped};
+/* The hearing path's other family: one request's outcome, and a cache hit moves none of them. */
+inline constexpr std::array<core::TranscriptionStatus, 3> kTranscriptionStatuses{
+    core::TranscriptionStatus::ok, core::TranscriptionStatus::error, core::TranscriptionStatus::timeout};
 /* The processing path is the presence pause plus the generation, and a generation may run to its 45-second
    deadline: the histogram has to resolve that range, or every slow reply lands in +Inf. */
 inline constexpr std::array<double, 16> kProcessingBuckets{0.001, 0.005, 0.01, 0.025, 0.05, 0.1,  0.25, 0.5,
@@ -73,6 +76,11 @@ inline constexpr std::array<double, 5> kSearchHitBuckets{0.0, 1.0, 2.0, 4.0, 8.0
 /* One round is a plain reply; the loop's own ceiling is the last bucket, so a turn that reached it is the +Inf edge
    rather than another number. */
 inline constexpr std::array<double, 4> kToolRoundBuckets{1.0, 2.0, 3.0, 4.0};
+/* A transcription is bounded by the adapter's twenty-second deadline, so the top bucket is that bound: a call that was
+   cut is the +Inf edge rather than another number. A five-minute note is a few hundred kilobytes, so the whole range is
+   microseconds to seconds. */
+inline constexpr std::array<double, 11> kTranscriptionBuckets{0.01, 0.05, 0.1,  0.25, 0.5, 1.0,
+                                                              2.0,  5.0,  10.0, 15.0, 20.0};
 /* A tool call is one in-process query or one TDLib request, and its executor's deadline is ten seconds: the top
    bucket is that bound, so a call that was cut is the +Inf edge rather than another number. */
 inline constexpr std::array<double, 12> kToolCallBuckets{0.005, 0.01, 0.025, 0.05, 0.1, 0.25,
@@ -211,6 +219,10 @@ inline const char* label(core::channel::MediaKind kind) {
 
 inline const char* label(core::MediaStatus status) {
     return status == core::MediaStatus::accepted ? "accepted" : "dropped";
+}
+
+inline const char* label(core::TranscriptionStatus status) {
+    return core::transcription_status_name(status).data();
 }
 
 } // namespace aw::smlq_sfw::telemetry

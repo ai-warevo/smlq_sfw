@@ -9,7 +9,7 @@
 
 #include "core/llm/illm_client.hpp"
 #include "core/types.hpp"
-#include "llm/http_transport.hpp"
+#include "http/http_transport.hpp"
 
 #include <cstdint>
 #include <expected>
@@ -22,10 +22,9 @@ namespace aw::smlq_sfw::infra::llm {
    not `dimension` is `embedding_dimension_mismatch`, the one code an operator fixes in config. `model` is the
    configured name, not the field in the response: it labels the stored vectors, so the config is what invalidates
    them. The input text never appears in a log line. */
-[[nodiscard]] std::expected<core::llm::EmbeddingResponse, core::Error> validate_embedding(const HttpResponse& response,
-                                                                                          const core::TraceId& trace_id,
-                                                                                          const std::string& model,
-                                                                                          std::int32_t dimension);
+[[nodiscard]] std::expected<core::llm::EmbeddingResponse, core::Error>
+validate_embedding(const http::HttpResponse& response, const core::TraceId& trace_id, const std::string& model,
+                   std::int32_t dimension);
 
 } // namespace aw::smlq_sfw::infra::llm
 

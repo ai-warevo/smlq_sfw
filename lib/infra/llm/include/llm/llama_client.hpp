@@ -4,12 +4,13 @@
 #define INFRA_LLM_LLAMA_CLIENT_HPP
 
 /* The llama.cpp adapter behind core::llm::ILLMClient: builds the /v1/chat/completions request with the reply
-   JSON Schema, retries transient failures, and turns the envelope into a validated GenerateResponse. It owns the
-   HTTP transport and the threads the transport runs on; the composition root is the only place that names it. */
+   JSON Schema, retries transient failures, and turns the envelope into a validated GenerateResponse. The transport and
+   the threads it runs on are infra/http's (shared with the speech adapter); this file owns the retry policy, the
+   request bodies and the answers, and the composition root is the only place that names it. */
 
 #include "core/llm/illm_client.hpp"
-#include "llm/http_transport.hpp"
-#include "llm/http_worker.hpp"
+#include "http/http_transport.hpp"
+#include "http/http_worker.hpp"
 
 #include <aw/tpl/threading/cancellation_token.hpp>
 #include <aw/tpl/threading/tasks/task.hpp>
@@ -50,7 +51,8 @@ public:
     /* `transport` is used from the worker's threads only. `concurrency` is the number of simultaneous requests
        and so the number of threads per server: two, the LLM reply contract's cap (docs/ARCHITECTURE.md § Event
        Flow). The embedding server has its own workers, so a stalled embedding never takes a reply thread. */
-    LlamaClient(std::shared_ptr<IHttpTransport> transport, LlamaClientOptions options, std::size_t concurrency = 2);
+    LlamaClient(std::shared_ptr<http::IHttpTransport> transport, LlamaClientOptions options,
+                std::size_t concurrency = 2);
 
     [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<core::llm::GenerateResponse, core::Error>>
     generate(core::llm::GenerateRequest request, aw::tpl::threading::CancellationToken cancel) override;
@@ -58,10 +60,10 @@ public:
     embed(core::llm::EmbeddingRequest request) override;
 
 private:
-    std::shared_ptr<IHttpTransport> transport_;
+    std::shared_ptr<http::IHttpTransport> transport_;
     LlamaClientOptions options_;
-    HttpWorker worker_;
-    HttpWorker embedding_worker_;
+    http::HttpWorker worker_;
+    http::HttpWorker embedding_worker_;
 };
 
 /* The request body of one chat completion, as the server receives it. Separate from the client so the schema

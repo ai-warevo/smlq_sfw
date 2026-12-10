@@ -1,6 +1,5 @@
 aw_smlq_sfw__add_domain(llm
     SOURCES
-        src/http_transport.cpp
         src/llama_client.cpp
         src/llama_embedding.cpp
         src/llama_request.cpp
@@ -12,6 +11,7 @@ aw_smlq_sfw__add_domain(llm
         tests/validator_test.cpp
     DEPS
         smlq_sfw::core
+        smlq_sfw::http
         nlohmann_json::nlohmann_json
         fmt::fmt
         aw::aw_tpl

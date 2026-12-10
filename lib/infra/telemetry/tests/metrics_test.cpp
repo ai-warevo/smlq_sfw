@@ -105,6 +105,12 @@ TEST_CASE("telemetry: metrics expose bounded status labels and health gauges", "
         REQUIRE(has(text, R"(media_received_total{kind="voice",status="accepted"} 0)"));
         REQUIRE(has(text, R"(media_received_total{kind="photo",status="dropped"} 0)"));
         REQUIRE(has(text, R"(media_received_total{kind="unknown",status="accepted"} 0)"));
+        /* The hearing path's own two: all three outcomes exist at zero, so a dashboard does not come alive with the
+           first failed transcription. */
+        REQUIRE(has(text, R"(transcription_requests_total{status="ok"} 0)"));
+        REQUIRE(has(text, R"(transcription_requests_total{status="error"} 0)"));
+        REQUIRE(has(text, R"(transcription_requests_total{status="timeout"} 0)"));
+        REQUIRE(has(text, "transcription_latency_seconds_count 0"));
     }
 
     SECTION("events move counters, histogram and health") {
@@ -370,6 +376,23 @@ TEST_CASE("telemetry: metrics expose bounded status labels and health gauges", "
         REQUIRE(has(text, R"(media_received_total{kind="photo",status="dropped"} 2)"));
         REQUIRE(has(text, R"(media_received_total{kind="voice",status="dropped"} 0)"));
         REQUIRE(has(text, R"(media_received_total{kind="document",status="accepted"} 0)"));
+    }
+
+    /* A transcription is the hearing path's one network call, and a failed one leaves no reply behind: the counters
+       are how an unavailable or a slow speech service is noticed at all. A cache hit makes no call and moves none. */
+    SECTION("a transcription moves its counter and its latency under the outcome it had") {
+        telemetry.transcription_request(core::TranscriptionStatus::ok);
+        telemetry.transcription_request(core::TranscriptionStatus::error);
+        telemetry.transcription_request(core::TranscriptionStatus::timeout);
+        telemetry.observe_transcription_latency(std::chrono::milliseconds(1500));
+        const auto text = telemetry.render();
+        REQUIRE(has(text, R"(transcription_requests_total{status="ok"} 1)"));
+        REQUIRE(has(text, R"(transcription_requests_total{status="error"} 1)"));
+        REQUIRE(has(text, R"(transcription_requests_total{status="timeout"} 1)"));
+        REQUIRE(has(text, "transcription_latency_seconds_count 1"));
+        /* The histogram resolves the adapter's 20-second deadline, so a cut call is the last bucket and not +Inf. */
+        REQUIRE(has(text, R"(transcription_latency_seconds_bucket{le="20"} 1)"));
+        REQUIRE(has(text, R"(transcription_latency_seconds_bucket{le="1"} 0)"));
     }
 
     SECTION("no chat or user identifiers appear in any label") {

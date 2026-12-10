@@ -134,6 +134,7 @@ TEST_CASE("config: omitted keys keep the documented defaults", "[core][config]")
     REQUIRE(cfg->presence.deferred_max_age_hours == 12);
     /* Hearing is off until an operator names a transcriber; the caps are the documented 20 MiB and five minutes. */
     REQUIRE(cfg->media.transcription.endpoint.empty());
+    REQUIRE(cfg->media.transcription.model.empty());
     REQUIRE(cfg->media.max_file_bytes == 20971520U);
     REQUIRE(cfg->media.voice_max_seconds == 300);
     REQUIRE(cfg->logging.level == "INFO");
@@ -229,6 +230,7 @@ TEST_CASE("config: config.base.json carries the defaults", "[core][config]") {
     REQUIRE(cfg->presence.defer_replies == filled.presence.defer_replies);
     REQUIRE(cfg->presence.deferred_max_age_hours == filled.presence.deferred_max_age_hours);
     REQUIRE(cfg->media.transcription.endpoint == filled.media.transcription.endpoint);
+    REQUIRE(cfg->media.transcription.model == filled.media.transcription.model);
     REQUIRE(cfg->media.max_file_bytes == filled.media.max_file_bytes);
     REQUIRE(cfg->media.voice_max_seconds == filled.media.voice_max_seconds);
     REQUIRE(cfg->logging.level == filled.logging.level);

@@ -81,6 +81,16 @@ std::string_view Error::code_name() const noexcept {
         return "tool_rounds_exceeded";
     case ErrorCode::tool_calls_exceeded:
         return "tool_calls_exceeded";
+    case ErrorCode::http_unavailable:
+        return "http_unavailable";
+    case ErrorCode::http_timeout:
+        return "http_timeout";
+    case ErrorCode::media_too_large:
+        return "media_too_large";
+    case ErrorCode::media_download_fail:
+        return "media_download_fail";
+    case ErrorCode::transcription_fail:
+        return "transcription_fail";
     }
     return "unknown";
 }

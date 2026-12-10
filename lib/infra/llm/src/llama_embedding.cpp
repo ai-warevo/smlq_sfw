@@ -37,7 +37,7 @@ std::string make_embedding_body(const core::llm::EmbeddingRequest& request, cons
     return json{{"model", options.embedding_model}, {"input", request.input}}.dump();
 }
 
-std::expected<core::llm::EmbeddingResponse, core::Error> validate_embedding(const HttpResponse& response,
+std::expected<core::llm::EmbeddingResponse, core::Error> validate_embedding(const http::HttpResponse& response,
                                                                             const core::TraceId& trace_id,
                                                                             const std::string& model,
                                                                             std::int32_t dimension) {

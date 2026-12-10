@@ -1,12 +1,13 @@
 /** @file http_worker.hpp HttpWorker: the threads a blocking call runs on, resuming the coroutine on the pool */
 
-#ifndef INFRA_LLM_HTTP_WORKER_HPP
-#define INFRA_LLM_HTTP_WORKER_HPP
+#ifndef INFRA_HTTP_HTTP_WORKER_HPP
+#define INFRA_HTTP_HTTP_WORKER_HPP
 
 /* The threads a blocking HTTP call runs on. aw::tpl's pool runs the channel, the bus and every handler; a curl
    that waits 45 seconds on one of its workers would hold a coroutine's thread hostage. So the worker owns
    `size` threads, hands each call to one of them, and resumes the awaiting coroutine on the pool when the call
-   returns. `size` is the LLM concurrency cap (docs/ARCHITECTURE.md § Event Flow): a third call waits its turn.
+   returns. `size` is the calling client's concurrency cap — the LLM's two replies (docs/ARCHITECTURE.md § Event
+   Flow), the transcriber's one note — and a call beyond it waits its turn.
 
    The worker is joined by stop() (and by its destructor): a request still running at shutdown finishes first,
    bounded by the transport's own total timeout, so no thread outlives the client that made it. A call that arrives
@@ -27,7 +28,7 @@
 #include <utility>
 #include <vector>
 
-namespace aw::smlq_sfw::infra::llm {
+namespace aw::smlq_sfw::infra::http {
 
 class HttpWorker {
 public:
@@ -157,6 +158,6 @@ private:
     bool stopping_ = false;
 };
 
-} // namespace aw::smlq_sfw::infra::llm
+} // namespace aw::smlq_sfw::infra::http
 
-#endif // INFRA_LLM_HTTP_WORKER_HPP
+#endif // INFRA_HTTP_HTTP_WORKER_HPP

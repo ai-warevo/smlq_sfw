@@ -44,7 +44,8 @@
     },
     "media": {
         "transcription": {
-            "endpoint": ""
+            "endpoint": "",
+            "model": ""
         },
         "max_file_bytes": 20971520,
         "voice_max_seconds": 300

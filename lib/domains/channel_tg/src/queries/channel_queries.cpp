@@ -245,7 +245,7 @@ tasks::Task<std::expected<std::string, core::Error>> ChannelQueries::download_me
     }
     if (const auto bytes = file_bytes(*info); bytes > media_max_bytes_) {
         co_return failed(RequestKind::file_info,
-                         core::Error{kFailed,
+                         core::Error{core::ErrorCode::media_too_large,
                                      fmt::format("file_id={} is {} bytes, over the {}-byte media cap", file_id, bytes,
                                                  media_max_bytes_),
                                      trace_id});
@@ -292,24 +292,24 @@ tasks::Task<std::expected<std::string, core::Error>> ChannelQueries::read_local(
     std::error_code ec;
     const auto size = std::filesystem::file_size(path, ec);
     if (ec) {
-        co_return failed(
-            RequestKind::download,
-            core::Error{kFailed, fmt::format("downloaded file is unreadable: {}", ec.message()), trace_id});
+        co_return failed(RequestKind::download,
+                         core::Error{core::ErrorCode::media_download_fail,
+                                     fmt::format("downloaded file is unreadable: {}", ec.message()), trace_id});
     }
     /* The file on disk is the second bound: TDLib reported its size before the download, and the bytes are cut to the
        cap here as well, so a wrong metadata answer cannot make this return more than the cap. */
     if (size > media_max_bytes_) {
         co_return failed(
             RequestKind::download,
-            core::Error{kFailed,
+            core::Error{core::ErrorCode::media_too_large,
                         fmt::format("downloaded file is {} bytes, over the {}-byte media cap", size, media_max_bytes_),
                         trace_id});
     }
     std::ifstream in(path, std::ios::binary);
     std::string bytes(size, '\0');
     if (!in.read(bytes.data(), static_cast<std::streamsize>(size))) {
-        co_return failed(RequestKind::download,
-                         core::Error{kFailed, "downloaded file could not be read whole", trace_id});
+        co_return failed(RequestKind::download, core::Error{core::ErrorCode::media_download_fail,
+                                                            "downloaded file could not be read whole", trace_id});
     }
     co_return bytes;
 }
@@ -415,7 +415,7 @@ void ChannelQueries::close(std::string_view reason) {
         transport_ = nullptr;
     }
     pending_.fail_all(kFailed, reason);
-    downloads_.fail_all(kFailed, reason);
+    downloads_.fail_all(core::ErrorCode::media_download_fail, reason);
 }
 
 } // namespace aw::smlq_sfw::channel_tg

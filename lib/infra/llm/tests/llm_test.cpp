@@ -1,12 +1,12 @@
-/** @file llm_test.cpp scripted transport: the request shapes (plain, tools, replay), every retry path, the body cap
-    and the worker's two bounds. The validator's own answers are validator_test.cpp's — one file, one responsibility */
+/** @file llm_test.cpp scripted transport: the request shapes (plain, tools, replay), every retry path and the worker's
+    two bounds. The validator's own answers are validator_test.cpp's and the transport's body ceiling lives in
+    infra/http's tests — one file, one responsibility */
 
-#include "llm/http_worker.hpp"
+#include "http/http_worker.hpp"
 #include "llm/llama_client.hpp"
 
 #include "completion_fake.hpp"
 #include "core/trace_id.hpp"
-#include "response_body_cap.hpp"
 #include "transport_fake.hpp"
 
 #include "telemetry/logger.hpp"
@@ -58,7 +58,7 @@ cllm::GenerateRequest request() {
 /* One worker call, awaited from a coroutine: the awaiter's refusal is only reachable through co_await, so the test
    drives it the way LlamaClient does. Pointers, not references: a coroutine's frame outlives its parameters, and the
    guideline that forbids a reference there is right — a pointer makes the ownership the caller's, visibly. */
-Task<int> runs_on(HttpWorker* worker, std::atomic<bool>* ran) {
+Task<int> runs_on(http::HttpWorker* worker, std::atomic<bool>* ran) {
     co_return co_await worker->run([ran] {
         ran->store(true);
         return 7;
@@ -166,9 +166,9 @@ TEST_CASE("llm: a valid completion becomes the plain reply and its token counts"
 
 TEST_CASE("llm: 500 is retried twice and then reported as unavailable", "[llm]") {
     auto transport = std::make_shared<testing::ScriptedTransport>();
-    transport->replies.emplace_back(HttpResponse{500, R"({"error":{"code":500}})"});
-    transport->replies.emplace_back(HttpResponse{500, R"({"error":{"code":500}})"});
-    transport->replies.emplace_back(HttpResponse{500, R"({"error":{"code":500}})"});
+    transport->replies.emplace_back(http::HttpResponse{500, R"({"error":{"code":500}})"});
+    transport->replies.emplace_back(http::HttpResponse{500, R"({"error":{"code":500}})"});
+    transport->replies.emplace_back(http::HttpResponse{500, R"({"error":{"code":500}})"});
     LlamaClient client(transport, options(), 1);
     auto result = client.generate(request(), {}).result();
     REQUIRE_FALSE(result);
@@ -179,7 +179,7 @@ TEST_CASE("llm: 500 is retried twice and then reported as unavailable", "[llm]")
 TEST_CASE("llm: 429 is retried twice and then reported as rate limited", "[llm]") {
     auto transport = std::make_shared<testing::ScriptedTransport>();
     for (int i = 0; i < 3; ++i)
-        transport->replies.emplace_back(HttpResponse{429, ""});
+        transport->replies.emplace_back(http::HttpResponse{429, ""});
     LlamaClient client(transport, options(), 1);
     auto result = client.generate(request(), {}).result();
     REQUIRE_FALSE(result);
@@ -189,7 +189,7 @@ TEST_CASE("llm: 429 is retried twice and then reported as rate limited", "[llm]"
 
 TEST_CASE("llm: a 500 followed by a success stops retrying", "[llm]") {
     auto transport = std::make_shared<testing::ScriptedTransport>();
-    transport->replies.emplace_back(HttpResponse{503, ""});
+    transport->replies.emplace_back(http::HttpResponse{503, ""});
     transport->replies.emplace_back(ok("recovered"));
     LlamaClient client(transport, options(), 1);
     auto result = client.generate(request(), {}).result();
@@ -198,10 +198,12 @@ TEST_CASE("llm: a 500 followed by a success stops retrying", "[llm]") {
     CHECK(transport->calls.load() == 2);
 }
 
+/* The transport's two codes are its own (`http_timeout`, `http_unavailable`); the client answers the LLM's, which is
+   what Brain branches on. These two cases script the transport's and pin the mapping. */
 TEST_CASE("llm: a timeout is reported at once and never retried", "[llm]") {
     auto transport = std::make_shared<testing::ScriptedTransport>();
     transport->replies.emplace_back(
-        std::unexpected(core::Error(core::ErrorCode::llm_timeout, "curl: timeout", trace())));
+        std::unexpected(core::Error(core::ErrorCode::http_timeout, "curl: timeout", trace())));
     LlamaClient client(transport, options(), 1);
     auto result = client.generate(request(), {}).result();
     REQUIRE_FALSE(result);
@@ -212,7 +214,7 @@ TEST_CASE("llm: a timeout is reported at once and never retried", "[llm]") {
 TEST_CASE("llm: a connect failure is retried like a 5xx", "[llm]") {
     auto transport = std::make_shared<testing::ScriptedTransport>();
     transport->replies.emplace_back(
-        std::unexpected(core::Error(core::ErrorCode::llm_unavailable, "curl: reset", trace())));
+        std::unexpected(core::Error(core::ErrorCode::http_unavailable, "curl: reset", trace())));
     transport->replies.emplace_back(ok("second try"));
     LlamaClient client(transport, options(), 1);
     auto result = client.generate(request(), {}).result();
@@ -226,7 +228,7 @@ TEST_CASE("llm: a connect failure is retried like a 5xx", "[llm]") {
 
 TEST_CASE("llm: a 400 is reported at once as an invalid response and never retried", "[llm]") {
     auto transport = std::make_shared<testing::ScriptedTransport>();
-    transport->replies.emplace_back(HttpResponse{400, R"({"error":{"code":400}})"});
+    transport->replies.emplace_back(http::HttpResponse{400, R"({"error":{"code":400}})"});
     LlamaClient client(transport, options(), 1);
     auto result = client.generate(request(), {}).result();
     REQUIRE_FALSE(result);
@@ -234,32 +236,15 @@ TEST_CASE("llm: a 400 is reported at once as an invalid response and never retri
     CHECK(transport->calls.load() == 1);
 }
 
-/* Pins the ceiling docs/ARCHITECTURE.md § Event Flow states: "the body is capped at 1 MiB after transparent
-   decompression". It is enforced by a short write — the only failure signal libcurl takes from a write callback,
-   which it turns into CURLE_WRITE_ERROR and the transport into llm_unavailable. "At" is allowed: the cap is on the
-   size, not on the chunk that reaches it. Change both, in one commit. */
-TEST_CASE("llm: the response body ceiling accepts what fits and refuses what crosses it", "[llm]") {
-    REQUIRE(kMaxResponseBodyBytes == std::size_t{1} << 20);
-    constexpr std::size_t limit = 8;
-    std::string body;
-    CHECK(append_capped(body, "12345", 5, limit) == 5); /* under */
-    CHECK(body == "12345");
-    CHECK(append_capped(body, "678", 3, limit) == 3); /* exactly at */
-    CHECK(body == "12345678");
-    CHECK(append_capped(body, "9", 1, limit) == 0); /* over: refused whole, not truncated */
-    CHECK(body == "12345678");
-}
-
 /* The concurrency cap is the number of worker threads: a third request waits until one of two finishes. */
 TEST_CASE("llm: the worker runs at most `concurrency` calls at once and the rest wait their turn", "[llm]") {
-    class GateTransport final : public IHttpTransport {
+    class GateTransport final : public http::IHttpTransport {
     public:
         std::atomic<int> in_flight{0};
         std::atomic<int> peak{0};
         std::atomic<int> released{0};
 
-        std::expected<HttpResponse, core::Error> post(std::string, std::string, std::chrono::milliseconds,
-                                                      std::chrono::milliseconds, core::TraceId) override {
+        std::expected<http::HttpResponse, core::Error> post(http::HttpRequest) override {
             const auto now = ++in_flight;
             int expected = peak.load();
             while (now > expected && !peak.compare_exchange_weak(expected, now)) {
@@ -268,7 +253,7 @@ TEST_CASE("llm: the worker runs at most `concurrency` calls at once and the rest
             while (released.load() == 0)
                 std::this_thread::sleep_for(std::chrono::milliseconds{1});
             --in_flight;
-            return HttpResponse{200, envelope("ok")};
+            return http::HttpResponse{200, envelope("ok")};
         }
     };
     auto transport = std::make_shared<GateTransport>();
@@ -307,7 +292,7 @@ TEST_CASE("llm: the worker runs at most `concurrency` calls at once and the rest
    holding its frame and whatever the request owned until the process exits. It is failed instead, and stop() itself
    stays safe to call twice — the destructor is always the second caller. */
 TEST_CASE("llm: a call made after the worker stopped fails instead of waiting forever", "[llm]") {
-    HttpWorker worker(1);
+    http::HttpWorker worker(1);
     worker.stop();
     worker.stop();
     std::atomic<bool> ran{false};

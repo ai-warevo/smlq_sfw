@@ -29,7 +29,7 @@ using testing::wire_call;
 TEST_CASE("llm: malformed and empty completions are invalid responses", "[llm]") {
     struct Shape {
         const char* name;
-        HttpResponse response;
+        http::HttpResponse response;
     };
     const std::vector<Shape> shapes = {
         /* A valid prefix cut mid-string: the connection or the body ended early. */
@@ -123,7 +123,7 @@ TEST_CASE("llm: an oversized usage block is clamped and the reply still arrives"
     auto envelope_with_usage = [](std::int64_t prompt, std::uint64_t completion) {
         auto body = nlohmann::json::parse(envelope("hi"));
         body.at("usage") = {{"prompt_tokens", prompt}, {"completion_tokens", completion}, {"total_tokens", 10}};
-        return HttpResponse{200, body.dump()};
+        return http::HttpResponse{200, body.dump()};
     };
     constexpr auto kMaxCount = std::numeric_limits<std::int32_t>::max();
     auto result = validate_completion(

@@ -1,0 +1,13 @@
+aw_smlq_sfw__add_domain(http
+    SOURCES
+        src/http_transport.cpp
+    TEST_SOURCES
+        tests/response_body_cap_test.cpp
+    DEPS
+        smlq_sfw::core
+        fmt::fmt
+        aw::aw_tpl
+    PRIVATE_DEPS
+        smlq_sfw::telemetry
+        CURL::libcurl
+)

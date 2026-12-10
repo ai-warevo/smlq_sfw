@@ -90,6 +90,7 @@ std::vector<std::string> changed_keys(const core::Config& was, const core::Confi
     note("proactive.daily_budget", was.proactive.daily_budget, now.proactive.daily_budget);
     note("proactive.ignore_quiet_hours", was.proactive.ignore_quiet_hours, now.proactive.ignore_quiet_hours);
     note("media.transcription.endpoint", was.media.transcription.endpoint, now.media.transcription.endpoint);
+    note("media.transcription.model", was.media.transcription.model, now.media.transcription.model);
     note("media.max_file_bytes", was.media.max_file_bytes, now.media.max_file_bytes);
     note("media.voice_max_seconds", was.media.voice_max_seconds, now.media.voice_max_seconds);
     note("telemetry_enabled", was.telemetry_enabled, now.telemetry_enabled);

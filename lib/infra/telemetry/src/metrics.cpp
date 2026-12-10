@@ -81,6 +81,21 @@ std::expected<std::unique_ptr<Telemetry>, core::Error> Telemetry::create(std::st
                 &media.Add({{"kind", label(kind)}, {"status", label(status)}});
         }
     }
+    /* The hearing path's own two: a dropped note makes no reply, so this counter is the only way an unavailable or a
+       slow speech service is noticed at all. A cache hit moves neither series. */
+    auto& transcriptions = prometheus::BuildCounter()
+                               .Name("transcription_requests_total")
+                               .Help("Speech-service transcriptions by outcome; a cache hit is no request")
+                               .Register(*impl->registry);
+    for (const auto status : kTranscriptionStatuses) {
+        impl->transcriptions.at(static_cast<std::size_t>(status)) = &transcriptions.Add({{"status", label(status)}});
+    }
+    impl->transcription_latency =
+        &prometheus::BuildHistogram()
+             .Name("transcription_latency_seconds")
+             .Help("Time of one transcription, the adapter's retry included and a cache hit excluded")
+             .Register(*impl->registry)
+             .Add({}, std::vector<double>(kTranscriptionBuckets.begin(), kTranscriptionBuckets.end()));
     impl->processing = &prometheus::BuildHistogram()
                             .Name("tg_message_processing_seconds")
                             .Help("Brain handling time: message received to reply published")

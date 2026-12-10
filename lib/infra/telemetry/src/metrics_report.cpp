@@ -30,6 +30,14 @@ void Telemetry::media_received(core::channel::MediaKind kind, core::MediaStatus 
     impl_->media_received.at(static_cast<std::size_t>(kind)).at(static_cast<std::size_t>(status))->Increment();
 }
 
+void Telemetry::transcription_request(core::TranscriptionStatus status) {
+    impl_->transcriptions.at(static_cast<std::size_t>(status))->Increment();
+}
+
+void Telemetry::observe_transcription_latency(std::chrono::duration<double> elapsed) {
+    impl_->transcription_latency->Observe(elapsed.count());
+}
+
 void Telemetry::message_sent(core::SendStatus status) {
     impl_->sent.at(static_cast<std::size_t>(status))->Increment();
     if (status == core::SendStatus::ok) impl_->health.stamp_sent();

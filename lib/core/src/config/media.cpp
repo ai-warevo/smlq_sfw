@@ -20,13 +20,13 @@
 
 namespace aw::smlq_sfw::core {
 
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(MediaTranscriptionConfig, endpoint)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(MediaTranscriptionConfig, endpoint, model)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(MediaConfig, transcription, max_file_bytes, voice_max_seconds)
 
 namespace {
 
 constexpr auto kMediaKeys = std::to_array<std::string_view>({"transcription", "max_file_bytes", "voice_max_seconds"});
-constexpr auto kTranscriptionKeys = std::to_array<std::string_view>({"endpoint"});
+constexpr auto kTranscriptionKeys = std::to_array<std::string_view>({"endpoint", "model"});
 constexpr auto kMediaIntegers = std::to_array<config_detail::IntegralField>(
     {{.path = "/max_file_bytes", .min = 1, .max = std::numeric_limits<std::int64_t>::max()},
      /* A note of 0 s is a typo rather than a configuration: the feature's off switch is the empty endpoint. */
@@ -74,6 +74,9 @@ std::string validate_media(const MediaConfig& cfg) {
         if (auto parsed = Endpoint::parse(cfg.transcription.endpoint); !parsed) {
             return fmt::format("media.transcription.endpoint {}", parsed.error());
         }
+        /* Off is the empty endpoint, so a model is asked for only where hearing is on: a config that keeps the feature
+           off carries no model it never sends. */
+        if (cfg.transcription.model.empty()) return "media.transcription.model must be non-empty";
     }
     return {};
 }

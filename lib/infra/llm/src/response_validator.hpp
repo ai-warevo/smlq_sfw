@@ -10,7 +10,7 @@
 
 #include "core/llm/illm_client.hpp"
 #include "core/types.hpp"
-#include "llm/http_transport.hpp"
+#include "http/http_transport.hpp"
 
 #include <expected>
 
@@ -25,14 +25,14 @@ namespace aw::smlq_sfw::infra::llm {
    The server answers 200 with an empty `content` when the token budget ends mid-thought, so `finish_reason`,
    not the status, tells a complete turn from a cut one. A turn is a plain text reply, a tool-call turn, or both. */
 [[nodiscard]] std::expected<core::llm::GenerateResponse, core::Error>
-validate_completion(const HttpResponse& response, const core::TraceId& trace_id);
+validate_completion(const http::HttpResponse& response, const core::TraceId& trace_id);
 
 /* A 2xx envelope of a schema request (`GenerateRequest.response_schema != reply`), validated as far as the transport
    may: the status and the cut are checked exactly as above and the answer must be one JSON object, which is handed
    back in `GenerateResponse::text`. What that object holds — the facts array, its bounds, the confidence range — is
    the caller's schema and stays the caller's check. */
 [[nodiscard]] std::expected<core::llm::GenerateResponse, core::Error>
-validate_schema_completion(const HttpResponse& response, const core::TraceId& trace_id);
+validate_schema_completion(const http::HttpResponse& response, const core::TraceId& trace_id);
 
 /* The code an HTTP status maps to, shared with the embedding validator so the two servers cannot drift. */
 [[nodiscard]] core::ErrorCode status_code(std::int64_t status);

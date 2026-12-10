@@ -92,6 +92,26 @@ enum class ErrorCode : std::uint16_t {
     /* The model asked for more calls in one round than the loop executes (four). The extra calls are answered with
        this error result and never run. */
     tool_calls_exceeded = 705,
+
+    // HTTP transport errors (8xx)
+    /* No HTTP response arrived: DNS, connect, reset, or a libcurl option the process refused. What that means for a
+       caller is the caller's — the LLM adapter answers `llm_unavailable`, the transcriber `transcription_fail` — because
+       `infra/http` serves both and speaks for neither. */
+    http_unavailable = 800,
+    /* A deadline ended the call before the response did: likewise the caller's to classify, and never retried by the
+       transport, which has no retry policy at all. */
+    http_timeout = 801,
+
+    // Media errors (9xx)
+    /* A spoken file Telegram reports above `media.max_file_bytes`: the download is refused before it starts, so this
+       process never holds more than the cap the filter admitted (RULE-CHAT-13). */
+    media_too_large = 900,
+    /* A download that could not produce the file: TDLib refused the request, stopped without completing, or the local
+       read failed. The path is never in the message. */
+    media_download_fail = 901,
+    /* The transcriber could not answer: no HTTP response, a non-2xx status, or a body that is not one JSON object with
+       a text. The audio bytes and the transcript are never in the message. */
+    transcription_fail = 902,
 };
 
 /* The one failure value of every std::expected-returning contract and of every terminal ChannelErrorEvent: a

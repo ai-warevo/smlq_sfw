@@ -30,6 +30,7 @@ target_link_libraries(${PROJECT_NAME}_app
         smlq_sfw::telemetry
         smlq_sfw::channel_tg
         smlq_sfw::brain
+        smlq_sfw::http
         smlq_sfw::llm
         fmt::fmt
         aw::aw_tpl

@@ -394,7 +394,8 @@ TEST_CASE("queries: a file over the media cap is refused before it is downloaded
 
     const auto answer = pending.result();
     REQUIRE_FALSE(answer.has_value());
-    CHECK(answer.error().code == ErrorCode::channel_query_fail);
+    /* The cap has its own code, so a caller can tell "too big to read" from "the read failed". */
+    CHECK(answer.error().code == ErrorCode::media_too_large);
     CHECK(answer.error().trace_id == trace_id());
     CHECK(answer.error().message.contains("over the 20971520-byte media cap"));
     /* The one thing the cap is for: no byte of it was asked for. */
@@ -435,7 +436,7 @@ TEST_CASE("queries: a download that stops without the file fails instead of wait
 
     const auto answer = pending.result();
     REQUIRE_FALSE(answer.has_value());
-    CHECK(answer.error().code == ErrorCode::channel_query_fail);
+    CHECK(answer.error().code == ErrorCode::media_download_fail);
     CHECK(answer.error().message.contains("ended without it"));
 }
 
@@ -454,6 +455,6 @@ TEST_CASE("queries: a download TDLib never completes is answered at its own dead
 
     const auto answer = pending.result();
     REQUIRE_FALSE(answer.has_value());
-    CHECK(answer.error().code == ErrorCode::channel_query_fail);
+    CHECK(answer.error().code == ErrorCode::media_download_fail);
     CHECK(answer.error().trace_id == trace_id());
 }

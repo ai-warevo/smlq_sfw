@@ -8,12 +8,15 @@
 
 namespace aw::smlq_sfw::core {
 
-/* The transcription server, as the speech phase's client reads it: the base URL its paths are appended to. Empty is
-   the documented "feature off" — a voice note is then dropped with a named reason instead of answered from nothing —
-   so the field is text and not an Endpoint, which has no empty value. A non-empty one must still be the same base URL
-   shape, and is checked by that type's rule. The model the request names arrives with the client that sends it. */
+/* The transcription server, as the speech phase's client reads it: the base URL its paths are appended to, and the model
+   the multipart request names. Empty `endpoint` is the documented "feature off" — a voice note is then dropped with a
+   named reason instead of answered from nothing — so the field is text and not an Endpoint, which has no empty value. A
+   non-empty one must still be the same base URL shape, and is checked by that type's rule; an endpoint with no model is
+   refused, because a request that names no model is one the service cannot answer. */
 struct MediaTranscriptionConfig {
     std::string endpoint;
+    /* e.g. "Systran/faster-whisper-small": whatever the service was started with, echoed as the `model` part. */
+    std::string model;
 };
 
 /* What hearing reads besides the settings its own tasks add: the cap on a spoken file, and the cap on the note. Twenty
