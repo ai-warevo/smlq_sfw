@@ -5,7 +5,7 @@ and the better version is written down instead of half-built. `scripts/gen_debt.
 every marker under `app/` and `lib/`, and `make debt-check` fails the gate when the two disagree. Paying a debt means
 deleting the marker and regenerating this page in the same commit, so the row goes with it.
 
-15 markers
+16 markers
 
 | Marker | File:line | Ceiling | Upgrade path |
 |---|---|---|---|
@@ -21,6 +21,7 @@ deleting the marker and regenerating this page in the same commit, so the row go
 | `sqlite_memory_store.cpp` | `lib/infra/storage/src/sqlite_memory_store.cpp:6` | a busy wait blocks a pool thread | a storage thread if it ever starves the pool. |
 | `sqlite_memory_store.cpp` | `lib/infra/storage/src/sqlite_memory_store.cpp:248` | application-side cosine over the newest 32 rows | a vector extension or pgvector if the window binds. |
 | `console_line.cpp` | `lib/shared/platform/src/win32/console_line.cpp:14` | never exercised on a real Windows console, so input never arrives | implement with ReadConsoleW. |
+| `file_watch.cpp` | `lib/shared/platform/src/win32/file_watch.cpp:15` | no Win32 watch, so a reload runs nowhere on Windows | ReadDirectoryChangesW on the parent directory with an overlapped read, filtered to the name. |
 | `process.cpp` | `lib/shared/platform/src/win32/process.cpp:88` | no timeout, so a hung child blocks the caller | add one if run_command ever launches a daemon. |
 | `terminal_echo.cpp` | `lib/shared/platform/src/win32/terminal_echo.cpp:14` | no echo-off, so a Windows login echoes the password | SetConsoleMode once a console is exercised. |
 | `qr_code.cpp` | `lib/shared/qr/src/qr_code.cpp:158` | the standard's remainder bits are left light | write them if the check counts every module. |

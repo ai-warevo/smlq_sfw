@@ -1,14 +1,17 @@
 /** @file posix_test.cpp Only where the POSIX half is compiled */
 
 #include "platform/console_line.hpp"
+#include "platform/file_watch.hpp"
 #include "platform/private_dir.hpp"
 #include "platform/process.hpp"
 #include "platform/secret_string.hpp"
 
 #include <catch2/catch_test_macros.hpp>
 
+#include <algorithm>
 #include <array>
 #include <atomic>
+#include <chrono>
 #include <csignal>
 #include <filesystem>
 #include <fstream>
@@ -16,8 +19,11 @@
 #include <signal.h> // NOLINT(hicpp-deprecated-headers,modernize-deprecated-headers)
 #include <stop_token>
 #include <string>
+#include <string_view>
 #include <sys/time.h>
 #include <unistd.h>
+#include <utility>
+#include <vector>
 
 /* POSIX-only behaviour: these helpers are backed by poll()/posix_spawnp()/chmod()/waitpid() here, and the
  * assertions that need a real implementation live in this file, which CMake builds only on POSIX. */
@@ -75,7 +81,7 @@ TEST_CASE("platform: run_command retries waitpid after a signal interrupts it", 
 
 namespace {
 
-fs::path private_dir_scratch(const char* name) {
+fs::path scratch_directory(const char* name) {
     const auto dir = fs::temp_directory_path() / name;
     fs::remove_all(dir);
     return dir;
@@ -91,7 +97,7 @@ constexpr auto kOpenToAll = fs::perms::owner_all | fs::perms::group_all | fs::pe
 } // namespace
 
 TEST_CASE("platform: ensure_private_directory creates the directory as 0700", "[platform][private_dir]") {
-    const auto dir = private_dir_scratch("smlq_platform_private_dir_test");
+    const auto dir = scratch_directory("smlq_platform_private_dir_test");
 
     const auto result = plat::ensure_private_directory(dir / "inner");
 
@@ -104,7 +110,7 @@ TEST_CASE("platform: ensure_private_directory creates the directory as 0700", "[
 
 TEST_CASE("platform: ensure_private_directory restricts an existing directory open to others",
           "[platform][private_dir]") {
-    const auto dir = private_dir_scratch("smlq_platform_private_dir_test");
+    const auto dir = scratch_directory("smlq_platform_private_dir_test");
     REQUIRE(fs::create_directory(dir));
     std::error_code ec;
     fs::permissions(dir, kOpenToAll, fs::perm_options::replace, ec);
@@ -127,7 +133,7 @@ TEST_CASE("platform: ensure_private_directory restricts an existing directory op
 }
 
 TEST_CASE("platform: ensure_private_directory reports a regular file in its place", "[platform][private_dir]") {
-    const auto file = private_dir_scratch("smlq_platform_private_dir_file_test");
+    const auto file = scratch_directory("smlq_platform_private_dir_file_test");
     std::ofstream{file} << "not a directory";
 
     const auto result = plat::ensure_private_directory(file);
@@ -176,4 +182,173 @@ TEST_CASE("platform: read_console_line refuses a line longer than 1 KiB", "[plat
     const auto at_limit = read_from_pipe(std::string(1024, 'x') + "\r\n");
     REQUIRE((at_limit.has_value() && at_limit->view().size() == 1024));
     REQUIRE_FALSE(read_from_pipe(std::string(1025, 'x') + "\r\n").has_value());
+}
+
+namespace {
+
+/* Writes `text` over `file` from scratch: the truncate-then-write an operator's editor does to it. */
+void write_file(const fs::path& file, std::string_view text) {
+    std::ofstream out{file, std::ios::trunc};
+    out << text;
+}
+
+/* The lowest free descriptor. dup() hands out the lowest one available, so a descriptor a watch leaked pushes the
+   next answer up by as many as leaked: the leak is visible without knowing which number the watcher holds. */
+int lowest_free_fd() {
+    const int fd = ::dup(STDIN_FILENO);
+    if (fd < 0) return -1;
+    static_cast<void>(::close(fd));
+    return fd;
+}
+
+bool reports(const std::vector<plat::FileEvent>& events, plat::FileEvent event) {
+    return std::ranges::find(events, event) != events.end();
+}
+
+/* Long enough for a queue that is already full to be read on any runner, short enough to fail a test that hangs. */
+constexpr std::chrono::milliseconds kWatchWait{2000};
+
+} // namespace
+
+TEST_CASE("platform: watch_file reports a rewrite of the file", "[platform][file_watch]") {
+    const auto dir = scratch_directory("smlq_platform_file_watch_test");
+    fs::create_directories(dir);
+    const auto file = dir / "config.json";
+    write_file(file, "first");
+
+    auto watch = plat::watch_file(file);
+    REQUIRE(watch);
+
+    write_file(file, "second");
+    const auto events = watch->poll(kWatchWait);
+    REQUIRE(reports(events, plat::FileEvent::changed));
+    REQUIRE_FALSE(reports(events, plat::FileEvent::broken));
+    fs::remove_all(dir);
+}
+
+TEST_CASE("platform: watch_file follows an atomic replace and keeps watching", "[platform][file_watch]") {
+    const auto dir = scratch_directory("smlq_platform_file_watch_replace_test");
+    fs::create_directories(dir);
+    const auto file = dir / "config.json";
+    write_file(file, "first");
+
+    auto watch = plat::watch_file(file);
+    REQUIRE(watch);
+
+    /* An editor writes a temporary and renames it over the target: the watched name gains a new inode. */
+    const auto staging = dir / "config.json.tmp";
+    write_file(staging, "second");
+    fs::rename(staging, file);
+    REQUIRE(reports(watch->poll(kWatchWait), plat::FileEvent::changed));
+
+    /* The replace swapped the inode; a watch that had named the old file would be silent from here on. */
+    write_file(file, "third");
+    REQUIRE(reports(watch->poll(kWatchWait), plat::FileEvent::changed));
+    fs::remove_all(dir);
+}
+
+TEST_CASE("platform: watch_file reports a file created under the watched name", "[platform][file_watch]") {
+    const auto dir = scratch_directory("smlq_platform_file_watch_create_test");
+    fs::create_directories(dir);
+    const auto file = dir / "config.json";
+
+    /* The name is watched before the file exists, which is how a configuration file can appear under it. */
+    auto watch = plat::watch_file(file);
+    REQUIRE(watch);
+
+    write_file(file, "first");
+    REQUIRE(reports(watch->poll(kWatchWait), plat::FileEvent::changed));
+    fs::remove_all(dir);
+}
+
+TEST_CASE("platform: FileWatch reports no event while the file is untouched", "[platform][file_watch]") {
+    const auto dir = scratch_directory("smlq_platform_file_watch_quiet_test");
+    fs::create_directories(dir);
+    const auto file = dir / "config.json";
+    write_file(file, "first");
+    auto watch = plat::watch_file(file);
+    REQUIRE(watch);
+
+    REQUIRE(watch->poll(std::chrono::milliseconds{50}).empty());
+    /* A zero timeout is the same contract, answered without waiting: nothing was queued, so nothing is reported. */
+    REQUIRE(watch->poll(std::chrono::milliseconds{0}).empty());
+    fs::remove_all(dir);
+}
+
+TEST_CASE("platform: FileWatch reports every queued event, not just the first", "[platform][file_watch]") {
+    const auto dir = scratch_directory("smlq_platform_file_watch_burst_test");
+    fs::create_directories(dir);
+    const auto file = dir / "config.json";
+    write_file(file, "first");
+    auto watch = plat::watch_file(file);
+    REQUIRE(watch);
+
+    /* Three rewrites queued before the first poll: one read() of the queue holds them all, and a poll that stopped at
+       the first record would report one change for three. */
+    for (int i = 0; i < 3; ++i)
+        write_file(file, "written");
+    const auto events = watch->poll(kWatchWait);
+    REQUIRE(reports(events, plat::FileEvent::changed));
+    REQUIRE(std::ranges::count(events, plat::FileEvent::changed) >= 2);
+
+    /* The queue was drained by that one call, so the next one has nothing left to find. */
+    REQUIRE(watch->poll(std::chrono::milliseconds{0}).empty());
+    fs::remove_all(dir);
+}
+
+TEST_CASE("platform: watch_file leaks no descriptor across create and destroy", "[platform][file_watch]") {
+    const auto dir = scratch_directory("smlq_platform_file_watch_leak_test");
+    fs::create_directories(dir);
+    const auto file = dir / "config.json";
+    write_file(file, "first");
+
+    const int baseline = lowest_free_fd();
+    REQUIRE(baseline >= 0);
+    for (int i = 0; i < 64; ++i) {
+        auto watch = plat::watch_file(file);
+        REQUIRE(watch);
+    }
+    /* Each watch above went out of scope closed; a descriptor left open per iteration shows up as a higher number. */
+    REQUIRE(lowest_free_fd() == baseline);
+    fs::remove_all(dir);
+}
+
+TEST_CASE("platform: watch_file reports what it cannot watch", "[platform][file_watch]") {
+    const auto dir = scratch_directory("smlq_platform_file_watch_error_test");
+    fs::create_directories(dir);
+
+    /* A directory that is not there is not something the host can watch. */
+    REQUIRE_FALSE(plat::watch_file(dir / "missing" / "config.json"));
+
+    /* A path that names no file at all — the trailing separator leaves the name empty. */
+    REQUIRE_FALSE(plat::watch_file(fs::path{dir.string() + "/"}));
+    fs::remove_all(dir);
+}
+
+TEST_CASE("platform: FileWatch reports a broken watch when the directory goes away", "[platform][file_watch]") {
+    const auto dir = scratch_directory("smlq_platform_file_watch_broken_test");
+    fs::create_directories(dir);
+    const auto file = dir / "config.json";
+    write_file(file, "first");
+    auto watch = plat::watch_file(file);
+    REQUIRE(watch);
+
+    /* The directory the watch lives in is gone, so nothing more can ever be reported for the file: a caller that
+       only re-read on `changed` would wait out the rest of its life for a change that can never arrive. */
+    fs::remove_all(dir);
+    REQUIRE(reports(watch->poll(kWatchWait), plat::FileEvent::broken));
+}
+
+TEST_CASE("platform: a moved-from FileWatch reports a broken watch", "[platform][file_watch]") {
+    const auto dir = scratch_directory("smlq_platform_file_watch_moved_test");
+    fs::create_directories(dir);
+    const auto file = dir / "config.json";
+    write_file(file, "first");
+    auto watch = plat::watch_file(file);
+    REQUIRE(watch);
+
+    const plat::FileWatch moved = std::move(*watch);
+    /* The descriptor went with the new owner: the old value has nothing to poll and says so rather than waiting. */
+    REQUIRE(reports(watch->poll(std::chrono::milliseconds{0}), plat::FileEvent::broken));
+    fs::remove_all(dir);
 }

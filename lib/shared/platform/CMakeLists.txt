@@ -12,6 +12,7 @@ aw_smlq_sfw__add_domain(platform
         fd_stream
         local_time
         wipe_memory
+        file_watch
     TEST_SOURCES
         tests/platform_test.cpp
 )
