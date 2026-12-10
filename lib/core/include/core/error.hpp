@@ -56,6 +56,10 @@ enum class ErrorCode : std::uint16_t {
     config_read_fail = 600,
     config_parse_fail = 601,
     config_invalid = 602,
+    /* A reload of the running configuration was refused: the edited file failed load_config_file()'s read, parse or
+       validation, so the running configuration stays exactly as it was. The message names the setting, never its
+       value. */
+    config_reload_failed = 603,
 };
 
 /* The one failure value of every std::expected-returning contract and of every terminal ChannelErrorEvent: a

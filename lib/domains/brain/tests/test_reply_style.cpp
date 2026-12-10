@@ -115,7 +115,8 @@ struct Rig {
     [[nodiscard]] std::unique_ptr<brain::LlmHandler> make_handler(brain::ReplyStyle style) const {
         return std::make_unique<brain::LlmHandler>(
             bus, telemetry, model, store, std::make_shared<brain::BudgetPromptBuilder>(),
-            brain::create_personality_engine(store, telemetry, "you are a companion"), std::move(style),
+            brain::create_personality_engine(store, telemetry),
+            std::make_shared<btesting::TestPromptSource>("you are a companion"), std::move(style),
             std::make_shared<btesting::FixedDelay>(std::chrono::milliseconds{0}), sleep,
             core::FactsConfig{.enabled = false}, core::UserId{}, btesting::FakeClock{});
     }

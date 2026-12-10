@@ -41,6 +41,10 @@ enum class SqliteErrorKind : std::uint8_t { busy, schema, query };
    message, a media message with no text, or one before the cursor), `quarantined` = it was malformed, logged with
    its key and reason and left out. */
 enum class HistoryImportStatus : std::uint8_t { imported, skipped, quarantined };
+/* One reload attempt's outcome, for `config_reload_total`: `applied` = a reloadable key was swapped, `restart_only` =
+   the replacement was valid but only keys with no safe apply path changed, `unchanged` = the file was rewritten and
+   nothing in it changed, `invalid` = the replacement was refused and the running configuration stays. */
+enum class ReloadResult : std::uint8_t { applied, restart_only, unchanged, invalid };
 
 /* The one mapping both embedding callers report with: the client's code to the metric's bounded label. */
 [[nodiscard]] constexpr EmbeddingStatus embedding_status(ErrorCode code) noexcept {
@@ -104,6 +108,8 @@ public:
     /* How many items one redaction pass removed, counted by the pass and never by kind: the removed text itself
        never leaves the redactor. */
     virtual void personality_redaction(std::size_t /*removed*/) {}
+    /* One attempt to apply the edited configuration file to the running process, by what became of it. */
+    virtual void config_reload(ReloadResult /*result*/) {}
 };
 
 } // namespace aw::smlq_sfw::core

@@ -81,9 +81,22 @@ The config path is selected in this order:
 `data/` paths, so a host or development-container run writes into the checkout. A missing configuration file aborts
 startup because credentials have no built-in defaults.
 
+## What a reload applies
+
+The running bot watches the file it was started with — the mode override that names the base, not the base itself — and
+applies the part of an edit that has a safe apply path. Everything else is **restart-only**: the key is named in one
+`Info` line and the running value stays, so an operator never believes a change took effect when it did not.
+
+| Setting | On reload |
+|---|---|
+| `llm.system_prompt` | Applied: the reply asks its source on every generation, so the next reply is the new persona |
+| every other key | Restart-only — refused with one `Info` naming the key |
+
+A key joins the reloadable set — this table, the applied branch in [`app/src/config_reload.cpp`](../app/src/config_reload.cpp) and its test — only when its consumer can be swapped safely ([ROADMAP § Planned phases](ROADMAP.md#planned-phases)); `logging.level` follows in task 085. The replacement goes through the same `core::load_config_file` the start-up used, so a file that fails the read, the parse, the unknown-key check or any validation rule changes nothing and one `Error` with `config_reload_failed` names the rule that broke — the setting, never its value. `config_reload_total{result}` counts the attempts ([RUNTIME § Live reload](RUNTIME.md#live-reload)).
+
 ## Adding a setting
 
-A setting is never added before the feature that reads it — the `tts` and `image` sections an earlier build parsed were removed unread (`llm` returned with the Alpha 2 client that reads it, `storage` with Memory). New setting, all in one change: add the field to its section struct in its header under `core/config/` (one per section, e.g. [`telegram.hpp`](../lib/core/include/core/config/telegram.hpp); its initialiser is the default), its entry in the section's `NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT` macro, its key in the section's key table and its rule in the section's validator (all in `lib/core/src/config/<section>.cpp`), its default in `config.base.json` and, only where that mode's value differs, in a mode template, the row in the table above, and the default in `config_test.cpp` — which pins every default against this document's literal and asserts that `config.base.json` carries it. The TDLib session database key `telegram.tdlib_db_key` is hex, decoded by `core::parse_tdlib_db_key`; the session directory is made owner-only through `platform::ensure_private_directory`, never `std::filesystem::create_directories` directly.
+A setting is never added before the feature that reads it — the `tts` and `image` sections an earlier build parsed were removed unread (`llm` returned with the Alpha 2 client that reads it, `storage` with Memory). New setting, all in one change: add the field to its section struct in its header under `core/config/` (one per section, e.g. [`telegram.hpp`](../lib/core/include/core/config/telegram.hpp); its initialiser is the default), its entry in the section's `NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT` macro, its key in the section's key table and its rule in the section's validator (all in `lib/core/src/config/<section>.cpp`), its default in `config.base.json` and, only where that mode's value differs, in a mode template, the row in the table above, and the default in `config_test.cpp` — which pins every default against this document's literal and asserts that `config.base.json` carries it. The TDLib session database key `telegram.tdlib_db_key` is hex, decoded by `core::parse_tdlib_db_key`; the session directory is made owner-only through `platform::ensure_private_directory`, never `std::filesystem::create_directories` directly. A new setting is restart-only on a reload until its consumer can be swapped safely and it joins the table in [§ What a reload applies](#what-a-reload-applies).
 
 ## Security rules
 

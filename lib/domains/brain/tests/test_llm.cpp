@@ -173,6 +173,9 @@ struct Rig {
     std::shared_ptr<CountingTelemetry> telemetry = std::make_shared<CountingTelemetry>();
     std::shared_ptr<ScriptedLlm> llm = std::make_shared<ScriptedLlm>();
     std::shared_ptr<FakeMemoryStore> memory = std::make_shared<FakeMemoryStore>();
+    /* The persona the reply reads, replaceable between generations — what a reload does to the app's holder. */
+    std::shared_ptr<btesting::TestPromptSource> prompt_source =
+        std::make_shared<btesting::TestPromptSource>("companion");
     btesting::RecordingSleep sleep;
     aw::tobus::Subscription sub_msg;
     aw::tobus::Subscription sub_typing;
@@ -195,22 +198,18 @@ struct Rig {
             });
     }
 
-    [[nodiscard]] std::unique_ptr<LlmHandler>
-    make_handler(std::chrono::milliseconds delay = std::chrono::milliseconds{0},
-                 std::string system_prompt = "you are a companion") const {
+    [[nodiscard]] std::unique_ptr<LlmHandler> make_handler(std::chrono::milliseconds delay = {}) const {
         /* The reply path only: the facts tail has its own test_facts.cpp, so no second generation or store write
            here can make a reply assertion flaky. */
         return std::make_unique<LlmHandler>(bus, telemetry, llm, memory, std::make_shared<BudgetPromptBuilder>(),
-                                            create_personality_engine(memory, telemetry, std::move(system_prompt)),
+                                            create_personality_engine(memory, telemetry), prompt_source,
                                             ReplyStyle{false, {}}, std::make_shared<btesting::FixedDelay>(delay), sleep,
                                             core::FactsConfig{.enabled = false}, core::UserId{}, btesting::FakeClock{});
     }
 
-    [[nodiscard]] std::unique_ptr<Orchestrator>
-    make_brain(std::chrono::milliseconds delay = std::chrono::milliseconds{0},
-               std::string system_prompt = "you are a companion") const {
+    [[nodiscard]] std::unique_ptr<Orchestrator> make_brain(std::chrono::milliseconds delay = {}) const {
         auto orchestrator = std::make_unique<Orchestrator>(bus, telemetry);
-        orchestrator->add_handler<ch::MessageReceivedEvent>(make_handler(delay, std::move(system_prompt)));
+        orchestrator->add_handler<ch::MessageReceivedEvent>(make_handler(delay));
         return orchestrator;
     }
 
@@ -282,7 +281,8 @@ TEST_CASE("brain: llm reply carries the trace, the chat and reply_to, after the 
 TEST_CASE("brain: the model is asked with the system prompt and the message, under the message's trace",
           "[brain][llm]") {
     Rig r;
-    auto brain = r.make_brain(std::chrono::milliseconds{0}, "you are SmlqSfw");
+    r.prompt_source->set("you are SmlqSfw");
+    auto brain = r.make_brain(std::chrono::milliseconds{0});
     brain->start();
     r.publish_and_settle(*brain, ping());
 

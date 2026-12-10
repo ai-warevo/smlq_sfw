@@ -272,7 +272,10 @@ aw::tpl::threading::tasks::Task<void> LlmHandler::handle_batch(std::deque<core::
     co_await personality_->refresh(trace);
 
     PromptRequest prompt_request;
-    prompt_request.system_prompt = std::string{personality_->system_prompt()};
+    /* The persona source is asked per generation, never captured at construction: a reload that swapped
+       `llm.system_prompt` is what this reply is built on. The approved profile wins over it, as it always has. */
+    const auto base_prompt = prompt_source_->current();
+    prompt_request.system_prompt = std::string{personality_->system_prompt(base_prompt)};
     const auto style_examples = personality_->style_examples();
     prompt_request.style_examples.assign(style_examples.begin(), style_examples.end());
     if (history) prompt_request.history = std::move(*history);

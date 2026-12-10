@@ -52,6 +52,11 @@ using ChannelFactory = std::function<std::unique_ptr<core::channel::IChannel>(
 struct RunOptions {
     std::optional<std::string> import_history;
     std::shared_ptr<infra::storage::IHistoryImporter> history_importer;
+    /* The file this run's configuration was read from — `--config`, `SMLQ_CONFIG_PATH` or `./config.json` resolved by
+       `app::load_config`. The reload thread watches it, so the run applies an edit of the same file it started from;
+       empty means no watcher and every setting restart-only, which is what a host that builds a `Config` itself
+       gets. */
+    std::string config_path;
 };
 
 /* Runs the configured application graph — bus, channel, brain, telemetry — until the host asks it to stop, a

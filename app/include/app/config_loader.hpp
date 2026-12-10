@@ -16,8 +16,12 @@ namespace aw::smlq_sfw::app {
  * input outside the file; every other setting, secrets included, comes from the JSON.
  * A missing default path yields defaults, which are then validated and rejected for lacking credentials;
  * a missing explicit path is an error.
+ *
+ * `path_out`, when given, receives the file that was resolved — what `RunOptions::config_path` carries into the
+ * reload thread, which watches the override rather than the base it extends. It is set on every path, including a
+ * file that is missing or refused, because it is where the file belongs rather than proof that it was read.
  */
-std::expected<core::Config, core::Error> load_config(std::span<char*> argv);
+std::expected<core::Config, core::Error> load_config(std::span<char*> argv, std::string* path_out = nullptr);
 
 /**
  * Wipes the Telegram secrets a loaded config holds — `api_hash`, `phone`, `proxy` and `tdlib_db_key` — and

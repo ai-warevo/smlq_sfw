@@ -77,6 +77,9 @@ constexpr std::array<core::EmbeddingStatus, 3> kEmbeddingStatuses{
     core::EmbeddingStatus::ok, core::EmbeddingStatus::error, core::EmbeddingStatus::dimension_mismatch};
 constexpr std::array<core::HistoryImportStatus, 3> kHistoryImportStatuses{
     core::HistoryImportStatus::imported, core::HistoryImportStatus::skipped, core::HistoryImportStatus::quarantined};
+constexpr std::array<core::ReloadResult, 4> kReloadResults{core::ReloadResult::applied,
+                                                           core::ReloadResult::restart_only,
+                                                           core::ReloadResult::unchanged, core::ReloadResult::invalid};
 /* The processing path is the presence pause plus the generation, and a generation may run to its 45-second
    deadline: the histogram has to resolve that range, or every slow reply lands in +Inf. */
 constexpr std::array<double, 16> kProcessingBuckets{0.001, 0.005, 0.01, 0.025, 0.05, 0.1,  0.25, 0.5,
@@ -166,6 +169,20 @@ const char* label(core::HistoryImportStatus status) {
     return "skipped";
 }
 
+const char* label(core::ReloadResult result) {
+    switch (result) {
+    case core::ReloadResult::applied:
+        return "applied";
+    case core::ReloadResult::restart_only:
+        return "restart_only";
+    case core::ReloadResult::unchanged:
+        return "unchanged";
+    case core::ReloadResult::invalid:
+        return "invalid";
+    }
+    return "invalid";
+}
+
 } // namespace
 
 struct Telemetry::Impl {
@@ -194,6 +211,7 @@ struct Telemetry::Impl {
     /* A family, not an array: the label is an approved version number, so the series follow the approvals. */
     prometheus::Family<prometheus::Counter>* personality_loads = nullptr;
     prometheus::Counter* personality_redactions = nullptr;
+    std::array<prometheus::Counter*, kReloadResults.size()> reloads{};
     /* Declared last: the HTTP server stops first, before anything it reads is destroyed. */
     std::unique_ptr<prometheus::Exposer> exposer;
 };
@@ -319,6 +337,15 @@ std::expected<std::unique_ptr<Telemetry>, core::Error> Telemetry::create(std::st
                                         .Help("Items the personality redactor removed before they reached the prompt")
                                         .Register(*impl->registry)
                                         .Add({});
+    /* The editor's reload: one increment per attempt, labelled by what it applied, so a file that keeps failing
+       validation is visible on a dashboard rather than only in the log. */
+    auto& reloads = prometheus::BuildCounter()
+                        .Name("config_reload_total")
+                        .Help("Configuration reload attempts by outcome: applied, restart_only, unchanged or invalid")
+                        .Register(*impl->registry);
+    for (const auto result : kReloadResults) {
+        impl->reloads.at(static_cast<std::size_t>(result)) = &reloads.Add({{"result", label(result)}});
+    }
 
     try {
         /* The exposer's defaults are two worker threads and no request deadline, and /health shares this server: two
@@ -436,6 +463,10 @@ void Telemetry::personality_profile_load(std::int64_t version) {
 
 void Telemetry::personality_redaction(std::size_t removed) {
     impl_->personality_redactions->Increment(static_cast<double>(removed));
+}
+
+void Telemetry::config_reload(core::ReloadResult result) {
+    impl_->reloads.at(static_cast<std::size_t>(result))->Increment();
 }
 
 std::string Telemetry::render() const {

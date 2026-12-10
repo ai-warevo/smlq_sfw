@@ -7,7 +7,7 @@
 /* Personality is a versioned data record, not a self-modifying prompt: an operator's approval command appends a
    version (core::IMemoryStore::save_personality_profile) and Brain only ever reads the newest one. The engine owns
    the read, the fallback and the redaction, so a store with no profile, a failed read or a row edited outside the
-   command all end the same way: `llm.system_prompt`, no examples, and one Warn. */
+   command all end the same way: the caller's `llm.system_prompt`, no examples, and one Warn. */
 
 #include "core/storage/memory_store.hpp"
 #include "core/telemetry/itelemetry.hpp"
@@ -62,18 +62,19 @@ public:
     /* The loaded profile: the version, its persona text and the examples approved with it. */
     [[nodiscard]] virtual const core::PersonalityProfile& profile() const = 0;
 
-    /* The persona text of the loaded version; `llm.system_prompt` while none was approved. */
-    [[nodiscard]] virtual std::string_view system_prompt() const = 0;
+    /* The persona text of the loaded version, or `base` while none was approved — `base` is the caller's
+       `IPromptSource::current()`, read per generation, so a reloaded `llm.system_prompt` is what the reply falls back
+       on. Version 0 is the documented "no profile" marker, so this is the whole rule. */
+    [[nodiscard]] virtual std::string_view system_prompt(std::string_view base) const = 0;
 
     /* The approved examples of the loaded version, in approval order; empty while none was approved. */
     [[nodiscard]] virtual std::span<const core::StyleExample> style_examples() const = 0;
 };
 
-/* The engine over the store: `fallback_prompt` is `llm.system_prompt`, what every answer uses until an approval
-   stores a version. */
-[[nodiscard]] std::unique_ptr<IPersonalityEngine> create_personality_engine(std::shared_ptr<core::IMemoryStore> store,
-                                                                            std::shared_ptr<core::ITelemetry> telemetry,
-                                                                            std::string fallback_prompt);
+/* The engine over the store. It holds no persona of its own: until a version is approved, the persona is the
+   caller's `llm.system_prompt`, handed in on every read. */
+[[nodiscard]] std::unique_ptr<IPersonalityEngine>
+create_personality_engine(std::shared_ptr<core::IMemoryStore> store, std::shared_ptr<core::ITelemetry> telemetry);
 
 } // namespace aw::smlq_sfw::brain
 

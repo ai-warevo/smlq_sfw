@@ -103,9 +103,9 @@ TEST_CASE("brain: the approved profile is what the engine answers, and its versi
     auto telemetry = std::make_shared<brain::testing::RecordingTelemetry>();
     brain::testing::LogCapture logs;
 
-    auto engine = brain::create_personality_engine(store, telemetry, "fallback persona");
+    auto engine = brain::create_personality_engine(store, telemetry);
     /* Before the first refresh the engine answers the configured persona: a reply is never built on nothing. */
-    REQUIRE(engine->system_prompt() == "fallback persona");
+    REQUIRE(engine->system_prompt("fallback persona") == "fallback persona");
     REQUIRE(engine->profile().version.version == 0);
     REQUIRE(engine->style_examples().empty());
 
@@ -114,7 +114,7 @@ TEST_CASE("brain: the approved profile is what the engine answers, and its versi
     REQUIRE(store->reads.load() == 1);
     REQUIRE(store->saves.load() == 0);
     REQUIRE(engine->profile().version.version == 4);
-    REQUIRE(engine->system_prompt() == "Ты — Саманта.");
+    REQUIRE(engine->system_prompt("fallback persona") == "Ты — Саманта.");
     REQUIRE(engine->profile().version.approved_at == core::Timestamp{std::chrono::seconds{1765000000}});
     REQUIRE(engine->style_examples().size() == 2);
     REQUIRE(engine->profile().examples.at(0).text == "ну привет");
@@ -131,11 +131,11 @@ TEST_CASE("brain: a store with no approved profile falls back to llm.system_prom
     auto store = std::make_shared<ProfileStore>();
     auto telemetry = std::make_shared<brain::testing::RecordingTelemetry>();
     brain::testing::LogCapture logs;
-    auto engine = brain::create_personality_engine(store, telemetry, "fallback persona");
+    auto engine = brain::create_personality_engine(store, telemetry);
 
     engine->refresh(trace()).wait();
 
-    REQUIRE(engine->system_prompt() == "fallback persona");
+    REQUIRE(engine->system_prompt("fallback persona") == "fallback persona");
     REQUIRE(engine->profile().version.version == 0);
     REQUIRE(engine->style_examples().empty());
     REQUIRE(telemetry->loaded_version.load() == 0);
@@ -151,15 +151,15 @@ TEST_CASE("brain: a profile that cannot be read drops the previous one, and the 
     store->answer = profile(2, "Ты — Саманта.", {"ну привет"});
     auto telemetry = std::make_shared<brain::testing::RecordingTelemetry>();
     brain::testing::LogCapture logs;
-    auto engine = brain::create_personality_engine(store, telemetry, "fallback persona");
+    auto engine = brain::create_personality_engine(store, telemetry);
 
     engine->refresh(trace()).wait();
-    REQUIRE(engine->system_prompt() == "Ты — Саманта.");
+    REQUIRE(engine->system_prompt("fallback persona") == "Ты — Саманта.");
 
     /* A read that fails now is not a profile the reply may still use: the configured persona takes over. */
     store->fail_with = core::ErrorCode::storage_query_fail;
     engine->refresh(trace()).wait();
-    REQUIRE(engine->system_prompt() == "fallback persona");
+    REQUIRE(engine->system_prompt("fallback persona") == "fallback persona");
     REQUIRE(engine->style_examples().empty());
     REQUIRE(telemetry->loaded_version.load() == 0);
     REQUIRE_FALSE(logs.line_containing(spdlog::level::warn, "personality unavailable").empty());
@@ -173,11 +173,11 @@ TEST_CASE("brain: a stored profile is redacted once more before the prompt", "[b
                             {"ключ sk-0123456789abcdefghijklmnopqrstuvwxyz"});
     auto telemetry = std::make_shared<brain::testing::RecordingTelemetry>();
     brain::testing::LogCapture logs;
-    auto engine = brain::create_personality_engine(store, telemetry, "fallback persona");
+    auto engine = brain::create_personality_engine(store, telemetry);
 
     engine->refresh(trace()).wait();
 
-    const std::string prompt{engine->system_prompt()};
+    const std::string prompt{engine->system_prompt("fallback persona")};
     REQUIRE(prompt.contains("[redacted]"));
     REQUIRE_FALSE(prompt.contains("916"));
     REQUIRE_FALSE(prompt.contains("sam@example.com"));

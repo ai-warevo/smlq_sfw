@@ -3,6 +3,7 @@
 
 #include "app/runtime.hpp"
 
+#include "config_reload.hpp"
 #include "platform/signal.hpp"
 #include "telemetry/logger.hpp"
 #include "wiring/graph.hpp"
@@ -31,6 +32,18 @@ int run_configured(const core::Config& config, ChannelFactory channel_factory, S
     auto built = wiring::build_graph(config, std::move(channel_factory), state);
     if (!built) return built.error();
     const std::unique_ptr<wiring::Graph> graph = std::move(*built);
+
+    /* The reload thread comes after the graph, because what it writes is the graph's prompt source; a run whose host
+       named no file has no watcher, and every setting is restart-only. Its baseline is the configuration this run was
+       built from, so a replacement is diffed against what is actually running. */
+    std::unique_ptr<ConfigReloader> reloader;
+    if (options.config_path.empty()) {
+        tel::Info("app: no config path — every setting is restart-only");
+    } else {
+        reloader =
+            std::make_unique<ConfigReloader>(options.config_path, graph->prompt_source, graph->telemetry, config);
+        reloader->start();
+    }
 
     /* --import-history is a command before the bot exists: the operator reads what landed, and a failed import ends
        the run here — nothing is subscribed, nothing has started, and the channel is never reached. */
@@ -83,6 +96,9 @@ int run_configured(const core::Config& config, ChannelFactory channel_factory, S
        client, each bounded and logged. */
     graph->channel->stop_accepting();
     graph->orchestrator->stop();
+    /* Nothing reads the prompt once Brain stopped, and the channel can no longer publish: the watcher is joined
+       here, before the drain, so no reload writes the source while the teardown runs. */
+    if (reloader) reloader->stop();
     stop_source.brain_stopped();
     graph->bus->drain().wait();
     tel::Info("app: bus drained");

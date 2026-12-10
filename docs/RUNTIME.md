@@ -60,7 +60,7 @@ The service exposes HTTP on `metrics_bind`.
 | Path | Content |
 |---|---|
 | `/health` | `tg_health_authorized`, `tg_health_connected`, `tg_health_uptime_seconds`, `tg_health_last_received_timestamp_seconds`, `tg_health_last_sent_timestamp_seconds`, and `llm_health_last_ok_timestamp_seconds` |
-| `/metrics` | Health gauges, the received/sent counters, the `tg_message_processing_seconds` and `llm_generation_latency_seconds` histograms, `llm_requests_total` by outcome, the brain lane's `brain_waiting_chats` gauge and `brain_messages_dropped_total` counter, the conversation store's `memory_save_total` / `memory_read_total` / `memory_delete_total` counters with `sqlite_errors_total{kind}`, Recall's `embedding_requests_total` counter with the `memory_search_latency_seconds` and `memory_search_hits` histograms, the facts' `facts_written_total`, `facts_rejected_total` and `facts_used_total` counters, History import's `history_import_records_total{status}` and `history_import_batches_total` counters, and the personality's `personality_profile_load_total{version}` and `personality_redaction_total` counters |
+| `/metrics` | Health gauges, the received/sent counters, the `tg_message_processing_seconds` and `llm_generation_latency_seconds` histograms, `llm_requests_total` by outcome, the brain lane's `brain_waiting_chats` gauge and `brain_messages_dropped_total` counter, the conversation store's `memory_save_total` / `memory_read_total` / `memory_delete_total` counters with `sqlite_errors_total{kind}`, Recall's `embedding_requests_total` counter with the `memory_search_latency_seconds` and `memory_search_hits` histograms, the facts' `facts_written_total`, `facts_rejected_total` and `facts_used_total` counters, History import's `history_import_records_total{status}` and `history_import_batches_total` counters, the personality's `personality_profile_load_total{version}` and `personality_redaction_total` counters, and the reload's `config_reload_total{result}` counter |
 
 Health timestamps are Unix seconds and use `0` before the first event. Status labels are fixed enums; chat and user ids never become labels.
 
@@ -95,6 +95,12 @@ than an id, and a series appears only for a version a reply actually used. `pers
 items the redactor removed — before an approval reached the table and again before a stored profile reached the
 prompt — never their text ([Memory § Personality](MEMORY.md#personality)).
 
+`config_reload_total{result}` counts the attempts to apply an edited configuration file: `applied` (a reloadable key
+was swapped), `restart_only` (the file was valid but every changed key needs a restart), `unchanged` (the file was
+rewritten and nothing in it changed) and `invalid` (the replacement failed validation, so the running configuration
+stayed). A refused replacement is also one `Error` with `config_reload_failed` naming the rule that broke, and a
+restart-only key is one `Info` naming it — never a value ([§ Live reload](#live-reload)).
+
 `brain_waiting_chats` is how many chats wait for Brain's one attention lane — one per batch, so a burst in one chat still reads `1`. `brain_messages_dropped_total{reason}` counts what the lane refused: `lane_full` (16 chats already wait and the sender is not the husband) or `inflight` (32 messages are already held). Each drop is one `Warn` with the message's `trace_id` and `chat_id`, and nothing is sent to that chat — no fallback, no "busy" text ([DOMAIN_RULES § Brain](DOMAIN_RULES.md#brain--in-which-order-conversations-are-answered)).
 
 `/health` always returns HTTP 200, so a deployment check must inspect both gauges:
@@ -108,5 +114,21 @@ curl -fsS http://127.0.0.1:9090/health \
 An authorized cached session can still be stuck in `connecting` when Telegram is blocked. `tg_health_connected` turns on only after TDLib reports `connectionStateReady`; if it does not arrive within `telegram.connect_timeout_sec`, the channel terminates with exit `2` and an operator action in the log.
 
 The endpoint is unauthenticated. Keep `metrics_bind` on loopback unless a protected network needs scraping — the Compose `observability` profile is that case: its Prometheus reaches the bot over `smlq-net`, which needs `0.0.0.0:9090` ([DOCKER § Observability profile](DOCKER.md#observability-profile)). To expose it from the development Compose container, set `metrics_bind` to `0.0.0.0:9090`; `docker/compose.local.yml` publishes it only on `127.0.0.1:9090`.
+
+## Live reload
+
+`run_configured` starts a second long-lived thread — one per run, after the graph is built and stopped just after
+Brain's handlers, before the bus drains — when its host named the file the run was configured from
+(`RunOptions::config_path`, which `app::run` fills from `--config`/`SMLQ_CONFIG_PATH`/`./config.json`). The thread
+watches that file's **directory** (`platform::FileWatch`), so an editor that writes a temporary file and renames it
+over the config is seen as a change of the name rather than the end of the watch, and it re-reads only after a 250 ms
+quiet window: an edit is applied within half a second, and an editor's several filesystem records are one reload. A
+run whose host named no file has no watcher and every setting is restart-only, which is the one `Info` the start logs.
+
+A replacement is accepted only through the same `core::load_config_file` and validation the start-up ran. What is
+reloadable is [CONFIGURATION § What a reload applies](CONFIGURATION.md#what-a-reload-applies); everything else is
+refused with one `Info` naming the key while the running value stays, because a setting with no safe apply path must
+not look applied. The thread is joined on shutdown, so no reload writes the prompt source while the teardown runs,
+and a watch that cannot be made at all is one `Error` and no thread — the run goes on, restart-only.
 
 See [Configuration](CONFIGURATION.md) for all settings and [Deployment](DEPLOYMENT.md) for the Compose health-check policy.

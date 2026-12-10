@@ -185,8 +185,10 @@ Brain's side — the running bot has no path back into the table, and the approv
   `{"system_prompt": "...", "examples": ["...", ...]}` — validates it, redacts it and appends it as the next version
   in one transaction, prints one record and exits ([RUNTIME § Command line](RUNTIME.md#command-line)).
   `brain::IPersonalityEngine` reads the newest version with `IMemoryStore::current_personality` and answers it as
-  `system_prompt()`, `style_examples()` and the loaded `ProfileVersion`; `LlmHandler` refreshes it once per
-  generation, and the prompt carries the answer as the persona and its style section ([§ Prompt](#prompt)).
+  `system_prompt(base)`, `style_examples()` and the loaded `ProfileVersion` — `base` is the caller's
+  `llm.system_prompt`, the reloadable persona of [CONFIGURATION § What a reload applies](CONFIGURATION.md#what-a-reload-applies),
+  which the engine answers with while no version is approved; `LlmHandler` refreshes it once per generation, and the
+  prompt carries the answer as the persona and its style section ([§ Prompt](#prompt)).
 - **Validation happens before storage.** The prompt is non-empty and at most 8,192 bytes, the file at most 64 KiB and
   each example non-empty and at most 2,000 bytes, with at most five examples (the section's own cap). An unknown key
   is refused by name, as a config file's is; a refused approval writes nothing and the previous version stays in force

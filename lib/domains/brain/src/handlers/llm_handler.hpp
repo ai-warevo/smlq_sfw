@@ -10,6 +10,7 @@
 #include "brain/handler.hpp"
 #include "brain/personality.hpp"
 #include "brain/prompt_builder.hpp"
+#include "brain/prompt_source.hpp"
 #include "character/reply_style.hpp"
 #include "core/config/facts.hpp"
 #include "core/events/channel.hpp"
@@ -42,7 +43,8 @@ public:
     LlmHandler(std::shared_ptr<aw::tobus::IEventBus> bus, std::shared_ptr<core::ITelemetry> telemetry,
                std::shared_ptr<core::llm::ILLMClient> llm, std::shared_ptr<core::IMemoryStore> memory,
                std::shared_ptr<IPromptBuilder> prompt, std::shared_ptr<IPersonalityEngine> personality,
-               ReplyStyle style, std::shared_ptr<EchoDelayPolicy> delay_policy, sleep_fn sleep, core::FactsConfig facts,
+               std::shared_ptr<IPromptSource> prompt_source, ReplyStyle style,
+               std::shared_ptr<EchoDelayPolicy> delay_policy, sleep_fn sleep, core::FactsConfig facts,
                core::UserId husband_user_id, steady_clock_fn clock)
         : bus_(std::move(bus)),
           telemetry_(std::move(telemetry)),
@@ -50,6 +52,7 @@ public:
           memory_(std::move(memory)),
           prompt_(std::move(prompt)),
           personality_(std::move(personality)),
+          prompt_source_(std::move(prompt_source)),
           style_(std::move(style)),
           delay_policy_(std::move(delay_policy)),
           sleep_(std::move(sleep)),
@@ -81,6 +84,8 @@ private:
     std::shared_ptr<core::IMemoryStore> memory_;
     std::shared_ptr<IPromptBuilder> prompt_;
     std::shared_ptr<IPersonalityEngine> personality_;
+    /* Read on every generation: the persona the config supplies, which a reload replaces in place. */
+    std::shared_ptr<IPromptSource> prompt_source_;
     ReplyStyle style_;
     std::shared_ptr<EchoDelayPolicy> delay_policy_;
     sleep_fn sleep_;

@@ -4,6 +4,7 @@ add_library(${PROJECT_NAME}_app STATIC
     src/app.cpp
     src/cli.cpp
     src/config_loader.cpp
+    src/config_reload.cpp
     src/personality.cpp
     src/runtime.cpp
     src/wiring/graph.cpp
@@ -61,6 +62,11 @@ if(BUILD_TESTING)
         tests/test_memory_writer.cpp
         tests/test_retention.cpp
     )
+    # The reload watches a real file through the POSIX half; Windows has the fail-closed stub, so its cases are
+    # POSIX-only (a platform trio, never an #ifdef in a test).
+    if(NOT WIN32)
+        target_sources(${PROJECT_NAME}_app_tests PRIVATE tests/config_reload_test.cpp)
+    endif()
     aw_smlq_sfw__warn(${PROJECT_NAME}_app_tests)
     # The tests drive the private wiring pieces (the writer and the retention job) as they are wired.
     target_include_directories(${PROJECT_NAME}_app_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")

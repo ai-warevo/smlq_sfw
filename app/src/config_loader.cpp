@@ -31,7 +31,7 @@ std::string config_path_env() {
 
 } // namespace
 
-std::expected<core::Config, core::Error> load_config(std::span<char*> argv) {
+std::expected<core::Config, core::Error> load_config(std::span<char*> argv, std::string* path_out) {
     std::string path;
     bool explicit_path = true;
     if (auto flag = flag_value(argv, "--config")) {
@@ -40,6 +40,7 @@ std::expected<core::Config, core::Error> load_config(std::span<char*> argv) {
         path = kDefaultPath;
         explicit_path = false;
     }
+    if (path_out != nullptr) *path_out = path;
     if (path.empty()) {
         return std::unexpected(core::Error(core::ErrorCode::config_read_fail, "--config requires a path"));
     }

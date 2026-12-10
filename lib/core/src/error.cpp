@@ -57,6 +57,8 @@ std::string_view Error::code_name() const noexcept {
         return "config_parse_fail";
     case ErrorCode::config_invalid:
         return "config_invalid";
+    case ErrorCode::config_reload_failed:
+        return "config_reload_failed";
     }
     return "unknown";
 }

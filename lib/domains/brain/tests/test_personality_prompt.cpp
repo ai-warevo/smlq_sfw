@@ -106,12 +106,15 @@ struct Rig {
     std::shared_ptr<btesting::RecordingTelemetry> telemetry = std::make_shared<btesting::RecordingTelemetry>();
     std::shared_ptr<Store> store = std::make_shared<Store>();
     std::shared_ptr<Model> model = std::make_shared<Model>();
+    /* The config's persona: what the reply falls back on while no profile is approved, and what a reload replaces. */
+    std::shared_ptr<btesting::TestPromptSource> prompt =
+        std::make_shared<btesting::TestPromptSource>("you are a companion");
     btesting::RecordingSleep sleep;
 
     [[nodiscard]] std::unique_ptr<brain::LlmHandler> make_handler() const {
         return std::make_unique<brain::LlmHandler>(
             bus, telemetry, model, store, std::make_shared<brain::BudgetPromptBuilder>(),
-            brain::create_personality_engine(store, telemetry, "you are a companion"), brain::ReplyStyle{false, {}},
+            brain::create_personality_engine(store, telemetry), prompt, brain::ReplyStyle{false, {}},
             std::make_shared<btesting::FixedDelay>(std::chrono::milliseconds{0}), sleep,
             core::FactsConfig{.enabled = false}, core::UserId{}, btesting::FakeClock{});
     }
@@ -163,6 +166,23 @@ TEST_CASE("brain: a reply with no approved profile is on llm.system_prompt", "[b
     REQUIRE(r.model->last_messages.at(0).role == "system");
     REQUIRE(r.model->last_messages.at(0).content == "you are a companion");
     REQUIRE(r.model->last_messages.at(1).content == "hello");
+}
+
+/* A reload swaps `llm.system_prompt` in the app's holder, and the handler asks the source on every generation: the
+   next reply is the new persona without a restart, which is the whole point of the seam crossing app into Brain. */
+TEST_CASE("brain: a reloaded system prompt is what the next reply is built on", "[brain][llm][personality]") {
+    Rig r;
+    auto handler = r.make_handler();
+    r.run(*handler, message("hello"));
+
+    r.prompt->set("ты — новый голос");
+    r.run(*handler, message("again"));
+
+    REQUIRE(r.store->profile_reads.load() == 2);
+    std::scoped_lock lock(r.model->mu);
+    REQUIRE(r.model->last_messages.size() == 2);
+    REQUIRE(r.model->last_messages.at(0).role == "system");
+    REQUIRE(r.model->last_messages.at(0).content == "ты — новый голос");
 }
 
 /* An approval that lands after the handler was built is what the next reply speaks in: the profile is read once per

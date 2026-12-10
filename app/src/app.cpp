@@ -13,6 +13,8 @@
 #include <cstddef>
 #include <exception>
 #include <fmt/core.h>
+#include <string>
+#include <utility>
 
 namespace tel = aw::smlq_sfw::telemetry;
 
@@ -40,7 +42,9 @@ int run(std::span<char*> argv) {
         /* The console first: a config error has to be reported somewhere before any setting in the file can be
            trusted. The file comes from the config once it is validated. */
         telemetry::Logger::Init("smlq_sfw");
-        auto cfg = load_config(argv);
+        /* The path travels to the runtime, whose reload thread watches the very file this run was configured from. */
+        std::string config_path;
+        auto cfg = load_config(argv, &config_path);
         auto import_path = import_history_flag(argv);
         auto approve_path = approve_personality_flag(argv);
         if (!cfg) {
@@ -66,6 +70,7 @@ int run(std::span<char*> argv) {
             } else {
                 RunOptions options;
                 options.import_history = *import_path;
+                options.config_path = std::move(config_path);
                 code = run_with_signals(*cfg, channel_tg::create_channel, options);
             }
         }

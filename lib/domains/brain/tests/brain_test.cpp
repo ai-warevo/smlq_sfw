@@ -6,6 +6,8 @@
 #include "core/events/messaging.hpp"
 #include "core/llm/illm_client.hpp"
 
+#include "testing.hpp"
+
 #include <aw/tpl/threading/tasks/task.hpp>
 #include <aw/tobus/transports/in_process_bus.hpp>
 #include <catch2/catch_test_macros.hpp>
@@ -112,7 +114,8 @@ TEST_CASE("brain: create_orchestrator wires the production set onto a real bus",
 
     auto orchestrator =
         create_orchestrator(bus, std::make_shared<core::ITelemetry>(), llm, std::make_shared<EmptyMemoryStore>(),
-                            "you are a test", core::UserId{}, core::FactsConfig{}, core::BrainConfig{});
+                            std::make_shared<testing::TestPromptSource>("you are a test"), core::UserId{},
+                            core::FactsConfig{}, core::BrainConfig{});
     REQUIRE(orchestrator != nullptr);
     orchestrator->start();
 

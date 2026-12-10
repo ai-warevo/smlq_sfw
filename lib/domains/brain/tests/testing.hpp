@@ -8,6 +8,7 @@
    every real-time and random element replaced by a deterministic one. */
 
 #include "brain/orchestrator.hpp"
+#include "brain/prompt_source.hpp"
 #include "handlers/echo_handler.hpp"
 
 #include <aw/tpl/threading/tasks/async_sleep.hpp>
@@ -133,6 +134,30 @@ struct RecordingTelemetry final : core::ITelemetry {
             inflight_drops.fetch_add(1);
         }
     }
+};
+
+/* The persona the reply is built on, as a value a test may replace between generations — which is exactly what the
+   app's holder does when a reload swaps `llm.system_prompt`. `current()` copies, like every implementation has to:
+   the reply hands the text to the prompt builder while another thread may be replacing it. */
+class TestPromptSource final : public IPromptSource {
+public:
+    explicit TestPromptSource(std::string prompt)
+        : prompt_(std::move(prompt)) {}
+
+    [[nodiscard]] std::string current() const override {
+        std::scoped_lock lock(mu_);
+        return prompt_;
+    }
+
+    /* What a reload does to the app's holder: the next generation reads this. */
+    void set(std::string prompt) {
+        std::scoped_lock lock(mu_);
+        prompt_ = std::move(prompt);
+    }
+
+private:
+    mutable std::mutex mu_;
+    std::string prompt_;
 };
 
 /* The sender id the lane tests call the husband; the predicate is the test's, exactly as it is `create_orchestrator`'s

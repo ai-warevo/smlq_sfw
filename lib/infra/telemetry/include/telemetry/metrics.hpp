@@ -89,6 +89,7 @@ public:
     void history_import_batch() override;
     void personality_profile_load(std::int64_t version) override;
     void personality_redaction(std::size_t removed) override;
+    void config_reload(core::ReloadResult result) override;
 
     /* Prometheus text exposition of /metrics; for tests. */
     [[nodiscard]] std::string render() const;

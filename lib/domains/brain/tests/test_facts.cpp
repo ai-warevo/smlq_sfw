@@ -175,7 +175,8 @@ struct Rig {
     [[nodiscard]] std::unique_ptr<LlmHandler> make_handler(core::FactsConfig facts = {},
                                                            core::UserId husband = kHusband) const {
         return std::make_unique<LlmHandler>(bus, telemetry, llm, memory, std::make_shared<BudgetPromptBuilder>(),
-                                            create_personality_engine(memory, telemetry, "you are a companion"),
+                                            create_personality_engine(memory, telemetry),
+                                            std::make_shared<btesting::TestPromptSource>("you are a companion"),
                                             ReplyStyle{false, {}},
                                             std::make_shared<btesting::FixedDelay>(std::chrono::milliseconds{0}), sleep,
                                             facts, husband, btesting::FakeClock{});

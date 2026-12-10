@@ -20,16 +20,13 @@ namespace {
 
 constexpr std::string_view kFallbackNote = "the reply uses llm.system_prompt";
 
-/* The engine over the store. The fallback is the loaded profile of version 0 until a refresh reads a real one. */
+/* The engine over the store. Version 0 — the loaded profile until a refresh reads a real one — is "no profile" and
+   carries no text of its own: the caller's `llm.system_prompt` is what that version answers with. */
 class PersonalityEngine final : public IPersonalityEngine {
 public:
-    PersonalityEngine(std::shared_ptr<core::IMemoryStore> store, std::shared_ptr<core::ITelemetry> telemetry,
-                      std::string fallback_prompt)
+    PersonalityEngine(std::shared_ptr<core::IMemoryStore> store, std::shared_ptr<core::ITelemetry> telemetry)
         : store_(std::move(store)),
-          telemetry_(std::move(telemetry)),
-          fallback_prompt_(std::move(fallback_prompt)) {
-        use_fallback();
-    }
+          telemetry_(std::move(telemetry)) {}
 
     [[nodiscard]] aw::tpl::threading::tasks::Task<void> refresh(core::TraceId trace_id) override {
         auto loaded = co_await store_->current_personality(trace_id);
@@ -59,7 +56,9 @@ public:
 
     [[nodiscard]] const core::PersonalityProfile& profile() const override { return current_; }
 
-    [[nodiscard]] std::string_view system_prompt() const override { return current_.version.system_prompt; }
+    [[nodiscard]] std::string_view system_prompt(std::string_view base) const override {
+        return current_.version.version == 0 ? base : current_.version.system_prompt;
+    }
 
     [[nodiscard]] std::span<const core::StyleExample> style_examples() const override { return current_.examples; }
 
@@ -74,23 +73,18 @@ private:
                   static_cast<int>(error.code), error.code_name(), error.message, kFallbackNote);
     }
 
-    void use_fallback() {
-        current_ = core::PersonalityProfile{};
-        current_.version.system_prompt = fallback_prompt_;
-    }
+    void use_fallback() { current_ = core::PersonalityProfile{}; }
 
     std::shared_ptr<core::IMemoryStore> store_;
     std::shared_ptr<core::ITelemetry> telemetry_;
-    std::string fallback_prompt_;
     core::PersonalityProfile current_;
 };
 
 } // namespace
 
 std::unique_ptr<IPersonalityEngine> create_personality_engine(std::shared_ptr<core::IMemoryStore> store,
-                                                              std::shared_ptr<core::ITelemetry> telemetry,
-                                                              std::string fallback_prompt) {
-    return std::make_unique<PersonalityEngine>(std::move(store), std::move(telemetry), std::move(fallback_prompt));
+                                                              std::shared_ptr<core::ITelemetry> telemetry) {
+    return std::make_unique<PersonalityEngine>(std::move(store), std::move(telemetry));
 }
 
 } // namespace aw::smlq_sfw::brain

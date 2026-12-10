@@ -5,6 +5,7 @@
 
 #include "app/runtime.hpp"
 #include "brain/orchestrator.hpp"
+#include "config_reload.hpp"
 #include "wiring/memory_writer.hpp"
 #include "wiring/retention.hpp"
 
@@ -39,6 +40,9 @@ struct Graph {
     std::shared_ptr<core::ITelemetry> telemetry;
     std::shared_ptr<aw::tobus::IEventBus> bus;
     std::shared_ptr<core::IMemoryStore> memory;
+    /* `llm.system_prompt` behind the app's reloadable holder: Brain's handler reads it on every generation and the
+       reload thread replaces it, so a validated swap reaches the next reply. */
+    std::shared_ptr<ConfigPromptSource> prompt_source;
     /* The one model client of the run: Brain's handler, the writer and the import's embedding hook share it. */
     std::shared_ptr<core::llm::ILLMClient> llm;
     std::unique_ptr<core::channel::IChannel> channel;
