@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-10 01:35:42</td>
+      <td>2026-12-10 19:56:02</td>
     </tr>
   </table>
 </div>
@@ -73,15 +73,15 @@
       <th>Call count</th>
       <th>Block coverage</th>
     </tr>
-    <tr><td><a href="#l22">aw::smlq_sfw::infra::storage::Statement::Statement(sqlite3*, char const*) (line 22)</a></td><td>called 685 times, returned 685 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l33">aw::smlq_sfw::infra::storage::Statement::get() const (line 33)</a></td><td>called 5925 times, returned 5925 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l32">aw::smlq_sfw::infra::storage::Statement::rc() const (line 32)</a></td><td>called 685 times, returned 685 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l24">aw::smlq_sfw::infra::storage::Statement::~Statement() (line 24)</a></td><td>called 685 times, returned 685 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l22">aw::smlq_sfw::infra::storage::Statement::Statement(sqlite3*, char const*) (line 22)</a></td><td>called 794 times, returned 794 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l33">aw::smlq_sfw::infra::storage::Statement::get() const (line 33)</a></td><td>called 6545 times, returned 6545 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l32">aw::smlq_sfw::infra::storage::Statement::rc() const (line 32)</a></td><td>called 794 times, returned 794 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l24">aw::smlq_sfw::infra::storage::Statement::~Statement() (line 24)</a></td><td>called 794 times, returned 794 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l50">aw::smlq_sfw::infra::storage::bind_blob(sqlite3_stmt*, int, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt; const&amp;) (line 50)</a></td><td>called 44 times, returned 44 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l40">aw::smlq_sfw::infra::storage::bind_i64(sqlite3_stmt*, int, long) (line 40)</a></td><td>called 1971 times, returned 1971 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l40">aw::smlq_sfw::infra::storage::bind_i64(sqlite3_stmt*, int, long) (line 40)</a></td><td>called 2037 times, returned 2037 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l55">aw::smlq_sfw::infra::storage::bind_optional_i64(sqlite3_stmt*, int, std::optional&lt;long&gt; const&amp;) (line 55)</a></td><td>called 8 times, returned 8 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l45">aw::smlq_sfw::infra::storage::bind_text(sqlite3_stmt*, int, std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;) (line 45)</a></td><td>called 2477 times, returned 2477 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l59">aw::smlq_sfw::infra::storage::column_text[abi:cxx11](sqlite3_stmt*, int) (line 59)</a></td><td>called 321 times, returned 321 times</td><td>77.0%</td></tr>
+    <tr><td><a href="#l45">aw::smlq_sfw::infra::storage::bind_text(sqlite3_stmt*, int, std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;) (line 45)</a></td><td>called 2631 times, returned 2631 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l59">aw::smlq_sfw::infra::storage::column_text[abi:cxx11](sqlite3_stmt*, int) (line 59)</a></td><td>called 459 times, returned 459 times</td><td>77.0%</td></tr>
   </table>
 </details>
 
@@ -247,21 +247,21 @@
       <td class="lineno"><a id="l22" href="#l22">22</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">685</td>
+      <td class="linecount coveredLine">794</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">Statement</span><span class="p">(</span><span class="n">sqlite3</span><span class="o">*</span><span class="w"> </span><span class="n">db</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">sql</span><span class="p">)</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l23" href="#l23">23</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">685</td>
+      <td class="linecount coveredLine">794</td>
       <td class="src coveredLine"><span class="w">        </span><span class="o">:</span><span class="w"> </span><span class="n">rc_</span><span class="p">(</span><span class="n">sqlite3_prepare_v2</span><span class="p">(</span><span class="n">db</span><span class="p">,</span><span class="w"> </span><span class="n">sql</span><span class="p">,</span><span class="w"> </span><span class="mi">-1</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">stmt_</span><span class="p">,</span><span class="w"> </span><span class="k">nullptr</span><span class="p">))</span><span class="w"> </span><span class="p">{}</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l24" href="#l24">24</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">685</td>
+      <td class="linecount coveredLine">794</td>
       <td class="src coveredLine"><span class="w">    </span><span class="o">~</span><span class="n">Statement</span><span class="p">()</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -270,19 +270,19 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">1/2</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 0 taken 685 times.</div>
+          <div class="takenBranch">&check; Branch 0 taken 794 times.</div>
           <div class="notTakenBranch">&cross; Branch 1 not taken.</div>
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">685</td>
+      <td class="linecount partialCoveredLine">794</td>
       <td class="src partialCoveredLine"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">stmt_</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="k">nullptr</span><span class="p">)</span><span class="w"> </span><span class="n">sqlite3_finalize</span><span class="p">(</span><span class="n">stmt_</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l26" href="#l26">26</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">685</td>
+      <td class="linecount coveredLine">794</td>
       <td class="src coveredLine"><span class="w">    </span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
@@ -324,14 +324,14 @@
       <td class="lineno"><a id="l32" href="#l32">32</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">685</td>
+      <td class="linecount coveredLine">794</td>
       <td class="src coveredLine"><span class="w">    </span><span class="p">[[</span><span class="n">nodiscard</span><span class="p">]]</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">rc</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">rc_</span><span class="p">;</span><span class="w"> </span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l33" href="#l33">33</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">5925</td>
+      <td class="linecount coveredLine">6545</td>
       <td class="src coveredLine"><span class="w">    </span><span class="p">[[</span><span class="n">nodiscard</span><span class="p">]]</span><span class="w"> </span><span class="n">sqlite3_stmt</span><span class="o">*</span><span class="w"> </span><span class="n">get</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">stmt_</span><span class="p">;</span><span class="w"> </span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
@@ -380,14 +380,14 @@
       <td class="lineno"><a id="l40" href="#l40">40</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">1971</td>
+      <td class="linecount coveredLine">2037</td>
       <td class="src coveredLine"><span class="kr">inline</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">bind_i64</span><span class="p">(</span><span class="n">sqlite3_stmt</span><span class="o">*</span><span class="w"> </span><span class="n">stmt</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">index</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="kt">int64_t</span><span class="w"> </span><span class="n">value</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l41" href="#l41">41</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">1971</td>
+      <td class="linecount coveredLine">2037</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">sqlite3_bind_int64</span><span class="p">(</span><span class="n">stmt</span><span class="p">,</span><span class="w"> </span><span class="n">index</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -415,14 +415,14 @@
       <td class="lineno"><a id="l45" href="#l45">45</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">2477</td>
+      <td class="linecount coveredLine">2631</td>
       <td class="src coveredLine"><span class="kr">inline</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">bind_text</span><span class="p">(</span><span class="n">sqlite3_stmt</span><span class="o">*</span><span class="w"> </span><span class="n">stmt</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">index</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string_view</span><span class="w"> </span><span class="n">value</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l46" href="#l46">46</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">2477</td>
+      <td class="linecount coveredLine">2631</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">sqlite3_bind_text</span><span class="p">(</span><span class="n">stmt</span><span class="p">,</span><span class="w"> </span><span class="n">index</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">.</span><span class="n">data</span><span class="p">(),</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span><span class="n">value</span><span class="p">.</span><span class="n">size</span><span class="p">()),</span><span class="w"> </span><span class="n">SQLITE_TRANSIENT</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -520,14 +520,14 @@
       <td class="lineno"><a id="l59" href="#l59">59</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">321</td>
+      <td class="linecount coveredLine">459</td>
       <td class="src coveredLine"><span class="kr">inline</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="nf">column_text</span><span class="p">(</span><span class="n">sqlite3_stmt</span><span class="o">*</span><span class="w"> </span><span class="n">stmt</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">index</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l60" href="#l60">60</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">321</td>
+      <td class="linecount coveredLine">459</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="o">*</span><span class="w"> </span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sqlite3_column_text</span><span class="p">(</span><span class="n">stmt</span><span class="p">,</span><span class="w"> </span><span class="n">index</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -537,11 +537,11 @@
         <summary class="linebranchSummary">1/2</summary>
         <div class="linebranchContents">
           <div class="notTakenBranch">&cross; Branch 0 not taken.</div>
-          <div class="takenBranch">&check; Branch 1 taken 321 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 459 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">321</td>
+      <td class="linecount partialCoveredLine">459</td>
       <td class="src partialCoveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">text</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="k">nullptr</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="p">{};</span></td>
     </tr>
     <tr class="source-line">
@@ -564,11 +564,11 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">1/1</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 2 taken 321 times.</div>
+          <div class="takenBranch">&check; Branch 2 taken 459 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">963</td>
+      <td class="linecount coveredLine">1377</td>
       <td class="src coveredLine"><span class="w">                       </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="o">&gt;</span><span class="p">(</span><span class="n">sqlite3_column_bytes</span><span class="p">(</span><span class="n">stmt</span><span class="p">,</span><span class="w"> </span><span class="n">index</span><span class="p">))};</span></td>
     </tr>
     <tr class="source-line">
