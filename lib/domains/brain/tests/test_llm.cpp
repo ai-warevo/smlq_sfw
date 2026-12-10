@@ -202,7 +202,7 @@ struct Rig {
            here can make a reply assertion flaky. */
         return std::make_unique<LlmHandler>(bus, telemetry, llm, memory, std::make_shared<BudgetPromptBuilder>(),
                                             create_personality_engine(memory, telemetry, std::move(system_prompt)),
-                                            std::make_shared<btesting::FixedDelay>(delay), sleep,
+                                            ReplyStyle{false, {}}, std::make_shared<btesting::FixedDelay>(delay), sleep,
                                             core::FactsConfig{.enabled = false}, core::UserId{}, btesting::FakeClock{});
     }
 

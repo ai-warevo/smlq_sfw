@@ -1,6 +1,6 @@
 /** @file llm_handler.hpp The reply rule: one burst, the typing indicator, the presence pause, the recall query and
     search, the facts the prompt carries, the approved profile, the bounded prompt, ILLMClient::generate, the reply or
-    the fallback, the bounded fact extraction, the llm_*, recall and facts metrics */
+    the fallback, the reply's rendered typos, the bounded fact extraction, the llm_*, recall and facts metrics */
 
 #ifndef BRAIN_SRC_LLM_HANDLER_HPP
 #define BRAIN_SRC_LLM_HANDLER_HPP
@@ -10,6 +10,7 @@
 #include "brain/handler.hpp"
 #include "brain/personality.hpp"
 #include "brain/prompt_builder.hpp"
+#include "character/reply_style.hpp"
 #include "core/config/facts.hpp"
 #include "core/events/channel.hpp"
 #include "core/llm/illm_client.hpp"
@@ -31,16 +32,17 @@ namespace aw::smlq_sfw::brain {
    the chat for the older ones that are similar, reads the facts at or above `facts.min_confidence` and refreshes the
    approved profile, builds the bounded prompt and asks the model once; the last message is what the reply answers and
    the earlier ones are context. A generation that fails after its retries still answers — the fixed fallback, never
-   silence. Once the reply is published, the same client is asked once more, with a strict schema and a short bound of
-   its own, which facts the burst stated; that answer only ever reaches the store, never the reply. Every collaborator
-   is injected; a failed history read answers from the system text and the burst alone, and a failed embed, search,
-   facts or profile read answers without what it would have added. */
+   silence. The reply goes out through the injected `ReplyStyle`, so what the channel sends is what the history keeps.
+   Once the reply is published, the same client is asked once more, with a strict schema and a short bound of its own,
+   which facts the burst stated; that answer only ever reaches the store, never the reply. Every collaborator is
+   injected; a failed history read answers from the system text and the burst alone, and a failed embed, search, facts
+   or profile read answers without what it would have added. */
 class LlmHandler final : public Handler<core::channel::MessageReceivedEvent> {
 public:
     LlmHandler(std::shared_ptr<aw::tobus::IEventBus> bus, std::shared_ptr<core::ITelemetry> telemetry,
                std::shared_ptr<core::llm::ILLMClient> llm, std::shared_ptr<core::IMemoryStore> memory,
                std::shared_ptr<IPromptBuilder> prompt, std::shared_ptr<IPersonalityEngine> personality,
-               std::shared_ptr<EchoDelayPolicy> delay_policy, sleep_fn sleep, core::FactsConfig facts,
+               ReplyStyle style, std::shared_ptr<EchoDelayPolicy> delay_policy, sleep_fn sleep, core::FactsConfig facts,
                core::UserId husband_user_id, steady_clock_fn clock)
         : bus_(std::move(bus)),
           telemetry_(std::move(telemetry)),
@@ -48,6 +50,7 @@ public:
           memory_(std::move(memory)),
           prompt_(std::move(prompt)),
           personality_(std::move(personality)),
+          style_(std::move(style)),
           delay_policy_(std::move(delay_policy)),
           sleep_(std::move(sleep)),
           facts_(facts),
@@ -78,6 +81,7 @@ private:
     std::shared_ptr<core::IMemoryStore> memory_;
     std::shared_ptr<IPromptBuilder> prompt_;
     std::shared_ptr<IPersonalityEngine> personality_;
+    ReplyStyle style_;
     std::shared_ptr<EchoDelayPolicy> delay_policy_;
     sleep_fn sleep_;
     core::FactsConfig facts_;

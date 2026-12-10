@@ -4,6 +4,7 @@
 #include "brain/orchestrator.hpp"
 
 #include "brain/personality.hpp"
+#include "character/reply_style.hpp"
 #include "handlers/llm_handler.hpp"
 #include "prompt/budget_prompt_builder.hpp"
 
@@ -12,12 +13,32 @@
 #include <aw/tpl/threading/tasks/async_sleep.hpp>
 #include <aw/tobus/event_bus.hpp>
 
+#include <cstdint>
+#include <memory>
+#include <mutex>
+#include <random>
 #include <string>
 #include <utility>
 
 namespace tel = aw::smlq_sfw::telemetry;
 
 namespace aw::smlq_sfw::brain {
+
+namespace {
+
+/* The production draw: values in [0, kTypoDrawRange) from one generator the whole handler shares. The mutex is what
+   makes that safe on the pool's threads, since std::mt19937_64 is not thread-safe and a lane may move between them;
+   the modulo of a 64-bit draw is uniform enough for a 2 % rate. */
+typo_draw_fn make_typo_draw() {
+    auto seed = std::make_shared<std::mt19937_64>(std::random_device{}());
+    auto mutex = std::make_shared<std::mutex>();
+    return [seed = std::move(seed), mutex = std::move(mutex)]() -> std::uint32_t {
+        std::scoped_lock lock(*mutex);
+        return static_cast<std::uint32_t>((*seed)() % kTypoDrawRange);
+    };
+}
+
+} // namespace
 
 Orchestrator::Orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus, std::shared_ptr<core::ITelemetry> telemetry)
     : bus_(std::move(bus)),
@@ -71,17 +92,19 @@ std::unique_ptr<Orchestrator> create_orchestrator(std::shared_ptr<aw::tobus::IEv
                                                   std::shared_ptr<core::ITelemetry> telemetry,
                                                   std::shared_ptr<core::llm::ILLMClient> llm,
                                                   std::shared_ptr<core::IMemoryStore> memory, std::string system_prompt,
-                                                  core::UserId husband_user_id, core::FactsConfig facts) {
-    /* The production set, and the only place that knows the reply's policy, sleeper and prompt shape:
+                                                  core::UserId husband_user_id, core::FactsConfig facts,
+                                                  core::BrainConfig brain) {
+    /* The production set, and the only place that knows the reply's policy, sleeper, prompt shape and randomness:
        NaturalEchoDelay, the real async_sleep, the real clock, the budgeted builder, the profile reader over the same
-       store. Everything else is the orchestrator's business. The husband is the one sender whose waiting batch leaves
-       first; an unset id (0) matches no sender, so nobody has priority. */
+       store, and the typo pass with its one generator. Everything else is the orchestrator's business. The husband is
+       the one sender whose waiting batch leaves first; an unset id (0) matches no sender, so nobody has priority. */
     auto personality = create_personality_engine(memory, telemetry, std::move(system_prompt));
     auto orchestrator = std::make_unique<Orchestrator>(bus, telemetry);
     orchestrator->add_handler<core::channel::MessageReceivedEvent>(
         std::make_unique<LlmHandler>(
             std::move(bus), std::move(telemetry), std::move(llm), std::move(memory),
-            std::make_shared<BudgetPromptBuilder>(), std::move(personality), std::make_shared<NaturalEchoDelay>(),
+            std::make_shared<BudgetPromptBuilder>(), std::move(personality),
+            ReplyStyle{brain.typos_enabled, make_typo_draw()}, std::make_shared<NaturalEchoDelay>(),
             [](std::chrono::milliseconds d, aw::tpl::threading::CancellationToken t) {
                 return aw::tpl::threading::tasks::async_sleep(d, t);
             },

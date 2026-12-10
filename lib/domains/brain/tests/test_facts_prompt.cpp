@@ -7,6 +7,7 @@
 #include "core/llm/illm_client.hpp"
 #include "core/trace_id.hpp"
 
+#include "character/reply_style.hpp"
 #include "handlers/llm_handler.hpp"
 #include "prompt/budget_prompt_builder.hpp"
 #include "testing.hpp"
@@ -156,7 +157,7 @@ struct Rig {
     [[nodiscard]] std::unique_ptr<LlmHandler> make_handler() const {
         return std::make_unique<LlmHandler>(
             bus, telemetry, llm, memory, std::make_shared<BudgetPromptBuilder>(),
-            create_personality_engine(memory, telemetry, "you are a companion"),
+            create_personality_engine(memory, telemetry, "you are a companion"), ReplyStyle{false, {}},
             std::make_shared<btesting::FixedDelay>(std::chrono::milliseconds{0}), sleep,
             core::FactsConfig{.enabled = false, .extract_contacts = false, .min_confidence = kFloor}, core::UserId{},
             btesting::FakeClock{});

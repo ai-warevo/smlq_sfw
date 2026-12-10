@@ -20,6 +20,9 @@
         "extract_contacts": false,
         "min_confidence": 0.6
     },
+    "brain": {
+        "typos_enabled": true
+    },
     "logging": {
         "level": "INFO",
         "file": "smlq_sfw.log",

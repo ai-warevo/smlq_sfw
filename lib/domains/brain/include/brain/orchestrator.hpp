@@ -5,6 +5,7 @@
 
 #include "brain/echo_delay.hpp"
 #include "brain/handler.hpp"
+#include "core/config/brain.hpp"
 #include "core/config/facts.hpp"
 #include "core/events/channel.hpp"
 #include "core/llm/illm_client.hpp"
@@ -88,13 +89,17 @@ void Orchestrator::add_handler(std::unique_ptr<Handler<T>> handler, HandlerLimit
  *  Orchestrator themselves and add handlers with fakes. `system_prompt` is the personality text the reply is built
  *  on — `llm.system_prompt` from the config, which the composition root passes through untouched. `husband_user_id`
  *  is the one sender whose waiting batch leaves before any other's (0 = nobody); it is a value the root reads from
- *  config, not a collaborator. `facts` are the extraction's two switches the reply's tail reads; `memory` is
- *  read-only as a conversation store here — the app's MemoryWriter is what stores the turns — and the fact store is
- *  the one thing a handler writes itself, because only the handler knows what the extraction accepted. */
-[[nodiscard]] std::unique_ptr<Orchestrator>
-create_orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus, std::shared_ptr<core::ITelemetry> telemetry,
-                    std::shared_ptr<core::llm::ILLMClient> llm, std::shared_ptr<core::IMemoryStore> memory,
-                    std::string system_prompt, core::UserId husband_user_id, core::FactsConfig facts);
+ *  config, not a collaborator. `facts` are the extraction's two switches the reply's tail reads; `brain` is the
+ *  reply's own switch — whether it goes out with the character's typos — and the generator it needs is built here and
+ *  nowhere else. `memory` is read-only as a conversation store here —
+ *  the app's MemoryWriter is what stores the turns — and the fact store is the one thing a handler writes itself,
+ *  because only the handler knows what the extraction accepted. */
+[[nodiscard]] std::unique_ptr<Orchestrator> create_orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus,
+                                                                std::shared_ptr<core::ITelemetry> telemetry,
+                                                                std::shared_ptr<core::llm::ILLMClient> llm,
+                                                                std::shared_ptr<core::IMemoryStore> memory,
+                                                                std::string system_prompt, core::UserId husband_user_id,
+                                                                core::FactsConfig facts, core::BrainConfig brain);
 
 } // namespace aw::smlq_sfw::brain
 

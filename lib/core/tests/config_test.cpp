@@ -114,6 +114,8 @@ TEST_CASE("config: omitted keys keep the documented defaults", "[core][config]")
     REQUIRE(cfg->facts.enabled);
     REQUIRE_FALSE(cfg->facts.extract_contacts);
     REQUIRE(cfg->facts.min_confidence == 0.6);
+    /* The reply is written as a person types it: the two typos are on until the operator turns them off. */
+    REQUIRE(cfg->brain.typos_enabled);
     REQUIRE(cfg->logging.level == "INFO");
     REQUIRE(cfg->logging.file == "smlq_sfw.log"); /* the working directory; the example moves it to the state volume */
     REQUIRE(cfg->logging.max_size_mb == 16);
@@ -177,6 +179,7 @@ TEST_CASE("config: config.base.json carries the defaults", "[core][config]") {
     REQUIRE(cfg->facts.enabled == filled.facts.enabled);
     REQUIRE(cfg->facts.extract_contacts == filled.facts.extract_contacts);
     REQUIRE(cfg->facts.min_confidence == filled.facts.min_confidence);
+    REQUIRE(cfg->brain.typos_enabled == filled.brain.typos_enabled);
     REQUIRE(cfg->logging.level == filled.logging.level);
     REQUIRE(cfg->logging.max_size_mb == filled.logging.max_size_mb);
     REQUIRE(cfg->logging.max_files == filled.logging.max_files);

@@ -178,9 +178,8 @@ as a usage error (exit `1`) before TDLib is touched ([RUNTIME § Exit codes](RUN
 ## Personality
 
 The persona is a versioned data record rather than a setting that drifts: the bot speaks in an approved, auditable
-style ([MVP Personality](../todo/mvp_personality.md)). A profile version is the persona text plus the style examples
-approved with it, and it is read-only from Brain's side — the running bot has no path back into the table, and the
-approval command is the one writer.
+style. A profile version is the persona text plus the style examples approved with it, and it is read-only from
+Brain's side — the running bot has no path back into the table, and the approval command is the one writer.
 
 - **The operator writes, the bot reads.** `--approve-personality <path>` reads one JSON file —
   `{"system_prompt": "...", "examples": ["...", ...]}` — validates it, redacts it and appends it as the next version
@@ -203,6 +202,24 @@ approval command is the one writer.
   `personality_data_unavailable` (502) and `personality_profile_load_total{version="0"}` ([§ Failures](#failures)).
   A version that cannot be read now is not kept either: the fallback replaces it.
 
+### Human typos
+
+A perfectly spelled reply reads as a machine, so the reply is rendered once more on the way out: `brain::ReplyStyle`
+gives it the small imperfection of a person typing. Two independent 2 % chances per reply — one adjacent-code-point
+swap and one keyboard-neighbour substitution — and nothing else: the rest is the model's text byte for byte. The rates
+are compile-time constants of the unit, not settings; `brain.typos_enabled` (true) is the one switch, and off answers
+the reply unchanged and draws nothing at all ([CONFIGURATION § Keys](CONFIGURATION.md#keys)).
+
+- **Only letters, always whole code points.** A URL, a path, an identifier-like run (`snake_case`, `camelCase`, a digit
+  beside a letter) and a host or file name are recognised per whitespace-delimited word and left alone; so is every
+  emoji sequence, because no part of one is a letter. A swap moves two lowercase letters — a capital never moves, so no
+  word starts with a lowercase letter — and a substitution takes the key beside the letter on its row of the RU
+  (ЙЦУКЕН) or EN (QWERTY) layout, keeping its case. Both edit whole code points, never bytes, so a two-byte Cyrillic
+  letter is swapped whole or left alone.
+- **What was said is what is stored.** The rendered text is what `SendMessageCommand` carries, so the text Telegram
+  echoes in `MessageSentEvent` — and the `MemoryWriter` stores under the bot's own message id — is the rendered one
+  ([§ Prompt](#prompt)). The fallback reply is rendered the same way: it is one more thing a person would have typed.
+
 ## Prompt
 
 The reply prompt is the **persona**, the **semantic excerpts** the store recalled, the **facts** the store knows, the
@@ -220,7 +237,8 @@ follows it — `Что я знаю о собеседнике:` and one `key: val
 cut by whole facts with the count that reached the prompt and the cut flag in the record ([§ Facts](#facts)).
 Personality's section comes last — `Так я пишу:` and one `- ` line per approved style example, in approval order, at
 most five and each whole; an example that does not fit ends the section, and the count with its cut flag is in the
-record ([§ Personality](#personality)).
+record ([§ Personality](#personality)). The reply the model answers with is rendered through the typo pass before it
+is published, so the stored turn is the rendered text ([§ Human typos](#human-typos)).
 
 ### Prompt budget
 
@@ -439,7 +457,9 @@ refusal of a reused version number and a row this build cannot date;
 `lib/domains/brain/tests/test_personality.cpp` the loaded version and its log line, the fallback for a missing or
 unreadable profile, the dropped previous version, the load-time redaction and the redactor itself (its five patterns,
 the kept marker, idempotence); `test_personality_prompt.cpp` the persona and examples in the reply's prompt, the
-fallback when none is approved, and an approval reaching the next generation;
+fallback when none is approved, and an approval reaching the next generation; `test_reply_style.cpp` the two 2 % draws,
+the URL, path and identifier exclusion, a multi-byte character, the RU and EN layouts, the disabled path and the
+rendered text reaching the bus;
 `app/tests/test_approve_personality.cpp` `--approve-personality` end to end: the redacted insert, the one record, the
 second version and every refusal writing nothing;
 `channel_tg/tests/test_outbound.cpp` the sent fact and its real id; `platform_test.cpp` the local calendar round-trip;

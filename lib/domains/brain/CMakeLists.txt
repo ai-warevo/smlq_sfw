@@ -2,6 +2,7 @@ aw_smlq_sfw__add_domain(brain
     SOURCES
         src/character/personality_engine.cpp
         src/character/redactor.cpp
+        src/character/reply_style.cpp
         src/handlers/echo_handler.cpp
         src/handlers/llm_handler.cpp
         src/orchestrator/orchestrator.cpp
@@ -19,6 +20,7 @@ aw_smlq_sfw__add_domain(brain
         tests/test_prompt.cpp
         tests/test_personality.cpp
         tests/test_personality_prompt.cpp
+        tests/test_reply_style.cpp
     DEPS
         smlq_sfw::core
         aw::aw_tobus

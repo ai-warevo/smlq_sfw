@@ -1,6 +1,7 @@
 /** @file llm_handler.cpp The reply rule: one burst, one typing indicator and presence pause, the query embedding and
     semantic search, the facts and the approved profile the prompt carries, the bounded prompt, one generation, the
-    reply or the fallback, and the bounded fact extraction that follows the published reply */
+    reply rendered through the typo pass or the fallback, and the bounded fact extraction that follows the published
+    reply */
 
 #include "handlers/llm_handler.hpp"
 
@@ -329,6 +330,10 @@ aw::tpl::threading::tasks::Task<void> LlmHandler::handle_batch(std::deque<core::
        contract, not a gap a lock here could close: the composition root drains once more after stop() returned, so
        that command reaches a consumer that is still alive. */
     if (cancel.is_cancellation_requested()) co_return;
+    /* The rendered reply, not the model's: this is the text Telegram echoes in MessageSentEvent, so the conversation
+       history stores what was actually said — the fallback included, which is one more thing a person would have
+       typed. */
+    cmd.message.text = style_.render(cmd.message.text);
     bus_->publish(cmd);
     telemetry_->observe_processing(now() - started);
     /* The facts tail: after the reply, on the same client and the same lane. A fact comes from what the husband

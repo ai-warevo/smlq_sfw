@@ -3,6 +3,7 @@
 #ifndef CORE_CONFIG_CONFIG_HPP
 #define CORE_CONFIG_CONFIG_HPP
 
+#include "core/config/brain.hpp"
 #include "core/config/facts.hpp"
 #include "core/config/llm.hpp"
 #include "core/config/logging.hpp"
@@ -26,6 +27,7 @@ struct Config {
     LoggingConfig logging;
     StorageConfig storage;
     FactsConfig facts;
+    BrainConfig brain;
     bool telemetry_enabled = true;
     MetricsBind metrics_bind = MetricsBind::parse("127.0.0.1:9090").value();
 };

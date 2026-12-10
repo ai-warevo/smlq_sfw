@@ -103,7 +103,7 @@ std::expected<std::unique_ptr<Graph>, int> build_graph(const core::Config& confi
     graph->llm = llm_client;
     graph->orchestrator =
         brain::create_orchestrator(graph->bus, graph->telemetry, llm_client, graph->memory, config.llm.system_prompt,
-                                   config.telegram.husband_user_id, config.facts);
+                                   config.telegram.husband_user_id, config.facts, config.brain);
 
     /* Persistence and retention are the root's: one bus consumer for both directions, and one coroutine that sleeps
        to local 03:00. Neither runs until the runtime starts the run. */
