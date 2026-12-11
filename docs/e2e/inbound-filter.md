@@ -37,7 +37,7 @@ an `Assert` line is the delta over that case's Action; a `==` is its absolute va
   - log: exactly one `Debug` line matching `filter drop — not a private chat chat={c} msg={m} chat_type={kind}` with `{c}` = `401` and `{m}` = `1311`, `{kind}` the kind `updateNewChat` gave `401`
   - log: exactly one `Debug` line containing `sender type not known yet` and `sender={u}` with `{u}` = `412`
   - log: exactly two `Debug` lines containing `filter drop — sender is not a regular user` and `user_type={kind}`, for `1314` and `1315`
-  - metrics: `tg_messages_received_total{status="filtered"} += 4`, `tg_messages_received_total{status="accepted"} += 1`
+  - metrics: `tg_messages_received_total{status="filtered"} += 5`, `tg_messages_received_total{status="accepted"} += 1`
   - db: one row in `conversation_messages` for `message_id` `1312` and none for `1311`, `1313`, `1314` or `1315` — the cache is written at the publish, so the dropped `1312` was never a duplicate of itself
 
 ### E2E-CHAT-03 — A sender that is not a user at all

@@ -2,6 +2,10 @@
 
 #include "channel_rig.hpp"
 
+#include "core/events/messaging.hpp"
+
+#include <algorithm>
+
 #include "core/trace_id.hpp"
 
 #include "storage/memory_store_factory.hpp"
@@ -53,7 +57,7 @@ E2eChannel::E2eChannel(ChannelOptions options)
         [td = td_]() -> std::shared_ptr<ctg::ITdClient> { return td; },
         [c = clock_]() -> std::chrono::steady_clock::time_point { return c->t; },
         core::make_trace_id_fn(std::make_shared<ctg_test::LockedTraceIdSource>()), std::chrono::milliseconds{0},
-        core::MediaConfig{});
+        options_.media);
     channel_ = std::move(parts.channel);
     queries_ = std::move(parts.queries);
     messages_ = bus_->subscribe<core::channel::MessageReceivedEvent>(
@@ -172,6 +176,25 @@ void E2eChannel::know_user(std::int64_t user, td_api::object_ptr<td_api::UserTyp
     if (type) value->type_ = std::move(type);
     value->is_contact_ = contact;
     td_->push_update(td_api::make_object<td_api::updateUser>(std::move(value)));
+}
+
+void E2eChannel::stop_accepting() {
+    channel_->stop_accepting();
+    settle();
+}
+
+void E2eChannel::send_command(std::int64_t chat, std::string text) {
+    core::channel::SendMessageCommand command;
+    command.trace_id = "0123456789abcdef";
+    command.message.chat_id = chat;
+    command.message.text = std::move(text);
+    bus_->publish(std::move(command));
+    settle();
+}
+
+std::size_t E2eChannel::count_sent(std::int32_t function_id) const {
+    const auto ids = td_->sent_function_ids();
+    return static_cast<std::size_t>(std::ranges::count(ids, function_id));
 }
 
 void E2eChannel::respond_self() {

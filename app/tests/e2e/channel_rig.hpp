@@ -47,6 +47,7 @@ struct ChannelOptions {
     bool auto_ready = true;
     bool answer_contacts = true;
     core::TelegramConfig config;
+    core::MediaConfig media;
     ctg::auth_input_fn auth_input;
     std::shared_ptr<ctg_test::FakeClock> clock;
 };
@@ -83,6 +84,9 @@ public:
     void reject_contacts(std::int32_t code, std::string message);
     void contact_change(std::int64_t user, bool contact);
     void push_auth_state(td_api::object_ptr<td_api::AuthorizationState> state);
+    void stop_accepting();
+    void send_command(std::int64_t chat, std::string text);
+    [[nodiscard]] std::size_t count_sent(std::int32_t function_id) const;
 
     /* Everything queued has been acted on and every resulting bus delivery has run. */
     void settle();
