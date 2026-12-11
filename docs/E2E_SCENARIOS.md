@@ -64,7 +64,8 @@ real process shows — an exit code, an HTTP endpoint, a file sink, a stub mappi
 - a case's `Setup` is the fixture, its `Action` the single stimulus, its `Assert` list the assertions, in order;
 - `[auto-e2e]` cases run; `[manual-live]` cases are an operator checklist and are never run by the gate;
 - `make e2e` is on demand and **not** part of `make local-gate`, exactly as `make eval` is not
-  ([EVALS](EVALS.md)): a gate stays fast, offline and deterministic;
+  ([EVALS](EVALS.md)): a gate stays fast, offline and deterministic. It is strict: an `[auto-e2e]` case with no
+  implementation fails the run (`--allow-missing` reports it without failing, for an in-flight task);
 - a case that no longer describes the bot is a defect: a commit that changes observable behaviour updates its
   `Assert` lines, adds the case a new behaviour needs, or deletes the case of a behaviour that is gone.
 

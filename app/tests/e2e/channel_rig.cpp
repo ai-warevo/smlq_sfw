@@ -206,6 +206,11 @@ void E2eChannel::send_typing(std::int64_t chat) {
     settle();
 }
 
+void E2eChannel::respond_send_query_error(std::int32_t code, std::string text) {
+    td_->respond<td_api::sendMessage>(td_api::make_object<td_api::error>(code, std::move(text)));
+    settle();
+}
+
 void E2eChannel::respond_send_error(std::int32_t code, std::string text) {
     const auto provisional = 9200 + send_error_seq_++;
     td_->respond<td_api::sendMessage>(message(0, kSelf, "", provisional, kServerTime, /*outgoing=*/true));

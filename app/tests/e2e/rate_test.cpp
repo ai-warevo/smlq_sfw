@@ -175,8 +175,8 @@ TEST_CASE("E2E-RATE-07 — the flood pause refuses first, costs no token, and is
     channel.publish_send(7, "a");
     channel.publish_send(8, "a");
     channel.settle();
-    channel.respond_send_error(429, "Too Many Requests: retry after 30");
-    channel.respond_send_error(429, "Too Many Requests: retry after 5");
+    channel.respond_send_query_error(429, "Too Many Requests: retry after 30");
+    channel.respond_send_query_error(429, "Too Many Requests: retry after 5");
     channel.clock()->advance(std::chrono::seconds{10});
     channel.send_command(9, "a");
     channel.send_typing(9);
@@ -211,14 +211,14 @@ TEST_CASE("E2E-RATE-09 — a 429 with no number means 30 s, and one past an hour
     options.config.message_rate = {100.0, 1.0 / 3.0};
     e2e::E2eChannel channel{options};
     channel.send_command(7, "a");
-    channel.respond_send_error(429, "Too Many Requests");
+    channel.respond_send_query_error(429, "Too Many Requests");
     channel.clock()->advance(std::chrono::seconds{29});
     channel.send_typing(7);
     channel.clock()->advance(std::chrono::seconds{1});
     channel.send_typing(7);
     channel.clock()->advance(std::chrono::seconds{1});
     channel.send_command(8, "a");
-    channel.respond_send_error(429, "Too Many Requests: retry after 7200");
+    channel.respond_send_query_error(429, "Too Many Requests: retry after 7200");
     channel.clock()->advance(std::chrono::seconds{3630});
     channel.send_typing(8);
     channel.clock()->advance(std::chrono::seconds{1});

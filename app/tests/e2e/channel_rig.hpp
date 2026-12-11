@@ -90,6 +90,7 @@ public:
     void publish_send(std::int64_t chat, std::string text);
     void send_typing(std::int64_t chat);
     void respond_send_error(std::int32_t code, std::string text);
+    void respond_send_query_error(std::int32_t code, std::string text);
     [[nodiscard]] std::size_t count_sent(std::int32_t function_id) const;
 
     /* Everything queued has been acted on and every resulting bus delivery has run. */

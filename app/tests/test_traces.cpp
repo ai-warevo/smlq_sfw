@@ -47,7 +47,7 @@ core::Config config_for(std::string path) {
 
 } // namespace
 
-TEST_CASE("app: --traces prints the aggregate and the per-step breakdown", "[app][trace]") {
+TEST_CASE("app: --traces prints the aggregate and the per-step breakdown", "[app][trace][E2E-CLI-10]") {
     smlq_test::ScratchDatabase scratch{"traces"};
     const auto writer = storage::create_turn_trace_writer(scratch.path(), std::make_shared<core::ITelemetry>());
     REQUIRE(writer.has_value());
@@ -70,7 +70,7 @@ TEST_CASE("app: --traces prints the aggregate and the per-step breakdown", "[app
     REQUIRE(out.contains("errors=1"));
 }
 
-TEST_CASE("app: --trace prints one turn and answers an unknown id with a line", "[app][trace]") {
+TEST_CASE("app: --trace prints one turn and answers an unknown id with a line", "[app][trace][E2E-CLI-11]") {
     smlq_test::ScratchDatabase scratch{"trace-one"};
     const auto writer = storage::create_turn_trace_writer(scratch.path(), std::make_shared<core::ITelemetry>());
     REQUIRE(writer.has_value());

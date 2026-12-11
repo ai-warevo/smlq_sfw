@@ -125,8 +125,9 @@ def run_graph(binary: pathlib.Path, names: dict[str, str], ids: list[str], timeo
 def parse_arguments(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Run the end-to-end scenario catalog.")
     parser.add_argument("--preset", default="clang-22-libcxx-debug", help="the build preset holding the e2e targets")
-    parser.add_argument("--strict", action="store_true",
-                        help="fail when an [auto-e2e] case has no implementation (the default after 096m)")
+    parser.add_argument("--allow-missing", dest="strict", action="store_false",
+                        help="report an unimplemented [auto-e2e] case without failing the run")
+    parser.set_defaults(strict=True)
     parser.add_argument("--only", help="run only IDs with this prefix (or this full ID)")
     parser.add_argument("--graph-only", action="store_true", help="run only drive=graph cases")
     parser.add_argument("--process-only", action="store_true", help="run only drive=process cases")
@@ -177,13 +178,26 @@ def main(argv: list[str] | None = None) -> int:
             statuses[case.id] = "MANUAL"
     if graph_ids:
         try:
-            graph_statuses, graph_failures = run_graph(graph_binary(args.preset), names, graph_ids, args.timeout)
+            for case_id in graph_ids:
+                graph_statuses, graph_failures = run_graph(graph_binary(args.preset), names, [case_id], args.timeout)
+                statuses.update(graph_statuses)
+                failures.extend(graph_failures)
         except HarnessError as error:
             print(f"e2e: {error}", file=sys.stderr)
             return 2
-        statuses.update(graph_statuses)
-        failures.extend(graph_failures)
+    proxy_ids = [case_id for case_id in process_ids if case_id not in process and case_id in names.values()]
+    if proxy_ids:
+        try:
+            for case_id in proxy_ids:
+                graph_statuses, graph_failures = run_graph(graph_binary(args.preset), names, [case_id], args.timeout)
+                statuses.update(graph_statuses)
+                failures.extend(graph_failures)
+        except HarnessError as error:
+            print(f"e2e: {error}", file=sys.stderr)
+            return 2
     for case_id in process_ids:
+        if case_id in proxy_ids:
+            continue
         runner = process.get(case_id)
         if runner is None:
             statuses[case_id] = "MISSING"

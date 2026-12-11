@@ -83,7 +83,8 @@ TEST_CASE("channel_tg: a publish the bus refuses is logged and the next update i
     REQUIRE(f.reported_errors().empty());
 }
 
-TEST_CASE("channel_tg: receive_failure_limit failures in a row are terminal, once", "[channel_tg][terminal][receive]") {
+TEST_CASE("channel_tg: receive_failure_limit failures in a row are terminal, once",
+          "[channel_tg][terminal][receive][E2E-CLI-06]") {
     LogCapture logs;
     auto bus = std::make_shared<testing::RefusingBus>();
     Fixture f{receive_limit_config(2),      no_console(), [](const std::string&) -> int { return 0; }, false,

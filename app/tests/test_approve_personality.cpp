@@ -118,7 +118,8 @@ std::string profile_json(std::string prompt, nlohmann::json examples) {
 /* The approval redacts before the insert — a phone number in an approved persona would otherwise live in the
    database and reach every later prompt — and logs one record naming the version, the example count and the removed
    count, never the text. */
-TEST_CASE("app: --approve-personality redacts before the insert and logs one record", "[app][personality]") {
+TEST_CASE("app: --approve-personality redacts before the insert and logs one record",
+          "[app][personality][E2E-CLI-09]") {
     ScratchProfile scratch{"approve"};
     const auto config = config_at(scratch.database());
     const auto path =

@@ -93,7 +93,7 @@ std::string slurp(const fs::path& path) {
 
 /* --import-history runs after the graph is built and before anything subscribes: the summary record carries the
    import's own counts, and the channel then serves as usual. */
-TEST_CASE("app: --import-history imports before the channel starts and logs the summary", "[app][run]") {
+TEST_CASE("app: --import-history imports before the channel starts and logs the summary", "[app][run][E2E-CLI-08]") {
     smlq_test::ScratchDatabase db{"import"};
     aw::smlq_sfw::core::Config config;
     config.telemetry_enabled = false;

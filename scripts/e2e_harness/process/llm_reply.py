@@ -106,6 +106,8 @@ def llm_08_embedding_mismatch(sandbox: support.Sandbox) -> None:
 def llm_09_schema_tails(sandbox: support.Sandbox) -> None:
     start(sandbox, "запомни: я люблю зелёный чай", {"metrics_bind": "127.0.0.1:9090"})
     assert reply(sandbox) == SUCCESS
+    wait_trace(sandbox, "facts_extract")
+    wait_trace(sandbox, "mood_proposal")
     schema_posts = [request for request in completions() if "response_format" in body(request)]
     names = [body(request).get("response_format", {}).get("json_schema", {}).get("name") for request in schema_posts]
     assert names == ["facts", "mood"], names
@@ -117,7 +119,7 @@ def llm_09_schema_tails(sandbox: support.Sandbox) -> None:
     with sandbox.db() as db:
         fact = db.execute("SELECT key, value, confidence FROM facts LIMIT 1").fetchone()
     assert fact is not None and 0.0 <= fact[2] <= 1.0
-    assert wait_trace(sandbox, "facts_extract") == ["ok"]
-    assert wait_trace(sandbox, "mood_proposal") == ["ok"]
+    assert trace_status(sandbox, "facts_extract") == ["ok"]
+    assert trace_status(sandbox, "mood_proposal") == ["ok"]
     logs = wait_log(sandbox, "brain: mood proposal applied")
     assert "brain: fact stored" in logs

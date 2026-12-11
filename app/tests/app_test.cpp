@@ -196,7 +196,8 @@ struct ChannelOwner final : aw::smlq_sfw::core::channel::IChannel {
 
 } // namespace
 
-TEST_CASE("app: unwritable tdlib dir fails start-up with a non-zero code and a Critical record", "[app][run]") {
+TEST_CASE("app: unwritable tdlib dir fails start-up with a non-zero code and a Critical record",
+          "[app][run][E2E-CLI-07]") {
     ScratchCwd cwd;
     /* A path below a regular file can never become a directory. Valid credentials keep exit 3 (not the config exit 1). */
     std::ofstream(cwd.dir / "blocker") << "x";
@@ -268,7 +269,7 @@ TEST_CASE("app: an exception escaping start-up is caught, logged and mapped to a
     REQUIRE(log.contains("factory exploded"));
 }
 
-TEST_CASE("app: a config error returns its own exit code", "[app][run]") {
+TEST_CASE("app: a config error returns its own exit code", "[app][run][E2E-CLI-03]") {
     ScratchCwd cwd;
     /* Placeholders from the mode templates: fail closed before any domain object exists. The record goes to the
        console only: a config that failed validation is not trusted for a log path either. */
@@ -376,7 +377,7 @@ TEST_CASE("app: configured graph maps channel start failure", "[app][run]") {
     REQUIRE(result.load() == 3);
     REQUIRE(stopped.load());
 }
-TEST_CASE("app: SIGTERM stops configured application within bounded time", "[app][signal]") {
+TEST_CASE("app: SIGTERM stops configured application within bounded time", "[app][signal][E2E-CLI-04]") {
     ScratchCwd cwd;
     smlq_test::ScratchDatabase db{"app"};
     aw::smlq_sfw::core::Config config;

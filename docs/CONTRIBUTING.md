@@ -58,7 +58,7 @@ make local-gate PRESET=clang-22-libcxx-debug
 
 The gate covers formatting, build, tests, and lint. Build changes also need the GCC test preset; changes involving threading or shutdown need the sanitizer targets. See [DEVELOPMENT § Build loop](DEVELOPMENT.md#build-loop) for the complete check list and platform-specific requirements.
 
-Run the gate for every commit, a documentation-only change included: an unchanged tree passes in about 20 seconds, and `rules-check` fails a stale [DOMAIN_RULES.md](DOMAIN_RULES.md) however small the change. A commit that changes observable behaviour — a reply, a log line, a metric, a stored row, an exit code — moves the matching [E2E scenario](E2E_SCENARIOS.md) case in the same commit.
+Run the gate for every commit, a documentation-only change included: an unchanged tree passes in about 20 seconds, and `rules-check` fails a stale [DOMAIN_RULES.md](DOMAIN_RULES.md) however small the change. A commit that changes observable behaviour — a reply, a log line, a metric, a stored row, an exit code — moves the matching [E2E scenario](E2E_SCENARIOS.md) case in the same commit. `make e2e` runs that catalog on demand; it is not part of the gate.
 
 ## Commit conventions
 
