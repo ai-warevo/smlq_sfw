@@ -309,6 +309,12 @@ public:
     virtual void llm_request(LlmStatus /*status*/) {}
     /* The generate call alone: typing indicator and presence pause excluded, the client's retries included. */
     virtual void observe_llm_generation(std::chrono::duration<double> /*elapsed*/) {}
+    /* Time from the start of a streamed completion to its first text delta — the wait a streamed reply saves —
+       reported once by the caller that streamed, on its own clock; a stream that failed before any text reports
+       nothing here. */
+    virtual void observe_llm_first_token(std::chrono::duration<double> /*elapsed*/) {}
+    /* One streamed reply that failed, whatever code it failed with — a deadline, a broken stream, a refused answer. */
+    virtual void reply_stream_failure() {}
     /* One turn's tool loop: how many generations it made. One is a plain reply, so the histogram says how often the
        model asked for work and whether the loop's round bound was reached. */
     virtual void observe_tool_rounds(std::size_t /*rounds*/) {}

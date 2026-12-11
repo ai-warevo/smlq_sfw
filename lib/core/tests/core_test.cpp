@@ -23,7 +23,7 @@ TEST_CASE("core: error codes have names", "[core]") {
 }
 
 TEST_CASE("core: every error code has a stable name", "[core]") {
-    const std::array<std::pair<ErrorCode, std::string_view>, 41> table{{
+    const std::array<std::pair<ErrorCode, std::string_view>, 44> table{{
         {ErrorCode::success, "success"},
         {ErrorCode::channel_auth_fail, "channel_auth_fail"},
         {ErrorCode::channel_connection_fail, "channel_connection_fail"},
@@ -38,6 +38,7 @@ TEST_CASE("core: every error code has a stable name", "[core]") {
         {ErrorCode::llm_invalid_response, "llm_invalid_response"},
         {ErrorCode::llm_rate_limited, "llm_rate_limited"},
         {ErrorCode::embedding_dimension_mismatch, "embedding_dimension_mismatch"},
+        {ErrorCode::llm_stream_timeout, "llm_stream_timeout"},
         {ErrorCode::storage_unavailable, "storage_unavailable"},
         {ErrorCode::storage_query_fail, "storage_query_fail"},
         {ErrorCode::memory_db_busy, "memory_db_busy"},
@@ -65,6 +66,8 @@ TEST_CASE("core: every error code has a stable name", "[core]") {
         {ErrorCode::media_too_large, "media_too_large"},
         {ErrorCode::media_download_fail, "media_download_fail"},
         {ErrorCode::transcription_fail, "transcription_fail"},
+        {ErrorCode::vision_fail, "vision_fail"},
+        {ErrorCode::media_unsupported, "media_unsupported"},
     }};
     for (const auto& [code, name] : table) {
         REQUIRE(Error(code, "m").code_name() == name);

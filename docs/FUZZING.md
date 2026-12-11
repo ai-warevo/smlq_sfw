@@ -17,6 +17,7 @@ under `lib/`.
 | `core_config_fuzz` | `core::parse_config` | the config JSON, including every section and its bounds |
 | `core_telegram_text_fuzz` | `Endpoint::parse`, `MetricsBind::parse`, `parse_proxy_link`, `parse_tdlib_db_key`, `parse_log_level` | the text decoders a hand-edited config feeds |
 | `llm_completion_fuzz` | `validate_completion`, `validate_schema_completion` | the server's envelope and schema answer |
+| `llm_completion_stream_fuzz` | `CompletionStream::feed`, `::finish` | the event framing and each chunk's JSON of a streamed reply, delivered whole and in two halves |
 | `storage_export_fuzz` | `parse_export` | a Telegram export file, read whole |
 | `brain_token_budget_fuzz` | `estimate_tokens`, `truncate_head`, `truncate_tail` | a prompt and the token budget that cuts it |
 | `channel_tg_outbound_text_fuzz` | `split_message_text` | a reply longer than Telegram's 4096-unit limit |

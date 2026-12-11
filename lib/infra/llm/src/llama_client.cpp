@@ -1,8 +1,9 @@
-/** @file llama_client.cpp the retry loop under the request's bound: connect/408/429/5xx, 250 ms then 1 s;
-    never a timeout or a 4xx */
+/** @file llama_client.cpp the retry loop under the request's bound: connect/408/429/5xx, 250 ms then 1 s; never a
+    timeout or a 4xx; and the streamed reply, one attempt */
 
 #include "llm/llama_client.hpp"
 
+#include "completion_stream.hpp"
 #include "embedding_validator.hpp"
 #include "response_validator.hpp"
 
@@ -16,6 +17,7 @@
 
 #include <algorithm>
 #include <iterator>
+#include <string_view>
 #include <utility>
 
 namespace tel = aw::smlq_sfw::telemetry;
@@ -43,6 +45,32 @@ LlamaClient::LlamaClient(std::shared_ptr<http::IHttpTransport> transport, LlamaC
       options_(std::move(options)),
       worker_(concurrency),
       embedding_worker_(concurrency) {}
+
+/* One attempt, and the whole of it on a reply worker: the body arrives on that thread and each text delta reaches
+   the caller from it, while this coroutine stays suspended at the one await — so the stream is touched from one
+   thread at a time and the coroutine frame every reference points into outlives the call. */
+aw::tpl::threading::tasks::Task<std::expected<std::string, core::Error>>
+LlamaClient::generate_streaming(core::llm::GenerateRequest request, aw::tpl::threading::CancellationToken cancel,
+                                core::llm::delta_fn on_delta) {
+    if (cancel.is_cancellation_requested()) throw aw::tpl::OperationCanceledException{};
+    const auto body = make_chat_completion_body(request, options_, true);
+    const auto url = options_.endpoint + "/v1/chat/completions";
+    const auto timeout =
+        request.bound ? std::min(request.bound->timeout, options_.stream_total_timeout) : options_.stream_total_timeout;
+    CompletionStream stream{request.trace_id, cancel, std::move(on_delta)};
+    const auto response = co_await worker_.run([this, &body, &url, timeout, trace = request.trace_id, &stream] {
+        return transport_->post_stream(http::HttpRequest{.url = url,
+                                                         .body = body,
+                                                         .content_type = "application/json",
+                                                         .connect_timeout = options_.connect_timeout,
+                                                         .total_timeout = timeout,
+                                                         .first_chunk_timeout = options_.stream_first_chunk_timeout,
+                                                         .idle_timeout = options_.stream_idle_timeout,
+                                                         .trace_id = trace},
+                                       [&stream](std::string_view bytes) { return stream.feed(bytes); });
+    });
+    co_return stream.finish(response);
+}
 
 /* One attempt, on the embedding server's own threads: a slow or dead embedding server must never take a reply
    worker, and waiting out a retry in the background is worth less than the next message's embedding. */

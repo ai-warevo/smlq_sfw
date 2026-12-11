@@ -36,6 +36,10 @@ enum class ErrorCode : std::uint16_t {
     /* The embedding server answers with a vector whose size is not llm.embedding_dimension: the configured model is
        not the one being served, and comparing its vectors with the stored ones would be meaningless. */
     embedding_dimension_mismatch = 304,
+    /* One of a streamed reply's own three deadlines ended it — no first chunk within 30 s, 20 s of silence, 120 s in
+       total — which are the stream's and not the buffered call's 45 s (docs/LLM.md § Streaming). Never retried: text
+       that already streamed cannot be taken back. */
+    llm_stream_timeout = 305,
 
     // Storage errors (4xx)
     storage_unavailable = 400,

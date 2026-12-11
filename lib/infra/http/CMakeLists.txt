@@ -1,8 +1,11 @@
 aw_smlq_sfw__add_domain(http
     SOURCES
         src/http_transport.cpp
+        src/sse_reader.cpp
     TEST_SOURCES
         tests/response_body_cap_test.cpp
+        tests/sse_reader_test.cpp
+        tests/stream_deadline_test.cpp
     DEPS
         smlq_sfw::core
         fmt::fmt

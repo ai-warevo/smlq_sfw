@@ -28,11 +28,12 @@ namespace aw::smlq_sfw::brain {
 
 namespace {
 
-/* `llm_unavailable` and any code outside the `ILLMClient` contract (docs/LLM.md § The reply contract) both mean that no
+/* A stream's deadline reads as the timeout it is. `llm_unavailable` and any code outside the `ILLMClient` contract (docs/LLM.md § The reply contract) both mean that no
    usable turn arrived, which is what the label already says. */
 core::LlmStatus llm_status(core::ErrorCode code) {
     switch (code) {
     case core::ErrorCode::llm_timeout:
+    case core::ErrorCode::llm_stream_timeout:
         return core::LlmStatus::timeout;
     case core::ErrorCode::llm_rate_limited:
         return core::LlmStatus::rate_limited;

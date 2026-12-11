@@ -1,5 +1,6 @@
 aw_smlq_sfw__add_domain(llm
     SOURCES
+        src/completion_stream.cpp
         src/description_cache.cpp
         src/llama_client.cpp
         src/llama_describer.cpp
@@ -12,6 +13,7 @@ aw_smlq_sfw__add_domain(llm
         tests/embedding_test.cpp
         tests/facts_schema_test.cpp
         tests/llm_test.cpp
+        tests/stream_test.cpp
         tests/validator_test.cpp
     DEPS
         smlq_sfw::core
@@ -30,5 +32,12 @@ aw_smlq_sfw__add_domain(llm
 aw_smlq_sfw__add_fuzz_target(llm completion
     SOURCE tests/fuzz/completion_fuzz.cpp
     CORPUS tests/fuzz/corpus/completion
+    DEPS smlq_sfw::telemetry
+)
+# A stream is untrusted twice over: the event framing and each chunk's JSON. The bytes are fed in two halves at every
+# split so the fuzzer also explores a line or a sequence cut between reads.
+aw_smlq_sfw__add_fuzz_target(llm completion_stream
+    SOURCE tests/fuzz/completion_stream_fuzz.cpp
+    CORPUS tests/fuzz/corpus/completion_stream
     DEPS smlq_sfw::telemetry
 )

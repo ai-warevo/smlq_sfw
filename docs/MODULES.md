@@ -58,7 +58,7 @@ channel_tg ──> core, telemetry, platform, qr                 telemetry for t
 brain ───────> core, telemetry                               telemetry for telemetry/logger.hpp only
 llm ─────────> core, telemetry, http, sha256               the reply client and the image describer
 speech ─────> core, telemetry, http, sha256                the transcriber
-http ───────> core, telemetry, libcurl                     the one blocking POST both adapters run on
+http ───────> core, telemetry, libcurl                     the one blocking POST both adapters run on, read whole or as it arrives
 tools ───────> core, telemetry                               implements core::IToolExecutor
 storage ─────> core, telemetry, platform, sha256             implements core::IMemoryStore over SQLite
 telemetry ───> core, platform                                implements core::ITelemetry

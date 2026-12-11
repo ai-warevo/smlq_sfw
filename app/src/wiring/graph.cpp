@@ -115,7 +115,7 @@ std::expected<std::unique_ptr<Graph>, int> build_graph(const core::Config& confi
 
     /* The reply path: the LLM client is the one collaborator the composition root picks for Brain (it depends on
        core::llm::ILLMClient, never on libcurl). libcurl failing to start is a configuration fault, not a crash. */
-    auto transport = infra::http::make_curl_transport();
+    auto transport = infra::http::make_curl_transport([] { return std::chrono::steady_clock::now(); });
     if (!transport) {
         tel::Critical("app: libcurl could not be initialised");
         return std::unexpected(kExitConfig);
@@ -144,7 +144,7 @@ std::expected<std::unique_ptr<Graph>, int> build_graph(const core::Config& confi
        transport breakage as the reply's is a configuration fault, not a crash. */
     std::shared_ptr<core::media::ITranscriber> transcriber;
     if (!config.media.transcription.endpoint.empty()) {
-        auto speech_transport = infra::http::make_curl_transport();
+        auto speech_transport = infra::http::make_curl_transport([] { return std::chrono::steady_clock::now(); });
         if (!speech_transport) {
             tel::Critical("app: libcurl could not be initialised for the transcriber");
             return std::unexpected(kExitConfig);
@@ -167,7 +167,7 @@ std::expected<std::unique_ptr<Graph>, int> build_graph(const core::Config& confi
        or, empty, the reply's own. */
     std::shared_ptr<core::media::IImageDescriber> describer;
     if (config.media.vision_enabled) {
-        auto vision_transport = infra::http::make_curl_transport();
+        auto vision_transport = infra::http::make_curl_transport([] { return std::chrono::steady_clock::now(); });
         if (!vision_transport) {
             tel::Critical("app: libcurl could not be initialised for the describer");
             return std::unexpected(kExitConfig);

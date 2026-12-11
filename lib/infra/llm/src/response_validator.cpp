@@ -1,5 +1,6 @@
 /** @file response_validator.cpp envelope -> GenerateResponse: a plain text turn, a tool-call turn or both;
-    finish_reason "length" is a cut turn; a schema answer (facts, mood) is one JSON object, handed back as text */
+    finish_reason "length" is a cut turn; a schema answer (facts, mood) is one JSON object, handed back as text;
+    the status, the reply's bounds and the length cut a streamed answer shares */
 
 #include "response_validator.hpp"
 
@@ -11,6 +12,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <limits>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -48,8 +50,8 @@ std::size_t code_points(std::string_view text) {
 }
 
 /* A 2xx envelope's `choices[0]` message: the text, the calls it asked for and the usage counts, before the answer
-   shape is looked at. Both validators start here, so a reply and an extraction cannot disagree about what a refused
-   status, a shortened completion or a missing message means. */
+   shape is looked at. Both buffered validators start here, so a reply and an extraction cannot disagree about what a
+   refused status, a shortened completion or a missing message means; a stream borrows the status and the bounds. */
 struct Completion {
     std::string content;
     /* The raw `tool_calls` value; null when the turn asked for nothing. The reply validator is what reads it — a
@@ -61,11 +63,7 @@ struct Completion {
 
 std::expected<Completion, core::Error> completion(const http::HttpResponse& response, const core::TraceId& trace_id) {
     using nlohmann::json;
-    if (response.status < 200 || response.status >= 300) {
-        const auto code = status_code(response.status);
-        tel::Error("llm: HTTP {} trace_id={} code={}", response.status, trace_id, core::Error{code, ""}.code_name());
-        return std::unexpected(core::Error(code, fmt::format("LLM returned HTTP {}", response.status), trace_id));
-    }
+    if (auto failure = status_failure(response.status, trace_id)) return std::unexpected(std::move(*failure));
     const auto envelope = json::parse(response.body, nullptr, false);
     if (envelope.is_discarded() || !envelope.is_object() || !envelope.contains("choices") ||
         !envelope.at("choices").is_array() || envelope.at("choices").empty() ||
@@ -173,6 +171,23 @@ core::ErrorCode status_code(std::int64_t status) {
     return core::ErrorCode::llm_invalid_response;
 }
 
+std::optional<core::Error> status_failure(std::int64_t status, const core::TraceId& trace_id) {
+    if (status >= 200 && status < 300) return std::nullopt;
+    const auto code = status_code(status);
+    tel::Error("llm: HTTP {} trace_id={} code={}", status, trace_id, core::Error{code, ""}.code_name());
+    return core::Error(code, fmt::format("LLM returned HTTP {}", status), trace_id);
+}
+
+bool reply_within_bound(std::string_view text, std::string_view more) {
+    return code_points(text) + code_points(more) <= kMaxReplyChars;
+}
+
+std::expected<std::string, core::Error> validate_reply_text(std::string text, const core::TraceId& trace_id) {
+    if (text.empty()) return std::unexpected(rejected(trace_id, "reply is empty"));
+    if (!reply_within_bound(text, {})) return std::unexpected(rejected(trace_id, "reply is over 4096 characters"));
+    return text;
+}
+
 std::expected<core::llm::GenerateResponse, core::Error> validate_completion(const http::HttpResponse& response,
                                                                             const core::TraceId& trace_id) {
     auto turn = completion(response, trace_id);
@@ -182,7 +197,7 @@ std::expected<core::llm::GenerateResponse, core::Error> validate_completion(cons
     /* A turn with neither is nothing to answer: not a reply, not work. A text turn is the reply itself; a turn that
        asked for work may carry text too, and that text is context for the caller, not the reply. */
     if (turn->content.empty() && calls->empty()) return reject(trace_id, "a turn has neither text nor a tool call");
-    if (code_points(turn->content) > kMaxReplyChars) return reject(trace_id, "reply is over 4096 characters");
+    if (!reply_within_bound(turn->content, {})) return reject(trace_id, "reply is over 4096 characters");
 
     core::llm::GenerateResponse out;
     out.reply = std::move(turn->content);

@@ -9,14 +9,12 @@
    libcurl's C write callback, where an exception is undefined behaviour. A ceiling here turns the expansion into
    the ordinary CURLE_WRITE_ERROR the transport already reports as http_unavailable. */
 
+#include "http/http_transport.hpp"
+
 #include <cstddef>
 #include <string>
 
 namespace aw::smlq_sfw::infra::http {
-
-/* A completion or a transcript is a few kilobytes; one MiB leaves room for a verbose envelope and still bounds the
-   allocation. */
-inline constexpr std::size_t kMaxResponseBodyBytes = 1U << 20U;
 
 /* Appends `count` bytes only when they fit under `limit` and returns how many are now accounted for, so the 0 of a
    refusal is the short write libcurl turns into CURLE_WRITE_ERROR. A chunk that would cross the limit is refused

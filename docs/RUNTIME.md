@@ -100,6 +100,10 @@ bounded queue, `record()` only enqueues, and the turn never waits on SQLite. A f
 and nothing else — tracing can never fail a reply. `stop()` drains the queue after Brain's lane is joined, so the last
 turn's steps land before the process exits.
 
+A reply that was asked for as a stream ([LLM § Streaming](LLM.md#streaming)) is one `model_turn` row like any
+other, with its latency and its status; its two token counts read `0`, because the stream's contract carries the text
+and nothing else.
+
 The rows are pruned with the conversation: `storage.trace_retention_days` (default `7`) is how long the journal is
 kept, and the same nightly 03:00 cleanup deletes what is older ([Memory § Retention](MEMORY.md#retention),
 [Configuration](CONFIGURATION.md#keys)).
@@ -145,11 +149,13 @@ The service exposes HTTP on `metrics_bind`.
 | Path | Content |
 |---|---|
 | `/health` | `tg_health_authorized`, `tg_health_connected`, `tg_health_uptime_seconds`, `tg_health_last_received_timestamp_seconds`, `tg_health_last_sent_timestamp_seconds`, and `llm_health_last_ok_timestamp_seconds` |
-| `/metrics` | Health gauges, the received and sent counters, the `tg_message_processing_seconds`, `llm_generation_latency_seconds` and `llm_tool_rounds` histograms, `llm_requests_total` by outcome, the brain lane's `brain_waiting_chats` gauge and `brain_messages_dropped_total` counter, the conversation store's `memory_save_total` / `memory_read_total` / `memory_delete_total` counters with `sqlite_errors_total{kind}`, Recall's `embedding_requests_total` counter with the `memory_search_latency_seconds` and `memory_search_hits` histograms, the facts' `facts_written_total`, `facts_rejected_total` and `facts_used_total` counters, History import's `history_import_records_total{status}` and `history_import_batches_total` counters, the personality's `personality_profile_load_total{version}` and `personality_redaction_total` counters with the `personality_version`, `personality_examples` and `personality_approved_timestamp_seconds` gauges, the reload's `config_reload_total{result}` counter with `config_watch_ready`, `config_watch_changes_total` and `config_watch_last_change_timestamp_seconds`, the mood's `mood_updates_total{label}` and `mood_proposals_total{outcome}` counters with `mood_state_load_total` and the `mood_valence` / `mood_arousal` / `mood_energy` / `mood_label{mood}` gauges, the tools' `tool_calls_total{tool,status}` counter and `tool_latency_seconds{tool}` histogram, the media's `media_received_total{kind,status}` counter with hearing's `transcription_requests_total{status}` counter and `transcription_latency_seconds` histogram and seeing's `vision_requests_total{status}` counter and `vision_latency_seconds` histogram, and Initiative's `proactive_attempts_total`, `proactive_sent_total` and `proactive_suppressed_total{reason}` counters |
+| `/metrics` | Health gauges, the received and sent counters, the `tg_message_processing_seconds`, `llm_generation_latency_seconds` and `llm_tool_rounds` histograms, `llm_requests_total` by outcome, the brain lane's `brain_waiting_chats` gauge and `brain_messages_dropped_total` counter, the conversation store's `memory_save_total` / `memory_read_total` / `memory_delete_total` counters with `sqlite_errors_total{kind}`, Recall's `embedding_requests_total` counter with the `memory_search_latency_seconds` and `memory_search_hits` histograms, the facts' `facts_written_total`, `facts_rejected_total` and `facts_used_total` counters, History import's `history_import_records_total{status}` and `history_import_batches_total` counters, the personality's `personality_profile_load_total{version}` and `personality_redaction_total` counters with the `personality_version`, `personality_examples` and `personality_approved_timestamp_seconds` gauges, the reload's `config_reload_total{result}` counter with `config_watch_ready`, `config_watch_changes_total` and `config_watch_last_change_timestamp_seconds`, the mood's `mood_updates_total{label}` and `mood_proposals_total{outcome}` counters with `mood_state_load_total` and the `mood_valence` / `mood_arousal` / `mood_energy` / `mood_label{mood}` gauges, the tools' `tool_calls_total{tool,status}` counter and `tool_latency_seconds{tool}` histogram, the streamed reply's
+`llm_first_token_seconds` histogram and `reply_stream_failures_total` counter, the media's `media_received_total{kind,status}` counter with hearing's `transcription_requests_total{status}` counter and `transcription_latency_seconds` histogram and seeing's `vision_requests_total{status}` counter and `vision_latency_seconds` histogram, and Initiative's `proactive_attempts_total`, `proactive_sent_total` and `proactive_suppressed_total{reason}` counters |
 
 The histograms run to the bound each path has: `tg_message_processing_seconds` to 60 s, `llm_generation_latency_seconds`
 to the 45 s deadline, `tool_latency_seconds` to the 10 s per-call deadline, `transcription_latency_seconds` to the 20
-s deadline and `vision_latency_seconds` to the 30 s one. `media_received_total`'s series exist at zero before the first message, and the `unknown` one stays zero,
+s deadline, `vision_latency_seconds` to the 30 s one and `llm_first_token_seconds` to the 30 s first-chunk deadline of a
+stream. `media_received_total`'s series exist at zero before the first message, and the `unknown` one stays zero,
 because a message this build cannot read at all — a service message, an image Telegram sent no file for — is dropped
 as non-text without being counted as media.
 
@@ -222,6 +228,12 @@ call's
 own time, the adapter's single retry included. A cache hit makes no call and moves neither series, and a failed
 transcription leaves no reply behind — the note is simply not answered — which is why these two are how an unavailable
 or a slow speech service is noticed at all. Neither carries the note, its path or its text.
+
+`llm_first_token_seconds` is the time from the start of a streamed completion to its first text — the wait a streamed
+reply saves — observed once by the caller that streamed, on its own clock; a stream that failed before any text reports
+nothing here. `reply_stream_failures_total` counts the streamed replies that failed, whatever code they failed with —
+a deadline, a broken stream or a refused answer. Both are served before any reply streams; the caller that moves them
+is the chunked delivery Live replies adds ([LLM § Streaming](LLM.md#streaming)).
 
 `vision_requests_total{status}` counts the seeing path's one network call — the description of an accepted image
 through the reply server's vision projector, reported by `LlamaDescriber` — by what became of it: `ok`, `error` (no

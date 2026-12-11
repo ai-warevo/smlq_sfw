@@ -71,6 +71,7 @@ process, so every case is `drive=process` except the one pass state no double ca
   - metrics: `tg_message_processing_seconds`'s highest bucket bound is 60
   - metrics: `llm_generation_latency_seconds`'s highest bucket bound is 45 — the total deadline of one attempt
   - metrics: `tool_latency_seconds`'s highest bound is 10, `transcription_latency_seconds`'s is 20 and `vision_latency_seconds`'s is 30, wherever they appear — a text turn makes none of the three calls
+  - metrics: `llm_first_token_seconds`'s highest bucket bound is 30 — the first-chunk deadline of a streamed reply, which no stage asks for in this build
   - metrics: no family exposes a bound above its own deadline
 
 ### E2E-OBS-06 — media_received_total's series exist at zero, and unknown stays zero

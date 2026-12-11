@@ -227,6 +227,9 @@ publishes the reply and runs its two tails, so a later trigger's handler is anot
 stages (the request and its acceptance are the reply contract in [LLM § The reply contract](LLM.md#the-reply-contract);
 the budget is [MEMORY.md § Prompt budget](MEMORY.md#prompt-budget)).
 
+`ILLMClient` has a second way to be asked for the reply's text — as a stream, read while the server writes it
+([LLM § Streaming](LLM.md#streaming)) — and no stage uses it today: every generation above goes through `generate`.
+
 ## The proactive turn
 
 Initiative adds the other direction: `brain::ProactiveEngine`, built by `create_orchestrator` beside the handlers and

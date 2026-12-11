@@ -1,5 +1,5 @@
-/** @file test_tracing.cpp the client decorator: one step per generate, the schema's node, the counts and the statuses,
-    and no step for an embedding */
+/** @file test_tracing.cpp the client decorator: one step per generate — buffered or streamed — the schema's node,
+    the counts and the statuses, and no step for an embedding */
 
 #include "brain/tracing_llm_client.hpp"
 
@@ -19,6 +19,7 @@
 #include <mutex>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -46,6 +47,7 @@ struct RecordingWriter final : core::ITurnTraceWriter {
 struct ScriptedLlm final : cllm::ILLMClient {
     std::optional<core::ErrorCode> fail_with;
     cllm::ResponseSchema last_schema = cllm::ResponseSchema::reply;
+    int streams = 0;
 
     [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<cllm::GenerateResponse, core::Error>>
     generate(cllm::GenerateRequest request, aw::tpl::threading::CancellationToken) override {
@@ -54,6 +56,18 @@ struct ScriptedLlm final : cllm::ILLMClient {
         co_return cllm::GenerateResponse{
             .reply = "SECRET REPLY TEXT", .tool_calls = {}, .text = {}, .prompt_tokens = 120, .completion_tokens = 7};
     }
+    /* The inner client streams on its own: the decorator must forward to this and not to the buffered `generate`
+       above, which is what the interface's default would do. */
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::string, core::Error>>
+    generate_streaming(cllm::GenerateRequest request, aw::tpl::threading::CancellationToken,
+                       cllm::delta_fn on_delta) override {
+        ++streams;
+        if (fail_with) co_return std::unexpected(core::Error{*fail_with, "scripted failure", request.trace_id});
+        on_delta("SECRET ");
+        on_delta("REPLY TEXT");
+        co_return "SECRET REPLY TEXT";
+    }
+
     [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<cllm::EmbeddingResponse, core::Error>>
     embed(cllm::EmbeddingRequest) override {
         co_return cllm::EmbeddingResponse{.model = "scripted-embed", .vector = {1.0F, 0.0F}};
@@ -131,4 +145,40 @@ TEST_CASE("brain: a traced failure carries the schema's status", "[brain][trace]
     REQUIRE(writer->steps.at(2).status == core::TurnStepStatus::error);
     REQUIRE(writer->steps.at(0).tokens_in == 0);
     REQUIRE(writer->steps.at(0).tokens_out == 0);
+}
+
+/* A stream is the inner client's to make — the decorator forwards, never the buffered `generate` — and it is one
+   `model_turn` step like any reply, with no token counts: the stream's contract carries the text and nothing else. */
+TEST_CASE("brain: a traced stream is forwarded and recorded as one step with no counts", "[brain][trace]") {
+    auto inner = std::make_shared<ScriptedLlm>();
+    auto writer = std::make_shared<RecordingWriter>();
+    auto traced = brain::trace_llm_client(inner, writer, StepClock{});
+    const auto trace = core::SequentialTraceIdSource::for_index(3);
+    std::vector<std::string> deltas;
+
+    const auto streamed = traced
+                              ->generate_streaming(request_for(trace, cllm::ResponseSchema::reply),
+                                                   aw::tpl::threading::CancellationToken{},
+                                                   [&deltas](std::string_view piece) { deltas.emplace_back(piece); })
+                              .result();
+    REQUIRE(streamed.has_value());
+    CHECK(*streamed == "SECRET REPLY TEXT");
+    CHECK(deltas == std::vector<std::string>{"SECRET ", "REPLY TEXT"});
+    REQUIRE(inner->streams == 1);
+    REQUIRE(writer->steps.size() == 1);
+    CHECK(writer->steps.at(0).kind == core::TurnStepKind::model_turn);
+    CHECK(writer->steps.at(0).status == core::TurnStepStatus::ok);
+    CHECK(writer->steps.at(0).latency_ms == 5);
+    CHECK(writer->steps.at(0).tokens_in == 0);
+    CHECK(writer->steps.at(0).tokens_out == 0);
+
+    /* A failed stream is a reply that fell back, as a failed buffered reply is. */
+    inner->fail_with = core::ErrorCode::llm_stream_timeout;
+    REQUIRE(!traced
+                 ->generate_streaming(request_for(trace, cllm::ResponseSchema::reply),
+                                      aw::tpl::threading::CancellationToken{}, [](std::string_view) {})
+                 .result()
+                 .has_value());
+    REQUIRE(writer->steps.size() == 2);
+    CHECK(writer->steps.at(1).status == core::TurnStepStatus::fallback);
 }

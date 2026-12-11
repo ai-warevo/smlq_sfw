@@ -1,4 +1,5 @@
-/** @file http_transport.hpp IHttpTransport: one blocking POST; make_curl_transport (libcurl) */
+/** @file http_transport.hpp IHttpTransport: one blocking POST, and the same POST read as its body arrives;
+    make_curl_transport (libcurl) */
 
 #ifndef INFRA_HTTP_HTTP_TRANSPORT_HPP
 #define INFRA_HTTP_HTTP_TRANSPORT_HPP
@@ -7,7 +8,9 @@
    never on a pool worker. An interface so a client's tests drive it with scripted replies.
 
    Generic on purpose: the LLM adapter was its first caller, the speech adapter is what made a module of it. What the
-   body means — a chat completion, a multipart audio file — is the caller's, and so is the media type it is sent as. */
+   body means — a chat completion, a multipart audio file — is the caller's, and so is the media type it is sent as.
+   `post_stream` is the same call for a body that is worth reading before it is complete; what an arriving piece
+   means is the caller's too. */
 
 #include "core/error.hpp"
 #include "core/types.hpp"
@@ -15,8 +18,10 @@
 #include <chrono>
 #include <cstdint>
 #include <expected>
+#include <functional>
 #include <memory>
 #include <string>
+#include <string_view>
 
 namespace aw::smlq_sfw::infra::http {
 
@@ -24,6 +29,10 @@ struct HttpResponse {
     std::int64_t status = 0;
     std::string body;
 };
+
+/* The transport's clock, for the two stream deadlines libcurl has no option of its own for. The composition root
+   passes the real steady clock. */
+using steady_clock_fn = std::function<std::chrono::steady_clock::time_point()>;
 
 /* One POST as it arrives at the transport. Every field is spelled here rather than passed positionally: two clients
    send two media types, and a `Content-Type` that swapped places with a timeout would be a silent bug. */
@@ -34,8 +43,22 @@ struct HttpRequest {
     std::string content_type = "application/json";
     std::chrono::milliseconds connect_timeout{2000};
     std::chrono::milliseconds total_timeout{45000};
+    /* A stream's two deadlines beside the total one, 0 meaning none; `post_stream` is the only call that reads
+       them. The first body piece must arrive within `first_chunk_timeout` of the call's start, and no gap between
+       two pieces may last `idle_timeout`: a server that writes one piece and then falls silent is cut by the second,
+       where the total deadline alone would let it sit until the end. */
+    std::chrono::milliseconds first_chunk_timeout{0};
+    std::chrono::milliseconds idle_timeout{0};
     core::TraceId trace_id;
 };
+
+/* One MiB of response body, after whatever the transport inflated: a completion, a transcript or a stream of text is
+   a few kilobytes, and a larger one is a server nobody should keep reading. */
+inline constexpr std::size_t kMaxResponseBodyBytes = 1U << 20U;
+
+/* Receives a 2xx body as it arrives, on the transport's thread; returns false when the reader has what it came for,
+   which ends the call at once. It must not throw: it runs inside libcurl's C write callback. */
+using BodyReader = std::function<bool(std::string_view)>;
 
 class IHttpTransport {
 public:
@@ -45,10 +68,23 @@ public:
        deadline was what ended it and `http_unavailable` otherwise; turning either into its own vocabulary is the
        caller's, because the transport belongs to no one client. */
     [[nodiscard]] virtual std::expected<HttpResponse, core::Error> post(HttpRequest request) = 0;
+
+    /* `post`, with a 2xx body handed to `read` piece by piece instead of returned whole; any other status is a
+       buffered POST's response, its body in the result for the caller to classify, and no piece of it reaches
+       `read`. A reader that returns false ends the call, and the answer is still that response: a reader's decision
+       is not a failure. A deadline is `http_timeout`, as in `post`. The body is capped at `kMaxResponseBodyBytes`
+       either way.
+       The default is a transport that cannot read as it arrives: the whole body, in one call, after it arrived. */
+    [[nodiscard]] virtual std::expected<HttpResponse, core::Error> post_stream(HttpRequest request,
+                                                                               const BodyReader& read) {
+        auto response = post(std::move(request));
+        if (response && response->status >= 200 && response->status < 300) (void)read(std::string_view{response->body});
+        return response;
+    }
 };
 
 /* libcurl, initialised once per process by the first call. Returns null when libcurl could not start. */
-[[nodiscard]] std::shared_ptr<IHttpTransport> make_curl_transport();
+[[nodiscard]] std::shared_ptr<IHttpTransport> make_curl_transport(steady_clock_fn now);
 
 } // namespace aw::smlq_sfw::infra::http
 

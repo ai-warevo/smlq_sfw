@@ -129,6 +129,20 @@ std::expected<std::unique_ptr<Telemetry>, core::Error> Telemetry::create(std::st
                                 .Help("Time of one completion, the client's retries included")
                                 .Register(*impl->registry)
                                 .Add({}, std::vector<double>(kGenerationBuckets.begin(), kGenerationBuckets.end()));
+    /* A streamed reply's two: how long the husband waits before its first text appears, and how many streams failed —
+       the latter counted once whatever code the failure carried. */
+    impl->llm_first_token =
+        &prometheus::BuildHistogram()
+             .Name("llm_first_token_seconds")
+             .Help("Time from the start of a streamed completion to its first text; a stream with no text reports none")
+             .Register(*impl->registry)
+             .Add({}, std::vector<double>(kFirstTokenBuckets.begin(), kFirstTokenBuckets.end()));
+    impl->reply_stream_failures =
+        &prometheus::BuildCounter()
+             .Name("reply_stream_failures_total")
+             .Help("Streamed replies that failed: a deadline, a broken stream or a refused answer")
+             .Register(*impl->registry)
+             .Add({});
     impl->llm_tool_rounds = &prometheus::BuildHistogram()
                                  .Name("llm_tool_rounds")
                                  .Help("Generations one message's tool loop made: 1 is a plain reply")

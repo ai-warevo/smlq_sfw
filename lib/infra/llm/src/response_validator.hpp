@@ -1,6 +1,7 @@
 /** @file response_validator.hpp The private seam between the LLM transport and the client: validate_completion()
     turns a 2xx envelope into GenerateResponse and every other status or malformed shape into a core::Error with
-    the code the handler branches on, split out so the shapes are pinned without a transport. */
+    the code the handler branches on, and the status, the reply's bounds and the length cut are the same for a
+    streamed answer — split out so the shapes are pinned without a transport. */
 
 #ifndef INFRA_LLM_RESPONSE_VALIDATOR_HPP
 #define INFRA_LLM_RESPONSE_VALIDATOR_HPP
@@ -12,7 +13,11 @@
 #include "core/types.hpp"
 #include "http/http_transport.hpp"
 
+#include <cstdint>
 #include <expected>
+#include <optional>
+#include <string>
+#include <string_view>
 
 namespace aw::smlq_sfw::infra::llm {
 
@@ -36,6 +41,20 @@ validate_schema_completion(const http::HttpResponse& response, const core::Trace
 
 /* The code an HTTP status maps to, shared with the embedding validator so the two servers cannot drift. */
 [[nodiscard]] core::ErrorCode status_code(std::int64_t status);
+
+/* A status outside 2xx as the client's Error — logged, with the code the handler branches on — or nothing: the one
+   place a status becomes a code and a line, for a buffered turn and a streamed one alike. */
+[[nodiscard]] std::optional<core::Error> status_failure(std::int64_t status, const core::TraceId& trace_id);
+
+/* Whether a reply of `text` followed by `more` is still within a reply's bound of 4,096 code points. A stream asks
+   before it hands a delta over, so nothing past the bound reaches the caller, who may already have sent what came
+   before it. */
+[[nodiscard]] bool reply_within_bound(std::string_view text, std::string_view more);
+
+/* One reply's text against the reply's own two bounds — non-empty, at most 4,096 code points — as the answer or the
+   logged refusal. A buffered turn and a streamed one are held to the same. */
+[[nodiscard]] std::expected<std::string, core::Error> validate_reply_text(std::string text,
+                                                                          const core::TraceId& trace_id);
 
 } // namespace aw::smlq_sfw::infra::llm
 

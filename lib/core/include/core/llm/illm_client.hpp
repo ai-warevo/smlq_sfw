@@ -1,4 +1,5 @@
-/** @file illm_client.hpp ILLMClient::generate and ::embed — queries, never bus messages; the request and response types */
+/** @file illm_client.hpp ILLMClient::generate, ::generate_streaming and ::embed — queries, never bus messages; the
+    request and response types */
 
 #ifndef CORE_LLM_ILLM_CLIENT_HPP
 #define CORE_LLM_ILLM_CLIENT_HPP
@@ -18,8 +19,10 @@
 #include <cstddef>
 #include <cstdint>
 #include <expected>
+#include <functional>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace aw::smlq_sfw::core::llm {
@@ -97,6 +100,12 @@ struct EmbeddingResponse {
     std::vector<float> vector;
 };
 
+/* Receives the reply's text as the server writes it: one call per plain-text delta, in order, on the transport's
+   thread while the generating coroutine is suspended — so the coroutine never touches what the callback touches. A
+   delta is a whole JSON string value, never half a UTF-8 sequence. What it throws is rethrown to the caller once the
+   stream has ended, because it runs where an exception must not escape. */
+using delta_fn = std::function<void(std::string_view)>;
+
 class ILLMClient {
 public:
     virtual ~ILLMClient() = default;
@@ -105,6 +114,26 @@ public:
        caller sees the final outcome. Throws OperationCanceledException when `cancel` fires before it is ready. */
     [[nodiscard]] virtual aw::tpl::threading::tasks::Task<std::expected<GenerateResponse, Error>>
     generate(GenerateRequest request, aw::tpl::threading::CancellationToken cancel) = 0;
+
+    /* One chat completion read as it is written: every delta of the reply's plain text goes to `on_delta`, and the
+       answer is the assembled text, held to a reply's own bounds — non-empty and at most 4,096 code points. A plain
+       reply only: no schema is involved and no tool call is parsed, so it is the caller that decides when a turn
+       streams and a tool round never does. One attempt and no retry, because a second stream would deliver the text
+       twice; the deadlines and their code are the adapter's (docs/LLM.md § Streaming). Throws
+       OperationCanceledException when `cancel` fires before it is ready.
+       The default is a client that cannot stream: the buffered reply as one delta, through the `generate` above — the
+       answer of every fake, and of a decorator's own `generate` when it does not say otherwise. */
+    [[nodiscard]] virtual aw::tpl::threading::tasks::Task<std::expected<std::string, Error>>
+    generate_streaming(GenerateRequest request, aw::tpl::threading::CancellationToken cancel, delta_fn on_delta) {
+        const TraceId trace_id = request.trace_id;
+        auto reply = co_await generate(std::move(request), cancel);
+        if (!reply) co_return std::unexpected(std::move(reply.error()));
+        /* A turn that asked for work wrote no reply to stream. */
+        if (reply->reply.empty())
+            co_return std::unexpected(Error{ErrorCode::llm_invalid_response, "a streamed turn has no text", trace_id});
+        on_delta(reply->reply);
+        co_return std::move(reply->reply);
+    }
 
     /* One embedding, without a retry: an embedding is enrichment, so the next message is cheaper than waiting out a
        second attempt. A vector whose size is not the configured dimension is `embedding_dimension_mismatch`. */

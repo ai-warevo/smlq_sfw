@@ -65,6 +65,14 @@ void Telemetry::observe_llm_generation(std::chrono::duration<double> elapsed) {
     impl_->llm_generation->Observe(elapsed.count());
 }
 
+void Telemetry::observe_llm_first_token(std::chrono::duration<double> elapsed) {
+    impl_->llm_first_token->Observe(elapsed.count());
+}
+
+void Telemetry::reply_stream_failure() {
+    impl_->reply_stream_failures->Increment();
+}
+
 void Telemetry::observe_tool_rounds(std::size_t rounds) {
     impl_->llm_tool_rounds->Observe(static_cast<double>(rounds));
 }

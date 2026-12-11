@@ -401,6 +401,7 @@ TEST_CASE("brain: the stored window reaches the model as alternating turns befor
 
 TEST_CASE("brain: a failed generation is reported under the code it failed with", "[brain][llm]") {
     const std::array pairs{std::pair{core::ErrorCode::llm_timeout, core::LlmStatus::timeout},
+                           std::pair{core::ErrorCode::llm_stream_timeout, core::LlmStatus::timeout},
                            std::pair{core::ErrorCode::llm_rate_limited, core::LlmStatus::rate_limited},
                            std::pair{core::ErrorCode::llm_invalid_response, core::LlmStatus::invalid_response}};
     for (const auto& [code, status] : pairs) {

@@ -1,5 +1,5 @@
-/** @file tracing_llm_client.cpp TracingLlmClient: the clock around one generate, the schema's node, the counts and the
-    one status the step carries */
+/** @file tracing_llm_client.cpp TracingLlmClient: the clock around one generate — buffered or streamed — the
+    schema's node, the counts and the one status the step carries */
 
 #include "brain/tracing_llm_client.hpp"
 
@@ -13,6 +13,7 @@
 #include <cstdint>
 #include <expected>
 #include <memory>
+#include <string>
 #include <utility>
 
 namespace aw::smlq_sfw::brain {
@@ -53,17 +54,29 @@ public:
         const auto started = clock_();
         try {
             auto result = co_await inner_->generate(std::move(request), cancel);
-            record(trace, kind, result, started);
+            record(trace, kind, result ? result->prompt_tokens : 0, result ? result->completion_tokens : 0,
+                   result ? nullptr : &result.error(), started);
             co_return std::move(result);
         } catch (const aw::tpl::OperationCanceledException&) {
-            /* The step happened even though its answer will not be used: one error row, then the runner's own
-               cancellation path continues. */
-            core::TurnStep step;
-            step.trace_id = trace;
-            step.kind = kind;
-            step.status = core::TurnStepStatus::error;
-            step.latency_ms = elapsed(started);
-            if (writer_) writer_->record(std::move(step));
+            cancelled(trace, kind, started);
+            throw;
+        }
+    }
+
+    /* Forwarded, never inherited: the interface's default would route a stream through this wrapper's own
+       `generate`, and the husband would wait for a whole reply again. One `model_turn` step, with no token counts —
+       the stream's contract carries the text and nothing else. */
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::string, core::Error>>
+    generate_streaming(core::llm::GenerateRequest request, aw::tpl::threading::CancellationToken cancel,
+                       core::llm::delta_fn on_delta) override {
+        const core::TraceId trace = request.trace_id;
+        const auto started = clock_();
+        try {
+            auto result = co_await inner_->generate_streaming(std::move(request), cancel, std::move(on_delta));
+            record(trace, core::TurnStepKind::model_turn, 0, 0, result ? nullptr : &result.error(), started);
+            co_return std::move(result);
+        } catch (const aw::tpl::OperationCanceledException&) {
+            cancelled(trace, core::TurnStepKind::model_turn, started);
             throw;
         }
     }
@@ -78,19 +91,31 @@ private:
         return std::chrono::duration_cast<std::chrono::milliseconds>(clock_() - started).count();
     }
 
-    void record(const core::TraceId& trace, core::TurnStepKind kind,
-                const std::expected<core::llm::GenerateResponse, core::Error>& result,
-                std::chrono::steady_clock::time_point started) {
+    /* The step happened even though its answer will not be used: one error row, then the runner's own cancellation
+       path continues. */
+    void cancelled(const core::TraceId& trace, core::TurnStepKind kind, std::chrono::steady_clock::time_point started) {
+        if (!writer_) return;
+        core::TurnStep step;
+        step.trace_id = trace;
+        step.kind = kind;
+        step.status = core::TurnStepStatus::error;
+        step.latency_ms = elapsed(started);
+        writer_->record(std::move(step));
+    }
+
+    /* A null `failure` is an answer: an `ok` step with its counts. */
+    void record(const core::TraceId& trace, core::TurnStepKind kind, std::int32_t tokens_in, std::int32_t tokens_out,
+                const core::Error* failure, std::chrono::steady_clock::time_point started) {
         if (!writer_) return;
         core::TurnStep step;
         step.trace_id = trace;
         step.kind = kind;
         step.latency_ms = elapsed(started);
-        if (result) {
-            step.tokens_in = result->prompt_tokens;
-            step.tokens_out = result->completion_tokens;
+        if (failure != nullptr) {
+            step.status = status_of(kind, *failure);
         } else {
-            step.status = status_of(kind, result.error());
+            step.tokens_in = tokens_in;
+            step.tokens_out = tokens_out;
         }
         writer_->record(std::move(step));
     }

@@ -52,6 +52,9 @@ TEST_CASE("telemetry: metrics expose bounded status labels and health gauges", "
         REQUIRE(has(text, R"(llm_requests_total{status="ok"} 0)"));
         REQUIRE(has(text, R"(llm_requests_total{status="invalid_response"} 0)"));
         REQUIRE(has(text, "llm_generation_latency_seconds_count 0\n"));
+        /* A streamed reply's two exist before anything streams. */
+        REQUIRE(has(text, "llm_first_token_seconds_count 0\n"));
+        REQUIRE(has(text, "reply_stream_failures_total 0\n"));
         REQUIRE(has(text, "llm_health_last_ok_timestamp_seconds 0\n"));
         REQUIRE(has(text, "brain_waiting_chats 0\n"));
         REQUIRE(has(text, R"(brain_messages_dropped_total{reason="lane_full"} 0)"));
@@ -133,6 +136,8 @@ TEST_CASE("telemetry: metrics expose bounded status labels and health gauges", "
         telemetry.llm_request(core::LlmStatus::ok);
         telemetry.llm_request(core::LlmStatus::timeout);
         telemetry.observe_llm_generation(std::chrono::milliseconds(20));
+        telemetry.observe_llm_first_token(std::chrono::milliseconds(20));
+        telemetry.reply_stream_failure();
 
         const auto text = telemetry.render();
         REQUIRE(has(text, R"(tg_messages_received_total{status="accepted"} 1)"));
@@ -157,6 +162,12 @@ TEST_CASE("telemetry: metrics expose bounded status labels and health gauges", "
         REQUIRE(has(text, R"(tg_message_processing_seconds_bucket{le="60"} 1)"));
         REQUIRE(has(text, R"(llm_generation_latency_seconds_bucket{le="45"} 1)"));
         REQUIRE_FALSE(has(text, "llm_health_last_ok_timestamp_seconds 0\n"));
+        /* Pins the bound docs/RUNTIME.md § Health endpoint states: `llm_first_token_seconds` "to the 30 s one", the
+           stream's first-chunk deadline. Change both, in one commit. */
+        REQUIRE(has(text, "llm_first_token_seconds_count 1"));
+        REQUIRE(has(text, R"(llm_first_token_seconds_bucket{le="0.05"} 1)"));
+        REQUIRE(has(text, R"(llm_first_token_seconds_bucket{le="30"} 1)"));
+        REQUIRE(has(text, "reply_stream_failures_total 1\n"));
 
         telemetry.set_authorized(false);
         REQUIRE(has(telemetry.render(), "tg_health_authorized 0\n"));

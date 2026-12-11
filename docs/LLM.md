@@ -2,7 +2,7 @@
 
 `infra::llm::LlamaClient` answers `core::llm::ILLMClient` and `infra::speech::SpeechTranscriber` answers
 `core::media::ITranscriber`. Both leave the process through `infra/http`; this page is the protocol each speaks and the
-failures each answers with.
+failures each answers with — and, for the reply, the second protocol it can be asked in: read as it is written.
 
 ## The reply contract
 
@@ -15,7 +15,8 @@ carries:
   [MEMORY.md § Prompt budget](MEMORY.md#prompt-budget);
 - `temperature 0.7`, `top_p 0.9`, `max_tokens 1024`;
 - one grammar per request — either the native `tools` payload with `tool_choice: "auto"` and
-  `parallel_tool_calls: true`, or a structured side call's JSON Schema as `response_format`, never both.
+  `parallel_tool_calls: true`, or a structured side call's JSON Schema as `response_format`, never both;
+- `stream false` — except for the one request of [§ Streaming](#streaming), which is the same body with `stream true`.
 
 A reply turn carries neither grammar: its answer is plain assistant `content`, or a tool-call turn, or both.
 
@@ -54,15 +55,52 @@ The transport itself (`infra/http`) has no retry policy and speaks for no one cl
 
 - `llm_unavailable` (300: the transport failed, 408, 5xx);
 - `llm_timeout` (301: a deadline);
+- `llm_stream_timeout` (305: one of a streamed reply's three deadlines, [§ Streaming](#streaming));
 - `llm_rate_limited` (303: 429);
 - `llm_invalid_response` (302: any other non-2xx status; a turn cut by `max_tokens`, which llama.cpp answers with `200`
   and `finish_reason == "length"`; an empty turn, an overlong reply, a malformed call);
 - `embedding_dimension_mismatch` (304: the embedding server answered a vector of another size than
   `llm.embedding_dimension`).
 
-The process-wide cap is two concurrent requests — `HttpWorker`'s thread count, so a third call waits its turn. Its
+The process-wide cap is two concurrent requests — `HttpWorker`'s thread count, so a third call waits its turn; a
+streamed reply holds one of the two for as long as it runs. Its
 `stop()` is idempotent, joins the threads, and fails a call that arrives afterwards instead of queueing it for a thread
 that no longer exists. Per-chat order is `HandlerRunner`'s, as for every handler.
+
+## Streaming
+
+A reply can be asked for as it is written: `ILLMClient::generate_streaming(request, cancel, on_delta)` sends the body of
+[§ The reply contract](#the-reply-contract) with `stream true` and answers in server-sent events. Each event is one
+JSON chunk whose `choices[0].delta.content` is a piece of plain text — one call to `on_delta`, in order — and
+`data: [DONE]` is the sentinel that ends the read. Nothing else is read: a tool call is never parsed and no schema is
+involved, so it is the caller that decides when a turn streams and a tool round never does. No stage of the turn does
+today — `TurnPipeline` asks with `generate` — and the chunked delivery of Live replies is the caller that will.
+
+The return is the assembled text, held to a reply's own bounds while it streams rather than only at its end: a delta
+that would take the reply past 4,096 code points is refused before it is handed over, because a caller may already
+have sent what came before it; an answer with no text is `llm_invalid_response`; and the body is capped at the
+transport's 1 MiB. The last chunk's `finish_reason` is read, so a turn cut by `max_tokens` ends as
+`llm_invalid_response` with the cut named, and the text before it stays the caller's.
+
+Three deadlines bound one stream, each longer than the buffered call's because the husband is watching the text arrive
+instead of waiting: the first chunk within 30 s of the start, then 20 s of silence is a timeout, and 120 s in total —
+to within about a second, the rate the transport's clock is asked at. A request's `bound` narrows the total and the
+output reserve as it narrows a buffered call's. A stream is one attempt and has no retry: a second one would deliver
+the text twice.
+
+A failure is one code, logged as `llm: stream failed` before it is returned:
+
+- `llm_stream_timeout` — one of the three deadlines ended it;
+- `llm_unavailable` — the stream broke before its first delta: no answer at all, or a body that closed before the
+  sentinel;
+- `llm_timeout` — it broke after its text began: the connection dropped, or the body closed before the sentinel;
+- `llm_rate_limited`, `llm_unavailable` or `llm_invalid_response` — an error status, classified exactly as a buffered
+  answer's, and no piece of its body reaches the caller.
+
+The deltas arrive on the worker thread the blocking call runs on, while the calling coroutine is suspended: the
+callback must not touch what the coroutine touches meanwhile, and what it throws is rethrown to the caller once the
+call has ended. Cancellation is checked between two chunks and never inside one — a chunk handed over is complete —
+and ends the call with `OperationCanceledException`, as every generation does.
 
 ## The transport
 
@@ -74,7 +112,16 @@ The transport (`lib/infra/http`, shared with the transcriber) is hardened agains
 - every `curl_easy_setopt` is checked;
 - the `Content-Type` is the caller's (a multipart body names the boundary its parts were built with);
 - the handle is forced direct (`CURLOPT_PROXY ""` with `NOPROXY "*"`), because libcurl reads `http_proxy`/`ALL_PROXY` on
-  its own and the process names no proxy for the model transport.
+  its own and the process names no proxy for the model transport;
+- `post_stream` is the same call with the body handed to a reader as it arrives: a 2xx body piece by piece, any other
+  status buffered whole for the caller as `post` returns it, under the same 1 MiB ceiling. The first-chunk and idle
+  deadlines have no libcurl option, so the transport keeps them itself on an injected clock from libcurl's progress
+  callback, which a blocking perform calls about once a second — the resolution of the two.
+
+`infra::http::SseReader` turns those bytes into server-sent events: a line is ended by LF (a CR before it is CRLF), a
+line that starts with a colon is a comment, a blank line dispatches the event's `data:` lines joined with newlines, and
+`event`, `id` and `retry` are read past. A line or a UTF-8 sequence cut between two reads waits for the rest; nothing is
+cut before the line's own end. What a `data` payload means is the client's.
 
 The `usage` token counts are clamped to `int32` after a type check rather than narrowed by `get<int32_t>()`, which
 `static_cast`s: a count past the type would arrive as a negative number that the log and the metric then carry as fact.
@@ -85,8 +132,9 @@ The validator answers with a reply or an `Error`, never an exception, whatever t
 
 The logs carry the trace, the HTTP status or error code, the attempt, the prompt and completion token counts and the
 call count (`llm: completion ok` at Debug, `llm: rejecting completion` / `HTTP <status>` / `transport failed` at Error,
-`transient failure … retrying` at Warn, `brain: llm reply` with the turn's rounds and calls at Info). The message names
-what was wrong, never the content, a tool's arguments or a tool's result.
+`transient failure … retrying` at Warn, `brain: llm reply` with the turn's rounds and calls at Info; a stream adds
+`llm: stream ok` at Debug with its chunk count and `llm: stream failed` at Error with its code). The message names
+what was wrong, never the content — a whole reply or a piece of one streamed — a tool's arguments or a tool's result.
 
 Every completion is also one `llm_requests_total{status}` increment and one `llm_generation_latency_seconds`
 observation, reported by the loop with the same code the log carries
@@ -174,6 +222,11 @@ transport, and `transcript_cache_test.cpp` the digest and both bounds.
 
 `lib/infra/llm/tests/llm_test.cpp` pins the plain-text request, the tools request, the assistant/tool replay and the
 mood request field by field and every retry and rejection path through a scripted transport, and `facts_schema_test.cpp`
-the facts request, its schema, the one-JSON-object rule and the bound. The WireMock double
+the facts request, its schema, the one-JSON-object rule and the bound. `stream_test.cpp` pins the streamed reply the same
+way — the three deadlines and `stream true`, a body cut anywhere and assembled delta by delta, the sentinel, the cut
+turn, each code a failure maps to, the bound held while the text streams, the body ceiling, cancellation between
+chunks, a callback that throws, and that no log line carries the text; `lib/infra/http/tests` pins the event framing
+itself and the transport's decision between the two deadlines, and `llm_completion_stream_fuzz` drives the framing and
+each chunk's JSON with arbitrary bytes ([FUZZING](FUZZING.md#targets)). The WireMock double
 ([LOCAL](LOCAL.md#test-double-for-http-services)) speaks the same protocol over a real socket, for a run against a
 server.

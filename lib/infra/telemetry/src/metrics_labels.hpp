@@ -79,6 +79,10 @@ inline constexpr std::array<double, 16> kProcessingBuckets{0.001, 0.005, 0.01, 0
 /* Up to the generation deadline, so the top bucket is the timeout itself. */
 inline constexpr std::array<double, 13> kGenerationBuckets{0.05, 0.1, 0.25, 0.5,  1.0,  2.0, 3.0,
                                                            5.0,  8.0, 12.0, 20.0, 30.0, 45.0};
+/* The first text of a streamed reply is bounded by the stream's thirty-second first-chunk deadline, so the top
+   bucket is that bound: a stream cut before it wrote one is the +Inf edge rather than another number. */
+inline constexpr std::array<double, 13> kFirstTokenBuckets{0.05, 0.1, 0.25, 0.5,  1.0,  2.0, 3.0,
+                                                           5.0,  8.0, 12.0, 20.0, 25.0, 30.0};
 /* A local SQLite search over 32 rows is sub-millisecond; the top bucket still resolves a stalled disk. */
 inline constexpr std::array<double, 13> kSearchBuckets{0.0001, 0.00025, 0.0005, 0.001, 0.0025, 0.005, 0.01,
                                                        0.025,  0.05,    0.1,    0.25,  0.5,    1.0};

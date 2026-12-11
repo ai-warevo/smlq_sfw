@@ -1,5 +1,5 @@
 /** @file llama_request.cpp /v1/chat/completions body: the messages, the native `tools` payload or the facts/mood JSON
-    Schema, never both */
+    Schema, never both; `stream` says whether the server writes the reply as it goes */
 
 #include "llm/llama_client.hpp"
 
@@ -83,7 +83,8 @@ nlohmann::json wire_message(const core::llm::ChatMessage& message) {
 
 } // namespace
 
-std::string make_chat_completion_body(const core::llm::GenerateRequest& request, const LlamaClientOptions& options) {
+std::string make_chat_completion_body(const core::llm::GenerateRequest& request, const LlamaClientOptions& options,
+                                      bool stream) {
     using nlohmann::json;
     /* A caller's bound narrows the configured output reserve and never widens it: three numbers need 64 tokens, and a
        reply keeps the 1,024 docs/LLM.md § The reply contract states. */
@@ -94,7 +95,7 @@ std::string make_chat_completion_body(const core::llm::GenerateRequest& request,
     for (const auto& message : request.messages)
         messages.push_back(wire_message(message));
     json body = {{"model", options.model}, {"messages", std::move(messages)}, {"temperature", options.temperature},
-                 {"top_p", options.top_p}, {"max_tokens", max_tokens},        {"stream", false}};
+                 {"top_p", options.top_p}, {"max_tokens", max_tokens},        {"stream", stream}};
     /* One grammar per request: a tool turn carries the native `tools` payload and no `response_format`, a structured
        side call carries its schema and no tools, and a plain reply carries neither. `parallel_tool_calls` says the
        model may ask for several at once; the loop runs them all. */

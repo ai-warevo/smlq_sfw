@@ -78,6 +78,8 @@ public:
     void observe_processing(std::chrono::duration<double> elapsed) override;
     void llm_request(core::LlmStatus status) override;
     void observe_llm_generation(std::chrono::duration<double> elapsed) override;
+    void observe_llm_first_token(std::chrono::duration<double> elapsed) override;
+    void reply_stream_failure() override;
     void observe_tool_rounds(std::size_t rounds) override;
     void tool_call(core::ToolName tool, core::ToolStatus status) override;
     void observe_tool_execution(core::ToolName tool, std::chrono::duration<double> elapsed) override;

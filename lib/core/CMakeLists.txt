@@ -21,6 +21,7 @@ aw_smlq_sfw__add_domain(core
         tests/config_media_test.cpp
         tests/config_validation_test.cpp
         tests/core_test.cpp
+        tests/llm_client_test.cpp
         tests/test_trace_id.cpp
     DEPS
         aw::aw_tpl
