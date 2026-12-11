@@ -22,7 +22,7 @@ namespace aw::smlq_sfw::brain {
 
 /* The one budget table, owned here and read by every later phase that adds a section: the fixed parts are always
    paid, the optional ones are ceilings the builder fills in priority order, whole or dropped. The 8,192-token
-   context is the Compose model server's (docs/ARCHITECTURE.md § Event Flow); every number is pinned by
+   context is the Compose model server's (docs/LLM.md § The reply contract); every number is pinned by
    test_prompt.cpp, so the prose and the code change together. */
 struct PromptBudget {
     static constexpr std::size_t context_tokens = 8192;

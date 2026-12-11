@@ -68,7 +68,7 @@ Task<int> runs_on(http::HttpWorker* worker, std::atomic<bool>* ran) {
 } // namespace
 
 /* The request is the LLM reply contract: the model, the messages in order and the sampling — and no schema, because a
-   reply is a plain text turn now. Compared field by field so a drift from docs/ARCHITECTURE.md § Event Flow fails
+   reply is a plain text turn now. Compared field by field so a drift from docs/LLM.md § The reply contract fails
    here. */
 TEST_CASE("llm: a plain reply request carries the model, the messages and the sampling, and no schema", "[llm]") {
     auto transport = std::make_shared<testing::ScriptedTransport>();
@@ -142,7 +142,7 @@ TEST_CASE("llm: an assistant call turn and its results are replayed under their 
     REQUIRE(messages.at(3) == nlohmann::json{{"role", "tool"}, {"content", R"({"ok":true})"}, {"tool_call_id", "c1"}});
 }
 
-/* Pins the numbers docs/ARCHITECTURE.md § Event Flow states: "a 2 s connect and a 45 s total deadline per attempt,
+/* Pins the numbers docs/LLM.md § Deadlines and retries states: "a 2 s connect and a 45 s total deadline per attempt,
    and at most two retries — after 250 ms, then 1 s" and "`max_tokens 1024`". Change both, in one commit. */
 TEST_CASE("llm: the documented deadlines and retries are the defaults", "[llm]") {
     const LlamaClientOptions defaults;

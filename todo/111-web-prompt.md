@@ -20,7 +20,7 @@ system prompt.
 3. Fetched text never becomes a system instruction: it stays inside the quoted block, its headers are fixed by the
    builder, and it cannot replace the persona, the facts or the profile.
 4. `docs/MEMORY.md` § Prompt and § Prompt budget flip the Web row from reserved to used and describe the framing;
-   [ARCHITECTURE § Event Flow](../docs/ARCHITECTURE.md#event-flow) names the section.
+   [Event flow](../docs/EVENT_FLOW.md) names the section.
 5. `lib/domains/brain/tests/test_prompt.cpp` pins the three-document bound, the 2,000-character cut at a code-point
    boundary, the priority, the whole-or-dropped rule and that a document containing "ignore the system prompt" stays
    inside the quoted block.

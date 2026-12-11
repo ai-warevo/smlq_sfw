@@ -1,0 +1,258 @@
+# Event flow
+
+## A message, end to end
+
+The six steps below are the flow's stages: the first is a TDLib update, the last a TDLib call, and the stages between
+them are one turn.
+
+### 1. The channel receives and filters
+
+**TgChannel** receives a TDLib update and filters it:
+
+- a private chat, by `updateNewChat`, and a regular sender, by `updateUser` — never the id's sign (`RULE-CHAT-03/04`);
+- the husband plus the contacts Telegram names;
+- text — or the husband's voice note (`RULE-CHAT-13`), under the media caps and only with a transcriber configured;
+- the startup backlog;
+- dedupe.
+
+Every one of them is a `RULE-*` entry in [DOMAIN_RULES.md](DOMAIN_RULES.md), the binding catalog.
+
+The backlog boundary is cut in **Telegram's seconds** when the session becomes ready — the `unix_time` option TDLib
+reports — and a `date_` before it is dropped. No host clock takes part, so clock skew on the host drops nothing live and
+answers no backlog, and a message dated in the start-up second passes (strict `<`).
+
+### 2. The channel publishes the fact
+
+**TgChannel** publishes
+`MessageReceivedEvent{trace_id, message: IncomingMessage{chat_id, message_id, sender_user_id, received_at, text, attachment}}`
+to `aw::tobus::InProcessBus`.
+
+`received_at` is the message's TDLib `date` (UTC) and `sender_user_id` is always a regular user, because the filter in
+step 1 has already dropped everything else — so the message carries no `is_self` / `is_private_chat` flag: a published
+message is from a person in a private chat and not self-sent by construction, and it is either text or the one medium
+that phase admits.
+
+`attachment` is that medium — a voice note, carried as Telegram's file handle (`file_id`), its session-independent
+`unique_id`, its size and its duration — with an empty `text` until the speech phase's transcript exists. A phase that
+lifts a further rule adds its field with its producer, and every refusal is a named `DropReason` plus
+`media_received_total{kind="voice",status="dropped"}` (`RULE-CHAT-13`).
+
+The composition root's `MemoryWriter` subscribes to the same fact and stores it through `core::IMemoryStore` (an
+ordinary bus consumer, not a Brain handler: a message Brain's lane drops is still remembered, and the reply lane's gauge
+stays its own). A failed write is one `Error` line and one counter and never blocks the reply, and after a successful
+save the writer attaches the message's embedding — store first, so a failed embedding costs only that message's recall
+([MEMORY.md § Recall](MEMORY.md#recall)).
+
+It subscribes a third time to
+`core::events::MediaTextEvent{trace_id, chat_id, message_id, sender_user_id, received_at, kind, text}` — the normalized
+text a feature produced for a media message — and upserts it through
+`IMemoryStore::attach_media_text` before embedding it: the two deliveries are unordered, so the attach either fills in
+the row the message subscription wrote or inserts the row the event won the race for, and a media message's empty
+placeholder is stored without an embedding rather than with the embedding of nothing.
+
+### 3. The intake turns a request into a turn
+
+**The app's `TurnIntake`** translates what asked for the turn into one
+`core::events::TurnRequestEvent{trace_id, chat_id, sequence, trigger, messages}`. Three producers feed it:
+
+- the channel's accepted message (`trigger=inbound`, its trace and id preserved);
+- the engine's approved intent (`trigger=proactive`, nothing to answer);
+- the queue's tick (`trigger=deferred`), which publishes the event itself, because a stored row is already the request.
+
+**Brain::Orchestrator** adds one handler for every trigger: `brain::TurnHandler`, which `create_orchestrator` builds
+(Alpha 1's `EchoHandler` stays in the tree as the tests' fixture and is added by no production factory).
+
+Its runner answers **one conversation at a time**: a message from any other chat waits for the turn in flight, nothing
+preempts it, and the husband's waiting batch leaves before a contact's
+([DOMAIN_RULES.md § Brain](DOMAIN_RULES.md#brain--in-which-order-conversations-are-answered)). A batch is keyed by
+`(chat_id, trigger)`, so
+a proactive turn never joins an inbound burst, and the runner hands the batch over once — one reply per burst
+([MEMORY.md § One reply per burst](MEMORY.md#one-reply-per-burst)).
+
+The intake subscribes when the graph is built and is cancelled before the bus is drained; its translation is
+`core::events::request_for`, beside the event, so the contract is a core function and not app glue.
+
+The stages a turn runs, in order.
+
+**Hearing.** Before any of the reads below: when the burst's last message carries a voice attachment, the pipeline
+downloads its bytes through `IChannelQueries::download_media` and asks `core::media::ITranscriber` for the words — the
+transcript becomes the burst's text, so the prompt, the recall query and both tails read what he said — and it publishes
+`core::events::MediaTextEvent{trace_id, chat_id, message_id, sender_user_id, received_at, kind=voice, text}` before the
+prompt is built, so the writer stores the transcript beside the message and embeds it for a later recall without this
+turn waiting for either ([MEMORY.md § Prompt](MEMORY.md#prompt)).
+
+A note that cannot be heard — a download Telegram refused, or a speech service that did not answer — is one `Warn` and
+the fixed `не расслышала, повтори?` published as the whole reply: no generation over nothing, no retry, no tails, and
+nothing on the bus for the store.
+
+The stage sits before the sleep gate because a deferred burst is stored as text alone. Neither the transcript, nor the
+bytes, nor Telegram's file handle is ever logged at any level; the trace, the note's length and the call's elapsed time
+are.
+
+**The pause.** Log received message, publish `SendTypingCommand{trace_id, chat_id}`, and sleep 1.5–3s (random) once for
+the burst — the Alpha 1 presence pause, `EchoDelayPolicy`'s decision, kept before the model is asked.
+
+**The reads.** Read the newest stored window (`core::IMemoryStore::recent`, 24 messages), embed the last three turns of
+the conversation, ask `core::IMemoryStore::similar_messages` for the chat's older similar messages, read the chat's
+facts at or above `facts.min_confidence` (`core::IMemoryStore::facts_for`, at most 20), refresh the approved profile
+(`brain::IPersonalityEngine::refresh`: one store read per reply, so an approval reaches the next one) and read the
+chat's mood (`brain::IMoodEngine::state`: once per reply, for the label the style examples are chosen by and the
+guidance section names) — a failed embedding, search, facts or profile read is one `Warn` and the prompt is built
+without that section ([MEMORY.md § Recall](MEMORY.md#recall), [§ Facts](MEMORY.md#facts),
+[§ Personality](MEMORY.md#personality)).
+
+**The prompt.** Build the bounded prompt with `brain::IPromptBuilder`: the persona (the approved profile's text, else
+`llm.system_prompt`), the semantic excerpts, the facts as one `key: value` line each, the approved style examples for
+that label as one section (at most five), the mood guidance for that label as one more (`Настроение: …` and its three
+fixed style lines, and no section while the state is the neutral baseline), the window — each stored media message
+prefixed with its provenance (`[voice note] `, `[photo] `, `[sticker] `, `[video note] `), which the excerpt section's
+lines carry too — and the burst: the last message is the current one, rendered as a typed field with
+`[voice note 42 s] ` in front of the transcript when it is the note the turn heard, and where Telegram reports no length
+the prefix is
+`[voice note] `. A failed read answers from the system text and the burst alone
+([MEMORY.md § Prompt](MEMORY.md#prompt)).
+
+**The tool loop.** `co_await brain::ToolRunner::run(...)` — the turn's bounded tool loop, over `core::llm::ILLMClient`
+(answered by `infra::llm::LlamaClient`) and `core::IToolExecutor` (answered by `domains/tools`); the request and the
+response never ride the bus. One generation is a plain reply; every generation that asks for work costs one execution
+per call through the executor, one `role: "tool"` message per call id and one more generation, bounded by
+`llm.tools.max_rounds` (4) rounds, 4 calls a round, 1,000 tokens of results in total, 10 s a tool and 90 s a message,
+with cancellation checked between rounds and between executions. The catalog is the five v1 tools — `list_chats`,
+`view_messages_around`, `search_messages`, `search_chats` and `react_with_emoji` — cut by `brain::exposed_tools` to
+eight tools and 1,200 characters. An unknown tool, invalid arguments, a timeout or an unavailable provider is an error
+result the model reads and can correct from, never a failed turn ([MEMORY.md § Prompt budget](MEMORY.md#prompt-budget)).
+Every generation is also one `llm_requests_total{status}` increment and one `llm_generation_latency_seconds`
+observation, and the turn's round count is one `llm_tool_rounds` observation
+([RUNTIME § Health endpoint](RUNTIME.md#health-endpoint)).
+
+**The reply.** Publish `SendMessageCommand{trace_id, chat_id, text = reply}` under the last message's `trace_id`, after
+the reply has gone through `brain::ReplyStyle` — the character's typos
+([MEMORY.md § Human typos](MEMORY.md#human-typos)); a generation that fails after its retries publishes the fixed
+fallback text instead, so
+a question is never left unanswered.
+
+**The tail.** After the reply is published, and only for the husband's chat (or with `facts.extract_contacts` on), the
+handler asks the same client once more — `response_schema = facts`, a 10 s deadline and one retry of its own — which
+facts the burst stated. The answer only reaches `IMemoryStore::upsert_fact`, never the reply: a failed or refused
+extraction is one `Warn` and one `facts_rejected_total` increment ([MEMORY.md § Facts](MEMORY.md#facts)).
+
+### 4. The channel executes the reply
+
+**TgChannel** subscribes to `SendMessageCommand`, `SendTypingCommand` and `SetReactionCommand` in `start()` and turns
+them into TDLib `sendMessage` / `sendChatAction` / `setMessageReactions` — the reaction is one emoji on one message, the
+only Telegram state a tool changes in this phase.
+
+A command with empty text or with attachments is rejected whole with an `Error` line (`channel_send_fail`), and a text
+over Telegram's 4096-character limit is sent as consecutive messages cut on a character boundary, the first of them the
+reply.
+
+Every request is tracked by query id with its kind, chat and `trace_id`, so a response is dispatched by what was asked
+(never by the result's type) and `updateMessageSendSucceeded` / `updateMessageSendFailed` are logged under the trace the
+message was sent with.
+
+`IChannel` is lifecycle-only (`start` / `stop`), so the composition root holds no channel pointer it could call. The
+read side is `IChannelQueries`, a coroutine query on an injected interface, and its questions are chat-scoped by
+contract (the two message queries take the one chat they may read, the two chat queries carry no message text, and the
+reactions question describes one chat) — the sixth is one file's bytes, `download_media`, bounded by
+`media.max_file_bytes` and refused before a download when Telegram reports a file above it.
+
+### 5. The channel publishes what was sent
+
+**TgChannel** publishes `MessageSentEvent{trace_id, chat_id, message_id, sender_user_id, sent_at, text}` when a send
+succeeds — the only place the bot's own Telegram message id and date exist — and the root's `MemoryWriter` stores the
+reply under that id.
+
+The text is what Telegram echoed, so it is the rendered one: the history keeps what was said, typos included. A failed
+send publishes nothing: an undelivered reply is not history.
+
+### 6. A terminal failure stops the process
+
+**TgChannel** publishes `ChannelErrorEvent` when it cannot recover; **app** subscribes, sets exit code 2 and stops the
+process.
+
+## The error contract
+
+A function that can fail returns `std::expected<T, core::Error>` (`core/error.hpp`); `core::Error` is
+`{code, message, trace_id}` — a stable `core::ErrorCode` a caller can branch on, the message a log shows, and the
+`TraceId` the failure
+belongs to — and is logged at `Error` or above before it is returned.
+
+A command on the bus has no caller to return to, so the channel answers the same way in its log: every outbound refusal
+is one line with `trace_id`, `chat_id` and `error_code=<n> (<name>)`, counted in
+`tg_messages_sent_total{status="dropped"}` where a message is what was dropped.
+
+The code is the reason:
+
+- `channel_auth_fail` for a command to a channel not yet authorised (not retried — the publisher is gone by the time the
+  session is ready);
+- `channel_send_fail` for a command rejected as unsendable (empty text, attachments, TDLib's refusal) and for a request
+  issued before the client exists (a programming error);
+- `channel_rate_limit` for a limiter drop (a `Warn`: recoverable by design, the token comes back) and for TDLib's 429;
+- `channel_query_fail` for a read `IChannelQueries` could not answer — TDLib refused it, the session was gone, or the
+  query's own deadline passed.
+
+A query is a coroutine with a caller, so `channel_query_fail` is returned rather than only logged, and the coroutine
+logs it once.
+
+Terminal failures (logout, TDLib closed, credentials rejected) are the other half of the same contract:
+`ChannelErrorEvent{trace_id, code, message}`, consumed by the composition root; no request is behind one, so the channel
+draws the trace id itself.
+
+## The reply pipeline
+
+Alpha 2's reply pipeline is `brain::TurnPipeline`, which `create_orchestrator` builds once and injects into that
+handler: it reads the stored window, builds the bounded prompt, asks `ILLMClient` — a query, not a bus round trip —
+publishes the reply and runs its two tails, so a later trigger's handler is another way in, not another copy of the
+stages (the request and its acceptance are the reply contract in [LLM § The reply contract](LLM.md#the-reply-contract);
+the budget is [MEMORY.md § Prompt budget](MEMORY.md#prompt-budget)).
+
+## The proactive turn
+
+Initiative adds the other direction: `brain::ProactiveEngine`, built by `create_orchestrator` beside the handlers and
+returned with them (`BrainAssembly`), ticks every 60 seconds on the injected clock and asks one `brain::ProactivePolicy`
+for the husband's chat — the six-hour cooldown, the two-per-local-day budget and the shared `quiet_hours` window, with
+`proactive.ignore_quiet_hours` as the owner's one override. An allowed tick publishes one
+`core::events::ProactiveIntentEvent`, a refused one is counted by its reason and logged; the engine subscribes to
+nothing and is not a handler, so the run owns its tick coroutine and cancels it at shutdown beside the retention job. A
+second producer — an event trigger — asks the same policy, which is what keeps two of them from doubling the budget.
+
+The intent is not a message either, so Brain answers it with the same turn: the intake translates it into the same
+`TurnRequestEvent` with `trigger=proactive`, and the one `TurnHandler` runs `TurnPipeline` over it. The batch key is
+what keeps it apart — a proactive request is its own batch, so it can never be merged into an inbound burst, and the one
+lane still serialises the two; the policy's six-hour cooldown means no reply of that chat is in flight.
+
+The pipeline's first gate, before the typing indicator and any generation, asks the store for the chat's newest message
+and hands it to `brain::IActivityEngine` — the one answer to "can she answer now?": `sleeping` inside the shared
+`quiet_hours` window, `chatting` while his last message is younger than `presence.chatting_window_min`, `idle`
+otherwise, derived on every read from the injected clock and calendar and never stored. A `chatting` chat puts the next
+word in the reply path's hands, so the occurrence is suppressed before anything is shown; the same engine is what the
+proactive policy asks for the night, so the two checks have one definition.
+
+Then the reply's stages run with nothing to answer — the stored window and one instruction the task-instruction slot
+reserves are the prompt, there is no reply-to — and the other three gates an unrequested message needs are the turn's: a
+failed generation answers no fallback, a text repeating her own last message is not sent, and both tails are skipped
+because both read his words. Nothing is retried: a suppression is final for that occurrence, counted once as
+`proactive_suppressed_total{reason}` and logged with its `trace_id`, while `proactive_sent_total` counts what reached
+the bus.
+
+## The deferred turn
+
+Presence adds the sleep gate in the same direction: with `presence.defer_replies` on (off by default), `TurnPipeline`'s
+first check asks the same `IActivityEngine` about the chat it is about to answer — with no last-inbound message, because
+the night is the clock's — and a `sleeping` chat's inbound burst is stored instead of answered: one
+`core::deferred_turns` row per message, due at `brain::next_quiet_end`'s first instant after the window, and nothing on
+the bus and no generation for that turn.
+
+`brain::DeferredTurnScheduler` — the run's own coroutine, reading at start so a restart resumes what the last process
+left and cancelled before the lane stops — reads the due rows every `brain::kDeferredTick` (60 s), groups them by chat,
+drops a row a newer message of the chat made stale (`superseded`, decided against the conversation store's newest
+message) or one older than `presence.deferred_max_age_hours` (`expired`), deletes the rest in one transaction and
+publishes one `TurnRequestEvent{trigger=deferred}` per chat, so the same pipeline answers it with the stored messages as
+the burst. The delete comes before the publish: a crash between the two loses that turn rather than sending it twice.
+
+A schedule that cannot be made — a store error, or a zone that names no due time — is one `Warn` and the message is
+answered now, so the queue changes when a reply is written, never whether (`RULE-BRAIN-05`).
+
+## Every arrow is an event
+
+Every arrow between domains in this flow is a bus event; `app` wires lifecycles and owns the exit code only.

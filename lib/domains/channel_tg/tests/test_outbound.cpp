@@ -129,7 +129,7 @@ TEST_CASE("channel_tg: a send with attachments is rejected whole, never sent wit
     REQUIRE(line.contains("1 attachment(s)"));
 }
 
-/* Pins the number docs/ARCHITECTURE.md § Event Flow states: "a text over Telegram's 4096-character limit is sent as
+/* Pins the number docs/EVENT_FLOW.md states: "a text over Telegram's 4096-character limit is sent as
    consecutive messages cut on a character boundary". It is Telegram's published limit (TDLib's
    message_text_length_max option), not ours, so this case is a change alarm, not a tuning knob. Change both, in one
    commit. */

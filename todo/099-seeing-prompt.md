@@ -25,7 +25,7 @@ without a markup protocol.
 6. `lib/domains/brain/tests/test_llm.cpp` pins: a description reaches the prompt with the right provenance per kind,
    a missing description answers the fallback, a text-only prompt is byte-identical to before, and a success
    publishes exactly one `MediaTextEvent` while a failure publishes none.
-7. `docs/MEMORY.md` § Prompt and [ARCHITECTURE § Event Flow](../docs/ARCHITECTURE.md#event-flow) describe the typed
+7. `docs/MEMORY.md` § Prompt and [Event flow](../docs/EVENT_FLOW.md) describe the typed
    field and its provenance.
 8. `make test PRESET=gcc-15-debug` passes; `make asan && make tsan` passes.
 9. `make local-gate PRESET=clang-22-libcxx-debug` → `GATE PASSED`.

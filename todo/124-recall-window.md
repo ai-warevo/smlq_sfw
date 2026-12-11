@@ -28,7 +28,7 @@ small dialogue.
    renders the selected ones chronologically, keeps whole frames under the 2,200-token cap, and records the frame
    count and message ids in `PromptRecord`; no message text is logged.
 6. `RULE-MEMORY-04`/`05` in `scripts/gen_domain_rules.py`, `docs/MEMORY.md` § Recall/§ Prompt and
-   [ARCHITECTURE § Event Flow](../docs/ARCHITECTURE.md#event-flow) state the window; the rule's pinned cases stay
+   [Event flow](../docs/EVENT_FLOW.md) state the window; the rule's pinned cases stay
    green and one new case carries the tag.
 7. `lib/domains/brain/tests/test_prompt.cpp`, `lib/domains/brain/tests/test_llm.cpp` and
    `lib/infra/storage/tests/storage_test.cpp` pin the behaviour: the store's boundary, chat scope and ordering; the

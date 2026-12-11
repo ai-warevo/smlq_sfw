@@ -26,7 +26,7 @@ bounded call that fails open to today's query.
    and the prompt are unchanged. No query text, rewrite or answer reaches a log or a metric label.
 5. `RULE-MEMORY-05` in `scripts/gen_domain_rules.py` states that a short follow-up's query may be a rewritten
    standalone question; its pinned cases stay green and one new case carries the tag.
-6. `docs/MEMORY.md` § Recall and [ARCHITECTURE § Event Flow](../docs/ARCHITECTURE.md#event-flow) describe the rewrite
+6. `docs/MEMORY.md` § Recall and [Event flow](../docs/EVENT_FLOW.md) describe the rewrite
    and the fallback.
 7. `lib/domains/brain/tests/test_llm.cpp` pins: a short follow-up causes exactly one rewrite before the embed and the
    embed input is the rewrite; a failed, empty, over-long or multi-line answer falls back to the raw query; a long

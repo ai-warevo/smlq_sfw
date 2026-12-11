@@ -29,7 +29,7 @@ struct LlamaClientOptions {
     std::string model;    /* the model name the server was started with, sent as `model` */
     std::chrono::milliseconds connect_timeout{2000};
     std::chrono::milliseconds total_timeout{45000};
-    /* At most two retries, after 250 ms and 1 s (docs/ARCHITECTURE.md § Event Flow). */
+    /* At most two retries, after 250 ms and 1 s (docs/LLM.md § Deadlines and retries). */
     std::array<std::chrono::milliseconds, 2> retry_delays{std::chrono::milliseconds{250},
                                                           std::chrono::milliseconds{1000}};
     std::int32_t max_tokens = 1024;
@@ -49,8 +49,9 @@ struct LlamaClientOptions {
 class LlamaClient final : public core::llm::ILLMClient {
 public:
     /* `transport` is used from the worker's threads only. `concurrency` is the number of simultaneous requests
-       and so the number of threads per server: two, the LLM reply contract's cap (docs/ARCHITECTURE.md § Event
-       Flow). The embedding server has its own workers, so a stalled embedding never takes a reply thread. */
+       and so the number of threads per server: two, the LLM reply contract's cap
+       (docs/LLM.md § Deadlines and retries). The embedding server has its own workers, so a stalled embedding
+       never takes a reply thread. */
     LlamaClient(std::shared_ptr<http::IHttpTransport> transport, LlamaClientOptions options,
                 std::size_t concurrency = 2);
 
@@ -67,7 +68,7 @@ private:
 };
 
 /* The request body of one chat completion, as the server receives it. Separate from the client so the schema
-   has one owner and a test can compare it to the reply schema of docs/ARCHITECTURE.md § Event Flow. */
+   has one owner and a test can compare it to the reply schema of docs/LLM.md § The reply contract. */
 [[nodiscard]] std::string make_chat_completion_body(const core::llm::GenerateRequest& request,
                                                     const LlamaClientOptions& options);
 

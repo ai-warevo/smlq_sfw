@@ -193,13 +193,13 @@ message takes no fallback). `proactive_sent_total` counts what did reach the bus
 minus suppressed is what a bound refused or a shutdown cancelled. A suppressed occurrence is one `Debug` line with its
 `trace_id`, the chat and the reason, an allowed tick is one `Info` naming the due time, and a sent one is one `Info`
 with the trace — the generated text never reaches any of them
-([ARCHITECTURE § Event Flow](ARCHITECTURE.md#event-flow)).
+([Event flow § The proactive turn](EVENT_FLOW.md#the-proactive-turn)).
 
 `activity_state_total{state}` counts the answers of `brain::IActivityEngine`, the one verdict the gate and the policy
 read: `sleeping` (inside `quiet_hours.start`–`end` local, or the host's zone could not be read at all), `chatting` (his
 last message younger than `presence.chatting_window_min`) and `idle` (neither). The state is derived on every read — no
 table, no persistence — and each answer is also one `Debug` line with the state and the chat; the message's text never
-reaches either ([ARCHITECTURE § Event Flow](ARCHITECTURE.md#event-flow)).
+reaches either ([Event flow § The proactive turn](EVENT_FLOW.md#the-proactive-turn)).
 
 `turn_deferred_total{status}` counts the stored deferred rows by what became of them: `scheduled` (the sleep gate wrote
 one, per message of the sleeping burst), `resumed` (the tick published its turn), `superseded` (a newer message of the
@@ -208,7 +208,7 @@ read or a delete). `deferred_turns_pending` is how many messages still wait, rea
 `resumed`, `superseded` and `expired` is what sleeps in the queue; deferral is off by default
 (`presence.defer_replies`), so both series stay flat until an operator turns it on. A dropped row is one `Debug` line
 with its trace, its chat and its due time, a resumed turn one `Info` naming the same three, and the message's text never
-reaches either ([ARCHITECTURE § Event Flow](ARCHITECTURE.md#event-flow)).
+reaches either ([Event flow § The deferred turn](EVENT_FLOW.md#the-deferred-turn)).
 
 `brain_waiting_chats` is how many batches wait for Brain's one attention lane — one per `(chat_id, trigger)`, so a burst in one chat still reads `1`, and a proactive turn waiting behind an inbound one reads `2`. `brain_messages_dropped_total{reason}` counts what the lane refused: `lane_full` (16 chats already wait and the sender is not the husband) or `inflight` (32 messages are already held). Each drop is one `Warn` with the message's `trace_id` and `chat_id`, and nothing is sent to that chat — no fallback, no "busy" text ([DOMAIN_RULES § Brain](DOMAIN_RULES.md#brain--in-which-order-conversations-are-answered)).
 
@@ -233,8 +233,7 @@ the queue's tick, the turn intake, the writer and the retention job), the reload
 the writer's and Brain's subscriptions, the nightly cleanup, the queue's first read and the proactive tick, and the
 channel last.
 
-Shutdown is the order [runtime.cpp](../app/src/runtime.cpp) encodes and [ARCHITECTURE § Event
-Flow](ARCHITECTURE.md#event-flow) explains: `channel->stop_accepting()` → the deferred tick's cancellation, joined, so
+Shutdown is the order [runtime.cpp](../app/src/runtime.cpp) encodes and [ARCHITECTURE § Domain Boundaries](ARCHITECTURE.md#domain-boundaries) explains: `channel->stop_accepting()` → the deferred tick's cancellation, joined, so
 the turn its last pass published is served by a lane that still runs → the proactive tick's cancellation, joined →
 the **turn intake's `stop()`**, so no request is published after the turn handler's subscription is gone → Brain's
 `stop()` (which joins its lane and delivers what it published on the way out) → the trace writer → the reload thread →

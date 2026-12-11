@@ -3,7 +3,7 @@
 The bot's durable conversation: every accepted message and every delivered reply is stored, the next reply is
 built from a bounded recent window, and older messages that are similar to the conversation are recalled from their
 embeddings. This page is the lasting home of the decisions the Memory and Recall phases made; the flow itself is
-[ARCHITECTURE § Event Flow](ARCHITECTURE.md#event-flow) and the business rules are catalogued as `RULE-MEMORY-*` in
+[Event flow](EVENT_FLOW.md) and the business rules are catalogued as `RULE-MEMORY-*` in
 [DOMAIN_RULES.md](DOMAIN_RULES.md).
 
 ## The database
@@ -192,8 +192,7 @@ CREATE INDEX deferred_turns_due_idx ON deferred_turns (due_at);
   message and the turn that deferred it, which is what the resumed turn answers. `created_at` is the gate's clock. A
   row is deleted when the queue's tick publishes its turn — before the publish, so a crash between the two loses that
   turn rather than sending it twice — and a newer message of the chat or an age past
-  `presence.deferred_max_age_hours` drops it instead of resuming it ([ARCHITECTURE § Event
-  Flow](ARCHITECTURE.md#event-flow)).
+  `presence.deferred_max_age_hours` drops it instead of resuming it ([Event flow § The deferred turn](EVENT_FLOW.md#the-deferred-turn)).
 
 ## Retention
 
@@ -368,7 +367,7 @@ none. A note that could not be heard — a download Telegram refused, or a speec
 answered with the fixed `не расслышала, повтори?` instead of a generation over nothing: no reply is retried, both tails
 are skipped because they read his words, and the sentence is rendered like every reply. Neither the transcript, nor the
 bytes, nor Telegram's file handle ever reaches a log or a metric label
-([ARCHITECTURE § Event Flow](ARCHITECTURE.md#event-flow)). The excerpt section is one `system` message after the persona,
+([Event flow § A message, end to end](EVENT_FLOW.md#a-message-end-to-end)). The excerpt section is one `system` message after the persona,
 `Ранее в этом разговоре:` followed by one `- [YYYY-MM-DD] user|assistant: text` line per excerpt, chronological; it
 is cut the same way and its ids, scores, model and cut flag are recorded too ([§ Recall](#recall)). The facts section
 follows it — `Что я знаю о собеседнике:` and one `key: value` line per fact, in the store's newest-updated-first order,
@@ -435,8 +434,7 @@ slot unspent.
 typing indicator, one presence pause, one generation, one reply. The stored window is deduplicated against the burst,
 so a message the writer already saved does not appear twice. A proactive turn is its own batch with an empty burst —
 the same pipeline, the stored window and the instruction as its prompt, nothing replied to — so it can never be folded
-into an inbound burst; the pipeline counts it as a send or one suppression ([ARCHITECTURE § Event
-Flow](ARCHITECTURE.md#event-flow)).
+into an inbound burst; the pipeline counts it as a send or one suppression ([Event flow § The proactive turn](EVENT_FLOW.md#the-proactive-turn)).
 
 ## Recall
 

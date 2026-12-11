@@ -12,7 +12,7 @@ enforces the split.
 
 | The change… | Read first |
 |---|---|
-| touches `lib/` or `app/` | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — layers, event flow, domain boundaries, constructor injection; then [docs/CODING_CONVENTIONS.md](docs/CODING_CONVENTIONS.md) |
+| touches `lib/` or `app/` | [docs/EVENT_FLOW.md](docs/EVENT_FLOW.md) — the message lifecycle, the lane and the turn producers; [docs/LLM.md](docs/LLM.md) — the model and speech clients; [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — layers, domain boundaries, constructor injection; then [docs/CODING_CONVENTIONS.md](docs/CODING_CONVENTIONS.md) |
 | changes who may talk to the bot, what is filtered, rate-limited or refused | [docs/DOMAIN_RULES.md](docs/DOMAIN_RULES.md) — binding, by `RULE-*` ID; the change procedure is [DOMAIN_RULE_CHANGE](docs/skills/DOMAIN_RULE_CHANGE.md) |
 | touches `CMakeLists.txt`, `cmake/`, `CMakePresets.json`, `conan/`, `Makefile`, `mk/`, `scripts/` | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) (toolchains, lock, warnings), [docs/ARCHITECTURE.md § Build and Test](docs/ARCHITECTURE.md#build-and-test), [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md); for the Compose targets also [docs/DOCKER.md](docs/DOCKER.md) |
 | touches `docker/compose*.yml`, `docker/`, `.github/workflows/` | [docs/DOCKER.md](docs/DOCKER.md) (the graph, scenarios, profiles), [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) (production, login, proxy, session), [docs/ARCHITECTURE.md § Build and Test](docs/ARCHITECTURE.md#build-and-test) (what is pinned and what floats) |

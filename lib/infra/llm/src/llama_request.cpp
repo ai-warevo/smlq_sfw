@@ -86,7 +86,7 @@ nlohmann::json wire_message(const core::llm::ChatMessage& message) {
 std::string make_chat_completion_body(const core::llm::GenerateRequest& request, const LlamaClientOptions& options) {
     using nlohmann::json;
     /* A caller's bound narrows the configured output reserve and never widens it: three numbers need 64 tokens, and a
-       reply keeps the 1,024 docs/ARCHITECTURE.md § Event Flow states. */
+       reply keeps the 1,024 docs/LLM.md § The reply contract states. */
     const auto max_tokens = request.bound && request.bound->max_tokens > 0
                                 ? std::min(request.bound->max_tokens, options.max_tokens)
                                 : options.max_tokens;

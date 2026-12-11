@@ -30,7 +30,7 @@ struct SpeechTranscriberOptions {
     std::string model;    /* the model the service transcribes with, sent as the `model` part */
     std::chrono::milliseconds connect_timeout{2000};
     /* A five-minute note is a few hundred kilobytes and a whisper-class service answers it well inside twenty seconds;
-       past that the reply is late whether or not it would have been right (docs/ARCHITECTURE.md § Event Flow). */
+       past that the reply is late whether or not it would have been right (docs/LLM.md § Hearing). */
     std::chrono::milliseconds total_timeout{20000};
     /* The one retry waits this long. A note is on the reply's critical path, so the wait is short. */
     std::chrono::milliseconds retry_delay{250};

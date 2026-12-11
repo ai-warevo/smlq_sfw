@@ -10,7 +10,7 @@
    message the gate accepted is answered after the process that accepted it is gone.
 
    A row is one message, keyed by `(chat_id, message_id)` like the conversation it belongs to, and it is deleted when
-   its turn is published (docs/ARCHITECTURE.md § Event Flow). */
+   its turn is published (docs/EVENT_FLOW.md § The deferred turn). */
 
 #include "core/error.hpp"
 #include "core/types.hpp"

@@ -69,7 +69,7 @@ core::SearchHit hit(core::MessageId message_id, std::string text, core::MessageD
 
 } // namespace
 
-/* The numbers in docs/ARCHITECTURE.md § Prompt budget and docs/MEMORY.md: the prose and the code move together. */
+/* The numbers in docs/MEMORY.md § Prompt budget and docs/LLM.md: the prose and the code move together. */
 TEST_CASE("brain: the prompt budget is the documented one", "[brain][prompt]") {
     STATIC_REQUIRE(brain::PromptBudget::context_tokens == 8192);
     STATIC_REQUIRE(brain::PromptBudget::system_tokens == 1200);

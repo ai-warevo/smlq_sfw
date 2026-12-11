@@ -149,7 +149,7 @@ TEST_CASE("roster: a chat's or sender's kind is what TDLib last said it was, and
     REQUIRE(roster.self() == UserId{99});
 }
 
-/* Pins the numbers docs/ARCHITECTURE.md § Event Flow routes to docs/DOMAIN_RULES.md RULE-CHAT-10: "A
+/* Pins the numbers docs/EVENT_FLOW.md routes to docs/DOMAIN_RULES.md RULE-CHAT-10: "A
    (chat_id, message_id) published in the last 10 minutes (kSeenTtl, on the injected clock) is a duplicate and is
    dropped. The cache holds at most 128 entries, oldest evicted first". Change both, in one commit. */
 TEST_CASE("channel_tg: the dedup cache's documented bound and TTL", "[channel_tg][unit][RULE-CHAT-10]") {

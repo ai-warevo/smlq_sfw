@@ -26,7 +26,7 @@ turn that does not warrant historical context.
 4. `RULE-MEMORY-05` in `scripts/gen_domain_rules.py` gains the skip (a turn without informational content does not
    embed or search), its existing pinned cases stay green, and one new case is tagged `[RULE-MEMORY-05]`;
    `docs/DOMAIN_RULES.md` is regenerated.
-5. `docs/MEMORY.md` § Recall and [ARCHITECTURE § Event Flow](../docs/ARCHITECTURE.md#event-flow) describe the gate;
+5. `docs/MEMORY.md` § Recall and [Event flow](../docs/EVENT_FLOW.md) describe the gate;
    the metrics are listed in § Observability.
 6. `lib/domains/brain/tests/test_llm.cpp` pins: an ack, an emoji and a short burst cause no embed and no search; an
    informative message still searches; the skipped turn's prompt still carries the window and the facts; the gate

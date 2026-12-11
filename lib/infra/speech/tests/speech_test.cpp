@@ -74,7 +74,7 @@ TEST_CASE("speech: a note is one multipart POST to /v1/audio/transcriptions", "[
     CHECK(result->language == "ru");
     REQUIRE(f.transport->calls.load() == 1);
     CHECK(f.transport->urls.at(0) == "http://speech:8000/v1/audio/transcriptions");
-    /* The deadline the options and docs/ARCHITECTURE.md § Event Flow name. */
+    /* The deadline the options and docs/LLM.md name. */
     CHECK(f.transport->total_timeouts.at(0) == std::chrono::milliseconds{20000});
 
     const auto boundary = boundary_of(f.transport->content_types.at(0));

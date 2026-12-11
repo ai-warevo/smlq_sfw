@@ -15,7 +15,7 @@
 
 - **Telegram login** — QR, a phone code or a 2FA password, in the terminal; the session is cached on disk, so it happens once ([Deployment](docs/DEPLOYMENT.md#first-time-login)).
 - **Answers only who it should** — default deny: the husband plus the contacts Telegram names, and nothing else; every rule is a `RULE-*` ID in [Domain rules](docs/DOMAIN_RULES.md).
-- **Replies from a local model** — llama.cpp over the OpenAI-compatible API, typing simulation and a natural pause first, and a fixed fallback when a generation fails, so a question is never left unanswered ([Architecture](docs/ARCHITECTURE.md#event-flow)).
+- **Replies from a local model** — llama.cpp over the OpenAI-compatible API, typing simulation and a natural pause first, and a fixed fallback when a generation fails, so a question is never left unanswered ([Event flow](docs/EVENT_FLOW.md)).
 - **Remembers the conversation** — every accepted message and delivered reply is in one SQLite file; the reply is built from the newest 24 messages inside the 8,192-token budget, and a burst of messages gets one answer ([Memory](docs/MEMORY.md)).
 - **Recalls older conversations** — each message is embedded by a second local model, and the replies' prompt gains up to 8 similar older messages of that chat inside a 2,200-token section; a failed embedding or search only costs the recall, never the reply ([Memory § Recall](docs/MEMORY.md#recall)).
 - **Observable** — `/health` and `/metrics` on one local port, ready for Prometheus ([Runtime](docs/RUNTIME.md#health-endpoint)).
@@ -72,7 +72,9 @@ Every other way to run — the release image, the development container, the Wir
 
 ## Documentation
 
-- [Architecture](docs/ARCHITECTURE.md) — module boundaries, event flow, and composition rules
+- [Architecture](docs/ARCHITECTURE.md) — the index to the design pages below
+- [Event flow](docs/EVENT_FLOW.md) — a message from the TDLib update to the reply, the lane that orders the turns, and the proactive and deferred producers
+- [The model client](docs/LLM.md) — the reply contract, its retries and error codes, the embeddings and the speech client
 - [Configuration](docs/CONFIGURATION.md) — the config files, every key, default, validation rule, and secret policy
 - [Deployment](docs/DEPLOYMENT.md) — the ways to run, the release image in Compose with a model server, first login, proxy, and session storage
 - [Memory](docs/MEMORY.md) — the conversation database, its schema and retention, and the bounded reply prompt

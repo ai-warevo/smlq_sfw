@@ -13,7 +13,7 @@
 
 namespace aw::smlq_sfw::infra::http {
 
-/* Pins the ceiling docs/ARCHITECTURE.md § Event Flow states: "the body is capped at 1 MiB after transparent
+/* Pins the ceiling docs/LLM.md § The transport states: "the body is capped at 1 MiB after transparent
    decompression". It is enforced by a short write — the only failure signal libcurl takes from a write callback,
    which it turns into CURLE_WRITE_ERROR and the transport into http_unavailable, and the caller into its own code.
    "At" is allowed: the cap is on the size, not on the chunk that reaches it. Change both, in one commit. */

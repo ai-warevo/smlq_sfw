@@ -55,7 +55,7 @@ constexpr std::array kLoginKinds{RequestKind::parameters, RequestKind::qr_code, 
 
 /* ---- RequestTracker: the bound and the take ---- */
 
-/* Pins the number docs/ARCHITECTURE.md § Event Flow routes to docs/DOMAIN_RULES.md RULE-RATE-07: "The bucket maps
+/* Pins the number docs/EVENT_FLOW.md routes to docs/DOMAIN_RULES.md RULE-RATE-07: "The bucket maps
    are bounded to 1,024 rows (chats, pending requests)". Change both, in one commit. */
 TEST_CASE("request_tracker: the documented bound is 1,024 requests", "[channel_tg][unit][RULE-RATE-07]") {
     STATIC_REQUIRE(ctg::RequestTracker::kMaxPendingRequests == 1024);
