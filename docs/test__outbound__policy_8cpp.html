@@ -134,8 +134,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('test__outbound
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a715d69d1a3c07071d50d20b962689a10" id="r_a715d69d1a3c07071d50d20b962689a10"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a715d69d1a3c07071d50d20b962689a10">TEST_CASE</a> (&quot;outbound_policy: an empty text is rejected first, before attachments and authorization&quot;, &quot;[channel_tg][unit][RULE-CONTENT-01]&quot;)</td></tr>
-<tr class="memitem:add55adc1e71870e96795292b2c36bd11" id="r_add55adc1e71870e96795292b2c36bd11"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#add55adc1e71870e96795292b2c36bd11">TEST_CASE</a> (&quot;outbound_policy: attachments are rejected second, before authorization&quot;, &quot;[channel_tg][unit][RULE-CONTENT-02]&quot;)</td></tr>
+<tr class="memitem:aac38bdde7aef4e4fd70574114443555d" id="r_aac38bdde7aef4e4fd70574114443555d"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aac38bdde7aef4e4fd70574114443555d">TEST_CASE</a> (&quot;outbound_policy: an empty text is rejected first, before attachments and authorization&quot;, &quot;[channel_tg][unit][RULE-CONTENT-01][E2E-LLM-10]&quot;)</td></tr>
+<tr class="memitem:ab1e0d1a88ba3182f0b8c0bf84f4f4a73" id="r_ab1e0d1a88ba3182f0b8c0bf84f4f4a73"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ab1e0d1a88ba3182f0b8c0bf84f4f4a73">TEST_CASE</a> (&quot;outbound_policy: attachments are rejected second, before authorization&quot;, &quot;[channel_tg][unit][RULE-CONTENT-02][E2E-LLM-11]&quot;)</td></tr>
 <tr class="memitem:a08450d33e8151b84f81148c69c6a4456" id="r_a08450d33e8151b84f81148c69c6a4456"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a08450d33e8151b84f81148c69c6a4456">TEST_CASE</a> (&quot;outbound_policy: a send to an unauthorized channel is refused, an authorized one passes&quot;, &quot;[channel_tg][unit][RULE-CONTENT-04]&quot;)</td></tr>
 <tr class="memitem:ae9917fa0defa8e85d3bfaef00bd15f35" id="r_ae9917fa0defa8e85d3bfaef00bd15f35"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ae9917fa0defa8e85d3bfaef00bd15f35">TEST_CASE</a> (&quot;token_bucket: the burst is available at once and the next acquire reports the wait&quot;, &quot;[channel_tg][unit]&quot;)</td></tr>
 <tr class="memitem:a2895a4001ae7215a81d04ce062f15ae1" id="r_a2895a4001ae7215a81d04ce062f15ae1"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a2895a4001ae7215a81d04ce062f15ae1">TEST_CASE</a> (&quot;token_bucket: tokens refill with elapsed time and are capped at the burst&quot;, &quot;[channel_tg][unit]&quot;)</td></tr>
@@ -143,7 +143,7 @@ Functions</h2></td></tr>
 <tr class="memitem:ab95eabecfd8e878377973039c1988366" id="r_ab95eabecfd8e878377973039c1988366"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ab95eabecfd8e878377973039c1988366">TEST_CASE</a> (&quot;outbound_text: a text of exactly the limit is one part, and so is the empty text&quot;, &quot;[channel_tg][unit][RULE-CONTENT-03]&quot;)</td></tr>
 <tr class="memitem:a166407f5b0c4c99d46c4f86ca9439fab" id="r_a166407f5b0c4c99d46c4f86ca9439fab"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a166407f5b0c4c99d46c4f86ca9439fab">TEST_CASE</a> (&quot;outbound_text: one over the limit is two parts cut at 4096 units&quot;, &quot;[channel_tg][unit][RULE-CONTENT-03]&quot;)</td></tr>
 <tr class="memitem:adcab8b293660a6caff7ce4b9ec75f0d7" id="r_adcab8b293660a6caff7ce4b9ec75f0d7"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#adcab8b293660a6caff7ce4b9ec75f0d7">TEST_CASE</a> (&quot;outbound_text: an astral character straddling the boundary is never split: the cut comes earlier&quot;, &quot;[channel_tg][unit][RULE-CONTENT-03]&quot;)</td></tr>
-<tr class="memitem:abb76bad40b0b72a84a63f45303570ad8" id="r_abb76bad40b0b72a84a63f45303570ad8"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#abb76bad40b0b72a84a63f45303570ad8">TEST_CASE</a> (&quot;outbound_text: the limit is counted in UTF-16 units, so 2048 emoji are one part and 2049 are two&quot;, &quot;[channel_tg][unit][RULE-CONTENT-03]&quot;)</td></tr>
+<tr class="memitem:ac0ee6bdcd2d736752ab77ea7e4f218e9" id="r_ac0ee6bdcd2d736752ab77ea7e4f218e9"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ac0ee6bdcd2d736752ab77ea7e4f218e9">TEST_CASE</a> (&quot;outbound_text: the limit is counted in UTF-16 units, so 2048 emoji are one part and 2049 are two&quot;, &quot;[channel_tg][unit][RULE-CONTENT-03][E2E-LLM-12]&quot;)</td></tr>
 <tr class="memitem:aedacb971bf75f4bf9bff598287b547a1" id="r_aedacb971bf75f4bf9bff598287b547a1"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aedacb971bf75f4bf9bff598287b547a1">TEST_CASE</a> (&quot;outbound_text: a two-byte character at the limit is carried whole in one part&quot;, &quot;[channel_tg][unit][RULE-CONTENT-03]&quot;)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
@@ -180,8 +180,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a715d69d1a3c07071d50d20b962689a10" name="a715d69d1a3c07071d50d20b962689a10"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a715d69d1a3c07071d50d20b962689a10">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/11]</span></h2>
+<a id="aac38bdde7aef4e4fd70574114443555d" name="aac38bdde7aef4e4fd70574114443555d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aac38bdde7aef4e4fd70574114443555d">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/11]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -199,7 +199,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[channel_tg][unit][RULE-CONTENT-01]&#160;)</td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[channel_tg][unit][RULE-CONTENT-01][E2E-LLM-10]&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -208,8 +208,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="add55adc1e71870e96795292b2c36bd11" name="add55adc1e71870e96795292b2c36bd11"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#add55adc1e71870e96795292b2c36bd11">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/11]</span></h2>
+<a id="ab1e0d1a88ba3182f0b8c0bf84f4f4a73" name="ab1e0d1a88ba3182f0b8c0bf84f4f4a73"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab1e0d1a88ba3182f0b8c0bf84f4f4a73">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/11]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -227,7 +227,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[channel_tg][unit][RULE-CONTENT-02]&#160;)</td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[channel_tg][unit][RULE-CONTENT-02][E2E-LLM-11]&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -333,8 +333,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="abb76bad40b0b72a84a63f45303570ad8" name="abb76bad40b0b72a84a63f45303570ad8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#abb76bad40b0b72a84a63f45303570ad8">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[8/11]</span></h2>
+<a id="ac0ee6bdcd2d736752ab77ea7e4f218e9" name="ac0ee6bdcd2d736752ab77ea7e4f218e9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac0ee6bdcd2d736752ab77ea7e4f218e9">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[8/11]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -352,7 +352,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[channel_tg][unit][RULE-CONTENT-03]&#160;)</td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[channel_tg][unit][RULE-CONTENT-03][E2E-LLM-12]&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">

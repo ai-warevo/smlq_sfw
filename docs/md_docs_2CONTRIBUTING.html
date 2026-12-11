@@ -121,7 +121,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2CONTR
 <p>Thank you for contributing to <span class="tt">smlq_sfw</span>. This guide covers the repository workflow and the checks expected before review.</p>
 <h1 class="doxsection"><a class="anchor" id="before-you-start"></a>
 Before you start</h1>
-<p>Read the project rules in <a class="el" href="md_AGENTS.html" title="AGENTS.md"><span class="tt">AGENTS.md</span></a>, the system design in <a class="el" href="index.html#md_docs_2ARCHITECTURE" title="smlq_sfw Architecture"><span class="tt">ARCHITECTURE.md</span></a>, the code-level rules in <a class="el" href="md_docs_2CODING__CONVENTIONS.html" title="Coding conventions"><span class="tt">CODING_CONVENTIONS.md</span></a>, and the current build instructions in <a class="el" href="md_README.html" title="❤️ aw::smlq_sfw"><span class="tt">README.md</span></a>.</p>
+<p>Read the system design in <a class="el" href="index.html#md_docs_2ARCHITECTURE" title="smlq_sfw Architecture"><span class="tt">ARCHITECTURE.md</span></a>, the code-level rules in <a class="el" href="md_docs_2CODING__CONVENTIONS.html" title="Coding conventions"><span class="tt">CODING_CONVENTIONS.md</span></a>, the build and check instructions in <a class="el" href="md_docs_2DEVELOPMENT.html" title="Development"><span class="tt">DEVELOPMENT.md</span></a>, and the current build instructions in <a class="el" href="md_README.html" title="❤️ aw::smlq_sfw"><span class="tt">README.md</span></a>.</p>
 <p>The project is a modular C++23 Telegram bot. New code belongs in the layer that owns its contract or behavior:</p>
 <ul>
 <li><span class="tt">lib/core/</span> contains contracts, events, types, configuration, and errors.</li>
@@ -136,7 +136,7 @@ Development workflow</h1>
 <ol type="1">
 <li>Fork the repository and create a focused branch from <span class="tt"><a class="el" href="main_8cpp.html#a0ddf1224851353fc92bfbff6f499fa97">main</a></span>.</li>
 <li>Make one coherent change and keep the data flow complete from input to output.</li>
-<li>Follow the constructor-injection and event-bus rules in <a class="el" href="index.html#domain-boundaries" title="Domain Boundaries">`ARCHITECTURE.md`</a>, and the logging and platform rules in <a class="el" href="md_docs_2CODING__CONVENTIONS.html" title="Coding conventions"><span class="tt">CODING_CONVENTIONS.md</span></a>.</li>
+<li>Follow the constructor-injection and event-bus rules in <a class="el" href="md_docs_2COMPOSITION.html" title="Constructor injection and the composition root"><span class="tt">COMPOSITION.md</span></a> (injection) and <a class="el" href="md_docs_2DOMAIN__BOUNDARIES.html" title="Domain boundaries"><span class="tt">DOMAIN_BOUNDARIES.md</span></a> (the bus), and the logging and platform rules in <a class="el" href="md_docs_2CODING__CONVENTIONS.html" title="Coding conventions"><span class="tt">CODING_CONVENTIONS.md</span></a>.</li>
 <li>Use Conventional Commits.</li>
 <li>Open a pull request with the repository template.</li>
 </ol>
@@ -155,8 +155,8 @@ Checks</h1>
 <div class="fragment"><div class="line">make local-quick DOMAIN=brain PRESET=clang-22-libcxx-debug</div>
 </div><!-- fragment --><p>Before a code commit, run the full repository gate:</p>
 <div class="fragment"><div class="line">make local-gate PRESET=clang-22-libcxx-debug</div>
-</div><!-- fragment --><p>The gate covers formatting, build, tests, and lint. Build changes also need the GCC test preset; changes involving threading or shutdown need the sanitizer targets. See <span class="tt"><a class="el" href="AGENTS_8md.html">AGENTS.md</a></span> for the complete task loop and platform-specific requirements.</p>
-<p>Run the gate for every commit, a documentation-only change included: an unchanged tree passes in about 20 seconds, and <span class="tt">rules-check</span> fails a stale <a class="el" href="md_docs_2DOMAIN__RULES.html" title="Domain rules">DOMAIN_RULES.md</a> however small the change.</p>
+</div><!-- fragment --><p>The gate covers formatting, build, tests, and lint. Build changes also need the GCC test preset; changes involving threading or shutdown need the sanitizer targets. See <a class="el" href="md_docs_2DEVELOPMENT.html#build-loop" title="Build loop">DEVELOPMENT § Build loop</a> for the complete check list and platform-specific requirements.</p>
+<p>Run the gate for every commit, a documentation-only change included: an unchanged tree passes in about 20 seconds, and <span class="tt">rules-check</span> fails a stale <a class="el" href="md_docs_2DOMAIN__RULES.html" title="Domain rules">DOMAIN_RULES.md</a> however small the change. A commit that changes observable behaviour — a reply, a log line, a metric, a stored row, an exit code — moves the matching <a class="el" href="md_docs_2E2E__SCENARIOS.html" title="E2E scenarios">E2E scenario</a> case in the same commit. <span class="tt">make <a class="el" href="namespacee2e.html">e2e</a></span> runs that catalog on demand; it is not part of the gate.</p>
 <h1 class="doxsection"><a class="anchor" id="commit-conventions"></a>
 Commit conventions</h1>
 <p>Use <a href="https://www.conventionalcommits.org/">Conventional Commits</a>:</p>

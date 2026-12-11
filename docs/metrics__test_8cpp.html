@@ -133,6 +133,7 @@ Functions</h2></td></tr>
 <tr class="memitem:acb4097d268c63433427b3f9dcebf16ba" id="r_acb4097d268c63433427b3f9dcebf16ba"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#acb4097d268c63433427b3f9dcebf16ba">TEST_CASE</a> (&quot;telemetry: metrics expose bounded status labels and health gauges&quot;, &quot;[telemetry][metrics]&quot;)</td></tr>
 <tr class="memitem:abe76bb592d4645674ec9fbe6ae99f307" id="r_abe76bb592d4645674ec9fbe6ae99f307"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#abe76bb592d4645674ec9fbe6ae99f307">TEST_CASE</a> (&quot;telemetry: connection state is exposed as tg_health_connected, independent of authorization&quot;, &quot;[telemetry][health]&quot;)</td></tr>
 <tr class="memitem:aa3a343ab13c9a5672bdd1b07807745e5" id="r_aa3a343ab13c9a5672bdd1b07807745e5"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aa3a343ab13c9a5672bdd1b07807745e5">TEST_CASE</a> (&quot;telemetry: unusable bind address is a config error&quot;, &quot;[telemetry][metrics]&quot;)</td></tr>
+<tr class="memitem:a61680a107de09ba65c2ceaf366f5167b" id="r_a61680a107de09ba65c2ceaf366f5167b"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a61680a107de09ba65c2ceaf366f5167b">TEST_CASE</a> (&quot;telemetry: the state gauges and the watcher answer the last event&quot;, &quot;[telemetry][metrics]&quot;)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>The metrics contract on its own: every counter, histogram and health gauge exists at zero before any traffic, an event moves exactly its series, no label carries a chat or user id, a connection that is down reads as unhealthy whatever the authorization says, and an unusable bind address is config_invalid. </p>
@@ -140,7 +141,7 @@ Functions</h2></td></tr>
 <p class="definition">Definition in file <a class="el" href="metrics__test_8cpp_source.html">metrics_test.cpp</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="abe76bb592d4645674ec9fbe6ae99f307" name="abe76bb592d4645674ec9fbe6ae99f307"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#abe76bb592d4645674ec9fbe6ae99f307">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/4]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#abe76bb592d4645674ec9fbe6ae99f307">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/5]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -163,12 +164,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="metrics__test_8cpp_source.html#l00407">407</a> of file <a class="el" href="metrics__test_8cpp_source.html">metrics_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics__test_8cpp_source.html#l00427">427</a> of file <a class="el" href="metrics__test_8cpp_source.html">metrics_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="abcc44d5606199a186091b5e71b893d55" name="abcc44d5606199a186091b5e71b893d55"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#abcc44d5606199a186091b5e71b893d55">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/4]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#abcc44d5606199a186091b5e71b893d55">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/5]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -191,7 +192,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="acb4097d268c63433427b3f9dcebf16ba" name="acb4097d268c63433427b3f9dcebf16ba"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#acb4097d268c63433427b3f9dcebf16ba">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/4]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#acb4097d268c63433427b3f9dcebf16ba">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/5]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -213,8 +214,31 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a61680a107de09ba65c2ceaf366f5167b" name="a61680a107de09ba65c2ceaf366f5167b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a61680a107de09ba65c2ceaf366f5167b">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/5]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;telemetry: the state gauges and the watcher answer the last event&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[telemetry][metrics]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="metrics__test_8cpp_source.html#l00447">447</a> of file <a class="el" href="metrics__test_8cpp_source.html">metrics_test.cpp</a>.</p>
+
+</div>
+</div>
 <a id="aa3a343ab13c9a5672bdd1b07807745e5" name="aa3a343ab13c9a5672bdd1b07807745e5"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa3a343ab13c9a5672bdd1b07807745e5">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/4]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aa3a343ab13c9a5672bdd1b07807745e5">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/5]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -232,7 +256,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="metrics__test_8cpp_source.html#l00419">419</a> of file <a class="el" href="metrics__test_8cpp_source.html">metrics_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics__test_8cpp_source.html#l00439">439</a> of file <a class="el" href="metrics__test_8cpp_source.html">metrics_test.cpp</a>.</p>
 
 </div>
 </div>

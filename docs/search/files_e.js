@@ -20,8 +20,10 @@ var searchData=
   ['proactive_5fengine_2ehpp_17',['proactive_engine.hpp',['../proactive__engine_8hpp.html',1,'']]],
   ['process_2ecpp_18',['process.cpp',['../posix_2process_8cpp.html',1,'(Global Namespace)'],['../win32_2process_8cpp.html',1,'(Global Namespace)']]],
   ['process_2ehpp_19',['process.hpp',['../process_8hpp.html',1,'']]],
-  ['prompt_5fbuilder_2ehpp_20',['prompt_builder.hpp',['../prompt__builder_8hpp.html',1,'']]],
-  ['prompt_5fsource_2ehpp_21',['prompt_source.hpp',['../prompt__source_8hpp.html',1,'']]],
-  ['prompt_5fthread_2ecpp_22',['prompt_thread.cpp',['../prompt__thread_8cpp.html',1,'']]],
-  ['prompt_5fthread_2ehpp_23',['prompt_thread.hpp',['../prompt__thread_8hpp.html',1,'']]]
+  ['process_5fchannel_2ecpp_20',['process_channel.cpp',['../process__channel_8cpp.html',1,'']]],
+  ['process_5fchannel_2ehpp_21',['process_channel.hpp',['../process__channel_8hpp.html',1,'']]],
+  ['prompt_5fbuilder_2ehpp_22',['prompt_builder.hpp',['../prompt__builder_8hpp.html',1,'']]],
+  ['prompt_5fsource_2ehpp_23',['prompt_source.hpp',['../prompt__source_8hpp.html',1,'']]],
+  ['prompt_5fthread_2ecpp_24',['prompt_thread.cpp',['../prompt__thread_8cpp.html',1,'']]],
+  ['prompt_5fthread_2ehpp_25',['prompt_thread.hpp',['../prompt__thread_8hpp.html',1,'']]]
 ];

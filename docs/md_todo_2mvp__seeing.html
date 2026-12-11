@@ -118,10 +118,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_todo_2mvp__
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="mvp-seeing"></a></p>
-<h1 class="doxsection"><a class="anchor" id="goal-8"></a>
+<h1 class="doxsection"><a class="anchor" id="goal-7"></a>
 Goal</h1>
 <p>The bot understands photos, stickers and video-note thumbnails: the husband sends an image and she answers with what it shows, instead of dropping the message as non-text.</p>
-<h1 class="doxsection"><a class="anchor" id="scope-8"></a>
+<h1 class="doxsection"><a class="anchor" id="scope-7"></a>
 Scope</h1>
 <ul>
 <li>Image attachments accepted by the channel with their metadata.</li>
@@ -130,7 +130,7 @@ Scope</h1>
 </ul>
 <h1 class="doxsection"><a class="anchor" id="modules-8"></a>
 Modules</h1>
-<h2 class="doxsection"><a class="anchor" id="channel-1"></a>
+<h2 class="doxsection"><a class="anchor" id="channel"></a>
 Channel</h2>
 <ul>
 <li><span class="tt"><a class="el" href="test__outbound_8cpp.html#a1f28122bde53afdf665005eb7bc256d2">MediaKind</a></span> gains <span class="tt">sticker</span> and <span class="tt">video_note</span>; <span class="tt">IncomingMessage.attachment</span> carries the same metadata as a voice note.</li>
@@ -145,21 +145,21 @@ Description</h2>
 <li><a class="el" href="structConfig.html">Config</a>: <span class="tt">media.vision_enabled</span> (true), <span class="tt">media.analyse_contacts</span> (false), <span class="tt">media.max_image_bytes</span> (20 MiB), <span class="tt">media.description_max_chars</span> (2,000).</li>
 <li>Descriptions are cached by the SHA-256 of the bytes plus the model and the describer prompt, 1,000 entries and 64 MiB, oldest evicted.</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="prompt-2"></a>
+<h2 class="doxsection"><a class="anchor" id="prompt-1"></a>
 Prompt</h2>
 <ul>
 <li>The description enters the prompt as a typed field with a provenance line (<span class="tt">[photo]</span>, <span class="tt">[sticker]</span>, <span class="tt">[video note]</span>).</li>
 <li>The description is also stored beside its message and embedded (task 130, the same seam Hearing adds), so a photo or a sticker is recallable later instead of being described once and lost.</li>
 <li><span class="tt">RULE-CHAT-14</span>: an image is described only from an admitted sender, only when vision is enabled, and only under the caps; a contact's image is dropped with one named reason unless <span class="tt">media.analyse_contacts</span> is set.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="observability-10"></a>
+<h1 class="doxsection"><a class="anchor" id="observability-9"></a>
 Observability</h1>
 <ul>
 <li>Add <span class="tt">media_received_total{kind,status}</span>, <span class="tt">vision_requests_total{status}</span> and <span class="tt">vision_latency_seconds</span>.</li>
 <li>Add <span class="tt">VISION_FAIL</span> and <span class="tt">MEDIA_UNSUPPORTED</span>.</li>
 <li>Never log the description or the bytes at info level.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="technical-decisions-8"></a>
+<h1 class="doxsection"><a class="anchor" id="technical-decisions-7"></a>
 Technical Decisions</h1>
 <ol type="1">
 <li>Vision reuses the reply server and its projector: one model server, no new container.</li>
@@ -167,7 +167,7 @@ Technical Decisions</h1>
 <li>Descriptions are content-keyed, never name-keyed: the same sticker anywhere is described once, and a renamed file is not a new cost.</li>
 <li>Only the husband's images are described by default; a contact's image is a named drop, because describing every contact's picture is a cost with no user.</li>
 </ol>
-<h1 class="doxsection"><a class="anchor" id="target-modules--interfaces-8"></a>
+<h1 class="doxsection"><a class="anchor" id="target-modules--interfaces-7"></a>
 Target Modules &amp; Interfaces</h1>
 <ul>
 <li><b>Core</b>: <span class="tt">IImageDescriber</span>, <span class="tt">ImageRequest</span>, <span class="tt">ImageDescription</span>; <span class="tt"><a class="el" href="test__outbound_8cpp.html#a1f28122bde53afdf665005eb7bc256d2">MediaKind</a></span> and <span class="tt"><a class="el" href="structAttachment.html">Attachment</a></span> extensions.</li>
@@ -176,7 +176,7 @@ Target Modules &amp; Interfaces</h1>
 <li><b><a class="el" href="structConfig.html">Config</a></b>: the <span class="tt">media</span> section above.</li>
 <li><b>Metrics/tests</b>: per-kind acceptance, cap rejection, contact exclusion, request shape, cache identity.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="success-criteria-8"></a>
+<h1 class="doxsection"><a class="anchor" id="success-criteria-7"></a>
 Success Criteria</h1>
 <ul class="check">
 <li class="unchecked">A photo is answered with what it shows.</li>

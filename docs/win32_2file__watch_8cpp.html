@@ -118,11 +118,16 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('win32_2file__w
 </div><!--header-->
 <div class="contents">
 
-<p>The Win32 half of FileWatch: a fail-closed stub that reports no watch — ReadDirectoryChangesW with an overlapped read is still to come, and no test has watched a real Windows directory.  
+<p>The Win32 half of FileWatch: the file's own size and last-write time polled on the caller's schedule.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="file__watch_8hpp_source.html">platform/file_watch.hpp</a>&quot;</code><br />
+<code>#include &lt;algorithm&gt;</code><br />
 <code>#include &lt;chrono&gt;</code><br />
+<code>#include &lt;cstdint&gt;</code><br />
+<code>#include &lt;expected&gt;</code><br />
+<code>#include &lt;filesystem&gt;</code><br />
 <code>#include &lt;system_error&gt;</code><br />
+<code>#include &lt;thread&gt;</code><br />
 <code>#include &lt;utility&gt;</code><br />
 <code>#include &lt;vector&gt;</code><br />
 </div>
@@ -140,7 +145,8 @@ Functions</h2></td></tr>
 <tr class="memdesc:af6569e811c0922957e6f53e97b2a5eb0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Watches <span class="tt">path</span>'s name — which need not exist yet, so a configuration file can be created under the watch — and reports an error when the host cannot watch its directory or when the path names no file at all.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>The Win32 half of FileWatch: a fail-closed stub that reports no watch — ReadDirectoryChangesW with an overlapped read is still to come, and no test has watched a real Windows directory. </p>
+<div class="textblock"><p>The Win32 half of FileWatch: the file's own size and last-write time polled on the caller's schedule. </p>
+<p>It reports the events the POSIX half's inotify queue does — the watched name changed, and the watch went away with its directory — one per transition it saw, since there is no queue to drain. </p>
 
 <p class="definition">Definition in file <a class="el" href="win32_2file__watch_8cpp_source.html">file_watch.cpp</a>.</p>
 </div></div><!-- contents -->

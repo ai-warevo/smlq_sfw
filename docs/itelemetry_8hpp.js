@@ -53,6 +53,13 @@ var itelemetry_8hpp =
       [ "aw::smlq_sfw::core::MoodLabel::happy", "namespaceaw_1_1smlq__sfw_1_1core.html#a32d97c70620746f6200baef3944830e5a56ab24c15b72a457069c5ea42fcfc640", null ],
       [ "aw::smlq_sfw::core::MoodLabel::error", "namespaceaw_1_1smlq__sfw_1_1core.html#a32d97c70620746f6200baef3944830e5acb5e100e5a9a3e7f6d1fd97512215282", null ]
     ] ],
+    [ "aw::smlq_sfw::core::MoodProposal", "namespaceaw_1_1smlq__sfw_1_1core.html#a4d1d4a58c12bf4bc8cb451f7ca96f021", [
+      [ "aw::smlq_sfw::core::MoodProposal::applied", "namespaceaw_1_1smlq__sfw_1_1core.html#a4d1d4a58c12bf4bc8cb451f7ca96f021aad8437d4bf608f79c1f0de5b5f54d31b", null ],
+      [ "aw::smlq_sfw::core::MoodProposal::unanswered", "namespaceaw_1_1smlq__sfw_1_1core.html#a4d1d4a58c12bf4bc8cb451f7ca96f021af35802aebc04450a5b8e8f1565b1e44c", null ],
+      [ "aw::smlq_sfw::core::MoodProposal::invalid", "namespaceaw_1_1smlq__sfw_1_1core.html#a4d1d4a58c12bf4bc8cb451f7ca96f021afedb2d84cafe20862cb4399751a8a7e3", null ],
+      [ "aw::smlq_sfw::core::MoodProposal::unstored", "namespaceaw_1_1smlq__sfw_1_1core.html#a4d1d4a58c12bf4bc8cb451f7ca96f021ad2bddf05ef9f860b220b062ea9003bb6", null ],
+      [ "aw::smlq_sfw::core::MoodProposal::cancelled", "namespaceaw_1_1smlq__sfw_1_1core.html#a4d1d4a58c12bf4bc8cb451f7ca96f021a38881e0a24039dc2621e1d6f86cb71f7", null ]
+    ] ],
     [ "aw::smlq_sfw::core::ProactiveSuppression", "namespaceaw_1_1smlq__sfw_1_1core.html#a115463f1844bafa2969d4304a4c51aba", [
       [ "aw::smlq_sfw::core::ProactiveSuppression::disabled", "namespaceaw_1_1smlq__sfw_1_1core.html#a115463f1844bafa2969d4304a4c51abaa075ae3d2fc31640504f814f60e5ef713", null ],
       [ "aw::smlq_sfw::core::ProactiveSuppression::quiet_hours", "namespaceaw_1_1smlq__sfw_1_1core.html#a115463f1844bafa2969d4304a4c51abaa54d259f24ec67345b3d716b0c786916d", null ],
@@ -104,6 +111,7 @@ var itelemetry_8hpp =
     [ "aw::smlq_sfw::core::deferred_status_name", "namespaceaw_1_1smlq__sfw_1_1core.html#ad83907910bc5fc69caa0c72f31d36e1b", null ],
     [ "aw::smlq_sfw::core::embedding_status", "namespaceaw_1_1smlq__sfw_1_1core.html#ab840f38d8393cc5fbbaf3e4222ac3db2", null ],
     [ "aw::smlq_sfw::core::mood_label_name", "namespaceaw_1_1smlq__sfw_1_1core.html#a18f238e529ed88c8b8ac08829205293a", null ],
+    [ "aw::smlq_sfw::core::mood_proposal_name", "namespaceaw_1_1smlq__sfw_1_1core.html#ad56a3d29b9d30c4c34cf5ebe691ac9df", null ],
     [ "aw::smlq_sfw::core::proactive_suppression_name", "namespaceaw_1_1smlq__sfw_1_1core.html#a64183942c116de9204d011ebd4725b87", null ],
     [ "aw::smlq_sfw::core::tool_name", "namespaceaw_1_1smlq__sfw_1_1core.html#a0c2eefedda980fa97ce6c7d02f9e4438", null ],
     [ "aw::smlq_sfw::core::tool_status_name", "namespaceaw_1_1smlq__sfw_1_1core.html#ac3c5386c22b1ced07e0eb39453cf1fdd", null ],

@@ -135,6 +135,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a7ca2dd315d58f1b0c82817c380c25ff4" id="r_a7ca2dd315d58f1b0c82817c380c25ff4"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a7ca2dd315d58f1b0c82817c380c25ff4">personality_redaction</a> (std::size_t removed) override</td></tr>
 <tr class="memitem:a1a5b3d59d1e29375b68f0f55045f1b9a" id="r_a1a5b3d59d1e29375b68f0f55045f1b9a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a1a5b3d59d1e29375b68f0f55045f1b9a">mood_update</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32d97c70620746f6200baef3944830e5">core::MoodLabel</a> label) override</td></tr>
 <tr class="memitem:a8afe0ad18405721411915e2e1c2fef23" id="r_a8afe0ad18405721411915e2e1c2fef23"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a8afe0ad18405721411915e2e1c2fef23">mood_state_load</a> () override</td></tr>
+<tr class="memitem:a49aa9bc631d113d3df91b269f0da5fc2" id="r_a49aa9bc631d113d3df91b269f0da5fc2"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a49aa9bc631d113d3df91b269f0da5fc2">mood_proposal</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a4d1d4a58c12bf4bc8cb451f7ca96f021">core::MoodProposal</a> outcome) override</td></tr>
+<tr class="memitem:ab5c2d1d16a779bb7bd6f20e3d0fb6f3e" id="r_ab5c2d1d16a779bb7bd6f20e3d0fb6f3e"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ab5c2d1d16a779bb7bd6f20e3d0fb6f3e">set_mood</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32d97c70620746f6200baef3944830e5">core::MoodLabel</a> band, double valence, double, double) override</td></tr>
+<tr class="memitem:adce24def03e23a7df3514ab1aef3c151" id="r_adce24def03e23a7df3514ab1aef3c151"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#adce24def03e23a7df3514ab1aef3c151">set_personality_profile</a> (std::int64_t version, std::size_t examples, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a77d5b06b331f39bf7c983a922dfeb96f">core::Timestamp</a>) override</td></tr>
 <tr class="memitem:ac39e9bb4d627b78eb2f82c86f56ec05b" id="r_ac39e9bb4d627b78eb2f82c86f56ec05b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac39e9bb4d627b78eb2f82c86f56ec05b">proactive_attempt</a> () override</td></tr>
 <tr class="memitem:a4ba2ffe8ba2302549d87c31504e1da4f" id="r_a4ba2ffe8ba2302549d87c31504e1da4f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a4ba2ffe8ba2302549d87c31504e1da4f">proactive_suppressed</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a115463f1844bafa2969d4304a4c51aba">core::ProactiveSuppression</a> reason) override</td></tr>
 <tr class="memitem:a3efc06a4ae69ea7d3947a4e6993d3183" id="r_a3efc06a4ae69ea7d3947a4e6993d3183"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a3efc06a4ae69ea7d3947a4e6993d3183">proactive_sent</a> () override</td></tr>
@@ -174,6 +177,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a12805317b1909bd8dd8780c76accad4b pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_a12805317b1909bd8dd8780c76accad4b"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a12805317b1909bd8dd8780c76accad4b">history_import_record</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a0722dabd462fa0f08ef9c3a1bfa5ed55">HistoryImportStatus</a>)</td></tr>
 <tr class="memitem:a5a360a8f3f5a56fd8ff4e9446301b475 pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_a5a360a8f3f5a56fd8ff4e9446301b475"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a5a360a8f3f5a56fd8ff4e9446301b475">history_import_batch</a> ()</td></tr>
 <tr class="memitem:a8961bb1d4a704ffaa8e103054754ad64 pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_a8961bb1d4a704ffaa8e103054754ad64"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a8961bb1d4a704ffaa8e103054754ad64">config_reload</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a839a521b083a13e76d208c81ccddbc1a">ReloadResult</a>)</td></tr>
+<tr class="memitem:a9fc9d46ea2376277c7c9d0abbcd7ed4b pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_a9fc9d46ea2376277c7c9d0abbcd7ed4b"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a9fc9d46ea2376277c7c9d0abbcd7ed4b">set_config_watch</a> (bool)</td></tr>
+<tr class="memitem:a42d9aefe19ce123f37f42e76831ff47a pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_a42d9aefe19ce123f37f42e76831ff47a"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a42d9aefe19ce123f37f42e76831ff47a">config_watch_change</a> ()</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
@@ -185,6 +190,12 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a31fb15b6cc7f1d1269eeaf20c0971f48" id="r_a31fb15b6cc7f1d1269eeaf20c0971f48"><td class="memItemLeft">std::atomic&lt; int &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a31fb15b6cc7f1d1269eeaf20c0971f48">redacted</a> {0}</td></tr>
 <tr class="memitem:abc9b3660795d2e396eb8cb401ae85351" id="r_abc9b3660795d2e396eb8cb401ae85351"><td class="memItemLeft">std::array&lt; std::atomic&lt; int &gt;, 4 &gt;&#160;</td><td class="memItemRight"><a class="el" href="#abc9b3660795d2e396eb8cb401ae85351">mood_updates</a> {}</td></tr>
 <tr class="memitem:a39c124a4c142f59a9f36a35b2ea25e47" id="r_a39c124a4c142f59a9f36a35b2ea25e47"><td class="memItemLeft">std::atomic&lt; int &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a39c124a4c142f59a9f36a35b2ea25e47">mood_loads</a> {0}</td></tr>
+<tr class="memitem:ab17b69746bd1043198646455fc687090" id="r_ab17b69746bd1043198646455fc687090"><td class="memItemLeft">std::array&lt; std::atomic&lt; int &gt;, 5 &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ab17b69746bd1043198646455fc687090">mood_proposals</a> {}</td></tr>
+<tr class="memitem:abfcc3e5a74fdd0e10235ed1d5f071f65" id="r_abfcc3e5a74fdd0e10235ed1d5f071f65"><td class="memItemLeft">std::atomic&lt; int &gt;&#160;</td><td class="memItemRight"><a class="el" href="#abfcc3e5a74fdd0e10235ed1d5f071f65">mood_sets</a> {0}</td></tr>
+<tr class="memitem:a38e42f20f25fcdd7c7bc09abb810820b" id="r_a38e42f20f25fcdd7c7bc09abb810820b"><td class="memItemLeft">std::atomic&lt; int &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a38e42f20f25fcdd7c7bc09abb810820b">mood_band</a> {-1}</td></tr>
+<tr class="memitem:a4686cb4177741cb80517a63d6b3357e8" id="r_a4686cb4177741cb80517a63d6b3357e8"><td class="memItemLeft">std::atomic&lt; double &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a4686cb4177741cb80517a63d6b3357e8">mood_valence</a> {0.0}</td></tr>
+<tr class="memitem:a1c5f28b79cdd1bcf321612af1771cc51" id="r_a1c5f28b79cdd1bcf321612af1771cc51"><td class="memItemLeft">std::atomic&lt; std::int64_t &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a1c5f28b79cdd1bcf321612af1771cc51">profile_version</a> {-1}</td></tr>
+<tr class="memitem:ad8603c9fca30e201e965d4d91d086788" id="r_ad8603c9fca30e201e965d4d91d086788"><td class="memItemLeft">std::atomic&lt; int &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ad8603c9fca30e201e965d4d91d086788">profile_examples</a> {-1}</td></tr>
 <tr class="memitem:a57ba29e12e167f5168299f8a3544beb7" id="r_a57ba29e12e167f5168299f8a3544beb7"><td class="memItemLeft">std::atomic&lt; int &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a57ba29e12e167f5168299f8a3544beb7">proactive_attempts</a> {0}</td></tr>
 <tr class="memitem:a374ee23b2d6eeedacf9b99692b508538" id="r_a374ee23b2d6eeedacf9b99692b508538"><td class="memItemLeft">std::atomic&lt; int &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a374ee23b2d6eeedacf9b99692b508538">proactive_sends</a> {0}</td></tr>
 <tr class="memitem:a3bd39f8e9edfa1803b42741ce62ea742" id="r_a3bd39f8e9edfa1803b42741ce62ea742"><td class="memItemLeft">std::array&lt; std::atomic&lt; int &gt;, 7 &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a3bd39f8e9edfa1803b42741ce62ea742">proactive_refusals</a> {}</td></tr>
@@ -222,7 +233,7 @@ Public Attributes</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a1620809bd76d7581727a8b71efb0d007">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00167">167</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00186">186</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
 
 </div>
 </div>
@@ -251,7 +262,36 @@ Public Attributes</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a799c92f19104bfb3895d8afeb2d9d3b6">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00177">177</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00196">196</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a49aa9bc631d113d3df91b269f0da5fc2" name="a49aa9bc631d113d3df91b269f0da5fc2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a49aa9bc631d113d3df91b269f0da5fc2">&#9670;&#160;</a></span>mood_proposal()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void aw::smlq_sfw::brain::testing::RecordingTelemetry::mood_proposal </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a4d1d4a58c12bf4bc8cb451f7ca96f021">core::MoodProposal</a></td>          <td class="paramname"><span class="paramname"><em>outcome</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a708109c9d694fde31bbd3ac4e86033b2">aw::smlq_sfw::core::ITelemetry</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00168">168</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
 
 </div>
 </div>
@@ -280,7 +320,7 @@ Public Attributes</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a7c7cf6eb7abb0c0e9a00d11d4120569b">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00160">160</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00167">167</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
 
 </div>
 </div>
@@ -309,7 +349,7 @@ Public Attributes</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#aabc95dc6ca6e333106929c663552dbff">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00159">159</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00166">166</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
 
 </div>
 </div>
@@ -338,7 +378,7 @@ Public Attributes</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#aff6ce43d97b2de1c2f0916a700cfe315">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00174">174</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00193">193</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
 
 </div>
 </div>
@@ -367,7 +407,7 @@ Public Attributes</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a27aadd6237cb7ee0f1ed6df6e7ef73b2">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00153">153</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00160">160</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
 
 </div>
 </div>
@@ -396,7 +436,7 @@ Public Attributes</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a420b520f3da6507dcb0871fbd2126bee">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00157">157</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00164">164</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
 
 </div>
 </div>
@@ -425,7 +465,7 @@ Public Attributes</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#af5259f34c2e15d0ba3170a674df21d5d">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00162">162</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00181">181</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
 
 </div>
 </div>
@@ -454,7 +494,7 @@ Public Attributes</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a6a7b1fcf1669f4fcfa18c4462522094b">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00166">166</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00185">185</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
 
 </div>
 </div>
@@ -483,7 +523,7 @@ Public Attributes</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#ab745c6e3209125df1a6ea2954e715601">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00163">163</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00182">182</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
 
 </div>
 </div>
@@ -512,7 +552,88 @@ Public Attributes</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a96537b254b4bceec666ffd29424b9dcb">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00173">173</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00192">192</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+
+</div>
+</div>
+<a id="ab5c2d1d16a779bb7bd6f20e3d0fb6f3e" name="ab5c2d1d16a779bb7bd6f20e3d0fb6f3e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab5c2d1d16a779bb7bd6f20e3d0fb6f3e">&#9670;&#160;</a></span>set_mood()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void aw::smlq_sfw::brain::testing::RecordingTelemetry::set_mood </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32d97c70620746f6200baef3944830e5">core::MoodLabel</a></td>          <td class="paramname"><span class="paramname"><em>band</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>valence</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a1f07acf17bcac7810c37f16fb600d653">aw::smlq_sfw::core::ITelemetry</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00171">171</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+
+</div>
+</div>
+<a id="adce24def03e23a7df3514ab1aef3c151" name="adce24def03e23a7df3514ab1aef3c151"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adce24def03e23a7df3514ab1aef3c151">&#9670;&#160;</a></span>set_personality_profile()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void aw::smlq_sfw::brain::testing::RecordingTelemetry::set_personality_profile </td>
+          <td>(</td>
+          <td class="paramtype">std::int64_t</td>          <td class="paramname"><span class="paramname"><em>version</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>examples</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a77d5b06b331f39bf7c983a922dfeb96f">core::Timestamp</a></td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a534c19a6aa4c51eed15bcef86f77ccda">aw::smlq_sfw::core::ITelemetry</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00176">176</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
 
 </div>
 </div>
@@ -541,7 +662,7 @@ Public Attributes</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#ae45b32719d447ae351e4f27240c2d0b6">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00176">176</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00195">195</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
 
 </div>
 </div>
@@ -570,7 +691,7 @@ Public Attributes</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a70de7bbbeb6e99fac41917c684955e6c">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00170">170</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00189">189</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
 
 </div>
 </div>
@@ -587,7 +708,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00146">146</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00153">153</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
 
 </div>
 </div>
@@ -603,7 +724,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00149">149</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00156">156</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
 
 </div>
 </div>
@@ -619,7 +740,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00148">148</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00155">155</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
 
 </div>
 </div>
@@ -671,6 +792,22 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a38e42f20f25fcdd7c7bc09abb810820b" name="a38e42f20f25fcdd7c7bc09abb810820b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a38e42f20f25fcdd7c7bc09abb810820b">&#9670;&#160;</a></span>mood_band</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::atomic&lt;int&gt; aw::smlq_sfw::brain::testing::RecordingTelemetry::mood_band {-1}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00141">141</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+
+</div>
+</div>
 <a id="a39c124a4c142f59a9f36a35b2ea25e47" name="a39c124a4c142f59a9f36a35b2ea25e47"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a39c124a4c142f59a9f36a35b2ea25e47">&#9670;&#160;</a></span>mood_loads</h2>
 
@@ -684,6 +821,38 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00138">138</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+
+</div>
+</div>
+<a id="ab17b69746bd1043198646455fc687090" name="ab17b69746bd1043198646455fc687090"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab17b69746bd1043198646455fc687090">&#9670;&#160;</a></span>mood_proposals</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::array&lt;std::atomic&lt;int&gt;, 5&gt; aw::smlq_sfw::brain::testing::RecordingTelemetry::mood_proposals {}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00139">139</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+
+</div>
+</div>
+<a id="abfcc3e5a74fdd0e10235ed1d5f071f65" name="abfcc3e5a74fdd0e10235ed1d5f071f65"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abfcc3e5a74fdd0e10235ed1d5f071f65">&#9670;&#160;</a></span>mood_sets</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::atomic&lt;int&gt; aw::smlq_sfw::brain::testing::RecordingTelemetry::mood_sets {0}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00140">140</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
 
 </div>
 </div>
@@ -703,6 +872,22 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a4686cb4177741cb80517a63d6b3357e8" name="a4686cb4177741cb80517a63d6b3357e8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4686cb4177741cb80517a63d6b3357e8">&#9670;&#160;</a></span>mood_valence</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::atomic&lt;double&gt; aw::smlq_sfw::brain::testing::RecordingTelemetry::mood_valence {0.0}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00142">142</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+
+</div>
+</div>
 <a id="a57ba29e12e167f5168299f8a3544beb7" name="a57ba29e12e167f5168299f8a3544beb7"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a57ba29e12e167f5168299f8a3544beb7">&#9670;&#160;</a></span>proactive_attempts</h2>
 
@@ -715,7 +900,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00141">141</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00148">148</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
 
 </div>
 </div>
@@ -731,7 +916,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00143">143</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00150">150</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
 
 </div>
 </div>
@@ -747,7 +932,23 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00142">142</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00149">149</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+
+</div>
+</div>
+<a id="ad8603c9fca30e201e965d4d91d086788" name="ad8603c9fca30e201e965d4d91d086788"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad8603c9fca30e201e965d4d91d086788">&#9670;&#160;</a></span>profile_examples</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::atomic&lt;int&gt; aw::smlq_sfw::brain::testing::RecordingTelemetry::profile_examples {-1}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00145">145</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
 
 </div>
 </div>
@@ -764,6 +965,22 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00132">132</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a1c5f28b79cdd1bcf321612af1771cc51" name="a1c5f28b79cdd1bcf321612af1771cc51"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1c5f28b79cdd1bcf321612af1771cc51">&#9670;&#160;</a></span>profile_version</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::atomic&lt;std::int64_t&gt; aw::smlq_sfw::brain::testing::RecordingTelemetry::profile_version {-1}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00144">144</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
 
 </div>
 </div>
@@ -795,7 +1012,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00151">151</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html#l00158">158</a> of file <a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>.</p>
 
 </div>
 </div>

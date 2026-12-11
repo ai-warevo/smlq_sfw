@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['nlohmann_0',['nlohmann',['../namespacenlohmann.html',1,'']]]
+  ['fmt_0',['fmt',['../namespacefmt.html',1,'']]]
 ];

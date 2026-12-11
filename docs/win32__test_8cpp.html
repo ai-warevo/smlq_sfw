@@ -120,13 +120,19 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('win32__test_8c
 
 <p>The Win32 halves whose behaviour can be asserted on Windows.  
 <a href="#details">More...</a></p>
-<div class="textblock"><code>#include &quot;<a class="el" href="private__dir_8hpp_source.html">platform/private_dir.hpp</a>&quot;</code><br />
+<div class="textblock"><code>#include &quot;<a class="el" href="file__watch_8hpp_source.html">platform/file_watch.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="private__dir_8hpp_source.html">platform/private_dir.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="process_8hpp_source.html">platform/process.hpp</a>&quot;</code><br />
 <code>#include &lt;catch2/catch_test_macros.hpp&gt;</code><br />
 <code>#include &lt;windows.h&gt;</code><br />
 <code>#include &lt;aclapi.h&gt;</code><br />
+<code>#include &lt;algorithm&gt;</code><br />
+<code>#include &lt;chrono&gt;</code><br />
 <code>#include &lt;filesystem&gt;</code><br />
+<code>#include &lt;fstream&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
+<code>#include &lt;string_view&gt;</code><br />
+<code>#include &lt;vector&gt;</code><br />
 </div>
 <p><a href="win32__test_8cpp_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -138,15 +144,20 @@ Functions</h2></td></tr>
 <tr class="memitem:a39f799ab73ed97fb5ec92dbea8824579" id="r_a39f799ab73ed97fb5ec92dbea8824579"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a39f799ab73ed97fb5ec92dbea8824579">TEST_CASE</a> (&quot;platform: run_command fails when an argument is not valid UTF-8&quot;, &quot;[platform][process]&quot;)</td></tr>
 <tr class="memitem:a5ccf387e407a0dff39b96a55392d1340" id="r_a5ccf387e407a0dff39b96a55392d1340"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a5ccf387e407a0dff39b96a55392d1340">TEST_CASE</a> (&quot;platform: ensure_private_directory gives a new directory an owner-only DACL&quot;, &quot;[platform][private_dir]&quot;)</td></tr>
 <tr class="memitem:a3d2ee703b63b29557ed1f6d0cc0511f3" id="r_a3d2ee703b63b29557ed1f6d0cc0511f3"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a3d2ee703b63b29557ed1f6d0cc0511f3">TEST_CASE</a> (&quot;platform: ensure_private_directory tightens an existing directory open to others&quot;, &quot;[platform][private_dir]&quot;)</td></tr>
+<tr class="memitem:a7cd220db3e67cd9f9a28286204191084" id="r_a7cd220db3e67cd9f9a28286204191084"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a7cd220db3e67cd9f9a28286204191084">TEST_CASE</a> (&quot;platform: watch_file reports a rewrite of the file&quot;, &quot;[platform][file_watch]&quot;)</td></tr>
+<tr class="memitem:aeafbe3618dad778a9d6c3fe242f64b4f" id="r_aeafbe3618dad778a9d6c3fe242f64b4f"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aeafbe3618dad778a9d6c3fe242f64b4f">TEST_CASE</a> (&quot;platform: watch_file follows an atomic replace and keeps watching&quot;, &quot;[platform][file_watch]&quot;)</td></tr>
+<tr class="memitem:a88c6f8ca78329fbfd31fe8ac37d52c02" id="r_a88c6f8ca78329fbfd31fe8ac37d52c02"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a88c6f8ca78329fbfd31fe8ac37d52c02">TEST_CASE</a> (&quot;platform: watch_file reports a file created under the watched name&quot;, &quot;[platform][file_watch]&quot;)</td></tr>
+<tr class="memitem:a666dbecf86112461b4a2d56d5850c2d1" id="r_a666dbecf86112461b4a2d56d5850c2d1"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a666dbecf86112461b4a2d56d5850c2d1">TEST_CASE</a> (&quot;platform: FileWatch reports no event while the file is untouched&quot;, &quot;[platform][file_watch]&quot;)</td></tr>
+<tr class="memitem:ac304a37b7925ac6d8f504ef8dc5cdde1" id="r_ac304a37b7925ac6d8f504ef8dc5cdde1"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ac304a37b7925ac6d8f504ef8dc5cdde1">TEST_CASE</a> (&quot;platform: FileWatch reports a broken watch when the directory goes away&quot;, &quot;[platform][file_watch]&quot;)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>The Win32 halves whose behaviour can be asserted on Windows. </p>
-<p>Compiled only under WIN32, like posix_test.cpp only outside it: the same run_command contract, with programs the Windows runner image is guaranteed to have, and the session directory's owner-only DACL. <span class="tt">cmd</span> is in System32 on every Windows; it is started with an argument vector, never through a shell of our own — <span class="tt">cmd</span> here is simply a well-known program whose exit code we control. </p>
+<p>Compiled only under WIN32, like posix_test.cpp only outside it: the same run_command contract, with programs the Windows runner image is guaranteed to have, the session directory's owner-only DACL, and the watch's events over a real file. <span class="tt">cmd</span> is in System32 on every Windows; it is started with an argument vector, never through a shell of our own — <span class="tt">cmd</span> here is simply a well-known program whose exit code we control. </p>
 
 <p class="definition">Definition in file <a class="el" href="win32__test_8cpp_source.html">win32_test.cpp</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="a5ccf387e407a0dff39b96a55392d1340" name="a5ccf387e407a0dff39b96a55392d1340"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5ccf387e407a0dff39b96a55392d1340">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a5ccf387e407a0dff39b96a55392d1340">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/11]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -164,12 +175,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="win32__test_8cpp_source.html#l00095">95</a> of file <a class="el" href="win32__test_8cpp_source.html">win32_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="win32__test_8cpp_source.html#l00101">101</a> of file <a class="el" href="win32__test_8cpp_source.html">win32_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a3d2ee703b63b29557ed1f6d0cc0511f3" name="a3d2ee703b63b29557ed1f6d0cc0511f3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3d2ee703b63b29557ed1f6d0cc0511f3">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a3d2ee703b63b29557ed1f6d0cc0511f3">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/11]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -187,12 +198,58 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="win32__test_8cpp_source.html#l00112">112</a> of file <a class="el" href="win32__test_8cpp_source.html">win32_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="win32__test_8cpp_source.html#l00118">118</a> of file <a class="el" href="win32__test_8cpp_source.html">win32_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="ac304a37b7925ac6d8f504ef8dc5cdde1" name="ac304a37b7925ac6d8f504ef8dc5cdde1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac304a37b7925ac6d8f504ef8dc5cdde1">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/11]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;platform: FileWatch reports a broken watch when the directory goes away&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[platform][file_watch]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="win32__test_8cpp_source.html#l00231">231</a> of file <a class="el" href="win32__test_8cpp_source.html">win32_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a666dbecf86112461b4a2d56d5850c2d1" name="a666dbecf86112461b4a2d56d5850c2d1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a666dbecf86112461b4a2d56d5850c2d1">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/11]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;platform: FileWatch reports no event while the file is untouched&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[platform][file_watch]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="win32__test_8cpp_source.html#l00218">218</a> of file <a class="el" href="win32__test_8cpp_source.html">win32_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a39f799ab73ed97fb5ec92dbea8824579" name="a39f799ab73ed97fb5ec92dbea8824579"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a39f799ab73ed97fb5ec92dbea8824579">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a39f799ab73ed97fb5ec92dbea8824579">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/11]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -210,12 +267,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="win32__test_8cpp_source.html#l00038">38</a> of file <a class="el" href="win32__test_8cpp_source.html">win32_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="win32__test_8cpp_source.html#l00044">44</a> of file <a class="el" href="win32__test_8cpp_source.html">win32_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="affd312b24ce1b8331e2a258125cf5c32" name="affd312b24ce1b8331e2a258125cf5c32"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#affd312b24ce1b8331e2a258125cf5c32">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#affd312b24ce1b8331e2a258125cf5c32">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/11]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -233,12 +290,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="win32__test_8cpp_source.html#l00026">26</a> of file <a class="el" href="win32__test_8cpp_source.html">win32_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="win32__test_8cpp_source.html#l00032">32</a> of file <a class="el" href="win32__test_8cpp_source.html">win32_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a2d1535f9a2394655091af1fedf25a207" name="a2d1535f9a2394655091af1fedf25a207"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2d1535f9a2394655091af1fedf25a207">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a2d1535f9a2394655091af1fedf25a207">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[7/11]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -256,12 +313,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="win32__test_8cpp_source.html#l00033">33</a> of file <a class="el" href="win32__test_8cpp_source.html">win32_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="win32__test_8cpp_source.html#l00039">39</a> of file <a class="el" href="win32__test_8cpp_source.html">win32_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a7f08e43ad6df878d60dd5077bf50eff2" name="a7f08e43ad6df878d60dd5077bf50eff2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7f08e43ad6df878d60dd5077bf50eff2">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a7f08e43ad6df878d60dd5077bf50eff2">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[8/11]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -279,7 +336,76 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="win32__test_8cpp_source.html#l00020">20</a> of file <a class="el" href="win32__test_8cpp_source.html">win32_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="win32__test_8cpp_source.html#l00026">26</a> of file <a class="el" href="win32__test_8cpp_source.html">win32_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="aeafbe3618dad778a9d6c3fe242f64b4f" name="aeafbe3618dad778a9d6c3fe242f64b4f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aeafbe3618dad778a9d6c3fe242f64b4f">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[9/11]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;platform: watch_file follows an atomic replace and keeps watching&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[platform][file_watch]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="win32__test_8cpp_source.html#l00185">185</a> of file <a class="el" href="win32__test_8cpp_source.html">win32_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a88c6f8ca78329fbfd31fe8ac37d52c02" name="a88c6f8ca78329fbfd31fe8ac37d52c02"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a88c6f8ca78329fbfd31fe8ac37d52c02">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[10/11]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;platform: watch_file reports a file created under the watched name&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[platform][file_watch]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="win32__test_8cpp_source.html#l00205">205</a> of file <a class="el" href="win32__test_8cpp_source.html">win32_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a7cd220db3e67cd9f9a28286204191084" name="a7cd220db3e67cd9f9a28286204191084"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7cd220db3e67cd9f9a28286204191084">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[11/11]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;platform: watch_file reports a rewrite of the file&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[platform][file_watch]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="win32__test_8cpp_source.html#l00170">170</a> of file <a class="el" href="win32__test_8cpp_source.html">win32_test.cpp</a>.</p>
 
 </div>
 </div>

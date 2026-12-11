@@ -8,5 +8,6 @@ var structaw_1_1smlq__sfw_1_1brain_1_1PromptRequest =
     [ "instruction", "structaw_1_1smlq__sfw_1_1brain_1_1PromptRequest.html#a6778fa4f78e9b0b9bf2814f1dfa38605", null ],
     [ "mood", "structaw_1_1smlq__sfw_1_1brain_1_1PromptRequest.html#a2072fe3b1d6d6f1da8eacb8127f8f99c", null ],
     [ "style_examples", "structaw_1_1smlq__sfw_1_1brain_1_1PromptRequest.html#a9614c3a172d532ddf10b3b4db96d85f4", null ],
-    [ "system_prompt", "structaw_1_1smlq__sfw_1_1brain_1_1PromptRequest.html#a438ff1eebfcd5242bcd45106449f3170", null ]
+    [ "system_prompt", "structaw_1_1smlq__sfw_1_1brain_1_1PromptRequest.html#a438ff1eebfcd5242bcd45106449f3170", null ],
+    [ "transcript", "structaw_1_1smlq__sfw_1_1brain_1_1PromptRequest.html#a8fc901d3cfe15d696daa4c7a12f26307", null ]
 ];

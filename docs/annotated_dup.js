@@ -62,6 +62,7 @@ var annotated_dup =
           [ "MoodState", "structaw_1_1smlq__sfw_1_1brain_1_1MoodState.html", "structaw_1_1smlq__sfw_1_1brain_1_1MoodState" ],
           [ "NaturalEchoDelay", "classaw_1_1smlq__sfw_1_1brain_1_1NaturalEchoDelay.html", "classaw_1_1smlq__sfw_1_1brain_1_1NaturalEchoDelay" ],
           [ "Orchestrator", "classaw_1_1smlq__sfw_1_1brain_1_1Orchestrator.html", "classaw_1_1smlq__sfw_1_1brain_1_1Orchestrator" ],
+          [ "OrchestratorDeps", "structaw_1_1smlq__sfw_1_1brain_1_1OrchestratorDeps.html", "structaw_1_1smlq__sfw_1_1brain_1_1OrchestratorDeps" ],
           [ "ProactiveEngine", "classaw_1_1smlq__sfw_1_1brain_1_1ProactiveEngine.html", "classaw_1_1smlq__sfw_1_1brain_1_1ProactiveEngine" ],
           [ "ProactivePolicy", "classaw_1_1smlq__sfw_1_1brain_1_1ProactivePolicy.html", "classaw_1_1smlq__sfw_1_1brain_1_1ProactivePolicy" ],
           [ "PromptBudget", "structaw_1_1smlq__sfw_1_1brain_1_1PromptBudget.html", null ],
@@ -282,6 +283,14 @@ var annotated_dup =
     ] ],
     [ "conanfile", "namespaceconanfile.html", [
       [ "SmlqSfwConan", "classconanfile_1_1SmlqSfwConan.html", "classconanfile_1_1SmlqSfwConan" ]
+    ] ],
+    [ "e2e", "namespacee2e.html", [
+      [ "ChannelLlm", "structe2e_1_1ChannelLlm.html", "structe2e_1_1ChannelLlm" ],
+      [ "ChannelOptions", "structe2e_1_1ChannelOptions.html", "structe2e_1_1ChannelOptions" ],
+      [ "E2eChannel", "classe2e_1_1E2eChannel.html", "classe2e_1_1E2eChannel" ],
+      [ "E2eGraph", "classe2e_1_1E2eGraph.html", "classe2e_1_1E2eGraph" ],
+      [ "E2eModel", "structe2e_1_1E2eModel.html", "structe2e_1_1E2eModel" ],
+      [ "ScriptedTdClient", "classe2e_1_1ScriptedTdClient.html", "classe2e_1_1ScriptedTdClient" ]
     ] ],
     [ "fmt", "namespacefmt.html", [
       [ "formatter&lt; aw::smlq_sfw::telemetry::Probe &gt;", "structfmt_1_1formatter_3_01aw_1_1smlq__sfw_1_1telemetry_1_1Probe_01_4.html", "structfmt_1_1formatter_3_01aw_1_1smlq__sfw_1_1telemetry_1_1Probe_01_4" ],

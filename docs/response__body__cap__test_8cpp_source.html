@@ -132,7 +132,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('response__body
 <div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span> </div>
 <div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1http.html">aw::smlq_sfw::infra::http</a> {</div>
 <div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span> </div>
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="comment">/* Pins the ceiling docs/ARCHITECTURE.md § Event Flow states: &quot;the body is capped at 1 MiB after transparent</span></div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="comment">/* Pins the ceiling docs/LLM.md § The transport states: &quot;the body is capped at 1 MiB after transparent</span></div>
 <div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="comment">   decompression&quot;. It is enforced by a short write — the only failure signal libcurl takes from a write callback,</span></div>
 <div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="comment">   which it turns into CURLE_WRITE_ERROR and the transport into http_unavailable, and the caller into its own code.</span></div>
 <div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="comment">   &quot;At&quot; is allowed: the cap is on the size, not on the chunk that reaches it. Change both, in one commit. */</span></div>

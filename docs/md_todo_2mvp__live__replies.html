@@ -118,10 +118,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_todo_2mvp__
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="mvp-live-replies"></a></p>
-<h1 class="doxsection"><a class="anchor" id="goal-3"></a>
+<h1 class="doxsection"><a class="anchor" id="goal-2"></a>
 Goal</h1>
 <p>The bot's reply appears while it is being written: the streamed text is cut at natural sentence and paragraph boundaries and each piece is sent as its own chat message, with a typing indicator and a natural pause before the next. A long generation stops feeling like silence, and the conversation reads like a person sending a few messages rather than a bot that edits one.</p>
-<h1 class="doxsection"><a class="anchor" id="scope-3"></a>
+<h1 class="doxsection"><a class="anchor" id="scope-2"></a>
 Scope</h1>
 <ul>
 <li>A streaming completion transport with deadlines that survive a slow model.</li>
@@ -146,14 +146,14 @@ Chunking and delivery</h2>
 <li><span class="tt">brain.live_reply</span> (true) disables the chunked delivery: the reply is buffered and sent once, as today.</li>
 <li>A stream that fails before its first chunk publishes the fixed fallback; one that fails later stops and logs, leaving the complete sentences already sent — an unsent tail is never a fragment.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="observability-5"></a>
+<h1 class="doxsection"><a class="anchor" id="observability-4"></a>
 Observability</h1>
 <ul>
 <li>Add <span class="tt">llm_first_token_seconds</span>, <span class="tt">reply_chunks_total{status}</span> and <span class="tt">reply_stream_failures_total</span>.</li>
 <li>Add <span class="tt">LLM_STREAM_TIMEOUT</span>.</li>
 <li>Never log partial reply text.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="technical-decisions-3"></a>
+<h1 class="doxsection"><a class="anchor" id="technical-decisions-2"></a>
 Technical Decisions</h1>
 <ol type="1">
 <li>Consecutive messages, never one growing message: a person in a chat sends several messages, and a bot that edits one text in place reads as a bot; Telegram also limits edits about as tightly as sends.</li>
@@ -161,7 +161,7 @@ Technical Decisions</h1>
 <li>Pacing is the typing indicator plus the presence pause already injected — no second rate limiter, because each chunk is an ordinary send under the outbound token bucket.</li>
 <li>Only the reply's final text streams: the tool loop's rounds and the structured side calls do not.</li>
 </ol>
-<h1 class="doxsection"><a class="anchor" id="target-modules--interfaces-3"></a>
+<h1 class="doxsection"><a class="anchor" id="target-modules--interfaces-2"></a>
 Target Modules &amp; Interfaces</h1>
 <ul>
 <li><b>LLM</b>: the streaming generation on <span class="tt">ILLMClient</span>, SSE reading in the transport.</li>
@@ -169,7 +169,7 @@ Target Modules &amp; Interfaces</h1>
 <li><b><a class="el" href="structConfig.html">Config</a></b>: <span class="tt">brain.live_reply</span> (true).</li>
 <li><b>Metrics/tests</b>: SSE parsing (fragments, comments, <span class="tt">[DONE]</span>, split UTF-8), the boundary and size caps, no mid-word cut, the per-chunk typing indicator and pause on the injected clock, the fallback before the first chunk and the stop after it.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="success-criteria-3"></a>
+<h1 class="doxsection"><a class="anchor" id="success-criteria-2"></a>
 Success Criteria</h1>
 <ul class="check">
 <li class="unchecked">A long reply appears while it is written, as several messages.</li>

@@ -15,6 +15,7 @@ var hierarchy =
     [ "aw::smlq_sfw::tools::CatalogEntry", "structaw_1_1smlq__sfw_1_1tools_1_1CatalogEntry.html", null ],
     [ "aw::smlq_sfw::core::channel::ChannelErrorEvent", "structaw_1_1smlq__sfw_1_1core_1_1channel_1_1ChannelErrorEvent.html", null ],
     [ "channel_tg_test::ChannelErrorEvent", "structchannel__tg__test_1_1ChannelErrorEvent.html", null ],
+    [ "e2e::ChannelOptions", "structe2e_1_1ChannelOptions.html", null ],
     [ "aw::smlq_sfw::core::channel::ChannelParts", "structaw_1_1smlq__sfw_1_1core_1_1channel_1_1ChannelParts.html", null ],
     [ "aw::smlq_sfw::core::channel::ChannelStoppedEvent", "structaw_1_1smlq__sfw_1_1core_1_1channel_1_1ChannelStoppedEvent.html", null ],
     [ "aw::smlq_sfw::core::channel::ChatInfo", "structaw_1_1smlq__sfw_1_1core_1_1channel_1_1ChatInfo.html", null ],
@@ -29,6 +30,8 @@ var hierarchy =
     [ "Config", "structConfig.html", null ],
     [ "aw::smlq_sfw::app::ConfigReloader", "classaw_1_1smlq__sfw_1_1app_1_1ConfigReloader.html", null ],
     [ "aw::smlq_sfw::core::DeferredTurn", "structaw_1_1smlq__sfw_1_1core_1_1DeferredTurn.html", null ],
+    [ "e2e::E2eChannel", "classe2e_1_1E2eChannel.html", null ],
+    [ "e2e::E2eGraph", "classe2e_1_1E2eGraph.html", null ],
     [ "aw::smlq_sfw::brain::EchoDelayPolicy", "classaw_1_1smlq__sfw_1_1brain_1_1EchoDelayPolicy.html", [
       [ "aw::smlq_sfw::brain::NaturalEchoDelay", "classaw_1_1smlq__sfw_1_1brain_1_1NaturalEchoDelay.html", null ],
       [ "aw::smlq_sfw::brain::testing::FixedDelay", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1FixedDelay.html", null ]
@@ -104,7 +107,9 @@ var hierarchy =
     ] ],
     [ "aw::smlq_sfw::core::llm::ILLMClient", "classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient.html", [
       [ "aw::smlq_sfw::brain::testing::deferred::Model", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Model.html", null ],
-      [ "aw::smlq_sfw::infra::llm::LlamaClient", "classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaClient.html", null ]
+      [ "aw::smlq_sfw::infra::llm::LlamaClient", "classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaClient.html", null ],
+      [ "e2e::ChannelLlm", "structe2e_1_1ChannelLlm.html", null ],
+      [ "e2e::E2eModel", "structe2e_1_1E2eModel.html", null ]
     ] ],
     [ "aw::smlq_sfw::core::IMemoryStore", "classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html", [
       [ "aw::smlq_sfw::brain::testing::NullMemoryStore", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html", [
@@ -131,7 +136,8 @@ var hierarchy =
       [ "aw::smlq_sfw::brain::testing::TestPromptSource", "classaw_1_1smlq__sfw_1_1brain_1_1testing_1_1TestPromptSource.html", null ]
     ] ],
     [ "aw::smlq_sfw::channel_tg::ITdClient", "classaw_1_1smlq__sfw_1_1channel__tg_1_1ITdClient.html", [
-      [ "aw::smlq_sfw::channel_tg::testing::FakeTdClient", "classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1FakeTdClient.html", null ]
+      [ "aw::smlq_sfw::channel_tg::testing::FakeTdClient", "classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1FakeTdClient.html", null ],
+      [ "e2e::ScriptedTdClient", "classe2e_1_1ScriptedTdClient.html", null ]
     ] ],
     [ "aw::smlq_sfw::core::ITelemetry", "classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html", [
       [ "aw::smlq_sfw::brain::testing::RecordingTelemetry", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingTelemetry.html", null ],
@@ -201,6 +207,7 @@ var hierarchy =
     [ "aw::smlq_sfw::platform::ScopedSignalHandlers::State::old_term", "structaw_1_1smlq__sfw_1_1platform_1_1ScopedSignalHandlers_1_1State_1_1old__term.html", null ],
     [ "aw::smlq_sfw::brain::Orchestrator", "classaw_1_1smlq__sfw_1_1brain_1_1Orchestrator.html", null ],
     [ "Orchestrator", "classOrchestrator.html", null ],
+    [ "aw::smlq_sfw::brain::OrchestratorDeps", "structaw_1_1smlq__sfw_1_1brain_1_1OrchestratorDeps.html", null ],
     [ "aw::smlq_sfw::brain::testing::OrderLog", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1OrderLog.html", null ],
     [ "aw::smlq_sfw::channel_tg::OutboundLimiter", "classaw_1_1smlq__sfw_1_1channel__tg_1_1OutboundLimiter.html", null ],
     [ "aw::smlq_sfw::core::channel::OutgoingMessage", "structaw_1_1smlq__sfw_1_1core_1_1channel_1_1OutgoingMessage.html", null ],

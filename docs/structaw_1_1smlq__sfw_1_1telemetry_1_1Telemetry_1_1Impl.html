@@ -151,8 +151,19 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a8609181107b79c9d4d60ab0a501f42b6" id="r_a8609181107b79c9d4d60ab0a501f42b6"><td class="memItemLeft">prometheus::Family&lt; prometheus::Counter &gt; *&#160;</td><td class="memItemRight"><a class="el" href="#a8609181107b79c9d4d60ab0a501f42b6">personality_loads</a> = nullptr</td></tr>
 <tr class="memitem:a2d9e80d0b528f27f5b11bd432fdabb8a" id="r_a2d9e80d0b528f27f5b11bd432fdabb8a"><td class="memItemLeft">prometheus::Counter *&#160;</td><td class="memItemRight"><a class="el" href="#a2d9e80d0b528f27f5b11bd432fdabb8a">personality_redactions</a> = nullptr</td></tr>
 <tr class="memitem:a6275af352dc177f5ee991f6fc7cd62e9" id="r_a6275af352dc177f5ee991f6fc7cd62e9"><td class="memItemLeft">std::array&lt; prometheus::Counter *, kReloadResults.size()&gt;&#160;</td><td class="memItemRight"><a class="el" href="#a6275af352dc177f5ee991f6fc7cd62e9">reloads</a> {}</td></tr>
+<tr class="memitem:ada651b57ec0bce8bdf0c86785967f6c6" id="r_ada651b57ec0bce8bdf0c86785967f6c6"><td class="memItemLeft">prometheus::Gauge *&#160;</td><td class="memItemRight"><a class="el" href="#ada651b57ec0bce8bdf0c86785967f6c6">config_watch_ready</a> = nullptr</td></tr>
+<tr class="memitem:a76b2620e82909f37379ccbb02505ce17" id="r_a76b2620e82909f37379ccbb02505ce17"><td class="memItemLeft">prometheus::Counter *&#160;</td><td class="memItemRight"><a class="el" href="#a76b2620e82909f37379ccbb02505ce17">config_watch_changes</a> = nullptr</td></tr>
+<tr class="memitem:a47d4f8aef71b3c6714e087973258c5e9" id="r_a47d4f8aef71b3c6714e087973258c5e9"><td class="memItemLeft">prometheus::Gauge *&#160;</td><td class="memItemRight"><a class="el" href="#a47d4f8aef71b3c6714e087973258c5e9">config_watch_last_change</a> = nullptr</td></tr>
 <tr class="memitem:a24b45f04641a45916f4c2bcb7a6a117f" id="r_a24b45f04641a45916f4c2bcb7a6a117f"><td class="memItemLeft">std::array&lt; prometheus::Counter *, kMoodLabels.size()&gt;&#160;</td><td class="memItemRight"><a class="el" href="#a24b45f04641a45916f4c2bcb7a6a117f">mood_updates</a> {}</td></tr>
+<tr class="memitem:a47d791493d1774b905c4b900f7b37c12" id="r_a47d791493d1774b905c4b900f7b37c12"><td class="memItemLeft">std::array&lt; prometheus::Counter *, kMoodProposals.size()&gt;&#160;</td><td class="memItemRight"><a class="el" href="#a47d791493d1774b905c4b900f7b37c12">mood_proposals</a> {}</td></tr>
 <tr class="memitem:a5d1b19dd3a8a32003d5d532707c45d10" id="r_a5d1b19dd3a8a32003d5d532707c45d10"><td class="memItemLeft">prometheus::Counter *&#160;</td><td class="memItemRight"><a class="el" href="#a5d1b19dd3a8a32003d5d532707c45d10">mood_loads</a> = nullptr</td></tr>
+<tr class="memitem:a19c0dcfbe8bd6347ff6dc8eebdc86189" id="r_a19c0dcfbe8bd6347ff6dc8eebdc86189"><td class="memItemLeft">prometheus::Gauge *&#160;</td><td class="memItemRight"><a class="el" href="#a19c0dcfbe8bd6347ff6dc8eebdc86189">mood_valence</a> = nullptr</td></tr>
+<tr class="memitem:aff34c17ce3b9f959a68ea0e3a0e17953" id="r_aff34c17ce3b9f959a68ea0e3a0e17953"><td class="memItemLeft">prometheus::Gauge *&#160;</td><td class="memItemRight"><a class="el" href="#aff34c17ce3b9f959a68ea0e3a0e17953">mood_arousal</a> = nullptr</td></tr>
+<tr class="memitem:a079e18116b84f6d65658530c74f46f9b" id="r_a079e18116b84f6d65658530c74f46f9b"><td class="memItemLeft">prometheus::Gauge *&#160;</td><td class="memItemRight"><a class="el" href="#a079e18116b84f6d65658530c74f46f9b">mood_energy</a> = nullptr</td></tr>
+<tr class="memitem:ad52361eb85d288c9a95a8bb713969e5a" id="r_ad52361eb85d288c9a95a8bb713969e5a"><td class="memItemLeft">std::array&lt; prometheus::Gauge *, kMoodBands.size()&gt;&#160;</td><td class="memItemRight"><a class="el" href="#ad52361eb85d288c9a95a8bb713969e5a">mood_bands</a> {}</td></tr>
+<tr class="memitem:a3fbbbe00d2794fcd65296883ec06d351" id="r_a3fbbbe00d2794fcd65296883ec06d351"><td class="memItemLeft">prometheus::Gauge *&#160;</td><td class="memItemRight"><a class="el" href="#a3fbbbe00d2794fcd65296883ec06d351">personality_version</a> = nullptr</td></tr>
+<tr class="memitem:a346543a53ceeda0cbf8987df3f71eecf" id="r_a346543a53ceeda0cbf8987df3f71eecf"><td class="memItemLeft">prometheus::Gauge *&#160;</td><td class="memItemRight"><a class="el" href="#a346543a53ceeda0cbf8987df3f71eecf">personality_examples</a> = nullptr</td></tr>
+<tr class="memitem:aef4b2babf4153eb366d0a9363dd96a9d" id="r_aef4b2babf4153eb366d0a9363dd96a9d"><td class="memItemLeft">prometheus::Gauge *&#160;</td><td class="memItemRight"><a class="el" href="#aef4b2babf4153eb366d0a9363dd96a9d">personality_approved</a> = nullptr</td></tr>
 <tr class="memitem:a32b430dcbcabd2aad88629cd59c01136" id="r_a32b430dcbcabd2aad88629cd59c01136"><td class="memItemLeft">prometheus::Counter *&#160;</td><td class="memItemRight"><a class="el" href="#a32b430dcbcabd2aad88629cd59c01136">proactive_attempts</a> = nullptr</td></tr>
 <tr class="memitem:afbb29385d0a316b21bc55a62d79c2360" id="r_afbb29385d0a316b21bc55a62d79c2360"><td class="memItemLeft">prometheus::Counter *&#160;</td><td class="memItemRight"><a class="el" href="#afbb29385d0a316b21bc55a62d79c2360">proactive_sent</a> = nullptr</td></tr>
 <tr class="memitem:a82f272b9e7f7a70e7192cfcc667bcadf" id="r_a82f272b9e7f7a70e7192cfcc667bcadf"><td class="memItemLeft">std::array&lt; prometheus::Counter *, kProactiveSuppressions.size()&gt;&#160;</td><td class="memItemRight"><a class="el" href="#a82f272b9e7f7a70e7192cfcc667bcadf">proactive_suppressed</a> {}</td></tr>
@@ -179,7 +190,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="metrics__impl_8hpp_source.html#l00079">79</a> of file <a class="el" href="metrics__impl_8hpp_source.html">metrics_impl.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics__impl_8hpp_source.html#l00093">93</a> of file <a class="el" href="metrics__impl_8hpp_source.html">metrics_impl.hpp</a>.</p>
 
 </div>
 </div>
@@ -199,6 +210,54 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a76b2620e82909f37379ccbb02505ce17" name="a76b2620e82909f37379ccbb02505ce17"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a76b2620e82909f37379ccbb02505ce17">&#9670;&#160;</a></span>config_watch_changes</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">prometheus::Counter* aw::smlq_sfw::telemetry::Telemetry::Impl::config_watch_changes = nullptr</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="metrics__impl_8hpp_source.html#l00076">76</a> of file <a class="el" href="metrics__impl_8hpp_source.html">metrics_impl.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a47d4f8aef71b3c6714e087973258c5e9" name="a47d4f8aef71b3c6714e087973258c5e9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a47d4f8aef71b3c6714e087973258c5e9">&#9670;&#160;</a></span>config_watch_last_change</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">prometheus::Gauge* aw::smlq_sfw::telemetry::Telemetry::Impl::config_watch_last_change = nullptr</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="metrics__impl_8hpp_source.html#l00077">77</a> of file <a class="el" href="metrics__impl_8hpp_source.html">metrics_impl.hpp</a>.</p>
+
+</div>
+</div>
+<a id="ada651b57ec0bce8bdf0c86785967f6c6" name="ada651b57ec0bce8bdf0c86785967f6c6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ada651b57ec0bce8bdf0c86785967f6c6">&#9670;&#160;</a></span>config_watch_ready</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">prometheus::Gauge* aw::smlq_sfw::telemetry::Telemetry::Impl::config_watch_ready = nullptr</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="metrics__impl_8hpp_source.html#l00075">75</a> of file <a class="el" href="metrics__impl_8hpp_source.html">metrics_impl.hpp</a>.</p>
+
+</div>
+</div>
 <a id="a8824e4e813ee3f83ae779e01abd67c26" name="a8824e4e813ee3f83ae779e01abd67c26"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a8824e4e813ee3f83ae779e01abd67c26">&#9670;&#160;</a></span>deferred</h2>
 
@@ -211,7 +270,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="metrics__impl_8hpp_source.html#l00080">80</a> of file <a class="el" href="metrics__impl_8hpp_source.html">metrics_impl.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics__impl_8hpp_source.html#l00094">94</a> of file <a class="el" href="metrics__impl_8hpp_source.html">metrics_impl.hpp</a>.</p>
 
 </div>
 </div>
@@ -227,7 +286,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="metrics__impl_8hpp_source.html#l00081">81</a> of file <a class="el" href="metrics__impl_8hpp_source.html">metrics_impl.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics__impl_8hpp_source.html#l00095">95</a> of file <a class="el" href="metrics__impl_8hpp_source.html">metrics_impl.hpp</a>.</p>
 
 </div>
 </div>
@@ -259,7 +318,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="metrics__impl_8hpp_source.html#l00086">86</a> of file <a class="el" href="metrics__impl_8hpp_source.html">metrics_impl.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics__impl_8hpp_source.html#l00100">100</a> of file <a class="el" href="metrics__impl_8hpp_source.html">metrics_impl.hpp</a>.</p>
 
 </div>
 </div>
@@ -519,6 +578,54 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="aff34c17ce3b9f959a68ea0e3a0e17953" name="aff34c17ce3b9f959a68ea0e3a0e17953"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aff34c17ce3b9f959a68ea0e3a0e17953">&#9670;&#160;</a></span>mood_arousal</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">prometheus::Gauge* aw::smlq_sfw::telemetry::Telemetry::Impl::mood_arousal = nullptr</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="metrics__impl_8hpp_source.html#l00083">83</a> of file <a class="el" href="metrics__impl_8hpp_source.html">metrics_impl.hpp</a>.</p>
+
+</div>
+</div>
+<a id="ad52361eb85d288c9a95a8bb713969e5a" name="ad52361eb85d288c9a95a8bb713969e5a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad52361eb85d288c9a95a8bb713969e5a">&#9670;&#160;</a></span>mood_bands</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::array&lt;prometheus::Gauge*, kMoodBands.size()&gt; aw::smlq_sfw::telemetry::Telemetry::Impl::mood_bands {}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="metrics__impl_8hpp_source.html#l00085">85</a> of file <a class="el" href="metrics__impl_8hpp_source.html">metrics_impl.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a079e18116b84f6d65658530c74f46f9b" name="a079e18116b84f6d65658530c74f46f9b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a079e18116b84f6d65658530c74f46f9b">&#9670;&#160;</a></span>mood_energy</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">prometheus::Gauge* aw::smlq_sfw::telemetry::Telemetry::Impl::mood_energy = nullptr</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="metrics__impl_8hpp_source.html#l00084">84</a> of file <a class="el" href="metrics__impl_8hpp_source.html">metrics_impl.hpp</a>.</p>
+
+</div>
+</div>
 <a id="a5d1b19dd3a8a32003d5d532707c45d10" name="a5d1b19dd3a8a32003d5d532707c45d10"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a5d1b19dd3a8a32003d5d532707c45d10">&#9670;&#160;</a></span>mood_loads</h2>
 
@@ -531,7 +638,23 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="metrics__impl_8hpp_source.html#l00075">75</a> of file <a class="el" href="metrics__impl_8hpp_source.html">metrics_impl.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics__impl_8hpp_source.html#l00080">80</a> of file <a class="el" href="metrics__impl_8hpp_source.html">metrics_impl.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a47d791493d1774b905c4b900f7b37c12" name="a47d791493d1774b905c4b900f7b37c12"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a47d791493d1774b905c4b900f7b37c12">&#9670;&#160;</a></span>mood_proposals</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::array&lt;prometheus::Counter*, kMoodProposals.size()&gt; aw::smlq_sfw::telemetry::Telemetry::Impl::mood_proposals {}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="metrics__impl_8hpp_source.html#l00079">79</a> of file <a class="el" href="metrics__impl_8hpp_source.html">metrics_impl.hpp</a>.</p>
 
 </div>
 </div>
@@ -547,7 +670,55 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="metrics__impl_8hpp_source.html#l00074">74</a> of file <a class="el" href="metrics__impl_8hpp_source.html">metrics_impl.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics__impl_8hpp_source.html#l00078">78</a> of file <a class="el" href="metrics__impl_8hpp_source.html">metrics_impl.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a19c0dcfbe8bd6347ff6dc8eebdc86189" name="a19c0dcfbe8bd6347ff6dc8eebdc86189"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a19c0dcfbe8bd6347ff6dc8eebdc86189">&#9670;&#160;</a></span>mood_valence</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">prometheus::Gauge* aw::smlq_sfw::telemetry::Telemetry::Impl::mood_valence = nullptr</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="metrics__impl_8hpp_source.html#l00082">82</a> of file <a class="el" href="metrics__impl_8hpp_source.html">metrics_impl.hpp</a>.</p>
+
+</div>
+</div>
+<a id="aef4b2babf4153eb366d0a9363dd96a9d" name="aef4b2babf4153eb366d0a9363dd96a9d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aef4b2babf4153eb366d0a9363dd96a9d">&#9670;&#160;</a></span>personality_approved</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">prometheus::Gauge* aw::smlq_sfw::telemetry::Telemetry::Impl::personality_approved = nullptr</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="metrics__impl_8hpp_source.html#l00089">89</a> of file <a class="el" href="metrics__impl_8hpp_source.html">metrics_impl.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a346543a53ceeda0cbf8987df3f71eecf" name="a346543a53ceeda0cbf8987df3f71eecf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a346543a53ceeda0cbf8987df3f71eecf">&#9670;&#160;</a></span>personality_examples</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">prometheus::Gauge* aw::smlq_sfw::telemetry::Telemetry::Impl::personality_examples = nullptr</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="metrics__impl_8hpp_source.html#l00088">88</a> of file <a class="el" href="metrics__impl_8hpp_source.html">metrics_impl.hpp</a>.</p>
 
 </div>
 </div>
@@ -583,6 +754,22 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a3fbbbe00d2794fcd65296883ec06d351" name="a3fbbbe00d2794fcd65296883ec06d351"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3fbbbe00d2794fcd65296883ec06d351">&#9670;&#160;</a></span>personality_version</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">prometheus::Gauge* aw::smlq_sfw::telemetry::Telemetry::Impl::personality_version = nullptr</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="metrics__impl_8hpp_source.html#l00087">87</a> of file <a class="el" href="metrics__impl_8hpp_source.html">metrics_impl.hpp</a>.</p>
+
+</div>
+</div>
 <a id="a32b430dcbcabd2aad88629cd59c01136" name="a32b430dcbcabd2aad88629cd59c01136"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a32b430dcbcabd2aad88629cd59c01136">&#9670;&#160;</a></span>proactive_attempts</h2>
 
@@ -595,7 +782,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="metrics__impl_8hpp_source.html#l00076">76</a> of file <a class="el" href="metrics__impl_8hpp_source.html">metrics_impl.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics__impl_8hpp_source.html#l00090">90</a> of file <a class="el" href="metrics__impl_8hpp_source.html">metrics_impl.hpp</a>.</p>
 
 </div>
 </div>
@@ -611,7 +798,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="metrics__impl_8hpp_source.html#l00077">77</a> of file <a class="el" href="metrics__impl_8hpp_source.html">metrics_impl.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics__impl_8hpp_source.html#l00091">91</a> of file <a class="el" href="metrics__impl_8hpp_source.html">metrics_impl.hpp</a>.</p>
 
 </div>
 </div>
@@ -627,7 +814,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="metrics__impl_8hpp_source.html#l00078">78</a> of file <a class="el" href="metrics__impl_8hpp_source.html">metrics_impl.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics__impl_8hpp_source.html#l00092">92</a> of file <a class="el" href="metrics__impl_8hpp_source.html">metrics_impl.hpp</a>.</p>
 
 </div>
 </div>
@@ -739,7 +926,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="metrics__impl_8hpp_source.html#l00083">83</a> of file <a class="el" href="metrics__impl_8hpp_source.html">metrics_impl.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics__impl_8hpp_source.html#l00097">97</a> of file <a class="el" href="metrics__impl_8hpp_source.html">metrics_impl.hpp</a>.</p>
 
 </div>
 </div>
@@ -755,7 +942,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="metrics__impl_8hpp_source.html#l00084">84</a> of file <a class="el" href="metrics__impl_8hpp_source.html">metrics_impl.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="metrics__impl_8hpp_source.html#l00098">98</a> of file <a class="el" href="metrics__impl_8hpp_source.html">metrics_impl.hpp</a>.</p>
 
 </div>
 </div>

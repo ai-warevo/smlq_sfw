@@ -141,9 +141,9 @@ Friends</h2></td></tr>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Watches one file's name for changes. </p>
 <p>The directory holding it is what the OS watches, filtered down to this name, so a rename or an atomic replace of the file (an editor's temporary renamed over the target) is reported rather than ending the watch: the watch survives the new inode. It reports and nothing else — what a change means is the caller's policy, and <span class="tt"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1platform.html">platform</a></span> never logs.</p>
-<p>Construct one with <a class="el" href="#a51565241f94614107239239b9eb75dd1" title="Watches path&#39;s name — which need not exist yet, so a configuration file can be created under the watc...">watch_file()</a>; a moved-from watch watches nothing. Not thread-safe: one thread polls it, the schedule (debounce, stop check) is that thread's. </p>
+<p>Construct one with <a class="el" href="#a51565241f94614107239239b9eb75dd1" title="Watches path&#39;s name — which need not exist yet, so a configuration file can be created under the watc...">watch_file()</a>; a moved-from watch watches nothing. Not thread-safe: one thread polls it, the schedule (debounce, stop check) is that thread's. The host reports what it can: the POSIX half drains the directory's inotify queue, one entry per record, while the Win32 half polls the name's own size and last-write time, so it answers one <span class="tt">changed</span> per transition it saw. </p>
 
-<p class="definition">Definition at line <a class="el" href="file__watch_8hpp_source.html#l00035">35</a> of file <a class="el" href="file__watch_8hpp_source.html">file_watch.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="file__watch_8hpp_source.html#l00037">37</a> of file <a class="el" href="file__watch_8hpp_source.html">file_watch.hpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="abed518f7a3cd1730b05147bec87180fa" name="abed518f7a3cd1730b05147bec87180fa"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#abed518f7a3cd1730b05147bec87180fa">&#9670;&#160;</a></span>FileWatch() <span class="overload">[1/2]</span></h2>

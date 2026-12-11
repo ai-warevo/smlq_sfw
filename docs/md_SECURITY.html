@@ -127,7 +127,7 @@ Reporting a vulnerability</h1>
 <h1 class="doxsection"><a class="anchor" id="what-counts-as-a-vulnerability"></a>
 What counts as a vulnerability</h1>
 <ul>
-<li><b>A secret leaks.</b> The TDLib session, <span class="tt">api_hash</span>, the 2FA password, the <span class="tt">phone</span> number, <span class="tt">tdlib_db_key</span>, the proxy secret and its credentials, or a QR login link appears in a log line, an error, a metric, an API answer or a reply. The logging rule that forbids it: <a class="el" href="md_AGENTS.html#non-negotiable-rules" title="Non-negotiable rules">`AGENTS.md` § Non-negotiable rules</a>.</li>
+<li><b>A secret leaks.</b> The TDLib session, <span class="tt">api_hash</span>, the 2FA password, the <span class="tt">phone</span> number, <span class="tt">tdlib_db_key</span>, the proxy secret and its credentials, or a QR login link appears in a log line, an error, a metric, an API answer or a reply. The logging rule that forbids it: <a class="el" href="md_docs_2CODING__CONVENTIONS.html#logging" title="Logging">Coding conventions § Logging</a>.</li>
 <li><b>A non-contact reaches the brain.</b> The bot answers, reads or reacts for someone who is neither the husband nor a contact — a <span class="tt">RULE-ACCESS-*</span> bypass.</li>
 <li><b>A reply leaves the husband/contact boundary.</b> Content is sent or refused outside what the filter allows — a <span class="tt">RULE-CONTENT-*</span> violation.</li>
 </ul>

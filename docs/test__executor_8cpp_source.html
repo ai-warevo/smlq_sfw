@@ -202,11 +202,11 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('test__executor
 <div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span> </div>
 <div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>    [[nodiscard]] tasks::Task&lt;std::expected&lt;core::ToolResult, core::Error&gt;&gt;</div>
 <div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>    execute(core::ToolInvocation, nlohmann::json, threading::CancellationToken cancel)<span class="keyword"> override </span>{</div>
-<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>        <span class="keywordtype">bool</span> cancelled = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>        <span class="keywordtype">bool</span> <a class="code hl_enumvalue" href="namespaceaw_1_1smlq__sfw_1_1core.html#a4d1d4a58c12bf4bc8cb451f7ca96f021a38881e0a24039dc2621e1d6f86cb71f7">cancelled</a> = <span class="keyword">false</span>;</div>
 <div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>        <span class="keywordflow">try</span> {</div>
 <div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>            <span class="keyword">co_await</span> tasks::async_sleep(std::chrono::seconds{5}, cancel);</div>
 <div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>        } <span class="keywordflow">catch</span> (...) {</div>
-<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>            cancelled = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>            <a class="code hl_enumvalue" href="namespaceaw_1_1smlq__sfw_1_1core.html#a4d1d4a58c12bf4bc8cb451f7ca96f021a38881e0a24039dc2621e1d6f86cb71f7">cancelled</a> = <span class="keyword">true</span>;</div>
 <div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>        }</div>
 <div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>        done-&gt;store(<span class="keyword">true</span>);</div>
 <div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>        <span class="keywordflow">if</span> (cancelled) {</div>
@@ -216,137 +216,144 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('test__executor
 <div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>    }</div>
 <div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>};</div>
 <div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span> </div>
-<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span><span class="comment">/* A tool whose own machinery fails: the executor must answer an `Error`, never let the exception out of the call. */</span></div>
-<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span><span class="keyword">struct </span>ThrowingProvider final : tools::IToolProvider {</div>
-<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>    [[nodiscard]] std::vector&lt;tools::CatalogEntry&gt; tools()<span class="keyword"> const override </span>{</div>
-<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>        <span class="keywordflow">return</span> {{<a class="code hl_enumvalue" href="namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96acaad921d60486366258809553a3db49a4a">core::ToolName::unknown</a>, {<span class="stringliteral">&quot;broken&quot;</span>, <span class="stringliteral">&quot;throws&quot;</span>, <span class="stringliteral">&quot;{}&quot;</span>}}};</div>
-<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>    }</div>
-<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span> </div>
-<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>    [[nodiscard]] tasks::Task&lt;std::expected&lt;core::ToolResult, core::Error&gt;&gt;</div>
-<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>    execute(core::ToolInvocation, nlohmann::json, threading::CancellationToken)<span class="keyword"> override </span>{</div>
-<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>        <span class="keyword">co_await</span> tasks::async_sleep(std::chrono::milliseconds{1});</div>
-<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>        <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;the provider failed&quot;</span>);</div>
-<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>    }</div>
-<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>};</div>
-<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span> </div>
-<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>} <span class="comment">// namespace</span></div>
+<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span><span class="comment">/* A tool whose own machinery fails: the executor must answer an `Error`, never let the exception out of the call.</span></div>
+<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span><span class="comment">   The failure is the `co_return` expression because a value-returning coroutine may not flow off its end (MSVC C4033,</span></div>
+<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span><span class="comment">   an error under /WX); `failure()` throws before it can hand back a value, so the coroutine still ends in the</span></div>
+<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span><span class="comment">   exception. */</span></div>
+<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span><span class="keyword">struct </span>ThrowingProvider final : tools::IToolProvider {</div>
+<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>    [[nodiscard]] std::vector&lt;tools::CatalogEntry&gt; tools()<span class="keyword"> const override </span>{</div>
+<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>        <span class="keywordflow">return</span> {{<a class="code hl_enumvalue" href="namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96acaad921d60486366258809553a3db49a4a">core::ToolName::unknown</a>, {<span class="stringliteral">&quot;broken&quot;</span>, <span class="stringliteral">&quot;throws&quot;</span>, <span class="stringliteral">&quot;{}&quot;</span>}}};</div>
+<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>    }</div>
+<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span> </div>
+<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>    [[nodiscard]] tasks::Task&lt;std::expected&lt;core::ToolResult, core::Error&gt;&gt;</div>
+<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>    execute(core::ToolInvocation, nlohmann::json, threading::CancellationToken)<span class="keyword"> override </span>{</div>
+<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>        <span class="keyword">co_await</span> tasks::async_sleep(std::chrono::milliseconds{1});</div>
+<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>        <span class="keyword">co_return</span> failure();</div>
+<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>    }</div>
 <div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span> </div>
-<div class="foldopen" id="foldopen00116" data-start="{" data-end="}">
-<div class="line"><a id="l00116" name="l00116"></a><span class="lineno"><a class="line" href="test__executor_8cpp.html#ae3d5417e11b55949ce49f23229a87779">  116</a></span><a class="code hl_function" href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a>(<span class="stringliteral">&quot;tools: the production executor serves an empty catalog&quot;</span>, <span class="stringliteral">&quot;[tools]&quot;</span>) {</div>
-<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>    <span class="keyword">const</span> <span class="keyword">auto</span> executor = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1tools.html#aab33c08035e8fefe9f370e7c04b790f4">tools::create_tool_executor</a>(std::make_shared&lt;core::ITelemetry&gt;(), <span class="keyword">nullptr</span>, <span class="keyword">nullptr</span>);</div>
-<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>    REQUIRE(executor != <span class="keyword">nullptr</span>);</div>
+<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span><span class="keyword">private</span>:</div>
+<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>    <span class="keyword">static</span> std::expected&lt;core::ToolResult, core::Error&gt; failure() { <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;the provider failed&quot;</span>); }</div>
+<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>};</div>
 <div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span> </div>
-<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>    <span class="keyword">const</span> <span class="keyword">auto</span> catalog = executor-&gt;list_tools(<span class="stringliteral">&quot;0123456789abcdef&quot;</span>);</div>
-<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>    REQUIRE(catalog.version == 0);</div>
-<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>    REQUIRE(catalog.specs.empty());</div>
-<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span> </div>
-<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>    <span class="keyword">const</span> <span class="keyword">auto</span> answered = executor-&gt;execute(call(<span class="stringliteral">&quot;probe&quot;</span>, <span class="stringliteral">&quot;{}&quot;</span>), threading::CancellationToken{}).result();</div>
-<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>    REQUIRE_FALSE(answered);</div>
-<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>    REQUIRE(answered.error().code == <a class="code hl_enumvalue" href="namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda07a4ddad6f46cbfec3c406fc3cf15caa">core::ErrorCode::tool_unknown</a>);</div>
-<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>    REQUIRE(answered.error().trace_id == <span class="stringliteral">&quot;0123456789abcdef&quot;</span>);</div>
-<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>}</div>
-</div>
+<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>} <span class="comment">// namespace</span></div>
+<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span> </div>
+<div class="foldopen" id="foldopen00122" data-start="{" data-end="}">
+<div class="line"><a id="l00122" name="l00122"></a><span class="lineno"><a class="line" href="test__executor_8cpp.html#ae3d5417e11b55949ce49f23229a87779">  122</a></span><a class="code hl_function" href="app__test_8cpp.html#ac8f98bac625812e83563a1f5b251de20">TEST_CASE</a>(<span class="stringliteral">&quot;tools: the production executor serves an empty catalog&quot;</span>, <span class="stringliteral">&quot;[tools]&quot;</span>) {</div>
+<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>    <span class="keyword">const</span> <span class="keyword">auto</span> executor = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1tools.html#aab33c08035e8fefe9f370e7c04b790f4">tools::create_tool_executor</a>(std::make_shared&lt;core::ITelemetry&gt;(), <span class="keyword">nullptr</span>, <span class="keyword">nullptr</span>);</div>
+<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>    REQUIRE(executor != <span class="keyword">nullptr</span>);</div>
+<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span> </div>
+<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>    <span class="keyword">const</span> <span class="keyword">auto</span> catalog = executor-&gt;list_tools(<span class="stringliteral">&quot;0123456789abcdef&quot;</span>);</div>
+<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>    REQUIRE(catalog.version == 0);</div>
+<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>    REQUIRE(catalog.specs.empty());</div>
 <div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span> </div>
-<div class="foldopen" id="foldopen00130" data-start="{" data-end="}">
-<div class="line"><a id="l00130" name="l00130"></a><span class="lineno"><a class="line" href="test__executor_8cpp.html#a4db95d203fbd45004f79a855005053dd">  130</a></span><a class="code hl_function" href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a>(<span class="stringliteral">&quot;tools: a registered tool is listed and answers under the call&#39;s id&quot;</span>, <span class="stringliteral">&quot;[tools]&quot;</span>) {</div>
-<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>    <span class="keyword">auto</span> executor = std::make_shared&lt;tools::ToolExecutor&gt;(std::make_shared&lt;core::ITelemetry&gt;(), steady_now);</div>
-<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>    <span class="keyword">auto</span> probe = std::make_unique&lt;ProbeProvider&gt;();</div>
-<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span>    probe-&gt;answer = R<span class="stringliteral">&quot;({&quot;ok&quot;:true})&quot;;</span></div>
-<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span><span class="stringliteral">    </span><span class="keyword">const</span> <span class="keyword">auto</span> runs = probe-&gt;runs;</div>
-<div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span>    executor-&gt;add_provider(std::move(probe));</div>
-<div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span> </div>
-<div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span>    <span class="keyword">const</span> <span class="keyword">auto</span> catalog = executor-&gt;list_tools({});</div>
-<div class="line"><a id="l00138" name="l00138"></a><span class="lineno">  138</span>    REQUIRE(catalog.version == 1);</div>
-<div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span>    REQUIRE(catalog.specs.size() == 1);</div>
-<div class="line"><a id="l00140" name="l00140"></a><span class="lineno">  140</span>    REQUIRE(catalog.specs.front().name == <span class="stringliteral">&quot;probe&quot;</span>);</div>
-<div class="line"><a id="l00141" name="l00141"></a><span class="lineno">  141</span>    REQUIRE(catalog.specs.front().parameters_json == R<span class="stringliteral">&quot;({&quot;type&quot;:&quot;object&quot;})&quot;);</span></div>
-<div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span><span class="stringliteral"></span> </div>
-<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span><span class="stringliteral">    </span><span class="keyword">auto</span> invocation = call(<span class="stringliteral">&quot;probe&quot;</span>, R<span class="stringliteral">&quot;({&quot;chat&quot;:7})&quot;);</span></div>
-<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span><span class="stringliteral">    invocation.call.id = </span><span class="stringliteral">&quot;call_9&quot;</span>;</div>
-<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span>    <span class="keyword">const</span> <span class="keyword">auto</span> answered = executor-&gt;execute(std::move(invocation), threading::CancellationToken{}).result();</div>
-<div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span>    REQUIRE(answered);</div>
-<div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span>    REQUIRE(answered-&gt;call_id == <span class="stringliteral">&quot;call_9&quot;</span>);</div>
-<div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span>    REQUIRE(answered-&gt;content == R<span class="stringliteral">&quot;({&quot;ok&quot;:true})&quot;);</span></div>
-<div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span><span class="stringliteral">    REQUIRE_FALSE(answered-&gt;is_error);</span></div>
-<div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span><span class="stringliteral">    REQUIRE(runs-&gt;load() == 1);</span></div>
-<div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span><span class="stringliteral">}</span></div>
+<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>    <span class="keyword">const</span> <span class="keyword">auto</span> answered = executor-&gt;execute(call(<span class="stringliteral">&quot;probe&quot;</span>, <span class="stringliteral">&quot;{}&quot;</span>), threading::CancellationToken{}).result();</div>
+<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>    REQUIRE_FALSE(answered);</div>
+<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>    REQUIRE(answered.error().code == <a class="code hl_enumvalue" href="namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda07a4ddad6f46cbfec3c406fc3cf15caa">core::ErrorCode::tool_unknown</a>);</div>
+<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span>    REQUIRE(answered.error().trace_id == <span class="stringliteral">&quot;0123456789abcdef&quot;</span>);</div>
+<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span>}</div>
 </div>
-<div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span><span class="stringliteral"></span> </div>
-<div class="foldopen" id="foldopen00153" data-start="{" data-end="}">
-<div class="line"><a id="l00153" name="l00153"></a><span class="lineno"><a class="line" href="test__executor_8cpp.html#ae8685cc739097aeb0ccfaf4796d929c9">  153</a></span><span class="stringliteral"><a class="code hl_function" href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a>(</span><span class="stringliteral">&quot;tools: arguments that are not a JSON object never reach the provider&quot;</span>, <span class="stringliteral">&quot;[tools]&quot;</span>) {</div>
-<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>    <span class="keyword">auto</span> executor = std::make_shared&lt;tools::ToolExecutor&gt;(std::make_shared&lt;core::ITelemetry&gt;(), steady_now);</div>
-<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>    <span class="keyword">auto</span> probe = std::make_unique&lt;ProbeProvider&gt;();</div>
-<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>    <span class="keyword">const</span> <span class="keyword">auto</span> runs = probe-&gt;runs;</div>
-<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>    executor-&gt;add_provider(std::move(probe));</div>
-<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span> </div>
-<div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>* arguments : {<span class="stringliteral">&quot;&quot;</span>, <span class="stringliteral">&quot;not json&quot;</span>, <span class="stringliteral">&quot;[]&quot;</span>, <span class="stringliteral">&quot;42&quot;</span>, <span class="stringliteral">&quot;\&quot;text\&quot;&quot;</span>}) {</div>
-<div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span>        <span class="keyword">const</span> <span class="keyword">auto</span> answered = executor-&gt;execute(call(<span class="stringliteral">&quot;probe&quot;</span>, arguments), threading::CancellationToken{}).result();</div>
-<div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span>        REQUIRE_FALSE(answered);</div>
-<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span>        REQUIRE(answered.error().code == <a class="code hl_enumvalue" href="namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2edaf542c1a644204ce2aaa7b62ff0e48b07">core::ErrorCode::tool_arguments_invalid</a>);</div>
-<div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span>    }</div>
-<div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span>    REQUIRE(runs-&gt;load() == 0);</div>
-<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span>}</div>
+<div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span> </div>
+<div class="foldopen" id="foldopen00136" data-start="{" data-end="}">
+<div class="line"><a id="l00136" name="l00136"></a><span class="lineno"><a class="line" href="test__executor_8cpp.html#a4db95d203fbd45004f79a855005053dd">  136</a></span><a class="code hl_function" href="app__test_8cpp.html#ac8f98bac625812e83563a1f5b251de20">TEST_CASE</a>(<span class="stringliteral">&quot;tools: a registered tool is listed and answers under the call&#39;s id&quot;</span>, <span class="stringliteral">&quot;[tools]&quot;</span>) {</div>
+<div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span>    <span class="keyword">auto</span> executor = std::make_shared&lt;tools::ToolExecutor&gt;(std::make_shared&lt;core::ITelemetry&gt;(), steady_now);</div>
+<div class="line"><a id="l00138" name="l00138"></a><span class="lineno">  138</span>    <span class="keyword">auto</span> probe = std::make_unique&lt;ProbeProvider&gt;();</div>
+<div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span>    probe-&gt;answer = R<span class="stringliteral">&quot;({&quot;ok&quot;:true})&quot;;</span></div>
+<div class="line"><a id="l00140" name="l00140"></a><span class="lineno">  140</span><span class="stringliteral">    </span><span class="keyword">const</span> <span class="keyword">auto</span> runs = probe-&gt;runs;</div>
+<div class="line"><a id="l00141" name="l00141"></a><span class="lineno">  141</span>    executor-&gt;add_provider(std::move(probe));</div>
+<div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span> </div>
+<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span>    <span class="keyword">const</span> <span class="keyword">auto</span> catalog = executor-&gt;list_tools({});</div>
+<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>    REQUIRE(catalog.version == 1);</div>
+<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span>    REQUIRE(catalog.specs.size() == 1);</div>
+<div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span>    REQUIRE(catalog.specs.front().name == <span class="stringliteral">&quot;probe&quot;</span>);</div>
+<div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span>    REQUIRE(catalog.specs.front().parameters_json == R<span class="stringliteral">&quot;({&quot;type&quot;:&quot;object&quot;})&quot;);</span></div>
+<div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span><span class="stringliteral"></span> </div>
+<div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span><span class="stringliteral">    </span><span class="keyword">auto</span> invocation = call(<span class="stringliteral">&quot;probe&quot;</span>, R<span class="stringliteral">&quot;({&quot;chat&quot;:7})&quot;);</span></div>
+<div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span><span class="stringliteral">    invocation.call.id = </span><span class="stringliteral">&quot;call_9&quot;</span>;</div>
+<div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span>    <span class="keyword">const</span> <span class="keyword">auto</span> answered = executor-&gt;execute(std::move(invocation), threading::CancellationToken{}).result();</div>
+<div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span>    REQUIRE(answered);</div>
+<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span>    REQUIRE(answered-&gt;call_id == <span class="stringliteral">&quot;call_9&quot;</span>);</div>
+<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>    REQUIRE(answered-&gt;content == R<span class="stringliteral">&quot;({&quot;ok&quot;:true})&quot;);</span></div>
+<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span><span class="stringliteral">    REQUIRE_FALSE(answered-&gt;is_error);</span></div>
+<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span><span class="stringliteral">    REQUIRE(runs-&gt;load() == 1);</span></div>
+<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span><span class="stringliteral">}</span></div>
 </div>
-<div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span> </div>
-<div class="foldopen" id="foldopen00167" data-start="{" data-end="}">
-<div class="line"><a id="l00167" name="l00167"></a><span class="lineno"><a class="line" href="test__executor_8cpp.html#aefc98ec87dab5a7dca896cc19b707807">  167</a></span><a class="code hl_function" href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a>(<span class="stringliteral">&quot;tools: a tool past its deadline is cut, not waited for&quot;</span>, <span class="stringliteral">&quot;[tools]&quot;</span>) {</div>
-<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span>    <span class="keyword">auto</span> executor = std::make_shared&lt;tools::ToolExecutor&gt;(std::make_shared&lt;core::ITelemetry&gt;(), steady_now);</div>
-<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span>    <span class="keyword">auto</span> slow = std::make_unique&lt;SlowProvider&gt;();</div>
-<div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span>    <span class="keyword">const</span> <span class="keyword">auto</span> done = slow-&gt;done;</div>
-<div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span>    executor-&gt;add_provider(std::move(slow));</div>
+<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span><span class="stringliteral"></span> </div>
+<div class="foldopen" id="foldopen00159" data-start="{" data-end="}">
+<div class="line"><a id="l00159" name="l00159"></a><span class="lineno"><a class="line" href="test__executor_8cpp.html#ae8685cc739097aeb0ccfaf4796d929c9">  159</a></span><span class="stringliteral"><a class="code hl_function" href="app__test_8cpp.html#ac8f98bac625812e83563a1f5b251de20">TEST_CASE</a>(</span><span class="stringliteral">&quot;tools: arguments that are not a JSON object never reach the provider&quot;</span>, <span class="stringliteral">&quot;[tools]&quot;</span>) {</div>
+<div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span>    <span class="keyword">auto</span> executor = std::make_shared&lt;tools::ToolExecutor&gt;(std::make_shared&lt;core::ITelemetry&gt;(), steady_now);</div>
+<div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span>    <span class="keyword">auto</span> probe = std::make_unique&lt;ProbeProvider&gt;();</div>
+<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span>    <span class="keyword">const</span> <span class="keyword">auto</span> runs = probe-&gt;runs;</div>
+<div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span>    executor-&gt;add_provider(std::move(probe));</div>
+<div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span> </div>
+<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>* arguments : {<span class="stringliteral">&quot;&quot;</span>, <span class="stringliteral">&quot;not json&quot;</span>, <span class="stringliteral">&quot;[]&quot;</span>, <span class="stringliteral">&quot;42&quot;</span>, <span class="stringliteral">&quot;\&quot;text\&quot;&quot;</span>}) {</div>
+<div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span>        <span class="keyword">const</span> <span class="keyword">auto</span> answered = executor-&gt;execute(call(<span class="stringliteral">&quot;probe&quot;</span>, arguments), threading::CancellationToken{}).result();</div>
+<div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span>        REQUIRE_FALSE(answered);</div>
+<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span>        REQUIRE(answered.error().code == <a class="code hl_enumvalue" href="namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2edaf542c1a644204ce2aaa7b62ff0e48b07">core::ErrorCode::tool_arguments_invalid</a>);</div>
+<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span>    }</div>
+<div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span>    REQUIRE(runs-&gt;load() == 0);</div>
+<div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span>}</div>
+</div>
 <div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span> </div>
-<div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span>    <span class="keyword">auto</span> invocation = call(<span class="stringliteral">&quot;slow&quot;</span>, <span class="stringliteral">&quot;{}&quot;</span>);</div>
-<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span>    invocation.timeout = std::chrono::milliseconds{20};</div>
-<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>    <span class="keyword">const</span> <span class="keyword">auto</span> started = std::chrono::steady_clock::now();</div>
-<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span>    <span class="keyword">const</span> <span class="keyword">auto</span> answered = executor-&gt;execute(std::move(invocation), threading::CancellationToken{}).result();</div>
-<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span>    REQUIRE_FALSE(answered);</div>
-<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>    REQUIRE(answered.error().code == <a class="code hl_enumvalue" href="namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda8802161b62d7dd30d0f9c0fe8b80a968">core::ErrorCode::tool_timeout</a>);</div>
-<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span>    <span class="comment">/* The answer came from the executor&#39;s own timer rather than the provider&#39;s five-second sleep, so the race is what</span></div>
-<div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span><span class="comment">       this line pins: without it the case would hang instead of pass. */</span></div>
-<div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span>    REQUIRE(std::chrono::steady_clock::now() - started &lt; std::chrono::seconds{1});</div>
-<div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span>    <a class="code hl_function" href="test__deferred__tick_8cpp.html#a7fd07adf811d90d1410a0134a1fcb955">wait_for</a>(*done);</div>
-<div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span>}</div>
+<div class="foldopen" id="foldopen00173" data-start="{" data-end="}">
+<div class="line"><a id="l00173" name="l00173"></a><span class="lineno"><a class="line" href="test__executor_8cpp.html#aefc98ec87dab5a7dca896cc19b707807">  173</a></span><a class="code hl_function" href="app__test_8cpp.html#ac8f98bac625812e83563a1f5b251de20">TEST_CASE</a>(<span class="stringliteral">&quot;tools: a tool past its deadline is cut, not waited for&quot;</span>, <span class="stringliteral">&quot;[tools]&quot;</span>) {</div>
+<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span>    <span class="keyword">auto</span> executor = std::make_shared&lt;tools::ToolExecutor&gt;(std::make_shared&lt;core::ITelemetry&gt;(), steady_now);</div>
+<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>    <span class="keyword">auto</span> slow = std::make_unique&lt;SlowProvider&gt;();</div>
+<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span>    <span class="keyword">const</span> <span class="keyword">auto</span> done = slow-&gt;done;</div>
+<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span>    executor-&gt;add_provider(std::move(slow));</div>
+<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span> </div>
+<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span>    <span class="keyword">auto</span> invocation = call(<span class="stringliteral">&quot;slow&quot;</span>, <span class="stringliteral">&quot;{}&quot;</span>);</div>
+<div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span>    invocation.timeout = std::chrono::milliseconds{20};</div>
+<div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span>    <span class="keyword">const</span> <span class="keyword">auto</span> started = std::chrono::steady_clock::now();</div>
+<div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span>    <span class="keyword">const</span> <span class="keyword">auto</span> answered = executor-&gt;execute(std::move(invocation), threading::CancellationToken{}).result();</div>
+<div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span>    REQUIRE_FALSE(answered);</div>
+<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span>    REQUIRE(answered.error().code == <a class="code hl_enumvalue" href="namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda8802161b62d7dd30d0f9c0fe8b80a968">core::ErrorCode::tool_timeout</a>);</div>
+<div class="line"><a id="l00185" name="l00185"></a><span class="lineno">  185</span>    <span class="comment">/* The answer came from the executor&#39;s own timer rather than the provider&#39;s five-second sleep, so the race is what</span></div>
+<div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span><span class="comment">       this line pins: without it the case would hang instead of pass. */</span></div>
+<div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span>    REQUIRE(std::chrono::steady_clock::now() - started &lt; std::chrono::seconds{1});</div>
+<div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span>    <a class="code hl_function" href="test__deferred__tick_8cpp.html#a7fd07adf811d90d1410a0134a1fcb955">wait_for</a>(*done);</div>
+<div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span>}</div>
 </div>
-<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span> </div>
-<div class="foldopen" id="foldopen00185" data-start="{" data-end="}">
-<div class="line"><a id="l00185" name="l00185"></a><span class="lineno"><a class="line" href="test__executor_8cpp.html#a6f5021fe06911aa1ea1e97390ca2d4e6">  185</a></span><a class="code hl_function" href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a>(<span class="stringliteral">&quot;tools: a result over the cap is cut at a code point boundary&quot;</span>, <span class="stringliteral">&quot;[tools]&quot;</span>) {</div>
-<div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span>    <span class="keyword">const</span> <span class="keyword">auto</span> run = [](std::string answer) {</div>
-<div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span>        <span class="keyword">auto</span> executor = std::make_shared&lt;tools::ToolExecutor&gt;(std::make_shared&lt;core::ITelemetry&gt;(), steady_now);</div>
-<div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span>        <span class="keyword">auto</span> probe = std::make_unique&lt;ProbeProvider&gt;();</div>
-<div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span>        probe-&gt;answer = std::move(answer);</div>
-<div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span>        executor-&gt;add_provider(std::move(probe));</div>
-<div class="line"><a id="l00191" name="l00191"></a><span class="lineno">  191</span>        <span class="keywordflow">return</span> executor-&gt;execute(call(<span class="stringliteral">&quot;probe&quot;</span>, <span class="stringliteral">&quot;{}&quot;</span>), threading::CancellationToken{}).result();</div>
-<div class="line"><a id="l00192" name="l00192"></a><span class="lineno">  192</span>    };</div>
-<div class="line"><a id="l00193" name="l00193"></a><span class="lineno">  193</span> </div>
-<div class="line"><a id="l00194" name="l00194"></a><span class="lineno">  194</span>    <span class="comment">/* The cap is 8,192 bytes and the two-byte é starts at byte 8,191: the cut keeps the bytes before it, so no half a</span></div>
-<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span><span class="comment">       code point survives. */</span></div>
-<div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span>    <span class="keyword">const</span> <span class="keyword">auto</span> cut = run(std::string(8&#39;191, <span class="charliteral">&#39;a&#39;</span>) + <span class="stringliteral">&quot;\xC3\xA9&quot;</span> + std::string(200, <span class="charliteral">&#39;b&#39;</span>));</div>
-<div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span>    REQUIRE(cut);</div>
-<div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span>    REQUIRE(cut-&gt;content == std::string(8&#39;191, <span class="charliteral">&#39;a&#39;</span>));</div>
+<div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span> </div>
+<div class="foldopen" id="foldopen00191" data-start="{" data-end="}">
+<div class="line"><a id="l00191" name="l00191"></a><span class="lineno"><a class="line" href="test__executor_8cpp.html#a6f5021fe06911aa1ea1e97390ca2d4e6">  191</a></span><a class="code hl_function" href="app__test_8cpp.html#ac8f98bac625812e83563a1f5b251de20">TEST_CASE</a>(<span class="stringliteral">&quot;tools: a result over the cap is cut at a code point boundary&quot;</span>, <span class="stringliteral">&quot;[tools]&quot;</span>) {</div>
+<div class="line"><a id="l00192" name="l00192"></a><span class="lineno">  192</span>    <span class="keyword">const</span> <span class="keyword">auto</span> run = [](std::string answer) {</div>
+<div class="line"><a id="l00193" name="l00193"></a><span class="lineno">  193</span>        <span class="keyword">auto</span> executor = std::make_shared&lt;tools::ToolExecutor&gt;(std::make_shared&lt;core::ITelemetry&gt;(), steady_now);</div>
+<div class="line"><a id="l00194" name="l00194"></a><span class="lineno">  194</span>        <span class="keyword">auto</span> probe = std::make_unique&lt;ProbeProvider&gt;();</div>
+<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span>        probe-&gt;answer = std::move(answer);</div>
+<div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span>        executor-&gt;add_provider(std::move(probe));</div>
+<div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span>        <span class="keywordflow">return</span> executor-&gt;execute(call(<span class="stringliteral">&quot;probe&quot;</span>, <span class="stringliteral">&quot;{}&quot;</span>), threading::CancellationToken{}).result();</div>
+<div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span>    };</div>
 <div class="line"><a id="l00199" name="l00199"></a><span class="lineno">  199</span> </div>
-<div class="line"><a id="l00200" name="l00200"></a><span class="lineno">  200</span>    <span class="comment">/* Exactly at the cap is still a fit: the cut is the cap, not one byte short of it. */</span></div>
-<div class="line"><a id="l00201" name="l00201"></a><span class="lineno">  201</span>    <span class="keyword">const</span> <span class="keyword">auto</span> fits = run(std::string(8&#39;192, <span class="charliteral">&#39;b&#39;</span>));</div>
-<div class="line"><a id="l00202" name="l00202"></a><span class="lineno">  202</span>    REQUIRE(fits);</div>
-<div class="line"><a id="l00203" name="l00203"></a><span class="lineno">  203</span>    REQUIRE(fits-&gt;content.size() == 8&#39;192);</div>
-<div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span>}</div>
-</div>
+<div class="line"><a id="l00200" name="l00200"></a><span class="lineno">  200</span>    <span class="comment">/* The cap is 8,192 bytes and the two-byte é starts at byte 8,191: the cut keeps the bytes before it, so no half a</span></div>
+<div class="line"><a id="l00201" name="l00201"></a><span class="lineno">  201</span><span class="comment">       code point survives. */</span></div>
+<div class="line"><a id="l00202" name="l00202"></a><span class="lineno">  202</span>    <span class="keyword">const</span> <span class="keyword">auto</span> cut = run(std::string(8&#39;191, <span class="charliteral">&#39;a&#39;</span>) + <span class="stringliteral">&quot;\xC3\xA9&quot;</span> + std::string(200, <span class="charliteral">&#39;b&#39;</span>));</div>
+<div class="line"><a id="l00203" name="l00203"></a><span class="lineno">  203</span>    REQUIRE(cut);</div>
+<div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span>    REQUIRE(cut-&gt;content == std::string(8&#39;191, <span class="charliteral">&#39;a&#39;</span>));</div>
 <div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span> </div>
-<div class="foldopen" id="foldopen00206" data-start="{" data-end="}">
-<div class="line"><a id="l00206" name="l00206"></a><span class="lineno"><a class="line" href="test__executor_8cpp.html#a5f6dec6bbe6131cf1597e48c3c6ead12">  206</a></span><a class="code hl_function" href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a>(<span class="stringliteral">&quot;tools: a provider that throws is an unavailable tool, never a failed turn&quot;</span>, <span class="stringliteral">&quot;[tools]&quot;</span>) {</div>
-<div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span>    <span class="keyword">auto</span> executor = std::make_shared&lt;tools::ToolExecutor&gt;(std::make_shared&lt;core::ITelemetry&gt;(), steady_now);</div>
-<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span>    executor-&gt;add_provider(std::make_unique&lt;ThrowingProvider&gt;());</div>
-<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span> </div>
-<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span>    <span class="keyword">const</span> <span class="keyword">auto</span> answered = executor-&gt;execute(call(<span class="stringliteral">&quot;broken&quot;</span>, <span class="stringliteral">&quot;{}&quot;</span>), threading::CancellationToken{}).result();</div>
-<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span>    REQUIRE_FALSE(answered);</div>
-<div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span>    REQUIRE(answered.error().code == <a class="code hl_enumvalue" href="namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2edaa459955f5a414df7997dbd393e8576f1">core::ErrorCode::tool_unavailable</a>);</div>
-<div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span>}</div>
+<div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span>    <span class="comment">/* Exactly at the cap is still a fit: the cut is the cap, not one byte short of it. */</span></div>
+<div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span>    <span class="keyword">const</span> <span class="keyword">auto</span> fits = run(std::string(8&#39;192, <span class="charliteral">&#39;b&#39;</span>));</div>
+<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span>    REQUIRE(fits);</div>
+<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span>    REQUIRE(fits-&gt;content.size() == 8&#39;192);</div>
+<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span>}</div>
 </div>
-<div class="ttc" id="aapp__test_8cpp_html_a7bfafa14099c86a728044f851085a35c"><div class="ttname"><a href="app__test_8cpp.html#a7bfafa14099c86a728044f851085a35c">TEST_CASE</a></div><div class="ttdeci">TEST_CASE(&quot;app: unwritable tdlib dir fails start-up with a non-zero code and a Critical record&quot;, &quot;[app][run]&quot;)</div><div class="ttdef"><b>Definition</b> <a href="app__test_8cpp_source.html#l00199">app_test.cpp:199</a></div></div>
+<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span> </div>
+<div class="foldopen" id="foldopen00212" data-start="{" data-end="}">
+<div class="line"><a id="l00212" name="l00212"></a><span class="lineno"><a class="line" href="test__executor_8cpp.html#a5f6dec6bbe6131cf1597e48c3c6ead12">  212</a></span><a class="code hl_function" href="app__test_8cpp.html#ac8f98bac625812e83563a1f5b251de20">TEST_CASE</a>(<span class="stringliteral">&quot;tools: a provider that throws is an unavailable tool, never a failed turn&quot;</span>, <span class="stringliteral">&quot;[tools]&quot;</span>) {</div>
+<div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span>    <span class="keyword">auto</span> executor = std::make_shared&lt;tools::ToolExecutor&gt;(std::make_shared&lt;core::ITelemetry&gt;(), steady_now);</div>
+<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span>    executor-&gt;add_provider(std::make_unique&lt;ThrowingProvider&gt;());</div>
+<div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span> </div>
+<div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span>    <span class="keyword">const</span> <span class="keyword">auto</span> answered = executor-&gt;execute(call(<span class="stringliteral">&quot;broken&quot;</span>, <span class="stringliteral">&quot;{}&quot;</span>), threading::CancellationToken{}).result();</div>
+<div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span>    REQUIRE_FALSE(answered);</div>
+<div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span>    REQUIRE(answered.error().code == <a class="code hl_enumvalue" href="namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2edaa459955f5a414df7997dbd393e8576f1">core::ErrorCode::tool_unavailable</a>);</div>
+<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span>}</div>
+</div>
+<div class="ttc" id="aapp__test_8cpp_html_ac8f98bac625812e83563a1f5b251de20"><div class="ttname"><a href="app__test_8cpp.html#ac8f98bac625812e83563a1f5b251de20">TEST_CASE</a></div><div class="ttdeci">TEST_CASE(&quot;app: unwritable tdlib dir fails start-up with a non-zero code and a Critical record&quot;, &quot;[app][run][E2E-CLI-07]&quot;)</div><div class="ttdef"><b>Definition</b> <a href="app__test_8cpp_source.html#l00199">app_test.cpp:199</a></div></div>
 <div class="ttc" id="aexecutor_8hpp_html"><div class="ttname"><a href="executor_8hpp.html">executor.hpp</a></div><div class="ttdoc">IToolExecutor — the query a turn&#39;s tool calls go through.</div></div>
 <div class="ttc" id="ainclude_2tools_2tool__executor_8hpp_html"><div class="ttname"><a href="include_2tools_2tool__executor_8hpp.html">tool_executor.hpp</a></div><div class="ttdoc">create_tool_executor — the tools domain&#39;s one production factory</div></div>
 <div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1core_html"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1core.html">aw::smlq_sfw::core</a></div><div class="ttdef"><b>Definition</b> <a href="ichannel_8hpp_source.html#l00010">ichannel.hpp:10</a></div></div>
 <div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1core_html_a2b9f2a3d399c9f020ca9ae79dc85864aa902b0d55fddef6f8d651fe1035b7d4bd"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1core.html#a2b9f2a3d399c9f020ca9ae79dc85864aa902b0d55fddef6f8d651fe1035b7d4bd">aw::smlq_sfw::core::LogLevel::Error</a></div><div class="ttdeci">@ Error</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00027">types.hpp:27</a></div></div>
-<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1core_html_a8c555943431fc1660973b134c4de96acaad921d60486366258809553a3db49a4a"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96acaad921d60486366258809553a3db49a4a">aw::smlq_sfw::core::ToolName::unknown</a></div><div class="ttdeci">@ unknown</div><div class="ttdef"><b>Definition</b> <a href="itelemetry_8hpp_source.html#l00092">itelemetry.hpp:92</a></div></div>
+<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1core_html_a4d1d4a58c12bf4bc8cb451f7ca96f021a38881e0a24039dc2621e1d6f86cb71f7"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1core.html#a4d1d4a58c12bf4bc8cb451f7ca96f021a38881e0a24039dc2621e1d6f86cb71f7">aw::smlq_sfw::core::MoodProposal::cancelled</a></div><div class="ttdeci">@ cancelled</div><div class="ttdef"><b>Definition</b> <a href="itelemetry_8hpp_source.html#l00061">itelemetry.hpp:61</a></div></div>
+<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1core_html_a8c555943431fc1660973b134c4de96acaad921d60486366258809553a3db49a4a"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96acaad921d60486366258809553a3db49a4a">aw::smlq_sfw::core::ToolName::unknown</a></div><div class="ttdeci">@ unknown</div><div class="ttdef"><b>Definition</b> <a href="itelemetry_8hpp_source.html#l00099">itelemetry.hpp:99</a></div></div>
 <div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1core_html_ae1b85e86dd0fd4747486e863772ad2eda07a4ddad6f46cbfec3c406fc3cf15caa"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda07a4ddad6f46cbfec3c406fc3cf15caa">aw::smlq_sfw::core::ErrorCode::tool_unknown</a></div><div class="ttdeci">@ tool_unknown</div><div class="ttdef"><b>Definition</b> <a href="error_8hpp_source.html#l00081">error.hpp:81</a></div></div>
 <div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1core_html_ae1b85e86dd0fd4747486e863772ad2eda8802161b62d7dd30d0f9c0fe8b80a968"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda8802161b62d7dd30d0f9c0fe8b80a968">aw::smlq_sfw::core::ErrorCode::tool_timeout</a></div><div class="ttdeci">@ tool_timeout</div><div class="ttdef"><b>Definition</b> <a href="error_8hpp_source.html#l00086">error.hpp:86</a></div></div>
 <div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1core_html_ae1b85e86dd0fd4747486e863772ad2edaa459955f5a414df7997dbd393e8576f1"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2edaa459955f5a414df7997dbd393e8576f1">aw::smlq_sfw::core::ErrorCode::tool_unavailable</a></div><div class="ttdeci">@ tool_unavailable</div><div class="ttdef"><b>Definition</b> <a href="error_8hpp_source.html#l00088">error.hpp:88</a></div></div>
@@ -359,7 +366,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('test__executor
 <div class="ttc" id="astructaw_1_1smlq__sfw_1_1core_1_1ToolInvocation_html_a5c37ba76cc63bf245d94794456af6625"><div class="ttname"><a href="structaw_1_1smlq__sfw_1_1core_1_1ToolInvocation.html#a5c37ba76cc63bf245d94794456af6625">aw::smlq_sfw::core::ToolInvocation::sender_user_id</a></div><div class="ttdeci">UserId sender_user_id</div><div class="ttdef"><b>Definition</b> <a href="tool_8hpp_source.html#l00065">tool.hpp:65</a></div></div>
 <div class="ttc" id="astructaw_1_1smlq__sfw_1_1core_1_1ToolInvocation_html_a6754f952f297503eece72d91af10fe6b"><div class="ttname"><a href="structaw_1_1smlq__sfw_1_1core_1_1ToolInvocation.html#a6754f952f297503eece72d91af10fe6b">aw::smlq_sfw::core::ToolInvocation::trace_id</a></div><div class="ttdeci">TraceId trace_id</div><div class="ttdef"><b>Definition</b> <a href="tool_8hpp_source.html#l00060">tool.hpp:60</a></div></div>
 <div class="ttc" id="astructaw_1_1smlq__sfw_1_1core_1_1ToolInvocation_html_a6903269b3f9e75a76306117ba09b2adf"><div class="ttname"><a href="structaw_1_1smlq__sfw_1_1core_1_1ToolInvocation.html#a6903269b3f9e75a76306117ba09b2adf">aw::smlq_sfw::core::ToolInvocation::call</a></div><div class="ttdeci">ToolCall call</div><div class="ttdef"><b>Definition</b> <a href="tool_8hpp_source.html#l00066">tool.hpp:66</a></div></div>
-<div class="ttc" id="atest__deferred__tick_8cpp_html_a7fd07adf811d90d1410a0134a1fcb955"><div class="ttname"><a href="test__deferred__tick_8cpp.html#a7fd07adf811d90d1410a0134a1fcb955">wait_for</a></div><div class="ttdeci">std::exception_ptr wait_for(tasks::Task&lt; void &gt; task)</div><div class="ttdef"><b>Definition</b> <a href="deferred__fixture_8hpp_source.html#l00061">deferred_fixture.hpp:61</a></div></div>
+<div class="ttc" id="atest__deferred__tick_8cpp_html_a7fd07adf811d90d1410a0134a1fcb955"><div class="ttname"><a href="test__deferred__tick_8cpp.html#a7fd07adf811d90d1410a0134a1fcb955">wait_for</a></div><div class="ttdeci">std::exception_ptr wait_for(tasks::Task&lt; void &gt; task)</div><div class="ttdef"><b>Definition</b> <a href="deferred__fixture_8hpp_source.html#l00063">deferred_fixture.hpp:63</a></div></div>
 <div class="ttc" id="atool__provider_8hpp_html"><div class="ttname"><a href="tool__provider_8hpp.html">tool_provider.hpp</a></div><div class="ttdoc">IToolProvider — a provider&#39;s side of the executor: the tools it contributes and the one call it runs.</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->

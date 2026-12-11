@@ -121,6 +121,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('app_8cpp.html'
 <p>The CLI bootstrap: the one place that knows about argv, the process-wide logger and the exit status.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="app_8hpp_source.html">app/app.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="app__channel_8hpp_source.html">app/app_channel.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="cli_8hpp_source.html">app/cli.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="config__loader_8hpp_source.html">app/config_loader.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="app_2include_2app_2personality_8hpp_source.html">app/personality.hpp</a>&quot;</code><br />
@@ -145,6 +146,7 @@ Namespaces</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a6d1fb86d2f54e2ff17ce8b7991fc59a2" id="r_a6d1fb86d2f54e2ff17ce8b7991fc59a2"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1app.html#a6d1fb86d2f54e2ff17ce8b7991fc59a2">aw::smlq_sfw::app::run</a> (std::span&lt; char * &gt; argv)</td></tr>
+<tr class="memitem:a557d1d23c94ed89a21718eb39992b840" id="r_a557d1d23c94ed89a21718eb39992b840"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1app.html#a557d1d23c94ed89a21718eb39992b840">aw::smlq_sfw::app::run</a> (std::span&lt; char * &gt; argv, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1app.html#ab31c7487f6c4c2e826c57b98012778ce">ChannelFactory</a> channel_factory)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>The CLI bootstrap: the one place that knows about argv, the process-wide logger and the exit status. </p>

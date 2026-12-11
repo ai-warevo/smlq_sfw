@@ -152,7 +152,10 @@ Running</h1>
 <p>To replay one finding:</p>
 <div class="fragment"><div class="line">build/clang-22-libstdcxx-fuzz/fuzz/bin/storage_export_fuzz \</div>
 <div class="line">  build/clang-22-libstdcxx-fuzz/fuzz/artifacts/storage_export_fuzz/crash-&lt;hash&gt;</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="adding-a-target"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="before-a-commit"></a>
+Before a commit</h1>
+<p>A target is compiled only when <span class="tt">SMLQ_FUZZ</span> is on, so the gate's tree never sees these files: a renamed type, a moved header or a changed signature anywhere in a target's include closure breaks the fuzz job, and the build, the tests and lint cannot tell — the move of <span class="tt">HttpResponse</span> into <span class="tt">infra/http</span> reached <span class="tt"><a class="el" href="completion__fuzz_8cpp.html" title="libFuzzer over the LLM envelope validator: a server answer is untrusted bytes, and every malformed sh...">completion_fuzz.cpp</a></span> through a header it includes and failed CI with nothing before it. Run <span class="tt">make fuzz</span> before committing a change to a parser a target drives, to anything under <span class="tt">tests/fuzz/</span>, or to a header one of them includes. With a warm <span class="tt">clang-22-libstdcxx-fuzz</span> tree that is the build plus about a minute of mutation; a cold one compiles the whole gated tree first.</p>
+<h1 class="doxsection"><a class="anchor" id="adding-a-target"></a>
 Adding a target</h1>
 <ol type="1">
 <li>Write <span class="tt">lib/&lt;layer&gt;/&lt;module&gt;/tests/fuzz/&lt;name&gt;_fuzz.cpp</span> with one <span class="tt">extern "C" int <a class="el" href="config__fuzz_8cpp.html#a711a7a667e5bd1cf25e37770e35f4206">LLVMFuzzerTestOneInput(const

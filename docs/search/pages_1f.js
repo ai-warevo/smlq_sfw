@@ -1,19 +1,17 @@
 var searchData=
 [
-  ['wardrobe_0',['9. Style and Wardrobe',['../md_tools_2ComfyUI_2character__spec.html#autotoc_md9-style-and-wardrobe',1,'']]],
-  ['warnings_20and_20sanitizers_1',['Warnings and sanitizers',['../md_docs_2DEVELOPMENT.html#warnings-and-sanitizers',1,'']]],
-  ['ways_20to_20run_2',['Ways to run',['../md_docs_2DEPLOYMENT.html#ways-to-run',1,'']]],
-  ['ways_20to_20run_20it_3',['The ways to run it',['../md_docs_2LOCAL.html#the-ways-to-run-it',1,'']]],
-  ['web_4',['MVP Web',['../md_todo_2mvp__web.html',1,'']]],
-  ['what_20a_20reload_20applies_5',['What a reload applies',['../md_docs_2CONFIGURATION.html#what-a-reload-applies',1,'']]],
-  ['what_20counts_20as_20a_20vulnerability_6',['What counts as a vulnerability',['../md_SECURITY.html#what-counts-as-a-vulnerability',1,'']]],
-  ['what_20is_20remembered_20and_20how_20the_20reply_20uses_20it_7',['Memory — what is remembered, and how the reply uses it',['../md_docs_2DOMAIN__RULES.html#memory--what-is-remembered-and-how-the-reply-uses-it',1,'']]],
-  ['what_20it_20does_8',['What it does',['../md_README.html#what-it-does',1,'']]],
-  ['what_20it_20runs_9',['What it runs',['../md_docs_2EVALS.html#what-it-runs',1,'']]],
-  ['what_20may_20be_20sent_20and_20how_20a_20refusal_20is_20reported_10',['Content — what may be sent, and how a refusal is reported',['../md_docs_2DOMAIN__RULES.html#content--what-may-be-sent-and-how-a-refusal-is-reported',1,'']]],
-  ['which_20inbound_20messages_20are_20answered_11',['Chat — which inbound messages are answered',['../md_docs_2DOMAIN__RULES.html#chat--which-inbound-messages-are-answered',1,'']]],
-  ['which_20order_20conversations_20are_20answered_12',['Brain — in which order conversations are answered',['../md_docs_2DOMAIN__RULES.html#brain--in-which-order-conversations-are-answered',1,'']]],
-  ['who_20may_20interact_13',['Access — who may interact',['../md_docs_2DOMAIN__RULES.html#access--who-may-interact',1,'']]],
-  ['with_20a_20model_20server_14',['Starting the bot with a model server',['../md_docs_2DEPLOYMENT.html#starting-the-bot-with-a-model-server',1,'']]],
-  ['workflow_15',['Development workflow',['../md_docs_2CONTRIBUTING.html#development-workflow',1,'']]]
+  ['v_20help_20h_20print_20and_20exit_200_20in_20an_20empty_20directory_20with_20no_20credentials_0',['E2E-CLI-01 — &lt;span class=&quot;tt&quot;&gt;--version&lt;/span&gt;, &lt;span class=&quot;tt&quot;&gt;-v&lt;/span&gt;, &lt;span class=&quot;tt&quot;&gt;--help&lt;/span&gt;, &lt;span class=&quot;tt&quot;&gt;-h&lt;/span&gt; print and exit 0 in an empty directory with no credentials',['../md_docs_2e2e_2runtime-cli.html#e2e-cli-01----version--v---help--h-print-and-exit-0-in-an-empty-directory-with-no-credentials',1,'']]],
+  ['v1_1',['Tools v1',['../md_todo_2mvp__tools.html#tools-v1',1,'']]],
+  ['validation_2',['Validation',['../md_docs_2CONFIGURATION.html#validation',1,'']]],
+  ['value_20it_20was_20given_3',['E2E-CONFIG-08 — A refusal names the setting and never the value it was given',['../md_docs_2e2e_2configuration.html#e2e-config-08--a-refusal-names-the-setting-and-never-the-value-it-was-given',1,'']]],
+  ['value_20stays_4',['E2E-CONFIG-10 — Every other key is restart-only: one &lt;span class=&quot;tt&quot;&gt;Info&lt;/span&gt; names it, the running value stays',['../md_docs_2e2e_2configuration.html#e2e-config-10--every-other-key-is-restart-only-one-info-names-it-the-running-value-stays',1,'']]],
+  ['version_20and_20revision_20as_20the_20start_20up_20info_20record_5',['E2E-CLI-02 — The &lt;span class=&quot;tt&quot;&gt;--version&lt;/span&gt; text carries the same &lt;span class=&quot;tt&quot;&gt;version&lt;/span&gt; and &lt;span class=&quot;tt&quot;&gt;revision&lt;/span&gt; as the start-up &lt;span class=&quot;tt&quot;&gt;Info&lt;/span&gt; record',['../md_docs_2e2e_2runtime-cli.html#e2e-cli-02--the---version-text-carries-the-same-version-and-revision-as-the-start-up-info-record',1,'']]],
+  ['version_20text_20carries_20the_20same_20version_20and_20revision_20as_20the_20start_20up_20info_20record_6',['E2E-CLI-02 — The &lt;span class=&quot;tt&quot;&gt;--version&lt;/span&gt; text carries the same &lt;span class=&quot;tt&quot;&gt;version&lt;/span&gt; and &lt;span class=&quot;tt&quot;&gt;revision&lt;/span&gt; as the start-up &lt;span class=&quot;tt&quot;&gt;Info&lt;/span&gt; record',['../md_docs_2e2e_2runtime-cli.html#e2e-cli-02--the---version-text-carries-the-same-version-and-revision-as-the-start-up-info-record',1,'']]],
+  ['version_20v_20help_20h_20print_20and_20exit_200_20in_20an_20empty_20directory_20with_20no_20credentials_7',['E2E-CLI-01 — &lt;span class=&quot;tt&quot;&gt;--version&lt;/span&gt;, &lt;span class=&quot;tt&quot;&gt;-v&lt;/span&gt;, &lt;span class=&quot;tt&quot;&gt;--help&lt;/span&gt;, &lt;span class=&quot;tt&quot;&gt;-h&lt;/span&gt; print and exit 0 in an empty directory with no credentials',['../md_docs_2e2e_2runtime-cli.html#e2e-cli-01----version--v---help--h-print-and-exit-0-in-an-empty-directory-with-no-credentials',1,'']]],
+  ['versions_8',['Supported versions',['../md_SECURITY.html#supported-versions',1,'']]],
+  ['voice_9',['MVP Voice',['../md_todo_2mvp__voice.html',1,'']]],
+  ['voice_20note_20is_20published_20with_20its_20attachment_20without_20a_20download_10',['E2E-CHAT-11 — The husband&apos;s voice note is published with its attachment, without a download',['../md_docs_2e2e_2inbound-filter.html#e2e-chat-11--the-husbands-voice-note-is-published-with-its-attachment-without-a-download',1,'']]],
+  ['voice_20note_20is_20stored_20as_20its_20transcript_20keeps_20its_20kind_20and_20is_20embedded_20once_11',['E2E-MEMORY-03 — A voice note is stored as its transcript, keeps its kind, and is embedded once',['../md_docs_2e2e_2memory.html#e2e-memory-03--a-voice-note-is-stored-as-its-transcript-keeps-its-kind-and-is-embedded-once',1,'']]],
+  ['volumes_20scraped_20on_200_200_200_200_12',['E2E-CLI-12 — The Compose entry points: the release image read-only with state on volumes, scraped on &lt;span class=&quot;tt&quot;&gt;0.0.0.0&lt;/span&gt;',['../md_docs_2e2e_2runtime-cli.html#e2e-cli-12--the-compose-entry-points-the-release-image-read-only-with-state-on-volumes-scraped-on-0000',1,'']]],
+  ['vulnerability_13',['vulnerability',['../md_SECURITY.html#reporting-a-vulnerability',1,'Reporting a vulnerability'],['../md_SECURITY.html#what-counts-as-a-vulnerability',1,'What counts as a vulnerability']]]
 ];

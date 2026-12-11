@@ -151,6 +151,7 @@ Classes</h2></td></tr>
 <tr class="memitem:MoodState" id="r_MoodState"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1MoodState.html">MoodState</a></td></tr>
 <tr class="memitem:NaturalEchoDelay" id="r_NaturalEchoDelay"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1NaturalEchoDelay.html">NaturalEchoDelay</a></td></tr>
 <tr class="memitem:Orchestrator" id="r_Orchestrator"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1Orchestrator.html">Orchestrator</a></td></tr>
+<tr class="memitem:OrchestratorDeps" id="r_OrchestratorDeps"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1OrchestratorDeps.html">OrchestratorDeps</a></td></tr>
 <tr class="memitem:ProactiveEngine" id="r_ProactiveEngine"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1ProactiveEngine.html">ProactiveEngine</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The tick: it asks the policy, and either publishes one <span class="tt">ProactiveIntentEvent</span> or records the refusal.  <a href="classaw_1_1smlq__sfw_1_1brain_1_1ProactiveEngine.html#details">More...</a><br /></td></tr>
 <tr class="memitem:ProactivePolicy" id="r_ProactivePolicy"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1ProactivePolicy.html">ProactivePolicy</a></td></tr>
@@ -201,8 +202,8 @@ Functions</h2></td></tr>
 <tr class="memitem:ad5c49d496bba2eb416b70ceff4ae66dc" id="r_ad5c49d496bba2eb416b70ceff4ae66dc"><td class="memItemLeft">std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1MoodSignal.html">MoodSignal</a>, std::string_view &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ad5c49d496bba2eb416b70ceff4ae66dc">parse_mood_delta</a> (std::string_view answer)</td></tr>
 <tr class="memitem:af9b313f72de27137956154aa64d27080" id="r_af9b313f72de27137956154aa64d27080"><td class="memItemLeft"><a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1MoodSignal.html">MoodSignal</a>&#160;</td><td class="memItemRight"><a class="el" href="#af9b313f72de27137956154aa64d27080">return_toward_baseline</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1MoodState.html">MoodState</a> &amp;state, std::chrono::milliseconds elapsed) noexcept</td></tr>
 <tr class="memitem:a717199147180b27e79585f7d8977565d" id="r_a717199147180b27e79585f7d8977565d"><td class="memItemLeft">std::unique_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1IMoodEngine.html">IMoodEngine</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a717199147180b27e79585f7d8977565d">create_mood_engine</a> (std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html">core::IMemoryStore</a> &gt; store, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html">core::ITelemetry</a> &gt; telemetry, <a class="el" href="#aa61481869cc0398d4fcb622c7c56c94c">timestamp_fn</a> now)</td></tr>
-<tr class="memitem:ad04a549cf7584baa7d98920555b0155e" id="r_ad04a549cf7584baa7d98920555b0155e"><td class="memItemLeft"><a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1BrainAssembly.html">BrainAssembly</a>&#160;</td><td class="memItemRight"><a class="el" href="#ad04a549cf7584baa7d98920555b0155e">create_orchestrator</a> (std::shared_ptr&lt; aw::tobus::IEventBus &gt; bus, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html">core::ITelemetry</a> &gt; telemetry, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient.html">core::llm::ILLMClient</a> &gt; llm, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html">core::IMemoryStore</a> &gt; memory, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IDeferredTurnStore.html">core::IDeferredTurnStore</a> &gt; deferred, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IToolExecutor.html">core::IToolExecutor</a> &gt; tools, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1IPromptSource.html">IPromptSource</a> &gt; prompt_source, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac11de09f290821a4b00ad6940b70bbce">core::UserId</a> husband_user_id, <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1FactsConfig.html">core::FactsConfig</a> facts, <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1BrainConfig.html">core::BrainConfig</a> brain, <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1ProactiveConfig.html">core::ProactiveConfig</a> proactive, <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1QuietHoursConfig.html">core::QuietHoursConfig</a> quiet_hours, <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1PresenceConfig.html">core::PresenceConfig</a> presence, <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1LlmToolsConfig.html">core::LlmToolsConfig</a> llm_tools)</td></tr>
-<tr class="memdesc:ad04a549cf7584baa7d98920555b0155e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates the production <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1Orchestrator.html">Orchestrator</a> with its production handler set — the one turn handler, over the one turn pipeline, for every trigger — wired with <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1NaturalEchoDelay.html">NaturalEchoDelay</a>, async_sleep, the two real clocks and the budgeted prompt builder, the set only this domain knows, plus the proactive engine over its one policy.  <br /></td></tr>
+<tr class="memitem:a959fdae35b1b58f95609bdb531b20c0c" id="r_a959fdae35b1b58f95609bdb531b20c0c"><td class="memItemLeft"><a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1BrainAssembly.html">BrainAssembly</a>&#160;</td><td class="memItemRight"><a class="el" href="#a959fdae35b1b58f95609bdb531b20c0c">create_orchestrator</a> (std::shared_ptr&lt; aw::tobus::IEventBus &gt; bus, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html">core::ITelemetry</a> &gt; telemetry, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient.html">core::llm::ILLMClient</a> &gt; llm, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html">core::IMemoryStore</a> &gt; memory, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IDeferredTurnStore.html">core::IDeferredTurnStore</a> &gt; deferred, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IToolExecutor.html">core::IToolExecutor</a> &gt; tools, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1IPromptSource.html">IPromptSource</a> &gt; prompt_source, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac11de09f290821a4b00ad6940b70bbce">core::UserId</a> husband_user_id, <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1FactsConfig.html">core::FactsConfig</a> facts, <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1BrainConfig.html">core::BrainConfig</a> brain, <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1ProactiveConfig.html">core::ProactiveConfig</a> proactive, <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1QuietHoursConfig.html">core::QuietHoursConfig</a> quiet_hours, <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1PresenceConfig.html">core::PresenceConfig</a> presence, <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1LlmToolsConfig.html">core::LlmToolsConfig</a> llm_tools, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1channel_1_1IChannelQueries.html">core::channel::IChannelQueries</a> &gt; channel_queries={}, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1media_1_1ITranscriber.html">core::media::ITranscriber</a> &gt; transcriber={}, const <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1OrchestratorDeps.html">OrchestratorDeps</a> &amp;deps={})</td></tr>
+<tr class="memdesc:a959fdae35b1b58f95609bdb531b20c0c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates the production <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1Orchestrator.html">Orchestrator</a> with its production handler set — the one turn handler, over the one turn pipeline, for every trigger — wired with <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1NaturalEchoDelay.html">NaturalEchoDelay</a>, async_sleep, the two real clocks and the budgeted prompt builder, the set only this domain knows, plus the proactive engine over its one policy.  <br /></td></tr>
 <tr class="memitem:a1dd11dfff056d293a28eacc81a83a521" id="r_a1dd11dfff056d293a28eacc81a83a521"><td class="memItemLeft"><a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1RedactionResult.html">RedactionResult</a>&#160;</td><td class="memItemRight"><a class="el" href="#a1dd11dfff056d293a28eacc81a83a521">redact_personality_text</a> (std::string_view text)</td></tr>
 <tr class="memitem:aac95c686fc8a55b27871921f39a0d9f4" id="r_aac95c686fc8a55b27871921f39a0d9f4"><td class="memItemLeft">std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#aac95c686fc8a55b27871921f39a0d9f4">redact_profile</a> (<a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1PersonalityProfile.html">core::PersonalityProfile</a> &amp;profile)</td></tr>
 <tr class="memitem:aec6b93ef0fd6fe34391ddb51efb6348b" id="r_aec6b93ef0fd6fe34391ddb51efb6348b"><td class="memItemLeft">std::unique_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1IPersonalityEngine.html">IPersonalityEngine</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#aec6b93ef0fd6fe34391ddb51efb6348b">create_personality_engine</a> (std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html">core::IMemoryStore</a> &gt; store, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html">core::ITelemetry</a> &gt; telemetry)</td></tr>
@@ -210,24 +211,28 @@ Functions</h2></td></tr>
 <tr class="memdesc:ad92c998ef7cac53c1235eb7551a152d9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates the production engine over the policy, the bus and the injected clock, sleeper and trace-id source.  <br /></td></tr>
 <tr class="memitem:ab7f9d019873ceb044f782389c6529f4b" id="r_ab7f9d019873ceb044f782389c6529f4b"><td class="memItemLeft">std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient.html">core::llm::ILLMClient</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ab7f9d019873ceb044f782389c6529f4b">trace_llm_client</a> (std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient.html">core::llm::ILLMClient</a> &gt; inner, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITurnTraceWriter.html">core::ITurnTraceWriter</a> &gt; writer, std::function&lt; std::chrono::steady_clock::time_point()&gt; clock)</td></tr>
 <tr class="memitem:ada1bf18ad12d14eb25fca67a723b8d4d" id="r_ada1bf18ad12d14eb25fca67a723b8d4d"><td class="memItemLeft">std::vector&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1ToolSpec.html">core::ToolSpec</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ada1bf18ad12d14eb25fca67a723b8d4d">exposed_tools</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1ToolCatalog.html">core::ToolCatalog</a> &amp;catalog, const <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a> &amp;trace_id)</td></tr>
-<tr class="memitem:a378414facd116ea8ba0947c91ef0fe7e" id="r_a378414facd116ea8ba0947c91ef0fe7e"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a378414facd116ea8ba0947c91ef0fe7e">TEST_CASE</a> (&quot;brain: <a class="el" href="#ad04a549cf7584baa7d98920555b0155e">create_orchestrator</a> wires the production set onto a real bus&quot;, &quot;[brain]&quot;)</td></tr>
+<tr class="memitem:a378414facd116ea8ba0947c91ef0fe7e" id="r_a378414facd116ea8ba0947c91ef0fe7e"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a378414facd116ea8ba0947c91ef0fe7e">TEST_CASE</a> (&quot;brain: <a class="el" href="#a959fdae35b1b58f95609bdb531b20c0c">create_orchestrator</a> wires the production set onto a real bus&quot;, &quot;[brain]&quot;)</td></tr>
 <tr class="memitem:a0078df7bb0b6b88800d138e0d1dc25a7" id="r_a0078df7bb0b6b88800d138e0d1dc25a7"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a0078df7bb0b6b88800d138e0d1dc25a7">TEST_CASE</a> (&quot;brain: a reply is followed by one bounded extraction that stores what it accepted&quot;, &quot;[brain][facts]&quot;)</td></tr>
-<tr class="memitem:ae96be815e5a76cb62cef790dcd69a458" id="r_ae96be815e5a76cb62cef790dcd69a458"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ae96be815e5a76cb62cef790dcd69a458">TEST_CASE</a> (&quot;brain: a contact's chat produces no facts unless facts.extract_contacts is set&quot;, &quot;[brain][facts][RULE-MEMORY-06]&quot;)</td></tr>
+<tr class="memitem:a28ef84dd0a1140b3147e8f41d1e1ac6e" id="r_a28ef84dd0a1140b3147e8f41d1e1ac6e"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a28ef84dd0a1140b3147e8f41d1e1ac6e">TEST_CASE</a> (&quot;brain: a contact's chat produces no facts unless facts.extract_contacts is set&quot;, &quot;[brain][facts][RULE-MEMORY-06][E2E-MEMORY-10]&quot;)</td></tr>
 <tr class="memitem:a3d25fa772990cf0c00280d498cb6f2e1" id="r_a3d25fa772990cf0c00280d498cb6f2e1"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a3d25fa772990cf0c00280d498cb6f2e1">TEST_CASE</a> (&quot;brain: a malformed or out-of-range extraction is one Warn and one rejection&quot;, &quot;[brain][facts][RULE-MEMORY-06]&quot;)</td></tr>
 <tr class="memitem:a95b5276efd5243c4f63d64cf87f378f2" id="r_a95b5276efd5243c4f63d64cf87f378f2"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a95b5276efd5243c4f63d64cf87f378f2">TEST_CASE</a> (&quot;brain: a failed extraction or a refused store write never touches the reply&quot;, &quot;[brain][facts]&quot;)</td></tr>
 <tr class="memitem:aa8ead00b078f583797c3165b3fa9d643" id="r_aa8ead00b078f583797c3165b3fa9d643"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aa8ead00b078f583797c3165b3fa9d643">TEST_CASE</a> (&quot;brain: the facts tail is off when the option says so, and a stop cancels it&quot;, &quot;[brain][facts]&quot;)</td></tr>
-<tr class="memitem:a53794f915d7eea37964d49c946e6b779" id="r_a53794f915d7eea37964d49c946e6b779"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a53794f915d7eea37964d49c946e6b779">TEST_CASE</a> (&quot;brain: the known facts reach the prompt at the configured floor&quot;, &quot;[brain][facts]&quot;)</td></tr>
+<tr class="memitem:ae1ae20b5b897f2716f49cdb948dcd036" id="r_ae1ae20b5b897f2716f49cdb948dcd036"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ae1ae20b5b897f2716f49cdb948dcd036">TEST_CASE</a> (&quot;brain: the known facts reach the prompt at the configured floor&quot;, &quot;[brain][facts][E2E-MEMORY-11]&quot;)</td></tr>
 <tr class="memitem:a7a685456a901ee0f934e30b8fe949056" id="r_a7a685456a901ee0f934e30b8fe949056"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a7a685456a901ee0f934e30b8fe949056">TEST_CASE</a> (&quot;brain: a failed facts read answers without the section&quot;, &quot;[brain][facts]&quot;)</td></tr>
+<tr class="memitem:a5cfedea289366d79beecc32aee01bfe1" id="r_a5cfedea289366d79beecc32aee01bfe1"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a5cfedea289366d79beecc32aee01bfe1">TEST_CASE</a> (&quot;brain: a voice note is answered from its transcript, with the note's provenance&quot;, &quot;[brain][hearing]&quot;)</td></tr>
+<tr class="memitem:abd8796903163cc9b5d584e20f3d4cb7f" id="r_abd8796903163cc9b5d584e20f3d4cb7f"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#abd8796903163cc9b5d584e20f3d4cb7f">TEST_CASE</a> (&quot;brain: a note that cannot be heard is answered with the fallback, never a generation&quot;, &quot;[brain][hearing]&quot;)</td></tr>
+<tr class="memitem:ad30e6eea52185061ab5bf1ed742278d2" id="r_ad30e6eea52185061ab5bf1ed742278d2"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ad30e6eea52185061ab5bf1ed742278d2">TEST_CASE</a> (&quot;brain: a typed <a class="el" href="test__deferred_8cpp.html#a4b3a0e0d0fe5399f33517f3936af638a">message</a> asks no transcriber and its prompt is unchanged&quot;, &quot;[brain][hearing]&quot;)</td></tr>
+<tr class="memitem:aa541f66227795fc74d5197b0eeaabaa8" id="r_aa541f66227795fc74d5197b0eeaabaa8"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aa541f66227795fc74d5197b0eeaabaa8">TEST_CASE</a> (&quot;brain: a note deferred to the morning keeps its transcript in the queue&quot;, &quot;[brain][hearing][deferred]&quot;)</td></tr>
 <tr class="memitem:a12150f24e63f81318f3578f63cabed9b" id="r_a12150f24e63f81318f3578f63cabed9b"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a12150f24e63f81318f3578f63cabed9b">TEST_CASE</a> (&quot;brain: llm reply carries the trace, the chat and reply_to, after the typing indicator&quot;, &quot;[brain][llm]&quot;)</td></tr>
 <tr class="memitem:af22b9e1eef0a84fcb70b3bd89c8afee8" id="r_af22b9e1eef0a84fcb70b3bd89c8afee8"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#af22b9e1eef0a84fcb70b3bd89c8afee8">TEST_CASE</a> (&quot;brain: the model is asked with the system prompt and the message, under the message's trace&quot;, &quot;[brain][llm]&quot;)</td></tr>
 <tr class="memitem:a994f397204add67d1d39a9da8d081d3b" id="r_a994f397204add67d1d39a9da8d081d3b"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a994f397204add67d1d39a9da8d081d3b">TEST_CASE</a> (&quot;brain: llm sleeps the policy's delay after typing and before asking the model&quot;, &quot;[brain][llm]&quot;)</td></tr>
 <tr class="memitem:a8111ce9c93bf26b35d380005b3b1a7ed" id="r_a8111ce9c93bf26b35d380005b3b1a7ed"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a8111ce9c93bf26b35d380005b3b1a7ed">TEST_CASE</a> (&quot;brain: a failed generation publishes the fallback reply and logs the error&quot;, &quot;[brain][llm]&quot;)</td></tr>
 <tr class="memitem:abce780188eafaabd0e5b11a514e9bc91" id="r_abce780188eafaabd0e5b11a514e9bc91"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#abce780188eafaabd0e5b11a514e9bc91">TEST_CASE</a> (&quot;brain: a burst is answered once by its last message, with one typing and one pause&quot;, &quot;[brain][llm][RULE-BRAIN-02][RULE-MEMORY-04]&quot;)</td></tr>
-<tr class="memitem:a8bd4596bcb8d7ea404d0872244436a2d" id="r_a8bd4596bcb8d7ea404d0872244436a2d"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a8bd4596bcb8d7ea404d0872244436a2d">TEST_CASE</a> (&quot;brain: a failed history read is answered from the system text and the burst alone&quot;, &quot;[brain][llm][RULE-MEMORY-02]&quot;)</td></tr>
+<tr class="memitem:a87862abe21c7282b5547c65ebcf17cf9" id="r_a87862abe21c7282b5547c65ebcf17cf9"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a87862abe21c7282b5547c65ebcf17cf9">TEST_CASE</a> (&quot;brain: a failed history read is answered from the system text and the burst alone&quot;, &quot;[brain][llm][RULE-MEMORY-02][E2E-MEMORY-05]&quot;)</td></tr>
 <tr class="memitem:a9545a1b15feb9e1669116d1d1e391022" id="r_a9545a1b15feb9e1669116d1d1e391022"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a9545a1b15feb9e1669116d1d1e391022">TEST_CASE</a> (&quot;brain: the <a class="el" href="test__deferred__tick_8cpp.html#a9d10facb94290ab5d4e691af8fa6a907">stored</a> window reaches the model as alternating turns before the current message&quot;, &quot;[brain][llm][RULE-MEMORY-04]&quot;)</td></tr>
 <tr class="memitem:a5d807571d032b613723290c82239f772" id="r_a5d807571d032b613723290c82239f772"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a5d807571d032b613723290c82239f772">TEST_CASE</a> (&quot;brain: a failed generation is reported under the code it failed with&quot;, &quot;[brain][llm]&quot;)</td></tr>
 <tr class="memitem:a02b9fc8df9a3ff8a93e6d8a3d30a563f" id="r_a02b9fc8df9a3ff8a93e6d8a3d30a563f"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a02b9fc8df9a3ff8a93e6d8a3d30a563f">TEST_CASE</a> (&quot;brain: the recall query is the last three context messages&quot;, &quot;[brain][llm]&quot;)</td></tr>
-<tr class="memitem:aab884a55f6b4c38c8cf5a2f33f80ae70" id="r_aab884a55f6b4c38c8cf5a2f33f80ae70"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aab884a55f6b4c38c8cf5a2f33f80ae70">TEST_CASE</a> (&quot;brain: the older messages reach the prompt as a bounded excerpt section&quot;, &quot;[brain][llm][RULE-MEMORY-04][RULE-MEMORY-05]&quot;)</td></tr>
+<tr class="memitem:af71a273cab5d05220308a4f2bde19b54" id="r_af71a273cab5d05220308a4f2bde19b54"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#af71a273cab5d05220308a4f2bde19b54">TEST_CASE</a> (&quot;brain: the older messages reach the prompt as a bounded excerpt section&quot;, &quot;[brain][llm][RULE-MEMORY-04][RULE-MEMORY-05][E2E-MEMORY-09]&quot;)</td></tr>
 <tr class="memitem:a09abfb13a0b75cc79469b88b4e199a8f" id="r_a09abfb13a0b75cc79469b88b4e199a8f"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a09abfb13a0b75cc79469b88b4e199a8f">TEST_CASE</a> (&quot;brain: a failed embedding or search answers without recall&quot;, &quot;[brain][llm][RULE-MEMORY-02][RULE-MEMORY-05]&quot;)</td></tr>
 <tr class="memitem:ab9e77e0a95f3a141e757563b75e086d4" id="r_ab9e77e0a95f3a141e757563b75e086d4"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ab9e77e0a95f3a141e757563b75e086d4">TEST_CASE</a> (&quot;brain: a reply is followed by one bounded mood proposal over the burst&quot;, &quot;[brain][mood]&quot;)</td></tr>
 <tr class="memitem:ae2e5f021eca0d96858409f7ead77e71d" id="r_ae2e5f021eca0d96858409f7ead77e71d"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ae2e5f021eca0d96858409f7ead77e71d">TEST_CASE</a> (&quot;brain: a proposal that would leave the bounds is clamped by the engine&quot;, &quot;[brain][mood]&quot;)</td></tr>
@@ -439,7 +444,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00078">78</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00085">85</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
 
 </div>
 </div>
@@ -584,12 +589,12 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="mood__engine_8cpp_source.html#l00141">141</a> of file <a class="el" href="mood__engine_8cpp_source.html">mood_engine.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mood__engine_8cpp_source.html#l00144">144</a> of file <a class="el" href="mood__engine_8cpp_source.html">mood_engine.cpp</a>.</p>
 
 </div>
 </div>
-<a id="ad04a549cf7584baa7d98920555b0155e" name="ad04a549cf7584baa7d98920555b0155e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad04a549cf7584baa7d98920555b0155e">&#9670;&#160;</a></span>create_orchestrator()</h2>
+<a id="a959fdae35b1b58f95609bdb531b20c0c" name="a959fdae35b1b58f95609bdb531b20c0c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a959fdae35b1b58f95609bdb531b20c0c">&#9670;&#160;</a></span>create_orchestrator()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -665,7 +670,22 @@ Variables</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1LlmToolsConfig.html">core::LlmToolsConfig</a></td>          <td class="paramname"><span class="paramname"><em>llm_tools</em></span>&#160;)</td>
+          <td class="paramtype"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1LlmToolsConfig.html">core::LlmToolsConfig</a></td>          <td class="paramname"><span class="paramname"><em>llm_tools</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1channel_1_1IChannelQueries.html">core::channel::IChannelQueries</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>channel_queries</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1media_1_1ITranscriber.html">core::media::ITranscriber</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>transcriber</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1OrchestratorDeps.html">OrchestratorDeps</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>deps</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -676,7 +696,7 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Creates the production <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1Orchestrator.html">Orchestrator</a> with its production handler set — the one turn handler, over the one turn pipeline, for every trigger — wired with <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1NaturalEchoDelay.html">NaturalEchoDelay</a>, async_sleep, the two real clocks and the budgeted prompt builder, the set only this domain knows, plus the proactive engine over its one policy. </p>
-<p>The composition root calls it and never names a handler, a policy, a sleeper or a builder. Tests build the <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1Orchestrator.html">Orchestrator</a> themselves and add handlers with fakes. <span class="tt">prompt_source</span> is the persona the reply is built on — <span class="tt">llm.system_prompt</span> behind the app's reloadable holder, which the composition root passes through untouched and the pipeline reads per generation. <span class="tt">husband_user_id</span> is the one sender whose waiting batch leaves before any other's (0 = nobody), and the chat the proactive engine writes first to, the husband's private chat being his user id; it is a value the root reads from config, not a collaborator. <span class="tt">facts</span> are the extraction's two switches the reply's tail reads; <span class="tt"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html">brain</a></span> is the reply's own switch — whether it goes out with the character's typos — and the generator it needs is built here and nowhere else; <span class="tt">proactive</span>, <span class="tt">quiet_hours</span> and <span class="tt">presence</span> are the bounds of writing first and the window the derived activity state reads, whose one engine, policy and tick are built here. <span class="tt">memory</span> is read-only as a conversation store here — the app's MemoryWriter is what stores the turns — and the fact store is the one thing the pipeline writes itself, because only the pipeline knows what the extraction accepted. <span class="tt">deferred</span> is the sleep gate's queue: the pipeline stores a message it cannot answer tonight, and the app's own tick resumes it from this same store. <span class="tt"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1tools.html">tools</a></span> is the executor a turn's tool calls go through — the app's <span class="tt">domains/tools</span> behind <span class="tt"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html">core</a></span>'s query, so this factory names no registry, provider or MCP type — and the pipeline holds it for the loop that calls it. <span class="tt">llm_tools</span> is that loop's one bound, <span class="tt">llm.tools.max_rounds</span>, and the app passes the llm section's own value. </p>
+<p>The composition root calls it and never names a handler, a policy, a sleeper or a builder. Tests build the <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1Orchestrator.html">Orchestrator</a> themselves and add handlers with fakes. <span class="tt">prompt_source</span> is the persona the reply is built on — <span class="tt">llm.system_prompt</span> behind the app's reloadable holder, which the composition root passes through untouched and the pipeline reads per generation. <span class="tt">husband_user_id</span> is the one sender whose waiting batch leaves before any other's (0 = nobody), and the chat the proactive engine writes first to, the husband's private chat being his user id; it is a value the root reads from config, not a collaborator. <span class="tt">facts</span> are the extraction's two switches the reply's tail reads; <span class="tt"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html">brain</a></span> is the reply's own switch — whether it goes out with the character's typos — and the generator it needs is built here and nowhere else; <span class="tt">proactive</span>, <span class="tt">quiet_hours</span> and <span class="tt">presence</span> are the bounds of writing first and the window the derived activity state reads, whose one engine, policy and tick are built here. <span class="tt">memory</span> is read-only as a conversation store here — the app's MemoryWriter is what stores the turns — and the fact store is the one thing the pipeline writes itself, because only the pipeline knows what the extraction accepted. <span class="tt">deferred</span> is the sleep gate's queue: the pipeline stores a message it cannot answer tonight, and the app's own tick resumes it from this same store. <span class="tt"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1tools.html">tools</a></span> is the executor a turn's tool calls go through — the app's <span class="tt">domains/tools</span> behind <span class="tt"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html">core</a></span>'s query, so this factory names no registry, provider or MCP type — and the pipeline holds it for the loop that calls it. <span class="tt">llm_tools</span> is that loop's one bound, <span class="tt">llm.tools.max_rounds</span>, and the app passes the llm section's own value. <span class="tt">channel_queries</span> and <span class="tt">transcriber</span> are hearing's two halves: the channel's read side is what a voice note's bytes are downloaded through, and the speech client turns them into words. Both absent is the feature off — a channel with no transcriber configured drops the note before the bus, so a turn never meets one (RULE-CHAT-13). </p>
 
 <p class="definition">Definition at line <a class="el" href="orchestrator_8cpp_source.html#l00099">99</a> of file <a class="el" href="orchestrator_8cpp_source.html">orchestrator.cpp</a>.</p>
 
@@ -709,7 +729,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="personality__engine_8cpp_source.html#l00104">104</a> of file <a class="el" href="personality__engine_8cpp_source.html">personality_engine.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="personality__engine_8cpp_source.html#l00108">108</a> of file <a class="el" href="personality__engine_8cpp_source.html">personality_engine.cpp</a>.</p>
 
 </div>
 </div>
@@ -978,12 +998,12 @@ template&lt;ChatKeyed T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="mood__engine_8cpp_source.html#l00132">132</a> of file <a class="el" href="mood__engine_8cpp_source.html">mood_engine.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mood__engine_8cpp_source.html#l00135">135</a> of file <a class="el" href="mood__engine_8cpp_source.html">mood_engine.cpp</a>.</p>
 
 </div>
 </div>
 <a id="abce780188eafaabd0e5b11a514e9bc91" name="abce780188eafaabd0e5b11a514e9bc91"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#abce780188eafaabd0e5b11a514e9bc91">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/36]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#abce780188eafaabd0e5b11a514e9bc91">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/40]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1010,8 +1030,8 @@ template&lt;ChatKeyed T&gt; </div>
 
 </div>
 </div>
-<a id="ae96be815e5a76cb62cef790dcd69a458" name="ae96be815e5a76cb62cef790dcd69a458"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae96be815e5a76cb62cef790dcd69a458">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/36]</span></h2>
+<a id="a28ef84dd0a1140b3147e8f41d1e1ac6e" name="a28ef84dd0a1140b3147e8f41d1e1ac6e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a28ef84dd0a1140b3147e8f41d1e1ac6e">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/40]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1024,7 +1044,7 @@ template&lt;ChatKeyed T&gt; </div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[brain][facts][RULE-MEMORY-06]&#160;)</td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[brain][facts][RULE-MEMORY-06][E2E-MEMORY-10]&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -1034,7 +1054,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="a09abfb13a0b75cc79469b88b4e199a8f" name="a09abfb13a0b75cc79469b88b4e199a8f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a09abfb13a0b75cc79469b88b4e199a8f">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/36]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a09abfb13a0b75cc79469b88b4e199a8f">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/40]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1057,7 +1077,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="a95b5276efd5243c4f63d64cf87f378f2" name="a95b5276efd5243c4f63d64cf87f378f2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a95b5276efd5243c4f63d64cf87f378f2">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/36]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a95b5276efd5243c4f63d64cf87f378f2">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/40]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1080,7 +1100,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="a7a685456a901ee0f934e30b8fe949056" name="a7a685456a901ee0f934e30b8fe949056"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7a685456a901ee0f934e30b8fe949056">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/36]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a7a685456a901ee0f934e30b8fe949056">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/40]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1103,7 +1123,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="a5d807571d032b613723290c82239f772" name="a5d807571d032b613723290c82239f772"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5d807571d032b613723290c82239f772">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/36]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a5d807571d032b613723290c82239f772">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/40]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1126,7 +1146,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="a8111ce9c93bf26b35d380005b3b1a7ed" name="a8111ce9c93bf26b35d380005b3b1a7ed"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8111ce9c93bf26b35d380005b3b1a7ed">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[7/36]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a8111ce9c93bf26b35d380005b3b1a7ed">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[7/40]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1148,8 +1168,8 @@ template&lt;ChatKeyed T&gt; </div>
 
 </div>
 </div>
-<a id="a8bd4596bcb8d7ea404d0872244436a2d" name="a8bd4596bcb8d7ea404d0872244436a2d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8bd4596bcb8d7ea404d0872244436a2d">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[8/36]</span></h2>
+<a id="a87862abe21c7282b5547c65ebcf17cf9" name="a87862abe21c7282b5547c65ebcf17cf9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a87862abe21c7282b5547c65ebcf17cf9">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[8/40]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1162,7 +1182,7 @@ template&lt;ChatKeyed T&gt; </div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[brain][llm][RULE-MEMORY-02]&#160;)</td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[brain][llm][RULE-MEMORY-02][E2E-MEMORY-05]&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -1172,7 +1192,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="a4f1f70555c91a4a4f6c0c4f82b61052b" name="a4f1f70555c91a4a4f6c0c4f82b61052b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4f1f70555c91a4a4f6c0c4f82b61052b">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[9/36]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a4f1f70555c91a4a4f6c0c4f82b61052b">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[9/40]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1195,12 +1215,12 @@ template&lt;ChatKeyed T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__mood__delta_8cpp_source.html#l00288">288</a> of file <a class="el" href="test__mood__delta_8cpp_source.html">test_mood_delta.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__mood__delta_8cpp_source.html#l00291">291</a> of file <a class="el" href="test__mood__delta_8cpp_source.html">test_mood_delta.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a3d25fa772990cf0c00280d498cb6f2e1" name="a3d25fa772990cf0c00280d498cb6f2e1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3d25fa772990cf0c00280d498cb6f2e1">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[10/36]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a3d25fa772990cf0c00280d498cb6f2e1">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[10/40]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1223,7 +1243,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="a186578917990ffd104cbba0e7ec0843a" name="a186578917990ffd104cbba0e7ec0843a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a186578917990ffd104cbba0e7ec0843a">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[11/36]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a186578917990ffd104cbba0e7ec0843a">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[11/40]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1245,8 +1265,59 @@ template&lt;ChatKeyed T&gt; </div>
 
 </div>
 </div>
+<a id="aa541f66227795fc74d5197b0eeaabaa8" name="aa541f66227795fc74d5197b0eeaabaa8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa541f66227795fc74d5197b0eeaabaa8">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[12/40]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::smlq_sfw::brain::TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;brain: a note deferred to the morning keeps its transcript in the queue&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[brain][hearing][deferred]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="test__hearing_8cpp_source.html#l00348">348</a> of file <a class="el" href="test__hearing_8cpp_source.html">test_hearing.cpp</a>.</p>
+
+</div>
+</div>
+<a id="abd8796903163cc9b5d584e20f3d4cb7f" name="abd8796903163cc9b5d584e20f3d4cb7f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abd8796903163cc9b5d584e20f3d4cb7f">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[13/40]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::smlq_sfw::brain::TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;brain: a note that cannot be heard is answered with the</td>          <td class="paramname"><span class="paramname"><em>fallback</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">never a generation&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[brain][hearing]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="test__hearing_8cpp_source.html#l00292">292</a> of file <a class="el" href="test__hearing_8cpp_source.html">test_hearing.cpp</a>.</p>
+
+</div>
+</div>
 <a id="ae2e5f021eca0d96858409f7ead77e71d" name="ae2e5f021eca0d96858409f7ead77e71d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae2e5f021eca0d96858409f7ead77e71d">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[12/36]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ae2e5f021eca0d96858409f7ead77e71d">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[14/40]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1264,12 +1335,12 @@ template&lt;ChatKeyed T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__mood__delta_8cpp_source.html#l00238">238</a> of file <a class="el" href="test__mood__delta_8cpp_source.html">test_mood_delta.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__mood__delta_8cpp_source.html#l00239">239</a> of file <a class="el" href="test__mood__delta_8cpp_source.html">test_mood_delta.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a0078df7bb0b6b88800d138e0d1dc25a7" name="a0078df7bb0b6b88800d138e0d1dc25a7"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0078df7bb0b6b88800d138e0d1dc25a7">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[13/36]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a0078df7bb0b6b88800d138e0d1dc25a7">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[15/40]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1292,7 +1363,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="ab9e77e0a95f3a141e757563b75e086d4" name="ab9e77e0a95f3a141e757563b75e086d4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab9e77e0a95f3a141e757563b75e086d4">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[14/36]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ab9e77e0a95f3a141e757563b75e086d4">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[16/40]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1315,7 +1386,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="a36178694a7b4a50d29a443b1a3b77c5d" name="a36178694a7b4a50d29a443b1a3b77c5d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a36178694a7b4a50d29a443b1a3b77c5d">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[15/36]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a36178694a7b4a50d29a443b1a3b77c5d">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[17/40]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1338,7 +1409,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="ab0086820155a7126677b675bf5ed341e" name="ab0086820155a7126677b675bf5ed341e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab0086820155a7126677b675bf5ed341e">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[16/36]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ab0086820155a7126677b675bf5ed341e">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[18/40]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1361,7 +1432,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="ab80d61648b690545e42704949b282e1e" name="ab80d61648b690545e42704949b282e1e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab80d61648b690545e42704949b282e1e">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[17/36]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ab80d61648b690545e42704949b282e1e">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[19/40]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1383,8 +1454,59 @@ template&lt;ChatKeyed T&gt; </div>
 
 </div>
 </div>
+<a id="ad30e6eea52185061ab5bf1ed742278d2" name="ad30e6eea52185061ab5bf1ed742278d2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad30e6eea52185061ab5bf1ed742278d2">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[20/40]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::smlq_sfw::brain::TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;brain: a typed <a class="el" href="test__deferred_8cpp.html#a4b3a0e0d0fe5399f33517f3936af638a">message</a> asks no transcriber and its prompt is unchanged&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[brain][hearing]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="test__hearing_8cpp_source.html#l00322">322</a> of file <a class="el" href="test__hearing_8cpp_source.html">test_hearing.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a5cfedea289366d79beecc32aee01bfe1" name="a5cfedea289366d79beecc32aee01bfe1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5cfedea289366d79beecc32aee01bfe1">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[21/40]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::smlq_sfw::brain::TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;brain: a voice note is answered from its</td>          <td class="paramname"><span class="paramname"><em>transcript</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">with the note 's provenance&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[brain][hearing]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="test__hearing_8cpp_source.html#l00244">244</a> of file <a class="el" href="test__hearing_8cpp_source.html">test_hearing.cpp</a>.</p>
+
+</div>
+</div>
 <a id="ada2327354983bd6a4f37408f3dfe3f85" name="ada2327354983bd6a4f37408f3dfe3f85"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ada2327354983bd6a4f37408f3dfe3f85">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[18/36]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ada2327354983bd6a4f37408f3dfe3f85">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[22/40]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1402,12 +1524,12 @@ template&lt;ChatKeyed T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__mood__delta_8cpp_source.html#l00259">259</a> of file <a class="el" href="test__mood__delta_8cpp_source.html">test_mood_delta.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__mood__delta_8cpp_source.html#l00260">260</a> of file <a class="el" href="test__mood__delta_8cpp_source.html">test_mood_delta.cpp</a>.</p>
 
 </div>
 </div>
 <a id="aba64c7940be5c02fa68e60ce5eecb2fc" name="aba64c7940be5c02fa68e60ce5eecb2fc"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aba64c7940be5c02fa68e60ce5eecb2fc">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[19/36]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aba64c7940be5c02fa68e60ce5eecb2fc">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[23/40]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1430,7 +1552,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="ad3ab38059edfcab9da8f3fb5a8e4b42d" name="ad3ab38059edfcab9da8f3fb5a8e4b42d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad3ab38059edfcab9da8f3fb5a8e4b42d">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[20/36]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ad3ab38059edfcab9da8f3fb5a8e4b42d">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[24/40]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1453,7 +1575,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="a378414facd116ea8ba0947c91ef0fe7e" name="a378414facd116ea8ba0947c91ef0fe7e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a378414facd116ea8ba0947c91ef0fe7e">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[21/36]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a378414facd116ea8ba0947c91ef0fe7e">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[25/40]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1461,7 +1583,7 @@ template&lt;ChatKeyed T&gt; </div>
         <tr>
           <td class="memname">aw::smlq_sfw::brain::TEST_CASE </td>
           <td>(</td>
-          <td class="paramtype">&quot;brain: <a class="el" href="#ad04a549cf7584baa7d98920555b0155e">create_orchestrator</a> wires the production set onto a real bus&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+          <td class="paramtype">&quot;brain: <a class="el" href="#a959fdae35b1b58f95609bdb531b20c0c">create_orchestrator</a> wires the production set onto a real bus&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -1476,7 +1598,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="a12150f24e63f81318f3578f63cabed9b" name="a12150f24e63f81318f3578f63cabed9b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a12150f24e63f81318f3578f63cabed9b">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[22/36]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a12150f24e63f81318f3578f63cabed9b">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[26/40]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1509,7 +1631,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="a994f397204add67d1d39a9da8d081d3b" name="a994f397204add67d1d39a9da8d081d3b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a994f397204add67d1d39a9da8d081d3b">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[23/36]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a994f397204add67d1d39a9da8d081d3b">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[27/40]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1532,7 +1654,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="a48c08650fd4bce6fcebb64da27ff3122" name="a48c08650fd4bce6fcebb64da27ff3122"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a48c08650fd4bce6fcebb64da27ff3122">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[24/36]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a48c08650fd4bce6fcebb64da27ff3122">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[28/40]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1560,7 +1682,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="aa8ead00b078f583797c3165b3fa9d643" name="aa8ead00b078f583797c3165b3fa9d643"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa8ead00b078f583797c3165b3fa9d643">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[25/36]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aa8ead00b078f583797c3165b3fa9d643">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[29/40]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1587,8 +1709,8 @@ template&lt;ChatKeyed T&gt; </div>
 
 </div>
 </div>
-<a id="a53794f915d7eea37964d49c946e6b779" name="a53794f915d7eea37964d49c946e6b779"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a53794f915d7eea37964d49c946e6b779">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[26/36]</span></h2>
+<a id="ae1ae20b5b897f2716f49cdb948dcd036" name="ae1ae20b5b897f2716f49cdb948dcd036"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae1ae20b5b897f2716f49cdb948dcd036">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[30/40]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1601,7 +1723,7 @@ template&lt;ChatKeyed T&gt; </div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[brain][facts]&#160;)</td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[brain][facts][E2E-MEMORY-11]&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -1611,7 +1733,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="adda52316ca026e2cec8691e298c98919" name="adda52316ca026e2cec8691e298c98919"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#adda52316ca026e2cec8691e298c98919">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[27/36]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#adda52316ca026e2cec8691e298c98919">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[31/40]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1634,7 +1756,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="af22b9e1eef0a84fcb70b3bd89c8afee8" name="af22b9e1eef0a84fcb70b3bd89c8afee8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af22b9e1eef0a84fcb70b3bd89c8afee8">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[28/36]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#af22b9e1eef0a84fcb70b3bd89c8afee8">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[32/40]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1661,8 +1783,8 @@ template&lt;ChatKeyed T&gt; </div>
 
 </div>
 </div>
-<a id="aab884a55f6b4c38c8cf5a2f33f80ae70" name="aab884a55f6b4c38c8cf5a2f33f80ae70"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aab884a55f6b4c38c8cf5a2f33f80ae70">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[29/36]</span></h2>
+<a id="af71a273cab5d05220308a4f2bde19b54" name="af71a273cab5d05220308a4f2bde19b54"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af71a273cab5d05220308a4f2bde19b54">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[33/40]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1675,7 +1797,7 @@ template&lt;ChatKeyed T&gt; </div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[brain][llm][RULE-MEMORY-04][RULE-MEMORY-05]&#160;)</td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[brain][llm][RULE-MEMORY-04][RULE-MEMORY-05][E2E-MEMORY-09]&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -1685,7 +1807,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="a03245e72007ac70bf8bba8666f803938" name="a03245e72007ac70bf8bba8666f803938"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a03245e72007ac70bf8bba8666f803938">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[30/36]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a03245e72007ac70bf8bba8666f803938">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[34/40]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1708,7 +1830,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="a0babfc880d042fe60ea3df86f0424585" name="a0babfc880d042fe60ea3df86f0424585"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0babfc880d042fe60ea3df86f0424585">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[31/36]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a0babfc880d042fe60ea3df86f0424585">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[35/40]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1726,12 +1848,12 @@ template&lt;ChatKeyed T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__mood__delta_8cpp_source.html#l00330">330</a> of file <a class="el" href="test__mood__delta_8cpp_source.html">test_mood_delta.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__mood__delta_8cpp_source.html#l00335">335</a> of file <a class="el" href="test__mood__delta_8cpp_source.html">test_mood_delta.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a02b9fc8df9a3ff8a93e6d8a3d30a563f" name="a02b9fc8df9a3ff8a93e6d8a3d30a563f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a02b9fc8df9a3ff8a93e6d8a3d30a563f">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[32/36]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a02b9fc8df9a3ff8a93e6d8a3d30a563f">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[36/40]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1754,7 +1876,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="a67aefe1ac7bd2942237dcfb8ddcc1e81" name="a67aefe1ac7bd2942237dcfb8ddcc1e81"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a67aefe1ac7bd2942237dcfb8ddcc1e81">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[33/36]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a67aefe1ac7bd2942237dcfb8ddcc1e81">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[37/40]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1777,7 +1899,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="ae4447591b81dd7a4bed3d944bdb38421" name="ae4447591b81dd7a4bed3d944bdb38421"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae4447591b81dd7a4bed3d944bdb38421">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[34/36]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ae4447591b81dd7a4bed3d944bdb38421">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[38/40]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1800,7 +1922,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="ad5908e2c24626ca94e72d6f55f023bf3" name="ad5908e2c24626ca94e72d6f55f023bf3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad5908e2c24626ca94e72d6f55f023bf3">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[35/36]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ad5908e2c24626ca94e72d6f55f023bf3">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[39/40]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1823,7 +1945,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="a9545a1b15feb9e1669116d1d1e391022" name="a9545a1b15feb9e1669116d1d1e391022"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9545a1b15feb9e1669116d1d1e391022">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[36/36]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a9545a1b15feb9e1669116d1d1e391022">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[40/40]</span></h2>
 
 <div class="memitem">
 <div class="memproto">

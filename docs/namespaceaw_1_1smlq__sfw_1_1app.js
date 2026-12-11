@@ -17,6 +17,7 @@ var namespaceaw_1_1smlq__sfw_1_1app =
     [ "print_trace", "namespaceaw_1_1smlq__sfw_1_1app.html#aca8e99dd842d251c93c99016efe510b1", null ],
     [ "print_traces", "namespaceaw_1_1smlq__sfw_1_1app.html#ac19e94a475722e7400e39b5d0d3bf4cd", null ],
     [ "run", "namespaceaw_1_1smlq__sfw_1_1app.html#a6d1fb86d2f54e2ff17ce8b7991fc59a2", null ],
+    [ "run", "namespaceaw_1_1smlq__sfw_1_1app.html#a557d1d23c94ed89a21718eb39992b840", null ],
     [ "run_configured", "namespaceaw_1_1smlq__sfw_1_1app.html#a0dd27fc5307d970985bdfbe2c80de601", null ],
     [ "run_with_signals", "namespaceaw_1_1smlq__sfw_1_1app.html#a6d6c5bfaa7b0cb3a625556f9a92d3283", null ],
     [ "trace_command", "namespaceaw_1_1smlq__sfw_1_1app.html#a0cc3f3fa0aa7c6b614524a91ce895685", null ],

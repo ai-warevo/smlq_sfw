@@ -122,18 +122,18 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('app_2CMakeList
 Functions</h2></td></tr>
 <tr class="memitem:a9145327bb8ad977ddb5ca0e8999f40cf" id="r_a9145327bb8ad977ddb5ca0e8999f40cf"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a9145327bb8ad977ddb5ca0e8999f40cf">add_library</a> (${PROJECT_NAME}_app STATIC src/app.cpp src/cli.cpp src/config_loader.cpp src/config_reload.cpp src/personality.cpp src/runtime.cpp src/traces.cpp src/wiring/graph.cpp src/wiring/logging.cpp src/wiring/memory_writer.cpp src/wiring/retention.cpp src/wiring/signals.cpp src/wiring/turn_intake.cpp) aw_smlq_sfw__warn($</td></tr>
 <tr class="memitem:ab75de45f69e4cbf0d9edb8493294128b" id="r_ab75de45f69e4cbf0d9edb8493294128b"><td class="memItemLeft">_app&#160;</td><td class="memItemRight"><a class="el" href="#ab75de45f69e4cbf0d9edb8493294128b">target_include_directories</a> (${PROJECT_NAME}_app PUBLIC &quot;${CMAKE_CURRENT_SOURCE_DIR}/include&quot; PRIVATE &quot;${CMAKE_CURRENT_SOURCE_DIR}/src&quot;) <a class="el" href="#a2759d0f038eb6aed0fac82fe8c74c794">target_link_libraries</a>($</td></tr>
-<tr class="memitem:a29d2c397b751556a39ba43a3c640eb1d" id="r_a29d2c397b751556a39ba43a3c640eb1d"><td class="memItemLeft">_app PUBLIC smlq_sfw::core smlq_sfw::telemetry smlq_sfw::channel_tg smlq_sfw::brain smlq_sfw::http smlq_sfw::llm fmt::fmt aw::aw_tpl aw::aw_tobus PRIVATE smlq_sfw::platform smlq_sfw::storage smlq_sfw::tools smlq_sfw::build_info&#160;</td><td class="memItemRight"><a class="el" href="#a29d2c397b751556a39ba43a3c640eb1d">add_executable</a> (${PROJECT_NAME} main.cpp) aw_smlq_sfw__warn($</td></tr>
+<tr class="memitem:aa1b20dfc267e3cbef151d13f196023ec" id="r_aa1b20dfc267e3cbef151d13f196023ec"><td class="memItemLeft">_app PUBLIC smlq_sfw::core smlq_sfw::telemetry smlq_sfw::channel_tg smlq_sfw::brain smlq_sfw::http smlq_sfw::llm fmt::fmt aw::aw_tpl aw::aw_tobus PRIVATE smlq_sfw::platform smlq_sfw::speech smlq_sfw::storage smlq_sfw::tools smlq_sfw::build_info&#160;</td><td class="memItemRight"><a class="el" href="#aa1b20dfc267e3cbef151d13f196023ec">add_executable</a> (${PROJECT_NAME} main.cpp) aw_smlq_sfw__warn($</td></tr>
 <tr class="memitem:a2759d0f038eb6aed0fac82fe8c74c794" id="r_a2759d0f038eb6aed0fac82fe8c74c794"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a2759d0f038eb6aed0fac82fe8c74c794">target_link_libraries</a> (${PROJECT_NAME} PRIVATE ${PROJECT_NAME}_app) install(TARGETS $</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
-<a id="a29d2c397b751556a39ba43a3c640eb1d" name="a29d2c397b751556a39ba43a3c640eb1d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a29d2c397b751556a39ba43a3c640eb1d">&#9670;&#160;</a></span>add_executable()</h2>
+<a id="aa1b20dfc267e3cbef151d13f196023ec" name="aa1b20dfc267e3cbef151d13f196023ec"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa1b20dfc267e3cbef151d13f196023ec">&#9670;&#160;</a></span>add_executable()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">_app PUBLIC smlq_sfw::core smlq_sfw::telemetry smlq_sfw::channel_tg smlq_sfw::brain smlq_sfw::http smlq_sfw::llm fmt::fmt aw::aw_tpl aw::aw_tobus PRIVATE smlq_sfw::platform smlq_sfw::storage smlq_sfw::tools smlq_sfw::build_info add_executable </td>
+          <td class="memname">_app PUBLIC smlq_sfw::core smlq_sfw::telemetry smlq_sfw::channel_tg smlq_sfw::brain smlq_sfw::http smlq_sfw::llm fmt::fmt aw::aw_tpl aw::aw_tobus PRIVATE smlq_sfw::platform smlq_sfw::speech smlq_sfw::storage smlq_sfw::tools smlq_sfw::build_info add_executable </td>
           <td>(</td>
           <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>${PROJECT_NAME} main.</em></span></td><td>)</td>
           <td></td>
@@ -141,7 +141,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="app_2CMakeLists_8txt_source.html#l00045">45</a> of file <a class="el" href="app_2CMakeLists_8txt_source.html">CMakeLists.txt</a>.</p>
+<p class="definition">Definition at line <a class="el" href="app_2CMakeLists_8txt_source.html#l00046">46</a> of file <a class="el" href="app_2CMakeLists_8txt_source.html">CMakeLists.txt</a>.</p>
 
 </div>
 </div>
@@ -198,7 +198,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="app_2CMakeLists_8txt_source.html#l00047">47</a> of file <a class="el" href="app_2CMakeLists_8txt_source.html">CMakeLists.txt</a>.</p>
+<p class="definition">Definition at line <a class="el" href="app_2CMakeLists_8txt_source.html#l00048">48</a> of file <a class="el" href="app_2CMakeLists_8txt_source.html">CMakeLists.txt</a>.</p>
 
 </div>
 </div>

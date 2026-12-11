@@ -1,19 +1,12 @@
 var searchData=
 [
-  ['lambarquni_0',['Character Specification: Samantha Lambarquni',['../md_tools_2ComfyUI_2character__spec.html#character-specification-samantha-lambarquni',1,'']]],
-  ['lands_20ahead_20of_20its_20phase_1',['Nothing lands ahead of its phase',['../md_docs_2ROADMAP.html#nothing-lands-ahead-of-its-phase',1,'']]],
-  ['layout_2',['Repository layout',['../md_AGENTS.html#repository-layout',1,'']]],
-  ['license_3',['License',['../md_docs_2CONTRIBUTING.html#license',1,'License'],['../md_README.html#license-1',1,'License']]],
-  ['license_20policy_4',['License policy',['../md_docs_2DEPENDENCIES.html#license-policy',1,'']]],
-  ['licenses_5',['Dependency licenses',['../md_docs_2DEPENDENCIES.html',1,'']]],
-  ['limits_6',['Limits',['../md_docs_2EVALS.html#limits',1,'']]],
-  ['line_7',['Command line',['../md_docs_2RUNTIME.html#command-line',1,'']]],
-  ['live_20reload_8',['Live reload',['../md_docs_2RUNTIME.html#live-reload',1,'']]],
-  ['live_20replies_9',['MVP Live replies',['../md_todo_2mvp__live__replies.html',1,'']]],
-  ['locally_10',['Running locally',['../md_docs_2LOCAL.html',1,'']]],
-  ['lockfiles_11',['Conan and lockfiles',['../md_docs_2DEVELOPMENT.html#conan-and-lockfiles',1,'']]],
-  ['logging_12',['Logging',['../md_docs_2CODING__CONVENTIONS.html#logging',1,'']]],
-  ['login_13',['First-time login',['../md_docs_2DEPLOYMENT.html#first-time-login',1,'']]],
-  ['loop_14',['Loop',['../md_todo_2mvp__tools.html#loop',1,'']]],
-  ['loop_15',['loop',['../md_docs_2DEVELOPMENT.html#build-loop',1,'Build loop'],['../md_AGENTS.html#task-loop',1,'Task loop']]]
+  ['keeps_20its_20kind_20and_20is_20embedded_20once_0',['E2E-MEMORY-03 — A voice note is stored as its transcript, keeps its kind, and is embedded once',['../md_docs_2e2e_2memory.html#e2e-memory-03--a-voice-note-is-stored-as-its-transcript-keeps-its-kind-and-is-embedded-once',1,'']]],
+  ['key_1',['E2E-CHAT-09 — The 128-entry cache evicts the oldest entry, never the smallest key',['../md_docs_2e2e_2inbound-filter.html#e2e-chat-09--the-128-entry-cache-evicts-the-oldest-entry-never-the-smallest-key',1,'']]],
+  ['key_20is_20refused_20by_20its_20dot_20path_20with_20config_5finvalid_2',['E2E-CONFIG-04 — An unknown key is refused by its dot path with &lt;span class=&quot;tt&quot;&gt;config_invalid&lt;/span&gt;',['../md_docs_2e2e_2configuration.html#e2e-config-04--an-unknown-key-is-refused-by-its-dot-path-with-config_invalid',1,'']]],
+  ['key_20is_20restart_20only_3a_20one_20info_20names_20it_20the_20running_20value_20stays_3',['E2E-CONFIG-10 — Every other key is restart-only: one &lt;span class=&quot;tt&quot;&gt;Info&lt;/span&gt; names it, the running value stays',['../md_docs_2e2e_2configuration.html#e2e-config-10--every-other-key-is-restart-only-one-info-names-it-the-running-value-stays',1,'']]],
+  ['keys_4',['Keys',['../md_docs_2CONFIGURATION.html#keys',1,'']]],
+  ['kind_5',['kind',['../md_docs_2e2e_2inbound-filter.html#e2e-chat-04--only-messagetext-is-answered-a-photo-is-still-non-text-and-counted-by-kind',1,'E2E-CHAT-04 — Only messageText is answered; a photo is still non-text, and counted by kind'],['../md_docs_2e2e_2observability.html#e2e-obs-09--no-secret-reaches-any-record-and-a-proxy-is-named-as-serverport-kind',1,'E2E-OBS-09 — No secret reaches any record, and a proxy is named as server:port (kind)']]],
+  ['kind_20and_20is_20embedded_20once_6',['E2E-MEMORY-03 — A voice note is stored as its transcript, keeps its kind, and is embedded once',['../md_docs_2e2e_2memory.html#e2e-memory-03--a-voice-note-is-stored-as-its-transcript-keeps-its-kind-and-is-embedded-once',1,'']]],
+  ['kinds_20come_20from_20tdlib_20never_20from_20the_20id_7',['E2E-CHAT-02 — Chat and sender kinds come from TDLib, never from the id',['../md_docs_2e2e_2inbound-filter.html#e2e-chat-02--chat-and-sender-kinds-come-from-tdlib-never-from-the-id',1,'']]],
+  ['kseenttl_20ten_20minutes_20on_20the_20injected_20clock_8',['E2E-CHAT-08 — A published pair is a duplicate for kSeenTtl, ten minutes on the injected clock',['../md_docs_2e2e_2inbound-filter.html#e2e-chat-08--a-published-pair-is-a-duplicate-for-kseenttl-ten-minutes-on-the-injected-clock',1,'']]]
 ];

@@ -137,6 +137,7 @@ Typedefs</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a6d1fb86d2f54e2ff17ce8b7991fc59a2" id="r_a6d1fb86d2f54e2ff17ce8b7991fc59a2"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a6d1fb86d2f54e2ff17ce8b7991fc59a2">run</a> (std::span&lt; char * &gt; argv)</td></tr>
+<tr class="memitem:a557d1d23c94ed89a21718eb39992b840" id="r_a557d1d23c94ed89a21718eb39992b840"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a557d1d23c94ed89a21718eb39992b840">run</a> (std::span&lt; char * &gt; argv, <a class="el" href="#ab31c7487f6c4c2e826c57b98012778ce">ChannelFactory</a> channel_factory)</td></tr>
 <tr class="memitem:afd48a9644cc172b0130e5cf51cdff23a" id="r_afd48a9644cc172b0130e5cf51cdff23a"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#afd48a9644cc172b0130e5cf51cdff23a">version_text</a> ()</td></tr>
 <tr class="memitem:ab2196e1892ff20b83d65422df97cefc3" id="r_ab2196e1892ff20b83d65422df97cefc3"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#ab2196e1892ff20b83d65422df97cefc3">help_text</a> ()</td></tr>
 <tr class="memitem:a0f9122e808af1dee76648e6c7b5fa9e6" id="r_a0f9122e808af1dee76648e6c7b5fa9e6"><td class="memItemLeft">std::optional&lt; std::string &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a0f9122e808af1dee76648e6c7b5fa9e6">cli_text</a> (std::span&lt; char * &gt; argv)</td></tr>
@@ -182,7 +183,7 @@ Variables</h2></td></tr>
 <div class="line">                                          std::shared_ptr&lt;core::ITelemetry&gt;, <span class="keyword">const</span> <a class="code hl_struct" href="structaw_1_1smlq__sfw_1_1core_1_1MediaConfig.html">core::MediaConfig</a>&amp;)&gt;</div>
 <div class="ttc" id="astructaw_1_1smlq__sfw_1_1core_1_1MediaConfig_html"><div class="ttname"><a href="structaw_1_1smlq__sfw_1_1core_1_1MediaConfig.html">aw::smlq_sfw::core::MediaConfig</a></div><div class="ttdef"><b>Definition</b> <a href="media_8hpp_source.html#l00026">media.hpp:26</a></div></div>
 <div class="ttc" id="astructaw_1_1smlq__sfw_1_1core_1_1TelegramConfig_html"><div class="ttname"><a href="structaw_1_1smlq__sfw_1_1core_1_1TelegramConfig.html">aw::smlq_sfw::core::TelegramConfig</a></div><div class="ttdef"><b>Definition</b> <a href="telegram_8hpp_source.html#l00035">telegram.hpp:35</a></div></div>
-<div class="ttc" id="astructaw_1_1smlq__sfw_1_1core_1_1channel_1_1ChannelParts_html"><div class="ttname"><a href="structaw_1_1smlq__sfw_1_1core_1_1channel_1_1ChannelParts.html">aw::smlq_sfw::core::channel::ChannelParts</a></div><div class="ttdef"><b>Definition</b> <a href="queries_8hpp_source.html#l00109">queries.hpp:109</a></div></div>
+<div class="ttc" id="astructaw_1_1smlq__sfw_1_1core_1_1channel_1_1ChannelParts_html"><div class="ttname"><a href="structaw_1_1smlq__sfw_1_1core_1_1channel_1_1ChannelParts.html">aw::smlq_sfw::core::channel::ChannelParts</a></div><div class="ttdef"><b>Definition</b> <a href="queries_8hpp_source.html#l00108">queries.hpp:108</a></div></div>
 </div><!-- fragment -->
 <p class="definition">Definition at line <a class="el" href="runtime_8hpp_source.html#l00046">46</a> of file <a class="el" href="runtime_8hpp_source.html">runtime.hpp</a>.</p>
 
@@ -453,7 +454,7 @@ Variables</h2></td></tr>
 </div>
 </div>
 <a id="a6d1fb86d2f54e2ff17ce8b7991fc59a2" name="a6d1fb86d2f54e2ff17ce8b7991fc59a2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6d1fb86d2f54e2ff17ce8b7991fc59a2">&#9670;&#160;</a></span>run()</h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a6d1fb86d2f54e2ff17ce8b7991fc59a2">&#9670;&#160;</a></span>run() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -467,7 +468,30 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="app_8cpp_source.html#l00035">35</a> of file <a class="el" href="app_8cpp_source.html">app.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="app_8cpp_source.html#l00036">36</a> of file <a class="el" href="app_8cpp_source.html">app.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a557d1d23c94ed89a21718eb39992b840" name="a557d1d23c94ed89a21718eb39992b840"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a557d1d23c94ed89a21718eb39992b840">&#9670;&#160;</a></span>run() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int aw::smlq_sfw::app::run </td>
+          <td>(</td>
+          <td class="paramtype">std::span&lt; char * &gt;</td>          <td class="paramname"><span class="paramname"><em>argv</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#ab31c7487f6c4c2e826c57b98012778ce">ChannelFactory</a></td>          <td class="paramname"><span class="paramname"><em>channel_factory</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="app_8cpp_source.html#l00040">40</a> of file <a class="el" href="app_8cpp_source.html">app.cpp</a>.</p>
 
 </div>
 </div>

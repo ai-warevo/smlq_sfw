@@ -1,8 +1,17 @@
 var searchData=
 [
-  ['v1_0',['Tools v1',['../md_todo_2mvp__tools.html#tools-v1',1,'']]],
-  ['validation_1',['Validation',['../md_docs_2CONFIGURATION.html#validation',1,'']]],
-  ['versions_2',['Supported versions',['../md_SECURITY.html#supported-versions',1,'']]],
-  ['voice_3',['MVP Voice',['../md_todo_2mvp__voice.html',1,'']]],
-  ['vulnerability_4',['vulnerability',['../md_SECURITY.html#reporting-a-vulnerability',1,'Reporting a vulnerability'],['../md_SECURITY.html#what-counts-as-a-vulnerability',1,'What counts as a vulnerability']]]
+  ['under_20telegram_20s_20own_20ids_20and_20dates_0',['E2E-MEMORY-01 — Both directions are stored under Telegram&apos;s own ids and dates',['../md_docs_2e2e_2memory.html#e2e-memory-01--both-directions-are-stored-under-telegrams-own-ids-and-dates',1,'']]],
+  ['unknown_20id_20a_20malformed_20id_20or_20limit_20a_20database_20that_20is_20not_20there_1',['E2E-CLI-11 — A trace command&apos;s refusals: an unknown id, a malformed id or limit, a database that is not there',['../md_docs_2e2e_2runtime-cli.html#e2e-cli-11--a-trace-commands-refusals-an-unknown-id-a-malformed-id-or-limit-a-database-that-is-not-there',1,'']]],
+  ['unknown_20key_20is_20refused_20by_20its_20dot_20path_20with_20config_5finvalid_2',['E2E-CONFIG-04 — An unknown key is refused by its dot path with &lt;span class=&quot;tt&quot;&gt;config_invalid&lt;/span&gt;',['../md_docs_2e2e_2configuration.html#e2e-config-04--an-unknown-key-is-refused-by-its-dot-path-with-config_invalid',1,'']]],
+  ['unknown_20stays_20zero_3',['E2E-OBS-06 — media_received_total&apos;s series exist at zero, and unknown stays zero',['../md_docs_2e2e_2observability.html#e2e-obs-06--media_received_totals-series-exist-at-zero-and-unknown-stays-zero',1,'']]],
+  ['unreachable_4',['E2E-CLI-05 — The exit-2 family: TDLib rejects the proxy or session, the channel ends on its own, Telegram stays unreachable',['../md_docs_2e2e_2runtime-cli.html#e2e-cli-05--the-exit-2-family-tdlib-rejects-the-proxy-or-session-the-channel-ends-on-its-own-telegram-stays-unreachable',1,'']]],
+  ['unreadable_20path_20exit_201_5',['E2E-CLI-08 — &lt;span class=&quot;tt&quot;&gt;--import-history&lt;/span&gt; is a command before the channel: one summary record, twice writes nothing, unreadable path exit 1',['../md_docs_2e2e_2runtime-cli.html#e2e-cli-08----import-history-is-a-command-before-the-channel-one-summary-record-twice-writes-nothing-unreadable-path-exit-1',1,'']]],
+  ['up_20info_20record_6',['E2E-CLI-02 — The &lt;span class=&quot;tt&quot;&gt;--version&lt;/span&gt; text carries the same &lt;span class=&quot;tt&quot;&gt;version&lt;/span&gt; and &lt;span class=&quot;tt&quot;&gt;revision&lt;/span&gt; as the start-up &lt;span class=&quot;tt&quot;&gt;Info&lt;/span&gt; record',['../md_docs_2e2e_2runtime-cli.html#e2e-cli-02--the---version-text-carries-the-same-version-and-revision-as-the-start-up-info-record',1,'']]],
+  ['up_20resource_20the_20process_20cannot_20open_7',['E2E-CLI-07 — Exit 3: a start-up resource the process cannot open',['../md_docs_2e2e_2runtime-cli.html#e2e-cli-07--exit-3-a-start-up-resource-the-process-cannot-open',1,'']]],
+  ['updateuser_20and_20the_20husband_20is_20pinned_8',['E2E-ACCESS-05 — The allowlist follows updateUser, and the husband is pinned',['../md_docs_2e2e_2access.html#e2e-access-05--the-allowlist-follows-updateuser-and-the-husband-is-pinned',1,'']]],
+  ['upstream_20references_9',['Upstream references',['../md_docs_2DEPENDENCIES.html#upstream-references',1,'']]],
+  ['use_20the_20bus_10',['When not to use the bus',['../md_docs_2DOMAIN__BOUNDARIES.html#when-not-to-use-the-bus',1,'']]],
+  ['user_20at_20all_11',['E2E-CHAT-03 — A sender that is not a user at all',['../md_docs_2e2e_2inbound-filter.html#e2e-chat-03--a-sender-that-is-not-a-user-at-all',1,'']]],
+  ['userinfo_20query_20fragment_20whitespace_20a_20control_20byte_20or_20a_20trailing_20slash_12',['E2E-CONFIG-06 — An endpoint is refused for userinfo, query, fragment, whitespace, a control byte or a trailing slash',['../md_docs_2e2e_2configuration.html#e2e-config-06--an-endpoint-is-refused-for-userinfo-query-fragment-whitespace-a-control-byte-or-a-trailing-slash',1,'']]],
+  ['uses_20it_13',['Memory — what is remembered, and how the reply uses it',['../md_docs_2DOMAIN__RULES.html#memory--what-is-remembered-and-how-the-reply-uses-it',1,'']]]
 ];

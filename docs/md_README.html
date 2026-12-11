@@ -129,7 +129,7 @@ What it does</h1>
 <ul>
 <li><b>Telegram login</b> — QR, a phone code or a 2FA password, in the terminal; the session is cached on disk, so it happens once (<a class="el" href="md_docs_2DEPLOYMENT.html#first-time-login" title="First-time login">Deployment</a>).</li>
 <li><b>Answers only who it should</b> — default deny: the husband plus the contacts Telegram names, and nothing else; every rule is a <span class="tt">RULE-*</span> ID in <a class="el" href="md_docs_2DOMAIN__RULES.html" title="Domain rules">Domain rules</a>.</li>
-<li><b>Replies from a local model</b> — llama.cpp over the OpenAI-compatible API, typing simulation and a natural pause first, and a fixed fallback when a generation fails, so a question is never left unanswered (<a class="el" href="index.html#event-flow" title="Event Flow">Architecture</a>).</li>
+<li><b>Replies from a local model</b> — llama.cpp over the OpenAI-compatible API, typing simulation and a natural pause first, and a fixed fallback when a generation fails, so a question is never left unanswered (<a class="el" href="md_docs_2EVENT__FLOW.html" title="Event flow">Event flow</a>).</li>
 <li><b>Remembers the conversation</b> — every accepted message and delivered reply is in one SQLite file; the reply is built from the newest 24 messages inside the 8,192-token budget, and a burst of messages gets one answer (<a class="el" href="md_docs_2MEMORY.html" title="Memory">Memory</a>).</li>
 <li><b>Recalls older conversations</b> — each message is embedded by a second local model, and the replies' prompt gains up to 8 similar older messages of that chat inside a 2,200-token section; a failed embedding or search only costs the recall, never the reply (<a class="el" href="md_docs_2MEMORY.html#recall" title="Recall">Memory § Recall</a>).</li>
 <li><b>Observable</b> — <span class="tt">/health</span> and <span class="tt">/metrics</span> on one local port, ready for Prometheus (<a class="el" href="md_docs_2RUNTIME.html#health-endpoint" title="Health endpoint">Runtime</a>).</li>
@@ -181,22 +181,28 @@ Quick Start</h1>
 <h1 class="doxsection"><a class="anchor" id="documentation"></a>
 Documentation</h1>
 <ul>
-<li><a class="el" href="index.html#md_docs_2ARCHITECTURE" title="smlq_sfw Architecture">Architecture</a> — module boundaries, event flow, and composition rules</li>
+<li><a class="el" href="index.html#md_docs_2ARCHITECTURE" title="smlq_sfw Architecture">Architecture</a> — the index to the design pages below</li>
+<li><a class="el" href="md_docs_2EVENT__FLOW.html" title="Event flow">Event flow</a> — a message from the TDLib update to the reply, the lane that orders the turns, and the proactive and deferred producers</li>
+<li><a class="el" href="md_docs_2MODULES.html" title="Modules">Modules</a> — the source tree, the dependency graph, the layer rule, and the platform layer</li>
+<li><a class="el" href="md_docs_2DOMAIN__BOUNDARIES.html" title="Domain boundaries">Domain boundaries</a> — the two seams, the <span class="tt">src/</span> ladders, the tool contract, and how an event is added</li>
+<li><a class="el" href="md_docs_2COMPOSITION.html" title="Constructor injection and the composition root">Composition</a> — constructor injection, the current seams, and the two halves of <span class="tt">app/</span></li>
+<li><a class="el" href="md_docs_2LLM.html" title="The model client">The model client</a> — the reply contract, its retries and error codes, the embeddings and the speech client</li>
 <li><a class="el" href="md_docs_2CONFIGURATION.html" title="Configuration">Configuration</a> — the config files, every key, default, validation rule, and secret policy</li>
 <li><a class="el" href="md_docs_2DEPLOYMENT.html" title="Deployment">Deployment</a> — the ways to run, the release image in Compose with a model server, first login, proxy, and session storage</li>
 <li><a class="el" href="md_docs_2MEMORY.html" title="Memory">Memory</a> — the conversation database, its schema and retention, and the bounded reply prompt</li>
 <li><a class="el" href="md_docs_2LOCAL.html" title="Running locally">Running locally</a> — the bot built on the host, the development container, and a host-run bot against the WireMock double or a containerised model server</li>
 <li><a class="el" href="md_docs_2DOCKER.html" title="Docker Compose">Docker Compose</a> — the scenarios and their rules, the overlays, profiles and external services, the observability dashboards</li>
-<li><a class="el" href="md_docs_2RUNTIME.html" title="Runtime">Runtime</a> — CLI flags, build metadata, exit codes, health, and metrics</li>
+<li><a class="el" href="md_docs_2RUNTIME.html" title="Runtime">Runtime</a> — CLI flags, build metadata, exit codes, logs, health, and metrics</li>
 <li><a class="el" href="md_docs_2EVALS.html" title="AI evals">AI evals</a> — the on-demand model regression suite for prompts, persona, recall, tools and the confirmation behaviour</li>
 <li><a class="el" href="md_docs_2FUZZING.html" title="Fuzzing">Fuzzing</a> — the libFuzzer targets over the config, export, model-answer and text-splitting parsers</li>
-<li><a class="el" href="md_docs_2DEVELOPMENT.html" title="Development">Development</a> — toolchains, presets, Make targets, Conan, lint, and local workflow</li>
+<li><a class="el" href="md_docs_2DEVELOPMENT.html" title="Development">Development</a> — toolchains, presets, Make targets, Conan, lint, coverage, and local workflow</li>
 <li><a class="el" href="md_docs_2CONTRIBUTING.html" title="Contributing to aw::smlq_sfw">Contributing</a> — contribution and pull request expectations</li>
 <li><a class="el" href="md_SECURITY.html" title="Security policy">Security</a> — what is a vulnerability here and how to report one</li>
 <li><a class="el" href="md_docs_2CODING__CONVENTIONS.html" title="Coding conventions">Coding conventions</a> — logging, formatting, errors, types, processes, comments and the rules every test follows</li>
-<li><a class="el" href="md_docs_2DEPENDENCIES.html" title="Dependency licenses">Dependencies</a> — dependency versions and license obligations</li>
+<li><a class="el" href="md_docs_2DEPENDENCIES.html" title="Dependency licenses">Dependencies</a> — dependency versions, what is pinned and what floats, and license obligations</li>
 <li><a class="el" href="md_docs_2ROADMAP.html" title="smlq_sfw Roadmap">Roadmap</a> — the phases not built yet, one release and one major feature each, one plan per phase under <span class="tt">todo/</span></li>
 <li><a class="el" href="md_docs_2DOMAIN__RULES.html" title="Domain rules">Domain rules</a> — every access, filter, rate and content rule by stable <span class="tt">RULE-*</span> ID, with the test that pins it</li>
+<li><a class="el" href="md_docs_2E2E__SCENARIOS.html" title="E2E scenarios">E2E scenarios</a> — the executable verification catalog: one file per domain under <span class="tt">docs/e2e/</span>, every case stating its inputs and its assertions on the reply, the database, <span class="tt">/metrics</span> and <span class="tt">/health</span>, the log and the journal, tagged <span class="tt">[auto-e2e]</span> or <span class="tt">[manual-live]</span></li>
 <li><a class="el" href="md_docs_2DEBT.html" title="Debt">Debt</a> — every deliberate shortcut, its ceiling and upgrade path, generated from the markers</li>
 <li><a href="https://ai-warevo.github.io/smlq_sfw/docs/">API reference</a> — every file's role, rendered from the source's <span class="tt">@file</span> blocks by <span class="tt">make docs</span> and published with the <a href="https://ai-warevo.github.io/smlq_sfw/coverage/">coverage report</a> on every push to <span class="tt"><a class="el" href="main_8cpp.html#a0ddf1224851353fc92bfbff6f499fa97">main</a></span></li>
 </ul>

@@ -166,6 +166,13 @@ var namespaceaw_1_1smlq__sfw_1_1core =
       [ "happy", "namespaceaw_1_1smlq__sfw_1_1core.html#a32d97c70620746f6200baef3944830e5a56ab24c15b72a457069c5ea42fcfc640", null ],
       [ "error", "namespaceaw_1_1smlq__sfw_1_1core.html#a32d97c70620746f6200baef3944830e5acb5e100e5a9a3e7f6d1fd97512215282", null ]
     ] ],
+    [ "MoodProposal", "namespaceaw_1_1smlq__sfw_1_1core.html#a4d1d4a58c12bf4bc8cb451f7ca96f021", [
+      [ "applied", "namespaceaw_1_1smlq__sfw_1_1core.html#a4d1d4a58c12bf4bc8cb451f7ca96f021aad8437d4bf608f79c1f0de5b5f54d31b", null ],
+      [ "unanswered", "namespaceaw_1_1smlq__sfw_1_1core.html#a4d1d4a58c12bf4bc8cb451f7ca96f021af35802aebc04450a5b8e8f1565b1e44c", null ],
+      [ "invalid", "namespaceaw_1_1smlq__sfw_1_1core.html#a4d1d4a58c12bf4bc8cb451f7ca96f021afedb2d84cafe20862cb4399751a8a7e3", null ],
+      [ "unstored", "namespaceaw_1_1smlq__sfw_1_1core.html#a4d1d4a58c12bf4bc8cb451f7ca96f021ad2bddf05ef9f860b220b062ea9003bb6", null ],
+      [ "cancelled", "namespaceaw_1_1smlq__sfw_1_1core.html#a4d1d4a58c12bf4bc8cb451f7ca96f021a38881e0a24039dc2621e1d6f86cb71f7", null ]
+    ] ],
     [ "ProactiveSuppression", "namespaceaw_1_1smlq__sfw_1_1core.html#a115463f1844bafa2969d4304a4c51aba", [
       [ "disabled", "namespaceaw_1_1smlq__sfw_1_1core.html#a115463f1844bafa2969d4304a4c51abaa075ae3d2fc31640504f814f60e5ef713", null ],
       [ "quiet_hours", "namespaceaw_1_1smlq__sfw_1_1core.html#a115463f1844bafa2969d4304a4c51abaa54d259f24ec67345b3d716b0c786916d", null ],
@@ -236,6 +243,7 @@ var namespaceaw_1_1smlq__sfw_1_1core =
     [ "make_random_trace_id_fn", "namespaceaw_1_1smlq__sfw_1_1core.html#a3eb5e8a245a3e3735633e755a5f5dbe1", null ],
     [ "make_trace_id_fn", "namespaceaw_1_1smlq__sfw_1_1core.html#a602604aaf19779692916958e917fc9fa", null ],
     [ "mood_label_name", "namespaceaw_1_1smlq__sfw_1_1core.html#a18f238e529ed88c8b8ac08829205293a", null ],
+    [ "mood_proposal_name", "namespaceaw_1_1smlq__sfw_1_1core.html#ad56a3d29b9d30c4c34cf5ebe691ac9df", null ],
     [ "NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT", "namespaceaw_1_1smlq__sfw_1_1core.html#afcc436546d41e23e7941932560555ec2", null ],
     [ "NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT", "namespaceaw_1_1smlq__sfw_1_1core.html#a2ec0a4d1d3fc99a3e05afee70d549b7e", null ],
     [ "NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT", "namespaceaw_1_1smlq__sfw_1_1core.html#ae619f3c55c2c3dce5aef53fa5fcbd620", null ],
