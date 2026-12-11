@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-11 04:48:10</td>
+      <td>2026-12-11 21:31:09</td>
     </tr>
   </table>
 </div>
@@ -77,7 +77,7 @@
     <tr><td><a href="#l62">aw::smlq_sfw::brain::(anonymous namespace)::code_points(std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;)::{lambda(char)#1}::operator()(char) const (line 62)</a></td><td>called 687 times, returned 687 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l69">aw::smlq_sfw::brain::(anonymous namespace)::parse_facts(std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;) (line 69)</a></td><td>called 25 times, returned 25 times</td><td>79.0%</td></tr>
     <tr><td><a href="#l132">aw::smlq_sfw::brain::TurnPipeline::extract_facts(std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, long, long, std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;, aw::tpl::threading::CancellationToken) (line 132)</a></td><td>called 27 times, returned 27 times</td><td>44.0%</td></tr>
-    <tr><td><a href="#l179">aw::smlq_sfw::brain::TurnPipeline::update_mood(std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, long, std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;, aw::tpl::threading::CancellationToken) (line 179)</a></td><td>called 64 times, returned 64 times</td><td>44.0%</td></tr>
+    <tr><td><a href="#l179">aw::smlq_sfw::brain::TurnPipeline::update_mood(std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, long, std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;, aw::tpl::threading::CancellationToken) (line 179)</a></td><td>called 66 times, returned 66 times</td><td>44.0%</td></tr>
   </table>
 </details>
 
@@ -1542,16 +1542,16 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">6/18</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 4 taken 64 times.</div>
-          <div class="takenBranch">&check; Branch 8 taken 64 times.</div>
+          <div class="takenBranch">&check; Branch 4 taken 66 times.</div>
+          <div class="takenBranch">&check; Branch 8 taken 66 times.</div>
           <div class="notTakenBranch">&cross; Branch 10 not taken.</div>
-          <div class="takenBranch">&check; Branch 11 taken 64 times.</div>
+          <div class="takenBranch">&check; Branch 11 taken 66 times.</div>
           <div class="notTakenBranch">&cross; Branch 13 not taken.</div>
-          <div class="takenBranch">&check; Branch 14 taken 64 times.</div>
+          <div class="takenBranch">&check; Branch 14 taken 66 times.</div>
           <div class="notTakenBranch">&cross; Branch 16 not taken.</div>
-          <div class="takenBranch">&check; Branch 17 taken 64 times.</div>
+          <div class="takenBranch">&check; Branch 17 taken 66 times.</div>
           <div class="notTakenBranch">&cross; Branch 19 not taken.</div>
-          <div class="takenBranch">&check; Branch 20 taken 64 times.</div>
+          <div class="takenBranch">&check; Branch 20 taken 66 times.</div>
           <div class="notTakenBranch">&cross; Branch 23 not taken.</div>
           <div class="notTakenBranch">&cross; Branch 24 not taken.</div>
           <div class="notTakenBranch">&cross; Branch 26 not taken.</div>
@@ -1563,7 +1563,7 @@
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">128</td>
+      <td class="linecount partialCoveredLine">132</td>
       <td class="src partialCoveredLine"><span class="n">aw</span><span class="o">::</span><span class="n">tpl</span><span class="o">::</span><span class="n">threading</span><span class="o">::</span><span class="n">tasks</span><span class="o">::</span><span class="n">Task</span><span class="o">&lt;</span><span class="kt">void</span><span class="o">&gt;</span><span class="w"> </span><span class="n">TurnPipeline</span><span class="o">::</span><span class="n">update_mood</span><span class="p">(</span><span class="n">core</span><span class="o">::</span><span class="n">TraceId</span><span class="w"> </span><span class="n">trace</span><span class="p">,</span><span class="w"> </span><span class="n">core</span><span class="o">::</span><span class="n">ChatId</span><span class="w"> </span><span class="n">chat_id</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
@@ -1676,206 +1676,241 @@
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">            </span><span class="k">co_return</span><span class="p">;</span></td>
+      <td class="src "><span class="w">            </span><span class="n">telemetry_</span><span class="o">-&gt;</span><span class="n">mood_proposal</span><span class="p">(</span><span class="n">core</span><span class="o">::</span><span class="n">MoodProposal</span><span class="o">::</span><span class="n">unanswered</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l196" href="#l196">196</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">        </span><span class="p">}</span></td>
+      <td class="src "><span class="w">            </span><span class="k">co_return</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l197" href="#l197">197</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">        </span><span class="k">auto</span><span class="w"> </span><span class="n">delta</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">parse_mood_delta</span><span class="p">(</span><span class="n">answer</span><span class="o">-&gt;</span><span class="n">text</span><span class="p">);</span></td>
+      <td class="src "><span class="w">        </span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l198" href="#l198">198</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">delta</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
+      <td class="src "><span class="w">        </span><span class="k">auto</span><span class="w"> </span><span class="n">delta</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">parse_mood_delta</span><span class="p">(</span><span class="n">answer</span><span class="o">-&gt;</span><span class="n">text</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l199" href="#l199">199</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">            </span><span class="n">tel</span><span class="o">::</span><span class="n">Warn</span><span class="p">(</span><span class="s">&quot;brain: mood proposal rejected trace={} chat={} reason={} — the state is unchanged&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">trace</span><span class="p">,</span></td>
+      <td class="src "><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">delta</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l200" href="#l200">200</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">                      </span><span class="n">chat_id</span><span class="p">,</span><span class="w"> </span><span class="n">delta</span><span class="p">.</span><span class="n">error</span><span class="p">());</span></td>
+      <td class="src "><span class="w">            </span><span class="n">tel</span><span class="o">::</span><span class="n">Warn</span><span class="p">(</span><span class="s">&quot;brain: mood proposal rejected trace={} chat={} reason={} — the state is unchanged&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">trace</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l201" href="#l201">201</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">            </span><span class="n">telemetry_</span><span class="o">-&gt;</span><span class="n">mood_update</span><span class="p">(</span><span class="n">core</span><span class="o">::</span><span class="n">MoodLabel</span><span class="o">::</span><span class="n">error</span><span class="p">);</span></td>
+      <td class="src "><span class="w">                      </span><span class="n">chat_id</span><span class="p">,</span><span class="w"> </span><span class="n">delta</span><span class="p">.</span><span class="n">error</span><span class="p">());</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l202" href="#l202">202</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">            </span><span class="k">co_return</span><span class="p">;</span></td>
+      <td class="src "><span class="w">            </span><span class="n">telemetry_</span><span class="o">-&gt;</span><span class="n">mood_update</span><span class="p">(</span><span class="n">core</span><span class="o">::</span><span class="n">MoodLabel</span><span class="o">::</span><span class="n">error</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l203" href="#l203">203</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">        </span><span class="p">}</span></td>
+      <td class="src "><span class="w">            </span><span class="n">telemetry_</span><span class="o">-&gt;</span><span class="n">mood_proposal</span><span class="p">(</span><span class="n">core</span><span class="o">::</span><span class="n">MoodProposal</span><span class="o">::</span><span class="n">invalid</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l204" href="#l204">204</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">        </span><span class="k">auto</span><span class="w"> </span><span class="n">updated</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">co_await</span><span class="w"> </span><span class="n">mood_</span><span class="o">-&gt;</span><span class="n">update</span><span class="p">(</span><span class="n">trace</span><span class="p">,</span><span class="w"> </span><span class="n">chat_id</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="n">delta</span><span class="p">);</span></td>
+      <td class="src "><span class="w">            </span><span class="k">co_return</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l205" href="#l205">205</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">updated</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
+      <td class="src "><span class="w">        </span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l206" href="#l206">206</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">            </span><span class="cm">/* The engine logged the failure; it counted no update, because no state moved. */</span></td>
+      <td class="src "><span class="w">        </span><span class="k">auto</span><span class="w"> </span><span class="n">updated</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">co_await</span><span class="w"> </span><span class="n">mood_</span><span class="o">-&gt;</span><span class="n">update</span><span class="p">(</span><span class="n">trace</span><span class="p">,</span><span class="w"> </span><span class="n">chat_id</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="n">delta</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l207" href="#l207">207</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">            </span><span class="n">tel</span><span class="o">::</span><span class="n">Warn</span><span class="p">(</span><span class="s">&quot;brain: mood proposal not stored trace={} chat={} code={}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">trace</span><span class="p">,</span><span class="w"> </span><span class="n">chat_id</span><span class="p">,</span></td>
+      <td class="src "><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">updated</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l208" href="#l208">208</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">                      </span><span class="n">updated</span><span class="p">.</span><span class="n">error</span><span class="p">().</span><span class="n">code_name</span><span class="p">());</span></td>
+      <td class="src "><span class="w">            </span><span class="cm">/* The engine logged the failure; it counted no update, because no state moved. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l209" href="#l209">209</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">            </span><span class="k">co_return</span><span class="p">;</span></td>
+      <td class="src "><span class="w">            </span><span class="n">tel</span><span class="o">::</span><span class="n">Warn</span><span class="p">(</span><span class="s">&quot;brain: mood proposal not stored trace={} chat={} code={}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">trace</span><span class="p">,</span><span class="w"> </span><span class="n">chat_id</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l210" href="#l210">210</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">        </span><span class="p">}</span></td>
+      <td class="src "><span class="w">                      </span><span class="n">updated</span><span class="p">.</span><span class="n">error</span><span class="p">().</span><span class="n">code_name</span><span class="p">());</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l211" href="#l211">211</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">        </span><span class="n">tel</span><span class="o">::</span><span class="n">Debug</span><span class="p">(</span><span class="s">&quot;brain: mood proposal applied trace={} chat={} label={}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">trace</span><span class="p">,</span><span class="w"> </span><span class="n">chat_id</span><span class="p">,</span></td>
+      <td class="src "><span class="w">            </span><span class="n">telemetry_</span><span class="o">-&gt;</span><span class="n">mood_proposal</span><span class="p">(</span><span class="n">core</span><span class="o">::</span><span class="n">MoodProposal</span><span class="o">::</span><span class="n">unstored</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l212" href="#l212">212</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">                   </span><span class="n">core</span><span class="o">::</span><span class="n">mood_label_name</span><span class="p">(</span><span class="n">updated</span><span class="o">-&gt;</span><span class="n">label</span><span class="p">()));</span></td>
+      <td class="src "><span class="w">            </span><span class="k">co_return</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l213" href="#l213">213</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">aw</span><span class="o">::</span><span class="n">tpl</span><span class="o">::</span><span class="n">OperationCanceledException</span><span class="o">&amp;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
+      <td class="src "><span class="w">        </span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l214" href="#l214">214</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">        </span><span class="cm">/* The last tail there is: a stop that lands here has nothing left to cancel, so the handler completes</span></td>
+      <td class="src "><span class="w">        </span><span class="n">telemetry_</span><span class="o">-&gt;</span><span class="n">mood_proposal</span><span class="p">(</span><span class="n">core</span><span class="o">::</span><span class="n">MoodProposal</span><span class="o">::</span><span class="n">applied</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l215" href="#l215">215</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">           normally instead of asking the runner to catch an exception a side feature threw. */</span></td>
+      <td class="src "><span class="w">        </span><span class="n">tel</span><span class="o">::</span><span class="n">Debug</span><span class="p">(</span><span class="s">&quot;brain: mood proposal applied trace={} chat={} label={}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">trace</span><span class="p">,</span><span class="w"> </span><span class="n">chat_id</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l216" href="#l216">216</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">        </span><span class="n">tel</span><span class="o">::</span><span class="n">Warn</span><span class="p">(</span><span class="s">&quot;brain: mood proposal cancelled trace={} chat={} — the reply is already out, the state is unchanged&quot;</span><span class="p">,</span></td>
+      <td class="src "><span class="w">                   </span><span class="n">core</span><span class="o">::</span><span class="n">mood_label_name</span><span class="p">(</span><span class="n">updated</span><span class="o">-&gt;</span><span class="n">label</span><span class="p">()));</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l217" href="#l217">217</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">                  </span><span class="n">trace</span><span class="p">,</span><span class="w"> </span><span class="n">chat_id</span><span class="p">);</span></td>
+      <td class="src "><span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">aw</span><span class="o">::</span><span class="n">tpl</span><span class="o">::</span><span class="n">OperationCanceledException</span><span class="o">&amp;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l218" href="#l218">218</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">        </span><span class="n">telemetry_</span><span class="o">-&gt;</span><span class="n">mood_update</span><span class="p">(</span><span class="n">core</span><span class="o">::</span><span class="n">MoodLabel</span><span class="o">::</span><span class="n">error</span><span class="p">);</span></td>
+      <td class="src "><span class="w">        </span><span class="cm">/* The last tail there is: a stop that lands here has nothing left to cancel, so the handler completes</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l219" href="#l219">219</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="p">}</span></td>
+      <td class="src "><span class="cm">           normally instead of asking the runner to catch an exception a side feature threw. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l220" href="#l220">220</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="k">co_return</span><span class="p">;</span></td>
+      <td class="src "><span class="w">        </span><span class="n">tel</span><span class="o">::</span><span class="n">Warn</span><span class="p">(</span><span class="s">&quot;brain: mood proposal cancelled trace={} chat={} — the reply is already out, the state is unchanged&quot;</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l221" href="#l221">221</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="p">}</span></td>
+      <td class="src "><span class="w">                  </span><span class="n">trace</span><span class="p">,</span><span class="w"> </span><span class="n">chat_id</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l222" href="#l222">222</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "></td>
+      <td class="src "><span class="w">        </span><span class="n">telemetry_</span><span class="o">-&gt;</span><span class="n">mood_update</span><span class="p">(</span><span class="n">core</span><span class="o">::</span><span class="n">MoodLabel</span><span class="o">::</span><span class="n">error</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l223" href="#l223">223</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="p">}</span><span class="w"> </span><span class="c1">// namespace aw::smlq_sfw::brain</span></td>
+      <td class="src "><span class="w">        </span><span class="n">telemetry_</span><span class="o">-&gt;</span><span class="n">mood_proposal</span><span class="p">(</span><span class="n">core</span><span class="o">::</span><span class="n">MoodProposal</span><span class="o">::</span><span class="n">cancelled</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l224" href="#l224">224</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="p">}</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l225" href="#l225">225</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="k">co_return</span><span class="p">;</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l226" href="#l226">226</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="p">}</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l227" href="#l227">227</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l228" href="#l228">228</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="p">}</span><span class="w"> </span><span class="c1">// namespace aw::smlq_sfw::brain</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l229" href="#l229">229</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>

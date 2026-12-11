@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-11 04:48:10</td>
+      <td>2026-12-11 21:31:09</td>
     </tr>
   </table>
 </div>
@@ -76,9 +76,9 @@
     <tr><td><a href="#l48">aw::smlq_sfw::brain::(anonymous namespace)::error_content(aw::smlq_sfw::core::Error const&amp;) (line 48)</a></td><td>called 5 times, returned 5 times</td><td>42.0%</td></tr>
     <tr><td><a href="#l53">aw::smlq_sfw::brain::(anonymous namespace)::error_content(aw::smlq_sfw::core::ErrorCode, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;) (line 53)</a></td><td>called 3 times, returned 3 times</td><td>62.0%</td></tr>
     <tr><td><a href="#l33">aw::smlq_sfw::brain::(anonymous namespace)::llm_status(aw::smlq_sfw::core::ErrorCode) (line 33)</a></td><td>called 5 times, returned 5 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l59">aw::smlq_sfw::brain::ToolRunner::ToolRunner(std::shared_ptr&lt;aw::smlq_sfw::core::llm::ILLMClient&gt;, std::shared_ptr&lt;aw::smlq_sfw::core::IToolExecutor&gt;, std::shared_ptr&lt;aw::smlq_sfw::core::ITelemetry&gt;, int, std::function&lt;std::chrono::time_point&lt;std::chrono::_V2::steady_clock, std::chrono::duration&lt;long, std::ratio&lt;1l, 1000000000l&gt; &gt; &gt; ()&gt;) (line 59)</a></td><td>called 77 times, returned 77 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l90">aw::smlq_sfw::brain::ToolRunner::run(aw::smlq_sfw::brain::ToolRunner::_ZN2aw8smlq_sfw5brain10ToolRunner3runENSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEElllSt6vectorINS0_4core3llm11ChatMessageESaISC_EENS_3tpl9threading17CancellationTokenE.Frame*)::Rounds::~Rounds() (line 90)</a></td><td>called 77 times, returned 77 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l69">aw::smlq_sfw::brain::ToolRunner::run(std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, long, long, long, std::vector&lt;aw::smlq_sfw::core::llm::ChatMessage, std::allocator&lt;aw::smlq_sfw::core::llm::ChatMessage&gt; &gt;, aw::tpl::threading::CancellationToken) (line 69)</a></td><td>called 77 times, returned 77 times</td><td>42.0%</td></tr>
+    <tr><td><a href="#l59">aw::smlq_sfw::brain::ToolRunner::ToolRunner(std::shared_ptr&lt;aw::smlq_sfw::core::llm::ILLMClient&gt;, std::shared_ptr&lt;aw::smlq_sfw::core::IToolExecutor&gt;, std::shared_ptr&lt;aw::smlq_sfw::core::ITelemetry&gt;, int, std::function&lt;std::chrono::time_point&lt;std::chrono::_V2::steady_clock, std::chrono::duration&lt;long, std::ratio&lt;1l, 1000000000l&gt; &gt; &gt; ()&gt;) (line 59)</a></td><td>called 79 times, returned 79 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l90">aw::smlq_sfw::brain::ToolRunner::run(aw::smlq_sfw::brain::ToolRunner::_ZN2aw8smlq_sfw5brain10ToolRunner3runENSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEElllSt6vectorINS0_4core3llm11ChatMessageESaISC_EENS_3tpl9threading17CancellationTokenE.Frame*)::Rounds::~Rounds() (line 90)</a></td><td>called 79 times, returned 79 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l69">aw::smlq_sfw::brain::ToolRunner::run(std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, long, long, long, std::vector&lt;aw::smlq_sfw::core::llm::ChatMessage, std::allocator&lt;aw::smlq_sfw::core::llm::ChatMessage&gt; &gt;, aw::tpl::threading::CancellationToken) (line 69)</a></td><td>called 79 times, returned 79 times</td><td>42.0%</td></tr>
     <tr><td><a href="#l93">aw::smlq_sfw::brain::ToolRunner::run(std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, long, long, long, std::vector&lt;aw::smlq_sfw::core::llm::ChatMessage, std::allocator&lt;aw::smlq_sfw::core::llm::ChatMessage&gt; &gt;, aw::tpl::threading::CancellationToken)::{lambda()#1}::operator()() const (line 93)</a></td><td>called 39 times, returned 39 times</td><td>88.0%</td></tr>
   </table>
 </details>
@@ -309,7 +309,7 @@
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">/* `llm_unavailable` and any code outside the `ILLMClient` contract (ARCHITECTURE § Event Flow) both mean that no</span></td>
+      <td class="src "><span class="cm">/* `llm_unavailable` and any code outside the `ILLMClient` contract (docs/LLM.md § The reply contract) both mean that no</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l32" href="#l32">32</a></td>
@@ -530,7 +530,7 @@
       <td class="lineno"><a id="l59" href="#l59">59</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">77</td>
+      <td class="linecount coveredLine">79</td>
       <td class="src coveredLine"><span class="n">ToolRunner</span><span class="o">::</span><span class="n">ToolRunner</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">shared_ptr</span><span class="o">&lt;</span><span class="n">core</span><span class="o">::</span><span class="n">llm</span><span class="o">::</span><span class="n">ILLMClient</span><span class="o">&gt;</span><span class="w"> </span><span class="n">llm</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">shared_ptr</span><span class="o">&lt;</span><span class="n">core</span><span class="o">::</span><span class="n">IToolExecutor</span><span class="o">&gt;</span><span class="w"> </span><span class="n">tools</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
@@ -544,42 +544,42 @@
       <td class="lineno"><a id="l61" href="#l61">61</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">77</td>
+      <td class="linecount coveredLine">79</td>
       <td class="src coveredLine"><span class="w">                       </span><span class="n">std</span><span class="o">::</span><span class="n">function</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">chrono</span><span class="o">::</span><span class="n">steady_clock</span><span class="o">::</span><span class="n">time_point</span><span class="p">()</span><span class="o">&gt;</span><span class="w"> </span><span class="n">clock</span><span class="p">)</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l62" href="#l62">62</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">154</td>
+      <td class="linecount coveredLine">158</td>
       <td class="src coveredLine"><span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="n">llm_</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">move</span><span class="p">(</span><span class="n">llm</span><span class="p">)),</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l63" href="#l63">63</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">154</td>
+      <td class="linecount coveredLine">158</td>
       <td class="src coveredLine"><span class="w">      </span><span class="n">tools_</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">move</span><span class="p">(</span><span class="n">tools</span><span class="p">)),</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l64" href="#l64">64</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">154</td>
+      <td class="linecount coveredLine">158</td>
       <td class="src coveredLine"><span class="w">      </span><span class="n">telemetry_</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">move</span><span class="p">(</span><span class="n">telemetry</span><span class="p">)),</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l65" href="#l65">65</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">77</td>
+      <td class="linecount coveredLine">79</td>
       <td class="src coveredLine"><span class="w">      </span><span class="n">max_rounds_</span><span class="p">(</span><span class="n">max_rounds</span><span class="p">),</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l66" href="#l66">66</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">154</td>
+      <td class="linecount coveredLine">158</td>
       <td class="src coveredLine"><span class="w">      </span><span class="n">clock_</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">move</span><span class="p">(</span><span class="n">clock</span><span class="p">))</span><span class="w"> </span><span class="p">{}</span></td>
     </tr>
     <tr class="source-line">
@@ -602,18 +602,18 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">7/22</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 5 taken 77 times.</div>
-          <div class="takenBranch">&check; Branch 9 taken 77 times.</div>
+          <div class="takenBranch">&check; Branch 5 taken 79 times.</div>
+          <div class="takenBranch">&check; Branch 9 taken 79 times.</div>
           <div class="notTakenBranch">&cross; Branch 11 not taken.</div>
-          <div class="takenBranch">&check; Branch 12 taken 77 times.</div>
+          <div class="takenBranch">&check; Branch 12 taken 79 times.</div>
           <div class="notTakenBranch">&cross; Branch 14 not taken.</div>
-          <div class="takenBranch">&check; Branch 15 taken 77 times.</div>
+          <div class="takenBranch">&check; Branch 15 taken 79 times.</div>
           <div class="notTakenBranch">&cross; Branch 17 not taken.</div>
-          <div class="takenBranch">&check; Branch 18 taken 77 times.</div>
+          <div class="takenBranch">&check; Branch 18 taken 79 times.</div>
           <div class="notTakenBranch">&cross; Branch 20 not taken.</div>
-          <div class="takenBranch">&check; Branch 21 taken 77 times.</div>
+          <div class="takenBranch">&check; Branch 21 taken 79 times.</div>
           <div class="notTakenBranch">&cross; Branch 23 not taken.</div>
-          <div class="takenBranch">&check; Branch 24 taken 77 times.</div>
+          <div class="takenBranch">&check; Branch 24 taken 79 times.</div>
           <div class="notTakenBranch">&cross; Branch 27 not taken.</div>
           <div class="notTakenBranch">&cross; Branch 28 not taken.</div>
           <div class="notTakenBranch">&cross; Branch 30 not taken.</div>
@@ -627,7 +627,7 @@
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">154</td>
+      <td class="linecount partialCoveredLine">158</td>
       <td class="src partialCoveredLine"><span class="n">ToolRunner</span><span class="o">::</span><span class="n">run</span><span class="p">(</span><span class="n">core</span><span class="o">::</span><span class="n">TraceId</span><span class="w"> </span><span class="n">trace_id</span><span class="p">,</span><span class="w"> </span><span class="n">core</span><span class="o">::</span><span class="n">ChatId</span><span class="w"> </span><span class="n">chat_id</span><span class="p">,</span><span class="w"> </span><span class="n">core</span><span class="o">::</span><span class="n">MessageId</span><span class="w"> </span><span class="n">message_id</span><span class="p">,</span><span class="w"> </span><span class="n">core</span><span class="o">::</span><span class="n">UserId</span><span class="w"> </span><span class="n">sender_user_id</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
@@ -774,7 +774,7 @@
       <td class="lineno"><a id="l90" href="#l90">90</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">77</td>
+      <td class="linecount coveredLine">79</td>
       <td class="src coveredLine"><span class="w">        </span><span class="o">~</span><span class="n">Rounds</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">telemetry</span><span class="p">.</span><span class="n">observe_tool_rounds</span><span class="p">(</span><span class="n">rounds</span><span class="p">);</span><span class="w"> </span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
