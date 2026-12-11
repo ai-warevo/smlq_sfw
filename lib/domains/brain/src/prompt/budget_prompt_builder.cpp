@@ -1,7 +1,7 @@
 /** @file budget_prompt_builder.cpp The budget arithmetic: fixed sections capped, the window cut oldest-first by
     whole messages, the semantic excerpts, the known facts, the approved style examples and the mood guidance behind
-    it, and the turn's own text as the tail — the message being answered, or the instruction of a turn that answers
-    nothing */
+    it, and the turn's own text as the tail — the message being answered, the words of a note or the description of an
+    image behind its provenance, or the instruction of a turn that answers nothing */
 
 #include "budget_prompt_builder.hpp"
 
@@ -81,7 +81,7 @@ const char* role_of(core::MessageDirection direction) {
 /* How a stored turn says how it arrived: a transcript or a description is prefixed, a typed message is not, so its
    line stays exactly what every earlier phase built. A prefix, not a tag with a closing half — there is no markup
    protocol here, so nothing in the text can end the prefix early. The current message's field is the turn's own
-   business and is rendered by the phase that transcribes it. */
+   business and is rendered below, behind the same word. */
 std::string_view provenance(core::MessageKind kind) {
     switch (kind) {
     case core::MessageKind::voice:
@@ -106,13 +106,12 @@ std::string spoken_prefix(std::int32_t duration_seconds) {
     return "[voice note] ";
 }
 
-/* The turn's own message when it is the spoken one the transcript belongs to, and nothing otherwise: the field is
-   rendered for the kind that produces it only, so a request cannot paint a typed message as something he said. */
-const core::channel::Attachment* spoken_attachment(const core::channel::IncomingMessage& message) {
+/* The turn's own message when it is the one the transcript or the description belongs to, and nothing otherwise: the
+   field is rendered for the kind that produces it only, so a request cannot paint a typed message as something he said
+   or sent. */
+const core::channel::Attachment* attached(const core::channel::IncomingMessage& message) {
     if (!message.attachment) return nullptr;
-    const auto& attachment = message.attachment.value();
-    if (attachment.kind != core::channel::MediaKind::voice) return nullptr;
-    return &attachment;
+    return &message.attachment.value();
 }
 
 } // namespace
@@ -133,21 +132,36 @@ PromptResult BudgetPromptBuilder::build(const PromptRequest& request) const {
     if (instruction_turn && request.instruction.empty()) return result;
 
     /* The turn's own text, and the cap it is paid from: a reply's last message out of the current-message slot, an
-       instruction out of the task-instruction one. Both keep their tail, which is the ask. A spoken turn's own field is
-       its transcript behind the note's provenance line, paid from the same slot: the prefix is paid first and the
-       transcript gets what is left, so a cut transcript still says it was spoken. The cut lands in `current_truncated`
-       like any other turn's, and it is the only record: which field it belonged to is not a second fact. */
+       instruction out of the task-instruction one. Both keep their tail, which is the ask. A spoken or a seen turn's own
+       field is its text behind the media's provenance line, paid from the same slot: the prefix is paid first and the
+       text gets what is left, so a cut transcript still says it was spoken and a cut description still says it was seen.
+       The cut lands in `current_truncated` like any other turn's, and it is the only record: which field it belonged to
+       is not a second fact. */
     const std::size_t own_cap =
         instruction_turn ? PromptBudget::task_instructions_tokens : PromptBudget::current_message_tokens;
     std::string own = instruction_turn ? request.instruction : request.current.back().text;
     bool own_cut = detail::estimate_tokens(own) > own_cap;
-    if (!instruction_turn && request.transcript) {
-        if (const auto* attachment = spoken_attachment(request.current.back())) {
-            const auto prefix = spoken_prefix(attachment->duration_seconds);
-            const std::size_t prefix_tokens = detail::estimate_tokens(prefix);
-            const std::size_t room = own_cap > prefix_tokens ? own_cap - prefix_tokens : 0;
-            own = prefix + detail::truncate_tail(*request.transcript, room);
-            own_cut = detail::estimate_tokens(*request.transcript) > room;
+    if (!instruction_turn) {
+        if (const auto* attachment = attached(request.current.back())) {
+            /* The prefix is empty unless the message's own attachment is of the field's kind — the attachment is the one
+            authority on how it arrived — so a description set on a voice note is ignored rather than painted on. An
+            image's line is the very word `provenance` gives its stored row: one table, so the prompt reads alike whether
+            the description arrives now or from the store months later. Both branches are strings, so the view
+            `provenance` answers cannot dangle beside `spoken_prefix`'s temporary. */
+            const bool spoken = attachment->kind == core::channel::MediaKind::voice && request.transcript.has_value();
+            const std::string prefix = spoken ? spoken_prefix(attachment->duration_seconds)
+                                              : std::string{provenance(seen_message_kind(attachment->kind))};
+            const std::string* field = nullptr;
+            if (spoken)
+                field = &*request.transcript;
+            else if (request.description && !prefix.empty())
+                field = &*request.description;
+            if (field != nullptr) {
+                const std::size_t prefix_tokens = detail::estimate_tokens(prefix);
+                const std::size_t room = own_cap > prefix_tokens ? own_cap - prefix_tokens : 0;
+                own = fmt::format("{}{}", prefix, detail::truncate_tail(*field, room));
+                own_cut = detail::estimate_tokens(*field) > room;
+            }
         }
     }
     const auto own_text = detail::truncate_tail(own, own_cap);

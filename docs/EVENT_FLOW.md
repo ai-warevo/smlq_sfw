@@ -93,6 +93,23 @@ The stage sits before the sleep gate because a deferred burst is stored as text 
 bytes, nor Telegram's file handle is ever logged at any level; the trace, the note's length and the call's elapsed time
 are.
 
+**Seeing.** The same stage for an image: when the burst's last message carries a photo, a sticker or a video-note
+attachment, the pipeline downloads its bytes the same way and asks `core::media::IImageDescriber` for a description,
+and it publishes
+`core::events::MediaTextEvent{trace_id, chat_id, message_id, sender_user_id, received_at, kind=image|sticker|video_note, text}`
+before the prompt is built, for the store and for Recall exactly as a transcript is. One difference: the description
+does not become the burst's text. The prompt renders it as the message's own typed field behind its `[photo] `,
+`[sticker]` or `[video note]` line, and the message's text stays empty, so the recall query and both tails — which read
+what he wrote — read nothing rather than a description, and a description is never extracted as a fact.
+
+An image that cannot be described — a download Telegram refused, or a vision projector that did not answer — is one
+`Warn` and the same fixed `не расслышала, повтори?` published as the whole reply: no generation over nothing, no retry,
+no tails, and nothing on the bus for the store.
+
+The stage sits before the sleep gate for the same reason, and a burst the gate defers carries its description as the
+queued text, as a note carries its words. Neither the description, nor the bytes, nor Telegram's file handle is ever
+logged at any level; the trace, the image's size and the call's elapsed time are.
+
 **The pause.** Log received message, publish `SendTypingCommand{trace_id, chat_id}`, and sleep 1.5–3s (random) once for
 the burst — the Alpha 1 presence pause, `EchoDelayPolicy`'s decision, kept before the model is asked.
 

@@ -50,6 +50,27 @@ struct PromptBudget {
         context_tokens - system_tokens - current_message_tokens - task_instructions_tokens - output_tokens;
 };
 
+/* How a described image is stored and rendered: the kind a photo's, a sticker's or a video note's row is labelled with,
+   so the prompt prefixes it with the same word from the row alone. `text` for every other attachment — which is also how
+   a turn tells an image from a voice note: the voice family is the transcriber's, and the rest is the describer's only
+   where it maps to a kind. */
+[[nodiscard]] constexpr core::MessageKind seen_message_kind(core::channel::MediaKind kind) {
+    switch (kind) {
+    case core::channel::MediaKind::photo:
+        return core::MessageKind::image;
+    case core::channel::MediaKind::sticker:
+        return core::MessageKind::sticker;
+    case core::channel::MediaKind::video_note:
+        return core::MessageKind::video_note;
+    case core::channel::MediaKind::unknown:
+    case core::channel::MediaKind::voice:
+    case core::channel::MediaKind::video:
+    case core::channel::MediaKind::document:
+        break;
+    }
+    return core::MessageKind::text;
+}
+
 /* The persona text, the stored window (newest first, as the store returns it), the semantic hits, the facts the store
    recalled (newest-updated first), the approved style examples, the chat's mood label and the burst being answered — the
    last `current` message is the one replied to, the earlier ones are context. */
@@ -73,6 +94,11 @@ struct PromptRequest {
        the model can tell what was said from what was typed. Empty for a typed message, which renders exactly as before.
        The kind and the length come from the message's own attachment, the one authority on how it arrived. */
     std::optional<std::string> transcript;
+    /* The current message's seen text, when the turn answers a photo, a sticker or a video note: rendered the same way
+        — the image's provenance line in front of the description — so the model is told it is answering what it saw.
+        Empty for everything else; a burst has one last message and one attachment, so it and `transcript` are never
+        both set. */
+    std::optional<std::string> description;
     /* A turn with nothing to answer — a proactive one — carries this instead of a burst: what the model is told to do,
        paid from the task-instruction slot and sent as the prompt's last message. Empty for a reply, which answers
        `current.back()`; both set is the misuse the builder ignores. */

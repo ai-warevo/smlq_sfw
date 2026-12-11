@@ -224,13 +224,15 @@ struct Rig {
             }));
     }
 
-    /* `channel_queries` and `transcriber` are hearing's two halves, absent in a case that is not about a note: the gate
-       runs before every other stage, so a case about the queue needs neither. */
+    /* `channel_queries` and `transcriber` are hearing's two halves and `describer` seeing's client, absent in a case that
+       is not about media: the gate runs after those two stages and before every other one, so a case about the queue
+       alone needs none of them. */
     [[nodiscard]] std::shared_ptr<brain::TurnPipeline>
     make_pipeline(core::PresenceConfig presence, std::chrono::system_clock::time_point wall,
                   brain::next_quiet_end_fn next = due_next_morning(),
                   std::shared_ptr<core::channel::IChannelQueries> channel_queries = {},
-                  std::shared_ptr<core::media::ITranscriber> transcriber = {}) const {
+                  std::shared_ptr<core::media::ITranscriber> transcriber = {},
+                  std::shared_ptr<core::media::IImageDescriber> describer = {}) const {
         return std::make_shared<brain::TurnPipeline>(
             bus, telemetry, model, store, std::make_shared<brain::BudgetPromptBuilder>(),
             brain::create_personality_engine(store, telemetry), btesting::make_mood_engine(store, telemetry),
@@ -239,7 +241,7 @@ struct Rig {
             std::make_shared<btesting::FixedDelay>(std::chrono::milliseconds{0}), sleep,
             core::FactsConfig{.enabled = false}, core::UserId{}, btesting::FakeClock{}, btesting::FixedWallClock{wall},
             deferred, presence, std::move(next), std::shared_ptr<core::IToolExecutor>{}, core::LlmToolsConfig{},
-            std::move(channel_queries), std::move(transcriber));
+            std::move(channel_queries), std::move(transcriber), std::move(describer));
     }
 
     [[nodiscard]] std::unique_ptr<brain::DeferredTurnScheduler>

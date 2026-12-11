@@ -58,8 +58,9 @@ struct TurnInput {
     std::vector<core::channel::IncomingMessage> current;
 };
 
-/* One turn's stages: the note's transcript when the burst's last message is a voice note, the typing indicator, the
-   presence pause once for the turn, the newest stored window, the query
+/* One turn's stages: the note's transcript when the burst's last message is a voice note, the image's description
+   when it is a photo, a sticker or a video note, the typing indicator, the presence pause once for the turn, the
+   newest stored window, the query
    embedding and the chat's similar older messages, the facts at or above `facts.min_confidence`, the approved profile
    and the chat's mood, the bounded prompt, the bounded tool loop (`brain::ToolRunner`: one generation, or one per
    round while the model asks for work), the reply rendered by the injected `ReplyStyle` in the
@@ -122,9 +123,10 @@ public:
     /* What the husband reads when the model could not be reached. */
     static constexpr std::string_view kFallbackReply = "Извини, сейчас не могу ответить. Попробуй чуть позже.";
 
-    /* What he reads when the note could not be turned into words — Telegram would not give the bytes, or the speech
-       service did not answer: one short sentence that asks him to say it again, never silence and never a retry. */
-    static constexpr std::string_view kHearingFallbackReply = "не расслышала, повтори?";
+    /* What he reads when the note could not be turned into words, or the image could not be described — Telegram
+       would not give the bytes, or the speech service or the vision projector did not answer: one short sentence that
+       asks him to say it again, never silence and never a retry. */
+    static constexpr std::string_view kMediaFallbackReply = "не расслышала, повтори?";
 
 private:
     [[nodiscard]] std::chrono::steady_clock::time_point now() const { return clock_(); }
@@ -139,11 +141,31 @@ private:
        gave them back. */
     [[nodiscard]] aw::tpl::threading::tasks::Task<bool> defer_until_wake(core::TraceId trace, TurnInput input);
 
+    /* The one reply a media message that could not be turned into words gets — a note that could not be heard, an
+       image that could not be described: the fixed sentence, rendered like every reply, published as the whole turn.
+       Nothing is retried, and nothing is published once shutdown began. */
+    void answer_media_fallback(core::TraceId trace, core::ChatId chat_id, core::MessageId message_id,
+                               const aw::tpl::threading::CancellationToken& cancel,
+                               std::chrono::steady_clock::time_point started) const;
+
+    /* The store's copy of a media message's words — a transcript or a description — published before the prompt is
+       built, so the writer attaches it to the row and embeds it for a later recall while this turn waits for neither.
+       The event carries everything the row needs, because it may reach the writer before the message itself does. */
+    void publish_media_text(core::TraceId trace, const core::channel::IncomingMessage& message, core::MessageKind kind,
+                            std::string_view text) const;
+
     /* The note's words: the channel's bytes, then the transcriber's text. Two failures, one answer to him — nothing
        here retries, and neither the bytes nor the text is ever logged. */
     [[nodiscard]] aw::tpl::threading::tasks::Task<std::optional<std::string>>
     transcribe_note(core::TraceId trace, core::channel::Attachment attachment, core::ChatId chat_id,
                     core::MessageId message_id, aw::tpl::threading::CancellationToken cancel);
+
+    /* The image's words: the channel's bytes, then the describer's text. Two failures, nothing to him but the fixed
+        sentence the caller answers with — nothing here retries, and neither the bytes nor the text is ever logged. The
+        mime is read here from the bytes, because the attachment carries none and the kind cannot always name one. */
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::optional<std::string>>
+    describe_image(core::TraceId trace, core::channel::Attachment attachment, core::ChatId chat_id,
+                   core::MessageId message_id, aw::tpl::threading::CancellationToken cancel);
 
     /* The reply's own tail: one bounded generate over `burst` with the facts schema, then one upsert per accepted
        fact. A failed or refused answer is one Warn and one counter, and the reply is already published. */
@@ -197,9 +219,10 @@ private:
        build hears nothing, which is a channel that dropped the note and a rig that is not about hearing. */
     std::shared_ptr<core::channel::IChannelQueries> queries_;
     std::shared_ptr<core::media::ITranscriber> transcriber_;
-    /* The image describer, for the stage that turns his photo, sticker or video-note thumbnail into words (the seeing
-       phase's prompt task). Absent means this build describes nothing: the channel admits an image only with vision
-       on, and a turn that meets one with no describer here answers from the text alone. */
+    /* The image describer, for the stage that turns his photo, sticker or video-note thumbnail into words. Absent
+       means this build sees nothing, which is a channel that dropped the image and a rig that is not about seeing — the
+       filter admits an image only with vision on (RULE-CHAT-14), and the composition root builds the describer under
+       the same restart-only switch. */
     std::shared_ptr<core::media::IImageDescriber> describer_;
 };
 

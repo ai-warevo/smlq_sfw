@@ -18,6 +18,7 @@ aw_smlq_sfw__add_domain(brain
         src/turn/deferred_scheduler.cpp
         src/turn/turn_pipeline.cpp
         src/turn/turn_pipeline_hearing.cpp
+        src/turn/turn_pipeline_seeing.cpp
         src/turn/turn_pipeline_tails.cpp
     TEST_SOURCES
         tests/brain_test.cpp
@@ -43,6 +44,7 @@ aw_smlq_sfw__add_domain(brain
         tests/test_proactive_turn.cpp
         tests/test_turn.cpp
         tests/test_reply_style.cpp
+        tests/test_seeing.cpp
         tests/test_tools.cpp
         tests/test_tracing.cpp
     DEPS

@@ -139,7 +139,9 @@ struct OrchestratorDeps {
  *  `channel_queries` and `transcriber` are hearing's two halves: the channel's read side is what a voice note's bytes
  *  are downloaded through, and the speech client turns them into words. Both absent is the feature off — a channel with
  *  no transcriber configured drops the note before the bus, so a turn never meets one (RULE-CHAT-13). `describer` is
- *  seeing's client: the same channel read side downloads the image, and this turns it into a description. */
+ *  seeing's client: the same channel read side downloads the image, and this turns it into a description. Absent is
+ *  vision off — a channel with `media.vision_enabled` off drops the image before the bus, so a turn never meets one
+ *  (RULE-CHAT-14). */
 [[nodiscard]] BrainAssembly
 create_orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus, std::shared_ptr<core::ITelemetry> telemetry,
                     std::shared_ptr<core::llm::ILLMClient> llm, std::shared_ptr<core::IMemoryStore> memory,

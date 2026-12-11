@@ -2,236 +2,31 @@
     the store as one `MediaTextEvent`, a note that cannot be heard is answered with the fallback, a typed message asks
     no transcriber, and a note the sleep gate takes keeps its transcript in the queue */
 
-#include "deferred_fixture.hpp"
+#include "media_fixture.hpp"
 
-#include "brain/personality.hpp"
-#include "brain/turn_pipeline.hpp"
 #include "core/channel/message.hpp"
-#include "core/channel/queries.hpp"
-#include "core/events/channel.hpp"
-#include "core/events/memory.hpp"
 #include "core/events/turn.hpp"
-#include "core/llm/illm_client.hpp"
-#include "core/media/imedia.hpp"
 #include "core/trace_id.hpp"
 
-#include "prompt/budget_prompt_builder.hpp"
-#include "testing.hpp"
-
-#include <aw/tpl/threading/cancellation_token_source.hpp>
-#include <aw/tobus/transports/in_process_bus.hpp>
 #include <catch2/catch_test_macros.hpp>
 #include <spdlog/spdlog.h>
 
-#include <array>
-#include <atomic>
-#include <chrono>
 #include <cstdint>
-#include <expected>
-#include <memory>
 #include <mutex>
-#include <optional>
-#include <string>
 #include <string_view>
-#include <utility>
-#include <vector>
 
 namespace btesting = aw::smlq_sfw::brain::testing;
 namespace ch = aw::smlq_sfw::core::channel;
-namespace cllm = aw::smlq_sfw::core::llm;
 namespace dfix = aw::smlq_sfw::brain::testing::deferred;
 namespace events = aw::smlq_sfw::core::events;
+namespace mfix = aw::smlq_sfw::brain::testing::media;
 
 namespace aw::smlq_sfw::brain {
 namespace {
 
-/* The note the channel published: Telegram's handle, its size and its length, and no text — the words are what the
-   turn asks for. */
+/* The note the channel published, for the cases below: the rig's media message with the voice kind. */
 ch::IncomingMessage voice_note(std::int32_t duration_seconds = 42) {
-    ch::IncomingMessage message;
-    message.chat_id = 77;
-    message.message_id = 5;
-    message.sender_user_id = 11;
-    message.received_at = dfix::ts(btesting::utc_at(dfix::kNightDay, 23, 30));
-    ch::Attachment attachment;
-    attachment.kind = ch::MediaKind::voice;
-    attachment.file_id = 9001;
-    attachment.unique_id = "u-9001";
-    attachment.size_bytes = 4096;
-    attachment.duration_seconds = duration_seconds;
-    message.attachment = std::move(attachment);
-    return message;
-}
-
-/* The channel's read side, scripted at the one query hearing uses: the bytes of the file, or one failure. The other
-   five answer nothing, because a turn never asks them. */
-struct ScriptedQueries final : ch::IChannelQueries {
-    std::string bytes = "ogg-bytes";
-    std::optional<core::ErrorCode> fail_with;
-    std::atomic<int> downloads{0};
-    std::mutex mu;
-    core::FileId asked = 0;
-
-    [[nodiscard]] core::FileId last_file_id() {
-        std::scoped_lock lock(mu);
-        return asked;
-    }
-
-    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::string, core::Error>>
-    download_media(core::TraceId trace_id, core::FileId file_id) override {
-        ++downloads;
-        {
-            std::scoped_lock lock(mu);
-            asked = file_id;
-        }
-        if (fail_with) co_return std::unexpected(core::Error{*fail_with, "scripted download failure", trace_id});
-        co_return bytes;
-    }
-
-    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::vector<ch::ChatInfo>, core::Error>>
-    list_chats(core::TraceId) override {
-        co_return std::vector<ch::ChatInfo>{};
-    }
-    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::vector<ch::HistoryMessage>, core::Error>>
-    history_around(core::TraceId, core::ChatId, core::MessageId) override {
-        co_return std::vector<ch::HistoryMessage>{};
-    }
-    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::vector<ch::HistoryMessage>, core::Error>>
-    search_messages(core::TraceId, core::ChatId, std::string) override {
-        co_return std::vector<ch::HistoryMessage>{};
-    }
-    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::vector<ch::ChatInfo>, core::Error>>
-    search_chats(core::TraceId, std::string) override {
-        co_return std::vector<ch::ChatInfo>{};
-    }
-    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<ch::AvailableReactions, core::Error>>
-    available_reactions(core::TraceId, core::ChatId) override {
-        co_return ch::AvailableReactions{};
-    }
-};
-
-/* The speech client, scripted: one transcript or one failure, and what it was asked. */
-struct ScriptedTranscriber final : core::media::ITranscriber {
-    std::string answer = "его слова";
-    std::optional<core::ErrorCode> fail_with;
-    std::atomic<int> calls{0};
-    std::mutex mu;
-    core::media::AudioRequest asked;
-
-    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<core::media::Transcript, core::Error>>
-    transcribe(core::media::AudioRequest request, aw::tpl::threading::CancellationToken) override {
-        ++calls;
-        {
-            std::scoped_lock lock(mu);
-            asked = request;
-        }
-        if (fail_with)
-            co_return std::unexpected(core::Error{*fail_with, "scripted transcription failure", request.trace_id});
-        co_return core::media::Transcript{.text = answer, .language = "ru"};
-    }
-};
-
-/* The model, scripted: records the prompt it was asked and answers the mood proposal with the neutral delta, so a
-   reply assertion is never disturbed by the tail that follows it. */
-struct ScriptedLlm final : cllm::ILLMClient {
-    std::atomic<int> reply_calls{0};
-    std::vector<cllm::ChatMessage> last_messages;
-    std::mutex mu;
-
-    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<cllm::GenerateResponse, core::Error>>
-    generate(cllm::GenerateRequest request, aw::tpl::threading::CancellationToken) override {
-        if (request.response_schema == cllm::ResponseSchema::mood) {
-            co_return cllm::GenerateResponse{
-                .reply = {}, .tool_calls = {}, .text = std::string{btesting::kNeutralMoodAnswer}};
-        }
-        ++reply_calls;
-        {
-            std::scoped_lock lock(mu);
-            last_messages = request.messages;
-        }
-        co_return cllm::GenerateResponse{
-            .reply = "model says hi", .tool_calls = {}, .text = {}, .prompt_tokens = 5, .completion_tokens = 2};
-    }
-    [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<cllm::EmbeddingResponse, core::Error>>
-    embed(cllm::EmbeddingRequest) override {
-        co_return cllm::EmbeddingResponse{.model = "scripted-embed", .vector = {1.0F, 0.0F}};
-    }
-};
-
-struct Capture {
-    std::mutex mu;
-    std::vector<ch::SendMessageCommand> replies;
-    std::vector<ch::SendTypingCommand> typings;
-    std::vector<events::MediaTextEvent> media;
-};
-
-/* One turn on the rig, to completion: the exception it raised, then the bus drained so every command it published is
-   captured. */
-struct Rig {
-    std::shared_ptr<aw::tobus::InProcessBus> bus = std::make_shared<aw::tobus::InProcessBus>();
-    std::shared_ptr<Capture> cap = std::make_shared<Capture>();
-    std::shared_ptr<ScriptedLlm> llm = std::make_shared<ScriptedLlm>();
-    std::shared_ptr<ScriptedQueries> queries = std::make_shared<ScriptedQueries>();
-    std::shared_ptr<ScriptedTranscriber> transcriber = std::make_shared<ScriptedTranscriber>();
-    std::shared_ptr<btesting::NullMemoryStore> memory = std::make_shared<btesting::NullMemoryStore>();
-    std::shared_ptr<btesting::RecordingTelemetry> telemetry = std::make_shared<btesting::RecordingTelemetry>();
-    btesting::RecordingSleep sleep;
-    aw::tpl::threading::CancellationTokenSource cancel;
-    std::vector<aw::tobus::Subscription> subscriptions;
-
-    Rig() {
-        const auto capture = cap;
-        subscriptions.push_back(bus->subscribe<ch::SendMessageCommand>(
-            // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines) — never suspends
-            [capture](ch::SendMessageCommand cmd) -> aw::tpl::threading::tasks::Task<void> {
-                std::scoped_lock lock(capture->mu);
-                capture->replies.push_back(std::move(cmd));
-                co_return;
-            }));
-        subscriptions.push_back(bus->subscribe<ch::SendTypingCommand>(
-            // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines) — never suspends
-            [capture](ch::SendTypingCommand cmd) -> aw::tpl::threading::tasks::Task<void> {
-                std::scoped_lock lock(capture->mu);
-                capture->typings.push_back(cmd);
-                co_return;
-            }));
-        subscriptions.push_back(bus->subscribe<events::MediaTextEvent>(
-            // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines) — never suspends
-            [capture](events::MediaTextEvent evt) -> aw::tpl::threading::tasks::Task<void> {
-                std::scoped_lock lock(capture->mu);
-                capture->media.push_back(std::move(evt));
-                co_return;
-            }));
-    }
-
-    [[nodiscard]] std::shared_ptr<brain::TurnPipeline> make_pipeline() const {
-        return std::make_shared<brain::TurnPipeline>(
-            bus, telemetry, llm, memory, std::make_shared<brain::BudgetPromptBuilder>(),
-            create_personality_engine(memory, telemetry), btesting::make_mood_engine(memory, telemetry),
-            btesting::make_activity_engine(telemetry), std::make_shared<btesting::TestPromptSource>("companion"),
-            brain::ReplyStyle{false, {}}, std::make_shared<btesting::FixedDelay>(std::chrono::milliseconds{0}), sleep,
-            core::FactsConfig{.enabled = false}, core::UserId{}, btesting::FakeClock{}, btesting::FixedWallClock{},
-            /* The sleep gate and the tools: off — this file is about hearing alone. */
-            nullptr, core::PresenceConfig{}, brain::next_quiet_end_fn{}, nullptr, core::LlmToolsConfig{}, queries,
-            transcriber);
-    }
-
-    [[nodiscard]] std::exception_ptr run(const std::shared_ptr<brain::TurnPipeline>& pipeline,
-                                         brain::TurnInput input) const {
-        const auto failure = dfix::wait_for(pipeline->run(std::move(input), cancel.token()));
-        bus->drain().wait();
-        return failure;
-    }
-};
-
-/* Whether some captured line, at any level, carries `what`: what a note's words, its bytes and its handle must never
-   be found in. */
-bool logged(btesting::LogCapture& logs, std::string_view what) {
-    for (const auto level : {spdlog::level::trace, spdlog::level::debug, spdlog::level::info, spdlog::level::warn,
-                             spdlog::level::err, spdlog::level::critical}) {
-        if (!logs.line_containing(level, what).empty()) return true;
-    }
-    return false;
+    return mfix::media_message(ch::MediaKind::voice, 9001, 4096, duration_seconds);
 }
 
 brain::TurnInput voice_turn() {
@@ -242,7 +37,7 @@ brain::TurnInput voice_turn() {
 } // namespace
 
 TEST_CASE("brain: a voice note is answered from its transcript, with the note's provenance", "[brain][hearing]") {
-    Rig r;
+    mfix::Rig r;
     btesting::LogCapture logs;
     auto pipeline = r.make_pipeline();
     REQUIRE(r.run(pipeline, voice_turn()) == nullptr);
@@ -283,15 +78,15 @@ TEST_CASE("brain: a voice note is answered from its transcript, with the note's 
         REQUIRE(evt.trace_id == core::SequentialTraceIdSource::for_index(1));
     }
     /* The words, the bytes and the file's handle stay out of the log; the outcome is what a reader gets. */
-    REQUIRE_FALSE(logged(logs, "его слова"));
-    REQUIRE_FALSE(logged(logs, "ogg-bytes"));
-    REQUIRE_FALSE(logged(logs, "9001"));
+    REQUIRE_FALSE(mfix::logged(logs, "его слова"));
+    REQUIRE_FALSE(mfix::logged(logs, "ogg-bytes"));
+    REQUIRE_FALSE(mfix::logged(logs, "9001"));
     REQUIRE_FALSE(logs.line_containing(spdlog::level::debug, "brain: note transcribed").empty());
 }
 
 TEST_CASE("brain: a note that cannot be heard is answered with the fallback, never a generation", "[brain][hearing]") {
     btesting::LogCapture logs;
-    Rig r;
+    mfix::Rig r;
     auto pipeline = r.make_pipeline();
     const auto note = voice_turn();
 
@@ -312,7 +107,7 @@ TEST_CASE("brain: a note that cannot be heard is answered with the fallback, nev
     {
         std::scoped_lock lock(r.cap->mu);
         REQUIRE(r.cap->replies.size() == 1);
-        REQUIRE(r.cap->replies.at(0).message.text == brain::TurnPipeline::kHearingFallbackReply);
+        REQUIRE(r.cap->replies.at(0).message.text == brain::TurnPipeline::kMediaFallbackReply);
         REQUIRE(r.cap->replies.at(0).message.reply_to_message_id == 5);
         /* Nothing was heard, so nothing is stored: the event is a fact about a transcript. */
         REQUIRE(r.cap->media.empty());
@@ -320,7 +115,7 @@ TEST_CASE("brain: a note that cannot be heard is answered with the fallback, nev
 }
 
 TEST_CASE("brain: a typed message asks no transcriber and its prompt is unchanged", "[brain][hearing]") {
-    Rig r;
+    mfix::Rig r;
     auto pipeline = r.make_pipeline();
     const brain::TurnInput typed{
         core::SequentialTraceIdSource::for_index(2),
@@ -350,8 +145,8 @@ TEST_CASE("brain: a note deferred to the morning keeps its transcript in the que
     auto presence = core::PresenceConfig{};
     presence.defer_replies = true;
     const auto night = btesting::utc_at(dfix::kNightDay, 23, 30);
-    auto queries = std::make_shared<ScriptedQueries>();
-    auto transcriber = std::make_shared<ScriptedTranscriber>();
+    auto queries = std::make_shared<mfix::ScriptedQueries>();
+    auto transcriber = std::make_shared<mfix::ScriptedTranscriber>();
     auto pipeline = r.make_pipeline(presence, night, dfix::due_next_morning(), queries, transcriber);
 
     const auto note = brain::TurnInput{

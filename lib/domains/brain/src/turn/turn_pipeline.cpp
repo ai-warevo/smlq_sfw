@@ -102,6 +102,15 @@ const core::channel::Attachment* spoken_note(const std::vector<core::channel::In
     return &attachment;
 }
 
+/* The burst's own message when it is an image — a photo, a sticker or a video note, asked for as its thumbnail — and
+   nothing otherwise: the same one authority and the same single check as the note's. */
+const core::channel::Attachment* seen_image(const std::vector<core::channel::IncomingMessage>& burst) {
+    if (burst.empty() || !burst.back().attachment) return nullptr;
+    const auto& attachment = burst.back().attachment.value();
+    if (seen_message_kind(attachment.kind) == core::MessageKind::text) return nullptr;
+    return &attachment;
+}
+
 /* The chat's last inbound message as the activity engine reads it: the newest stored message when he wrote it, and
    nothing when the chat's newest is her own reply — one bounded read, and only what it can actually say. */
 [[nodiscard]] std::optional<core::Timestamp> last_inbound(const std::vector<core::MemoryMessage>& newest) {
@@ -150,27 +159,33 @@ aw::tpl::threading::tasks::Task<void> TurnPipeline::run(TurnInput input, aw::tpl
             co_return;
         }
         if (!transcript) {
-            core::channel::SendMessageCommand cmd;
-            cmd.trace_id = trace;
-            cmd.message.chat_id = chat_id;
-            cmd.message.reply_to_message_id = message_id;
-            /* The same rule the generated reply follows: what is published is the rendered text. */
-            cmd.message.text = style_.render(kHearingFallbackReply);
-            /* The transcription may have returned just as a stop landed: never publish once shutdown began. */
-            if (cancel.is_cancellation_requested()) co_return;
-            bus_->publish(cmd);
-            telemetry_->observe_processing(now() - started);
+            answer_media_fallback(trace, chat_id, message_id, cancel, started);
             co_return;
         }
         input.current.back().text = *transcript;
-        const auto& heard = input.current.back();
-        bus_->publish(core::events::MediaTextEvent{.trace_id = trace,
-                                                   .chat_id = heard.chat_id,
-                                                   .message_id = heard.message_id,
-                                                   .sender_user_id = heard.sender_user_id,
-                                                   .received_at = heard.received_at,
-                                                   .kind = core::MessageKind::voice,
-                                                   .text = *transcript});
+        publish_media_text(trace, input.current.back(), core::MessageKind::voice, *transcript);
+    }
+
+    /* Seeing, the same stage for an image: a photo, a sticker or a video note's thumbnail is described before anything
+    reads the burst, and the description is published the same way and for the same reasons — stored beside the message
+    and embedded for a later recall, before the sleep gate so a deferred burst keeps it. Here the description does not
+    replace the burst's text: an image's text stays empty, so the recall query and both tails — which read what he
+    wrote — read nothing rather than a description, and the prompt gets it as its own field, with the kind a stored row
+    is labelled by. A failed description is one `Warn` and the same fixed sentence a note that could not be heard gets,
+    never a failed reply and never a retry: she was sent something she cannot see, and both tails would read nothing. */
+    std::optional<std::string> description;
+    if (const auto* image = seen_image(input.current); image != nullptr && describer_ && queries_) {
+        try {
+            description = co_await describe_image(trace, *image, chat_id, message_id, cancel);
+        } catch (const aw::tpl::OperationCanceledException&) {
+            tel::Debug("brain: seeing cancelled trace={}", trace);
+            co_return;
+        }
+        if (!description) {
+            answer_media_fallback(trace, chat_id, message_id, cancel, started);
+            co_return;
+        }
+        publish_media_text(trace, input.current.back(), seen_message_kind(image->kind), *description);
     }
 
     /* The sleep gate, before the typing indicator and any generation: a message that arrives inside the shared night is
@@ -179,6 +194,10 @@ aw::tpl::threading::tasks::Task<void> TurnPipeline::run(TurnInput input, aw::tpl
        changes when a reply is written, never whether it is. */
     if (input.trigger == core::events::TurnTrigger::inbound && presence_.defer_replies && deferred_ &&
         activity_->state(chat_id, wall_(), std::nullopt) == ActivityState::sleeping) {
+        /* The queue stores text alone, so an image about to wait carries its description as its text — the morning turn
+        reads it as typed, as it reads a note's words, and never from an empty message. */
+        /* ponytail: a deferred image reads as typed text to the morning turn and both tails — a kind on the queue's row */
+        if (description && !input.current.empty()) input.current.back().text = *description;
         if (co_await defer_until_wake(trace, input)) co_return;
     }
 
@@ -309,6 +328,9 @@ aw::tpl::threading::tasks::Task<void> TurnPipeline::run(TurnInput input, aw::tpl
     /* A spoken turn's own field: the transcript the builder renders as something said, with the note's length in front
        of it, instead of a tag inside his words. Empty for everything else. */
     prompt_request.transcript = std::move(transcript);
+    /* A seen turn's own field, the same way: the description behind its provenance line, and nothing for a typed or
+    a spoken turn. */
+    prompt_request.description = std::move(description);
     /* A turn with nothing to answer is told what to do: this is the prompt's last message, out of the
        task-instruction slot a reply leaves unspent. */
     if (proactive) prompt_request.instruction = std::string{kProactiveInstruction};
@@ -451,6 +473,17 @@ aw::tpl::threading::tasks::Task<bool> TurnPipeline::defer_until_wake(core::Trace
     tel::Info("deferred: scheduled trace_id={} chat_id={} messages={} due_at={}", trace, input.chat_id, saved.size(),
               std::chrono::duration_cast<std::chrono::seconds>(due->time_since_epoch()).count());
     co_return true;
+}
+
+void TurnPipeline::publish_media_text(core::TraceId trace, const core::channel::IncomingMessage& message,
+                                      core::MessageKind kind, std::string_view text) const {
+    bus_->publish(core::events::MediaTextEvent{.trace_id = trace,
+                                               .chat_id = message.chat_id,
+                                               .message_id = message.message_id,
+                                               .sender_user_id = message.sender_user_id,
+                                               .received_at = message.received_at,
+                                               .kind = kind,
+                                               .text = std::string{text}});
 }
 
 void TurnPipeline::suppress(core::TraceId trace, core::ChatId chat_id, core::MessageId sequence,

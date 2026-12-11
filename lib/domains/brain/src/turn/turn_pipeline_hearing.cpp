@@ -1,5 +1,6 @@
 /** @file turn_pipeline_hearing.cpp The note's words: Telegram's bytes through the channel's read side, then the
-    transcriber's answer — two failures the turn answers with the same sentence, and nothing here retries */
+    transcriber's answer — two failures the turn answers with the same sentence, and nothing here retries; and that
+    sentence itself, which the image the describer could not read is answered with too */
 
 #include "brain/turn_pipeline.hpp"
 
@@ -13,6 +14,22 @@
 namespace tel = aw::smlq_sfw::telemetry;
 
 namespace aw::smlq_sfw::brain {
+
+void TurnPipeline::answer_media_fallback(core::TraceId trace, core::ChatId chat_id, core::MessageId message_id,
+                                         const aw::tpl::threading::CancellationToken& cancel,
+                                         std::chrono::steady_clock::time_point started) const {
+    core::channel::SendMessageCommand cmd;
+    cmd.trace_id = trace;
+    cmd.message.chat_id = chat_id;
+    cmd.message.reply_to_message_id = message_id;
+    /* The same rule the generated reply follows: what is published is the rendered text. */
+    cmd.message.text = style_.render(kMediaFallbackReply);
+    /* The transcription or the description may have returned just as a stop landed: never publish once shutdown
+    began. */
+    if (cancel.is_cancellation_requested()) return;
+    bus_->publish(cmd);
+    telemetry_->observe_processing(now() - started);
+}
 
 aw::tpl::threading::tasks::Task<std::optional<std::string>>
 TurnPipeline::transcribe_note(core::TraceId trace, core::channel::Attachment attachment, core::ChatId chat_id,

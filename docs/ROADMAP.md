@@ -40,7 +40,17 @@ anything, the prompt renders it as a typed field with a `[voice note 42 s] ` pro
 cannot be heard is one `Warn` and the fixed `не расслышала, повтори?`
 ([LLM § Hearing: the speech client](LLM.md#hearing-the-speech-client), [MEMORY § Prompt](MEMORY.md#prompt)).
 
-The flow is [Event flow](EVENT_FLOW.md), the reply's request and acceptance are the [LLM reply contract](LLM.md#the-reply-contract), and the rules are cataloged by `RULE-*` ID in [DOMAIN_RULES.md](DOMAIN_RULES.md). A delivered phase's plan is removed once its lasting decisions have a home in `docs/`: the bounded prompt and the conversation store now live in [MEMORY.md](MEMORY.md), Recall's embeddings and semantic section in [MEMORY.md § Recall](MEMORY.md#recall), the facts' store, extraction and prompt section in [MEMORY.md § Facts](MEMORY.md#facts), History import's command and cursor in [MEMORY.md § History import](MEMORY.md#history-import), Personality's profile, engine and typos in [MEMORY.md § Personality](MEMORY.md#personality), Live reload's watcher, reloadable set and thread in [RUNTIME § Live reload](RUNTIME.md#live-reload) and [CONFIGURATION § What a reload applies](CONFIGURATION.md#what-a-reload-applies), Mood's state, engine, proposal and prompt section in [MEMORY.md § Mood](MEMORY.md#mood), Initiative's policy, intent and turn in [Event flow § The proactive turn](EVENT_FLOW.md#the-proactive-turn) and [CONFIGURATION § Keys](CONFIGURATION.md#keys), and Presence's activity state, sleep gate and deferred queue in [Event flow § The deferred turn](EVENT_FLOW.md#the-deferred-turn), [MEMORY § Schema](MEMORY.md#schema) and [CONFIGURATION § Keys](CONFIGURATION.md#keys), and Hearing's transcription client, transcript field and fallback in [LLM § Hearing: the speech client](LLM.md#hearing-the-speech-client) and [MEMORY § Prompt](MEMORY.md#prompt).
+**Seeing** — she sees: an image from the husband — a photo, a sticker, a video note by Telegram's thumbnail of it — is
+accepted by the channel only with vision on and under `media.max_image_bytes` (`RULE-CHAT-14`), its bytes are downloaded
+through the same `IChannelQueries::download_media` and described by `infra::llm::LlamaDescriber` behind
+`core::media::IImageDescriber` — the reply server and its projector, digest-cached, one retry under a 30 s deadline —
+and the description is answered as a typed field behind a `[photo]`, `[sticker]` or `[video note]` provenance line,
+published as `MediaTextEvent` before the prompt so the store keeps it beside the message and Recall reaches it later;
+the message's own text stays empty, so neither tail reads a description as his words. An image that cannot be described
+is one `Warn` and the fixed `не расслышала, повтори?`
+([LLM § Seeing: the describer](LLM.md#seeing-the-describer), [MEMORY § Prompt](MEMORY.md#prompt)).
+
+The flow is [Event flow](EVENT_FLOW.md), the reply's request and acceptance are the [LLM reply contract](LLM.md#the-reply-contract), and the rules are cataloged by `RULE-*` ID in [DOMAIN_RULES.md](DOMAIN_RULES.md). A delivered phase's plan is removed once its lasting decisions have a home in `docs/`: the bounded prompt and the conversation store now live in [MEMORY.md](MEMORY.md), Recall's embeddings and semantic section in [MEMORY.md § Recall](MEMORY.md#recall), the facts' store, extraction and prompt section in [MEMORY.md § Facts](MEMORY.md#facts), History import's command and cursor in [MEMORY.md § History import](MEMORY.md#history-import), Personality's profile, engine and typos in [MEMORY.md § Personality](MEMORY.md#personality), Live reload's watcher, reloadable set and thread in [RUNTIME § Live reload](RUNTIME.md#live-reload) and [CONFIGURATION § What a reload applies](CONFIGURATION.md#what-a-reload-applies), Mood's state, engine, proposal and prompt section in [MEMORY.md § Mood](MEMORY.md#mood), Initiative's policy, intent and turn in [Event flow § The proactive turn](EVENT_FLOW.md#the-proactive-turn) and [CONFIGURATION § Keys](CONFIGURATION.md#keys), and Presence's activity state, sleep gate and deferred queue in [Event flow § The deferred turn](EVENT_FLOW.md#the-deferred-turn), [MEMORY § Schema](MEMORY.md#schema) and [CONFIGURATION § Keys](CONFIGURATION.md#keys), Hearing's transcription client, transcript field and fallback in [LLM § Hearing: the speech client](LLM.md#hearing-the-speech-client) and [MEMORY § Prompt](MEMORY.md#prompt), and Seeing's describer, description field and fallback in [LLM § Seeing: the describer](LLM.md#seeing-the-describer), [MEMORY § Prompt](MEMORY.md#prompt) and [RULE-CHAT-14](DOMAIN_RULES.md#chat--which-inbound-messages-are-answered).
 
 ## Planned phases
 
@@ -49,15 +59,14 @@ Each phase is one release: one major feature, its tests, its docs, and the remov
 | # | Phase | Release delivers |
 |---|---|---|
 | 1 | [Tools](../todo/mvp_tools.md) | the model calls typed tools, under one bounded loop |
-| 2 | [Seeing](../todo/mvp_seeing.md) | photos and stickers described and answered |
-| 3 | [Live replies](../todo/mvp_live_replies.md) | a reply that appears while it is written |
-| 4 | [MCP](../todo/mvp_mcp.md) | configured MCP servers contribute tools without MCP details reaching Brain |
-| 5 | [Photos](../todo/mvp_photos.md) | generated photos through ComfyUI |
-| 6 | [Voice](../todo/mvp_voice.md) | voice messages through Piper |
-| 7 | [Web](../todo/mvp_web.md) | configured public content she can discuss |
-| 8 | [Contacts](../todo/mvp_contacts.md) | contacts, the block list and her profile, owner-confirmed |
-| 9 | [Messages](../todo/mvp_messages.md) | message operations and file transfer, owner-confirmed |
-| 10 | [Groups](../todo/mvp_groups.md) | groups and channels she joins and moderates |
+| 2 | [Live replies](../todo/mvp_live_replies.md) | a reply that appears while it is written |
+| 3 | [MCP](../todo/mvp_mcp.md) | configured MCP servers contribute tools without MCP details reaching Brain |
+| 4 | [Photos](../todo/mvp_photos.md) | generated photos through ComfyUI |
+| 5 | [Voice](../todo/mvp_voice.md) | voice messages through Piper |
+| 6 | [Web](../todo/mvp_web.md) | configured public content she can discuss |
+| 7 | [Contacts](../todo/mvp_contacts.md) | contacts, the block list and her profile, owner-confirmed |
+| 8 | [Messages](../todo/mvp_messages.md) | message operations and file transfer, owner-confirmed |
+| 9 | [Groups](../todo/mvp_groups.md) | groups and channels she joins and moderates |
 | — | [Release](../todo/mvp_release.md) | the production deployment of all of it |
 
 Presence landed before Tools, so the tool loop and the live-reply chunks are stages of the one pipeline the deferred
@@ -78,7 +87,7 @@ to the planned phase that owns them, and the table names where each lands.
 | `126` | The fact extraction sees the keys it already has and reuses them | standalone |
 | `128` | A note is stored and found by keyword or meaning | [Tools](../todo/mvp_tools.md) |
 | `129` | `remember_note` and `search_notes` | [Tools](../todo/mvp_tools.md) |
-| `130` | A transcript or description is stored and searchable | Hearing, [Seeing](../todo/mvp_seeing.md) |
+| `130` | A transcript or description is stored and searchable | Hearing, Seeing |
 | `131` | The character spec is an identity core plus scene modules | [Photos](../todo/mvp_photos.md) |
 | `132` | Web documents are chunked and the turn retrieves the best | [Web](../todo/mvp_web.md) |
 

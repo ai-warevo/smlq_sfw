@@ -1,5 +1,6 @@
-/** @file test_prompt_media.cpp The provenance a stored media message is rendered with: the window's turn and the
-    recall frame's line, and the typed message that is unchanged by either */
+/** @file test_prompt_media.cpp The provenance a media message is rendered with: the window's turn and the recall
+    frame's line, the message being answered from its description behind its image's word, and the typed message that is
+    unchanged by any of them */
 
 #include "brain/prompt_builder.hpp"
 #include "core/storage/memory_store.hpp"
@@ -8,9 +9,13 @@
 
 #include <catch2/catch_test_macros.hpp>
 
+#include <array>
 #include <chrono>
+#include <cstddef>
 #include <cstdint>
 #include <string>
+#include <string_view>
+#include <utility>
 #include <vector>
 
 namespace brain = aw::smlq_sfw::brain;
@@ -36,6 +41,17 @@ core::MemoryMessage stored(core::MessageId id, std::string text, core::MessageKi
     message.direction = direction;
     message.text = std::move(text);
     message.kind = kind;
+    return message;
+}
+
+/* The message being answered when it is an image: Telegram's handle and no text, the words being what the turn asks
+   the describer for. */
+core::channel::IncomingMessage image(core::channel::MediaKind media) {
+    core::channel::IncomingMessage message = incoming(13, "");
+    core::channel::Attachment attachment;
+    attachment.kind = media;
+    attachment.file_id = 7001;
+    message.attachment = std::move(attachment);
     return message;
 }
 
@@ -95,4 +111,79 @@ TEST_CASE("brain: a typed message's rendering is unchanged by its kind", "[brain
     REQUIRE(result.messages.at(3).content == "his question");
     REQUIRE(result.messages.at(4).content == "now");
     REQUIRE(result.record.estimated_tokens > 0);
+}
+
+/* The turn's own image is the same idea one turn later: its description stands where a typed message's text does,
+   behind the word the stored row will carry, so the model is told it is answering what it saw. The message's own
+   attachment names the image — nothing else in the request can. */
+TEST_CASE("brain: the message being answered is rendered from its description behind its image's provenance",
+          "[brain][prompt]") {
+    constexpr std::array kinds{std::pair{core::channel::MediaKind::photo, "[photo] "},
+                               std::pair{core::channel::MediaKind::sticker, "[sticker] "},
+                               std::pair{core::channel::MediaKind::video_note, "[video note] "}};
+    brain::BudgetPromptBuilder builder;
+    for (const auto& [media, prefix] : kinds) {
+        brain::PromptRequest request;
+        request.system_prompt = "s";
+        request.current.push_back(image(media));
+        request.description = "a dog on a sofa";
+
+        const auto result = builder.build(request);
+        /* The persona and the turn's own field, which stands in place of a text the message does not have. */
+        REQUIRE(result.messages.size() == 2);
+        REQUIRE(result.messages.back().role == "user");
+        REQUIRE(result.messages.back().content == std::string{prefix} + "a dog on a sofa");
+        /* REQUIRE(!…), not REQUIRE_FALSE(…): the latter trips the analyzer inside Catch2's own headers. */
+        REQUIRE(!result.record.current_truncated);
+        REQUIRE(result.record.selected_message_ids == std::vector<core::MessageId>{13});
+    }
+}
+
+/* The attachment is the one authority: a description handed in for a message that carries no image — typed words, or a
+   note whose words are the transcriber's — is not rendered, rather than painted over what he sent. */
+TEST_CASE("brain: a description never paints a message that carries no image", "[brain][prompt]") {
+    brain::BudgetPromptBuilder builder;
+    brain::PromptRequest request;
+    request.system_prompt = "s";
+    request.current.push_back(incoming(13, "hello"));
+    request.description = "a dog";
+
+    auto result = builder.build(request);
+    REQUIRE(result.messages.back().content == "hello");
+
+    brain::PromptRequest note;
+    note.system_prompt = "s";
+    note.current.push_back(image(core::channel::MediaKind::voice));
+    note.description = "a dog";
+    result = builder.build(note);
+    REQUIRE(result.messages.back().content.empty());
+}
+
+/* The description is paid from the current message's own slot, as the text it stands in for: the provenance line is paid
+   first and the description keeps what is left — its tail, the rule every long message follows — and the cut is the one
+   record. The default `media.description_max_chars` is 2,000, so a full Cyrillic description does meet this cut. */
+TEST_CASE("brain: a description too long for its slot is cut behind its provenance, and the cut is recorded",
+          "[brain][prompt]") {
+    brain::BudgetPromptBuilder builder;
+    brain::PromptRequest request;
+    request.system_prompt = "s";
+    request.current.push_back(image(core::channel::MediaKind::photo));
+
+    /* 3,000 one-byte characters are 1,000 estimated tokens in an 800-token slot; the `[photo] ` line costs 3, so 797
+    are left — 2,391 bytes of the description, its end kept. */
+    const std::string long_description(3000, 'x');
+    request.description = long_description;
+    auto result = builder.build(request);
+    REQUIRE(result.record.current_truncated);
+    REQUIRE(result.messages.back().content == std::string{"[photo] "} + long_description.substr(3000 - 2391));
+
+    /* 2,000 two-byte characters are 4,000 bytes. The same 2,391 bytes would begin mid-character, so the cut steps
+    forward to the next whole one: 2,390 bytes, 1,195 characters. */
+    std::string cyrillic;
+    for (std::size_t index = 0; index < 2000; ++index)
+        cyrillic += "я";
+    request.description = cyrillic;
+    result = builder.build(request);
+    REQUIRE(result.record.current_truncated);
+    REQUIRE(result.messages.back().content == "[photo] " + cyrillic.substr(cyrillic.size() - 2390));
 }
