@@ -136,6 +136,29 @@ class Sandbox:
                                         env=environment, stdout=self._stdout, stderr=self._stderr)
         return self.process
 
+    def start_args(self, args: list[str], cwd: pathlib.Path | None = None) -> subprocess.Popen[bytes]:
+        target = binary(self.preset, "smlq_sfw_e2e_app")
+        environment = dict(os.environ)
+        environment["SMLQ_E2E_SCENARIO"] = str(self.scenario_path)
+        environment["SMLQ_E2E_TRACE"] = str(self.trace_path)
+        self._stdout = self.stdout_path.open("wb")
+        self._stderr = self.stderr_path.open("wb")
+        self.process = subprocess.Popen([str(target), *args], cwd=cwd or ROOT, env=environment,
+                                        stdout=self._stdout, stderr=self._stderr)
+        return self.process
+
+    def run_args(self, args: list[str], cwd: pathlib.Path | None = None, timeout: float = 30.0):
+        target = binary(self.preset, "smlq_sfw_e2e_app")
+        environment = dict(os.environ)
+        environment["SMLQ_E2E_SCENARIO"] = str(self.scenario_path)
+        environment["SMLQ_E2E_TRACE"] = str(self.trace_path)
+        return subprocess.run([str(target), *args], cwd=cwd or ROOT, env=environment, capture_output=True, text=True,
+                              timeout=timeout)
+
+    def console(self) -> str:
+        return (self.stdout_path.read_text(encoding="utf-8", errors="replace") if self.stdout_path.exists() else "") + \
+               (self.stderr_path.read_text(encoding="utf-8", errors="replace") if self.stderr_path.exists() else "")
+
     def stop(self, sig: int = signal.SIGTERM) -> int:
         if self.process is None:
             return 0
