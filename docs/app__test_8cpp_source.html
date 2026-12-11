@@ -539,15 +539,21 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('app__test_8cpp
 <div class="line"><a id="l00405" name="l00405"></a><span class="lineno">  405</span>        result_promise.set_value(<a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1app.html#a6d6c5bfaa7b0cb3a625556f9a92d3283">aw::smlq_sfw::app::run_with_signals</a>(config, factory));</div>
 <div class="line"><a id="l00406" name="l00406"></a><span class="lineno">  406</span>    });</div>
 <div class="line"><a id="l00407" name="l00407"></a><span class="lineno">  407</span> </div>
-<div class="line"><a id="l00408" name="l00408"></a><span class="lineno">  408</span>    REQUIRE(result.wait_for(std::chrono::seconds(1)) == std::future_status::timeout);</div>
-<div class="line"><a id="l00409" name="l00409"></a><span class="lineno">  409</span>    REQUIRE(started.load());</div>
-<div class="line"><a id="l00410" name="l00410"></a><span class="lineno">  410</span>    REQUIRE(std::raise(SIGTERM) == 0);</div>
-<div class="line"><a id="l00411" name="l00411"></a><span class="lineno">  411</span>    REQUIRE(result.wait_for(std::chrono::seconds(5)) == std::future_status::ready);</div>
-<div class="line"><a id="l00412" name="l00412"></a><span class="lineno">  412</span>    REQUIRE(result.get() == 0);</div>
-<div class="line"><a id="l00413" name="l00413"></a><span class="lineno">  413</span>    worker.join();</div>
-<div class="line"><a id="l00414" name="l00414"></a><span class="lineno">  414</span>    REQUIRE(stopped.load());</div>
-<div class="line"><a id="l00415" name="l00415"></a><span class="lineno">  415</span>    <a class="code hl_function" href="classaw_1_1smlq__sfw_1_1telemetry_1_1Logger.html#a7b866809b7fe07b37227ac0f5f1e7f31">aw::smlq_sfw::telemetry::Logger::Shutdown</a>();</div>
-<div class="line"><a id="l00416" name="l00416"></a><span class="lineno">  416</span>}</div>
+<div class="line"><a id="l00408" name="l00408"></a><span class="lineno">  408</span>    <span class="comment">/* Start-up is not what the case bounds: under a sanitizer on a loaded runner the graph is not up a second after</span></div>
+<div class="line"><a id="l00409" name="l00409"></a><span class="lineno">  409</span><span class="comment">       the run began (CI failed here once), so the case waits for the channel&#39;s start for as long as the run lives and</span></div>
+<div class="line"><a id="l00410" name="l00410"></a><span class="lineno">  410</span><span class="comment">       bounds what the product promises — the stop after the signal. */</span></div>
+<div class="line"><a id="l00411" name="l00411"></a><span class="lineno">  411</span>    <span class="keywordflow">while</span> (!started.load() &amp;&amp; result.wait_for(std::chrono::milliseconds{10}) == std::future_status::timeout) {</div>
+<div class="line"><a id="l00412" name="l00412"></a><span class="lineno">  412</span>    }</div>
+<div class="line"><a id="l00413" name="l00413"></a><span class="lineno">  413</span>    REQUIRE(started.load());</div>
+<div class="line"><a id="l00414" name="l00414"></a><span class="lineno">  414</span>    <span class="comment">/* A second after its channel started the run is still up: nothing but the signal ends it. */</span></div>
+<div class="line"><a id="l00415" name="l00415"></a><span class="lineno">  415</span>    REQUIRE(result.wait_for(std::chrono::seconds(1)) == std::future_status::timeout);</div>
+<div class="line"><a id="l00416" name="l00416"></a><span class="lineno">  416</span>    REQUIRE(std::raise(SIGTERM) == 0);</div>
+<div class="line"><a id="l00417" name="l00417"></a><span class="lineno">  417</span>    REQUIRE(result.wait_for(std::chrono::seconds(5)) == std::future_status::ready);</div>
+<div class="line"><a id="l00418" name="l00418"></a><span class="lineno">  418</span>    REQUIRE(result.get() == 0);</div>
+<div class="line"><a id="l00419" name="l00419"></a><span class="lineno">  419</span>    worker.join();</div>
+<div class="line"><a id="l00420" name="l00420"></a><span class="lineno">  420</span>    REQUIRE(stopped.load());</div>
+<div class="line"><a id="l00421" name="l00421"></a><span class="lineno">  421</span>    <a class="code hl_function" href="classaw_1_1smlq__sfw_1_1telemetry_1_1Logger.html#a7b866809b7fe07b37227ac0f5f1e7f31">aw::smlq_sfw::telemetry::Logger::Shutdown</a>();</div>
+<div class="line"><a id="l00422" name="l00422"></a><span class="lineno">  422</span>}</div>
 </div>
 <div class="ttc" id="aapp_8hpp_html"><div class="ttname"><a href="app_8hpp.html">app.hpp</a></div><div class="ttdoc">int run(std::span&lt;char*&gt; argv) — the CLI bootstrap, nothing else</div></div>
 <div class="ttc" id="aapp__test_8cpp_html_ac8f98bac625812e83563a1f5b251de20"><div class="ttname"><a href="app__test_8cpp.html#ac8f98bac625812e83563a1f5b251de20">TEST_CASE</a></div><div class="ttdeci">TEST_CASE(&quot;app: unwritable tdlib dir fails start-up with a non-zero code and a Critical record&quot;, &quot;[app][run][E2E-CLI-07]&quot;)</div><div class="ttdef"><b>Definition</b> <a href="#l00199">app_test.cpp:199</a></div></div>
