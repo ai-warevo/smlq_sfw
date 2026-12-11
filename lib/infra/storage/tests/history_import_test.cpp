@@ -5,7 +5,6 @@
 #include "storage/memory_store_factory.hpp"
 
 #include "history_export_parser.hpp"
-#include "sha256.hpp"
 
 #include "testing.hpp"
 
@@ -35,25 +34,6 @@ using testing::RecordingTelemetry;
 using testing::row_count;
 using testing::ScratchExport;
 using testing::trace;
-
-/* The export's identity is a real digest, not a checksum: the padding of the last block or two is where a wrong one
-   hides, so the empty buffer, the standard 56-byte FIPS vector and inputs either side of a block boundary are pinned
-   against the published values. */
-TEST_CASE("storage: the export's digest is SHA-256's", "[storage][history]") {
-    CHECK(storage::sha256_hex("") == "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
-    CHECK(storage::sha256_hex("abc") == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
-    CHECK(storage::sha256_hex("abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq") ==
-          "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1");
-    /* 55 and 56 bytes: the 0x80 still fits the first block in one of them and needs a second in the other. */
-    CHECK(storage::sha256_hex(std::string(55, 'x')) ==
-          "d5e285683cd4efc02d021a5c62014694958901005d6f71e89e0989fac77e4072");
-    CHECK(storage::sha256_hex(std::string(56, 'x')) ==
-          "04c26261370ee7541549d16dee320c723e3fd14671e66a099afe0a377c16888e");
-    CHECK(storage::sha256_hex(std::string(64, 'a')) ==
-          "ffe054fe7ae0cb6dc65c3af9b61d5209f439851db43d0ba5997337df154668eb");
-    CHECK(storage::sha256_hex(std::string(200, 'a')) ==
-          "c2a908d98f5df987ade41b5fce213067efbcc21ef2240212a41e54b5e7c28ae5");
-}
 
 /* An export's messages land with the export's absolute instant (never the local `date` beside it), the direction its
    sender implies, its text rebuilt from the entity array, and `source = "imported"`; a service message is passed over

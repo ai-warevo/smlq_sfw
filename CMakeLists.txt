@@ -109,6 +109,7 @@ target_include_directories(smlq_sfw_build_info INTERFACE "${CMAKE_BINARY_DIR}/ge
 add_subdirectory(lib/core)
 add_subdirectory(lib/shared/platform)
 add_subdirectory(lib/shared/qr)
+add_subdirectory(lib/shared/sha256)
 add_subdirectory(lib/infra/telemetry)
 add_subdirectory(lib/infra/http)
 add_subdirectory(lib/infra/llm)

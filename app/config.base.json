@@ -51,7 +51,9 @@
         "voice_max_seconds": 300,
         "vision_enabled": true,
         "analyse_contacts": false,
-        "max_image_bytes": 20971520
+        "max_image_bytes": 20971520,
+        "description_max_chars": 2000,
+        "vision_model": ""
     },
     "logging": {
         "level": "INFO",

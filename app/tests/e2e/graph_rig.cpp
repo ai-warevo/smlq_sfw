@@ -37,7 +37,7 @@ E2eGraph::E2eGraph(ChannelOptions options)
     auto built = brain::create_orchestrator(channel_.bus(), channel_.telemetry(), model_, channel_.store(), deferred_,
                                             /*tools=*/nullptr, prompt_, kHusband, facts, reply, core::ProactiveConfig{},
                                             core::QuietHoursConfig{}, core::PresenceConfig{}, core::LlmToolsConfig{},
-                                            channel_.queries(), /*transcriber=*/{}, deps);
+                                            channel_.queries(), /*transcriber=*/{}, /*describer=*/{}, deps);
     orchestrator_ = std::move(built.orchestrator);
     proactive_ = std::move(built.proactive);
     intake_ = std::make_unique<aw::smlq_sfw::app::wiring::TurnIntake>(channel_.bus());

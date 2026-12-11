@@ -138,7 +138,8 @@ struct OrchestratorDeps {
  *  is that loop's one bound, `llm.tools.max_rounds`, and the app passes the llm section's own value.
  *  `channel_queries` and `transcriber` are hearing's two halves: the channel's read side is what a voice note's bytes
  *  are downloaded through, and the speech client turns them into words. Both absent is the feature off — a channel with
- *  no transcriber configured drops the note before the bus, so a turn never meets one (RULE-CHAT-13). */
+ *  no transcriber configured drops the note before the bus, so a turn never meets one (RULE-CHAT-13). `describer` is
+ *  seeing's client: the same channel read side downloads the image, and this turns it into a description. */
 [[nodiscard]] BrainAssembly
 create_orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus, std::shared_ptr<core::ITelemetry> telemetry,
                     std::shared_ptr<core::llm::ILLMClient> llm, std::shared_ptr<core::IMemoryStore> memory,
@@ -147,7 +148,8 @@ create_orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus, std::shared_ptr<c
                     core::BrainConfig brain, core::ProactiveConfig proactive, core::QuietHoursConfig quiet_hours,
                     core::PresenceConfig presence, core::LlmToolsConfig llm_tools,
                     std::shared_ptr<core::channel::IChannelQueries> channel_queries = {},
-                    std::shared_ptr<core::media::ITranscriber> transcriber = {}, const OrchestratorDeps& deps = {});
+                    std::shared_ptr<core::media::ITranscriber> transcriber = {},
+                    std::shared_ptr<core::media::IImageDescriber> describer = {}, const OrchestratorDeps& deps = {});
 
 } // namespace aw::smlq_sfw::brain
 

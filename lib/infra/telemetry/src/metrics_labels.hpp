@@ -69,6 +69,9 @@ inline constexpr std::array<core::MediaStatus, 2> kMediaStatuses{core::MediaStat
 /* The hearing path's other family: one request's outcome, and a cache hit moves none of them. */
 inline constexpr std::array<core::TranscriptionStatus, 3> kTranscriptionStatuses{
     core::TranscriptionStatus::ok, core::TranscriptionStatus::error, core::TranscriptionStatus::timeout};
+/* The seeing path's family, the same three outcomes for the same reason. */
+inline constexpr std::array<core::VisionStatus, 3> kVisionStatuses{core::VisionStatus::ok, core::VisionStatus::error,
+                                                                   core::VisionStatus::timeout};
 /* The processing path is the presence pause plus the generation, and a generation may run to its 45-second
    deadline: the histogram has to resolve that range, or every slow reply lands in +Inf. */
 inline constexpr std::array<double, 16> kProcessingBuckets{0.001, 0.005, 0.01, 0.025, 0.05, 0.1,  0.25, 0.5,
@@ -89,6 +92,9 @@ inline constexpr std::array<double, 4> kToolRoundBuckets{1.0, 2.0, 3.0, 4.0};
    microseconds to seconds. */
 inline constexpr std::array<double, 11> kTranscriptionBuckets{0.01, 0.05, 0.1,  0.25, 0.5, 1.0,
                                                               2.0,  5.0,  10.0, 15.0, 20.0};
+/* A description is bounded by the adapter's thirty-second deadline, so the top bucket is that bound. An image is one
+   forward pass with a short prompt, so the whole range is seconds. */
+inline constexpr std::array<double, 12> kVisionBuckets{0.05, 0.1, 0.25, 0.5, 1.0, 2.0, 3.0, 5.0, 8.0, 12.0, 20.0, 30.0};
 /* A tool call is one in-process query or one TDLib request, and its executor's deadline is ten seconds: the top
    bucket is that bound, so a call that was cut is the +Inf edge rather than another number. */
 inline constexpr std::array<double, 12> kToolCallBuckets{0.005, 0.01, 0.025, 0.05, 0.1, 0.25,
@@ -239,6 +245,10 @@ inline const char* label(core::MediaStatus status) {
 
 inline const char* label(core::TranscriptionStatus status) {
     return core::transcription_status_name(status).data();
+}
+
+inline const char* label(core::VisionStatus status) {
+    return core::vision_status_name(status).data();
 }
 
 } // namespace aw::smlq_sfw::telemetry

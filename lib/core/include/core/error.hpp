@@ -95,7 +95,8 @@ enum class ErrorCode : std::uint16_t {
 
     // HTTP transport errors (8xx)
     /* No HTTP response arrived: DNS, connect, reset, or a libcurl option the process refused. What that means for a
-       caller is the caller's — the LLM adapter answers `llm_unavailable`, the transcriber `transcription_fail` — because
+       caller is the caller's — the LLM adapter answers `llm_unavailable`, the transcriber `transcription_fail`, the
+       describer `vision_fail` — because
        `infra/http` serves both and speaks for neither. */
     http_unavailable = 800,
     /* A deadline ended the call before the response did: likewise the caller's to classify, and never retried by the
@@ -113,6 +114,12 @@ enum class ErrorCode : std::uint16_t {
     /* The transcriber could not answer: no HTTP response, a non-2xx status, or a body that is not one JSON object with
        a text. The audio bytes and the transcript are never in the message. */
     transcription_fail = 902,
+    /* The describer could not answer: no HTTP response, a non-2xx status, or a body that is not one completion with a
+       text. The image bytes, the prompt and the description are never in the message. */
+    vision_fail = 903,
+    /* An image the describer will not take as it is: no bytes, or a mime the request cannot name. Refused before any
+       request is made, so it is a failure of the input, not of the model. */
+    media_unsupported = 904,
 };
 
 /* The one failure value of every std::expected-returning contract and of every terminal ChannelErrorEvent: a

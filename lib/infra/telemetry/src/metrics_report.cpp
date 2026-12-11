@@ -39,6 +39,14 @@ void Telemetry::observe_transcription_latency(std::chrono::duration<double> elap
     impl_->transcription_latency->Observe(elapsed.count());
 }
 
+void Telemetry::vision_request(core::VisionStatus status) {
+    impl_->vision.at(static_cast<std::size_t>(status))->Increment();
+}
+
+void Telemetry::observe_vision_latency(std::chrono::duration<double> elapsed) {
+    impl_->vision_latency->Observe(elapsed.count());
+}
+
 void Telemetry::message_sent(core::SendStatus status) {
     impl_->sent.at(static_cast<std::size_t>(status))->Increment();
     if (status == core::SendStatus::ok) impl_->health.stamp_sent();

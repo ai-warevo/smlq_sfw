@@ -1,10 +1,9 @@
-/** @file transcript_cache.cpp SHA-256 of the model and the bytes; the FIFO store under its two bounds */
+/** @file transcript_cache.cpp the digest key of the model and the bytes; the FIFO store under its two bounds */
 
 #include "transcript_cache.hpp"
 
-#include "sha256.hpp"
+#include "sha256/sha256.hpp"
 
-#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <iterator>
@@ -14,34 +13,15 @@
 #include <utility>
 
 namespace aw::smlq_sfw::infra::speech {
-namespace {
-
-/* The one place a hash is taken. The model goes in first with a separator byte, so ("ab", "c") and ("a", "bc") are
+/* The one place a hash is taken: the model, a separator byte, then the bytes, so ("ab", "c") and ("a", "bc") are
    different keys. */
-[[nodiscard]] std::array<std::uint8_t, 32> sha256(std::string_view model, std::string_view bytes) {
-    Sha256 hasher;
-    hasher.update(model);
-    hasher.update(std::string_view{"\0", 1});
-    hasher.update(bytes);
-    return hasher.finish();
-}
-
-std::string hex(const std::array<std::uint8_t, 32>& digest) {
-    constexpr std::array<char, 16> kDigits{'0', '1', '2', '3', '4', '5', '6', '7',
-                                           '8', '9', 'a', 'b', 'c', 'd', 'e', 'f'};
-    std::string text;
-    text.reserve(digest.size() * 2);
-    for (const auto byte : digest) {
-        text.push_back(kDigits.at(byte >> 4U));
-        text.push_back(kDigits.at(byte & 0x0fU));
-    }
-    return text;
-}
-
-} // namespace
-
 std::string transcript_cache_key(std::string_view model, std::string_view bytes) {
-    return hex(sha256(model, bytes));
+    std::string material;
+    material.reserve(model.size() + 1 + bytes.size());
+    material.append(model);
+    material.push_back('\0');
+    material.append(bytes);
+    return shared::sha256_hex(material);
 }
 
 std::optional<core::media::Transcript> TranscriptCache::find(const std::string& key) {

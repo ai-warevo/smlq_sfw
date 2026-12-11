@@ -72,6 +72,8 @@ public:
     void media_received(core::channel::MediaKind kind, core::MediaStatus status) override;
     void transcription_request(core::TranscriptionStatus status) override;
     void observe_transcription_latency(std::chrono::duration<double> elapsed) override;
+    void vision_request(core::VisionStatus status) override;
+    void observe_vision_latency(std::chrono::duration<double> elapsed) override;
     void message_sent(core::SendStatus status) override;
     void observe_processing(std::chrono::duration<double> elapsed) override;
     void llm_request(core::LlmStatus status) override;

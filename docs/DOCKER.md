@@ -29,7 +29,7 @@ The state root is `/var/lib/smlq`, owned by uid 10001 with mode `0700`. Compose 
 
 ## Profiles
 
-- `brain-cpu` / `brain-gpu` start `llama-server-cpu` / `llama-server-gpu` (replies) from `ghcr.io/ggml-org/llama.cpp:server-v1.1.1` / `server-cuda-v1.1.1` with the NVIDIA runtime.
+- `brain-cpu` / `brain-gpu` start `llama-server-cpu` / `llama-server-gpu` (replies) from `ghcr.io/ggml-org/llama.cpp:server-v1.1.1` / `server-cuda-v1.1.1` with the NVIDIA runtime. The reply server already loads the vision projector (`--mmproj`, [Compose services](#compose-services)), so the seeing phase — the image describer — adds a requester to this profile and no service.
 - `embed-cpu` / `embed-gpu` start `llama-embed-cpu` / `llama-embed-gpu` (embeddings) from the same two images.
 - `comfyui` starts ComfyUI.
 - `tts` starts Piper.

@@ -1,5 +1,6 @@
 /** @file config_validation_test.cpp validate_config() field by field: every credential, bound and link rejected
-    by name, never by value; the parsing-level rejections it builds on are in config_test.cpp. */
+    by name, never by value; the parsing-level rejections it builds on are in config_test.cpp, and the media
+    section's own rules are in config_media_test.cpp. */
 
 #include "core/config.hpp"
 
@@ -243,78 +244,6 @@ TEST_CASE("config: the proactive bounds are whole numbers and not negative", "[c
     cfg = valid_config();
     cfg.proactive.daily_budget = -1;
     REQUIRE(validate_config(cfg) == "proactive.daily_budget must be >= 0");
-}
-
-/* The media section's three caps, the one address and seeing's two switches: an empty endpoint is the feature off (no
-   rule at all), and a written one must be the same base URL llm.endpoint is, refused by key and never echoed. */
-TEST_CASE("config: the media caps, the transcriber's address and seeing's switches",
-          "[core][config][RULE-CHAT-13][RULE-CHAT-14]") {
-    const std::string creds = R"("api_id": 1, "api_hash": "abcdef0123456789abcdef0123456789", "husband_user_id": 1)";
-    const auto parse = [&creds](const std::string& media) {
-        return parse_config(R"({"telegram": {)" + creds + R"(}, "media": )" + media + "}");
-    };
-
-    /* The defaults: the feature is off until an operator names a server, and the documented caps are in place. */
-    auto cfg = valid_config();
-    REQUIRE(cfg.media.transcription.endpoint.empty());
-    REQUIRE(cfg.media.max_file_bytes == 20971520U);
-    REQUIRE(cfg.media.voice_max_seconds == 300);
-    REQUIRE(validate_config(cfg).empty());
-    /* Seeing needs no address — the reply model describes the image — so its defaults are a switch that is on, a
-       contact's images left alone, and the documented 20 MiB cap. */
-    REQUIRE(cfg.media.vision_enabled);
-    REQUIRE_FALSE(cfg.media.analyse_contacts);
-    REQUIRE(cfg.media.max_image_bytes == 20971520U);
-
-    /* A named endpoint is checked as a base URL; the rule names the key and not the text. Hearing is on only when both
-       the address and the model are named: a request that names no model is one the service cannot answer. */
-    auto named = parse(R"({"transcription": {"endpoint": "http://speech:8000", "model": "whisper-small"}})");
-    REQUIRE(named);
-    REQUIRE(named->media.transcription.endpoint == "http://speech:8000");
-    REQUIRE(named->media.transcription.model == "whisper-small");
-
-    auto unmodelled = parse(R"({"transcription": {"endpoint": "http://speech:8000"}})");
-    REQUIRE_FALSE(unmodelled);
-    REQUIRE(unmodelled.error().code == ErrorCode::config_invalid);
-    REQUIRE(unmodelled.error().message == "media.transcription.model must be non-empty");
-
-    /* A model with no endpoint is hearing off with a leftover: it is never sent, so it is not refused. */
-    auto idle_model = parse(R"({"transcription": {"model": "whisper-small"}})");
-    REQUIRE(idle_model);
-    REQUIRE(idle_model->media.transcription.endpoint.empty());
-
-    auto bad = parse(R"({"transcription": {"endpoint": "speech:8000/v1", "model": "m"}})");
-    REQUIRE_FALSE(bad);
-    REQUIRE(bad.error().code == ErrorCode::config_invalid);
-    REQUIRE(bad.error().message.starts_with("media.transcription.endpoint "));
-    REQUIRE_FALSE(bad.error().message.contains("speech:8000"));
-
-    /* 0 is not a cap: the off switch is the empty endpoint, so a zero is a typo and is refused while still JSON. */
-    auto zero = parse(R"({"voice_max_seconds": 0})");
-    REQUIRE_FALSE(zero);
-    REQUIRE(zero.error().code == ErrorCode::config_invalid);
-    REQUIRE(zero.error().message.contains("media.voice_max_seconds"));
-
-    auto zero_bytes = parse(R"({"max_file_bytes": 0})");
-    REQUIRE_FALSE(zero_bytes);
-    REQUIRE(zero_bytes.error().message.contains("media.max_file_bytes"));
-
-    /* The image cap is a cap in the same sense: 0 is a typo, refused while still JSON, because seeing's off switch
-       is `vision_enabled`. */
-    auto zero_image = parse(R"({"max_image_bytes": 0})");
-    REQUIRE_FALSE(zero_image);
-    REQUIRE(zero_image.error().code == ErrorCode::config_invalid);
-    REQUIRE(zero_image.error().message.contains("media.max_image_bytes"));
-
-    auto switches = parse(R"({"vision_enabled": false, "analyse_contacts": true})");
-    REQUIRE(switches);
-    REQUIRE_FALSE(switches->media.vision_enabled);
-    REQUIRE(switches->media.analyse_contacts);
-
-    /* A wrong key is named by its dot path, the nested section included. */
-    auto typo = parse(R"({"transcription": {"endpiont": "http://speech:8000"}})");
-    REQUIRE_FALSE(typo);
-    REQUIRE(typo.error().message == "unknown key 'media.transcription.endpiont'");
 }
 
 TEST_CASE("config: out-of-range values are rejected", "[core][config][RULE-RATE-00]") {

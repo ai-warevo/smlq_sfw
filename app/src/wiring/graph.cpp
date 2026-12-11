@@ -8,6 +8,7 @@
 #include "brain/tracing_llm_client.hpp"
 #include "http/http_transport.hpp"
 #include "llm/llama_client.hpp"
+#include "llm/llama_describer.hpp"
 #include "platform/local_time.hpp"
 #include "speech/speech_transcriber.hpp"
 #include "storage/deferred_turn_store.hpp"
@@ -128,6 +129,8 @@ std::expected<std::unique_ptr<Graph>, int> build_graph(const core::Config& confi
     llm_options.model = config.llm.model;
     llm_options.embedding_model = config.llm.embedding_model;
     llm_options.embedding_dimension = config.llm.embedding_dimension;
+    /* The describer talks to the same server, under the same mock switch: kept before the options move. */
+    const auto reply_endpoint = llm_options.endpoint;
     auto llm_client = std::make_shared<infra::llm::LlamaClient>(std::move(transport), std::move(llm_options));
     graph->llm = llm_client;
     /* The system prompt the reply is built on, behind the holder the reload thread writes: one value, so a swap is
@@ -157,13 +160,38 @@ std::expected<std::unique_ptr<Graph>, int> build_graph(const core::Config& confi
     auto traced_llm = graph->trace_writer ? brain::trace_llm_client(llm_client, graph->trace_writer,
                                                                     [] { return std::chrono::steady_clock::now(); })
                                           : llm_client;
+    /* Seeing's client, only while vision is on — the channel admits an image on the same flag, so a describer
+       built with it off would never be asked. It talks to the reply server, the one llama.cpp instance that loads the
+       model and its projector, so it adds a requester and no service; it has a transport of its own, like the
+       transcriber's, because the LLM client owns its handle and its reply workers. The model is `media.vision_model`
+       or, empty, the reply's own. */
+    std::shared_ptr<core::media::IImageDescriber> describer;
+    if (config.media.vision_enabled) {
+        auto vision_transport = infra::http::make_curl_transport();
+        if (!vision_transport) {
+            tel::Critical("app: libcurl could not be initialised for the describer");
+            return std::unexpected(kExitConfig);
+        }
+        describer = std::make_shared<infra::llm::LlamaDescriber>(
+            std::move(vision_transport),
+            infra::llm::LlamaDescriberOptions{
+                .endpoint = reply_endpoint,
+                .model = config.media.vision_model.empty() ? config.llm.model : config.media.vision_model,
+                /* No configured prompt: the adapter's own, which is part of the cache identity. */
+                .prompt = {},
+                .description_max_chars = config.media.description_max_chars,
+            },
+            graph->telemetry, [] { return std::chrono::steady_clock::now(); });
+    }
     auto created = brain::create_orchestrator(graph->bus, graph->telemetry, std::move(traced_llm), graph->memory,
                                               graph->deferred, graph->tools, graph->prompt_source,
                                               config.telegram.husband_user_id, config.facts, config.brain,
                                               config.proactive, config.quiet_hours, config.presence, config.llm.tools,
                                               /* Hearing's two halves: the same read side the tools got, and the client
                                                  above — empty when the feature is off. */
-                                              parts.queries, std::move(transcriber));
+                                              parts.queries, std::move(transcriber),
+                                              /* Seeing's client, empty when vision is off. */
+                                              std::move(describer));
     graph->orchestrator = std::move(created.orchestrator);
     graph->proactive = std::move(created.proactive);
     /* The intake subscribes before anything publishes: the channel's messages and the engine's intents are translated

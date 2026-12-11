@@ -5,7 +5,7 @@
 
 #include "database.hpp"
 #include "history_export_parser.hpp"
-#include "sha256.hpp"
+#include "sha256/sha256.hpp"
 #include "sqlite_memory_store.hpp"
 #include "sqlite_statement.hpp"
 
@@ -199,7 +199,7 @@ aw::tpl::threading::tasks::Task<std::expected<ImportSummary, core::Error>>
 SqliteHistoryImporter::import(core::TraceId trace_id, std::string export_path, HistoryEmbedHook embed) {
     auto bytes = read_file(export_path, trace_id);
     if (!bytes) co_return std::unexpected(std::move(bytes.error()));
-    const std::string hash = sha256_hex(*bytes);
+    const std::string hash = shared::sha256_hex(*bytes);
     auto parsed = parse_export(*bytes, trace_id);
     if (!parsed) co_return std::unexpected(std::move(parsed.error()));
 

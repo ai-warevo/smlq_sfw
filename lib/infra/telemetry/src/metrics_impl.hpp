@@ -48,6 +48,9 @@ struct Telemetry::Impl {
     /* The hearing path: one outcome per request, and the latency of the call a cache hit skips. */
     std::array<prometheus::Counter*, kTranscriptionStatuses.size()> transcriptions{};
     prometheus::Histogram* transcription_latency = nullptr;
+    /* The seeing path, the same pair: one outcome per request, and the latency of the call a cache hit skips. */
+    std::array<prometheus::Counter*, kVisionStatuses.size()> vision{};
+    prometheus::Histogram* vision_latency = nullptr;
     std::array<prometheus::Counter*, kSendStatuses.size()> sent{};
     prometheus::Histogram* processing = nullptr;
     std::array<prometheus::Counter*, kLlmStatuses.size()> llm{};

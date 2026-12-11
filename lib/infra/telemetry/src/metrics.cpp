@@ -97,6 +97,21 @@ std::expected<std::unique_ptr<Telemetry>, core::Error> Telemetry::create(std::st
              .Help("Time of one transcription, the adapter's retry included and a cache hit excluded")
              .Register(*impl->registry)
              .Add({}, std::vector<double>(kTranscriptionBuckets.begin(), kTranscriptionBuckets.end()));
+    /* The seeing path's pair: a description that fails leaves the image unanswered, and a slow one delays the reply,
+       so both are how the model server's vision projector is noticed at all. */
+    auto& vision = prometheus::BuildCounter()
+                       .Name("vision_requests_total")
+                       .Help("Image descriptions by outcome; a cache hit is no request")
+                       .Register(*impl->registry);
+    for (const auto status : kVisionStatuses) {
+        impl->vision.at(static_cast<std::size_t>(status)) = &vision.Add({{"status", label(status)}});
+    }
+    impl->vision_latency =
+        &prometheus::BuildHistogram()
+             .Name("vision_latency_seconds")
+             .Help("Time of one image description, the adapter's retry included and a cache hit excluded")
+             .Register(*impl->registry)
+             .Add({}, std::vector<double>(kVisionBuckets.begin(), kVisionBuckets.end()));
     impl->processing = &prometheus::BuildHistogram()
                             .Name("tg_message_processing_seconds")
                             .Help("Brain handling time: message received to reply published")

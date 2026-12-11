@@ -1,15 +1,16 @@
 /** @file sha256.cpp FIPS 180-4: the compression function, the block buffer and the length padding */
 
-#include "sha256.hpp"
+#include "sha256/sha256.hpp"
 
 #include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <string>
 #include <string_view>
 
-namespace aw::smlq_sfw::infra::speech {
+namespace aw::smlq_sfw::shared {
 namespace {
 
 /* The first 32 bits of the fractional parts of the cube roots of the first sixty-four primes — the standard's table,
@@ -141,4 +142,19 @@ void Sha256::compress(const std::uint8_t* block) {
     state_.at(7) += h;
 }
 
-} // namespace aw::smlq_sfw::infra::speech
+/* The 32 bytes as 64 lowercase hex digits, the way every digest in this tree is written. */
+std::string sha256_hex(std::string_view data) {
+    Sha256 hasher;
+    hasher.update(data);
+    constexpr std::array<char, 16> kDigits{'0', '1', '2', '3', '4', '5', '6', '7',
+                                           '8', '9', 'a', 'b', 'c', 'd', 'e', 'f'};
+    std::string text;
+    text.reserve(64);
+    for (const auto byte : hasher.finish()) {
+        text.push_back(kDigits.at(byte >> 4U));
+        text.push_back(kDigits.at(byte & 0x0fU));
+    }
+    return text;
+}
+
+} // namespace aw::smlq_sfw::shared

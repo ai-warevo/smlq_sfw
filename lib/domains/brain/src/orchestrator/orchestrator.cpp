@@ -103,7 +103,8 @@ create_orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus, std::shared_ptr<c
                     core::BrainConfig brain, core::ProactiveConfig proactive, core::QuietHoursConfig quiet_hours,
                     core::PresenceConfig presence, core::LlmToolsConfig llm_tools,
                     std::shared_ptr<core::channel::IChannelQueries> channel_queries,
-                    std::shared_ptr<core::media::ITranscriber> transcriber, const OrchestratorDeps& deps) {
+                    std::shared_ptr<core::media::ITranscriber> transcriber,
+                    std::shared_ptr<core::media::IImageDescriber> describer, const OrchestratorDeps& deps) {
     /* The production set, and the only place that knows the turn's policy, sleeper, prompt shape and randomness:
        NaturalEchoDelay, the real async_sleep, the two real clocks, the budgeted builder, the profile reader and the
        mood engine over the same store, and the typo pass with its one generator. Every default here is the production
@@ -147,8 +148,9 @@ create_orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus, std::shared_ptr<c
         /* The tool executor the app built: Brain holds the `core` query, so a call is a coroutine method here and the
            runner that answers it lives in another domain. `llm_tools` is the loop's round bound. */
         std::move(tools), llm_tools,
-        /* Hearing's two halves, both the app's: the bytes are the channel's read side, the words the speech client. */
-        std::move(channel_queries), std::move(transcriber));
+        /* Hearing's two halves, both the app's: the bytes are the channel's read side, the words the speech client;
+           seeing's client beside them, the words of an image. */
+        std::move(channel_queries), std::move(transcriber), std::move(describer));
     auto orchestrator = std::make_unique<Orchestrator>(bus, telemetry);
     /* The one lane, for every trigger: the batch is keyed by `(chat_id, trigger)`, so an inbound burst and a proactive
        turn of one chat are two batches and never one reply, and the husband's batch leaves before any other's — a

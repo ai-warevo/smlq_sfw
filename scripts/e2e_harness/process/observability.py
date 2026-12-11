@@ -78,6 +78,7 @@ def obs_05_histograms_stop_at_their_bounds(sandbox: support.Sandbox) -> None:
         "llm_generation_latency_seconds": "45",
         "tool_latency_seconds": "10",
         "transcription_latency_seconds": "20",
+        "vision_latency_seconds": "30",
     }
     for family, bound in bounds.items():
         assert f'{family}_bucket' in text, family

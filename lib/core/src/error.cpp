@@ -91,6 +91,10 @@ std::string_view Error::code_name() const noexcept {
         return "media_download_fail";
     case ErrorCode::transcription_fail:
         return "transcription_fail";
+    case ErrorCode::vision_fail:
+        return "vision_fail";
+    case ErrorCode::media_unsupported:
+        return "media_unsupported";
     }
     return "unknown";
 }

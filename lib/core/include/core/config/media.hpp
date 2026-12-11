@@ -1,5 +1,5 @@
 /** @file media.hpp MediaConfig — the transcriber's address and the caps hearing applies to a voice note, and the
-    switches and the cap seeing applies to an image */
+    switches, the cap and the description's bound seeing applies to an image */
 
 #ifndef CORE_CONFIG_MEDIA_HPP
 #define CORE_CONFIG_MEDIA_HPP
@@ -36,6 +36,12 @@ struct MediaConfig {
     /* The cap on one image, checked on the message's own number before any download. The largest photo Telegram
        sends is a few MiB; this is first of all the bound on what the process holds for one download. */
     std::uint64_t max_image_bytes = std::uint64_t{20} * 1024U * 1024U;
+    /* How much of the model's description of an image reaches the prompt: cut at the adapter, at a code-point
+       boundary, because a prompt is a budget and the description is the one part of it the model writes. */
+    std::uint32_t description_max_chars = 2000;
+    /* The model the describer asks the reply server for, sent as `model`. Empty means `llm.model` — the reply server
+       loads one model and its projector, so a second name would be a config that names a model the server has not. */
+    std::string vision_model;
 };
 
 } // namespace aw::smlq_sfw::core

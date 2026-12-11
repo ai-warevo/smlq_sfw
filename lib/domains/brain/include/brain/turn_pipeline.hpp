@@ -86,7 +86,8 @@ public:
                  next_quiet_end_fn next_quiet_end = {}, std::shared_ptr<core::IToolExecutor> tools = {},
                  core::LlmToolsConfig tools_config = {},
                  std::shared_ptr<core::channel::IChannelQueries> channel_queries = {},
-                 std::shared_ptr<core::media::ITranscriber> transcriber = {})
+                 std::shared_ptr<core::media::ITranscriber> transcriber = {},
+                 std::shared_ptr<core::media::IImageDescriber> describer = {})
         : bus_(std::move(bus)),
           telemetry_(std::move(telemetry)),
           llm_(std::move(llm)),
@@ -109,7 +110,8 @@ public:
           tools_(std::move(tools)),
           tools_config_(tools_config),
           queries_(std::move(channel_queries)),
-          transcriber_(std::move(transcriber)) {}
+          transcriber_(std::move(transcriber)),
+          describer_(std::move(describer)) {}
 
     /* The turn, run to completion: everything the input needs is read here, the reply goes to the bus, and the two
        tails follow it on the same lane. A turn that shutdown cancelled before its publish sends and records nothing;
@@ -195,6 +197,10 @@ private:
        build hears nothing, which is a channel that dropped the note and a rig that is not about hearing. */
     std::shared_ptr<core::channel::IChannelQueries> queries_;
     std::shared_ptr<core::media::ITranscriber> transcriber_;
+    /* The image describer, for the stage that turns his photo, sticker or video-note thumbnail into words (the seeing
+       phase's prompt task). Absent means this build describes nothing: the channel admits an image only with vision
+       on, and a turn that meets one with no describer here answers from the text alone. */
+    std::shared_ptr<core::media::IImageDescriber> describer_;
 };
 
 } // namespace aw::smlq_sfw::brain

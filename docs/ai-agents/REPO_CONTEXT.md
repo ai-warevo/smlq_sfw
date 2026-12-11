@@ -14,7 +14,8 @@ app/              executable: app.cpp = CLI bootstrap (run(argv)); runtime.cpp =
                   (run_configured, host-agnostic: a TUI/GUI/library host calls it with its own StopSource)
 lib/core/         contracts: interfaces, events, types, error codes, config. Links nothing smlq_sfw::.
 lib/shared/       leaf utilities, link nothing smlq_sfw::: platform (OS primitives, one trio per feature,
-                  include/platform/<name>.hpp + src/{posix,win32}/<name>.cpp), qr (QR Code encoder)
+                  include/platform/<name>.hpp + src/{posix,win32}/<name>.cpp), qr (QR Code encoder), sha256 (the FIPS digest the
+                  caches and the history import key by)
 lib/infra/        implementations behind a core interface, never on the bus: telemetry (logging, metrics,
                   health), llm (the llama.cpp HTTP adapter), storage (the one SQLite conversation store). A module
                   arrives with the phase that first calls it, never ahead of it as a stub

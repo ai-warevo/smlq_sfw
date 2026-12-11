@@ -137,6 +137,8 @@ TEST_CASE("config: omitted keys keep the documented defaults", "[core][config]")
     REQUIRE(cfg->media.transcription.model.empty());
     REQUIRE(cfg->media.max_file_bytes == 20971520U);
     REQUIRE(cfg->media.voice_max_seconds == 300);
+    REQUIRE(cfg->media.description_max_chars == 2000);
+    REQUIRE(cfg->media.vision_model.empty());
     /* Seeing is on by default and a contact's image is not read; the image cap is the documented 20 MiB. */
     REQUIRE(cfg->media.vision_enabled);
     REQUIRE_FALSE(cfg->media.analyse_contacts);

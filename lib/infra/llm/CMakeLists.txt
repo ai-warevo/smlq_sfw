@@ -1,10 +1,14 @@
 aw_smlq_sfw__add_domain(llm
     SOURCES
+        src/description_cache.cpp
         src/llama_client.cpp
+        src/llama_describer.cpp
         src/llama_embedding.cpp
         src/llama_request.cpp
         src/response_validator.cpp
     TEST_SOURCES
+        tests/description_cache_test.cpp
+        tests/describer_test.cpp
         tests/embedding_test.cpp
         tests/facts_schema_test.cpp
         tests/llm_test.cpp
@@ -12,6 +16,7 @@ aw_smlq_sfw__add_domain(llm
     DEPS
         smlq_sfw::core
         smlq_sfw::http
+        smlq_sfw::sha256
         nlohmann_json::nlohmann_json
         fmt::fmt
         aw::aw_tpl

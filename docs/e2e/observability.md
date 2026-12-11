@@ -70,7 +70,7 @@ process, so every case is `drive=process` except the one pass state no double ca
 - **Assert:**
   - metrics: `tg_message_processing_seconds`'s highest bucket bound is 60
   - metrics: `llm_generation_latency_seconds`'s highest bucket bound is 45 — the total deadline of one attempt
-  - metrics: `tool_latency_seconds`'s highest bound is 10 and `transcription_latency_seconds`'s is 20, wherever they appear — a text turn makes neither call
+  - metrics: `tool_latency_seconds`'s highest bound is 10, `transcription_latency_seconds`'s is 20 and `vision_latency_seconds`'s is 30, wherever they appear — a text turn makes none of the three calls
   - metrics: no family exposes a bound above its own deadline
 
 ### E2E-OBS-06 — media_received_total's series exist at zero, and unknown stays zero
@@ -81,7 +81,7 @@ process, so every case is `drive=process` except the one pass state no double ca
 - **Assert:**
   - metrics: on the first scrape every `media_received_total{kind,status}` series is already present and reads `0`
   - metrics: on the second scrape `media_received_total{kind="unknown",status="accepted"}` and `media_received_total{kind="unknown",status="dropped"}` still read `0`
-  - metrics: no `transcription_requests_total{status}` series moved — a text message makes no hearing call
+  - metrics: no `transcription_requests_total{status}` and no `vision_requests_total{status}` series moved — a text message makes no hearing call and no seeing call
   - metrics: no `media_received_total` series carries a file id, a path, a size or a duration in its labels
 
 ### E2E-OBS-07 — One text record per line, appended to and rotated, never truncated

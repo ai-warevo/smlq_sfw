@@ -21,9 +21,12 @@ and `PRIVATE_DEPS` into private ones (the include path stops at the domain's own
 | `core` | `core` | `aw::aw_tpl`, `nlohmann_json`, `fmt`, `ctre` | — |
 | `shared` | `platform` | — | — |
 | `shared` | `qr` | `fmt` | — |
+| `shared` | `sha256` | — | — |
 | `infra` | `telemetry` | `core`, `spdlog`, `fmt`, `prometheus-cpp::pull` | `platform` |
-| `infra` | `llm` | `core`, `aw::aw_tpl`, `nlohmann_json`, `fmt` | `telemetry`, `CURL::libcurl` |
-| `infra` | `storage` | `core` | `telemetry`, `platform`, `SQLite::SQLite3`, `fmt` |
+| `infra` | `http` | `core`, `aw::aw_tpl`, `fmt` | `telemetry`, `CURL::libcurl` |
+| `infra` | `llm` | `core`, `http`, `sha256`, `aw::aw_tpl`, `nlohmann_json`, `fmt` | `telemetry`, `CURL::libcurl` |
+| `infra` | `speech` | `core`, `http`, `sha256`, `aw::aw_tpl` | `telemetry`, `nlohmann_json`, `fmt` |
+| `infra` | `storage` | `core`, `sha256` | `telemetry`, `platform`, `SQLite::SQLite3`, `fmt` |
 | `domains` | `channel_tg` | `core`, `aw::aw_tpl`, `aw::aw_tobus`, `fmt`, `ctre` | `qr`, `telemetry`, `platform`, `Td::TdStatic` |
 | `domains` | `brain` | `core`, `aw::aw_tobus`, `aw::aw_tpl`, `fmt` | `telemetry` |
 | `domains` | `tools` | `core`, `aw::aw_tpl`, `fmt` | `telemetry`, `nlohmann_json` |
@@ -31,7 +34,7 @@ and `PRIVATE_DEPS` into private ones (the include path stops at the domain's own
 
 Every row satisfies the layer rule by inspection: a `shared/` module links no `smlq_sfw::` target, an `infra/` one only
 `core`/`shared`/`infra`, a `domains/` one only `core`/`shared`/`infra`. The third-party columns are outside the rule, as
-before. The `infra/` modules are `telemetry`, `http`, `llm`, `speech` and `storage`; the `domains/` ones are
+before. The `infra/` modules are `telemetry`, `http`, `llm`, `speech` and `storage`; the `shared/` ones are `platform`, `qr` and `sha256`; the `domains/` ones are
 `channel_tg`, `brain` and `tools`.
 
 A `shared/` module knows no domain's vocabulary — the QR encoder's banner, instructions and output stream belong to the
@@ -53,11 +56,15 @@ The edges as they exist today:
 app ─────────> channel_tg, brain, tools, telemetry, core, platform   composition root: may link every domain
 channel_tg ──> core, telemetry, platform, qr                 telemetry for telemetry/logger.hpp only; qr for the login QR
 brain ───────> core, telemetry                               telemetry for telemetry/logger.hpp only
+llm ─────────> core, telemetry, http, sha256               the reply client and the image describer
+speech ─────> core, telemetry, http, sha256                the transcriber
+http ───────> core, telemetry, libcurl                     the one blocking POST both adapters run on
 tools ───────> core, telemetry                               implements core::IToolExecutor
-storage ─────> core, telemetry, platform                     implements core::IMemoryStore over SQLite
+storage ─────> core, telemetry, platform, sha256             implements core::IMemoryStore over SQLite
 telemetry ───> core, platform                                implements core::ITelemetry
 platform ────> nothing                                       links no domain and no library
 qr ───────────> nothing (fmt only)                             a leaf: any layer may link it, it links none
+sha256 ──────> nothing                                       the digest the caches and the import key by
 core ─────────> no domain, no aw::tobus
 ```
 

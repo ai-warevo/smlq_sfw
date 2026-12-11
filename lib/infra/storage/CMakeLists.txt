@@ -3,7 +3,6 @@ aw_smlq_sfw__add_domain(storage
         src/database.cpp
         src/history_export_parser.cpp
         src/history_importer.cpp
-        src/sha256.cpp
         src/sqlite_deferred_turn_store.cpp
         src/migrator.cpp
         src/sqlite_memory_store.cpp
@@ -22,6 +21,7 @@ aw_smlq_sfw__add_domain(storage
         tests/turn_trace_test.cpp
     DEPS
         smlq_sfw::core
+        smlq_sfw::sha256
     PRIVATE_DEPS
         smlq_sfw::telemetry
         smlq_sfw::platform

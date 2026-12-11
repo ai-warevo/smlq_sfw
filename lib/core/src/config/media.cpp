@@ -22,12 +22,14 @@ namespace aw::smlq_sfw::core {
 
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(MediaTranscriptionConfig, endpoint, model)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(MediaConfig, transcription, max_file_bytes, voice_max_seconds,
-                                                vision_enabled, analyse_contacts, max_image_bytes)
+                                                vision_enabled, analyse_contacts, max_image_bytes,
+                                                description_max_chars, vision_model)
 
 namespace {
 
-constexpr auto kMediaKeys = std::to_array<std::string_view>(
-    {"transcription", "max_file_bytes", "voice_max_seconds", "vision_enabled", "analyse_contacts", "max_image_bytes"});
+constexpr auto kMediaKeys =
+    std::to_array<std::string_view>({"transcription", "max_file_bytes", "voice_max_seconds", "vision_enabled",
+                                     "analyse_contacts", "max_image_bytes", "description_max_chars", "vision_model"});
 constexpr auto kTranscriptionKeys = std::to_array<std::string_view>({"endpoint", "model"});
 constexpr auto kMediaIntegers = std::to_array<config_detail::IntegralField>(
     {{.path = "/max_file_bytes", .min = 1, .max = std::numeric_limits<std::int64_t>::max()},
@@ -75,6 +77,7 @@ std::string validate_media(const MediaConfig& cfg) {
     if (cfg.max_file_bytes == 0) return "media.max_file_bytes must be > 0";
     if (cfg.voice_max_seconds < 1) return "media.voice_max_seconds must be >= 1";
     if (cfg.max_image_bytes == 0) return "media.max_image_bytes must be > 0";
+    if (cfg.description_max_chars == 0) return "media.description_max_chars must be > 0";
     if (!cfg.transcription.endpoint.empty()) {
         if (auto parsed = Endpoint::parse(cfg.transcription.endpoint); !parsed) {
             return fmt::format("media.transcription.endpoint {}", parsed.error());

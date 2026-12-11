@@ -141,6 +141,31 @@ Each request is one `transcription_requests_total{status}` increment and one `tr
 SHA-256 of the model and the bytes, 1,000 entries or 64 MiB of the audio they stand for, oldest evicted first, in a
 store of its own and not Seeing's ([RUNTIME § Health endpoint](RUNTIME.md#health-endpoint)).
 
+## Seeing: the describer
+
+`infra::llm::LlamaDescriber` answers `core::media::IImageDescriber` against the reply server — the one llama.cpp
+instance that loads Gemma 3 and its vision projector, so Seeing adds a requester and no service
+([DOCKER § Profiles](DOCKER.md#profiles)). One `POST` to `<llm.endpoint>/v1/chat/completions` whose single user turn
+is two content parts:
+
+- `{"type": "text", "text": <prompt>}` — the describer's instruction (the adapter's own; part of the cache identity);
+- `{"type": "image_url", "image_url": {"url": "data:<mime>;base64,<bytes>"}}` — the image as a base64 data URI. A
+  mime that could confuse the URI (a control byte, a quote, a comma or a semicolon) is sent as
+  `application/octet-stream`, which the server sniffs from the bytes.
+
+The model is `media.vision_model`, or `llm.model` when that is empty; the sampling is `temperature 0.2`, `max_tokens
+1024`, no schema, no tools. The deadline is a 2 s connect and 30 s in total, and at most one retry after 250 ms, under
+the same transient rule as Hearing. A non-2xx status, a body that is not one completion with a text, or a turn cut by
+`max_tokens` is `vision_fail` (903); an empty image is `media_unsupported` (904), refused before any request.
+
+The answer is cut to `media.description_max_chars` code points — never inside one — at the adapter, the last place the
+bound can be, and the cut text is what is cached.
+
+Each request is one `vision_requests_total{status}` increment and one `vision_latency_seconds` observation — `ok`,
+`error` or `timeout`; a cache hit and a refused empty image move neither. Descriptions are cached by the SHA-256 of the
+model, the prompt and the bytes, 1,000 entries or 64 MiB of the images they stand for, oldest evicted first, in a store
+of its own and not Hearing's.
+
 ## What pins this contract
 
 `lib/infra/speech/tests/speech_test.cpp` pins the multipart request field by field, both deadlines, the retry and its

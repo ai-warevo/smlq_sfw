@@ -119,6 +119,11 @@ enum class MediaStatus : std::uint8_t { accepted, dropped };
    ended the call. A cache hit moves no series at all — the point of the cache is that no request is made. */
 enum class TranscriptionStatus : std::uint8_t { ok, error, timeout };
 
+/* What became of one description request, for `vision_requests_total`: `ok` = a description came back, `error` = no
+   HTTP response, a non-2xx status or a body this client could not read, `timeout` = the adapter's 30-second deadline
+   ended the call. A cache hit moves no series at all, and neither does an image refused before any request. */
+enum class VisionStatus : std::uint8_t { ok, error, timeout };
+
 /* The spelling of a transcription's outcome in the metric set and in the log, the one table both use. */
 [[nodiscard]] constexpr std::string_view transcription_status_name(TranscriptionStatus status) noexcept {
     switch (status) {
@@ -127,6 +132,20 @@ enum class TranscriptionStatus : std::uint8_t { ok, error, timeout };
     case TranscriptionStatus::error:
         return "error";
     case TranscriptionStatus::timeout:
+        return "timeout";
+    }
+    return "error";
+}
+
+/* The spelling of a description's outcome in the metric set and in the log: the same three words as a
+   transcription's. */
+[[nodiscard]] constexpr std::string_view vision_status_name(VisionStatus status) noexcept {
+    switch (status) {
+    case VisionStatus::ok:
+        return "ok";
+    case VisionStatus::error:
+        return "error";
+    case VisionStatus::timeout:
         return "timeout";
     }
     return "error";
@@ -277,6 +296,11 @@ public:
     virtual void transcription_request(TranscriptionStatus /*status*/) {}
     /* The transcription call alone: the adapter's retry included, the cache hit excluded (there is no call). */
     virtual void observe_transcription_latency(std::chrono::duration<double> /*elapsed*/) {}
+    /* One description request, by what became of it: the seeing path's own counter, for the same reason hearing has
+       one — a failed description leaves no answer to the image at all. */
+    virtual void vision_request(VisionStatus /*status*/) {}
+    /* The description call alone: the adapter's retry included, the cache hit excluded. */
+    virtual void observe_vision_latency(std::chrono::duration<double> /*elapsed*/) {}
     /* `ok` also stamps the last-sent time. */
     virtual void message_sent(SendStatus /*status*/) {}
     /* Brain handling time: message received -> reply published. */
