@@ -63,7 +63,7 @@ TOOL_CALL_REMINDER = (
     "иначе ответь обычным текстом."
 )
 
-# The reply object of docs/ARCHITECTURE.md § Event Flow; a copy of llama_request.cpp's reply_schema().
+# The reply object of docs/LLM.md § The reply contract; a copy of llama_request.cpp's reply_schema().
 REPLY_SCHEMA = {
     "type": "object",
     "additionalProperties": False,

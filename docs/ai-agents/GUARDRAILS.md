@@ -45,7 +45,7 @@ same way — see [DOMAIN_RULE_CHANGE](../skills/DOMAIN_RULE_CHANGE.md) and [DOMA
   (`include/platform/<name>.hpp` + `src/posix/` + `src/win32/`), never an `#ifdef _WIN32` anywhere else — tests
   included (`tests/posix_test.cpp` under `if(BUILD_TESTING AND NOT WIN32)`, never `#ifndef _WIN32` in a test).
   `platform` links nothing and never logs. A Windows half never exercised on the real OS is a fail-closed stub
-  with a `ponytail:` note. [ARCHITECTURE § Build and Test](../ARCHITECTURE.md#build-and-test)
+  with a `ponytail:` note. [DEPENDENCIES § What is pinned](../DEPENDENCIES.md#what-is-pinned-and-what-floats)
 - **TDLib.** `ClientManager::receive()` runs on one dedicated `std::thread`, never a coroutine or pool thread; stop
   the loop before destroying the client, after the explicit `close`. `TgChannel` talks to the `ITdClient` seam
   only; `src/td/td_client.cpp` is the one TU including `td/telegram/Client.h`, and `Td::TdStatic` is in
@@ -74,7 +74,7 @@ same way — see [DOMAIN_RULE_CHANGE](../skills/DOMAIN_RULE_CHANGE.md) and [DOMA
   profiles); a service no code calls yet sits behind a profile, and `depends_on` is declared only by the feature
   that calls the service, in `docker/profiles/`. Every image is pinned by tag or digest — `make ci-docker-check`
   renders every override combination and fails a file that breaks either rule; third-party actions by commit SHA.
-  [DOCKER](../DOCKER.md), [ARCHITECTURE § Build and Test](../ARCHITECTURE.md#build-and-test)
+  [DOCKER](../DOCKER.md), [DEPENDENCIES § What is pinned](../DEPENDENCIES.md#what-is-pinned-and-what-floats)
 - **Generated artifacts.** `CHANGELOG.md` is owned by the release workflow; never edit it or add entries in a
   feature, fix, refactor, test or docs commit. `smlq_sfw::build_info` is the one source of the version — never
   type a version string a second time. [CODING_CONVENTIONS § Commit messages](../CODING_CONVENTIONS.md#commit-messages)

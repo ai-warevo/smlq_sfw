@@ -73,7 +73,7 @@ jobs:
         with:
           context: .
           file: docker/Dockerfile.ci.${{ matrix.variant }}
-          # The organisation's image by mutable tag, by owner decision (docs/ARCHITECTURE.md, Build and Test).
+          # The organisation's image by mutable tag, by owner decision (docs/DEPENDENCIES.md, What is pinned, and what floats).
           build-args: |
             BASE_IMAGE=ghcr.io/ai-warevo/ci-cpp23:${{ matrix.variant }}
           push: true

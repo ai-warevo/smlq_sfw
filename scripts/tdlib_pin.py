@@ -1,7 +1,7 @@
 """`make tdlib-pin`: how far the pinned TDLib is behind upstream master — the report, never the bump.
 
 TDLib is pinned by the commit and `sha256` in `conan/recipes/tdlib/conanfile.py`, and a bump is a source change
-that only `channel_tg`'s tests can accept (docs/ARCHITECTURE.md, Build and Test — What is pinned, and what
+that only `channel_tg`'s tests can accept (docs/DEPENDENCIES.md, What is pinned, and what
 floats). This script is the missing signal: the pinned version and its date, the version upstream master declares,
 and the commits master has that the pin does not (GitHub's compare `ahead_by`). The scheduled workflow turns a
 non-zero `--stale-exit` into one issue and closes it again when the pin catches up; nothing here edits the recipe.

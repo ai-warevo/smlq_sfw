@@ -1,6 +1,6 @@
 # The clock on the TDLib pin — one issue while the pinned release is behind tdlib/td's master, closed again when the
 # pin catches up. The report only: a bump edits the recipe's version, commit and sha256 and rebuilds TDLib (~40 min),
-# so it stays a source change (docs/ARCHITECTURE.md, Build and Test — What is pinned, and what floats).
+# so it stays a source change (docs/DEPENDENCIES.md, What is pinned, and what floats).
 name: on_schedule__tdlib_pin
 
 # `schedule` only fires from the default branch: a copy of this file on a feature branch has no clock. Monthly on the

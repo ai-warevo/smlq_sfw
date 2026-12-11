@@ -87,11 +87,11 @@ Every other way to run — the release image, the development container, the Wir
 - [Runtime](docs/RUNTIME.md) — CLI flags, build metadata, exit codes, logs, health, and metrics
 - [AI evals](docs/EVALS.md) — the on-demand model regression suite for prompts, persona, recall, tools and the confirmation behaviour
 - [Fuzzing](docs/FUZZING.md) — the libFuzzer targets over the config, export, model-answer and text-splitting parsers
-- [Development](docs/DEVELOPMENT.md) — toolchains, presets, Make targets, Conan, lint, and local workflow
+- [Development](docs/DEVELOPMENT.md) — toolchains, presets, Make targets, Conan, lint, coverage, and local workflow
 - [Contributing](docs/CONTRIBUTING.md) — contribution and pull request expectations
 - [Security](SECURITY.md) — what is a vulnerability here and how to report one
 - [Coding conventions](docs/CODING_CONVENTIONS.md) — logging, formatting, errors, types, processes, comments and the rules every test follows
-- [Dependencies](docs/DEPENDENCIES.md) — dependency versions and license obligations
+- [Dependencies](docs/DEPENDENCIES.md) — dependency versions, what is pinned and what floats, and license obligations
 - [Roadmap](docs/ROADMAP.md) — the phases not built yet, one release and one major feature each, one plan per phase under `todo/`
 - [Domain rules](docs/DOMAIN_RULES.md) — every access, filter, rate and content rule by stable `RULE-*` ID, with the test that pins it
 - [Debt](docs/DEBT.md) — every deliberate shortcut, its ceiling and upgrade path, generated from the markers

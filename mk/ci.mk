@@ -7,7 +7,7 @@ FIRST_PARTY_REQUIRES := aw_tpl/* aw_tobus/* tdlib/*
 # The two lock targets seed Conan differently, and that is the point: `create` resolves the graph unlocked with
 # --update and writes the lock; `check` resolves it against the committed lock and compares the two by recipe
 # name/version. Why the first-party recipes are stripped (and stay out of the lock on purpose):
-# docs/ARCHITECTURE.md, Build and Test — What is pinned, and what floats.
+# docs/DEPENDENCIES.md, What is pinned, and what floats.
 LOCK_ARGS = --file=$(CONAN_FILE) --profile=$(CONAN_PROFILE_PATH) --build-type=$(BUILD_TYPE) \
             --out=build/$(PRESET)/conan.lock.fresh --committed=$(CONAN_LOCK) --preset=$(PRESET) \
             $(foreach req,$(FIRST_PARTY_REQUIRES),--strip="$(req)")

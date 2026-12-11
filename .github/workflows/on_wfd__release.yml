@@ -134,7 +134,7 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           # No provenance and no SBOM attestations, on purpose: each is a second manifest per tag in GHCR and in
           # every local pull, for an image whose content is the release binary the same job downloaded from the
-          # build's artifact (docs/ARCHITECTURE.md, Build and Test).
+          # build's artifact (docs/DEPENDENCIES.md, What is pinned, and what floats).
           provenance: false
           sbom: false
 

@@ -1,6 +1,6 @@
 """`make install`'s first step: the sibling libraries ../tpl and ../tobus exist, and the commit of each is named.
 
-The siblings float on their default branch by owner decision (docs/ARCHITECTURE.md, Build and Test), so the one
+The siblings float on their default branch by owner decision (docs/DEPENDENCIES.md, What is pinned, and what floats), so the one
 record of what a build linked is the line printed here: `conan create` packages whatever is checked out, and a
 release is rebuilt from the commit it names. --dirty marks a tree with uncommitted changes, which is not a
 rebuildable source.

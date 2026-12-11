@@ -52,9 +52,26 @@ compiler=GNU 15.3.0
 system=Linux x86_64
 ```
 
-CMake writes the values into the binary on every build from `VERSION`, the preset, and the checkout. The revision is
-`git rev-parse --short HEAD`, with `-dirty` while tracked files differ and `unknown` without a Git checkout. The startup
-record and Telegram session version use the same metadata.
+Both `--version` and `--help` need no config file: `app::run` answers `--version` / `--help` before `Logger::Init`, and
+the metadata comes from `smlq_sfw/build_info.hpp` (template [cmake/build_info.hpp.in](../cmake/build_info.hpp.in),
+linked as `smlq_sfw::build_info`), which the root `CMakeLists.txt` writes when CMake configures, through
+[cmake/aw_smlq_sfw__build_info.cmake](../cmake/aw_smlq_sfw__build_info.cmake), from `VERSION`, the configure-time
+`CMAKE_BUILD_TYPE` / compiler / system and the git revision — `git rev-parse --short HEAD`, `-dirty` while tracked files
+differ from it, `unknown` without a checkout.
+
+the generated `smlq_sfw/build_info.hpp`, namespace `build`, carries `kVersion`, `kGitRevision` and the configure-time
+toolchain, and whatever names the build reads it: the `--version` text, the start-up `Info` record, TDLib's
+`application_version_`. `.git/HEAD` and `.git/index` are `CMAKE_CONFIGURE_DEPENDS`, and CMake checks those at the start
+of every `cmake --build`, so every commit and every `git add` reconfigures first and the revision Ninja compiles is the
+tree's own. (Writing it from an always-run build target, as before, was one build stale: Ninja decides what is dirty
+before such a target rewrites its output, so a commit that touched nothing else linked `--version` with the previous
+revision.) The header is rewritten only when its content changes, so an unchanged revision recompiles nothing.
+
+Every value is a function of the source tree, never of the clock or the build host, so builds of one clean revision stay
+deterministic. The same `version` and `revision` open the start-up `Info` record, and `application_version_` tells
+Telegram the version — whatever names the build reads `smlq_sfw::build_info`; a version string is never typed a second
+time.
+
 
 ## Exit codes
 
@@ -130,24 +147,32 @@ The service exposes HTTP on `metrics_bind`.
 | `/health` | `tg_health_authorized`, `tg_health_connected`, `tg_health_uptime_seconds`, `tg_health_last_received_timestamp_seconds`, `tg_health_last_sent_timestamp_seconds`, and `llm_health_last_ok_timestamp_seconds` |
 | `/metrics` | Health gauges, the received and sent counters, the `tg_message_processing_seconds`, `llm_generation_latency_seconds` and `llm_tool_rounds` histograms, `llm_requests_total` by outcome, the brain lane's `brain_waiting_chats` gauge and `brain_messages_dropped_total` counter, the conversation store's `memory_save_total` / `memory_read_total` / `memory_delete_total` counters with `sqlite_errors_total{kind}`, Recall's `embedding_requests_total` counter with the `memory_search_latency_seconds` and `memory_search_hits` histograms, the facts' `facts_written_total`, `facts_rejected_total` and `facts_used_total` counters, History import's `history_import_records_total{status}` and `history_import_batches_total` counters, the personality's `personality_profile_load_total{version}` and `personality_redaction_total` counters with the `personality_version`, `personality_examples` and `personality_approved_timestamp_seconds` gauges, the reload's `config_reload_total{result}` counter with `config_watch_ready`, `config_watch_changes_total` and `config_watch_last_change_timestamp_seconds`, the mood's `mood_updates_total{label}` and `mood_proposals_total{outcome}` counters with `mood_state_load_total` and the `mood_valence` / `mood_arousal` / `mood_energy` / `mood_label{mood}` gauges, the tools' `tool_calls_total{tool,status}` counter and `tool_latency_seconds{tool}` histogram, the media's `media_received_total{kind,status}` counter with hearing's `transcription_requests_total{status}` counter and `transcription_latency_seconds` histogram, and Initiative's `proactive_attempts_total`, `proactive_sent_total` and `proactive_suppressed_total{reason}` counters |
 
-The histograms run to the bound each path has: `tg_message_processing_seconds` to 60 s, `llm_generation_latency_seconds` to the 45 s deadline, `tool_latency_seconds` to the 10 s per-call deadline and `transcription_latency_seconds` to the 20 s deadline. `media_received_total`'s series exist at zero before the first message, and the `unknown` one stays zero, because a sticker or a service message is dropped as non-text without being counted as media.
+The histograms run to the bound each path has: `tg_message_processing_seconds` to 60 s, `llm_generation_latency_seconds`
+to the 45 s deadline, `tool_latency_seconds` to the 10 s per-call deadline and `transcription_latency_seconds` to the 20
+s deadline. `media_received_total`'s series exist at zero before the first message, and the `unknown` one stays zero,
+because a sticker or a service message is dropped as non-text without being counted as media.
 
 Every label value is a fixed enum:
 
 - `tg_messages_received_total{status="accepted|filtered"}` and `tg_messages_sent_total{status="ok|error|dropped"}`;
 - `llm_requests_total{status="ok|unavailable|timeout|rate_limited|invalid_response"}`;
-- `media_received_total{kind="voice|photo|video|document|unknown",status="accepted|dropped"}` and `transcription_requests_total{status="ok|error|timeout"}`;
-- `tool_calls_total{tool="list_chats|view_messages_around|search_messages|search_chats|react_with_emoji|unknown",status="ok|refused|error"}` — the tool label is the registry's own enum, never a name, an argument or a result the model wrote;
+- `media_received_total{kind="voice|photo|video|document|unknown",status="accepted|dropped"}` and
+  `transcription_requests_total{status="ok|error|timeout"}`;
+- `tool_calls_total{tool="list_chats|view_messages_around|search_messages|search_chats|react_with_emoji|unknown",status="ok|refused|error"}`
+  — the tool label is the registry's own enum, never a name, an argument or a result the model wrote;
 - `brain_messages_dropped_total{reason="lane_full|inflight"}`;
-- `mood_proposals_total{outcome="applied|unanswered|invalid|unstored|cancelled"}` and `activity_state_total{state="sleeping|idle|chatting"}`;
+- `mood_proposals_total{outcome="applied|unanswered|invalid|unstored|cancelled"}` and
+  `activity_state_total{state="sleeping|idle|chatting"}`;
 - `proactive_suppressed_total{reason="disabled|quiet_hours|cooldown|daily_budget|activity|duplicate|resource"}`;
-- `turn_deferred_total{status="scheduled|resumed|superseded|expired|failed"}` and `config_reload_total{result="applied|restart_only|unchanged|invalid"}`.
+- `turn_deferred_total{status="scheduled|resumed|superseded|expired|failed"}` and
+  `config_reload_total{result="applied|restart_only|unchanged|invalid"}`.
 
 
 Health timestamps are Unix seconds and use `0` before the first event. Status labels are fixed enums; chat and user ids
 never become labels.
 
-`llm_requests_total{status}` counts every chat completion once — one increment per `ILLMClient::generate` call, the client's retries included — `ok`, or the error code it failed with (`unavailable`,
+`llm_requests_total{status}` counts every chat completion once — one increment per `ILLMClient::generate` call, the
+client's retries included — `ok`, or the error code it failed with (`unavailable`,
 `timeout`, `rate_limited`, `invalid_response`; the same word as the `brain: llm failed` log line). A tool turn is one
 message with several completions, so one reply can move that counter by more than one; `llm_tool_rounds` is how many
 generations it took — `1` is a plain reply, and a turn in the `+Inf` bucket reached `llm.tools.max_rounds` without
@@ -189,7 +214,8 @@ prompt — never their text. The gauges name the profile the reply path holds at
 ([Memory § Personality](MEMORY.md#personality)).
 
 `transcription_requests_total{status}` counts the hearing path's one network call — the transcription of an accepted
-voice note, reported by `SpeechTranscriber` — by what became of it: `ok`, `error` (no HTTP response, a non-2xx status, or a body the client could not
+voice note, reported by `SpeechTranscriber` — by what became of it: `ok`, `error` (no HTTP response, a non-2xx status,
+or a body the client could not
 read) or `timeout` (the adapter's 20-second deadline, which is not retried). `transcription_latency_seconds` is the
 call's
 own time, the adapter's single retry included. A cache hit makes no call and moves neither series, and a failed
@@ -243,7 +269,8 @@ generated text would repeat her own last message) and `resource` (the model coul
 message takes no fallback). `proactive_sent_total` counts what did reach the bus, so attempts minus sent
 minus suppressed is what a bound refused or a shutdown cancelled. A suppressed occurrence is one `Debug` line with its
 `trace_id`, the chat and the reason, an allowed tick is one `Info` naming the due time, and a sent one is one `Info`
-with the trace — the generated text never reaches any of them. The bounds are the operator's (`proactive.*` and the shared
+with the trace — the generated text never reaches any of them. The bounds are the operator's (`proactive.*` and the
+shared
 `quiet_hours`), so no `RULE-*` line names them
 ([Event flow § The proactive turn](EVENT_FLOW.md#the-proactive-turn)).
 
@@ -282,7 +309,8 @@ only after TDLib reports `connectionStateReady`; if it does not arrive within `t
 channel terminates with exit `2` and an operator action in the log.
 
 The endpoint is unauthenticated. Keep `metrics_bind` on loopback unless a protected network needs scraping — the Compose
-`observability` profile is that case: its Prometheus reaches the bot over `smlq-net`, which needs `metrics_bind` on `0.0.0.0`, a port no flavour publishes outside `smlq-net`
+`observability` profile is that case: its Prometheus reaches the bot over `smlq-net`, which needs `metrics_bind` on
+`0.0.0.0`, a port no flavour publishes outside `smlq-net`
 ([DOCKER § Observability profile](DOCKER.md#observability-profile)). To expose it from the development Compose
 container, set `metrics_bind` to `0.0.0.0:9090`; `docker/compose.local.yml` publishes it only on `127.0.0.1:9090`.
 
