@@ -45,6 +45,14 @@ add_executable(${PROJECT_NAME}_e2e_tests EXCLUDE_FROM_ALL
     inbound_filter_test.cpp
     memory_test.cpp
     rate_test.cpp
+    # The lane, proactive and deferred cases already have their production-shape rigs in the domain's tests; the
+    # e2e binary compiles them with their E2E tags rather than duplicating those rigs here.
+    ${PROJECT_SOURCE_DIR}/lib/domains/brain/tests/test_lane_order.cpp
+    ${PROJECT_SOURCE_DIR}/lib/domains/brain/tests/test_lane_limits.cpp
+    ${PROJECT_SOURCE_DIR}/lib/domains/brain/tests/test_proactive.cpp
+    ${PROJECT_SOURCE_DIR}/lib/domains/brain/tests/test_proactive_turn.cpp
+    ${PROJECT_SOURCE_DIR}/lib/domains/brain/tests/test_deferred.cpp
+    ${PROJECT_SOURCE_DIR}/lib/domains/brain/tests/test_deferred_tick.cpp
 )
 aw_smlq_sfw__warn(${PROJECT_NAME}_e2e_tests)
 target_link_libraries(${PROJECT_NAME}_e2e_tests

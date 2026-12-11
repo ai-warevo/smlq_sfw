@@ -86,7 +86,7 @@ def run_graph(binary: pathlib.Path, names: dict[str, str], ids: list[str], timeo
     selected_names = [name for name, case_id in names.items() if case_id in ids]
     if not selected_names:
         return {}, []
-    spec = ",".join(f"[e2e][{case_id}]" for case_id in ids)
+    spec = ",".join(f"[{case_id}]" for case_id in ids)
     with tempfile.NamedTemporaryFile(suffix=".xml", delete=False) as report:
         report_path = pathlib.Path(report.name)
     try:

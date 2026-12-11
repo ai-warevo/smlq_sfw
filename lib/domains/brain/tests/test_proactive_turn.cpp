@@ -187,7 +187,7 @@ events::ProactiveIntentEvent intent_for(core::TraceId trace, core::MessageId seq
 /* An allowed intent is one message, generated and published by the same pipeline a reply runs: no reply-to, the intent's
    own trace, and the character's typo pass — which a case disables — on the way out. It reaches the bus through the
    run's wiring, which is what puts the translated request on the turn's one lane. */
-TEST_CASE("brain: an accepted intent publishes exactly one message", "[brain][proactive]") {
+TEST_CASE("brain: an accepted intent publishes exactly one message", "[brain][proactive][E2E-BRAIN-10]") {
     Rig r;
     /* Her own last word is the chat's newest message and it is old, so nothing keeps her from writing. */
     r.store->history = {
@@ -222,7 +222,7 @@ TEST_CASE("brain: an accepted intent publishes exactly one message", "[brain][pr
 
 /* The activity gate: the next word belongs to the reply path while his message is fresh — `presence.chatting_window_min`
    minutes, ten by default — and the window is half-open, like every other bound in the phase. */
-TEST_CASE("brain: his recent message hands the conversation to the reply path", "[brain][proactive]") {
+TEST_CASE("brain: his recent message hands the conversation to the reply path", "[brain][proactive][E2E-BRAIN-09]") {
     Rig r;
     SECTION("a message from five minutes ago suppresses the intent before any generation") {
         r.store->history = {stored(3, "привет", core::MessageDirection::incoming, due_at() - std::chrono::minutes{5})};

@@ -50,7 +50,7 @@ TEST_CASE("brain: a second chat waits until the first reply is done", "[brain][l
    that is already running completes first and the husband's is answered right after. A lane that preempted would
    cancel the parked handler — which then never pushes — and the order would have one item. */
 TEST_CASE("brain: the husband's message does not preempt a reply that is already running",
-          "[brain][lane][RULE-BRAIN-01]") {
+          "[brain][lane][RULE-BRAIN-01][E2E-BRAIN-01]") {
     auto bus = std::make_shared<aw::tobus::InProcessBus>();
     auto order = std::make_shared<btesting::OrderLog>();
     auto telemetry = std::make_shared<btesting::RecordingTelemetry>();
@@ -90,7 +90,7 @@ TEST_CASE("brain: the husband's message does not preempt a reply that is already
    main was preempted after the second publish, the barrier saw only {C, B} and took B. That was the test violating
    the contract, not the runner. */
 TEST_CASE("brain: three events for one chat are taken in message_id order, not arrival order",
-          "[brain][lane][ordering][RULE-BRAIN-02]") {
+          "[brain][lane][ordering][RULE-BRAIN-02][E2E-BRAIN-02]") {
     auto bus = std::make_shared<aw::tobus::InProcessBus>();
     auto order = std::make_shared<btesting::OrderLog>();
     auto telemetry = std::make_shared<btesting::RecordingTelemetry>();

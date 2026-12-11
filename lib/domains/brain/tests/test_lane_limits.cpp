@@ -26,7 +26,7 @@ using btesting::wait_until;
    and — because a dropped message never reaches a handler — nothing is ever sent to its chat: no fallback, no "busy"
    text. */
 TEST_CASE("brain: a contact arriving at a full waiting lane is dropped whole with its trace at Warn",
-          "[brain][limits][lane][RULE-BRAIN-04]") {
+          "[brain][limits][lane][RULE-BRAIN-04][E2E-BRAIN-04]") {
     btesting::LogCapture logs;
     auto bus = std::make_shared<aw::tobus::InProcessBus>();
     auto order = std::make_shared<btesting::OrderLog>();
@@ -62,7 +62,7 @@ TEST_CASE("brain: a contact arriving at a full waiting lane is dropped whole wit
    arrives over the full lane, is admitted, and leaves before the contact that was already waiting — the two rules
    in one scenario. */
 TEST_CASE("brain: the husband is admitted over a full waiting lane and answered first",
-          "[brain][limits][lane][RULE-BRAIN-03][RULE-BRAIN-04]") {
+          "[brain][limits][lane][RULE-BRAIN-03][RULE-BRAIN-04][E2E-BRAIN-03]") {
     btesting::LogCapture logs;
     auto bus = std::make_shared<aw::tobus::InProcessBus>();
     auto order = std::make_shared<btesting::OrderLog>();
@@ -94,7 +94,7 @@ TEST_CASE("brain: the husband is admitted over a full waiting lane and answered 
    budget of one his first message spends it while parked in handle() and his second is dropped — the lane's cap is
    not the husband's exemption. The drop is the same Warn with the budget's wording. */
 TEST_CASE("brain: a message over the process-wide cap is dropped with its trace at Warn",
-          "[brain][limits][lane][RULE-BRAIN-04]") {
+          "[brain][limits][lane][RULE-BRAIN-04][E2E-BRAIN-05]") {
     btesting::LogCapture logs;
     auto bus = std::make_shared<aw::tobus::InProcessBus>();
     auto order = std::make_shared<btesting::OrderLog>();

@@ -41,7 +41,7 @@ using dfix::ts;
 using dfix::wait_for;
 
 TEST_CASE("brain: a stored row is resumed by the first tick and leaves no duplicate",
-          "[brain][deferred][RULE-BRAIN-05]") {
+          "[brain][deferred][RULE-BRAIN-05][E2E-BRAIN-12]") {
     Rig r;
     btesting::LogCapture log;
     const auto received = btesting::utc_at(kNightDay, 23, 50);

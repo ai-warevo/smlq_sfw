@@ -27,7 +27,7 @@ using dfix::message;
 using dfix::Rig;
 using dfix::ts;
 
-TEST_CASE("brain: a sleeping burst schedules and sends nothing", "[brain][deferred][RULE-BRAIN-05]") {
+TEST_CASE("brain: a sleeping burst schedules and sends nothing", "[brain][deferred][RULE-BRAIN-05][E2E-BRAIN-11]") {
     Rig r;
     btesting::LogCapture log;
     const auto night = btesting::utc_at(kNightDay, 23, 30);
@@ -76,7 +76,8 @@ TEST_CASE("brain: a sleeping burst schedules and sends nothing", "[brain][deferr
 /* The queue may only change when a reply is written, never whether: a store that refuses the rows, a zone that names no
    due time and the switch being off all answer the message now. */
 
-TEST_CASE("brain: a schedule that cannot be made answers the message now", "[brain][deferred][RULE-BRAIN-05]") {
+TEST_CASE("brain: a schedule that cannot be made answers the message now",
+          "[brain][deferred][RULE-BRAIN-05][E2E-BRAIN-13]") {
     Rig r;
     btesting::LogCapture log;
     const auto night = btesting::utc_at(kNightDay, 23, 30);

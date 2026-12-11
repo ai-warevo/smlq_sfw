@@ -101,7 +101,8 @@ TEST_CASE("brain: one proactive write per cooldown, measured from the intent's o
 
 /* Two a chat a day, counted on the local calendar the operator lives by: a day's budget is spent before midnight and
    whole again after it. */
-TEST_CASE("brain: the daily budget is two per local calendar day and resets after midnight", "[brain][proactive]") {
+TEST_CASE("brain: the daily budget is two per local calendar day and resets after midnight",
+          "[brain][proactive][E2E-BRAIN-08]") {
     brain::ProactivePolicy policy{enabled_config(), utc_activity()};
     REQUIRE_FALSE(refusal(policy, btesting::utc_at(15, 8, 0)));
     REQUIRE_FALSE(refusal(policy, btesting::utc_at(15, 14, 0)));
@@ -115,7 +116,7 @@ TEST_CASE("brain: the daily budget is two per local calendar day and resets afte
 
 /* Night is half-open 22:00–08:00: 22:00 belongs to it and 08:00 does not, and a fresh policy keeps the cooldown out of
    each section's way. */
-TEST_CASE("brain: quiet hours are the half-open window 22:00 to 08:00", "[brain][proactive]") {
+TEST_CASE("brain: quiet hours are the half-open window 22:00 to 08:00", "[brain][proactive][E2E-BRAIN-07]") {
     const auto answer_at = [](int hour, int minute) {
         brain::ProactivePolicy policy{enabled_config(), utc_activity()};
         return refusal(policy, btesting::utc_at(15, hour, minute));
@@ -151,7 +152,7 @@ TEST_CASE("brain: proactive.ignore_quiet_hours is the owner's one override", "[b
 
 /* Off by default: a companion that writes first before being asked to is spam, so the switch alone decides and comes
    before every other bound — the override of night included. */
-TEST_CASE("brain: initiative is off until proactive.enabled is set", "[brain][proactive]") {
+TEST_CASE("brain: initiative is off until proactive.enabled is set", "[brain][proactive][E2E-BRAIN-06]") {
     brain::ProactivePolicy off{core::ProactiveConfig{}, utc_activity()};
     REQUIRE(refusal(off, btesting::utc_at(15, 12, 0)) == core::ProactiveSuppression::disabled);
 
