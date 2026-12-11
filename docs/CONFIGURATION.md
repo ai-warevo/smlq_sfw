@@ -76,16 +76,35 @@ are read-only.
 | `media.max_file_bytes` | The largest spoken file this process will hold for one voice note, default `20971520` (20 MiB). A note Telegram reports above it is dropped before any download; the same number bounds `IChannelQueries::download_media`, so the read cannot return more than the filter admitted. A whole number `>= 1`. |
 | `media.voice_max_seconds` | The longest voice note that is answered, default `300` (five minutes). A note above it is dropped before any download. A whole number `>= 1`; hearing's off switch is the empty endpoint, not a zero cap. |
 | `brain.typos_enabled` | Renders every outgoing reply with the character's typos: one 2 % adjacent-code-point swap and one 2 % keyboard-neighbour substitution per reply, never inside a URL, path, identifier or emoji sequence. Default `true`; off answers the model's reply unchanged and skips the randomness ([MEMORY § Human typos](MEMORY.md#human-typos)). |
-| `telemetry_enabled` | Enables `/metrics` and `/health` (default `true`). Disabling it also fails the container health check. |
+| `telemetry_enabled` | Enables `/metrics` and `/health` (default `true`); `telemetry_enabled=false` disables them, which also fails the container health check. |
 | `metrics_bind` | HTTP endpoint address, default `127.0.0.1:9090`; `host:port` with an IPv6 host in brackets and a port in 1–65535, checked whether or not telemetry is enabled. The endpoint carries no authentication: `/metrics` and `/health` answer anyone who can reach the port, so a non-loopback bind (`0.0.0.0:9090`) is for a scraper on a network you trust, never the public one ([Deployment § Health check](DEPLOYMENT.md#health-check), [Runtime § Health endpoint](RUNTIME.md#health-endpoint)). |
 
-Omitted keys keep built-in defaults, and `config.base.json` carries exactly those defaults; a mode file carries only its overrides. Unknown keys are rejected by path, so a typo never silently takes a default. The `tts` and `image` sections are rejected until a feature reads them.
+Omitted keys keep built-in defaults, and `config.base.json` carries exactly those defaults; a mode file carries only its
+overrides. Unknown keys are rejected by path, so a typo never silently takes a default. The `tts` and `image` sections
+are rejected until a feature reads them.
 
 ## Validation
 
-The loader rejects invalid JSON, wrong types, missing required credentials, and out-of-range values. An integral setting must be written as a whole number that fits its type: `1.9`, `1e100` and `4294967297` are rejected by name instead of being truncated or wrapped into a plausible value, and one that is not a number at all fails the same way. Rate limits require both `burst` and `refill_per_sec`, and both must be positive. A proxy must be a supported share link with `server` and a valid port; MTProto also requires `secret`. `llm.endpoint` and `http_mock.endpoint` are HTTP(S) base URLs with a host and without userinfo, query, fragment, whitespace, control bytes or a trailing slash — userinfo is rejected because the resolved configuration is logged. `metrics_bind` is `host:port`, an IPv6 host in brackets, with a port in 1–65535. `llm.model` and `llm.system_prompt` must be non-empty, as must `llm.embedding_model`; `llm.embedding_dimension` is a whole number `> 0`, and `llm.tools.max_rounds` a whole number in `1..16`. `storage.path` must be non-empty and `storage.retention_days`/`storage.trace_retention_days` positive; `facts.min_confidence` must be in `0..1`; `quiet_hours.start`/`end` must be `HH:MM` with a real time of day and two ends that differ; `proactive.cooldown_hours`, `proactive.daily_budget`, `presence.chatting_window_min` and `presence.deferred_max_age_hours` are whole numbers `>= 0`; `media.max_file_bytes` and `media.voice_max_seconds` are whole numbers `>= 1`, and a non-empty `media.transcription.endpoint` is the same base URL rule as `llm.endpoint` — an empty one is hearing's off switch and has no shape to check, and it is the only state in which `media.transcription.model` may be empty. Each file is capped at 1 MiB: a larger one is a `config_read_fail` before it is read, as is one the process cannot allocate. Validation messages name the setting and never the value — `telegram.phone` is checked for its shape (`+` then 5–15 digits, the first not zero) and is never echoed.
+The loader rejects invalid JSON, wrong types, missing required credentials, and out-of-range values. An integral setting
+must be written as a whole number that fits its type: `1.9`, `1e100` and `4294967297` are rejected by name instead of
+being truncated or wrapped into a plausible value, and one that is not a number at all fails the same way. Rate limits
+require both `burst` and `refill_per_sec`, and both must be positive. A proxy must be a supported share link with
+`server` and a valid port; MTProto also requires `secret`. `llm.endpoint` and `http_mock.endpoint` are HTTP(S) base URLs
+with a host and without userinfo, query, fragment, whitespace, control bytes or a trailing slash — userinfo is rejected
+because the resolved configuration is logged. `metrics_bind` is `host:port`, an IPv6 host in brackets, with a port in
+1–65535. `llm.model` and `llm.system_prompt` must be non-empty, as must `llm.embedding_model`; `llm.embedding_dimension`
+is a whole number `> 0`, and `llm.tools.max_rounds` a whole number in `1..16`. `storage.path` must be non-empty and
+`storage.retention_days`/`storage.trace_retention_days` positive; `facts.min_confidence` must be in `0..1`;
+`quiet_hours.start`/`end` must be `HH:MM` with a real time of day and two ends that differ; `proactive.cooldown_hours`,
+`proactive.daily_budget`, `presence.chatting_window_min` and `presence.deferred_max_age_hours` are whole numbers `>= 0`;
+`media.max_file_bytes` and `media.voice_max_seconds` are whole numbers `>= 1`, and a non-empty
+`media.transcription.endpoint` is the same base URL rule as `llm.endpoint` — an empty one is hearing's off switch and
+has no shape to check, and it is the only state in which `media.transcription.model` may be empty. Each file is capped
+at 1 MiB: a larger one is a `config_read_fail` before it is read, as is one the process cannot allocate. Validation
+messages name the setting and never the value — `telegram.phone` is checked for its shape (`+` then 5–15 digits, the
+first not zero) and is never echoed.
 
-The config path is selected in this order:
+`app::load_config(argv)` selects the config path in this order:
 
 1. `--config <path>` or `--config=<path>`
 2. `SMLQ_CONFIG_PATH`
@@ -94,6 +113,31 @@ The config path is selected in this order:
 `config.base.json` carries the container paths (`/var/lib/smlq/...`); the local templates override them with
 `data/` paths, so a host or development-container run writes into the checkout. A missing configuration file aborts
 startup because credentials have no built-in defaults.
+
+## How the file is read
+
+The whole surface is `core::Config` ([lib/core/include/core/config.hpp](../lib/core/include/core/config.hpp)): one
+section header under `core/config/` each, parsed and validated beside its struct in `lib/core/src/config/`. The sections are `telegram`, `llm` (with `use_mock`), `http_mock`, `storage`, `facts` and `brain`, `quiet_hours`, `proactive`, `presence`, `logging`, `telemetry_enabled` and `metrics_bind` — that is the whole surface.
+
+`core::parse_config` uses nlohmann's `..._WITH_DEFAULT`, so the defaults are the struct initialisers, and it does three
+more things before the graph is built. It rejects an unknown key by its dot path (`unknown key 'telegram.nmae'`,
+`config_invalid`) instead of letting nlohmann skip it into a silent default — which also covers a key an earlier build
+read, so a removed setting fails the start by name. It checks the values the decoder would otherwise take at face value
+— an integral setting written as a float or past its C++ type, an endpoint carrying userinfo, a `metrics_bind` with no
+usable port — while the document is still JSON, so the message names the key; the two addresses are `core::Endpoint` and
+`core::MetricsBind`, types that cannot be built from rejected text. And it runs `validate_config`, whose messages name
+the setting and never the value (credentials, `telegram.phone`, `telegram.proxy`, `telegram.tdlib_db_key`).
+
+`core::load_config_file` refuses any file past the documented ceiling (`core::kMaxConfigFileBytes`) rather than filling
+the heap to find out, and reports an allocation failure as a config error instead of letting it exit 3.
+`app::load_config` validates even the built-in defaults, so a missing `./config.json` fails closed on `telegram.api_id`
+instead of starting without credentials. A config error is reported on the console at `Critical` with exit code 1,
+before the file sink is trusted.
+
+The defaults are pinned by tests, not by convention: `config_test.cpp` asserts every default against the literals
+[§ Keys](#keys) documents, and asserts that `config.base.json` carries those defaults key for key; the mode templates
+are checked instead for resolving their base and failing only on their credential placeholders. `app/config.base.json`
+and the `app/*.json.example` templates are the files the table describes.
 
 ## What a reload applies
 
@@ -107,18 +151,44 @@ applies the part of an edit that has a safe apply path. Everything else is **res
 | `logging.level` | Applied: the one level setter on the logger, so both sinks filter at the new threshold from the next record on |
 | every other key | Restart-only — refused with one `Info` naming the key |
 
-A key joins the reloadable set — this table, the applied branch in [`app/src/config_reload.cpp`](../app/src/config_reload.cpp) and its test — only when its consumer has a safe apply path: a setter that can be swapped while the bot runs, without rebuilding the graph or reopening a resource, and that is safe under concurrent use. A resource opened once at start-up (the log file, the TDLib session, the HTTP transport) has none, so its key is restart-only until a phase gives it one. The replacement goes through the same `core::load_config_file` the start-up used, so a file that fails the read, the parse, the unknown-key check or any validation rule changes nothing and one `Error` with `config_reload_failed` names the rule that broke — the setting, never its value. `config_reload_total{result}` counts the attempts ([RUNTIME § Live reload](RUNTIME.md#live-reload)).
+A key joins the reloadable set — this table, the applied branch in
+[`app/src/config_reload.cpp`](../app/src/config_reload.cpp) and its test — only when its consumer has a safe apply path:
+a setter that can be swapped while the bot runs, without rebuilding the graph or reopening a resource, and that is safe
+under concurrent use. A resource opened once at start-up (the log file, the TDLib session, the HTTP transport) has none,
+so its key is restart-only until a phase gives it one. The replacement goes through the same `core::load_config_file`
+the start-up used, so a file that fails the read, the parse, the unknown-key check or any validation rule changes
+nothing and one `Error` with `config_reload_failed` names the rule that broke — the setting, never its value.
+`config_reload_total{result}` counts the attempts ([RUNTIME § Live reload](RUNTIME.md#live-reload)).
 
 ## Adding a setting
 
-A setting is never added before the feature that reads it — the `tts` and `image` sections an earlier build parsed were removed unread (`llm` returned with the Alpha 2 client that reads it, `storage` with Memory). New setting, all in one change: add the field to its section struct in its header under `core/config/` (one per section, e.g. [`telegram.hpp`](../lib/core/include/core/config/telegram.hpp); its initialiser is the default), its entry in the section's `NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT` macro, its key in the section's key table and its rule in the section's validator (all in `lib/core/src/config/<section>.cpp`) — a section whose values are text the operator writes, like `HH:MM` or a proxy link, decodes them in its own parser instead of the macro, so a typo is refused by key while the document is still JSON — its default in `config.base.json` and, only where that mode's value differs, in a mode template, the row in the table above, and the default in `config_test.cpp` — which pins every default against this document's literal and asserts that `config.base.json` carries it. The TDLib session database key `telegram.tdlib_db_key` is hex, decoded by `core::parse_tdlib_db_key`; the session directory is made owner-only through `platform::ensure_private_directory`, never `std::filesystem::create_directories` directly. A new setting is restart-only on a reload until its consumer can be swapped safely and it joins the table in [§ What a reload applies](#what-a-reload-applies).
+A setting is never added before the feature that reads it — the `tts` and `image` sections an earlier build parsed were
+removed unread (`llm` returned with the Alpha 2 client that reads it, `storage` with Memory). New setting, all in one
+change: add the field to its section struct in its header under `core/config/` (one per section, e.g.
+[`telegram.hpp`](../lib/core/include/core/config/telegram.hpp); its initialiser is the default), its entry in the
+section's `NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT` macro, its key in the section's key table and its rule in
+the section's validator (all in `lib/core/src/config/<section>.cpp`) — a section whose values are text the operator
+writes, like `HH:MM` or a proxy link, decodes them in its own parser instead of the macro, so a typo is refused by key
+while the document is still JSON — its default in `config.base.json` and, only where that mode's value differs, in a
+mode template, the row in the table above, and the default in `config_test.cpp` — which pins every default against this
+document's literal and asserts that `config.base.json` carries it. The TDLib session database key
+`telegram.tdlib_db_key` is hex, decoded by `core::parse_tdlib_db_key`; the session directory is made owner-only through
+`platform::ensure_private_directory`, never `std::filesystem::create_directories` directly. A new setting is
+restart-only on a reload until its consumer can be swapped safely and it joins the table in
+[§ What a reload applies](#what-a-reload-applies).
 
 ## Security rules
 
-Never log or commit Telegram API hashes, phone numbers, QR login links, login codes, 2FA passwords, TDLib database keys, proxy secrets, or SOCKS credentials. Logs may state whether a key is set and may identify a proxy only as `server:port (kind)`.
+Never log or commit Telegram API hashes, phone numbers, QR login links, login codes, 2FA passwords, TDLib database keys,
+proxy secrets, or SOCKS credentials. Logs may state whether a key is set and may identify a proxy only as
+`server:port (kind)`.
 
-A secret is validated once at startup and then wiped by each owner that holds a copy — the channel's config copy in its destructor, the app's `core::Config` through `app::wipe_config_secrets` — while TDLib keeps the values it was handed for the session.
+A secret is validated once at startup and then wiped by each owner that holds a copy — the channel's config copy in its
+destructor, the app's `core::Config` through `app::wipe_config_secrets` — while TDLib keeps the values it was handed for
+the session. What `core::parse_config` frees unwiped is recorded in [DEBT.md](DEBT.md).
 
-Only the owner and saved Telegram contacts can message the bot. The contact list follows Telegram live and is rebuilt after re-authorization. Outgoing messages are limited to Telegram's 4096-character boundary; longer replies are split into consecutive messages, while empty or attachment-bearing commands are rejected whole.
+Only the owner and saved Telegram contacts can message the bot. The contact list follows Telegram live and is rebuilt
+after re-authorization. Outgoing messages are limited to Telegram's 4096-character boundary; longer replies are split
+into consecutive messages, while empty or attachment-bearing commands are rejected whole.
 
 For QR, phone-code, proxy, and session-at-rest procedures, see [Deployment](DEPLOYMENT.md).

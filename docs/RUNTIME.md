@@ -13,7 +13,8 @@
 | `-v`, `--version` | Print version and build metadata, then exit `0` |
 | `-h`, `--help` | Print usage, then exit `0` |
 
-`--version` and `--help` run before the logger, configuration, or TDLib are touched. They work in an empty directory and without credentials, which is what `make smoke` runs against the installed binary.
+`--version` and `--help` run before the logger, configuration, or TDLib are touched. They work in an empty directory and
+without credentials, which is what `make smoke` runs against the installed binary.
 
 `--import-history` is a command, not a background job: the run imports the export it names — after the graph is built
 and before anything subscribes — prints one summary record, and then starts the channel as usual
@@ -51,7 +52,9 @@ compiler=GNU 15.3.0
 system=Linux x86_64
 ```
 
-CMake writes the values into the binary on every build from `VERSION`, the preset, and the checkout. The revision is `git rev-parse --short HEAD`, with `-dirty` while tracked files differ and `unknown` without a Git checkout. The startup record and Telegram session version use the same metadata.
+CMake writes the values into the binary on every build from `VERSION`, the preset, and the checkout. The revision is
+`git rev-parse --short HEAD`, with `-dirty` while tracked files differ and `unknown` without a Git checkout. The startup
+record and Telegram session version use the same metadata.
 
 ## Exit codes
 
@@ -66,7 +69,8 @@ A non-zero exit allows Compose restart policies and supervisors to take over.
 
 ## Turn traces
 
-Every LLM generation of a turn is one row in `turn_traces`, in the same SQLite file as the conversation, keyed by the
+Every message carries a 16-char hex `trace_id`, carried through the Event Bus. Every LLM generation of a turn is one row
+in `turn_traces`, in the same SQLite file as the conversation, keyed by the
 turn's `trace_id`. The row is metadata only: `step_index`, `node_name` (`model_turn`, `facts_extract`, `mood_proposal`
 today; `query_rewrite`, `tool_exec` and `confirm_interrupt` arrive with their phases), `tokens_in`, `tokens_out`,
 `latency_ms`, `tool_calls` (the names the model asked for, comma-separated), `status` (`ok`, `error`, `timeout`,
@@ -94,6 +98,29 @@ reader greps by trace id:
    3 model_turn     ok       in=30   out=9  ms=280  tools=-
 ```
 
+## Logging
+
+One text record per line — timestamp, thread id, level, source location, message (`trace_id` in the message) — on the
+console (colored) and in the rotating file sink (`logging.file`, `logging.max_size_mb`, `logging.max_files` from the
+config: appended to, never truncated; empty path = console only). No JSON formatter: nothing consumes the records
+structurally. Records are formatted with `fmt`, the library every built string uses, so a type carries one
+`fmt::formatter` for its log lines and its built strings; a log call never throws — a formatter that throws drops the
+record and reports it on stderr.
+
+The logger is initialised once per process by `app::run()`: `telemetry::Logger::Init("smlq_sfw")` is the console sink
+and the flush policy (`Warn` and above are written through before the call returns, the rest once a second), called
+before the config is loaded so a config error has a console; `telemetry::Logger::OpenFile(file, max_size_mb, max_files)`
+attaches the rotating file sink — appended to on every start, rotated into `smlq_sfw.1.log`, `.2.log`, … with
+`logging.max_files` kept — or leaves the logger console-only when the path is empty or the file cannot be opened (a
+`Warn`, never a failed start); `telemetry::Logger::Shutdown()` flushes all sinks before exit. A host that calls
+`run_configured()` directly makes both calls itself.
+
+Every record carries the thread id: lines from the receive thread and the pool threads interleave, and a record that
+cannot be attributed to a thread cannot be put back in order.
+
+Which level to use, and the secrets that never reach the log, are in
+[CODING_CONVENTIONS.md § Logging](CODING_CONVENTIONS.md#logging).
+
 ## Health endpoint
 
 The service exposes HTTP on `metrics_bind`.
@@ -101,11 +128,33 @@ The service exposes HTTP on `metrics_bind`.
 | Path | Content |
 |---|---|
 | `/health` | `tg_health_authorized`, `tg_health_connected`, `tg_health_uptime_seconds`, `tg_health_last_received_timestamp_seconds`, `tg_health_last_sent_timestamp_seconds`, and `llm_health_last_ok_timestamp_seconds` |
-| `/metrics` | Health gauges, the received/sent counters, the `tg_message_processing_seconds`, `llm_generation_latency_seconds` and `llm_tool_rounds` histograms, `llm_requests_total` by outcome, the brain lane's `brain_waiting_chats` gauge and `brain_messages_dropped_total` counter, the conversation store's `memory_save_total` / `memory_read_total` / `memory_delete_total` counters with `sqlite_errors_total{kind}`, Recall's `embedding_requests_total` counter with the `memory_search_latency_seconds` and `memory_search_hits` histograms, the facts' `facts_written_total`, `facts_rejected_total` and `facts_used_total` counters, History import's `history_import_records_total{status}` and `history_import_batches_total` counters, the personality's `personality_profile_load_total{version}` and `personality_redaction_total` counters with the `personality_version`, `personality_examples` and `personality_approved_timestamp_seconds` gauges, the reload's `config_reload_total{result}` counter with `config_watch_ready`, `config_watch_changes_total` and `config_watch_last_change_timestamp_seconds`, the mood's `mood_updates_total{label}` and `mood_proposals_total{outcome}` counters with `mood_state_load_total` and the `mood_valence` / `mood_arousal` / `mood_energy` / `mood_label{mood}` gauges, the tools' `tool_calls_total{tool,status}` counter and `tool_latency_seconds{tool}` histogram, the media's `media_received_total{kind,status}` counter with hearing's `transcription_requests_total{status}` counter and `transcription_latency_seconds` histogram, and Initiative's `proactive_attempts_total`, `proactive_sent_total` and `proactive_suppressed_total{reason}` counters |
+| `/metrics` | Health gauges, the received and sent counters, the `tg_message_processing_seconds`, `llm_generation_latency_seconds` and `llm_tool_rounds` histograms, `llm_requests_total` by outcome, the brain lane's `brain_waiting_chats` gauge and `brain_messages_dropped_total` counter, the conversation store's `memory_save_total` / `memory_read_total` / `memory_delete_total` counters with `sqlite_errors_total{kind}`, Recall's `embedding_requests_total` counter with the `memory_search_latency_seconds` and `memory_search_hits` histograms, the facts' `facts_written_total`, `facts_rejected_total` and `facts_used_total` counters, History import's `history_import_records_total{status}` and `history_import_batches_total` counters, the personality's `personality_profile_load_total{version}` and `personality_redaction_total` counters with the `personality_version`, `personality_examples` and `personality_approved_timestamp_seconds` gauges, the reload's `config_reload_total{result}` counter with `config_watch_ready`, `config_watch_changes_total` and `config_watch_last_change_timestamp_seconds`, the mood's `mood_updates_total{label}` and `mood_proposals_total{outcome}` counters with `mood_state_load_total` and the `mood_valence` / `mood_arousal` / `mood_energy` / `mood_label{mood}` gauges, the tools' `tool_calls_total{tool,status}` counter and `tool_latency_seconds{tool}` histogram, the media's `media_received_total{kind,status}` counter with hearing's `transcription_requests_total{status}` counter and `transcription_latency_seconds` histogram, and Initiative's `proactive_attempts_total`, `proactive_sent_total` and `proactive_suppressed_total{reason}` counters |
 
-Health timestamps are Unix seconds and use `0` before the first event. Status labels are fixed enums; chat and user ids never become labels.
+The histograms run to the bound each path has: `tg_message_processing_seconds` to 60 s, `llm_generation_latency_seconds` to the 45 s deadline, `tool_latency_seconds` to the 10 s per-call deadline and `transcription_latency_seconds` to the 20 s deadline. `media_received_total`'s series exist at zero before the first message, and the `unknown` one stays zero, because a sticker or a service message is dropped as non-text without being counted as media.
 
-`llm_requests_total{status}` counts every chat completion once — `ok`, or the error code it failed with (`unavailable`, `timeout`, `rate_limited`, `invalid_response`; the same word as the `brain: llm failed` log line). A tool turn is one message with several completions, so one reply can move that counter by more than one; `llm_tool_rounds` is how many generations it took — `1` is a plain reply, and a turn in the `+Inf` bucket reached `llm.tools.max_rounds` without writing one. A fallback reply is therefore a `tg_messages_sent_total{status="ok"}` **and** an `llm_requests_total{status!="ok"}`: the sent counter alone cannot tell a generated answer from the canned one. `llm_health_last_ok_timestamp_seconds` is informational only: the Compose health check does not read it, because a failed generation degrades to the fallback reply and an unreachable model must not restart the bot.
+Every label value is a fixed enum:
+
+- `tg_messages_received_total{status="accepted|filtered"}` and `tg_messages_sent_total{status="ok|error|dropped"}`;
+- `llm_requests_total{status="ok|unavailable|timeout|rate_limited|invalid_response"}`;
+- `media_received_total{kind="voice|photo|video|document|unknown",status="accepted|dropped"}` and `transcription_requests_total{status="ok|error|timeout"}`;
+- `tool_calls_total{tool="list_chats|view_messages_around|search_messages|search_chats|react_with_emoji|unknown",status="ok|refused|error"}` — the tool label is the registry's own enum, never a name, an argument or a result the model wrote;
+- `brain_messages_dropped_total{reason="lane_full|inflight"}`;
+- `mood_proposals_total{outcome="applied|unanswered|invalid|unstored|cancelled"}` and `activity_state_total{state="sleeping|idle|chatting"}`;
+- `proactive_suppressed_total{reason="disabled|quiet_hours|cooldown|daily_budget|activity|duplicate|resource"}`;
+- `turn_deferred_total{status="scheduled|resumed|superseded|expired|failed"}` and `config_reload_total{result="applied|restart_only|unchanged|invalid"}`.
+
+
+Health timestamps are Unix seconds and use `0` before the first event. Status labels are fixed enums; chat and user ids
+never become labels.
+
+`llm_requests_total{status}` counts every chat completion once — one increment per `ILLMClient::generate` call, the client's retries included — `ok`, or the error code it failed with (`unavailable`,
+`timeout`, `rate_limited`, `invalid_response`; the same word as the `brain: llm failed` log line). A tool turn is one
+message with several completions, so one reply can move that counter by more than one; `llm_tool_rounds` is how many
+generations it took — `1` is a plain reply, and a turn in the `+Inf` bucket reached `llm.tools.max_rounds` without
+writing one. A fallback reply is therefore a `tg_messages_sent_total{status="ok"}` **and** an
+`llm_requests_total{status!="ok"}`: the sent counter alone cannot tell a generated answer from the canned one.
+`llm_health_last_ok_timestamp_seconds` is informational only: the Compose health check does not read it, because a
+failed generation degrades to the fallback reply and an unreachable model must not restart the bot.
 
 `memory_save_total`, `memory_read_total` and `memory_delete_total` count conversation-store calls by outcome
 (`status="ok|error"`), and `sqlite_errors_total{kind="busy|schema|query"}` counts SQLite refusals. A failed write is
@@ -136,11 +185,13 @@ than an id, and a series appears only for a version a reply actually used. `pers
 items the redactor removed — before an approval reached the table and again before a stored profile reached the
 prompt — never their text. The gauges name the profile the reply path holds at the moment of the scrape:
 `personality_version` (`0` until a profile is loaded), `personality_examples` and
-`personality_approved_timestamp_seconds` (the row's own approval instant, `0` with none) ([Memory § Personality](MEMORY.md#personality)).
+`personality_approved_timestamp_seconds` (the row's own approval instant, `0` with none)
+([Memory § Personality](MEMORY.md#personality)).
 
 `transcription_requests_total{status}` counts the hearing path's one network call — the transcription of an accepted
-voice note — by what became of it: `ok`, `error` (no HTTP response, a non-2xx status, or a body the client could not
-read) or `timeout` (the adapter's 20-second deadline, which is not retried). `transcription_latency_seconds` is the call's
+voice note, reported by `SpeechTranscriber` — by what became of it: `ok`, `error` (no HTTP response, a non-2xx status, or a body the client could not
+read) or `timeout` (the adapter's 20-second deadline, which is not retried). `transcription_latency_seconds` is the
+call's
 own time, the adapter's single retry included. A cache hit makes no call and moves neither series, and a failed
 transcription leaves no reply behind — the note is simply not answered — which is why these two are how an unavailable
 or a slow speech service is noticed at all. Neither carries the note, its path or its text.
@@ -192,7 +243,8 @@ generated text would repeat her own last message) and `resource` (the model coul
 message takes no fallback). `proactive_sent_total` counts what did reach the bus, so attempts minus sent
 minus suppressed is what a bound refused or a shutdown cancelled. A suppressed occurrence is one `Debug` line with its
 `trace_id`, the chat and the reason, an allowed tick is one `Info` naming the due time, and a sent one is one `Info`
-with the trace — the generated text never reaches any of them
+with the trace — the generated text never reaches any of them. The bounds are the operator's (`proactive.*` and the shared
+`quiet_hours`), so no `RULE-*` line names them
 ([Event flow § The proactive turn](EVENT_FLOW.md#the-proactive-turn)).
 
 `activity_state_total{state}` counts the answers of `brain::IActivityEngine`, the one verdict the gate and the policy
@@ -210,7 +262,12 @@ read or a delete). `deferred_turns_pending` is how many messages still wait, rea
 with its trace, its chat and its due time, a resumed turn one `Info` naming the same three, and the message's text never
 reaches either ([Event flow § The deferred turn](EVENT_FLOW.md#the-deferred-turn)).
 
-`brain_waiting_chats` is how many batches wait for Brain's one attention lane — one per `(chat_id, trigger)`, so a burst in one chat still reads `1`, and a proactive turn waiting behind an inbound one reads `2`. `brain_messages_dropped_total{reason}` counts what the lane refused: `lane_full` (16 chats already wait and the sender is not the husband) or `inflight` (32 messages are already held). Each drop is one `Warn` with the message's `trace_id` and `chat_id`, and nothing is sent to that chat — no fallback, no "busy" text ([DOMAIN_RULES § Brain](DOMAIN_RULES.md#brain--in-which-order-conversations-are-answered)).
+`brain_waiting_chats` is how many batches wait for Brain's one attention lane — one per `(chat_id, trigger)`, so a burst
+in one chat still reads `1`, and a proactive turn waiting behind an inbound one reads `2`.
+`brain_messages_dropped_total{reason}` counts what the lane refused: `lane_full` (16 chats already wait and the sender
+is not the husband) or `inflight` (32 messages are already held). Each drop is one `Warn` with the message's `trace_id`
+and `chat_id`, and nothing is sent to that chat — no fallback, no "busy" text
+([DOMAIN_RULES § Brain](DOMAIN_RULES.md#brain--in-which-order-conversations-are-answered)).
 
 `/health` always returns HTTP 200, so a deployment check must inspect both gauges:
 
@@ -220,9 +277,14 @@ curl -fsS http://127.0.0.1:9090/health \
   | grep -qx 2
 ```
 
-An authorized cached session can still be stuck in `connecting` when Telegram is blocked. `tg_health_connected` turns on only after TDLib reports `connectionStateReady`; if it does not arrive within `telegram.connect_timeout_sec`, the channel terminates with exit `2` and an operator action in the log.
+An authorized cached session can still be stuck in `connecting` when Telegram is blocked. `tg_health_connected` turns on
+only after TDLib reports `connectionStateReady`; if it does not arrive within `telegram.connect_timeout_sec`, the
+channel terminates with exit `2` and an operator action in the log.
 
-The endpoint is unauthenticated. Keep `metrics_bind` on loopback unless a protected network needs scraping — the Compose `observability` profile is that case: its Prometheus reaches the bot over `smlq-net`, which needs `0.0.0.0:9090` ([DOCKER § Observability profile](DOCKER.md#observability-profile)). To expose it from the development Compose container, set `metrics_bind` to `0.0.0.0:9090`; `docker/compose.local.yml` publishes it only on `127.0.0.1:9090`.
+The endpoint is unauthenticated. Keep `metrics_bind` on loopback unless a protected network needs scraping — the Compose
+`observability` profile is that case: its Prometheus reaches the bot over `smlq-net`, which needs `metrics_bind` on `0.0.0.0`, a port no flavour publishes outside `smlq-net`
+([DOCKER § Observability profile](DOCKER.md#observability-profile)). To expose it from the development Compose
+container, set `metrics_bind` to `0.0.0.0:9090`; `docker/compose.local.yml` publishes it only on `127.0.0.1:9090`.
 
 ## Startup and shutdown
 
@@ -233,7 +295,9 @@ the queue's tick, the turn intake, the writer and the retention job), the reload
 the writer's and Brain's subscriptions, the nightly cleanup, the queue's first read and the proactive tick, and the
 channel last.
 
-Shutdown is the order [runtime.cpp](../app/src/runtime.cpp) encodes and [Domain boundaries § Semantics that shape the code](DOMAIN_BOUNDARIES.md#semantics-that-shape-the-code) explains: `channel->stop_accepting()` → the deferred tick's cancellation, joined, so
+Shutdown is the order [runtime.cpp](../app/src/runtime.cpp) encodes and
+[Domain boundaries § Semantics that shape the code](DOMAIN_BOUNDARIES.md#semantics-that-shape-the-code) explains:
+`channel->stop_accepting()` → the deferred tick's cancellation, joined, so
 the turn its last pass published is served by a lane that still runs → the proactive tick's cancellation, joined →
 the **turn intake's `stop()`**, so no request is published after the turn handler's subscription is gone → Brain's
 `stop()` (which joins its lane and delivers what it published on the way out) → the trace writer → the reload thread →
@@ -261,4 +325,5 @@ value stays, because a setting with no safe apply path must not look applied. Th
 reload writes the prompt source while the teardown runs, and a watch that cannot be made at all is one `Error` and no
 thread — the run goes on, restart-only.
 
-See [Configuration](CONFIGURATION.md) for all settings and [Deployment](DEPLOYMENT.md) for the Compose health-check policy.
+See [Configuration](CONFIGURATION.md) for all settings and [Deployment](DEPLOYMENT.md) for the Compose health-check
+policy.

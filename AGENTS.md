@@ -18,7 +18,7 @@ enforces the split.
 | touches `docker/compose*.yml`, `docker/`, `.github/workflows/` | [docs/DOCKER.md](docs/DOCKER.md) (the graph, scenarios, profiles), [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) (production, login, proxy, session), [docs/ARCHITECTURE.md § Build and Test](docs/ARCHITECTURE.md#build-and-test) (what is pinned and what floats) |
 | changes how the bot is run locally — the development container, the WireMock double, a host-run bot against a container | [docs/LOCAL.md](docs/LOCAL.md) |
 | adds or changes a config key | [docs/CONFIGURATION.md](docs/CONFIGURATION.md) § Adding a setting |
-| touches logging, metrics, `/health`, `/metrics`, CLI flags, exit codes | [docs/CODING_CONVENTIONS.md](docs/CODING_CONVENTIONS.md) § Logging / Metrics, [docs/ARCHITECTURE.md § Observability](docs/ARCHITECTURE.md#observability), [docs/RUNTIME.md](docs/RUNTIME.md) |
+| touches logging, metrics, `/health`, `/metrics`, CLI flags, exit codes | [docs/CODING_CONVENTIONS.md](docs/CODING_CONVENTIONS.md) § Logging / Metrics, [docs/RUNTIME.md](docs/RUNTIME.md) (logs, health, metrics, exit codes) |
 | touches the conversation store, the prompt builder or retention | [docs/MEMORY.md](docs/MEMORY.md) |
 | touches `lib/shared/platform` or anything that needs a POSIX/Win32 header | [docs/CODING_CONVENTIONS.md § Compiler-specific behaviour](docs/CODING_CONVENTIONS.md#compiler-specific-behaviour), [docs/MODULES.md § OS primitives](docs/MODULES.md#os-primitives) |
 | touches `channel_tg` (TDLib) | [docs/DOMAIN_BOUNDARIES.md](docs/DOMAIN_BOUNDARIES.md) and [GUARDRAILS § Non-negotiable rules](docs/ai-agents/GUARDRAILS.md#non-negotiable-rules) |
