@@ -1,10 +1,10 @@
 # Repository context
 
 `smlq_sfw` is a modular C++23 Telegram bot. This page is the agent's map of the tree; the human-facing
-description is [ARCHITECTURE](../ARCHITECTURE.md), and the per-file tree is generated from the source, not kept
+description is [MODULES](../MODULES.md), and the per-file tree is generated from the source, not kept
 here — `make docs` renders it into `build/doxygen/html/`, where every `.hpp` and `.cpp` under `app/` and `lib/`
 is an entry and each entry's text is the `/** @file */` block at the top of the file it describes
-([ARCHITECTURE § Directory Structure](../ARCHITECTURE.md#directory-structure),
+([MODULES § Directory structure](../MODULES.md#directory-structure),
 [CODING_CONVENTIONS § Comments](../CODING_CONVENTIONS.md#comments)).
 
 ## Repository layout

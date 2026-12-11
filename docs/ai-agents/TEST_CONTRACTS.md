@@ -18,7 +18,7 @@ responsibility, at most 500 lines** — `make lines-check` fails the gate on any
 - **No test hooks in production classes.** A test asserts through surfaces that already exist — the bus, the
   recording `ITelemetry`, a fake client's sent-request log — and the fakes live in the owning domain's
   `tests/testing.hpp`.
-- **A module with no behaviour is not in the tree** ([ARCHITECTURE § Directory Structure](../ARCHITECTURE.md#directory-structure)):
+- **A module with no behaviour is not in the tree** ([MODULES § Directory structure](../MODULES.md#directory-structure)):
   every module has a test binary, so the test count in `ctest` counts tests.
 
 ## The checks that pin these

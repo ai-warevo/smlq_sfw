@@ -20,7 +20,7 @@ enforces the split.
 | adds or changes a config key | [docs/CONFIGURATION.md](docs/CONFIGURATION.md) § Adding a setting |
 | touches logging, metrics, `/health`, `/metrics`, CLI flags, exit codes | [docs/CODING_CONVENTIONS.md](docs/CODING_CONVENTIONS.md) § Logging / Metrics, [docs/ARCHITECTURE.md § Observability](docs/ARCHITECTURE.md#observability), [docs/RUNTIME.md](docs/RUNTIME.md) |
 | touches the conversation store, the prompt builder or retention | [docs/MEMORY.md](docs/MEMORY.md) |
-| touches `lib/shared/platform` or anything that needs a POSIX/Win32 header | [docs/CODING_CONVENTIONS.md § Compiler-specific behaviour](docs/CODING_CONVENTIONS.md#compiler-specific-behaviour), [docs/ARCHITECTURE.md § Build and Test](docs/ARCHITECTURE.md#build-and-test) (OS primitives) |
+| touches `lib/shared/platform` or anything that needs a POSIX/Win32 header | [docs/CODING_CONVENTIONS.md § Compiler-specific behaviour](docs/CODING_CONVENTIONS.md#compiler-specific-behaviour), [docs/MODULES.md § OS primitives](docs/MODULES.md#os-primitives) |
 | touches `channel_tg` (TDLib) | [docs/ARCHITECTURE.md § Domain Boundaries](docs/ARCHITECTURE.md#domain-boundaries) and [GUARDRAILS § Non-negotiable rules](docs/ai-agents/GUARDRAILS.md#non-negotiable-rules) |
 | concerns a phase, a planned module, or a limit a future phase will impose | that phase's plan `todo/mvp_<phase>.md` — [docs/ROADMAP.md](docs/ROADMAP.md) indexes them |
 | is a task, a commit or a pull request | [TASK_LOOP](docs/skills/TASK_LOOP.md), [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) |
