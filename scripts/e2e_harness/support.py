@@ -28,17 +28,25 @@ class HarnessError(Exception):
     """The process harness cannot run: no Docker, a busy port, a missing binary."""
 
 
+def executable_suffix() -> str:
+    """The host's executable suffix: `.exe` on Windows, nothing elsewhere."""
+    return ".exe" if os.name == "nt" else ""
+
+
+def binary_path(preset: str, name: str) -> pathlib.Path:
+    """A build-tree executable's path, whether or not it has been built yet."""
+    return ROOT / "build" / preset / "app" / "tests" / "e2e" / f"{name}{executable_suffix()}"
+
+
 def binary(preset: str, name: str) -> pathlib.Path:
-    suffix = ".exe" if os.name == "nt" else ""
-    path = ROOT / "build" / preset / "app" / "tests" / "e2e" / f"{name}{suffix}"
+    path = binary_path(preset, name)
     if not path.exists():
         raise HarnessError(f"{path} is not built; run `make e2e` (or pass --preset)")
     return path
 
 
 def installed(preset: str) -> pathlib.Path:
-    suffix = ".exe" if os.name == "nt" else ""
-    path = ROOT / "dist" / preset / "bin" / f"smlq_sfw{suffix}"
+    path = ROOT / "dist" / preset / "bin" / f"smlq_sfw{executable_suffix()}"
     if not path.exists():
         raise HarnessError(f"{path} is not installed; run `make build PRESET={preset}`")
     return path
@@ -226,7 +234,9 @@ class Sandbox:
         return [entry.get("text", "") for entry in self.trace() if entry.get("name") == "sendMessage"]
 
     def db(self) -> sqlite3.Connection:
-        return sqlite3.connect(f"file:{self.dir / 'state.sqlite3'}?mode=ro", uri=True)
+        # Path.as_uri() spells the path for both hosts: a bare Windows path would put the drive letter where SQLite
+        # expects the URI scheme, and a space in the path would end it early.
+        return sqlite3.connect(f"{(self.dir / 'state.sqlite3').as_uri()}?mode=ro", uri=True)
 
 
 class WireMock:

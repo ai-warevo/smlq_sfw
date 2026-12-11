@@ -71,9 +71,12 @@ add_executable(${PROJECT_NAME}_e2e_tests EXCLUDE_FROM_ALL
     ${PROJECT_SOURCE_DIR}/app/tests/test_traces.cpp
 )
 aw_smlq_sfw__warn(${PROJECT_NAME}_e2e_tests)
+# The cases read the run's database directly, the way the storage domain's tests do, so the tests see SQLite's headers
+# too: storage links SQLite private, and on Windows its header is not in the system include path.
 target_link_libraries(${PROJECT_NAME}_e2e_tests
     PRIVATE
         smlq_sfw_e2e_support
+        SQLite::SQLite3
         Catch2::Catch2WithMain
 )
 

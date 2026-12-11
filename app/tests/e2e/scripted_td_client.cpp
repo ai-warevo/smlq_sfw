@@ -2,26 +2,30 @@
 
 #include "scripted_td_client.hpp"
 
+#include "platform/env.hpp"
+
 #include <nlohmann/json.hpp>
 
 #include <algorithm>
 #include <chrono>
-#include <cstdlib>
 #include <stdexcept>
+#include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
 namespace td_api = td::td_api;
+namespace plat = aw::smlq_sfw::platform;
 
 namespace e2e {
 
 namespace {
 
-std::string env(const char* key) {
-    // NOLINTNEXTLINE(concurrency-mt-unsafe) — read once, before any thread of this client starts
-    const char* value = std::getenv(key);
-    if (value == nullptr || *value == '\0') throw std::runtime_error(std::string{"e2e: "} + key + " is not set");
-    return value;
+std::string env(std::string_view key) {
+    // platform::get_env is the one environment access: getenv_s on Windows, where bare getenv is C4996 under /W4.
+    auto value = plat::get_env(key);
+    if (!value || value->empty()) throw std::runtime_error("e2e: " + std::string{key} + " is not set");
+    return *value;
 }
 
 std::string function_name(const td_api::Function& request) {

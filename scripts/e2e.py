@@ -28,6 +28,7 @@ import xml.etree.ElementTree as ElementTree
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import e2e_catalog  # noqa: E402 — the shared catalog grammar beside this script
+from e2e_harness import support  # noqa: E402 — it owns the build-tree layout and the `.exe` suffix
 
 PROJECT = "smlq_sfw"
 ID_RE = re.compile(r"E2E-[A-Z]+-\d{2}")
@@ -38,16 +39,15 @@ class HarnessError(Exception):
 
 
 def graph_binary(preset: str) -> pathlib.Path:
-    return ROOT / "build" / preset / "app" / "tests" / "e2e" / f"{PROJECT}_e2e_tests"
+    return support.binary_path(preset, f"{PROJECT}_e2e_tests")
 
 
 def process_binary(preset: str) -> pathlib.Path:
-    return ROOT / "build" / preset / "app" / "tests" / "e2e" / f"{PROJECT}_e2e_app"
+    return support.binary_path(preset, f"{PROJECT}_e2e_app")
 
 
 def installed_binary(preset: str) -> pathlib.Path:
-    suffix = ".exe" if sys.platform == "win32" else ""
-    return ROOT / "dist" / preset / "bin" / f"{PROJECT}{suffix}"
+    return ROOT / "dist" / preset / "bin" / f"{PROJECT}{support.executable_suffix()}"
 
 
 def _listing(binary: pathlib.Path) -> dict[str, str]:

@@ -65,6 +65,34 @@ class RunnerTests(unittest.TestCase):
         self.assertTrue(document["llm"]["use_mock"])
         self.assertIn("state.sqlite3", document["storage"]["path"])
 
+    def test_every_binary_path_carries_the_host_executable_suffix(self) -> None:
+        # A Windows build writes smlq_sfw_e2e_tests.exe: without the suffix every case reports the binary unbuilt.
+        from e2e_harness import support  # noqa: PLC0415
+
+        self.assertEqual(e2e.graph_binary("p"), support.binary_path("p", "smlq_sfw_e2e_tests"))
+        self.assertEqual(e2e.process_binary("p"), support.binary_path("p", "smlq_sfw_e2e_app"))
+        for path in (e2e.graph_binary("p"), e2e.process_binary("p"), e2e.installed_binary("p")):
+            self.assertEqual(path.suffix, support.executable_suffix(), path)
+
+    def test_a_sandbox_database_opens_read_only(self) -> None:
+        # A Windows drive letter cannot go where SQLite expects the URI scheme, so the sandbox hands it an as_uri().
+        import sqlite3  # noqa: PLC0415
+        from e2e_harness import support  # noqa: PLC0415
+
+        with support.Sandbox("clang-22-libcxx-debug") as sandbox:
+            writer = sqlite3.connect(sandbox.dir / "state.sqlite3")
+            writer.execute("CREATE TABLE answer (value INTEGER)")
+            writer.execute("INSERT INTO answer VALUES (42)")
+            writer.commit()
+            writer.close()
+            reader = sandbox.db()
+            try:
+                self.assertEqual(reader.execute("SELECT value FROM answer").fetchone()[0], 42)
+                with self.assertRaises(sqlite3.OperationalError):
+                    reader.execute("INSERT INTO answer VALUES (43)")
+            finally:
+                reader.close()
+
 
 if __name__ == "__main__":
     unittest.main()
