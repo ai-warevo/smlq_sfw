@@ -121,236 +121,243 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('scripted__td__
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span> </div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span><span class="preprocessor">#include &quot;<a class="code" href="scripted__td__client_8hpp.html">scripted_td_client.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span> </div>
-<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#include &lt;nlohmann/json.hpp&gt;</span></div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#include &quot;<a class="code" href="env_8hpp.html">platform/env.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span> </div>
-<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="preprocessor">#include &lt;algorithm&gt;</span></div>
-<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="preprocessor">#include &lt;chrono&gt;</span></div>
-<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="preprocessor">#include &lt;cstdlib&gt;</span></div>
-<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="preprocessor">#include &lt;stdexcept&gt;</span></div>
-<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="preprocessor">#include &lt;utility&gt;</span></div>
-<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="preprocessor">#include &lt;vector&gt;</span></div>
-<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span> </div>
-<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="keyword">namespace </span>td_api = td::td_api;</div>
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span> </div>
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacee2e.html">e2e</a> {</div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span> </div>
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="keyword">namespace </span>{</div>
+<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="preprocessor">#include &lt;nlohmann/json.hpp&gt;</span></div>
+<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span> </div>
+<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="preprocessor">#include &lt;algorithm&gt;</span></div>
+<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="preprocessor">#include &lt;chrono&gt;</span></div>
+<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="preprocessor">#include &lt;stdexcept&gt;</span></div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="preprocessor">#include &lt;string&gt;</span></div>
+<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="preprocessor">#include &lt;string_view&gt;</span></div>
+<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="preprocessor">#include &lt;utility&gt;</span></div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="preprocessor">#include &lt;vector&gt;</span></div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span> </div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="keyword">namespace </span>td_api = td::td_api;</div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceaw_1_1smlq__sfw_1_1platform.html">plat</a> = <a class="code hl_namespace" href="namespaceaw_1_1smlq__sfw_1_1platform.html">aw::smlq_sfw::platform</a>;</div>
 <div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span> </div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>std::string env(<span class="keyword">const</span> <span class="keywordtype">char</span>* key) {</div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>    <span class="comment">// NOLINTNEXTLINE(concurrency-mt-unsafe) — read once, before any thread of this client starts</span></div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>    <span class="keyword">const</span> <span class="keywordtype">char</span>* value = std::getenv(key);</div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>    <span class="keywordflow">if</span> (value == <span class="keyword">nullptr</span> || *value == <span class="charliteral">&#39;\0&#39;</span>) <span class="keywordflow">throw</span> std::runtime_error(std::string{<span class="stringliteral">&quot;e2e: &quot;</span>} + key + <span class="stringliteral">&quot; is not set&quot;</span>);</div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>    <span class="keywordflow">return</span> value;</div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>}</div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span> </div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>std::string function_name(<span class="keyword">const</span> td_api::Function&amp; request) {</div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>    <span class="keywordflow">switch</span> (request.get_id()) {</div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>    <span class="keywordflow">case</span> td_api::sendMessage::ID:</div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>        <span class="keywordflow">return</span> <span class="stringliteral">&quot;sendMessage&quot;</span>;</div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>    <span class="keywordflow">case</span> td_api::sendChatAction::ID:</div>
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>        <span class="keywordflow">return</span> <span class="stringliteral">&quot;sendChatAction&quot;</span>;</div>
-<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>    <span class="keywordflow">case</span> td_api::viewMessages::ID:</div>
-<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>        <span class="keywordflow">return</span> <span class="stringliteral">&quot;viewMessages&quot;</span>;</div>
-<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>    <span class="keywordflow">case</span> td_api::getMe::ID:</div>
-<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>        <span class="keywordflow">return</span> <span class="stringliteral">&quot;getMe&quot;</span>;</div>
-<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>    <span class="keywordflow">case</span> td_api::getContacts::ID:</div>
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>        <span class="keywordflow">return</span> <span class="stringliteral">&quot;getContacts&quot;</span>;</div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>    <span class="keywordflow">case</span> td_api::close::ID:</div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>        <span class="keywordflow">return</span> <span class="stringliteral">&quot;close&quot;</span>;</div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>    <span class="keywordflow">default</span>:</div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>        <span class="keywordflow">return</span> <span class="stringliteral">&quot;function_&quot;</span> + std::to_string(request.get_id());</div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>    }</div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>}</div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span> </div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>std::string <a class="code hl_function" href="namespacechannel__tg__test.html#acde23c291276c699d24dc0a92ae0c432">text_of</a>(<span class="keyword">const</span> td_api::InputMessageContent&amp; content) {</div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>    <span class="keywordflow">if</span> (content.get_id() != td_api::inputMessageText::ID) <span class="keywordflow">return</span> {};</div>
-<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>    <span class="comment">// NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI</span></div>
-<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>    <span class="keyword">const</span> <span class="keyword">auto</span>&amp; <a class="code hl_enumvalue" href="namespaceaw_1_1smlq__sfw_1_1core.html#a3b3290f64db723f1d69925d1f6b27831a1cb251ec0d568de6a929b520c4aed8d1">text</a> = <span class="keyword">static_cast&lt;</span><span class="keyword">const </span>td_api::inputMessageText&amp;<span class="keyword">&gt;</span>(content);</div>
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>    <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="namespaceaw_1_1smlq__sfw_1_1core.html#a3b3290f64db723f1d69925d1f6b27831a1cb251ec0d568de6a929b520c4aed8d1">text</a>.text_ ? <a class="code hl_enumvalue" href="namespaceaw_1_1smlq__sfw_1_1core.html#a3b3290f64db723f1d69925d1f6b27831a1cb251ec0d568de6a929b520c4aed8d1">text</a>.text_-&gt;text_ : std::string{};</div>
-<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>}</div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span> </div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>td_api::object_ptr&lt;td_api::message&gt; make_message(std::int64_t chat, std::int64_t sender, std::int64_t <span class="keywordtype">id</span>,</div>
-<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>                                                 std::int32_t date, <span class="keyword">const</span> std::string&amp; text) {</div>
-<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>    <span class="keyword">auto</span> <a class="code hl_function" href="test__deferred_8cpp.html#a4b3a0e0d0fe5399f33517f3936af638a">message</a> = td_api::make_object&lt;td_api::message&gt;();</div>
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>    <a class="code hl_function" href="test__deferred_8cpp.html#a4b3a0e0d0fe5399f33517f3936af638a">message</a>-&gt;id_ = id;</div>
-<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>    <a class="code hl_function" href="test__deferred_8cpp.html#a4b3a0e0d0fe5399f33517f3936af638a">message</a>-&gt;chat_id_ = <a class="code hl_function" href="namespacetools__test.html#a145eaee2a130c2e36da03f81baeba694">chat</a>;</div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>    <a class="code hl_function" href="test__deferred_8cpp.html#a4b3a0e0d0fe5399f33517f3936af638a">message</a>-&gt;date_ = date;</div>
-<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>    <a class="code hl_function" href="test__deferred_8cpp.html#a4b3a0e0d0fe5399f33517f3936af638a">message</a>-&gt;sender_id_ = td_api::make_object&lt;td_api::messageSenderUser&gt;(sender);</div>
-<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>    <span class="keyword">auto</span> content = td_api::make_object&lt;td_api::messageText&gt;();</div>
-<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>    content-&gt;text_ = td_api::make_object&lt;td_api::formattedText&gt;();</div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>    content-&gt;text_-&gt;text_ = <a class="code hl_enumvalue" href="namespaceaw_1_1smlq__sfw_1_1core.html#a3b3290f64db723f1d69925d1f6b27831a1cb251ec0d568de6a929b520c4aed8d1">text</a>;</div>
-<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>    <a class="code hl_function" href="test__deferred_8cpp.html#a4b3a0e0d0fe5399f33517f3936af638a">message</a>-&gt;content_ = std::move(content);</div>
-<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="test__deferred_8cpp.html#a4b3a0e0d0fe5399f33517f3936af638a">message</a>;</div>
-<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>}</div>
-<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span> </div>
-<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>td_api::object_ptr&lt;td_api::user&gt; <a class="code hl_function" href="namespacechannel__tg__test.html#af99ac4bce6bc1c19e067727e28b372fe">make_user</a>(std::int64_t <span class="keywordtype">id</span>, <span class="keywordtype">bool</span> contact) {</div>
-<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>    <span class="keyword">auto</span> user = td_api::make_object&lt;td_api::user&gt;();</div>
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>    user-&gt;id_ = id;</div>
-<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>    user-&gt;is_contact_ = contact;</div>
-<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>    user-&gt;type_ = td_api::make_object&lt;td_api::userTypeRegular&gt;();</div>
-<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>    <span class="keywordflow">return</span> user;</div>
-<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>}</div>
-<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span> </div>
-<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>} <span class="comment">// namespace</span></div>
-<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span> </div>
-<div class="foldopen" id="foldopen00077" data-start="{" data-end="}">
-<div class="line"><a id="l00077" name="l00077"></a><span class="lineno"><a class="line" href="classe2e_1_1ScriptedTdClient.html#acb90ffc28f7579a26a5a794e78666627">   77</a></span><a class="code hl_function" href="classe2e_1_1ScriptedTdClient.html#acb90ffc28f7579a26a5a794e78666627">ScriptedTdClient::ScriptedTdClient</a>() {</div>
-<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>    <span class="keyword">const</span> <span class="keyword">auto</span> scenario_path = env(<span class="stringliteral">&quot;SMLQ_E2E_SCENARIO&quot;</span>);</div>
-<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>    trace_.open(env(<span class="stringliteral">&quot;SMLQ_E2E_TRACE&quot;</span>), std::ios::out | std::ios::trunc);</div>
-<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>    <span class="keywordflow">if</span> (!trace_) <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;e2e: cannot open SMLQ_E2E_TRACE&quot;</span>);</div>
-<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>    std::ifstream input(scenario_path);</div>
-<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>    <span class="keywordflow">if</span> (!input) <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;e2e: cannot read the scenario &quot;</span> + scenario_path);</div>
-<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>    nlohmann::json scenario;</div>
-<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>    input &gt;&gt; scenario;</div>
-<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>    self_ = scenario.value(<span class="stringliteral">&quot;self&quot;</span>, self_);</div>
-<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>    husband_ = scenario.value(<span class="stringliteral">&quot;husband&quot;</span>, husband_);</div>
-<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>    unix_time_ = scenario.value(<span class="stringliteral">&quot;unix_time&quot;</span>, unix_time_);</div>
-<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>    authorize_ = scenario.value(<span class="stringliteral">&quot;authorize&quot;</span>, <span class="keyword">true</span>);</div>
-<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>    chats_ = scenario.value(<span class="stringliteral">&quot;chats&quot;</span>, std::vector&lt;std::int64_t&gt;{});</div>
-<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>    contacts_ = scenario.value(<span class="stringliteral">&quot;contacts&quot;</span>, std::vector&lt;std::int64_t&gt;{});</div>
-<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; step : scenario.value(<span class="stringliteral">&quot;messages&quot;</span>, nlohmann::json::array())) {</div>
-<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>        steps_.push_back(Step{.chat = step.value(<span class="stringliteral">&quot;chat&quot;</span>, std::int64_t{403}),</div>
-<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>                              .<span class="keywordtype">id</span> = step.value(<span class="stringliteral">&quot;id&quot;</span>, std::int64_t{0}),</div>
-<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>                              .sender = step.value(<span class="stringliteral">&quot;sender&quot;</span>, husband_),</div>
-<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>                              .date = step.value(<span class="stringliteral">&quot;date&quot;</span>, unix_time_),</div>
-<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>                              .text = step.value(<span class="stringliteral">&quot;text&quot;</span>, std::string{}),</div>
-<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>                              .after_ms = step.value(<span class="stringliteral">&quot;after_ms&quot;</span>, 100)});</div>
-<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>    }</div>
-<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>    driver_ = std::thread([<span class="keyword">this</span>] { drive(); });</div>
-<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>}</div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacee2e.html">e2e</a> {</div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span> </div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="keyword">namespace </span>{</div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span> </div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>std::string env(std::string_view key) {</div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>    <span class="comment">// platform::get_env is the one environment access: getenv_s on Windows, where bare getenv is C4996 under /W4.</span></div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>    <span class="keyword">auto</span> value = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1platform.html#af037955817008f6fb81119d4c7a08ef4">plat::get_env</a>(key);</div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>    <span class="keywordflow">if</span> (!value || value-&gt;empty()) <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;e2e: &quot;</span> + std::string{key} + <span class="stringliteral">&quot; is not set&quot;</span>);</div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>    <span class="keywordflow">return</span> *value;</div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>}</div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span> </div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>std::string function_name(<span class="keyword">const</span> td_api::Function&amp; request) {</div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>    <span class="keywordflow">switch</span> (request.get_id()) {</div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>    <span class="keywordflow">case</span> td_api::sendMessage::ID:</div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>        <span class="keywordflow">return</span> <span class="stringliteral">&quot;sendMessage&quot;</span>;</div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>    <span class="keywordflow">case</span> td_api::sendChatAction::ID:</div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>        <span class="keywordflow">return</span> <span class="stringliteral">&quot;sendChatAction&quot;</span>;</div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>    <span class="keywordflow">case</span> td_api::viewMessages::ID:</div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>        <span class="keywordflow">return</span> <span class="stringliteral">&quot;viewMessages&quot;</span>;</div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>    <span class="keywordflow">case</span> td_api::getMe::ID:</div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>        <span class="keywordflow">return</span> <span class="stringliteral">&quot;getMe&quot;</span>;</div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>    <span class="keywordflow">case</span> td_api::getContacts::ID:</div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>        <span class="keywordflow">return</span> <span class="stringliteral">&quot;getContacts&quot;</span>;</div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>    <span class="keywordflow">case</span> td_api::close::ID:</div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>        <span class="keywordflow">return</span> <span class="stringliteral">&quot;close&quot;</span>;</div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>    <span class="keywordflow">default</span>:</div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>        <span class="keywordflow">return</span> <span class="stringliteral">&quot;function_&quot;</span> + std::to_string(request.get_id());</div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>    }</div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>}</div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span> </div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>std::string <a class="code hl_function" href="namespacechannel__tg__test.html#acde23c291276c699d24dc0a92ae0c432">text_of</a>(<span class="keyword">const</span> td_api::InputMessageContent&amp; content) {</div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>    <span class="keywordflow">if</span> (content.get_id() != td_api::inputMessageText::ID) <span class="keywordflow">return</span> {};</div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>    <span class="comment">// NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI</span></div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>    <span class="keyword">const</span> <span class="keyword">auto</span>&amp; <a class="code hl_enumvalue" href="namespaceaw_1_1smlq__sfw_1_1core.html#a3b3290f64db723f1d69925d1f6b27831a1cb251ec0d568de6a929b520c4aed8d1">text</a> = <span class="keyword">static_cast&lt;</span><span class="keyword">const </span>td_api::inputMessageText&amp;<span class="keyword">&gt;</span>(content);</div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>    <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="namespaceaw_1_1smlq__sfw_1_1core.html#a3b3290f64db723f1d69925d1f6b27831a1cb251ec0d568de6a929b520c4aed8d1">text</a>.text_ ? <a class="code hl_enumvalue" href="namespaceaw_1_1smlq__sfw_1_1core.html#a3b3290f64db723f1d69925d1f6b27831a1cb251ec0d568de6a929b520c4aed8d1">text</a>.text_-&gt;text_ : std::string{};</div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>}</div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span> </div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>td_api::object_ptr&lt;td_api::message&gt; make_message(std::int64_t chat, std::int64_t sender, std::int64_t <span class="keywordtype">id</span>,</div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>                                                 std::int32_t date, <span class="keyword">const</span> std::string&amp; text) {</div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>    <span class="keyword">auto</span> <a class="code hl_function" href="test__deferred_8cpp.html#a4b3a0e0d0fe5399f33517f3936af638a">message</a> = td_api::make_object&lt;td_api::message&gt;();</div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>    <a class="code hl_function" href="test__deferred_8cpp.html#a4b3a0e0d0fe5399f33517f3936af638a">message</a>-&gt;id_ = id;</div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>    <a class="code hl_function" href="test__deferred_8cpp.html#a4b3a0e0d0fe5399f33517f3936af638a">message</a>-&gt;chat_id_ = <a class="code hl_function" href="namespacetools__test.html#a145eaee2a130c2e36da03f81baeba694">chat</a>;</div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>    <a class="code hl_function" href="test__deferred_8cpp.html#a4b3a0e0d0fe5399f33517f3936af638a">message</a>-&gt;date_ = date;</div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>    <a class="code hl_function" href="test__deferred_8cpp.html#a4b3a0e0d0fe5399f33517f3936af638a">message</a>-&gt;sender_id_ = td_api::make_object&lt;td_api::messageSenderUser&gt;(sender);</div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>    <span class="keyword">auto</span> content = td_api::make_object&lt;td_api::messageText&gt;();</div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>    content-&gt;text_ = td_api::make_object&lt;td_api::formattedText&gt;();</div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>    content-&gt;text_-&gt;text_ = <a class="code hl_enumvalue" href="namespaceaw_1_1smlq__sfw_1_1core.html#a3b3290f64db723f1d69925d1f6b27831a1cb251ec0d568de6a929b520c4aed8d1">text</a>;</div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>    <a class="code hl_function" href="test__deferred_8cpp.html#a4b3a0e0d0fe5399f33517f3936af638a">message</a>-&gt;content_ = std::move(content);</div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="test__deferred_8cpp.html#a4b3a0e0d0fe5399f33517f3936af638a">message</a>;</div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>}</div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span> </div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>td_api::object_ptr&lt;td_api::user&gt; <a class="code hl_function" href="namespacechannel__tg__test.html#af99ac4bce6bc1c19e067727e28b372fe">make_user</a>(std::int64_t <span class="keywordtype">id</span>, <span class="keywordtype">bool</span> contact) {</div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>    <span class="keyword">auto</span> user = td_api::make_object&lt;td_api::user&gt;();</div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>    user-&gt;id_ = id;</div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>    user-&gt;is_contact_ = contact;</div>
+<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>    user-&gt;type_ = td_api::make_object&lt;td_api::userTypeRegular&gt;();</div>
+<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>    <span class="keywordflow">return</span> user;</div>
+<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>}</div>
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span> </div>
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>} <span class="comment">// namespace</span></div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span> </div>
+<div class="foldopen" id="foldopen00081" data-start="{" data-end="}">
+<div class="line"><a id="l00081" name="l00081"></a><span class="lineno"><a class="line" href="classe2e_1_1ScriptedTdClient.html#acb90ffc28f7579a26a5a794e78666627">   81</a></span><a class="code hl_function" href="classe2e_1_1ScriptedTdClient.html#acb90ffc28f7579a26a5a794e78666627">ScriptedTdClient::ScriptedTdClient</a>() {</div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>    <span class="keyword">const</span> <span class="keyword">auto</span> scenario_path = env(<span class="stringliteral">&quot;SMLQ_E2E_SCENARIO&quot;</span>);</div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>    trace_.open(env(<span class="stringliteral">&quot;SMLQ_E2E_TRACE&quot;</span>), std::ios::out | std::ios::trunc);</div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>    <span class="keywordflow">if</span> (!trace_) <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;e2e: cannot open SMLQ_E2E_TRACE&quot;</span>);</div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>    std::ifstream input(scenario_path);</div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>    <span class="keywordflow">if</span> (!input) <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;e2e: cannot read the scenario &quot;</span> + scenario_path);</div>
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>    nlohmann::json scenario;</div>
+<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>    input &gt;&gt; scenario;</div>
+<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>    self_ = scenario.value(<span class="stringliteral">&quot;self&quot;</span>, self_);</div>
+<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>    husband_ = scenario.value(<span class="stringliteral">&quot;husband&quot;</span>, husband_);</div>
+<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>    unix_time_ = scenario.value(<span class="stringliteral">&quot;unix_time&quot;</span>, unix_time_);</div>
+<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>    authorize_ = scenario.value(<span class="stringliteral">&quot;authorize&quot;</span>, <span class="keyword">true</span>);</div>
+<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>    chats_ = scenario.value(<span class="stringliteral">&quot;chats&quot;</span>, std::vector&lt;std::int64_t&gt;{});</div>
+<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>    contacts_ = scenario.value(<span class="stringliteral">&quot;contacts&quot;</span>, std::vector&lt;std::int64_t&gt;{});</div>
+<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; step : scenario.value(<span class="stringliteral">&quot;messages&quot;</span>, nlohmann::json::array())) {</div>
+<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>        steps_.push_back(Step{.chat = step.value(<span class="stringliteral">&quot;chat&quot;</span>, std::int64_t{403}),</div>
+<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>                              .<span class="keywordtype">id</span> = step.value(<span class="stringliteral">&quot;id&quot;</span>, std::int64_t{0}),</div>
+<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>                              .sender = step.value(<span class="stringliteral">&quot;sender&quot;</span>, husband_),</div>
+<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>                              .date = step.value(<span class="stringliteral">&quot;date&quot;</span>, unix_time_),</div>
+<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>                              .text = step.value(<span class="stringliteral">&quot;text&quot;</span>, std::string{}),</div>
+<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>                              .after_ms = step.value(<span class="stringliteral">&quot;after_ms&quot;</span>, 100)});</div>
+<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>    }</div>
+<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>    driver_ = std::thread([<span class="keyword">this</span>] { drive(); });</div>
+<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>}</div>
 </div>
-<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span> </div>
-<div class="foldopen" id="foldopen00102" data-start="{" data-end="}">
-<div class="line"><a id="l00102" name="l00102"></a><span class="lineno"><a class="line" href="classe2e_1_1ScriptedTdClient.html#aeb644f4f3bcf0fe78c95ef9cf72c1033">  102</a></span><a class="code hl_function" href="classe2e_1_1ScriptedTdClient.html#aeb644f4f3bcf0fe78c95ef9cf72c1033">ScriptedTdClient::~ScriptedTdClient</a>() {</div>
-<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>    {</div>
-<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>        std::scoped_lock lock(mutex_);</div>
-<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>        stop_ = <span class="keyword">true</span>;</div>
-<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>    }</div>
-<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>    cv_.notify_all();</div>
-<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>    <span class="keywordflow">if</span> (driver_.joinable()) driver_.join();</div>
-<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>}</div>
+<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span> </div>
+<div class="foldopen" id="foldopen00106" data-start="{" data-end="}">
+<div class="line"><a id="l00106" name="l00106"></a><span class="lineno"><a class="line" href="classe2e_1_1ScriptedTdClient.html#aeb644f4f3bcf0fe78c95ef9cf72c1033">  106</a></span><a class="code hl_function" href="classe2e_1_1ScriptedTdClient.html#aeb644f4f3bcf0fe78c95ef9cf72c1033">ScriptedTdClient::~ScriptedTdClient</a>() {</div>
+<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>    {</div>
+<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>        std::scoped_lock lock(mutex_);</div>
+<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>        stop_ = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>    }</div>
+<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>    cv_.notify_all();</div>
+<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>    <span class="keywordflow">if</span> (driver_.joinable()) driver_.join();</div>
+<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>}</div>
 </div>
-<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span> </div>
-<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span><span class="keywordtype">void</span> ScriptedTdClient::trace(<span class="keyword">const</span> td_api::Function&amp; request) {</div>
-<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>    nlohmann::json line;</div>
-<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>    line.emplace(<span class="stringliteral">&quot;name&quot;</span>, function_name(request));</div>
-<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>    <span class="keywordflow">if</span> (request.get_id() == td_api::sendMessage::ID) {</div>
-<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>        <span class="comment">// NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI</span></div>
-<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>        <span class="keyword">const</span> <span class="keyword">auto</span>&amp; <a class="code hl_function" href="classe2e_1_1ScriptedTdClient.html#ab16444bf176174382b6bebb1d8a24941">send</a> = <span class="keyword">static_cast&lt;</span><span class="keyword">const </span>td_api::sendMessage&amp;<span class="keyword">&gt;</span>(request);</div>
-<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>        line.emplace(<span class="stringliteral">&quot;chat_id&quot;</span>, <a class="code hl_function" href="classe2e_1_1ScriptedTdClient.html#ab16444bf176174382b6bebb1d8a24941">send</a>.chat_id_);</div>
-<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>        <span class="keywordflow">if</span> (<a class="code hl_function" href="classe2e_1_1ScriptedTdClient.html#ab16444bf176174382b6bebb1d8a24941">send</a>.input_message_content_) line.emplace(<span class="stringliteral">&quot;text&quot;</span>, text_of(*<a class="code hl_function" href="classe2e_1_1ScriptedTdClient.html#ab16444bf176174382b6bebb1d8a24941">send</a>.input_message_content_));</div>
-<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>    }</div>
-<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>    std::scoped_lock lock(mutex_);</div>
-<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>    trace_ &lt;&lt; line.dump() &lt;&lt; <span class="charliteral">&#39;\n&#39;</span>;</div>
-<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>    trace_.flush();</div>
-<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>}</div>
-<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span> </div>
-<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span><span class="keywordtype">void</span> ScriptedTdClient::push(td_api::object_ptr&lt;td_api::Object&gt; <span class="keywordtype">object</span>, std::uint64_t request_id) {</div>
-<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>    {</div>
-<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>        std::scoped_lock lock(mutex_);</div>
-<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>        inbox_.push_back(aw::smlq_sfw::channel_tg::TdResponse{request_id, std::move(<span class="keywordtype">object</span>)});</div>
-<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>    }</div>
-<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>    cv_.notify_all();</div>
-<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>}</div>
-<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span> </div>
-<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span><span class="keywordtype">void</span> ScriptedTdClient::respond_message(std::uint64_t request_id, std::int64_t chat, <span class="keyword">const</span> std::string&amp; text) {</div>
-<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span>    <span class="keyword">const</span> <span class="keyword">auto</span> provisional = next_provisional_++;</div>
-<div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span>    <span class="keyword">const</span> <span class="keyword">auto</span> final_id = next_final_++;</div>
-<div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span>    push(make_message(chat, self_, provisional, unix_time_, text), request_id);</div>
-<div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span>    push(td_api::make_object&lt;td_api::updateMessageSendSucceeded&gt;(make_message(chat, self_, final_id, unix_time_, text),</div>
-<div class="line"><a id="l00138" name="l00138"></a><span class="lineno">  138</span>                                                                 provisional));</div>
-<div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span>}</div>
-<div class="line"><a id="l00140" name="l00140"></a><span class="lineno">  140</span> </div>
-<div class="foldopen" id="foldopen00141" data-start="{" data-end="}">
-<div class="line"><a id="l00141" name="l00141"></a><span class="lineno"><a class="line" href="classe2e_1_1ScriptedTdClient.html#ab16444bf176174382b6bebb1d8a24941">  141</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classe2e_1_1ScriptedTdClient.html#ab16444bf176174382b6bebb1d8a24941">ScriptedTdClient::send</a>(std::uint64_t request_id, td_api::object_ptr&lt;td_api::Function&gt; request) {</div>
-<div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span>    trace(*request);</div>
-<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span>    <span class="keywordflow">switch</span> (request-&gt;get_id()) {</div>
-<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>    <span class="keywordflow">case</span> td_api::getMe::ID:</div>
-<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span>        push(make_user(self_, <span class="keyword">false</span>), request_id);</div>
-<div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span>        <span class="keywordflow">break</span>;</div>
-<div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span>    <span class="keywordflow">case</span> td_api::getContacts::ID: {</div>
-<div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span>        <span class="keyword">auto</span> users = td_api::make_object&lt;td_api::users&gt;();</div>
-<div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span>        users-&gt;total_count_ = <span class="keyword">static_cast&lt;</span>std::int32_t<span class="keyword">&gt;</span>(contacts_.size());</div>
-<div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span>        users-&gt;user_ids_ = contacts_;</div>
-<div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span>        push(std::move(users), request_id);</div>
-<div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span>        {</div>
-<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span>            std::scoped_lock lock(mutex_);</div>
-<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>            contacts_ready_ = <span class="keyword">true</span>;</div>
-<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>        }</div>
-<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>        cv_.notify_all();</div>
-<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>        <span class="keywordflow">break</span>;</div>
-<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span>    }</div>
-<div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span>    <span class="keywordflow">case</span> td_api::sendMessage::ID: {</div>
-<div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span>        <span class="comment">// NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI</span></div>
-<div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span>        <span class="keyword">const</span> <span class="keyword">auto</span>&amp; <a class="code hl_function" href="classe2e_1_1ScriptedTdClient.html#ab16444bf176174382b6bebb1d8a24941">send</a> = <span class="keyword">static_cast&lt;</span><span class="keyword">const </span>td_api::sendMessage&amp;<span class="keyword">&gt;</span>(*request);</div>
-<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span>        respond_message(request_id, <a class="code hl_function" href="classe2e_1_1ScriptedTdClient.html#ab16444bf176174382b6bebb1d8a24941">send</a>.chat_id_,</div>
-<div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span>                        <a class="code hl_function" href="classe2e_1_1ScriptedTdClient.html#ab16444bf176174382b6bebb1d8a24941">send</a>.input_message_content_ ? text_of(*<a class="code hl_function" href="classe2e_1_1ScriptedTdClient.html#ab16444bf176174382b6bebb1d8a24941">send</a>.input_message_content_) : <span class="stringliteral">&quot;&quot;</span>);</div>
-<div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span>        <span class="keywordflow">break</span>;</div>
-<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span>    }</div>
-<div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span>    <span class="keywordflow">case</span> td_api::close::ID:</div>
-<div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span>        push(td_api::make_object&lt;td_api::updateAuthorizationState&gt;(</div>
-<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span>            td_api::make_object&lt;td_api::authorizationStateClosing&gt;()));</div>
-<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span>        push(td_api::make_object&lt;td_api::updateAuthorizationState&gt;(</div>
-<div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span>            td_api::make_object&lt;td_api::authorizationStateClosed&gt;()));</div>
-<div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span>        <span class="keywordflow">break</span>;</div>
-<div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span>    <span class="keywordflow">default</span>:</div>
-<div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span>        <span class="keywordflow">break</span>;</div>
-<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span>    }</div>
-<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>}</div>
+<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span> </div>
+<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span><span class="keywordtype">void</span> ScriptedTdClient::trace(<span class="keyword">const</span> td_api::Function&amp; request) {</div>
+<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>    nlohmann::json line;</div>
+<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>    line.emplace(<span class="stringliteral">&quot;name&quot;</span>, function_name(request));</div>
+<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>    <span class="keywordflow">if</span> (request.get_id() == td_api::sendMessage::ID) {</div>
+<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>        <span class="comment">// NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI</span></div>
+<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>        <span class="keyword">const</span> <span class="keyword">auto</span>&amp; <a class="code hl_function" href="classe2e_1_1ScriptedTdClient.html#ab16444bf176174382b6bebb1d8a24941">send</a> = <span class="keyword">static_cast&lt;</span><span class="keyword">const </span>td_api::sendMessage&amp;<span class="keyword">&gt;</span>(request);</div>
+<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>        line.emplace(<span class="stringliteral">&quot;chat_id&quot;</span>, <a class="code hl_function" href="classe2e_1_1ScriptedTdClient.html#ab16444bf176174382b6bebb1d8a24941">send</a>.chat_id_);</div>
+<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>        <span class="keywordflow">if</span> (<a class="code hl_function" href="classe2e_1_1ScriptedTdClient.html#ab16444bf176174382b6bebb1d8a24941">send</a>.input_message_content_) line.emplace(<span class="stringliteral">&quot;text&quot;</span>, text_of(*<a class="code hl_function" href="classe2e_1_1ScriptedTdClient.html#ab16444bf176174382b6bebb1d8a24941">send</a>.input_message_content_));</div>
+<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>    }</div>
+<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>    std::scoped_lock lock(mutex_);</div>
+<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>    trace_ &lt;&lt; line.dump() &lt;&lt; <span class="charliteral">&#39;\n&#39;</span>;</div>
+<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>    trace_.flush();</div>
+<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>}</div>
+<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span> </div>
+<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span><span class="keywordtype">void</span> ScriptedTdClient::push(td_api::object_ptr&lt;td_api::Object&gt; <span class="keywordtype">object</span>, std::uint64_t request_id) {</div>
+<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>    {</div>
+<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>        std::scoped_lock lock(mutex_);</div>
+<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>        inbox_.push_back(aw::smlq_sfw::channel_tg::TdResponse{request_id, std::move(<span class="keywordtype">object</span>)});</div>
+<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span>    }</div>
+<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span>    cv_.notify_all();</div>
+<div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span>}</div>
+<div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span> </div>
+<div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span><span class="keywordtype">void</span> ScriptedTdClient::respond_message(std::uint64_t request_id, std::int64_t chat, <span class="keyword">const</span> std::string&amp; text) {</div>
+<div class="line"><a id="l00138" name="l00138"></a><span class="lineno">  138</span>    <span class="keyword">const</span> <span class="keyword">auto</span> provisional = next_provisional_++;</div>
+<div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span>    <span class="keyword">const</span> <span class="keyword">auto</span> final_id = next_final_++;</div>
+<div class="line"><a id="l00140" name="l00140"></a><span class="lineno">  140</span>    push(make_message(chat, self_, provisional, unix_time_, text), request_id);</div>
+<div class="line"><a id="l00141" name="l00141"></a><span class="lineno">  141</span>    push(td_api::make_object&lt;td_api::updateMessageSendSucceeded&gt;(make_message(chat, self_, final_id, unix_time_, text),</div>
+<div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span>                                                                 provisional));</div>
+<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span>}</div>
+<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span> </div>
+<div class="foldopen" id="foldopen00145" data-start="{" data-end="}">
+<div class="line"><a id="l00145" name="l00145"></a><span class="lineno"><a class="line" href="classe2e_1_1ScriptedTdClient.html#ab16444bf176174382b6bebb1d8a24941">  145</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="classe2e_1_1ScriptedTdClient.html#ab16444bf176174382b6bebb1d8a24941">ScriptedTdClient::send</a>(std::uint64_t request_id, td_api::object_ptr&lt;td_api::Function&gt; request) {</div>
+<div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span>    trace(*request);</div>
+<div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span>    <span class="keywordflow">switch</span> (request-&gt;get_id()) {</div>
+<div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span>    <span class="keywordflow">case</span> td_api::getMe::ID:</div>
+<div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span>        push(make_user(self_, <span class="keyword">false</span>), request_id);</div>
+<div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span>        <span class="keywordflow">break</span>;</div>
+<div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span>    <span class="keywordflow">case</span> td_api::getContacts::ID: {</div>
+<div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span>        <span class="keyword">auto</span> users = td_api::make_object&lt;td_api::users&gt;();</div>
+<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span>        users-&gt;total_count_ = <span class="keyword">static_cast&lt;</span>std::int32_t<span class="keyword">&gt;</span>(contacts_.size());</div>
+<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>        users-&gt;user_ids_ = contacts_;</div>
+<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>        push(std::move(users), request_id);</div>
+<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>        {</div>
+<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>            std::scoped_lock lock(mutex_);</div>
+<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span>            contacts_ready_ = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span>        }</div>
+<div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span>        cv_.notify_all();</div>
+<div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span>        <span class="keywordflow">break</span>;</div>
+<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span>    }</div>
+<div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span>    <span class="keywordflow">case</span> td_api::sendMessage::ID: {</div>
+<div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span>        <span class="comment">// NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI</span></div>
+<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span>        <span class="keyword">const</span> <span class="keyword">auto</span>&amp; <a class="code hl_function" href="classe2e_1_1ScriptedTdClient.html#ab16444bf176174382b6bebb1d8a24941">send</a> = <span class="keyword">static_cast&lt;</span><span class="keyword">const </span>td_api::sendMessage&amp;<span class="keyword">&gt;</span>(*request);</div>
+<div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span>        respond_message(request_id, <a class="code hl_function" href="classe2e_1_1ScriptedTdClient.html#ab16444bf176174382b6bebb1d8a24941">send</a>.chat_id_,</div>
+<div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span>                        <a class="code hl_function" href="classe2e_1_1ScriptedTdClient.html#ab16444bf176174382b6bebb1d8a24941">send</a>.input_message_content_ ? text_of(*<a class="code hl_function" href="classe2e_1_1ScriptedTdClient.html#ab16444bf176174382b6bebb1d8a24941">send</a>.input_message_content_) : <span class="stringliteral">&quot;&quot;</span>);</div>
+<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span>        <span class="keywordflow">break</span>;</div>
+<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span>    }</div>
+<div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span>    <span class="keywordflow">case</span> td_api::close::ID:</div>
+<div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span>        push(td_api::make_object&lt;td_api::updateAuthorizationState&gt;(</div>
+<div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span>            td_api::make_object&lt;td_api::authorizationStateClosing&gt;()));</div>
+<div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span>        push(td_api::make_object&lt;td_api::updateAuthorizationState&gt;(</div>
+<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span>            td_api::make_object&lt;td_api::authorizationStateClosed&gt;()));</div>
+<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>        <span class="keywordflow">break</span>;</div>
+<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span>    <span class="keywordflow">default</span>:</div>
+<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span>        <span class="keywordflow">break</span>;</div>
+<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>    }</div>
+<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span>}</div>
 </div>
-<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span> </div>
-<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span><span class="keywordtype">void</span> ScriptedTdClient::drive() {</div>
-<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>    <span class="keywordflow">if</span> (!authorize_) <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span>    std::this_thread::sleep_for(std::chrono::milliseconds{20});</div>
-<div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span>    push(td_api::make_object&lt;td_api::updateOption&gt;(<span class="stringliteral">&quot;unix_time&quot;</span>,</div>
-<div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span>                                                   td_api::make_object&lt;td_api::optionValueInteger&gt;(unix_time_)));</div>
-<div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span>    push(td_api::make_object&lt;td_api::updateAuthorizationState&gt;(td_api::make_object&lt;td_api::authorizationStateReady&gt;()));</div>
-<div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span> chat : chats_) {</div>
-<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span>        <span class="keyword">auto</span> value = td_api::make_object&lt;td_api::chat&gt;();</div>
-<div class="line"><a id="l00185" name="l00185"></a><span class="lineno">  185</span>        value-&gt;id_ = chat;</div>
-<div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span>        value-&gt;type_ = td_api::make_object&lt;td_api::chatTypePrivate&gt;();</div>
-<div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span>        push(td_api::make_object&lt;td_api::updateNewChat&gt;(std::move(value)));</div>
-<div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span>    }</div>
-<div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span>    push(td_api::make_object&lt;td_api::updateUser&gt;(<a class="code hl_function" href="namespacechannel__tg__test.html#af99ac4bce6bc1c19e067727e28b372fe">make_user</a>(self_, <span class="keyword">false</span>)));</div>
-<div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span>    push(td_api::make_object&lt;td_api::updateUser&gt;(<a class="code hl_function" href="namespacechannel__tg__test.html#af99ac4bce6bc1c19e067727e28b372fe">make_user</a>(husband_, <span class="keyword">false</span>)));</div>
-<div class="line"><a id="l00191" name="l00191"></a><span class="lineno">  191</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span> contact : contacts_)</div>
-<div class="line"><a id="l00192" name="l00192"></a><span class="lineno">  192</span>        push(td_api::make_object&lt;td_api::updateUser&gt;(<a class="code hl_function" href="namespacechannel__tg__test.html#af99ac4bce6bc1c19e067727e28b372fe">make_user</a>(contact, <span class="keyword">true</span>)));</div>
-<div class="line"><a id="l00193" name="l00193"></a><span class="lineno">  193</span>    {</div>
-<div class="line"><a id="l00194" name="l00194"></a><span class="lineno">  194</span>        std::unique_lock lock(mutex_);</div>
-<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span>        cv_.wait_for(lock, std::chrono::seconds{1}, [<span class="keyword">this</span>] { <span class="keywordflow">return</span> contacts_ready_ || stop_; });</div>
-<div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span>        <span class="keywordflow">if</span> (stop_) <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span>    }</div>
-<div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; step : steps_) {</div>
-<div class="line"><a id="l00199" name="l00199"></a><span class="lineno">  199</span>        {</div>
-<div class="line"><a id="l00200" name="l00200"></a><span class="lineno">  200</span>            std::unique_lock lock(mutex_);</div>
-<div class="line"><a id="l00201" name="l00201"></a><span class="lineno">  201</span>            <span class="keywordflow">if</span> (cv_.wait_for(lock, std::chrono::milliseconds{step.after_ms}, [<span class="keyword">this</span>] { return stop_; })) <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00202" name="l00202"></a><span class="lineno">  202</span>        }</div>
-<div class="line"><a id="l00203" name="l00203"></a><span class="lineno">  203</span>        <span class="keyword">auto</span> <a class="code hl_function" href="test__deferred_8cpp.html#a4b3a0e0d0fe5399f33517f3936af638a">message</a> = make_message(step.chat, step.sender, step.id, step.date, step.text);</div>
-<div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span>        <a class="code hl_function" href="test__deferred_8cpp.html#a4b3a0e0d0fe5399f33517f3936af638a">message</a>-&gt;is_outgoing_ = step.sender == self_;</div>
-<div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span>        push(td_api::make_object&lt;td_api::updateNewMessage&gt;(std::move(<a class="code hl_function" href="test__deferred_8cpp.html#a4b3a0e0d0fe5399f33517f3936af638a">message</a>)));</div>
-<div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span>    }</div>
-<div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span>}</div>
-<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span> </div>
-<div class="foldopen" id="foldopen00209" data-start="{" data-end="}">
-<div class="line"><a id="l00209" name="l00209"></a><span class="lineno"><a class="line" href="classe2e_1_1ScriptedTdClient.html#a1293df2ad094d5bb6173c029c1358a41">  209</a></span><a class="code hl_struct" href="structaw_1_1smlq__sfw_1_1channel__tg_1_1TdResponse.html">aw::smlq_sfw::channel_tg::TdResponse</a> <a class="code hl_function" href="classe2e_1_1ScriptedTdClient.html#a1293df2ad094d5bb6173c029c1358a41">ScriptedTdClient::receive</a>(<span class="keywordtype">double</span> timeout) {</div>
-<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span>    std::unique_lock lock(mutex_);</div>
-<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span>    <span class="keywordflow">if</span> (inbox_.empty()) {</div>
-<div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span>        cv_.wait_for(lock, std::chrono::duration&lt;double&gt;(std::min(timeout, 0.01)),</div>
-<div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span>                     [<span class="keyword">this</span>] { <span class="keywordflow">return</span> !inbox_.empty() || stop_; });</div>
-<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span>        <span class="keywordflow">if</span> (inbox_.empty()) <span class="keywordflow">return</span> {};</div>
-<div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span>    }</div>
-<div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span>    <span class="keyword">auto</span> response = std::move(inbox_.front());</div>
-<div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span>    inbox_.pop_front();</div>
-<div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span>    <span class="keywordflow">return</span> response;</div>
-<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span>}</div>
+<div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span> </div>
+<div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span><span class="keywordtype">void</span> ScriptedTdClient::drive() {</div>
+<div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span>    <span class="keywordflow">if</span> (!authorize_) <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span>    std::this_thread::sleep_for(std::chrono::milliseconds{20});</div>
+<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span>    push(td_api::make_object&lt;td_api::updateOption&gt;(<span class="stringliteral">&quot;unix_time&quot;</span>,</div>
+<div class="line"><a id="l00185" name="l00185"></a><span class="lineno">  185</span>                                                   td_api::make_object&lt;td_api::optionValueInteger&gt;(unix_time_)));</div>
+<div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span>    push(td_api::make_object&lt;td_api::updateAuthorizationState&gt;(td_api::make_object&lt;td_api::authorizationStateReady&gt;()));</div>
+<div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span> chat : chats_) {</div>
+<div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span>        <span class="keyword">auto</span> value = td_api::make_object&lt;td_api::chat&gt;();</div>
+<div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span>        value-&gt;id_ = chat;</div>
+<div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span>        value-&gt;type_ = td_api::make_object&lt;td_api::chatTypePrivate&gt;();</div>
+<div class="line"><a id="l00191" name="l00191"></a><span class="lineno">  191</span>        push(td_api::make_object&lt;td_api::updateNewChat&gt;(std::move(value)));</div>
+<div class="line"><a id="l00192" name="l00192"></a><span class="lineno">  192</span>    }</div>
+<div class="line"><a id="l00193" name="l00193"></a><span class="lineno">  193</span>    push(td_api::make_object&lt;td_api::updateUser&gt;(<a class="code hl_function" href="namespacechannel__tg__test.html#af99ac4bce6bc1c19e067727e28b372fe">make_user</a>(self_, <span class="keyword">false</span>)));</div>
+<div class="line"><a id="l00194" name="l00194"></a><span class="lineno">  194</span>    push(td_api::make_object&lt;td_api::updateUser&gt;(<a class="code hl_function" href="namespacechannel__tg__test.html#af99ac4bce6bc1c19e067727e28b372fe">make_user</a>(husband_, <span class="keyword">false</span>)));</div>
+<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span> contact : contacts_)</div>
+<div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span>        push(td_api::make_object&lt;td_api::updateUser&gt;(<a class="code hl_function" href="namespacechannel__tg__test.html#af99ac4bce6bc1c19e067727e28b372fe">make_user</a>(contact, <span class="keyword">true</span>)));</div>
+<div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span>    {</div>
+<div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span>        std::unique_lock lock(mutex_);</div>
+<div class="line"><a id="l00199" name="l00199"></a><span class="lineno">  199</span>        cv_.wait_for(lock, std::chrono::seconds{1}, [<span class="keyword">this</span>] { <span class="keywordflow">return</span> contacts_ready_ || stop_; });</div>
+<div class="line"><a id="l00200" name="l00200"></a><span class="lineno">  200</span>        <span class="keywordflow">if</span> (stop_) <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00201" name="l00201"></a><span class="lineno">  201</span>    }</div>
+<div class="line"><a id="l00202" name="l00202"></a><span class="lineno">  202</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; step : steps_) {</div>
+<div class="line"><a id="l00203" name="l00203"></a><span class="lineno">  203</span>        {</div>
+<div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span>            std::unique_lock lock(mutex_);</div>
+<div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span>            <span class="keywordflow">if</span> (cv_.wait_for(lock, std::chrono::milliseconds{step.after_ms}, [<span class="keyword">this</span>] { return stop_; })) <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span>        }</div>
+<div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span>        <span class="keyword">auto</span> <a class="code hl_function" href="test__deferred_8cpp.html#a4b3a0e0d0fe5399f33517f3936af638a">message</a> = make_message(step.chat, step.sender, step.id, step.date, step.text);</div>
+<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span>        <a class="code hl_function" href="test__deferred_8cpp.html#a4b3a0e0d0fe5399f33517f3936af638a">message</a>-&gt;is_outgoing_ = step.sender == self_;</div>
+<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span>        push(td_api::make_object&lt;td_api::updateNewMessage&gt;(std::move(<a class="code hl_function" href="test__deferred_8cpp.html#a4b3a0e0d0fe5399f33517f3936af638a">message</a>)));</div>
+<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span>    }</div>
+<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span>}</div>
+<div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span> </div>
+<div class="foldopen" id="foldopen00213" data-start="{" data-end="}">
+<div class="line"><a id="l00213" name="l00213"></a><span class="lineno"><a class="line" href="classe2e_1_1ScriptedTdClient.html#a1293df2ad094d5bb6173c029c1358a41">  213</a></span><a class="code hl_struct" href="structaw_1_1smlq__sfw_1_1channel__tg_1_1TdResponse.html">aw::smlq_sfw::channel_tg::TdResponse</a> <a class="code hl_function" href="classe2e_1_1ScriptedTdClient.html#a1293df2ad094d5bb6173c029c1358a41">ScriptedTdClient::receive</a>(<span class="keywordtype">double</span> timeout) {</div>
+<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span>    std::unique_lock lock(mutex_);</div>
+<div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span>    <span class="keywordflow">if</span> (inbox_.empty()) {</div>
+<div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span>        cv_.wait_for(lock, std::chrono::duration&lt;double&gt;(std::min(timeout, 0.01)),</div>
+<div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span>                     [<span class="keyword">this</span>] { <span class="keywordflow">return</span> !inbox_.empty() || stop_; });</div>
+<div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span>        <span class="keywordflow">if</span> (inbox_.empty()) <span class="keywordflow">return</span> {};</div>
+<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span>    }</div>
+<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span>    <span class="keyword">auto</span> response = std::move(inbox_.front());</div>
+<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span>    inbox_.pop_front();</div>
+<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span>    <span class="keywordflow">return</span> response;</div>
+<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span>}</div>
 </div>
-<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span> </div>
-<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span>} <span class="comment">// namespace e2e</span></div>
-<div class="ttc" id="aclasse2e_1_1ScriptedTdClient_html_a1293df2ad094d5bb6173c029c1358a41"><div class="ttname"><a href="classe2e_1_1ScriptedTdClient.html#a1293df2ad094d5bb6173c029c1358a41">e2e::ScriptedTdClient::receive</a></div><div class="ttdeci">aw::smlq_sfw::channel_tg::TdResponse receive(double timeout) override</div><div class="ttdef"><b>Definition</b> <a href="#l00209">scripted_td_client.cpp:209</a></div></div>
-<div class="ttc" id="aclasse2e_1_1ScriptedTdClient_html_ab16444bf176174382b6bebb1d8a24941"><div class="ttname"><a href="classe2e_1_1ScriptedTdClient.html#ab16444bf176174382b6bebb1d8a24941">e2e::ScriptedTdClient::send</a></div><div class="ttdeci">void send(std::uint64_t request_id, td::td_api::object_ptr&lt; td::td_api::Function &gt; request) override</div><div class="ttdef"><b>Definition</b> <a href="#l00141">scripted_td_client.cpp:141</a></div></div>
-<div class="ttc" id="aclasse2e_1_1ScriptedTdClient_html_acb90ffc28f7579a26a5a794e78666627"><div class="ttname"><a href="classe2e_1_1ScriptedTdClient.html#acb90ffc28f7579a26a5a794e78666627">e2e::ScriptedTdClient::ScriptedTdClient</a></div><div class="ttdeci">ScriptedTdClient()</div><div class="ttdef"><b>Definition</b> <a href="#l00077">scripted_td_client.cpp:77</a></div></div>
-<div class="ttc" id="aclasse2e_1_1ScriptedTdClient_html_aeb644f4f3bcf0fe78c95ef9cf72c1033"><div class="ttname"><a href="classe2e_1_1ScriptedTdClient.html#aeb644f4f3bcf0fe78c95ef9cf72c1033">e2e::ScriptedTdClient::~ScriptedTdClient</a></div><div class="ttdeci">~ScriptedTdClient() override</div><div class="ttdef"><b>Definition</b> <a href="#l00102">scripted_td_client.cpp:102</a></div></div>
+<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span> </div>
+<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span>} <span class="comment">// namespace e2e</span></div>
+<div class="ttc" id="aclasse2e_1_1ScriptedTdClient_html_a1293df2ad094d5bb6173c029c1358a41"><div class="ttname"><a href="classe2e_1_1ScriptedTdClient.html#a1293df2ad094d5bb6173c029c1358a41">e2e::ScriptedTdClient::receive</a></div><div class="ttdeci">aw::smlq_sfw::channel_tg::TdResponse receive(double timeout) override</div><div class="ttdef"><b>Definition</b> <a href="#l00213">scripted_td_client.cpp:213</a></div></div>
+<div class="ttc" id="aclasse2e_1_1ScriptedTdClient_html_ab16444bf176174382b6bebb1d8a24941"><div class="ttname"><a href="classe2e_1_1ScriptedTdClient.html#ab16444bf176174382b6bebb1d8a24941">e2e::ScriptedTdClient::send</a></div><div class="ttdeci">void send(std::uint64_t request_id, td::td_api::object_ptr&lt; td::td_api::Function &gt; request) override</div><div class="ttdef"><b>Definition</b> <a href="#l00145">scripted_td_client.cpp:145</a></div></div>
+<div class="ttc" id="aclasse2e_1_1ScriptedTdClient_html_acb90ffc28f7579a26a5a794e78666627"><div class="ttname"><a href="classe2e_1_1ScriptedTdClient.html#acb90ffc28f7579a26a5a794e78666627">e2e::ScriptedTdClient::ScriptedTdClient</a></div><div class="ttdeci">ScriptedTdClient()</div><div class="ttdef"><b>Definition</b> <a href="#l00081">scripted_td_client.cpp:81</a></div></div>
+<div class="ttc" id="aclasse2e_1_1ScriptedTdClient_html_aeb644f4f3bcf0fe78c95ef9cf72c1033"><div class="ttname"><a href="classe2e_1_1ScriptedTdClient.html#aeb644f4f3bcf0fe78c95ef9cf72c1033">e2e::ScriptedTdClient::~ScriptedTdClient</a></div><div class="ttdeci">~ScriptedTdClient() override</div><div class="ttdef"><b>Definition</b> <a href="#l00106">scripted_td_client.cpp:106</a></div></div>
+<div class="ttc" id="aenv_8hpp_html"><div class="ttname"><a href="env_8hpp.html">env.hpp</a></div><div class="ttdoc">get_env / set_env / unset_env (the only environment access)</div></div>
 <div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1core_html_a3b3290f64db723f1d69925d1f6b27831a1cb251ec0d568de6a929b520c4aed8d1"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1core.html#a3b3290f64db723f1d69925d1f6b27831a1cb251ec0d568de6a929b520c4aed8d1">aw::smlq_sfw::core::MessageKind::text</a></div><div class="ttdeci">@ text</div><div class="ttdef"><b>Definition</b> <a href="memory__store_8hpp_source.html#l00036">memory_store.hpp:36</a></div></div>
+<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1platform_html"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1platform.html">aw::smlq_sfw::platform</a></div><div class="ttdef"><b>Definition</b> <a href="console__line_8hpp_source.html#l00011">console_line.hpp:11</a></div></div>
+<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1platform_html_af037955817008f6fb81119d4c7a08ef4"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1platform.html#af037955817008f6fb81119d4c7a08ef4">aw::smlq_sfw::platform::get_env</a></div><div class="ttdeci">std::optional&lt; std::string &gt; get_env(std::string_view name)</div><div class="ttdoc">Returns the value of name, or empty when it is not set.</div><div class="ttdef"><b>Definition</b> <a href="posix_2env_8cpp_source.html#l00017">env.cpp:17</a></div></div>
 <div class="ttc" id="anamespacechannel__tg__test_html_acde23c291276c699d24dc0a92ae0c432"><div class="ttname"><a href="namespacechannel__tg__test.html#acde23c291276c699d24dc0a92ae0c432">channel_tg_test::text_of</a></div><div class="ttdeci">std::string text_of(const td_api::sendMessage &amp;s)</div><div class="ttdef"><b>Definition</b> <a href="tdlib_8hpp_source.html#l00030">tdlib.hpp:30</a></div></div>
 <div class="ttc" id="anamespacechannel__tg__test_html_af99ac4bce6bc1c19e067727e28b372fe"><div class="ttname"><a href="namespacechannel__tg__test.html#af99ac4bce6bc1c19e067727e28b372fe">channel_tg_test::make_user</a></div><div class="ttdeci">td_api::object_ptr&lt; td_api::user &gt; make_user(std::int64_t id)</div><div class="ttdef"><b>Definition</b> <a href="tdlib_8hpp_source.html#l00022">tdlib.hpp:22</a></div></div>
 <div class="ttc" id="anamespacee2e_html"><div class="ttname"><a href="namespacee2e.html">e2e</a></div><div class="ttdef"><b>Definition</b> <a href="channel__rig_8cpp_source.html#l00019">channel_rig.cpp:19</a></div></div>
