@@ -279,9 +279,9 @@ tasks::Task<std::expected<std::string, core::Error>> ChannelQueries::download_me
 
     auto bytes = co_await read_local(trace_id, path);
     if (!bytes) co_return std::unexpected(std::move(bytes.error()));
-    /* The file's path is never a log line: TDLib's own id and the size say which file this was without naming the
-       session's disk. */
-    tel::Debug("channel_tg: downloaded trace_id={} file_id={} bytes={}", trace_id, file_id, bytes->size());
+    /* Neither the file's path nor Telegram's handle is ever a log line: the handle addresses one file of one session,
+       so the trace is what finds this download and the size says it arrived. */
+    tel::Debug("channel_tg: downloaded trace_id={} bytes={}", trace_id, bytes->size());
     co_return bytes;
 }
 

@@ -14,6 +14,7 @@
 #include "core/types.hpp"
 
 #include <cstddef>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -67,6 +68,11 @@ struct PromptRequest {
        the profile already is, so it adds no section — a request that never set one is the prompt without it. */
     core::MoodLabel mood = core::MoodLabel::neutral;
     std::vector<core::channel::IncomingMessage> current;
+    /* The current message's spoken text, when the turn answers a voice note: rendered as a typed field — the note's
+       provenance line in front of the transcript — instead of a tag inside `text`, so there is no markup to escape and
+       the model can tell what was said from what was typed. Empty for a typed message, which renders exactly as before.
+       The kind and the length come from the message's own attachment, the one authority on how it arrived. */
+    std::optional<std::string> transcript;
     /* A turn with nothing to answer — a proactive one — carries this instead of a burst: what the model is told to do,
        paid from the task-instruction slot and sent as the prompt's last message. Empty for a reply, which answers
        `current.back()`; both set is the misuse the builder ignores. */

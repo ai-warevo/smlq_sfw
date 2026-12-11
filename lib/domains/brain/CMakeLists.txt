@@ -17,6 +17,7 @@ aw_smlq_sfw__add_domain(brain
         src/tools/tool_runner.cpp
         src/turn/deferred_scheduler.cpp
         src/turn/turn_pipeline.cpp
+        src/turn/turn_pipeline_hearing.cpp
         src/turn/turn_pipeline_tails.cpp
     TEST_SOURCES
         tests/brain_test.cpp
@@ -32,6 +33,7 @@ aw_smlq_sfw__add_domain(brain
         tests/test_mood_delta.cpp
         tests/test_facts.cpp
         tests/test_facts_prompt.cpp
+        tests/test_hearing.cpp
         tests/test_prompt.cpp
         tests/test_prompt_media.cpp
         tests/test_prompt_mood.cpp

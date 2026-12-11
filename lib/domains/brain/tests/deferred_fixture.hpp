@@ -12,8 +12,10 @@
 #include "brain/deferred.hpp"
 #include "brain/personality.hpp"
 #include "brain/turn_pipeline.hpp"
+#include "core/channel/queries.hpp"
 #include "core/config/facts.hpp"
 #include "core/events/channel.hpp"
+#include "core/media/imedia.hpp"
 #include "core/events/turn.hpp"
 #include "core/llm/illm_client.hpp"
 #include "core/trace_id.hpp"
@@ -222,9 +224,13 @@ struct Rig {
             }));
     }
 
+    /* `channel_queries` and `transcriber` are hearing's two halves, absent in a case that is not about a note: the gate
+       runs before every other stage, so a case about the queue needs neither. */
     [[nodiscard]] std::shared_ptr<brain::TurnPipeline>
     make_pipeline(core::PresenceConfig presence, std::chrono::system_clock::time_point wall,
-                  brain::next_quiet_end_fn next = due_next_morning()) const {
+                  brain::next_quiet_end_fn next = due_next_morning(),
+                  std::shared_ptr<core::channel::IChannelQueries> channel_queries = {},
+                  std::shared_ptr<core::media::ITranscriber> transcriber = {}) const {
         return std::make_shared<brain::TurnPipeline>(
             bus, telemetry, model, store, std::make_shared<brain::BudgetPromptBuilder>(),
             brain::create_personality_engine(store, telemetry), btesting::make_mood_engine(store, telemetry),
@@ -232,7 +238,8 @@ struct Rig {
             std::make_shared<btesting::TestPromptSource>("you are a companion"), brain::ReplyStyle{false, {}},
             std::make_shared<btesting::FixedDelay>(std::chrono::milliseconds{0}), sleep,
             core::FactsConfig{.enabled = false}, core::UserId{}, btesting::FakeClock{}, btesting::FixedWallClock{wall},
-            deferred, presence, std::move(next));
+            deferred, presence, std::move(next), std::shared_ptr<core::IToolExecutor>{}, core::LlmToolsConfig{},
+            std::move(channel_queries), std::move(transcriber));
     }
 
     [[nodiscard]] std::unique_ptr<brain::DeferredTurnScheduler>

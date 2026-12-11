@@ -206,8 +206,8 @@ ROWS += [
      "`media.max_file_bytes` (20 MiB) and `media.voice_max_seconds` (300 s), both checked on the message's own numbers "
      "before any download. Every refusal is one named `DropReason`, one `filtered` count and one "
      "`media_received_total{kind=\"voice\",status=\"dropped\"}`; an accepted note is published with its Telegram handle "
-     "(`file_id`, `unique_id`, size, duration) and no text, the transcript being the speech phase's. The bytes are read "
-     "by `IChannelQueries::download_media`, bounded by the same cap (mvp_hearing.md, Technical Decisions 1–3).",
+     "(`file_id`, `unique_id`, size, duration) and no text — the transcript is what the turn asks the transcriber "
+     "for. The bytes are read by `IChannelQueries::download_media`, bounded by the same cap.",
      "`decide` (`DropReason::media_from_contact`, `media_disabled`, `media_too_large`, `media_too_long`); "
      "`TgChannel::media_of`; `ChannelQueries::download_media`", "implemented",
       [("channel_tg: a voice note from the husband is published with its attachment, without a download", None),

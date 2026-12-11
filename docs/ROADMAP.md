@@ -31,7 +31,16 @@ queue that stores a sleeping message and resumes it when the window ends — one
 superseding it, an age past `presence.deferred_max_age_hours` expiring it, and a store failure answering immediately so
 the queue never costs a reply ([ARCHITECTURE § Event Flow](ARCHITECTURE.md#event-flow), [MEMORY § Schema](MEMORY.md#schema), [CONFIGURATION § Keys](CONFIGURATION.md#keys)).
 
-The flow is [ARCHITECTURE § Event Flow](ARCHITECTURE.md#event-flow), the reply's request and acceptance are its LLM reply contract, and the rules are cataloged by `RULE-*` ID in [DOMAIN_RULES.md](DOMAIN_RULES.md). A delivered phase's plan is removed once its lasting decisions have a home in `docs/`: the bounded prompt and the conversation store now live in [MEMORY.md](MEMORY.md), Recall's embeddings and semantic section in [MEMORY.md § Recall](MEMORY.md#recall), the facts' store, extraction and prompt section in [MEMORY.md § Facts](MEMORY.md#facts), History import's command and cursor in [MEMORY.md § History import](MEMORY.md#history-import), Personality's profile, engine and typos in [MEMORY.md § Personality](MEMORY.md#personality), Live reload's watcher, reloadable set and thread in [RUNTIME § Live reload](RUNTIME.md#live-reload) and [CONFIGURATION § What a reload applies](CONFIGURATION.md#what-a-reload-applies), Mood's state, engine, proposal and prompt section in [MEMORY.md § Mood](MEMORY.md#mood), Initiative's policy, intent and turn in [ARCHITECTURE § Event Flow](ARCHITECTURE.md#event-flow) and [CONFIGURATION § Keys](CONFIGURATION.md#keys), and Presence's activity state, sleep gate and deferred queue in [ARCHITECTURE § Event Flow](ARCHITECTURE.md#event-flow), [MEMORY § Schema](MEMORY.md#schema) and [CONFIGURATION § Keys](CONFIGURATION.md#keys).
+**Hearing** — she listens: a voice note from the husband is accepted by the channel under the media caps and only with a
+configured speech server (`RULE-CHAT-13`), its bytes are downloaded through `IChannelQueries::download_media` and
+transcribed by `infra::speech::SpeechTranscriber` behind `core::media::ITranscriber` — digest-cached, one retry,
+transient only — and the transcript is answered as if it were typed: `TurnPipeline` asks for it before building
+anything, the prompt renders it as a typed field with a `[voice note 42 s] ` provenance line, and it is published as
+`MediaTextEvent` before the prompt so the store keeps it beside the message and Recall reaches it later. A note that
+cannot be heard is one `Warn` and the fixed `не расслышала, повтори?`
+([ARCHITECTURE § Event Flow](ARCHITECTURE.md#event-flow), [MEMORY § Prompt](MEMORY.md#prompt)).
+
+The flow is [ARCHITECTURE § Event Flow](ARCHITECTURE.md#event-flow), the reply's request and acceptance are its LLM reply contract, and the rules are cataloged by `RULE-*` ID in [DOMAIN_RULES.md](DOMAIN_RULES.md). A delivered phase's plan is removed once its lasting decisions have a home in `docs/`: the bounded prompt and the conversation store now live in [MEMORY.md](MEMORY.md), Recall's embeddings and semantic section in [MEMORY.md § Recall](MEMORY.md#recall), the facts' store, extraction and prompt section in [MEMORY.md § Facts](MEMORY.md#facts), History import's command and cursor in [MEMORY.md § History import](MEMORY.md#history-import), Personality's profile, engine and typos in [MEMORY.md § Personality](MEMORY.md#personality), Live reload's watcher, reloadable set and thread in [RUNTIME § Live reload](RUNTIME.md#live-reload) and [CONFIGURATION § What a reload applies](CONFIGURATION.md#what-a-reload-applies), Mood's state, engine, proposal and prompt section in [MEMORY.md § Mood](MEMORY.md#mood), Initiative's policy, intent and turn in [ARCHITECTURE § Event Flow](ARCHITECTURE.md#event-flow) and [CONFIGURATION § Keys](CONFIGURATION.md#keys), and Presence's activity state, sleep gate and deferred queue in [ARCHITECTURE § Event Flow](ARCHITECTURE.md#event-flow), [MEMORY § Schema](MEMORY.md#schema) and [CONFIGURATION § Keys](CONFIGURATION.md#keys), and Hearing's transcription client, transcript field and fallback in [ARCHITECTURE § Event Flow](ARCHITECTURE.md#event-flow) and [MEMORY § Prompt](MEMORY.md#prompt).
 
 ## Planned phases
 
@@ -40,16 +49,15 @@ Each phase is one release: one major feature, its tests, its docs, and the remov
 | # | Phase | Release delivers |
 |---|---|---|
 | 1 | [Tools](../todo/mvp_tools.md) | the model calls typed tools, under one bounded loop |
-| 2 | [Hearing](../todo/mvp_hearing.md) | voice notes transcribed and answered |
-| 3 | [Seeing](../todo/mvp_seeing.md) | photos and stickers described and answered |
-| 4 | [Live replies](../todo/mvp_live_replies.md) | a reply that appears while it is written |
-| 5 | [MCP](../todo/mvp_mcp.md) | configured MCP servers contribute tools without MCP details reaching Brain |
-| 6 | [Photos](../todo/mvp_photos.md) | generated photos through ComfyUI |
-| 7 | [Voice](../todo/mvp_voice.md) | voice messages through Piper |
-| 8 | [Web](../todo/mvp_web.md) | configured public content she can discuss |
-| 9 | [Contacts](../todo/mvp_contacts.md) | contacts, the block list and her profile, owner-confirmed |
-| 10 | [Messages](../todo/mvp_messages.md) | message operations and file transfer, owner-confirmed |
-| 11 | [Groups](../todo/mvp_groups.md) | groups and channels she joins and moderates |
+| 2 | [Seeing](../todo/mvp_seeing.md) | photos and stickers described and answered |
+| 3 | [Live replies](../todo/mvp_live_replies.md) | a reply that appears while it is written |
+| 4 | [MCP](../todo/mvp_mcp.md) | configured MCP servers contribute tools without MCP details reaching Brain |
+| 5 | [Photos](../todo/mvp_photos.md) | generated photos through ComfyUI |
+| 6 | [Voice](../todo/mvp_voice.md) | voice messages through Piper |
+| 7 | [Web](../todo/mvp_web.md) | configured public content she can discuss |
+| 8 | [Contacts](../todo/mvp_contacts.md) | contacts, the block list and her profile, owner-confirmed |
+| 9 | [Messages](../todo/mvp_messages.md) | message operations and file transfer, owner-confirmed |
+| 10 | [Groups](../todo/mvp_groups.md) | groups and channels she joins and moderates |
 | — | [Release](../todo/mvp_release.md) | the production deployment of all of it |
 
 Presence landed before Tools, so the tool loop and the live-reply chunks are stages of the one pipeline the deferred
@@ -70,7 +78,7 @@ to the planned phase that owns them, and the table names where each lands.
 | `126` | The fact extraction sees the keys it already has and reuses them | standalone |
 | `128` | A note is stored and found by keyword or meaning | [Tools](../todo/mvp_tools.md) |
 | `129` | `remember_note` and `search_notes` | [Tools](../todo/mvp_tools.md) |
-| `130` | A transcript or description is stored and searchable | [Hearing](../todo/mvp_hearing.md), [Seeing](../todo/mvp_seeing.md) |
+| `130` | A transcript or description is stored and searchable | Hearing, [Seeing](../todo/mvp_seeing.md) |
 | `131` | The character spec is an identity core plus scene modules | [Photos](../todo/mvp_photos.md) |
 | `132` | Web documents are chunked and the turn retrieves the best | [Web](../todo/mvp_web.md) |
 
@@ -83,7 +91,7 @@ Each phase adds its module where it is read, and the layers stay the four in
   `IChannelQueries`, `IChannelManagement`, `IToolExecutor`, `ToolCatalog`, `IMcpClient`, `ICharacterSpec`, the media
   and speech queries, and the events and commands on the bus, `TurnRequestEvent` among them.
 - **`infra`** — one module per external system: `telemetry`; `http` (the shared transport and worker, promoted by
-  [Hearing](../todo/mvp_hearing.md)); `llm` (the llama.cpp model server: chat, embeddings, vision, streaming);
+  hearing); `llm` (the llama.cpp model server: chat, embeddings, vision, streaming);
   `storage` (the one SQLite database and its migrations); `speech` (Piper and Whisper); `comfy` (ComfyUI); `web`;
   `character_spec` (the embedded identity and scene brief); `mcp` (the external MCP servers).
 - **`domains`** — `channel_tg`, `brain` and `tools`. Each domain's `src/` tree is an ordered ladder; a feature's new

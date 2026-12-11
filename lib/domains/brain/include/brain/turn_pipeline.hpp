@@ -18,11 +18,13 @@
 #include "brain/prompt_source.hpp"
 #include "character/reply_style.hpp"
 #include "core/channel/message.hpp"
+#include "core/channel/queries.hpp"
 #include "core/config/facts.hpp"
 #include "core/config/llm.hpp"
 #include "core/config/presence.hpp"
 #include "core/events/turn.hpp"
 #include "core/llm/illm_client.hpp"
+#include "core/media/imedia.hpp"
 #include "core/storage/deferred_turn_store.hpp"
 #include "core/storage/memory_store.hpp"
 #include "core/telemetry/itelemetry.hpp"
@@ -36,6 +38,8 @@
 #include <chrono>
 #include <cstdint>
 #include <memory>
+#include <optional>
+#include <string>
 #include <string_view>
 #include <utility>
 #include <vector>
@@ -54,7 +58,8 @@ struct TurnInput {
     std::vector<core::channel::IncomingMessage> current;
 };
 
-/* One turn's stages: the typing indicator, the presence pause once for the turn, the newest stored window, the query
+/* One turn's stages: the note's transcript when the burst's last message is a voice note, the typing indicator, the
+   presence pause once for the turn, the newest stored window, the query
    embedding and the chat's similar older messages, the facts at or above `facts.min_confidence`, the approved profile
    and the chat's mood, the bounded prompt, the bounded tool loop (`brain::ToolRunner`: one generation, or one per
    round while the model asks for work), the reply rendered by the injected `ReplyStyle` in the
@@ -79,7 +84,9 @@ public:
                  core::UserId husband_user_id, steady_clock_fn clock, wall_clock_fn wall,
                  std::shared_ptr<core::IDeferredTurnStore> deferred = {}, core::PresenceConfig presence = {},
                  next_quiet_end_fn next_quiet_end = {}, std::shared_ptr<core::IToolExecutor> tools = {},
-                 core::LlmToolsConfig tools_config = {})
+                 core::LlmToolsConfig tools_config = {},
+                 std::shared_ptr<core::channel::IChannelQueries> channel_queries = {},
+                 std::shared_ptr<core::media::ITranscriber> transcriber = {})
         : bus_(std::move(bus)),
           telemetry_(std::move(telemetry)),
           llm_(std::move(llm)),
@@ -100,7 +107,9 @@ public:
           presence_(presence),
           next_quiet_end_(std::move(next_quiet_end)),
           tools_(std::move(tools)),
-          tools_config_(tools_config) {}
+          tools_config_(tools_config),
+          queries_(std::move(channel_queries)),
+          transcriber_(std::move(transcriber)) {}
 
     /* The turn, run to completion: everything the input needs is read here, the reply goes to the bus, and the two
        tails follow it on the same lane. A turn that shutdown cancelled before its publish sends and records nothing;
@@ -110,6 +119,10 @@ public:
 
     /* What the husband reads when the model could not be reached. */
     static constexpr std::string_view kFallbackReply = "Извини, сейчас не могу ответить. Попробуй чуть позже.";
+
+    /* What he reads when the note could not be turned into words — Telegram would not give the bytes, or the speech
+       service did not answer: one short sentence that asks him to say it again, never silence and never a retry. */
+    static constexpr std::string_view kHearingFallbackReply = "не расслышала, повтори?";
 
 private:
     [[nodiscard]] std::chrono::steady_clock::time_point now() const { return clock_(); }
@@ -123,6 +136,12 @@ private:
        the turn is now the queue's. False means the caller answers now — the queue took nothing, or took some rows and
        gave them back. */
     [[nodiscard]] aw::tpl::threading::tasks::Task<bool> defer_until_wake(core::TraceId trace, TurnInput input);
+
+    /* The note's words: the channel's bytes, then the transcriber's text. Two failures, one answer to him — nothing
+       here retries, and neither the bytes nor the text is ever logged. */
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::optional<std::string>>
+    transcribe_note(core::TraceId trace, core::channel::Attachment attachment, core::ChatId chat_id,
+                    core::MessageId message_id, aw::tpl::threading::CancellationToken cancel);
 
     /* The reply's own tail: one bounded generate over `burst` with the facts schema, then one upsert per accepted
        fact. A failed or refused answer is one Warn and one counter, and the reply is already published. */
@@ -172,6 +191,10 @@ private:
     std::shared_ptr<core::IToolExecutor> tools_;
     /* The loop's one tunable — `llm.tools.max_rounds` — while its other bounds are `ToolRunner`'s own constants. */
     core::LlmToolsConfig tools_config_;
+    /* The channel's read side and the speech client, for the one stage that turns a note into words: absent means this
+       build hears nothing, which is a channel that dropped the note and a rig that is not about hearing. */
+    std::shared_ptr<core::channel::IChannelQueries> queries_;
+    std::shared_ptr<core::media::ITranscriber> transcriber_;
 };
 
 } // namespace aw::smlq_sfw::brain

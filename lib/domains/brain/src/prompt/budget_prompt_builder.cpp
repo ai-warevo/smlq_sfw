@@ -14,6 +14,7 @@
 #include <algorithm>
 #include <array>
 #include <cstddef>
+#include <cstdint>
 #include <optional>
 #include <ranges>
 #include <string>
@@ -97,6 +98,23 @@ std::string_view provenance(core::MessageKind kind) {
     return {};
 }
 
+/* The typed field a spoken turn arrives as: `[voice note 42 s] ` in front of the transcript. A stored row keeps no
+   duration, so its prefix cannot carry one — that is the one difference from `provenance`, and the length is left out
+   when the channel reports none rather than shown as `0 s`. */
+std::string spoken_prefix(std::int32_t duration_seconds) {
+    if (duration_seconds > 0) return fmt::format("[voice note {} s] ", duration_seconds);
+    return "[voice note] ";
+}
+
+/* The turn's own message when it is the spoken one the transcript belongs to, and nothing otherwise: the field is
+   rendered for the kind that produces it only, so a request cannot paint a typed message as something he said. */
+const core::channel::Attachment* spoken_attachment(const core::channel::IncomingMessage& message) {
+    if (!message.attachment) return nullptr;
+    const auto& attachment = message.attachment.value();
+    if (attachment.kind != core::channel::MediaKind::voice) return nullptr;
+    return &attachment;
+}
+
 } // namespace
 
 PromptResult BudgetPromptBuilder::build(const PromptRequest& request) const {
@@ -115,12 +133,25 @@ PromptResult BudgetPromptBuilder::build(const PromptRequest& request) const {
     if (instruction_turn && request.instruction.empty()) return result;
 
     /* The turn's own text, and the cap it is paid from: a reply's last message out of the current-message slot, an
-       instruction out of the task-instruction one. Both keep their tail, which is the ask. */
-    const auto& own = instruction_turn ? request.instruction : request.current.back().text;
+       instruction out of the task-instruction one. Both keep their tail, which is the ask. A spoken turn's own field is
+       its transcript behind the note's provenance line, paid from the same slot: the prefix is paid first and the
+       transcript gets what is left, so a cut transcript still says it was spoken. The cut lands in `current_truncated`
+       like any other turn's, and it is the only record: which field it belonged to is not a second fact. */
     const std::size_t own_cap =
         instruction_turn ? PromptBudget::task_instructions_tokens : PromptBudget::current_message_tokens;
+    std::string own = instruction_turn ? request.instruction : request.current.back().text;
+    bool own_cut = detail::estimate_tokens(own) > own_cap;
+    if (!instruction_turn && request.transcript) {
+        if (const auto* attachment = spoken_attachment(request.current.back())) {
+            const auto prefix = spoken_prefix(attachment->duration_seconds);
+            const std::size_t prefix_tokens = detail::estimate_tokens(prefix);
+            const std::size_t room = own_cap > prefix_tokens ? own_cap - prefix_tokens : 0;
+            own = prefix + detail::truncate_tail(*request.transcript, room);
+            own_cut = detail::estimate_tokens(*request.transcript) > room;
+        }
+    }
     const auto own_text = detail::truncate_tail(own, own_cap);
-    result.record.current_truncated = detail::estimate_tokens(own) > own_cap;
+    result.record.current_truncated = own_cut;
 
     const auto is_current = [&](core::MessageId id) {
         return std::ranges::any_of(request.current, [id](const auto& message) { return message.message_id == id; });

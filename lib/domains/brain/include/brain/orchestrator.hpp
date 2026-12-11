@@ -13,8 +13,10 @@
 #include "core/config/presence.hpp"
 #include "core/config/proactive.hpp"
 #include "core/config/quiet_hours.hpp"
+#include "core/channel/queries.hpp"
 #include "core/events/channel.hpp"
 #include "core/llm/illm_client.hpp"
+#include "core/media/imedia.hpp"
 #include "core/storage/deferred_turn_store.hpp"
 #include "core/storage/memory_store.hpp"
 #include "core/telemetry/itelemetry.hpp"
@@ -118,14 +120,19 @@ struct BrainAssembly {
  *  queue: the pipeline stores a message it cannot answer tonight, and the app's own tick resumes it from this same
  *  store. `tools` is the executor a turn's tool calls go through — the app's `domains/tools` behind `core`'s query, so
  *  this factory names no registry, provider or MCP type — and the pipeline holds it for the loop that calls it. `llm_tools`
- *  is that loop's one bound, `llm.tools.max_rounds`, and the app passes the llm section's own value. */
+ *  is that loop's one bound, `llm.tools.max_rounds`, and the app passes the llm section's own value.
+ *  `channel_queries` and `transcriber` are hearing's two halves: the channel's read side is what a voice note's bytes
+ *  are downloaded through, and the speech client turns them into words. Both absent is the feature off — a channel with
+ *  no transcriber configured drops the note before the bus, so a turn never meets one (RULE-CHAT-13). */
 [[nodiscard]] BrainAssembly
 create_orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus, std::shared_ptr<core::ITelemetry> telemetry,
                     std::shared_ptr<core::llm::ILLMClient> llm, std::shared_ptr<core::IMemoryStore> memory,
                     std::shared_ptr<core::IDeferredTurnStore> deferred, std::shared_ptr<core::IToolExecutor> tools,
                     std::shared_ptr<IPromptSource> prompt_source, core::UserId husband_user_id, core::FactsConfig facts,
                     core::BrainConfig brain, core::ProactiveConfig proactive, core::QuietHoursConfig quiet_hours,
-                    core::PresenceConfig presence, core::LlmToolsConfig llm_tools);
+                    core::PresenceConfig presence, core::LlmToolsConfig llm_tools,
+                    std::shared_ptr<core::channel::IChannelQueries> channel_queries = {},
+                    std::shared_ptr<core::media::ITranscriber> transcriber = {});
 
 } // namespace aw::smlq_sfw::brain
 

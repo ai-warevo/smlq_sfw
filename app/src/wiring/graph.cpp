@@ -9,6 +9,7 @@
 #include "http/http_transport.hpp"
 #include "llm/llama_client.hpp"
 #include "platform/local_time.hpp"
+#include "speech/speech_transcriber.hpp"
 #include "storage/deferred_turn_store.hpp"
 #include "storage/history_importer.hpp"
 #include "storage/memory_store_factory.hpp"
@@ -135,6 +136,22 @@ std::expected<std::unique_ptr<Graph>, int> build_graph(const core::Config& confi
     /* The tool executor: the domain owns the registry, the validation and the execution, the root only hands it the
        channel's read side and the bus, and the catalog is the five tools that build ships. */
     graph->tools = tools::create_tool_executor(graph->telemetry, parts.queries, graph->bus);
+    /* Hearing's client, only when an operator named a speech server — an empty endpoint is the documented feature off
+       — and with a transport of its own, because the LLM client owns its handle and its worker threads. The same
+       transport breakage as the reply's is a configuration fault, not a crash. */
+    std::shared_ptr<core::media::ITranscriber> transcriber;
+    if (!config.media.transcription.endpoint.empty()) {
+        auto speech_transport = infra::http::make_curl_transport();
+        if (!speech_transport) {
+            tel::Critical("app: libcurl could not be initialised for the transcriber");
+            return std::unexpected(kExitConfig);
+        }
+        transcriber = std::make_shared<infra::speech::SpeechTranscriber>(
+            std::move(speech_transport),
+            infra::speech::SpeechTranscriberOptions{.endpoint = config.media.transcription.endpoint,
+                                                    .model = config.media.transcription.model},
+            graph->telemetry, [] { return std::chrono::steady_clock::now(); });
+    }
     /* The handler's client is wrapped once, here: every generation it makes is one step of the turn's journal, and the
        raw client stays what the writer and the import use for their embeddings. Null writer means no wrap at all. */
     auto traced_llm = graph->trace_writer ? brain::trace_llm_client(llm_client, graph->trace_writer,
@@ -143,7 +160,10 @@ std::expected<std::unique_ptr<Graph>, int> build_graph(const core::Config& confi
     auto created = brain::create_orchestrator(graph->bus, graph->telemetry, std::move(traced_llm), graph->memory,
                                               graph->deferred, graph->tools, graph->prompt_source,
                                               config.telegram.husband_user_id, config.facts, config.brain,
-                                              config.proactive, config.quiet_hours, config.presence, config.llm.tools);
+                                              config.proactive, config.quiet_hours, config.presence, config.llm.tools,
+                                              /* Hearing's two halves: the same read side the tools got, and the client
+                                                 above — empty when the feature is off. */
+                                              parts.queries, std::move(transcriber));
     graph->orchestrator = std::move(created.orchestrator);
     graph->proactive = std::move(created.proactive);
     /* The intake subscribes before anything publishes: the channel's messages and the engine's intents are translated

@@ -354,8 +354,18 @@ the newest 24 messages (`recent_message_limit`) and is cut **oldest first, by wh
 fit is dropped whole, never cut mid-sentence, and the drop is recorded in the prompt record along with the ids that
 were selected and the token estimate. A stored media message is rendered with its provenance — `[voice note] `,
 `[photo] `, `[sticker] `, `[video note] ` in front of its text, in the window and in the excerpt section alike — so
-the model can tell a transcript from something he typed; a typed message carries no prefix, and the current message's
-own field belongs to the turn that transcribed it. The excerpt section is one `system` message after the persona,
+the model can tell a transcript from something he typed, and a typed message carries no prefix. The turn's own field is
+the same idea for the message being answered: when the burst's last message is a voice note, `TurnPipeline` downloads
+its bytes through `IChannelQueries::download_media`, asks `core::media::ITranscriber` for the words and publishes
+`core::events::MediaTextEvent` before the prompt is built — so the store keeps the transcript beside the message and
+the reply waits for neither — and the builder renders it as a typed field, `[voice note 42 s] ` in front of the
+transcript, out of the same current-message slot: the prefix is paid first and the transcript is cut to what is left,
+with the cut in the prompt record. The length is the message's own attachment's and is left out when Telegram reports
+none. A note that could not be heard — a download Telegram refused, or a speech service that did not answer — is
+answered with the fixed `не расслышала, повтори?` instead of a generation over nothing: no reply is retried, both tails
+are skipped because they read his words, and the sentence is rendered like every reply. Neither the transcript, nor the
+bytes, nor Telegram's file handle ever reaches a log or a metric label
+([ARCHITECTURE § Event Flow](ARCHITECTURE.md#event-flow)). The excerpt section is one `system` message after the persona,
 `Ранее в этом разговоре:` followed by one `- [YYYY-MM-DD] user|assistant: text` line per excerpt, chronological; it
 is cut the same way and its ids, scores, model and cut flag are recorded too ([§ Recall](#recall)). The facts section
 follows it — `Что я знаю о собеседнике:` and one `key: value` line per fact, in the store's newest-updated-first order,
@@ -597,7 +607,11 @@ section and the facts and personality sections' caps, priorities and whole-item 
 provenance prefix in the window and the recall frame, and the typed message it leaves untouched; `test_prompt_mood.cpp` the mood
 section's label, its three-instruction bound, the style-only rule, the neutral label adding nothing and the priority-7
 drop; `test_llm.cpp` the one reply per burst, the read-failure
-path, the recall query and the failed-embedding/search path; `test_facts.cpp` the extraction's schema call, its bound,
+path, the recall query and the failed-embedding/search path; `test_hearing.cpp` the note's transcript reaching the
+prompt behind its provenance, the download asked by Telegram's handle and the `audio/ogg` the transcriber is given, the
+one `MediaTextEvent` a success publishes (and the none a failure does), the fallback sentence instead of a generation,
+the typed message that asks no transcriber, the words kept out of the log, and the transcript a note deferred to the
+morning carries; `test_facts.cpp` the extraction's schema call, its bound,
 the contact
 exclusion, every refused answer, the refused store write and the cancelled tail; `test_facts_prompt.cpp` the floor the
 store is asked with, the below-floor fact that stays out of the prompt, and the failed facts read;

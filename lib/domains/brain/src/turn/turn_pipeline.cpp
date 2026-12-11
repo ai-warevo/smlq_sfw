@@ -8,6 +8,8 @@
 
 #include "tools/tool_runner.hpp"
 
+#include "core/events/memory.hpp"
+
 #include "telemetry/logger.hpp"
 
 #include <aw/tpl/operation_canceled_exception.hpp>
@@ -91,6 +93,15 @@ constexpr std::string_view kProactiveInstruction =
     "Сейчас он молчит. Напиши ему одно короткое сообщение от себя: мысль, вопрос или то, что вспомнилось из вашего "
     "разговора. Не объясняй, почему пишешь, не извиняйся и не повторяй то, что уже говорила.";
 
+/* The burst's own message when it is a voice note, and nothing otherwise: the attachment is the one authority on how the
+   message arrived, and the pointer is what the stage and the transcribe call need — the optional is checked once. */
+const core::channel::Attachment* spoken_note(const std::vector<core::channel::IncomingMessage>& burst) {
+    if (burst.empty() || !burst.back().attachment) return nullptr;
+    const auto& attachment = burst.back().attachment.value();
+    if (attachment.kind != core::channel::MediaKind::voice) return nullptr;
+    return &attachment;
+}
+
 /* The chat's last inbound message as the activity engine reads it: the newest stored message when he wrote it, and
    nothing when the chat's newest is her own reply — one bounded read, and only what it can actually say. */
 [[nodiscard]] std::optional<core::Timestamp> last_inbound(const std::vector<core::MemoryMessage>& newest) {
@@ -121,6 +132,46 @@ aw::tpl::threading::tasks::Task<void> TurnPipeline::run(TurnInput input, aw::tpl
     const auto started = now();
     tel::Trace("brain: llm start trace={} chat={} sequence={} burst={}", trace, chat_id, input.sequence,
                input.current.size());
+
+    /* Hearing, before anything reads the burst: a voice note's words are the transcriber's, so the note becomes the
+       burst's text here, and the transcript is published as `MediaTextEvent` before the prompt — the store writes it
+       beside the message, and Recall reaches it months later without this turn waiting for either. The stage sits
+       before the sleep gate on purpose: a deferred burst is stored as text alone, so a note the queue took would
+       otherwise be answered in the morning from an empty message. A note that cannot be heard is answered with one
+       fixed sentence instead of a generation over nothing — and that reply is the whole turn, because both tails read
+       his words and there are none. */
+    std::optional<std::string> transcript;
+    const auto* note = spoken_note(input.current);
+    if (note != nullptr && transcriber_ && queries_) {
+        try {
+            transcript = co_await transcribe_note(trace, *note, chat_id, message_id, cancel);
+        } catch (const aw::tpl::OperationCanceledException&) {
+            tel::Debug("brain: hearing cancelled trace={}", trace);
+            co_return;
+        }
+        if (!transcript) {
+            core::channel::SendMessageCommand cmd;
+            cmd.trace_id = trace;
+            cmd.message.chat_id = chat_id;
+            cmd.message.reply_to_message_id = message_id;
+            /* The same rule the generated reply follows: what is published is the rendered text. */
+            cmd.message.text = style_.render(kHearingFallbackReply);
+            /* The transcription may have returned just as a stop landed: never publish once shutdown began. */
+            if (cancel.is_cancellation_requested()) co_return;
+            bus_->publish(cmd);
+            telemetry_->observe_processing(now() - started);
+            co_return;
+        }
+        input.current.back().text = *transcript;
+        const auto& heard = input.current.back();
+        bus_->publish(core::events::MediaTextEvent{.trace_id = trace,
+                                                   .chat_id = heard.chat_id,
+                                                   .message_id = heard.message_id,
+                                                   .sender_user_id = heard.sender_user_id,
+                                                   .received_at = heard.received_at,
+                                                   .kind = core::MessageKind::voice,
+                                                   .text = *transcript});
+    }
 
     /* The sleep gate, before the typing indicator and any generation: a message that arrives inside the shared night is
        stored and resumed when the window ends, so nothing is shown and nothing is generated now. Off unless the
@@ -255,6 +306,9 @@ aw::tpl::threading::tasks::Task<void> TurnPipeline::run(TurnInput input, aw::tpl
     prompt_request.excerpt_model = std::move(excerpt_model);
     prompt_request.facts = std::move(facts);
     prompt_request.current = std::move(input.current);
+    /* A spoken turn's own field: the transcript the builder renders as something said, with the note's length in front
+       of it, instead of a tag inside his words. Empty for everything else. */
+    prompt_request.transcript = std::move(transcript);
     /* A turn with nothing to answer is told what to do: this is the prompt's last message, out of the
        task-instruction slot a reply leaves unspent. */
     if (proactive) prompt_request.instruction = std::string{kProactiveInstruction};

@@ -37,6 +37,7 @@ target_link_libraries(${PROJECT_NAME}_app
         aw::aw_tobus
     PRIVATE
         smlq_sfw::platform
+        smlq_sfw::speech
         smlq_sfw::storage
         smlq_sfw::tools
         smlq_sfw::build_info
