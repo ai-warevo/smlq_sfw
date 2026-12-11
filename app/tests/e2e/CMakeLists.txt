@@ -1,0 +1,44 @@
+# The e2e harness: built only under BUILD_TESTING and only by `make e2e` (EXCLUDE_FROM_ALL), so neither `make test`
+# nor the gate sees it. Nothing here is installed. The support library carries the test channel and the graph rig; the
+# test binary is the one `scripts/e2e.py` invokes.
+add_library(smlq_sfw_e2e_support STATIC
+    channel_rig.cpp
+)
+aw_smlq_sfw__warn(smlq_sfw_e2e_support)
+
+# The fakes live in the domains' tests/ trees and pull TDLib in through the private client seam; the app's own test
+# support (test_env.hpp) supplies the scratch database. Only this test target sees those include paths.
+target_include_directories(smlq_sfw_e2e_support
+    PUBLIC
+        "${CMAKE_CURRENT_SOURCE_DIR}"
+        "${PROJECT_SOURCE_DIR}/app/tests"
+        "${PROJECT_SOURCE_DIR}/app/src"
+        "${PROJECT_SOURCE_DIR}/lib/domains/channel_tg/src"
+        "${PROJECT_SOURCE_DIR}/lib/domains/channel_tg/tests"
+        "${PROJECT_SOURCE_DIR}/lib/domains/brain/tests"
+)
+
+target_link_libraries(smlq_sfw_e2e_support
+    PUBLIC
+        ${PROJECT_NAME}_app
+        ${PROJECT_NAME}::channel_tg
+        ${PROJECT_NAME}::telemetry
+        ${PROJECT_NAME}::storage
+        ${PROJECT_NAME}::platform
+        ${PROJECT_NAME}::qr
+        ${PROJECT_NAME}::build_info
+        Td::TdStatic
+        fmt::fmt
+        aw::aw_tpl
+        aw::aw_tobus
+)
+
+add_executable(${PROJECT_NAME}_e2e_tests EXCLUDE_FROM_ALL
+    channel_test.cpp
+)
+aw_smlq_sfw__warn(${PROJECT_NAME}_e2e_tests)
+target_link_libraries(${PROJECT_NAME}_e2e_tests
+    PRIVATE
+        smlq_sfw_e2e_support
+        Catch2::Catch2WithMain
+)

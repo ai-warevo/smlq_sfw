@@ -37,11 +37,11 @@ class HarnessError(Exception):
 
 
 def graph_binary(preset: str) -> pathlib.Path:
-    return ROOT / "build" / preset / "app" / f"{PROJECT}_e2e_tests"
+    return ROOT / "build" / preset / "app" / "tests" / "e2e" / f"{PROJECT}_e2e_tests"
 
 
 def process_binary(preset: str) -> pathlib.Path:
-    return ROOT / "build" / preset / "app" / f"{PROJECT}_e2e_app"
+    return ROOT / "build" / preset / "app" / "tests" / "e2e" / f"{PROJECT}_e2e_app"
 
 
 def installed_binary(preset: str) -> pathlib.Path:

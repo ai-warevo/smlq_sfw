@@ -112,4 +112,8 @@ if(BUILD_TESTING)
         PASS_REGULAR_EXPRESSION "^smlq_sfw ${PROJECT_VERSION}"
         LABELS app
     )
+
+    # The on-demand e2e harness: EXCLUDE_FROM_ALL, so `make test` and the gate never build or run it. `make e2e`
+    # builds the targets explicitly and the runner invokes them. Nothing here is installed.
+    add_subdirectory(tests/e2e)
 endif()
