@@ -52,7 +52,7 @@ same way — see [DOMAIN_RULE_CHANGE](../skills/DOMAIN_RULE_CHANGE.md) and [DOMA
   `channel_tg`'s `PRIVATE_DEPS` (`app/tests/tdlib_leak_probe.cpp` guards it). The message filter infers nothing
   from an id: chat and sender kinds come from `updateNewChat` / `updateUser`. The console is never read from the
   receive thread (`request_prompt()` → prompt thread → injected `auth_input_fn`).
-  [ARCHITECTURE § Domain Boundaries](../DOMAIN_BOUNDARIES.md)
+  [§ Domain Boundaries](../DOMAIN_BOUNDARIES.md)
 - **`channel_tg`'s `src/` is a ladder.** Its files live in `td`, `inbound`, `auth`, `outbound`, `limits`,
   `requests`, `queries` and `channel`, and that list is the dependency order: a file includes its own directory or
   an earlier one only, and `cmake/aw_smlq_sfw__check_src_ladder.cmake` fails the build on an upward include or a

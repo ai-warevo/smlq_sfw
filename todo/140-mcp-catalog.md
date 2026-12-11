@@ -42,7 +42,7 @@ untouched.
    and total caps, the catalog version, discovery and refresh, a down server's removal, the call route, the error
    result, the text-only content and the result cap; `app/tests/` pins that a down MCP server still builds the graph
    and answers a reply.
-9. `docs/ARCHITECTURE.md` § Event Flow/§ Domain Boundaries/§ Observability describe the tools/MCP boundary;
+9. `docs/EVENT_FLOW.md`, `docs/DOMAIN_BOUNDARIES.md` and `docs/RUNTIME.md` § Health endpoint describe the tools/MCP boundary;
    `docs/MEMORY.md` § Prompt budget's Tool results row names the MCP result cap; `docs/CONFIGURATION.md` and
    `docs/RUNTIME.md` carry the settings and metrics.
 10. `make test PRESET=gcc-15-debug` passes; `make asan && make tsan` passes.
@@ -57,7 +57,7 @@ untouched.
 2. `lib/domains/tools/tests/`.
 3. `app/src/wiring/graph.{hpp,cpp}`, `app/src/runtime.cpp`.
 4. `lib/core/include/core/telemetry/itelemetry.hpp`, `lib/infra/telemetry/src/metrics.cpp`.
-5. `scripts/gen_domain_rules.py`, `docs/DOMAIN_RULES.md`, `docs/ARCHITECTURE.md`, `docs/MEMORY.md`,
+5. `scripts/gen_domain_rules.py`, `docs/DOMAIN_RULES.md`, `docs/DOMAIN_BOUNDARIES.md`, `docs/MEMORY.md`,
    `docs/CONFIGURATION.md`, `docs/RUNTIME.md`, `docs/ROADMAP.md`, `todo/mvp_mcp.md` (deleted).
 
 ## Dependencies

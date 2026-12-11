@@ -55,7 +55,7 @@ is the Tools phase's last task and closes the phase.
    `lib/domains/brain/tests/test_tools.cpp` pins the static/retrieval switch, the round-1 payload, the exposure swap,
    the per-round and per-message lookup caps, an unexposed call, both fallbacks, the argument rejection and the
    exposed-payload cap.
-10. `docs/ARCHITECTURE.md` § Event Flow and § Observability describe retrieval mode; `docs/ROADMAP.md`'s Tools row
+10. `docs/EVENT_FLOW.md` and `docs/RUNTIME.md` § Health endpoint describe retrieval mode; `docs/ROADMAP.md`'s Tools row
     moves from Planned to Delivered with the one-line summary.
 11. `make test PRESET=gcc-15-debug` passes; `make asan && make tsan` passes.
 12. `make local-gate PRESET=clang-22-libcxx-debug` → `GATE PASSED`.
@@ -75,7 +75,7 @@ is the Tools phase's last task and closes the phase.
 4. `lib/core/include/core/telemetry/itelemetry.hpp`, `lib/infra/telemetry/src/metrics.cpp`.
 5. `lib/domains/brain/tests/test_tool_index.cpp`, `lib/domains/brain/tests/test_tools.cpp`,
    `lib/domains/tools/tests/` (the tags).
-6. `docs/ARCHITECTURE.md`, `docs/ROADMAP.md`, `todo/mvp_tools.md` (deleted).
+6. `docs/EVENT_FLOW.md`, `docs/ROADMAP.md`, `todo/mvp_tools.md` (deleted).
 
 ## Dependencies
 

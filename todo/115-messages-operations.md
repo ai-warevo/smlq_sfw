@@ -33,7 +33,7 @@ retried command cannot delete twice.
 2. `lib/core/include/core/channel/management.hpp` (the operations and their commands),
    `lib/domains/channel_tg/CMakeLists.txt`, `src/requests/request_tracker.hpp`.
 3. `lib/core/include/core/telemetry/itelemetry.hpp`, `lib/infra/telemetry/src/metrics.cpp`.
-4. `scripts/gen_domain_rules.py` (extend RULE-ACCESS-08's pins), `docs/DOMAIN_RULES.md`, `docs/ARCHITECTURE.md`.
+4. `scripts/gen_domain_rules.py` (extend RULE-ACCESS-08's pins), `docs/DOMAIN_RULES.md`, `docs/EVENT_FLOW.md`.
 
 ## Dependencies
 

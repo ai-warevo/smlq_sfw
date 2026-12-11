@@ -43,7 +43,7 @@ text that grows by edits.
    `lib/domains/brain/src/turn/turn_handler.{hpp,cpp}`.
 2. `lib/core/include/core/config/brain.hpp`, `lib/core/src/config/brain.cpp`, `app/config.base.json`,
    `lib/core/tests/config_test.cpp`.
-3. `scripts/gen_domain_rules.py`, `docs/DOMAIN_RULES.md`, `docs/ARCHITECTURE.md`, `docs/CONFIGURATION.md`,
+3. `scripts/gen_domain_rules.py`, `docs/DOMAIN_RULES.md`, `docs/EVENT_FLOW.md`, `docs/CONFIGURATION.md`,
    `docs/RUNTIME.md`, `docs/ROADMAP.md`, `todo/mvp_live_replies.md` (deleted).
 
 ## Dependencies

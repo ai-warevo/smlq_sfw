@@ -35,7 +35,7 @@ a photo, bounded, with no bytes in the logs — and it stays the only component 
 2. `lib/domains/channel_tg/src/channel/` (upload and send), `src/requests/request_tracker.hpp`,
    `src/outbound/` (the command's validation).
 3. `lib/core/include/core/telemetry/itelemetry.hpp`, `lib/infra/telemetry/src/metrics.cpp`.
-4. `lib/domains/channel_tg/tests/`, `docs/ARCHITECTURE.md`.
+4. `lib/domains/channel_tg/tests/`, `docs/EVENT_FLOW.md`.
 
 ## Dependencies
 

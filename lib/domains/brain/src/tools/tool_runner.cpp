@@ -28,7 +28,7 @@ namespace aw::smlq_sfw::brain {
 
 namespace {
 
-/* `llm_unavailable` and any code outside the `ILLMClient` contract (ARCHITECTURE § Event Flow) both mean that no
+/* `llm_unavailable` and any code outside the `ILLMClient` contract (docs/LLM.md § The reply contract) both mean that no
    usable turn arrived, which is what the label already says. */
 core::LlmStatus llm_status(core::ErrorCode code) {
     switch (code) {

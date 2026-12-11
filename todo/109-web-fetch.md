@@ -39,7 +39,7 @@ in the phase.
    `config.json.example`, `lib/core/tests/config_test.cpp`.
 4. `lib/core/include/core/error.hpp`, `lib/core/src/error.cpp`; `lib/core/include/core/telemetry/itelemetry.hpp`,
    `lib/infra/telemetry/src/metrics.cpp`.
-5. `docs/CONFIGURATION.md`, `docs/ARCHITECTURE.md`, `docs/RUNTIME.md`.
+5. `docs/CONFIGURATION.md`, `docs/EVENT_FLOW.md`, `docs/RUNTIME.md`.
 
 ## Dependencies
 

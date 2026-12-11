@@ -45,7 +45,7 @@ small dialogue.
    `lib/domains/brain/src/prompt/budget_prompt_builder.cpp`.
 4. `lib/domains/brain/src/turn/turn_pipeline.cpp`, `lib/domains/brain/tests/test_prompt.cpp`,
    `lib/domains/brain/tests/test_llm.cpp`.
-5. `scripts/gen_domain_rules.py`, `docs/DOMAIN_RULES.md`, `docs/MEMORY.md`, `docs/ARCHITECTURE.md`.
+5. `scripts/gen_domain_rules.py`, `docs/DOMAIN_RULES.md`, `docs/MEMORY.md`, `docs/EVENT_FLOW.md`.
 
 ## Dependencies
 

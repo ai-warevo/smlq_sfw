@@ -35,7 +35,7 @@ and bounds the store, so the cache survives a restart without growing forever.
    `lib/core/tests/config_test.cpp`.
 3. `lib/core/include/core/error.hpp`, `lib/core/src/error.cpp`; `lib/core/include/core/telemetry/itelemetry.hpp`,
    `lib/infra/telemetry/src/metrics.cpp`.
-4. `docs/CONFIGURATION.md`, `docs/ARCHITECTURE.md` § Observability.
+4. `docs/CONFIGURATION.md`, `docs/RUNTIME.md` § Health endpoint.
 
 ## Dependencies
 

@@ -39,7 +39,7 @@ with a nonce and an expiry, and an audit row per operation — all in the one da
 3. `lib/core/include/core/telemetry/itelemetry.hpp`, `lib/infra/telemetry/src/metrics.cpp`;
    `lib/core/include/core/error.hpp`, `lib/core/src/error.cpp`.
 4. `lib/infra/storage/tests/`, `lib/domains/channel_tg/tests/` (the confirmation cases).
-5. `docs/MEMORY.md` (the tables), `docs/ARCHITECTURE.md`, `docs/RUNTIME.md`.
+5. `docs/MEMORY.md` (the tables), `docs/EVENT_FLOW.md`, `docs/RUNTIME.md`.
 
 ## Dependencies
 

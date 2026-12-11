@@ -40,7 +40,7 @@ not the husband's. [MVP Photos](mvp_photos.md) § Prompt and acceptance, and
    describer and spec injection).
 2. `lib/domains/tools/tests/`.
 3. `scripts/gen_domain_rules.py`, `docs/DOMAIN_RULES.md`.
-4. `docs/ROADMAP.md`, `todo/mvp_photos.md` (deleted); `docs/ARCHITECTURE.md` if the flow section needs the tool.
+4. `docs/ROADMAP.md`, `todo/mvp_photos.md` (deleted); `docs/EVENT_FLOW.md` if the flow section needs the tool.
 
 ## Dependencies
 

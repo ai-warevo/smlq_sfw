@@ -40,7 +40,7 @@ handler validates and chunks.
 3. `lib/core/include/core/llm/illm_client.hpp`, `lib/infra/llm/tests/`.
 4. `lib/core/include/core/error.hpp`, `lib/core/src/error.cpp`; `lib/core/include/core/telemetry/itelemetry.hpp`,
    `lib/infra/telemetry/src/metrics.cpp`.
-5. `docs/ARCHITECTURE.md` § Event Flow and § Observability, `docs/RUNTIME.md`.
+5. `docs/EVENT_FLOW.md`, `docs/RUNTIME.md`.
 
 ## Dependencies
 

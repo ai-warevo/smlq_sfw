@@ -37,7 +37,7 @@ bot does not administer.
    `lib/domains/channel_tg/src/inbound/inbound_policy.{hpp,cpp}` (the group branch).
 2. `lib/core/include/core/config/telegram.hpp`, `lib/core/src/config/telegram.cpp`, `config.json.example`,
    `lib/core/tests/config_test.cpp`.
-3. `scripts/gen_domain_rules.py`, `docs/DOMAIN_RULES.md`, `docs/CONFIGURATION.md`, `docs/ARCHITECTURE.md`.
+3. `scripts/gen_domain_rules.py`, `docs/DOMAIN_RULES.md`, `docs/CONFIGURATION.md`, `docs/EVENT_FLOW.md`.
 4. `docs/ROADMAP.md`, `todo/mvp_groups.md` (deleted).
 
 ## Dependencies

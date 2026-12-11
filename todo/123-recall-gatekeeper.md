@@ -27,7 +27,7 @@ turn that does not warrant historical context.
    embed or search), its existing pinned cases stay green, and one new case is tagged `[RULE-MEMORY-05]`;
    `docs/DOMAIN_RULES.md` is regenerated.
 5. `docs/MEMORY.md` § Recall and [Event flow](../docs/EVENT_FLOW.md) describe the gate;
-   the metrics are listed in § Observability.
+   the metrics are listed in [Runtime § Health endpoint](../docs/RUNTIME.md#health-endpoint).
 6. `lib/domains/brain/tests/test_llm.cpp` pins: an ack, an emoji and a short burst cause no embed and no search; an
    informative message still searches; the skipped turn's prompt still carries the window and the facts; the gate
    counts one decision per burst and the top score is observed on a searched one.
@@ -42,7 +42,7 @@ turn that does not warrant historical context.
    histogram.
 3. `lib/domains/brain/tests/test_llm.cpp`.
 4. `scripts/gen_domain_rules.py`, `docs/DOMAIN_RULES.md`.
-5. `docs/MEMORY.md`, `docs/ARCHITECTURE.md`.
+5. `docs/MEMORY.md`, `docs/EVENT_FLOW.md`.
 
 ## Dependencies
 

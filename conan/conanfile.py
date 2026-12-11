@@ -41,7 +41,7 @@ class SmlqSfwConan(ConanFile):
         # carries none of their parsers. The recipe's defaults already give openssl TLS and no HTTP/2. These
         # options reach the autotools build only; the recipe's CMake path (MSVC) maps none of them. The lock's
         # libtool/autoconf/pkgconf/meson/ninja entries are that autotools toolchain — the recipe offers no CMake
-        # switch on Linux, and Conan ignores a `libcurl/*:use_cmake` option (ARCHITECTURE, What is pinned).
+        # switch on Linux, and Conan ignores a `libcurl/*:use_cmake` option (docs/DEPENDENCIES.md, What is pinned, and what floats).
         for option in ("with_ftp", "with_file", "with_dict", "with_telnet", "with_tftp", "with_pop3", "with_imap",
                        "with_smtp", "with_gopher", "with_mqtt", "with_rtsp", "with_docs", "with_misc_docs"):
             self.options["libcurl"][option] = False

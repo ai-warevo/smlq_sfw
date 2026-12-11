@@ -33,7 +33,7 @@ other Win32 primitives declare.
    child factory (the tests spawn nothing from the domain layer); no test hook exists on the production classes.
 7. `mcp_servers_total{transport="stdio",status}` and `mcp_tool_calls_total{status}` cover the transport; no argument,
    result or env value reaches a log or a metric.
-8. `docs/ARCHITECTURE.md` § Build and Test (the OS primitive), `docs/DEPENDENCIES.md` (no new requirement) and
+8. `docs/MODULES.md` § OS primitives, `docs/DEPENDENCIES.md` (no new requirement) and
    `docs/DEBT.md` (the Win32 stub) are updated.
 9. `make test PRESET=gcc-15-debug` passes; `make asan && make tsan` passes (the reader thread and the pipes).
 10. `make local-gate PRESET=clang-22-libcxx-debug` → `GATE PASSED`.
@@ -49,7 +49,7 @@ other Win32 primitives declare.
 3. `lib/core/include/core/config/mcp.hpp`, `lib/core/src/config/mcp.cpp`, `app/config.base.json`,
    `lib/core/tests/config_test.cpp`, `app/src/config_loader.cpp`.
 4. `app/src/wiring/graph.{hpp,cpp}`, `app/src/runtime.cpp`.
-5. `docs/ARCHITECTURE.md`, `docs/DEPENDENCIES.md`, `docs/DEBT.md`.
+5. `docs/MODULES.md`, `docs/DEPENDENCIES.md`, `docs/DEBT.md`.
 
 ## Dependencies
 

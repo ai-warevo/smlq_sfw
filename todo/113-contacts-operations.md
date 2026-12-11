@@ -35,7 +35,7 @@ each through the buckets the channel already owns.
 2. `lib/core/include/core/channel/management.hpp` (the contact methods).
 3. `lib/domains/channel_tg/src/requests/request_tracker.hpp` (the new `RequestKind` entries),
    `src/channel/tg_channel_traffic.cpp` (the dispatch).
-4. `scripts/gen_domain_rules.py`, `docs/DOMAIN_RULES.md`, `docs/ARCHITECTURE.md`.
+4. `scripts/gen_domain_rules.py`, `docs/DOMAIN_RULES.md`, `docs/EVENT_FLOW.md`.
 
 ## Dependencies
 

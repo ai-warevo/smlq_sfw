@@ -35,7 +35,7 @@ worker — the first half of `infra/mcp`.
 6. `lib/infra/mcp/tests/` pins the request/response sequence against a scripted transport (no real socket), the SSE
    fragment handling, a malformed JSON-RPC answer, a timeout, a 5xx, a refused redirect, the body cap, and the
    redaction of a configured header; `lib/core/tests/config_test.cpp` pins the defaults and every validation rule.
-7. `docs/ARCHITECTURE.md` § Domain Boundaries and § Module Dependencies name `infra/mcp`, and
+7. `docs/DOMAIN_BOUNDARIES.md` and `docs/MODULES.md` name `infra/mcp`, and
    `docs/CONFIGURATION.md`, `docs/RUNTIME.md` and `docs/DEPENDENCIES.md` carry the setting, the metrics and the
    dependency note (no new Conan requirement).
 8. `make test PRESET=gcc-15-debug` passes; `make asan && make tsan` passes.
@@ -49,7 +49,7 @@ worker — the first half of `infra/mcp`.
    `core/src/config/config.cpp`, `app/config.base.json`, `lib/core/tests/config_test.cpp`.
 3. `lib/infra/mcp/` — `CMakeLists.txt`, `include/mcp/mcp_client.hpp`, `src/http/`, `src/json_rpc/`, `tests/`.
 4. `lib/infra/http/` (the headers and the streaming POST it lacks), `lib/infra/http/tests/`.
-5. `app/src/config_loader.cpp` (the secret wipe), `docs/ARCHITECTURE.md`, `docs/CONFIGURATION.md`,
+5. `app/src/config_loader.cpp` (the secret wipe), `docs/MODULES.md`, `docs/CONFIGURATION.md`,
    `docs/RUNTIME.md`, `docs/DEPENDENCIES.md`.
 
 ## Dependencies

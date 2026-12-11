@@ -1,4 +1,4 @@
-# Doxygen: the per-file role blocks that replaced the hand-kept tree in docs/ARCHITECTURE.md.
+# Doxygen: the per-file role blocks that replaced the hand-kept tree (docs/MODULES.md).
 # `make docs` renders this into build/doxygen/html/; on_push__main_coverage_n_pages publishes it to the gh-pages
 # branch, beside the coverage report.
 # Verified with doxygen 1.18 — docker/Dockerfile's release tarball, not apt's 1.15.

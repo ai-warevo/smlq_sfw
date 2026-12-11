@@ -20,7 +20,7 @@ bytes never travel through Brain.
    `MEDIA_TRANSFER_FAIL` exists in `core/error.hpp`/`error.cpp`; file paths and bytes never reach a log.
 5. `lib/domains/channel_tg/tests/` pins: an upload and a download round trip through the fake client, an over-cap file
    refused before the request, a failed transfer reported once with no retry loop, and the idempotent replay.
-6. `docs/ARCHITECTURE.md` § Event Flow and `docs/RUNTIME.md` name the transfer path and its caps.
+6. `docs/EVENT_FLOW.md` and `docs/RUNTIME.md` name the transfer path and its caps.
 7. `make test PRESET=gcc-15-debug` passes; `make asan && make tsan` passes.
 8. `make local-gate PRESET=clang-22-libcxx-debug` → `GATE PASSED`.
 9. One commit: `feat(channel_tg): files upload and download inside the caps`.
@@ -35,7 +35,7 @@ bytes never travel through Brain.
    `src/requests/request_tracker.hpp`.
 3. `lib/core/include/core/telemetry/itelemetry.hpp`, `lib/infra/telemetry/src/metrics.cpp`;
    `lib/core/include/core/error.hpp`, `lib/core/src/error.cpp`.
-4. `docs/ARCHITECTURE.md`, `docs/RUNTIME.md`, `docs/ROADMAP.md`, `todo/mvp_messages.md` (deleted).
+4. `docs/EVENT_FLOW.md`, `docs/RUNTIME.md`, `docs/ROADMAP.md`, `todo/mvp_messages.md` (deleted).
 
 ## Dependencies
 

@@ -35,7 +35,7 @@ system prompt.
 1. `lib/domains/brain/include/brain/prompt_builder.hpp`, `lib/domains/brain/src/prompt/budget_prompt_builder.cpp`.
 2. `lib/domains/brain/include/brain/turn_pipeline.hpp`, `lib/domains/brain/src/turn/turn_pipeline.cpp`.
 3. `lib/domains/brain/tests/test_prompt.cpp`, `lib/domains/brain/tests/test_llm.cpp`.
-4. `docs/MEMORY.md`, `docs/ARCHITECTURE.md`, `docs/ROADMAP.md`, `todo/mvp_web.md` (deleted).
+4. `docs/MEMORY.md`, `docs/EVENT_FLOW.md`, `docs/ROADMAP.md`, `todo/mvp_web.md` (deleted).
 
 ## Dependencies
 
