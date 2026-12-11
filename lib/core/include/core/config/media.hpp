@@ -1,4 +1,5 @@
-/** @file media.hpp MediaConfig — the transcriber's address and the caps hearing applies to a voice note */
+/** @file media.hpp MediaConfig — the transcriber's address and the caps hearing applies to a voice note, and the
+    switches and the cap seeing applies to an image */
 
 #ifndef CORE_CONFIG_MEDIA_HPP
 #define CORE_CONFIG_MEDIA_HPP
@@ -27,6 +28,14 @@ struct MediaConfig {
     MediaTranscriptionConfig transcription;
     std::uint64_t max_file_bytes = std::uint64_t{20} * 1024U * 1024U;
     std::int32_t voice_max_seconds = 300;
+    /* Seeing has no server of its own — the reply model describes the image — so its off switch is this flag, and on
+       is the default. `analyse_contacts` lifts the rule that a contact's image is not read: describing every
+       contact's picture is a cost with no user until the operator asks for it (RULE-CHAT-14). */
+    bool vision_enabled = true;
+    bool analyse_contacts = false;
+    /* The cap on one image, checked on the message's own number before any download. The largest photo Telegram
+       sends is a few MiB; this is first of all the bound on what the process holds for one download. */
+    std::uint64_t max_image_bytes = std::uint64_t{20} * 1024U * 1024U;
 };
 
 } // namespace aw::smlq_sfw::core

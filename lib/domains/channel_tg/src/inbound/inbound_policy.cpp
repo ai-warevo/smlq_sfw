@@ -29,20 +29,37 @@ std::optional<DropReason> decide(const InboundFacts& facts, const MediaRules& ru
     if (*facts.sender_kind != SenderKind::regular) return DropReason::not_regular;
     if (!facts.admitted) return DropReason::not_admitted;
 
-    /* What the message carries: text, or the one medium this build answers. Service messages carry no content of
-       either kind, and a photo, a sticker or a video note is a kind no phase reads yet — the phase that reads one
-       adds its branch here, with its own caps. */
+    /* What the message carries: text, or one of the media this build answers. Service messages carry no content of
+       either kind, and a kind core names but no phase reads — a video, a document, an untyped one — is still dropped as
+       non-text; the phase that reads one adds its branch here, with its own caps. */
     if (!facts.has_text) {
         if (!facts.media) return DropReason::non_text;
-        if (facts.media->kind != core::channel::MediaKind::voice) return DropReason::non_text;
-        /* Hearing is the owner's: a contact is admitted to talk to her, not to have his voice note transcribed. */
-        if (!facts.husband) return DropReason::media_from_contact;
-        /* No endpoint, no transcript: the feature is off until an operator names a server, and the note is dropped by
-           name rather than answered from nothing. */
-        if (!rules.transcriber) return DropReason::media_disabled;
-        /* Both caps are Telegram's own numbers from the message, so they are checked before a byte is downloaded. */
-        if (std::cmp_greater(facts.media->size_bytes, rules.max_file_bytes)) return DropReason::media_too_large;
-        if (facts.media->duration_seconds > rules.voice_max_seconds) return DropReason::media_too_long;
+        switch (facts.media->kind) {
+        case core::channel::MediaKind::voice:
+            /* Hearing is the owner's: a contact is admitted to talk to her, not to have his voice note transcribed. */
+            if (!facts.husband) return DropReason::media_from_contact;
+            /* No endpoint, no transcript: the feature is off until an operator names a server, and the note is dropped by
+               name rather than answered from nothing. */
+            if (!rules.transcriber) return DropReason::media_disabled;
+            /* Both caps are Telegram's own numbers from the message, so they are checked before a byte is downloaded. */
+            if (std::cmp_greater(facts.media->size_bytes, rules.max_file_bytes)) return DropReason::media_too_large;
+            if (facts.media->duration_seconds > rules.voice_max_seconds) return DropReason::media_too_long;
+            break;
+        case core::channel::MediaKind::photo:
+        case core::channel::MediaKind::sticker:
+        case core::channel::MediaKind::video_note:
+            /* Seeing is the owner's by default, for the same reason: a contact's picture is read only when the operator
+               said so (media.analyse_contacts). */
+            if (!facts.husband && !rules.analyse_contacts) return DropReason::image_from_contact;
+            /* The switch is a flag, because the describer is the reply model and names no server of its own: off is a
+               named drop, never a generation over nothing. */
+            if (!rules.vision) return DropReason::vision_disabled;
+            /* The cap is the message's own number, checked before a byte is downloaded. */
+            if (std::cmp_greater(facts.media->size_bytes, rules.max_image_bytes)) return DropReason::image_too_large;
+            break;
+        default:
+            return DropReason::non_text;
+        }
     }
 
     /* Startup backlog, in Telegram's own seconds. The boundary is cut when the session becomes ready; a message that

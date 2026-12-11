@@ -38,7 +38,8 @@ struct Config {
     ProactiveConfig proactive;
     PresenceConfig presence;
     /* Hearing: the transcriber's address (empty = off) and the two caps the channel's filter applies before any
-       download. The transcripts themselves arrive with the tasks that read this section. */
+       download. Seeing: its switch, a contact's opt-in and the image cap, read by the same filter. The transcripts
+       and the descriptions themselves arrive with the tasks that read this section. */
     MediaConfig media;
     bool telemetry_enabled = true;
     MetricsBind metrics_bind = MetricsBind::parse("127.0.0.1:9090").value();

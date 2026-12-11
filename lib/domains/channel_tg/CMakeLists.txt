@@ -20,6 +20,7 @@ aw_smlq_sfw__add_domain(channel_tg
         src/channel/tg_channel_client.cpp
         src/channel/tg_channel_factory.cpp
         src/channel/tg_channel_loop.cpp
+        src/channel/tg_channel_media.cpp
         src/channel/tg_channel_queries.cpp
         src/channel/tg_channel_responses.cpp
         src/channel/tg_channel_traffic.cpp

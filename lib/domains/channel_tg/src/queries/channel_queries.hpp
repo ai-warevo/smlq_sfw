@@ -59,8 +59,8 @@ public:
                                        std::uint64_t slot, td_api::object_ptr<td_api::Function> request)>;
     using clock_fn = std::function<std::chrono::steady_clock::time_point()>;
 
-    /* `media_max_bytes` is the media cap this session downloads under: the same cap the inbound filter applies, read
-       from one section, so a file the filter let in is not re-refused here by a different number. */
+    /* `media_max_bytes` is the media cap this session downloads under: no smaller than either cap the inbound filter
+       applies, read from one section, so a file the filter let in is not re-refused here by a different number. */
     ChannelQueries(send_fn send, clock_fn clock, std::uint64_t media_max_bytes);
 
     [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<std::vector<core::channel::ChatInfo>, core::Error>>

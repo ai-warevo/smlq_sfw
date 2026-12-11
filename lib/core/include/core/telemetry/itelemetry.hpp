@@ -108,9 +108,10 @@ enum class ToolName : std::uint8_t {
 enum class ToolStatus : std::uint8_t { ok, refused, error };
 
 /* What became of one message carrying media, for `media_received_total`: `accepted` = the filter let it through and it
-   was published (a voice note the speech phase will transcribe), `dropped` = the filter refused it — one of the
-   reasons `DropReason` names in the log, RULE-CHAT-06's non-text or RULE-CHAT-13's caps. The kind is the channel's own
-   `MediaKind`, so a photo counted as `unsupported` is visible before the phase that reads it exists. */
+   was published (a voice note the speech phase transcribes, an image the seeing phase describes), `dropped` = the
+   filter refused it — one of the reasons `DropReason` names in the log, RULE-CHAT-06's non-text, RULE-CHAT-13's or
+   RULE-CHAT-14's caps. The kind is the channel's own `MediaKind`: a kind it names but no phase reads is dropped as
+   non-text and counted under that kind. */
 enum class MediaStatus : std::uint8_t { accepted, dropped };
 
 /* What became of one transcription request, for `transcription_requests_total`: `ok` = a transcript came back, `error` =
@@ -269,7 +270,7 @@ public:
     /* `accepted` also stamps the last-received time. */
     virtual void message_received(ReceiveStatus /*status*/) {}
     /* One message carrying media, by the kind it carried and what the filter did with it. Both labels are enums: a
-       file id, a path and a duration are never a series. */
+       file id, a path, a size and a duration are never a series. */
     virtual void media_received(channel::MediaKind /*kind*/, MediaStatus /*status*/) {}
     /* One transcription request, by what became of it: the counter is how an unavailable or a slow speech service is
        noticed, since a dropped note makes no reply at all. */

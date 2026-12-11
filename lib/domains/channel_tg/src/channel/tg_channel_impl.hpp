@@ -45,12 +45,13 @@ namespace td_api = ::td::td_api;
 
 /* The session: the lifecycle state machine, the receive loop, the authorization flow, the proxy and the session key,
    the dispatcher, and the send path — everything that genuinely shares one thread and a handful of atomics. Declared
-   once here and defined across six translation units, each a cohesive part of it:
+   once here and defined across eight translation units, each a cohesive part of it:
    tg_channel.cpp (the lifecycle and its subscriptions), tg_channel_loop.cpp (open() and the receive loop with its
    connect windows and bounded shutdown), tg_channel_client.cpp (the client snapshot and the terminal, authorization
    and bucket marks), tg_channel_auth.cpp (what TDLib volunteers and asks for until the session is ready: the update
-   dispatcher and the login), tg_channel_traffic.cpp (the send path and the inbound messages),
-   tg_channel_responses.cpp (what an answer becomes: a query's is handed over, every other applied) and
+   dispatcher and the login), tg_channel_traffic.cpp (the send path and the inbound messages), tg_channel_media.cpp
+   (what a message carries beyond text), tg_channel_responses.cpp (what an answer becomes: a query's is handed over,
+   every other applied), tg_channel_queries.cpp (the read side's requests) and
    tg_channel_factory.cpp (the production factories and the console sources).
    Private to the module: reachable only through make_channel (tg_channel_factory.hpp), never named outside src/. */
 class TgChannel : public core::channel::IChannel {
@@ -224,8 +225,8 @@ private:
        the channel's half of the unit: what a value sends and what a missing one means, decided here, run there. */
     void request_prompt(AuthCredential kind);
 
-    /* ----- tg_channel_traffic.cpp: the send path and the inbound messages; tg_channel_responses.cpp: the answers
-       to requests ----- */
+    /* ----- tg_channel_traffic.cpp: the send path and the inbound messages; tg_channel_media.cpp: what a message
+       carries beyond text; tg_channel_responses.cpp: the answers to requests ----- */
 
     /* A command that cannot be sent as asked is rejected whole, never sent in part: the text without its media
        would be an execution the publisher could not see. One Error line with the trace and the stable code, and
@@ -304,8 +305,9 @@ private:
        and keeps the decision in one place. */
     [[nodiscard]] InboundFacts facts_of(const td_api::message& msg, const td_api::messageSenderUser* sender) const;
 
-    /* What a message carries beyond text, as this build names it: the voice note's Telegram handle, its stable id and
-       the two numbers the caps are checked against, or empty for text and for a content kind core has no kind for. One
+    /* What a message carries beyond text, as this build names it (tg_channel_media.cpp): the Telegram handle, the stable
+       id and the size of a voice note or of an image — a photo's largest size, a sticker, a video note's thumbnail —
+       the kind alone for one no phase reads, or empty for text and for a content kind core has no kind for. One
        helper, because the filter and the published event must see the same attachment. */
     [[nodiscard]] static std::optional<core::channel::Attachment> media_of(const td_api::message& msg);
 
@@ -360,8 +362,9 @@ private:
     std::optional<aw::tobus::Subscription> typing_sub_;
     std::optional<aw::tobus::Subscription> reaction_sub_;
     core::TelegramConfig config_;
-    /* The media section: the two caps the filter applies before a download, and the endpoint that turns hearing on
-       (empty = off). Declared before the rules derived from it, in the order a member is initialised. */
+    /* The media section: the caps the filter applies before a download, the endpoint that turns hearing on (empty =
+       off) and seeing's switch and the contact opt-in. Declared before the rules derived from it, in the order a member
+       is initialised. */
     core::MediaConfig media_;
     MediaRules media_rules_;
     qr_renderer_fn qr_renderer_;

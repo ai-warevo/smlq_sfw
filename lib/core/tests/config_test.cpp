@@ -137,6 +137,10 @@ TEST_CASE("config: omitted keys keep the documented defaults", "[core][config]")
     REQUIRE(cfg->media.transcription.model.empty());
     REQUIRE(cfg->media.max_file_bytes == 20971520U);
     REQUIRE(cfg->media.voice_max_seconds == 300);
+    /* Seeing is on by default and a contact's image is not read; the image cap is the documented 20 MiB. */
+    REQUIRE(cfg->media.vision_enabled);
+    REQUIRE_FALSE(cfg->media.analyse_contacts);
+    REQUIRE(cfg->media.max_image_bytes == 20971520U);
     REQUIRE(cfg->logging.level == "INFO");
     REQUIRE(cfg->logging.file == "smlq_sfw.log"); /* the working directory; the example moves it to the state volume */
     REQUIRE(cfg->logging.max_size_mb == 16);
@@ -233,6 +237,9 @@ TEST_CASE("config: config.base.json carries the defaults", "[core][config]") {
     REQUIRE(cfg->media.transcription.model == filled.media.transcription.model);
     REQUIRE(cfg->media.max_file_bytes == filled.media.max_file_bytes);
     REQUIRE(cfg->media.voice_max_seconds == filled.media.voice_max_seconds);
+    REQUIRE(cfg->media.vision_enabled == filled.media.vision_enabled);
+    REQUIRE(cfg->media.analyse_contacts == filled.media.analyse_contacts);
+    REQUIRE(cfg->media.max_image_bytes == filled.media.max_image_bytes);
     REQUIRE(cfg->logging.level == filled.logging.level);
     REQUIRE(cfg->logging.max_size_mb == filled.logging.max_size_mb);
     REQUIRE(cfg->logging.max_files == filled.logging.max_files);

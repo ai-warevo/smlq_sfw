@@ -1,6 +1,7 @@
 /** @file tg_channel_traffic.cpp TgChannel's traffic: the send path and its refusals (validated, limited, registered,
-    sent), the outcome of a sent message, and the inbound message from the filter to the bus. The answers to requests
-    are tg_channel_responses.cpp's and the read side's requests are tg_channel_queries.cpp's. */
+    sent), the outcome of a sent message, and the inbound message from the filter to the bus. What a message carries
+    beyond text is tg_channel_media.cpp's, the answers to requests are tg_channel_responses.cpp's and the read side's
+    requests are tg_channel_queries.cpp's. */
 
 #include "channel/tg_channel_impl.hpp"
 
@@ -227,43 +228,6 @@ const td_api::messageSenderUser* TgChannel::user_sender_of(const td_api::message
     return static_cast<const td_api::messageSenderUser*>(msg.sender_id_.get());
 }
 
-std::optional<core::channel::Attachment> TgChannel::media_of(const td_api::message& msg) {
-    if (!msg.content_) return std::nullopt;
-    core::channel::Attachment attachment;
-    switch (msg.content_->get_id()) {
-    case td_api::messageVoiceNote::ID: {
-        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI; the id was just checked
-        const auto& content = static_cast<const td_api::messageVoiceNote&>(*msg.content_);
-        if (!content.voice_note_ || !content.voice_note_->voice_) return std::nullopt;
-        attachment.kind = core::channel::MediaKind::voice;
-        attachment.file_id = content.voice_note_->voice_->id_;
-        attachment.duration_seconds = content.voice_note_->duration_;
-        if (content.voice_note_->voice_->remote_)
-            attachment.unique_id = content.voice_note_->voice_->remote_->unique_id_;
-        /* TDLib's own size when it knows it, its estimate when it does not: the cap is checked against the best number
-           the message carries, and the read bounds the bytes a second time. */
-        const auto size = content.voice_note_->voice_->size_ != 0 ? content.voice_note_->voice_->size_
-                                                                  : content.voice_note_->voice_->expected_size_;
-        attachment.size_bytes = size > 0 ? static_cast<std::uint64_t>(size) : 0U;
-        return attachment;
-    }
-    case td_api::messagePhoto::ID:
-        attachment.kind = core::channel::MediaKind::photo;
-        return attachment;
-    case td_api::messageVideo::ID:
-    case td_api::messageVideoNote::ID:
-        attachment.kind = core::channel::MediaKind::video;
-        return attachment;
-    case td_api::messageDocument::ID:
-        attachment.kind = core::channel::MediaKind::document;
-        return attachment;
-    default:
-        /* A sticker, a message this build cannot name, or a service message: the filter drops it as non-text, and the
-           phase that reads it adds its kind to core. */
-        return std::nullopt;
-    }
-}
-
 InboundFacts TgChannel::facts_of(const td_api::message& msg, const td_api::messageSenderUser* sender) const {
     const auto self = roster_.self();
     return {
@@ -335,6 +299,18 @@ void TgChannel::log_drop(DropReason reason, const td_api::message& msg, core::Us
         tel::Debug("channel_tg: filter drop — voice note is {}s, over the {}s cap chat={} msg={}",
                    facts.media->duration_seconds, media_.voice_max_seconds, msg.chat_id_, msg.id_);
         break;
+    case DropReason::image_from_contact:
+        tel::Debug("channel_tg: filter drop — a contact's image is not described chat={} msg={} sender={}",
+                   msg.chat_id_, msg.id_, sender_uid);
+        break;
+    case DropReason::vision_disabled:
+        tel::Debug("channel_tg: filter drop — vision is off, no image is described chat={} msg={}", msg.chat_id_,
+                   msg.id_);
+        break;
+    case DropReason::image_too_large:
+        tel::Debug("channel_tg: filter drop — image is {} bytes, over the {}-byte cap chat={} msg={}",
+                   facts.media->size_bytes, media_.max_image_bytes, msg.chat_id_, msg.id_);
+        break;
     case DropReason::before_ready:
         tel::Debug("channel_tg: filter drop — backlog before the session was ready chat={} msg={}", msg.chat_id_,
                    msg.id_);
@@ -378,8 +354,8 @@ void TgChannel::handle_new_message(td_api::object_ptr<td_api::message> msg) {
         return;
     }
 
-    /* Text, unless the message is the one medium this build answers: a voice note carries no text of its own, and its
-       transcript is the speech phase's (RULE-CHAT-13). */
+    /* Text, unless the message carries a medium this build answers: a voice note and an image carry no text of their
+       own, and their words are their feature's — the transcript, the description (RULE-CHAT-13, RULE-CHAT-14). */
     std::string text;
     if (!media) {
         // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast) — TDLib has no RTTI; the policy checked text

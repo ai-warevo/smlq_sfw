@@ -150,13 +150,14 @@ The service exposes HTTP on `metrics_bind`.
 The histograms run to the bound each path has: `tg_message_processing_seconds` to 60 s, `llm_generation_latency_seconds`
 to the 45 s deadline, `tool_latency_seconds` to the 10 s per-call deadline and `transcription_latency_seconds` to the 20
 s deadline. `media_received_total`'s series exist at zero before the first message, and the `unknown` one stays zero,
-because a sticker or a service message is dropped as non-text without being counted as media.
+because a message this build cannot read at all — a service message, an image Telegram sent no file for — is dropped
+as non-text without being counted as media.
 
 Every label value is a fixed enum:
 
 - `tg_messages_received_total{status="accepted|filtered"}` and `tg_messages_sent_total{status="ok|error|dropped"}`;
 - `llm_requests_total{status="ok|unavailable|timeout|rate_limited|invalid_response"}`;
-- `media_received_total{kind="voice|photo|video|document|unknown",status="accepted|dropped"}` and
+- `media_received_total{kind="voice|photo|sticker|video_note|video|document|unknown",status="accepted|dropped"}` and
   `transcription_requests_total{status="ok|error|timeout"}`;
 - `tool_calls_total{tool="list_chats|view_messages_around|search_messages|search_chats|react_with_emoji|unknown",status="ok|refused|error"}`
   — the tool label is the registry's own enum, never a name, an argument or a result the model wrote;
@@ -223,12 +224,14 @@ transcription leaves no reply behind — the note is simply not answered — whi
 or a slow speech service is noticed at all. Neither carries the note, its path or its text.
 
 `media_received_total{kind,status}` counts every message that carried a medium of a kind the channel names: `kind` is
-that medium (`voice`, `photo`, `video`, `document`) and `status` is what the filter did with it — `accepted`, the
-husband's voice note inside the caps with a transcriber configured (`RULE-CHAT-13`), or `dropped`, for one of the
-reasons its own `Debug` line names. It answers "how much media arrived, and how much of it was answered" without a
+that medium (`voice`, `photo`, `sticker`, `video_note`, `video`, `document`) and `status` is what the filter did with
+it — `accepted`, the husband's voice note inside the caps with a transcriber configured (`RULE-CHAT-13`) or an image
+of his inside the image cap with vision on (`RULE-CHAT-14`), or `dropped`, for one of the reasons its own `Debug`
+line names. It answers "how much media arrived, and how much of it was answered" without a
 file id, a path, a size or a duration in a label. Every series exists at zero before the first message, so a dashboard
-does not come alive one kind at a time; the `unknown` series stays at zero in this build, because a content kind core
-has no name for — a sticker, a service message — is dropped as non-text without being counted as media.
+does not come alive one kind at a time; the `unknown` series stays at zero in this build, because a message this
+build cannot read at all — a service message, an image Telegram sent no file for — is dropped as non-text without
+being counted as media, and a kind core names but no phase reads (`video`, `document`) is counted under that kind.
 
 `tool_calls_total{tool,status}` counts every tool call the executor ran: `ok` is an answer, `refused` a result the
 model reads and corrects from (a reaction the chat does not offer, an argument the schema does not name), `error` a

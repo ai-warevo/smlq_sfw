@@ -21,16 +21,20 @@
 namespace aw::smlq_sfw::core {
 
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(MediaTranscriptionConfig, endpoint, model)
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(MediaConfig, transcription, max_file_bytes, voice_max_seconds)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(MediaConfig, transcription, max_file_bytes, voice_max_seconds,
+                                                vision_enabled, analyse_contacts, max_image_bytes)
 
 namespace {
 
-constexpr auto kMediaKeys = std::to_array<std::string_view>({"transcription", "max_file_bytes", "voice_max_seconds"});
+constexpr auto kMediaKeys = std::to_array<std::string_view>(
+    {"transcription", "max_file_bytes", "voice_max_seconds", "vision_enabled", "analyse_contacts", "max_image_bytes"});
 constexpr auto kTranscriptionKeys = std::to_array<std::string_view>({"endpoint", "model"});
 constexpr auto kMediaIntegers = std::to_array<config_detail::IntegralField>(
     {{.path = "/max_file_bytes", .min = 1, .max = std::numeric_limits<std::int64_t>::max()},
      /* A note of 0 s is a typo rather than a configuration: the feature's off switch is the empty endpoint. */
-     {.path = "/voice_max_seconds", .min = 1, .max = std::numeric_limits<std::int32_t>::max()}});
+     {.path = "/voice_max_seconds", .min = 1, .max = std::numeric_limits<std::int32_t>::max()},
+     /* An image cap of 0 is the same kind of typo: seeing's off switch is `vision_enabled`. */
+     {.path = "/max_image_bytes", .min = 1, .max = std::numeric_limits<std::int64_t>::max()}});
 
 } // namespace
 
@@ -70,6 +74,7 @@ std::string validate_media(const MediaConfig& cfg) {
        while the document is still JSON, above. */
     if (cfg.max_file_bytes == 0) return "media.max_file_bytes must be > 0";
     if (cfg.voice_max_seconds < 1) return "media.voice_max_seconds must be >= 1";
+    if (cfg.max_image_bytes == 0) return "media.max_image_bytes must be > 0";
     if (!cfg.transcription.endpoint.empty()) {
         if (auto parsed = Endpoint::parse(cfg.transcription.endpoint); !parsed) {
             return fmt::format("media.transcription.endpoint {}", parsed.error());

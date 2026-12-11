@@ -1,5 +1,5 @@
 /** @file inbound_policy.hpp decide(): the first failing inbound check as a DropReason, over facts the channel
-    gathers — never logging */
+    gathers — never logging. The media branches read RULE-CHAT-13 (a voice note) and RULE-CHAT-14 (an image) */
 
 /* Private to channel_tg. The guard is hand-written: llvm-header-guard derives guards from include/ paths, which a
    header outside include/ does not have. */
@@ -20,13 +20,17 @@ namespace aw::smlq_sfw::channel_tg {
     backlog. */
 inline constexpr std::int64_t kBacklogToleranceSec = 0;
 
-/* The media section's rules as the channel derived them from its config: whether a transcriber is configured, and the
-   two caps. Passed beside the facts and not inside them, because this describes the build and the facts describe the
+/* The media section's rules as the channel derived them from its config: whether a transcriber is configured and the
+   two caps of a voice note, and whether vision is on, whether a contact's image is read and the cap of an image.
+   Passed beside the facts and not inside them, because this describes the build and the facts describe the
    message. A cap of 0 never arrives — core's validation refuses one. */
 struct MediaRules {
     bool transcriber = false;
     std::uint64_t max_file_bytes = 0;
     std::int32_t voice_max_seconds = 0;
+    bool vision = false;
+    bool analyse_contacts = false;
+    std::uint64_t max_image_bytes = 0;
 };
 
 /* Everything the inbound decision needs about one message, as the channel read it off the td_api message, the roster
@@ -46,13 +50,15 @@ struct InboundFacts {
     std::int64_t date;
     bool duplicate;
     /* The sender is the husband himself. Admission (above) is what lets a sender talk at all; this is the narrower fact
-       that lets a voice note be transcribed — a contact's spoken message is not the owner's (RULE-CHAT-13). */
+       that lets a voice note be transcribed and, unless the operator opted in, an image be described — a contact's
+       spoken message is not the owner's (RULE-CHAT-13, RULE-CHAT-14). */
     bool husband = false;
-    /* The media the message carries, when its content is a kind this build names; empty for a text message. */
+    /* The media the message carries, when its content is a kind this build names and TDLib gave a file for; empty for a
+       text message and for anything this build cannot read. */
     std::optional<core::channel::Attachment> media = std::nullopt;
 };
 
-/* Why an inbound message is not answered — RULE-CHAT-01…10 and 13, listed in the order the filter checks them. */
+/* Why an inbound message is not answered — RULE-CHAT-01…10, 13 and 14, listed in the order the filter checks them. */
 enum class DropReason : std::uint8_t {
     outgoing,
     self_sent,
@@ -69,6 +75,11 @@ enum class DropReason : std::uint8_t {
     media_disabled,
     media_too_large,
     media_too_long,
+    /* The image branch's three, in the same order: the sender is a contact whose images are not analysed, vision is
+       off, the file is over the image cap. */
+    image_from_contact,
+    vision_disabled,
+    image_too_large,
     before_ready,
     backlog,
     duplicate

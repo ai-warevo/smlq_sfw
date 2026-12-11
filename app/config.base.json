@@ -48,7 +48,10 @@
             "model": ""
         },
         "max_file_bytes": 20971520,
-        "voice_max_seconds": 300
+        "voice_max_seconds": 300,
+        "vision_enabled": true,
+        "analyse_contacts": false,
+        "max_image_bytes": 20971520
     },
     "logging": {
         "level": "INFO",

@@ -12,6 +12,8 @@ them are one turn.
 - a private chat, by `updateNewChat`, and a regular sender, by `updateUser` — never the id's sign (`RULE-CHAT-03/04`);
 - the husband plus the contacts Telegram names;
 - text — or the husband's voice note (`RULE-CHAT-13`), under the media caps and only with a transcriber configured;
+- an image (`RULE-CHAT-14`): his photo, sticker or video-note thumbnail under the image cap and only with vision on —
+  a contact's only with `media.analyse_contacts`;
 - the startup backlog;
 - dedupe.
 
@@ -29,13 +31,15 @@ to `aw::tobus::InProcessBus`.
 
 `received_at` is the message's TDLib `date` (UTC) and `sender_user_id` is always a regular user, because the filter in
 step 1 has already dropped everything else — so the message carries no `is_self` / `is_private_chat` flag: a published
-message is from a person in a private chat and not self-sent by construction, and it is either text or the one medium
-that phase admits.
+message is from a person in a private chat and not self-sent by construction, and it is either text or one of the
+media the delivered rules admit.
 
-`attachment` is that medium — a voice note, carried as Telegram's file handle (`file_id`), its session-independent
-`unique_id`, its size and its duration — with an empty `text` until the speech phase's transcript exists. A phase that
-lifts a further rule adds its field with its producer, and every refusal is a named `DropReason` plus
-`media_received_total{kind="voice",status="dropped"}` (`RULE-CHAT-13`).
+`attachment` is that medium, carried as Telegram's file handle (`file_id`), its session-independent `unique_id` and
+its size — with its duration for a voice note — and with an empty `text` until the feature's words exist: the speech
+phase's transcript, the seeing phase's description. A moving image is carried by its still: a video note by Telegram's
+thumbnail of it, and a sticker that is not a still by the thumbnail of it. A phase that lifts a further rule adds its
+field with its producer, and every refusal is a named `DropReason` plus
+`media_received_total{kind,status="dropped"}` by the kind carried (`RULE-CHAT-13`, `RULE-CHAT-14`).
 
 The composition root's `MemoryWriter` subscribes to the same fact and stores it through `core::IMemoryStore` (an
 ordinary bus consumer, not a Brain handler: a message Brain's lane drops is still remembered, and the reply lane's gauge
@@ -153,8 +157,8 @@ message was sent with.
 `IChannel` is lifecycle-only (`start` / `stop`), so the composition root holds no channel pointer it could call. The
 read side is `IChannelQueries`, a coroutine query on an injected interface, and its questions are chat-scoped by
 contract (the two message queries take the one chat they may read, the two chat queries carry no message text, and the
-reactions question describes one chat) — the sixth is one file's bytes, `download_media`, bounded by
-`media.max_file_bytes` and refused before a download when Telegram reports a file above it.
+reactions question describes one chat) — the sixth is one file's bytes, `download_media`, bounded by the larger of
+`media.max_file_bytes` and `media.max_image_bytes` and refused before a download when Telegram reports a file above it.
 
 ### 5. The channel publishes what was sent
 

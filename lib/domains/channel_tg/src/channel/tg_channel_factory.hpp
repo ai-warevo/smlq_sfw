@@ -42,10 +42,10 @@ using trace_id_fn = std::function<aw::smlq_sfw::core::TraceId()>;
 inline constexpr std::chrono::milliseconds kShutdownStepTimeout{3000};
 
 /** Builds the channel and its read side with every environment dependency injected and no defaults that decide one:
- *  create_channel() passes the production set, tests pass fakes — including the `media` section, which defaults to the
- *  feature off: nothing is transcribed until an operator names a server. Nothing here reaches the console, the network
- *  or TDLib until start() is called. The shutdown steps are measured on the injected steady clock like every other
- *  deadline, and a query's deadline is measured on the same one. */
+ *  create_channel() passes the production set, tests pass fakes — including the `media` section, whose default keeps
+ *  hearing off (nothing is transcribed until an operator names a server) and seeing on. Nothing here reaches the
+ *  console, the network or TDLib until start() is called. The shutdown steps are measured on the injected steady clock
+ *  like every other deadline, and a query's deadline is measured on the same one. */
 aw::smlq_sfw::core::channel::ChannelParts
 make_channel(std::shared_ptr<aw::tobus::IEventBus> bus, const aw::smlq_sfw::core::TelegramConfig& config,
              std::shared_ptr<aw::smlq_sfw::core::ITelemetry> telemetry, qr_renderer_fn qr_renderer,

@@ -57,7 +57,7 @@ process, so every case is `drive=process` except the one pass state no double ca
 - **Assert:**
   - metrics: `tg_messages_received_total` carries only `status="accepted"` or `status="filtered"`; `tg_messages_sent_total` only `ok`, `error` or `dropped`
   - metrics: `llm_requests_total` only `ok`, `unavailable`, `timeout`, `rate_limited` or `invalid_response`; `brain_messages_dropped_total` only `lane_full` or `inflight`
-  - metrics: `media_received_total` only `kind="voice|photo|video|document|unknown"` with `status="accepted|dropped"`
+  - metrics: `media_received_total` only `kind="voice|photo|sticker|video_note|video|document|unknown"` with `status="accepted|dropped"`
   - metrics: `tool_calls_total` only the registry's own tool enum — one value per shipped tool, plus `unknown` — with `ok`, `refused` or `error`
   - metrics: no label value anywhere in the text equals the run's chat id or `telegram.husband_user_id`
 
@@ -156,6 +156,6 @@ process, so every case is `drive=process` except the one pass state no double ca
   ([RUNTIME § Exit codes](../RUNTIME.md#exit-codes)). That a failed trace write is one `Warn` and never changes a reply is
   pinned at unit level, so no case asserts it here — the same fail-open principle
   [RULE-MEMORY-02](../DOMAIN_RULES.md#memory--what-is-remembered-and-how-the-reply-uses-it) states for a store failure.
-- **The sticker half of the media rule needs `drive=graph`.** A content kind core has no name for is dropped as non-text
-  without being counted as media, which only the fake `ITdClient` injects; a graph run opens no socket, so this file
-  asserts the counting rule through E2E-OBS-06's zeroed series instead.
+- **The unnamed-kind half of the media rule needs `drive=graph`.** A message this build cannot read is dropped as
+  non-text without being counted as media, which only the fake `ITdClient` injects; a graph run opens no socket, so this
+  file asserts the counting rule through E2E-OBS-06's zeroed series instead.

@@ -50,15 +50,15 @@ an `Assert` line is the delta over that case's Action; a `==` is its absolute va
   - db: no row in `conversation_messages` for `chat_id=403` and `message_id` `1321`
   - reply: no outbound `SendMessageCommand`
 
-### E2E-CHAT-04 — Only messageText is answered; a photo is still non-text, and counted by kind
+### E2E-CHAT-04 — Only messageText and an admitted image are answered; what no phase reads is non-text, by kind
 - **Tag:** [auto-e2e] · drive=graph · source: RULE-CHAT-06, [§ Chat](../DOMAIN_RULES.md#chat--which-inbound-messages-are-answered), [RUNTIME § Health endpoint](../RUNTIME.md#health-endpoint)
-- **Setup:** shared ids; fresh temp DB; fake `ITdClient`: `updateNewChat` names chat `403` `chatTypePrivate`, `getContacts` answered with `301`, `updateUser` names `301` `userTypeRegular` with `is_contact = true`; `media.transcription.endpoint` at its default empty; `media_received_total`'s series exist at zero before the first message.
-- **Action:** the fake client injects into chat `403`, from `301`, all with `date_` `1700000000` and none of them `messageText`: a photo (`message_id` `1331`), a sticker (`1332`) and a service message (`1333`).
+- **Setup:** shared ids; fresh temp DB; fake `ITdClient`: `getContacts` answered with nobody, `updateNewChat` names chat `403` `chatTypePrivate`, `updateUser` names the husband `1000` `userTypeRegular`; `media.vision_enabled` at its default `true`, so nothing below is refused for the feature being off; `media_received_total`'s series exist at zero before the first message.
+- **Action:** the fake client injects into chat `403`, from `1000`, all with `date_` `1700000000` and none of them `messageText`: a video (`message_id` `1331`), a photo Telegram sent no file for (`1332`) and a service message (`1333`).
 - **Assert:**
   - log: exactly three `Trace` lines `filter drop — non-text content`, one per `message_id`
   - metrics: `tg_messages_received_total{status="filtered"} += 3`, `tg_messages_received_total{status="accepted"} += 0`
-  - metrics: `media_received_total{kind="photo",status="dropped"} += 1`
-  - metrics: `media_received_total{kind="unknown",status="dropped"} == 0` — a sticker and a service message are dropped as non-text without being counted as media
+  - metrics: `media_received_total{kind="video",status="dropped"} += 1` — a kind core names and no phase reads is counted by it
+  - metrics: `media_received_total{kind="photo",status="dropped"} += 0` and `media_received_total{kind="unknown",status="dropped"} == 0` — a message with no file to read is not media
   - db: no row in `conversation_messages` for `1331`, `1332` or `1333`
 
 ### E2E-CHAT-05 — A text message with empty text is dropped with one Warn
@@ -151,6 +151,26 @@ an `Assert` line is the delta over that case's Action; a `==` is its absolute va
   - action: no `download_media` call for any of the three: both caps are checked on the message's own numbers before any download
   - db: no row in `conversation_messages` for `1811`, `1812` or `1813`
 
+### E2E-CHAT-14 — The husband's photo, sticker and video-note thumbnail are published with their attachments, without a download
+- **Tag:** [auto-e2e] · drive=graph · source: RULE-CHAT-14, [§ Chat](../DOMAIN_RULES.md#chat--which-inbound-messages-are-answered), [CONFIGURATION § Keys](../CONFIGURATION.md#keys)
+- **Setup:** shared ids; fresh temp DB; `media.vision_enabled` at its default `true` and `media.max_image_bytes` at its default `20971520`; fake `ITdClient`: `getContacts` answered with nobody, `updateNewChat` names chat `403` `chatTypePrivate`, `updateUser` names the husband `1000` `userTypeRegular`.
+- **Action:** the fake client injects into chat `403`, from `1000`, with `date_` `1700000000` and no `messageText`: a photo (`message_id` `1821`), a still sticker (`1822`) and a video note whose thumbnail is the file (`1823`); the file each carries is 1 MiB.
+- **Assert:**
+  - metrics: `tg_messages_received_total{status="accepted"} += 3`; `media_received_total{kind="photo",status="accepted"} += 1`, `{kind="sticker",status="accepted"} += 1` and `{kind="video_note",status="accepted"} += 1`
+  - action: no `getFile` request and no `downloadFile` request in the run — the filter decides on the message's own numbers
+  - db: one row in `conversation_messages` for each of `1821`, `1822` and `1823`
+  - log: no drop line at any level for `1821`, `1822` or `1823`
+
+### E2E-CHAT-15 — A contact's image, vision off and an over-cap image are named drops before any download
+- **Tag:** [auto-e2e] · drive=graph · source: RULE-CHAT-14, [§ Chat](../DOMAIN_RULES.md#chat--which-inbound-messages-are-answered), [CONFIGURATION § Keys](../CONFIGURATION.md#keys)
+- **Setup:** three graph runs of their own, each on a fresh temp DB, `updateNewChat` naming chat `403` `chatTypePrivate` and `updateUser` naming its sender `userTypeRegular`: (1) `getContacts` answered with `301` (`is_contact = true`) and the media defaults; (2) `media.vision_enabled=false`, the husband `1000` the only sender; (3) `media.max_image_bytes=1048576`, the husband the only sender.
+- **Action:** run (1) injects one photo from `301` (`message_id` `1831`, 1 MiB); run (2) one photo from `1000` (`1832`, 1 MiB); run (3) one photo from `1000` (`1833`, 1 MiB and one byte). Each carries `date_` `1700000000` and no `messageText`.
+- **Assert:**
+  - log: exactly one `Debug` drop line in each run — `a contact's image is not described` in (1), `vision is off, no image is described` in (2) and `over the 1048576-byte cap` in (3) — and no other drop line
+  - metrics: in each run `tg_messages_received_total{status="filtered"} += 1`, `tg_messages_received_total{status="accepted"} += 0` and `media_received_total{kind="photo",status="dropped"} += 1`
+  - action: no `getFile` request and no `downloadFile` request in any of the three runs
+  - db: no row in `conversation_messages` for `1831`, `1832` or `1833`
+
 ## Notes
 
 - Three quoted lines carry the catalog's own ellipsis: `sender type not known yet … sender={u}`,
@@ -159,7 +179,7 @@ an `Assert` line is the delta over that case's Action; a `==` is its absolute va
 - A drop is one log line — `Debug` for the access, kind and media checks, `Trace` for outgoing, non-text and duplicate.
   The self-sent, backlog and cap refusals are quoted only by their reason or `DropReason`, so those cases assert the
   count, the `filtered` delta and the absence of a reply instead of wording the catalog does not give.
-- RULE-CHAT-12 (groups behind an explicit `telegram.*` setting) and RULE-CHAT-14 (vision) are `planned`: their cases
-  arrive with the phase that ships a caller, per the catalog's rule that it covers implemented behaviour only.
+- RULE-CHAT-12 (groups behind an explicit `telegram.*` setting) is `planned`: its cases arrive with the phase that
+  ships a caller, per the catalog's rule that it covers implemented behaviour only.
 - A terminal `channel_connection_fail` stops the process with exit `2` (RUNTIME § Exit codes), which no `drive=graph`
   run has; E2E-CHAT-07 asserts the failure, and the exit code belongs to the live pages.

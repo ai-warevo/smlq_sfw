@@ -125,6 +125,8 @@ TEST_CASE("telemetry: metrics expose bounded status labels and health gauges", "
         REQUIRE(has(text, R"(media_received_total{kind="voice",status="accepted"} 0)"));
         REQUIRE(has(text, R"(media_received_total{kind="photo",status="dropped"} 0)"));
         REQUIRE(has(text, R"(media_received_total{kind="unknown",status="accepted"} 0)"));
+        REQUIRE(has(text, R"(media_received_total{kind="sticker",status="dropped"} 0)"));
+        REQUIRE(has(text, R"(media_received_total{kind="video_note",status="accepted"} 0)"));
         /* The hearing path's own two: all three outcomes exist at zero, so a dashboard does not come alive with the
            first failed transcription. */
         REQUIRE(has(text, R"(transcription_requests_total{status="ok"} 0)"));
@@ -391,11 +393,16 @@ TEST_CASE("telemetry: metrics expose bounded status labels and health gauges", "
         telemetry.media_received(core::channel::MediaKind::voice, core::MediaStatus::accepted);
         telemetry.media_received(core::channel::MediaKind::photo, core::MediaStatus::dropped);
         telemetry.media_received(core::channel::MediaKind::photo, core::MediaStatus::dropped);
+        telemetry.media_received(core::channel::MediaKind::sticker, core::MediaStatus::accepted);
+        telemetry.media_received(core::channel::MediaKind::video_note, core::MediaStatus::dropped);
         const auto text = telemetry.render();
         REQUIRE(has(text, R"(media_received_total{kind="voice",status="accepted"} 1)"));
         REQUIRE(has(text, R"(media_received_total{kind="photo",status="dropped"} 2)"));
         REQUIRE(has(text, R"(media_received_total{kind="voice",status="dropped"} 0)"));
         REQUIRE(has(text, R"(media_received_total{kind="document",status="accepted"} 0)"));
+        REQUIRE(has(text, R"(media_received_total{kind="sticker",status="accepted"} 1)"));
+        REQUIRE(has(text, R"(media_received_total{kind="video_note",status="dropped"} 1)"));
+        REQUIRE(has(text, R"(media_received_total{kind="video_note",status="accepted"} 0)"));
     }
 
     /* A transcription is the hearing path's one network call, and a failed one leaves no reply behind: the counters

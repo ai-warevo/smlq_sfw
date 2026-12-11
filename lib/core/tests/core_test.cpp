@@ -104,6 +104,9 @@ TEST_CASE("core: message discriminators are enums with their documented values",
 
     REQUIRE(std::uint8_t(MediaKind::photo) == 1);
     REQUIRE(std::uint8_t(MediaKind::voice) == 2);
+    /* The seeing phase's two were appended, so the hearing values above are unchanged. */
+    REQUIRE(std::uint8_t(MediaKind::sticker) == 5);
+    REQUIRE(std::uint8_t(MediaKind::video_note) == 6);
     REQUIRE(Attachment{}.kind == MediaKind::unknown); /* an attachment is untyped until a channel says otherwise */
 }
 

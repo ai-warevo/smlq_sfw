@@ -65,6 +65,11 @@ inline ctg::auth_input_fn no_console() {
     return [](ctg::AuthCredential, std::stop_token) -> std::optional<platform::SecretString> { return std::nullopt; };
 }
 
+/* The two sizes a sticker test never asks the channel to name: the thumbnail of a still sticker, and the Lottie
+   animation an unstilled one carries instead of an image. */
+constexpr std::uint64_t kStickerThumbnailBytes = 4096;
+constexpr std::uint64_t kStickerAnimationBytes = 2048;
+
 /* The operator's answer as it crosses the prompt seam: one container, wiped when its last owner drops it. */
 using SecretAnswer = std::optional<platform::SecretString>;
 

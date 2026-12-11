@@ -103,8 +103,9 @@ enum class ErrorCode : std::uint16_t {
     http_timeout = 801,
 
     // Media errors (9xx)
-    /* A spoken file Telegram reports above `media.max_file_bytes`: the download is refused before it starts, so this
-       process never holds more than the cap the filter admitted (RULE-CHAT-13). */
+    /* A file Telegram reports above the cap the session downloads under — the larger of `media.max_file_bytes` and
+       `media.max_image_bytes`: the download is refused before it starts, so this process never holds more than the cap
+       the filter admitted (RULE-CHAT-13, RULE-CHAT-14). */
     media_too_large = 900,
     /* A download that could not produce the file: TDLib refused the request, stopped without completing, or the local
        read failed. The path is never in the message. */

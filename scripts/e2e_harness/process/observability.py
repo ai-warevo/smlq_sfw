@@ -88,7 +88,7 @@ def obs_05_histograms_stop_at_their_bounds(sandbox: support.Sandbox) -> None:
 def obs_06_media_series_exist_at_zero(sandbox: support.Sandbox) -> None:
     _start_idle(sandbox)
     text = sandbox.wait_metrics()
-    for kind in ("voice", "photo", "video", "document", "unknown"):
+    for kind in ("voice", "photo", "sticker", "video_note", "video", "document", "unknown"):
         assert f'media_received_total{{kind="{kind}",status="accepted"}} 0' in text, (kind, "accepted")
         assert f'media_received_total{{kind="{kind}",status="dropped"}} 0' in text, (kind, "dropped")
 

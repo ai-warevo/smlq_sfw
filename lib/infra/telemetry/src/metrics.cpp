@@ -69,8 +69,9 @@ std::expected<std::unique_ptr<Telemetry>, core::Error> Telemetry::create(std::st
     for (const auto status : kSendStatuses) {
         impl->sent.at(static_cast<std::size_t>(status)) = &sent.Add({{"status", label(status)}});
     }
-    /* The media the filter saw, by kind and outcome: a drop is one of RULE-CHAT-13's reasons, whose Debug line names
-       it, so this family answers "how much media arrived, and how much of it was answered" without ever a file id. */
+    /* The media the filter saw, by kind and outcome: a drop is one of RULE-CHAT-13's or RULE-CHAT-14's reasons, whose
+       Debug line names it, so this family answers "how much media arrived, and how much of it was answered" without
+       ever a file id. */
     auto& media = prometheus::BuildCounter()
                       .Name("media_received_total")
                       .Help("Messages carrying media by kind and outcome: accepted (answered) or dropped (filtered)")

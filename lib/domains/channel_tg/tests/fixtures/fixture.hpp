@@ -64,7 +64,7 @@ struct Fixture {
     bool is_authorized = false;
     /* mutable: the numbering is handed out by make_msg / make_voice_msg, which a test may call on a const fixture. */
     mutable std::int64_t next_id = 1000;
-    /* Telegram's own file numbering, handed out by make_voice_msg so two notes are two files. */
+    /* Telegram's own file numbering, handed out by make_file so two media are two files. */
     mutable std::int32_t next_file_id = 7000;
     std::mutex mutex;
     std::condition_variable cv;
@@ -195,13 +195,9 @@ struct Fixture {
         return m;
     }
 
-    /* A voice note: what TDLib hands over for messageVoiceNote — Telegram's file handle, its stable id and the two
-       numbers the caps are checked against. `message_id` comes from the fixture's own counter like any other message. */
-    td_api::object_ptr<td_api::message> make_voice_msg(std::int64_t chat, std::int64_t sender, std::uint64_t size,
-                                                       std::int32_t duration, bool announce_chat = true) const {
-        if (announce_chat && !announced_chats.contains(chat)) {
-            know_chat(chat, td_api::make_object<td_api::chatTypePrivate>());
-        }
+    /* Telegram's file as the tests write it: a fresh handle, the given size and a stable remote id, so two media are
+       two files and an attachment is told apart by either. */
+    [[nodiscard]] td_api::object_ptr<td_api::file> make_file(std::uint64_t size) const {
         auto file = td_api::make_object<td_api::file>();
         file->id_ = next_file_id++;
         file->size_ = static_cast<std::int64_t>(size);
@@ -209,14 +205,17 @@ struct Fixture {
         file->remote_ = td_api::make_object<td_api::remoteFile>(fmt::format("remote-{}", file->id_),
                                                                 fmt::format("unique-{}", file->id_), false, true,
                                                                 static_cast<std::int64_t>(size));
-        auto voice = td_api::make_object<td_api::voiceNote>();
-        voice->duration_ = duration;
-        voice->mime_type_ = "audio/ogg";
-        voice->voice_ = std::move(file);
-        auto content = td_api::make_object<td_api::messageVoiceNote>();
-        content->voice_note_ = std::move(voice);
-        content->caption_ = td_api::make_object<td_api::formattedText>();
+        return file;
+    }
 
+    /* A message shell around the content a builder made: the fixture's own message id and the server's date, as
+       make_msg's. */
+    td_api::object_ptr<td_api::message> make_content_msg(std::int64_t chat, std::int64_t sender,
+                                                         td_api::object_ptr<td_api::MessageContent> content,
+                                                         bool announce_chat = true) const {
+        if (announce_chat && !announced_chats.contains(chat)) {
+            know_chat(chat, td_api::make_object<td_api::chatTypePrivate>());
+        }
         auto m = td_api::make_object<td_api::message>();
         m->id_ = next_id++;
         m->chat_id_ = chat;
@@ -226,10 +225,107 @@ struct Fixture {
         return m;
     }
 
+    /* Telegram's still of a sticker or of a video note: a WEBP thumbnail whose file is `size` bytes. */
+    [[nodiscard]] td_api::object_ptr<td_api::thumbnail> make_thumbnail(std::uint64_t size) const {
+        auto thumb = td_api::make_object<td_api::thumbnail>();
+        thumb->format_ = td_api::make_object<td_api::thumbnailFormatWebp>();
+        thumb->width_ = 128;
+        thumb->height_ = 128;
+        thumb->file_ = make_file(size);
+        return thumb;
+    }
+
+    /* A voice note: what TDLib hands over for messageVoiceNote — Telegram's file handle, its stable id and the two
+       numbers the caps are checked against. `message_id` comes from the fixture's own counter like any other message. */
+    td_api::object_ptr<td_api::message> make_voice_msg(std::int64_t chat, std::int64_t sender, std::uint64_t size,
+                                                       std::int32_t duration, bool announce_chat = true) const {
+        auto voice = td_api::make_object<td_api::voiceNote>();
+        voice->duration_ = duration;
+        voice->mime_type_ = "audio/ogg";
+        voice->voice_ = make_file(size);
+        auto content = td_api::make_object<td_api::messageVoiceNote>();
+        content->voice_note_ = std::move(voice);
+        content->caption_ = td_api::make_object<td_api::formattedText>();
+        return make_content_msg(chat, sender, std::move(content), announce_chat);
+    }
+
+    /* A photo as TDLib sends it, in two sizes: a small one and the large one the channel is to name, `size` bytes.
+       Telegram orders the sizes ascending; `largest_first` is the order it does not send, for the rule that says the
+       largest is picked by its area and not by its place. */
+    td_api::object_ptr<td_api::message> make_photo_msg(std::int64_t chat, std::int64_t sender, std::uint64_t size,
+                                                       bool largest_first = false) const {
+        auto small = td_api::make_object<td_api::photoSize>();
+        small->photo_ = make_file(1024);
+        small->width_ = 320;
+        small->height_ = 240;
+        auto large = td_api::make_object<td_api::photoSize>();
+        large->photo_ = make_file(size);
+        large->width_ = 1280;
+        large->height_ = 960;
+        auto photo = td_api::make_object<td_api::photo>();
+        if (largest_first) std::swap(small, large);
+        photo->sizes_.push_back(std::move(small));
+        photo->sizes_.push_back(std::move(large));
+        auto content = td_api::make_object<td_api::messagePhoto>();
+        content->photo_ = std::move(photo);
+        content->caption_ = td_api::make_object<td_api::formattedText>();
+        return make_content_msg(chat, sender, std::move(content));
+    }
+
+    /* A sticker. A still one is an image: the channel is to name its own file, `size` bytes. One that is not still —
+       animated, a Lottie file — carries a file no vision model reads beside a thumbnail, so the channel is to name the
+       thumbnail instead: its size here is deliberately neither `size` nor the Lottie file's. */
+    td_api::object_ptr<td_api::message> make_sticker_msg(std::int64_t chat, std::int64_t sender, std::uint64_t size,
+                                                         bool still = true) const {
+        auto sticker = td_api::make_object<td_api::sticker>();
+        sticker->format_ =
+            still ? td_api::object_ptr<td_api::StickerFormat>(td_api::make_object<td_api::stickerFormatWebp>())
+                  : td_api::object_ptr<td_api::StickerFormat>(td_api::make_object<td_api::stickerFormatTgs>());
+        sticker->thumbnail_ = make_thumbnail(kStickerThumbnailBytes);
+        sticker->sticker_ = make_file(still ? size : kStickerAnimationBytes);
+        auto content = td_api::make_object<td_api::messageSticker>();
+        content->sticker_ = std::move(sticker);
+        return make_content_msg(chat, sender, std::move(content));
+    }
+
+    /* A video note: a video file nobody reads, and the still Telegram made of it, `size` bytes — the file the channel
+       is to name. */
+    td_api::object_ptr<td_api::message> make_video_note_msg(std::int64_t chat, std::int64_t sender,
+                                                            std::uint64_t size) const {
+        auto note = td_api::make_object<td_api::videoNote>();
+        note->duration_ = 12;
+        note->thumbnail_ = make_thumbnail(size);
+        note->video_ = make_file(size + 1);
+        auto content = td_api::make_object<td_api::messageVideoNote>();
+        content->video_note_ = std::move(note);
+        return make_content_msg(chat, sender, std::move(content));
+    }
+
+    /* The three image kinds through one door: the file the channel is to name is `size` bytes. */
+    td_api::object_ptr<td_api::message> make_image_msg(MediaKind kind, std::int64_t chat, std::int64_t sender,
+                                                       std::uint64_t size, bool still = true) const {
+        switch (kind) {
+        case MediaKind::photo:
+            return make_photo_msg(chat, sender, size);
+        case MediaKind::sticker:
+            return make_sticker_msg(chat, sender, size, still);
+        case MediaKind::video_note:
+            return make_video_note_msg(chat, sender, size);
+        default:
+            FAIL("make_image_msg: the kind is not one of the three images");
+            return nullptr;
+        }
+    }
+
     /* A voice note delivered and settled: the test reads what the filter did with it from the counters and the log. */
     void feed_voice(std::int64_t sender, std::uint64_t size, std::int32_t duration) const {
         td->push_update(td_api::make_object<td_api::updateNewMessage>(make_voice_msg(kChat, sender, size, duration)));
         settle();
+    }
+
+    /* An image delivered and settled, into the fixture's own chat. */
+    void feed_image(MediaKind kind, std::int64_t sender, std::uint64_t size) const {
+        feed(make_image_msg(kind, kChat, sender, size));
     }
 
     void feed(td_api::object_ptr<td_api::message> m) const {

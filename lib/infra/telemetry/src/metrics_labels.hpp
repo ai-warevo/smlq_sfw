@@ -58,11 +58,12 @@ inline constexpr std::array<core::ToolName, 6> kToolNames{
     core::ToolName::search_messages, core::ToolName::search_chats, core::ToolName::react_with_emoji};
 inline constexpr std::array<core::ToolStatus, 3> kToolStatuses{core::ToolStatus::ok, core::ToolStatus::refused,
                                                                core::ToolStatus::error};
-/* Every kind a message can carry, `unknown` included — a sticker arrives as unknown and is visibly counted as what this
-   build cannot name — and the two outcomes the inbound filter has. The series exist before the first media arrives. */
-inline constexpr std::array<core::channel::MediaKind, 5> kMediaKinds{
-    core::channel::MediaKind::unknown, core::channel::MediaKind::photo, core::channel::MediaKind::voice,
-    core::channel::MediaKind::video, core::channel::MediaKind::document};
+/* Every kind a message can carry, `unknown` included, and the two outcomes the inbound filter has. The series exist
+   before the first media arrives; `unknown` is an attachment nobody typed, which the filter drops as non-text. */
+inline constexpr std::array<core::channel::MediaKind, 7> kMediaKinds{
+    core::channel::MediaKind::unknown,   core::channel::MediaKind::photo,    core::channel::MediaKind::voice,
+    core::channel::MediaKind::video,     core::channel::MediaKind::document, core::channel::MediaKind::sticker,
+    core::channel::MediaKind::video_note};
 inline constexpr std::array<core::MediaStatus, 2> kMediaStatuses{core::MediaStatus::accepted,
                                                                  core::MediaStatus::dropped};
 /* The hearing path's other family: one request's outcome, and a cache hit moves none of them. */
@@ -224,6 +225,10 @@ inline const char* label(core::channel::MediaKind kind) {
         return "video";
     case core::channel::MediaKind::document:
         return "document";
+    case core::channel::MediaKind::sticker:
+        return "sticker";
+    case core::channel::MediaKind::video_note:
+        return "video_note";
     }
     return "unknown";
 }

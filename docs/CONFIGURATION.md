@@ -73,8 +73,11 @@ are read-only.
 | `presence.deferred_max_age_hours` | How long a deferred message may wait before the queue drops it instead of resuming it, default `12`, half-open — a message exactly this old still resumes. `0` means every queued turn expires at once; a negative value fails the start. |
 | `media.transcription.endpoint` | Base URL of the speech service that transcribes a voice note (the Compose service name when one runs beside the bot), default empty. Empty is the documented "hearing is off": a note is then dropped with the reason `no transcriber is configured` rather than answered from nothing. A non-empty value is the same base URL rule as `llm.endpoint`, and it decides at start-up whether a voice note is admitted ([DOMAIN_RULES § Chat](DOMAIN_RULES.md#chat--which-inbound-messages-are-answered), `RULE-CHAT-13`). |
 | `media.transcription.model` | The model the speech service transcribes with, sent as the request's `model` part, default empty. It is the model the service was started with (for a faster-whisper server, its `Systran/faster-whisper-…` name); the endpoint decides whether hearing is on, and an endpoint with no model fails the start, because a request naming no model is one the service cannot answer. A model with no endpoint is allowed and never sent. |
-| `media.max_file_bytes` | The largest spoken file this process will hold for one voice note, default `20971520` (20 MiB). A note Telegram reports above it is dropped before any download; the same number bounds `IChannelQueries::download_media`, so the read cannot return more than the filter admitted. A whole number `>= 1`. |
+| `media.max_file_bytes` | The largest spoken file this process will hold for one voice note, default `20971520` (20 MiB). A note Telegram reports above it is dropped before any download; `IChannelQueries::download_media` downloads under the larger of it and `media.max_image_bytes`, so a file the filter admitted is never re-refused by the read. A whole number `>= 1`. |
 | `media.voice_max_seconds` | The longest voice note that is answered, default `300` (five minutes). A note above it is dropped before any download. A whole number `>= 1`; hearing's off switch is the empty endpoint, not a zero cap. |
+| `media.vision_enabled` | Whether an image — a photo, a sticker, a video-note thumbnail — is admitted by the channel's filter, default `true`. Off is the documented "seeing is off": an image is then dropped with the reason `vision is off, no image is described` rather than answered. Seeing names no server of its own — the description is the reply model's — so the flag is the whole switch, and it decides at start-up whether an image is admitted ([DOMAIN_RULES § Chat](DOMAIN_RULES.md#chat--which-inbound-messages-are-answered), `RULE-CHAT-14`). |
+| `media.analyse_contacts` | Also admit a contact's image, default `false`: his picture is not read until the operator asks for it, because describing every contact's image is a cost with no user. The husband's images are admitted whatever this says. |
+| `media.max_image_bytes` | The largest image file this process will hold for one photo, sticker or thumbnail, default `20971520` (20 MiB). An image Telegram reports above it is dropped before any download. A whole number `>= 1`. |
 | `brain.typos_enabled` | Renders every outgoing reply with the character's typos: one 2 % adjacent-code-point swap and one 2 % keyboard-neighbour substitution per reply, never inside a URL, path, identifier or emoji sequence. Default `true`; off answers the model's reply unchanged and skips the randomness ([MEMORY § Human typos](MEMORY.md#human-typos)). |
 | `telemetry_enabled` | Enables `/metrics` and `/health` (default `true`); `telemetry_enabled=false` disables them, which also fails the container health check. |
 | `metrics_bind` | HTTP endpoint address, default `127.0.0.1:9090`; `host:port` with an IPv6 host in brackets and a port in 1–65535, checked whether or not telemetry is enabled. The endpoint carries no authentication: `/metrics` and `/health` answer anyone who can reach the port, so a non-loopback bind (`0.0.0.0:9090`) is for a scraper on a network you trust, never the public one ([Deployment § Health check](DEPLOYMENT.md#health-check), [Runtime § Health endpoint](RUNTIME.md#health-endpoint)). |
@@ -97,7 +100,7 @@ is a whole number `> 0`, and `llm.tools.max_rounds` a whole number in `1..16`. `
 `storage.retention_days`/`storage.trace_retention_days` positive; `facts.min_confidence` must be in `0..1`;
 `quiet_hours.start`/`end` must be `HH:MM` with a real time of day and two ends that differ; `proactive.cooldown_hours`,
 `proactive.daily_budget`, `presence.chatting_window_min` and `presence.deferred_max_age_hours` are whole numbers `>= 0`;
-`media.max_file_bytes` and `media.voice_max_seconds` are whole numbers `>= 1`, and a non-empty
+`media.max_file_bytes`, `media.voice_max_seconds` and `media.max_image_bytes` are whole numbers `>= 1`, and a non-empty
 `media.transcription.endpoint` is the same base URL rule as `llm.endpoint` — an empty one is hearing's off switch and
 has no shape to check, and it is the only state in which `media.transcription.model` may be empty. Each file is capped
 at 1 MiB: a larger one is a `config_read_fail` before it is read, as is one the process cannot allocate. Validation
@@ -119,7 +122,7 @@ startup because credentials have no built-in defaults.
 The whole surface is `core::Config` ([lib/core/include/core/config.hpp](../lib/core/include/core/config.hpp)): one
 section header under `core/config/` each, parsed and validated beside its struct in `lib/core/src/config/`. The sections
 are `telegram`, `llm` (with `use_mock`), `http_mock`, `storage`, `facts` and `brain`, `quiet_hours`, `proactive`,
-`presence`, `logging`, `telemetry_enabled` and `metrics_bind` — that is the whole surface.
+`presence`, `media`, `logging`, `telemetry_enabled` and `metrics_bind` — that is the whole surface.
 
 `core::parse_config` uses nlohmann's `..._WITH_DEFAULT`, so the defaults are the struct initialisers, and it does three
 more things before the graph is built. It rejects an unknown key by its dot path (`unknown key 'telegram.nmae'`,

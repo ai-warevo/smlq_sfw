@@ -93,6 +93,9 @@ std::vector<std::string> changed_keys(const core::Config& was, const core::Confi
     note("media.transcription.model", was.media.transcription.model, now.media.transcription.model);
     note("media.max_file_bytes", was.media.max_file_bytes, now.media.max_file_bytes);
     note("media.voice_max_seconds", was.media.voice_max_seconds, now.media.voice_max_seconds);
+    note("media.vision_enabled", was.media.vision_enabled, now.media.vision_enabled);
+    note("media.analyse_contacts", was.media.analyse_contacts, now.media.analyse_contacts);
+    note("media.max_image_bytes", was.media.max_image_bytes, now.media.max_image_bytes);
     note("telemetry_enabled", was.telemetry_enabled, now.telemetry_enabled);
     note("metrics_bind", was.metrics_bind, now.metrics_bind);
     return keys;

@@ -142,15 +142,16 @@ ROWS += [
       [("channel_tg: accept filter", "non-user sender is rejected"),
        ("inbound_policy: the first failing check names the drop, in the filter's fixed order", "non-user sender")]),
     ("CHAT", "06",
-     "Only `messageText` content is answered, with one exception: a voice note RULE-CHAT-13 admits. Every other content "
-     "type — a service message, a photo, a sticker, a video note — is dropped (`filter drop — non-text content`), and "
-     "the phase that reads one adds its branch with its own caps.",
+     "Only `messageText` content is answered, with the exceptions the media rules admit: a voice note RULE-CHAT-13 "
+     "admits and an image RULE-CHAT-14 admits. Every other content type — a service message, a video, a document, a "
+     "photo TDLib sent no file for — is dropped (`filter drop — non-text content`), counted by its kind where core has "
+     "one, and the phase that reads one adds its branch with its own caps.",
      "`decide` (`DropReason::non_text`)", "implemented",
       [("channel_tg: accept filter", "non-text content dropped"),
-       ("channel_tg: a photo is still non-text, and counted by kind", None),
+       ("channel_tg: a kind no phase reads is still non-text, and counted by kind", None),
        ("inbound_policy: the first failing check names the drop, in the filter's fixed order", "non-text"),
        ("inbound_policy: the first failing check names the drop, in the filter's fixed order",
-        "a photo is still non-text: no phase reads one yet")]),
+        "an unknown media kind is carried as unknown and dropped as non-text")]),
     ("CHAT", "07",
      "A text message with empty text is dropped with one `Warn` (`dropped — empty text chat={c} msg={m}`) and counts "
      "`filtered`.",
@@ -221,10 +222,26 @@ ROWS += [
        ("inbound_policy: the first failing check names the drop, in the filter's fixed order",
         "a note over the byte cap is dropped")]),
     ("CHAT", "14",
-     "A photo, a sticker or a video-note thumbnail is described only from an admitted sender, only when vision is "
-     "enabled, and only under the caps; a contact's image is dropped with one named reason unless "
-     "`media.analyse_contacts` is set (mvp_seeing.md, Technical Decisions 1–4).",
-     "—", "planned (Seeing)", []),
+     "**Seeing.** An image — a photo, a sticker, a video-note thumbnail — is accepted only from the husband, a contact's "
+     "image being dropped as `a contact's image is not described` unless `media.analyse_contacts` is set; only when "
+     "`media.vision_enabled` is on (off is the feature off, dropped as `vision is off, no image is described`); and only "
+     "under the cap: at most `media.max_image_bytes` (20 MiB), checked on the message's own number before any download. "
+     "Every refusal is one named `DropReason`, one `filtered` count and one "
+     "`media_received_total{kind,status=\"dropped\"}`; an accepted image is published with Telegram's handle "
+     "(`file_id`, `unique_id`, size) and no text — the description is what the turn asks the describer for. A moving "
+     "image is carried by its still: a video note by Telegram's thumbnail of it, and a sticker that is not a still by "
+     "the thumbnail of it.",
+     "`decide` (`DropReason::image_from_contact`, `vision_disabled`, `image_too_large`); `TgChannel::media_of`",
+     "implemented",
+      [("channel_tg: the husband's photo, sticker and video-note thumbnail are published with their attachments",
+        None),
+       ("channel_tg: a moving image travels by its thumbnail and a photo by its largest size", None),
+       ("channel_tg: a contact's image is dropped, not described, unless the operator opted in", None),
+       ("channel_tg: with vision off, the husband's image is a named drop", None),
+       ("channel_tg: an image over media.max_image_bytes is refused before a download", None),
+       ("config: the media caps, the transcriber's address and seeing's switches", None),
+       ("inbound_policy: the first failing check names the drop, in the filter's fixed order",
+        "a contact's image is dropped")]),
 ]
 
 ROWS += [
@@ -515,9 +532,9 @@ KINDS = {
              "drop counts `tg_messages_received_total{status=\"filtered\"}` and is one log line — `Debug` for the "
              "access, kind and media checks, `Trace` for outgoing, non-text and duplicate — whose wording the pinned "
              "case asserts on. A message carrying a medium is also counted by the kind it carried and what the filter "
-             "did with it (`media_received_total{kind,status}`), which is what a refusal by RULE-CHAT-13's caps is "
-             "visible as. The accounting itself (accepted, filtered, and nothing for an own outgoing echo) is pinned by "
-             "`channel_tg: inbound messages are counted accepted or filtered`."),
+             "did with it (`media_received_total{kind,status}`), which is what a refusal by RULE-CHAT-13's or "
+             "RULE-CHAT-14's caps is visible as. The accounting itself (accepted, filtered, and nothing for an own "
+             "outgoing echo) is pinned by `channel_tg: inbound messages are counted accepted or filtered`."),
     "RATE": ("Rate — how much",
              "Every bucket is a classic token bucket on the injected steady clock (`steady_clock_fn`), so a test "
              "advances time instead of sleeping; the bucket's own arithmetic — burst, refill, cap, the reported wait — "

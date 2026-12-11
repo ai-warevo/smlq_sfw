@@ -11,6 +11,7 @@
 
 #include <aw/tpl/threading/tasks/task.hpp>
 
+#include <algorithm>
 #include <chrono>
 #include <memory>
 #include <thread>
@@ -36,7 +37,10 @@ TgChannel::TgChannel(std::shared_ptr<aw::tobus::IEventBus> bus, core::TelegramCo
       media_(std::move(media)),
       media_rules_{.transcriber = !media_.transcription.endpoint.empty(),
                    .max_file_bytes = media_.max_file_bytes,
-                   .voice_max_seconds = media_.voice_max_seconds},
+                   .voice_max_seconds = media_.voice_max_seconds,
+                   .vision = media_.vision_enabled,
+                   .analyse_contacts = media_.analyse_contacts,
+                   .max_image_bytes = media_.max_image_bytes},
       qr_renderer_(std::move(qr_renderer)),
       td_client_factory_(std::move(td_client_factory)),
       prompt_thread_(std::move(auth_input)),
@@ -54,7 +58,10 @@ TgChannel::TgChannel(std::shared_ptr<aw::tobus::IEventBus> bus, core::TelegramCo
                td_api::object_ptr<td_api::Function> request) {
             return send_query(kind, trace, chat, slot, std::move(request));
         },
-        [this] { return now(); }, media_.max_file_bytes);
+        [this] { return now(); },
+        /* The read side downloads under the larger of the two caps, so a file the filter admitted — a voice note under
+           its own cap, an image under its — is never re-refused here by the other number. */
+        std::max(media_.max_file_bytes, media_.max_image_bytes));
 }
 
 TgChannel::~TgChannel() {
