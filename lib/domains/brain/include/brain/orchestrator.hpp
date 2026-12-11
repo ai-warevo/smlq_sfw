@@ -3,6 +3,7 @@
 #ifndef BRAIN_ORCHESTRATOR_HPP
 #define BRAIN_ORCHESTRATOR_HPP
 
+#include "brain/activity.hpp"
 #include "brain/echo_delay.hpp"
 #include "brain/handler.hpp"
 #include "brain/proactive.hpp"
@@ -102,6 +103,20 @@ struct BrainAssembly {
     std::unique_ptr<IProactiveEngine> proactive;
 };
 
+/* The production assembly's time and pacing, injectable for an e2e graph: every field empty means the production
+   object — NaturalEchoDelay, async_sleep, the two real clocks and the host's calendar — so the app passes no deps and
+   a test passes only what the case pins. `next_quiet_end` empty is the production derivation from `quiet_hours` and
+   the same calendar. */
+struct OrchestratorDeps {
+    std::shared_ptr<EchoDelayPolicy> echo_delay;
+    sleep_fn sleep;
+    steady_clock_fn steady_clock;
+    wall_clock_fn wall_clock;
+    local_calendar_fn calendar;
+    local_to_unix_fn to_unix;
+    next_quiet_end_fn next_quiet_end;
+};
+
 /** Creates the production Orchestrator with its production handler set — the one turn handler, over the one turn
  *  pipeline, for every trigger — wired with NaturalEchoDelay, async_sleep, the two real clocks and the budgeted prompt
  *  builder, the set only this domain knows, plus the proactive engine over its one policy. The composition root calls
@@ -132,7 +147,7 @@ create_orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus, std::shared_ptr<c
                     core::BrainConfig brain, core::ProactiveConfig proactive, core::QuietHoursConfig quiet_hours,
                     core::PresenceConfig presence, core::LlmToolsConfig llm_tools,
                     std::shared_ptr<core::channel::IChannelQueries> channel_queries = {},
-                    std::shared_ptr<core::media::ITranscriber> transcriber = {});
+                    std::shared_ptr<core::media::ITranscriber> transcriber = {}, const OrchestratorDeps& deps = {});
 
 } // namespace aw::smlq_sfw::brain
 

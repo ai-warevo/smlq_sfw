@@ -103,35 +103,47 @@ create_orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus, std::shared_ptr<c
                     core::BrainConfig brain, core::ProactiveConfig proactive, core::QuietHoursConfig quiet_hours,
                     core::PresenceConfig presence, core::LlmToolsConfig llm_tools,
                     std::shared_ptr<core::channel::IChannelQueries> channel_queries,
-                    std::shared_ptr<core::media::ITranscriber> transcriber) {
+                    std::shared_ptr<core::media::ITranscriber> transcriber, const OrchestratorDeps& deps) {
     /* The production set, and the only place that knows the turn's policy, sleeper, prompt shape and randomness:
        NaturalEchoDelay, the real async_sleep, the two real clocks, the budgeted builder, the profile reader and the
-       mood engine over the same store, and the typo pass with its one generator. The pipeline is built once and
-       injected, so a later trigger's handler runs the same stages. The husband is the one sender whose waiting batch
-       leaves first; an unset id (0) matches no sender, so nobody has priority. */
+       mood engine over the same store, and the typo pass with its one generator. Every default here is the production
+       object; a test passes only the one element its case pins. The pipeline is built once and injected, so a later
+       trigger's handler runs the same stages. The husband is the one sender whose waiting batch leaves first; an
+       unset id (0) matches no sender, so nobody has priority. */
+    const auto sleep =
+        deps.sleep ? deps.sleep : sleep_fn{[](std::chrono::milliseconds d, aw::tpl::threading::CancellationToken t) {
+            return aw::tpl::threading::tasks::async_sleep(d, t);
+        }};
+    const auto steady =
+        deps.steady_clock ? deps.steady_clock : steady_clock_fn{[] { return std::chrono::steady_clock::now(); }};
+    const auto wall =
+        deps.wall_clock ? deps.wall_clock : wall_clock_fn{[] { return std::chrono::system_clock::now(); }};
+    const auto calendar = deps.calendar ? deps.calendar : local_calendar_fn{platform::local_calendar};
+    const auto to_unix = deps.to_unix ? deps.to_unix : local_to_unix_fn{platform::local_time_to_unix};
+    next_quiet_end_fn next;
+    if (deps.next_quiet_end) {
+        next = deps.next_quiet_end;
+    } else {
+        next = [quiet_hours, calendar, to_unix](std::chrono::system_clock::time_point now) {
+            return next_quiet_end(quiet_hours, now, calendar, to_unix);
+        };
+    }
+    const auto delay = deps.echo_delay ? deps.echo_delay : std::make_shared<NaturalEchoDelay>();
+    // NOLINTBEGIN(clang-analyzer-cplusplus.NewDeleteLeaks) — a std::function copy the analyzer mistakes for a leak
+    const auto mood_now =
+        timestamp_fn{[wall] { return std::chrono::time_point_cast<core::Timestamp::duration>(wall()); }};
+    // NOLINTEND(clang-analyzer-cplusplus.NewDeleteLeaks)
     auto personality = create_personality_engine(memory, telemetry);
-    auto mood = create_mood_engine(memory, telemetry, [] {
-        return std::chrono::time_point_cast<core::Timestamp::duration>(std::chrono::system_clock::now());
-    });
+    auto mood = create_mood_engine(memory, telemetry, mood_now);
     /* The one answer to "can she answer now", built over the shared night and the configured window: the proactive
        policy and the turn's gate are its only two readers, and both get this object, so there is one definition of
        the night and one of a conversation. */
-    std::shared_ptr<IActivityEngine> activity =
-        create_activity_engine(quiet_hours, presence, telemetry, platform::local_calendar);
+    std::shared_ptr<IActivityEngine> activity = create_activity_engine(quiet_hours, presence, telemetry, calendar);
     auto pipeline = std::make_shared<TurnPipeline>(
         bus, telemetry, std::move(llm), std::move(memory), std::make_shared<BudgetPromptBuilder>(),
         std::move(personality), std::move(mood), activity, std::move(prompt_source),
-        ReplyStyle{brain.typos_enabled, make_typo_draw()}, std::make_shared<NaturalEchoDelay>(),
-        [](std::chrono::milliseconds d, aw::tpl::threading::CancellationToken t) {
-            return aw::tpl::threading::tasks::async_sleep(d, t);
-        },
-        facts, husband_user_id, [] { return std::chrono::steady_clock::now(); },
-        [] { return std::chrono::system_clock::now(); }, std::move(deferred), presence,
-        /* The due time of everything stored tonight: the same window and the same host calendar the activity state
-           already reads, in the one direction the gate needs (local time back to an instant). */
-        [quiet_hours](std::chrono::system_clock::time_point now) {
-            return next_quiet_end(quiet_hours, now, platform::local_calendar, platform::local_time_to_unix);
-        },
+        ReplyStyle{brain.typos_enabled, make_typo_draw()}, delay, sleep, facts, husband_user_id, steady, wall,
+        std::move(deferred), presence, next,
         /* The tool executor the app built: Brain holds the `core` query, so a call is a coroutine method here and the
            runner that answers it lives in another domain. `llm_tools` is the loop's round bound. */
         std::move(tools), llm_tools,
@@ -152,15 +164,11 @@ create_orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus, std::shared_ptr<c
         });
     /* The proactive set: one policy for every producer, and the engine whose tick the run owns. The owner's chat is
        the husband's — a private chat's id is its user's — and the wall clock, the sleeper and the trace source are the
-       production ones, built here so the run names no clock and no generator. */
+       production ones unless a test pinned them above. */
     auto policy = std::make_shared<ProactivePolicy>(proactive, std::move(activity));
-    auto engine = create_proactive_engine(
-        std::move(bus), std::move(telemetry), std::move(policy), static_cast<core::ChatId>(husband_user_id),
-        [] { return std::chrono::system_clock::now(); },
-        [](std::chrono::milliseconds d, aw::tpl::threading::CancellationToken t) {
-            return aw::tpl::threading::tasks::async_sleep(d, t);
-        },
-        core::make_random_trace_id_fn());
+    auto engine = create_proactive_engine(std::move(bus), std::move(telemetry), std::move(policy),
+                                          static_cast<core::ChatId>(husband_user_id), wall, sleep,
+                                          core::make_random_trace_id_fn());
     return BrainAssembly{std::move(orchestrator), std::move(engine)};
 }
 

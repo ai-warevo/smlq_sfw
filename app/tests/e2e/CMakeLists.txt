@@ -1,8 +1,9 @@
 # The e2e harness: built only under BUILD_TESTING and only by `make e2e` (EXCLUDE_FROM_ALL), so neither `make test`
 # nor the gate sees it. Nothing here is installed. The support library carries the test channel and the graph rig; the
 # test binary is the one `scripts/e2e.py` invokes.
-add_library(smlq_sfw_e2e_support STATIC
+add_library(smlq_sfw_e2e_support STATIC EXCLUDE_FROM_ALL
     channel_rig.cpp
+    graph_rig.cpp
 )
 aw_smlq_sfw__warn(smlq_sfw_e2e_support)
 
@@ -15,6 +16,8 @@ target_include_directories(smlq_sfw_e2e_support
         "${PROJECT_SOURCE_DIR}/app/src"
         "${PROJECT_SOURCE_DIR}/lib/domains/channel_tg/src"
         "${PROJECT_SOURCE_DIR}/lib/domains/channel_tg/tests"
+        "${PROJECT_SOURCE_DIR}/lib/domains"
+        "${PROJECT_SOURCE_DIR}/lib/domains/brain/src"
         "${PROJECT_SOURCE_DIR}/lib/domains/brain/tests"
 )
 
@@ -35,6 +38,7 @@ target_link_libraries(smlq_sfw_e2e_support
 
 add_executable(${PROJECT_NAME}_e2e_tests EXCLUDE_FROM_ALL
     channel_test.cpp
+    memory_test.cpp
 )
 aw_smlq_sfw__warn(${PROJECT_NAME}_e2e_tests)
 target_link_libraries(${PROJECT_NAME}_e2e_tests

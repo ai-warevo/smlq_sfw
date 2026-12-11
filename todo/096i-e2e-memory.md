@@ -9,7 +9,8 @@ builder; the cases are `drive=graph` over the real SQLite file and the scripted 
 
 ## Acceptance Criteria
 
-1. `app/tests/e2e/memory_test.cpp` implements `E2E-MEMORY-01..12`, each tagged `[e2e][E2E-MEMORY-XX]`, asserting the
+1. `app/tests/e2e/memory_test.cpp` implements `E2E-MEMORY-02..12` (01 is the 096c smoke), each tagged
+   `[e2e][E2E-MEMORY-XX]`, asserting the
    `conversation_messages`/`embeddings`/`facts` predicates, the `memory_*` metrics, the prompt/recall/facts records and
    the retention delete as the catalog states.
 2. The seeded histories, embedding vectors, malformed row and write lock are fixtures the case scripts; the retention

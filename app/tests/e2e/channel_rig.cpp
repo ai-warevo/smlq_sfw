@@ -84,6 +84,19 @@ void E2eChannel::inject(td_api::object_ptr<td_api::message> message) {
     settle();
 }
 
+void E2eChannel::inject_without_drain(td_api::object_ptr<td_api::message> message) {
+    td_->push_update(td_api::make_object<td_api::updateNewMessage>(std::move(message)));
+    if (!td_->wait_idle(std::chrono::seconds{2})) throw std::runtime_error("e2e: the receive loop did not settle");
+}
+
+void E2eChannel::respond_send(std::int64_t provisional, std::int64_t id, std::int32_t date, std::string text,
+                              std::int64_t chat) {
+    td_->respond<td_api::sendMessage>(message(chat, kSelf, text, provisional, date, /*outgoing=*/true));
+    td_->push_update(td_api::make_object<td_api::updateMessageSendSucceeded>(
+        message(chat, kSelf, std::move(text), id, date, /*outgoing=*/true), provisional));
+    settle();
+}
+
 td_api::object_ptr<td_api::message> E2eChannel::message(std::int64_t chat, std::int64_t sender, std::string text,
                                                         std::int64_t id, std::int32_t date, bool outgoing) {
     auto value = td_api::make_object<td_api::message>();

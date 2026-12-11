@@ -55,12 +55,22 @@ public:
     [[nodiscard]] std::shared_ptr<ctg_test::FakeTdClient> td() const { return td_; }
     [[nodiscard]] std::shared_ptr<ctg_test::FakeClock> clock() const { return clock_; }
     [[nodiscard]] std::shared_ptr<core::IMemoryStore> store() const { return store_; }
+    [[nodiscard]] std::shared_ptr<tel::Telemetry> telemetry() const { return telemetry_; }
+    [[nodiscard]] std::shared_ptr<aw::tobus::InProcessBus> bus() const { return bus_; }
+    [[nodiscard]] std::shared_ptr<core::channel::IChannelQueries> queries() const { return queries_; }
     [[nodiscard]] std::string db_path() const { return db_.path(); }
     [[nodiscard]] std::vector<core::channel::MessageReceivedEvent> published() const;
 
     /* Everything queued has been acted on and every resulting bus delivery has run. */
     void settle();
     void inject(td_api::object_ptr<td_api::message> message);
+    /* Queues the update and waits for the receive loop only: a case whose first turn is held must still be able to
+       deliver the next one without waiting for the bus to drain. */
+    void inject_without_drain(td_api::object_ptr<td_api::message> message);
+    /* Answers the oldest sendMessage with its provisional message, then delivers Telegram's final one through
+       updateMessageSendSucceeded — the two-step outcome the channel's send tracker expects. */
+    void respond_send(std::int64_t provisional, std::int64_t id, std::int32_t date, std::string text,
+                      std::int64_t chat);
 
     [[nodiscard]] static td_api::object_ptr<td_api::message> message(std::int64_t chat, std::int64_t sender,
                                                                      std::string text, std::int64_t id,

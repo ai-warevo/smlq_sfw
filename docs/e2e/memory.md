@@ -28,7 +28,7 @@ is the store's fixed-width UTC form, `YYYY-MM-DDTHH:MM:SSZ`.
   - db: one row for `(chat_id='1000', message_id='9001')` with `direction='out'`, `text='готово'`,
     `created_at='2025-12-06T05:46:41Z'`, `source='live'`
   - reply: exactly one outbound message, its text `готово`
-  - metrics: `memory_save_total{status="ok"} += 2` — one write per direction, neither dropped
+  - metrics: `memory_save_total{status="ok"} ≥ 2` — both directions cost a save, embeddings included
 
 ### E2E-MEMORY-02 — A send Telegram refused stores nothing
 - **Tag:** [auto-e2e] · drive=graph · source: RULE-MEMORY-01, [MEMORY § The database](../MEMORY.md#the-database)
