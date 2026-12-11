@@ -39,7 +39,7 @@ A case is a `###` heading and five fields. The heading form is fixed, because it
 |---|---|
 | `reply:` | the text, count and order of what the bot sends into the chat — an outbound `SendMessageCommand` in a graph run, the message the operator sees in a live one |
 | `action:` | a side effect beyond the reply: the fake client's request log (`setChatTyping`, `viewMessages`), the double's request count, a Telegram management call |
-| `db:` | a predicate over the run's SQLite file: `messages`, `facts`, `deferred_turns`, `embeddings`, `turn_traces` |
+| `db:` | a predicate over the run's SQLite file: `conversation_messages`, `facts`, `deferred_turns`, `embeddings`, `turn_traces` |
 | `trace:` | the turn journal as the operator reads it: a `model_turn` / `facts_extract` / `mood_proposal` step and its `status`, or the `--traces` and `--trace` output |
 | `metrics:` | a `GET /metrics` sample: family, full label set, `==` an absolute or `+=` a delta. Label values are the fixed enums in [RUNTIME § Health endpoint](RUNTIME.md#health-endpoint) — an id never becomes a label |
 | `health:` | a `GET /health` line, as `name value` |

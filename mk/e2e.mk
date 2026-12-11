@@ -1,0 +1,11 @@
+# The on-demand end-to-end suite: the scenario catalog under docs/e2e/, run through the test-mode binaries and the
+# WireMock double. It needs a built preset and Docker for the process cases, so it is never part of local-gate; its own
+# unit tests live in scripts/tests and run with make lint. `E2E_ARGS` passes through to the runner.
+#
+# make e2e
+# make e2e E2E_ARGS='--only E2E-ACCESS-'
+# make e2e E2E_ARGS='--graph-only --verbose'
+E2E_ARGS ?=
+.PHONY: e2e
+e2e:
+	$(PYTHON) scripts/e2e.py --preset $(PRESET) $(E2E_ARGS)

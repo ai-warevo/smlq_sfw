@@ -46,6 +46,7 @@ SMLQ_CONFIG_PATH   ?=
 include mk/build.mk
 include mk/quality.mk
 include mk/local.mk
+include mk/e2e.mk
 include mk/prod.mk
 include mk/ci.mk
 
@@ -83,6 +84,7 @@ help:
 	@echo "  make traces                  Print the recent turn traces from the run's database"
 	@echo "  make trace TRACE=<id>        Print one turn's steps"
 	@echo "  make eval                    Run the AI regression suite against the live model (needs the server)"
+	@echo "  make e2e                     Run the end-to-end scenario catalog (on demand; Docker for the double)"
 	@echo "  make fuzz                    Bounded libFuzzer smoke run ($(FUZZ_PRESET); FUZZ_RUNS/FUZZ_TIME override)"
 	@echo "  make local-lock              Refresh conan/conan.lock with Conan --update (run make deps first); commit the result"
 	@echo "  make local-update-deps       Pull ../tpl and ../tobus, drop their Conan packages, and make deps again"

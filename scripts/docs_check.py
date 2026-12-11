@@ -23,6 +23,10 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+# The catalog grammar lives beside this script; importing it keeps the checker and `scripts/e2e.py` on one definition.
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import e2e_catalog  # noqa: E402 — after the path insert on purpose
+
 # Contributor-facing pages. `CHANGELOG.md` is generated and is deliberately absent.
 HUMAN_FILES = ("README.md", "SECURITY.md", ".github/PULL_REQUEST_TEMPLATE.md")
 LINK_FILES = ("README.md", "AGENTS.md")
@@ -31,26 +35,24 @@ AGENT_REF_RE = re.compile(r"AGENTS\.md|docs/skills(?:/|\b)|docs/ai-agents(?:/|\b
 MAX_AGENTS_LINES = 130
 # The E2E catalog: a thin index over domain-scoped scenario files, so the catalog stays a small read for whoever
 # turns it into `make e2e`.
-E2E_INDEX = "docs/E2E_SCENARIOS.md"
-MAX_E2E_LINES = 200
-E2E_HEADING_RE = re.compile(r"^### (E2E-[A-Z]+-\d+) —")
-E2E_FIELD_RE = re.compile(r"^- \*\*(Tag|Setup|Action|Assert):\*\*", re.MULTILINE)
-E2E_ASSERT_RE = re.compile(r"^\s+- ([a-z_]+):", re.MULTILINE)
-# The surfaces a scenario can assert on, one per observable half of the running bot. A new surface is added here and
-# in docs/E2E_SCENARIOS.md together, so a case can never assert on something no runner can read.
-ASSERT_SURFACES = ("action", "db", "exit", "health", "log", "metrics", "reply", "trace")
+E2E_INDEX = e2e_catalog.E2E_INDEX
+MAX_E2E_LINES = e2e_catalog.MAX_E2E_LINES
+E2E_HEADING_RE = e2e_catalog.CASE_RE
+E2E_FIELD_RE = e2e_catalog.FIELD_RE
+E2E_ASSERT_RE = e2e_catalog.ASSERT_RE
+ASSERT_SURFACES = e2e_catalog.ASSERT_SURFACES
 TARGET_RE = re.compile(r"^(local|prod|ci)-[a-z0-9-]+$")
 RULE_RE = re.compile(r"^([a-z0-9-]+)\s*:", re.MULTILINE)
 LINK_RE = re.compile(r"\[[^\]]*\]\(([^)]*)\)")
 HEADING_RE = re.compile(r"^#{1,6}\s+(.*)$", re.MULTILINE)
-FENCE_RE = re.compile(r"(?ms)^\s*```.*?^\s*```")
+FENCE_RE = e2e_catalog.FENCE_RE
 SPAN_RE = re.compile(r"`+[^`]*?`+")
 SCHEME_RE = re.compile(r"^[a-z][a-z0-9+.-]*:", re.IGNORECASE)
 
 
 def blank(match: re.Match[str]) -> str:
     """The match with its non-newline characters replaced, so line numbers survive the stripping."""
-    return re.sub(r"[^\n]", " ", match.group(0))
+    return e2e_catalog.blank(match)
 
 
 def links(text: str) -> list[tuple[int, str]]:
@@ -73,7 +75,7 @@ def agent_pages(root: pathlib.Path) -> list[pathlib.Path]:
 
 
 def e2e_pages(root: pathlib.Path) -> list[pathlib.Path]:
-    return sorted(root.glob("docs/e2e/*.md"))
+    return e2e_catalog.e2e_pages(root)
 
 
 def case_findings(path: pathlib.Path, root: pathlib.Path) -> list[tuple[str, int, str]]:
