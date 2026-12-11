@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Checks the documentation split: the human pages (`docs/*.md`, indexed from `README.md`) never name or link an
 agent document (`AGENTS.md`, `docs/skills/*.md`, `docs/ai-agents/*.md`); every agent page is linked from
-`AGENTS.md`, which stays within its 130-line router ceiling; every `local-*`/`prod-*`/`ci-*` Makefile target is
-named in a page; and every relative Markdown link (file and `#anchor`) resolves. Run from the repository root:
+`AGENTS.md`, which stays within its 130-line router ceiling; every E2E scenario page (`docs/e2e/*.md`) is linked
+from `docs/E2E_SCENARIOS.md`, stays within its 200-line ceiling and states every case in the executable grammar
+(tag, setup, action, and at least one assertion on a known surface); every `local-*`/`prod-*`/`ci-*` Makefile
+target is named in a page; and every relative Markdown link (file and `#anchor`) resolves. Run from the
+repository root:
     python3 scripts/docs_check.py            # make docs-check: one line per finding, exit 1
     python3 scripts/docs_check.py --check    # the same; the script never writes
 
@@ -26,6 +29,16 @@ LINK_FILES = ("README.md", "AGENTS.md")
 AGENT_GLOBS = ("docs/skills/*.md", "docs/ai-agents/*.md")
 AGENT_REF_RE = re.compile(r"AGENTS\.md|docs/skills(?:/|\b)|docs/ai-agents(?:/|\b)", re.IGNORECASE)
 MAX_AGENTS_LINES = 130
+# The E2E catalog: a thin index over domain-scoped scenario files, so the catalog stays a small read for whoever
+# turns it into `make e2e`.
+E2E_INDEX = "docs/E2E_SCENARIOS.md"
+MAX_E2E_LINES = 200
+E2E_HEADING_RE = re.compile(r"^### (E2E-[A-Z]+-\d+) —")
+E2E_FIELD_RE = re.compile(r"^- \*\*(Tag|Setup|Action|Assert):\*\*", re.MULTILINE)
+E2E_ASSERT_RE = re.compile(r"^\s+- ([a-z_]+):", re.MULTILINE)
+# The surfaces a scenario can assert on, one per observable half of the running bot. A new surface is added here and
+# in docs/E2E_SCENARIOS.md together, so a case can never assert on something no runner can read.
+ASSERT_SURFACES = ("action", "db", "exit", "health", "log", "metrics", "reply", "trace")
 TARGET_RE = re.compile(r"^(local|prod|ci)-[a-z0-9-]+$")
 RULE_RE = re.compile(r"^([a-z0-9-]+)\s*:", re.MULTILINE)
 LINK_RE = re.compile(r"\[[^\]]*\]\(([^)]*)\)")
@@ -57,6 +70,58 @@ def human_pages(root: pathlib.Path) -> list[pathlib.Path]:
 
 def agent_pages(root: pathlib.Path) -> list[pathlib.Path]:
     return [page for pattern in AGENT_GLOBS for page in sorted(root.glob(pattern))]
+
+
+def e2e_pages(root: pathlib.Path) -> list[pathlib.Path]:
+    return sorted(root.glob("docs/e2e/*.md"))
+
+
+def case_findings(path: pathlib.Path, root: pathlib.Path) -> list[tuple[str, int, str]]:
+    """Every scenario case in one page, checked against the grammar a test generator reads.
+
+    A case is a `### E2E-<KIND>-<NN> — title` heading plus its block up to the next heading of any level. Fences are
+    blanked before any structure is read, so a shell snippet's `#` comment is never mistaken for a heading and its
+    `curl` lines never count as assertions; blanking keeps every line number.
+    """
+    findings: list[tuple[str, int, str]] = []
+    name = relative(path, root)
+    lines = path.read_text(encoding="utf-8").splitlines()
+    if len(lines) > MAX_E2E_LINES:
+        findings.append((name, MAX_E2E_LINES + 1,
+                         f"{len(lines)} lines, over the {MAX_E2E_LINES}-line scenario ceiling"))
+    body = FENCE_RE.sub(blank, "\n".join(lines)).splitlines()
+    starts = [index for index, line in enumerate(body) if line.startswith("#")]
+    for position, start in enumerate(starts):
+        if not body[start].startswith("### "):
+            continue  # a page's own section heading, not a case
+        block = "\n".join(body[start:starts[position + 1] if position + 1 < len(starts) else len(body)])
+        heading = E2E_HEADING_RE.match(block)
+        if not heading:
+            findings.append((name, start + 1, "case heading is not '### E2E-<KIND>-<NN> — title'"))
+            continue
+        case_id = heading.group(1)
+        found = set(E2E_FIELD_RE.findall(block))
+        for field in ("Tag", "Setup", "Action", "Assert"):
+            if field not in found:
+                findings.append((name, start + 1, f"{case_id}: {field.lower()} is missing"))
+        tag = re.search(r"^- \*\*Tag:\*\*(.*)$", block, re.MULTILINE)
+        if tag and "[auto-e2e]" not in tag.group(1) and "[manual-live]" not in tag.group(1):
+            findings.append((name, start + 1, f"{case_id}: tag is neither [auto-e2e] nor [manual-live]"))
+        if tag and "[manual-live]" in tag.group(1) and not re.search(r"^- \*\*Auto-blocked:\*\*", block,
+                                                                    re.MULTILINE):
+            findings.append((name, start + 1, f"{case_id}: [manual-live] names no auto-blocked seam"))
+        # Only the bullet list under **Assert** is an assertion target: a nested bullet of Setup or Action states
+        # an input, not a signal a runner reads.
+        if "Assert" in found:
+            assert_at = block.find("- **Assert:**")
+            surfaces = [(m.group(1), m.start()) for m in E2E_ASSERT_RE.finditer(block) if m.start() > assert_at]
+            if not surfaces:
+                findings.append((name, start + 1, f"{case_id}: asserts no machine-checkable surface"))
+            for surface, at in surfaces:
+                if surface not in ASSERT_SURFACES:
+                    findings.append((name, start + block.count("\n", 0, at) + 1,
+                                     f"{case_id}: unknown assertion surface: {surface}"))
+    return findings
 
 
 def index_targets(index: pathlib.Path) -> set[pathlib.Path]:
@@ -95,6 +160,7 @@ def check(root: pathlib.Path) -> list[str]:
     findings: list[tuple[str, int, str]] = []
     human = human_pages(root)
     agent = agent_pages(root)
+    e2e = e2e_pages(root)
     readme = root / "README.md"
     agents = root / "AGENTS.md"
 
@@ -105,6 +171,18 @@ def check(root: pathlib.Path) -> list[str]:
                 findings.append((relative(page, root), 1, "not linked from README.md"))
     else:
         findings.append(("README.md", 1, "README.md is missing"))
+
+    if e2e:
+        index = root / E2E_INDEX
+        if not index.exists():
+            findings.append((E2E_INDEX, 1, "docs/E2E_SCENARIOS.md is missing while docs/e2e/ has pages"))
+        else:
+            indexed = index_targets(index)
+            for page in e2e:
+                if page.resolve() not in indexed:
+                    findings.append((relative(page, root), 1, "not linked from docs/E2E_SCENARIOS.md"))
+        for page in e2e:
+            findings.extend(case_findings(page, root))
 
     if agents.exists():
         indexed = index_targets(agents)
@@ -118,7 +196,7 @@ def check(root: pathlib.Path) -> list[str]:
     else:
         findings.append(("AGENTS.md", 1, "AGENTS.md is missing"))
 
-    human_files = [root / name for name in HUMAN_FILES] + human
+    human_files = [root / name for name in HUMAN_FILES] + human + e2e
     mentions: dict[pathlib.Path, set[int]] = {}
     for path in human_files:
         mentions[path] = set()

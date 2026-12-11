@@ -27,8 +27,9 @@ responsibility, at most 500 lines** — `make lines-check` fails the gate on any
 |---|---|
 | `make lines-check` | a C++ file under `app/` or `lib/` is at most 500 lines, headers included |
 | `make rules-check` | every implemented `RULE-*` entry cites a Catch2 case that exists; the catalog matches its rows |
-| `make docs-check` | the human and agent indexes, the target coverage, and every relative link and `#anchor` |
+| `make docs-check` | the human, agent and E2E indexes, the target coverage, the scenario ceiling and case grammar, and every relative link and `#anchor` |
 | `make debt-check` | every `ponytail:` marker is in [DEBT](../DEBT.md), which is generated from them |
 
 A `RULE-*` test pin is a domain-rule contract: see [DOMAIN_RULE_CHANGE](../skills/DOMAIN_RULE_CHANGE.md) and the
-catalog in [DOMAIN_RULES](../DOMAIN_RULES.md).
+catalog in [DOMAIN_RULES](../DOMAIN_RULES.md). An `E2E-*` case is the end-to-end contract its future `make e2e` test
+implements, field for field: see [E2E scenarios](../E2E_SCENARIOS.md).

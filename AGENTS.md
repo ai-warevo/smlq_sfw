@@ -14,6 +14,7 @@ enforces the split.
 |---|---|
 | touches `lib/` or `app/` | [docs/EVENT_FLOW.md](docs/EVENT_FLOW.md) — the message lifecycle, the lane and the turn producers; [docs/LLM.md](docs/LLM.md) — the model and speech clients; [docs/DOMAIN_BOUNDARIES.md](docs/DOMAIN_BOUNDARIES.md) — the seams and the bus; [docs/COMPOSITION.md](docs/COMPOSITION.md) — constructor injection and the composition root; then [docs/CODING_CONVENTIONS.md](docs/CODING_CONVENTIONS.md) |
 | changes who may talk to the bot, what is filtered, rate-limited or refused | [docs/DOMAIN_RULES.md](docs/DOMAIN_RULES.md) — binding, by `RULE-*` ID; the change procedure is [DOMAIN_RULE_CHANGE](docs/skills/DOMAIN_RULE_CHANGE.md) |
+| changes what the bot does, says or exposes — a reply, a log line, a metric, a database row, an exit code | [docs/E2E_SCENARIOS.md](docs/E2E_SCENARIOS.md) — the executable catalog under `docs/e2e/`; the matching scenario file moves in the same commit as the code |
 | touches `CMakeLists.txt`, `cmake/`, `CMakePresets.json`, `conan/`, `Makefile`, `mk/`, `scripts/` | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) (toolchains, lock, warnings, coverage), [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md) (licences, and what is pinned and what floats); for the Compose targets also [docs/DOCKER.md](docs/DOCKER.md) |
 | touches `docker/compose*.yml`, `docker/`, `.github/workflows/` | [docs/DOCKER.md](docs/DOCKER.md) (the graph, scenarios, profiles), [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) (production, login, proxy, session), [docs/DEPENDENCIES.md § What is pinned](docs/DEPENDENCIES.md#what-is-pinned-and-what-floats) |
 | changes how the bot is run locally — the development container, the WireMock double, a host-run bot against a container | [docs/LOCAL.md](docs/LOCAL.md) |
@@ -48,6 +49,7 @@ enforces the split.
 - **A check is never weakened to pass** — fix the cause; if a criterion cannot be met, stop and report.
 - **One task = one commit**, and the gate is never narrowed — [TASK_LOOP](docs/skills/TASK_LOOP.md).
 - **A `RULE-*` change names the ID** — [DOMAIN_RULE_CHANGE](docs/skills/DOMAIN_RULE_CHANGE.md).
+- **A behaviour change moves its E2E scenario** — the matching `docs/e2e/*.md` case, in the same commit — [E2E scenarios](docs/E2E_SCENARIOS.md).
 - **`CHANGELOG.md` is generated** — never edit it — [GUARDRAILS § Non-negotiable rules](docs/ai-agents/GUARDRAILS.md#non-negotiable-rules).
 - **The documentation is one-way** — a human page never names or links an agent document — [GUARDRAILS § Documentation direction](docs/ai-agents/GUARDRAILS.md#documentation-direction).
 - **Keep this file a router.**

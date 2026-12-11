@@ -30,9 +30,10 @@ debt-check:
 	@$(PYTHON) scripts/gen_debt.py --check
 
 # The split index: every human page (docs/*.md) linked from README, every agent page (docs/skills, docs/ai-agents)
-# linked from AGENTS.md and AGENTS.md inside its 130-line router ceiling, no human page naming or linking the agent
-# tree, every local-*/prod-*/ci-* target named in a page, every relative link and #anchor resolving. Text only, so
-# the gate runs it on every OS and CI needs no toolchain.
+# linked from AGENTS.md and AGENTS.md inside its 130-line router ceiling, every scenario page (docs/e2e) linked from
+# docs/E2E_SCENARIOS.md, inside its 200-line ceiling and stating each case in the grammar that page defines, no human
+# page naming or linking the agent tree, every local-*/prod-*/ci-* target named in a page, every relative link and
+# #anchor resolving. Text only, so the gate runs it on every OS and CI needs no toolchain.
 # make docs-check
 docs-check:
 	@$(PYTHON) scripts/docs_check.py

@@ -33,6 +33,7 @@ Checks run:
 ## Review checklist
 
 - [ ] The change follows `docs/ARCHITECTURE.md` and `docs/CODING_CONVENTIONS.md`.
+- [ ] A change to observable behaviour updates its case in [docs/E2E_SCENARIOS.md](../docs/E2E_SCENARIOS.md).
 - [ ] Input validation and error handling are preserved at trust boundaries.
 - [ ] Cross-domain communication uses the event bus or approved core interfaces.
 - [ ] No secrets, generated release artifacts, or unrelated files were added.

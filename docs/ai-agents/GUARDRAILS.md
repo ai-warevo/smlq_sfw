@@ -97,7 +97,9 @@ headers** · **A `@file` block in every `.hpp` and `.cpp` under `app/` and `lib/
 ## Documentation direction
 
 The dependency between the two documentation trees is **one-way**: a human page (`README.md`, `SECURITY.md`, a
-top-level `docs/*.md`) never links to or names an agent document (`AGENTS.md`, `docs/skills/`, `docs/ai-agents/`),
-and never addresses an agent; the agent documents may link to every human page. A change to a human page keeps it
-that way. `make docs-check` fails a human page that names or points into the agent tree, fails an agent page that
-`AGENTS.md` does not link, and fails `AGENTS.md` over its 130-line router ceiling.
+top-level `docs/*.md`, or a scenario page under `docs/e2e/`) never links to or names an agent document (`AGENTS.md`,
+`docs/skills/`, `docs/ai-agents/`), and never addresses an agent; the agent documents may link to every human page.
+A change to a human page keeps it that way. `make docs-check` fails a human page that names or points into the agent
+tree, fails an agent page that `AGENTS.md` does not link, fails `AGENTS.md` over its 130-line router ceiling, and
+fails a scenario page that `docs/E2E_SCENARIOS.md` does not link, that is over its 200-line ceiling, or whose case
+breaks the grammar that page defines.

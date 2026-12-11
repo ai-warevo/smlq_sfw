@@ -1,0 +1,95 @@
+# E2E scenarios
+
+The catalog of end-to-end verification: one file per domain under `docs/e2e/`, one case per observable behaviour of
+the running bot. It is an **executable specification, not prose** — a future task turns each case into a test of
+`make e2e` with no design decisions left, so every case states its inputs as data and its expectations as assertions
+on surfaces a runner can read. It covers **implemented behaviour only**: a `planned` rule gets its case with the
+phase that first ships a caller.
+
+## How to read a case
+
+A case is a `###` heading and five fields. The heading form is fixed, because it is the ID a test is named after:
+
+```markdown
+### E2E-LLM-01 — every completion fails: two retries, then the fixed fallback
+- **Tag:** [auto-e2e] · drive=process · source: [LLM § Deadlines and retries](LLM.md#deadlines-and-retries),
+  [LOCAL § Test double](LOCAL.md#test-double-for-http-services)
+- **Setup:** `app/config.local-wiremock.json` (`llm.use_mock=true`); fresh DB; `brain.typos_enabled=false`;
+  the double answers every completion `500` (`chat-completions-retry-500.json`)
+- **Action:** the husband sends a text message whose last words are `LLM_TEST_500`
+- **Assert:**
+  - reply: one outbound message, its text identical to the text the same case sends twice
+  - action: `GET http://127.0.0.1:8080/__admin/requests` shows 3 completion POSTs for that turn
+  - metrics: `llm_requests_total{status="unavailable"}` += 1; `tg_messages_sent_total{status="ok"}` += 1
+  - trace: the turn's journal holds one `model_turn` step with `status='fallback'`
+  - log: one `Error` line carrying `trace_id` and naming no message text
+```
+
+| Field | Contract |
+|---|---|
+| **ID** | `E2E-<KIND>-<NN>`, `KIND` the file's token from the table at the end (§ The files), `NN` two digits, stable for the life of the case. Renumbering is a rename of every test built from it. |
+| **Tag** | Exactly one of `[auto-e2e]` / `[manual-live]`, then `drive=` (§ The drive surfaces), then `source:` — the `RULE-*` IDs and doc sections the case comes from. A doc sentence quoted here is byte-identical. |
+| **Setup** | Everything the runner must build, as data: a named config file or `key=value` overrides, the named double mapping or marker, the seed rows, the fake's state, the clock if time matters. A second runner reading it reaches the same starting state. |
+| **Action** | One trigger, named concretely: the update injected, the message sent and by whom, the CLI invocation, the file edit. |
+| **Assert** | A bullet list, one line per signal, each `<surface>: <expression>` (§ The assertion surfaces). An expression is an exact string, a comparison (`==`, `≥`, `+=`, `not exists`), a SQL predicate naming table and columns, a metric with its full label set, or a log substring/regex. A `[manual-live]` case adds **Auto-blocked:** — the seam that would automate it. |
+
+## The assertion surfaces
+
+| Prefix | What a runner reads |
+|---|---|
+| `reply:` | the text, count and order of what the bot sends into the chat — an outbound `SendMessageCommand` in a graph run, the message the operator sees in a live one |
+| `action:` | a side effect beyond the reply: the fake client's request log (`setChatTyping`, `viewMessages`), the double's request count, a Telegram management call |
+| `db:` | a predicate over the run's SQLite file: `messages`, `facts`, `deferred_turns`, `embeddings`, `turn_traces` |
+| `trace:` | the turn journal as the operator reads it: a `model_turn` / `facts_extract` / `mood_proposal` step and its `status`, or the `--traces` and `--trace` output |
+| `metrics:` | a `GET /metrics` sample: family, full label set, `==` an absolute or `+=` a delta. Label values are the fixed enums in [RUNTIME § Health endpoint](RUNTIME.md#health-endpoint) — an id never becomes a label |
+| `health:` | a `GET /health` line, as `name value` |
+| `log:` | a record's level and wording, or its **absence** (the secret rules) — the captured records of a graph run, the file sink of a process run |
+| `exit:` | the process's code, one of the four in [RUNTIME § Exit codes](RUNTIME.md#exit-codes) |
+
+## The drive surfaces
+
+| `drive=` | What it is | Tag |
+|---|---|---|
+| `graph` | the configured graph in one process, with `channel_tg`'s test seams: the fake `ITdClient`, the in-process bus, the injected steady clock, the log capture and the recording `ITelemetry`. No socket, no Telegram; the DB is a temp file | `[auto-e2e]` |
+| `process` | the installed binary of `dist/<preset>/bin/`, started by the runner with its own `--config`, against the WireMock double and its own HTTP surfaces. Asserts over `/health`, `/metrics`, the double's `__admin` log, the run's DB and log file, and the exit code | `[auto-e2e]` |
+| `telegram-live` | a real account or a real model server: QR, phone-code and 2FA entry, Telegram's own delivery and read state, proxy reachability, dashboard rendering | `[manual-live]` |
+
+`drive=graph` is the default: an inbound message, a limiter drop or a lane order needs no live account, because the
+fake client injects the update and every signal is already an assertion target. `drive=process` is for what only a
+real process shows — an exit code, an HTTP endpoint, a file sink, a stub mapping's retry count.
+
+## The `make e2e` contract
+
+- one test case per `E2E-<KIND>-<NN>`, named by its ID, in a `docs/e2e/<domain>.md`-shaped suite;
+- a case's `Setup` is the fixture, its `Action` the single stimulus, its `Assert` list the assertions, in order;
+- `[auto-e2e]` cases run; `[manual-live]` cases are an operator checklist and are never run by the gate;
+- `make e2e` is on demand and **not** part of `make local-gate`, exactly as `make eval` is not
+  ([EVALS](EVALS.md)): a gate stays fast, offline and deterministic;
+- a case that no longer describes the bot is a defect: a commit that changes observable behaviour updates its
+  `Assert` lines, adds the case a new behaviour needs, or deletes the case of a behaviour that is gone.
+
+## The files
+
+| File | ID token | What it pins | Sources |
+|---|---|---|---|
+| [Access](e2e/access.md) | `ACCESS` | who may talk to the bot, how the allowlist is built and follows Telegram, and how a login is refused | [RULE-ACCESS](DOMAIN_RULES.md#access--who-may-interact), [DEPLOYMENT § First-time login](DEPLOYMENT.md#first-time-login) |
+| [Inbound filter](e2e/inbound-filter.md) | `CHAT` | every reason a message is not answered, its drop line and its count | [RULE-CHAT](DOMAIN_RULES.md#chat--which-inbound-messages-are-answered) |
+| [Rate](e2e/rate.md) | `RATE` | the four token buckets, the flood pause and what a refusal costs | [RULE-RATE](DOMAIN_RULES.md#rate--how-much) |
+| [Turn flow](e2e/turn-flow.md) | `BRAIN` | one lane, coalesced bursts, the husband's priority, proactive and deferred turns | [RULE-BRAIN](DOMAIN_RULES.md#brain--in-which-order-conversations-are-answered), [EVENT_FLOW](EVENT_FLOW.md#a-message-end-to-end) |
+| [Model reply](e2e/llm-reply.md) | `LLM` | the reply contract, its deadlines and retries, the fallback, and the side calls | [LLM](LLM.md#the-reply-contract), [LOCAL § Test double](LOCAL.md#test-double-for-http-services) |
+| [Memory](e2e/memory.md) | `MEMORY` | what is stored, what the prompt is built from, and what retention deletes | [RULE-MEMORY](DOMAIN_RULES.md#memory--what-is-remembered-and-how-the-reply-uses-it), [MEMORY](MEMORY.md) |
+| [Observability](e2e/observability.md) | `OBS` | `/health`, `/metrics`, the log sinks, and the journal's metadata-only rule | [RUNTIME § Health endpoint](RUNTIME.md#health-endpoint), [§ Logging](RUNTIME.md#logging) |
+| [Configuration](e2e/configuration.md) | `CONFIG` | which file is read, what validation refuses, and what a reload applies | [CONFIGURATION § Validation](CONFIGURATION.md#validation), [§ What a reload applies](CONFIGURATION.md#what-a-reload-applies) |
+| [CLI and process](e2e/runtime-cli.md) | `CLI` | every flag, the exit codes, and the start-up and shutdown order | [RUNTIME § Command line](RUNTIME.md#command-line), [§ Exit codes](RUNTIME.md#exit-codes) |
+
+## Ground rules
+
+- **No invented signals.** Every string, metric, label, table column and exit code in an `Assert` line is written in
+  the source that case cites. A case that cites something no doc states is wrong, and the doc is not edited to
+  match it.
+- **A quoted log line is byte-identical.** The wording in [DOMAIN_RULES](DOMAIN_RULES.md#how-to-read-an-entry) is the
+  contract a test asserts on; `{chat}`-style placeholders stand for the ids the doc names.
+- **One case, one behaviour.** A case may assert on several surfaces, but its `Action` is one stimulus.
+- **Files stay small.** `docs/e2e/*.md` are at or below 200 lines; `###` is reserved for cases, `##` for a page's
+  own notes. `make docs-check` enforces the ceiling, the index, the case grammar, the tag classes, the assertion
+  surfaces and the one-way documentation split over this whole subtree.

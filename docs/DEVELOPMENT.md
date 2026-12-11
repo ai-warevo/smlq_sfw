@@ -126,7 +126,9 @@ The gate formats, runs `lines-check` (every C++ file under `app/` and `lib/` —
 unit or a module unit, whatever its extension — is at or below 500 lines, blank lines and comments counted), builds,
 tests, lints, and runs `rules-check` (the domain rule catalog must match the rows that generate it and cite only test
 cases that exist), `debt-check` (every `ponytail:` marker under `app/` and `lib/` is in [DEBT.md](DEBT.md), which is
-generated from them) and `docs-check` (every `docs/*.md` page is linked from `README.md`, every
+generated from them) and `docs-check` (every `docs/*.md` page is linked from `README.md`, every `docs/e2e/*.md`
+scenario page is linked from `docs/E2E_SCENARIOS.md`, stays under its 200-line ceiling and states each case with its
+tag class, setup, action and at least one machine-checkable assertion surface, every
 `local-*`/`prod-*`/`ci-*` target is named in a page, every relative link and `#anchor` resolves, and a human page that
 names or points into the instruction tree fails). CI runs `docs-check` and `lines-check` as their own jobs in
 `on_pr_push__main_docs` on every pull request and every push to `main`: text only, so a documentation-only pull request

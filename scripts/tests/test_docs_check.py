@@ -18,6 +18,16 @@ docs_check = importlib.util.module_from_spec(SPEC)
 assert SPEC.loader is not None
 SPEC.loader.exec_module(docs_check)
 
+# A scenario page case in the full grammar; `run_catalog` swaps it for a broken variant per test.
+CASE = """### E2E-T-01 — the husband's message is answered
+- **Tag:** [auto-e2e] · drive=graph
+- **Setup:** `husband_user_id=1`; the fake TDLib client has named him
+- **Action:** the fake delivers a text message from the husband
+- **Assert:**
+  - reply: one send on the bus
+  - metrics: `tg_messages_received_total{status="accepted"}` == 1
+"""
+
 
 class DocsCheckTests(unittest.TestCase):
     def run_check(self, files: dict[str, str]) -> tuple[int, str, str]:
@@ -168,6 +178,93 @@ class DocsCheckTests(unittest.TestCase):
             "docs/index.md": "# Index\n\nA page gains `[Debt](docs/DEBT.md)` later.\n",
         })
         self.assertEqual(code, 0, err)
+
+    # ── The E2E catalog: its own index, the human-page rules, and the case grammar ──
+
+    def catalog(self, page: str) -> dict[str, str]:
+        """A three-level catalog: README, the scenario index, and one scenario page holding `page`."""
+        return {
+            "README.md": "[e](docs/E2E_SCENARIOS.md)\n",
+            "AGENTS.md": "# Agents\n",
+            "docs/E2E_SCENARIOS.md": "# E2E scenarios\n\n[x](e2e/x.md)\n",
+            "docs/e2e/x.md": "# X\n\n" + page,
+        }
+
+    def test_a_clean_catalog_passes(self) -> None:
+        """A scenario page is a human page but is indexed from `docs/E2E_SCENARIOS.md`, and is not counted as one."""
+        code, out, err = self.run_check(self.catalog(CASE))
+        self.assertEqual((code, err), (0, ""), err)
+        self.assertEqual(out, "docs-check: 1 human pages, 0 agent pages, 0 targets, every link resolves\n")
+
+    def test_a_scenario_page_the_index_does_not_link_is_a_finding(self) -> None:
+        files = self.catalog(CASE)
+        files["docs/e2e/y.md"] = CASE
+        code, _, err = self.run_check(files)
+        self.assertEqual(code, 1)
+        self.assertIn("docs/e2e/y.md:1: not linked from docs/E2E_SCENARIOS.md", err)
+
+    def test_a_scenario_page_without_its_index_is_a_finding(self) -> None:
+        files = self.catalog(CASE)
+        del files["docs/E2E_SCENARIOS.md"]
+        code, _, err = self.run_check(files)
+        self.assertEqual(code, 1)
+        self.assertIn("docs/E2E_SCENARIOS.md:1: docs/E2E_SCENARIOS.md is missing while docs/e2e/ has pages", err)
+
+    def test_a_scenario_page_over_its_ceiling_is_a_finding(self) -> None:
+        code, _, err = self.run_check(self.catalog(CASE + "\n" + "filler\n" * 200))
+        self.assertEqual(code, 1)
+        self.assertIn("docs/e2e/x.md:201: 210 lines, over the 200-line scenario ceiling", err)
+
+    def test_a_scenario_page_naming_an_agent_document_is_a_finding(self) -> None:
+        code, _, err = self.run_check(self.catalog(CASE + "\nSee docs/ai-agents/ for the guardrails.\n"))
+        self.assertEqual(code, 1)
+        self.assertIn("docs/e2e/x.md:11: mentions an agent-only document (docs/ai-agents/)", err)
+
+    def test_a_broken_link_in_a_scenario_page_is_a_finding(self) -> None:
+        code, _, err = self.run_check(self.catalog(CASE + "\nSee [D](../NOPE.md).\n"))
+        self.assertEqual(code, 1)
+        self.assertIn("docs/e2e/x.md:11: link ../NOPE.md: no such file", err)
+
+    def test_a_case_without_its_fields_is_a_finding(self) -> None:
+        broken = CASE.replace("- **Setup:** `husband_user_id=1`; the fake TDLib client has named him\n", "")
+        code, _, err = self.run_check(self.catalog(broken))
+        self.assertEqual(code, 1)
+        self.assertIn("docs/e2e/x.md:3: E2E-T-01: setup is missing", err)
+
+    def test_a_case_that_asserts_nothing_is_a_finding(self) -> None:
+        broken = CASE.replace("""- **Assert:**
+  - reply: one send on the bus
+  - metrics: `tg_messages_received_total{status="accepted"}` == 1
+""", "- **Assert:** prose, no signal\n")
+        code, _, err = self.run_check(self.catalog(broken))
+        self.assertEqual(code, 1)
+        self.assertIn("docs/e2e/x.md:3: E2E-T-01: asserts no machine-checkable surface", err)
+
+    def test_an_unknown_assertion_surface_is_a_finding(self) -> None:
+        broken = CASE.replace("  - metrics: `tg_messages_received_total{status=\"accepted\"}` == 1\n",
+                              "  - vibes: the reply feels in character\n")
+        code, _, err = self.run_check(self.catalog(broken))
+        self.assertEqual(code, 1)
+        self.assertIn("docs/e2e/x.md:9: E2E-T-01: unknown assertion surface: vibes", err)
+
+    def test_a_live_case_naming_no_automation_block_is_a_finding(self) -> None:
+        broken = CASE.replace("- **Tag:** [auto-e2e] · drive=graph",
+                              "- **Tag:** [manual-live] · drive=telegram-live")
+        code, _, err = self.run_check(self.catalog(broken))
+        self.assertEqual(code, 1)
+        self.assertIn("docs/e2e/x.md:3: E2E-T-01: [manual-live] names no auto-blocked seam", err)
+
+    def test_a_case_heading_that_is_not_an_id_is_a_finding(self) -> None:
+        broken = CASE.replace("### E2E-T-01 — the husband's message is answered", "### The husband is answered")
+        code, _, err = self.run_check(self.catalog(broken))
+        self.assertEqual(code, 1)
+        self.assertIn("docs/e2e/x.md:3: case heading is not '### E2E-<KIND>-<NN> — title'", err)
+
+    def test_a_tag_that_is_neither_class_is_a_finding(self) -> None:
+        broken = CASE.replace("- **Tag:** [auto-e2e] · drive=graph", "- **Tag:** [todo] · drive=graph")
+        code, _, err = self.run_check(self.catalog(broken))
+        self.assertEqual(code, 1)
+        self.assertIn("docs/e2e/x.md:3: E2E-T-01: tag is neither [auto-e2e] nor [manual-live]", err)
 
 
 if __name__ == "__main__":

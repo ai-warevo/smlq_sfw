@@ -94,6 +94,7 @@ Every other way to run — the release image, the development container, the Wir
 - [Dependencies](docs/DEPENDENCIES.md) — dependency versions, what is pinned and what floats, and license obligations
 - [Roadmap](docs/ROADMAP.md) — the phases not built yet, one release and one major feature each, one plan per phase under `todo/`
 - [Domain rules](docs/DOMAIN_RULES.md) — every access, filter, rate and content rule by stable `RULE-*` ID, with the test that pins it
+- [E2E scenarios](docs/E2E_SCENARIOS.md) — the executable verification catalog: one file per domain under `docs/e2e/`, every case stating its inputs and its assertions on the reply, the database, `/metrics` and `/health`, the log and the journal, tagged `[auto-e2e]` or `[manual-live]`
 - [Debt](docs/DEBT.md) — every deliberate shortcut, its ceiling and upgrade path, generated from the markers
 - [API reference](https://ai-warevo.github.io/smlq_sfw/docs/) — every file's role, rendered from the source's `@file` blocks by `make docs` and published with the [coverage report](https://ai-warevo.github.io/smlq_sfw/coverage/) on every push to `main`
 

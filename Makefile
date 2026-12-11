@@ -65,7 +65,7 @@ help:
 	@echo "  make docs                    Render the per-file @file blocks into build/doxygen/html/ with Doxygen (no PRESET; local only)"
 	@echo "  make rules-check             Fail when docs/DOMAIN_RULES.md is stale or cites a test case that no longer exists"
 	@echo "  make debt-check              Fail when docs/DEBT.md is out of date with a ponytail: marker in app/ or lib"
-	@echo "  make docs-check              Fail when a page is unindexed or outside the human/agent split, a target undocumented or a link broken"
+	@echo "  make docs-check              Fail when a page is unindexed or outside the human/agent split, an e2e case breaks its grammar, a target undocumented or a link broken"
 	@echo "  make lines-check             Fail when a C++ file under app/ or lib/ is over 500 lines (headers included)"
 	@echo "  make smoke                   Start the installed dist/<preset>/bin/smlq_sfw with --version and --help (no credentials)"
 	@echo "  make asan / tsan             Build and run the tests under ASan+UBSan ($(ASAN_PRESET)) / TSan ($(TSAN_PRESET))"
