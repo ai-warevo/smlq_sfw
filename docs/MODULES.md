@@ -31,7 +31,11 @@ and `PRIVATE_DEPS` into private ones (the include path stops at the domain's own
 
 Every row satisfies the layer rule by inspection: a `shared/` module links no `smlq_sfw::` target, an `infra/` one only
 `core`/`shared`/`infra`, a `domains/` one only `core`/`shared`/`infra`. The third-party columns are outside the rule, as
-before.
+before. The `infra/` modules are `telemetry`, `http`, `llm`, `speech` and `storage`; the `domains/` ones are
+`channel_tg`, `brain` and `tools`.
+
+A `shared/` module knows no domain's vocabulary — the QR encoder's banner, instructions and output stream belong to the
+caller — so a dependency-free capability goes there, never into `core`, which is contracts only.
 
 Module-to-module edges only (infrastructure omitted). The folder under `lib/` is the layer, and the layer is the rule —
 a module may link only its own layer or one above it:

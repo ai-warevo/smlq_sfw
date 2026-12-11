@@ -7,7 +7,7 @@ same way — see [DOMAIN_RULE_CHANGE](../skills/DOMAIN_RULE_CHANGE.md) and [DOMA
 
 - **Layers.** A module links only the layers its own layer allows (the table in
   [REPO_CONTEXT § Layers](REPO_CONTEXT.md#layers)), plus `aw::aw_tobus` and the infrastructure libraries; `core`
-  links no domain and no bus. [§ Domain Boundaries](../ARCHITECTURE.md#domain-boundaries)
+  links no domain and no bus. [§ Domain Boundaries](../DOMAIN_BOUNDARIES.md)
 - **Bus, not calls.** Domains talk through `aw::tobus::IEventBus` only, taken as `std::shared_ptr`; only
   `app/src/runtime.cpp` names `InProcessBus`. The bus carries an **event** (`…Event`, a fact) or a **command**
   (`…Command`, one executor), never a query — a query is a coroutine method on an injected `core` interface. A new
@@ -15,7 +15,7 @@ same way — see [DOMAIN_RULE_CHANGE](../skills/DOMAIN_RULE_CHANGE.md) and [DOMA
   A Brain feature is a `Handler<T>` (`brain/handler.hpp`): one class, one `handle(T message, CancellationToken)`
   coroutine (or a `handle_batch` that answers a whole burst), added by `create_orchestrator`; never subscribe,
   `co_spawn` or check cancellation inside a handler — `HandlerRunner` does that once, orders the one lane (the
-  husband's batch first) and bounds the queue. [§ Domain Boundaries](../ARCHITECTURE.md#domain-boundaries)
+  husband's batch first) and bounds the queue. [§ Domain Boundaries](../DOMAIN_BOUNDARIES.md)
 - **Constructor injection.** A domain class never builds a collaborator and reads no ambient state (no `now()`,
   static RNG, `getenv`, process singleton; `telemetry/logger.hpp` is the one sanctioned global). Only `app/` and a
   domain's own production factory (`create_channel`, `create_orchestrator`) pick concrete types. A seam only the
@@ -52,13 +52,13 @@ same way — see [DOMAIN_RULE_CHANGE](../skills/DOMAIN_RULE_CHANGE.md) and [DOMA
   `channel_tg`'s `PRIVATE_DEPS` (`app/tests/tdlib_leak_probe.cpp` guards it). The message filter infers nothing
   from an id: chat and sender kinds come from `updateNewChat` / `updateUser`. The console is never read from the
   receive thread (`request_prompt()` → prompt thread → injected `auth_input_fn`).
-  [ARCHITECTURE § Domain Boundaries](../ARCHITECTURE.md#domain-boundaries)
+  [ARCHITECTURE § Domain Boundaries](../DOMAIN_BOUNDARIES.md)
 - **`channel_tg`'s `src/` is a ladder.** Its files live in `td`, `inbound`, `auth`, `outbound`, `limits`,
   `requests`, `queries` and `channel`, and that list is the dependency order: a file includes its own directory or
   an earlier one only, and `cmake/aw_smlq_sfw__check_src_ladder.cmake` fails the build on an upward include or a
   file directly under `src/`. A phase's new area is a new directory before `channel/`. `brain`'s `src/` is a
   ladder on the same check, in its own order (`character`, `prompt`, `tools`, `turn`, `handlers`, `orchestrator`),
-  and a phase's new area goes before `handlers`. [§ Domain Boundaries](../ARCHITECTURE.md#domain-boundaries)
+  and a phase's new area goes before `handlers`. [§ Domain Boundaries](../DOMAIN_BOUNDARIES.md)
 - **Configuration.** Settings live in the tracked `app/config.base.json` plus one untracked per-mode override
   under `app/` that names it with `extends`; the run targets pass their mode's file as `--config`. No `.env`, no
   env-var settings, the only env input being `SMLQ_CONFIG_PATH`. An unknown key is a `config_invalid` error by dot

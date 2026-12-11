@@ -5,7 +5,7 @@
 
 /* What the composition root asks this domain for: one executor over the providers a build ships. The domain owns the
    registry, the argument gate, the providers and the one execution path; the root owns the object and hands it to
-   Brain as `core::IToolExecutor`, so neither side links the other (docs/ARCHITECTURE.md § Domain Boundaries). */
+   Brain as `core::IToolExecutor`, so neither side links the other (docs/DOMAIN_BOUNDARIES.md). */
 
 #include "core/channel/queries.hpp"
 #include "core/telemetry/itelemetry.hpp"

@@ -233,7 +233,7 @@ the queue's tick, the turn intake, the writer and the retention job), the reload
 the writer's and Brain's subscriptions, the nightly cleanup, the queue's first read and the proactive tick, and the
 channel last.
 
-Shutdown is the order [runtime.cpp](../app/src/runtime.cpp) encodes and [ARCHITECTURE § Domain Boundaries](ARCHITECTURE.md#domain-boundaries) explains: `channel->stop_accepting()` → the deferred tick's cancellation, joined, so
+Shutdown is the order [runtime.cpp](../app/src/runtime.cpp) encodes and [Domain boundaries § Semantics that shape the code](DOMAIN_BOUNDARIES.md#semantics-that-shape-the-code) explains: `channel->stop_accepting()` → the deferred tick's cancellation, joined, so
 the turn its last pass published is served by a lane that still runs → the proactive tick's cancellation, joined →
 the **turn intake's `stop()`**, so no request is published after the turn handler's subscription is gone → Brain's
 `stop()` (which joins its lane and delivers what it published on the way out) → the trace writer → the reload thread →

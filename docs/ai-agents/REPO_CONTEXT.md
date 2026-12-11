@@ -45,7 +45,7 @@ The folder under `lib/` **is** the layer, and the layer **is** the dependency ru
 | `infra` | `telemetry` | `core`, `shared`, `infra` |
 | `domains` | `channel_tg`, `brain`, `tools` | `core`, `shared`, `infra` — **never another `domains/` module** |
 
-The human-facing statement of the same rule is [ARCHITECTURE § Domain Boundaries](../ARCHITECTURE.md#domain-boundaries).
+The human-facing statement of the same rule is [Modules § The dependency graph](../MODULES.md#the-dependency-graph).
 
 ## Where new code goes
 

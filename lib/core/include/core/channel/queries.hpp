@@ -6,8 +6,7 @@
 
 /* The channel's read side as a query on an injected interface: a tool that needs Telegram's history calls these
    coroutines, and never a TDLib function. `IChannel` stays lifecycle-only, so the composition root holds no channel
-   it could drive around the bus, and the one path to Telegram's data is this seam (docs/ARCHITECTURE.md § Domain
-   Boundaries). Chat scope is a property of the contract rather than of each caller's discipline: the two message
+   it could drive around the bus, and the one path to Telegram's data is this seam (docs/DOMAIN_BOUNDARIES.md). Chat scope is a property of the contract rather than of each caller's discipline: the two message
    queries take the one chat they may read, and no query exists that would cross chats. The one read that is not a
    chat's is a file's bytes, bounded by the media cap rather than by a chat (download_media). */
 

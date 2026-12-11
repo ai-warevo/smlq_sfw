@@ -75,6 +75,8 @@ Every other way to run — the release image, the development container, the Wir
 - [Architecture](docs/ARCHITECTURE.md) — the index to the design pages below
 - [Event flow](docs/EVENT_FLOW.md) — a message from the TDLib update to the reply, the lane that orders the turns, and the proactive and deferred producers
 - [Modules](docs/MODULES.md) — the source tree, the dependency graph, the layer rule, and the platform layer
+- [Domain boundaries](docs/DOMAIN_BOUNDARIES.md) — the two seams, the `src/` ladders, the tool contract, and how an
+  event is added
 - [The model client](docs/LLM.md) — the reply contract, its retries and error codes, the embeddings and the speech client
 - [Configuration](docs/CONFIGURATION.md) — the config files, every key, default, validation rule, and secret policy
 - [Deployment](docs/DEPLOYMENT.md) — the ways to run, the release image in Compose with a model server, first login, proxy, and session storage
