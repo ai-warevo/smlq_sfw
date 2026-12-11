@@ -23,7 +23,8 @@ reusable's default image carries neither the lint tools nor the first-party Cona
 image are those of `on_push__main_coverage_n_pages` and `on_pr_push__main_docs`: they need only `git`, `make`, Python 3
 and Doxygen. Third-party actions are pinned by commit SHA with the release they name in a comment; the reusable
 workflows and the CI image tags float on `main` by owner decision
-([DEPENDENCIES § What is pinned](DEPENDENCIES.md#what-is-pinned-and-what-floats)) — an audit that flags `@main` on a first-party
+([DEPENDENCIES § What is pinned](DEPENDENCIES.md#what-is-pinned-and-what-floats)) — an audit that flags `@main` on a
+first-party
 reusable has found that recorded exception, not a gap.
 
 ## Toolchains
@@ -42,7 +43,9 @@ change reaches CI. `LINT_SKIP=1` (`make local-gate PRESET=msvc-debug LINT_SKIP=1
 host — a change made there is linted for the first time in CI, and a lint failure there is a Windows-side gap, not a
 flaky check. Format the code (`make format`, if `clang-format-22` is installed) or run the gate on Linux before pushing.
 Sanitizers run on every pull request and on every push to `main`
-([§ Warnings and sanitizers](#warnings-and-sanitizers)): both workflows call the shared `reusable__common__sanitizers_cpp23` with the same inputs as the release, so a PR exercises exactly what a release would, and a memory or threading defect fails the PR that introduces it.
+([§ Warnings and sanitizers](#warnings-and-sanitizers)): both workflows call the shared
+`reusable__common__sanitizers_cpp23` with the same inputs as the release, so a PR exercises exactly what a release
+would, and a memory or threading defect fails the PR that introduces it.
 
 ## Build loop
 
@@ -149,7 +152,8 @@ make local-lock PRESET=gcc-15-debug
 `make local-lock` is the one explicit refresh: it resolves the graph unlocked with Conan `--update`, so ranges pick up
 what ConanCenter has today. The lock's `build_requires` (`libtool`, `autoconf`, `pkgconf`, `meson`, `ninja`, …) are
 libcurl's autotools build toolchain, not this project's — ConanCenter's recipe offers no CMake switch, and they never
-link into the binary ([DEPENDENCIES § What is pinned](DEPENDENCIES.md#what-is-pinned-and-what-floats)). CI runs `make ci-lock-check` on
+link into the binary ([DEPENDENCIES § What is pinned](DEPENDENCIES.md#what-is-pinned-and-what-floats)). CI runs
+`make ci-lock-check` on
 every pull request and push instead, and that never updates: it resolves against the committed lock (`--lockfile`,
 `--lockfile-partial`, `--lockfile-clean`) and compares the name/version closure, so a newer ConanCenter release
 (`openssl/3.6.5` against a locked `3.3.2`) cannot fail a PR that changed nothing — only a `conanfile.py` that disagrees

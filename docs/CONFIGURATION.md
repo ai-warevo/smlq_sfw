@@ -117,7 +117,9 @@ startup because credentials have no built-in defaults.
 ## How the file is read
 
 The whole surface is `core::Config` ([lib/core/include/core/config.hpp](../lib/core/include/core/config.hpp)): one
-section header under `core/config/` each, parsed and validated beside its struct in `lib/core/src/config/`. The sections are `telegram`, `llm` (with `use_mock`), `http_mock`, `storage`, `facts` and `brain`, `quiet_hours`, `proactive`, `presence`, `logging`, `telemetry_enabled` and `metrics_bind` — that is the whole surface.
+section header under `core/config/` each, parsed and validated beside its struct in `lib/core/src/config/`. The sections
+are `telegram`, `llm` (with `use_mock`), `http_mock`, `storage`, `facts` and `brain`, `quiet_hours`, `proactive`,
+`presence`, `logging`, `telemetry_enabled` and `metrics_bind` — that is the whole surface.
 
 `core::parse_config` uses nlohmann's `..._WITH_DEFAULT`, so the defaults are the struct initialisers, and it does three
 more things before the graph is built. It rejects an unknown key by its dot path (`unknown key 'telegram.nmae'`,
