@@ -4,8 +4,7 @@
 
 #include "app/config_loader.hpp"
 
-#include "telemetry/logger.hpp"
-
+#include "log_capture.hpp"
 #include "test_env.hpp"
 
 #include <catch2/catch_test_macros.hpp>
@@ -18,7 +17,6 @@
 #include <vector>
 
 namespace app = aw::smlq_sfw::app;
-namespace tel = aw::smlq_sfw::telemetry;
 using aw::smlq_sfw::core::Config;
 using aw::smlq_sfw::core::ErrorCode;
 
@@ -33,16 +31,6 @@ constexpr const char* kCredentials =
 struct CleanEnv {
     CleanEnv() { smlq_test::unset_env(kPathEnv); }
     ~CleanEnv() { smlq_test::unset_env(kPathEnv); }
-};
-
-/* The logger a case that asserts on a log line needs: the process-wide one, which another case may have shut down or
-   left with a level above Warn. The CLI initialises it before the config is loaded, and so does a case that reads
-   what the loader logged. */
-struct ScopedLogger {
-    ScopedLogger() { tel::Logger::Init("config-loader-test"); }
-    ~ScopedLogger() { tel::Logger::Shutdown(); }
-    ScopedLogger(const ScopedLogger&) = delete;
-    ScopedLogger& operator=(const ScopedLogger&) = delete;
 };
 
 std::string write_file(const char* name, const std::string& body) {
@@ -114,23 +102,24 @@ TEST_CASE("config_loader: explicit missing path fails, missing default path fail
 
 /* argv may be empty: a library host builds one without a program name. Computing begin() + 1 on it would read past
    the end, so the flag scan starts at index 1 only when there is one, and no argument at all is the default path:
-   the Warn, then the fresh config that fails closed. */
+   the Warn, then the fresh config that fails closed. The Warn is read from a capture that replaces the default logger:
+   on Win32 spdlog's console sink takes the output handle when it is built, so a stdout capture opened after the logger
+   is not where the line goes. */
 TEST_CASE("config_loader: an empty argv falls back to the default path", "[app][config]") {
-    const ScopedLogger logger;
     CleanEnv env;
     const auto old_cwd = std::filesystem::current_path();
     const auto empty_dir = std::filesystem::temp_directory_path() / "smlq_empty_argv_cwd";
     std::filesystem::create_directories(empty_dir);
     std::filesystem::current_path(empty_dir);
 
-    smlq_test::CaptureStdout capture;
+    smlq_test::LogCapture capture;
     auto defaults = app::load_config(std::span<char*>{});
     std::filesystem::current_path(old_cwd);
 
     std::filesystem::remove_all(empty_dir);
     REQUIRE_FALSE(defaults);
     REQUIRE(defaults.error().code == ErrorCode::config_invalid);
-    CHECK(capture.str().contains("not found, using built-in defaults"));
+    CHECK_FALSE(capture.warn_containing("not found, using built-in defaults").empty());
 }
 
 TEST_CASE("config_loader: invalid file fails startup", "[app][config]") {

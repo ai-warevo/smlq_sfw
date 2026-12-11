@@ -36,6 +36,10 @@ namespace {
 
 constexpr std::string_view kPhone = "+7 (916) 123-45-67";
 constexpr std::string_view kEmail = "sam@example.com";
+/* What a log is searched for in the number's place: its spelling as the profile wrote it. The file sink prefixes
+   every record with the time and the thread id, which are digits too, and a bare "916" matched a thread id of 5916
+   on a Windows run; the parentheses are not characters the prefix has. */
+constexpr std::string_view kPhoneMark = "(916)";
 
 /* The case's own directory under TMPDIR: the profile files, the database inside it and the run's log. */
 class ScratchProfile {
@@ -133,7 +137,7 @@ TEST_CASE("app: --approve-personality redacts before the insert and logs one rec
     REQUIRE(run_result.code == 0);
     REQUIRE(run_result.log.contains("app: personality approved version=1 examples=2 redacted=2"));
     /* The bytes that were redacted never appear in the record. */
-    REQUIRE_FALSE(run_result.log.contains("916"));
+    REQUIRE_FALSE(run_result.log.contains(kPhoneMark));
     REQUIRE_FALSE(run_result.log.contains(kEmail));
 
     const auto profile = stored(scratch.database());
@@ -250,7 +254,7 @@ TEST_CASE("app: a profile the operator got wrong is refused and writes nothing",
         REQUIRE(run_result.log.contains(item.message));
         /* The test's own failure message must not carry the text either: the number and the address are asserted
            against the log, never echoed into a Catch2 message. */
-        REQUIRE_FALSE(run_result.log.contains("916"));
+        REQUIRE_FALSE(run_result.log.contains(kPhoneMark));
         REQUIRE_FALSE(run_result.log.contains(kEmail));
         REQUIRE_FALSE(stored(scratch.database()).has_value());
     }

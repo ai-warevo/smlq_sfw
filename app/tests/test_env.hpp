@@ -54,7 +54,9 @@ private:
 };
 
 /* Redirects C-level stdout (what fmt::print writes to) into a file for the object's lifetime and restores the
-   previous descriptor afterwards, so Catch2's own output keeps reaching the console. */
+   previous descriptor afterwards, so Catch2's own output keeps reaching the console. A logger whose console lines
+   the case asserts on is built inside the capture, or its lines are read through LogCapture instead: on Win32 the
+   console sink takes the output handle when it is built, so a logger built earlier writes past the capture. */
 class CaptureStdout {
 public:
     CaptureStdout()
