@@ -249,7 +249,10 @@
         {
             "name": "gcc-15-tsan",
             "inherits": "base-test",
-            "configurePreset": "gcc-15-tsan"
+            "configurePreset": "gcc-15-tsan",
+            "environment": {
+                "TSAN_OPTIONS": "suppressions=${sourceDir}/cmake/gcc-15-tsan.supp"
+            }
         },
         {
             "name": "gcc-15-coverage",

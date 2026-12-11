@@ -219,6 +219,19 @@ unverifiable on GCC: `Task::result()` from a non-pool thread blocks on libstdc++
 whose wake goes through the raw `syscall()` entry that TSan does not model, so a test that reads a Task's value across
 that wait races only in TSan's view. The tests join such tasks without reading the value.
 
+SQLite is a blind spot of its own, and the one the TSan preset suppresses. Every store the graph opens on `storage.path`
+is a separate connection on one WAL database, and SQLite serialises those connections with POSIX file locks on the
+`-shm` file while reading and writing the wal-index header without a lock — a double read validated by a checksum, which
+`wal.c` marks `SQLITE_NO_TSAN` for Clang builds and names a ThreadSanitizer false positive (`tag-20200519-1`). GCC gets
+no marker, and the accesses reach TSan through its `memcpy`/`memcmp` interceptors, so when a reader's header read lands
+inside a writer's transaction the reader's `walIndexTryHdr` or `walTryBeginRead` is reported against the writer's
+`walIndexWriteHdr` — by timing, which is why one CI run fails and the next passes. The `gcc-15-tsan` test preset hands
+libtsan `cmake/gcc-15-tsan.supp`, which names exactly those three functions: a race anywhere else in `sqlite3.c` —
+a misuse of the API on this side — still fails the run, and a report naming a fourth function of the protocol extends
+the file with its evidence. The file is loaded through the preset only, so a TSan run goes through `ctest --preset
+gcc-15-tsan` (what `make tsan` and `make test` do), never a bare test binary; a path that does not resolve stops libtsan
+before the first test.
+
 The ASan preset disables UBSan's `vptr` check (`-fno-sanitize=vptr`) for a build reason, not a runtime one: the check
 makes the compiler emit a `typeinfo` reference for every type that is downcast — every
 `static_cast<td_api::…&>(*object)` in `channel_tg` — and TDLib is a prebuilt Conan package compiled without RTTI, whose

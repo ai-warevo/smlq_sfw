@@ -1,0 +1,17 @@
+# ThreadSanitizer suppressions of the gcc-15-tsan test preset: CMakePresets.json sets TSAN_OPTIONS=suppressions= to
+# this file, so a TSan run goes through `ctest --preset gcc-15-tsan`, never a bare test binary.
+#
+# SQLite serialises the connections of one WAL database with POSIX file locks on the -shm file, and it reads the
+# wal-index header without a lock, validating it by a double read and a checksum. wal.c marks the writer's
+# walIndexWriteHdr and the reader's walIndexTryHdr SQLITE_NO_TSAN and calls the reports false positives
+# ("tag-20200519-1"), but the marker is a no_sanitize_thread attribute for Clang builds only, and the accesses reach
+# ThreadSanitizer through its memcpy/memcmp interceptors whatever the compiler. Every store the app opens on
+# storage.path is a separate connection on the same file, so a reader's header read is reported against the writer's
+# walIndexWriteHdr whenever it lands inside the writer's transaction.
+#
+# A pattern matches a function or file name in any frame of either stack. Only the header protocol is named: a race
+# anywhere else in sqlite3.c — a misuse of the API on this side — still fails the run. A report naming a fourth
+# function of the protocol extends this list with its evidence.
+race:walIndexWriteHdr
+race:walIndexTryHdr
+race:walTryBeginRead
