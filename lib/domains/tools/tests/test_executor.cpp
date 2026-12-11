@@ -98,7 +98,10 @@ struct SlowProvider final : tools::IToolProvider {
     }
 };
 
-/* A tool whose own machinery fails: the executor must answer an `Error`, never let the exception out of the call. */
+/* A tool whose own machinery fails: the executor must answer an `Error`, never let the exception out of the call.
+   The failure is the `co_return` expression because a value-returning coroutine may not flow off its end (MSVC C4033,
+   an error under /WX); `failure()` throws before it can hand back a value, so the coroutine still ends in the
+   exception. */
 struct ThrowingProvider final : tools::IToolProvider {
     [[nodiscard]] std::vector<tools::CatalogEntry> tools() const override {
         return {{core::ToolName::unknown, {"broken", "throws", "{}"}}};
@@ -107,8 +110,11 @@ struct ThrowingProvider final : tools::IToolProvider {
     [[nodiscard]] tasks::Task<std::expected<core::ToolResult, core::Error>>
     execute(core::ToolInvocation, nlohmann::json, threading::CancellationToken) override {
         co_await tasks::async_sleep(std::chrono::milliseconds{1});
-        throw std::runtime_error("the provider failed");
+        co_return failure();
     }
+
+private:
+    static std::expected<core::ToolResult, core::Error> failure() { throw std::runtime_error("the provider failed"); }
 };
 
 } // namespace
