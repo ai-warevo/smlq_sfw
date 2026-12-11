@@ -312,8 +312,9 @@ struct Fixture {
         case MediaKind::video_note:
             return make_video_note_msg(chat, sender, size);
         default:
+            /* No return follows FAIL: Catch2 ends it in std::unreachable, and MSVC reports a later statement as
+               unreachable code (C4702, an error under /WX). */
             FAIL("make_image_msg: the kind is not one of the three images");
-            return nullptr;
         }
     }
 
