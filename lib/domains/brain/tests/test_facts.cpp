@@ -293,7 +293,7 @@ TEST_CASE("brain: a reply is followed by one bounded extraction that stores what
 
 /* A contact's chat is not his memory: the tail is skipped unless the option names them, and then it runs. */
 TEST_CASE("brain: a contact's chat produces no facts unless facts.extract_contacts is set",
-          "[brain][facts][RULE-MEMORY-06]") {
+          "[brain][facts][RULE-MEMORY-06][E2E-MEMORY-10]") {
     {
         Rig r;
         auto handler = r.make_handler(core::FactsConfig{.enabled = true, .extract_contacts = false});

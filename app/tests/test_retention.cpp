@@ -163,7 +163,7 @@ TEST_CASE("app: the cleanup runs at the next local 03:00, never now and never ye
 }
 
 TEST_CASE("app: the retention job deletes what is older than storage.retention_days when 03:00 arrives",
-          "[app][memory][RULE-MEMORY-03]") {
+          "[app][memory][RULE-MEMORY-03][E2E-MEMORY-12]") {
     auto store = std::make_shared<FakeStore>();
     auto trace_cutoffs = std::make_shared<std::vector<core::Timestamp>>();
     const auto prune = [trace_cutoffs](core::Timestamp cutoff) -> std::expected<std::size_t, core::Error> {

@@ -74,8 +74,10 @@ E2eChannel::E2eChannel(ChannelOptions options)
             errors_.push_back(std::move(event));
             co_return;
         });
-    writer_ = std::make_unique<app::wiring::MemoryWriter>(bus_, store_, llm_, telemetry_);
-    writer_->start();
+    if (options_.start_writer) {
+        writer_ = std::make_unique<app::wiring::MemoryWriter>(bus_, store_, llm_, telemetry_);
+        writer_->start();
+    }
     channel_->start().wait();
     if (!options_.auto_ready) return;
     ready();
@@ -204,8 +206,12 @@ void E2eChannel::send_typing(std::int64_t chat) {
     settle();
 }
 
-void E2eChannel::respond_send_error(std::int32_t code, std::string message) {
-    td_->respond<td_api::sendMessage>(td_api::make_object<td_api::error>(code, std::move(message)));
+void E2eChannel::respond_send_error(std::int32_t code, std::string text) {
+    const auto provisional = 9200 + send_error_seq_++;
+    td_->respond<td_api::sendMessage>(message(0, kSelf, "", provisional, kServerTime, /*outgoing=*/true));
+    td_->push_update(td_api::make_object<td_api::updateMessageSendFailed>(
+        message(0, kSelf, "", provisional, kServerTime, /*outgoing=*/true), provisional,
+        td_api::make_object<td_api::error>(code, std::move(text))));
     settle();
 }
 

@@ -46,6 +46,7 @@ struct ChannelOptions {
     std::vector<std::int64_t> contacts{kContact};
     bool auto_ready = true;
     bool answer_contacts = true;
+    bool start_writer = true;
     core::TelegramConfig config;
     core::MediaConfig media;
     ctg::auth_input_fn auth_input;
@@ -88,7 +89,7 @@ public:
     void send_command(std::int64_t chat, std::string text);
     void publish_send(std::int64_t chat, std::string text);
     void send_typing(std::int64_t chat);
-    void respond_send_error(std::int32_t code, std::string message);
+    void respond_send_error(std::int32_t code, std::string text);
     [[nodiscard]] std::size_t count_sent(std::int32_t function_id) const;
 
     /* Everything queued has been acted on and every resulting bus delivery has run. */
@@ -128,6 +129,7 @@ private:
     std::shared_ptr<core::IMemoryStore> store_;
     std::shared_ptr<ChannelLlm> llm_;
     std::unique_ptr<aw::smlq_sfw::app::wiring::MemoryWriter> writer_;
+    int send_error_seq_ = 0;
     mutable std::mutex mu_;
     std::vector<core::channel::MessageReceivedEvent> published_;
     std::vector<core::channel::ChannelErrorEvent> errors_;

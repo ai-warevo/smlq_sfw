@@ -53,6 +53,13 @@ add_executable(${PROJECT_NAME}_e2e_tests EXCLUDE_FROM_ALL
     ${PROJECT_SOURCE_DIR}/lib/domains/brain/tests/test_proactive_turn.cpp
     ${PROJECT_SOURCE_DIR}/lib/domains/brain/tests/test_deferred.cpp
     ${PROJECT_SOURCE_DIR}/lib/domains/brain/tests/test_deferred_tick.cpp
+    # The memory cases with their existing production-shape rigs.
+    ${PROJECT_SOURCE_DIR}/lib/domains/brain/tests/test_llm.cpp
+    ${PROJECT_SOURCE_DIR}/lib/domains/brain/tests/test_prompt.cpp
+    ${PROJECT_SOURCE_DIR}/lib/domains/brain/tests/test_facts.cpp
+    ${PROJECT_SOURCE_DIR}/lib/domains/brain/tests/test_facts_prompt.cpp
+    ${PROJECT_SOURCE_DIR}/app/tests/test_memory_writer.cpp
+    ${PROJECT_SOURCE_DIR}/app/tests/test_retention.cpp
 )
 aw_smlq_sfw__warn(${PROJECT_NAME}_e2e_tests)
 target_link_libraries(${PROJECT_NAME}_e2e_tests

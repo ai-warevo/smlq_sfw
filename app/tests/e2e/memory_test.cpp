@@ -5,6 +5,8 @@
 #include <catch2/catch_test_macros.hpp>
 #include <sqlite3.h>
 
+#include <fmt/core.h>
+
 #include <cstdint>
 #include <memory>
 #include <optional>
@@ -46,6 +48,17 @@ StoredMessage require_stored(std::optional<StoredMessage> row) {
     return *row;
 }
 
+std::int64_t count_rows(const std::string& path, const std::string& sql) {
+    sqlite3* db = nullptr;
+    REQUIRE(sqlite3_open_v2(path.c_str(), &db, SQLITE_OPEN_READONLY, nullptr) == SQLITE_OK);
+    std::unique_ptr<sqlite3, decltype(&sqlite3_close)> guard{db, &sqlite3_close};
+    sqlite3_stmt* statement = nullptr;
+    REQUIRE(sqlite3_prepare_v2(db, sql.c_str(), -1, &statement, nullptr) == SQLITE_OK);
+    std::unique_ptr<sqlite3_stmt, decltype(&sqlite3_finalize)> query{statement, &sqlite3_finalize};
+    REQUIRE(sqlite3_step(statement) == SQLITE_ROW);
+    return sqlite3_column_int64(statement, 0);
+}
+
 } // namespace
 
 TEST_CASE("E2E-MEMORY-01 — Both directions are stored under Telegram's own ids and dates", "[e2e][E2E-MEMORY-01]") {
@@ -71,4 +84,41 @@ TEST_CASE("E2E-MEMORY-01 — Both directions are stored under Telegram's own ids
 
     CHECK(channel.metric("memory_save_total", "{status=\"ok\"}") >= saves + 2);
     CHECK(channel.metric("tg_messages_sent_total", "{status=\"ok\"}") == 1);
+}
+
+TEST_CASE("E2E-MEMORY-02 — A send Telegram refused stores nothing", "[e2e][E2E-MEMORY-02]") {
+    e2e::E2eGraph graph;
+    auto& channel = graph.channel();
+    channel.inject(e2e::E2eChannel::message(e2e::kChat, e2e::kHusband, "hi", 2002, 1'765'000'001));
+    REQUIRE(channel.td()->wait_for_function(td_api::sendMessage::ID, std::chrono::seconds{2}));
+    channel.respond_send_error(400, "MESSAGE_TEXT_EMPTY");
+    const auto outbound =
+        count_rows(channel.db_path(), "SELECT COUNT(*) FROM conversation_messages WHERE direction='out'");
+    CHECK(outbound == 0);
+    CHECK(channel.log().line_containing(spdlog::level::err, "message send failed").contains("channel_send_fail"));
+    CHECK(channel.metric("tg_messages_sent_total", R"({status="error"})") == 1);
+}
+
+TEST_CASE("E2E-MEMORY-07 — The prompt window is the newest 24 messages, oldest first", "[e2e][E2E-MEMORY-07]") {
+    e2e::ChannelOptions options;
+    options.start_writer = false;
+    e2e::E2eGraph graph{options};
+    auto& channel = graph.channel();
+    sqlite3* db = nullptr;
+    REQUIRE(sqlite3_open(channel.db_path().c_str(), &db) == SQLITE_OK);
+    std::unique_ptr<sqlite3, decltype(&sqlite3_close)> guard{db, &sqlite3_close};
+    for (std::int64_t index = 0; index < 30; ++index) {
+        const auto statement = fmt::format(
+            "INSERT INTO conversation_messages (chat_id, message_id, sender_user_id, direction, text, created_at, "
+            "source, kind) VALUES ({}, {}, {}, '{}', 'm{}', '2025-12-06T05:{:02d}:{:02d}Z', 'live', 'text')",
+            e2e::kChat, 100 + index, e2e::kHusband, index % 2 == 0 ? "in" : "out", index, 46 + (index / 60),
+            index % 60);
+        REQUIRE(sqlite3_exec(db, statement.c_str(), nullptr, nullptr, nullptr) == SQLITE_OK);
+    }
+    channel.inject(e2e::E2eChannel::message(e2e::kChat, e2e::kHusband, "свежее", 2007, e2e::kServerTime + 1000));
+    REQUIRE(e2e::wait_until([&] { return !graph.model()->recorded().empty(); }));
+    for (const auto& line : graph.channel().log().lines())
+        if (line.contains("brain: prompt")) UNSCOPED_INFO(line);
+    CHECK(graph.channel().log().line_containing(spdlog::level::debug, "messages=26 selected=25").size() > 0);
+    CHECK(graph.model()->recorded().front().messages.size() == 26);
 }

@@ -218,7 +218,7 @@ events::TurnRequestEvent message() {
 /* The store is asked with the configured floor and the section's own 20-fact bound, and what it answers is what the
    model is told — a fact at the floor included, a lower-confidence one left out because the store's read is the
    floor's owner. */
-TEST_CASE("brain: the known facts reach the prompt at the configured floor", "[brain][facts]") {
+TEST_CASE("brain: the known facts reach the prompt at the configured floor", "[brain][facts][E2E-MEMORY-11]") {
     Rig r;
     r.memory->rows.push_back(fact("favourite_drink", "зелёный чай", 0.9));
     r.memory->rows.push_back(fact("occupation", "инженер", 0.4));

@@ -231,7 +231,8 @@ TEST_CASE("app: a delivered reply is stored as out and embedded after its save",
 
 /* A store that refuses every write is the store's own Error line and metric: the writer neither retries nor lets
    the failure escape the delivery, which is what keeps a reply independent of persistence. */
-TEST_CASE("app: a failed write is left to the store and does not stop the writer", "[app][memory][RULE-MEMORY-02]") {
+TEST_CASE("app: a failed write is left to the store and does not stop the writer",
+          "[app][memory][RULE-MEMORY-02][E2E-MEMORY-04]") {
     auto bus = std::make_shared<aw::tobus::InProcessBus>();
     auto store = std::make_shared<FakeStore>();
     auto llm = std::make_shared<FakeLlm>();
@@ -259,7 +260,7 @@ TEST_CASE("app: a failed write is left to the store and does not stop the writer
 
 /* An embedding failure is one Warn and one counter; the message that caused it is already stored, and the next
    message is still embedded. The label separates the one failure an operator fixes in config. */
-TEST_CASE("app: a failed embedding never loses the stored message", "[app][memory][RULE-MEMORY-05]") {
+TEST_CASE("app: a failed embedding never loses the stored message", "[app][memory][RULE-MEMORY-05][E2E-MEMORY-06]") {
     auto bus = std::make_shared<aw::tobus::InProcessBus>();
     auto store = std::make_shared<FakeStore>();
     auto llm = std::make_shared<FakeLlm>();
@@ -347,7 +348,8 @@ TEST_CASE("app: the embedding hook attaches a stored message's vector", "[app][m
 
 /* The two subscriptions are unordered, so the text may arrive before or after its message row did; either way the
    store upserts it and the embedding follows the same order as for a typed message. */
-TEST_CASE("app: a media text is attached to its message and embedded after it", "[app][memory][RULE-MEMORY-01]") {
+TEST_CASE("app: a media text is attached to its message and embedded after it",
+          "[app][memory][RULE-MEMORY-01][E2E-MEMORY-03]") {
     auto bus = std::make_shared<aw::tobus::InProcessBus>();
     auto store = std::make_shared<FakeStore>();
     auto llm = std::make_shared<FakeLlm>();

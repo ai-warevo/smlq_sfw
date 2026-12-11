@@ -213,7 +213,8 @@ TEST_CASE("brain: the excerpt section is cut oldest-first by whole messages", "[
 
 /* The window is cut by whole messages, oldest first, at its own 2,000-token ceiling: the two newest fit, the third
    would cross it and is dropped whole — never half a message. */
-TEST_CASE("brain: the stored window is cut oldest-first by whole messages and the cut is recorded", "[brain][prompt]") {
+TEST_CASE("brain: the stored window is cut oldest-first by whole messages and the cut is recorded",
+          "[brain][prompt][E2E-MEMORY-08]") {
     brain::BudgetPromptBuilder builder;
     brain::PromptRequest request;
     request.system_prompt = "s";

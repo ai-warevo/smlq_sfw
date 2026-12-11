@@ -111,7 +111,7 @@ is the store's fixed-width UTC form, `YYYY-MM-DDTHH:MM:SSZ`.
   `MemoryWriter` is not started, so the current message cannot enter the window; `logging.level=DEBUG`.
 - **Action:** the husband sends `message_id` `2007` (`date_` `1765001000`, text `свежее`) into chat `1000`.
 - **Assert:**
-  - log: one `Debug` line `brain: prompt trace=… messages=26 selected=24` with `recent_cut=false`
+  - log: one `Debug` line `brain: prompt trace=… messages=26 selected=25` with `recent_cut=false`
   - action: the recorded completion request's messages are, in order, the system text, ids `106`–`129` as alternating
     `user`/`assistant` turns oldest first, then `свежее` as `user`
   - reply: one outbound message

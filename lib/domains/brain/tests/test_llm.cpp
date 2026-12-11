@@ -359,7 +359,7 @@ TEST_CASE("brain: a burst is answered once by its last message, with one typing 
 /* A store that cannot answer is the store's own Error and counter: the reply goes out from the system text and the
    burst alone, never silence. */
 TEST_CASE("brain: a failed history read is answered from the system text and the burst alone",
-          "[brain][llm][RULE-MEMORY-02]") {
+          "[brain][llm][RULE-MEMORY-02][E2E-MEMORY-05]") {
     Rig r;
     r.memory->fail = true;
     auto brain = r.make_brain();
@@ -434,7 +434,7 @@ TEST_CASE("brain: the recall query is the last three context messages", "[brain]
 /* Recall's section: the store's hits reach the prompt as one system section with their provenance, and a hit that is
    already in the recent window is not repeated. */
 TEST_CASE("brain: the older messages reach the prompt as a bounded excerpt section",
-          "[brain][llm][RULE-MEMORY-04][RULE-MEMORY-05]") {
+          "[brain][llm][RULE-MEMORY-04][RULE-MEMORY-05][E2E-MEMORY-09]") {
     Rig r;
     r.memory->history.push_back(stored(10, "the car question", core::MessageDirection::incoming));
     r.memory->hits.push_back({stored(9, "the old car story", core::MessageDirection::outgoing), 0.9F});
