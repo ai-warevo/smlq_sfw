@@ -6,7 +6,7 @@
 # make e2e E2E_ARGS='--only E2E-ACCESS-'
 # make e2e E2E_ARGS='--graph-only --verbose'
 E2E_ARGS ?=
-E2E_TARGETS = smlq_sfw_e2e_tests
+E2E_TARGETS = smlq_sfw_e2e_tests smlq_sfw_e2e_app
 .PHONY: e2e
 e2e:
 	cmake --build --preset $(PRESET) --config $(BUILD_TYPE) --target $(E2E_TARGETS) --parallel

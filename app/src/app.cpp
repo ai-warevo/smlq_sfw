@@ -3,6 +3,7 @@
 
 #include "app/app.hpp"
 
+#include "app/app_channel.hpp"
 #include "app/cli.hpp"
 #include "app/config_loader.hpp"
 #include "app/personality.hpp"
@@ -33,6 +34,10 @@ struct ConfigWipe {
 } // namespace
 
 int run(std::span<char*> argv) {
+    return run(argv, channel_tg::create_channel);
+}
+
+int run(std::span<char*> argv, ChannelFactory channel_factory) {
     /* --version / --help need neither the logger nor a config: answer and leave before anything is initialised. */
     if (auto text = cli_text(argv)) {
         fmt::print("{}\n", *text);
@@ -84,7 +89,7 @@ int run(std::span<char*> argv) {
                 RunOptions options;
                 options.import_history = *import_path;
                 options.config_path = std::move(config_path);
-                code = run_with_signals(*cfg, channel_tg::create_channel, options);
+                code = run_with_signals(*cfg, std::move(channel_factory), options);
             }
         }
     } catch (const std::exception& e) {

@@ -3,6 +3,7 @@
 import contextlib
 import importlib.util
 import io
+import json
 import pathlib
 import sys
 import unittest
@@ -40,6 +41,27 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual((code, err), (0, ""))
         self.assertIn("0/0 selected cases passed", out)
         self.assertIn("1 manual-live", out)
+
+    def test_every_registered_process_case_is_an_auto_process_case(self) -> None:
+        import e2e_catalog  # noqa: PLC0415 — imported beside the runner
+        from e2e_harness.registry import PROCESS_CASES  # noqa: PLC0415
+
+        cases = {case.id: case for case in e2e_catalog.parse_cases(e2e_catalog.ROOT)}
+        for case_id in PROCESS_CASES:
+            self.assertIn(case_id, cases)
+            self.assertTrue(cases[case_id].auto, case_id)
+            self.assertEqual(cases[case_id].drive, "process", case_id)
+
+    def test_a_sandbox_config_is_standalone_and_overridden(self) -> None:
+        from e2e_harness import support  # noqa: PLC0415
+
+        with support.Sandbox("clang-22-libcxx-debug") as sandbox:
+            sandbox.write_config({"metrics_bind": "127.0.0.1:9090"})
+            document = json.loads(sandbox.config_path.read_text(encoding="utf-8"))
+        self.assertNotIn("extends", document)
+        self.assertEqual(document["metrics_bind"], "127.0.0.1:9090")
+        self.assertTrue(document["llm"]["use_mock"])
+        self.assertIn("state.sqlite3", document["storage"]["path"])
 
 
 if __name__ == "__main__":

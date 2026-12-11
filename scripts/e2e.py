@@ -75,7 +75,7 @@ def _listing(binary: pathlib.Path) -> dict[str, str]:
 def process_tests() -> dict[str, object]:
     """The registered process cases, or an empty mapping while the process harness is not in this revision."""
     try:
-        from e2e.registry import PROCESS_CASES  # noqa: PLC0415 — optional until task 096d lands
+        from e2e_harness.registry import PROCESS_CASES  # noqa: PLC0415 — optional until task 096d lands
     except ImportError:
         return {}
     return dict(PROCESS_CASES)
@@ -188,11 +188,22 @@ def main(argv: list[str] | None = None) -> int:
             statuses[case_id] = "MISSING"
             continue
         try:
-            runner(keep=args.keep)
+            from e2e_harness import support  # noqa: PLC0415 — only the process cases need it
+
+            with support.Sandbox(args.preset, args.keep) as sandbox:
+                runner(sandbox)
             statuses[case_id] = "PASS"
+        except support.HarnessError as error:
+            print(f"e2e: {error}", file=sys.stderr)
+            support.MOCK.stop()
+            return 2
         except Exception as error:  # the case owns its assertion type; the runner reports and continues
             statuses[case_id] = "FAIL"
             failures.append(f"{case_id}: {error}")
+    if process_ids:
+        from e2e_harness import support  # noqa: PLC0415
+
+        support.MOCK.stop()
     for case_id in selected_ids:
         statuses.setdefault(case_id, "MISSING")
 

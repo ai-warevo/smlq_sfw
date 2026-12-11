@@ -51,7 +51,7 @@ A case is a `###` heading and five fields. The heading form is fixed, because it
 | `drive=` | What it is | Tag |
 |---|---|---|
 | `graph` | the configured graph in one process, with `channel_tg`'s test seams: the fake `ITdClient`, the in-process bus, the injected steady clock, the log capture and the recording `ITelemetry`. No socket, no Telegram; the DB is a temp file | `[auto-e2e]` |
-| `process` | the installed binary of `dist/<preset>/bin/`, started by the runner with its own `--config`, against the WireMock double and its own HTTP surfaces. Asserts over `/health`, `/metrics`, the double's `__admin` log, the run's DB and log file, and the exit code | `[auto-e2e]` |
+| `process` | the app's own bootstrap, started by the runner with its own `--config` and a scripted `ITdClient` (`build/<preset>/app/tests/e2e/smlq_sfw_e2e_app`) against the WireMock double and its own HTTP surfaces; a command or an exit code that never starts a channel runs the installed `dist/<preset>/bin/smlq_sfw` instead. Asserts over `/health`, `/metrics`, the double's `__admin` log, the run's DB and log file, and the exit code | `[auto-e2e]` |
 | `telegram-live` | a real account or a real model server: QR, phone-code and 2FA entry, Telegram's own delivery and read state, proxy reachability, dashboard rendering | `[manual-live]` |
 
 `drive=graph` is the default: an inbound message, a limiter drop or a lane order needs no live account, because the

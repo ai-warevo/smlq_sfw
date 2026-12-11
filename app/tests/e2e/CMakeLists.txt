@@ -4,6 +4,8 @@
 add_library(smlq_sfw_e2e_support STATIC EXCLUDE_FROM_ALL
     channel_rig.cpp
     graph_rig.cpp
+    scripted_td_client.cpp
+    process_channel.cpp
 )
 aw_smlq_sfw__warn(smlq_sfw_e2e_support)
 
@@ -32,6 +34,7 @@ target_link_libraries(smlq_sfw_e2e_support
         ${PROJECT_NAME}::build_info
         Td::TdStatic
         fmt::fmt
+        nlohmann_json::nlohmann_json
         aw::aw_tpl
         aw::aw_tobus
 )
@@ -45,4 +48,16 @@ target_link_libraries(${PROJECT_NAME}_e2e_tests
     PRIVATE
         smlq_sfw_e2e_support
         Catch2::Catch2WithMain
+)
+
+# The process harness: the production app's own bootstrap with the scripted channel. Not installed and not run by the
+# gate; `make e2e` builds it and the runner starts it with its own config and scenario.
+add_executable(${PROJECT_NAME}_e2e_app EXCLUDE_FROM_ALL
+    app_main.cpp
+)
+aw_smlq_sfw__warn(${PROJECT_NAME}_e2e_app)
+target_link_libraries(${PROJECT_NAME}_e2e_app
+    PRIVATE
+        smlq_sfw_e2e_support
+        ${PROJECT_NAME}_app
 )
