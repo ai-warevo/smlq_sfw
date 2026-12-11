@@ -61,6 +61,8 @@ add_executable(${PROJECT_NAME}_e2e_tests EXCLUDE_FROM_ALL
     ${PROJECT_SOURCE_DIR}/app/tests/test_memory_writer.cpp
     ${PROJECT_SOURCE_DIR}/app/tests/test_retention.cpp
     ${PROJECT_SOURCE_DIR}/lib/domains/channel_tg/tests/test_outbound_policy.cpp
+    ${PROJECT_SOURCE_DIR}/lib/domains/channel_tg/tests/test_connection.cpp
+    ${PROJECT_SOURCE_DIR}/lib/infra/telemetry/tests/telemetry_test.cpp
 )
 aw_smlq_sfw__warn(${PROJECT_NAME}_e2e_tests)
 target_link_libraries(${PROJECT_NAME}_e2e_tests

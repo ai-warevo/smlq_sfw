@@ -259,7 +259,7 @@ TEST_CASE("telemetry: an empty path or an unopenable file leaves a console-only 
 /* The file sink appends and rotates: a restart keeps the previous run's records — the evidence of the crash that
    caused it — and the disk cost is bounded by the size and the count. Every record carries the thread id. */
 TEST_CASE("telemetry: the file sink appends across restarts, rotates within its bounds and flushes at Warn",
-          "[telemetry][file]") {
+          "[telemetry][file][E2E-OBS-07]") {
     ScratchLog scratch;
     Logger::Init("test");
     Logger::SetLevel(LogLevel::Warn);

@@ -247,7 +247,7 @@ TEST_CASE("channel_tg: without a proxy the channel disables whatever TDLib remem
 }
 
 TEST_CASE("channel_tg: a proxy TDLib rejects is terminal config_invalid and its secret is never logged",
-          "[channel_tg][proxy][terminal][RULE-CONTENT-07]") {
+          "[channel_tg][proxy][terminal][RULE-CONTENT-07][E2E-OBS-09]") {
     LogCapture log;
     TelegramConfig config = husband_config();
     config.proxy = "tg://proxy?server=127.0.0.1&port=1042&secret=topsecret";

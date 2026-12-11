@@ -96,7 +96,7 @@ process, so every case is `drive=process` except the one pass state no double ca
   - log: the pre-written filler is found whole in `data/smlq_sfw.1.log` — the sink appends and rotates, never truncates
   - log: the run's own records are in `logging.file`, and no `data/smlq_sfw.4.log` exists while `logging.max_files=3`
 
-### E2E-OBS-08 — An empty logging.file is console-only with one Warn and never a failed start
+### E2E-OBS-08 — An empty logging.file is console-only and never a failed start
 - **Tag:** [auto-e2e] · drive=process · source: [RUNTIME § Logging](../RUNTIME.md#logging),
   [CONFIGURATION § Keys](../CONFIGURATION.md#keys)
 - **Setup:** `app/config.local-wiremock.json` (`llm.use_mock=true`, the double at `http://127.0.0.1:8080`); fresh DB;
@@ -105,8 +105,7 @@ process, so every case is `drive=process` except the one pass state no double ca
 - **Action:** the runner starts the binary with that config
 - **Assert:**
   - log: no log file is created at the default path or anywhere else in the working directory
-  - log: one `Warn` at the sink decision records the console-only logger — the docs fix the level, not the wording
-  - log: the start-up `Warn` that `llm.use_mock` is on is the run's only other `Warn` before any event
+  - log: no file sink is opened, so no `Warn` is written for the sink decision — the empty path is the documented off
   - health: `GET http://127.0.0.1:9090/health` still answers HTTP 200: an empty path leaves the logger console-only, it is never a failed start
   - exit: the process stays up; the runner stops it with SIGINT and reads exit `0`
 
