@@ -1,6 +1,7 @@
 # The e2e harness: built only under BUILD_TESTING and only by `make e2e` (EXCLUDE_FROM_ALL), so neither `make test`
-# nor the gate sees it. Nothing here is installed. The support library carries the test channel and the graph rig; the
-# test binary is the one `scripts/e2e.py` invokes.
+# nor the gate's tests build or run it. The gate's lint does build it, in its own tree, because every source under
+# app/ is linted: its three targets are in LINT_TARGETS (mk/quality.mk). Nothing here is installed. The support
+# library carries the test channel and the graph rig; the test binary is the one `scripts/e2e.py` invokes.
 add_library(smlq_sfw_e2e_support STATIC EXCLUDE_FROM_ALL
     channel_rig.cpp
     graph_rig.cpp

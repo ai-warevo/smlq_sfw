@@ -113,7 +113,8 @@ if(BUILD_TESTING)
         LABELS app
     )
 
-    # The on-demand e2e harness: EXCLUDE_FROM_ALL, so `make test` and the gate never build or run it. `make e2e`
-    # builds the targets explicitly and the runner invokes them. Nothing here is installed.
+    # The on-demand e2e harness: EXCLUDE_FROM_ALL, so `make test` never builds or runs it, and the gate only lints it
+    # (LINT_TARGETS builds it in the lint tree). `make e2e` builds the targets explicitly and the runner invokes them.
+    # Nothing here is installed.
     add_subdirectory(tests/e2e)
 endif()

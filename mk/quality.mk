@@ -11,7 +11,7 @@ LINT_PRESET  ?= clang-22-libcxx-lint
 # the lint; a skip that reads as success is how an unlinted change reaches CI.
 LINT_SKIP    ?=
 # EXCLUDE_FROM_ALL targets must be listed here or their sources are never linted; the lint recipe checks it.
-LINT_TARGETS ?= all smlq_sfw_tdlib_leak_probe
+LINT_TARGETS ?= all smlq_sfw_tdlib_leak_probe smlq_sfw_e2e_support smlq_sfw_e2e_tests smlq_sfw_e2e_app
 # Empty means serial. Test cases of one binary never overlap (RESOURCE_LOCK); binaries run side by side.
 CTEST_JOBS   ?= --parallel
 # Deliberately unquoted wherever it is expanded: `CTEST_ARGS='-R brain -E slow'` is several ctest arguments, split by
