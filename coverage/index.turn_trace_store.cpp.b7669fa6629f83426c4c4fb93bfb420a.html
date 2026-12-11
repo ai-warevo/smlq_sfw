@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-11 23:12:22</td>
+      <td>2026-12-11 23:35:51</td>
     </tr>
   </table>
 </div>
@@ -79,7 +79,7 @@
     <tr><td><a href="#l136">aw::smlq_sfw::infra::storage::(anonymous namespace)::SqliteTurnTraceWriter::SqliteTurnTraceWriter(sqlite3*, std::shared_ptr&lt;aw::smlq_sfw::core::ITelemetry&gt;)::{lambda()#1}::operator()() const (line 136)</a></td><td>called 21 times, returned 21 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l142">aw::smlq_sfw::infra::storage::(anonymous namespace)::SqliteTurnTraceWriter::record(aw::smlq_sfw::core::TurnStep) (line 142)</a></td><td>called 10 times, returned 10 times</td><td>69.0%</td></tr>
     <tr><td><a href="#l185">aw::smlq_sfw::infra::storage::(anonymous namespace)::SqliteTurnTraceWriter::run() (line 185)</a></td><td>called 21 times, returned 21 times</td><td>90.0%</td></tr>
-    <tr><td><a href="#l190">aw::smlq_sfw::infra::storage::(anonymous namespace)::SqliteTurnTraceWriter::run()::{lambda()#1}::operator()() const (line 190)</a></td><td>called 49 times, returned 49 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l190">aw::smlq_sfw::infra::storage::(anonymous namespace)::SqliteTurnTraceWriter::run()::{lambda()#1}::operator()() const (line 190)</a></td><td>called 48 times, returned 48 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l163">aw::smlq_sfw::infra::storage::(anonymous namespace)::SqliteTurnTraceWriter::stop() (line 163)</a></td><td>called 39 times, returned 39 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l164">aw::smlq_sfw::infra::storage::(anonymous namespace)::SqliteTurnTraceWriter::stop()::{lambda()#1}::operator()() const (line 164)</a></td><td>called 21 times, returned 21 times</td><td>73.0%</td></tr>
     <tr><td><a href="#l204">aw::smlq_sfw::infra::storage::(anonymous namespace)::SqliteTurnTraceWriter::write(aw::smlq_sfw::core::TurnStep const&amp;) (line 204)</a></td><td>called 9 times, returned 9 times</td><td>81.0%</td></tr>
@@ -1655,13 +1655,13 @@
         <summary class="linebranchSummary">4/4</summary>
         <div class="linebranchContents">
           <div class="takenBranch">&check; Branch 1 taken 21 times.</div>
-          <div class="takenBranch">&check; Branch 2 taken 28 times.</div>
-          <div class="takenBranch">&check; Branch 4 taken 2 times.</div>
-          <div class="takenBranch">&check; Branch 5 taken 19 times.</div>
+          <div class="takenBranch">&check; Branch 2 taken 27 times.</div>
+          <div class="takenBranch">&check; Branch 4 taken 3 times.</div>
+          <div class="takenBranch">&check; Branch 5 taken 18 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">79</td>
+      <td class="linecount coveredLine">78</td>
       <td class="src coveredLine"><span class="w">                </span><span class="n">queue_cv_</span><span class="p">.</span><span class="n">wait</span><span class="p">(</span><span class="n">lock</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="k">this</span><span class="p">]</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">stopping_</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">!</span><span class="n">queue_</span><span class="p">.</span><span class="n">empty</span><span class="p">();</span><span class="w"> </span><span class="p">});</span></td>
     </tr>
     <tr class="source-line">
