@@ -20,7 +20,7 @@ same way — see [DOMAIN_RULE_CHANGE](../skills/DOMAIN_RULE_CHANGE.md) and [DOMA
   static RNG, `getenv`, process singleton; `telemetry/logger.hpp` is the one sanctioned global). Only `app/` and a
   domain's own production factory (`create_channel`, `create_orchestrator`) pick concrete types. A seam only the
   owning domain swaps lives in its `src/`, never in `core`.
-  [§ Constructor Injection](../ARCHITECTURE.md#constructor-injection-and-the-composition-root)
+  [§ Constructor Injection](../COMPOSITION.md#constructor-injection-and-the-composition-root)
 - **Logging.** `Trace/Debug/Info/Warn/Error/Critical` from `telemetry/logger.hpp` — never `std::cout`, `printf`,
   `fmt::print` for diagnostics or `spdlog::` directly. Log aggressively; a log call never throws. **Never log a
   secret at any level**: QR login links, login codes, 2FA passwords, `api_hash`, `phone`, `tdlib_db_key`, proxy

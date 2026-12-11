@@ -20,7 +20,7 @@ Keep dependencies and their licenses recorded in [`DEPENDENCIES.md`](DEPENDENCIE
 
 1. Fork the repository and create a focused branch from `main`.
 2. Make one coherent change and keep the data flow complete from input to output.
-3. Follow the constructor-injection and event-bus rules in [`DOMAIN_BOUNDARIES.md`](DOMAIN_BOUNDARIES.md), and the logging and platform rules in [`CODING_CONVENTIONS.md`](CODING_CONVENTIONS.md).
+3. Follow the constructor-injection and event-bus rules in [`COMPOSITION.md`](COMPOSITION.md) (injection) and [`DOMAIN_BOUNDARIES.md`](DOMAIN_BOUNDARIES.md) (the bus), and the logging and platform rules in [`CODING_CONVENTIONS.md`](CODING_CONVENTIONS.md).
 4. Use Conventional Commits.
 5. Open a pull request with the repository template.
 

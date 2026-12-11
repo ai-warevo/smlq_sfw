@@ -77,6 +77,7 @@ Every other way to run — the release image, the development container, the Wir
 - [Modules](docs/MODULES.md) — the source tree, the dependency graph, the layer rule, and the platform layer
 - [Domain boundaries](docs/DOMAIN_BOUNDARIES.md) — the two seams, the `src/` ladders, the tool contract, and how an
   event is added
+- [Composition](docs/COMPOSITION.md) — constructor injection, the current seams, and the two halves of `app/`
 - [The model client](docs/LLM.md) — the reply contract, its retries and error codes, the embeddings and the speech client
 - [Configuration](docs/CONFIGURATION.md) — the config files, every key, default, validation rule, and secret policy
 - [Deployment](docs/DEPLOYMENT.md) — the ways to run, the release image in Compose with a model server, first login, proxy, and session storage
