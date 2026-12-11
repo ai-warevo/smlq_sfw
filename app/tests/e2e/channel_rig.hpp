@@ -35,14 +35,28 @@ namespace td_api = td::td_api;
 
 namespace e2e {
 
+namespace ctg = aw::smlq_sfw::channel_tg;
 namespace ctg_test = aw::smlq_sfw::channel_tg::testing;
 
+/* What a case pins about the session before its one action. The default is the catalog's ready husband chat: auto
+   start, auth ready, the husband admitted, one contact loaded. A case that is about the allowlist or the login leaves
+   the relevant part off and drives it itself. */
+struct ChannelOptions {
+    std::int64_t husband = kHusband;
+    std::vector<std::int64_t> contacts{kContact};
+    bool auto_ready = true;
+    bool answer_contacts = true;
+    core::TelegramConfig config;
+    ctg::auth_input_fn auth_input;
+    std::shared_ptr<ctg_test::FakeClock> clock;
+};
+
 /* The graph's channel half: the production channel lifecycle over a scripted ITdClient, the in-process bus, the real
-   Telemetry, a fresh SQLite file and the MemoryWriter. The constructor starts and authorizes the channel, names the
-   catalog's chat and users, and leaves the session ready for a case's one action. */
+   Telemetry, a fresh SQLite file and the MemoryWriter. The constructor starts the channel and, unless a case opts out,
+   authorizes it and names the catalog's chat and users. */
 class E2eChannel {
 public:
-    E2eChannel();
+    explicit E2eChannel(ChannelOptions options = {});
     ~E2eChannel();
     E2eChannel(const E2eChannel&) = delete;
     E2eChannel& operator=(const E2eChannel&) = delete;
@@ -60,6 +74,15 @@ public:
     [[nodiscard]] std::shared_ptr<core::channel::IChannelQueries> queries() const { return queries_; }
     [[nodiscard]] std::string db_path() const { return db_.path(); }
     [[nodiscard]] std::vector<core::channel::MessageReceivedEvent> published() const;
+    [[nodiscard]] std::vector<core::channel::ChannelErrorEvent> errors() const;
+
+    /* The session script, for a case that does not use the constructor's default. */
+    void ready();
+    void ready_again();
+    void answer_contacts(std::vector<std::int64_t> ids);
+    void reject_contacts(std::int32_t code, std::string message);
+    void contact_change(std::int64_t user, bool contact);
+    void push_auth_state(td_api::object_ptr<td_api::AuthorizationState> state);
 
     /* Everything queued has been acted on and every resulting bus delivery has run. */
     void settle();
@@ -78,16 +101,15 @@ public:
                                                                      bool outgoing = false);
     void know_chat(std::int64_t chat, td_api::object_ptr<td_api::ChatType> type);
     void know_user(std::int64_t user, td_api::object_ptr<td_api::UserType> type = nullptr, bool contact = false);
+    void respond_self();
 
 private:
-    void authorize();
-    void respond_self();
-    void load_contacts(const std::vector<std::int64_t>& ids);
-
     /* Declared first, destroyed last: every other member's shutdown runs before the scratch directory goes. */
     smlq_test::ScratchDatabase db_{"e2e_channel"};
     /* The capture is declared before the channel, so the channel stops before the sink is dropped. */
     ctg_test::LogCapture log_;
+    ChannelOptions options_;
+    core::TelegramConfig config_;
     std::shared_ptr<tel::Telemetry> telemetry_;
     std::shared_ptr<aw::tobus::InProcessBus> bus_;
     std::shared_ptr<ctg_test::FakeTdClient> td_;
@@ -95,11 +117,13 @@ private:
     std::unique_ptr<core::channel::IChannel> channel_;
     std::shared_ptr<core::channel::IChannelQueries> queries_;
     std::optional<aw::tobus::Subscription> messages_;
+    std::optional<aw::tobus::Subscription> error_sub_;
     std::shared_ptr<core::IMemoryStore> store_;
     std::shared_ptr<ChannelLlm> llm_;
     std::unique_ptr<aw::smlq_sfw::app::wiring::MemoryWriter> writer_;
     mutable std::mutex mu_;
     std::vector<core::channel::MessageReceivedEvent> published_;
+    std::vector<core::channel::ChannelErrorEvent> errors_;
 };
 
 } // namespace e2e

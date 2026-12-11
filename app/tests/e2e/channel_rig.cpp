@@ -29,21 +29,27 @@ td_api::object_ptr<td_api::user> make_user(std::int64_t id) {
 
 } // namespace
 
-E2eChannel::E2eChannel()
-    : telemetry_(make_telemetry()),
+E2eChannel::E2eChannel(ChannelOptions options)
+    : options_(std::move(options)),
+      telemetry_(make_telemetry()),
       bus_(std::make_shared<aw::tobus::InProcessBus>()) {
     auto store = aw::smlq_sfw::infra::storage::create_memory_store(db_.path(), telemetry_);
     if (!store) throw std::runtime_error("e2e: conversation store failed: " + store.error().message);
     store_ = std::move(*store);
     td_ = std::make_shared<ctg_test::FakeTdClient>();
-    clock_ = std::make_shared<ctg_test::FakeClock>();
+    clock_ = options_.clock ? options_.clock : std::make_shared<ctg_test::FakeClock>();
     llm_ = std::make_shared<ChannelLlm>();
-
-    auto config = telegram_config();
-    config.tdlib_db_path = db_.path() + ".tdlib";
+    config_ = options_.config;
+    config_.husband_user_id = options_.husband;
+    config_.tdlib_db_path = db_.path() + ".tdlib";
+    auto auth_input = options_.auth_input;
+    if (!auth_input) {
+        auth_input = [](ctg::AuthCredential, std::stop_token) -> std::optional<platform::SecretString> {
+            return std::nullopt;
+        };
+    }
     auto parts = ctg_test::make_test_channel(
-        bus_, config, telemetry_, [](const std::string&) -> int { return 0; },
-        [](ctg::AuthCredential, std::stop_token) -> std::optional<platform::SecretString> { return std::nullopt; },
+        bus_, config_, telemetry_, [](const std::string&) -> int { return 0; }, std::move(auth_input),
         [td = td_]() -> std::shared_ptr<ctg::ITdClient> { return td; },
         [c = clock_]() -> std::chrono::steady_clock::time_point { return c->t; },
         core::make_trace_id_fn(std::make_shared<ctg_test::LockedTraceIdSource>()), std::chrono::milliseconds{0},
@@ -57,21 +63,63 @@ E2eChannel::E2eChannel()
             published_.push_back(std::move(event));
             co_return;
         });
+    error_sub_ = bus_->subscribe<core::channel::ChannelErrorEvent>(
+        // NOLINTNEXTLINE(cppcoreguidelines-avoid-capturing-lambda-coroutines) — never suspends
+        [this](core::channel::ChannelErrorEvent event) -> aw::tpl::threading::tasks::Task<void> {
+            std::scoped_lock lock(mu_);
+            errors_.push_back(std::move(event));
+            co_return;
+        });
     writer_ = std::make_unique<app::wiring::MemoryWriter>(bus_, store_, llm_, telemetry_);
     writer_->start();
     channel_->start().wait();
-    authorize();
+    if (!options_.auto_ready) return;
+    ready();
+    for (const auto contact : options_.contacts)
+        know_user(contact, nullptr, options_.answer_contacts);
+    know_user(kSelf);
+    know_user(options_.husband);
+    settle();
+    respond_self();
+    if (options_.answer_contacts) answer_contacts(options_.contacts);
+    know_chat(kChat, td_api::make_object<td_api::chatTypePrivate>());
+    settle();
 }
 
 E2eChannel::~E2eChannel() {
     if (writer_) writer_->stop();
     if (channel_) channel_->stop().wait();
     if (messages_) messages_->cancel();
+    if (error_sub_) error_sub_->cancel();
 }
 
 std::vector<core::channel::MessageReceivedEvent> E2eChannel::published() const {
     std::scoped_lock lock(mu_);
     return published_;
+}
+
+std::vector<core::channel::ChannelErrorEvent> E2eChannel::errors() const {
+    std::scoped_lock lock(mu_);
+    return errors_;
+}
+
+void E2eChannel::ready() {
+    td_->push_update(td_api::make_object<td_api::updateOption>(
+        "unix_time", td_api::make_object<td_api::optionValueInteger>(kServerTime)));
+    td_->push_update(
+        td_api::make_object<td_api::updateAuthorizationState>(td_api::make_object<td_api::authorizationStateReady>()));
+    settle();
+}
+
+void E2eChannel::ready_again() {
+    td_->push_update(
+        td_api::make_object<td_api::updateAuthorizationState>(td_api::make_object<td_api::authorizationStateReady>()));
+    settle();
+}
+
+void E2eChannel::push_auth_state(td_api::object_ptr<td_api::AuthorizationState> state) {
+    td_->push_update(td_api::make_object<td_api::updateAuthorizationState>(std::move(state)));
+    settle();
 }
 
 void E2eChannel::settle() {
@@ -131,26 +179,22 @@ void E2eChannel::respond_self() {
     settle();
 }
 
-void E2eChannel::load_contacts(const std::vector<std::int64_t>& ids) {
-    auto user_ids = ids;
+void E2eChannel::answer_contacts(std::vector<std::int64_t> ids) {
+    auto user_ids = std::move(ids);
     td_->respond<td_api::getContacts>(
         td_api::make_object<td_api::users>(static_cast<std::int32_t>(user_ids.size()), std::move(user_ids)));
     settle();
 }
 
-void E2eChannel::authorize() {
-    td_->push_update(td_api::make_object<td_api::updateOption>(
-        "unix_time", td_api::make_object<td_api::optionValueInteger>(kServerTime)));
-    td_->push_update(
-        td_api::make_object<td_api::updateAuthorizationState>(td_api::make_object<td_api::authorizationStateReady>()));
+void E2eChannel::reject_contacts(std::int32_t code, std::string message) {
+    td_->respond<td_api::getContacts>(td_api::make_object<td_api::error>(code, std::move(message)));
     settle();
-    know_user(kContact, nullptr, true);
-    know_user(kSelf);
-    know_user(kHusband);
-    settle();
-    respond_self();
-    load_contacts({kContact});
-    know_chat(kChat, td_api::make_object<td_api::chatTypePrivate>());
+}
+
+void E2eChannel::contact_change(std::int64_t user, bool contact) {
+    auto value = make_user(user);
+    value->is_contact_ = contact;
+    td_->push_update(td_api::make_object<td_api::updateUser>(std::move(value)));
     settle();
 }
 
