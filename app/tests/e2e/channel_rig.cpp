@@ -183,12 +183,29 @@ void E2eChannel::stop_accepting() {
     settle();
 }
 
-void E2eChannel::send_command(std::int64_t chat, std::string text) {
+void E2eChannel::publish_send(std::int64_t chat, std::string text) {
     core::channel::SendMessageCommand command;
     command.trace_id = "0123456789abcdef";
     command.message.chat_id = chat;
     command.message.text = std::move(text);
     bus_->publish(std::move(command));
+}
+
+void E2eChannel::send_command(std::int64_t chat, std::string text) {
+    publish_send(chat, std::move(text));
+    settle();
+}
+
+void E2eChannel::send_typing(std::int64_t chat) {
+    core::channel::SendTypingCommand command;
+    command.trace_id = "0123456789abcdef";
+    command.chat_id = chat;
+    bus_->publish(std::move(command));
+    settle();
+}
+
+void E2eChannel::respond_send_error(std::int32_t code, std::string message) {
+    td_->respond<td_api::sendMessage>(td_api::make_object<td_api::error>(code, std::move(message)));
     settle();
 }
 

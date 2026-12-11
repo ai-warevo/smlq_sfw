@@ -141,8 +141,9 @@ lines keep the doc's placeholders: `{t}` is the message's trace, `{ms}` and `N` 
     number is the 30 s default
   - action: it holds the `setChatTyping` of `t0+3631s` and not the one of `t0+3630s` — the `retry after 7200` answer
     was capped at one hour, not the two hours Telegram asked for
-  - log: two `Warn` lines naming the gate `flood-wait cooldown` under `error_code=103 (channel_rate_limit)`
-  - log: one `Warn` line for the `retry after 7200` answer saying the wait was capped, as `OutboundLimiter::kMaxFloodWait`
+  - log: one `Warn` line naming the gate `flood-wait cooldown` under `error_code=103 (channel_rate_limit)`, for the
+    typing refused at `t0+29s`
+  - log: two `Warn` lines naming `flood-wait on sendMessage`, one per 429 answer, the second saying the wait was capped, as `OutboundLimiter::kMaxFloodWait`
     reports it when Telegram asked for more
 
 ### E2E-RATE-10 — the bucket maps hold 1,024 rows, and a forgotten chat starts over full

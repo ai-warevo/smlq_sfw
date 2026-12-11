@@ -74,7 +74,7 @@ struct E2eModel final : cllm::ILLMClient {
    outcome, exactly as in the app; only the collaborators and the clocks differ. */
 class E2eGraph {
 public:
-    E2eGraph();
+    explicit E2eGraph(ChannelOptions options = {});
     ~E2eGraph();
     E2eGraph(const E2eGraph&) = delete;
     E2eGraph& operator=(const E2eGraph&) = delete;

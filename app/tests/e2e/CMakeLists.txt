@@ -44,6 +44,7 @@ add_executable(${PROJECT_NAME}_e2e_tests EXCLUDE_FROM_ALL
     channel_test.cpp
     inbound_filter_test.cpp
     memory_test.cpp
+    rate_test.cpp
 )
 aw_smlq_sfw__warn(${PROJECT_NAME}_e2e_tests)
 target_link_libraries(${PROJECT_NAME}_e2e_tests

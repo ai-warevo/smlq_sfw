@@ -86,6 +86,9 @@ public:
     void push_auth_state(td_api::object_ptr<td_api::AuthorizationState> state);
     void stop_accepting();
     void send_command(std::int64_t chat, std::string text);
+    void publish_send(std::int64_t chat, std::string text);
+    void send_typing(std::int64_t chat);
+    void respond_send_error(std::int32_t code, std::string message);
     [[nodiscard]] std::size_t count_sent(std::int32_t function_id) const;
 
     /* Everything queued has been acted on and every resulting bus delivery has run. */

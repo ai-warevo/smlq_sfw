@@ -11,8 +11,9 @@ namespace e2e {
 
 namespace storage = aw::smlq_sfw::infra::storage;
 
-E2eGraph::E2eGraph()
-    : model_(std::make_shared<E2eModel>()),
+E2eGraph::E2eGraph(ChannelOptions options)
+    : channel_(std::move(options)),
+      model_(std::make_shared<E2eModel>()),
       prompt_(std::make_shared<brain::testing::TestPromptSource>("you are a companion")) {
     auto deferred = storage::create_deferred_turn_store(channel_.db_path(), channel_.telemetry());
     if (!deferred) throw std::runtime_error("e2e: deferred store failed: " + deferred.error().message);
