@@ -1,8 +1,9 @@
 /** @file win32_test.cpp The Win32 halves whose behaviour can be asserted on Windows. Compiled only under WIN32,
     like posix_test.cpp only outside it: the same run_command contract, with programs the Windows runner image is
-    guaranteed to have, and the session directory's owner-only DACL. `cmd` is in System32 on every Windows; it is
-    started with an argument vector, never through a shell of our own — `cmd` here is simply a well-known program
-    whose exit code we control. */
+    guaranteed to have, the session directory's owner-only DACL, and the watch's events over a real file. `cmd` is in
+    System32 on every Windows; it is started with an argument vector, never through a shell of our own — `cmd` here is
+    simply a well-known program whose exit code we control. */
+#include "platform/file_watch.hpp"
 #include "platform/private_dir.hpp"
 #include "platform/process.hpp"
 
@@ -11,8 +12,13 @@
 #include <windows.h>
 #include <aclapi.h>
 
+#include <algorithm>
+#include <chrono>
 #include <filesystem>
+#include <fstream>
 #include <string>
+#include <string_view>
+#include <vector>
 
 namespace plat = aw::smlq_sfw::platform;
 namespace fs = std::filesystem;
@@ -133,4 +139,104 @@ TEST_CASE("platform: ensure_private_directory tightens an existing directory ope
     REQUIRE(again);
     REQUIRE_FALSE(again->tightened);
     fs::remove_all(dir);
+}
+
+/* The Win32 watch polls the name's own size and last-write time, so these are the events the reload depends on: a
+   rewrite, an atomic replace, a name that appears under the watch, and a watch that goes away with its directory. */
+namespace {
+
+fs::path scratch_directory(const char* name) {
+    const auto dir = fs::temp_directory_path() / name;
+    std::error_code error;
+    fs::remove_all(dir, error);
+    fs::create_directories(dir, error);
+    return dir;
+}
+
+void write_file(const fs::path& file, std::string_view text) {
+    std::ofstream out{file, std::ios::binary | std::ios::trunc};
+    out << text;
+}
+
+bool reports(const std::vector<plat::FileEvent>& events, plat::FileEvent event) {
+    return std::ranges::find(events, event) != events.end();
+}
+
+/* Long enough for a poll that is already under way to look again, short enough to fail a test that hangs. */
+constexpr std::chrono::milliseconds kWatchWait{2000};
+
+} // namespace
+
+TEST_CASE("platform: watch_file reports a rewrite of the file", "[platform][file_watch]") {
+    const auto dir = scratch_directory("smlq_platform_win32_file_watch_test");
+    const auto file = dir / "config.json";
+    write_file(file, "first");
+
+    auto watch = plat::watch_file(file);
+    REQUIRE(watch);
+
+    write_file(file, "second");
+    const auto events = watch->poll(kWatchWait);
+    REQUIRE(reports(events, plat::FileEvent::changed));
+    REQUIRE_FALSE(reports(events, plat::FileEvent::broken));
+    fs::remove_all(dir);
+}
+
+TEST_CASE("platform: watch_file follows an atomic replace and keeps watching", "[platform][file_watch]") {
+    const auto dir = scratch_directory("smlq_platform_win32_file_watch_replace_test");
+    const auto file = dir / "config.json";
+    write_file(file, "first");
+
+    auto watch = plat::watch_file(file);
+    REQUIRE(watch);
+
+    /* An editor writes a temporary and renames it over the target: the size and the write time are the temporary's. */
+    const auto staging = dir / "config.json.tmp";
+    write_file(staging, "second");
+    fs::rename(staging, file);
+    REQUIRE(reports(watch->poll(kWatchWait), plat::FileEvent::changed));
+
+    /* The baseline followed the replace; the next rewrite is reported too. */
+    write_file(file, "third");
+    REQUIRE(reports(watch->poll(kWatchWait), plat::FileEvent::changed));
+    fs::remove_all(dir);
+}
+
+TEST_CASE("platform: watch_file reports a file created under the watched name", "[platform][file_watch]") {
+    const auto dir = scratch_directory("smlq_platform_win32_file_watch_create_test");
+    const auto file = dir / "config.json";
+
+    /* The name is watched before the file exists, which is how a configuration file can appear under it. */
+    auto watch = plat::watch_file(file);
+    REQUIRE(watch);
+
+    write_file(file, "first");
+    REQUIRE(reports(watch->poll(kWatchWait), plat::FileEvent::changed));
+    fs::remove_all(dir);
+}
+
+TEST_CASE("platform: FileWatch reports no event while the file is untouched", "[platform][file_watch]") {
+    const auto dir = scratch_directory("smlq_platform_win32_file_watch_quiet_test");
+    const auto file = dir / "config.json";
+    write_file(file, "first");
+    auto watch = plat::watch_file(file);
+    REQUIRE(watch);
+
+    REQUIRE(watch->poll(std::chrono::milliseconds{50}).empty());
+    /* A zero timeout is the same contract, answered without waiting: nothing moved, so nothing is reported. */
+    REQUIRE(watch->poll(std::chrono::milliseconds{0}).empty());
+    fs::remove_all(dir);
+}
+
+TEST_CASE("platform: FileWatch reports a broken watch when the directory goes away", "[platform][file_watch]") {
+    const auto dir = scratch_directory("smlq_platform_win32_file_watch_broken_test");
+    const auto file = dir / "config.json";
+    write_file(file, "first");
+    auto watch = plat::watch_file(file);
+    REQUIRE(watch);
+
+    /* The directory the name lives in is gone, so nothing more can ever be reported for it: a caller that only
+       re-read on `changed` would wait out the rest of its life for a change that can never arrive. */
+    fs::remove_all(dir);
+    REQUIRE(reports(watch->poll(kWatchWait), plat::FileEvent::broken));
 }

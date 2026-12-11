@@ -31,7 +31,9 @@ enum class FileEvent : std::uint8_t {
  *  caller's policy, and `platform` never logs.
  *
  *  Construct one with watch_file(); a moved-from watch watches nothing. Not thread-safe: one thread polls it, the
- *  schedule (debounce, stop check) is that thread's. */
+ *  schedule (debounce, stop check) is that thread's. The host reports what it can: the POSIX half drains the
+ *  directory's inotify queue, one entry per record, while the Win32 half polls the name's own size and last-write
+ *  time, so it answers one `changed` per transition it saw. */
 class FileWatch {
 public:
     FileWatch(FileWatch&& other) noexcept;
@@ -50,12 +52,19 @@ public:
 private:
     friend std::expected<FileWatch, std::error_code> watch_file(const std::filesystem::path& path);
 
-    /* The POSIX half's inotify descriptor, which the destructor closes. The Win32 half is a fail-closed stub and
-       never builds a watch, so there it stays -1 — one object, two hosts, the trio's usual shape. */
-    int fd_ = -1;
-    /* The file name the directory's events are filtered down to. A name rather than a descriptor because an atomic
-       replace swaps the inode under a watch that named the file's old one. */
+    /* The POSIX half's inotify descriptor, which the destructor closes. The Win32 half polls the file's own stat and
+       holds none, so there it stays -1 — one object, two hosts, the trio's usual shape. */
+    [[maybe_unused]] int fd_ = -1;
+    /* The file name the POSIX half's directory events are filtered down to. A name rather than a descriptor because
+       an atomic replace swaps the inode under a watch that named the file's old one. */
     std::filesystem::path name_;
+    /* The Win32 half's baseline: the path it polls and the state the last poll found — absent until the file appears,
+       then its size and last-write time. The POSIX half never reads these; its queue carries the state, and the
+       fields are [[maybe_unused]] there for that reason rather than split into a second type. */
+    [[maybe_unused]] std::filesystem::path path_;
+    [[maybe_unused]] std::uintmax_t size_ = 0;
+    [[maybe_unused]] std::filesystem::file_time_type write_time_;
+    [[maybe_unused]] bool exists_ = false;
 
     FileWatch(int fd, std::filesystem::path name) noexcept
         : fd_(fd),

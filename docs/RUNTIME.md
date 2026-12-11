@@ -237,10 +237,12 @@ working after its consumer was gone.
 `run_configured` starts a second long-lived thread — one per run, after the graph is built and stopped just after
 Brain's handlers, before the bus drains — when its host named the file the run was configured from
 (`RunOptions::config_path`, which `app::run` fills from `--config`/`SMLQ_CONFIG_PATH`/`./config.json`). The thread
-watches that file's **directory** (`platform::FileWatch`), so an editor that writes a temporary file and renames it
-over the config is seen as a change of the name rather than the end of the watch, and it re-reads only after a 250 ms
-quiet window: an edit is applied within half a second, and an editor's several filesystem records are one reload. A
-run whose host named no file has no watcher and every setting is restart-only, which is the one `Info` the start logs.
+watches that file's **name** through `platform::FileWatch`: on POSIX it drains the directory's inotify queue, a record
+per event, while on Windows it polls the name's own size and last-write time every 50 ms and answers the transitions
+it saw — either way an editor that writes a temporary file and renames it over the config is seen as a change of the
+name rather than the end of the watch, and the watcher re-reads only after a 250 ms quiet window: an edit is applied
+within half a second, and an editor's several filesystem records are one reload. A run whose host named no file has no
+watcher and every setting is restart-only, which is the one `Info` the start logs.
 
 A replacement is accepted only through the same `core::load_config_file` and validation the start-up ran. What is
 reloadable is [CONFIGURATION § What a reload applies](CONFIGURATION.md#what-a-reload-applies) — `llm.system_prompt`

@@ -1,4 +1,4 @@
-/** @file config_reload_test.cpp ConfigReloader over a real file and the POSIX watch: a validated replacement is what
+/** @file config_reload_test.cpp ConfigReloader over a real file and the platform watch: a validated replacement is what
     the prompt source answers, an invalid one changes nothing, the watcher sees an atomic replace, and no secret value
     reaches the reload log */
 

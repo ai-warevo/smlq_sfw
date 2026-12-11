@@ -61,6 +61,7 @@ if(BUILD_TESTING)
         tests/app_test.cpp
         tests/cli_test.cpp
         tests/config_loader_test.cpp
+        tests/config_reload_test.cpp
         tests/runtime_shutdown_test.cpp
         tests/test_approve_personality.cpp
         tests/test_import_history.cpp
@@ -70,11 +71,8 @@ if(BUILD_TESTING)
         tests/test_traces.cpp
         tests/test_turn_intake.cpp
     )
-    # The reload watches a real file through the POSIX half; Windows has the fail-closed stub, so its cases are
-    # POSIX-only (a platform trio, never an #ifdef in a test).
-    if(NOT WIN32)
-        target_sources(${PROJECT_NAME}_app_tests PRIVATE tests/config_reload_test.cpp)
-    endif()
+    # The reload watches a real file through either half of the platform watch — inotify on POSIX, a stat poll on
+    # Windows — so its cases run on both.
     aw_smlq_sfw__warn(${PROJECT_NAME}_app_tests)
     # The tests drive the private wiring pieces (the writer and the retention job) as they are wired.
     target_include_directories(${PROJECT_NAME}_app_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
