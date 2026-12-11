@@ -15,7 +15,7 @@ Do not open a public issue.
 
 - **A secret leaks.** The TDLib session, `api_hash`, the 2FA password, the `phone` number, `tdlib_db_key`, the
   proxy secret and its credentials, or a QR login link appears in a log line, an error, a metric, an API answer
-  or a reply. The logging rule that forbids it: [`AGENTS.md` § Non-negotiable rules](AGENTS.md#non-negotiable-rules).
+  or a reply. The logging rule that forbids it: [Coding conventions § Logging](docs/CODING_CONVENTIONS.md#logging).
 - **A non-contact reaches the brain.** The bot answers, reads or reacts for someone who is neither the husband nor
   a contact — a `RULE-ACCESS-*` bypass.
 - **A reply leaves the husband/contact boundary.** Content is sent or refused outside what the filter allows — a

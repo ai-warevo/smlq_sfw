@@ -13,7 +13,7 @@ it is decided today; the test is what pins it.
 | **ID** | `RULE-<KIND>-<NN>`, stable for the life of the rule. KIND is `ACCESS` (who may interact), `CHAT` (which inbound messages are answered), `RATE` (how much), `BRAIN` (in which order conversations are answered) or `CONTENT` (what may be sent, and how a refusal is reported). |
 | **Rule** | The exact conditions and the expected behaviour. A log line quoted here is the text a test asserts on and stays byte-identical across refactors of the owner. |
 | **Owner** | The unit that decides. For an implemented rule, the function in the tree today; a series of refactors may move it, and the entry moves with it in the same commit. |
-| **Status** | `implemented` — in the tree, and the named Catch2 case asserts it. `planned (<phase>)` — decided in a phase document, no code yet; it lands as compiling code with its first caller (AGENTS.md § Comments), never ahead of it. |
+| **Status** | `implemented` — in the tree, and the named Catch2 case asserts it. `planned (<phase>)` — decided in a phase document, no code yet; it lands as compiling code with its first caller ([CODING_CONVENTIONS § Comments](CODING_CONVENTIONS.md#comments)), never ahead of it. |
 | **Pinned by** | The Catch2 case that asserts the rule, narrowed by a section (`§`) where the case has several. Each carries the rule ID as a tag, uppercase with hyphens (`[RULE-CHAT-03]`); a case that pins several rules carries several tags. |
 
 Defaults cited below are the struct initialisers in [`core/config.hpp`](../lib/core/include/core/config.hpp); every one

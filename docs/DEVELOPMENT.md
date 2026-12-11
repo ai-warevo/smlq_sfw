@@ -90,7 +90,7 @@ The sanitizer presets instrument the first-party libraries too. `gcc-15-tsan` an
 
 Read [`ARCHITECTURE.md`](ARCHITECTURE.md) before changing `lib/`. Events cross domain boundaries through `aw::tobus::IEventBus`; domains do not call one another directly. Dependencies are injected from `app/`, and platform-specific code stays in `lib/shared/platform`.
 
-The business rules — who may talk to the bot, what is filtered, rate-limited or refused — are cataloged by stable `RULE-*` ID in [`DOMAIN_RULES.md`](DOMAIN_RULES.md): a rule changes only in a task that names its ID and updates the entry and its tagged test in the same commit, a new rule arrives the same way, and every implemented entry is pinned by a Catch2 case tagged with that ID ([AGENTS.md § Domain rules](../AGENTS.md#domain-rules)).
+The business rules — who may talk to the bot, what is filtered, rate-limited or refused — are cataloged by stable `RULE-*` ID in [`DOMAIN_RULES.md`](DOMAIN_RULES.md): a rule changes only in a task that names its ID and updates the entry and its tagged test in the same commit, a new rule arrives the same way, and every implemented entry is pinned by a Catch2 case tagged with that ID.
 
 The 500-line ceiling on every `.cpp`, its exceptions and the test rules are in [CODING_CONVENTIONS § Testing](CODING_CONVENTIONS.md#testing).
 

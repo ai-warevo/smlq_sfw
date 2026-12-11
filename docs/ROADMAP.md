@@ -85,7 +85,7 @@ to the planned phase that owns them, and the table names where each lands.
 ## How the tree grows
 
 Each phase adds its module where it is read, and the layers stay the four in
-[AGENTS.md](../AGENTS.md#repository-layout). Inside them the map is fixed by the plans:
+[ARCHITECTURE § Domain Boundaries](ARCHITECTURE.md#domain-boundaries). Inside them the map is fixed by the plans:
 
 - **`core`** — only contracts that cross a boundary: `IMemoryStore`, `IAuditStore`, `IDeferredTurnStore`, `ILLMClient`,
   `IChannelQueries`, `IChannelManagement`, `IToolExecutor`, `ToolCatalog`, `IMcpClient`, `ICharacterSpec`, the media

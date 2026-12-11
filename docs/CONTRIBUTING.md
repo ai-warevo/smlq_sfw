@@ -4,7 +4,7 @@ Thank you for contributing to `smlq_sfw`. This guide covers the repository workf
 
 ## Before you start
 
-Read the project rules in [`AGENTS.md`](../AGENTS.md), the system design in [`ARCHITECTURE.md`](ARCHITECTURE.md), the code-level rules in [`CODING_CONVENTIONS.md`](CODING_CONVENTIONS.md), and the current build instructions in [`README.md`](../README.md).
+Read the system design in [`ARCHITECTURE.md`](ARCHITECTURE.md), the code-level rules in [`CODING_CONVENTIONS.md`](CODING_CONVENTIONS.md), the build and check instructions in [`DEVELOPMENT.md`](DEVELOPMENT.md), and the current build instructions in [`README.md`](../README.md).
 
 The project is a modular C++23 Telegram bot. New code belongs in the layer that owns its contract or behavior:
 
@@ -56,7 +56,7 @@ Before a code commit, run the full repository gate:
 make local-gate PRESET=clang-22-libcxx-debug
 ```
 
-The gate covers formatting, build, tests, and lint. Build changes also need the GCC test preset; changes involving threading or shutdown need the sanitizer targets. See `AGENTS.md` for the complete task loop and platform-specific requirements.
+The gate covers formatting, build, tests, and lint. Build changes also need the GCC test preset; changes involving threading or shutdown need the sanitizer targets. See [DEVELOPMENT § Build loop](DEVELOPMENT.md#build-loop) for the complete check list and platform-specific requirements.
 
 Run the gate for every commit, a documentation-only change included: an unchanged tree passes in about 20 seconds, and `rules-check` fails a stale [DOMAIN_RULES.md](DOMAIN_RULES.md) however small the change.
 
