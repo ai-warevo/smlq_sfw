@@ -221,8 +221,12 @@ TEST_CASE("app: a signal that ended one run does not stop the next", "[app][sign
         };
         code.set_value(app::run_with_signals(config, factory));
     });
-    REQUIRE(result.wait_for(std::chrono::milliseconds{300}) == std::future_status::timeout);
+    /* A start-up is never bounded by wall-clock: the case waits for the channel's start for as long as the run
+       lives, and reads the second run's liveness from that moment. */
+    while (!started.load() && result.wait_for(std::chrono::milliseconds{10}) == std::future_status::timeout) {
+    }
     REQUIRE(started.load());
+    REQUIRE(result.wait_for(std::chrono::milliseconds{300}) == std::future_status::timeout);
     REQUIRE_FALSE(stopped.load());
     REQUIRE(std::raise(SIGTERM) == 0);
     REQUIRE(result.wait_for(kRunBudget) == std::future_status::ready);

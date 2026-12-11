@@ -122,8 +122,9 @@ TEST_CASE("app: --import-history imports before the channel starts and logs the 
         result.store(aw::smlq_sfw::app::run_configured(config, factory, stop, options));
     });
 
-    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
-    while (!started.load() && std::chrono::steady_clock::now() < deadline)
+    /* A start-up is never bounded by wall-clock: the case waits for the channel's start for as long as the run
+       lives, and gives up only when the run has already returned. */
+    while (!started.load() && result.load() == -1)
         std::this_thread::sleep_for(std::chrono::milliseconds(20));
     REQUIRE(started.load());
     stop.request_stop();

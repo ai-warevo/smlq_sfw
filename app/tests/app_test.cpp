@@ -405,8 +405,14 @@ TEST_CASE("app: SIGTERM stops configured application within bounded time", "[app
         result_promise.set_value(aw::smlq_sfw::app::run_with_signals(config, factory));
     });
 
-    REQUIRE(result.wait_for(std::chrono::seconds(1)) == std::future_status::timeout);
+    /* Start-up is not what the case bounds: under a sanitizer on a loaded runner the graph is not up a second after
+       the run began (CI failed here once), so the case waits for the channel's start for as long as the run lives and
+       bounds what the product promises — the stop after the signal. */
+    while (!started.load() && result.wait_for(std::chrono::milliseconds{10}) == std::future_status::timeout) {
+    }
     REQUIRE(started.load());
+    /* A second after its channel started the run is still up: nothing but the signal ends it. */
+    REQUIRE(result.wait_for(std::chrono::seconds(1)) == std::future_status::timeout);
     REQUIRE(std::raise(SIGTERM) == 0);
     REQUIRE(result.wait_for(std::chrono::seconds(5)) == std::future_status::ready);
     REQUIRE(result.get() == 0);
