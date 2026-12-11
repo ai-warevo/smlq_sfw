@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-11 23:35:51</td>
+      <td>2026-12-12 04:46:35</td>
     </tr>
   </table>
 </div>
@@ -74,7 +74,7 @@
       <th>Block coverage</th>
     </tr>
     <tr><td><a href="#l44">auto aw::smlq_sfw::channel_tg::SenderLimiter::retain_if&lt;aw::smlq_sfw::channel_tg::TgChannel::prune_sender_buckets()::{lambda(long)#1}&gt;(aw::smlq_sfw::channel_tg::TgChannel::prune_sender_buckets()::{lambda(long)#1} const&amp;)::{lambda(auto:1 const&amp;)#1}::operator()&lt;std::pair&lt;long const, aw::smlq_sfw::channel_tg::TokenBucket&gt; &gt;(std::pair&lt;long const, aw::smlq_sfw::channel_tg::TokenBucket&gt; const&amp;) const (line 44)</a></td><td>called 6 times, returned 6 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l42">void aw::smlq_sfw::channel_tg::SenderLimiter::retain_if&lt;aw::smlq_sfw::channel_tg::TgChannel::prune_sender_buckets()::{lambda(long)#1}&gt;(aw::smlq_sfw::channel_tg::TgChannel::prune_sender_buckets()::{lambda(long)#1} const&amp;) (line 42)</a></td><td>called 27 times, returned 27 times</td><td>71.0%</td></tr>
+    <tr><td><a href="#l42">void aw::smlq_sfw::channel_tg::SenderLimiter::retain_if&lt;aw::smlq_sfw::channel_tg::TgChannel::prune_sender_buckets()::{lambda(long)#1}&gt;(aw::smlq_sfw::channel_tg::TgChannel::prune_sender_buckets()::{lambda(long)#1} const&amp;) (line 42)</a></td><td>called 29 times, returned 29 times</td><td>71.0%</td></tr>
   </table>
 </details>
 
@@ -380,7 +380,7 @@
       <td class="lineno"><a id="l42" href="#l42">42</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">27</td>
+      <td class="linecount coveredLine">29</td>
       <td class="src coveredLine"><span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="n">retain_if</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Keep</span><span class="o">&amp;</span><span class="w"> </span><span class="n">keep</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -389,11 +389,11 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">1/1</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 1 taken 27 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 29 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">27</td>
+      <td class="linecount coveredLine">29</td>
       <td class="src coveredLine"><span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">scoped_lock</span><span class="w"> </span><span class="nf">lock</span><span class="p">(</span><span class="n">mutex_</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -402,18 +402,18 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">1/1</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 2 taken 27 times.</div>
+          <div class="takenBranch">&check; Branch 2 taken 29 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">33</td>
+      <td class="linecount coveredLine">35</td>
       <td class="src coveredLine"><span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">erase_if</span><span class="p">(</span><span class="n">sender_buckets_</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="o">&amp;</span><span class="p">](</span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">entry</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="o">!</span><span class="n">keep</span><span class="p">(</span><span class="n">entry</span><span class="p">.</span><span class="n">first</span><span class="p">);</span><span class="w"> </span><span class="p">});</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l45" href="#l45">45</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">27</td>
+      <td class="linecount coveredLine">29</td>
       <td class="src coveredLine"><span class="w">    </span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
