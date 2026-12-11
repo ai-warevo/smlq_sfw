@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import http.server
 import json
 import os
 import pathlib
@@ -10,7 +11,9 @@ import signal
 import socket
 import sqlite3
 import subprocess
+import re
 import tempfile
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -114,7 +117,7 @@ class Sandbox:
         base["storage"]["path"] = str(self.dir / "state.sqlite3")
         base["logging"]["file"] = str(self.log_path)
         base.setdefault("llm", {})["use_mock"] = True
-        base.setdefault("http_mock", {})["endpoint"] = "http://127.0.0.1:8080"
+        base.setdefault("http_mock", {})["endpoint"] = MOCK.endpoint if MOCK.started else "http://127.0.0.1:8080"
         for key, value in overrides.items():
             _merge(base, key, value)
         self.config_path.write_text(json.dumps(base, indent=2), encoding="utf-8")
@@ -203,42 +206,140 @@ class Sandbox:
 
 
 class WireMock:
-    """The pinned double, one container per run, removed in `stop()`."""
+    """The pinned double, served from the checked-in mappings by a local HTTP server: no Docker, no published port.
+
+    It matches the mappings the catalog names: `response_format` facts/mood first, then a marker in the last user
+    message, then the markerless success; it journals every request for `/__admin/requests`, resets the connection for
+    the unavailable mapping and sleeps for the timeout one. The real image and the local server read the same files.
+    """
 
     def __init__(self) -> None:
         self.started = False
+        self.endpoint = "http://127.0.0.1:8080"
+        self.server: http.server.ThreadingHTTPServer | None = None
+        self.thread: threading.Thread | None = None
 
     def start(self) -> None:
         if self.started:
             return
-        try:
-            subprocess.run(["docker", "info"], capture_output=True, check=True)
-        except (OSError, subprocess.CalledProcessError) as error:
-            raise HarnessError("Docker is not available; the process cases need the WireMock double "
-                               "(`--graph-only` runs the in-process suite)") from error
         free_port(8080)
-        mappings = ROOT / "tools" / "wiremock" / "mappings"
-        files = ROOT / "tools" / "wiremock" / "__files"
-        subprocess.run(["docker", "rm", "-f", MOCK_NAME], capture_output=True, check=False)
-        subprocess.run(["docker", "run", "-d", "--name", MOCK_NAME, "-p", "127.0.0.1:8080:8080",
-                        "-v", f"{mappings}:/home/wiremock/mappings:ro",
-                        "-v", f"{files}:/home/wiremock/__files:ro", MOCK_IMAGE, "--disable-gzip"],
-                       capture_output=True, check=True)
+        mappings = []
+        for path in sorted((ROOT / "tools" / "wiremock" / "mappings").glob("*.json")):
+            mappings.append(json.loads(path.read_text(encoding="utf-8")))
+        success = next(m for m in mappings if m.get("priority") == 100)
+        file_root = ROOT / "tools" / "wiremock" / "__files"
+        self.journal: list[dict] = []
+        journal = self.journal
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            protocol_version = "HTTP/1.1"
+
+            def log_message(self, *args) -> None:  # the runner reports; the server stays quiet
+                return
+
+            def send_json(self, status: int, document, headers: dict | None = None) -> None:
+                body = json.dumps(document).encode("utf-8")
+                self.send_response(status)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                for key, value in (headers or {}).items():
+                    self.send_header(key, value)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def respond(self, mapping: dict) -> None:
+                response = mapping.get("response", {})
+                if response.get("fault"):
+                    self.close_connection = True
+                    return
+                if response.get("fixedDelayMilliseconds"):
+                    time.sleep(float(response["fixedDelayMilliseconds"]) / 1000.0)
+                if "jsonBody" in response:
+                    self.send_json(int(response.get("status", 200)), response["jsonBody"], response.get("headers"))
+                    return
+                if "body" in response:
+                    body = response["body"].encode("utf-8")
+                elif "bodyFileName" in response:
+                    body = (file_root / response["bodyFileName"]).read_bytes()
+                else:
+                    body = b""
+                self.send_response(int(response.get("status", 200)))
+                for key, value in response.get("headers", {}).items():
+                    self.send_header(key, value)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def match(self, raw: str) -> dict:
+                if '"name":"facts"' in raw:
+                    return next(m for m in mappings if "facts" in str(m.get("request", {})))
+                if '"name":"mood"' in raw:
+                    return next(m for m in mappings if "mood" in str(m.get("request", {})))
+                for mapping in mappings:
+                    patterns = mapping.get("request", {}).get("bodyPatterns", [])
+                    for pattern in patterns:
+                        found = re.search(r"LLM_TEST_[A-Z_0-9]+", str(pattern))
+                        if found and found.group(0) in raw:
+                            return mapping
+                return success
+
+            def do_POST(self) -> None:
+                length = int(self.headers.get("Content-Length", "0"))
+                raw = self.rfile.read(length).decode("utf-8", errors="replace")
+                journal.append({"request": {"url": self.path, "method": "POST", "body": raw}})
+                if self.path.endswith("/v1/embeddings"):
+                    body = (file_root / "llm" / "embeddings-success.json").read_bytes()
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json; charset=utf-8")
+                    self.send_header("Content-Length", str(len(body)))
+                    self.end_headers()
+                    self.wfile.write(body)
+                    return
+                if self.path.endswith("/v1/chat/completions"):
+                    try:
+                        self.respond(self.match(raw))
+                    except (BrokenPipeError, ConnectionResetError):
+                        pass
+                    return
+                self.send_error(404)
+
+            def do_GET(self) -> None:
+                if self.path == "/__admin/health":
+                    self.send_json(200, {"status": "healthy"})
+                elif self.path == "/__admin/requests":
+                    self.send_json(200, {"requests": journal})
+                else:
+                    self.send_error(404)
+
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 8080), Handler)
+        server.daemon_threads = True
+        self.server = server
+        self.thread = threading.Thread(target=server.serve_forever, daemon=True)
+        self.thread.start()
         self.started = True
 
         def healthy() -> bool:
             try:
-                http_get("http://127.0.0.1:8080/__admin/health", timeout=1.0)
+                http_get(self.endpoint + "/__admin/health", timeout=1.0)
                 return True
             except (urllib.error.URLError, ConnectionError):
                 return False
 
-        wait_until(healthy, 30, "the WireMock double")
+        wait_until(healthy, 10, "the double")
+
+    def clear(self) -> None:
+        if self.started:
+            self.journal.clear()
 
     def stop(self) -> None:
-        if self.started:
-            subprocess.run(["docker", "rm", "-f", MOCK_NAME], capture_output=True, check=False)
-            self.started = False
+        if self.server is not None:
+            self.server.shutdown()
+            self.server.server_close()
+            self.server = None
+        if self.thread is not None:
+            self.thread.join(timeout=2)
+            self.thread = None
+        self.started = False
 
 
 MOCK = WireMock()

@@ -2,6 +2,8 @@
 
 #include "process_channel.hpp"
 
+#include "core/trace_id.hpp"
+
 #include "scripted_td_client.hpp"
 
 #include "fakes/channel.hpp"
@@ -28,7 +30,9 @@ core::channel::ChannelParts make_process_channel(std::shared_ptr<aw::tobus::IEve
         [](ctg::AuthCredential, std::stop_token) -> std::optional<aw::smlq_sfw::platform::SecretString> {
             return std::nullopt;
         },
-        [td]() -> std::shared_ptr<ctg::ITdClient> { return td; }, {}, {}, std::chrono::milliseconds{0}, media);
+        [td]() -> std::shared_ptr<ctg::ITdClient> { return td; }, {},
+        core::make_trace_id_fn(std::make_shared<ctg::testing::LockedTraceIdSource>()), std::chrono::milliseconds{0},
+        media);
 }
 
 } // namespace e2e

@@ -38,7 +38,7 @@ std::string emoji_run(std::size_t count) {
 /* ---- validate_outbound: the three checks and their order ---- */
 
 TEST_CASE("outbound_policy: an empty text is rejected first, before attachments and authorization",
-          "[channel_tg][unit][RULE-CONTENT-01]") {
+          "[channel_tg][unit][RULE-CONTENT-01][E2E-LLM-10]") {
     OutgoingMessage m;
     m.attachments.push_back(Attachment{.kind = MediaKind::photo, .unique_id = {}, .data = "/tmp/cat.jpg"});
     /* Both flags set so the first check wins on its own: the empty text is refused whatever else is true. */
@@ -47,7 +47,7 @@ TEST_CASE("outbound_policy: an empty text is rejected first, before attachments 
 }
 
 TEST_CASE("outbound_policy: attachments are rejected second, before authorization",
-          "[channel_tg][unit][RULE-CONTENT-02]") {
+          "[channel_tg][unit][RULE-CONTENT-02][E2E-LLM-11]") {
     OutgoingMessage m;
     m.text = "look";
     m.attachments.push_back(Attachment{.kind = MediaKind::photo, .unique_id = {}, .data = "/tmp/cat.jpg"});
@@ -127,7 +127,7 @@ TEST_CASE("outbound_text: an astral character straddling the boundary is never s
 }
 
 TEST_CASE("outbound_text: the limit is counted in UTF-16 units, so 2048 emoji are one part and 2049 are two",
-          "[channel_tg][unit][RULE-CONTENT-03]") {
+          "[channel_tg][unit][RULE-CONTENT-03][E2E-LLM-12]") {
     REQUIRE(ctg::split_message_text(emoji_run(2048)).size() == 1);
     const auto over = ctg::split_message_text(emoji_run(2049));
     REQUIRE(over.size() == 2);

@@ -21,7 +21,7 @@ count is read from the double's own log; a case whose signals are only the outbo
   - reply: one outbound message, its text the double's plain `message.content`
   - action: `GET http://127.0.0.1:8080/__admin/requests` shows one reply attempt for that turn — the markerless row, no retry
   - action: that POST carries `model` `gemma-3-12b-it-abliterated.q4_k_m.gguf`, `temperature 0.7`, `top_p 0.9`, `max_tokens 1024`
-  - action: no reply POST carries `tools` or `response_format` — a reply turn carries neither grammar
+  - action: no reply POST carries `response_format` — only the two schema tails do; the reply carries the live tool catalog
   - metrics: `llm_requests_total{status="ok"} += 1`; `tg_messages_sent_total{status="ok"} += 1`
   - trace: the turn's journal holds one `model_turn` step with `status='ok'`
   - log: one `llm: completion ok` at `Debug` and one `brain: llm reply` at `Info`
@@ -117,7 +117,8 @@ count is read from the double's own log; a case whose signals are only the outbo
 - **Action:** the husband sends a markerless text message and the store embeds it
 - **Assert:**
   - action: `GET http://127.0.0.1:8080/__admin/requests` shows every `POST /v1/embeddings` standing alone — the 2 s connect / 10 s total call is made once, never retried
-  - metrics: `embedding_requests_total{status="dimension_mismatch"} += 1`
+  - metrics: `embedding_requests_total{status="dimension_mismatch"} ≥ 1` — the stored message and the reply both
+    ask, so a run counts both
   - db: no `embeddings` row carries that message's `message_row_id` — a wrong size is a counted skip, never a comparison
   - log: one `Warn` for the skipped embedding
   - reply: the turn is answered; a missed embedding never costs a reply

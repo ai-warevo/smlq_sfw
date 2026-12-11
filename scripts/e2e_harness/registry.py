@@ -20,4 +20,4 @@ def case(case_id: str):
 
 
 # Import every domain module after `case` exists: each registers itself at import time.
-from .process import observability  # noqa: E402,F401 — imported for its registrations
+from .process import llm_reply, observability  # noqa: E402,F401 — imported for their registrations

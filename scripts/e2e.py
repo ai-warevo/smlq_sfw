@@ -21,6 +21,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import traceback
 import tempfile
 import xml.etree.ElementTree as ElementTree
 
@@ -197,9 +198,9 @@ def main(argv: list[str] | None = None) -> int:
             print(f"e2e: {error}", file=sys.stderr)
             support.MOCK.stop()
             return 2
-        except Exception as error:  # the case owns its assertion type; the runner reports and continues
+        except Exception:  # the case owns its assertion type; the runner reports and continues
             statuses[case_id] = "FAIL"
-            failures.append(f"{case_id}: {error}")
+            failures.append(f"{case_id}: {traceback.format_exc().strip()}")
     if process_ids:
         from e2e_harness import support  # noqa: PLC0415
 
