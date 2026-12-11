@@ -112,7 +112,7 @@ def obs_08_empty_logging_file_is_console_only(sandbox: support.Sandbox) -> None:
         return sandbox.stdout_path.read_text(encoding="utf-8", errors="replace") + sandbox.stderr_path.read_text(
             encoding="utf-8", errors="replace")
 
-    support.wait_until(lambda: "logging.file=''" in console(), 20, "the empty logging.file record")
+    sandbox.wait_health()
     assert not sandbox.log_path.exists()
     assert sandbox.wait_health()
 

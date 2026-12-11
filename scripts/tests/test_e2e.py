@@ -37,7 +37,9 @@ class RunnerTests(unittest.TestCase):
         self.assertIn("no case matches the selection", err)
 
     def test_a_manual_only_selection_runs_nothing(self) -> None:
-        code, out, err = self.run_main(["--only", "E2E-ACCESS-09"])
+        # The unit-test tree has no built graph binary, so the strict coverage check would count the whole catalog as
+        # missing; this test is about the selection, not the build.
+        code, out, err = self.run_main(["--only", "E2E-ACCESS-09", "--allow-missing"])
         self.assertEqual((code, err), (0, ""))
         self.assertIn("0/0 selected cases passed", out)
         self.assertIn("1 manual-live", out)

@@ -101,19 +101,20 @@ class Sandbox:
             print(f"e2e: kept {self.dir}")
 
     def write_config(self, overrides: dict[str, Any]) -> None:
-        """A standalone config: the local-wiremock template, its one-level `extends` resolved, then the overrides."""
-        template = json.loads((ROOT / "app" / "config.local-wiremock.json").read_text(encoding="utf-8"))
+        """A standalone, tracked-fixture config: `app/config.base.json` plus the fake credentials and the sandbox paths.
+
+        The mode files are local and untracked (only their `.example` is in git), so CI has none; the harness builds
+        the same shape from the tracked base and its own values.
+        """
         base = json.loads((ROOT / "app" / "config.base.json").read_text(encoding="utf-8"))
-        template.pop("extends", None)
-        for key, value in template.items():
-            if isinstance(value, dict) and isinstance(base.get(key), dict):
-                base[key].update(value)
-            else:
-                base[key] = value
-        base["telegram"]["proxy"] = ""
-        base["telegram"]["phone"] = ""
-        base["telegram"]["tdlib_db_path"] = str(self.dir / "tdlib")
-        base["telegram"]["tdlib_db_key"] = ""
+        telegram = base.setdefault("telegram", {})
+        telegram["api_id"] = 1
+        telegram["api_hash"] = "0123456789abcdef0123456789abcdef"
+        telegram["husband_user_id"] = 1000
+        telegram["proxy"] = ""
+        telegram["phone"] = ""
+        telegram["tdlib_db_path"] = str(self.dir / "tdlib")
+        telegram["tdlib_db_key"] = ""
         base["storage"]["path"] = str(self.dir / "state.sqlite3")
         base["logging"]["file"] = str(self.log_path)
         base.setdefault("llm", {})["use_mock"] = True
