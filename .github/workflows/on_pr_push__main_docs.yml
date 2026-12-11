@@ -1,4 +1,5 @@
-# Documentation and tree-shape CI — the index facts: every docs/*.md page linked from README, every
+# Documentation and tree-shape CI — the split-index facts: every docs/*.md page linked from README, every
+# docs/skills and docs/ai-agents page linked from AGENTS.md, no human page naming or linking the agent tree, every
 # local-*/prod-*/ci-* Makefile target named in a page, every relative link and #anchor resolving; and the 500-line
 # ceiling: no C++ file under app/ or lib/ is over it, headers included. Both are text only: no image, no PRESET, no
 # build. The workflow carries no paths filter on purpose — the checks read the Makefile, mk/, scripts/, docs/, todo/,

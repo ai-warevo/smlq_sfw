@@ -29,8 +29,10 @@ rules-check:
 debt-check:
 	@$(PYTHON) scripts/gen_debt.py --check
 
-# The index facts: every docs page linked from README.md, every local-*/prod-*/ci-* target named in a page, every
-# relative link and #anchor resolving. Text only, so the gate runs it on every OS and CI needs no toolchain.
+# The split index: every human page (docs/*.md) linked from README, every agent page (docs/skills, docs/ai-agents)
+# linked from AGENTS.md and AGENTS.md inside its 130-line router ceiling, no human page naming or linking the agent
+# tree, every local-*/prod-*/ci-* target named in a page, every relative link and #anchor resolving. Text only, so
+# the gate runs it on every OS and CI needs no toolchain.
 # make docs-check
 docs-check:
 	@$(PYTHON) scripts/docs_check.py

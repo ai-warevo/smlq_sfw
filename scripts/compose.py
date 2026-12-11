@@ -11,7 +11,7 @@ and --obs the observability profile (Prometheus + Grafana, which no bot code cal
 same reason). Nothing is passed through a shell.
 
 `check` renders every combination with `config --format json` and asserts on the rendered model the rules
-AGENTS.md states in prose: no scenario adds or removes a service except the one the double is, every image is
+`docs/ai-agents/GUARDRAILS.md` states in prose: no scenario adds or removes a service except the one the double is, every image is
 pinned by digest or by a tag other than `latest`, and the bot depends on exactly the servers its -f files name.
 A rule the checker cannot see break is a rule that is only remembered.
 """
