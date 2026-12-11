@@ -40,7 +40,7 @@ husband's by default, and names every refusal.
 
 ## Dependencies
 
-- After 096.
+- After 096m (the last E2E harness task).
 
 ## Out of scope
 
