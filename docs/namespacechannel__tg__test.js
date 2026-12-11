@@ -37,6 +37,8 @@ var namespacechannel__tg__test =
     [ "kLimit", "namespacechannel__tg__test.html#a55469ce65ea2ee73e8a6100bb5b730bf", null ],
     [ "kSelf", "namespacechannel__tg__test.html#a7b9c81e6c99e7d324c8c54393543cea9", null ],
     [ "kServerTime", "namespacechannel__tg__test.html#acbac266418cb22431bf86888328ed36d", null ],
+    [ "kStickerAnimationBytes", "namespacechannel__tg__test.html#a5cf164f502741fc7c7154d58ed1741df", null ],
+    [ "kStickerThumbnailBytes", "namespacechannel__tg__test.html#a0e285a865599cad3169b4cad1854d467", null ],
     [ "kTwoByte", "namespacechannel__tg__test.html#a14c971436f616b46d1975b3773565775", null ],
     [ "kWait", "namespacechannel__tg__test.html#a8308aa1f84c82a9c695b5409f3569709", null ]
 ];

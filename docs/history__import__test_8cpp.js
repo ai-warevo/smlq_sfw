@@ -8,6 +8,5 @@ var history__import__test_8cpp =
     [ "TEST_CASE", "history__import__test_8cpp.html#a0b9d3787e75d76b845c9b1388b725f5d", null ],
     [ "TEST_CASE", "history__import__test_8cpp.html#a4779ffceaf4782fdfdccf8aa52de5274", null ],
     [ "TEST_CASE", "history__import__test_8cpp.html#ad3a47997323f9dd29a82eef0dfe1ed26", null ],
-    [ "TEST_CASE", "history__import__test_8cpp.html#a0480026d9f0adbf83c5f16d2eca9976d", null ],
-    [ "TEST_CASE", "history__import__test_8cpp.html#a8871a7e4f082f18c55cee587e85d68b8", null ]
+    [ "TEST_CASE", "history__import__test_8cpp.html#a0480026d9f0adbf83c5f16d2eca9976d", null ]
 ];

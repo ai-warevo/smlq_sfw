@@ -143,7 +143,7 @@ Prompt and acceptance</h2>
 <ul>
 <li>Engineering builds a positive/negative prompt from the character specification, the current conversation and the request; the same bounded generation call as the reply path keeps it in budget.</li>
 <li>The specification is assembled from its identity core and the scene modules the request touches (task 131), never pasted whole: the face, freckles, piercing sides and mirroring rule are in every prompt, and the body, hair style and wardrobe follow the scene.</li>
-<li>An accepted image is assessed with the <span class="tt">IImageDescriber</span> of <a class="el" href="md_todo_2mvp__seeing.html" title="MVP Seeing">Seeing</a> (downscaled, one description); a rejected image re-engineers the prompt, at most three attempts per job.</li>
+<li>An accepted image is assessed with the delivered <span class="tt">IImageDescriber</span> (<a class="el" href="md_docs_2LLM.html#seeing-the-describer" title="Seeing: the describer">LLM § Seeing: the describer</a>) (downscaled, one description); a rejected image re-engineers the prompt, at most three attempts per job.</li>
 <li>Generated files land under <span class="tt">data/user</span> and are sent through the channel's media command; explicit content is the husband's alone — <span class="tt">RULE-CONTENT-08</span>, behind a <span class="tt">core</span> seam that receives the sender's identity from the message.</li>
 </ul>
 <h1 class="doxsection"><a class="anchor" id="observability-7"></a>

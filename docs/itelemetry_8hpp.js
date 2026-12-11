@@ -107,6 +107,11 @@ var itelemetry_8hpp =
       [ "aw::smlq_sfw::core::TranscriptionStatus::error", "namespaceaw_1_1smlq__sfw_1_1core.html#a977bc7dd5a9bead281c312d92e76b691acb5e100e5a9a3e7f6d1fd97512215282", null ],
       [ "aw::smlq_sfw::core::TranscriptionStatus::timeout", "namespaceaw_1_1smlq__sfw_1_1core.html#a977bc7dd5a9bead281c312d92e76b691a90272dda245ae1fb3cf197e91a8689dc", null ]
     ] ],
+    [ "aw::smlq_sfw::core::VisionStatus", "namespaceaw_1_1smlq__sfw_1_1core.html#a3aafbd74edccf21648d69d12d8f06ad3", [
+      [ "aw::smlq_sfw::core::VisionStatus::ok", "namespaceaw_1_1smlq__sfw_1_1core.html#a3aafbd74edccf21648d69d12d8f06ad3a444bcb3a3fcf8389296c49467f27e1d6", null ],
+      [ "aw::smlq_sfw::core::VisionStatus::error", "namespaceaw_1_1smlq__sfw_1_1core.html#a3aafbd74edccf21648d69d12d8f06ad3acb5e100e5a9a3e7f6d1fd97512215282", null ],
+      [ "aw::smlq_sfw::core::VisionStatus::timeout", "namespaceaw_1_1smlq__sfw_1_1core.html#a3aafbd74edccf21648d69d12d8f06ad3a90272dda245ae1fb3cf197e91a8689dc", null ]
+    ] ],
     [ "aw::smlq_sfw::core::activity_state_name", "namespaceaw_1_1smlq__sfw_1_1core.html#a97947935cc410272b3395671e1cf2515", null ],
     [ "aw::smlq_sfw::core::deferred_status_name", "namespaceaw_1_1smlq__sfw_1_1core.html#ad83907910bc5fc69caa0c72f31d36e1b", null ],
     [ "aw::smlq_sfw::core::embedding_status", "namespaceaw_1_1smlq__sfw_1_1core.html#ab840f38d8393cc5fbbaf3e4222ac3db2", null ],
@@ -115,5 +120,6 @@ var itelemetry_8hpp =
     [ "aw::smlq_sfw::core::proactive_suppression_name", "namespaceaw_1_1smlq__sfw_1_1core.html#a64183942c116de9204d011ebd4725b87", null ],
     [ "aw::smlq_sfw::core::tool_name", "namespaceaw_1_1smlq__sfw_1_1core.html#a0c2eefedda980fa97ce6c7d02f9e4438", null ],
     [ "aw::smlq_sfw::core::tool_status_name", "namespaceaw_1_1smlq__sfw_1_1core.html#ac3c5386c22b1ced07e0eb39453cf1fdd", null ],
-    [ "aw::smlq_sfw::core::transcription_status_name", "namespaceaw_1_1smlq__sfw_1_1core.html#afe77c509753f74ae0fbc4b774765ed68", null ]
+    [ "aw::smlq_sfw::core::transcription_status_name", "namespaceaw_1_1smlq__sfw_1_1core.html#afe77c509753f74ae0fbc4b774765ed68", null ],
+    [ "aw::smlq_sfw::core::vision_status_name", "namespaceaw_1_1smlq__sfw_1_1core.html#add66e5d36e2b34da7242b9fb54de3a48", null ]
 ];

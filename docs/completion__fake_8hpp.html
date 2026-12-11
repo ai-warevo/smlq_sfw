@@ -118,13 +118,14 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('completion__fa
 </div><!--header-->
 <div class="contents">
 
-<p>The completion envelopes the two llm tests write: a text turn, a tool turn, and the trace every request carries — the shapes llama.cpp answers with, built one place so both files agree.  
+<p>The completion envelopes the llm tests write: a text turn, a tool turn, the events of a streamed turn, and the trace every request carries — the shapes llama.cpp answers with, built one place so the files agree.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="trace__id_8hpp_source.html">core/trace_id.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="http__transport_8hpp_source.html">http/http_transport.hpp</a>&quot;</code><br />
 <code>#include &lt;nlohmann/json.hpp&gt;</code><br />
 <code>#include &lt;cstdint&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
+<code>#include &lt;string_view&gt;</code><br />
 <code>#include &lt;utility&gt;</code><br />
 </div>
 <p><a href="completion__fake_8hpp_source.html">Go to the source code of this file.</a></p>
@@ -143,10 +144,15 @@ Functions</h2></td></tr>
 <tr class="memitem:a348456846fd66258d6d6635417c88422" id="r_a348456846fd66258d6d6635417c88422"><td class="memItemLeft"><a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpResponse.html">http::HttpResponse</a>&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1llm_1_1testing.html#a348456846fd66258d6d6635417c88422">aw::smlq_sfw::infra::llm::testing::ok</a> (std::string content)</td></tr>
 <tr class="memitem:a47a116a6b7fb8d9a51ec2df01eb48f64" id="r_a47a116a6b7fb8d9a51ec2df01eb48f64"><td class="memItemLeft"><a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpResponse.html">http::HttpResponse</a>&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1llm_1_1testing.html#a47a116a6b7fb8d9a51ec2df01eb48f64">aw::smlq_sfw::infra::llm::testing::tool_turn</a> (const nlohmann::json &amp;content, nlohmann::json calls, std::string finish_reason=&quot;tool_calls&quot;)</td></tr>
 <tr class="memitem:ad3fac27a66af1a9818fa5a88b889db3d" id="r_ad3fac27a66af1a9818fa5a88b889db3d"><td class="memItemLeft">nlohmann::json&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1llm_1_1testing.html#ad3fac27a66af1a9818fa5a88b889db3d">aw::smlq_sfw::infra::llm::testing::wire_call</a> (std::string id, std::string name, nlohmann::json arguments)</td></tr>
+<tr class="memitem:a252bf8d17edaa80f37ffcd9aca3dc25d" id="r_a252bf8d17edaa80f37ffcd9aca3dc25d"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1llm_1_1testing.html#a252bf8d17edaa80f37ffcd9aca3dc25d">aw::smlq_sfw::infra::llm::testing::sse</a> (std::string content, std::string finish_reason={})</td></tr>
 <tr class="memitem:a111fcfdd9f239d3dcf5043f56eaf0409" id="r_a111fcfdd9f239d3dcf5043f56eaf0409"><td class="memItemLeft"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a>&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1llm_1_1testing.html#a111fcfdd9f239d3dcf5043f56eaf0409">aw::smlq_sfw::infra::llm::testing::trace</a> ()</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
+Variables</h2></td></tr>
+<tr class="memitem:a0a0167fee0a2f94bd826c05ea55bb130" id="r_a0a0167fee0a2f94bd826c05ea55bb130"><td class="memItemLeft">constexpr std::string_view&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1llm_1_1testing.html#a0a0167fee0a2f94bd826c05ea55bb130">aw::smlq_sfw::infra::llm::testing::kDone</a> = &quot;data: [DONE]\n\n&quot;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>The completion envelopes the two llm tests write: a text turn, a tool turn, and the trace every request carries — the shapes llama.cpp answers with, built one place so both files agree. </p>
+<div class="textblock"><p>The completion envelopes the llm tests write: a text turn, a tool turn, the events of a streamed turn, and the trace every request carries — the shapes llama.cpp answers with, built one place so the files agree. </p>
 
 <p class="definition">Definition in file <a class="el" href="completion__fake_8hpp_source.html">completion_fake.hpp</a>.</p>
 </div></div><!-- contents -->

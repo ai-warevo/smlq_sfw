@@ -56,6 +56,9 @@ var namespaceaw_1_1smlq__sfw_1_1channel__tg =
       [ "media_disabled", "namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a5750630ed92d79a3a4f94bd9b3bc2d4aa1b41652be62ab5bdfc9c8d3d53b35765", null ],
       [ "media_too_large", "namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a5750630ed92d79a3a4f94bd9b3bc2d4aaefb2b24a227441cd229c31431dc50bbf", null ],
       [ "media_too_long", "namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a5750630ed92d79a3a4f94bd9b3bc2d4aa393d99bfd32263db0cb01008310d0876", null ],
+      [ "image_from_contact", "namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a5750630ed92d79a3a4f94bd9b3bc2d4aabe72a84d398f241d59544ad65c8c03fa", null ],
+      [ "vision_disabled", "namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a5750630ed92d79a3a4f94bd9b3bc2d4aaf95e2431398622a16264c7b94bd252ee", null ],
+      [ "image_too_large", "namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a5750630ed92d79a3a4f94bd9b3bc2d4aa968d7151cfc1c2890a8714f78fa0a496", null ],
       [ "before_ready", "namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a5750630ed92d79a3a4f94bd9b3bc2d4aa48d1d68f4000713135b7f4436e07f667", null ],
       [ "backlog", "namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a5750630ed92d79a3a4f94bd9b3bc2d4aa1793b1ff583250c6861250872d36a86b", null ],
       [ "duplicate", "namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a5750630ed92d79a3a4f94bd9b3bc2d4aa24f1b0a79473250c195c7fb84e393392", null ]

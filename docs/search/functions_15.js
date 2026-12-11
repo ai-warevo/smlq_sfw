@@ -12,10 +12,13 @@ var searchData=
   ['validate_5fpresence_9',['validate_presence',['../namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#ae840319bcd239e3eed07067daa764a0d',1,'aw::smlq_sfw::core::config_detail']]],
   ['validate_5fproactive_10',['validate_proactive',['../namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#ade5493eb25275176dfe11506617366ff',1,'aw::smlq_sfw::core::config_detail']]],
   ['validate_5fquiet_5fhours_11',['validate_quiet_hours',['../namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#a3eac05105697c24d10ec40ae0c2d9748',1,'aw::smlq_sfw::core::config_detail']]],
-  ['validate_5fschema_5fcompletion_12',['validate_schema_completion',['../namespaceaw_1_1smlq__sfw_1_1infra_1_1llm.html#a32c1ed714f59ff84cdc6c11d9fd99e56',1,'aw::smlq_sfw::infra::llm']]],
-  ['validate_5fstorage_13',['validate_storage',['../namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#aeabf4e5bb721f4280219458aa145e88d',1,'aw::smlq_sfw::core::config_detail']]],
-  ['validate_5ftelegram_14',['validate_telegram',['../namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#a11d35be491610a904f58ca391f9c552b',1,'aw::smlq_sfw::core::config_detail']]],
-  ['value_5fat_15',['value_at',['../namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#a2d8297f18c2b2d3a7c52fa7f321cb20d',1,'aw::smlq_sfw::core::config_detail']]],
-  ['version_5ftext_16',['version_text',['../namespaceaw_1_1smlq__sfw_1_1app.html#afd48a9644cc172b0130e5cf51cdff23a',1,'aw::smlq_sfw::app']]],
-  ['view_17',['view',['../classaw_1_1smlq__sfw_1_1core_1_1Endpoint.html#af237c3e818b22410ce6296c1f0ff752e',1,'aw::smlq_sfw::core::Endpoint::view()'],['../classaw_1_1smlq__sfw_1_1core_1_1MetricsBind.html#afdf56c31344478456345bdaadf8dc5fd',1,'aw::smlq_sfw::core::MetricsBind::view()'],['../classaw_1_1smlq__sfw_1_1platform_1_1SecretString.html#a069fe7c7b49fa8d8ab732cdcb0bf825c',1,'aw::smlq_sfw::platform::SecretString::view()']]]
+  ['validate_5freply_5ftext_12',['validate_reply_text',['../namespaceaw_1_1smlq__sfw_1_1infra_1_1llm.html#a8067b32fb34381ae2f346a32ee50b802',1,'aw::smlq_sfw::infra::llm']]],
+  ['validate_5fschema_5fcompletion_13',['validate_schema_completion',['../namespaceaw_1_1smlq__sfw_1_1infra_1_1llm.html#a32c1ed714f59ff84cdc6c11d9fd99e56',1,'aw::smlq_sfw::infra::llm']]],
+  ['validate_5fstorage_14',['validate_storage',['../namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#aeabf4e5bb721f4280219458aa145e88d',1,'aw::smlq_sfw::core::config_detail']]],
+  ['validate_5ftelegram_15',['validate_telegram',['../namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#a11d35be491610a904f58ca391f9c552b',1,'aw::smlq_sfw::core::config_detail']]],
+  ['value_5fat_16',['value_at',['../namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#a2d8297f18c2b2d3a7c52fa7f321cb20d',1,'aw::smlq_sfw::core::config_detail']]],
+  ['version_5ftext_17',['version_text',['../namespaceaw_1_1smlq__sfw_1_1app.html#afd48a9644cc172b0130e5cf51cdff23a',1,'aw::smlq_sfw::app']]],
+  ['view_18',['view',['../classaw_1_1smlq__sfw_1_1core_1_1Endpoint.html#af237c3e818b22410ce6296c1f0ff752e',1,'aw::smlq_sfw::core::Endpoint::view()'],['../classaw_1_1smlq__sfw_1_1core_1_1MetricsBind.html#afdf56c31344478456345bdaadf8dc5fd',1,'aw::smlq_sfw::core::MetricsBind::view()'],['../classaw_1_1smlq__sfw_1_1platform_1_1SecretString.html#a069fe7c7b49fa8d8ab732cdcb0bf825c',1,'aw::smlq_sfw::platform::SecretString::view()']]],
+  ['vision_5frequest_19',['vision_request',['../classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#ab8eb6434e836ec2b6683a482e034d79c',1,'aw::smlq_sfw::core::ITelemetry::vision_request()'],['../classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a9c7583e1650d78cf2dcafb51efaf6aab',1,'aw::smlq_sfw::telemetry::Telemetry::vision_request()']]],
+  ['vision_5fstatus_5fname_20',['vision_status_name',['../namespaceaw_1_1smlq__sfw_1_1core.html#add66e5d36e2b34da7242b9fb54de3a48',1,'aw::smlq_sfw::core']]]
 ];

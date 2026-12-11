@@ -131,8 +131,16 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a8e0a3c713ace4047e771b906feaba518" id="r_a8e0a3c713ace4047e771b906feaba518"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a8e0a3c713ace4047e771b906feaba518">know_chat</a> (std::int64_t chat, td_api::object_ptr&lt; td_api::ChatType &gt; type) const</td></tr>
 <tr class="memitem:af9913a438fa74b4aef25b68b675f3a47" id="r_af9913a438fa74b4aef25b68b675f3a47"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#af9913a438fa74b4aef25b68b675f3a47">know_user</a> (std::int64_t user, td_api::object_ptr&lt; td_api::UserType &gt; type=nullptr) const</td></tr>
 <tr class="memitem:acab69811d670aa53e730f402c0074992" id="r_acab69811d670aa53e730f402c0074992"><td class="memItemLeft">td_api::object_ptr&lt; td_api::message &gt;&#160;</td><td class="memItemRight"><a class="el" href="#acab69811d670aa53e730f402c0074992">make_msg</a> (std::int64_t chat, std::int64_t sender, const std::string &amp;text, bool outgoing=false, bool announce_chat=true)</td></tr>
+<tr class="memitem:a9867ea13536ed2023055b916be4de010" id="r_a9867ea13536ed2023055b916be4de010"><td class="memItemLeft">td_api::object_ptr&lt; td_api::file &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a9867ea13536ed2023055b916be4de010">make_file</a> (std::uint64_t size) const</td></tr>
+<tr class="memitem:a71df6660ba6ca9436a6669d8fb23072e" id="r_a71df6660ba6ca9436a6669d8fb23072e"><td class="memItemLeft">td_api::object_ptr&lt; td_api::message &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a71df6660ba6ca9436a6669d8fb23072e">make_content_msg</a> (std::int64_t chat, std::int64_t sender, td_api::object_ptr&lt; td_api::MessageContent &gt; content, bool announce_chat=true) const</td></tr>
+<tr class="memitem:aaa9ec9435086de711e4eb9649e3a6e38" id="r_aaa9ec9435086de711e4eb9649e3a6e38"><td class="memItemLeft">td_api::object_ptr&lt; td_api::thumbnail &gt;&#160;</td><td class="memItemRight"><a class="el" href="#aaa9ec9435086de711e4eb9649e3a6e38">make_thumbnail</a> (std::uint64_t size) const</td></tr>
 <tr class="memitem:a848cf9a2d11c2ccd783e9be69babb30e" id="r_a848cf9a2d11c2ccd783e9be69babb30e"><td class="memItemLeft">td_api::object_ptr&lt; td_api::message &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a848cf9a2d11c2ccd783e9be69babb30e">make_voice_msg</a> (std::int64_t chat, std::int64_t sender, std::uint64_t size, std::int32_t duration, bool announce_chat=true) const</td></tr>
+<tr class="memitem:a035b32aa69130401a0b209eff39c5471" id="r_a035b32aa69130401a0b209eff39c5471"><td class="memItemLeft">td_api::object_ptr&lt; td_api::message &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a035b32aa69130401a0b209eff39c5471">make_photo_msg</a> (std::int64_t chat, std::int64_t sender, std::uint64_t size, bool largest_first=false) const</td></tr>
+<tr class="memitem:a5ded47052b8bad04edaa89725f0ec0ec" id="r_a5ded47052b8bad04edaa89725f0ec0ec"><td class="memItemLeft">td_api::object_ptr&lt; td_api::message &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a5ded47052b8bad04edaa89725f0ec0ec">make_sticker_msg</a> (std::int64_t chat, std::int64_t sender, std::uint64_t size, bool still=true) const</td></tr>
+<tr class="memitem:a28d0a95e768b9a7b1657647ce98f9176" id="r_a28d0a95e768b9a7b1657647ce98f9176"><td class="memItemLeft">td_api::object_ptr&lt; td_api::message &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a28d0a95e768b9a7b1657647ce98f9176">make_video_note_msg</a> (std::int64_t chat, std::int64_t sender, std::uint64_t size) const</td></tr>
+<tr class="memitem:af3bc05579c5d5b042da2e779c4dfb3b7" id="r_af3bc05579c5d5b042da2e779c4dfb3b7"><td class="memItemLeft">td_api::object_ptr&lt; td_api::message &gt;&#160;</td><td class="memItemRight"><a class="el" href="#af3bc05579c5d5b042da2e779c4dfb3b7">make_image_msg</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1channel.html#a1f28122bde53afdf665005eb7bc256d2">MediaKind</a> kind, std::int64_t chat, std::int64_t sender, std::uint64_t size, bool still=true) const</td></tr>
 <tr class="memitem:ae1d23d2b388600b8f884f1afed81bade" id="r_ae1d23d2b388600b8f884f1afed81bade"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ae1d23d2b388600b8f884f1afed81bade">feed_voice</a> (std::int64_t sender, std::uint64_t size, std::int32_t duration) const</td></tr>
+<tr class="memitem:a3f1caf58acf64b0a3a67a6fd7a963fe0" id="r_a3f1caf58acf64b0a3a67a6fd7a963fe0"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a3f1caf58acf64b0a3a67a6fd7a963fe0">feed_image</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1channel.html#a1f28122bde53afdf665005eb7bc256d2">MediaKind</a> kind, std::int64_t sender, std::uint64_t size) const</td></tr>
 <tr class="memitem:a401e9d96a56dbb2a0c7d9b440297c1ad" id="r_a401e9d96a56dbb2a0c7d9b440297c1ad"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a401e9d96a56dbb2a0c7d9b440297c1ad">feed</a> (td_api::object_ptr&lt; td_api::message &gt; m) const</td></tr>
 <tr class="memitem:a9376139cbfae392e86b633426ab5c73d" id="r_a9376139cbfae392e86b633426ab5c73d"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a9376139cbfae392e86b633426ab5c73d">feed_unannounced</a> (std::int64_t chat, std::int64_t sender, const std::string &amp;text)</td></tr>
 <tr class="memitem:a97064c13d8884b3f84bb28e5667ab489" id="r_a97064c13d8884b3f84bb28e5667ab489"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a97064c13d8884b3f84bb28e5667ab489">feed_n</a> (std::int64_t sender, int n)</td></tr>
@@ -319,7 +327,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00272">272</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00369">369</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -346,7 +354,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00286">286</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00383">383</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -373,7 +381,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00293">293</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00390">390</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -404,7 +412,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00310">310</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00407">407</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -431,7 +439,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00371">371</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00468">468</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -458,7 +466,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00235">235</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00332">332</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -494,7 +502,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00253">253</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00350">350</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -530,7 +538,43 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00260">260</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00357">357</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a3f1caf58acf64b0a3a67a6fd7a963fe0" name="a3f1caf58acf64b0a3a67a6fd7a963fe0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3f1caf58acf64b0a3a67a6fd7a963fe0">&#9670;&#160;</a></span>feed_image()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void channel_tg_test::Fixture::feed_image </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1channel.html#a1f28122bde53afdf665005eb7bc256d2">MediaKind</a></td>          <td class="paramname"><span class="paramname"><em>kind</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::int64_t</td>          <td class="paramname"><span class="paramname"><em>sender</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::uint64_t</td>          <td class="paramname"><span class="paramname"><em>size</em></span>&#160;) const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00328">328</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -561,7 +605,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00246">246</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00343">343</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -597,7 +641,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00241">241</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00338">338</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -633,7 +677,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00230">230</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00322">322</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -722,7 +766,121 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00300">300</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00397">397</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a71df6660ba6ca9436a6669d8fb23072e" name="a71df6660ba6ca9436a6669d8fb23072e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a71df6660ba6ca9436a6669d8fb23072e">&#9670;&#160;</a></span>make_content_msg()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">td_api::object_ptr&lt; td_api::message &gt; channel_tg_test::Fixture::make_content_msg </td>
+          <td>(</td>
+          <td class="paramtype">std::int64_t</td>          <td class="paramname"><span class="paramname"><em>chat</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::int64_t</td>          <td class="paramname"><span class="paramname"><em>sender</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">td_api::object_ptr&lt; td_api::MessageContent &gt;</td>          <td class="paramname"><span class="paramname"><em>content</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>announce_chat</em></span><span class="paramdefsep"> = </span><span class="paramdefval">true</span>&#160;) const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00213">213</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a9867ea13536ed2023055b916be4de010" name="a9867ea13536ed2023055b916be4de010"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9867ea13536ed2023055b916be4de010">&#9670;&#160;</a></span>make_file()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">td_api::object_ptr&lt; td_api::file &gt; channel_tg_test::Fixture::make_file </td>
+          <td>(</td>
+          <td class="paramtype">std::uint64_t</td>          <td class="paramname"><span class="paramname"><em>size</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00200">200</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+
+</div>
+</div>
+<a id="af3bc05579c5d5b042da2e779c4dfb3b7" name="af3bc05579c5d5b042da2e779c4dfb3b7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af3bc05579c5d5b042da2e779c4dfb3b7">&#9670;&#160;</a></span>make_image_msg()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">td_api::object_ptr&lt; td_api::message &gt; channel_tg_test::Fixture::make_image_msg </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1channel.html#a1f28122bde53afdf665005eb7bc256d2">MediaKind</a></td>          <td class="paramname"><span class="paramname"><em>kind</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::int64_t</td>          <td class="paramname"><span class="paramname"><em>chat</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::int64_t</td>          <td class="paramname"><span class="paramname"><em>sender</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::uint64_t</td>          <td class="paramname"><span class="paramname"><em>size</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>still</em></span><span class="paramdefsep"> = </span><span class="paramdefval">true</span>&#160;) const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00305">305</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -772,6 +930,151 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a035b32aa69130401a0b209eff39c5471" name="a035b32aa69130401a0b209eff39c5471"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a035b32aa69130401a0b209eff39c5471">&#9670;&#160;</a></span>make_photo_msg()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">td_api::object_ptr&lt; td_api::message &gt; channel_tg_test::Fixture::make_photo_msg </td>
+          <td>(</td>
+          <td class="paramtype">std::int64_t</td>          <td class="paramname"><span class="paramname"><em>chat</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::int64_t</td>          <td class="paramname"><span class="paramname"><em>sender</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::uint64_t</td>          <td class="paramname"><span class="paramname"><em>size</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>largest_first</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span>&#160;) const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00255">255</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a5ded47052b8bad04edaa89725f0ec0ec" name="a5ded47052b8bad04edaa89725f0ec0ec"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5ded47052b8bad04edaa89725f0ec0ec">&#9670;&#160;</a></span>make_sticker_msg()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">td_api::object_ptr&lt; td_api::message &gt; channel_tg_test::Fixture::make_sticker_msg </td>
+          <td>(</td>
+          <td class="paramtype">std::int64_t</td>          <td class="paramname"><span class="paramname"><em>chat</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::int64_t</td>          <td class="paramname"><span class="paramname"><em>sender</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::uint64_t</td>          <td class="paramname"><span class="paramname"><em>size</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>still</em></span><span class="paramdefsep"> = </span><span class="paramdefval">true</span>&#160;) const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00278">278</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+
+</div>
+</div>
+<a id="aaa9ec9435086de711e4eb9649e3a6e38" name="aaa9ec9435086de711e4eb9649e3a6e38"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaa9ec9435086de711e4eb9649e3a6e38">&#9670;&#160;</a></span>make_thumbnail()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">td_api::object_ptr&lt; td_api::thumbnail &gt; channel_tg_test::Fixture::make_thumbnail </td>
+          <td>(</td>
+          <td class="paramtype">std::uint64_t</td>          <td class="paramname"><span class="paramname"><em>size</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00229">229</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a28d0a95e768b9a7b1657647ce98f9176" name="a28d0a95e768b9a7b1657647ce98f9176"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a28d0a95e768b9a7b1657647ce98f9176">&#9670;&#160;</a></span>make_video_note_msg()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">td_api::object_ptr&lt; td_api::message &gt; channel_tg_test::Fixture::make_video_note_msg </td>
+          <td>(</td>
+          <td class="paramtype">std::int64_t</td>          <td class="paramname"><span class="paramname"><em>chat</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::int64_t</td>          <td class="paramname"><span class="paramname"><em>sender</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::uint64_t</td>          <td class="paramname"><span class="paramname"><em>size</em></span>&#160;) const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00293">293</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+
+</div>
+</div>
 <a id="a848cf9a2d11c2ccd783e9be69babb30e" name="a848cf9a2d11c2ccd783e9be69babb30e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a848cf9a2d11c2ccd783e9be69babb30e">&#9670;&#160;</a></span>make_voice_msg()</h2>
 
@@ -814,7 +1117,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00200">200</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00240">240</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -868,7 +1171,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00266">266</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00363">363</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -909,7 +1212,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00342">342</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00439">439</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -967,7 +1270,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00325">325</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00422">422</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -998,7 +1301,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00360">360</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00457">457</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -1029,7 +1332,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00333">333</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00430">430</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -1056,7 +1359,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00352">352</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00449">449</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -1083,7 +1386,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00367">367</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00464">464</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -1110,7 +1413,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00280">280</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00377">377</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -1137,7 +1440,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00317">317</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00414">414</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -1195,7 +1498,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00380">380</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00477">477</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -1222,7 +1525,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00375">375</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00472">472</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>

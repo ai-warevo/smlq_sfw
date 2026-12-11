@@ -17,6 +17,7 @@ var structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl =
     [ "import_batches", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#ae93217c7a595747f0c1a9256fb967fc8", null ],
     [ "import_records", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#aa1466cbe2df00f5d9c1ec0e003e32191", null ],
     [ "llm", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a91e95ea5651de5c299c1ed21a450fbed", null ],
+    [ "llm_first_token", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a2e131d8ab08ea4b78620705f932e311a", null ],
     [ "llm_generation", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a35eb6f456f325d097a30b7561ddd1cf4", null ],
     [ "llm_tool_rounds", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#adf9298f9e45e2be86a92a68e65cfe26f", null ],
     [ "media_received", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#af9673fb2ac8b76ee5e2c9768b99f3a25", null ],
@@ -44,11 +45,14 @@ var structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl =
     [ "received", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#aeebdde3cb1ddc2348be6614d36f3c640", null ],
     [ "registry", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a57cd644d303aae97761bd46af773a8f1", null ],
     [ "reloads", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a6275af352dc177f5ee991f6fc7cd62e9", null ],
+    [ "reply_stream_failures", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a63abc57ca4f0e606053a76d32cb9ae73", null ],
     [ "sent", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a48931083fd322d2953e4a0f3f07493cf", null ],
     [ "sqlite_errors", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a7e50f75695a2f12ec3e9d841fde2a4b2", null ],
     [ "tool_calls", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a8b0b027cad303b950fe7086b8deedc69", null ],
     [ "tool_latency", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#ac04a303bcf32257fec23ec71ae769406", null ],
     [ "transcription_latency", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a75af0b9ef35436d15605ab1e8397e983", null ],
     [ "transcriptions", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a4736d8fb7264869424e19034ddbe5eef", null ],
+    [ "vision", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#acae7ae2d2e5fe98dab81f7d6968c495b", null ],
+    [ "vision_latency", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#ac23a82e43b86825be102d00e08d1fdca", null ],
     [ "waiting_chats", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#ae89baa5e32056cfaa27fa73603bcf2d2", null ]
 ];

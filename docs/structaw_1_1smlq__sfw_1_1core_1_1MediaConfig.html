@@ -125,11 +125,48 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:ae3d714e4ed0b65ed00c2fb1e5d39e6a4" id="r_ae3d714e4ed0b65ed00c2fb1e5d39e6a4"><td class="memItemLeft"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1MediaTranscriptionConfig.html">MediaTranscriptionConfig</a>&#160;</td><td class="memItemRight"><a class="el" href="#ae3d714e4ed0b65ed00c2fb1e5d39e6a4">transcription</a></td></tr>
 <tr class="memitem:a784b8a1882148d509a952be9683e0ac1" id="r_a784b8a1882148d509a952be9683e0ac1"><td class="memItemLeft">std::uint64_t&#160;</td><td class="memItemRight"><a class="el" href="#a784b8a1882148d509a952be9683e0ac1">max_file_bytes</a> = std::uint64_t{20} * 1024U * 1024U</td></tr>
 <tr class="memitem:ad51f718506ca23196a1364b9310abba2" id="r_ad51f718506ca23196a1364b9310abba2"><td class="memItemLeft">std::int32_t&#160;</td><td class="memItemRight"><a class="el" href="#ad51f718506ca23196a1364b9310abba2">voice_max_seconds</a> = 300</td></tr>
+<tr class="memitem:ad7c223d6d761f60274689f4a7c782b32" id="r_ad7c223d6d761f60274689f4a7c782b32"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ad7c223d6d761f60274689f4a7c782b32">vision_enabled</a> = true</td></tr>
+<tr class="memitem:a1995b039ec20362e12fc22328390be34" id="r_a1995b039ec20362e12fc22328390be34"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a1995b039ec20362e12fc22328390be34">analyse_contacts</a> = false</td></tr>
+<tr class="memitem:a06964873af4aded8aabd15c5bcdc78ad" id="r_a06964873af4aded8aabd15c5bcdc78ad"><td class="memItemLeft">std::uint64_t&#160;</td><td class="memItemRight"><a class="el" href="#a06964873af4aded8aabd15c5bcdc78ad">max_image_bytes</a> = std::uint64_t{20} * 1024U * 1024U</td></tr>
+<tr class="memitem:a856a24a5bf3d6d2ac92ce84a10451534" id="r_a856a24a5bf3d6d2ac92ce84a10451534"><td class="memItemLeft">std::uint32_t&#160;</td><td class="memItemRight"><a class="el" href="#a856a24a5bf3d6d2ac92ce84a10451534">description_max_chars</a> = 2000</td></tr>
+<tr class="memitem:ab7f28ab6b09f9e6955857646160dcf2a" id="r_ab7f28ab6b09f9e6955857646160dcf2a"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#ab7f28ab6b09f9e6955857646160dcf2a">vision_model</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="media_8hpp_source.html#l00026">26</a> of file <a class="el" href="media_8hpp_source.html">media.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="media_8hpp_source.html#l00027">27</a> of file <a class="el" href="media_8hpp_source.html">media.hpp</a>.</p>
 </div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a1995b039ec20362e12fc22328390be34" name="a1995b039ec20362e12fc22328390be34"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1995b039ec20362e12fc22328390be34">&#9670;&#160;</a></span>analyse_contacts</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool aw::smlq_sfw::core::MediaConfig::analyse_contacts = false</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="media_8hpp_source.html#l00035">35</a> of file <a class="el" href="media_8hpp_source.html">media.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a856a24a5bf3d6d2ac92ce84a10451534" name="a856a24a5bf3d6d2ac92ce84a10451534"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a856a24a5bf3d6d2ac92ce84a10451534">&#9670;&#160;</a></span>description_max_chars</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::uint32_t aw::smlq_sfw::core::MediaConfig::description_max_chars = 2000</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="media_8hpp_source.html#l00041">41</a> of file <a class="el" href="media_8hpp_source.html">media.hpp</a>.</p>
+
+</div>
+</div>
 <a id="a784b8a1882148d509a952be9683e0ac1" name="a784b8a1882148d509a952be9683e0ac1"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a784b8a1882148d509a952be9683e0ac1">&#9670;&#160;</a></span>max_file_bytes</h2>
 
@@ -142,7 +179,23 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="media_8hpp_source.html#l00028">28</a> of file <a class="el" href="media_8hpp_source.html">media.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="media_8hpp_source.html#l00029">29</a> of file <a class="el" href="media_8hpp_source.html">media.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a06964873af4aded8aabd15c5bcdc78ad" name="a06964873af4aded8aabd15c5bcdc78ad"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a06964873af4aded8aabd15c5bcdc78ad">&#9670;&#160;</a></span>max_image_bytes</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::uint64_t aw::smlq_sfw::core::MediaConfig::max_image_bytes = std::uint64_t{20} * 1024U * 1024U</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="media_8hpp_source.html#l00038">38</a> of file <a class="el" href="media_8hpp_source.html">media.hpp</a>.</p>
 
 </div>
 </div>
@@ -158,7 +211,39 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="media_8hpp_source.html#l00027">27</a> of file <a class="el" href="media_8hpp_source.html">media.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="media_8hpp_source.html#l00028">28</a> of file <a class="el" href="media_8hpp_source.html">media.hpp</a>.</p>
+
+</div>
+</div>
+<a id="ad7c223d6d761f60274689f4a7c782b32" name="ad7c223d6d761f60274689f4a7c782b32"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad7c223d6d761f60274689f4a7c782b32">&#9670;&#160;</a></span>vision_enabled</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool aw::smlq_sfw::core::MediaConfig::vision_enabled = true</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="media_8hpp_source.html#l00034">34</a> of file <a class="el" href="media_8hpp_source.html">media.hpp</a>.</p>
+
+</div>
+</div>
+<a id="ab7f28ab6b09f9e6955857646160dcf2a" name="ab7f28ab6b09f9e6955857646160dcf2a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab7f28ab6b09f9e6955857646160dcf2a">&#9670;&#160;</a></span>vision_model</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string aw::smlq_sfw::core::MediaConfig::vision_model</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="media_8hpp_source.html#l00044">44</a> of file <a class="el" href="media_8hpp_source.html">media.hpp</a>.</p>
 
 </div>
 </div>
@@ -174,7 +259,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="media_8hpp_source.html#l00029">29</a> of file <a class="el" href="media_8hpp_source.html">media.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="media_8hpp_source.html#l00030">30</a> of file <a class="el" href="media_8hpp_source.html">media.hpp</a>.</p>
 
 </div>
 </div>

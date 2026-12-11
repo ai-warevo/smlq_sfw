@@ -132,20 +132,24 @@ Inheritance diagram for aw::smlq_sfw::infra::llm::testing::ScriptedTransport:</d
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:ace67619eb1d38b078c2b03ecfb986745" id="r_ace67619eb1d38b078c2b03ecfb986745"><td class="memItemLeft">std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpResponse.html">http::HttpResponse</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ace67619eb1d38b078c2b03ecfb986745">post</a> (<a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpRequest.html">http::HttpRequest</a> request) override</td></tr>
+<tr class="memitem:ac82b8760e44bf95038ab5846336af826" id="r_ac82b8760e44bf95038ab5846336af826"><td class="memItemLeft">std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpResponse.html">http::HttpResponse</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ac82b8760e44bf95038ab5846336af826">post_stream</a> (<a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpRequest.html">http::HttpRequest</a> request, const <a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1http.html#a4630d22e4c558ac74f754a67254398a3">http::BodyReader</a> &amp;read) override</td></tr>
 <tr class="inherit_header pub_methods_classaw_1_1smlq__sfw_1_1infra_1_1http_1_1IHttpTransport"><td colspan="2">Public Member Functions inherited from <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1http_1_1IHttpTransport.html">aw::smlq_sfw::infra::http::IHttpTransport</a></td></tr>
 <tr class="memitem:a2e699f8563dffac02db5a7d277f21c42 pub_methods_classaw_1_1smlq__sfw_1_1infra_1_1http_1_1IHttpTransport" id="r_a2e699f8563dffac02db5a7d277f21c42"><td class="memItemLeft">virtual&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1http_1_1IHttpTransport.html#a2e699f8563dffac02db5a7d277f21c42">~IHttpTransport</a> ()=default</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a0b15ce62868557d80fea72cd46e97020" id="r_a0b15ce62868557d80fea72cd46e97020"><td class="memItemLeft">std::deque&lt; std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpResponse.html">http::HttpResponse</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a0b15ce62868557d80fea72cd46e97020">replies</a></td></tr>
+<tr class="memitem:ade029a3dc0619a24b355e5e69dda216a" id="r_ade029a3dc0619a24b355e5e69dda216a"><td class="memItemLeft">std::deque&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1testing_1_1ScriptedStream.html">ScriptedStream</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ade029a3dc0619a24b355e5e69dda216a">streams</a></td></tr>
 <tr class="memitem:a3fb6cb2c6fee4255a9b1db83789d79a7" id="r_a3fb6cb2c6fee4255a9b1db83789d79a7"><td class="memItemLeft">std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a3fb6cb2c6fee4255a9b1db83789d79a7">urls</a></td></tr>
 <tr class="memitem:a31179616a1af2d32c4294fc15e75199a" id="r_a31179616a1af2d32c4294fc15e75199a"><td class="memItemLeft">std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a31179616a1af2d32c4294fc15e75199a">bodies</a></td></tr>
 <tr class="memitem:aefa6396f54b544efa91d6fc13ab70cca" id="r_aefa6396f54b544efa91d6fc13ab70cca"><td class="memItemLeft">std::vector&lt; std::chrono::milliseconds &gt;&#160;</td><td class="memItemRight"><a class="el" href="#aefa6396f54b544efa91d6fc13ab70cca">timeouts</a></td></tr>
+<tr class="memitem:a315976540db48436bdb8dfd5ec7a1bcc" id="r_a315976540db48436bdb8dfd5ec7a1bcc"><td class="memItemLeft">std::vector&lt; std::chrono::milliseconds &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a315976540db48436bdb8dfd5ec7a1bcc">first_chunk_timeouts</a></td></tr>
+<tr class="memitem:a5d26f906e6e29256c61acbb36666d1d4" id="r_a5d26f906e6e29256c61acbb36666d1d4"><td class="memItemLeft">std::vector&lt; std::chrono::milliseconds &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a5d26f906e6e29256c61acbb36666d1d4">idle_timeouts</a></td></tr>
 <tr class="memitem:ad0ece9da159196111a65e8129f53c712" id="r_ad0ece9da159196111a65e8129f53c712"><td class="memItemLeft">std::atomic&lt; int &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ad0ece9da159196111a65e8129f53c712">calls</a> {0}</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="transport__fake_8hpp_source.html#l00023">23</a> of file <a class="el" href="transport__fake_8hpp_source.html">transport_fake.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="transport__fake_8hpp_source.html#l00044">44</a> of file <a class="el" href="transport__fake_8hpp_source.html">transport_fake.hpp</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="ace67619eb1d38b078c2b03ecfb986745" name="ace67619eb1d38b078c2b03ecfb986745"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ace67619eb1d38b078c2b03ecfb986745">&#9670;&#160;</a></span>post()</h2>
@@ -172,7 +176,40 @@ Public Attributes</h2></td></tr>
 
 <p>Implements <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1http_1_1IHttpTransport.html#a8de1942e4016d81e877d3902c6f33c0e">aw::smlq_sfw::infra::http::IHttpTransport</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="transport__fake_8hpp_source.html#l00031">31</a> of file <a class="el" href="transport__fake_8hpp_source.html">transport_fake.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="transport__fake_8hpp_source.html#l00055">55</a> of file <a class="el" href="transport__fake_8hpp_source.html">transport_fake.hpp</a>.</p>
+
+</div>
+</div>
+<a id="ac82b8760e44bf95038ab5846336af826" name="ac82b8760e44bf95038ab5846336af826"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac82b8760e44bf95038ab5846336af826">&#9670;&#160;</a></span>post_stream()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpResponse.html">http::HttpResponse</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; aw::smlq_sfw::infra::llm::testing::ScriptedTransport::post_stream </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpRequest.html">http::HttpRequest</a></td>          <td class="paramname"><span class="paramname"><em>request</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1http.html#a4630d22e4c558ac74f754a67254398a3">http::BodyReader</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>read</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1http_1_1IHttpTransport.html#a1f2e63b82479f843019283d4b9497251">aw::smlq_sfw::infra::http::IHttpTransport</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="transport__fake_8hpp_source.html#l00067">67</a> of file <a class="el" href="transport__fake_8hpp_source.html">transport_fake.hpp</a>.</p>
 
 </div>
 </div>
@@ -189,7 +226,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="transport__fake_8hpp_source.html#l00027">27</a> of file <a class="el" href="transport__fake_8hpp_source.html">transport_fake.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="transport__fake_8hpp_source.html#l00049">49</a> of file <a class="el" href="transport__fake_8hpp_source.html">transport_fake.hpp</a>.</p>
 
 </div>
 </div>
@@ -205,7 +242,39 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="transport__fake_8hpp_source.html#l00029">29</a> of file <a class="el" href="transport__fake_8hpp_source.html">transport_fake.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="transport__fake_8hpp_source.html#l00053">53</a> of file <a class="el" href="transport__fake_8hpp_source.html">transport_fake.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a315976540db48436bdb8dfd5ec7a1bcc" name="a315976540db48436bdb8dfd5ec7a1bcc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a315976540db48436bdb8dfd5ec7a1bcc">&#9670;&#160;</a></span>first_chunk_timeouts</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt;std::chrono::milliseconds&gt; aw::smlq_sfw::infra::llm::testing::ScriptedTransport::first_chunk_timeouts</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="transport__fake_8hpp_source.html#l00051">51</a> of file <a class="el" href="transport__fake_8hpp_source.html">transport_fake.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a5d26f906e6e29256c61acbb36666d1d4" name="a5d26f906e6e29256c61acbb36666d1d4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5d26f906e6e29256c61acbb36666d1d4">&#9670;&#160;</a></span>idle_timeouts</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt;std::chrono::milliseconds&gt; aw::smlq_sfw::infra::llm::testing::ScriptedTransport::idle_timeouts</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="transport__fake_8hpp_source.html#l00052">52</a> of file <a class="el" href="transport__fake_8hpp_source.html">transport_fake.hpp</a>.</p>
 
 </div>
 </div>
@@ -221,7 +290,23 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="transport__fake_8hpp_source.html#l00025">25</a> of file <a class="el" href="transport__fake_8hpp_source.html">transport_fake.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="transport__fake_8hpp_source.html#l00046">46</a> of file <a class="el" href="transport__fake_8hpp_source.html">transport_fake.hpp</a>.</p>
+
+</div>
+</div>
+<a id="ade029a3dc0619a24b355e5e69dda216a" name="ade029a3dc0619a24b355e5e69dda216a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ade029a3dc0619a24b355e5e69dda216a">&#9670;&#160;</a></span>streams</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::deque&lt;<a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1testing_1_1ScriptedStream.html">ScriptedStream</a>&gt; aw::smlq_sfw::infra::llm::testing::ScriptedTransport::streams</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="transport__fake_8hpp_source.html#l00047">47</a> of file <a class="el" href="transport__fake_8hpp_source.html">transport_fake.hpp</a>.</p>
 
 </div>
 </div>
@@ -237,7 +322,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="transport__fake_8hpp_source.html#l00028">28</a> of file <a class="el" href="transport__fake_8hpp_source.html">transport_fake.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="transport__fake_8hpp_source.html#l00050">50</a> of file <a class="el" href="transport__fake_8hpp_source.html">transport_fake.hpp</a>.</p>
 
 </div>
 </div>
@@ -253,7 +338,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="transport__fake_8hpp_source.html#l00026">26</a> of file <a class="el" href="transport__fake_8hpp_source.html">transport_fake.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="transport__fake_8hpp_source.html#l00048">48</a> of file <a class="el" href="transport__fake_8hpp_source.html">transport_fake.hpp</a>.</p>
 
 </div>
 </div>

@@ -118,15 +118,19 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('test__prompt__
 </div><!--header-->
 <div class="contents">
 
-<p>The provenance a stored media message is rendered with: the window's turn and the recall frame's line, and the typed message that is unchanged by either.  
+<p>The provenance a media message is rendered with: the window's turn and the recall frame's line, the message being answered from its description behind its image's word, and the typed message that is unchanged by any of them.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="prompt__builder_8hpp_source.html">brain/prompt_builder.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="memory__store_8hpp_source.html">core/storage/memory_store.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="budget__prompt__builder_8hpp_source.html">prompt/budget_prompt_builder.hpp</a>&quot;</code><br />
 <code>#include &lt;catch2/catch_test_macros.hpp&gt;</code><br />
+<code>#include &lt;array&gt;</code><br />
 <code>#include &lt;chrono&gt;</code><br />
+<code>#include &lt;cstddef&gt;</code><br />
 <code>#include &lt;cstdint&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
+<code>#include &lt;string_view&gt;</code><br />
+<code>#include &lt;utility&gt;</code><br />
 <code>#include &lt;vector&gt;</code><br />
 </div>
 <p><a href="test__prompt__media_8cpp_source.html">Go to the source code of this file.</a></p>
@@ -135,14 +139,68 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('test__prompt__
 Functions</h2></td></tr>
 <tr class="memitem:a248bc8bdd9a2a38a5bbbc109fce9dc38" id="r_a248bc8bdd9a2a38a5bbbc109fce9dc38"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a248bc8bdd9a2a38a5bbbc109fce9dc38">TEST_CASE</a> (&quot;brain: a <a class="el" href="test__deferred__tick_8cpp.html#a9d10facb94290ab5d4e691af8fa6a907">stored</a> media <a class="el" href="test__deferred_8cpp.html#a4b3a0e0d0fe5399f33517f3936af638a">message</a> reaches the prompt with its provenance&quot;, &quot;[brain][prompt][RULE-MEMORY-05]&quot;)</td></tr>
 <tr class="memitem:a49965141d5ffcc931e41a039aed5379a" id="r_a49965141d5ffcc931e41a039aed5379a"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a49965141d5ffcc931e41a039aed5379a">TEST_CASE</a> (&quot;brain: a typed <a class="el" href="test__deferred_8cpp.html#a4b3a0e0d0fe5399f33517f3936af638a">message</a>'s rendering is unchanged by its kind&quot;, &quot;[brain][prompt]&quot;)</td></tr>
+<tr class="memitem:affe517b8843df677b55fe7cfb3c1cc6d" id="r_affe517b8843df677b55fe7cfb3c1cc6d"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#affe517b8843df677b55fe7cfb3c1cc6d">TEST_CASE</a> (&quot;brain: the <a class="el" href="test__deferred_8cpp.html#a4b3a0e0d0fe5399f33517f3936af638a">message</a> being answered is rendered from its description behind its image's provenance&quot;, &quot;[brain][prompt]&quot;)</td></tr>
+<tr class="memitem:abe0419a9915daeb4830468920931af07" id="r_abe0419a9915daeb4830468920931af07"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#abe0419a9915daeb4830468920931af07">TEST_CASE</a> (&quot;brain: a description never paints a <a class="el" href="test__deferred_8cpp.html#a4b3a0e0d0fe5399f33517f3936af638a">message</a> that carries no image&quot;, &quot;[brain][prompt]&quot;)</td></tr>
+<tr class="memitem:ace8026ee7ab53f2dfa5b6437b69f9f99" id="r_ace8026ee7ab53f2dfa5b6437b69f9f99"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ace8026ee7ab53f2dfa5b6437b69f9f99">TEST_CASE</a> (&quot;brain: a description too long for its slot is cut behind its provenance, and the cut is recorded&quot;, &quot;[brain][prompt]&quot;)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>The provenance a stored media message is rendered with: the window's turn and the recall frame's line, and the typed message that is unchanged by either. </p>
+<div class="textblock"><p>The provenance a media message is rendered with: the window's turn and the recall frame's line, the message being answered from its description behind its image's word, and the typed message that is unchanged by any of them. </p>
 
 <p class="definition">Definition in file <a class="el" href="test__prompt__media_8cpp_source.html">test_prompt_media.cpp</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="abe0419a9915daeb4830468920931af07" name="abe0419a9915daeb4830468920931af07"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abe0419a9915daeb4830468920931af07">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/5]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;brain: a description never paints a <a class="el" href="test__deferred_8cpp.html#a4b3a0e0d0fe5399f33517f3936af638a">message</a> that carries no image&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[brain][prompt]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="test__prompt__media_8cpp_source.html#l00144">144</a> of file <a class="el" href="test__prompt__media_8cpp_source.html">test_prompt_media.cpp</a>.</p>
+
+</div>
+</div>
+<a id="ace8026ee7ab53f2dfa5b6437b69f9f99" name="ace8026ee7ab53f2dfa5b6437b69f9f99"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ace8026ee7ab53f2dfa5b6437b69f9f99">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/5]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;brain: a description too long for its slot is cut behind its</td>          <td class="paramname"><span class="paramname"><em>provenance</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">and the cut is recorded&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[brain][prompt]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="test__prompt__media_8cpp_source.html#l00165">165</a> of file <a class="el" href="test__prompt__media_8cpp_source.html">test_prompt_media.cpp</a>.</p>
+
+</div>
+</div>
 <a id="a248bc8bdd9a2a38a5bbbc109fce9dc38" name="a248bc8bdd9a2a38a5bbbc109fce9dc38"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a248bc8bdd9a2a38a5bbbc109fce9dc38">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/2]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a248bc8bdd9a2a38a5bbbc109fce9dc38">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/5]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -160,12 +218,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__prompt__media_8cpp_source.html#l00054">54</a> of file <a class="el" href="test__prompt__media_8cpp_source.html">test_prompt_media.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__prompt__media_8cpp_source.html#l00070">70</a> of file <a class="el" href="test__prompt__media_8cpp_source.html">test_prompt_media.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a49965141d5ffcc931e41a039aed5379a" name="a49965141d5ffcc931e41a039aed5379a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a49965141d5ffcc931e41a039aed5379a">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/2]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a49965141d5ffcc931e41a039aed5379a">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/5]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -183,7 +241,30 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__prompt__media_8cpp_source.html#l00081">81</a> of file <a class="el" href="test__prompt__media_8cpp_source.html">test_prompt_media.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__prompt__media_8cpp_source.html#l00097">97</a> of file <a class="el" href="test__prompt__media_8cpp_source.html">test_prompt_media.cpp</a>.</p>
+
+</div>
+</div>
+<a id="affe517b8843df677b55fe7cfb3c1cc6d" name="affe517b8843df677b55fe7cfb3c1cc6d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#affe517b8843df677b55fe7cfb3c1cc6d">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/5]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;brain: the <a class="el" href="test__deferred_8cpp.html#a4b3a0e0d0fe5399f33517f3936af638a">message</a> being answered is rendered from its description behind its image's provenance&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[brain][prompt]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="test__prompt__media_8cpp_source.html#l00119">119</a> of file <a class="el" href="test__prompt__media_8cpp_source.html">test_prompt_media.cpp</a>.</p>
 
 </div>
 </div>

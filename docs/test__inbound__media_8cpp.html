@@ -118,7 +118,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('test__inbound_
 </div><!--header-->
 <div class="contents">
 
-<p>The voice branch of the filter: what a voice note must be to be published, and what every refusal is counted as — every case tagged with its RULE-* ID.  
+<p>The two media branches of the filter — a voice note (RULE-CHAT-13) and an image (RULE-CHAT-14): what each must be to be published, what every refusal is counted as, and what a kind no phase reads still is — every case tagged with its RULE-* ID.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="channel__fixture_8hpp_source.html">channel_fixture.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="core_2include_2core_2events_2channel_8hpp_source.html">core/events/channel.hpp</a>&quot;</code><br />
@@ -129,10 +129,15 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('test__inbound_
 <code>#include &lt;td/telegram/td_api.hpp&gt;</code><br />
 <code>#include &lt;fmt/core.h&gt;</code><br />
 <code>#include &lt;spdlog/common.h&gt;</code><br />
+<code>#include &lt;algorithm&gt;</code><br />
+<code>#include &lt;array&gt;</code><br />
 <code>#include &lt;chrono&gt;</code><br />
+<code>#include &lt;cstddef&gt;</code><br />
 <code>#include &lt;cstdint&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
+<code>#include &lt;ranges&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
+<code>#include &lt;string_view&gt;</code><br />
 <code>#include &lt;utility&gt;</code><br />
 <code>#include &lt;vector&gt;</code><br />
 </div>
@@ -143,7 +148,7 @@ Enumerations</h2></td></tr>
 <tr class="memitem:ab961773f32ce3dafe3e41e5bace46190" id="r_ab961773f32ce3dafe3e41e5bace46190"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#ab961773f32ce3dafe3e41e5bace46190">ReceiveStatus</a> </td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>The voice branch of the filter: what a voice note must be to be published, and what every refusal is counted as — every case tagged with its RULE-* ID. </p>
+<div class="textblock"><p>The two media branches of the filter — a voice note (RULE-CHAT-13) and an image (RULE-CHAT-14): what each must be to be published, what every refusal is counted as, and what a kind no phase reads still is — every case tagged with its RULE-* ID. </p>
 
 <p class="definition">Definition in file <a class="el" href="test__inbound__media_8cpp_source.html">test_inbound_media.cpp</a>.</p>
 </div><a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Enumeration Type Documentation</h2>

@@ -1,6 +1,7 @@
 var namespaceaw_1_1smlq__sfw_1_1brain_1_1testing =
 [
     [ "deferred", "namespaceaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred.html", "namespaceaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred" ],
+    [ "media", "namespaceaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media.html", "namespaceaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media" ],
     [ "LogCapture", "classaw_1_1smlq__sfw_1_1brain_1_1testing_1_1LogCapture.html", "classaw_1_1smlq__sfw_1_1brain_1_1testing_1_1LogCapture" ],
     [ "FixedDelay", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1FixedDelay.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1FixedDelay" ],
     [ "RecordingSleep", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingSleep.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingSleep" ],

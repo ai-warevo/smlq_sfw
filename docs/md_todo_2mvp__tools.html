@@ -118,10 +118,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_todo_2mvp__
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="mvp-tools"></a></p>
-<h1 class="doxsection"><a class="anchor" id="goal-8"></a>
+<h1 class="doxsection"><a class="anchor" id="goal-7"></a>
 Goal</h1>
 <p>The bot can act instead of only answering: the model asks for a typed tool, Brain decides it and owns the loop, and a sibling <span class="tt">domains/tools</span> domain executes it on the triggering chat with that sender's authority — the result returns to the model inside one bounded loop.</p>
-<h1 class="doxsection"><a class="anchor" id="scope-8"></a>
+<h1 class="doxsection"><a class="anchor" id="scope-7"></a>
 Scope</h1>
 <ul>
 <li>One tool contract (native OpenAI function calling) and one bounded loop per message.</li>
@@ -133,7 +133,7 @@ Scope</h1>
 <li>A note store the model writes and searches through two tools (tasks 128 and 129), so a code, a flag or a link the user asked it to keep survives the conversation that buried it.</li>
 </ul>
 <p>The phase's tasks are 137 (the domain and its executor), 091 (the native protocol and the loop), 092/093 (the channel queries and the first five tools), 128/129 (the notes store and its tools) and 122 (the retrieval, which closes the phase). Task 141 follows the phase: it switches the model-level eval suite to the real turn pipeline so <span class="tt">expected_tools</span> and <span class="tt">expected_state</span> are asserted from what the bot actually did.</p>
-<h1 class="doxsection"><a class="anchor" id="modules-9"></a>
+<h1 class="doxsection"><a class="anchor" id="modules-8"></a>
 Modules</h1>
 <h2 class="doxsection"><a class="anchor" id="tool-contract"></a>
 Tool contract</h2>
@@ -185,14 +185,14 @@ Notes</h2>
 <li><span class="tt">remember_note</span> keeps a reference snippet the user asked to keep; <span class="tt">search_notes</span> finds one by exact keyword (the codes and flags embeddings are worst at) or by meaning, keyword hits first.</li>
 <li>A note is the user's own reference data: never logged, never extracted automatically, and never deleted by message retention. Message retention and a note's own lifetime are separate decisions.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="observability-10"></a>
+<h1 class="doxsection"><a class="anchor" id="observability-9"></a>
 Observability</h1>
 <ul>
 <li>The tools domain reports <span class="tt">tool_calls_total{tool,status}</span> and <span class="tt">tool_latency_seconds{tool}</span> (the tool label is a bounded enum from its registry); Brain reports <span class="tt">llm_tool_rounds</span> (the loop) and <span class="tt">tool_lookup_total{status="ok|empty|fallback"}</span> (the retrieval).</li>
 <li>Add <span class="tt">TOOL_UNKNOWN</span>, <span class="tt">TOOL_ARGUMENTS_INVALID</span>, <span class="tt">TOOL_TIMEOUT</span>, <span class="tt">TOOL_UNAVAILABLE</span>, <span class="tt">TOOL_ROUNDS_EXCEEDED</span> and <span class="tt">TOOL_CALLS_EXCEEDED</span>.</li>
 <li>Never log tool arguments, results, a retrieval intent or the query text it produced.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="technical-decisions-8"></a>
+<h1 class="doxsection"><a class="anchor" id="technical-decisions-7"></a>
 Technical Decisions</h1>
 <ol type="1">
 <li>One path for "the model asked for something" — native tool calling — so no later phase adds a second action mechanism beside it, and a reply carries text only.</li>
@@ -202,7 +202,7 @@ Technical Decisions</h1>
 <li>Structured output for a generation that is not a reply is a separate schema-constrained call, not a field bolted onto the reply: a tool turn and a JSON object cannot share one request.</li>
 <li>A catalog that outgrows the prompt is retrieved, never truncated: the model asks for an intent, the catalog is searched by meaning, and only the best matches are exposed — with the whole registry as the fallback when retrieval is unavailable.</li>
 </ol>
-<h1 class="doxsection"><a class="anchor" id="target-modules--interfaces-8"></a>
+<h1 class="doxsection"><a class="anchor" id="target-modules--interfaces-7"></a>
 Target Modules &amp; Interfaces</h1>
 <ul>
 <li><b>Core</b>: <span class="tt">ToolSpec</span>, <span class="tt">ToolCall</span>, <span class="tt">ToolResult</span>, <span class="tt">ToolCatalog</span>, <span class="tt">ToolInvocation</span>, <span class="tt">IToolExecutor</span>, <span class="tt">IChannelQueries</span>, <span class="tt">GenerateRequest.response_schema</span>.</li>
@@ -213,7 +213,7 @@ Target Modules &amp; Interfaces</h1>
 <li><b><a class="el" href="structConfig.html">Config</a></b>: <span class="tt">llm.tools.max_rounds</span> (4); no setting for retrieval — the threshold reuses the exposure budget.</li>
 <li><b>Metrics/tests</b>: the request carries the native tools, the validator's text/call/both/cut cases, parallel calls, round and call caps, result budget, argument rejection as a result, chat scope, reaction allowlist, cancellation between rounds; retrieval mode's switch, ranking, exposure swap, lookup caps and both fallbacks.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="success-criteria-8"></a>
+<h1 class="doxsection"><a class="anchor" id="success-criteria-7"></a>
 Success Criteria</h1>
 <ul class="check">
 <li class="unchecked">A question about earlier history is answered by a tool call, not by an empty reply.</li>

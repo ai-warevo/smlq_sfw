@@ -26,6 +26,14 @@ var annotated_dup =
               [ "Capture", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Capture.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Capture" ],
               [ "Rig", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Rig.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Rig" ]
             ] ],
+            [ "media", "namespaceaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media.html", [
+              [ "ScriptedQueries", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1ScriptedQueries.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1ScriptedQueries" ],
+              [ "ScriptedTranscriber", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1ScriptedTranscriber.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1ScriptedTranscriber" ],
+              [ "ScriptedDescriber", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1ScriptedDescriber.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1ScriptedDescriber" ],
+              [ "ScriptedLlm", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1ScriptedLlm.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1ScriptedLlm" ],
+              [ "Capture", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1Capture.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1Capture" ],
+              [ "Rig", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1Rig.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1Rig" ]
+            ] ],
             [ "LogCapture", "classaw_1_1smlq__sfw_1_1brain_1_1testing_1_1LogCapture.html", "classaw_1_1smlq__sfw_1_1brain_1_1testing_1_1LogCapture" ],
             [ "FixedDelay", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1FixedDelay.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1FixedDelay" ],
             [ "RecordingSleep", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingSleep.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingSleep" ],
@@ -146,7 +154,10 @@ var annotated_dup =
           [ "media", "namespaceaw_1_1smlq__sfw_1_1core_1_1media.html", [
             [ "AudioRequest", "structaw_1_1smlq__sfw_1_1core_1_1media_1_1AudioRequest.html", "structaw_1_1smlq__sfw_1_1core_1_1media_1_1AudioRequest" ],
             [ "Transcript", "structaw_1_1smlq__sfw_1_1core_1_1media_1_1Transcript.html", "structaw_1_1smlq__sfw_1_1core_1_1media_1_1Transcript" ],
-            [ "ITranscriber", "classaw_1_1smlq__sfw_1_1core_1_1media_1_1ITranscriber.html", "classaw_1_1smlq__sfw_1_1core_1_1media_1_1ITranscriber" ]
+            [ "ITranscriber", "classaw_1_1smlq__sfw_1_1core_1_1media_1_1ITranscriber.html", "classaw_1_1smlq__sfw_1_1core_1_1media_1_1ITranscriber" ],
+            [ "ImageRequest", "structaw_1_1smlq__sfw_1_1core_1_1media_1_1ImageRequest.html", "structaw_1_1smlq__sfw_1_1core_1_1media_1_1ImageRequest" ],
+            [ "ImageDescription", "structaw_1_1smlq__sfw_1_1core_1_1media_1_1ImageDescription.html", "structaw_1_1smlq__sfw_1_1core_1_1media_1_1ImageDescription" ],
+            [ "IImageDescriber", "classaw_1_1smlq__sfw_1_1core_1_1media_1_1IImageDescriber.html", "classaw_1_1smlq__sfw_1_1core_1_1media_1_1IImageDescriber" ]
           ] ],
           [ "BrainConfig", "structaw_1_1smlq__sfw_1_1core_1_1BrainConfig.html", "structaw_1_1smlq__sfw_1_1core_1_1BrainConfig" ],
           [ "Config", "structaw_1_1smlq__sfw_1_1core_1_1Config.html", "structaw_1_1smlq__sfw_1_1core_1_1Config" ],
@@ -194,21 +205,27 @@ var annotated_dup =
             [ "HttpRequest", "structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpRequest.html", "structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpRequest" ],
             [ "HttpResponse", "structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpResponse.html", "structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpResponse" ],
             [ "HttpWorker", "classaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpWorker.html", "classaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpWorker" ],
-            [ "IHttpTransport", "classaw_1_1smlq__sfw_1_1infra_1_1http_1_1IHttpTransport.html", "classaw_1_1smlq__sfw_1_1infra_1_1http_1_1IHttpTransport" ]
+            [ "IHttpTransport", "classaw_1_1smlq__sfw_1_1infra_1_1http_1_1IHttpTransport.html", "classaw_1_1smlq__sfw_1_1infra_1_1http_1_1IHttpTransport" ],
+            [ "SseReader", "classaw_1_1smlq__sfw_1_1infra_1_1http_1_1SseReader.html", "classaw_1_1smlq__sfw_1_1infra_1_1http_1_1SseReader" ]
           ] ],
           [ "llm", "namespaceaw_1_1smlq__sfw_1_1infra_1_1llm.html", [
             [ "testing", "namespaceaw_1_1smlq__sfw_1_1infra_1_1llm_1_1testing.html", [
+              [ "LogCapture", "classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1testing_1_1LogCapture.html", "classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1testing_1_1LogCapture" ],
+              [ "ScriptedStream", "structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1testing_1_1ScriptedStream.html", "structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1testing_1_1ScriptedStream" ],
               [ "ScriptedTransport", "classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1testing_1_1ScriptedTransport.html", "classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1testing_1_1ScriptedTransport" ]
             ] ],
+            [ "CompletionStream", "classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1CompletionStream.html", "classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1CompletionStream" ],
+            [ "DescriptionCache", "classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1DescriptionCache.html", "classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1DescriptionCache" ],
             [ "LlamaClient", "classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaClient.html", "classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaClient" ],
-            [ "LlamaClientOptions", "structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaClientOptions.html", "structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaClientOptions" ]
+            [ "LlamaClientOptions", "structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaClientOptions.html", "structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaClientOptions" ],
+            [ "LlamaDescriber", "classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaDescriber.html", "classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaDescriber" ],
+            [ "LlamaDescriberOptions", "structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaDescriberOptions.html", "structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaDescriberOptions" ]
           ] ],
           [ "speech", "namespaceaw_1_1smlq__sfw_1_1infra_1_1speech.html", [
             [ "testing", "namespaceaw_1_1smlq__sfw_1_1infra_1_1speech_1_1testing.html", [
               [ "LogCapture", "classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1testing_1_1LogCapture.html", "classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1testing_1_1LogCapture" ],
               [ "ScriptedTransport", "classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1testing_1_1ScriptedTransport.html", "classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1testing_1_1ScriptedTransport" ]
             ] ],
-            [ "Sha256", "classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1Sha256.html", "classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1Sha256" ],
             [ "SpeechTranscriber", "classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1SpeechTranscriber.html", "classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1SpeechTranscriber" ],
             [ "SpeechTranscriberOptions", "structaw_1_1smlq__sfw_1_1infra_1_1speech_1_1SpeechTranscriberOptions.html", "structaw_1_1smlq__sfw_1_1infra_1_1speech_1_1SpeechTranscriberOptions" ],
             [ "TranscriptCache", "classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1TranscriptCache.html", "classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1TranscriptCache" ]
@@ -245,6 +262,9 @@ var annotated_dup =
         [ "qr", "namespaceaw_1_1smlq__sfw_1_1qr.html", [
           [ "Grid", "classaw_1_1smlq__sfw_1_1qr_1_1Grid.html", "classaw_1_1smlq__sfw_1_1qr_1_1Grid" ],
           [ "QrCode", "structaw_1_1smlq__sfw_1_1qr_1_1QrCode.html", "structaw_1_1smlq__sfw_1_1qr_1_1QrCode" ]
+        ] ],
+        [ "shared", "namespaceaw_1_1smlq__sfw_1_1shared.html", [
+          [ "Sha256", "classaw_1_1smlq__sfw_1_1shared_1_1Sha256.html", "classaw_1_1smlq__sfw_1_1shared_1_1Sha256" ]
         ] ],
         [ "telemetry", "namespaceaw_1_1smlq__sfw_1_1telemetry.html", [
           [ "Critical", "structaw_1_1smlq__sfw_1_1telemetry_1_1Critical.html", null ],

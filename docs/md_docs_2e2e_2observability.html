@@ -172,7 +172,7 @@ E2E-OBS-04 — Every status label is a fixed enum and no id ever becomes a label
 <li><b>Assert:</b><ul>
 <li>metrics: <span class="tt">tg_messages_received_total</span> carries only <span class="tt">status="accepted"</span> or <span class="tt">status="filtered"</span>; <span class="tt">tg_messages_sent_total</span> only <span class="tt">ok</span>, <span class="tt">error</span> or <span class="tt">dropped</span></li>
 <li>metrics: <span class="tt">llm_requests_total</span> only <span class="tt">ok</span>, <span class="tt">unavailable</span>, <span class="tt">timeout</span>, <span class="tt">rate_limited</span> or <span class="tt">invalid_response</span>; <span class="tt">brain_messages_dropped_total</span> only <span class="tt">lane_full</span> or <span class="tt">inflight</span></li>
-<li>metrics: <span class="tt">media_received_total</span> only <span class="tt">kind="voice|photo|video|document|unknown"</span> with <span class="tt">status="accepted|dropped"</span></li>
+<li>metrics: <span class="tt">media_received_total</span> only <span class="tt">kind="voice|photo|sticker|video_note|video|document|unknown"</span> with <span class="tt">status="accepted|dropped"</span></li>
 <li>metrics: <span class="tt">tool_calls_total</span> only the registry's own tool enum — one value per shipped tool, plus <span class="tt">unknown</span> — with <span class="tt">ok</span>, <span class="tt">refused</span> or <span class="tt">error</span></li>
 <li>metrics: no label value anywhere in the text equals the run's chat id or <span class="tt">telegram.husband_user_id</span></li>
 </ul>
@@ -187,7 +187,8 @@ E2E-OBS-05 — Each histogram runs to the bound of its own path and no further</
 <li><b>Assert:</b><ul>
 <li>metrics: <span class="tt">tg_message_processing_seconds</span>'s highest bucket bound is 60</li>
 <li>metrics: <span class="tt">llm_generation_latency_seconds</span>'s highest bucket bound is 45 — the total deadline of one attempt</li>
-<li>metrics: <span class="tt">tool_latency_seconds</span>'s highest bound is 10 and <span class="tt">transcription_latency_seconds</span>'s is 20, wherever they appear — a text turn makes neither call</li>
+<li>metrics: <span class="tt">tool_latency_seconds</span>'s highest bound is 10, <span class="tt">transcription_latency_seconds</span>'s is 20 and <span class="tt">vision_latency_seconds</span>'s is 30, wherever they appear — a text turn makes none of the three calls</li>
+<li>metrics: <span class="tt">llm_first_token_seconds</span>'s highest bucket bound is 30 — the first-chunk deadline of a streamed reply, which no stage asks for in this build</li>
 <li>metrics: no family exposes a bound above its own deadline</li>
 </ul>
 </li>
@@ -201,7 +202,7 @@ E2E-OBS-06 — media_received_total's series exist at zero, and unknown stays ze
 <li><b>Assert:</b><ul>
 <li>metrics: on the first scrape every <span class="tt">media_received_total{kind,status}</span> series is already present and reads <span class="tt">0</span></li>
 <li>metrics: on the second scrape <span class="tt">media_received_total{kind="unknown",status="accepted"}</span> and <span class="tt">media_received_total{kind="unknown",status="dropped"}</span> still read <span class="tt">0</span></li>
-<li>metrics: no <span class="tt">transcription_requests_total{status}</span> series moved — a text message makes no hearing call</li>
+<li>metrics: no <span class="tt">transcription_requests_total{status}</span> and no <span class="tt">vision_requests_total{status}</span> series moved — a text message makes no hearing call and no seeing call</li>
 <li>metrics: no <span class="tt">media_received_total</span> series carries a file id, a path, a size or a duration in its labels</li>
 </ul>
 </li>
@@ -283,7 +284,7 @@ E2E-OBS-11 — The trace commands print the aggregate and the per-step breakdown
 Notes</h1>
 <ul>
 <li><b>The fail-open half of RULE-CONTENT-10 has no E2E seam in this build.</b> The journal shares the conversation's SQLite file, so anything that breaks only the trace write — the writer's own connection or its bounded queue — has no documented input a runner can set: a database the process cannot open is a start-up failure, exit <span class="tt">3</span> (<a class="el" href="md_docs_2RUNTIME.html#exit-codes" title="Exit codes">RUNTIME § Exit codes</a>). That a failed trace write is one <span class="tt">Warn</span> and never changes a reply is pinned at unit level, so no case asserts it here — the same fail-open principle <a class="el" href="md_docs_2DOMAIN__RULES.html#memory--what-is-remembered-and-how-the-reply-uses-it" title="Memory — what is remembered, and how the reply uses it">RULE-MEMORY-02</a> states for a store failure.</li>
-<li><b>The sticker half of the media rule needs <span class="tt">drive=graph</span>.</b> A content kind core has no name for is dropped as non-text without being counted as media, which only the fake <span class="tt">ITdClient</span> injects; a graph run opens no socket, so this file asserts the counting rule through E2E-OBS-06's zeroed series instead. </li>
+<li><b>The unnamed-kind half of the media rule needs <span class="tt">drive=graph</span>.</b> A message this build cannot read is dropped as non-text without being counted as media, which only the fake <span class="tt">ITdClient</span> injects; a graph run opens no socket, so this file asserts the counting rule through E2E-OBS-06's zeroed series instead. </li>
 </ul>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->

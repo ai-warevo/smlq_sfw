@@ -134,10 +134,11 @@ Inheritance diagram for aw::smlq_sfw::infra::http::IHttpTransport:</div>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a2e699f8563dffac02db5a7d277f21c42" id="r_a2e699f8563dffac02db5a7d277f21c42"><td class="memItemLeft">virtual&#160;</td><td class="memItemRight"><a class="el" href="#a2e699f8563dffac02db5a7d277f21c42">~IHttpTransport</a> ()=default</td></tr>
 <tr class="memitem:a8de1942e4016d81e877d3902c6f33c0e" id="r_a8de1942e4016d81e877d3902c6f33c0e"><td class="memItemLeft">virtual std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpResponse.html">HttpResponse</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a8de1942e4016d81e877d3902c6f33c0e">post</a> (<a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpRequest.html">HttpRequest</a> request)=0</td></tr>
+<tr class="memitem:a1f2e63b82479f843019283d4b9497251" id="r_a1f2e63b82479f843019283d4b9497251"><td class="memItemLeft">virtual std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpResponse.html">HttpResponse</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a1f2e63b82479f843019283d4b9497251">post_stream</a> (<a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpRequest.html">HttpRequest</a> request, const <a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1http.html#a4630d22e4c558ac74f754a67254398a3">BodyReader</a> &amp;read)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00040">40</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00063">63</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a2e699f8563dffac02db5a7d277f21c42" name="a2e699f8563dffac02db5a7d277f21c42"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a2e699f8563dffac02db5a7d277f21c42">&#9670;&#160;</a></span>~IHttpTransport()</h2>
@@ -189,6 +190,39 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Implemented in <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1testing_1_1ScriptedTransport.html#ace67619eb1d38b078c2b03ecfb986745">aw::smlq_sfw::infra::llm::testing::ScriptedTransport</a>, and <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1testing_1_1ScriptedTransport.html#a29648ac44945a7c45e0f597bb6edd4cd">aw::smlq_sfw::infra::speech::testing::ScriptedTransport</a>.</p>
+
+</div>
+</div>
+<a id="a1f2e63b82479f843019283d4b9497251" name="a1f2e63b82479f843019283d4b9497251"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1f2e63b82479f843019283d4b9497251">&#9670;&#160;</a></span>post_stream()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpResponse.html">HttpResponse</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; aw::smlq_sfw::infra::http::IHttpTransport::post_stream </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpRequest.html">HttpRequest</a></td>          <td class="paramname"><span class="paramname"><em>request</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1http.html#a4630d22e4c558ac74f754a67254398a3">BodyReader</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>read</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reimplemented in <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1testing_1_1ScriptedTransport.html#ac82b8760e44bf95038ab5846336af826">aw::smlq_sfw::infra::llm::testing::ScriptedTransport</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00078">78</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
 
 </div>
 </div>

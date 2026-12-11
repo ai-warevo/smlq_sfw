@@ -127,11 +127,13 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:af445bd058d65f787aa558f28345e34cb" id="r_af445bd058d65f787aa558f28345e34cb"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#af445bd058d65f787aa558f28345e34cb">content_type</a> = &quot;application/json&quot;</td></tr>
 <tr class="memitem:ae4214ec4a868c16d9e169d38e6a147ff" id="r_ae4214ec4a868c16d9e169d38e6a147ff"><td class="memItemLeft">std::chrono::milliseconds&#160;</td><td class="memItemRight"><a class="el" href="#ae4214ec4a868c16d9e169d38e6a147ff">connect_timeout</a> {2000}</td></tr>
 <tr class="memitem:ae796715edfa83dcb6d3619a83a7da22d" id="r_ae796715edfa83dcb6d3619a83a7da22d"><td class="memItemLeft">std::chrono::milliseconds&#160;</td><td class="memItemRight"><a class="el" href="#ae796715edfa83dcb6d3619a83a7da22d">total_timeout</a> {45000}</td></tr>
+<tr class="memitem:a4fe1e426a405e595df12dd5accbeaf3f" id="r_a4fe1e426a405e595df12dd5accbeaf3f"><td class="memItemLeft">std::chrono::milliseconds&#160;</td><td class="memItemRight"><a class="el" href="#a4fe1e426a405e595df12dd5accbeaf3f">first_chunk_timeout</a> {0}</td></tr>
+<tr class="memitem:aa0f9e68670da4aef831f5cfc81d5a8c9" id="r_aa0f9e68670da4aef831f5cfc81d5a8c9"><td class="memItemLeft">std::chrono::milliseconds&#160;</td><td class="memItemRight"><a class="el" href="#aa0f9e68670da4aef831f5cfc81d5a8c9">idle_timeout</a> {0}</td></tr>
 <tr class="memitem:aaf7d8fb67c1bc2485d59135b95245342" id="r_aaf7d8fb67c1bc2485d59135b95245342"><td class="memItemLeft"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a>&#160;</td><td class="memItemRight"><a class="el" href="#aaf7d8fb67c1bc2485d59135b95245342">trace_id</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00030">30</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00039">39</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
 </div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
 <a id="a62c7c3b22600ca7f89981559cbd20713" name="a62c7c3b22600ca7f89981559cbd20713"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a62c7c3b22600ca7f89981559cbd20713">&#9670;&#160;</a></span>body</h2>
@@ -145,7 +147,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00032">32</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00041">41</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
 
 </div>
 </div>
@@ -161,7 +163,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00035">35</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00044">44</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
 
 </div>
 </div>
@@ -177,7 +179,39 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00034">34</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00043">43</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a4fe1e426a405e595df12dd5accbeaf3f" name="a4fe1e426a405e595df12dd5accbeaf3f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4fe1e426a405e595df12dd5accbeaf3f">&#9670;&#160;</a></span>first_chunk_timeout</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::chrono::milliseconds aw::smlq_sfw::infra::http::HttpRequest::first_chunk_timeout {0}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00050">50</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
+
+</div>
+</div>
+<a id="aa0f9e68670da4aef831f5cfc81d5a8c9" name="aa0f9e68670da4aef831f5cfc81d5a8c9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa0f9e68670da4aef831f5cfc81d5a8c9">&#9670;&#160;</a></span>idle_timeout</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::chrono::milliseconds aw::smlq_sfw::infra::http::HttpRequest::idle_timeout {0}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00051">51</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
 
 </div>
 </div>
@@ -193,7 +227,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00036">36</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00045">45</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
 
 </div>
 </div>
@@ -209,7 +243,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00037">37</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00052">52</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
 
 </div>
 </div>
@@ -225,7 +259,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00031">31</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00040">40</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
 
 </div>
 </div>

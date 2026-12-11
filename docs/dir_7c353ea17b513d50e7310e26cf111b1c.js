@@ -4,5 +4,6 @@ var dir_7c353ea17b513d50e7310e26cf111b1c =
     [ "deferred_scheduler.hpp", "deferred__scheduler_8hpp.html", "deferred__scheduler_8hpp" ],
     [ "turn_pipeline.cpp", "turn__pipeline_8cpp.html", null ],
     [ "turn_pipeline_hearing.cpp", "turn__pipeline__hearing_8cpp.html", null ],
+    [ "turn_pipeline_seeing.cpp", "turn__pipeline__seeing_8cpp.html", null ],
     [ "turn_pipeline_tails.cpp", "turn__pipeline__tails_8cpp.html", null ]
 ];

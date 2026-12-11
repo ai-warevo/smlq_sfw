@@ -4,7 +4,8 @@ var searchData=
   ['list_5fchats_1',['list_chats',['../namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96aca360e38eba1620074800064ed71ca900e',1,'aw::smlq_sfw::core::list_chats'],['../namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a53f6c9602fe2874767a170fccd053645a360e38eba1620074800064ed71ca900e',1,'aw::smlq_sfw::channel_tg::list_chats']]],
   ['llm_5finvalid_5fresponse_2',['llm_invalid_response',['../namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda9e89956a87fe130c10bcc42bcf0efa09',1,'aw::smlq_sfw::core']]],
   ['llm_5frate_5flimited_3',['llm_rate_limited',['../namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2edaa0fd6faa99caa089ee27e092cbc24cd3',1,'aw::smlq_sfw::core']]],
-  ['llm_5ftimeout_4',['llm_timeout',['../namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda56cad723766183a6da052b7d7c09abb0',1,'aw::smlq_sfw::core']]],
-  ['llm_5funavailable_5',['llm_unavailable',['../namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2edaf850a0e38bb186015976c7f1d5090f1d',1,'aw::smlq_sfw::core']]],
-  ['logic_5ferror_6',['logic_error',['../classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1RefusingBus.html#accb8ba1612412922e92260258d9312d0a95c5680289ed8e60c64e3fbd52def4bb',1,'aw::smlq_sfw::channel_tg::testing::RefusingBus']]]
+  ['llm_5fstream_5ftimeout_4',['llm_stream_timeout',['../namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2edae094e0dc16dedd1e09922a3ccb3d1af4',1,'aw::smlq_sfw::core']]],
+  ['llm_5ftimeout_5',['llm_timeout',['../namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda56cad723766183a6da052b7d7c09abb0',1,'aw::smlq_sfw::core']]],
+  ['llm_5funavailable_6',['llm_unavailable',['../namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2edaf850a0e38bb186015976c7f1d5090f1d',1,'aw::smlq_sfw::core']]],
+  ['logic_5ferror_7',['logic_error',['../classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1RefusingBus.html#accb8ba1612412922e92260258d9312d0a95c5680289ed8e60c64e3fbd52def4bb',1,'aw::smlq_sfw::channel_tg::testing::RefusingBus']]]
 ];

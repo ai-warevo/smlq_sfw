@@ -132,10 +132,12 @@ Targets</h1>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">llm_completion_fuzz</span>  </td><td class="markdownTableBodyNone"><span class="tt">validate_completion</span>, <span class="tt">validate_schema_completion</span>  </td><td class="markdownTableBodyNone">the server's envelope and schema answer  </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone"><span class="tt">storage_export_fuzz</span>  </td><td class="markdownTableBodyNone"><span class="tt">parse_export</span>  </td><td class="markdownTableBodyNone">a Telegram export file, read whole  </td></tr>
+<td class="markdownTableBodyNone"><span class="tt">llm_completion_stream_fuzz</span>  </td><td class="markdownTableBodyNone"><span class="tt">CompletionStream::feed</span>, <span class="tt">::finish</span>  </td><td class="markdownTableBodyNone">the event framing and each chunk's JSON of a streamed reply, delivered whole and in two halves  </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><span class="tt">brain_token_budget_fuzz</span>  </td><td class="markdownTableBodyNone"><span class="tt">estimate_tokens</span>, <span class="tt">truncate_head</span>, <span class="tt">truncate_tail</span>  </td><td class="markdownTableBodyNone">a prompt and the token budget that cuts it  </td></tr>
+<td class="markdownTableBodyNone"><span class="tt">storage_export_fuzz</span>  </td><td class="markdownTableBodyNone"><span class="tt">parse_export</span>  </td><td class="markdownTableBodyNone">a Telegram export file, read whole  </td></tr>
 <tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">brain_token_budget_fuzz</span>  </td><td class="markdownTableBodyNone"><span class="tt">estimate_tokens</span>, <span class="tt">truncate_head</span>, <span class="tt">truncate_tail</span>  </td><td class="markdownTableBodyNone">a prompt and the token budget that cuts it  </td></tr>
+<tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">channel_tg_outbound_text_fuzz</span>  </td><td class="markdownTableBodyNone"><span class="tt">split_message_text</span>  </td><td class="markdownTableBodyNone">a reply longer than Telegram's 4096-unit limit  </td></tr>
 </table>
 <p>A target is pure: no network, no file, no service, no runtime start. It returns instead of asserting, because the fuzzer treats an uncaught exception as a crash — which is the point: a parser's contract is an <span class="tt">expected</span>/<span class="tt">optional</span> answer for every byte sequence, and a throw is a bug in the parser, not in the target.</p>

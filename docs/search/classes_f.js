@@ -11,7 +11,7 @@ var searchData=
   ['replystyle_8',['ReplyStyle',['../classaw_1_1smlq__sfw_1_1brain_1_1ReplyStyle.html',1,'aw::smlq_sfw::brain']]],
   ['requesttracker_9',['RequestTracker',['../classaw_1_1smlq__sfw_1_1channel__tg_1_1RequestTracker.html',1,'aw::smlq_sfw::channel_tg']]],
   ['retentionjob_10',['RetentionJob',['../classaw_1_1smlq__sfw_1_1app_1_1wiring_1_1RetentionJob.html',1,'aw::smlq_sfw::app::wiring']]],
-  ['rig_11',['Rig',['../structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Rig.html',1,'aw::smlq_sfw::brain::testing::deferred::Rig'],['../structRig.html',1,'Rig']]],
+  ['rig_11',['Rig',['../structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Rig.html',1,'aw::smlq_sfw::brain::testing::deferred::Rig'],['../structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1Rig.html',1,'aw::smlq_sfw::brain::testing::media::Rig'],['../structRig.html',1,'Rig']]],
   ['roster_12',['Roster',['../classaw_1_1smlq__sfw_1_1channel__tg_1_1Roster.html',1,'aw::smlq_sfw::channel_tg']]],
   ['runoptions_13',['RunOptions',['../structaw_1_1smlq__sfw_1_1app_1_1RunOptions.html',1,'aw::smlq_sfw::app']]],
   ['runstate_14',['RunState',['../structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1RunState.html',1,'aw::smlq_sfw::app::wiring']]]

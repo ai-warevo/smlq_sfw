@@ -16,6 +16,7 @@ var error_8hpp =
       [ "aw::smlq_sfw::core::ErrorCode::llm_invalid_response", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda9e89956a87fe130c10bcc42bcf0efa09", null ],
       [ "aw::smlq_sfw::core::ErrorCode::llm_rate_limited", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2edaa0fd6faa99caa089ee27e092cbc24cd3", null ],
       [ "aw::smlq_sfw::core::ErrorCode::embedding_dimension_mismatch", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda2bbd106a6459bf47a924a4f7d103a887", null ],
+      [ "aw::smlq_sfw::core::ErrorCode::llm_stream_timeout", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2edae094e0dc16dedd1e09922a3ccb3d1af4", null ],
       [ "aw::smlq_sfw::core::ErrorCode::storage_unavailable", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda303043a8c9334ca276be359a181b42e9", null ],
       [ "aw::smlq_sfw::core::ErrorCode::storage_query_fail", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda5ef615695cb9630da70e6424acb69d5c", null ],
       [ "aw::smlq_sfw::core::ErrorCode::memory_db_busy", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda18291937c77cbe00693977c210bc39be", null ],
@@ -42,6 +43,8 @@ var error_8hpp =
       [ "aw::smlq_sfw::core::ErrorCode::http_timeout", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda49e9169911de14912be2f24a7029a691", null ],
       [ "aw::smlq_sfw::core::ErrorCode::media_too_large", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2edaefb2b24a227441cd229c31431dc50bbf", null ],
       [ "aw::smlq_sfw::core::ErrorCode::media_download_fail", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2edaa32c2ec30dbdd33b67c8367483307109", null ],
-      [ "aw::smlq_sfw::core::ErrorCode::transcription_fail", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda1cd19bb70245565859f6811d03c16a59", null ]
+      [ "aw::smlq_sfw::core::ErrorCode::transcription_fail", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda1cd19bb70245565859f6811d03c16a59", null ],
+      [ "aw::smlq_sfw::core::ErrorCode::vision_fail", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2edae48a07b17bfdb8d71910d8c2e62cf443", null ],
+      [ "aw::smlq_sfw::core::ErrorCode::media_unsupported", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda99539d34c6384ec3dcf6dbeb3104dcac", null ]
     ] ]
 ];

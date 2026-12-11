@@ -33,7 +33,9 @@ var namespaceaw_1_1smlq__sfw_1_1core_1_1channel =
       [ "photo", "namespaceaw_1_1smlq__sfw_1_1core_1_1channel.html#a1f28122bde53afdf665005eb7bc256d2a5ae0c1c8a5260bc7b6648f6fbd115c35", null ],
       [ "voice", "namespaceaw_1_1smlq__sfw_1_1core_1_1channel.html#a1f28122bde53afdf665005eb7bc256d2ab95677216e439d96ec4fba1240a3c1f8", null ],
       [ "video", "namespaceaw_1_1smlq__sfw_1_1core_1_1channel.html#a1f28122bde53afdf665005eb7bc256d2a421b47ffd946ca083b65cd668c6b17e6", null ],
-      [ "document", "namespaceaw_1_1smlq__sfw_1_1core_1_1channel.html#a1f28122bde53afdf665005eb7bc256d2afdc3bdefb79cec8eb8211d2499e04704", null ]
+      [ "document", "namespaceaw_1_1smlq__sfw_1_1core_1_1channel.html#a1f28122bde53afdf665005eb7bc256d2afdc3bdefb79cec8eb8211d2499e04704", null ],
+      [ "sticker", "namespaceaw_1_1smlq__sfw_1_1core_1_1channel.html#a1f28122bde53afdf665005eb7bc256d2a9173f7d7444d3161c4dea50f35f5d15f", null ],
+      [ "video_note", "namespaceaw_1_1smlq__sfw_1_1core_1_1channel.html#a1f28122bde53afdf665005eb7bc256d2a76da3390a0356eb9aaf0e1287154fec8", null ]
     ] ],
     [ "kMaxChats", "namespaceaw_1_1smlq__sfw_1_1core_1_1channel.html#a6b3887a01ac573b9134e9a6b0f39744f", null ],
     [ "kMaxMessages", "namespaceaw_1_1smlq__sfw_1_1core_1_1channel.html#a6a9502bb9b14c1b6f25364cd3cdf54de", null ],

@@ -1,7 +1,7 @@
 var structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Rig =
 [
     [ "Rig", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Rig.html#ab0f1f9265827b19b7e4fa47ff9afddd5", null ],
-    [ "make_pipeline", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Rig.html#ab57895ed51e5f96b369d5ff344f904af", null ],
+    [ "make_pipeline", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Rig.html#a251376eaca2d0c7cd8736897612a221c", null ],
     [ "make_scheduler", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Rig.html#a550b7271c6f65c3538b5e26c3f4c4dad", null ],
     [ "run", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Rig.html#a58cb7b5bafc6bdb54b530a5c756e4121", null ],
     [ "sent", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Rig.html#a069bff11c59dd8c6e806308fa7453124", null ],

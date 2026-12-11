@@ -35,6 +35,7 @@ var namespaceaw_1_1smlq__sfw_1_1telemetry =
     [ "label", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#a099e6e06c240ad9f7113d865f2fcf649", null ],
     [ "label", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#ac203386533ec9db7ef7a9de6d222395d", null ],
     [ "label", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#af9aa7b45278c37324d5a9be4164b7240", null ],
+    [ "label", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#a8af9b7359caf5c3d49817a064fa47c8e", null ],
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#ad30725e145b001233744f3de6cca9677", null ],
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#a4e1fb26b7dd101dbd44c54b2241fcee4", null ],
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#ac227dd1c98f42846d2c64ea703ed20ae", null ],
@@ -51,10 +52,11 @@ var namespaceaw_1_1smlq__sfw_1_1telemetry =
     [ "kBrainDropReasons", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#af12bb67266cf37a99b2f8c961ca477dc", null ],
     [ "kDeferredStatuses", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#a30276462e5046b1d9059fed332cd9820", null ],
     [ "kEmbeddingStatuses", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#a89892c2f03bf48b0ed1d16345090ed64", null ],
+    [ "kFirstTokenBuckets", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#a590f4825fe86d6d7bf0883ad625de864", null ],
     [ "kGenerationBuckets", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#ae03c3bbf2b2c5a7cc758217d73f22b71", null ],
     [ "kHistoryImportStatuses", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#a23342071bbc07d196ce3a50b76bcda3b", null ],
     [ "kLlmStatuses", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#a968906e01ec0e019a02cb9829849ccb0", null ],
-    [ "kMediaKinds", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#a3a61385addf2f8b415f299f8f5a0c56a", null ],
+    [ "kMediaKinds", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#af99d19f8b648c38a0b58e38ff73d2b29", null ],
     [ "kMediaStatuses", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#a2639c8c04a3d74fe05923f23ccc31d70", null ],
     [ "kMemoryStatuses", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#aea1e77d2312eaf531004a32b5583347c", null ],
     [ "kMoodBands", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#a1c472e43cbcae9b18a966e5ea9ffa11c", null ],
@@ -73,5 +75,7 @@ var namespaceaw_1_1smlq__sfw_1_1telemetry =
     [ "kToolRoundBuckets", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#a92d52b02f0850f72f281cd578924dddd", null ],
     [ "kToolStatuses", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#aaf0f653b16ff2971411e422856ae8daa", null ],
     [ "kTranscriptionBuckets", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#af3c1b853080f7746e96af99937692caa", null ],
-    [ "kTranscriptionStatuses", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#a4e45c289c2d45677382b20dbe35c67fe", null ]
+    [ "kTranscriptionStatuses", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#a4e45c289c2d45677382b20dbe35c67fe", null ],
+    [ "kVisionBuckets", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#a086dabed877535afdb9ea4813ec580bc", null ],
+    [ "kVisionStatuses", "namespaceaw_1_1smlq__sfw_1_1telemetry.html#a45d21ecb4785ddf2b1675f4d82f00e8f", null ]
 ];

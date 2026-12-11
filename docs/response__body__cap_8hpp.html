@@ -120,7 +120,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('response__body
 
 <p>The ceiling on a response body: the write callback's decision, split out pure so the boundary is pinned without a socket.  
 <a href="#details">More...</a></p>
-<div class="textblock"><code>#include &lt;cstddef&gt;</code><br />
+<div class="textblock"><code>#include &quot;<a class="el" href="http__transport_8hpp_source.html">http/http_transport.hpp</a>&quot;</code><br />
+<code>#include &lt;cstddef&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
 </div>
 <p><a href="response__body__cap_8hpp_source.html">Go to the source code of this file.</a></p>
@@ -135,10 +136,6 @@ Namespaces</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a0f50554ca565351b59e9cc2779fb0485" id="r_a0f50554ca565351b59e9cc2779fb0485"><td class="memItemLeft">std::size_t&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1http.html#a0f50554ca565351b59e9cc2779fb0485">aw::smlq_sfw::infra::http::append_capped</a> (std::string &amp;body, const char *data, std::size_t count, std::size_t limit)</td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
-Variables</h2></td></tr>
-<tr class="memitem:ac6b2c8ab32578ec92df75df0e8e0cf2f" id="r_ac6b2c8ab32578ec92df75df0e8e0cf2f"><td class="memItemLeft">constexpr std::size_t&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1http.html#ac6b2c8ab32578ec92df75df0e8e0cf2f">aw::smlq_sfw::infra::http::kMaxResponseBodyBytes</a> = 1U &lt;&lt; 20U</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>The ceiling on a response body: the write callback's decision, split out pure so the boundary is pinned without a socket. </p>

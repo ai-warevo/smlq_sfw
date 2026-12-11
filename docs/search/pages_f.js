@@ -42,7 +42,7 @@ var searchData=
   ['first_20tick_20after_20the_20window_20resumes_20once_20and_20drops_20a_20stale_20and_20an_20old_20row_39',['E2E-BRAIN-12 — the first tick after the window resumes once and drops a stale and an old row',['../md_docs_2e2e_2turn-flow.html#e2e-brain-12--the-first-tick-after-the-window-resumes-once-and-drops-a-stale-and-an-old-row',1,'']]],
   ['first_20time_20login_40',['First-time login',['../md_docs_2DEPLOYMENT.html#first-time-login',1,'']]],
   ['first_20time_20login_20on_20a_20real_20terminal_3a_20qr_20phone_20code_202fa_41',['E2E-ACCESS-09 — First-time login on a real terminal: QR, phone code, 2FA',['../md_docs_2e2e_2access.html#e2e-access-09--first-time-login-on-a-real-terminal-qr-phone-code-2fa',1,'']]],
-  ['fixed_42',['Fixed',['../md_CHANGELOG.html#fixed',1,'Fixed'],['../md_CHANGELOG.html#fixed-1',1,'Fixed'],['../md_CHANGELOG.html#fixed-2',1,'Fixed'],['../md_CHANGELOG.html#fixed-3',1,'Fixed'],['../md_CHANGELOG.html#fixed-4',1,'Fixed'],['../md_CHANGELOG.html#fixed-5',1,'Fixed']]],
+  ['fixed_42',['Fixed',['../md_CHANGELOG.html#fixed',1,'Fixed'],['../md_CHANGELOG.html#fixed-1',1,'Fixed'],['../md_CHANGELOG.html#fixed-2',1,'Fixed'],['../md_CHANGELOG.html#fixed-3',1,'Fixed'],['../md_CHANGELOG.html#fixed-4',1,'Fixed'],['../md_CHANGELOG.html#fixed-5',1,'Fixed'],['../md_CHANGELOG.html#fixed-6',1,'Fixed']]],
   ['fixed_20enum_20and_20no_20id_20ever_20becomes_20a_20label_43',['E2E-OBS-04 — Every status label is a fixed enum and no id ever becomes a label',['../md_docs_2e2e_2observability.html#e2e-obs-04--every-status-label-is-a-fixed-enum-and-no-id-ever-becomes-a-label',1,'']]],
   ['fixtures_44',['Fixtures',['../md_docs_2e2e_2configuration.html#fixtures',1,'Fixtures'],['../md_docs_2e2e_2runtime-cli.html#fixtures-1',1,'Fixtures']]],
   ['floats_45',['What is pinned, and what floats',['../md_docs_2DEPENDENCIES.html#what-is-pinned-and-what-floats',1,'']]],
@@ -67,9 +67,10 @@ var searchData=
   ['from_20tdlib_20never_20from_20the_20id_64',['E2E-CHAT-02 — Chat and sender kinds come from TDLib, never from the id',['../md_docs_2e2e_2inbound-filter.html#e2e-chat-02--chat-and-sender-kinds-come-from-tdlib-never-from-the-id',1,'']]],
   ['from_20the_20id_65',['E2E-CHAT-02 — Chat and sender kinds come from TDLib, never from the id',['../md_docs_2e2e_2inbound-filter.html#e2e-chat-02--chat-and-sender-kinds-come-from-tdlib-never-from-the-id',1,'']]],
   ['from_20the_20system_20text_20and_20the_20burst_20alone_66',['E2E-MEMORY-05 — A failed history read answers from the system text and the burst alone',['../md_docs_2e2e_2memory.html#e2e-memory-05--a-failed-history-read-answers-from-the-system-text-and-the-burst-alone',1,'']]],
-  ['full_67',['E2E-RATE-10 — the bucket maps hold 1,024 rows, and a forgotten chat starts over full',['../md_docs_2e2e_2rate.html#e2e-rate-10--the-bucket-maps-hold-1024-rows-and-a-forgotten-chat-starts-over-full',1,'']]],
-  ['full_20lane_68',['E2E-BRAIN-03 — the husband&apos;s batch leaves first and is never dropped for a full lane',['../md_docs_2e2e_2turn-flow.html#e2e-brain-03--the-husbands-batch-leaves-first-and-is-never-dropped-for-a-full-lane',1,'']]],
-  ['further_69',['E2E-OBS-05 — Each histogram runs to the bound of its own path and no further',['../md_docs_2e2e_2observability.html#e2e-obs-05--each-histogram-runs-to-the-bound-of-its-own-path-and-no-further',1,'']]],
-  ['future_20network_20transport_70',['A future network transport',['../md_docs_2DOMAIN__BOUNDARIES.html#a-future-network-transport',1,'']]],
-  ['fuzzing_71',['Fuzzing',['../md_docs_2FUZZING.html',1,'']]]
+  ['from_20their_20description_20behind_20their_20provenance_67',['E2E-MEDIA-01 — A photo, a sticker and a video note are answered from their description, behind their provenance',['../md_docs_2e2e_2media.html#e2e-media-01--a-photo-a-sticker-and-a-video-note-are-answered-from-their-description-behind-their-provenance',1,'']]],
+  ['full_68',['E2E-RATE-10 — the bucket maps hold 1,024 rows, and a forgotten chat starts over full',['../md_docs_2e2e_2rate.html#e2e-rate-10--the-bucket-maps-hold-1024-rows-and-a-forgotten-chat-starts-over-full',1,'']]],
+  ['full_20lane_69',['E2E-BRAIN-03 — the husband&apos;s batch leaves first and is never dropped for a full lane',['../md_docs_2e2e_2turn-flow.html#e2e-brain-03--the-husbands-batch-leaves-first-and-is-never-dropped-for-a-full-lane',1,'']]],
+  ['further_70',['E2E-OBS-05 — Each histogram runs to the bound of its own path and no further',['../md_docs_2e2e_2observability.html#e2e-obs-05--each-histogram-runs-to-the-bound-of-its-own-path-and-no-further',1,'']]],
+  ['future_20network_20transport_71',['A future network transport',['../md_docs_2DOMAIN__BOUNDARIES.html#a-future-network-transport',1,'']]],
+  ['fuzzing_72',['Fuzzing',['../md_docs_2FUZZING.html',1,'']]]
 ];

@@ -14,6 +14,8 @@ var message_8hpp =
       [ "aw::smlq_sfw::core::channel::MediaKind::photo", "namespaceaw_1_1smlq__sfw_1_1core_1_1channel.html#a1f28122bde53afdf665005eb7bc256d2a5ae0c1c8a5260bc7b6648f6fbd115c35", null ],
       [ "aw::smlq_sfw::core::channel::MediaKind::voice", "namespaceaw_1_1smlq__sfw_1_1core_1_1channel.html#a1f28122bde53afdf665005eb7bc256d2ab95677216e439d96ec4fba1240a3c1f8", null ],
       [ "aw::smlq_sfw::core::channel::MediaKind::video", "namespaceaw_1_1smlq__sfw_1_1core_1_1channel.html#a1f28122bde53afdf665005eb7bc256d2a421b47ffd946ca083b65cd668c6b17e6", null ],
-      [ "aw::smlq_sfw::core::channel::MediaKind::document", "namespaceaw_1_1smlq__sfw_1_1core_1_1channel.html#a1f28122bde53afdf665005eb7bc256d2afdc3bdefb79cec8eb8211d2499e04704", null ]
+      [ "aw::smlq_sfw::core::channel::MediaKind::document", "namespaceaw_1_1smlq__sfw_1_1core_1_1channel.html#a1f28122bde53afdf665005eb7bc256d2afdc3bdefb79cec8eb8211d2499e04704", null ],
+      [ "aw::smlq_sfw::core::channel::MediaKind::sticker", "namespaceaw_1_1smlq__sfw_1_1core_1_1channel.html#a1f28122bde53afdf665005eb7bc256d2a9173f7d7444d3161c4dea50f35f5d15f", null ],
+      [ "aw::smlq_sfw::core::channel::MediaKind::video_note", "namespaceaw_1_1smlq__sfw_1_1core_1_1channel.html#a1f28122bde53afdf665005eb7bc256d2a76da3390a0356eb9aaf0e1287154fec8", null ]
     ] ]
 ];

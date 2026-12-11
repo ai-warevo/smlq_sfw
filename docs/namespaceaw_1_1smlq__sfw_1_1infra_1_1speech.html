@@ -124,7 +124,6 @@ Namespaces</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
-<tr class="memitem:Sha256" id="r_Sha256"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1Sha256.html">Sha256</a></td></tr>
 <tr class="memitem:SpeechTranscriber" id="r_SpeechTranscriber"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1SpeechTranscriber.html">SpeechTranscriber</a></td></tr>
 <tr class="memitem:SpeechTranscriberOptions" id="r_SpeechTranscriberOptions"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1speech_1_1SpeechTranscriberOptions.html">SpeechTranscriberOptions</a></td></tr>
 <tr class="memitem:TranscriptCache" id="r_TranscriptCache"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1TranscriptCache.html">TranscriptCache</a></td></tr>
@@ -132,9 +131,6 @@ Classes</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a25924d292a474098673ea74d3ef75ccd" id="r_a25924d292a474098673ea74d3ef75ccd"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a25924d292a474098673ea74d3ef75ccd">transcript_cache_key</a> (std::string_view model, std::string_view bytes)</td></tr>
-<tr class="memitem:a7b2db0a82ab671724f63a2a116593ffb" id="r_a7b2db0a82ab671724f63a2a116593ffb"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a7b2db0a82ab671724f63a2a116593ffb">TEST_CASE</a> (&quot;speech: the digest is SHA-256 of the standard's vectors&quot;, &quot;[speech][sha256]&quot;)</td></tr>
-<tr class="memitem:a8c0629aae2a14eb55cbe394054426b2f" id="r_a8c0629aae2a14eb55cbe394054426b2f"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a8c0629aae2a14eb55cbe394054426b2f">TEST_CASE</a> (&quot;speech: the digest pads at every block boundary&quot;, &quot;[speech][sha256]&quot;)</td></tr>
-<tr class="memitem:aa7ada8bece214d7061df23ab8bcd0ed8" id="r_aa7ada8bece214d7061df23ab8bcd0ed8"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aa7ada8bece214d7061df23ab8bcd0ed8">TEST_CASE</a> (&quot;speech: a streamed digest does not depend on where the pieces split&quot;, &quot;[speech][sha256]&quot;)</td></tr>
 <tr class="memitem:a8ba7537b4c6729f4f456f5b50a8246a4" id="r_a8ba7537b4c6729f4f456f5b50a8246a4"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a8ba7537b4c6729f4f456f5b50a8246a4">TEST_CASE</a> (&quot;speech: a note is one multipart POST to /v1/audio/transcriptions&quot;, &quot;[speech]&quot;)</td></tr>
 <tr class="memitem:a918531873963b17d9e9e622a5e7a8715" id="r_a918531873963b17d9e9e622a5e7a8715"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a918531873963b17d9e9e622a5e7a8715">TEST_CASE</a> (&quot;speech: an omitted language sends no part for it&quot;, &quot;[speech]&quot;)</td></tr>
 <tr class="memitem:ab0a08d6ced230134bdd27c7e5f97b008" id="r_ab0a08d6ced230134bdd27c7e5f97b008"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ab0a08d6ced230134bdd27c7e5f97b008">TEST_CASE</a> (&quot;speech: a transient failure is retried once and a bad request is not&quot;, &quot;[speech]&quot;)</td></tr>
@@ -148,7 +144,7 @@ Functions</h2></td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="abe2a0e121a42bcc0467733c53c9f9cee" name="abe2a0e121a42bcc0467733c53c9f9cee"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#abe2a0e121a42bcc0467733c53c9f9cee">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/13]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#abe2a0e121a42bcc0467733c53c9f9cee">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/10]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -171,7 +167,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a8be2df60892c8e0d5cc804b6fa1e95b1" name="a8be2df60892c8e0d5cc804b6fa1e95b1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8be2df60892c8e0d5cc804b6fa1e95b1">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/13]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a8be2df60892c8e0d5cc804b6fa1e95b1">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/10]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -194,7 +190,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a8ba7537b4c6729f4f456f5b50a8246a4" name="a8ba7537b4c6729f4f456f5b50a8246a4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8ba7537b4c6729f4f456f5b50a8246a4">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/13]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a8ba7537b4c6729f4f456f5b50a8246a4">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/10]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -216,31 +212,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="aa7ada8bece214d7061df23ab8bcd0ed8" name="aa7ada8bece214d7061df23ab8bcd0ed8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa7ada8bece214d7061df23ab8bcd0ed8">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/13]</span></h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">aw::smlq_sfw::infra::speech::TEST_CASE </td>
-          <td>(</td>
-          <td class="paramtype">&quot;speech: a streamed digest does not depend on where the pieces split&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[speech][sha256]&#160;)</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="sha256__test_8cpp_source.html#l00065">65</a> of file <a class="el" href="sha256__test_8cpp_source.html">sha256_test.cpp</a>.</p>
-
-</div>
-</div>
 <a id="a9581691b2d81203c55c8e9334fc093e4" name="a9581691b2d81203c55c8e9334fc093e4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9581691b2d81203c55c8e9334fc093e4">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/13]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a9581691b2d81203c55c8e9334fc093e4">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/10]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -263,7 +236,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="ab0a08d6ced230134bdd27c7e5f97b008" name="ab0a08d6ced230134bdd27c7e5f97b008"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab0a08d6ced230134bdd27c7e5f97b008">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/13]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ab0a08d6ced230134bdd27c7e5f97b008">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/10]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -286,7 +259,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a8c3884b4834cff2b3f3293672ed8079b" name="a8c3884b4834cff2b3f3293672ed8079b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8c3884b4834cff2b3f3293672ed8079b">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[7/13]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a8c3884b4834cff2b3f3293672ed8079b">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/10]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -309,7 +282,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a918531873963b17d9e9e622a5e7a8715" name="a918531873963b17d9e9e622a5e7a8715"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a918531873963b17d9e9e622a5e7a8715">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[8/13]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a918531873963b17d9e9e622a5e7a8715">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[7/10]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -332,7 +305,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a8af17c0c4c2431ed5bbec3e365b8860e" name="a8af17c0c4c2431ed5bbec3e365b8860e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8af17c0c4c2431ed5bbec3e365b8860e">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[9/13]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a8af17c0c4c2431ed5bbec3e365b8860e">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[8/10]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -354,54 +327,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a7b2db0a82ab671724f63a2a116593ffb" name="a7b2db0a82ab671724f63a2a116593ffb"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7b2db0a82ab671724f63a2a116593ffb">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[10/13]</span></h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">aw::smlq_sfw::infra::speech::TEST_CASE </td>
-          <td>(</td>
-          <td class="paramtype">&quot;speech: the digest is SHA-256 of the standard's vectors&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[speech][sha256]&#160;)</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="sha256__test_8cpp_source.html#l00036">36</a> of file <a class="el" href="sha256__test_8cpp_source.html">sha256_test.cpp</a>.</p>
-
-</div>
-</div>
-<a id="a8c0629aae2a14eb55cbe394054426b2f" name="a8c0629aae2a14eb55cbe394054426b2f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8c0629aae2a14eb55cbe394054426b2f">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[11/13]</span></h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">aw::smlq_sfw::infra::speech::TEST_CASE </td>
-          <td>(</td>
-          <td class="paramtype">&quot;speech: the digest pads at every block boundary&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[speech][sha256]&#160;)</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="sha256__test_8cpp_source.html#l00046">46</a> of file <a class="el" href="sha256__test_8cpp_source.html">sha256_test.cpp</a>.</p>
-
-</div>
-</div>
 <a id="ae1d5bd1d429ad10f86122e50668cfce9" name="ae1d5bd1d429ad10f86122e50668cfce9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae1d5bd1d429ad10f86122e50668cfce9">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[12/13]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ae1d5bd1d429ad10f86122e50668cfce9">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[9/10]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -424,7 +351,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="ab938213b07e2b02ead7fdef0d91f8498" name="ab938213b07e2b02ead7fdef0d91f8498"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab938213b07e2b02ead7fdef0d91f8498">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[13/13]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ab938213b07e2b02ead7fdef0d91f8498">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[10/10]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -473,7 +400,7 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="transcript__cache_8cpp_source.html#l00043">43</a> of file <a class="el" href="transcript__cache_8cpp_source.html">transcript_cache.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="transcript__cache_8cpp_source.html#l00018">18</a> of file <a class="el" href="transcript__cache_8cpp_source.html">transcript_cache.cpp</a>.</p>
 
 </div>
 </div>

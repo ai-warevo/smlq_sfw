@@ -35,6 +35,5 @@ var namespaceaw_1_1smlq__sfw_1_1infra_1_1storage =
     [ "read_turn_trace_steps", "namespaceaw_1_1smlq__sfw_1_1infra_1_1storage.html#a3fc8d403fde65ec932d8883af0b668b6", null ],
     [ "read_turn_traces", "namespaceaw_1_1smlq__sfw_1_1infra_1_1storage.html#a6ae587551eb33dfda5511e35024ffcc3", null ],
     [ "rollback_to", "namespaceaw_1_1smlq__sfw_1_1infra_1_1storage.html#af48b4226237f28fc9bebe20028f257a1", null ],
-    [ "schema_version", "namespaceaw_1_1smlq__sfw_1_1infra_1_1storage.html#a50cbbeb6554e253fbf8b6cfb640642c0", null ],
-    [ "sha256_hex", "namespaceaw_1_1smlq__sfw_1_1infra_1_1storage.html#a2a35fcc4bd3ec878721c2509f148188f", null ]
+    [ "schema_version", "namespaceaw_1_1smlq__sfw_1_1infra_1_1storage.html#a50cbbeb6554e253fbf8b6cfb640642c0", null ]
 ];

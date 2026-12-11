@@ -118,15 +118,17 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('http__transpor
 </div><!--header-->
 <div class="contents">
 
-<p>IHttpTransport: one blocking POST; make_curl_transport (libcurl).  
+<p>IHttpTransport: one blocking POST, and the same POST read as its body arrives; make_curl_transport (libcurl).  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="error_8hpp_source.html">core/error.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="types_8hpp_source.html">core/types.hpp</a>&quot;</code><br />
 <code>#include &lt;chrono&gt;</code><br />
 <code>#include &lt;cstdint&gt;</code><br />
 <code>#include &lt;expected&gt;</code><br />
+<code>#include &lt;functional&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
+<code>#include &lt;string_view&gt;</code><br />
 </div>
 <p><a href="http__transport_8hpp_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -143,12 +145,21 @@ Namespaces</h2></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Ainfra" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Ainfra"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra.html">aw::smlq_sfw::infra</a></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Ainfra_3A_3Ahttp" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Ainfra_3A_3Ahttp"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1http.html">aw::smlq_sfw::infra::http</a></td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
+Typedefs</h2></td></tr>
+<tr class="memitem:af54e8f8fbea4af93dbd6bf28d418e4a5" id="r_af54e8f8fbea4af93dbd6bf28d418e4a5"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1http.html#af54e8f8fbea4af93dbd6bf28d418e4a5">aw::smlq_sfw::infra::http::steady_clock_fn</a> = std::function&lt;std::chrono::steady_clock::time_point()&gt;</td></tr>
+<tr class="memitem:a4630d22e4c558ac74f754a67254398a3" id="r_a4630d22e4c558ac74f754a67254398a3"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1http.html#a4630d22e4c558ac74f754a67254398a3">aw::smlq_sfw::infra::http::BodyReader</a> = std::function&lt;bool(std::string_view)&gt;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a93a86cde26ea0bdaf5ebfd3e9872bd14" id="r_a93a86cde26ea0bdaf5ebfd3e9872bd14"><td class="memItemLeft">std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1http_1_1IHttpTransport.html">IHttpTransport</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1http.html#a93a86cde26ea0bdaf5ebfd3e9872bd14">aw::smlq_sfw::infra::http::make_curl_transport</a> ()</td></tr>
+<tr class="memitem:aa1a1f92e225f01f35879210c7170ea2c" id="r_aa1a1f92e225f01f35879210c7170ea2c"><td class="memItemLeft">std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1http_1_1IHttpTransport.html">IHttpTransport</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1http.html#aa1a1f92e225f01f35879210c7170ea2c">aw::smlq_sfw::infra::http::make_curl_transport</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1http.html#af54e8f8fbea4af93dbd6bf28d418e4a5">steady_clock_fn</a> now)</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
+Variables</h2></td></tr>
+<tr class="memitem:ac6b2c8ab32578ec92df75df0e8e0cf2f" id="r_ac6b2c8ab32578ec92df75df0e8e0cf2f"><td class="memItemLeft">constexpr std::size_t&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1http.html#ac6b2c8ab32578ec92df75df0e8e0cf2f">aw::smlq_sfw::infra::http::kMaxResponseBodyBytes</a> = 1U &lt;&lt; 20U</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>IHttpTransport: one blocking POST; make_curl_transport (libcurl). </p>
+<div class="textblock"><p>IHttpTransport: one blocking POST, and the same POST read as its body arrives; make_curl_transport (libcurl). </p>
 
 <p class="definition">Definition in file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
 </div></div><!-- contents -->

@@ -160,7 +160,6 @@ Functions</h2></td></tr>
 <tr class="memitem:a50cbbeb6554e253fbf8b6cfb640642c0" id="r_a50cbbeb6554e253fbf8b6cfb640642c0"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a50cbbeb6554e253fbf8b6cfb640642c0">schema_version</a> ()</td></tr>
 <tr class="memitem:a1a8d05cd24c38661bf271e6a250c7509" id="r_a1a8d05cd24c38661bf271e6a250c7509"><td class="memItemLeft">std::expected&lt; void, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a1a8d05cd24c38661bf271e6a250c7509">migrate</a> (sqlite3 *db)</td></tr>
 <tr class="memitem:af48b4226237f28fc9bebe20028f257a1" id="r_af48b4226237f28fc9bebe20028f257a1"><td class="memItemLeft">std::expected&lt; void, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#af48b4226237f28fc9bebe20028f257a1">rollback_to</a> (sqlite3 *db, int target)</td></tr>
-<tr class="memitem:a2a35fcc4bd3ec878721c2509f148188f" id="r_a2a35fcc4bd3ec878721c2509f148188f"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a2a35fcc4bd3ec878721c2509f148188f">sha256_hex</a> (std::string_view bytes)</td></tr>
 <tr class="memitem:a53873833e598b7c1a91df027eb4e36ac" id="r_a53873833e598b7c1a91df027eb4e36ac"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a53873833e598b7c1a91df027eb4e36ac">bind_i64</a> (sqlite3_stmt *stmt, int index, std::int64_t value)</td></tr>
 <tr class="memitem:a400af50b9e887a0539f0e87b9f3be5ae" id="r_a400af50b9e887a0539f0e87b9f3be5ae"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a400af50b9e887a0539f0e87b9f3be5ae">bind_text</a> (sqlite3_stmt *stmt, int index, std::string_view value)</td></tr>
 <tr class="memitem:afec3a9ac917cd6a1dc9914842d0940cd" id="r_afec3a9ac917cd6a1dc9914842d0940cd"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#afec3a9ac917cd6a1dc9914842d0940cd">bind_blob</a> (sqlite3_stmt *stmt, int index, const std::vector&lt; std::uint8_t &gt; &amp;bytes)</td></tr>
@@ -827,33 +826,6 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p class="definition">Definition at line <a class="el" href="migrator_8cpp_source.html#l00086">86</a> of file <a class="el" href="migrator_8cpp_source.html">migrator.cpp</a>.</p>
-
-</div>
-</div>
-<a id="a2a35fcc4bd3ec878721c2509f148188f" name="a2a35fcc4bd3ec878721c2509f148188f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2a35fcc4bd3ec878721c2509f148188f">&#9670;&#160;</a></span>sha256_hex()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">std::string aw::smlq_sfw::infra::storage::sha256_hex </td>
-          <td>(</td>
-          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>bytes</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="storage_2src_2sha256_8cpp_source.html#l00088">88</a> of file <a class="el" href="storage_2src_2sha256_8cpp_source.html">sha256.cpp</a>.</p>
 
 </div>
 </div>

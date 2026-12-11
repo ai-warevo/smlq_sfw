@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.18.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>smlq_sfw: lib/infra/speech/tests/sha256_test.cpp File Reference</title>
+<title>smlq_sfw: lib/shared/sha256/tests/sha256_test.cpp File Reference</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="dynsections.js"></script>
 <script type="text/javascript" src="codefolding.js"></script>
@@ -120,7 +120,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('sha256__test_8
 
 <p>the digest against the standard's vectors and the padding's block boundaries  
 <a href="#details">More...</a></p>
-<div class="textblock"><code>#include &quot;sha256.hpp&quot;</code><br />
+<div class="textblock"><code>#include &quot;<a class="el" href="sha256_8hpp_source.html">sha256/sha256.hpp</a>&quot;</code><br />
 <code>#include &lt;catch2/catch_test_macros.hpp&gt;</code><br />
 <code>#include &lt;array&gt;</code><br />
 <code>#include &lt;cstddef&gt;</code><br />
@@ -134,14 +134,14 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('sha256__test_8
 Namespaces</h2></td></tr>
 <tr class="memitem:aw" id="r_aw"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw.html">aw</a></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw" id="r_aw_3A_3Asmlq_5Fsfw"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw.html">aw::smlq_sfw</a></td></tr>
-<tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Ainfra" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Ainfra"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra.html">aw::smlq_sfw::infra</a></td></tr>
-<tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Ainfra_3A_3Aspeech" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Ainfra_3A_3Aspeech"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1speech.html">aw::smlq_sfw::infra::speech</a></td></tr>
+<tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Ashared" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Ashared"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1shared.html">aw::smlq_sfw::shared</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a7b2db0a82ab671724f63a2a116593ffb" id="r_a7b2db0a82ab671724f63a2a116593ffb"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1speech.html#a7b2db0a82ab671724f63a2a116593ffb">aw::smlq_sfw::infra::speech::TEST_CASE</a> (&quot;speech: the digest is SHA-256 of the standard's vectors&quot;, &quot;[speech][sha256]&quot;)</td></tr>
-<tr class="memitem:a8c0629aae2a14eb55cbe394054426b2f" id="r_a8c0629aae2a14eb55cbe394054426b2f"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1speech.html#a8c0629aae2a14eb55cbe394054426b2f">aw::smlq_sfw::infra::speech::TEST_CASE</a> (&quot;speech: the digest pads at every block boundary&quot;, &quot;[speech][sha256]&quot;)</td></tr>
-<tr class="memitem:aa7ada8bece214d7061df23ab8bcd0ed8" id="r_aa7ada8bece214d7061df23ab8bcd0ed8"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1speech.html#aa7ada8bece214d7061df23ab8bcd0ed8">aw::smlq_sfw::infra::speech::TEST_CASE</a> (&quot;speech: a streamed digest does not depend on where the pieces split&quot;, &quot;[speech][sha256]&quot;)</td></tr>
+<tr class="memitem:adbe96bd1dca52bde79e3643f082ce657" id="r_adbe96bd1dca52bde79e3643f082ce657"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1shared.html#adbe96bd1dca52bde79e3643f082ce657">aw::smlq_sfw::shared::TEST_CASE</a> (&quot;sha256: the digest is SHA-256 of the standard's vectors&quot;, &quot;[sha256]&quot;)</td></tr>
+<tr class="memitem:aea69d3170bb3d324090038beb0a5266f" id="r_aea69d3170bb3d324090038beb0a5266f"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1shared.html#aea69d3170bb3d324090038beb0a5266f">aw::smlq_sfw::shared::TEST_CASE</a> (&quot;sha256: the digest pads at every block boundary&quot;, &quot;[sha256]&quot;)</td></tr>
+<tr class="memitem:a09c153d833098b20ff4700cdad48e6e3" id="r_a09c153d833098b20ff4700cdad48e6e3"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1shared.html#a09c153d833098b20ff4700cdad48e6e3">aw::smlq_sfw::shared::TEST_CASE</a> (&quot;sha256: the one-shot form is the streamed digest as lowercase hex&quot;, &quot;[sha256]&quot;)</td></tr>
+<tr class="memitem:a60254642a577ab91ede43bc544bdbd2a" id="r_a60254642a577ab91ede43bc544bdbd2a"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1shared.html#a60254642a577ab91ede43bc544bdbd2a">aw::smlq_sfw::shared::TEST_CASE</a> (&quot;sha256: a streamed digest does not depend on where the pieces split&quot;, &quot;[sha256]&quot;)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>the digest against the standard's vectors and the padding's block boundaries </p>
@@ -160,7 +160,7 @@ Functions</h2></td></tr>
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="navelem"><a href="dir_97aefd0d527b934f1d99a682da8fe6a9.html">lib</a></li><li class="navelem"><a href="dir_3492a1708769699b1a47ef1ba0d7ec14.html">infra</a></li><li class="navelem"><a href="dir_ea411614116ecaa35ed84cf147d7dbc4.html">speech</a></li><li class="navelem"><a href="dir_ef6c943a784fe8301802682162a71b50.html">tests</a></li><li class="navelem"><a href="sha256__test_8cpp.html">sha256_test.cpp</a></li>
+    <li class="navelem"><a href="dir_97aefd0d527b934f1d99a682da8fe6a9.html">lib</a></li><li class="navelem"><a href="dir_0ce1951afc5b1d55c9adea1f4ae57fb4.html">shared</a></li><li class="navelem"><a href="dir_1d1fd49d0cb9a59eb306d6bdff828a58.html">sha256</a></li><li class="navelem"><a href="dir_7189fcf1b4c305fccb08cbb81279c29e.html">tests</a></li><li class="navelem"><a href="sha256__test_8cpp.html">sha256_test.cpp</a></li>
     <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
   </ul>
 </div>

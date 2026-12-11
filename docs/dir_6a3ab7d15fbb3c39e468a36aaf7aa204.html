@@ -121,9 +121,13 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('dir_6a3ab7d15f
 <tr class="heading"><td colspan="2"><h2 id="header-files" class="groupheader"><a id="files" name="files"></a>
 Files</h2></td></tr>
 <tr class="memitem:http_5Ftransport_2Ecpp" id="r_http_5Ftransport_2Ecpp"><td class="memItemLeft"><a href="http__transport_8cpp_source.html"><span class="icondoc"><div class="doc-icon"></div></span></a>&#160;</td><td class="memItemRight"><a class="el" href="http__transport_8cpp.html">http_transport.cpp</a></td></tr>
-<tr class="memdesc:http__transport_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">libcurl easy handle per call; NOSIGNAL; deadline -&gt; http_timeout <br /></td></tr>
+<tr class="memdesc:http__transport_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">libcurl easy handle per call; NOSIGNAL; deadline -&gt; http_timeout; a stream's body read as it arrives and cut by its two extra deadlines, measured on the injected clock <br /></td></tr>
 <tr class="memitem:response_5Fbody_5Fcap_2Ehpp" id="r_response_5Fbody_5Fcap_2Ehpp"><td class="memItemLeft"><a href="response__body__cap_8hpp_source.html"><span class="icondoc"><div class="doc-icon"></div></span></a>&#160;</td><td class="memItemRight"><a class="el" href="response__body__cap_8hpp.html">response_body_cap.hpp</a></td></tr>
 <tr class="memdesc:response__body__cap_8hpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">The ceiling on a response body: the write callback's decision, split out pure so the boundary is pinned without a socket. <br /></td></tr>
+<tr class="memitem:sse_5Freader_2Ecpp" id="r_sse_5Freader_2Ecpp"><td class="memItemLeft"><a href="sse__reader_8cpp_source.html"><span class="icondoc"><div class="doc-icon"></div></span></a>&#160;</td><td class="memItemRight"><a class="el" href="sse__reader_8cpp.html">sse_reader.cpp</a></td></tr>
+<tr class="memdesc:sse__reader_8cpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">SseReader: lines end at LF (a CR before it is CRLF), an event is its data lines, dispatched at the blank line. <br /></td></tr>
+<tr class="memitem:stream_5Fdeadline_2Ehpp" id="r_stream_5Fdeadline_2Ehpp"><td class="memItemLeft"><a href="stream__deadline_8hpp_source.html"><span class="icondoc"><div class="doc-icon"></div></span></a>&#160;</td><td class="memItemRight"><a class="el" href="stream__deadline_8hpp.html">stream_deadline.hpp</a></td></tr>
+<tr class="memdesc:stream__deadline_8hpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">Which of a stream's two deadlines has passed, split out pure so the transport's decision is pinned without a socket. <br /></td></tr>
 </table>
 </div><!-- contents -->
 </div><!-- doc-content -->

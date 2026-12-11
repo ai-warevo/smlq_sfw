@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['historyembedhook_0',['HistoryEmbedHook',['../namespaceaw_1_1smlq__sfw_1_1infra_1_1storage.html#acb8467eeead9e846f3900db1965f08a7',1,'aw::smlq_sfw::infra::storage']]]
+  ['delta_5ffn_0',['delta_fn',['../namespaceaw_1_1smlq__sfw_1_1core_1_1llm.html#a3c0076f4d4787b8b95a3dcb7eb12026c',1,'aw::smlq_sfw::core::llm']]]
 ];

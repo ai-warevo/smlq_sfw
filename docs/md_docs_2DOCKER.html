@@ -145,7 +145,7 @@ Development and production Compose</h1>
 <h1 class="doxsection"><a class="anchor" id="profiles"></a>
 Profiles</h1>
 <ul>
-<li><span class="tt">brain-cpu</span> / <span class="tt">brain-gpu</span> start <span class="tt">llama-server-cpu</span> / <span class="tt">llama-server-gpu</span> (replies) from <span class="tt">ghcr.io/ggml-org/llama.cpp:server-v1.1.1</span> / <span class="tt">server-cuda-v1.1.1</span> with the NVIDIA runtime.</li>
+<li><span class="tt">brain-cpu</span> / <span class="tt">brain-gpu</span> start <span class="tt">llama-server-cpu</span> / <span class="tt">llama-server-gpu</span> (replies) from <span class="tt">ghcr.io/ggml-org/llama.cpp:server-v1.1.1</span> / <span class="tt">server-cuda-v1.1.1</span> with the NVIDIA runtime. The reply server already loads the vision projector (<span class="tt">--mmproj</span>, <a class="el" href="#compose-services" title="Compose services">Compose services</a>), so the seeing phase — the image describer — adds a requester to this profile and no service.</li>
 <li><span class="tt">embed-cpu</span> / <span class="tt">embed-gpu</span> start <span class="tt">llama-embed-cpu</span> / <span class="tt">llama-embed-gpu</span> (embeddings) from the same two images.</li>
 <li><span class="tt">comfyui</span> starts ComfyUI.</li>
 <li><span class="tt">tts</span> starts Piper.</li>

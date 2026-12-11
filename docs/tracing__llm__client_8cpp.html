@@ -118,7 +118,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('tracing__llm__
 </div><!--header-->
 <div class="contents">
 
-<p>TracingLlmClient: the clock around one generate, the schema's node, the counts and the one status the step carries.  
+<p>TracingLlmClient: the clock around one generate — buffered or streamed — the schema's node, the counts and the one status the step carries.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="tracing__llm__client_8hpp_source.html">brain/tracing_llm_client.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="types_8hpp_source.html">core/types.hpp</a>&quot;</code><br />
@@ -129,6 +129,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('tracing__llm__
 <code>#include &lt;cstdint&gt;</code><br />
 <code>#include &lt;expected&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
+<code>#include &lt;string&gt;</code><br />
 <code>#include &lt;utility&gt;</code><br />
 </div>
 <p><a href="tracing__llm__client_8cpp_source.html">Go to the source code of this file.</a></p>
@@ -144,7 +145,7 @@ Functions</h2></td></tr>
 <tr class="memitem:ab7f9d019873ceb044f782389c6529f4b" id="r_ab7f9d019873ceb044f782389c6529f4b"><td class="memItemLeft">std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient.html">core::llm::ILLMClient</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#ab7f9d019873ceb044f782389c6529f4b">aw::smlq_sfw::brain::trace_llm_client</a> (std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient.html">core::llm::ILLMClient</a> &gt; inner, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITurnTraceWriter.html">core::ITurnTraceWriter</a> &gt; writer, std::function&lt; std::chrono::steady_clock::time_point()&gt; clock)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>TracingLlmClient: the clock around one generate, the schema's node, the counts and the one status the step carries. </p>
+<div class="textblock"><p>TracingLlmClient: the clock around one generate — buffered or streamed — the schema's node, the counts and the one status the step carries. </p>
 
 <p class="definition">Definition in file <a class="el" href="tracing__llm__client_8cpp_source.html">tracing_llm_client.cpp</a>.</p>
 </div></div><!-- contents -->

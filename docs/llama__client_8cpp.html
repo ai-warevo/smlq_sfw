@@ -118,9 +118,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('llama__client_
 </div><!--header-->
 <div class="contents">
 
-<p>the retry loop under the request's bound: connect/408/429/5xx, 250 ms then 1 s; never a timeout or a 4xx  
+<p>the retry loop under the request's bound: connect/408/429/5xx, 250 ms then 1 s; never a timeout or a 4xx; and the streamed reply, one attempt  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="llama__client_8hpp_source.html">llm/llama_client.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="completion__stream_8hpp_source.html">completion_stream.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="embedding__validator_8hpp_source.html">embedding_validator.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="response__validator_8hpp_source.html">response_validator.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="logger_8hpp_source.html">telemetry/logger.hpp</a>&quot;</code><br />
@@ -130,6 +131,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('llama__client_
 <code>#include &lt;nlohmann/json.hpp&gt;</code><br />
 <code>#include &lt;algorithm&gt;</code><br />
 <code>#include &lt;iterator&gt;</code><br />
+<code>#include &lt;string_view&gt;</code><br />
 <code>#include &lt;utility&gt;</code><br />
 </div>
 <p><a href="llama__client_8cpp_source.html">Go to the source code of this file.</a></p>
@@ -142,7 +144,7 @@ Namespaces</h2></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Ainfra_3A_3Allm" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Ainfra_3A_3Allm"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1llm.html">aw::smlq_sfw::infra::llm</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>the retry loop under the request's bound: connect/408/429/5xx, 250 ms then 1 s; never a timeout or a 4xx </p>
+<div class="textblock"><p>the retry loop under the request's bound: connect/408/429/5xx, 250 ms then 1 s; never a timeout or a 4xx; and the streamed reply, one attempt </p>
 
 <p class="definition">Definition in file <a class="el" href="llama__client_8cpp_source.html">llama_client.cpp</a>.</p>
 </div></div><!-- contents -->

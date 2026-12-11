@@ -8,8 +8,6 @@ var dir_9eb39b09d01b1318c40880e14291fada =
     [ "history_importer.cpp", "history__importer_8cpp.html", "history__importer_8cpp" ],
     [ "migrator.cpp", "migrator_8cpp.html", "migrator_8cpp" ],
     [ "migrator.hpp", "migrator_8hpp.html", "migrator_8hpp" ],
-    [ "sha256.cpp", "storage_2src_2sha256_8cpp.html", "storage_2src_2sha256_8cpp" ],
-    [ "sha256.hpp", "storage_2src_2sha256_8hpp.html", "storage_2src_2sha256_8hpp" ],
     [ "sqlite_deferred_turn_store.cpp", "sqlite__deferred__turn__store_8cpp.html", "sqlite__deferred__turn__store_8cpp" ],
     [ "sqlite_deferred_turn_store.hpp", "sqlite__deferred__turn__store_8hpp.html", "sqlite__deferred__turn__store_8hpp" ],
     [ "sqlite_memory_store.cpp", "sqlite__memory__store_8cpp.html", null ],

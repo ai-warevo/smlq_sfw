@@ -1,7 +1,7 @@
 var structRig =
 [
     [ "Rig", "structRig.html#ab0f1f9265827b19b7e4fa47ff9afddd5", null ],
-    [ "make_pipeline", "structRig.html#ab57895ed51e5f96b369d5ff344f904af", null ],
+    [ "make_pipeline", "structRig.html#a251376eaca2d0c7cd8736897612a221c", null ],
     [ "make_scheduler", "structRig.html#a550b7271c6f65c3538b5e26c3f4c4dad", null ],
     [ "run", "structRig.html#a58cb7b5bafc6bdb54b530a5c756e4121", null ],
     [ "sent", "structRig.html#a069bff11c59dd8c6e806308fa7453124", null ],

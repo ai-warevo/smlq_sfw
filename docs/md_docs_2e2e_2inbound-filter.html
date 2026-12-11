@@ -164,17 +164,17 @@ E2E-CHAT-03 — A sender that is not a user at all</h2>
 </ul>
 </li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="e2e-chat-04--only-messagetext-is-answered-a-photo-is-still-non-text-and-counted-by-kind"></a>
-E2E-CHAT-04 — Only messageText is answered; a photo is still non-text, and counted by kind</h2>
+<h2 class="doxsection"><a class="anchor" id="e2e-chat-04--only-messagetext-and-an-admitted-image-are-answered-what-no-phase-reads-is-non-text-by-kind"></a>
+E2E-CHAT-04 — Only messageText and an admitted image are answered; what no phase reads is non-text, by kind</h2>
 <ul>
 <li><b>Tag:</b> [auto-e2e] · drive=graph · source: RULE-CHAT-06, <a class="el" href="md_docs_2DOMAIN__RULES.html#chat--which-inbound-messages-are-answered" title="Chat — which inbound messages are answered">§ Chat</a>, <a class="el" href="md_docs_2RUNTIME.html#health-endpoint" title="Health endpoint">RUNTIME § Health endpoint</a></li>
-<li><b>Setup:</b> shared ids; fresh temp DB; fake <span class="tt">ITdClient</span>: <span class="tt">updateNewChat</span> names chat <span class="tt">403</span> <span class="tt">chatTypePrivate</span>, <span class="tt">getContacts</span> answered with <span class="tt">301</span>, <span class="tt">updateUser</span> names <span class="tt">301</span> <span class="tt">userTypeRegular</span> with <span class="tt">is_contact = true</span>; <span class="tt">media.transcription.endpoint</span> at its default empty; <span class="tt">media_received_total</span>'s series exist at zero before the first message.</li>
-<li><b>Action:</b> the fake client injects into chat <span class="tt">403</span>, from <span class="tt">301</span>, all with <span class="tt">date_</span> <span class="tt">1700000000</span> and none of them <span class="tt">messageText</span>: a photo (<span class="tt">message_id</span> <span class="tt">1331</span>), a sticker (<span class="tt">1332</span>) and a service message (<span class="tt">1333</span>).</li>
+<li><b>Setup:</b> shared ids; fresh temp DB; fake <span class="tt">ITdClient</span>: <span class="tt">getContacts</span> answered with nobody, <span class="tt">updateNewChat</span> names chat <span class="tt">403</span> <span class="tt">chatTypePrivate</span>, <span class="tt">updateUser</span> names the husband <span class="tt">1000</span> <span class="tt">userTypeRegular</span>; <span class="tt">media.vision_enabled</span> at its default <span class="tt">true</span>, so nothing below is refused for the feature being off; <span class="tt">media_received_total</span>'s series exist at zero before the first message.</li>
+<li><b>Action:</b> the fake client injects into chat <span class="tt">403</span>, from <span class="tt">1000</span>, all with <span class="tt">date_</span> <span class="tt">1700000000</span> and none of them <span class="tt">messageText</span>: a video (<span class="tt">message_id</span> <span class="tt">1331</span>), a photo Telegram sent no file for (<span class="tt">1332</span>) and a service message (<span class="tt">1333</span>).</li>
 <li><b>Assert:</b><ul>
 <li>log: exactly three <span class="tt">Trace</span> lines <span class="tt">filter drop — non-text content</span>, one per <span class="tt">message_id</span></li>
 <li>metrics: <span class="tt">tg_messages_received_total{status="filtered"} += 3</span>, <span class="tt">tg_messages_received_total{status="accepted"} += 0</span></li>
-<li>metrics: <span class="tt">media_received_total{kind="photo",status="dropped"} += 1</span></li>
-<li>metrics: <span class="tt">media_received_total{kind="unknown",status="dropped"} == 0</span> — a sticker and a service message are dropped as non-text without being counted as media</li>
+<li>metrics: <span class="tt">media_received_total{kind="video",status="dropped"} += 1</span> — a kind core names and no phase reads is counted by it</li>
+<li>metrics: <span class="tt">media_received_total{kind="photo",status="dropped"} += 0</span> and <span class="tt">media_received_total{kind="unknown",status="dropped"} == 0</span> — a message with no file to read is not media</li>
 <li>db: no row in <span class="tt">conversation_messages</span> for <span class="tt">1331</span>, <span class="tt">1332</span> or <span class="tt">1333</span></li>
 </ul>
 </li>
@@ -305,12 +305,40 @@ E2E-CHAT-13 — A contact's note and an over-cap note are refused before any dow
 </ul>
 </li>
 </ul>
+<h2 class="doxsection"><a class="anchor" id="e2e-chat-14--the-husbands-photo-sticker-and-video-note-thumbnail-are-published-with-their-attachments-without-a-download"></a>
+E2E-CHAT-14 — The husband's photo, sticker and video-note thumbnail are published with their attachments, without a download</h2>
+<ul>
+<li><b>Tag:</b> [auto-e2e] · drive=graph · source: RULE-CHAT-14, <a class="el" href="md_docs_2DOMAIN__RULES.html#chat--which-inbound-messages-are-answered" title="Chat — which inbound messages are answered">§ Chat</a>, <a class="el" href="md_docs_2CONFIGURATION.html#keys" title="Keys">CONFIGURATION § Keys</a></li>
+<li><b>Setup:</b> shared ids; fresh temp DB; <span class="tt">media.vision_enabled</span> at its default <span class="tt">true</span> and <span class="tt">media.max_image_bytes</span> at its default <span class="tt">20971520</span>; fake <span class="tt">ITdClient</span>: <span class="tt">getContacts</span> answered with nobody, <span class="tt">updateNewChat</span> names chat <span class="tt">403</span> <span class="tt">chatTypePrivate</span>, <span class="tt">updateUser</span> names the husband <span class="tt">1000</span> <span class="tt">userTypeRegular</span>.</li>
+<li><b>Action:</b> the fake client injects into chat <span class="tt">403</span>, from <span class="tt">1000</span>, with <span class="tt">date_</span> <span class="tt">1700000000</span> and no <span class="tt">messageText</span>: a photo (<span class="tt">message_id</span> <span class="tt">1821</span>), a still sticker (<span class="tt">1822</span>) and a video note whose thumbnail is the file (<span class="tt">1823</span>); the file each carries is 1 MiB.</li>
+<li><b>Assert:</b><ul>
+<li>metrics: <span class="tt">tg_messages_received_total{status="accepted"} += 3</span>; <span class="tt">media_received_total{kind="photo",status="accepted"} += 1</span>, <span class="tt">{kind="sticker",status="accepted"} += 1</span> and <span class="tt">{kind="video_note",status="accepted"} += 1</span></li>
+<li>action: no <span class="tt">getFile</span> request and no <span class="tt">downloadFile</span> request in the run — the filter decides on the message's own numbers</li>
+<li>db: one row in <span class="tt">conversation_messages</span> for each of <span class="tt">1821</span>, <span class="tt">1822</span> and <span class="tt">1823</span></li>
+<li>log: no drop line at any level for <span class="tt">1821</span>, <span class="tt">1822</span> or <span class="tt">1823</span></li>
+</ul>
+</li>
+</ul>
+<h2 class="doxsection"><a class="anchor" id="e2e-chat-15--a-contacts-image-vision-off-and-an-over-cap-image-are-named-drops-before-any-download"></a>
+E2E-CHAT-15 — A contact's image, vision off and an over-cap image are named drops before any download</h2>
+<ul>
+<li><b>Tag:</b> [auto-e2e] · drive=graph · source: RULE-CHAT-14, <a class="el" href="md_docs_2DOMAIN__RULES.html#chat--which-inbound-messages-are-answered" title="Chat — which inbound messages are answered">§ Chat</a>, <a class="el" href="md_docs_2CONFIGURATION.html#keys" title="Keys">CONFIGURATION § Keys</a></li>
+<li><b>Setup:</b> three graph runs of their own, each on a fresh temp DB, <span class="tt">updateNewChat</span> naming chat <span class="tt">403</span> <span class="tt">chatTypePrivate</span> and <span class="tt">updateUser</span> naming its sender <span class="tt">userTypeRegular</span>: (1) <span class="tt">getContacts</span> answered with <span class="tt">301</span> (<span class="tt">is_contact = true</span>) and the media defaults; (2) <span class="tt">media.vision_enabled=false</span>, the husband <span class="tt">1000</span> the only sender; (3) <span class="tt">media.max_image_bytes=1048576</span>, the husband the only sender.</li>
+<li><b>Action:</b> run (1) injects one photo from <span class="tt">301</span> (<span class="tt">message_id</span> <span class="tt">1831</span>, 1 MiB); run (2) one photo from <span class="tt">1000</span> (<span class="tt">1832</span>, 1 MiB); run (3) one photo from <span class="tt">1000</span> (<span class="tt">1833</span>, 1 MiB and one byte). Each carries <span class="tt">date_</span> <span class="tt">1700000000</span> and no <span class="tt">messageText</span>.</li>
+<li><b>Assert:</b><ul>
+<li>log: exactly one <span class="tt">Debug</span> drop line in each run — <span class="tt">a contact's image is not described</span> in (1), <span class="tt">vision is off, no image is described</span> in (2) and <span class="tt">over the 1048576-byte cap</span> in (3) — and no other drop line</li>
+<li>metrics: in each run <span class="tt">tg_messages_received_total{status="filtered"} += 1</span>, <span class="tt">tg_messages_received_total{status="accepted"} += 0</span> and <span class="tt">media_received_total{kind="photo",status="dropped"} += 1</span></li>
+<li>action: no <span class="tt">getFile</span> request and no <span class="tt">downloadFile</span> request in any of the three runs</li>
+<li>db: no row in <span class="tt">conversation_messages</span> for <span class="tt">1831</span>, <span class="tt">1832</span> or <span class="tt">1833</span></li>
+</ul>
+</li>
+</ul>
 <h1 class="doxsection"><a class="anchor" id="notes-1"></a>
 Notes</h1>
 <ul>
 <li>Three quoted lines carry the catalog's own ellipsis: <span class="tt">sender type not known yet … sender={u}</span>, <span class="tt">filter drop — sender is not a regular user … user_type={kind}</span> and <span class="tt">contact removed …</span>. A runner matches the quoted fragments byte-for-byte plus the placeholder bindings, never a tail the catalog does not spell out.</li>
 <li>A drop is one log line — <span class="tt">Debug</span> for the access, kind and media checks, <span class="tt">Trace</span> for outgoing, non-text and duplicate. The self-sent, backlog and cap refusals are quoted only by their reason or <span class="tt">DropReason</span>, so those cases assert the count, the <span class="tt">filtered</span> delta and the absence of a reply instead of wording the catalog does not give.</li>
-<li>RULE-CHAT-12 (groups behind an explicit <span class="tt">telegram.*</span> setting) and RULE-CHAT-14 (vision) are <span class="tt">planned</span>: their cases arrive with the phase that ships a caller, per the catalog's rule that it covers implemented behaviour only.</li>
+<li>RULE-CHAT-12 (groups behind an explicit <span class="tt">telegram.*</span> setting) is <span class="tt">planned</span>: its cases arrive with the phase that ships a caller, per the catalog's rule that it covers implemented behaviour only.</li>
 <li>A terminal <span class="tt">channel_connection_fail</span> stops the process with exit <span class="tt">2</span> (RUNTIME § Exit codes), which no <span class="tt">drive=graph</span> run has; E2E-CHAT-07 asserts the failure, and the exit code belongs to the live pages. </li>
 </ul>
 </div></div><!-- contents -->

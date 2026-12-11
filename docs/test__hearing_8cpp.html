@@ -120,35 +120,15 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('test__hearing_
 
 <p>Hearing's stage in the turn: a note's transcript reaches the prompt with its provenance and the store as one <span class="tt">MediaTextEvent</span>, a note that cannot be heard is answered with the fallback, a typed message asks no transcriber, and a note the sleep gate takes keeps its transcript in the queue.  
 <a href="#details">More...</a></p>
-<div class="textblock"><code>#include &quot;<a class="el" href="deferred__fixture_8hpp_source.html">deferred_fixture.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="lib_2domains_2brain_2include_2brain_2personality_8hpp_source.html">brain/personality.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="turn__pipeline_8hpp_source.html">brain/turn_pipeline.hpp</a>&quot;</code><br />
+<div class="textblock"><code>#include &quot;<a class="el" href="media__fixture_8hpp_source.html">media_fixture.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="message_8hpp_source.html">core/channel/message.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="queries_8hpp_source.html">core/channel/queries.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="core_2include_2core_2events_2channel_8hpp_source.html">core/events/channel.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="memory_8hpp_source.html">core/events/memory.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="turn_8hpp_source.html">core/events/turn.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="illm__client_8hpp_source.html">core/llm/illm_client.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="imedia_8hpp_source.html">core/media/imedia.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="trace__id_8hpp_source.html">core/trace_id.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="budget__prompt__builder_8hpp_source.html">prompt/budget_prompt_builder.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>&quot;</code><br />
-<code>#include &lt;aw/tpl/threading/cancellation_token_source.hpp&gt;</code><br />
-<code>#include &lt;aw/tobus/transports/in_process_bus.hpp&gt;</code><br />
 <code>#include &lt;catch2/catch_test_macros.hpp&gt;</code><br />
 <code>#include &lt;spdlog/spdlog.h&gt;</code><br />
-<code>#include &lt;array&gt;</code><br />
-<code>#include &lt;atomic&gt;</code><br />
-<code>#include &lt;chrono&gt;</code><br />
 <code>#include &lt;cstdint&gt;</code><br />
-<code>#include &lt;expected&gt;</code><br />
-<code>#include &lt;memory&gt;</code><br />
 <code>#include &lt;mutex&gt;</code><br />
-<code>#include &lt;optional&gt;</code><br />
-<code>#include &lt;string&gt;</code><br />
 <code>#include &lt;string_view&gt;</code><br />
-<code>#include &lt;utility&gt;</code><br />
-<code>#include &lt;vector&gt;</code><br />
 </div>
 <p><a href="test__hearing_8cpp_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">

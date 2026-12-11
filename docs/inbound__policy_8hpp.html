@@ -118,7 +118,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('inbound__polic
 </div><!--header-->
 <div class="contents">
 
-<p>decide(): the first failing inbound check as a DropReason, over facts the channel gathers — never logging  
+<p>decide(): the first failing inbound check as a DropReason, over facts the channel gathers — never logging.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="roster_8hpp_source.html">inbound/roster.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="message_8hpp_source.html">core/channel/message.hpp</a>&quot;</code><br />
@@ -157,7 +157,11 @@ Enumerations</h2></td></tr>
 , <a class="el" href="namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a5750630ed92d79a3a4f94bd9b3bc2d4aaefb2b24a227441cd229c31431dc50bbf">aw::smlq_sfw::channel_tg::media_too_large</a>
 , <br />
 &#160;&#160;<a class="el" href="namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a5750630ed92d79a3a4f94bd9b3bc2d4aa393d99bfd32263db0cb01008310d0876">aw::smlq_sfw::channel_tg::media_too_long</a>
-, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a5750630ed92d79a3a4f94bd9b3bc2d4aa48d1d68f4000713135b7f4436e07f667">aw::smlq_sfw::channel_tg::before_ready</a>
+, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a5750630ed92d79a3a4f94bd9b3bc2d4aabe72a84d398f241d59544ad65c8c03fa">aw::smlq_sfw::channel_tg::image_from_contact</a>
+, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a5750630ed92d79a3a4f94bd9b3bc2d4aaf95e2431398622a16264c7b94bd252ee">aw::smlq_sfw::channel_tg::vision_disabled</a>
+, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a5750630ed92d79a3a4f94bd9b3bc2d4aa968d7151cfc1c2890a8714f78fa0a496">aw::smlq_sfw::channel_tg::image_too_large</a>
+, <br />
+&#160;&#160;<a class="el" href="namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a5750630ed92d79a3a4f94bd9b3bc2d4aa48d1d68f4000713135b7f4436e07f667">aw::smlq_sfw::channel_tg::before_ready</a>
 , <a class="el" href="namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a5750630ed92d79a3a4f94bd9b3bc2d4aa1793b1ff583250c6861250872d36a86b">aw::smlq_sfw::channel_tg::backlog</a>
 , <a class="el" href="namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a5750630ed92d79a3a4f94bd9b3bc2d4aa24f1b0a79473250c195c7fb84e393392">aw::smlq_sfw::channel_tg::duplicate</a>
 <br />
@@ -172,7 +176,8 @@ Variables</h2></td></tr>
 <tr class="memitem:a46e4ac138251eeab67e0c4ded2be7843" id="r_a46e4ac138251eeab67e0c4ded2be7843"><td class="memItemLeft">constexpr std::int64_t&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a46e4ac138251eeab67e0c4ded2be7843">aw::smlq_sfw::channel_tg::kBacklogToleranceSec</a> = 0</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>decide(): the first failing inbound check as a DropReason, over facts the channel gathers — never logging </p>
+<div class="textblock"><p>decide(): the first failing inbound check as a DropReason, over facts the channel gathers — never logging. </p>
+<p>The media branches read RULE-CHAT-13 (a voice note) and RULE-CHAT-14 (an image) </p>
 
 <p class="definition">Definition in file <a class="el" href="inbound__policy_8hpp_source.html">inbound_policy.hpp</a>.</p>
 </div></div><!-- contents -->

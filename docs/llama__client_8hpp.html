@@ -118,7 +118,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('llama__client_
 </div><!--header-->
 <div class="contents">
 
-<p>LlamaClient (retry, validation), LlamaClientOptions, make_chat_completion_body.  
+<p>LlamaClient (retry, validation, one streamed attempt), LlamaClientOptions, make_chat_completion_body.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="illm__client_8hpp_source.html">core/llm/illm_client.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="http__transport_8hpp_source.html">http/http_transport.hpp</a>&quot;</code><br />
@@ -131,6 +131,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('llama__client_
 <code>#include &lt;expected&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
+<code>#include &lt;string_view&gt;</code><br />
 </div>
 <p><a href="llama__client_8hpp_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -148,11 +149,11 @@ Namespaces</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:ae947ba2c34f86642722e9c52bfa01186" id="r_ae947ba2c34f86642722e9c52bfa01186"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1llm.html#ae947ba2c34f86642722e9c52bfa01186">aw::smlq_sfw::infra::llm::make_chat_completion_body</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateRequest.html">core::llm::GenerateRequest</a> &amp;request, const <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaClientOptions.html">LlamaClientOptions</a> &amp;options)</td></tr>
+<tr class="memitem:a8ede996c79e19fe69453162ab3f2554d" id="r_a8ede996c79e19fe69453162ab3f2554d"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1llm.html#a8ede996c79e19fe69453162ab3f2554d">aw::smlq_sfw::infra::llm::make_chat_completion_body</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateRequest.html">core::llm::GenerateRequest</a> &amp;request, const <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaClientOptions.html">LlamaClientOptions</a> &amp;options, bool stream=false)</td></tr>
 <tr class="memitem:a865dda29326775b2cb5384591598d370" id="r_a865dda29326775b2cb5384591598d370"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1llm.html#a865dda29326775b2cb5384591598d370">aw::smlq_sfw::infra::llm::make_embedding_body</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1EmbeddingRequest.html">core::llm::EmbeddingRequest</a> &amp;request, const <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaClientOptions.html">LlamaClientOptions</a> &amp;options)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>LlamaClient (retry, validation), LlamaClientOptions, make_chat_completion_body. </p>
+<div class="textblock"><p>LlamaClient (retry, validation, one streamed attempt), LlamaClientOptions, make_chat_completion_body. </p>
 
 <p class="definition">Definition in file <a class="el" href="llama__client_8hpp_source.html">llama_client.hpp</a>.</p>
 </div></div><!-- contents -->

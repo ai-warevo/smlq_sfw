@@ -124,17 +124,97 @@ Classes</h2></td></tr>
 <tr class="memitem:HttpResponse" id="r_HttpResponse"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpResponse.html">HttpResponse</a></td></tr>
 <tr class="memitem:HttpWorker" id="r_HttpWorker"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpWorker.html">HttpWorker</a></td></tr>
 <tr class="memitem:IHttpTransport" id="r_IHttpTransport"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1http_1_1IHttpTransport.html">IHttpTransport</a></td></tr>
+<tr class="memitem:SseReader" id="r_SseReader"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1http_1_1SseReader.html">SseReader</a></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
+Typedefs</h2></td></tr>
+<tr class="memitem:af54e8f8fbea4af93dbd6bf28d418e4a5" id="r_af54e8f8fbea4af93dbd6bf28d418e4a5"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#af54e8f8fbea4af93dbd6bf28d418e4a5">steady_clock_fn</a> = std::function&lt;std::chrono::steady_clock::time_point()&gt;</td></tr>
+<tr class="memitem:a4630d22e4c558ac74f754a67254398a3" id="r_a4630d22e4c558ac74f754a67254398a3"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#a4630d22e4c558ac74f754a67254398a3">BodyReader</a> = std::function&lt;bool(std::string_view)&gt;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
+Enumerations</h2></td></tr>
+<tr class="memitem:ae20c9c77f8c5b92d99cfc012e5240bea" id="r_ae20c9c77f8c5b92d99cfc012e5240bea"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#ae20c9c77f8c5b92d99cfc012e5240bea">StreamDeadline</a> : std::uint8_t { <a class="el" href="#ae20c9c77f8c5b92d99cfc012e5240beaa334c4a4c42fdb79d7ebc3e73b517e6f8">none</a>
+, <a class="el" href="#ae20c9c77f8c5b92d99cfc012e5240beaad6f0f6485b736d90ea409ccfd492e8d7">first_chunk</a>
+, <a class="el" href="#ae20c9c77f8c5b92d99cfc012e5240beaaec2f993aec2c27fc750119ab17b16cdb">idle</a>
+ }</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a93a86cde26ea0bdaf5ebfd3e9872bd14" id="r_a93a86cde26ea0bdaf5ebfd3e9872bd14"><td class="memItemLeft">std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1http_1_1IHttpTransport.html">IHttpTransport</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a93a86cde26ea0bdaf5ebfd3e9872bd14">make_curl_transport</a> ()</td></tr>
+<tr class="memitem:aa1a1f92e225f01f35879210c7170ea2c" id="r_aa1a1f92e225f01f35879210c7170ea2c"><td class="memItemLeft">std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1http_1_1IHttpTransport.html">IHttpTransport</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#aa1a1f92e225f01f35879210c7170ea2c">make_curl_transport</a> (<a class="el" href="#af54e8f8fbea4af93dbd6bf28d418e4a5">steady_clock_fn</a> now)</td></tr>
 <tr class="memitem:a0f50554ca565351b59e9cc2779fb0485" id="r_a0f50554ca565351b59e9cc2779fb0485"><td class="memItemLeft">std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#a0f50554ca565351b59e9cc2779fb0485">append_capped</a> (std::string &amp;body, const char *data, std::size_t count, std::size_t limit)</td></tr>
+<tr class="memitem:aec2de3c02e9fca1f5a8612b0172661b0" id="r_aec2de3c02e9fca1f5a8612b0172661b0"><td class="memItemLeft">constexpr <a class="el" href="#ae20c9c77f8c5b92d99cfc012e5240bea">StreamDeadline</a>&#160;</td><td class="memItemRight"><a class="el" href="#aec2de3c02e9fca1f5a8612b0172661b0">stream_deadline</a> (std::chrono::milliseconds since_start, std::chrono::milliseconds since_last_chunk, bool got_first_chunk, std::chrono::milliseconds first_chunk_timeout, std::chrono::milliseconds idle_timeout) noexcept</td></tr>
 <tr class="memitem:a900e3fe5deb004f9f07cb7951a7962d9" id="r_a900e3fe5deb004f9f07cb7951a7962d9"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a900e3fe5deb004f9f07cb7951a7962d9">TEST_CASE</a> (&quot;http: the response body ceiling accepts what fits and refuses what crosses it&quot;, &quot;[http]&quot;)</td></tr>
+<tr class="memitem:aca22612dbc429d2e61f4f385df150a8c" id="r_aca22612dbc429d2e61f4f385df150a8c"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aca22612dbc429d2e61f4f385df150a8c">TEST_CASE</a> (&quot;http: an event is dispatched at its blank line and a cut line waits for its rest&quot;, &quot;[http][sse]&quot;)</td></tr>
+<tr class="memitem:aaf7db4d8904df398d7a40f0fb3854a02" id="r_aaf7db4d8904df398d7a40f0fb3854a02"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aaf7db4d8904df398d7a40f0fb3854a02">TEST_CASE</a> (&quot;http: an event stream is bounded by the bytes fed, read or not&quot;, &quot;[http][sse]&quot;)</td></tr>
+<tr class="memitem:ad66f7e083f3b105f9537aacfd4937ff6" id="r_ad66f7e083f3b105f9537aacfd4937ff6"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ad66f7e083f3b105f9537aacfd4937ff6">TEST_CASE</a> (&quot;http: a stream is cut by the first-chunk deadline before its first piece and by the idle one after&quot;, &quot;[http][stream]&quot;)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
 <tr class="memitem:ac6b2c8ab32578ec92df75df0e8e0cf2f" id="r_ac6b2c8ab32578ec92df75df0e8e0cf2f"><td class="memItemLeft">constexpr std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#ac6b2c8ab32578ec92df75df0e8e0cf2f">kMaxResponseBodyBytes</a> = 1U &lt;&lt; 20U</td></tr>
 </table>
+<a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
+<a id="a4630d22e4c558ac74f754a67254398a3" name="a4630d22e4c558ac74f754a67254398a3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4630d22e4c558ac74f754a67254398a3">&#9670;&#160;</a></span>BodyReader</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#a4630d22e4c558ac74f754a67254398a3">aw::smlq_sfw::infra::http::BodyReader</a> = std::function&lt;bool(std::string_view)&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00061">61</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
+
+</div>
+</div>
+<a id="af54e8f8fbea4af93dbd6bf28d418e4a5" name="af54e8f8fbea4af93dbd6bf28d418e4a5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af54e8f8fbea4af93dbd6bf28d418e4a5">&#9670;&#160;</a></span>steady_clock_fn</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#af54e8f8fbea4af93dbd6bf28d418e4a5">aw::smlq_sfw::infra::http::steady_clock_fn</a> = std::function&lt;std::chrono::steady_clock::time_point()&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00035">35</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
+
+</div>
+</div>
+<a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Enumeration Type Documentation</h2>
+<a id="ae20c9c77f8c5b92d99cfc012e5240bea" name="ae20c9c77f8c5b92d99cfc012e5240bea"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae20c9c77f8c5b92d99cfc012e5240bea">&#9670;&#160;</a></span>StreamDeadline</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="#ae20c9c77f8c5b92d99cfc012e5240bea">aw::smlq_sfw::infra::http::StreamDeadline</a> : std::uint8_t</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel strong">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ae20c9c77f8c5b92d99cfc012e5240beaa334c4a4c42fdb79d7ebc3e73b517e6f8" name="ae20c9c77f8c5b92d99cfc012e5240beaa334c4a4c42fdb79d7ebc3e73b517e6f8"></a>none&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="ae20c9c77f8c5b92d99cfc012e5240beaad6f0f6485b736d90ea409ccfd492e8d7" name="ae20c9c77f8c5b92d99cfc012e5240beaad6f0f6485b736d90ea409ccfd492e8d7"></a>first_chunk&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="ae20c9c77f8c5b92d99cfc012e5240beaaec2f993aec2c27fc750119ab17b16cdb" name="ae20c9c77f8c5b92d99cfc012e5240beaaec2f993aec2c27fc750119ab17b16cdb"></a>idle&#160;</td><td class="fielddoc"></td></tr>
+</table>
+
+<p class="definition">Definition at line <a class="el" href="stream__deadline_8hpp_source.html#l00015">15</a> of file <a class="el" href="stream__deadline_8hpp_source.html">stream_deadline.hpp</a>.</p>
+
+</div>
+</div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="a0f50554ca565351b59e9cc2779fb0485" name="a0f50554ca565351b59e9cc2779fb0485"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a0f50554ca565351b59e9cc2779fb0485">&#9670;&#160;</a></span>append_capped()</h2>
@@ -173,12 +253,12 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="response__body__cap_8hpp_source.html#l00024">24</a> of file <a class="el" href="response__body__cap_8hpp_source.html">response_body_cap.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="response__body__cap_8hpp_source.html#l00022">22</a> of file <a class="el" href="response__body__cap_8hpp_source.html">response_body_cap.hpp</a>.</p>
 
 </div>
 </div>
-<a id="a93a86cde26ea0bdaf5ebfd3e9872bd14" name="a93a86cde26ea0bdaf5ebfd3e9872bd14"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a93a86cde26ea0bdaf5ebfd3e9872bd14">&#9670;&#160;</a></span>make_curl_transport()</h2>
+<a id="aa1a1f92e225f01f35879210c7170ea2c" name="aa1a1f92e225f01f35879210c7170ea2c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa1a1f92e225f01f35879210c7170ea2c">&#9670;&#160;</a></span>make_curl_transport()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -189,7 +269,7 @@ Variables</h2></td></tr>
         <tr>
           <td class="memname">std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1http_1_1IHttpTransport.html">IHttpTransport</a> &gt; aw::smlq_sfw::infra::http::make_curl_transport </td>
           <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td class="paramtype"><a class="el" href="#af54e8f8fbea4af93dbd6bf28d418e4a5">steady_clock_fn</a></td>          <td class="paramname"><span class="paramname"><em>now</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -200,12 +280,132 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="http__transport_8cpp_source.html#l00109">109</a> of file <a class="el" href="http__transport_8cpp_source.html">http_transport.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="http__transport_8cpp_source.html#l00220">220</a> of file <a class="el" href="http__transport_8cpp_source.html">http_transport.cpp</a>.</p>
+
+</div>
+</div>
+<a id="aec2de3c02e9fca1f5a8612b0172661b0" name="aec2de3c02e9fca1f5a8612b0172661b0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aec2de3c02e9fca1f5a8612b0172661b0">&#9670;&#160;</a></span>stream_deadline()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#ae20c9c77f8c5b92d99cfc012e5240bea">StreamDeadline</a> aw::smlq_sfw::infra::http::stream_deadline </td>
+          <td>(</td>
+          <td class="paramtype">std::chrono::milliseconds</td>          <td class="paramname"><span class="paramname"><em>since_start</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::chrono::milliseconds</td>          <td class="paramname"><span class="paramname"><em>since_last_chunk</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>got_first_chunk</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::chrono::milliseconds</td>          <td class="paramname"><span class="paramname"><em>first_chunk_timeout</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::chrono::milliseconds</td>          <td class="paramname"><span class="paramname"><em>idle_timeout</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel constexpr">constexpr</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="stream__deadline_8hpp_source.html#l00020">20</a> of file <a class="el" href="stream__deadline_8hpp_source.html">stream_deadline.hpp</a>.</p>
+
+</div>
+</div>
+<a id="ad66f7e083f3b105f9537aacfd4937ff6" name="ad66f7e083f3b105f9537aacfd4937ff6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad66f7e083f3b105f9537aacfd4937ff6">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/4]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::smlq_sfw::infra::http::TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;http: a stream is cut by the first-chunk deadline before its first piece and by the idle one after&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[http][stream]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="stream__deadline__test_8cpp_source.html#l00014">14</a> of file <a class="el" href="stream__deadline__test_8cpp_source.html">stream_deadline_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="aca22612dbc429d2e61f4f385df150a8c" name="aca22612dbc429d2e61f4f385df150a8c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aca22612dbc429d2e61f4f385df150a8c">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/4]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::smlq_sfw::infra::http::TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;http: an event is dispatched at its blank line and a cut line waits for its rest&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[http][sse]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="sse__reader__test_8cpp_source.html#l00029">29</a> of file <a class="el" href="sse__reader__test_8cpp_source.html">sse_reader_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="aaf7db4d8904df398d7a40f0fb3854a02" name="aaf7db4d8904df398d7a40f0fb3854a02"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaf7db4d8904df398d7a40f0fb3854a02">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/4]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::smlq_sfw::infra::http::TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;http: an event stream is bounded by the bytes</td>          <td class="paramname"><span class="paramname"><em>fed</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">read or not&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[http][sse]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="sse__reader__test_8cpp_source.html#l00072">72</a> of file <a class="el" href="sse__reader__test_8cpp_source.html">sse_reader_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a900e3fe5deb004f9f07cb7951a7962d9" name="a900e3fe5deb004f9f07cb7951a7962d9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a900e3fe5deb004f9f07cb7951a7962d9">&#9670;&#160;</a></span>TEST_CASE()</h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a900e3fe5deb004f9f07cb7951a7962d9">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/4]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -248,7 +448,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="response__body__cap_8hpp_source.html#l00019">19</a> of file <a class="el" href="response__body__cap_8hpp_source.html">response_body_cap.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00057">57</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
 
 </div>
 </div>
