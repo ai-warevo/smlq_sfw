@@ -8,6 +8,7 @@
 
 #include "core/channel/message.hpp"
 #include "core/error.hpp"
+#include "core/types.hpp"
 
 #include <chrono>
 #include <cstddef>
@@ -47,11 +48,17 @@ enum class HistoryImportStatus : std::uint8_t { imported, skipped, quarantined }
    the replacement was valid but only keys with no safe apply path changed, `unchanged` = the file was rewritten and
    nothing in it changed, `invalid` = the replacement was refused and the running configuration stays. */
 enum class ReloadResult : std::uint8_t { applied, restart_only, unchanged, invalid };
-/* The one part of a mood that becomes a label: the state's valence in three bands. The three components and the chat
-   they belong to never reach a metric. `error` is never a state's band — it is what a proposal the engine refused is
-   counted as, so `mood_updates_total` answers "how often did the mood move, and how often did it fail to" in one
-   family. */
+/* The one part of a mood that becomes a label: the state's valence in three bands. The three components reach the
+   metric set as gauge values, never as labels, and the chat they belong to reaches it not at all. `error` is never a
+   state's band — it is what a proposal the engine refused is counted as, so `mood_updates_total` answers "how often
+   did the mood move, and how often did it fail to" in one family. */
 enum class MoodLabel : std::uint8_t { sad, neutral, happy, error };
+
+/* Why one reply's mood proposal did or did not move the state, for `mood_proposals_total`: `applied` = the engine
+   wrote a new state, `unanswered` = the model call failed, `invalid` = the answer the schema or its bounds refused,
+   `unstored` = the store refused the write, `cancelled` = the shutdown token ended the call before it answered. The
+   transition itself is `mood_updates_total`'s: this answers why a reply's proposal did or did not become one. */
+enum class MoodProposal : std::uint8_t { applied, unanswered, invalid, unstored, cancelled };
 
 /* Why a proactive message was not written. The policy's four, asked by the tick: `disabled` = `proactive.enabled` is
    false, `quiet_hours` = the local clock is inside the shared window, `cooldown` = the chat's last write is inside
@@ -169,6 +176,23 @@ enum class TranscriptionStatus : std::uint8_t { ok, error, timeout };
         return "error";
     }
     return "neutral";
+}
+
+/* The spelling of a mood proposal's outcome in the metric set and in the log, the one table both use. */
+[[nodiscard]] constexpr std::string_view mood_proposal_name(MoodProposal outcome) noexcept {
+    switch (outcome) {
+    case MoodProposal::applied:
+        return "applied";
+    case MoodProposal::unanswered:
+        return "unanswered";
+    case MoodProposal::invalid:
+        return "invalid";
+    case MoodProposal::unstored:
+        return "unstored";
+    case MoodProposal::cancelled:
+        return "cancelled";
+    }
+    return "invalid";
 }
 
 /* The one mapping both embedding callers report with: the client's code to the metric's bounded label. */
@@ -300,13 +324,30 @@ public:
     /* How many items one redaction pass removed, counted by the pass and never by kind: the removed text itself
        never leaves the redactor. */
     virtual void personality_redaction(std::size_t /*removed*/) {}
+    /* The profile the reply path currently holds: its version (`0` with no profile, the fallback persona), how many
+       examples it carries and the instant the operator approved it — the identity a dashboard names, never the
+       persona's text. */
+    virtual void set_personality_profile(std::int64_t /*version*/, std::size_t /*examples*/,
+                                         Timestamp /*approved_at*/) {}
     /* One attempt to apply the edited configuration file to the running process, by what became of it. */
     virtual void config_reload(ReloadResult /*result*/) {}
+    /* Whether the configuration file is watched right now: 1 while the watcher runs, 0 when no watch could be made
+       or the one it had was lost — the state in which every setting is restart-only. */
+    virtual void set_config_watch(bool /*watching*/) {}
+    /* One change the watch reported for the configuration file; the implementation stamps the last-change time, and
+       the counter is what the run saw since it started. */
+    virtual void config_watch_change() {}
     /* One mood update by the label it left — or `error` for a proposal the handler refused before it reached the
-       engine; the three components never become labels. */
+       engine; the band is the only part of a state that becomes a label. */
     virtual void mood_update(MoodLabel /*label*/) {}
     /* One read of a chat's mood state, the load an update performs included. */
     virtual void mood_state_load() {}
+    /* One reply's mood proposal, by what became of it: why the state moved, or why it did not. The proposal's numbers
+       and the burst it read never reach a metric. */
+    virtual void mood_proposal(MoodProposal /*outcome*/) {}
+    /* The state the last reply loaded or updated, as three gauges and one 1/0 series per band: the chat stays off the
+       metric set, so this is the conversation the bot serves. */
+    virtual void set_mood(MoodLabel /*band*/, double /*valence*/, double /*arousal*/, double /*energy*/) {}
     /* One proactive tick: the policy was asked, whatever the answer. */
     virtual void proactive_attempt() {}
     /* One tick the policy refused, by the bound that refused it. */

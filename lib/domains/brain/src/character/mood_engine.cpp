@@ -68,7 +68,9 @@ public:
 
     [[nodiscard]] tasks::Task<MoodState> state(core::TraceId trace_id, core::ChatId chat_id) override {
         auto loaded = co_await load(trace_id, chat_id);
-        co_return loaded ? loaded->state : kBaseline;
+        const MoodState answer = loaded ? loaded->state : kBaseline;
+        telemetry_->set_mood(answer.label(), answer.valence, answer.arousal, answer.energy);
+        co_return answer;
     }
 
     [[nodiscard]] tasks::Task<std::expected<MoodState, core::Error>>
@@ -91,6 +93,7 @@ public:
                                                                                  .updated_at = now});
         if (!saved) co_return std::unexpected(saved.error());
         telemetry_->mood_update(next.label());
+        telemetry_->set_mood(next.label(), next.valence, next.arousal, next.energy);
         tel::Debug("brain: mood updated chat_id={} label={} valence={:.3f} arousal={:.3f} energy={:.3f}", chat_id,
                    core::mood_label_name(next.label()), next.valence, next.arousal, next.energy);
         co_return next;

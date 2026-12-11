@@ -82,12 +82,32 @@ TEST_CASE("telemetry: metrics expose bounded status labels and health gauges", "
         REQUIRE(has(text, R"(config_reload_total{result="restart_only"} 0)"));
         REQUIRE(has(text, R"(config_reload_total{result="unchanged"} 0)"));
         REQUIRE(has(text, R"(config_reload_total{result="invalid"} 0)"));
+        /* No watch and no profile before anything ran: the gauges name the state, not a hope. */
+        REQUIRE(has(text, "config_watch_ready 0\n"));
+        REQUIRE(has(text, "config_watch_changes_total 0\n"));
+        REQUIRE(has(text, "config_watch_last_change_timestamp_seconds 0\n"));
+        REQUIRE(has(text, "personality_version 0\n"));
+        REQUIRE(has(text, "personality_examples 0\n"));
+        REQUIRE(has(text, "personality_approved_timestamp_seconds 0\n"));
         /* Mood's transitions exist per band before any update, and the load counter is one series. */
         REQUIRE(has(text, R"(mood_updates_total{label="sad"} 0)"));
         REQUIRE(has(text, R"(mood_updates_total{label="neutral"} 0)"));
         REQUIRE(has(text, R"(mood_updates_total{label="happy"} 0)"));
         REQUIRE(has(text, R"(mood_updates_total{label="error"} 0)"));
         REQUIRE(has(text, "mood_state_load_total 0\n"));
+        /* The state starts at the baseline a chat with no row is served, and the proposal that asks to move it has its
+           series before the first reply. */
+        REQUIRE(has(text, "mood_valence 0\n"));
+        REQUIRE(has(text, "mood_arousal 0.5\n"));
+        REQUIRE(has(text, "mood_energy 0.5\n"));
+        REQUIRE(has(text, R"(mood_label{mood="sad"} 0)"));
+        REQUIRE(has(text, R"(mood_label{mood="neutral"} 1)"));
+        REQUIRE(has(text, R"(mood_label{mood="happy"} 0)"));
+        REQUIRE(has(text, R"(mood_proposals_total{outcome="applied"} 0)"));
+        REQUIRE(has(text, R"(mood_proposals_total{outcome="unanswered"} 0)"));
+        REQUIRE(has(text, R"(mood_proposals_total{outcome="invalid"} 0)"));
+        REQUIRE(has(text, R"(mood_proposals_total{outcome="unstored"} 0)"));
+        REQUIRE(has(text, R"(mood_proposals_total{outcome="cancelled"} 0)"));
         /* Initiative's two: every tick asks, and each bound has its series before it refuses anything. */
         REQUIRE(has(text, "proactive_attempts_total 0\n"));
         REQUIRE(has(text, R"(proactive_suppressed_total{reason="disabled"} 0)"));
@@ -420,4 +440,39 @@ TEST_CASE("telemetry: unusable bind address is a config error", "[telemetry][met
     auto created = tel::Telemetry::create("not-an-address");
     REQUIRE_FALSE(created.has_value());
     REQUIRE(created.error().code == core::ErrorCode::config_invalid);
+}
+
+/* The debug gauges a dashboard reads: the state the engine holds and why a proposal did or did not move it, the
+   profile the reply path holds, and the configuration watch behind the reloads. */
+TEST_CASE("telemetry: the state gauges and the watcher answer the last event", "[telemetry][metrics]") {
+    auto created = tel::Telemetry::create("127.0.0.1:0");
+    REQUIRE(created.has_value());
+    auto& telemetry = **created;
+
+    telemetry.set_mood(core::MoodLabel::happy, 0.6, 0.7, 0.8);
+    telemetry.mood_proposal(core::MoodProposal::invalid);
+    telemetry.set_personality_profile(3, 4, core::Timestamp{std::chrono::seconds{1000}});
+    telemetry.set_config_watch(true);
+    telemetry.config_watch_change();
+
+    const auto text = telemetry.render();
+    REQUIRE(has(text, "mood_valence 0.6\n"));
+    REQUIRE(has(text, "mood_arousal 0.7\n"));
+    REQUIRE(has(text, "mood_energy 0.8\n"));
+    REQUIRE(has(text, R"(mood_label{mood="sad"} 0)"));
+    REQUIRE(has(text, R"(mood_label{mood="neutral"} 0)"));
+    REQUIRE(has(text, R"(mood_label{mood="happy"} 1)"));
+    REQUIRE(has(text, R"(mood_proposals_total{outcome="invalid"} 1)"));
+    REQUIRE(has(text, R"(mood_proposals_total{outcome="applied"} 0)"));
+    REQUIRE(has(text, "personality_version 3\n"));
+    REQUIRE(has(text, "personality_examples 4\n"));
+    REQUIRE(has(text, "personality_approved_timestamp_seconds 1000\n"));
+    REQUIRE(has(text, "config_watch_ready 1\n"));
+    REQUIRE(has(text, "config_watch_changes_total 1\n"));
+    /* The instant is a clock reading, so the case asserts it moved rather than pinning the scrape's formatting. The
+       name also appears in the family's HELP line, so the search starts at a line. */
+    const std::string line = "\nconfig_watch_last_change_timestamp_seconds ";
+    const auto at = text.find(line);
+    REQUIRE(at != std::string::npos);
+    REQUIRE(std::stod(text.substr(at + line.size())) > 0.0);
 }

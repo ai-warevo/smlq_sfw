@@ -132,10 +132,12 @@ void ConfigReloader::start() {
     if (!watch) {
         /* A watcher that cannot be made is not a failed start: every setting is restart-only, which is what the log
            says and what the operator gets. */
+        telemetry_->set_config_watch(false);
         tel::Error("app: config watch unavailable path='{}' ({}) — every setting is restart-only", path_.string(),
                    watch.error().message());
         return;
     }
+    telemetry_->set_config_watch(true);
     watch_ = std::move(*watch);
     thread_ = std::thread([this] { run(); });
 }
@@ -158,6 +160,10 @@ void ConfigReloader::run() {
                    the old watch was dying. No new watch means no more reloads, and the thread ends rather than
                    spinning on a broken one. */
                 if (!rebuild_watch()) return;
+            } else {
+                /* A change of the file, not the watch losing it: the count is what the operator edited, and the
+                   gauge keeps the instant the watch saw it. */
+                telemetry_->config_watch_change();
             }
             pending = std::chrono::steady_clock::now();
         }
@@ -178,11 +184,13 @@ bool ConfigReloader::rebuild_watch() {
     auto watch = platform::watch_file(path_);
     if (!watch) {
         watch_.reset();
+        telemetry_->set_config_watch(false);
         tel::Error("app: config watch lost path='{}' ({}) — every setting is restart-only from here", path_.string(),
                    watch.error().message());
         return false;
     }
     watch_ = std::move(*watch);
+    telemetry_->set_config_watch(true);
     return true;
 }
 

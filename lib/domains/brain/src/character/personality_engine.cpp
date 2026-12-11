@@ -45,11 +45,13 @@ public:
         if (!loaded) {
             warn("the profile could not be read", trace_id);
             telemetry_->personality_profile_load(0);
+            telemetry_->set_personality_profile(0, 0, {});
             co_return;
         }
         if (!*loaded) {
             warn("no profile is approved yet", trace_id);
             telemetry_->personality_profile_load(0);
+            telemetry_->set_personality_profile(0, 0, {});
             co_return;
         }
         current_ = std::move(**loaded);
@@ -59,6 +61,8 @@ public:
             tel::Debug("brain: personality redacted {} item(s) before the prompt", removed);
         }
         telemetry_->personality_profile_load(current_.version.version);
+        telemetry_->set_personality_profile(current_.version.version, current_.examples.size(),
+                                            current_.version.approved_at);
         tel::Info("brain: personality loaded version={} examples={}", current_.version.version,
                   current_.examples.size());
         co_return;

@@ -334,8 +334,11 @@ conversation never moves the husband's mood.
 - **The label is the only part that leaves the engine.** `mood_updates_total{label}` counts an applied update by the
   band it left and a proposal refused before it, as `error`; `mood_state_load_total` a read of a chat's state — the
   reply's own read for the prompt's style section and the load inside an update included — and the one `Debug` line
-  carries the label and the three components. The message text never reaches the engine at all, and the proposal's
-  text is never logged.
+  carries the label and the three components. The state itself is three gauges — `mood_valence`, `mood_arousal`,
+  `mood_energy` — and `mood_label{mood}` with the current band at 1: the state the last reply loaded or updated, with
+  no chat label, because the bot serves one conversation. `mood_proposals_total{outcome}` answers why a reply's
+  proposal became one or did not (`applied`, `unanswered`, `invalid`, `unstored`, `cancelled`). The message text
+  never reaches the engine at all, and the proposal's text is never logged.
 - **It colours the reply's style and nothing else.** The reply's own read of the state — one per generation — picks the
   approved style examples that match the label and fills the prompt's mood section with the label's three fixed style
   lines ([§ Prompt](#prompt)): a sad turn is anchored by the words she wrote sad and told to speak quietly, and the
@@ -576,9 +579,11 @@ failed read.
 - `personality_profile_load_total{version}` counts the profile reads by the version they loaded, `0` being the
   fallback persona, and `personality_redaction_total` the items the redactor removed — before an approval reached the
   table and before a stored profile reached the prompt. The version is a small integer, not an id; the text never
-  becomes a label.
+  becomes a label. The gauges `personality_version` (`0` = fallback), `personality_examples` and
+  `personality_approved_timestamp_seconds` name the profile the reply path holds right now.
 - `mood_updates_total{label="sad|neutral|happy|error"}` counts the mood updates by the band they left — the three
-  components are never labels — and the proposals the handler refused before the engine, as `error`; with
+  components reach the metric set as gauge values, never as labels — and the proposals the handler refused before the
+  engine, as `error`; with
   `mood_state_load_total` the reads of a chat's state, the load inside an update included ([§ Mood](#mood)).
 - The prompt record is one `Debug` line (message count, selected ids, estimate, the recent/current/system cut
   flags); the recall record is a second one with the excerpt ids, scores, model and cut flag, and the personality

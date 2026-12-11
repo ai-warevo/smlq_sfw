@@ -207,6 +207,7 @@ TEST_CASE("brain: a reply is followed by one bounded mood proposal over the burs
     REQUIRE(r.telemetry->mood_loads.load() == 2);
     REQUIRE(r.telemetry->mood_updates.at(kHappyLabel).load() == 1);
     REQUIRE(r.telemetry->mood_updates.at(kErrorLabel).load() == 0);
+    REQUIRE(r.telemetry->mood_proposals.at(static_cast<std::size_t>(core::MoodProposal::applied)).load() == 1);
 
     std::scoped_lock lock(r.llm->mu);
     const auto& request = r.llm->last_mood;
@@ -266,6 +267,8 @@ TEST_CASE("brain: an answer outside the schema changes nothing and is one Warn",
 
         reply_published(r);
         REQUIRE(r.telemetry->mood_updates.at(kErrorLabel).load() == 1);
+        /* The reason it did not move is the answer, not the call: the proposal was refused by the schema. */
+        REQUIRE(r.telemetry->mood_proposals.at(static_cast<std::size_t>(core::MoodProposal::invalid)).load() == 1);
         /* Counted as no update of any band; the only state read is the prompt's own, before the answer arrived. */
         REQUIRE(r.telemetry->mood_loads.load() == 1);
         REQUIRE(r.memory->writes == 0);
@@ -296,6 +299,8 @@ TEST_CASE("brain: a failed, cancelled or unstored proposal never touches the rep
         REQUIRE(r.llm->mood_calls == 1);
         REQUIRE(r.memory->writes == 0);
         REQUIRE(r.telemetry->mood_updates.at(kErrorLabel).load() == 1);
+        /* The model never answered: the call failed, and that is the reason no state moved. */
+        REQUIRE(r.telemetry->mood_proposals.at(static_cast<std::size_t>(core::MoodProposal::unanswered)).load() == 1);
         REQUIRE_FALSE(logs.line_containing(spdlog::level::warn, "brain: mood proposal failed").empty());
     }
     {

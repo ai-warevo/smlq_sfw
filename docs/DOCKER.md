@@ -76,6 +76,11 @@ Open <http://127.0.0.1:3000/>: Grafana's home page **is** the dashboard — no l
 | Embedding failure ratio | share of `embedding_requests_total{status!="ok"}` over 5 m | A failed embedding never drops a message or a reply: it only keeps that vector out of recall |
 | Recall search latency | `memory_search_latency_seconds` p50/p95/p99 | The cosine search alone, the query embedding excluded |
 | Recall hits per search | `memory_search_hits` sum / count | Average hits a search returned; zero is a real answer — nothing similar is stored yet |
+| Current mood | `mood_label`, `mood_valence`, `mood_arousal`, `mood_energy` | The band (one 1/0 series per band, the current one at 1) and the three components of the state the last reply loaded or updated |
+| Mood proposals | `mood_proposals_total` by `outcome` | Why a reply's proposal moved the mood or did not: `applied`, `unanswered` (the call failed), `invalid` (the schema refused the answer), `unstored` (the store refused the write), `cancelled` (a stop ended it) |
+| Personality version / Profile age | `personality_version`, `personality_approved_timestamp_seconds` | The approved profile the reply path holds — `0` is the fallback `llm.system_prompt` — and how long ago it was approved; `personality_examples` is the same profile's example count, in `/metrics` |
+| Config watch | `config_watch_ready`, `config_watch_changes_total`, `config_watch_last_change_timestamp_seconds` | **`0` = no watch: every setting is restart-only.** The edits it saw since start and the instant of the last one |
+| Config reloads | `config_reload_total` by `result` | `applied` / `restart_only` / `unchanged` / `invalid` — what the last reload did, beside what the watch saw |
 
 Change the dashboard by editing `tools/grafana/dashboards/smlq_sfw.json`: Grafana polls the file every 30 s, so a save is live without a restart. The scrape config is `tools/prometheus/prometheus.yml` and needs `docker compose restart prometheus`. Grafana listens on `127.0.0.1:3000` **only** and runs as anonymous Viewer: the dashboards are read-only in the UI, and publishing the port wider still needs an auth provider first (`GF_AUTH_*`, [Grafana › Configure security](https://grafana.com/docs/grafana/latest/setup-grafana/configure-security/)). The matching `down` stops both, like every profiled service.
 

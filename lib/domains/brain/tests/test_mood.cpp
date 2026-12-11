@@ -261,6 +261,8 @@ TEST_CASE("brain: a row this build cannot use is one Warn and the baseline", "[b
     REQUIRE(state.energy == 0.5);
     REQUIRE_FALSE(logs.line_containing(spdlog::level::warn, "mood_state_invalid").empty());
     REQUIRE(telemetry->mood_loads.load() == 1);
+    /* The fallback state is still the state the reply saw, so the gauges carry the baseline. */
+    REQUIRE(telemetry->mood_band.load() == static_cast<int>(core::MoodLabel::neutral));
     /* The baseline is not a write: a read never moves the row. */
     REQUIRE(store->writes == 0);
 }
@@ -281,6 +283,8 @@ TEST_CASE("brain: a failed write is the error and moves no counter", "[brain][mo
     for (const auto label : {core::MoodLabel::sad, core::MoodLabel::neutral, core::MoodLabel::happy}) {
         REQUIRE(telemetry->mood_updates.at(static_cast<std::size_t>(label)).load() == 0);
     }
+    /* Nothing moved, so the state gauges were not told a new state. */
+    REQUIRE(telemetry->mood_sets.load() == 0);
 }
 
 /* The counters: an applied update by the label it left, and every read of a chat's state, the update's own included. */
@@ -298,7 +302,12 @@ TEST_CASE("brain: the mood counters follow the label and the loads", "[brain][mo
     REQUIRE(telemetry->mood_updates.at(static_cast<std::size_t>(core::MoodLabel::happy)).load() == 1);
     REQUIRE(telemetry->mood_updates.at(static_cast<std::size_t>(core::MoodLabel::neutral)).load() == 0);
     REQUIRE_FALSE(logs.line_containing(spdlog::level::debug, "label=happy").empty());
+    /* The write moved the gauges to the state it stored. */
+    REQUIRE(telemetry->mood_band.load() == static_cast<int>(core::MoodLabel::happy));
+    REQUIRE(telemetry->mood_valence.load() > 0.0);
 
     (void)engine->state(trace(), kChat).result();
     REQUIRE(telemetry->mood_loads.load() == 2);
+    /* The read told the gauges the same state again: one set per state, not one per load. */
+    REQUIRE(telemetry->mood_sets.load() == 2);
 }

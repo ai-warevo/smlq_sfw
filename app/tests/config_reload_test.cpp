@@ -74,11 +74,16 @@ nlohmann::json config_with(std::string prompt, std::string phone = {}, std::stri
 struct RecordingTelemetry final : core::ITelemetry {
     std::atomic<int> attempts{0};
     std::atomic<core::ReloadResult> last{core::ReloadResult::unchanged};
+    /* What the watch reported: whether one runs, and how many changes it saw since the thread started. */
+    std::atomic<bool> watching{false};
+    std::atomic<int> changes{0};
 
     void config_reload(core::ReloadResult result) override {
         last.store(result);
         attempts.fetch_add(1);
     }
+    void set_config_watch(bool is_watching) override { watching.store(is_watching); }
+    void config_watch_change() override { changes.fetch_add(1); }
 };
 
 /* The logger is one process-wide object: this case points it at its own file, flushes it through Shutdown() before
@@ -234,4 +239,7 @@ TEST_CASE("config_reload: the watcher applies an atomic replace within its bound
 
     REQUIRE(prompt->current() == "new persona");
     CHECK(telemetry->last.load() == core::ReloadResult::applied);
+    /* The watch is the reason the reload happened: one was running, and it reported the edit. */
+    CHECK(telemetry->watching.load());
+    CHECK(telemetry->changes.load() >= 1);
 }

@@ -101,7 +101,7 @@ The service exposes HTTP on `metrics_bind`.
 | Path | Content |
 |---|---|
 | `/health` | `tg_health_authorized`, `tg_health_connected`, `tg_health_uptime_seconds`, `tg_health_last_received_timestamp_seconds`, `tg_health_last_sent_timestamp_seconds`, and `llm_health_last_ok_timestamp_seconds` |
-| `/metrics` | Health gauges, the received/sent counters, the `tg_message_processing_seconds`, `llm_generation_latency_seconds` and `llm_tool_rounds` histograms, `llm_requests_total` by outcome, the brain lane's `brain_waiting_chats` gauge and `brain_messages_dropped_total` counter, the conversation store's `memory_save_total` / `memory_read_total` / `memory_delete_total` counters with `sqlite_errors_total{kind}`, Recall's `embedding_requests_total` counter with the `memory_search_latency_seconds` and `memory_search_hits` histograms, the facts' `facts_written_total`, `facts_rejected_total` and `facts_used_total` counters, History import's `history_import_records_total{status}` and `history_import_batches_total` counters, the personality's `personality_profile_load_total{version}` and `personality_redaction_total` counters, the reload's `config_reload_total{result}` counter, the mood's `mood_updates_total{label}` counter with `mood_state_load_total`, the tools' `tool_calls_total{tool,status}` counter and `tool_latency_seconds{tool}` histogram, the media's `media_received_total{kind,status}` counter with hearing's `transcription_requests_total{status}` counter and `transcription_latency_seconds` histogram, and Initiative's `proactive_attempts_total`, `proactive_sent_total` and `proactive_suppressed_total{reason}` counters |
+| `/metrics` | Health gauges, the received/sent counters, the `tg_message_processing_seconds`, `llm_generation_latency_seconds` and `llm_tool_rounds` histograms, `llm_requests_total` by outcome, the brain lane's `brain_waiting_chats` gauge and `brain_messages_dropped_total` counter, the conversation store's `memory_save_total` / `memory_read_total` / `memory_delete_total` counters with `sqlite_errors_total{kind}`, Recall's `embedding_requests_total` counter with the `memory_search_latency_seconds` and `memory_search_hits` histograms, the facts' `facts_written_total`, `facts_rejected_total` and `facts_used_total` counters, History import's `history_import_records_total{status}` and `history_import_batches_total` counters, the personality's `personality_profile_load_total{version}` and `personality_redaction_total` counters with the `personality_version`, `personality_examples` and `personality_approved_timestamp_seconds` gauges, the reload's `config_reload_total{result}` counter with `config_watch_ready`, `config_watch_changes_total` and `config_watch_last_change_timestamp_seconds`, the mood's `mood_updates_total{label}` and `mood_proposals_total{outcome}` counters with `mood_state_load_total` and the `mood_valence` / `mood_arousal` / `mood_energy` / `mood_label{mood}` gauges, the tools' `tool_calls_total{tool,status}` counter and `tool_latency_seconds{tool}` histogram, the media's `media_received_total{kind,status}` counter with hearing's `transcription_requests_total{status}` counter and `transcription_latency_seconds` histogram, and Initiative's `proactive_attempts_total`, `proactive_sent_total` and `proactive_suppressed_total{reason}` counters |
 
 Health timestamps are Unix seconds and use `0` before the first event. Status labels are fixed enums; chat and user ids never become labels.
 
@@ -134,7 +134,9 @@ starts, so the counters of the current process answer "what did this run do" and
 `0` being the fallback `llm.system_prompt` with no examples; the label is the version number, a small integer rather
 than an id, and a series appears only for a version a reply actually used. `personality_redaction_total` counts the
 items the redactor removed — before an approval reached the table and again before a stored profile reached the
-prompt — never their text ([Memory § Personality](MEMORY.md#personality)).
+prompt — never their text. The gauges name the profile the reply path holds at the moment of the scrape:
+`personality_version` (`0` until a profile is loaded), `personality_examples` and
+`personality_approved_timestamp_seconds` (the row's own approval instant, `0` with none) ([Memory § Personality](MEMORY.md#personality)).
 
 `transcription_requests_total{status}` counts the hearing path's one network call — the transcription of an accepted
 voice note — by what became of it: `ok`, `error` (no HTTP response, a non-2xx status, or a body the client could not
@@ -162,14 +164,22 @@ status.
 `config_reload_total{result}` counts the attempts to apply an edited configuration file: `applied` (a reloadable key
 was swapped), `restart_only` (the file was valid but every changed key needs a restart), `unchanged` (the file was
 rewritten and nothing in it changed) and `invalid` (the replacement failed validation, so the running configuration
-stayed). A refused replacement is also one `Error` with `config_reload_failed` naming the rule that broke, and a
-restart-only key is one `Info` naming it — never a value ([§ Live reload](#live-reload)).
+stayed). `config_watch_ready` is 1 only while a watch runs — a mount or a host where none can be made reads 0, and
+every setting is restart-only there — `config_watch_changes_total` counts the changes it reported since the process
+started, and `config_watch_last_change_timestamp_seconds` is the instant of the last one (`0` before the first). A
+refused replacement is also one `Error` with `config_reload_failed` naming the rule that broke, and a restart-only key
+is one `Info` naming it — never a value ([§ Live reload](#live-reload)).
 
 `mood_updates_total{label}` counts the applied mood updates by the label they left — `sad`, `neutral` or `happy`, the
 only part of a state that becomes a label — plus `error` for a model proposal the reply rule refused before the engine
-saw it, and `mood_state_load_total` the reads of a chat's mood state, the load inside an update included. Neither
-carries a chat id or a component: the engine's one `Debug` line has the label and the three components, and neither the
-message text nor the proposal's answer is logged ([Memory § Mood](MEMORY.md#mood)).
+saw it, and `mood_state_load_total` the reads of a chat's mood state, the load inside an update included. The state
+itself is on the gauges: `mood_valence`, `mood_arousal` and `mood_energy` are the state the last reply loaded or
+updated, and `mood_label{mood="sad|neutral|happy"}` is 1 for the band it is in and 0 for the others — no chat label,
+because the bot serves one conversation. `mood_proposals_total{outcome}` answers why a reply's proposal did or did not
+become an update: `applied`, `unanswered` (the call failed), `invalid` (the answer the schema or its bounds refused),
+`unstored` (the store refused the write) or `cancelled` (a stop ended the call). None of them carries a chat id or a
+component: the engine's one `Debug` line has the label and the three components, and neither the message text nor the
+proposal's answer is logged ([Memory § Mood](MEMORY.md#mood)).
 
 `proactive_attempts_total` counts the ticks that asked the policy — one a minute while the bot runs — and
 `proactive_suppressed_total{reason}` counts what did not become a message: the policy's four bounds — `disabled`

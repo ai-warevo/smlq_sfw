@@ -134,6 +134,9 @@ TEST_CASE("brain: the approved profile is what the engine answers, and its versi
     REQUIRE(engine->profile().examples.at(1).text == "ага, ясно");
     REQUIRE(telemetry->profile_loads.load() == 1);
     REQUIRE(telemetry->loaded_version.load() == 4);
+    /* The gauges carry the identity of the profile every later reply is built on. */
+    REQUIRE(telemetry->profile_version.load() == 4);
+    REQUIRE(telemetry->profile_examples.load() == 2);
     REQUIRE_FALSE(logs.line_containing(spdlog::level::info, "personality loaded version=4 examples=2").empty());
     /* The version is logged, the text never. */
     REQUIRE(logs.line_containing(spdlog::level::info, "ну привет").empty());
@@ -194,6 +197,8 @@ TEST_CASE("brain: a store with no approved profile falls back to llm.system_prom
     REQUIRE(engine->profile().version.version == 0);
     REQUIRE(engine->style_examples(core::MoodLabel::neutral).empty());
     REQUIRE(telemetry->loaded_version.load() == 0);
+    REQUIRE(telemetry->profile_version.load() == 0);
+    REQUIRE(telemetry->profile_examples.load() == 0);
     const auto line = logs.line_containing(spdlog::level::warn, "personality unavailable");
     REQUIRE_FALSE(line.empty());
     REQUIRE(line.contains("code=502 (personality_data_unavailable)"));

@@ -34,6 +34,13 @@ inline constexpr std::array<core::ReloadResult, 4> kReloadResults{
     core::ReloadResult::invalid};
 inline constexpr std::array<core::MoodLabel, 4> kMoodLabels{core::MoodLabel::sad, core::MoodLabel::neutral,
                                                             core::MoodLabel::happy, core::MoodLabel::error};
+/* The three bands a state can be in: `error` is the label of a refused proposal, never of a state, so it has no band
+   series. */
+inline constexpr std::array<core::MoodLabel, 3> kMoodBands{core::MoodLabel::sad, core::MoodLabel::neutral,
+                                                           core::MoodLabel::happy};
+inline constexpr std::array<core::MoodProposal, 5> kMoodProposals{
+    core::MoodProposal::applied, core::MoodProposal::unanswered, core::MoodProposal::invalid,
+    core::MoodProposal::unstored, core::MoodProposal::cancelled};
 inline constexpr std::array<core::ActivityState, 3> kActivityStates{
     core::ActivityState::sleeping, core::ActivityState::idle, core::ActivityState::chatting};
 inline constexpr std::array<core::DeferredStatus, 5> kDeferredStatuses{
@@ -179,6 +186,10 @@ inline const char* label(core::ReloadResult result) {
 /* The one table the metric set and the log share, so a series and its line spell the label the same way. */
 inline const char* label(core::MoodLabel mood) {
     return core::mood_label_name(mood).data();
+}
+
+inline const char* label(core::MoodProposal outcome) {
+    return core::mood_proposal_name(outcome).data();
 }
 
 inline const char* label(core::ActivityState state) {

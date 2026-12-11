@@ -133,9 +133,16 @@ struct RecordingTelemetry final : core::ITelemetry {
     std::atomic<std::int64_t> loaded_version{-1};
     std::atomic<int> redacted{0};
     /* What the mood engine and the reply's proposal reported: the updates each label was left in (`error` included),
-       and the state reads. */
+       the state reads and the proposal outcomes, plus the state the gauges were told. */
     std::array<std::atomic<int>, 4> mood_updates{};
     std::atomic<int> mood_loads{0};
+    std::array<std::atomic<int>, 5> mood_proposals{};
+    std::atomic<int> mood_sets{0};
+    std::atomic<int> mood_band{-1};
+    std::atomic<double> mood_valence{0.0};
+    /* What the personality gauges were told: the version the reply path holds and how many examples it carries. */
+    std::atomic<std::int64_t> profile_version{-1};
+    std::atomic<int> profile_examples{-1};
     /* What the proactive engine and its intent's handler reported: the ticks that asked the policy, the suppressions by
        reason and the messages that reached the bus. One slot per `core::ProactiveSuppression`. */
     std::atomic<int> proactive_attempts{0};
@@ -158,6 +165,18 @@ struct RecordingTelemetry final : core::ITelemetry {
 
     void mood_update(core::MoodLabel label) override { mood_updates.at(static_cast<std::size_t>(label)).fetch_add(1); }
     void mood_state_load() override { mood_loads.fetch_add(1); }
+    void mood_proposal(core::MoodProposal outcome) override {
+        mood_proposals.at(static_cast<std::size_t>(outcome)).fetch_add(1);
+    }
+    void set_mood(core::MoodLabel band, double valence, double, double) override {
+        mood_sets.fetch_add(1);
+        mood_band.store(static_cast<int>(band));
+        mood_valence.store(valence);
+    }
+    void set_personality_profile(std::int64_t version, std::size_t examples, core::Timestamp) override {
+        profile_version.store(version);
+        profile_examples.store(static_cast<int>(examples));
+    }
 
     void proactive_attempt() override { proactive_attempts.fetch_add(1); }
     void proactive_suppressed(core::ProactiveSuppression reason) override {

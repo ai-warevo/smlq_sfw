@@ -71,8 +71,22 @@ struct Telemetry::Impl {
     prometheus::Family<prometheus::Counter>* personality_loads = nullptr;
     prometheus::Counter* personality_redactions = nullptr;
     std::array<prometheus::Counter*, kReloadResults.size()> reloads{};
+    /* The watch behind the reload: whether one runs, how many changes it reported and when the last one landed. */
+    prometheus::Gauge* config_watch_ready = nullptr;
+    prometheus::Counter* config_watch_changes = nullptr;
+    prometheus::Gauge* config_watch_last_change = nullptr;
     std::array<prometheus::Counter*, kMoodLabels.size()> mood_updates{};
+    std::array<prometheus::Counter*, kMoodProposals.size()> mood_proposals{};
     prometheus::Counter* mood_loads = nullptr;
+    /* The state as it is now: the three components and one 1/0 series per band. */
+    prometheus::Gauge* mood_valence = nullptr;
+    prometheus::Gauge* mood_arousal = nullptr;
+    prometheus::Gauge* mood_energy = nullptr;
+    std::array<prometheus::Gauge*, kMoodBands.size()> mood_bands{};
+    /* The approved profile the reply path holds: its version, its example count and its approval instant. */
+    prometheus::Gauge* personality_version = nullptr;
+    prometheus::Gauge* personality_examples = nullptr;
+    prometheus::Gauge* personality_approved = nullptr;
     prometheus::Counter* proactive_attempts = nullptr;
     prometheus::Counter* proactive_sent = nullptr;
     std::array<prometheus::Counter*, kProactiveSuppressions.size()> proactive_suppressed{};

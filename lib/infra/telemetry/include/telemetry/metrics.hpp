@@ -95,9 +95,14 @@ public:
     void history_import_batch() override;
     void personality_profile_load(std::int64_t version) override;
     void personality_redaction(std::size_t removed) override;
+    void set_personality_profile(std::int64_t version, std::size_t examples, core::Timestamp approved_at) override;
     void config_reload(core::ReloadResult result) override;
+    void set_config_watch(bool watching) override;
+    void config_watch_change() override;
     void mood_update(core::MoodLabel label) override;
     void mood_state_load() override;
+    void mood_proposal(core::MoodProposal outcome) override;
+    void set_mood(core::MoodLabel band, double valence, double arousal, double energy) override;
     void proactive_attempt() override;
     void proactive_suppressed(core::ProactiveSuppression reason) override;
     void proactive_sent() override;

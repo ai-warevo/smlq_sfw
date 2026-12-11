@@ -192,6 +192,7 @@ aw::tpl::threading::tasks::Task<void> TurnPipeline::update_mood(core::TraceId tr
             tel::Warn("brain: mood proposal failed trace={} chat={} code={} — the reply is already out", trace, chat_id,
                       answer.error().code_name());
             telemetry_->mood_update(core::MoodLabel::error);
+            telemetry_->mood_proposal(core::MoodProposal::unanswered);
             co_return;
         }
         auto delta = parse_mood_delta(answer->text);
@@ -199,6 +200,7 @@ aw::tpl::threading::tasks::Task<void> TurnPipeline::update_mood(core::TraceId tr
             tel::Warn("brain: mood proposal rejected trace={} chat={} reason={} — the state is unchanged", trace,
                       chat_id, delta.error());
             telemetry_->mood_update(core::MoodLabel::error);
+            telemetry_->mood_proposal(core::MoodProposal::invalid);
             co_return;
         }
         auto updated = co_await mood_->update(trace, chat_id, *delta);
@@ -206,8 +208,10 @@ aw::tpl::threading::tasks::Task<void> TurnPipeline::update_mood(core::TraceId tr
             /* The engine logged the failure; it counted no update, because no state moved. */
             tel::Warn("brain: mood proposal not stored trace={} chat={} code={}", trace, chat_id,
                       updated.error().code_name());
+            telemetry_->mood_proposal(core::MoodProposal::unstored);
             co_return;
         }
+        telemetry_->mood_proposal(core::MoodProposal::applied);
         tel::Debug("brain: mood proposal applied trace={} chat={} label={}", trace, chat_id,
                    core::mood_label_name(updated->label()));
     } catch (const aw::tpl::OperationCanceledException&) {
@@ -216,6 +220,7 @@ aw::tpl::threading::tasks::Task<void> TurnPipeline::update_mood(core::TraceId tr
         tel::Warn("brain: mood proposal cancelled trace={} chat={} — the reply is already out, the state is unchanged",
                   trace, chat_id);
         telemetry_->mood_update(core::MoodLabel::error);
+        telemetry_->mood_proposal(core::MoodProposal::cancelled);
     }
     co_return;
 }

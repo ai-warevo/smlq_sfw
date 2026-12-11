@@ -7,6 +7,7 @@
 
 #include <prometheus/text_serializer.h>
 
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <utility>
@@ -136,12 +137,45 @@ void Telemetry::config_reload(core::ReloadResult result) {
     impl_->reloads.at(static_cast<std::size_t>(result))->Increment();
 }
 
+void Telemetry::set_config_watch(bool watching) {
+    impl_->config_watch_ready->Set(watching ? 1.0 : 0.0);
+}
+
+void Telemetry::config_watch_change() {
+    impl_->config_watch_changes->Increment();
+    /* The watch reports when it saw a change, and the gauge keeps the instant: `system_clock` is what a dashboard's
+       `time() - …` reads, so the quiet window's monotonic clock is not the one stored. */
+    impl_->config_watch_last_change->Set(
+        std::chrono::duration<double>(std::chrono::system_clock::now().time_since_epoch()).count());
+}
+
 void Telemetry::mood_update(core::MoodLabel label) {
     impl_->mood_updates.at(static_cast<std::size_t>(label))->Increment();
 }
 
 void Telemetry::mood_state_load() {
     impl_->mood_loads->Increment();
+}
+
+void Telemetry::mood_proposal(core::MoodProposal outcome) {
+    impl_->mood_proposals.at(static_cast<std::size_t>(outcome))->Increment();
+}
+
+void Telemetry::set_mood(core::MoodLabel band, double valence, double arousal, double energy) {
+    impl_->mood_valence->Set(valence);
+    impl_->mood_arousal->Set(arousal);
+    impl_->mood_energy->Set(energy);
+    /* One series per band, so the one the state is in is the only 1: a dashboard names the mood from the metric set
+       instead of re-implementing the bands. */
+    for (const auto mood : kMoodBands) {
+        impl_->mood_bands.at(static_cast<std::size_t>(mood))->Set(mood == band ? 1.0 : 0.0);
+    }
+}
+
+void Telemetry::set_personality_profile(std::int64_t version, std::size_t examples, core::Timestamp approved_at) {
+    impl_->personality_version->Set(static_cast<double>(version));
+    impl_->personality_examples->Set(static_cast<double>(examples));
+    impl_->personality_approved->Set(std::chrono::duration<double>(approved_at.time_since_epoch()).count());
 }
 
 void Telemetry::proactive_attempt() {

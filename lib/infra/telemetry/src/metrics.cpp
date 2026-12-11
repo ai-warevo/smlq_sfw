@@ -205,6 +205,24 @@ std::expected<std::unique_ptr<Telemetry>, core::Error> Telemetry::create(std::st
                                         .Help("Items the personality redactor removed before they reached the prompt")
                                         .Register(*impl->registry)
                                         .Add({});
+    /* What the reply path holds, not what was approved at some point: the version is 0 while no profile is loaded,
+       and the approval instant is the row's own, so a dashboard can say "v3, approved 2 h ago". */
+    impl->personality_version = &prometheus::BuildGauge()
+                                     .Name("personality_version")
+                                     .Help("Approved personality profile the reply path holds; 0 is the fallback "
+                                           "llm.system_prompt")
+                                     .Register(*impl->registry)
+                                     .Add({});
+    impl->personality_examples = &prometheus::BuildGauge()
+                                      .Name("personality_examples")
+                                      .Help("Style examples the loaded profile carries")
+                                      .Register(*impl->registry)
+                                      .Add({});
+    impl->personality_approved = &prometheus::BuildGauge()
+                                      .Name("personality_approved_timestamp_seconds")
+                                      .Help("Unix time the loaded profile was approved, 0 = no profile")
+                                      .Register(*impl->registry)
+                                      .Add({});
     /* The editor's reload: one increment per attempt, labelled by what it applied, so a file that keeps failing
        validation is visible on a dashboard rather than only in the log. */
     auto& reloads = prometheus::BuildCounter()
@@ -214,6 +232,26 @@ std::expected<std::unique_ptr<Telemetry>, core::Error> Telemetry::create(std::st
     for (const auto result : kReloadResults) {
         impl->reloads.at(static_cast<std::size_t>(result)) = &reloads.Add({{"result", label(result)}});
     }
+    /* The watch behind it: `ready` is 1 only while one runs, so a mount or a host without a working watch is a
+       visible 0 rather than an absence a dashboard cannot tell from a quiet file. */
+    impl->config_watch_ready = &prometheus::BuildGauge()
+                                    .Name("config_watch_ready")
+                                    .Help("1 while the configuration file is watched, else 0 — without a watch every "
+                                          "setting is restart-only")
+                                    .Register(*impl->registry)
+                                    .Add({});
+    impl->config_watch_changes = &prometheus::BuildCounter()
+                                      .Name("config_watch_changes_total")
+                                      .Help("Changes of the configuration file the watch reported since the process "
+                                            "started")
+                                      .Register(*impl->registry)
+                                      .Add({});
+    impl->config_watch_last_change = &prometheus::BuildGauge()
+                                          .Name("config_watch_last_change_timestamp_seconds")
+                                          .Help("Unix time of the last change the configuration watch reported, "
+                                                "0 = none yet")
+                                          .Register(*impl->registry)
+                                          .Add({});
     /* Mood's two: the transition by the label it left (the three components stay off the metric set; `error` is a
        proposal that never reached the engine), and how often a chat's state was read. */
     auto& mood_updates = prometheus::BuildCounter()
@@ -229,6 +267,37 @@ std::expected<std::unique_ptr<Telemetry>, core::Error> Telemetry::create(std::st
                             .Help("Reads of a chat's mood state, the load inside an update included")
                             .Register(*impl->registry)
                             .Add({});
+    /* Why the mood did or did not move: the transition is above, this is the proposal that asked for it. */
+    auto& mood_proposals = prometheus::BuildCounter()
+                               .Name("mood_proposals_total")
+                               .Help("Mood proposals by what became of them: applied, unanswered, invalid, unstored "
+                                     "or cancelled")
+                               .Register(*impl->registry);
+    for (const auto outcome : kMoodProposals) {
+        impl->mood_proposals.at(static_cast<std::size_t>(outcome)) = &mood_proposals.Add({{"outcome", label(outcome)}});
+    }
+    /* The state itself, which the transition counters cannot answer: its three components and the band it is in, one
+       1/0 series per band so a dashboard names the current mood without re-deriving the bands its own way. The bot
+       serves one conversation, so these carry no chat label; a chat's state never becomes one. */
+    const auto mood_gauge = [&](const char* name, const char* help, double initial) {
+        auto* gauge = &prometheus::BuildGauge().Name(name).Help(help).Register(*impl->registry).Add({});
+        gauge->Set(initial);
+        return gauge;
+    };
+    impl->mood_valence =
+        mood_gauge("mood_valence", "Valence of the state the last reply loaded or updated, -1..1", 0.0);
+    impl->mood_arousal = mood_gauge("mood_arousal", "Arousal of the state the last reply loaded or updated, 0..1", 0.5);
+    impl->mood_energy = mood_gauge("mood_energy", "Energy of the state the last reply loaded or updated, 0..1", 0.5);
+    auto& mood_bands = prometheus::BuildGauge()
+                           .Name("mood_label")
+                           .Help("The current mood band as a 1/0 series: sad, neutral or happy")
+                           .Register(*impl->registry);
+    for (const auto band : kMoodBands) {
+        auto* gauge = &mood_bands.Add({{"mood", label(band)}});
+        /* The baseline is the state a chat with no row gets, and the band the process starts in. */
+        gauge->Set(band == core::MoodLabel::neutral ? 1.0 : 0.0);
+        impl->mood_bands.at(static_cast<std::size_t>(band)) = gauge;
+    }
     /* Initiative's three: every tenth of a minute the engine asks the policy, a suppressed occurrence is counted by
        the bound or gate that stopped it, and a sent one is the message that went out — attempts minus sent minus
        suppressed is what a bound refused or a shutdown cancelled. */
