@@ -61,6 +61,15 @@ build/clang-22-libstdcxx-fuzz/fuzz/bin/storage_export_fuzz \
   build/clang-22-libstdcxx-fuzz/fuzz/artifacts/storage_export_fuzz/crash-<hash>
 ```
 
+## Before a commit
+
+A target is compiled only when `SMLQ_FUZZ` is on, so the gate's tree never sees these files: a renamed type, a moved
+header or a changed signature anywhere in a target's include closure breaks the fuzz job, and the build, the tests and
+lint cannot tell — the move of `HttpResponse` into `infra/http` reached `completion_fuzz.cpp` through a header it
+includes and failed CI with nothing before it. Run `make fuzz` before committing a change to a parser a target drives,
+to anything under `tests/fuzz/`, or to a header one of them includes. With a warm `clang-22-libstdcxx-fuzz` tree that is
+the build plus about a minute of mutation; a cold one compiles the whole gated tree first.
+
 ## Adding a target
 
 1. Write `lib/<layer>/<module>/tests/fuzz/<name>_fuzz.cpp` with one `extern "C" int LLVMFuzzerTestOneInput(const

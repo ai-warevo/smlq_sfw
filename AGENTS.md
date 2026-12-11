@@ -77,6 +77,7 @@ make format | build | test | lint                      # the gate's steps, one b
 make local-run PRESET=<preset>                               # deps → build → install to dist/<preset>/ → start that binary
 make smoke                                             # start the installed binary with --version (no credentials)
 make asan && make tsan                                 # sanitizer trees (gcc-15; Linux only)
+make fuzz                                              # bounded libFuzzer smoke (Linux; see § Task loop)
 ```
 
 Lint runs on the Linux clang-22 toolchain only; on Windows `LINT_SKIP=1` (`make local-gate PRESET=msvc-debug LINT_SKIP=1`) is the explicit opt-out, and the change is linted for the first time in CI — format it first or run the gate on Linux before pushing. `make asan`, `make tsan` and `make coverage` are `gcc-15-*` presets and do not exist on Windows. The toolchain matrix and what each preset covers: [docs/DEVELOPMENT.md § Toolchains](docs/DEVELOPMENT.md#toolchains).
@@ -95,6 +96,7 @@ Backlog tasks are `todo/NNN-*.md`. One task = one commit; never batch tasks and 
    | touches threads, mutexes, coroutines, shutdown or lifetime order, or the task names a sanitizer | `make asan && make tsan` (Linux only) |
    | touches `CMakeLists.txt`, `cmake/`, `CMakePresets.json`, `conan/`, `Makefile`, `mk/` or compiler-specific code | `make test PRESET=gcc-15-debug`, and on Windows `make test PRESET=msvc-debug` on the other OS too |
    | touches `scripts/` | every target that calls the script changed (`make ci-lock-check`, `make smoke`, `make coverage`, `make deps`) and its unit tests under `scripts/tests/` (`make lint` runs them, so the gate covers them) |
+   | touches a parser a fuzz target drives, anything under `tests/fuzz/`, or a header one of them includes | `make fuzz` (Linux only; [Fuzzing § Before a commit](docs/FUZZING.md#before-a-commit)) |
    | the task names coverage | `make coverage` (Linux only) |
 
 5. Fix a failure at its cause. Do not silence it (new `NOLINT`, relaxed `.clang-tidy`, deleted or loosened test, raised timeout) unless the task itself asks for that. If a criterion cannot be met, stop and report.
