@@ -7,6 +7,44 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com),
 and this project adheres to [Semantic Versioning](https://semver.org).
 
+## [1.6.0] - 2026-12-11
+
+### Added
+
+- [7c8c6b1](https://github.com/ai-warevo/smlq_sfw/commit/7c8c6b1974694bc35f11e2a9e36db5f41b460cfd) add the process harness and the scripted channel
+- [644fd82](https://github.com/ai-warevo/smlq_sfw/commit/644fd829f582f51439a83e2d6831dd652be771c2) add the deterministic turn graph
+- [523652e](https://github.com/ai-warevo/smlq_sfw/commit/523652e8667285b547626bb1143c300f44c53e2b) add the in-process channel harness
+- [d56b313](https://github.com/ai-warevo/smlq_sfw/commit/d56b3132bf41476645406bfa83110f0c45c032dc) add the scenario runner and coverage check
+- [1754617](https://github.com/ai-warevo/smlq_sfw/commit/17546179a5d75a9b79d9b2aa13d44bf042942512) the human and agent indexes are checked separately
+- [6e1c5e2](https://github.com/ai-warevo/smlq_sfw/commit/6e1c5e24c95f389ed1d5a6694ac90e0d77d79218) the mood, the profile and the config watch reach the dashboard
+- [dca5cd2](https://github.com/ai-warevo/smlq_sfw/commit/dca5cd227a280be1effd6378bb55757d9babf8f4) a transcript is answered as if typed
+- [2960cd3](https://github.com/ai-warevo/smlq_sfw/commit/2960cd38456ec4a8785f19e5cc1e1dc0ba61849b) a transcript or description is stored and searchable
+- [659b5f0](https://github.com/ai-warevo/smlq_sfw/commit/659b5f0e6e27533f2517cf0a7544ef3fcaaceb92) a transcriber over the shared transport
+- [da2b58c](https://github.com/ai-warevo/smlq_sfw/commit/da2b58c4a38fd101f048912ebb841b1e0606c176) a voice note is accepted only under the caps
+- [dc01c4e](https://github.com/ai-warevo/smlq_sfw/commit/dc01c4e0d43f37251608aea0e6b657d9ce8561a9) the five v1 tools
+- [465b92f](https://github.com/ai-warevo/smlq_sfw/commit/465b92f8ce3eccaef9d207e9a6555631dee5da71) channel queries are chat-scoped and read-only
+- [d02a467](https://github.com/ai-warevo/smlq_sfw/commit/d02a4673190432f6b54409cc973a887960cfa610) the model may call a native tool, inside one bounded loop
+- [f8282af](https://github.com/ai-warevo/smlq_sfw/commit/f8282afde944ad5c363171404ca9a117b4651e6a) tool execution is a sibling domain
+- [f37dfc2](https://github.com/ai-warevo/smlq_sfw/commit/f37dfc20c767cf3cb7e01a21cbafa9305eb78e41) a reply asked for in her sleep is deferred
+- [baa736a](https://github.com/ai-warevo/smlq_sfw/commit/baa736ae6bcf0c7cc7d3ee5b1e9a4284529000cd) the character knows whether she is awake
+- [1a401d2](https://github.com/ai-warevo/smlq_sfw/commit/1a401d235fb9dd071ddc13bb470026643d4a3d20) every turn starts from one trigger
+- [5c94902](https://github.com/ai-warevo/smlq_sfw/commit/5c94902584f748d7a08298bda644dd40012b49a3) a proactive intent becomes one message
+- [285fea0](https://github.com/ai-warevo/smlq_sfw/commit/285fea0b75be716810690b0ab4fe9a489e796f44) a policy decides when she writes first
+
+### Changed
+
+- [a7f5159](https://github.com/ai-warevo/smlq_sfw/commit/a7f5159bd8cac7573c795a9b6f84223b38100747) one turn pipeline serves the reply path
+
+### Fixed
+
+- [7d190fc](https://github.com/ai-warevo/smlq_sfw/commit/7d190fc75885f7f0bcc7e73454db002f7f265779) build and run the harness with msvc
+- [23209e7](https://github.com/ai-warevo/smlq_sfw/commit/23209e74247208822f309ce787acac31eb1e844f) suppress SQLite's wal-index header false positive
+- [4637279](https://github.com/ai-warevo/smlq_sfw/commit/4637279af4c6df03cad7b11ac7e5df82330a5ae9) lint the e2e harness in the lint tree
+- [6ca0137](https://github.com/ai-warevo/smlq_sfw/commit/6ca0137cc5ec678877f73ba9aa1dd0b9881c130a) build the sandbox config from tracked files
+- [7a29d8a](https://github.com/ai-warevo/smlq_sfw/commit/7a29d8a73d630866e524feb8c54faa307bf67452) the Win32 watch polls the config file, so a reload works there
+- [5680f44](https://github.com/ai-warevo/smlq_sfw/commit/5680f444a995b66d4d7d7a9ee2226571add8433e) the tests compile without a warning under /WX
+- [9472edb](https://github.com/ai-warevo/smlq_sfw/commit/9472edbb0f1fd9042e04b595f23beaeb8e5b28c1) the completion fuzz target follows the http response
+
 ## [1.5.0] - 2026-12-10
 
 ### Added
