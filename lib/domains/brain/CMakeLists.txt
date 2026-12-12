@@ -16,6 +16,7 @@ aw_smlq_sfw__add_domain(brain
         src/tools/tool_exposure.cpp
         src/tools/tool_runner.cpp
         src/turn/deferred_scheduler.cpp
+        src/turn/reply_chunks.cpp
         src/turn/turn_pipeline.cpp
         src/turn/turn_pipeline_hearing.cpp
         src/turn/turn_pipeline_seeing.cpp
@@ -47,6 +48,7 @@ aw_smlq_sfw__add_domain(brain
         tests/test_seeing.cpp
         tests/test_tools.cpp
         tests/test_tracing.cpp
+        tests/test_reply_chunks.cpp
     DEPS
         smlq_sfw::core
         smlq_sfw::platform
