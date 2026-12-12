@@ -20,6 +20,11 @@ inline constexpr std::array<core::SendStatus, 3> kSendStatuses{core::SendStatus:
 inline constexpr std::array<core::LlmStatus, 5> kLlmStatuses{core::LlmStatus::ok, core::LlmStatus::unavailable,
                                                              core::LlmStatus::timeout, core::LlmStatus::rate_limited,
                                                              core::LlmStatus::invalid_response};
+/* A streamed reply's family: a piece of the reply, the fallback a failed stream left, or a delivery shutdown
+   ended. The series exist before the first reply streams.
+*/
+inline constexpr std::array<core::ReplyStatus, 3> kReplyStatuses{core::ReplyStatus::ok, core::ReplyStatus::fallback,
+                                                                 core::ReplyStatus::cancelled};
 inline constexpr std::array<core::BrainDropReason, 2> kBrainDropReasons{core::BrainDropReason::lane_full,
                                                                         core::BrainDropReason::inflight};
 inline constexpr std::array<core::MemoryStatus, 2> kMemoryStatuses{core::MemoryStatus::ok, core::MemoryStatus::error};
@@ -195,6 +200,10 @@ inline const char* label(core::ReloadResult result) {
 }
 
 /* The one table the metric set and the log share, so a series and its line spell the label the same way. */
+inline const char* label(core::ReplyStatus status) {
+    return core::reply_status_name(status).data();
+}
+
 inline const char* label(core::MoodLabel mood) {
     return core::mood_label_name(mood).data();
 }

@@ -504,12 +504,27 @@ ROWS += [
      "the message (mvp_photos.md and mvp_voice.md, Technical Decision 4).",
      "—", "planned (Photos and Voice)", []),
     ("CONTENT", "09",
-     "**A streamed reply arrives as consecutive chat messages.** The streamed text is cut at sentence and paragraph "
-     "boundaries, and each piece is sent as its own message with a typing indicator and a natural pause before the "
-     "next — never one growing message and never an edit; a stream that fails before its first piece falls back to "
-     "the fixed text, and one that fails later stops without retracting what was sent "
-     "(mvp_live_replies.md, Technical Decisions 1–4).",
-     "—", "planned (Live replies)", []),
+     "**A streamed reply arrives as consecutive chat messages.** With `brain.live_reply` on (the default) a turn with "
+     "no tool to call is read as it is written: its text is cut where a sentence or a paragraph ends — never mid-word, "
+     "at most 1,000 characters a piece — and a piece leaves once it holds 40 characters or reaches that ceiling. Each "
+     "piece is its own `SendMessageCommand`, behind a typing indicator and the presence pause before every piece after "
+     "the first: never one growing message and never an edit. A stream that fails before its first piece falls back "
+     "to the fixed text; one that fails later stops without retracting what was sent. The reply of a tool round or of "
+     "a turn with nothing to answer arrives whole and is cut the same way; with the setting off, every reply is one "
+     "message "
+     "([EVENT_FLOW § A reply sent while it is written](EVENT_FLOW.md#a-reply-sent-while-it-is-written)).",
+     "`brain::TurnPipeline::send_reply` / `send_pieces` (turn_pipeline_reply.cpp); `brain::ReplyChunker` "
+     "(reply_chunks.cpp); `brain::ToolRunner::run`",
+     "implemented",
+     [("brain: a reply is sent piece by piece while it is still being written", None),
+      ("brain: a sentence under forty characters waits for the next one before it is sent", None),
+      ("brain: a stream that fails before its first piece publishes the fallback", None),
+      ("brain: a stream that fails after its first piece stops and sends no tail", None),
+      ("brain: a stream shutdown cancels sends nothing more", None),
+      ("brain: with the live reply off the reply is generated whole and sent once", None),
+      ("brain: a turn with a tool to call, or nothing to answer, is asked whole and cut the same way", None),
+      ("brain: a piece leaves once a sentence end is confirmed and forty characters are held", None),
+      ("brain: the ceiling holds while a piece is still arriving", None)]),
     ("CONTENT", "10",
      "**The turn journal is metadata only.** A `turn_traces` row holds the trace id, step index, node, token counts, "
      "latency, tool names, status and time; message text, reply prose, prompts, tool arguments and tool results are "

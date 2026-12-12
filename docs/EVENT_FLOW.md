@@ -227,8 +227,38 @@ publishes the reply and runs its two tails, so a later trigger's handler is anot
 stages (the request and its acceptance are the reply contract in [LLM § The reply contract](LLM.md#the-reply-contract);
 the budget is [MEMORY.md § Prompt budget](MEMORY.md#prompt-budget)).
 
-`ILLMClient` has a second way to be asked for the reply's text — as a stream, read while the server writes it
-([LLM § Streaming](LLM.md#streaming)) — and no stage uses it today: every generation above goes through `generate`.
+A turn with no tool to call is asked for its text as a stream, read while the server writes it
+([LLM § Streaming](LLM.md#streaming)), and delivered as several messages: the next section is that delivery. Every
+other generation above goes through `generate`.
+
+## A reply sent while it is written
+
+With `brain.live_reply` on (the default, [CONFIGURATION § Keys](CONFIGURATION.md#keys)) the reply arrives the way a
+person sends it (`RULE-CONTENT-09`). A turn with no tool to call is the one that streams, and its text is cut where a
+sentence or a paragraph ends: after `.`, `!`, `?` or `…` once a blank follows it, and at a blank line — a single line
+break stays inside a message. A cut is never mid-word and a piece is never over 1,000 characters, a character being a
+code point; a sentence too long for one message is cut at its last blank before the ceiling. A piece leaves once it
+holds 40 characters, so a run of short sentences goes as one message, or as soon as it reaches the ceiling; whatever
+the reply ends with is the last piece, however short.
+
+Before each piece after the first the pipeline publishes one `SendTypingCommand` and waits the presence pause again,
+so she is seen typing before every message; the burst's own indicator and pause stay in front of the first. Nothing is
+edited and nothing is retracted: each piece is its own `SendMessageCommand` under the turn's trace, a reply to the same
+message, rendered through the reply style on its own. The conversation store keeps each as its own outgoing message,
+so the prompt and Recall later see the same several messages the husband saw.
+
+The reply of any other turn arrives whole and is then cut and sent the same way: a round with a tool the model may
+call, whose text may be context for work rather than the reply, and a turn with nothing to answer, whose duplicate gate
+reads the entire reply before the first piece may go out. With the setting off, every reply is generated whole and sent
+once, as it was. A build that ships a tool catalog therefore asks every turn whole today: the stream reads text and no
+tool call, so the reply is cut and paced but not read while it is written
+([LLM § Streaming](LLM.md#streaming)).
+
+A stream is one attempt and has no retry. One that fails before its first piece is the failed generation it is — the
+fixed fallback, once. One that fails after it stops: what went out was whole sentences and stays, and the unsent tail
+is dropped rather than sent as a fragment or replaced — one `Warn` naming the trace and the piece count, never the
+text, and `reply_stream_failures_total` ([RUNTIME § Health endpoint](RUNTIME.md#health-endpoint)). Shutdown is the one
+other thing that ends a delivery: the piece that waited is not sent.
 
 ## The proactive turn
 

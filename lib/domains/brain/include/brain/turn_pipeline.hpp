@@ -1,5 +1,5 @@
-/** @file turn_pipeline.hpp TurnInput, TurnPipeline — one turn's stages, from the burst to the reply and its two
-    bounded tails */
+/** @file turn_pipeline.hpp TurnInput, TurnPipeline — one turn's stages, from the burst to the reply, its pieces and
+    its two bounded tails */
 
 #ifndef BRAIN_TURN_PIPELINE_HPP
 #define BRAIN_TURN_PIPELINE_HPP
@@ -60,13 +60,20 @@ struct TurnInput {
 
 /* One turn's stages: the note's transcript when the burst's last message is a voice note, the image's description
    when it is a photo, a sticker or a video note, the typing indicator, the presence pause once for the turn, the
-   newest stored window, the query
-   embedding and the chat's similar older messages, the facts at or above `facts.min_confidence`, the approved profile
-   and the chat's mood, the bounded prompt, the bounded tool loop (`brain::ToolRunner`: one generation, or one per
-   round while the model asks for work), the reply rendered by the injected `ReplyStyle` in the
-   order the channel sends and the history keeps it, the publish, and the two bounded side calls that follow the
-   reply — the fact extraction and the mood proposal. A reply whose generation fails after its retries still answers —
-   the fixed fallback, never silence. Every collaborator is injected, and the same stages serve every trigger.
+   newest stored window, the query embedding and the chat's similar older messages, the facts at or above
+   `facts.min_confidence`, the approved profile and the chat's mood, the bounded prompt, the bounded tool loop
+   (`brain::ToolRunner`: one generation, or one per round while the model asks for work), the reply rendered by the
+   injected `ReplyStyle` in the order the channel sends and the history keeps it, the publish, and the two bounded
+   side calls that follow the reply — the fact extraction and the mood proposal. A reply whose generation fails after
+   its retries still answers — the fixed fallback, never silence. Every collaborator is injected, and the same stages
+   serve every trigger.
+
+   With `brain.live_reply` on (the default) the reply arrives as a person sends it: a turn with no tool to call is
+   read as it is written, its text is cut where a sentence or a paragraph ends, and each piece goes out as its own
+   message after a typing indicator and the presence pause — never an edit, and a piece already sent is never
+   retracted. A stream that fails before its first piece answers with the fallback; one that fails later stops on
+   what went out. The reply of any other turn — a tool round, a turn with nothing to answer, a client that cannot
+   stream — arrives whole and is cut the same way before it is sent. Off, every reply is one message.
 
    A proactive turn is the same stages with nothing to answer: the prompt's last message is an instruction to write
    first rather than a burst, there is no reply-to, and the four gates that only an unrequested message needs apply —
@@ -88,7 +95,7 @@ public:
                  core::LlmToolsConfig tools_config = {},
                  std::shared_ptr<core::channel::IChannelQueries> channel_queries = {},
                  std::shared_ptr<core::media::ITranscriber> transcriber = {},
-                 std::shared_ptr<core::media::IImageDescriber> describer = {})
+                 std::shared_ptr<core::media::IImageDescriber> describer = {}, bool live_reply = true)
         : bus_(std::move(bus)),
           telemetry_(std::move(telemetry)),
           llm_(std::move(llm)),
@@ -112,7 +119,8 @@ public:
           tools_config_(tools_config),
           queries_(std::move(channel_queries)),
           transcriber_(std::move(transcriber)),
-          describer_(std::move(describer)) {}
+          describer_(std::move(describer)),
+          live_reply_(live_reply) {}
 
     /* The turn, run to completion: everything the input needs is read here, the reply goes to the bus, and the two
        tails follow it on the same lane. A turn that shutdown cancelled before its publish sends and records nothing;
@@ -169,6 +177,28 @@ private:
 
     /* The reply's own tail: one bounded generate over `burst` with the facts schema, then one upsert per accepted
        fact. A failed or refused answer is one Warn and one counter, and the reply is already published. */
+    /* The reply's own stage, after the prompt: the tool loop — read as it is written when the turn may — the pieces
+       cut where a sentence or a paragraph ends and published one by one, the fallback, the proactive duplicate gate,
+       the processing observation. True when a reply reached the bus, which is what the two tails follow; false for a
+       failed generation, a failed stream, a suppressed proactive turn and a shutdown. */
+    [[nodiscard]] aw::tpl::threading::tasks::Task<bool>
+    send_reply(TurnInput input, core::MessageId message_id, core::UserId sender_user_id,
+               std::vector<core::llm::ChatMessage> messages, std::string last_reply,
+               aw::tpl::threading::CancellationToken cancel, std::chrono::steady_clock::time_point started);
+
+    /* The pieces onto the bus, each rendered on its own: `model` is the command every piece is a copy of — the
+       trace, the chat and the reply-to — and `sent` is how many the turn already published. Before every piece after
+       the turn's first, one typing indicator and the presence pause the injected policy picks. The answer is how many
+       of them were published: fewer than were handed over means shutdown ended it, and the piece that waited was not
+       sent. */
+    [[nodiscard]] aw::tpl::threading::tasks::Task<std::size_t>
+    send_pieces(core::TraceId trace, core::ChatId chat_id, core::channel::SendMessageCommand model,
+                std::vector<std::string> pieces, std::size_t sent, aw::tpl::threading::CancellationToken cancel);
+
+    /* A delivery that shutdown ended, after `pieces` went out: one Debug line and one counter. Nothing is retracted
+       and nothing more is sent. */
+    void reply_cancelled(core::TraceId trace, core::ChatId chat_id, std::size_t pieces) const;
+
     [[nodiscard]] aw::tpl::threading::tasks::Task<void> extract_facts(core::TraceId trace, core::ChatId chat_id,
                                                                       core::MessageId message_id,
                                                                       std::string_view burst,
@@ -224,6 +254,9 @@ private:
        filter admits an image only with vision on (RULE-CHAT-14), and the composition root builds the describer under
        the same restart-only switch. */
     std::shared_ptr<core::media::IImageDescriber> describer_;
+    /* `brain.live_reply`: whether a reply is read as it is written and sent as consecutive messages. Read per turn
+       off a pipeline built once, so an edit of the key is restart-only. */
+    bool live_reply_ = true;
 };
 
 } // namespace aw::smlq_sfw::brain

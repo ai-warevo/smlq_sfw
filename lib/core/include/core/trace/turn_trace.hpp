@@ -29,7 +29,7 @@ enum class TurnStepKind : std::uint8_t {
 };
 
 /* How a step ended. `fallback` is the reply path's own outcome: the generation failed and the fixed reply went out
-   instead. */
+   instead — or, for a stream that failed behind its first piece, nothing did; the row names the model's outcome. */
 enum class TurnStepStatus : std::uint8_t { ok, error, timeout, fallback };
 
 /* One step as the writer receives it. The step index is the store's: a writer assigns it per trace when it inserts,

@@ -9,6 +9,12 @@ from e2e_harness import support
 SUCCESS = ("Привет! Я всегда на связи, готова помочь или просто поболтать. А у тебя как настроение?")
 
 
+# What a reply is when nothing cuts it: the cases that pin the call a turn makes when it is asked whole — its retries,
+# its attempt count, its one message — run with `brain.live_reply` off, as their catalog Setup says. A turn with a tool
+# to call and a turn with nothing to answer are asked that way whatever the setting says.
+BUFFERED = {"brain.live_reply": False}
+
+
 def start(sandbox: support.Sandbox, text: str, overrides: dict | None = None) -> None:
     support.free_port(9090)
     support.MOCK.start()

@@ -1,8 +1,12 @@
+"""Process cases for the model reply as it is asked whole: every reply here is one message, so each case runs with
+`brain.live_reply` off — the call a turn with a tool to call and a turn with nothing to answer are asked with. The
+streamed reply is the graph cases of docs/e2e/live-reply.md."""
+
 from __future__ import annotations
 
 from e2e_harness import support
 from e2e_harness.process.common import (
-    SUCCESS, admin_requests, body, completions, metric, reply, reply_attempts, start, trace_status, wait_log,
+    BUFFERED, SUCCESS, admin_requests, body, completions, metric, reply, reply_attempts, start, trace_status, wait_log,
     wait_trace,
 )
 from e2e_harness.registry import case
@@ -10,7 +14,7 @@ from e2e_harness.registry import case
 
 @case("E2E-LLM-01")
 def llm_01_markerless(sandbox: support.Sandbox) -> None:
-    start(sandbox, "привет")
+    start(sandbox, "привет", BUFFERED)
     assert reply(sandbox) == SUCCESS
     attempts = reply_attempts()
     assert len(attempts) == 1, attempts
@@ -27,7 +31,7 @@ def llm_01_markerless(sandbox: support.Sandbox) -> None:
 
 @case("E2E-LLM-02")
 def llm_02_unavailable(sandbox: support.Sandbox) -> None:
-    start(sandbox, "привет LLM_TEST_UNAVAILABLE")
+    start(sandbox, "привет LLM_TEST_UNAVAILABLE", BUFFERED)
     text = reply(sandbox)
     assert text != SUCCESS
     assert len(reply_attempts()) == 3
@@ -41,7 +45,7 @@ def llm_02_unavailable(sandbox: support.Sandbox) -> None:
 
 @case("E2E-LLM-03")
 def llm_03_server_500(sandbox: support.Sandbox) -> None:
-    start(sandbox, "привет LLM_TEST_500")
+    start(sandbox, "привет LLM_TEST_500", BUFFERED)
     first = reply(sandbox)
     assert first != SUCCESS
     assert len(reply_attempts()) == 3
@@ -51,7 +55,7 @@ def llm_03_server_500(sandbox: support.Sandbox) -> None:
 
 @case("E2E-LLM-04")
 def llm_04_rate_limited(sandbox: support.Sandbox) -> None:
-    start(sandbox, "привет LLM_TEST_429")
+    start(sandbox, "привет LLM_TEST_429", BUFFERED)
     assert reply(sandbox) != SUCCESS
     assert len(reply_attempts()) == 3
     assert metric(sandbox, "llm_requests_total", '{status="rate_limited"}') == 1
@@ -62,7 +66,7 @@ def llm_04_rate_limited(sandbox: support.Sandbox) -> None:
 
 @case("E2E-LLM-05")
 def llm_05_timeout(sandbox: support.Sandbox) -> None:
-    start(sandbox, "привет LLM_TEST_TIMEOUT")
+    start(sandbox, "привет LLM_TEST_TIMEOUT", BUFFERED)
     assert reply(sandbox, timeout=90.0) != SUCCESS
     assert len(reply_attempts()) == 1
     assert metric(sandbox, "llm_requests_total", '{status="timeout"}') == 1
@@ -72,7 +76,7 @@ def llm_05_timeout(sandbox: support.Sandbox) -> None:
 
 @case("E2E-LLM-06")
 def llm_06_malformed(sandbox: support.Sandbox) -> None:
-    start(sandbox, "привет LLM_TEST_MALFORMED")
+    start(sandbox, "привет LLM_TEST_MALFORMED", BUFFERED)
     assert reply(sandbox) != SUCCESS
     assert len(reply_attempts()) == 1
     assert metric(sandbox, "llm_requests_total", '{status="invalid_response"}') == 1
@@ -82,7 +86,7 @@ def llm_06_malformed(sandbox: support.Sandbox) -> None:
 
 @case("E2E-LLM-07")
 def llm_07_empty(sandbox: support.Sandbox) -> None:
-    start(sandbox, "привет LLM_TEST_EMPTY")
+    start(sandbox, "привет LLM_TEST_EMPTY", BUFFERED)
     assert reply(sandbox) != SUCCESS
     assert len(reply_attempts()) == 1
     assert metric(sandbox, "llm_requests_total", '{status="invalid_response"}') == 1
@@ -93,7 +97,7 @@ def llm_07_empty(sandbox: support.Sandbox) -> None:
 
 @case("E2E-LLM-08")
 def llm_08_embedding_mismatch(sandbox: support.Sandbox) -> None:
-    start(sandbox, "привет", {"llm.embedding_dimension": 512})
+    start(sandbox, "привет", {"llm.embedding_dimension": 512, **BUFFERED})
     assert reply(sandbox) == SUCCESS
     assert metric(sandbox, "embedding_requests_total", '{status="dimension_mismatch"}') >= 1
     with sandbox.db() as db:
@@ -104,7 +108,7 @@ def llm_08_embedding_mismatch(sandbox: support.Sandbox) -> None:
 
 @case("E2E-LLM-09")
 def llm_09_schema_tails(sandbox: support.Sandbox) -> None:
-    start(sandbox, "запомни: я люблю зелёный чай", {"metrics_bind": "127.0.0.1:9090"})
+    start(sandbox, "запомни: я люблю зелёный чай", {"metrics_bind": "127.0.0.1:9090", **BUFFERED})
     assert reply(sandbox) == SUCCESS
     wait_trace(sandbox, "facts_extract")
     wait_trace(sandbox, "mood_proposal")

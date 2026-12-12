@@ -2,7 +2,9 @@
 
 Twelve cases pin the model client as the running bot shows it: the reply body, every marker row of the double's table with
 its counter, its journal word and its attempt count, the two schema tails, the embedding call, and the content rules that
-decide what leaves the chat. Marker cases are `drive=process` — the installed binary beside the double, so an attempt
+decide what leaves the chat. Every reply here is one message, so the nine that drive a reply run with
+`brain.live_reply=false` — the call a turn with a tool to call and a turn with nothing to answer are asked with; the
+streamed reply is [Live reply](live-reply.md). Marker cases are `drive=process` — the installed binary beside the double, so an attempt
 count is read from the double's own log; a case whose signals are only the outbound command or the journal is `drive=graph`.
 
 **Sources:** [LLM](../LLM.md), [LOCAL § Test double](../LOCAL.md#test-double-for-http-services),
@@ -13,8 +15,8 @@ count is read from the double's own log; a case whose signals are only the outbo
 ### E2E-LLM-01 — A markerless message: one plain-text reply POST, the body it carries, the ok counter
 - **Tag:** [auto-e2e] · drive=process · source: [LLM § The reply contract](../LLM.md#the-reply-contract),
   [LOCAL § Test double](../LOCAL.md#test-double-for-http-services), [RULE-CONTENT](../DOMAIN_RULES.md#content--what-may-be-sent-and-how-a-refusal-is-reported)
-- **Setup:** `app/config.local-wiremock.json` (`llm.use_mock=true`, the double at `http://127.0.0.1:8080`); fresh
-  `storage.path` DB; `metrics_bind=127.0.0.1:9090`; `logging.level=DEBUG`; the markerless mapping
+- **Setup:** `app/config.local-wiremock.json` (`llm.use_mock=true`, the double at `http://127.0.0.1:8080`); fresh `storage.path`
+  DB; `metrics_bind=127.0.0.1:9090`; `brain.live_reply=false`; `logging.level=DEBUG`; the markerless mapping
   `chat-completions-success.json` (the *(none)* row: `200`, `finish_reason: "stop"`, a plain-text `message.content`)
 - **Action:** the husband sends a text message carrying no `LLM_TEST_` marker
 - **Assert:**
@@ -29,8 +31,8 @@ count is read from the double's own log; a case whose signals are only the outbo
 ### E2E-LLM-02 — LLM_TEST_UNAVAILABLE: a connection reset, both retries, then the fallback
 - **Tag:** [auto-e2e] · drive=process · source: [LLM § Deadlines and retries](../LLM.md#deadlines-and-retries),
   [LOCAL § Test double](../LOCAL.md#test-double-for-http-services)
-- **Setup:** `app/config.local-wiremock.json`; fresh DB; `metrics_bind=127.0.0.1:9090`; `brain.typos_enabled=false`;
-  the double answers `connection reset` (`chat-completions-unavailable.json`)
+- **Setup:** `app/config.local-wiremock.json`; fresh DB; `metrics_bind=127.0.0.1:9090`; `brain.live_reply=false`;
+  `brain.typos_enabled=false`; the double answers `connection reset` (`chat-completions-unavailable.json`)
 - **Action:** the husband sends a text message whose last words are `LLM_TEST_UNAVAILABLE`
 - **Assert:**
   - action: `GET http://127.0.0.1:8080/__admin/requests` shows three attempts of the reply completion (a connect failure answers with both retries)
@@ -42,11 +44,12 @@ count is read from the double's own log; a case whose signals are only the outbo
 ### E2E-LLM-03 — LLM_TEST_500: three attempts, then a fallback reply that repeats byte for byte
 - **Tag:** [auto-e2e] · drive=process · source: [LLM § Deadlines and retries](../LLM.md#deadlines-and-retries),
   [LOCAL § Test double](../LOCAL.md#test-double-for-http-services), [RUNTIME § Health endpoint](../RUNTIME.md#health-endpoint)
-- **Setup:** `app/config.local-wiremock.json`; fresh DB; `metrics_bind=127.0.0.1:9090`; `brain.typos_enabled=false`
-  (off answers unchanged and skips the randomness, so the identity claim is exact); the double answers `500` on every
-  call (`chat-completions-retry-500.json`). [RUNTIME § Health endpoint](../RUNTIME.md#health-endpoint) and
-  [EVENT_FLOW](../EVENT_FLOW.md#a-message-end-to-end) fix the fallback as a constant string and never print its literal,
-  so the reply assertion below is identity across runs, not a copied literal
+- **Setup:** `app/config.local-wiremock.json`; fresh DB; `metrics_bind=127.0.0.1:9090`; `brain.live_reply=false`;
+  `brain.typos_enabled=false` (off answers unchanged and skips the randomness, so the identity claim is exact); the
+  double answers `500` on every call (`chat-completions-retry-500.json`). [RUNTIME § Health
+  endpoint](../RUNTIME.md#health-endpoint) and [EVENT_FLOW](../EVENT_FLOW.md#a-message-end-to-end) fix the fallback as
+  a constant string and never print its literal, so the reply assertion below is identity across runs, not a copied
+  literal
 - **Action:** the husband sends a text message whose last words are `LLM_TEST_500`
 - **Assert:**
   - reply: one outbound message, its text byte-identical to the text the same case sends twice
@@ -58,8 +61,8 @@ count is read from the double's own log; a case whose signals are only the outbo
 ### E2E-LLM-04 — LLM_TEST_429: a Retry-After refusal counted as rate_limited
 - **Tag:** [auto-e2e] · drive=process · source: [LLM § Deadlines and retries](../LLM.md#deadlines-and-retries),
   [LOCAL § Test double](../LOCAL.md#test-double-for-http-services)
-- **Setup:** `app/config.local-wiremock.json`; fresh DB; `metrics_bind=127.0.0.1:9090`; `brain.typos_enabled=false`;
-  the double answers `429` with `Retry-After: 1` (`chat-completions-rate-limit-429.json`)
+- **Setup:** `app/config.local-wiremock.json`; fresh DB; `metrics_bind=127.0.0.1:9090`; `brain.live_reply=false`;
+  `brain.typos_enabled=false`; the double answers `429` with `Retry-After: 1` (`chat-completions-rate-limit-429.json`)
 - **Action:** the husband sends a text message whose last words are `LLM_TEST_429`
 - **Assert:**
   - action: `GET http://127.0.0.1:8080/__admin/requests` shows three attempts of the reply completion (a 429 is in the retried set)
@@ -71,9 +74,9 @@ count is read from the double's own log; a case whose signals are only the outbo
 ### E2E-LLM-05 — LLM_TEST_TIMEOUT: the 45 s deadline cuts a 50 s answer and is never retried
 - **Tag:** [auto-e2e] · drive=process · source: [LLM § Deadlines and retries](../LLM.md#deadlines-and-retries),
   [LOCAL § Test double](../LOCAL.md#test-double-for-http-services)
-- **Setup:** `app/config.local-wiremock.json`; fresh DB; `metrics_bind=127.0.0.1:9090`; `brain.typos_enabled=false`;
-  the double answers `200` after 50 s against the client's 45 s total deadline (`chat-completions-timeout.json`); the
-  run waits the deadline
+- **Setup:** `app/config.local-wiremock.json`; fresh DB; `metrics_bind=127.0.0.1:9090`; `brain.live_reply=false`;
+  `brain.typos_enabled=false`; the double answers `200` after 50 s against the client's 45 s total deadline
+  (`chat-completions-timeout.json`); the run waits the deadline
 - **Action:** the husband sends a text message whose last words are `LLM_TEST_TIMEOUT`
 - **Assert:**
   - action: `GET http://127.0.0.1:8080/__admin/requests` shows exactly one attempt of the reply completion — a timeout is never retried
@@ -85,8 +88,8 @@ count is read from the double's own log; a case whose signals are only the outbo
 ### E2E-LLM-06 — LLM_TEST_MALFORMED: a truncated body is one invalid_response, one attempt
 - **Tag:** [auto-e2e] · drive=process · source: [LLM § Deadlines and retries](../LLM.md#deadlines-and-retries),
   [LOCAL § Test double](../LOCAL.md#test-double-for-http-services)
-- **Setup:** `app/config.local-wiremock.json`; fresh DB; `metrics_bind=127.0.0.1:9090`; `brain.typos_enabled=false`;
-  the double answers `200` with a truncated JSON body (`chat-completions-malformed.json`)
+- **Setup:** `app/config.local-wiremock.json`; fresh DB; `metrics_bind=127.0.0.1:9090`; `brain.live_reply=false`;
+  `brain.typos_enabled=false`; the double answers `200` with a truncated JSON body (`chat-completions-malformed.json`)
 - **Action:** the husband sends a text message whose last words are `LLM_TEST_MALFORMED`
 - **Assert:**
   - action: `GET http://127.0.0.1:8080/__admin/requests` shows exactly one attempt — a 200 the client rejects is not in the retried set
@@ -98,8 +101,9 @@ count is read from the double's own log; a case whose signals are only the outbo
 ### E2E-LLM-07 — LLM_TEST_EMPTY: finish_reason length with empty content is invalid_response
 - **Tag:** [auto-e2e] · drive=process · source: [LLM § Deadlines and retries](../LLM.md#deadlines-and-retries),
   [LOCAL § Test double](../LOCAL.md#test-double-for-http-services), [LLM § The reply contract](../LLM.md#the-reply-contract)
-- **Setup:** `app/config.local-wiremock.json`; fresh DB; `metrics_bind=127.0.0.1:9090`; `brain.typos_enabled=false`;
-  the double answers `200`, `finish_reason: "length"`, empty `content` (`chat-completions-empty.json`)
+- **Setup:** `app/config.local-wiremock.json`; fresh DB; `metrics_bind=127.0.0.1:9090`; `brain.live_reply=false`;
+  `brain.typos_enabled=false`; the double answers `200`, `finish_reason: "length"`, empty `content`
+  (`chat-completions-empty.json`)
 - **Action:** the husband sends a text message whose last words are `LLM_TEST_EMPTY`
 - **Assert:**
   - action: `GET http://127.0.0.1:8080/__admin/requests` shows exactly one attempt of the reply completion
@@ -111,9 +115,9 @@ count is read from the double's own log; a case whose signals are only the outbo
 ### E2E-LLM-08 — The embedding call: its own endpoint, one attempt, a wrong size counted and skipped
 - **Tag:** [auto-e2e] · drive=process · source: [LLM § Embeddings](../LLM.md#embeddings),
   [LOCAL § Test double](../LOCAL.md#test-double-for-http-services), [RULE-MEMORY-05](../DOMAIN_RULES.md#memory--what-is-remembered-and-how-the-reply-uses-it)
-- **Setup:** `app/config.local-wiremock.json` (`llm.use_mock=true` routes the embedding call to the double too); fresh
-  DB; `metrics_bind=127.0.0.1:9090`; `llm.embedding_dimension=512` against the double's fixed 768-dimension answer
-  (`embeddings-success.json`, `__files/llm/embeddings-success.json`)
+- **Setup:** `app/config.local-wiremock.json` (`llm.use_mock=true` routes the embedding call to the double too); fresh DB;
+  `metrics_bind=127.0.0.1:9090`; `brain.live_reply=false`; `llm.embedding_dimension=512` against the double's fixed
+  768-dimension answer (`embeddings-success.json`, `__files/llm/embeddings-success.json`)
 - **Action:** the husband sends a markerless text message and the store embeds it
 - **Assert:**
   - action: `GET http://127.0.0.1:8080/__admin/requests` shows every `POST /v1/embeddings` standing alone — the 2 s connect / 10 s total call is made once, never retried
@@ -126,9 +130,9 @@ count is read from the double's own log; a case whose signals are only the outbo
 ### E2E-LLM-09 — The turn's two schema tails are selected by response_format, never by a marker
 - **Tag:** [auto-e2e] · drive=process · source: [LLM § Structured side calls](../LLM.md#structured-side-calls),
   [LOCAL § Test double](../LOCAL.md#test-double-for-http-services), [RULE-MEMORY-06](../DOMAIN_RULES.md#memory--what-is-remembered-and-how-the-reply-uses-it)
-- **Setup:** `app/config.local-wiremock.json`; fresh DB; `metrics_bind=127.0.0.1:9090`; `logging.level=DEBUG`; the two
-  mappings `chat-completions-facts.json` and `chat-completions-mood.json`, matched by the schema's name in
-  `response_format`
+- **Setup:** `app/config.local-wiremock.json`; fresh DB; `metrics_bind=127.0.0.1:9090`; `brain.live_reply=false`;
+  `logging.level=DEBUG`; the two mappings `chat-completions-facts.json` and `chat-completions-mood.json`, matched by
+  the schema's name in `response_format`
 - **Action:** the husband sends a markerless text message that states one fact
 - **Assert:**
   - action: `GET http://127.0.0.1:8080/__admin/requests` shows the reply's POST first, then one `facts` POST and one `mood` POST

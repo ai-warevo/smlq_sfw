@@ -19,6 +19,7 @@ aw_smlq_sfw__add_domain(brain
         src/turn/reply_chunks.cpp
         src/turn/turn_pipeline.cpp
         src/turn/turn_pipeline_hearing.cpp
+        src/turn/turn_pipeline_reply.cpp
         src/turn/turn_pipeline_seeing.cpp
         src/turn/turn_pipeline_tails.cpp
     TEST_SOURCES
@@ -31,6 +32,7 @@ aw_smlq_sfw__add_domain(brain
         tests/test_lane_limits.cpp
         tests/test_echo.cpp
         tests/test_llm.cpp
+        tests/test_live_reply.cpp
         tests/test_mood.cpp
         tests/test_mood_delta.cpp
         tests/test_facts.cpp

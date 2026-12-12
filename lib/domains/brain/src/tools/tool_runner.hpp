@@ -60,10 +60,16 @@ public:
        The prompt's messages in, the reply that ends the turn out. Every generation is one `llm_requests_total`
        increment, one generation observation and, at the end, one `llm_tool_rounds` observation, with the same code the
        log carries. Throws OperationCanceledException when the token fires between rounds or between executions: the
-       turn is gone, so no result is owed to anyone. */
+       turn is gone, so no result is owed to anyone.
+       `on_delta` asks for the reply as it is written and is honoured by one turn only: a turn with no tool to offer
+       has a single generation, and that generation is the reply, so its text goes to the callback as it arrives —
+       once, with no retry, as a stream always is. A catalog the model may call is asked with the buffered call
+       whatever the caller passes, because a round that asks for work has text that is context and not the reply; so
+       is every turn when `on_delta` is empty. Such a turn has no token counts to report. */
     [[nodiscard]] aw::tpl::threading::tasks::Task<std::expected<ToolRunOutcome, core::Error>>
     run(core::TraceId trace_id, core::ChatId chat_id, core::MessageId message_id, core::UserId sender_user_id,
-        std::vector<core::llm::ChatMessage> messages, aw::tpl::threading::CancellationToken cancel);
+        std::vector<core::llm::ChatMessage> messages, aw::tpl::threading::CancellationToken cancel,
+        core::llm::delta_fn on_delta = {});
 
 private:
     std::shared_ptr<core::llm::ILLMClient> llm_;

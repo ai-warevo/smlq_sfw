@@ -1,6 +1,7 @@
 /** @file test_reply_chunks.cpp the reply's cut into chat messages: the sentence ends, the blank line, the
     1,000-character ceiling and its whole-word cut, a character counted as a code point, no punctuation, a blank
-    reply, and the chunks joined back into the reply */
+    reply, the chunks joined back into the reply — and the same cuts read as the reply arrives: a piece leaves at its
+    forty characters, the ceiling while it streams, and the remainder as the last piece */
 
 #include "turn/reply_chunks.hpp"
 
@@ -83,8 +84,7 @@ TEST_CASE("brain: a blank line is a paragraph break and a single line break is n
     REQUIRE(brain::reply_chunks("Buy:\n- milk\n- bread") == Chunks{"Buy:\n- milk\n- bread"});
 }
 
-/* Pins the number todo/mvp_live_replies.md, Chunking and delivery, states: "into pieces of at most 1,000
-   characters". */
+/* Pins RULE-CONTENT-09's "at most 1,000 characters" ([DOMAIN_RULES § Content]). */
 TEST_CASE("brain: a chunk holds at most 1000 characters", "[brain][chunks]") {
     STATIC_REQUIRE(brain::kReplyChunkMaxChars == 1000);
     REQUIRE(brain::reply_chunks(std::string(1000, 'a')) == Chunks{std::string(1000, 'a')});
@@ -108,8 +108,7 @@ TEST_CASE("brain: a character is a code point, and a cut never splits one", "[br
     REQUIRE(brain::reply_chunks(edge + "b") == Chunks{edge, "b"});
 }
 
-/* Pins todo/mvp_live_replies.md, Chunking and delivery: "never mid-word" — the sentence over the ceiling is cut
-   where a word ends. */
+/* Pins RULE-CONTENT-09's "never mid-word" — the sentence over the ceiling is cut where a word ends. */
 TEST_CASE("brain: a long sentence is cut at its last blank before the ceiling, never mid-word", "[brain][chunks]") {
     const std::string a(600, 'a');
     const std::string b(600, 'b');
@@ -140,7 +139,8 @@ TEST_CASE("brain: an empty or blank reply gives no chunk", "[brain][chunks]") {
     REQUIRE(brain::reply_chunks(" \n Hi. \n") == Chunks{"Hi."});
 }
 
-/* Pins the plan's "no empty piece exists and the pieces together are the reply": on a reply that uses every rule,
+/* Pins RULE-CONTENT-09's "no empty piece exists and the pieces together are the reply": on a reply that uses every
+   rule,
    and on bytes that are not UTF-8, which pass through as they are — a stray continuation byte joins the character
    before it and a truncated sequence is one of its own — so nothing is lost. */
 TEST_CASE("brain: joined, the chunks are the reply apart from the separator blanks", "[brain][chunks]") {
@@ -164,4 +164,76 @@ TEST_CASE("brain: joined, the chunks are the reply apart from the separator blan
         joined += chunk;
     }
     REQUIRE(without_blanks(joined) == without_blanks(reply));
+}
+
+/* Pins RULE-CONTENT-09's forty: a sentence end is a cut only once the text after it has arrived, and the piece leaves
+   only when it holds the minimum — the end of what was fed is never a cut, so a closing quote or a `…` the model has
+   not written yet still joins its sentence. */
+TEST_CASE("brain: a piece leaves once a sentence end is confirmed and forty characters are held",
+          "[brain][chunks][RULE-CONTENT-09]") {
+    STATIC_REQUIRE(brain::kReplyChunkMinChars == 40);
+    brain::ReplyChunker chunks;
+    const std::string first = "First sentence, long enough to leave on its own.";
+    REQUIRE(code_points(first) >= 40);
+    REQUIRE(chunks.feed(first));
+    REQUIRE(chunks.take().empty()); /* its end is the end of what was fed */
+    CHECK_FALSE(chunks.feed(" "));  /* only the first delta says so */
+    REQUIRE(chunks.take().empty()); /* a blank alone confirms nothing yet */
+    chunks.feed("Second");
+    REQUIRE(chunks.take() == Chunks{first});
+    REQUIRE(chunks.take().empty());             /* taken once */
+    REQUIRE(chunks.rest() == Chunks{"Second"}); /* the end of a whole reply is a cut, under the minimum */
+    REQUIRE(chunks.rest().empty());
+}
+
+/* Short sentences wait for the next one: one message per "Да." would read as a burst. */
+TEST_CASE("brain: a sentence under forty characters waits for the next one", "[brain][chunks]") {
+    brain::ReplyChunker chunks;
+    const std::string sentence = "One two three.";
+    REQUIRE(code_points(sentence) == 14);
+    for (int index = 0; index < 3; ++index) {
+        chunks.feed(sentence + " ");
+        REQUIRE(chunks.take().empty()); /* nothing, then 14 and 29 characters confirmed: under the minimum */
+    }
+    /* 44: the third end is the first over the minimum, so the three sentences go as one piece. */
+    chunks.feed(sentence + " ");
+    REQUIRE(chunks.take() == Chunks{sentence + " " + sentence + " " + sentence});
+    REQUIRE(chunks.take().empty());
+    /* Whatever the reply ends with is the last piece, under the minimum. */
+    REQUIRE(chunks.rest() == Chunks{sentence});
+
+    brain::ReplyChunker short_reply;
+    REQUIRE(short_reply.feed("Da. "));
+    short_reply.feed("Net.");
+    REQUIRE(short_reply.take().empty());
+    REQUIRE(short_reply.rest() == Chunks{"Da. Net."});
+
+    /* A blank-only reply cuts to nothing. */
+    brain::ReplyChunker blank;
+    REQUIRE(blank.feed("  \n "));
+    REQUIRE(blank.take().empty());
+    REQUIRE(blank.rest().empty());
+}
+
+/* The ceiling holds while the text streams: a sentence too long to wait for its end is cut as the planner cuts it,
+   and the minimum never carries a piece past the ceiling. */
+TEST_CASE("brain: the ceiling holds while a piece is still arriving", "[brain][chunks][RULE-CONTENT-09]") {
+    brain::ReplyChunker chunks;
+    const std::string a(600, 'a');
+    const std::string b(600, 'b');
+    REQUIRE(chunks.feed(a + " " + b));
+    /* 1,200 characters with no sentence end: the last whole word before the ceiling is the cut, as for a whole
+       reply, and the second word waits for what follows it. */
+    REQUIRE(chunks.take() == Chunks{a});
+    CHECK_FALSE(chunks.feed("."));
+    REQUIRE(chunks.take().empty()); /* the sentence has not ended, and `b` may still grow */
+    REQUIRE(chunks.rest() == Chunks{b + "."});
+
+    /* A short sentence in front of a word too long for the ceiling beside it: the cut falls back before the word, so
+       the piece is the short sentence alone and never a word cut in two. */
+    brain::ReplyChunker front;
+    const std::string word(1000, 'w');
+    REQUIRE(front.feed("Da. " + word + " b"));
+    REQUIRE(front.take() == Chunks{"Da.", word});
+    REQUIRE(front.rest() == Chunks{"b"});
 }

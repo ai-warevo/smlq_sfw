@@ -68,7 +68,8 @@ ToolRunner::ToolRunner(std::shared_ptr<core::llm::ILLMClient> llm, std::shared_p
 
 aw::tpl::threading::tasks::Task<std::expected<ToolRunOutcome, core::Error>>
 ToolRunner::run(core::TraceId trace_id, core::ChatId chat_id, core::MessageId message_id, core::UserId sender_user_id,
-                std::vector<core::llm::ChatMessage> messages, aw::tpl::threading::CancellationToken cancel) {
+                std::vector<core::llm::ChatMessage> messages, aw::tpl::threading::CancellationToken cancel,
+                core::llm::delta_fn on_delta) {
     /* A setting of 0 or a negative number is the same as one: a turn is always asked at least once. */
     const auto max_rounds = static_cast<std::size_t>(std::max<std::int32_t>(max_rounds_, 1));
     /* One catalog read per turn: what the model may call is a snapshot, so a registration cannot land between two
@@ -94,6 +95,24 @@ ToolRunner::run(core::TraceId trace_id, core::ChatId chat_id, core::MessageId me
     const auto elapsed = [this, &started] {
         return std::chrono::duration_cast<std::chrono::milliseconds>(clock_() - started);
     };
+
+    /* The reply read as it is written: a turn with nothing to call has one generation and that generation is the
+     * reply, so it is the one round that streams. Its attempt is reported like any other before the answer is looked
+     * at, and it carries no token counts — the stream's contract is the text and nothing else. */
+    if (on_delta && exposed.empty()) {
+        core::llm::GenerateRequest request;
+        request.trace_id = trace_id;
+        request.messages = std::move(messages);
+        const auto generation_started = clock_();
+        auto text = co_await llm_->generate_streaming(std::move(request), cancel, std::move(on_delta));
+        telemetry_->observe_llm_generation(clock_() - generation_started);
+        telemetry_->llm_request(text ? core::LlmStatus::ok : llm_status(text.error().code));
+        ++rounds;
+        if (!text) co_return std::unexpected(std::move(text.error()));
+        tel::Debug("brain: tool loop trace_id={} chat_id={} rounds={} calls={} reply_len={}", trace_id, chat_id, rounds,
+                   calls, text->size());
+        co_return ToolRunOutcome{std::move(*text), 0, 0, rounds, calls};
+    }
 
     while (rounds < max_rounds) {
         if (cancel.is_cancellation_requested()) throw aw::tpl::OperationCanceledException{};

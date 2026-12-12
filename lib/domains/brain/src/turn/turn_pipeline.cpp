@@ -1,12 +1,10 @@
-/** @file turn_pipeline.cpp The turn's stages: one typing indicator and presence pause, the query embedding and
-    semantic search, the facts, the approved profile and the mood guidance the prompt carries, the bounded prompt — the
-    burst being answered, or the instruction of a turn with nothing to answer — one generation, the reply rendered
-    through the typo pass or the fallback, and the two bounded side calls that follow the published reply: the fact
+/** @file turn_pipeline.cpp The turn's stages up to the reply and after it: one typing indicator and presence pause,
+    the query embedding and semantic search, the facts, the approved profile and the mood guidance the prompt carries,
+    the bounded prompt — the burst being answered, or the instruction of a turn with nothing to answer — the reply's
+    own stage (turn_pipeline_reply.cpp), and the two bounded side calls that follow the published reply: the fact
     extraction and the mood proposal */
 
 #include "brain/turn_pipeline.hpp"
-
-#include "tools/tool_runner.hpp"
 
 #include "core/events/memory.hpp"
 
@@ -20,8 +18,6 @@
 #include <algorithm>
 #include <chrono>
 #include <cstddef>
-#include <cstdint>
-#include <expected>
 #include <optional>
 #include <ranges>
 #include <string>
@@ -359,66 +355,14 @@ aw::tpl::threading::tasks::Task<void> TurnPipeline::run(TurnInput input, aw::tpl
     tel::Debug("brain: mood in prompt trace={} label={} cut={}", trace, core::mood_label_name(mood_state.label()),
                prompt.record.mood_truncated);
 
-    /* The bounded tool loop: one generation when the model just answers, one more per round while it asks for work.
-       Its bounds and its per-generation reporting are `ToolRunner`'s; what stays here is what a turn does with the
-       answer — the publication, the fallback and the two tails. */
-    ToolRunner runner{llm_, tools_, telemetry_, tools_config_.max_rounds, clock_};
-    /* A proactive turn answers no message, so its sequence number — not a message id — never reaches a tool. */
-    auto result = co_await runner.run(trace, chat_id, proactive ? 0 : message_id, sender_user_id,
-                                      std::move(prompt.messages), cancel);
-
-    core::channel::SendMessageCommand cmd;
-    cmd.trace_id = trace;
-    cmd.message.chat_id = chat_id;
-    /* A reply answers a message; a proactive turn opens the conversation, so it has no reply-to. */
-    if (!proactive) cmd.message.reply_to_message_id = message_id;
-    if (result) {
-        cmd.message.text = std::move(result->reply);
-        tel::Info("brain: llm reply trace={} chat={} reply_len={} prompt_tokens={} completion_tokens={} rounds={} "
-                  "calls={}",
-                  trace, chat_id, cmd.message.text.size(), result->prompt_tokens, result->completion_tokens,
-                  result->rounds, result->calls);
-    } else {
-        const auto& error = result.error();
-        tel::Error("brain: llm failed trace={} chat={} code={}: {}", trace, chat_id, error.code_name(), error.message);
-        /* Only a reply takes the fallback: an unrequested message that says she cannot answer answers nothing, so the
-           turn ends here and the suppression is what it leaves. */
-        if (proactive) {
-            suppress(trace, chat_id, input.sequence, core::ProactiveSuppression::resource);
-            co_return;
-        }
-        cmd.message.text = std::string{kFallbackReply};
-    }
-    /* The generation may have returned just as stop() cancelled; never publish once shutdown began. The check and
-       the publish are not atomic — a stop that lands between them still puts one command on the bus — which is the
-       contract, not a gap a lock here could close: the composition root drains once more after stop() returned, so
-       that command reaches a consumer that is still alive. */
-    if (cancel.is_cancellation_requested()) co_return;
-    /* The rendered reply, not the model's: this is the text Telegram echoes in MessageSentEvent, so the conversation
-       history stores what was actually said — the fallback included, which is one more thing a person would have
-       typed. The duplicate gate reads the rendered text for the same reason: that is what the store kept. */
-    const auto rendered = style_.render(cmd.message.text);
-    /* A proactive turn that would repeat her own last message is not written — saying the same thing twice unprompted
-       is the one thing a companion may not do. A reply always answers, so it has no such gate. */
-    if (proactive && rendered == last_reply) {
-        suppress(trace, chat_id, input.sequence, core::ProactiveSuppression::duplicate);
-        co_return;
-    }
-    cmd.message.text = rendered;
-    bus_->publish(cmd);
-    /* An unrequested message that reached the bus is the one thing this direction produces, so it is recorded as
-       such — the text never is. */
-    if (proactive) {
-        tel::Info("proactive: sent trace_id={} chat_id={} sequence={}", trace, chat_id, input.sequence);
-        telemetry_->proactive_sent();
-    }
-    telemetry_->observe_processing(now() - started);
-    /* The two tails, in this order: after the reply, on the same client and the same lane. A fact comes from what the
-       husband wrote — never from what the model invented in the reply — and the reply is not made to wait for either.
-       The mood proposal reads the same burst, so it judges his words too rather than grading the model's own answer.
-       A failed generation skips both — the server that just spent its retries and its deadline is not asked again —
-       and so does a proactive turn, which has no burst for either tail to read. */
-    if (result && !burst.empty()) {
+    /* The reply's stage, then the two tails in this order: after the reply, on the same client and the same lane. A
+       fact comes from what the husband wrote — never from what the model invented in the reply — and the reply is not
+       made to wait for either. The mood proposal reads the same burst, so it judges his words too rather than grading
+       the model's own answer. A failed generation or a failed stream skips both — the server that just spent its
+       deadline is not asked again — and so does a proactive turn, which has no burst for either tail to read. */
+    const bool answered =
+        co_await send_reply(input, message_id, sender_user_id, std::move(prompt.messages), last_reply, cancel, started);
+    if (answered && !burst.empty()) {
         if (extract) co_await extract_facts(trace, chat_id, message_id, burst, cancel);
         co_await update_mood(trace, chat_id, burst, cancel);
     }

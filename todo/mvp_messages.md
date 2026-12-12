@@ -35,7 +35,7 @@ The bot manages messages and files: it pins, deletes, edits, forwards and replie
 1. Destructive operations are separately typed commands, so the confirmation cannot be forgotten by a caller.
 2. Idempotency keys cover every operation: a retried forward cannot double-send.
 3. File transfer is bounded at the channel; a large file is refused with a code rather than streamed into memory.
-4. Message edits from this phase are management operations; the bot's own live-reply edits are a different command ([Live replies](mvp_live_replies.md)) and keep their own bucket.
+4. Message edits from this phase are management operations; the bot's own replies are never edited after they are sent — a live reply arrives as consecutive messages (`RULE-CONTENT-09`) — so no edit command of her own exists to bucket.
 
 ## Target Modules & Interfaces
 

@@ -58,6 +58,7 @@ struct Telemetry::Impl {
     /* A streamed reply's two: the wait before its first text, and the streams that failed. */
     prometheus::Histogram* llm_first_token = nullptr;
     prometheus::Counter* reply_stream_failures = nullptr;
+    std::array<prometheus::Counter*, kReplyStatuses.size()> reply_chunks{};
     prometheus::Histogram* llm_tool_rounds = nullptr;
     prometheus::Gauge* waiting_chats = nullptr;
     std::array<prometheus::Counter*, kBrainDropReasons.size()> brain_dropped{};

@@ -76,8 +76,13 @@ TEST_CASE("E2E-RATE-02 — the husband's tier is 20/2 and still bounded", "[e2e]
 
     CHECK(warns_with(graph.channel(), "sender_uid=10") == 1);
     CHECK(warns_with(graph.channel(), "sender_uid=7") == 0);
-    CHECK(graph.channel().td()->count_where<td_api::sendMessage>(
-              [](const td_api::sendMessage& send) { return send.chat_id_ == 10 || send.chat_id_ == 7; }) >= 2);
+    /* The lane answers the two chats after the receive loop settled: the reply of the second one is a turn of its own. */
+    const auto replies = [&graph] {
+        return graph.channel().td()->count_where<td_api::sendMessage>(
+            [](const td_api::sendMessage& send) { return send.chat_id_ == 10 || send.chat_id_ == 7; });
+    };
+    REQUIRE(e2e::wait_until([&] { return replies() >= 2; }));
+    CHECK(replies() >= 2);
 }
 
 TEST_CASE("E2E-RATE-03 — the sender buckets follow the allowlist, and only the husband is pinned",

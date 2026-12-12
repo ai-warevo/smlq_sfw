@@ -25,7 +25,8 @@
         "min_confidence": 0.6
     },
     "brain": {
-        "typos_enabled": true
+        "typos_enabled": true,
+        "live_reply": true
     },
     "quiet_hours": {
         "start": "22:00",

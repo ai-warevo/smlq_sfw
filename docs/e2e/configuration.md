@@ -127,8 +127,8 @@ every other key at these values, so the named key is the only difference.
 ### E2E-CONFIG-09 — A reload applies `llm.system_prompt` and `logging.level`; the next turn is the new persona
 - **Tag:** [auto-e2e] · drive=process · source: [CONFIGURATION § What a reload applies](../CONFIGURATION.md#what-a-reload-applies),
   [RUNTIME § Live reload](../RUNTIME.md#live-reload), [§ Health endpoint](../RUNTIME.md#health-endpoint)
-- **Setup:** `cfg/ok.json` with `llm.system_prompt="P1"`, `llm.model="m1"`, `logging.level=INFO`, the double answering a
-  plain-text completion (the mapping with no marker in the last user message)
+- **Setup:** `cfg/ok.json` with `llm.system_prompt="P1"`, `llm.model="m1"`, `logging.level=INFO` and `brain.live_reply=false`
+  (one message per reply), the double answering a plain-text completion (the mapping with no marker in the last user message)
 - **Action:** the husband sends one plain text message, then the runner rewrites `cfg/ok.json` changing
   `llm.system_prompt` to `"P2"` and `logging.level` to `DEBUG`, and sends a second message after the quiet window
 - **Assert:**
@@ -142,7 +142,8 @@ every other key at these values, so the named key is the only difference.
 ### E2E-CONFIG-10 — Every other key is restart-only: one `Info` names it, the running value stays
 - **Tag:** [auto-e2e] · drive=process · source: [CONFIGURATION § What a reload applies](../CONFIGURATION.md#what-a-reload-applies),
   [RUNTIME § Live reload](../RUNTIME.md#live-reload)
-- **Setup:** `cfg/ok.json` with `llm.model="m1"`; the double on the no-marker mapping
+- **Setup:** `cfg/ok.json` with `llm.model="m1"` and `brain.live_reply=false` (one message per reply); the double on the
+  no-marker mapping
 - **Action:** the husband sends one plain text message; the runner rewrites `cfg/ok.json` changing only `llm.model` to
   `"m2"` and sends a second message; then it rewrites the file with content nothing in it changes and waits out the
   quiet window again
@@ -156,7 +157,8 @@ every other key at these values, so the named key is the only difference.
 ### E2E-CONFIG-11 — A replacement that fails any rule changes nothing and is one `Error` with `config_reload_failed`
 - **Tag:** [auto-e2e] · drive=process · source: [CONFIGURATION § What a reload applies](../CONFIGURATION.md#what-a-reload-applies),
   [RUNTIME § Live reload](../RUNTIME.md#live-reload), [§ Health endpoint](../RUNTIME.md#health-endpoint)
-- **Setup:** `cfg/ok.json` with `llm.system_prompt="P1"` running and answering a reply; the replacement is that file
+- **Setup:** `cfg/ok.json` with `llm.system_prompt="P1"` and `brain.live_reply=false` (one message per reply), running and
+  answering a reply; the replacement is that file
   with `telegram.nmae="x"` added — the unknown-key rule, one of the rules the replacement goes through
 - **Action:** the husband sends a message, the runner writes the replacement, waits out the quiet window, and sends
   another message

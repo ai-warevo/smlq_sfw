@@ -193,6 +193,7 @@ def _reload_start(sandbox: support.Sandbox, prompt: str, model: str) -> None:
         "llm.system_prompt": prompt,
         "llm.model": model,
         "logging.level": "INFO",
+        "brain.live_reply": False,  # one message per reply: the cases count a turn by its reply
     })
     sandbox.write_scenario({"self": 900, "husband": 1000, "chats": [403], "contacts": [],
                             "messages": [{"chat": 403, "id": 2001, "sender": 1000, "text": "первое",

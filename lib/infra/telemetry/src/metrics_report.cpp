@@ -73,6 +73,10 @@ void Telemetry::reply_stream_failure() {
     impl_->reply_stream_failures->Increment();
 }
 
+void Telemetry::reply_chunk(core::ReplyStatus status) {
+    impl_->reply_chunks.at(static_cast<std::size_t>(status))->Increment();
+}
+
 void Telemetry::observe_tool_rounds(std::size_t rounds) {
     impl_->llm_tool_rounds->Observe(static_cast<double>(rounds));
 }

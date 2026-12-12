@@ -281,8 +281,10 @@ Brain's side — the running bot has no path back into the table, and the approv
 ### Human typos
 
 A perfectly spelled reply reads as a machine, so the reply is rendered once more on the way out: `brain::ReplyStyle`
-gives it the small imperfection of a person typing. Two independent 2 % chances per reply — one adjacent-code-point
-swap and one keyboard-neighbour substitution — and nothing else: the rest is the model's text byte for byte. The rates
+gives it the small imperfection of a person typing. Two independent 2 % chances per message — one adjacent-code-point
+swap and one keyboard-neighbour substitution, per piece when the reply arrives as several
+([EVENT_FLOW § A reply sent while it is written](EVENT_FLOW.md#a-reply-sent-while-it-is-written)) — and nothing else:
+the rest is the model's text byte for byte. The rates
 are compile-time constants of the unit, not settings; `brain.typos_enabled` (true) is the one switch, and off answers
 the reply unchanged and draws nothing at all ([CONFIGURATION § Keys](CONFIGURATION.md#keys)).
 

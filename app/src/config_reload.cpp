@@ -83,6 +83,7 @@ std::vector<std::string> changed_keys(const core::Config& was, const core::Confi
     note("facts.extract_contacts", was.facts.extract_contacts, now.facts.extract_contacts);
     note("facts.min_confidence", was.facts.min_confidence, now.facts.min_confidence);
     note("brain.typos_enabled", was.brain.typos_enabled, now.brain.typos_enabled);
+    note("brain.live_reply", was.brain.live_reply, now.brain.live_reply);
     note("quiet_hours.start", was.quiet_hours.start_minute, now.quiet_hours.start_minute);
     note("quiet_hours.end", was.quiet_hours.end_minute, now.quiet_hours.end_minute);
     note("proactive.enabled", was.proactive.enabled, now.proactive.enabled);

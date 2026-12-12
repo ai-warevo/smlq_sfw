@@ -52,6 +52,7 @@ struct ScriptedLlm final : cllm::ILLMClient {
     std::function<void()> after_reply;
     std::atomic<int> reply_calls{0};
     std::atomic<int> mood_calls{0};
+    std::atomic<int> streams{0};
 
     [[nodiscard]] tasks::Task<std::expected<cllm::GenerateResponse, core::Error>>
     generate(cllm::GenerateRequest request, aw::tpl::threading::CancellationToken) override {
@@ -66,6 +67,15 @@ struct ScriptedLlm final : cllm::ILLMClient {
         if (after_reply) after_reply();
         if (static_cast<std::size_t>(index) < replies.size()) co_return replies.at(static_cast<std::size_t>(index));
         co_return cllm::GenerateResponse{.reply = "model says hi", .tool_calls = {}, .text = {}};
+    }
+
+    /* A stream reaches the interface's default — the buffered reply as one delta — and is counted: which turns the
+       loop asks as a stream is what the cases below read. */
+    [[nodiscard]] tasks::Task<std::expected<std::string, core::Error>>
+    generate_streaming(cllm::GenerateRequest request, aw::tpl::threading::CancellationToken cancel,
+                       cllm::delta_fn on_delta) override {
+        ++streams;
+        co_return co_await cllm::ILLMClient::generate_streaming(std::move(request), cancel, std::move(on_delta));
     }
 
     [[nodiscard]] tasks::Task<std::expected<cllm::EmbeddingResponse, core::Error>>
@@ -192,14 +202,16 @@ std::string tool_content(const std::vector<cllm::ChatMessage>& messages, const s
 
 } // namespace
 
-/* A plain reply is one round, no calls, no tools payload as far as the model is concerned. */
-TEST_CASE("brain: a text reply is one round and no tool call", "[brain][tools]") {
+/* A plain reply is one round, no calls, no tools payload as far as the model is concerned — and that one round is
+   asked as a stream, because with nothing to call it can only be the reply itself. */
+TEST_CASE("brain: a text reply is one round, no tool call and a stream", "[brain][tools]") {
     Rig r;
     r.llm->replies.push_back(turn("Привет", {}));
     aw::tpl::threading::CancellationTokenSource cancel;
     REQUIRE(r.run(4, cancel) == nullptr);
     REQUIRE(r.published() == std::vector<std::string>{"Привет"});
     REQUIRE(r.llm->reply_calls.load() == 1);
+    REQUIRE(r.llm->streams.load() == 1);
     REQUIRE(r.telemetry->tool_rounds.load() == 1);
     REQUIRE(r.executor->invocations.empty());
     REQUIRE(r.llm->seen.front().size() == 2); /* the persona and the message */
@@ -217,6 +229,8 @@ TEST_CASE("brain: a tool call runs and its result is replayed before the next ge
 
     REQUIRE(r.published() == std::vector<std::string>{"нашла"});
     REQUIRE(r.telemetry->tool_rounds.load() == 2);
+    /* A catalog the model may call is never streamed: a round that asks for work has text that is context. */
+    REQUIRE(r.llm->streams.load() == 0);
     REQUIRE(r.llm->exposed.front().size() == 1);
     REQUIRE(r.llm->exposed.at(1).size() == 1);
     REQUIRE(r.executor->invocations.size() == 1);

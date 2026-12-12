@@ -16,7 +16,7 @@ carries:
 - `temperature 0.7`, `top_p 0.9`, `max_tokens 1024`;
 - one grammar per request — either the native `tools` payload with `tool_choice: "auto"` and
   `parallel_tool_calls: true`, or a structured side call's JSON Schema as `response_format`, never both;
-- `stream false` — except for the one request of [§ Streaming](#streaming), which is the same body with `stream true`.
+- `stream false` — except for the streamed reply of [§ Streaming](#streaming), which is the same body with `stream true`.
 
 A reply turn carries neither grammar: its answer is plain assistant `content`, or a tool-call turn, or both.
 
@@ -73,8 +73,13 @@ A reply can be asked for as it is written: `ILLMClient::generate_streaming(reque
 [§ The reply contract](#the-reply-contract) with `stream true` and answers in server-sent events. Each event is one
 JSON chunk whose `choices[0].delta.content` is a piece of plain text — one call to `on_delta`, in order — and
 `data: [DONE]` is the sentinel that ends the read. Nothing else is read: a tool call is never parsed and no schema is
-involved, so it is the caller that decides when a turn streams and a tool round never does. No stage of the turn does
-today — `TurnPipeline` asks with `generate` — and the chunked delivery of Live replies is the caller that will.
+involved, so it is the caller that decides when a turn streams and a tool round never does. The caller is
+`brain::TurnPipeline`, for a reply with no tool to call while `brain.live_reply` is on: every delta goes to the
+chunker, a piece is published as its sentence ends, and the answer's text is what the remainder is cut from
+([EVENT_FLOW § A reply sent while it is written](EVENT_FLOW.md#a-reply-sent-while-it-is-written)). A round with a tool
+the model may call, a turn with nothing to answer and a reply with the setting off are asked with `generate` — and
+since the stream reads no tool call, that is every reply of a build that ships a catalog until a streamed call can be
+read.
 
 The return is the assembled text, held to a reply's own bounds while it streams rather than only at its end: a delta
 that would take the reply past 4,096 code points is refused before it is handed over, because a caller may already
@@ -133,8 +138,10 @@ The validator answers with a reply or an `Error`, never an exception, whatever t
 The logs carry the trace, the HTTP status or error code, the attempt, the prompt and completion token counts and the
 call count (`llm: completion ok` at Debug, `llm: rejecting completion` / `HTTP <status>` / `transport failed` at Error,
 `transient failure … retrying` at Warn, `brain: llm reply` with the turn's rounds and calls at Info; a stream adds
-`llm: stream ok` at Debug with its chunk count and `llm: stream failed` at Error with its code). The message names
-what was wrong, never the content — a whole reply or a piece of one streamed — a tool's arguments or a tool's result.
+`llm: stream ok` at Debug with its chunk count and `llm: stream failed` at Error with its code, and the turn's
+delivery adds `brain: reply delivered` at Info with its piece count and its status, `brain: reply stopped` at Warn
+when a stream fails behind its first piece). The message names what was wrong, never the content — a whole reply or a
+piece of one streamed — a tool's arguments or a tool's result.
 
 Every completion is also one `llm_requests_total{status}` increment and one `llm_generation_latency_seconds`
 observation, reported by the loop with the same code the log carries

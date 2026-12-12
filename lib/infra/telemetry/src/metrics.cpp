@@ -143,6 +143,16 @@ std::expected<std::unique_ptr<Telemetry>, core::Error> Telemetry::create(std::st
              .Help("Streamed replies that failed: a deadline, a broken stream or a refused answer")
              .Register(*impl->registry)
              .Add({});
+    /* What the chunked delivery published: the pieces of the reply, the fallbacks and the deliveries shutdown
+     * ended, so a dashboard says how many replies arrive as several messages and how often a stream fails. */
+    auto& reply_chunks = prometheus::BuildCounter()
+                             .Name("reply_chunks_total")
+                             .Help("Messages the chunked delivery of a reply published: ok (a piece of the "
+                                   "reply), fallback or cancelled (once per turn)")
+                             .Register(*impl->registry);
+    for (const auto status : kReplyStatuses) {
+        impl->reply_chunks.at(static_cast<std::size_t>(status)) = &reply_chunks.Add({{"status", label(status)}});
+    }
     impl->llm_tool_rounds = &prometheus::BuildHistogram()
                                  .Name("llm_tool_rounds")
                                  .Help("Generations one message's tool loop made: 1 is a plain reply")

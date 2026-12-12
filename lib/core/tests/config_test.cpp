@@ -119,6 +119,8 @@ TEST_CASE("config: omitted keys keep the documented defaults", "[core][config]")
     REQUIRE(cfg->facts.min_confidence == 0.6);
     /* The reply is written as a person types it: the two typos are on until the operator turns them off. */
     REQUIRE(cfg->brain.typos_enabled);
+    /* And it arrives while it is written, as consecutive messages; off is the operator's one switch. */
+    REQUIRE(cfg->brain.live_reply);
     /* Night is 22:00 to 08:00 local, as minutes after local midnight, and writing first is off until the owner says
        otherwise: two messages a chat a day at most, six hours apart, the quiet hours respected. */
     REQUIRE(cfg->quiet_hours.start_minute == 22 * 60);
@@ -149,6 +151,17 @@ TEST_CASE("config: omitted keys keep the documented defaults", "[core][config]")
     REQUIRE(cfg->logging.max_files == 3);
     REQUIRE(cfg->telemetry_enabled);
     REQUIRE(cfg->metrics_bind == "127.0.0.1:9090");
+}
+
+/* The one switch of the chunked delivery: off is read as off, so an operator who turns the live reply off gets the
+   single message the setting promises and not the default. */
+TEST_CASE("config: brain.live_reply off is read as off", "[core][config]") {
+    auto cfg = parse_config(
+        R"({"telegram": {"api_id": 1, "api_hash": "abcdef0123456789abcdef0123456789", "husband_user_id": 7},
+            "brain": {"live_reply": false}})");
+    REQUIRE(cfg);
+    REQUIRE_FALSE(cfg->brain.live_reply);
+    REQUIRE(cfg->brain.typos_enabled); /* the key beside it keeps its own default */
 }
 
 /* The one setting written as text: the loader decodes `HH:MM` into minutes after local midnight, so the two readers
@@ -226,6 +239,7 @@ TEST_CASE("config: config.base.json carries the defaults", "[core][config]") {
     REQUIRE(cfg->facts.extract_contacts == filled.facts.extract_contacts);
     REQUIRE(cfg->facts.min_confidence == filled.facts.min_confidence);
     REQUIRE(cfg->brain.typos_enabled == filled.brain.typos_enabled);
+    REQUIRE(cfg->brain.live_reply == filled.brain.live_reply);
     REQUIRE(cfg->quiet_hours.start_minute == filled.quiet_hours.start_minute);
     REQUIRE(cfg->quiet_hours.end_minute == filled.quiet_hours.end_minute);
     REQUIRE(cfg->proactive.enabled == filled.proactive.enabled);

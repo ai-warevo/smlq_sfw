@@ -28,6 +28,11 @@ enum class ConnectionState : std::uint8_t { waiting, connecting, ready };
 /* The outcome of one `ILLMClient::generate` call, by the `core::ErrorCode` it came back with. The client's own
    retries are one request: the caller sees only the final outcome. */
 enum class LlmStatus : std::uint8_t { ok, unavailable, timeout, rate_limited, invalid_response };
+/* What became of one message the chunked delivery of a reply published, for `reply_chunks_total`: `ok` is a piece
+   of the reply, `fallback` the fixed text a stream that failed before its first piece leaves instead, and
+   `cancelled` — counted once per turn, whatever it had already sent — a delivery that shutdown ended. Never the
+   text: how many pieces a turn sent is its log line's. */
+enum class ReplyStatus : std::uint8_t { ok, fallback, cancelled };
 /* Why Brain's runner never passed a message on: `lane_full` = `max_waiting_chats` chats already wait and this one is
    not the husband's; `inflight` = `max_inflight` messages are already held. */
 enum class BrainDropReason : std::uint8_t { lane_full, inflight };
@@ -242,6 +247,19 @@ enum class VisionStatus : std::uint8_t { ok, error, timeout };
     return "disabled";
 }
 
+/* The spelling of a reply piece's outcome in the metric set and in the log, the one table both use. */
+[[nodiscard]] constexpr std::string_view reply_status_name(ReplyStatus status) noexcept {
+    switch (status) {
+    case ReplyStatus::ok:
+        return "ok";
+    case ReplyStatus::fallback:
+        return "fallback";
+    case ReplyStatus::cancelled:
+        return "cancelled";
+    }
+    return "ok";
+}
+
 /* The spelling of an activity state in the metric set and in the log, the one table both use. */
 [[nodiscard]] constexpr std::string_view activity_state_name(ActivityState state) noexcept {
     switch (state) {
@@ -315,6 +333,10 @@ public:
     virtual void observe_llm_first_token(std::chrono::duration<double> /*elapsed*/) {}
     /* One streamed reply that failed, whatever code it failed with — a deadline, a broken stream, a refused answer. */
     virtual void reply_stream_failure() {}
+    /* One message the chunked delivery published, by what it was: a piece of the reply, the fallback a failed
+       stream left, or — once per turn — a delivery that shutdown ended. Only a turn that delivers in pieces moves
+       it; the single message of a reply sent whole is `message_sent`'s alone. */
+    virtual void reply_chunk(ReplyStatus /*status*/) {}
     /* One turn's tool loop: how many generations it made. One is a plain reply, so the histogram says how often the
        model asked for work and whether the loop's round bound was reached. */
     virtual void observe_tool_rounds(std::size_t /*rounds*/) {}

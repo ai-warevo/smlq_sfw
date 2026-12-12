@@ -150,7 +150,9 @@ create_orchestrator(std::shared_ptr<aw::tobus::IEventBus> bus, std::shared_ptr<c
         std::move(tools), llm_tools,
         /* Hearing's two halves, both the app's: the bytes are the channel's read side, the words the speech client;
            seeing's client beside them, the words of an image. */
-        std::move(channel_queries), std::move(transcriber), std::move(describer));
+        std::move(channel_queries), std::move(transcriber), std::move(describer),
+        /* `brain.live_reply`: whether the reply is read as it is written and sent as consecutive messages. */
+        brain.live_reply);
     auto orchestrator = std::make_unique<Orchestrator>(bus, telemetry);
     /* The one lane, for every trigger: the batch is keyed by `(chat_id, trigger)`, so an inbound burst and a proactive
        turn of one chat are two batches and never one reply, and the husband's batch leaves before any other's — a

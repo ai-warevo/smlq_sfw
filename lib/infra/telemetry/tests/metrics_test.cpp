@@ -55,6 +55,9 @@ TEST_CASE("telemetry: metrics expose bounded status labels and health gauges", "
         /* A streamed reply's two exist before anything streams. */
         REQUIRE(has(text, "llm_first_token_seconds_count 0\n"));
         REQUIRE(has(text, "reply_stream_failures_total 0\n"));
+        REQUIRE(has(text, R"(reply_chunks_total{status="ok"} 0)"));
+        REQUIRE(has(text, R"(reply_chunks_total{status="fallback"} 0)"));
+        REQUIRE(has(text, R"(reply_chunks_total{status="cancelled"} 0)"));
         REQUIRE(has(text, "llm_health_last_ok_timestamp_seconds 0\n"));
         REQUIRE(has(text, "brain_waiting_chats 0\n"));
         REQUIRE(has(text, R"(brain_messages_dropped_total{reason="lane_full"} 0)"));
@@ -138,6 +141,9 @@ TEST_CASE("telemetry: metrics expose bounded status labels and health gauges", "
         telemetry.observe_llm_generation(std::chrono::milliseconds(20));
         telemetry.observe_llm_first_token(std::chrono::milliseconds(20));
         telemetry.reply_stream_failure();
+        telemetry.reply_chunk(core::ReplyStatus::ok);
+        telemetry.reply_chunk(core::ReplyStatus::fallback);
+        telemetry.reply_chunk(core::ReplyStatus::cancelled);
 
         const auto text = telemetry.render();
         REQUIRE(has(text, R"(tg_messages_received_total{status="accepted"} 1)"));
@@ -168,6 +174,9 @@ TEST_CASE("telemetry: metrics expose bounded status labels and health gauges", "
         REQUIRE(has(text, R"(llm_first_token_seconds_bucket{le="0.05"} 1)"));
         REQUIRE(has(text, R"(llm_first_token_seconds_bucket{le="30"} 1)"));
         REQUIRE(has(text, "reply_stream_failures_total 1\n"));
+        REQUIRE(has(text, R"(reply_chunks_total{status="ok"} 1)"));
+        REQUIRE(has(text, R"(reply_chunks_total{status="fallback"} 1)"));
+        REQUIRE(has(text, R"(reply_chunks_total{status="cancelled"} 1)"));
 
         telemetry.set_authorized(false);
         REQUIRE(has(telemetry.render(), "tg_health_authorized 0\n"));

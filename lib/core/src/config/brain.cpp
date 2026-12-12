@@ -16,11 +16,11 @@
 
 namespace aw::smlq_sfw::core {
 
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(BrainConfig, typos_enabled)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(BrainConfig, typos_enabled, live_reply)
 
 namespace {
 
-constexpr auto kBrainKeys = std::to_array<std::string_view>({"typos_enabled"});
+constexpr auto kBrainKeys = std::to_array<std::string_view>({"typos_enabled", "live_reply"});
 
 } // namespace
 
