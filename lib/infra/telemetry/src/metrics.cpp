@@ -408,6 +408,15 @@ std::expected<std::unique_ptr<Telemetry>, core::Error> Telemetry::create(std::st
             {{"tool", label(tool)}}, std::vector<double>(kToolCallBuckets.begin(), kToolCallBuckets.end()));
     }
 
+    /* The metatool's own family: one series per ranking outcome, and an intent never becomes one. */
+    auto& tool_lookups = prometheus::BuildCounter()
+                             .Name("tool_lookup_total")
+                             .Help("Tool lookups by what the ranking produced: ok, empty or fallback")
+                             .Register(*impl->registry);
+    for (const auto status : kToolLookupStatuses) {
+        impl->tool_lookups.at(static_cast<std::size_t>(status)) = &tool_lookups.Add({{"status", label(status)}});
+    }
+
     try {
         /* The exposer's defaults are two worker threads and no request deadline, and /health shares this server: two
            slow or half-open scrapes would occupy both threads and leave the container health check unanswered.

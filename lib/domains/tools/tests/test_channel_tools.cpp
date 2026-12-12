@@ -1,4 +1,4 @@
-/** @file test_channel_tools.cpp The five v1 tools: the catalog they make, the caps they state, the chat they read,
+/** @file test_channel_tools.cpp The seven tools: the catalog they make, the caps they state, the chat they read,
     the allowlist of the one action, and the arguments that never reach a provider */
 
 #include "core/channel/queries.hpp"
@@ -19,6 +19,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <nlohmann/json.hpp>
 
+#include <algorithm>
 #include <chrono>
 #include <cstddef>
 #include <memory>
@@ -119,6 +120,11 @@ TEST_CASE("tools: the seven tools are the catalog, and each states its cap", "[t
           find("react_with_emoji"), find("remember_note"), find("search_notes")}) {
         REQUIRE(spec->parameters_json.find("maxLength") == std::string::npos);
         REQUIRE(spec->parameters_json.find("minLength") == std::string::npos);
+        /* The retrieval tags: three or four comma-separated words, which a lookup embeds and the model never reads. */
+        const auto tags = static_cast<std::size_t>(std::ranges::count(spec->search_text, ',')) + 1;
+        REQUIRE_FALSE(spec->search_text.empty());
+        REQUIRE(tags >= 3);
+        REQUIRE(tags <= 4);
     }
 }
 

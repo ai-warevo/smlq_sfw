@@ -42,6 +42,10 @@ constexpr std::size_t kMaxNoteAnswerChars = 400;
 /* A note is the chat's, like a message: the invocation's chat is the only one either read can name. The keyword half
    comes first because a code, a flag or a name is what an embedding is worst at; the semantic half fills the places
    it left, and a failed embedding costs the answer those places and never the keyword hits. */
+/* The tags a retrieval lookup embeds — the words a request is likely to use for this action; the model never
+   reads them. */
+constexpr std::string_view kSearchText = "заметки, найти, код, ссылка";
+
 class SearchNotes final : public IToolProvider {
 public:
     SearchNotes(std::shared_ptr<core::IMemoryStore> memory, std::shared_ptr<llm::ILLMClient> llm)
@@ -49,8 +53,8 @@ public:
           llm_(std::move(llm)) {}
 
     [[nodiscard]] std::vector<CatalogEntry> tools() const override {
-        return {{core::ToolName::search_notes,
-                 core::ToolSpec{"search_notes", std::string{kDescription}, std::string{kParameters}}}};
+        return {{core::ToolName::search_notes, core::ToolSpec{"search_notes", std::string{kDescription},
+                                                              std::string{kParameters}, std::string{kSearchText}}}};
     }
 
     [[nodiscard]] tasks::Task<std::expected<core::ToolResult, core::Error>>

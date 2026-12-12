@@ -97,9 +97,9 @@ enum class ActivityState : std::uint8_t { sleeping, idle, chatting };
 enum class DeferredStatus : std::uint8_t { scheduled, resumed, superseded, expired, failed };
 
 /* The bounded vocabulary of the tools, for `tool_calls_total` and `tool_latency_seconds`: one value per tool a build
-   ships, plus `unknown` for a name the registry does not serve. A tool's name, its arguments and its result are the
-   model's words and never a label — this list is the registry's own, and it grows in the same commit as the tool it
-   names. */
+   ships, plus `find_tools` — Brain's own metatool, which it intercepts itself rather than routing to the executor —
+   plus `unknown` for a name the registry does not serve. A tool's name, its arguments and its result are the model's
+   words and never a label — this list is the registry's own, and it grows in the same commit as the tool it names. */
 enum class ToolName : std::uint8_t {
     unknown,
     list_chats,
@@ -108,11 +108,18 @@ enum class ToolName : std::uint8_t {
     search_chats,
     react_with_emoji,
     remember_note,
-    search_notes
+    search_notes,
+    find_tools
 };
 /* `ok` = the call answered; `refused` = the tool declined with a result the model reads and corrects from;
    `error` = the executor answered a code (an unknown name, arguments it could not parse, a deadline, a failure). */
 enum class ToolStatus : std::uint8_t { ok, refused, error };
+
+/* What became of one `find_tools` lookup, for `tool_lookup_total`: `ok` = the ranking named at least one tool,
+   `empty` = it named none, `fallback` = the index could not be built or the query could not be embedded. Both
+   non-`ok` statuses expose the whole catalog instead, because retrieval is enrichment: a lookup that cannot rank
+   must still leave the model somewhere to go. */
+enum class ToolLookupStatus : std::uint8_t { ok, empty, fallback };
 
 /* What became of one message carrying media, for `media_received_total`: `accepted` = the filter let it through and it
    was published (a voice note the speech phase transcribes, an image the seeing phase describes), `dropped` = the
@@ -177,8 +184,23 @@ enum class VisionStatus : std::uint8_t { ok, error, timeout };
         return "remember_note";
     case ToolName::search_notes:
         return "search_notes";
+    case ToolName::find_tools:
+        return "find_tools";
     }
     return "unknown";
+}
+
+/* The spelling of a lookup's outcome in the metric set and in the log, the one table both use. */
+[[nodiscard]] constexpr std::string_view tool_lookup_status_name(ToolLookupStatus status) noexcept {
+    switch (status) {
+    case ToolLookupStatus::ok:
+        return "ok";
+    case ToolLookupStatus::empty:
+        return "empty";
+    case ToolLookupStatus::fallback:
+        return "fallback";
+    }
+    return "fallback";
 }
 
 /* The spelling of a call's outcome in the metric set and in the log, the one table both use. */
@@ -351,6 +373,9 @@ public:
     virtual void tool_call(ToolName /*tool*/, ToolStatus /*status*/) {}
     /* The same call's time, from the gate to the answer: the registry's label and nothing else. */
     virtual void observe_tool_execution(ToolName /*tool*/, std::chrono::duration<double> /*elapsed*/) {}
+    /* One `find_tools` lookup, by what its ranking produced: the intent, the mood and the query text never reach a
+       label, and `find_tools` itself is counted by `tool_call` like any other call this build answers. */
+    virtual void tool_lookup(ToolLookupStatus /*status*/) {}
     /* Chats waiting for Brain's one lane: the waiting batches, not the messages in them. */
     virtual void set_waiting_chats(std::size_t /*chats*/) {}
     /* One message the runner dropped; the reason names the bound that refused it. */

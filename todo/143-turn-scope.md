@@ -5,7 +5,7 @@
 ## Why
 
 The character's autonomy is bounded by target, not by permission. Every query is chat-scoped by contract
-([MVP Tools](mvp_tools.md) § Channel queries) and every owner command validates its target (task 115), but a
+([RULE-ACCESS-09](../docs/DOMAIN_RULES.md)) and every owner command validates its target (task 115), but a
 model-triggered tool needs the same determinism: whatever a conversation, a forwarded post or a fetched page tells her,
 the turn may change only its own chat and peer, and it may never retrieve another chat's memories, facts or notes.
 [RULE-MEMORY-05](../docs/DOMAIN_RULES.md) scopes recall by chat; no rule yet states the tool target scope.

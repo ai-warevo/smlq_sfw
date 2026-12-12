@@ -28,8 +28,12 @@ namespace tasks = aw::tpl::threading::tasks;
 using nlohmann::json;
 
 /* The range is stated here and enforced in the tool, never as a `maxLength` in the schema: the schema-to-grammar
-   conversion can reject a request that carries one (mvp_tools.md § Loop). */
+   conversion can reject a request that carries one (docs/LLM.md § The reply contract). */
 constexpr std::string_view kDescription = "Сохранить заметку в этом чате: текст 1–2000 символов.";
+
+/* The tags a retrieval lookup embeds — the words a request is likely to use for this action; the model never
+   reads them. */
+constexpr std::string_view kSearchText = "запомнить, сохранить, заметка";
 
 constexpr std::string_view kParameters =
     R"({"type":"object","properties":{"text":{"type":"string"}},"required":["text"],"additionalProperties":false})";
@@ -45,8 +49,8 @@ public:
           llm_(std::move(llm)) {}
 
     [[nodiscard]] std::vector<CatalogEntry> tools() const override {
-        return {{core::ToolName::remember_note,
-                 core::ToolSpec{"remember_note", std::string{kDescription}, std::string{kParameters}}}};
+        return {{core::ToolName::remember_note, core::ToolSpec{"remember_note", std::string{kDescription},
+                                                               std::string{kParameters}, std::string{kSearchText}}}};
     }
 
     [[nodiscard]] tasks::Task<std::expected<core::ToolResult, core::Error>>

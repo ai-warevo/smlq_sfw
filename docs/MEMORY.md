@@ -481,8 +481,11 @@ names the upgrade. The current message keeps its tail at its cap (the ask), the 
 persona), and both cuts are recorded.
 
 The task-instruction slot is also what the tool loop's exposure is paid from: a reply's request carries at most
-eight tools and 1,200 characters of `tools` payload (`brain::exposed_tools`), and a catalog over that bound is cut in
-catalog order — task 122 replaces the cut with retrieval. A proactive turn's prompt ends with one
+eight tools and 1,200 characters of `tools` payload, and a catalog that fits is offered whole. One over the bound is
+retrieved, not cut: round 1 offers `find_tools` alone, `brain::ToolIndex` embeds each tool's name, description and
+Russian context tags, and a lookup replaces the next request's exposure with the metatool and the three best matches,
+dropping the lowest-scored entry until the payload fits. A failed index build or an empty ranking leaves the whole
+registry exposed — retrieval is enrichment, so the reply never waits on the embedder. A proactive turn's prompt ends with one
 `brain::TurnPipeline` instruction ("write first, don't explain, don't repeat") in the place a reply's last message
 takes, capped at 700 tokens and recorded as `current_truncated` like any other tail. A reply with no tools leaves the
 slot unspent.

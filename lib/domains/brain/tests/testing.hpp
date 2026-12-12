@@ -156,6 +156,20 @@ struct RecordingTelemetry final : core::ITelemetry {
     std::atomic<int> deferred_pending{-1};
     /* The tool loop's one observation: the last round count a turn reported. */
     std::atomic<int> tool_rounds{-1};
+    /* The metatool's own calls and lookups, one slot per bounded label, and every executor call by its label. */
+    std::array<std::atomic<int>, 9> tool_calls{};
+    std::array<std::atomic<int>, 9> tool_latencies{};
+    std::array<std::atomic<int>, 3> tool_lookups{};
+
+    void tool_call(core::ToolName tool, core::ToolStatus) override {
+        tool_calls.at(static_cast<std::size_t>(tool)).fetch_add(1);
+    }
+    void observe_tool_execution(core::ToolName tool, std::chrono::duration<double>) override {
+        tool_latencies.at(static_cast<std::size_t>(tool)).fetch_add(1);
+    }
+    void tool_lookup(core::ToolLookupStatus status) override {
+        tool_lookups.at(static_cast<std::size_t>(status)).fetch_add(1);
+    }
 
     void personality_profile_load(std::int64_t version) override {
         profile_loads.fetch_add(1);
