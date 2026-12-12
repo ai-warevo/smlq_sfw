@@ -5,7 +5,7 @@ and the better version is written down instead of half-built. `scripts/gen_debt.
 every marker under `app/` and `lib/`, and `make debt-check` fails the gate when the two disagree. Paying a debt means
 deleting the marker and regenerating this page in the same commit, so the row goes with it.
 
-25 markers
+26 markers
 
 | Marker | File:line | Ceiling | Upgrade path |
 |---|---|---|---|
@@ -28,7 +28,8 @@ deleting the marker and regenerating this page in the same commit, so the row go
 | `history_importer.cpp` | `lib/infra/storage/src/history_importer.cpp:70` | the export is held and parsed whole in RAM | a streaming reader if a multi-gigabyte export binds. |
 | `sqlite_deferred_turn_store.cpp` | `lib/infra/storage/src/sqlite_deferred_turn_store.cpp:6` | a busy wait blocks a pool thread | a storage thread if it ever starves the pool. |
 | `sqlite_memory_store.cpp` | `lib/infra/storage/src/sqlite_memory_store.cpp:6` | a busy wait blocks a pool thread | a storage thread if it ever starves the pool. |
-| `sqlite_memory_store.cpp` | `lib/infra/storage/src/sqlite_memory_store.cpp:316` | application-side cosine over the newest 32 rows | a vector extension or pgvector if the window binds. |
+| `sqlite_memory_store.cpp` | `lib/infra/storage/src/sqlite_memory_store.cpp:276` | application-side cosine over the newest 32 rows | a vector extension or pgvector if the window binds. |
+| `sqlite_note_store.cpp` | `lib/infra/storage/src/sqlite_note_store.cpp:154` | a LIKE scan, ASCII case-insensitive only | an FTS5 index if the scan or Russian case binds. |
 | `console_line.cpp` | `lib/shared/platform/src/win32/console_line.cpp:14` | never exercised on a real Windows console, so input never arrives | implement with ReadConsoleW. |
 | `file_watch.cpp` | `lib/shared/platform/src/win32/file_watch.cpp:26` | polling sees a change up to one slice late and misses a rewrite that leaves the size and the write time unchanged | ReadDirectoryChangesW with an overlapped read is the event-exact form. |
 | `process.cpp` | `lib/shared/platform/src/win32/process.cpp:88` | no timeout, so a hung child blocks the caller | add one if run_command ever launches a daemon. |
