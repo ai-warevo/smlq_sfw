@@ -25,6 +25,8 @@ var namespaceaw_1_1smlq__sfw_1_1core =
     [ "MemoryMessage", "structaw_1_1smlq__sfw_1_1core_1_1MemoryMessage.html", "structaw_1_1smlq__sfw_1_1core_1_1MemoryMessage" ],
     [ "MetricsBind", "classaw_1_1smlq__sfw_1_1core_1_1MetricsBind.html", "classaw_1_1smlq__sfw_1_1core_1_1MetricsBind" ],
     [ "MoodRecord", "structaw_1_1smlq__sfw_1_1core_1_1MoodRecord.html", "structaw_1_1smlq__sfw_1_1core_1_1MoodRecord" ],
+    [ "Note", "structaw_1_1smlq__sfw_1_1core_1_1Note.html", "structaw_1_1smlq__sfw_1_1core_1_1Note" ],
+    [ "NoteHit", "structaw_1_1smlq__sfw_1_1core_1_1NoteHit.html", "structaw_1_1smlq__sfw_1_1core_1_1NoteHit" ],
     [ "PersonalityProfile", "structaw_1_1smlq__sfw_1_1core_1_1PersonalityProfile.html", "structaw_1_1smlq__sfw_1_1core_1_1PersonalityProfile" ],
     [ "PresenceConfig", "structaw_1_1smlq__sfw_1_1core_1_1PresenceConfig.html", "structaw_1_1smlq__sfw_1_1core_1_1PresenceConfig" ],
     [ "ProactiveConfig", "structaw_1_1smlq__sfw_1_1core_1_1ProactiveConfig.html", "structaw_1_1smlq__sfw_1_1core_1_1ProactiveConfig" ],
@@ -101,6 +103,8 @@ var namespaceaw_1_1smlq__sfw_1_1core =
       [ "fact_confidence_invalid", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda8bbedd82709608e14607d2d2999fa3f1", null ],
       [ "memory_import_invalid", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda3320370b4c161663d5e264147f3afdd0", null ],
       [ "deferred_turn_store_failed", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda1960a82be77a082e073d204afb8d2a39", null ],
+      [ "note_limit_reached", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda24a4d7109118ef44b01dd69cdd3f8018", null ],
+      [ "note_text_invalid", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda3c56e6aaee72c372ca88802a5c78a542", null ],
       [ "brain_processing_fail", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2edac2f9fd95599074df7ae0b2603c59e8f6", null ],
       [ "personality_data_unavailable", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2edadb0c30bf3f420709b9df73ae22c34c4f", null ],
       [ "mood_state_invalid", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda7af315002a3d7c34b6823febfb1f5fb4", null ],
@@ -210,13 +214,21 @@ var namespaceaw_1_1smlq__sfw_1_1core =
       [ "schema", "namespaceaw_1_1smlq__sfw_1_1core.html#aeca597aab150db292fd0759d526323b8ac9550d5fad73447fc24ba47f95d1c6b7", null ],
       [ "query", "namespaceaw_1_1smlq__sfw_1_1core.html#aeca597aab150db292fd0759d526323b8a1b1cc7f086b3f074da452bc3129981eb", null ]
     ] ],
+    [ "ToolLookupStatus", "namespaceaw_1_1smlq__sfw_1_1core.html#a438b635e6d3625095f99077c0c451e87", [
+      [ "ok", "namespaceaw_1_1smlq__sfw_1_1core.html#a438b635e6d3625095f99077c0c451e87a444bcb3a3fcf8389296c49467f27e1d6", null ],
+      [ "empty", "namespaceaw_1_1smlq__sfw_1_1core.html#a438b635e6d3625095f99077c0c451e87aa2e4822a98337283e39f7b60acf85ec9", null ],
+      [ "fallback", "namespaceaw_1_1smlq__sfw_1_1core.html#a438b635e6d3625095f99077c0c451e87a4ccb1142ebdd7ca505d88c28df648283", null ]
+    ] ],
     [ "ToolName", "namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96ac", [
       [ "unknown", "namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96acaad921d60486366258809553a3db49a4a", null ],
       [ "list_chats", "namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96aca360e38eba1620074800064ed71ca900e", null ],
       [ "view_messages_around", "namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96acac5b80fba9eb3efbdb99af2430f67728b", null ],
       [ "search_messages", "namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96aca81fa7ceab3ba4d39cded6c7a456635dc", null ],
       [ "search_chats", "namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96aca7d1acbfa1607a474914a8325b24308f1", null ],
-      [ "react_with_emoji", "namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96acaddb80289e781df41292ed4ee3720cd4b", null ]
+      [ "react_with_emoji", "namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96acaddb80289e781df41292ed4ee3720cd4b", null ],
+      [ "remember_note", "namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96acafe8e65c978b41c1c9e2e23ab1be40d55", null ],
+      [ "search_notes", "namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96acadd693ab1df27cfcc38e658a51da213cd", null ],
+      [ "find_tools", "namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96aca70b70caf85373de0b254418d4e7b1a58", null ]
     ] ],
     [ "ToolStatus", "namespaceaw_1_1smlq__sfw_1_1core.html#a7cc0e96a4b88aec953b9f446408cdca5", [
       [ "ok", "namespaceaw_1_1smlq__sfw_1_1core.html#a7cc0e96a4b88aec953b9f446408cdca5a444bcb3a3fcf8389296c49467f27e1d6", null ],
@@ -325,6 +337,7 @@ var namespaceaw_1_1smlq__sfw_1_1core =
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1core.html#ac8da20897b19c9f4567095db386967a1", null ],
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1core.html#a0eb5cd8f20b1c0cbfc926585582dd92b", null ],
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1core.html#a9b1640f67361f7c915e77e114af8cacf", null ],
+    [ "tool_lookup_status_name", "namespaceaw_1_1smlq__sfw_1_1core.html#a4efa2230fbf3e97294b46b4ff6751497", null ],
     [ "tool_name", "namespaceaw_1_1smlq__sfw_1_1core.html#a0c2eefedda980fa97ce6c7d02f9e4438", null ],
     [ "tool_status_name", "namespaceaw_1_1smlq__sfw_1_1core.html#ac3c5386c22b1ced07e0eb39453cf1fdd", null ],
     [ "transcription_status_name", "namespaceaw_1_1smlq__sfw_1_1core.html#afe77c509753f74ae0fbc4b774765ed68", null ],
@@ -334,6 +347,9 @@ var namespaceaw_1_1smlq__sfw_1_1core =
     [ "vision_status_name", "namespaceaw_1_1smlq__sfw_1_1core.html#add66e5d36e2b34da7242b9fb54de3a48", null ],
     [ "kDefaultSystemPrompt", "namespaceaw_1_1smlq__sfw_1_1core.html#aed92b320f5840aa14fc092947408d76a", null ],
     [ "kMaxConfigFileBytes", "namespaceaw_1_1smlq__sfw_1_1core.html#ae53b7da48fa9d743e1b33b847e9922cb", null ],
+    [ "kMaxNoteChars", "namespaceaw_1_1smlq__sfw_1_1core.html#a175a1adbd1c4f73ed578d361e6fe87d0", null ],
+    [ "kMaxNotesPerChat", "namespaceaw_1_1smlq__sfw_1_1core.html#a19b286c7ba7520b0ecb93350269a6687", null ],
+    [ "kNoteSearchCandidates", "namespaceaw_1_1smlq__sfw_1_1core.html#aef8f41ce4fe72537b97d3a519cf40c71", null ],
     [ "kSearchCandidates", "namespaceaw_1_1smlq__sfw_1_1core.html#a55b13dc583cbaaba233807d6828a2395", null ],
     [ "kSearchHits", "namespaceaw_1_1smlq__sfw_1_1core.html#afa52bdb1eae653d6fc5f0849ea8ede2e", null ]
 ];

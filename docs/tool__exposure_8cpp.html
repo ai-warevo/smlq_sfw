@@ -118,13 +118,11 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('tool__exposure
 </div><!--header-->
 <div class="contents">
 
-<p>The exposure cut: at most eight tools and 1,200 characters of the tools payload.  
+<p>The exposure bound and the mode it selects: a catalog that fits is exposed whole, one over it is retrieved.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="tool__exposure_8hpp_source.html">tool_exposure.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="logger_8hpp_source.html">telemetry/logger.hpp</a>&quot;</code><br />
 <code>#include &lt;algorithm&gt;</code><br />
 <code>#include &lt;cstddef&gt;</code><br />
-<code>#include &lt;string&gt;</code><br />
 <code>#include &lt;string_view&gt;</code><br />
 <code>#include &lt;vector&gt;</code><br />
 </div>
@@ -138,10 +136,13 @@ Namespaces</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:ada1bf18ad12d14eb25fca67a723b8d4d" id="r_ada1bf18ad12d14eb25fca67a723b8d4d"><td class="memItemLeft">std::vector&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1ToolSpec.html">core::ToolSpec</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#ada1bf18ad12d14eb25fca67a723b8d4d">aw::smlq_sfw::brain::exposed_tools</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1ToolCatalog.html">core::ToolCatalog</a> &amp;catalog, const <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a> &amp;trace_id)</td></tr>
+<tr class="memitem:a921e622bdb7aaa5c2bbebc71a9b2d678" id="r_a921e622bdb7aaa5c2bbebc71a9b2d678"><td class="memItemLeft">std::size_t&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a921e622bdb7aaa5c2bbebc71a9b2d678">aw::smlq_sfw::brain::code_points</a> (std::string_view text)</td></tr>
+<tr class="memitem:ac866ba0bfe0e0531701a694de0662a7a" id="r_ac866ba0bfe0e0531701a694de0662a7a"><td class="memItemLeft">std::size_t&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#ac866ba0bfe0e0531701a694de0662a7a">aw::smlq_sfw::brain::payload_chars</a> (const std::vector&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1ToolSpec.html">core::ToolSpec</a> &gt; &amp;specs)</td></tr>
+<tr class="memitem:a87ad59b1cb287b4c938f0a0fbecbeef6" id="r_a87ad59b1cb287b4c938f0a0fbecbeef6"><td class="memItemLeft"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a9e5b042531ebbe699a0bdf1fc47204d9">ToolMode</a>&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a87ad59b1cb287b4c938f0a0fbecbeef6">aw::smlq_sfw::brain::tool_mode</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1ToolCatalog.html">core::ToolCatalog</a> &amp;catalog)</td></tr>
+<tr class="memitem:ad42518fca77217ab969cef54bba772bd" id="r_ad42518fca77217ab969cef54bba772bd"><td class="memItemLeft">std::vector&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1ToolSpec.html">core::ToolSpec</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#ad42518fca77217ab969cef54bba772bd">aw::smlq_sfw::brain::fit_exposure</a> (std::vector&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1ToolSpec.html">core::ToolSpec</a> &gt; ranked)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>The exposure cut: at most eight tools and 1,200 characters of the tools payload. </p>
+<div class="textblock"><p>The exposure bound and the mode it selects: a catalog that fits is exposed whole, one over it is retrieved. </p>
 
 <p class="definition">Definition in file <a class="el" href="tool__exposure_8cpp_source.html">tool_exposure.cpp</a>.</p>
 </div></div><!-- contents -->

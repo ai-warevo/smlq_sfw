@@ -44,6 +44,11 @@ var annotated_dup =
               [ "Capture", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1Capture.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1Capture" ],
               [ "Rig", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1Rig.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1Rig" ]
             ] ],
+            [ "tooled", "namespaceaw_1_1smlq__sfw_1_1brain_1_1testing_1_1tooled.html", [
+              [ "ScriptedLlm", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1tooled_1_1ScriptedLlm.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1tooled_1_1ScriptedLlm" ],
+              [ "ScriptedExecutor", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1tooled_1_1ScriptedExecutor.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1tooled_1_1ScriptedExecutor" ],
+              [ "Rig", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1tooled_1_1Rig.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1tooled_1_1Rig" ]
+            ] ],
             [ "LogCapture", "classaw_1_1smlq__sfw_1_1brain_1_1testing_1_1LogCapture.html", "classaw_1_1smlq__sfw_1_1brain_1_1testing_1_1LogCapture" ],
             [ "FixedDelay", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1FixedDelay.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1FixedDelay" ],
             [ "RecordingSleep", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingSleep.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingSleep" ],
@@ -91,6 +96,8 @@ var annotated_dup =
           [ "RedactionResult", "structaw_1_1smlq__sfw_1_1brain_1_1RedactionResult.html", "structaw_1_1smlq__sfw_1_1brain_1_1RedactionResult" ],
           [ "ReplyChunker", "classaw_1_1smlq__sfw_1_1brain_1_1ReplyChunker.html", "classaw_1_1smlq__sfw_1_1brain_1_1ReplyChunker" ],
           [ "ReplyStyle", "classaw_1_1smlq__sfw_1_1brain_1_1ReplyStyle.html", "classaw_1_1smlq__sfw_1_1brain_1_1ReplyStyle" ],
+          [ "ToolIndex", "classaw_1_1smlq__sfw_1_1brain_1_1ToolIndex.html", "classaw_1_1smlq__sfw_1_1brain_1_1ToolIndex" ],
+          [ "ToolOutcome", "structaw_1_1smlq__sfw_1_1brain_1_1ToolOutcome.html", "structaw_1_1smlq__sfw_1_1brain_1_1ToolOutcome" ],
           [ "ToolRunner", "classaw_1_1smlq__sfw_1_1brain_1_1ToolRunner.html", "classaw_1_1smlq__sfw_1_1brain_1_1ToolRunner" ],
           [ "ToolRunOutcome", "structaw_1_1smlq__sfw_1_1brain_1_1ToolRunOutcome.html", "structaw_1_1smlq__sfw_1_1brain_1_1ToolRunOutcome" ],
           [ "TurnHandler", "classaw_1_1smlq__sfw_1_1brain_1_1TurnHandler.html", "classaw_1_1smlq__sfw_1_1brain_1_1TurnHandler" ],
@@ -190,6 +197,8 @@ var annotated_dup =
           [ "MemoryMessage", "structaw_1_1smlq__sfw_1_1core_1_1MemoryMessage.html", "structaw_1_1smlq__sfw_1_1core_1_1MemoryMessage" ],
           [ "MetricsBind", "classaw_1_1smlq__sfw_1_1core_1_1MetricsBind.html", "classaw_1_1smlq__sfw_1_1core_1_1MetricsBind" ],
           [ "MoodRecord", "structaw_1_1smlq__sfw_1_1core_1_1MoodRecord.html", "structaw_1_1smlq__sfw_1_1core_1_1MoodRecord" ],
+          [ "Note", "structaw_1_1smlq__sfw_1_1core_1_1Note.html", "structaw_1_1smlq__sfw_1_1core_1_1Note" ],
+          [ "NoteHit", "structaw_1_1smlq__sfw_1_1core_1_1NoteHit.html", "structaw_1_1smlq__sfw_1_1core_1_1NoteHit" ],
           [ "PersonalityProfile", "structaw_1_1smlq__sfw_1_1core_1_1PersonalityProfile.html", "structaw_1_1smlq__sfw_1_1core_1_1PersonalityProfile" ],
           [ "PresenceConfig", "structaw_1_1smlq__sfw_1_1core_1_1PresenceConfig.html", "structaw_1_1smlq__sfw_1_1core_1_1PresenceConfig" ],
           [ "ProactiveConfig", "structaw_1_1smlq__sfw_1_1core_1_1ProactiveConfig.html", "structaw_1_1smlq__sfw_1_1core_1_1ProactiveConfig" ],
@@ -336,11 +345,15 @@ var annotated_dup =
       [ "ScratchDatabase", "classsmlq__test_1_1ScratchDatabase.html", "classsmlq__test_1_1ScratchDatabase" ]
     ] ],
     [ "tools_test", "namespacetools__test.html", [
+      [ "FakeLlm", "structtools__test_1_1FakeLlm.html", "structtools__test_1_1FakeLlm" ],
+      [ "FakeMemoryStore", "structtools__test_1_1FakeMemoryStore.html", "structtools__test_1_1FakeMemoryStore" ],
       [ "FakeQueries", "structtools__test_1_1FakeQueries.html", "structtools__test_1_1FakeQueries" ],
       [ "RecordingTelemetry", "structtools__test_1_1RecordingTelemetry.html", "structtools__test_1_1RecordingTelemetry" ]
     ] ],
     [ "Attachment", "structAttachment.html", "structAttachment" ],
     [ "Config", "structConfig.html", "structConfig" ],
+    [ "FakeLlm", "structFakeLlm.html", "structFakeLlm" ],
+    [ "FakeMemoryStore", "structFakeMemoryStore.html", "structFakeMemoryStore" ],
     [ "FakeQueries", "structFakeQueries.html", "structFakeQueries" ],
     [ "HandlerLimits", "structHandlerLimits.html", "structHandlerLimits" ],
     [ "LogCapture", "classLogCapture.html", "classLogCapture" ],

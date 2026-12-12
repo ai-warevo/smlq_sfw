@@ -134,6 +134,7 @@ Variables</h2></td></tr>
 <tr class="memitem:abe4c16c6b36f0c102a23a2768306c448" id="r_abe4c16c6b36f0c102a23a2768306c448"><td class="memItemLeft">constexpr <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations_1_1Migration.html">Migration</a>&#160;</td><td class="memItemRight"><a class="el" href="#abe4c16c6b36f0c102a23a2768306c448">kTurnTraces</a></td></tr>
 <tr class="memitem:ab4e540e43f34b4fb6bc6ba6de2f1ca32" id="r_ab4e540e43f34b4fb6bc6ba6de2f1ca32"><td class="memItemLeft">constexpr <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations_1_1Migration.html">Migration</a>&#160;</td><td class="memItemRight"><a class="el" href="#ab4e540e43f34b4fb6bc6ba6de2f1ca32">kDeferredTurns</a></td></tr>
 <tr class="memitem:afd3f4d828565d82c651ba3bdbda6c8ff" id="r_afd3f4d828565d82c651ba3bdbda6c8ff"><td class="memItemLeft">constexpr <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations_1_1Migration.html">Migration</a>&#160;</td><td class="memItemRight"><a class="el" href="#afd3f4d828565d82c651ba3bdbda6c8ff">kMessageKind</a></td></tr>
+<tr class="memitem:a1edfd468dd4d43626bab15e326539891" id="r_a1edfd468dd4d43626bab15e326539891"><td class="memItemLeft">constexpr <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations_1_1Migration.html">Migration</a>&#160;</td><td class="memItemRight"><a class="el" href="#a1edfd468dd4d43626bab15e326539891">kNotes</a></td></tr>
 </table>
 <a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
 <a id="a346d9fd95676eb6929bf0a9342d441f7" name="a346d9fd95676eb6929bf0a9342d441f7"></a>
@@ -414,6 +415,54 @@ Variables</h2></td></tr>
 <div class="line"><span class="stringliteral">}</span></div>
 </div><!-- fragment -->
 <p class="definition">Definition at line <a class="el" href="006__mood__state_8hpp_source.html#l00015">15</a> of file <a class="el" href="006__mood__state_8hpp_source.html">006_mood_state.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a1edfd468dd4d43626bab15e326539891" name="a1edfd468dd4d43626bab15e326539891"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1edfd468dd4d43626bab15e326539891">&#9670;&#160;</a></span>kNotes</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations_1_1Migration.html">Migration</a> aw::smlq_sfw::infra::storage::migrations::kNotes</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<b>Initial value:</b><div class="fragment"><div class="line">{</div>
+<div class="line">    .name = <span class="stringliteral">&quot;notes&quot;</span>,</div>
+<div class="line">    .up = R<span class="stringliteral">&quot;sql(</span></div>
+<div class="line"><span class="stringliteral">CREATE TABLE notes (</span></div>
+<div class="line"><span class="stringliteral">  id INTEGER PRIMARY KEY,</span></div>
+<div class="line"><span class="stringliteral">  chat_id INTEGER NOT NULL,</span></div>
+<div class="line"><span class="stringliteral">  text TEXT NOT NULL,</span></div>
+<div class="line"><span class="stringliteral">  created_at TEXT NOT NULL</span></div>
+<div class="line"><span class="stringliteral">);</span></div>
+<div class="line"><span class="stringliteral">CREATE INDEX notes_chat_time_idx ON notes (chat_id, created_at DESC);</span></div>
+<div class="line"><span class="stringliteral">CREATE TABLE note_embeddings (</span></div>
+<div class="line"><span class="stringliteral">  note_id INTEGER PRIMARY KEY REFERENCES notes(id) ON DELETE CASCADE,</span></div>
+<div class="line"><span class="stringliteral">  model TEXT NOT NULL,</span></div>
+<div class="line"><span class="stringliteral">  dimension INTEGER NOT NULL CHECK(dimension &gt; 0),</span></div>
+<div class="line"><span class="stringliteral">  vector BLOB NOT NULL,</span></div>
+<div class="line"><span class="stringliteral">  created_at TEXT NOT NULL</span></div>
+<div class="line"><span class="stringliteral">);</span></div>
+<div class="line"><span class="stringliteral">)sql&quot;,</span></div>
+<div class="line"><span class="stringliteral">    .down = R</span><span class="stringliteral">&quot;sql(</span></div>
+<div class="line"><span class="stringliteral">DROP INDEX notes_chat_time_idx;</span></div>
+<div class="line"><span class="stringliteral">DROP TABLE note_embeddings;</span></div>
+<div class="line"><span class="stringliteral">DROP TABLE notes;</span></div>
+<div class="line"><span class="stringliteral">)sql&quot;,</span></div>
+<div class="line"><span class="stringliteral">}</span></div>
+</div><!-- fragment -->
+<p class="definition">Definition at line <a class="el" href="011__notes_8hpp_source.html#l00014">14</a> of file <a class="el" href="011__notes_8hpp_source.html">011_notes.hpp</a>.</p>
 
 </div>
 </div>

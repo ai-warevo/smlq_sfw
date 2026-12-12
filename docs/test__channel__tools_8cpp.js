@@ -11,7 +11,7 @@ var test__channel__tools_8cpp =
     [ "TEST_CASE", "test__channel__tools_8cpp.html#ad6c335b8a11a3565804ede1bbc752149", null ],
     [ "TEST_CASE", "test__channel__tools_8cpp.html#a997a638b37d173fddeef40d800330a16", null ],
     [ "TEST_CASE", "test__channel__tools_8cpp.html#aa46b2ff31ef7e31beb8e88ba535d3f04", null ],
-    [ "TEST_CASE", "test__channel__tools_8cpp.html#a4c6d6958eab936ec6ee8a777645c266e", null ],
     [ "TEST_CASE", "test__channel__tools_8cpp.html#a4c6c770433653e3d4b57436baac11771", null ],
+    [ "TEST_CASE", "test__channel__tools_8cpp.html#afc00f3d70a4098d04d33c542f10cb9f7", null ],
     [ "TEST_CASE", "test__channel__tools_8cpp.html#a12d4172ec897f7e59469a7be16a024d6", null ]
 ];

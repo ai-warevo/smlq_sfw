@@ -1,6 +1,5 @@
 var searchData=
 [
-  ['win32_5ftest_2ecpp_0',['win32_test.cpp',['../win32__test_8cpp.html',1,'']]],
-  ['wipe_5fmemory_2ecpp_1',['wipe_memory.cpp',['../posix_2wipe__memory_8cpp.html',1,'(Global Namespace)'],['../win32_2wipe__memory_8cpp.html',1,'(Global Namespace)']]],
-  ['wipe_5fmemory_2ehpp_2',['wipe_memory.hpp',['../wipe__memory_8hpp.html',1,'']]]
+  ['validator_5ftest_2ecpp_0',['validator_test.cpp',['../validator__test_8cpp.html',1,'']]],
+  ['view_5fmessages_5faround_2ecpp_1',['view_messages_around.cpp',['../view__messages__around_8cpp.html',1,'']]]
 ];

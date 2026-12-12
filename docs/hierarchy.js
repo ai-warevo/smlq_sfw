@@ -1,6 +1,8 @@
 var hierarchy =
 [
     [ "nlohmann::adl_serializer&lt; aw::smlq_sfw::core::Endpoint &gt;", "structnlohmann_1_1adl__serializer_3_01aw_1_1smlq__sfw_1_1core_1_1Endpoint_01_4.html", null ],
+    [ "FakeMemoryStore::Attached", "structFakeMemoryStore_1_1Attached.html", null ],
+    [ "tools_test::FakeMemoryStore::Attached", "structtools__test_1_1FakeMemoryStore_1_1Attached.html", null ],
     [ "Attachment", "structAttachment.html", null ],
     [ "aw::smlq_sfw::core::channel::Attachment", "structaw_1_1smlq__sfw_1_1core_1_1channel_1_1Attachment.html", null ],
     [ "channel_tg_test::Attachment", "structchannel__tg__test_1_1Attachment.html", null ],
@@ -119,9 +121,11 @@ var hierarchy =
       [ "aw::smlq_sfw::brain::testing::deferred::Model", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Model.html", null ],
       [ "aw::smlq_sfw::brain::testing::live::StreamingLlm", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1StreamingLlm.html", null ],
       [ "aw::smlq_sfw::brain::testing::media::ScriptedLlm", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1ScriptedLlm.html", null ],
+      [ "aw::smlq_sfw::brain::testing::tooled::ScriptedLlm", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1tooled_1_1ScriptedLlm.html", null ],
       [ "aw::smlq_sfw::infra::llm::LlamaClient", "classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaClient.html", null ],
       [ "e2e::ChannelLlm", "structe2e_1_1ChannelLlm.html", null ],
-      [ "e2e::E2eModel", "structe2e_1_1E2eModel.html", null ]
+      [ "e2e::E2eModel", "structe2e_1_1E2eModel.html", null ],
+      [ "tools_test::FakeLlm", "structtools__test_1_1FakeLlm.html", null ]
     ] ],
     [ "aw::smlq_sfw::core::media::ImageDescription", "structaw_1_1smlq__sfw_1_1core_1_1media_1_1ImageDescription.html", null ],
     [ "aw::smlq_sfw::core::media::ImageRequest", "structaw_1_1smlq__sfw_1_1core_1_1media_1_1ImageRequest.html", null ],
@@ -129,7 +133,8 @@ var hierarchy =
       [ "aw::smlq_sfw::brain::testing::NullMemoryStore", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html", [
         [ "aw::smlq_sfw::brain::testing::deferred::Store", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Store.html", null ]
       ] ],
-      [ "aw::smlq_sfw::infra::storage::SqliteMemoryStore", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html", null ]
+      [ "aw::smlq_sfw::infra::storage::SqliteMemoryStore", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html", null ],
+      [ "tools_test::FakeMemoryStore", "structtools__test_1_1FakeMemoryStore.html", null ]
     ] ],
     [ "aw::smlq_sfw::brain::IMoodEngine", "classaw_1_1smlq__sfw_1_1brain_1_1IMoodEngine.html", null ],
     [ "aw::smlq_sfw::telemetry::Telemetry::Impl", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html", null ],
@@ -163,6 +168,7 @@ var hierarchy =
     ] ],
     [ "aw::smlq_sfw::core::IToolExecutor", "classaw_1_1smlq__sfw_1_1core_1_1IToolExecutor.html", [
       [ "aw::smlq_sfw::brain::testing::live::TooledExecutor", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1TooledExecutor.html", null ],
+      [ "aw::smlq_sfw::brain::testing::tooled::ScriptedExecutor", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1tooled_1_1ScriptedExecutor.html", null ],
       [ "aw::smlq_sfw::tools::ToolExecutor", "classaw_1_1smlq__sfw_1_1tools_1_1ToolExecutor.html", null ]
     ] ],
     [ "aw::smlq_sfw::tools::IToolProvider", "classaw_1_1smlq__sfw_1_1tools_1_1IToolProvider.html", null ],
@@ -171,6 +177,8 @@ var hierarchy =
       [ "aw::smlq_sfw::infra::speech::SpeechTranscriber", "classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1SpeechTranscriber.html", null ]
     ] ],
     [ "aw::smlq_sfw::core::ITurnTraceWriter", "classaw_1_1smlq__sfw_1_1core_1_1ITurnTraceWriter.html", null ],
+    [ "FakeMemoryStore::KeywordQuery", "structFakeMemoryStore_1_1KeywordQuery.html", null ],
+    [ "tools_test::FakeMemoryStore::KeywordQuery", "structtools__test_1_1FakeMemoryStore_1_1KeywordQuery.html", null ],
     [ "aw::smlq_sfw::infra::llm::LlamaClientOptions", "structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaClientOptions.html", null ],
     [ "aw::smlq_sfw::infra::llm::LlamaDescriberOptions", "structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaDescriberOptions.html", null ],
     [ "aw::smlq_sfw::core::LlmConfig", "structaw_1_1smlq__sfw_1_1core_1_1LlmConfig.html", null ],
@@ -222,6 +230,8 @@ var hierarchy =
     [ "aw::smlq_sfw::core::MoodRecord", "structaw_1_1smlq__sfw_1_1core_1_1MoodRecord.html", null ],
     [ "aw::smlq_sfw::brain::MoodSignal", "structaw_1_1smlq__sfw_1_1brain_1_1MoodSignal.html", null ],
     [ "aw::smlq_sfw::brain::MoodState", "structaw_1_1smlq__sfw_1_1brain_1_1MoodState.html", null ],
+    [ "aw::smlq_sfw::core::Note", "structaw_1_1smlq__sfw_1_1core_1_1Note.html", null ],
+    [ "aw::smlq_sfw::core::NoteHit", "structaw_1_1smlq__sfw_1_1core_1_1NoteHit.html", null ],
     [ "aw::smlq_sfw::platform::ScopedSignalHandlers::State::old_int", "structaw_1_1smlq__sfw_1_1platform_1_1ScopedSignalHandlers_1_1State_1_1old__int.html", null ],
     [ "aw::smlq_sfw::platform::ScopedSignalHandlers::State::old_term", "structaw_1_1smlq__sfw_1_1platform_1_1ScopedSignalHandlers_1_1State_1_1old__term.html", null ],
     [ "aw::smlq_sfw::brain::Orchestrator", "classaw_1_1smlq__sfw_1_1brain_1_1Orchestrator.html", null ],
@@ -264,11 +274,14 @@ var hierarchy =
     [ "aw::smlq_sfw::brain::testing::deferred::Rig", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Rig.html", null ],
     [ "aw::smlq_sfw::brain::testing::live::Rig", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1Rig.html", null ],
     [ "aw::smlq_sfw::brain::testing::media::Rig", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1Rig.html", null ],
+    [ "aw::smlq_sfw::brain::testing::tooled::Rig", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1tooled_1_1Rig.html", null ],
     [ "Rig", "structRig.html", null ],
     [ "aw::smlq_sfw::channel_tg::Roster", "classaw_1_1smlq__sfw_1_1channel__tg_1_1Roster.html", null ],
     [ "aw::smlq_sfw::brain::testing::live::Run", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1Run.html", null ],
     [ "aw::smlq_sfw::app::RunOptions", "structaw_1_1smlq__sfw_1_1app_1_1RunOptions.html", null ],
     [ "aw::smlq_sfw::app::wiring::RunState", "structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1RunState.html", null ],
+    [ "FakeMemoryStore::Saved", "structFakeMemoryStore_1_1Saved.html", null ],
+    [ "tools_test::FakeMemoryStore::Saved", "structtools__test_1_1FakeMemoryStore_1_1Saved.html", null ],
     [ "aw::smlq_sfw::platform::ScopedEchoOff", "classaw_1_1smlq__sfw_1_1platform_1_1ScopedEchoOff.html", null ],
     [ "aw::smlq_sfw::platform::ScopedSignalHandlers", "classaw_1_1smlq__sfw_1_1platform_1_1ScopedSignalHandlers.html", null ],
     [ "smlq_test::ScratchDatabase", "classsmlq__test_1_1ScratchDatabase.html", null ],
@@ -277,6 +290,8 @@ var hierarchy =
     [ "aw::smlq_sfw::core::SearchHit", "structaw_1_1smlq__sfw_1_1core_1_1SearchHit.html", null ],
     [ "aw::smlq_sfw::platform::SecretString", "classaw_1_1smlq__sfw_1_1platform_1_1SecretString.html", null ],
     [ "aw::smlq_sfw::channel_tg::SeenMessages", "classaw_1_1smlq__sfw_1_1channel__tg_1_1SeenMessages.html", null ],
+    [ "FakeMemoryStore::SemanticQuery", "structFakeMemoryStore_1_1SemanticQuery.html", null ],
+    [ "tools_test::FakeMemoryStore::SemanticQuery", "structtools__test_1_1FakeMemoryStore_1_1SemanticQuery.html", null ],
     [ "aw::smlq_sfw::channel_tg::SenderLimiter", "classaw_1_1smlq__sfw_1_1channel__tg_1_1SenderLimiter.html", null ],
     [ "aw::smlq_sfw::core::channel::SendMessageCommand", "structaw_1_1smlq__sfw_1_1core_1_1channel_1_1SendMessageCommand.html", null ],
     [ "channel_tg_test::SendMessageCommand", "structchannel__tg__test_1_1SendMessageCommand.html", null ],
@@ -307,7 +322,9 @@ var hierarchy =
     [ "aw::smlq_sfw::channel_tg::TokenBucket", "classaw_1_1smlq__sfw_1_1channel__tg_1_1TokenBucket.html", null ],
     [ "aw::smlq_sfw::core::ToolCall", "structaw_1_1smlq__sfw_1_1core_1_1ToolCall.html", null ],
     [ "aw::smlq_sfw::core::ToolCatalog", "structaw_1_1smlq__sfw_1_1core_1_1ToolCatalog.html", null ],
+    [ "aw::smlq_sfw::brain::ToolIndex", "classaw_1_1smlq__sfw_1_1brain_1_1ToolIndex.html", null ],
     [ "aw::smlq_sfw::core::ToolInvocation", "structaw_1_1smlq__sfw_1_1core_1_1ToolInvocation.html", null ],
+    [ "aw::smlq_sfw::brain::ToolOutcome", "structaw_1_1smlq__sfw_1_1brain_1_1ToolOutcome.html", null ],
     [ "aw::smlq_sfw::tools::ToolRegistry", "classaw_1_1smlq__sfw_1_1tools_1_1ToolRegistry.html", null ],
     [ "aw::smlq_sfw::core::ToolResult", "structaw_1_1smlq__sfw_1_1core_1_1ToolResult.html", null ],
     [ "aw::smlq_sfw::brain::ToolRunner", "classaw_1_1smlq__sfw_1_1brain_1_1ToolRunner.html", null ],

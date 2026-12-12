@@ -8,6 +8,7 @@ var namespaceaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations =
     [ "kImportCursor", "namespaceaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations.html#ac003667d9d95dff7874d1c20e2c53d97", null ],
     [ "kMessageKind", "namespaceaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations.html#afd3f4d828565d82c651ba3bdbda6c8ff", null ],
     [ "kMoodState", "namespaceaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations.html#a5fc6e4b348245177b314c1605c13074c", null ],
+    [ "kNotes", "namespaceaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations.html#a1edfd468dd4d43626bab15e326539891", null ],
     [ "kPersonality", "namespaceaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations.html#a49bfa81dc702bfacadbaf42a3fd0a8f9", null ],
     [ "kStyleExampleMood", "namespaceaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations.html#ac67a2290929a8c11b44a3a00038aa34a", null ],
     [ "kTurnTraces", "namespaceaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations.html#abe4c16c6b36f0c102a23a2768306c448", null ]

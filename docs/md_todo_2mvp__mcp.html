@@ -178,7 +178,7 @@ Technical Decisions</h1>
 <h1 class="doxsection"><a class="anchor" id="target-modules--interfaces-2"></a>
 Target Modules &amp; Interfaces</h1>
 <ul>
-<li><b>Core</b>: <span class="tt">IMcpClient</span>, <span class="tt">McpServerConfig</span>, <span class="tt">McpServerStatus</span>, <span class="tt">McpToolSpec</span>, <span class="tt">McpToolResult</span>, <span class="tt">McpTransport</span>; the tool contract of <a class="el" href="md_todo_2mvp__tools.html" title="MVP Tools">MVP Tools</a> (<span class="tt">IToolExecutor</span>, <span class="tt">ToolCatalog</span>, <span class="tt">ToolInvocation</span>).</li>
+<li><b>Core</b>: <span class="tt">IMcpClient</span>, <span class="tt">McpServerConfig</span>, <span class="tt">McpServerStatus</span>, <span class="tt">McpToolSpec</span>, <span class="tt">McpToolResult</span>, <span class="tt">McpTransport</span>; the tool contract of <a class="el" href="md_docs_2DOMAIN__BOUNDARIES.html#the-tool-contract-crosses-as-a-query" title="The tool contract crosses as a query">Tools</a> (<span class="tt">IToolExecutor</span>, <span class="tt">ToolCatalog</span>, <span class="tt">ToolInvocation</span>).</li>
 <li><b>Infra</b>: <span class="tt">mcp</span> — the JSON-RPC codec, the HTTP/SSE transport over <span class="tt">infra/http</span>, the stdio transport over <span class="tt">platform::ChildProcess</span>.</li>
 <li><b>Tools</b>: <span class="tt">McpToolProvider</span>, the catalog merge, the route table and the fail-open policy.</li>
 <li><b>App</b>: the MCP client factory, the configured servers, the lifecycle (start/stop) and the secret wipe.</li>

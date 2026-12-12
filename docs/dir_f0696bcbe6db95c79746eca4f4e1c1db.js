@@ -29,8 +29,10 @@ var dir_f0696bcbe6db95c79746eca4f4e1c1db =
     [ "test_reply_chunks.cpp", "test__reply__chunks_8cpp.html", "test__reply__chunks_8cpp" ],
     [ "test_reply_style.cpp", "test__reply__style_8cpp.html", "test__reply__style_8cpp" ],
     [ "test_seeing.cpp", "test__seeing_8cpp.html", "test__seeing_8cpp" ],
+    [ "test_tool_index.cpp", "test__tool__index_8cpp.html", "test__tool__index_8cpp" ],
     [ "test_tools.cpp", "test__tools_8cpp.html", "test__tools_8cpp" ],
     [ "test_tracing.cpp", "test__tracing_8cpp.html", "test__tracing_8cpp" ],
     [ "test_turn.cpp", "test__turn_8cpp.html", "test__turn_8cpp" ],
-    [ "testing.hpp", "domains_2brain_2tests_2testing_8hpp.html", "domains_2brain_2tests_2testing_8hpp" ]
+    [ "testing.hpp", "domains_2brain_2tests_2testing_8hpp.html", "domains_2brain_2tests_2testing_8hpp" ],
+    [ "tools_fixture.hpp", "tools__fixture_8hpp.html", "tools__fixture_8hpp" ]
 ];

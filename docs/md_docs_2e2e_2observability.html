@@ -173,7 +173,8 @@ E2E-OBS-04 — Every status label is a fixed enum and no id ever becomes a label
 <li>metrics: <span class="tt">tg_messages_received_total</span> carries only <span class="tt">status="accepted"</span> or <span class="tt">status="filtered"</span>; <span class="tt">tg_messages_sent_total</span> only <span class="tt">ok</span>, <span class="tt">error</span> or <span class="tt">dropped</span></li>
 <li>metrics: <span class="tt">llm_requests_total</span> only <span class="tt">ok</span>, <span class="tt">unavailable</span>, <span class="tt">timeout</span>, <span class="tt">rate_limited</span> or <span class="tt">invalid_response</span>; <span class="tt">brain_messages_dropped_total</span> only <span class="tt">lane_full</span> or <span class="tt">inflight</span></li>
 <li>metrics: <span class="tt">media_received_total</span> only <span class="tt">kind="voice|photo|sticker|video_note|video|document|unknown"</span> with <span class="tt">status="accepted|dropped"</span></li>
-<li>metrics: <span class="tt">tool_calls_total</span> only the registry's own tool enum — one value per shipped tool, plus <span class="tt">unknown</span> — with <span class="tt">ok</span>, <span class="tt">refused</span> or <span class="tt">error</span></li>
+<li>metrics: <span class="tt">tool_calls_total</span> only the build's own tool enum — one value per shipped tool, <span class="tt">find_tools</span> for Brain's metatool, plus <span class="tt">unknown</span> — with <span class="tt">ok</span>, <span class="tt">refused</span> or <span class="tt">error</span></li>
+<li>metrics: <span class="tt">tool_lookup_total</span> only <span class="tt">status="ok"</span>, <span class="tt">status="empty"</span> or <span class="tt">status="fallback"</span></li>
 <li>metrics: no label value anywhere in the text equals the run's chat id or <span class="tt">telegram.husband_user_id</span></li>
 </ul>
 </li>

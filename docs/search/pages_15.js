@@ -59,6 +59,5 @@ var searchData=
   ['login_56',['First-time login',['../md_docs_2DEPLOYMENT.html#first-time-login',1,'']]],
   ['login_20on_20a_20real_20terminal_3a_20qr_20phone_20code_202fa_57',['E2E-ACCESS-09 — First-time login on a real terminal: QR, phone code, 2FA',['../md_docs_2e2e_2access.html#e2e-access-09--first-time-login-on-a-real-terminal-qr-phone-code-2fa',1,'']]],
   ['logs_58',['What the client logs',['../md_docs_2LLM.html#what-the-client-logs',1,'']]],
-  ['loop_59',['Loop',['../md_todo_2mvp__tools.html#loop',1,'']]],
-  ['loop_60',['Build loop',['../md_docs_2DEVELOPMENT.html#build-loop',1,'']]]
+  ['loop_59',['Build loop',['../md_docs_2DEVELOPMENT.html#build-loop',1,'']]]
 ];

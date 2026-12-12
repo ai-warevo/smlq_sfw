@@ -118,13 +118,15 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('test__channel_
 </div><!--header-->
 <div class="contents">
 
-<p>The five v1 tools: the catalog they make, the caps they state, the chat they read, the allowlist of the one action, and the arguments that never reach a provider.  
+<p>The seven tools: the catalog they make, the caps they state, the chat they read, the allowlist of the one action, and the arguments that never reach a provider.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="queries_8hpp_source.html">core/channel/queries.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="messaging_8hpp_source.html">core/events/messaging.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="executor_8hpp_source.html">core/tools/executor.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="types_8hpp_source.html">core/types.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="tools_2tests_2fakes_2channel__queries_8hpp_source.html">fakes/channel_queries.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="llm__client_8hpp_source.html">fakes/llm_client.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="domains_2tools_2tests_2fakes_2memory__store_8hpp_source.html">fakes/memory_store.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="tools_2tests_2fakes_2telemetry_8hpp_source.html">fakes/telemetry.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="include_2tools_2tool__executor_8hpp_source.html">tools/tool_executor.hpp</a>&quot;</code><br />
 <code>#include &lt;aw/tobus/subscription.hpp&gt;</code><br />
@@ -133,6 +135,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('test__channel_
 <code>#include &lt;aw/tpl/threading/tasks/task.hpp&gt;</code><br />
 <code>#include &lt;catch2/catch_test_macros.hpp&gt;</code><br />
 <code>#include &lt;nlohmann/json.hpp&gt;</code><br />
+<code>#include &lt;algorithm&gt;</code><br />
 <code>#include &lt;chrono&gt;</code><br />
 <code>#include &lt;cstddef&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
@@ -151,7 +154,7 @@ Classes</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a4c6d6958eab936ec6ee8a777645c266e" id="r_a4c6d6958eab936ec6ee8a777645c266e"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a4c6d6958eab936ec6ee8a777645c266e">TEST_CASE</a> (&quot;tools: the five v1 tools are the catalog, and their payload fits the prompt's bound&quot;, &quot;[tools][RULE-ACCESS-09]&quot;)</td></tr>
+<tr class="memitem:afc00f3d70a4098d04d33c542f10cb9f7" id="r_afc00f3d70a4098d04d33c542f10cb9f7"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#afc00f3d70a4098d04d33c542f10cb9f7">TEST_CASE</a> (&quot;tools: the seven tools are the catalog, and each states its cap&quot;, &quot;[tools][RULE-ACCESS-09]&quot;)</td></tr>
 <tr class="memitem:a4f8e7379d696a95524e30829acd75d2c" id="r_a4f8e7379d696a95524e30829acd75d2c"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a4f8e7379d696a95524e30829acd75d2c">TEST_CASE</a> (&quot;tools: list_chats answers the <a class="el" href="main_8cpp.html#a0ddf1224851353fc92bfbff6f499fa97">main</a> list as the model reads it&quot;, &quot;[tools]&quot;)</td></tr>
 <tr class="memitem:a12d4172ec897f7e59469a7be16a024d6" id="r_a12d4172ec897f7e59469a7be16a024d6"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a12d4172ec897f7e59469a7be16a024d6">TEST_CASE</a> (&quot;tools: view_messages_around reads only the chat and <a class="el" href="test__deferred_8cpp.html#a4b3a0e0d0fe5399f33517f3936af638a">message</a> the turn names&quot;, &quot;[tools][RULE-ACCESS-09]&quot;)</td></tr>
 <tr class="memitem:aa46b2ff31ef7e31beb8e88ba535d3f04" id="r_aa46b2ff31ef7e31beb8e88ba535d3f04"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aa46b2ff31ef7e31beb8e88ba535d3f04">TEST_CASE</a> (&quot;tools: search_messages asks the triggering chat for the query&quot;, &quot;[tools][RULE-ACCESS-09]&quot;)</td></tr>
@@ -165,7 +168,7 @@ Functions</h2></td></tr>
 <tr class="memitem:af9ae5ed55d79a834d44dc33fd7299093" id="r_af9ae5ed55d79a834d44dc33fd7299093"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#af9ae5ed55d79a834d44dc33fd7299093">TEST_CASE</a> (&quot;tools: a refusal is counted apart from a failure&quot;, &quot;[tools]&quot;)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>The five v1 tools: the catalog they make, the caps they state, the chat they read, the allowlist of the one action, and the arguments that never reach a provider. </p>
+<div class="textblock"><p>The seven tools: the catalog they make, the caps they state, the chat they read, the allowlist of the one action, and the arguments that never reach a provider. </p>
 
 <p class="definition">Definition in file <a class="el" href="test__channel__tools_8cpp_source.html">test_channel_tools.cpp</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
@@ -193,7 +196,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__channel__tools_8cpp_source.html#l00284">284</a> of file <a class="el" href="test__channel__tools_8cpp_source.html">test_channel_tools.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__channel__tools_8cpp_source.html#l00270">270</a> of file <a class="el" href="test__channel__tools_8cpp_source.html">test_channel_tools.cpp</a>.</p>
 
 </div>
 </div>
@@ -221,7 +224,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__channel__tools_8cpp_source.html#l00228">228</a> of file <a class="el" href="test__channel__tools_8cpp_source.html">test_channel_tools.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__channel__tools_8cpp_source.html#l00214">214</a> of file <a class="el" href="test__channel__tools_8cpp_source.html">test_channel_tools.cpp</a>.</p>
 
 </div>
 </div>
@@ -244,7 +247,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__channel__tools_8cpp_source.html#l00314">314</a> of file <a class="el" href="test__channel__tools_8cpp_source.html">test_channel_tools.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__channel__tools_8cpp_source.html#l00300">300</a> of file <a class="el" href="test__channel__tools_8cpp_source.html">test_channel_tools.cpp</a>.</p>
 
 </div>
 </div>
@@ -272,7 +275,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__channel__tools_8cpp_source.html#l00262">262</a> of file <a class="el" href="test__channel__tools_8cpp_source.html">test_channel_tools.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__channel__tools_8cpp_source.html#l00248">248</a> of file <a class="el" href="test__channel__tools_8cpp_source.html">test_channel_tools.cpp</a>.</p>
 
 </div>
 </div>
@@ -295,7 +298,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__channel__tools_8cpp_source.html#l00294">294</a> of file <a class="el" href="test__channel__tools_8cpp_source.html">test_channel_tools.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__channel__tools_8cpp_source.html#l00280">280</a> of file <a class="el" href="test__channel__tools_8cpp_source.html">test_channel_tools.cpp</a>.</p>
 
 </div>
 </div>
@@ -318,7 +321,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__channel__tools_8cpp_source.html#l00145">145</a> of file <a class="el" href="test__channel__tools_8cpp_source.html">test_channel_tools.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__channel__tools_8cpp_source.html#l00131">131</a> of file <a class="el" href="test__channel__tools_8cpp_source.html">test_channel_tools.cpp</a>.</p>
 
 </div>
 </div>
@@ -346,7 +349,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__channel__tools_8cpp_source.html#l00209">209</a> of file <a class="el" href="test__channel__tools_8cpp_source.html">test_channel_tools.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__channel__tools_8cpp_source.html#l00195">195</a> of file <a class="el" href="test__channel__tools_8cpp_source.html">test_channel_tools.cpp</a>.</p>
 
 </div>
 </div>
@@ -369,7 +372,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__channel__tools_8cpp_source.html#l00197">197</a> of file <a class="el" href="test__channel__tools_8cpp_source.html">test_channel_tools.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__channel__tools_8cpp_source.html#l00183">183</a> of file <a class="el" href="test__channel__tools_8cpp_source.html">test_channel_tools.cpp</a>.</p>
 
 </div>
 </div>
@@ -392,40 +395,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__channel__tools_8cpp_source.html#l00184">184</a> of file <a class="el" href="test__channel__tools_8cpp_source.html">test_channel_tools.cpp</a>.</p>
-
-</div>
-</div>
-<a id="a4c6d6958eab936ec6ee8a777645c266e" name="a4c6d6958eab936ec6ee8a777645c266e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4c6d6958eab936ec6ee8a777645c266e">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[10/12]</span></h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">TEST_CASE </td>
-          <td>(</td>
-          <td class="paramtype">&quot;tools: the five v1 tools are the</td>          <td class="paramname"><span class="paramname"><em>catalog</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">and their payload fits the prompt 's bound&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[tools][RULE-ACCESS-09]&#160;)</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="test__channel__tools_8cpp_source.html#l00111">111</a> of file <a class="el" href="test__channel__tools_8cpp_source.html">test_channel_tools.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__channel__tools_8cpp_source.html#l00170">170</a> of file <a class="el" href="test__channel__tools_8cpp_source.html">test_channel_tools.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a4c6c770433653e3d4b57436baac11771" name="a4c6c770433653e3d4b57436baac11771"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4c6c770433653e3d4b57436baac11771">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[11/12]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a4c6c770433653e3d4b57436baac11771">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[10/12]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -448,7 +423,35 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__channel__tools_8cpp_source.html#l00241">241</a> of file <a class="el" href="test__channel__tools_8cpp_source.html">test_channel_tools.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__channel__tools_8cpp_source.html#l00227">227</a> of file <a class="el" href="test__channel__tools_8cpp_source.html">test_channel_tools.cpp</a>.</p>
+
+</div>
+</div>
+<a id="afc00f3d70a4098d04d33c542f10cb9f7" name="afc00f3d70a4098d04d33c542f10cb9f7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afc00f3d70a4098d04d33c542f10cb9f7">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[11/12]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;tools: the seven tools are the</td>          <td class="paramname"><span class="paramname"><em>catalog</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">and each states its cap&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[tools][RULE-ACCESS-09]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="test__channel__tools_8cpp_source.html#l00094">94</a> of file <a class="el" href="test__channel__tools_8cpp_source.html">test_channel_tools.cpp</a>.</p>
 
 </div>
 </div>
@@ -471,7 +474,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__channel__tools_8cpp_source.html#l00162">162</a> of file <a class="el" href="test__channel__tools_8cpp_source.html">test_channel_tools.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__channel__tools_8cpp_source.html#l00148">148</a> of file <a class="el" href="test__channel__tools_8cpp_source.html">test_channel_tools.cpp</a>.</p>
 
 </div>
 </div>

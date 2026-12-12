@@ -118,34 +118,19 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('test__tools_8c
 </div><!--header-->
 <div class="contents">
 
-<p>The tool loop: the round, call, result and time bounds, the replay, the fallback, an unknown tool and invalid arguments as results the model reads, cancellation between rounds, and the exposure bound.  
+<p>The tool loop: the round, call, result and time bounds, the replay, the fallback, an unknown tool and invalid arguments as results the model reads, cancellation between rounds, the exposure bound and the retrieval mode a catalog over it is answered through.  
 <a href="#details">More...</a></p>
-<div class="textblock"><code>#include &quot;<a class="el" href="turn__pipeline_8hpp_source.html">brain/turn_pipeline.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="core_2include_2core_2events_2channel_8hpp_source.html">core/events/channel.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="messaging_8hpp_source.html">core/events/messaging.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="illm__client_8hpp_source.html">core/llm/illm_client.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="trace__id_8hpp_source.html">core/trace_id.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="executor_8hpp_source.html">core/tools/executor.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="turn__handler_8hpp_source.html">handlers/turn_handler.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="budget__prompt__builder_8hpp_source.html">prompt/budget_prompt_builder.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>&quot;</code><br />
+<div class="textblock"><code>#include &quot;<a class="el" href="find__tools_8hpp_source.html">tools/find_tools.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="tool__exposure_8hpp_source.html">tools/tool_exposure.hpp</a>&quot;</code><br />
-<code>#include &lt;aw/tpl/threading/cancellation_token_source.hpp&gt;</code><br />
-<code>#include &lt;aw/tpl/threading/tasks/spawn.hpp&gt;</code><br />
-<code>#include &lt;aw/tpl/threading/tasks/task_group.hpp&gt;</code><br />
-<code>#include &lt;aw/tobus/transports/in_process_bus.hpp&gt;</code><br />
+<code>#include &quot;<a class="el" href="tools__fixture_8hpp_source.html">tools_fixture.hpp</a>&quot;</code><br />
 <code>#include &lt;catch2/catch_test_macros.hpp&gt;</code><br />
-<code>#include &lt;atomic&gt;</code><br />
+<code>#include &lt;spdlog/spdlog.h&gt;</code><br />
 <code>#include &lt;chrono&gt;</code><br />
 <code>#include &lt;cstddef&gt;</code><br />
-<code>#include &lt;cstdint&gt;</code><br />
-<code>#include &lt;deque&gt;</code><br />
+<code>#include &lt;exception&gt;</code><br />
 <code>#include &lt;expected&gt;</code><br />
-<code>#include &lt;functional&gt;</code><br />
-<code>#include &lt;memory&gt;</code><br />
-<code>#include &lt;mutex&gt;</code><br />
-<code>#include &lt;optional&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
+<code>#include &lt;string_view&gt;</code><br />
 <code>#include &lt;utility&gt;</code><br />
 <code>#include &lt;vector&gt;</code><br />
 </div>
@@ -170,10 +155,18 @@ Functions</h2></td></tr>
 <tr class="memitem:adda52316ca026e2cec8691e298c98919" id="r_adda52316ca026e2cec8691e298c98919"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#adda52316ca026e2cec8691e298c98919">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: the <a class="el" href="test__deferred_8cpp.html#a4b3a0e0d0fe5399f33517f3936af638a">message</a>'s time budget stops the loop between rounds&quot;, &quot;[brain][<a class="el" href="namespaceaw_1_1smlq__sfw_1_1tools.html">tools</a>]&quot;)</td></tr>
 <tr class="memitem:a03245e72007ac70bf8bba8666f803938" id="r_a03245e72007ac70bf8bba8666f803938"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a03245e72007ac70bf8bba8666f803938">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: the per-tool deadline is ten seconds narrowed by the <a class="el" href="test__deferred_8cpp.html#a4b3a0e0d0fe5399f33517f3936af638a">message</a> budget&quot;, &quot;[brain][<a class="el" href="namespaceaw_1_1smlq__sfw_1_1tools.html">tools</a>]&quot;)</td></tr>
 <tr class="memitem:ad3ab38059edfcab9da8f3fb5a8e4b42d" id="r_ad3ab38059edfcab9da8f3fb5a8e4b42d"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#ad3ab38059edfcab9da8f3fb5a8e4b42d">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: cancellation between rounds executes nothing and publishes nothing&quot;, &quot;[brain][<a class="el" href="namespaceaw_1_1smlq__sfw_1_1tools.html">tools</a>]&quot;)</td></tr>
-<tr class="memitem:a48c08650fd4bce6fcebb64da27ff3122" id="r_a48c08650fd4bce6fcebb64da27ff3122"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a48c08650fd4bce6fcebb64da27ff3122">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: the exposed catalog is cut to eight <a class="el" href="namespaceaw_1_1smlq__sfw_1_1tools.html">tools</a> and 1,200 characters&quot;, &quot;[brain][<a class="el" href="namespaceaw_1_1smlq__sfw_1_1tools.html">tools</a>]&quot;)</td></tr>
+<tr class="memitem:aab28a7a7f48f9edc778d7e0765525773" id="r_aab28a7a7f48f9edc778d7e0765525773"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#aab28a7a7f48f9edc778d7e0765525773">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: a catalog that fits is exposed whole, one over the bound offers the metatool&quot;, &quot;[brain][<a class="el" href="namespaceaw_1_1smlq__sfw_1_1tools.html">tools</a>]&quot;)</td></tr>
+<tr class="memitem:a68f714bb6b7a43ae2d6f9fca1c8ca119" id="r_a68f714bb6b7a43ae2d6f9fca1c8ca119"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a68f714bb6b7a43ae2d6f9fca1c8ca119">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: a lookup replaces the exposure with the metatool and the <a class="el" href="namespaceaw_1_1smlq__sfw_1_1tools.html">tools</a> it found&quot;, &quot;[brain][<a class="el" href="namespaceaw_1_1smlq__sfw_1_1tools.html">tools</a>]&quot;)</td></tr>
+<tr class="memitem:a14cb3a6afb361584514d3c435a4d91bc" id="r_a14cb3a6afb361584514d3c435a4d91bc"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a14cb3a6afb361584514d3c435a4d91bc">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: one lookup a round and two a message&quot;, &quot;[brain][<a class="el" href="namespaceaw_1_1smlq__sfw_1_1tools.html">tools</a>]&quot;)</td></tr>
+<tr class="memitem:a4e88a35be05c9f3bb13617ef6cfcfd9e" id="r_a4e88a35be05c9f3bb13617ef6cfcfd9e"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a4e88a35be05c9f3bb13617ef6cfcfd9e">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: a catalog tool outside the round's exposure is unknown&quot;, &quot;[brain][<a class="el" href="namespaceaw_1_1smlq__sfw_1_1tools.html">tools</a>]&quot;)</td></tr>
+<tr class="memitem:ab4218bda075f3e529998eac3fcb02988" id="r_ab4218bda075f3e529998eac3fcb02988"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#ab4218bda075f3e529998eac3fcb02988">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: a lookup that cannot be built exposes every tool&quot;, &quot;[brain][<a class="el" href="namespaceaw_1_1smlq__sfw_1_1tools.html">tools</a>]&quot;)</td></tr>
+<tr class="memitem:ad6d4dda3132aff01179e3d067afd2b38" id="r_ad6d4dda3132aff01179e3d067afd2b38"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#ad6d4dda3132aff01179e3d067afd2b38">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: an empty lookup exposes every tool&quot;, &quot;[brain][<a class="el" href="namespaceaw_1_1smlq__sfw_1_1tools.html">tools</a>]&quot;)</td></tr>
+<tr class="memitem:ae3cc99a81d84e244e5738a1ec390be9a" id="r_ae3cc99a81d84e244e5738a1ec390be9a"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#ae3cc99a81d84e244e5738a1ec390be9a">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: a metatool call with invalid arguments runs no lookup&quot;, &quot;[brain][<a class="el" href="namespaceaw_1_1smlq__sfw_1_1tools.html">tools</a>]&quot;)</td></tr>
+<tr class="memitem:a63d1b5193bb53f3bbae1781f58ccba8b" id="r_a63d1b5193bb53f3bbae1781f58ccba8b"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a63d1b5193bb53f3bbae1781f58ccba8b">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: a found tool that does not fit the exposure is dropped&quot;, &quot;[brain][<a class="el" href="namespaceaw_1_1smlq__sfw_1_1tools.html">tools</a>]&quot;)</td></tr>
+<tr class="memitem:a7c019f856e787958b415aa089c416396" id="r_a7c019f856e787958b415aa089c416396"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a7c019f856e787958b415aa089c416396">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: a lookup logs its names and status, never the intent&quot;, &quot;[brain][<a class="el" href="namespaceaw_1_1smlq__sfw_1_1tools.html">tools</a>]&quot;)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>The tool loop: the round, call, result and time bounds, the replay, the fallback, an unknown tool and invalid arguments as results the model reads, cancellation between rounds, and the exposure bound. </p>
+<div class="textblock"><p>The tool loop: the round, call, result and time bounds, the replay, the fallback, an unknown tool and invalid arguments as results the model reads, cancellation between rounds, the exposure bound and the retrieval mode a catalog over it is answered through. </p>
 
 <p class="definition">Definition in file <a class="el" href="test__tools_8cpp_source.html">test_tools.cpp</a>.</p>
 </div></div><!-- contents -->

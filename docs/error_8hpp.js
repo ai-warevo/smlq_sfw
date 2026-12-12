@@ -24,6 +24,8 @@ var error_8hpp =
       [ "aw::smlq_sfw::core::ErrorCode::fact_confidence_invalid", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda8bbedd82709608e14607d2d2999fa3f1", null ],
       [ "aw::smlq_sfw::core::ErrorCode::memory_import_invalid", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda3320370b4c161663d5e264147f3afdd0", null ],
       [ "aw::smlq_sfw::core::ErrorCode::deferred_turn_store_failed", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda1960a82be77a082e073d204afb8d2a39", null ],
+      [ "aw::smlq_sfw::core::ErrorCode::note_limit_reached", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda24a4d7109118ef44b01dd69cdd3f8018", null ],
+      [ "aw::smlq_sfw::core::ErrorCode::note_text_invalid", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda3c56e6aaee72c372ca88802a5c78a542", null ],
       [ "aw::smlq_sfw::core::ErrorCode::brain_processing_fail", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2edac2f9fd95599074df7ae0b2603c59e8f6", null ],
       [ "aw::smlq_sfw::core::ErrorCode::personality_data_unavailable", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2edadb0c30bf3f420709b9df73ae22c34c4f", null ],
       [ "aw::smlq_sfw::core::ErrorCode::mood_state_invalid", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda7af315002a3d7c34b6823febfb1f5fb4", null ],

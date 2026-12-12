@@ -49,6 +49,7 @@ var classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry =
     [ "set_waiting_chats", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a12d77d0fa00966044a8f821c41bfacf9", null ],
     [ "sqlite_error", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#afcbb920439051eb222081a6073d70ef2", null ],
     [ "tool_call", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#aeb1079605363dd00ce25ddc4381f6fde", null ],
+    [ "tool_lookup", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a2416a2a024eecf149701bed38cfc7061", null ],
     [ "transcription_request", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#ab45ac3ce2d22b51eed8a8a52adee3c56", null ],
     [ "turn_deferred", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a0412c84abfe3626a9388b57382eb12ef", null ],
     [ "vision_request", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a9c7583e1650d78cf2dcafb51efaf6aab", null ]

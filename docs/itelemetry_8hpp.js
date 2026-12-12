@@ -94,13 +94,21 @@ var itelemetry_8hpp =
       [ "aw::smlq_sfw::core::SqliteErrorKind::schema", "namespaceaw_1_1smlq__sfw_1_1core.html#aeca597aab150db292fd0759d526323b8ac9550d5fad73447fc24ba47f95d1c6b7", null ],
       [ "aw::smlq_sfw::core::SqliteErrorKind::query", "namespaceaw_1_1smlq__sfw_1_1core.html#aeca597aab150db292fd0759d526323b8a1b1cc7f086b3f074da452bc3129981eb", null ]
     ] ],
+    [ "aw::smlq_sfw::core::ToolLookupStatus", "namespaceaw_1_1smlq__sfw_1_1core.html#a438b635e6d3625095f99077c0c451e87", [
+      [ "aw::smlq_sfw::core::ToolLookupStatus::ok", "namespaceaw_1_1smlq__sfw_1_1core.html#a438b635e6d3625095f99077c0c451e87a444bcb3a3fcf8389296c49467f27e1d6", null ],
+      [ "aw::smlq_sfw::core::ToolLookupStatus::empty", "namespaceaw_1_1smlq__sfw_1_1core.html#a438b635e6d3625095f99077c0c451e87aa2e4822a98337283e39f7b60acf85ec9", null ],
+      [ "aw::smlq_sfw::core::ToolLookupStatus::fallback", "namespaceaw_1_1smlq__sfw_1_1core.html#a438b635e6d3625095f99077c0c451e87a4ccb1142ebdd7ca505d88c28df648283", null ]
+    ] ],
     [ "aw::smlq_sfw::core::ToolName", "namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96ac", [
       [ "aw::smlq_sfw::core::ToolName::unknown", "namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96acaad921d60486366258809553a3db49a4a", null ],
       [ "aw::smlq_sfw::core::ToolName::list_chats", "namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96aca360e38eba1620074800064ed71ca900e", null ],
       [ "aw::smlq_sfw::core::ToolName::view_messages_around", "namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96acac5b80fba9eb3efbdb99af2430f67728b", null ],
       [ "aw::smlq_sfw::core::ToolName::search_messages", "namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96aca81fa7ceab3ba4d39cded6c7a456635dc", null ],
       [ "aw::smlq_sfw::core::ToolName::search_chats", "namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96aca7d1acbfa1607a474914a8325b24308f1", null ],
-      [ "aw::smlq_sfw::core::ToolName::react_with_emoji", "namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96acaddb80289e781df41292ed4ee3720cd4b", null ]
+      [ "aw::smlq_sfw::core::ToolName::react_with_emoji", "namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96acaddb80289e781df41292ed4ee3720cd4b", null ],
+      [ "aw::smlq_sfw::core::ToolName::remember_note", "namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96acafe8e65c978b41c1c9e2e23ab1be40d55", null ],
+      [ "aw::smlq_sfw::core::ToolName::search_notes", "namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96acadd693ab1df27cfcc38e658a51da213cd", null ],
+      [ "aw::smlq_sfw::core::ToolName::find_tools", "namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96aca70b70caf85373de0b254418d4e7b1a58", null ]
     ] ],
     [ "aw::smlq_sfw::core::ToolStatus", "namespaceaw_1_1smlq__sfw_1_1core.html#a7cc0e96a4b88aec953b9f446408cdca5", [
       [ "aw::smlq_sfw::core::ToolStatus::ok", "namespaceaw_1_1smlq__sfw_1_1core.html#a7cc0e96a4b88aec953b9f446408cdca5a444bcb3a3fcf8389296c49467f27e1d6", null ],
@@ -124,6 +132,7 @@ var itelemetry_8hpp =
     [ "aw::smlq_sfw::core::mood_proposal_name", "namespaceaw_1_1smlq__sfw_1_1core.html#ad56a3d29b9d30c4c34cf5ebe691ac9df", null ],
     [ "aw::smlq_sfw::core::proactive_suppression_name", "namespaceaw_1_1smlq__sfw_1_1core.html#a64183942c116de9204d011ebd4725b87", null ],
     [ "aw::smlq_sfw::core::reply_status_name", "namespaceaw_1_1smlq__sfw_1_1core.html#abe9ef8dcb7f869d19b34d77d0554a80c", null ],
+    [ "aw::smlq_sfw::core::tool_lookup_status_name", "namespaceaw_1_1smlq__sfw_1_1core.html#a4efa2230fbf3e97294b46b4ff6751497", null ],
     [ "aw::smlq_sfw::core::tool_name", "namespaceaw_1_1smlq__sfw_1_1core.html#a0c2eefedda980fa97ce6c7d02f9e4438", null ],
     [ "aw::smlq_sfw::core::tool_status_name", "namespaceaw_1_1smlq__sfw_1_1core.html#ac3c5386c22b1ced07e0eb39453cf1fdd", null ],
     [ "aw::smlq_sfw::core::transcription_status_name", "namespaceaw_1_1smlq__sfw_1_1core.html#afe77c509753f74ae0fbc4b774765ed68", null ],

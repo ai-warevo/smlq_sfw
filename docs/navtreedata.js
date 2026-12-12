@@ -232,6 +232,7 @@ var NAVTREE =
     [ "Memory", "md_docs_2MEMORY.html", [
       [ "The database", "md_docs_2MEMORY.html#the-database", null ],
       [ "Schema", "md_docs_2MEMORY.html#schema", null ],
+      [ "Notes", "md_docs_2MEMORY.html#notes-6", null ],
       [ "Retention", "md_docs_2MEMORY.html#retention", null ],
       [ "History import", "md_docs_2MEMORY.html#history-import", null ],
       [ "Personality", "md_docs_2MEMORY.html#personality", [
@@ -356,46 +357,30 @@ var NAVTREE =
       [ "Target Modules &amp; Interfaces", "md_todo_2mvp__release.html#target-modules--interfaces-5", null ],
       [ "Success Criteria", "md_todo_2mvp__release.html#success-criteria-5", null ]
     ] ],
-    [ "MVP Tools", "md_todo_2mvp__tools.html", [
-      [ "Goal", "md_todo_2mvp__tools.html#goal-6", null ],
-      [ "Scope", "md_todo_2mvp__tools.html#scope-6", null ],
-      [ "Modules", "md_todo_2mvp__tools.html#modules-7", [
-        [ "Tool contract", "md_todo_2mvp__tools.html#tool-contract", null ],
-        [ "Loop", "md_todo_2mvp__tools.html#loop", null ],
-        [ "Channel queries", "md_todo_2mvp__tools.html#channel-queries", null ],
-        [ "Tools v1", "md_todo_2mvp__tools.html#tools-v1", null ],
-        [ "Tool retrieval", "md_todo_2mvp__tools.html#tool-retrieval", null ],
-        [ "Notes", "md_todo_2mvp__tools.html#notes-6", null ]
-      ] ],
-      [ "Observability", "md_todo_2mvp__tools.html#observability-8", null ],
-      [ "Technical Decisions", "md_todo_2mvp__tools.html#technical-decisions-6", null ],
-      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__tools.html#target-modules--interfaces-6", null ],
-      [ "Success Criteria", "md_todo_2mvp__tools.html#success-criteria-6", null ]
-    ] ],
     [ "MVP Voice", "md_todo_2mvp__voice.html", [
-      [ "Goal", "md_todo_2mvp__voice.html#goal-7", null ],
-      [ "Scope", "md_todo_2mvp__voice.html#scope-7", null ],
-      [ "Modules", "md_todo_2mvp__voice.html#modules-8", [
+      [ "Goal", "md_todo_2mvp__voice.html#goal-6", null ],
+      [ "Scope", "md_todo_2mvp__voice.html#scope-6", null ],
+      [ "Modules", "md_todo_2mvp__voice.html#modules-7", [
         [ "Piper client", "md_todo_2mvp__voice.html#piper-client", null ],
         [ "Cache", "md_todo_2mvp__voice.html#cache", null ],
         [ "Delivery", "md_todo_2mvp__voice.html#delivery", null ]
       ] ],
-      [ "Observability", "md_todo_2mvp__voice.html#observability-9", null ],
-      [ "Technical Decisions", "md_todo_2mvp__voice.html#technical-decisions-7", null ],
-      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__voice.html#target-modules--interfaces-7", null ],
-      [ "Success Criteria", "md_todo_2mvp__voice.html#success-criteria-7", null ]
+      [ "Observability", "md_todo_2mvp__voice.html#observability-8", null ],
+      [ "Technical Decisions", "md_todo_2mvp__voice.html#technical-decisions-6", null ],
+      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__voice.html#target-modules--interfaces-6", null ],
+      [ "Success Criteria", "md_todo_2mvp__voice.html#success-criteria-6", null ]
     ] ],
     [ "MVP Web", "md_todo_2mvp__web.html", [
-      [ "Goal", "md_todo_2mvp__web.html#goal-8", null ],
-      [ "Scope", "md_todo_2mvp__web.html#scope-8", null ],
-      [ "Modules", "md_todo_2mvp__web.html#modules-9", [
+      [ "Goal", "md_todo_2mvp__web.html#goal-7", null ],
+      [ "Scope", "md_todo_2mvp__web.html#scope-7", null ],
+      [ "Modules", "md_todo_2mvp__web.html#modules-8", [
         [ "Ingestion", "md_todo_2mvp__web.html#ingestion", null ],
         [ "Prompt", "md_todo_2mvp__web.html#prompt-1", null ]
       ] ],
-      [ "Observability", "md_todo_2mvp__web.html#observability-10", null ],
-      [ "Technical Decisions", "md_todo_2mvp__web.html#technical-decisions-8", null ],
-      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__web.html#target-modules--interfaces-8", null ],
-      [ "Success Criteria", "md_todo_2mvp__web.html#success-criteria-8", null ]
+      [ "Observability", "md_todo_2mvp__web.html#observability-9", null ],
+      [ "Technical Decisions", "md_todo_2mvp__web.html#technical-decisions-7", null ],
+      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__web.html#target-modules--interfaces-7", null ],
+      [ "Success Criteria", "md_todo_2mvp__web.html#success-criteria-7", null ]
     ] ],
     [ "❤️ aw::smlq_sfw", "md_README.html", [
       [ "What it does", "md_README.html#what-it-does", null ],
@@ -511,32 +496,34 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "001__conversation__messages_8hpp.html",
-"classaw_1_1smlq__sfw_1_1brain_1_1Handler.html#affed32e7c76217b1ced8e4f1777ae34a",
-"classaw_1_1smlq__sfw_1_1channel__tg_1_1PendingDownloads_1_1Wait.html#a484166d46e96f56628ef1909837a8a7e",
-"classaw_1_1smlq__sfw_1_1core_1_1Error.html#a143d74d805b3c46ea57480e7974e4bdb",
-"classaw_1_1smlq__sfw_1_1core_1_1media_1_1ITranscriber.html",
-"classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1testing_1_1ScratchExport.html#a50db99ea33c5c83a4ad3257e752b17a7",
-"classaw_1_1smlq__sfw_1_1tools_1_1IToolProvider.html#a5795511e1d2d0739318322cde3714a0c",
-"config_8local-docker-wiremock_8json_8example_source.html",
-"fd__stream_8hpp_source.html",
-"md_CHANGELOG.html#autotoc_md120---2026-12-06",
-"md_docs_2e2e_2runtime-cli.html#e2e-cli-12--the-compose-entry-points-the-release-image-read-only-with-state-on-volumes-scraped-on-0000",
-"namespaceaw_1_1smlq__sfw_1_1brain.html#a556f9b7475e54e6eb5207a84f3c7ef04",
-"namespaceaw_1_1smlq__sfw_1_1core.html#a2b9f2a3d399c9f020ca9ae79dc85864aa278d01e5af56273bae1bb99a98b370cd",
-"namespaceaw_1_1smlq__sfw_1_1core_1_1channel.html#a473ccd9d4df1a8ee37a4d62cd86383f2",
-"namespaceaw_1_1smlq__sfw_1_1telemetry.html#a4a342c50bb291da13f9a1fab69978dbe",
-"private__dir_8hpp.html",
-"structMessageReceivedEvent.html#a03c7cde0eb96228e82ad6893572da797",
-"structaw_1_1smlq__sfw_1_1brain_1_1ToolRunOutcome.html#ac0757ae26b201b74a6f74e5cf150c8f0",
-"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Store.html#a022cf6004e057f0d87ca496b77e0f0b9",
-"structaw_1_1smlq__sfw_1_1channel__tg_1_1InboundFacts.html#a9119f11402d808c20edfe99ab318d458",
-"structaw_1_1smlq__sfw_1_1core_1_1ProxyConfig.html",
-"structaw_1_1smlq__sfw_1_1core_1_1channel_1_1MessageSentEvent.html#ae96ac51a36dc5930c90b572561f665ba",
-"structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1testing_1_1ScriptedStream.html#a82e143ef4837832ba239bfe890d574d8",
-"structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#ac841b99e2f9764c76d63cce8cc0813a5",
-"structchannel__tg__test_1_1StartGate.html#a74345beb462b29517bef8f188a7fb4b5",
-"test__hearing_8cpp.html",
-"test__shutdown__race_8cpp.html"
+"classaw_1_1smlq__sfw_1_1brain_1_1Handler.html#ade8f52bafd376ccfcc2109165228dccc",
+"classaw_1_1smlq__sfw_1_1channel__tg_1_1PendingDownloads.html#acc0803942ea1904f786435402324e8b8",
+"classaw_1_1smlq__sfw_1_1core_1_1Endpoint.html#a1350a07e65eefeffe625f79314056fa0",
+"classaw_1_1smlq__sfw_1_1core_1_1channel_1_1IChannelQueries.html#af0c41f1214e4f7f22835eb5cb0e9d56b",
+"classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1Statement.html#a8546841eb1d3743a7d87d007440160d9",
+"classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#ac8906c91ef9b76a0736dbb4bea01f19d",
+"completion__stream_8hpp.html",
+"domains_2tools_2tests_2fakes_2memory__store_8hpp_source.html",
+"llama__describer_8hpp_source.html",
+"md_docs_2e2e_2configuration.html",
+"namespaceaw_1_1smlq__sfw_1_1brain.html#a03245e72007ac70bf8bba8666f803938",
+"namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a961b16e8b1e9fe5b6e95aad5ccc0dd25",
+"namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda35cc49490a9e236cdf98827a72c7183f",
+"namespaceaw_1_1smlq__sfw_1_1infra_1_1storage.html#afec3a9ac917cd6a1dc9914842d0940cd",
+"notes__store__test_8cpp.html#a27ede7a9de6e7ffa5a40e63634eb1a32",
+"sqlite__deferred__turn__store_8hpp_source.html",
+"structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1Graph.html#ae921a0241187434f210e30e30afdce00",
+"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1OrderLog.html#a5ce7f0994a24bf3cafebb05f0c348729",
+"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1Run.html#a085c7d5afb5f18b7188d847a35d42bbc",
+"structaw_1_1smlq__sfw_1_1channel__tg_1_1InboundFacts.html#a356c10a0ad8d75e6618fc40c30872bab",
+"structaw_1_1smlq__sfw_1_1core_1_1ProactiveConfig.html",
+"structaw_1_1smlq__sfw_1_1core_1_1channel_1_1IncomingMessage.html#ac36d8071cda0653fd15849112db93dcb",
+"structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaDescriberOptions.html#a260cffbbe6d42b4382f1cc9528dfee0c",
+"structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a8609181107b79c9d4d60ab0a501f42b6",
+"structchannel__tg__test_1_1SendTypingCommand.html",
+"structtools__test_1_1FakeQueries.html#ad4f0bf89fc1b1c88c7ebe56b3df83e77",
+"test__outbound__policy_8cpp_source.html",
+"transcript__cache__test_8cpp.html"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';

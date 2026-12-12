@@ -122,6 +122,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('tool__executor
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="src_2executor_2tool__executor_8hpp_source.html">executor/tool_executor.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="channel__tools_8hpp_source.html">providers/channel_tools.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="notes__tools_8hpp_source.html">providers/notes_tools.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="arguments_8hpp_source.html">validate/arguments.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="logger_8hpp_source.html">telemetry/logger.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="include_2tools_2tool__executor_8hpp_source.html">tools/tool_executor.hpp</a>&quot;</code><br />
@@ -148,7 +149,7 @@ Namespaces</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:aab33c08035e8fefe9f370e7c04b790f4" id="r_aab33c08035e8fefe9f370e7c04b790f4"><td class="memItemLeft">std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IToolExecutor.html">core::IToolExecutor</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1tools.html#aab33c08035e8fefe9f370e7c04b790f4">aw::smlq_sfw::tools::create_tool_executor</a> (std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html">core::ITelemetry</a> &gt; telemetry, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1channel_1_1IChannelQueries.html">core::channel::IChannelQueries</a> &gt; queries, std::shared_ptr&lt; aw::tobus::IEventBus &gt; bus)</td></tr>
+<tr class="memitem:a19655b5a9051f82005c83825a4952ab8" id="r_a19655b5a9051f82005c83825a4952ab8"><td class="memItemLeft">std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IToolExecutor.html">core::IToolExecutor</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1tools.html#a19655b5a9051f82005c83825a4952ab8">aw::smlq_sfw::tools::create_tool_executor</a> (std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html">core::ITelemetry</a> &gt; telemetry, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1channel_1_1IChannelQueries.html">core::channel::IChannelQueries</a> &gt; queries, std::shared_ptr&lt; aw::tobus::IEventBus &gt; bus, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html">core::IMemoryStore</a> &gt; memory, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient.html">core::llm::ILLMClient</a> &gt; llm)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>ToolExecutor — registration, the catalog read, and one call's bounded execution; the domain's factory. </p>

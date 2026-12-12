@@ -51,6 +51,7 @@ var structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl =
     [ "sqlite_errors", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a7e50f75695a2f12ec3e9d841fde2a4b2", null ],
     [ "tool_calls", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a8b0b027cad303b950fe7086b8deedc69", null ],
     [ "tool_latency", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#ac04a303bcf32257fec23ec71ae769406", null ],
+    [ "tool_lookups", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a33a7a75a2b52be9723e013aac2c9fd8e", null ],
     [ "transcription_latency", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a75af0b9ef35436d15605ab1e8397e983", null ],
     [ "transcriptions", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a4736d8fb7264869424e19034ddbe5eef", null ],
     [ "vision", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#acae7ae2d2e5fe98dab81f7d6968c495b", null ],

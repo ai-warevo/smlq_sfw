@@ -9,7 +9,7 @@ var searchData=
   ['memory_2ehpp_6',['memory.hpp',['../memory_8hpp.html',1,'']]],
   ['memory_2emd_7',['MEMORY.md',['../MEMORY_8md.html',1,'']]],
   ['memory_2emd_8',['memory.md',['../memory_8md.html',1,'']]],
-  ['memory_5fstore_2ehpp_9',['memory_store.hpp',['../memory__store_8hpp.html',1,'']]],
+  ['memory_5fstore_2ehpp_9',['memory_store.hpp',['../core_2include_2core_2storage_2memory__store_8hpp.html',1,'(Global Namespace)'],['../domains_2tools_2tests_2fakes_2memory__store_8hpp.html',1,'(Global Namespace)']]],
   ['memory_5fstore_5ffactory_2ehpp_10',['memory_store_factory.hpp',['../memory__store__factory_8hpp.html',1,'']]],
   ['memory_5ftest_2ecpp_11',['memory_test.cpp',['../memory__test_8cpp.html',1,'']]],
   ['memory_5fwriter_2ecpp_12',['memory_writer.cpp',['../memory__writer_8cpp.html',1,'']]],
@@ -38,7 +38,6 @@ var searchData=
   ['mvp_5fmessages_2emd_35',['mvp_messages.md',['../mvp__messages_8md.html',1,'']]],
   ['mvp_5fphotos_2emd_36',['mvp_photos.md',['../mvp__photos_8md.html',1,'']]],
   ['mvp_5frelease_2emd_37',['mvp_release.md',['../mvp__release_8md.html',1,'']]],
-  ['mvp_5ftools_2emd_38',['mvp_tools.md',['../mvp__tools_8md.html',1,'']]],
-  ['mvp_5fvoice_2emd_39',['mvp_voice.md',['../mvp__voice_8md.html',1,'']]],
-  ['mvp_5fweb_2emd_40',['mvp_web.md',['../mvp__web_8md.html',1,'']]]
+  ['mvp_5fvoice_2emd_38',['mvp_voice.md',['../mvp__voice_8md.html',1,'']]],
+  ['mvp_5fweb_2emd_39',['mvp_web.md',['../mvp__web_8md.html',1,'']]]
 ];

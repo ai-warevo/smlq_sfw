@@ -49,6 +49,7 @@ var classaw_1_1smlq__sfw_1_1core_1_1ITelemetry =
     [ "set_waiting_chats", "classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#ae45b32719d447ae351e4f27240c2d0b6", null ],
     [ "sqlite_error", "classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a85bb9b68543bf496190aa1dc7a69e0da", null ],
     [ "tool_call", "classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#abb31c79a79a43a3aa60c7de3d220b989", null ],
+    [ "tool_lookup", "classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a3ea3b8d575714d66e62b52f13f14ed24", null ],
     [ "transcription_request", "classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#af1f85978ad04b03443392fe0ddafcc08", null ],
     [ "turn_deferred", "classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a70de7bbbeb6e99fac41917c684955e6c", null ],
     [ "vision_request", "classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#ab8eb6434e836ec2b6683a482e034d79c", null ]
