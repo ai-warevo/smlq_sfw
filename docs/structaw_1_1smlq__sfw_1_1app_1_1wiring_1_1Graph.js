@@ -5,6 +5,7 @@ var structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1Graph =
     [ "channel_errors", "structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1Graph.html#ae921a0241187434f210e30e30afdce00", null ],
     [ "deferred", "structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1Graph.html#a6c28cc3a69c4893b01d42b377deffce4", null ],
     [ "deferred_scheduler", "structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1Graph.html#a23dd7ef2226210db707a94e43bd5c78a", null ],
+    [ "image_generator", "structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1Graph.html#a0b4338945787035d8e618f4bec43582b", null ],
     [ "llm", "structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1Graph.html#a0b64da85c9f0d59af2d3008a632c89c9", null ],
     [ "memory", "structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1Graph.html#ab20e5495c45b2d4093f087ffcf519bbe", null ],
     [ "memory_writer", "structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1Graph.html#ab0a34f94f2af0062ac291414e604fc22", null ],

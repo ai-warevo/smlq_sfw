@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['kind_0',['Kind',['../structaw_1_1smlq__sfw_1_1core_1_1ProxyConfig.html#af255bb1ad505dc7b5877a0a4359de563',1,'aw::smlq_sfw::core::ProxyConfig']]]
+  ['historyimportstatus_0',['HistoryImportStatus',['../namespaceaw_1_1smlq__sfw_1_1core.html#a0722dabd462fa0f08ef9c3a1bfa5ed55',1,'aw::smlq_sfw::core']]]
 ];

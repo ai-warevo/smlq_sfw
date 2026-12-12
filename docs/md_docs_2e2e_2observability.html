@@ -118,7 +118,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2e2e_2
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="observability"></a></p>
-<p>Eleven cases pin what the running bot says about itself: the <span class="tt">/health</span> gauge set and the deployment check built on it, the <span class="tt">/metrics</span> label enums and histogram bounds, the log sinks, and the two rules that keep content out of the journal and out of the records. <span class="tt">/health</span>, <span class="tt">/metrics</span>, the file sink and the trace commands are only visible from a real process, so every case is <span class="tt">drive=process</span> except the one pass state no double can reach.</p>
+<p>Twelve cases pin what the running bot says about itself: the <span class="tt">/health</span> gauge set and the deployment check built on it, the <span class="tt">/metrics</span> label enums and histogram bounds, the log sinks, and the two rules that keep content out of the journal and out of the records. <span class="tt">/health</span>, <span class="tt">/metrics</span>, the file sink and the trace commands are only visible from a real process, so every case is <span class="tt">drive=process</span> except the one pass state no double can reach.</p>
 <p><b>Sources:</b> <a class="el" href="md_docs_2RUNTIME.html#health-endpoint" title="Health endpoint">RUNTIME § Health endpoint</a>, <a class="el" href="md_docs_2CODING__CONVENTIONS.html#logging" title="Logging">RUNTIME § Logging</a>, <a class="el" href="md_docs_2RUNTIME.html#turn-traces" title="Turn traces">RUNTIME § Turn traces</a>, <a class="el" href="md_docs_2RUNTIME.html#command-line" title="Command line">RUNTIME § Command line</a>, <a class="el" href="md_docs_2MEMORY.html#schema" title="Schema">MEMORY § Schema</a>, <a class="el" href="md_docs_2DOMAIN__RULES.html#content--what-may-be-sent-and-how-a-refusal-is-reported" title="Content — what may be sent, and how a refusal is reported">RULE-CONTENT-07 and -10</a>, <a class="el" href="md_docs_2DOMAIN__RULES.html#memory--what-is-remembered-and-how-the-reply-uses-it" title="Memory — what is remembered, and how the reply uses it">RULE-MEMORY-02 and -05</a>, <a class="el" href="md_docs_2DEPLOYMENT.html#health-check" title="Health check">DEPLOYMENT § Health check</a>.</p>
 <h2 class="doxsection"><a class="anchor" id="e2e-obs-01--health-answers-200-with-the-documented-gauges-zeroed-before-the-first-event"></a>
 E2E-OBS-01 — /health answers 200 with the documented gauges, zeroed before the first event</h2>
@@ -278,6 +278,19 @@ E2E-OBS-11 — The trace commands print the aggregate and the per-step breakdown
 <li>trace: under each aggregate the per-step lines read <span class="tt">&lt;step_index&gt; &lt;node_name&gt; &lt;status&gt; in=&lt;tokens_in&gt; out=&lt;tokens_out&gt; ms=&lt;latency_ms&gt; tools=-</span></li>
 <li>action: the double's <span class="tt">GET <a href="http://127.0.0.1:8080/__admin/requests">http://127.0.0.1:8080/__admin/requests</a></span> gains no request from the command — <span class="tt">--traces</span> never starts the graph</li>
 <li>trace: <span class="tt">--trace &lt;the turn's trace_id&gt;</span> prints that turn's steps and no other turn, and a well-formed id the journal does not know prints <span class="tt">no steps</span></li>
+</ul>
+</li>
+</ul>
+<h2 class="doxsection"><a class="anchor" id="e2e-obs-12--the-image-generators-four-families-are-served-at-zero-before-the-first-picture-is-asked-for"></a>
+E2E-OBS-12 — The image generator's four families are served at zero before the first picture is asked for</h2>
+<ul>
+<li><b>Tag:</b> [auto-e2e] · drive=process · source: <a class="el" href="md_docs_2RUNTIME.html#health-endpoint" title="Health endpoint">RUNTIME § Health endpoint</a></li>
+<li><b>Setup:</b> <span class="tt">app/config.local-wiremock.json</span> (<span class="tt">llm.use_mock=true</span>, the double at <span class="tt"><a href="http://127.0.0.1:8080">http://127.0.0.1:8080</a></span>); a fresh DB; <span class="tt">metrics_bind=127.0.0.1:9090</span>; no message is sent and no picture is asked for</li>
+<li><b>Action:</b> the runner scrapes <span class="tt">GET <a href="http://127.0.0.1:9090/metrics">http://127.0.0.1:9090/metrics</a></span> once the run is up</li>
+<li><b>Assert:</b><ul>
+<li>metrics: <span class="tt">image_generation_total{status="ok"} 0</span>, and <span class="tt">0</span> as well for <span class="tt">status="job_fail"</span>, <span class="tt">status="output_invalid"</span> and <span class="tt">status="timeout"</span></li>
+<li>metrics: <span class="tt">image_job_latency_seconds_count 0</span>, its top bucket <span class="tt">le="600"</span>; <span class="tt">image_job_queue_depth 0</span></li>
+<li>metrics: <span class="tt">generated_media_bytes{kind="image"} 0</span></li>
 </ul>
 </li>
 </ul>

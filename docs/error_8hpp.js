@@ -47,6 +47,9 @@ var error_8hpp =
       [ "aw::smlq_sfw::core::ErrorCode::media_download_fail", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2edaa32c2ec30dbdd33b67c8367483307109", null ],
       [ "aw::smlq_sfw::core::ErrorCode::transcription_fail", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda1cd19bb70245565859f6811d03c16a59", null ],
       [ "aw::smlq_sfw::core::ErrorCode::vision_fail", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2edae48a07b17bfdb8d71910d8c2e62cf443", null ],
-      [ "aw::smlq_sfw::core::ErrorCode::media_unsupported", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda99539d34c6384ec3dcf6dbeb3104dcac", null ]
+      [ "aw::smlq_sfw::core::ErrorCode::media_unsupported", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda99539d34c6384ec3dcf6dbeb3104dcac", null ],
+      [ "aw::smlq_sfw::core::ErrorCode::comfy_job_fail", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda3f7717dc35cc5adbfae58f23f7d0e0ca", null ],
+      [ "aw::smlq_sfw::core::ErrorCode::comfy_output_invalid", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2edaa4b6eac744b5ff0fc4e707aaa32c9a66", null ],
+      [ "aw::smlq_sfw::core::ErrorCode::external_timeout", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda427bb20dde80dbacfdbf6106bc17fcfe", null ]
     ] ]
 ];

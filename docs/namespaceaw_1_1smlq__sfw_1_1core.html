@@ -123,6 +123,7 @@ Namespaces</h2></td></tr>
 <tr class="memitem:channel" id="r_channel"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1channel.html">channel</a></td></tr>
 <tr class="memitem:config_5Fdetail" id="r_config_5Fdetail"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html">config_detail</a></td></tr>
 <tr class="memitem:events" id="r_events"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1events.html">events</a></td></tr>
+<tr class="memitem:image" id="r_image"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1image.html">image</a></td></tr>
 <tr class="memitem:llm" id="r_llm"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1llm.html">llm</a></td></tr>
 <tr class="memitem:media" id="r_media"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1media.html">media</a></td></tr>
 </table><table class="memberdecls">
@@ -136,6 +137,7 @@ Classes</h2></td></tr>
 <tr class="memitem:FactsConfig" id="r_FactsConfig"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1FactsConfig.html">FactsConfig</a></td></tr>
 <tr class="memitem:HttpMockConfig" id="r_HttpMockConfig"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1HttpMockConfig.html">HttpMockConfig</a></td></tr>
 <tr class="memitem:IDeferredTurnStore" id="r_IDeferredTurnStore"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IDeferredTurnStore.html">IDeferredTurnStore</a></td></tr>
+<tr class="memitem:ImageConfig" id="r_ImageConfig"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1ImageConfig.html">ImageConfig</a></td></tr>
 <tr class="memitem:IMemoryStore" id="r_IMemoryStore"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html">IMemoryStore</a></td></tr>
 <tr class="memitem:ITelemetry" id="r_ITelemetry"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html">ITelemetry</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Domains report health and metrics through this interface; telemetry implements it.  <a href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#details">More...</a><br /></td></tr>
@@ -246,6 +248,10 @@ Enumerations</h2></td></tr>
 , <br />
 &#160;&#160;<a class="el" href="#ae1b85e86dd0fd4747486e863772ad2edae48a07b17bfdb8d71910d8c2e62cf443">vision_fail</a> = 903
 , <a class="el" href="#ae1b85e86dd0fd4747486e863772ad2eda99539d34c6384ec3dcf6dbeb3104dcac">media_unsupported</a> = 904
+, <a class="el" href="#ae1b85e86dd0fd4747486e863772ad2eda3f7717dc35cc5adbfae58f23f7d0e0ca">comfy_job_fail</a> = 905
+, <a class="el" href="#ae1b85e86dd0fd4747486e863772ad2edaa4b6eac744b5ff0fc4e707aaa32c9a66">comfy_output_invalid</a> = 906
+, <br />
+&#160;&#160;<a class="el" href="#ae1b85e86dd0fd4747486e863772ad2eda427bb20dde80dbacfdbf6106bc17fcfe">external_timeout</a> = 907
 <br />
  }</td></tr>
 <tr class="memitem:ae1504d91c2ef52ece1034ef14042eb8a" id="r_ae1504d91c2ef52ece1034ef14042eb8a"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#ae1504d91c2ef52ece1034ef14042eb8a">MessageDirection</a> : std::uint8_t { <a class="el" href="#ae1504d91c2ef52ece1034ef14042eb8aad48f944ac6c78b97d544f98b89b506ca">incoming</a>
@@ -378,6 +384,13 @@ Enumerations</h2></td></tr>
 , <a class="el" href="#a3aafbd74edccf21648d69d12d8f06ad3acb5e100e5a9a3e7f6d1fd97512215282">error</a>
 , <a class="el" href="#a3aafbd74edccf21648d69d12d8f06ad3a90272dda245ae1fb3cf197e91a8689dc">timeout</a>
  }</td></tr>
+<tr class="memitem:a22246923a312641513afc326e1514e96" id="r_a22246923a312641513afc326e1514e96"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#a22246923a312641513afc326e1514e96">ImageGenerationStatus</a> : std::uint8_t { <a class="el" href="#a22246923a312641513afc326e1514e96a444bcb3a3fcf8389296c49467f27e1d6">ok</a>
+, <a class="el" href="#a22246923a312641513afc326e1514e96ac0874c72c2225e7de7fab5514da9ad62">job_fail</a>
+, <a class="el" href="#a22246923a312641513afc326e1514e96a54b9f907c4d5b4555fdd9ed0c0717059">output_invalid</a>
+, <a class="el" href="#a22246923a312641513afc326e1514e96a90272dda245ae1fb3cf197e91a8689dc">timeout</a>
+ }</td></tr>
+<tr class="memitem:a3d9ff347a66c53f208705542c49d35f0" id="r_a3d9ff347a66c53f208705542c49d35f0"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#a3d9ff347a66c53f208705542c49d35f0">GeneratedMediaKind</a> : std::uint8_t { <a class="el" href="#a3d9ff347a66c53f208705542c49d35f0a78805a221a988e79ef3f42d7c5bfd418">image</a>
+ }</td></tr>
 <tr class="memitem:a3ff4d44ea462322d6959b0dc6babd942" id="r_a3ff4d44ea462322d6959b0dc6babd942"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#a3ff4d44ea462322d6959b0dc6babd942">TurnStepKind</a> : std::uint8_t { <br />
 &#160;&#160;<a class="el" href="#a3ff4d44ea462322d6959b0dc6babd942ac22de16d2fed25b7a3d34d4385f4bd14">query_rewrite</a>
 , <a class="el" href="#a3ff4d44ea462322d6959b0dc6babd942a21f65ca35cb6482303b54ee9886af21c">model_turn</a>
@@ -420,12 +433,15 @@ Functions</h2></td></tr>
 <tr class="memdesc:a63efb4cd0b6306565e0a7f8606da0df0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decodes telegram.tdlib_db_key (hex, at least 16 bytes) to the bytes TDLib takes.  <br /></td></tr>
 <tr class="memitem:afe77c509753f74ae0fbc4b774765ed68" id="r_afe77c509753f74ae0fbc4b774765ed68"><td class="memItemLeft">constexpr std::string_view&#160;</td><td class="memItemRight"><a class="el" href="#afe77c509753f74ae0fbc4b774765ed68">transcription_status_name</a> (<a class="el" href="#a977bc7dd5a9bead281c312d92e76b691">TranscriptionStatus</a> status) noexcept</td></tr>
 <tr class="memitem:add66e5d36e2b34da7242b9fb54de3a48" id="r_add66e5d36e2b34da7242b9fb54de3a48"><td class="memItemLeft">constexpr std::string_view&#160;</td><td class="memItemRight"><a class="el" href="#add66e5d36e2b34da7242b9fb54de3a48">vision_status_name</a> (<a class="el" href="#a3aafbd74edccf21648d69d12d8f06ad3">VisionStatus</a> status) noexcept</td></tr>
+<tr class="memitem:a313bba66b154d5b78d578c4ef283ef85" id="r_a313bba66b154d5b78d578c4ef283ef85"><td class="memItemLeft">constexpr std::string_view&#160;</td><td class="memItemRight"><a class="el" href="#a313bba66b154d5b78d578c4ef283ef85">image_generation_status_name</a> (<a class="el" href="#a22246923a312641513afc326e1514e96">ImageGenerationStatus</a> status) noexcept</td></tr>
+<tr class="memitem:ae93eda6a5d49c7e30df34ca134f0ae75" id="r_ae93eda6a5d49c7e30df34ca134f0ae75"><td class="memItemLeft">constexpr std::string_view&#160;</td><td class="memItemRight"><a class="el" href="#ae93eda6a5d49c7e30df34ca134f0ae75">generated_media_kind_name</a> (<a class="el" href="#a3d9ff347a66c53f208705542c49d35f0">GeneratedMediaKind</a> kind) noexcept</td></tr>
 <tr class="memitem:a0c2eefedda980fa97ce6c7d02f9e4438" id="r_a0c2eefedda980fa97ce6c7d02f9e4438"><td class="memItemLeft">constexpr std::string_view&#160;</td><td class="memItemRight"><a class="el" href="#a0c2eefedda980fa97ce6c7d02f9e4438">tool_name</a> (<a class="el" href="#a8c555943431fc1660973b134c4de96ac">ToolName</a> tool) noexcept</td></tr>
 <tr class="memitem:a4efa2230fbf3e97294b46b4ff6751497" id="r_a4efa2230fbf3e97294b46b4ff6751497"><td class="memItemLeft">constexpr std::string_view&#160;</td><td class="memItemRight"><a class="el" href="#a4efa2230fbf3e97294b46b4ff6751497">tool_lookup_status_name</a> (<a class="el" href="#a438b635e6d3625095f99077c0c451e87">ToolLookupStatus</a> status) noexcept</td></tr>
 <tr class="memitem:ac3c5386c22b1ced07e0eb39453cf1fdd" id="r_ac3c5386c22b1ced07e0eb39453cf1fdd"><td class="memItemLeft">constexpr std::string_view&#160;</td><td class="memItemRight"><a class="el" href="#ac3c5386c22b1ced07e0eb39453cf1fdd">tool_status_name</a> (<a class="el" href="#a7cc0e96a4b88aec953b9f446408cdca5">ToolStatus</a> status) noexcept</td></tr>
 <tr class="memitem:a18f238e529ed88c8b8ac08829205293a" id="r_a18f238e529ed88c8b8ac08829205293a"><td class="memItemLeft">constexpr std::string_view&#160;</td><td class="memItemRight"><a class="el" href="#a18f238e529ed88c8b8ac08829205293a">mood_label_name</a> (<a class="el" href="#a32d97c70620746f6200baef3944830e5">MoodLabel</a> label) noexcept</td></tr>
 <tr class="memitem:ad56a3d29b9d30c4c34cf5ebe691ac9df" id="r_ad56a3d29b9d30c4c34cf5ebe691ac9df"><td class="memItemLeft">constexpr std::string_view&#160;</td><td class="memItemRight"><a class="el" href="#ad56a3d29b9d30c4c34cf5ebe691ac9df">mood_proposal_name</a> (<a class="el" href="#a4d1d4a58c12bf4bc8cb451f7ca96f021">MoodProposal</a> outcome) noexcept</td></tr>
 <tr class="memitem:ab840f38d8393cc5fbbaf3e4222ac3db2" id="r_ab840f38d8393cc5fbbaf3e4222ac3db2"><td class="memItemLeft">constexpr <a class="el" href="#af32d6a174a63d1b1a3b2c6554991c2a9">EmbeddingStatus</a>&#160;</td><td class="memItemRight"><a class="el" href="#ab840f38d8393cc5fbbaf3e4222ac3db2">embedding_status</a> (<a class="el" href="#ae1b85e86dd0fd4747486e863772ad2ed">ErrorCode</a> code) noexcept</td></tr>
+<tr class="memitem:a23489a8157d83196b191ab8c15bbc212" id="r_a23489a8157d83196b191ab8c15bbc212"><td class="memItemLeft">constexpr <a class="el" href="#a22246923a312641513afc326e1514e96">ImageGenerationStatus</a>&#160;</td><td class="memItemRight"><a class="el" href="#a23489a8157d83196b191ab8c15bbc212">image_generation_status</a> (<a class="el" href="#ae1b85e86dd0fd4747486e863772ad2ed">ErrorCode</a> code) noexcept</td></tr>
 <tr class="memitem:a64183942c116de9204d011ebd4725b87" id="r_a64183942c116de9204d011ebd4725b87"><td class="memItemLeft">constexpr std::string_view&#160;</td><td class="memItemRight"><a class="el" href="#a64183942c116de9204d011ebd4725b87">proactive_suppression_name</a> (<a class="el" href="#a115463f1844bafa2969d4304a4c51aba">ProactiveSuppression</a> reason) noexcept</td></tr>
 <tr class="memitem:abe9ef8dcb7f869d19b34d77d0554a80c" id="r_abe9ef8dcb7f869d19b34d77d0554a80c"><td class="memItemLeft">constexpr std::string_view&#160;</td><td class="memItemRight"><a class="el" href="#abe9ef8dcb7f869d19b34d77d0554a80c">reply_status_name</a> (<a class="el" href="#a938959f5288411e6e3a4023cd5c2e6ed">ReplyStatus</a> status) noexcept</td></tr>
 <tr class="memitem:a97947935cc410272b3395671e1cf2515" id="r_a97947935cc410272b3395671e1cf2515"><td class="memItemLeft">constexpr std::string_view&#160;</td><td class="memItemRight"><a class="el" href="#a97947935cc410272b3395671e1cf2515">activity_state_name</a> (<a class="el" href="#aa43521a440ff3e6ffbb6a4375557bc23">ActivityState</a> state) noexcept</td></tr>
@@ -453,6 +469,7 @@ requires TraceIdSource&lt;T&gt;</td></tr>
 <tr class="memitem:a6a6544beda38c9f98168128d9bd4fa50" id="r_a6a6544beda38c9f98168128d9bd4fa50"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a6a6544beda38c9f98168128d9bd4fa50">TEST_CASE</a> (&quot;config extends: a base that is not valid JSON is config_parse_fail naming the base&quot;, &quot;[core][config][extends]&quot;)</td></tr>
 <tr class="memitem:aae6d8f9f3f152179abbd5d90da4700f9" id="r_aae6d8f9f3f152179abbd5d90da4700f9"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aae6d8f9f3f152179abbd5d90da4700f9">TEST_CASE</a> (&quot;config extends: the base is capped like the selected file&quot;, &quot;[core][config][extends]&quot;)</td></tr>
 <tr class="memitem:a94ed98d73aebc7da7f882cf8f3ec65a1" id="r_a94ed98d73aebc7da7f882cf8f3ec65a1"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a94ed98d73aebc7da7f882cf8f3ec65a1">TEST_CASE</a> (&quot;config extends: a text document cannot resolve extends&quot;, &quot;[core][config][extends]&quot;)</td></tr>
+<tr class="memitem:a426a3cc23d34dd335eb17624fc97cdd3" id="r_a426a3cc23d34dd335eb17624fc97cdd3"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a426a3cc23d34dd335eb17624fc97cdd3">TEST_CASE</a> (&quot;config: the <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1image.html">image</a> section is a base URL and two directories&quot;, &quot;[core][config]&quot;)</td></tr>
 <tr class="memitem:a392d0fe5bba9a73e6b59bc0fe14b05d0" id="r_a392d0fe5bba9a73e6b59bc0fe14b05d0"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a392d0fe5bba9a73e6b59bc0fe14b05d0">TEST_CASE</a> (&quot;config: <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1llm.html">llm</a> accepts selected endpoint and model&quot;, &quot;[core][config]&quot;)</td></tr>
 <tr class="memitem:a47fc92f84c6f4a5b18a19d4b63675b02" id="r_a47fc92f84c6f4a5b18a19d4b63675b02"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a47fc92f84c6f4a5b18a19d4b63675b02">TEST_CASE</a> (&quot;config: <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1llm.html">llm</a> accepts a separate embedding endpoint, model and dimension&quot;, &quot;[core][config]&quot;)</td></tr>
 <tr class="memitem:a819f50f6649230d0f4e32386f1b7bb3b" id="r_a819f50f6649230d0f4e32386f1b7bb3b"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a819f50f6649230d0f4e32386f1b7bb3b">TEST_CASE</a> (&quot;config: the embedding settings are rejected by name&quot;, &quot;[core][config]&quot;)</td></tr>
@@ -633,7 +650,7 @@ Variables</h2></td></tr>
 <tr><td class="fieldname"><a id="aa43521a440ff3e6ffbb6a4375557bc23a10df33c61841f1a9ae60a31fc994a615" name="aa43521a440ff3e6ffbb6a4375557bc23a10df33c61841f1a9ae60a31fc994a615"></a>chatting&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00090">90</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="labels_8hpp_source.html#l00088">88</a> of file <a class="el" href="labels_8hpp_source.html">labels.hpp</a>.</p>
 
 </div>
 </div>
@@ -661,7 +678,7 @@ Variables</h2></td></tr>
 <tr><td class="fieldname"><a id="ad39713d5a1889f1f30a48ea62548b7aea67ba0270a701fabbed5fa03a805b1e39" name="ad39713d5a1889f1f30a48ea62548b7aea67ba0270a701fabbed5fa03a805b1e39"></a>inflight&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00038">38</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="labels_8hpp_source.html#l00036">36</a> of file <a class="el" href="labels_8hpp_source.html">labels.hpp</a>.</p>
 
 </div>
 </div>
@@ -690,7 +707,7 @@ Variables</h2></td></tr>
 <tr><td class="fieldname"><a id="aba2fc4f69fe77558574fdb20cb694f27ab2fdab230a2c39f3595a947861863cb7" name="aba2fc4f69fe77558574fdb20cb694f27ab2fdab230a2c39f3595a947861863cb7"></a>ready&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00027">27</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="labels_8hpp_source.html#l00025">25</a> of file <a class="el" href="labels_8hpp_source.html">labels.hpp</a>.</p>
 
 </div>
 </div>
@@ -721,7 +738,7 @@ Variables</h2></td></tr>
 <tr><td class="fieldname"><a id="a6f3dee533d5e7c4014934e6ae310dcc0a26934eb377001f66e37289a5c93fe284" name="a6f3dee533d5e7c4014934e6ae310dcc0a26934eb377001f66e37289a5c93fe284"></a>failed&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00097">97</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="labels_8hpp_source.html#l00095">95</a> of file <a class="el" href="labels_8hpp_source.html">labels.hpp</a>.</p>
 
 </div>
 </div>
@@ -750,7 +767,7 @@ Variables</h2></td></tr>
 <tr><td class="fieldname"><a id="af32d6a174a63d1b1a3b2c6554991c2a9afa5a1299c298ea39fb893169e211ceda" name="af32d6a174a63d1b1a3b2c6554991c2a9afa5a1299c298ea39fb893169e211ceda"></a>dimension_mismatch&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00043">43</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="labels_8hpp_source.html#l00041">41</a> of file <a class="el" href="labels_8hpp_source.html">labels.hpp</a>.</p>
 
 </div>
 </div>
@@ -820,9 +837,39 @@ Variables</h2></td></tr>
 <tr><td class="fieldname"><a id="ae1b85e86dd0fd4747486e863772ad2eda1cd19bb70245565859f6811d03c16a59" name="ae1b85e86dd0fd4747486e863772ad2eda1cd19bb70245565859f6811d03c16a59"></a>transcription_fail&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="ae1b85e86dd0fd4747486e863772ad2edae48a07b17bfdb8d71910d8c2e62cf443" name="ae1b85e86dd0fd4747486e863772ad2edae48a07b17bfdb8d71910d8c2e62cf443"></a>vision_fail&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="ae1b85e86dd0fd4747486e863772ad2eda99539d34c6384ec3dcf6dbeb3104dcac" name="ae1b85e86dd0fd4747486e863772ad2eda99539d34c6384ec3dcf6dbeb3104dcac"></a>media_unsupported&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="ae1b85e86dd0fd4747486e863772ad2eda3f7717dc35cc5adbfae58f23f7d0e0ca" name="ae1b85e86dd0fd4747486e863772ad2eda3f7717dc35cc5adbfae58f23f7d0e0ca"></a>comfy_job_fail&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="ae1b85e86dd0fd4747486e863772ad2edaa4b6eac744b5ff0fc4e707aaa32c9a66" name="ae1b85e86dd0fd4747486e863772ad2edaa4b6eac744b5ff0fc4e707aaa32c9a66"></a>comfy_output_invalid&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="ae1b85e86dd0fd4747486e863772ad2eda427bb20dde80dbacfdbf6106bc17fcfe" name="ae1b85e86dd0fd4747486e863772ad2eda427bb20dde80dbacfdbf6106bc17fcfe"></a>external_timeout&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
 <p class="definition">Definition at line <a class="el" href="error_8hpp_source.html#l00014">14</a> of file <a class="el" href="error_8hpp_source.html">error.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a3d9ff347a66c53f208705542c49d35f0" name="a3d9ff347a66c53f208705542c49d35f0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3d9ff347a66c53f208705542c49d35f0">&#9670;&#160;</a></span>GeneratedMediaKind</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="#a3d9ff347a66c53f208705542c49d35f0">aw::smlq_sfw::core::GeneratedMediaKind</a> : std::uint8_t</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel strong">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a3d9ff347a66c53f208705542c49d35f0a78805a221a988e79ef3f42d7c5bfd418" name="a3d9ff347a66c53f208705542c49d35f0a78805a221a988e79ef3f42d7c5bfd418"></a>image&#160;</td><td class="fielddoc"></td></tr>
+</table>
+
+<p class="definition">Definition at line <a class="el" href="labels_8hpp_source.html#l00146">146</a> of file <a class="el" href="labels_8hpp_source.html">labels.hpp</a>.</p>
 
 </div>
 </div>
@@ -851,7 +898,37 @@ Variables</h2></td></tr>
 <tr><td class="fieldname"><a id="a0722dabd462fa0f08ef9c3a1bfa5ed55ad67aa223e0c2171d600f68d008d29c33" name="a0722dabd462fa0f08ef9c3a1bfa5ed55ad67aa223e0c2171d600f68d008d29c33"></a>quarantined&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00051">51</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="labels_8hpp_source.html#l00049">49</a> of file <a class="el" href="labels_8hpp_source.html">labels.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a22246923a312641513afc326e1514e96" name="a22246923a312641513afc326e1514e96"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a22246923a312641513afc326e1514e96">&#9670;&#160;</a></span>ImageGenerationStatus</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="#a22246923a312641513afc326e1514e96">aw::smlq_sfw::core::ImageGenerationStatus</a> : std::uint8_t</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel strong">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a22246923a312641513afc326e1514e96a444bcb3a3fcf8389296c49467f27e1d6" name="a22246923a312641513afc326e1514e96a444bcb3a3fcf8389296c49467f27e1d6"></a>ok&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a22246923a312641513afc326e1514e96ac0874c72c2225e7de7fab5514da9ad62" name="a22246923a312641513afc326e1514e96ac0874c72c2225e7de7fab5514da9ad62"></a>job_fail&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a22246923a312641513afc326e1514e96a54b9f907c4d5b4555fdd9ed0c0717059" name="a22246923a312641513afc326e1514e96a54b9f907c4d5b4555fdd9ed0c0717059"></a>output_invalid&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a22246923a312641513afc326e1514e96a90272dda245ae1fb3cf197e91a8689dc" name="a22246923a312641513afc326e1514e96a90272dda245ae1fb3cf197e91a8689dc"></a>timeout&#160;</td><td class="fielddoc"></td></tr>
+</table>
+
+<p class="definition">Definition at line <a class="el" href="labels_8hpp_source.html#l00143">143</a> of file <a class="el" href="labels_8hpp_source.html">labels.hpp</a>.</p>
 
 </div>
 </div>
@@ -882,7 +959,7 @@ Variables</h2></td></tr>
 <tr><td class="fieldname"><a id="ad4320eb08ac9cc8627cca4b9efc9e5c7af12018a4e7e4d82390a0dda77156caa0" name="ad4320eb08ac9cc8627cca4b9efc9e5c7af12018a4e7e4d82390a0dda77156caa0"></a>invalid_response&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00030">30</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="labels_8hpp_source.html#l00028">28</a> of file <a class="el" href="labels_8hpp_source.html">labels.hpp</a>.</p>
 
 </div>
 </div>
@@ -942,7 +1019,7 @@ Variables</h2></td></tr>
 <tr><td class="fieldname"><a id="acc26b4eefa0082da22f3619aba773c74a41d368a58ee26891a6a586ddaaa604f8" name="acc26b4eefa0082da22f3619aba773c74a41d368a58ee26891a6a586ddaaa604f8"></a>dropped&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00129">129</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="labels_8hpp_source.html#l00127">127</a> of file <a class="el" href="labels_8hpp_source.html">labels.hpp</a>.</p>
 
 </div>
 </div>
@@ -970,7 +1047,7 @@ Variables</h2></td></tr>
 <tr><td class="fieldname"><a id="aaf72955edf936f4962ddee5cbff87d8facb5e100e5a9a3e7f6d1fd97512215282" name="aaf72955edf936f4962ddee5cbff87d8facb5e100e5a9a3e7f6d1fd97512215282"></a>error&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00040">40</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="labels_8hpp_source.html#l00038">38</a> of file <a class="el" href="labels_8hpp_source.html">labels.hpp</a>.</p>
 
 </div>
 </div>
@@ -1059,7 +1136,7 @@ Variables</h2></td></tr>
 <tr><td class="fieldname"><a id="a32d97c70620746f6200baef3944830e5acb5e100e5a9a3e7f6d1fd97512215282" name="a32d97c70620746f6200baef3944830e5acb5e100e5a9a3e7f6d1fd97512215282"></a>error&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00060">60</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="labels_8hpp_source.html#l00058">58</a> of file <a class="el" href="labels_8hpp_source.html">labels.hpp</a>.</p>
 
 </div>
 </div>
@@ -1090,7 +1167,7 @@ Variables</h2></td></tr>
 <tr><td class="fieldname"><a id="a4d1d4a58c12bf4bc8cb451f7ca96f021a38881e0a24039dc2621e1d6f86cb71f7" name="a4d1d4a58c12bf4bc8cb451f7ca96f021a38881e0a24039dc2621e1d6f86cb71f7"></a>cancelled&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00066">66</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="labels_8hpp_source.html#l00064">64</a> of file <a class="el" href="labels_8hpp_source.html">labels.hpp</a>.</p>
 
 </div>
 </div>
@@ -1123,7 +1200,7 @@ Variables</h2></td></tr>
 <tr><td class="fieldname"><a id="a115463f1844bafa2969d4304a4c51abaa96ab4e163f4ee03aaa4d1051aa51d204" name="a115463f1844bafa2969d4304a4c51abaa96ab4e163f4ee03aaa4d1051aa51d204"></a>resource&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00075">75</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="labels_8hpp_source.html#l00073">73</a> of file <a class="el" href="labels_8hpp_source.html">labels.hpp</a>.</p>
 
 </div>
 </div>
@@ -1151,7 +1228,7 @@ Variables</h2></td></tr>
 <tr><td class="fieldname"><a id="ab961773f32ce3dafe3e41e5bace46190adce4a640a8b606a2290c35b8d8d1e9d6" name="ab961773f32ce3dafe3e41e5bace46190adce4a640a8b606a2290c35b8d8d1e9d6"></a>filtered&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00022">22</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="labels_8hpp_source.html#l00020">20</a> of file <a class="el" href="labels_8hpp_source.html">labels.hpp</a>.</p>
 
 </div>
 </div>
@@ -1181,7 +1258,7 @@ Variables</h2></td></tr>
 <tr><td class="fieldname"><a id="a839a521b083a13e76d208c81ccddbc1aafedb2d84cafe20862cb4399751a8a7e3" name="a839a521b083a13e76d208c81ccddbc1aafedb2d84cafe20862cb4399751a8a7e3"></a>invalid&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00055">55</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="labels_8hpp_source.html#l00053">53</a> of file <a class="el" href="labels_8hpp_source.html">labels.hpp</a>.</p>
 
 </div>
 </div>
@@ -1210,7 +1287,7 @@ Variables</h2></td></tr>
 <tr><td class="fieldname"><a id="a938959f5288411e6e3a4023cd5c2e6eda38881e0a24039dc2621e1d6f86cb71f7" name="a938959f5288411e6e3a4023cd5c2e6eda38881e0a24039dc2621e1d6f86cb71f7"></a>cancelled&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00035">35</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="labels_8hpp_source.html#l00033">33</a> of file <a class="el" href="labels_8hpp_source.html">labels.hpp</a>.</p>
 
 </div>
 </div>
@@ -1239,7 +1316,7 @@ Variables</h2></td></tr>
 <tr><td class="fieldname"><a id="ad6306f89c3af3aa42a6af80e9865d79da41d368a58ee26891a6a586ddaaa604f8" name="ad6306f89c3af3aa42a6af80e9865d79da41d368a58ee26891a6a586ddaaa604f8"></a>dropped&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00024">24</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="labels_8hpp_source.html#l00022">22</a> of file <a class="el" href="labels_8hpp_source.html">labels.hpp</a>.</p>
 
 </div>
 </div>
@@ -1268,7 +1345,7 @@ Variables</h2></td></tr>
 <tr><td class="fieldname"><a id="aeca597aab150db292fd0759d526323b8a1b1cc7f086b3f074da452bc3129981eb" name="aeca597aab150db292fd0759d526323b8a1b1cc7f086b3f074da452bc3129981eb"></a>query&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00046">46</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="labels_8hpp_source.html#l00044">44</a> of file <a class="el" href="labels_8hpp_source.html">labels.hpp</a>.</p>
 
 </div>
 </div>
@@ -1297,7 +1374,7 @@ Variables</h2></td></tr>
 <tr><td class="fieldname"><a id="a438b635e6d3625095f99077c0c451e87a4ccb1142ebdd7ca505d88c28df648283" name="a438b635e6d3625095f99077c0c451e87a4ccb1142ebdd7ca505d88c28df648283"></a>fallback&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00122">122</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="labels_8hpp_source.html#l00120">120</a> of file <a class="el" href="labels_8hpp_source.html">labels.hpp</a>.</p>
 
 </div>
 </div>
@@ -1332,7 +1409,7 @@ Variables</h2></td></tr>
 <tr><td class="fieldname"><a id="a8c555943431fc1660973b134c4de96aca70b70caf85373de0b254418d4e7b1a58" name="a8c555943431fc1660973b134c4de96aca70b70caf85373de0b254418d4e7b1a58"></a>find_tools&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00103">103</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="labels_8hpp_source.html#l00101">101</a> of file <a class="el" href="labels_8hpp_source.html">labels.hpp</a>.</p>
 
 </div>
 </div>
@@ -1361,7 +1438,7 @@ Variables</h2></td></tr>
 <tr><td class="fieldname"><a id="a7cc0e96a4b88aec953b9f446408cdca5acb5e100e5a9a3e7f6d1fd97512215282" name="a7cc0e96a4b88aec953b9f446408cdca5acb5e100e5a9a3e7f6d1fd97512215282"></a>error&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00116">116</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="labels_8hpp_source.html#l00114">114</a> of file <a class="el" href="labels_8hpp_source.html">labels.hpp</a>.</p>
 
 </div>
 </div>
@@ -1390,7 +1467,7 @@ Variables</h2></td></tr>
 <tr><td class="fieldname"><a id="a977bc7dd5a9bead281c312d92e76b691a90272dda245ae1fb3cf197e91a8689dc" name="a977bc7dd5a9bead281c312d92e76b691a90272dda245ae1fb3cf197e91a8689dc"></a>timeout&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00134">134</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="labels_8hpp_source.html#l00132">132</a> of file <a class="el" href="labels_8hpp_source.html">labels.hpp</a>.</p>
 
 </div>
 </div>
@@ -1481,7 +1558,7 @@ Variables</h2></td></tr>
 <tr><td class="fieldname"><a id="a3aafbd74edccf21648d69d12d8f06ad3a90272dda245ae1fb3cf197e91a8689dc" name="a3aafbd74edccf21648d69d12d8f06ad3a90272dda245ae1fb3cf197e91a8689dc"></a>timeout&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00139">139</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="labels_8hpp_source.html#l00137">137</a> of file <a class="el" href="labels_8hpp_source.html">labels.hpp</a>.</p>
 
 </div>
 </div>
@@ -1509,7 +1586,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00292">292</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="labels_8hpp_source.html#l00337">337</a> of file <a class="el" href="labels_8hpp_source.html">labels.hpp</a>.</p>
 
 </div>
 </div>
@@ -1536,7 +1613,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00305">305</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="labels_8hpp_source.html#l00350">350</a> of file <a class="el" href="labels_8hpp_source.html">labels.hpp</a>.</p>
 
 </div>
 </div>
@@ -1563,7 +1640,88 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00252">252</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="labels_8hpp_source.html#l00283">283</a> of file <a class="el" href="labels_8hpp_source.html">labels.hpp</a>.</p>
+
+</div>
+</div>
+<a id="ae93eda6a5d49c7e30df34ca134f0ae75" name="ae93eda6a5d49c7e30df34ca134f0ae75"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae93eda6a5d49c7e30df34ca134f0ae75">&#9670;&#160;</a></span>generated_media_kind_name()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string_view aw::smlq_sfw::core::generated_media_kind_name </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#a3d9ff347a66c53f208705542c49d35f0">GeneratedMediaKind</a></td>          <td class="paramname"><span class="paramname"><em>kind</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel constexpr">constexpr</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="labels_8hpp_source.html#l00191">191</a> of file <a class="el" href="labels_8hpp_source.html">labels.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a23489a8157d83196b191ab8c15bbc212" name="a23489a8157d83196b191ab8c15bbc212"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a23489a8157d83196b191ab8c15bbc212">&#9670;&#160;</a></span>image_generation_status()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#a22246923a312641513afc326e1514e96">ImageGenerationStatus</a> aw::smlq_sfw::core::image_generation_status </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#ae1b85e86dd0fd4747486e863772ad2ed">ErrorCode</a></td>          <td class="paramname"><span class="paramname"><em>code</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel constexpr">constexpr</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="labels_8hpp_source.html#l00289">289</a> of file <a class="el" href="labels_8hpp_source.html">labels.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a313bba66b154d5b78d578c4ef283ef85" name="a313bba66b154d5b78d578c4ef283ef85"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a313bba66b154d5b78d578c4ef283ef85">&#9670;&#160;</a></span>image_generation_status_name()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string_view aw::smlq_sfw::core::image_generation_status_name </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#a22246923a312641513afc326e1514e96">ImageGenerationStatus</a></td>          <td class="paramname"><span class="paramname"><em>status</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel constexpr">constexpr</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="labels_8hpp_source.html#l00176">176</a> of file <a class="el" href="labels_8hpp_source.html">labels.hpp</a>.</p>
 
 </div>
 </div>
@@ -1611,7 +1769,7 @@ Variables</h2></td></tr>
 
 <p>Reads and parses a config file; config_read_fail when it cannot be read or exceeds kMaxConfigFileBytes. </p>
 
-<p class="definition">Definition at line <a class="el" href="config_8cpp_source.html#l00198">198</a> of file <a class="el" href="config_8cpp_source.html">config.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="config_8cpp_source.html#l00202">202</a> of file <a class="el" href="config_8cpp_source.html">config.cpp</a>.</p>
 
 </div>
 </div>
@@ -1722,7 +1880,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00220">220</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="labels_8hpp_source.html#l00251">251</a> of file <a class="el" href="labels_8hpp_source.html">labels.hpp</a>.</p>
 
 </div>
 </div>
@@ -1749,7 +1907,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00235">235</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="labels_8hpp_source.html#l00266">266</a> of file <a class="el" href="labels_8hpp_source.html">labels.hpp</a>.</p>
 
 </div>
 </div>
@@ -2051,7 +2209,7 @@ requires TraceIdSource&lt;T&gt;</div>
 <p>Parses the config JSON (all settings, including Telegram credentials). </p>
 <p>Omitted keys keep the struct defaults. Errors: config_parse_fail (bad syntax), config_invalid (wrong type, out-of-range value). </p>
 
-<p class="definition">Definition at line <a class="el" href="config_8cpp_source.html#l00174">174</a> of file <a class="el" href="config_8cpp_source.html">config.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="config_8cpp_source.html#l00178">178</a> of file <a class="el" href="config_8cpp_source.html">config.cpp</a>.</p>
 
 </div>
 </div>
@@ -2149,7 +2307,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00258">258</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="labels_8hpp_source.html#l00303">303</a> of file <a class="el" href="labels_8hpp_source.html">labels.hpp</a>.</p>
 
 </div>
 </div>
@@ -2176,12 +2334,12 @@ requires TraceIdSource&lt;T&gt;</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00279">279</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="labels_8hpp_source.html#l00324">324</a> of file <a class="el" href="labels_8hpp_source.html">labels.hpp</a>.</p>
 
 </div>
 </div>
 <a id="a1874c6ee5ab20cd0573bd44b1c8347f3" name="a1874c6ee5ab20cd0573bd44b1c8347f3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1874c6ee5ab20cd0573bd44b1c8347f3">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a1874c6ee5ab20cd0573bd44b1c8347f3">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2204,7 +2362,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </div>
 </div>
 <a id="a6a6544beda38c9f98168128d9bd4fa50" name="a6a6544beda38c9f98168128d9bd4fa50"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6a6544beda38c9f98168128d9bd4fa50">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a6a6544beda38c9f98168128d9bd4fa50">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2227,7 +2385,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </div>
 </div>
 <a id="a04f4d13fd20ca66d5684fd0bade7ade7" name="a04f4d13fd20ca66d5684fd0bade7ade7"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a04f4d13fd20ca66d5684fd0bade7ade7">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a04f4d13fd20ca66d5684fd0bade7ade7">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2250,7 +2408,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </div>
 </div>
 <a id="a94ed98d73aebc7da7f882cf8f3ec65a1" name="a94ed98d73aebc7da7f882cf8f3ec65a1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a94ed98d73aebc7da7f882cf8f3ec65a1">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a94ed98d73aebc7da7f882cf8f3ec65a1">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2273,7 +2431,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </div>
 </div>
 <a id="ae1260695762196508a491fb86e0b8e71" name="ae1260695762196508a491fb86e0b8e71"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae1260695762196508a491fb86e0b8e71">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ae1260695762196508a491fb86e0b8e71">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2296,7 +2454,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </div>
 </div>
 <a id="aa144d03762d4c4904bc97a6dc8808f6d" name="aa144d03762d4c4904bc97a6dc8808f6d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa144d03762d4c4904bc97a6dc8808f6d">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aa144d03762d4c4904bc97a6dc8808f6d">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2319,7 +2477,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </div>
 </div>
 <a id="a9b7b23bee6db12e4419571df5c84efbf" name="a9b7b23bee6db12e4419571df5c84efbf"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9b7b23bee6db12e4419571df5c84efbf">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[7/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a9b7b23bee6db12e4419571df5c84efbf">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[7/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2342,7 +2500,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </div>
 </div>
 <a id="a4531de0312a2d2ad4b9f0afbac83ea08" name="a4531de0312a2d2ad4b9f0afbac83ea08"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4531de0312a2d2ad4b9f0afbac83ea08">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[8/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a4531de0312a2d2ad4b9f0afbac83ea08">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[8/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2365,7 +2523,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </div>
 </div>
 <a id="aae6d8f9f3f152179abbd5d90da4700f9" name="aae6d8f9f3f152179abbd5d90da4700f9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aae6d8f9f3f152179abbd5d90da4700f9">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[9/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aae6d8f9f3f152179abbd5d90da4700f9">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[9/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2388,7 +2546,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </div>
 </div>
 <a id="a2b6c8ed58efe248bfdb8982ce8f49544" name="a2b6c8ed58efe248bfdb8982ce8f49544"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2b6c8ed58efe248bfdb8982ce8f49544">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[10/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a2b6c8ed58efe248bfdb8982ce8f49544">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[10/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2411,7 +2569,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </div>
 </div>
 <a id="a8d3737cd34f15bd3ebddee7c4e74b6b0" name="a8d3737cd34f15bd3ebddee7c4e74b6b0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8d3737cd34f15bd3ebddee7c4e74b6b0">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[11/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a8d3737cd34f15bd3ebddee7c4e74b6b0">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[11/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2434,7 +2592,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </div>
 </div>
 <a id="ad9e977d21674a0ad7da9d329f03bc0da" name="ad9e977d21674a0ad7da9d329f03bc0da"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad9e977d21674a0ad7da9d329f03bc0da">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[12/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ad9e977d21674a0ad7da9d329f03bc0da">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[12/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2452,12 +2610,12 @@ requires TraceIdSource&lt;T&gt;</div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="config__test_8cpp_source.html#l00308">308</a> of file <a class="el" href="config__test_8cpp_source.html">config_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="config__test_8cpp_source.html#l00316">316</a> of file <a class="el" href="config__test_8cpp_source.html">config_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a0cdfb466490931756db91d438d626b1d" name="a0cdfb466490931756db91d438d626b1d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0cdfb466490931756db91d438d626b1d">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[13/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a0cdfb466490931756db91d438d626b1d">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[13/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2480,7 +2638,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </div>
 </div>
 <a id="a35022119d6f3d5eba00558306e4c63be" name="a35022119d6f3d5eba00558306e4c63be"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a35022119d6f3d5eba00558306e4c63be">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[14/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a35022119d6f3d5eba00558306e4c63be">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[14/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2498,12 +2656,12 @@ requires TraceIdSource&lt;T&gt;</div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="config__test_8cpp_source.html#l00265">265</a> of file <a class="el" href="config__test_8cpp_source.html">config_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="config__test_8cpp_source.html#l00273">273</a> of file <a class="el" href="config__test_8cpp_source.html">config_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a3746570d129364b331782e6637362285" name="a3746570d129364b331782e6637362285"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3746570d129364b331782e6637362285">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[15/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a3746570d129364b331782e6637362285">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[15/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2526,7 +2684,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </div>
 </div>
 <a id="a67ad9aa1af15ea5e0753187a9cd19a1a" name="a67ad9aa1af15ea5e0753187a9cd19a1a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a67ad9aa1af15ea5e0753187a9cd19a1a">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[16/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a67ad9aa1af15ea5e0753187a9cd19a1a">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[16/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2554,7 +2712,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </div>
 </div>
 <a id="ace967fd3477dde5d2c983781590b1baa" name="ace967fd3477dde5d2c983781590b1baa"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ace967fd3477dde5d2c983781590b1baa">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[17/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ace967fd3477dde5d2c983781590b1baa">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[17/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2577,7 +2735,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </div>
 </div>
 <a id="ade3fbec82c6976ae85b3445e22fc11e6" name="ade3fbec82c6976ae85b3445e22fc11e6"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ade3fbec82c6976ae85b3445e22fc11e6">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[18/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ade3fbec82c6976ae85b3445e22fc11e6">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[18/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2605,7 +2763,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </div>
 </div>
 <a id="ad32f11cc2f6a73cc55d48f98ea372aa6" name="ad32f11cc2f6a73cc55d48f98ea372aa6"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad32f11cc2f6a73cc55d48f98ea372aa6">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[19/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ad32f11cc2f6a73cc55d48f98ea372aa6">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[19/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2623,12 +2781,12 @@ requires TraceIdSource&lt;T&gt;</div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="config__test_8cpp_source.html#l00144">144</a> of file <a class="el" href="config__test_8cpp_source.html">config_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="config__test_8cpp_source.html#l00149">149</a> of file <a class="el" href="config__test_8cpp_source.html">config_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a1ada7494dad394e4df78a820ff6aaba1" name="a1ada7494dad394e4df78a820ff6aaba1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1ada7494dad394e4df78a820ff6aaba1">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[20/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a1ada7494dad394e4df78a820ff6aaba1">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[20/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2646,12 +2804,12 @@ requires TraceIdSource&lt;T&gt;</div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="config__test_8cpp_source.html#l00170">170</a> of file <a class="el" href="config__test_8cpp_source.html">config_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="config__test_8cpp_source.html#l00175">175</a> of file <a class="el" href="config__test_8cpp_source.html">config_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a6d716b4bd1d47b1b1b26446ab5e247c7" name="a6d716b4bd1d47b1b1b26446ab5e247c7"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6d716b4bd1d47b1b1b26446ab5e247c7">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[21/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a6d716b4bd1d47b1b1b26446ab5e247c7">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[21/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2669,12 +2827,12 @@ requires TraceIdSource&lt;T&gt;</div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="config__test_8cpp_source.html#l00290">290</a> of file <a class="el" href="config__test_8cpp_source.html">config_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="config__test_8cpp_source.html#l00298">298</a> of file <a class="el" href="config__test_8cpp_source.html">config_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="ae0db76f95afe84214818f07cf8597b8d" name="ae0db76f95afe84214818f07cf8597b8d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae0db76f95afe84214818f07cf8597b8d">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[22/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ae0db76f95afe84214818f07cf8597b8d">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[22/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2697,7 +2855,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </div>
 </div>
 <a id="a7db356bf1adad2a5d855543ad5dd24b2" name="a7db356bf1adad2a5d855543ad5dd24b2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7db356bf1adad2a5d855543ad5dd24b2">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[23/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a7db356bf1adad2a5d855543ad5dd24b2">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[23/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2725,7 +2883,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </div>
 </div>
 <a id="a47fc92f84c6f4a5b18a19d4b63675b02" name="a47fc92f84c6f4a5b18a19d4b63675b02"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a47fc92f84c6f4a5b18a19d4b63675b02">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[24/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a47fc92f84c6f4a5b18a19d4b63675b02">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[24/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2753,7 +2911,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </div>
 </div>
 <a id="a392d0fe5bba9a73e6b59bc0fe14b05d0" name="a392d0fe5bba9a73e6b59bc0fe14b05d0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a392d0fe5bba9a73e6b59bc0fe14b05d0">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[25/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a392d0fe5bba9a73e6b59bc0fe14b05d0">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[25/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2776,7 +2934,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </div>
 </div>
 <a id="aad7e950e9eb3f5cb19f4e55deb8b3447" name="aad7e950e9eb3f5cb19f4e55deb8b3447"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aad7e950e9eb3f5cb19f4e55deb8b3447">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[26/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aad7e950e9eb3f5cb19f4e55deb8b3447">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[26/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2799,7 +2957,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </div>
 </div>
 <a id="a1981fec03c62f053925ffbde7be8d207" name="a1981fec03c62f053925ffbde7be8d207"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1981fec03c62f053925ffbde7be8d207">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[27/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a1981fec03c62f053925ffbde7be8d207">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[27/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2827,7 +2985,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </div>
 </div>
 <a id="aaa11ac899efa88a6850a908c1e4e020b" name="aaa11ac899efa88a6850a908c1e4e020b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aaa11ac899efa88a6850a908c1e4e020b">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[28/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aaa11ac899efa88a6850a908c1e4e020b">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[28/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2855,7 +3013,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </div>
 </div>
 <a id="afc0b08bbdd7ea761fe63a4aca5fee623" name="afc0b08bbdd7ea761fe63a4aca5fee623"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#afc0b08bbdd7ea761fe63a4aca5fee623">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[29/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#afc0b08bbdd7ea761fe63a4aca5fee623">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[29/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2878,7 +3036,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </div>
 </div>
 <a id="aac1f9b68bc845ad9af7cd532854ccf59" name="aac1f9b68bc845ad9af7cd532854ccf59"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aac1f9b68bc845ad9af7cd532854ccf59">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[30/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aac1f9b68bc845ad9af7cd532854ccf59">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[30/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2906,7 +3064,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </div>
 </div>
 <a id="a4d9c9c4b669026e39ad4cb2dee10497a" name="a4d9c9c4b669026e39ad4cb2dee10497a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4d9c9c4b669026e39ad4cb2dee10497a">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[31/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a4d9c9c4b669026e39ad4cb2dee10497a">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[31/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2924,12 +3082,12 @@ requires TraceIdSource&lt;T&gt;</div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="config__test_8cpp_source.html#l00336">336</a> of file <a class="el" href="config__test_8cpp_source.html">config_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="config__test_8cpp_source.html#l00344">344</a> of file <a class="el" href="config__test_8cpp_source.html">config_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a3ccf421f9005f3f8472bb5547ae56eb2" name="a3ccf421f9005f3f8472bb5547ae56eb2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3ccf421f9005f3f8472bb5547ae56eb2">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[32/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a3ccf421f9005f3f8472bb5547ae56eb2">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[32/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2952,7 +3110,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </div>
 </div>
 <a id="a9e959d40c71506524c695799ddf66329" name="a9e959d40c71506524c695799ddf66329"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9e959d40c71506524c695799ddf66329">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[33/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a9e959d40c71506524c695799ddf66329">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[33/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2975,7 +3133,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </div>
 </div>
 <a id="a22230a58684f45d393c233d3db8cbfe7" name="a22230a58684f45d393c233d3db8cbfe7"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a22230a58684f45d393c233d3db8cbfe7">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[34/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a22230a58684f45d393c233d3db8cbfe7">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[34/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -3003,7 +3161,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </div>
 </div>
 <a id="ac77c5e85f5f3baa490a6a778854d3983" name="ac77c5e85f5f3baa490a6a778854d3983"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac77c5e85f5f3baa490a6a778854d3983">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[35/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ac77c5e85f5f3baa490a6a778854d3983">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[35/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -3026,7 +3184,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </div>
 </div>
 <a id="a880bc7142eeaf3214a386b599b3efabd" name="a880bc7142eeaf3214a386b599b3efabd"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a880bc7142eeaf3214a386b599b3efabd">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[36/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a880bc7142eeaf3214a386b599b3efabd">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[36/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -3049,7 +3207,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </div>
 </div>
 <a id="a41d542169b6b5b2ab9991898bde9820e" name="a41d542169b6b5b2ab9991898bde9820e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a41d542169b6b5b2ab9991898bde9820e">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[37/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a41d542169b6b5b2ab9991898bde9820e">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[37/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -3072,12 +3230,12 @@ requires TraceIdSource&lt;T&gt;</div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="config__test_8cpp_source.html#l00249">249</a> of file <a class="el" href="config__test_8cpp_source.html">config_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="config__test_8cpp_source.html#l00257">257</a> of file <a class="el" href="config__test_8cpp_source.html">config_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a1199c1faac7b5d0852cb6b674f5a9d55" name="a1199c1faac7b5d0852cb6b674f5a9d55"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1199c1faac7b5d0852cb6b674f5a9d55">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[38/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a1199c1faac7b5d0852cb6b674f5a9d55">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[38/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -3100,7 +3258,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </div>
 </div>
 <a id="a482e12b68c1701d6d6011061bccc4db9" name="a482e12b68c1701d6d6011061bccc4db9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a482e12b68c1701d6d6011061bccc4db9">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[39/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a482e12b68c1701d6d6011061bccc4db9">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[39/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -3128,7 +3286,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </div>
 </div>
 <a id="a819f50f6649230d0f4e32386f1b7bb3b" name="a819f50f6649230d0f4e32386f1b7bb3b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a819f50f6649230d0f4e32386f1b7bb3b">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[40/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a819f50f6649230d0f4e32386f1b7bb3b">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[40/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -3150,8 +3308,31 @@ requires TraceIdSource&lt;T&gt;</div>
 
 </div>
 </div>
+<a id="a426a3cc23d34dd335eb17624fc97cdd3" name="a426a3cc23d34dd335eb17624fc97cdd3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a426a3cc23d34dd335eb17624fc97cdd3">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[41/58]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::smlq_sfw::core::TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;config: the <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1image.html">image</a> section is a base URL and two directories&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[core][config]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="config__image__test_8cpp_source.html#l00026">26</a> of file <a class="el" href="config__image__test_8cpp_source.html">config_image_test.cpp</a>.</p>
+
+</div>
+</div>
 <a id="a7051c2c16693912296a67334a875d37e" name="a7051c2c16693912296a67334a875d37e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7051c2c16693912296a67334a875d37e">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[41/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a7051c2c16693912296a67334a875d37e">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[42/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -3179,7 +3360,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </div>
 </div>
 <a id="ac205e401a6f903498d7fedf3a1ad4480" name="ac205e401a6f903498d7fedf3a1ad4480"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac205e401a6f903498d7fedf3a1ad4480">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[42/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ac205e401a6f903498d7fedf3a1ad4480">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[43/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -3202,7 +3383,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </div>
 </div>
 <a id="ad4fa71d2b96b35438b498ed3fe403638" name="ad4fa71d2b96b35438b498ed3fe403638"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad4fa71d2b96b35438b498ed3fe403638">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[43/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ad4fa71d2b96b35438b498ed3fe403638">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[44/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -3220,12 +3401,12 @@ requires TraceIdSource&lt;T&gt;</div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="config__test_8cpp_source.html#l00154">154</a> of file <a class="el" href="config__test_8cpp_source.html">config_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="config__test_8cpp_source.html#l00159">159</a> of file <a class="el" href="config__test_8cpp_source.html">config_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="afb5b103fb87edd95fc04871dddfa7702" name="afb5b103fb87edd95fc04871dddfa7702"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#afb5b103fb87edd95fc04871dddfa7702">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[44/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#afb5b103fb87edd95fc04871dddfa7702">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[45/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -3248,7 +3429,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </div>
 </div>
 <a id="af61673b51fefec2e855365e0290e7898" name="af61673b51fefec2e855365e0290e7898"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af61673b51fefec2e855365e0290e7898">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[45/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#af61673b51fefec2e855365e0290e7898">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[46/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -3271,7 +3452,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </div>
 </div>
 <a id="aac0d7766645e1550276ef584bcf8b288" name="aac0d7766645e1550276ef584bcf8b288"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aac0d7766645e1550276ef584bcf8b288">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[46/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aac0d7766645e1550276ef584bcf8b288">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[47/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -3294,7 +3475,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </div>
 </div>
 <a id="af971acd835de44a1b04080accb14aa35" name="af971acd835de44a1b04080accb14aa35"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af971acd835de44a1b04080accb14aa35">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[47/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#af971acd835de44a1b04080accb14aa35">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[48/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -3312,12 +3493,12 @@ requires TraceIdSource&lt;T&gt;</div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="core__test_8cpp_source.html#l00094">94</a> of file <a class="el" href="core__test_8cpp_source.html">core_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="core__test_8cpp_source.html#l00097">97</a> of file <a class="el" href="core__test_8cpp_source.html">core_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a7aa85f6365434917a6be6b12d8fa2b5f" name="a7aa85f6365434917a6be6b12d8fa2b5f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7aa85f6365434917a6be6b12d8fa2b5f">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[48/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a7aa85f6365434917a6be6b12d8fa2b5f">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[49/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -3340,7 +3521,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </div>
 </div>
 <a id="a1d5100ebff3a333dec5a012e206873bc" name="a1d5100ebff3a333dec5a012e206873bc"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1d5100ebff3a333dec5a012e206873bc">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[49/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a1d5100ebff3a333dec5a012e206873bc">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[50/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -3358,12 +3539,12 @@ requires TraceIdSource&lt;T&gt;</div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="core__test_8cpp_source.html#l00122">122</a> of file <a class="el" href="core__test_8cpp_source.html">core_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="core__test_8cpp_source.html#l00125">125</a> of file <a class="el" href="core__test_8cpp_source.html">core_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a7e4e8d35d3724eaf357f304652b7889c" name="a7e4e8d35d3724eaf357f304652b7889c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7e4e8d35d3724eaf357f304652b7889c">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[50/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a7e4e8d35d3724eaf357f304652b7889c">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[51/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -3386,7 +3567,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </div>
 </div>
 <a id="a353f05dce84df29af45e4e7d2ad98a34" name="a353f05dce84df29af45e4e7d2ad98a34"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a353f05dce84df29af45e4e7d2ad98a34">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[51/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a353f05dce84df29af45e4e7d2ad98a34">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[52/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -3409,7 +3590,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </div>
 </div>
 <a id="accb604ed800c23e84a2967386bee2b70" name="accb604ed800c23e84a2967386bee2b70"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#accb604ed800c23e84a2967386bee2b70">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[52/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#accb604ed800c23e84a2967386bee2b70">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[53/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -3427,12 +3608,12 @@ requires TraceIdSource&lt;T&gt;</div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="core__test_8cpp_source.html#l00106">106</a> of file <a class="el" href="core__test_8cpp_source.html">core_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="core__test_8cpp_source.html#l00109">109</a> of file <a class="el" href="core__test_8cpp_source.html">core_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a29a45f6e1a5f833b83f73c6341663f76" name="a29a45f6e1a5f833b83f73c6341663f76"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a29a45f6e1a5f833b83f73c6341663f76">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[53/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a29a45f6e1a5f833b83f73c6341663f76">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[54/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -3455,7 +3636,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </div>
 </div>
 <a id="af803780c9f73ba5107d3f252b7ae94db" name="af803780c9f73ba5107d3f252b7ae94db"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af803780c9f73ba5107d3f252b7ae94db">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[54/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#af803780c9f73ba5107d3f252b7ae94db">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[55/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -3478,7 +3659,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </div>
 </div>
 <a id="ac8da20897b19c9f4567095db386967a1" name="ac8da20897b19c9f4567095db386967a1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac8da20897b19c9f4567095db386967a1">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[55/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ac8da20897b19c9f4567095db386967a1">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[56/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -3501,12 +3682,12 @@ requires TraceIdSource&lt;T&gt;</div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="core__test_8cpp_source.html#l00079">79</a> of file <a class="el" href="core__test_8cpp_source.html">core_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="core__test_8cpp_source.html#l00082">82</a> of file <a class="el" href="core__test_8cpp_source.html">core_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a0eb5cd8f20b1c0cbfc926585582dd92b" name="a0eb5cd8f20b1c0cbfc926585582dd92b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0eb5cd8f20b1c0cbfc926585582dd92b">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[56/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a0eb5cd8f20b1c0cbfc926585582dd92b">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[57/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -3529,7 +3710,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </div>
 </div>
 <a id="a9b1640f67361f7c915e77e114af8cacf" name="a9b1640f67361f7c915e77e114af8cacf"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9b1640f67361f7c915e77e114af8cacf">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[57/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a9b1640f67361f7c915e77e114af8cacf">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[58/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -3547,7 +3728,7 @@ requires TraceIdSource&lt;T&gt;</div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="core__test_8cpp_source.html#l00088">88</a> of file <a class="el" href="core__test_8cpp_source.html">core_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="core__test_8cpp_source.html#l00091">91</a> of file <a class="el" href="core__test_8cpp_source.html">core_test.cpp</a>.</p>
 
 </div>
 </div>
@@ -3574,7 +3755,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00194">194</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="labels_8hpp_source.html#l00225">225</a> of file <a class="el" href="labels_8hpp_source.html">labels.hpp</a>.</p>
 
 </div>
 </div>
@@ -3601,7 +3782,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00169">169</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="labels_8hpp_source.html#l00200">200</a> of file <a class="el" href="labels_8hpp_source.html">labels.hpp</a>.</p>
 
 </div>
 </div>
@@ -3628,7 +3809,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00207">207</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="labels_8hpp_source.html#l00238">238</a> of file <a class="el" href="labels_8hpp_source.html">labels.hpp</a>.</p>
 
 </div>
 </div>
@@ -3655,7 +3836,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00142">142</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="labels_8hpp_source.html#l00149">149</a> of file <a class="el" href="labels_8hpp_source.html">labels.hpp</a>.</p>
 
 </div>
 </div>
@@ -3731,7 +3912,7 @@ requires TraceIdSource&lt;T&gt;</div>
 <p>Returns the message of the first violated rule, or an empty string. </p>
 <p><a class="el" href="#aff957a14982d879ef1ccee2c0037691c" title="Parses the config JSON (all settings, including Telegram credentials).">parse_config()</a> and <a class="el" href="#ad70bb4f64392ceaeed864a845ca8635c" title="Reads and parses a config file; config_read_fail when it cannot be read or exceeds kMaxConfigFileByte...">load_config_file()</a> apply it. </p>
 
-<p class="definition">Definition at line <a class="el" href="config_8cpp_source.html#l00162">162</a> of file <a class="el" href="config_8cpp_source.html">config.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="config_8cpp_source.html#l00165">165</a> of file <a class="el" href="config_8cpp_source.html">config.cpp</a>.</p>
 
 </div>
 </div>
@@ -3758,7 +3939,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00156">156</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="labels_8hpp_source.html#l00163">163</a> of file <a class="el" href="labels_8hpp_source.html">labels.hpp</a>.</p>
 
 </div>
 </div>
@@ -3825,7 +4006,7 @@ requires TraceIdSource&lt;T&gt;</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="config_2config_8hpp_source.html#l00050">50</a> of file <a class="el" href="config_2config_8hpp_source.html">config.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="config_2config_8hpp_source.html#l00054">54</a> of file <a class="el" href="config_2config_8hpp_source.html">config.hpp</a>.</p>
 
 </div>
 </div>

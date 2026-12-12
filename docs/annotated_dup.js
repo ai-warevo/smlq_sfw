@@ -160,6 +160,11 @@ var annotated_dup =
             [ "ProactiveIntentEvent", "structaw_1_1smlq__sfw_1_1core_1_1events_1_1ProactiveIntentEvent.html", "structaw_1_1smlq__sfw_1_1core_1_1events_1_1ProactiveIntentEvent" ],
             [ "TurnRequestEvent", "structaw_1_1smlq__sfw_1_1core_1_1events_1_1TurnRequestEvent.html", "structaw_1_1smlq__sfw_1_1core_1_1events_1_1TurnRequestEvent" ]
           ] ],
+          [ "image", "namespaceaw_1_1smlq__sfw_1_1core_1_1image.html", [
+            [ "ImageGenerationRequest", "structaw_1_1smlq__sfw_1_1core_1_1image_1_1ImageGenerationRequest.html", "structaw_1_1smlq__sfw_1_1core_1_1image_1_1ImageGenerationRequest" ],
+            [ "ImageGenerationResponse", "structaw_1_1smlq__sfw_1_1core_1_1image_1_1ImageGenerationResponse.html", "structaw_1_1smlq__sfw_1_1core_1_1image_1_1ImageGenerationResponse" ],
+            [ "IImageGenerator", "classaw_1_1smlq__sfw_1_1core_1_1image_1_1IImageGenerator.html", "classaw_1_1smlq__sfw_1_1core_1_1image_1_1IImageGenerator" ]
+          ] ],
           [ "llm", "namespaceaw_1_1smlq__sfw_1_1core_1_1llm.html", [
             [ "ChatMessage", "structaw_1_1smlq__sfw_1_1core_1_1llm_1_1ChatMessage.html", "structaw_1_1smlq__sfw_1_1core_1_1llm_1_1ChatMessage" ],
             [ "GenerateBound", "structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateBound.html", "structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateBound" ],
@@ -185,6 +190,7 @@ var annotated_dup =
           [ "FactsConfig", "structaw_1_1smlq__sfw_1_1core_1_1FactsConfig.html", "structaw_1_1smlq__sfw_1_1core_1_1FactsConfig" ],
           [ "HttpMockConfig", "structaw_1_1smlq__sfw_1_1core_1_1HttpMockConfig.html", "structaw_1_1smlq__sfw_1_1core_1_1HttpMockConfig" ],
           [ "IDeferredTurnStore", "classaw_1_1smlq__sfw_1_1core_1_1IDeferredTurnStore.html", "classaw_1_1smlq__sfw_1_1core_1_1IDeferredTurnStore" ],
+          [ "ImageConfig", "structaw_1_1smlq__sfw_1_1core_1_1ImageConfig.html", "structaw_1_1smlq__sfw_1_1core_1_1ImageConfig" ],
           [ "IMemoryStore", "classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html", "classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore" ],
           [ "ITelemetry", "classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html", "classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" ],
           [ "IToolExecutor", "classaw_1_1smlq__sfw_1_1core_1_1IToolExecutor.html", "classaw_1_1smlq__sfw_1_1core_1_1IToolExecutor" ],
@@ -221,6 +227,29 @@ var annotated_dup =
           [ "UserFact", "structaw_1_1smlq__sfw_1_1core_1_1UserFact.html", "structaw_1_1smlq__sfw_1_1core_1_1UserFact" ]
         ] ],
         [ "infra", "namespaceaw_1_1smlq__sfw_1_1infra.html", [
+          [ "comfy", "namespaceaw_1_1smlq__sfw_1_1infra_1_1comfy.html", [
+            [ "testing", "namespaceaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1testing.html", [
+              [ "DepthProbe", "structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1testing_1_1DepthProbe.html", "structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1testing_1_1DepthProbe" ],
+              [ "LogCapture", "classaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1testing_1_1LogCapture.html", "classaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1testing_1_1LogCapture" ],
+              [ "Recorder", "structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1testing_1_1Recorder.html", "structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1testing_1_1Recorder" ],
+              [ "Rig", "structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1testing_1_1Rig.html", "structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1testing_1_1Rig" ],
+              [ "ScratchDirs", "classaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1testing_1_1ScratchDirs.html", "classaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1testing_1_1ScratchDirs" ],
+              [ "ScriptedTransport", "classaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1testing_1_1ScriptedTransport.html", "classaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1testing_1_1ScriptedTransport" ],
+              [ "StepClock", "classaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1testing_1_1StepClock.html", "classaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1testing_1_1StepClock" ]
+            ] ],
+            [ "ComfyClient", "classaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1ComfyClient.html", "classaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1ComfyClient" ],
+            [ "ComfyClientOptions", "structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1ComfyClientOptions.html", "structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1ComfyClientOptions" ],
+            [ "ImageSize", "structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1ImageSize.html", "structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1ImageSize" ],
+            [ "JobGate", "classaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1JobGate.html", "classaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1JobGate" ],
+            [ "JobProgress", "structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1JobProgress.html", "structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1JobProgress" ],
+            [ "LogCapture", "classaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1LogCapture.html", "classaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1LogCapture" ],
+            [ "OutputFile", "structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1OutputFile.html", "structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1OutputFile" ],
+            [ "PictureFile", "structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1PictureFile.html", "structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1PictureFile" ],
+            [ "PromptFill", "structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1PromptFill.html", "structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1PromptFill" ],
+            [ "Submission", "structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1Submission.html", "structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1Submission" ],
+            [ "WireRefusal", "structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1WireRefusal.html", "structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1WireRefusal" ],
+            [ "Workflow", "structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1Workflow.html", "structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1Workflow" ]
+          ] ],
           [ "http", "namespaceaw_1_1smlq__sfw_1_1infra_1_1http.html", [
             [ "HttpRequest", "structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpRequest.html", "structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpRequest" ],
             [ "HttpResponse", "structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpResponse.html", "structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpResponse" ],

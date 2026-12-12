@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['keywordquery_0',['KeywordQuery',['../structFakeMemoryStore_1_1KeywordQuery.html',1,'FakeMemoryStore::KeywordQuery'],['../structtools__test_1_1FakeMemoryStore_1_1KeywordQuery.html',1,'tools_test::FakeMemoryStore::KeywordQuery']]]
+  ['jobgate_0',['JobGate',['../classaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1JobGate.html',1,'aw::smlq_sfw::infra::comfy']]],
+  ['jobprogress_1',['JobProgress',['../structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1JobProgress.html',1,'aw::smlq_sfw::infra::comfy']]]
 ];

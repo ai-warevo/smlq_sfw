@@ -147,6 +147,8 @@ Functions</h2></td></tr>
 <tr class="memitem:aca22612dbc429d2e61f4f385df150a8c" id="r_aca22612dbc429d2e61f4f385df150a8c"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aca22612dbc429d2e61f4f385df150a8c">TEST_CASE</a> (&quot;http: an event is dispatched at its blank line and a cut line waits for its rest&quot;, &quot;[http][sse]&quot;)</td></tr>
 <tr class="memitem:aaf7db4d8904df398d7a40f0fb3854a02" id="r_aaf7db4d8904df398d7a40f0fb3854a02"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aaf7db4d8904df398d7a40f0fb3854a02">TEST_CASE</a> (&quot;http: an event stream is bounded by the bytes fed, read or not&quot;, &quot;[http][sse]&quot;)</td></tr>
 <tr class="memitem:ad66f7e083f3b105f9537aacfd4937ff6" id="r_ad66f7e083f3b105f9537aacfd4937ff6"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ad66f7e083f3b105f9537aacfd4937ff6">TEST_CASE</a> (&quot;http: a stream is cut by the first-chunk deadline before its first piece and by the idle one after&quot;, &quot;[http][stream]&quot;)</td></tr>
+<tr class="memitem:a3e5f13afa36169c62435498e3aa965df" id="r_a3e5f13afa36169c62435498e3aa965df"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a3e5f13afa36169c62435498e3aa965df">TEST_CASE</a> (&quot;http: a request starts at the transport's body ceiling&quot;, &quot;[http]&quot;)</td></tr>
+<tr class="memitem:ad362ff549e3184acc6e7d47fef622efe" id="r_ad362ff549e3184acc6e7d47fef622efe"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ad362ff549e3184acc6e7d47fef622efe">TEST_CASE</a> (&quot;http: a transport that cannot GET refuses the call and never sends a POST&quot;, &quot;[http]&quot;)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
@@ -165,7 +167,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00061">61</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00066">66</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
 
 </div>
 </div>
@@ -181,7 +183,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00035">35</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00036">36</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
 
 </div>
 </div>
@@ -280,7 +282,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="http__transport_8cpp_source.html#l00220">220</a> of file <a class="el" href="http__transport_8cpp_source.html">http_transport.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="http__transport_8cpp_source.html#l00246">246</a> of file <a class="el" href="http__transport_8cpp_source.html">http_transport.cpp</a>.</p>
 
 </div>
 </div>
@@ -330,8 +332,31 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="a3e5f13afa36169c62435498e3aa965df" name="a3e5f13afa36169c62435498e3aa965df"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3e5f13afa36169c62435498e3aa965df">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/6]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::smlq_sfw::infra::http::TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;http: a request starts at the transport's body ceiling&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[http]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="transport__contract__test_8cpp_source.html#l00032">32</a> of file <a class="el" href="transport__contract__test_8cpp_source.html">transport_contract_test.cpp</a>.</p>
+
+</div>
+</div>
 <a id="ad66f7e083f3b105f9537aacfd4937ff6" name="ad66f7e083f3b105f9537aacfd4937ff6"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad66f7e083f3b105f9537aacfd4937ff6">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/4]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ad66f7e083f3b105f9537aacfd4937ff6">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/6]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -353,8 +378,31 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="ad362ff549e3184acc6e7d47fef622efe" name="ad362ff549e3184acc6e7d47fef622efe"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad362ff549e3184acc6e7d47fef622efe">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/6]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::smlq_sfw::infra::http::TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;http: a transport that cannot GET refuses the call and never sends a POST&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[http]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="transport__contract__test_8cpp_source.html#l00038">38</a> of file <a class="el" href="transport__contract__test_8cpp_source.html">transport_contract_test.cpp</a>.</p>
+
+</div>
+</div>
 <a id="aca22612dbc429d2e61f4f385df150a8c" name="aca22612dbc429d2e61f4f385df150a8c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aca22612dbc429d2e61f4f385df150a8c">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/4]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aca22612dbc429d2e61f4f385df150a8c">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/6]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -377,7 +425,7 @@ Variables</h2></td></tr>
 </div>
 </div>
 <a id="aaf7db4d8904df398d7a40f0fb3854a02" name="aaf7db4d8904df398d7a40f0fb3854a02"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aaf7db4d8904df398d7a40f0fb3854a02">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/4]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aaf7db4d8904df398d7a40f0fb3854a02">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/6]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -405,7 +453,7 @@ Variables</h2></td></tr>
 </div>
 </div>
 <a id="a900e3fe5deb004f9f07cb7951a7962d9" name="a900e3fe5deb004f9f07cb7951a7962d9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a900e3fe5deb004f9f07cb7951a7962d9">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/4]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a900e3fe5deb004f9f07cb7951a7962d9">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/6]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -448,7 +496,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00057">57</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00041">41</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
 
 </div>
 </div>

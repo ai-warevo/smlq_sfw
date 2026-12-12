@@ -118,12 +118,13 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('graph_8cpp.htm
 </div><!--header-->
 <div class="contents">
 
-<p>The object graph of one run: telemetry, the bus, the channel, the root's channel-error reaction, the LLM client and the orchestrator.  
+<p>The object graph of one run: telemetry, the bus, the channel, the root's channel-error reaction, the LLM client, the image generator and the orchestrator.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="graph_8hpp_source.html">wiring/graph.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="core_2include_2core_2events_2channel_8hpp_source.html">core/events/channel.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="trace__id_8hpp_source.html">core/trace_id.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="tracing__llm__client_8hpp_source.html">brain/tracing_llm_client.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="comfy__client_8hpp_source.html">comfy/comfy_client.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="http__transport_8hpp_source.html">http/http_transport.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="llama__client_8hpp_source.html">llm/llama_client.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="llama__describer_8hpp_source.html">llm/llama_describer.hpp</a>&quot;</code><br />
@@ -162,7 +163,7 @@ Functions</h2></td></tr>
 <tr class="memitem:a13614a49e4293cca7e8d23a1f97213ef" id="r_a13614a49e4293cca7e8d23a1f97213ef"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#a13614a49e4293cca7e8d23a1f97213ef">aw::smlq_sfw::app::wiring::import_history</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1Config.html">core::Config</a> &amp;config, const std::string &amp;path, const <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1RunOptions.html">RunOptions</a> &amp;options, const <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1Graph.html">Graph</a> &amp;graph)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>The object graph of one run: telemetry, the bus, the channel, the root's channel-error reaction, the LLM client and the orchestrator. </p>
+<div class="textblock"><p>The object graph of one run: telemetry, the bus, the channel, the root's channel-error reaction, the LLM client, the image generator and the orchestrator. </p>
 <p>Built, never started — the lifecycle in <a class="el" href="runtime_8cpp.html" title="The runtime&#39;s lifecycle: configure the log, build the graph, start the channel, wait for a stop and s...">runtime.cpp</a> starts and stops it. </p>
 
 <p class="definition">Definition in file <a class="el" href="graph_8cpp_source.html">graph.cpp</a>.</p>

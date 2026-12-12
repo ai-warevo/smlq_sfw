@@ -118,11 +118,13 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('test__graph_8c
 </div><!--header-->
 <div class="contents">
 
-<p>the built graph's tool executor: the domain's product, injected as the core query Brain holds, with the catalog of a build whose channel has no read side  
+<p>the built graph's tool executor and image generator: the two `infra` products the root injects as <span class="tt">core</span> queries, one with the catalog of a build whose channel has no read side  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="graph_8hpp_source.html">wiring/graph.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="comfy__client_8hpp_source.html">comfy/comfy_client.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="ichannel_8hpp_source.html">core/channel/ichannel.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="config_8hpp_source.html">core/config.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="iimage__generator_8hpp_source.html">core/image/iimage_generator.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="itelemetry_8hpp_source.html">core/telemetry/itelemetry.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="executor_8hpp_source.html">core/tools/executor.hpp</a>&quot;</code><br />
 <code>#include &lt;aw/tobus/event_bus.hpp&gt;</code><br />
@@ -140,7 +142,7 @@ Functions</h2></td></tr>
 <tr class="memitem:ad8b142304a6c0b5bd0ac32ea1713820b" id="r_ad8b142304a6c0b5bd0ac32ea1713820b"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ad8b142304a6c0b5bd0ac32ea1713820b">TEST_CASE</a> (&quot;app: the graph builds with the tool executor injected&quot;, &quot;[app]&quot;)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>the built graph's tool executor: the domain's product, injected as the core query Brain holds, with the catalog of a build whose channel has no read side </p>
+<div class="textblock"><p>the built graph's tool executor and image generator: the two `infra` products the root injects as <span class="tt">core</span> queries, one with the catalog of a build whose channel has no read side </p>
 
 <p class="definition">Definition in file <a class="el" href="test__graph_8cpp_source.html">test_graph.cpp</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
@@ -163,7 +165,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__graph_8cpp_source.html#l00043">43</a> of file <a class="el" href="test__graph_8cpp_source.html">test_graph.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__graph_8cpp_source.html#l00045">45</a> of file <a class="el" href="test__graph_8cpp_source.html">test_graph.cpp</a>.</p>
 
 </div>
 </div>

@@ -3,6 +3,7 @@ var structConfig =
     [ "brain", "structConfig.html#ac2fa1fc433edd487cd56dc40791ea7e5", null ],
     [ "facts", "structConfig.html#ad9c05ba8672e12731fe0cbe140f02f88", null ],
     [ "http_mock", "structConfig.html#ac196d5cc7a664536b93711cf094dd128", null ],
+    [ "image", "structConfig.html#a7f92d9e965dedd3fc4e5a41f77577baa", null ],
     [ "llm", "structConfig.html#aabe954c24bcdfe7291b7fdd5c7e3c456", null ],
     [ "logging", "structConfig.html#ab0b6073f4690fbeb3680ac39b31b89fb", null ],
     [ "media", "structConfig.html#ad37c0fe0bb27f3602c868d1a56eec716", null ],

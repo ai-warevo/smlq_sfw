@@ -4,6 +4,7 @@ var dir_5eb809196cfa80359cac87d8da483e34 =
     [ "brain.hpp", "brain_8hpp.html", "brain_8hpp" ],
     [ "config.hpp", "config_2config_8hpp.html", "config_2config_8hpp" ],
     [ "facts.hpp", "facts_8hpp.html", "facts_8hpp" ],
+    [ "image.hpp", "image_8hpp.html", "image_8hpp" ],
     [ "llm.hpp", "llm_8hpp.html", "llm_8hpp" ],
     [ "logging.hpp", "lib_2core_2include_2core_2config_2logging_8hpp.html", "lib_2core_2include_2core_2config_2logging_8hpp" ],
     [ "media.hpp", "media_8hpp.html", "media_8hpp" ],

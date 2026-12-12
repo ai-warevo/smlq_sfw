@@ -127,6 +127,8 @@ Functions</h2></td></tr>
 <tr class="memitem:a489e986bb4b55b7b45fa9c25bc41b625" id="r_a489e986bb4b55b7b45fa9c25bc41b625"><td class="memItemLeft">std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1BrainConfig.html">BrainConfig</a>, std::string &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a489e986bb4b55b7b45fa9c25bc41b625">parse_brain</a> (const nlohmann::json &amp;doc)</td></tr>
 <tr class="memitem:a4488ce2f15026c3bebe49b57c5e48374" id="r_a4488ce2f15026c3bebe49b57c5e48374"><td class="memItemLeft">std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1FactsConfig.html">FactsConfig</a>, std::string &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a4488ce2f15026c3bebe49b57c5e48374">parse_facts</a> (const nlohmann::json &amp;doc)</td></tr>
 <tr class="memitem:af754ff637dd9590f70cf040782fee8ef" id="r_af754ff637dd9590f70cf040782fee8ef"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#af754ff637dd9590f70cf040782fee8ef">validate_facts</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1FactsConfig.html">FactsConfig</a> &amp;cfg)</td></tr>
+<tr class="memitem:a1dd7e9a2b263a4cc9c99aefdfd5d8b6f" id="r_a1dd7e9a2b263a4cc9c99aefdfd5d8b6f"><td class="memItemLeft">std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1ImageConfig.html">ImageConfig</a>, std::string &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a1dd7e9a2b263a4cc9c99aefdfd5d8b6f">parse_image</a> (const nlohmann::json &amp;doc)</td></tr>
+<tr class="memitem:a5f4871a861c270765d8d04db8dc3533f" id="r_a5f4871a861c270765d8d04db8dc3533f"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a5f4871a861c270765d8d04db8dc3533f">validate_image</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1ImageConfig.html">ImageConfig</a> &amp;cfg)</td></tr>
 <tr class="memitem:a2d8297f18c2b2d3a7c52fa7f321cb20d" id="r_a2d8297f18c2b2d3a7c52fa7f321cb20d"><td class="memItemLeft">const nlohmann::json *&#160;</td><td class="memItemRight"><a class="el" href="#a2d8297f18c2b2d3a7c52fa7f321cb20d">value_at</a> (const nlohmann::json &amp;object, std::string_view path)</td></tr>
 <tr class="memitem:a278d2dab63a71926f75d4353c3d69c1e" id="r_a278d2dab63a71926f75d4353c3d69c1e"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a278d2dab63a71926f75d4353c3d69c1e">first_unknown_key</a> (const nlohmann::json &amp;object, std::string_view prefix, std::span&lt; const std::string_view &gt; keys)</td></tr>
 <tr class="memitem:a8ed8c85295c542b2d8b9ab072a4f8ad8" id="r_a8ed8c85295c542b2d8b9ab072a4f8ad8"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a8ed8c85295c542b2d8b9ab072a4f8ad8">first_bad_integer</a> (const nlohmann::json &amp;object, std::string_view prefix, std::span&lt; const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1config__detail_1_1IntegralField.html">IntegralField</a> &gt; fields)</td></tr>
@@ -330,6 +332,33 @@ template&lt;typename T&gt; </div>
 </div><div class="memdoc">
 
 <p class="definition">Definition at line <a class="el" href="llm_8cpp_source.html#l00079">79</a> of file <a class="el" href="llm_8cpp_source.html">llm.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a1dd7e9a2b263a4cc9c99aefdfd5d8b6f" name="a1dd7e9a2b263a4cc9c99aefdfd5d8b6f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1dd7e9a2b263a4cc9c99aefdfd5d8b6f">&#9670;&#160;</a></span>parse_image()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1ImageConfig.html">ImageConfig</a>, std::string &gt; aw::smlq_sfw::core::config_detail::parse_image </td>
+          <td>(</td>
+          <td class="paramtype">const nlohmann::json &amp;</td>          <td class="paramname"><span class="paramname"><em>doc</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="image_8cpp_source.html#l00041">41</a> of file <a class="el" href="image_8cpp_source.html">image.cpp</a>.</p>
 
 </div>
 </div>
@@ -573,6 +602,33 @@ template&lt;typename T&gt; </div>
 </div><div class="memdoc">
 
 <p class="definition">Definition at line <a class="el" href="facts_8cpp_source.html#l00041">41</a> of file <a class="el" href="facts_8cpp_source.html">facts.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a5f4871a861c270765d8d04db8dc3533f" name="a5f4871a861c270765d8d04db8dc3533f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5f4871a861c270765d8d04db8dc3533f">&#9670;&#160;</a></span>validate_image()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string aw::smlq_sfw::core::config_detail::validate_image </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1ImageConfig.html">ImageConfig</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>cfg</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="image_8cpp_source.html#l00060">60</a> of file <a class="el" href="image_8cpp_source.html">image.cpp</a>.</p>
 
 </div>
 </div>

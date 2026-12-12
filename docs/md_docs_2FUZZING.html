@@ -134,6 +134,10 @@ Targets</h1>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">llm_completion_stream_fuzz</span>  </td><td class="markdownTableBodyNone"><span class="tt">CompletionStream::feed</span>, <span class="tt">::finish</span>  </td><td class="markdownTableBodyNone">the event framing and each chunk's JSON of a streamed reply, delivered whole and in two halves  </td></tr>
 <tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">comfy_workflow_fuzz</span>  </td><td class="markdownTableBodyNone"><span class="tt">check_template_name</span>, <span class="tt">count_code_points</span>, <span class="tt">build_workflow</span>  </td><td class="markdownTableBodyNone">a workflow template from a volume another process writes, and the prompt filled into it  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">comfy_job_fuzz</span>  </td><td class="markdownTableBodyNone"><span class="tt">parse_submission</span>, <span class="tt">parse_history</span>, <span class="tt">check_picture</span>, <span class="tt">percent_encode</span>  </td><td class="markdownTableBodyNone">the three answers of an image job: the submission, the history entry and the file  </td></tr>
+<tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">storage_export_fuzz</span>  </td><td class="markdownTableBodyNone"><span class="tt">parse_export</span>  </td><td class="markdownTableBodyNone">a Telegram export file, read whole  </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">brain_token_budget_fuzz</span>  </td><td class="markdownTableBodyNone"><span class="tt">estimate_tokens</span>, <span class="tt">truncate_head</span>, <span class="tt">truncate_tail</span>  </td><td class="markdownTableBodyNone">a prompt and the token budget that cuts it  </td></tr>

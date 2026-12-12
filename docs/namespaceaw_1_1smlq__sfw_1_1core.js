@@ -3,6 +3,7 @@ var namespaceaw_1_1smlq__sfw_1_1core =
     [ "channel", "namespaceaw_1_1smlq__sfw_1_1core_1_1channel.html", "namespaceaw_1_1smlq__sfw_1_1core_1_1channel" ],
     [ "config_detail", "namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html", "namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail" ],
     [ "events", "namespaceaw_1_1smlq__sfw_1_1core_1_1events.html", "namespaceaw_1_1smlq__sfw_1_1core_1_1events" ],
+    [ "image", "namespaceaw_1_1smlq__sfw_1_1core_1_1image.html", "namespaceaw_1_1smlq__sfw_1_1core_1_1image" ],
     [ "llm", "namespaceaw_1_1smlq__sfw_1_1core_1_1llm.html", "namespaceaw_1_1smlq__sfw_1_1core_1_1llm" ],
     [ "media", "namespaceaw_1_1smlq__sfw_1_1core_1_1media.html", "namespaceaw_1_1smlq__sfw_1_1core_1_1media" ],
     [ "BrainConfig", "structaw_1_1smlq__sfw_1_1core_1_1BrainConfig.html", "structaw_1_1smlq__sfw_1_1core_1_1BrainConfig" ],
@@ -13,6 +14,7 @@ var namespaceaw_1_1smlq__sfw_1_1core =
     [ "FactsConfig", "structaw_1_1smlq__sfw_1_1core_1_1FactsConfig.html", "structaw_1_1smlq__sfw_1_1core_1_1FactsConfig" ],
     [ "HttpMockConfig", "structaw_1_1smlq__sfw_1_1core_1_1HttpMockConfig.html", "structaw_1_1smlq__sfw_1_1core_1_1HttpMockConfig" ],
     [ "IDeferredTurnStore", "classaw_1_1smlq__sfw_1_1core_1_1IDeferredTurnStore.html", "classaw_1_1smlq__sfw_1_1core_1_1IDeferredTurnStore" ],
+    [ "ImageConfig", "structaw_1_1smlq__sfw_1_1core_1_1ImageConfig.html", "structaw_1_1smlq__sfw_1_1core_1_1ImageConfig" ],
     [ "IMemoryStore", "classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html", "classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore" ],
     [ "ITelemetry", "classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html", "classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" ],
     [ "IToolExecutor", "classaw_1_1smlq__sfw_1_1core_1_1IToolExecutor.html", "classaw_1_1smlq__sfw_1_1core_1_1IToolExecutor" ],
@@ -126,12 +128,24 @@ var namespaceaw_1_1smlq__sfw_1_1core =
       [ "media_download_fail", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2edaa32c2ec30dbdd33b67c8367483307109", null ],
       [ "transcription_fail", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda1cd19bb70245565859f6811d03c16a59", null ],
       [ "vision_fail", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2edae48a07b17bfdb8d71910d8c2e62cf443", null ],
-      [ "media_unsupported", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda99539d34c6384ec3dcf6dbeb3104dcac", null ]
+      [ "media_unsupported", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda99539d34c6384ec3dcf6dbeb3104dcac", null ],
+      [ "comfy_job_fail", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda3f7717dc35cc5adbfae58f23f7d0e0ca", null ],
+      [ "comfy_output_invalid", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2edaa4b6eac744b5ff0fc4e707aaa32c9a66", null ],
+      [ "external_timeout", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda427bb20dde80dbacfdbf6106bc17fcfe", null ]
+    ] ],
+    [ "GeneratedMediaKind", "namespaceaw_1_1smlq__sfw_1_1core.html#a3d9ff347a66c53f208705542c49d35f0", [
+      [ "image", "namespaceaw_1_1smlq__sfw_1_1core.html#a3d9ff347a66c53f208705542c49d35f0a78805a221a988e79ef3f42d7c5bfd418", null ]
     ] ],
     [ "HistoryImportStatus", "namespaceaw_1_1smlq__sfw_1_1core.html#a0722dabd462fa0f08ef9c3a1bfa5ed55", [
       [ "imported", "namespaceaw_1_1smlq__sfw_1_1core.html#a0722dabd462fa0f08ef9c3a1bfa5ed55a19290604eee3233f77c10a970658725f", null ],
       [ "skipped", "namespaceaw_1_1smlq__sfw_1_1core.html#a0722dabd462fa0f08ef9c3a1bfa5ed55ae52e279299e912838f689d4380c81f4a", null ],
       [ "quarantined", "namespaceaw_1_1smlq__sfw_1_1core.html#a0722dabd462fa0f08ef9c3a1bfa5ed55ad67aa223e0c2171d600f68d008d29c33", null ]
+    ] ],
+    [ "ImageGenerationStatus", "namespaceaw_1_1smlq__sfw_1_1core.html#a22246923a312641513afc326e1514e96", [
+      [ "ok", "namespaceaw_1_1smlq__sfw_1_1core.html#a22246923a312641513afc326e1514e96a444bcb3a3fcf8389296c49467f27e1d6", null ],
+      [ "job_fail", "namespaceaw_1_1smlq__sfw_1_1core.html#a22246923a312641513afc326e1514e96ac0874c72c2225e7de7fab5514da9ad62", null ],
+      [ "output_invalid", "namespaceaw_1_1smlq__sfw_1_1core.html#a22246923a312641513afc326e1514e96a54b9f907c4d5b4555fdd9ed0c0717059", null ],
+      [ "timeout", "namespaceaw_1_1smlq__sfw_1_1core.html#a22246923a312641513afc326e1514e96a90272dda245ae1fb3cf197e91a8689dc", null ]
     ] ],
     [ "LlmStatus", "namespaceaw_1_1smlq__sfw_1_1core.html#ad4320eb08ac9cc8627cca4b9efc9e5c7", [
       [ "ok", "namespaceaw_1_1smlq__sfw_1_1core.html#ad4320eb08ac9cc8627cca4b9efc9e5c7a444bcb3a3fcf8389296c49467f27e1d6", null ],
@@ -262,6 +276,9 @@ var namespaceaw_1_1smlq__sfw_1_1core =
     [ "activity_state_name", "namespaceaw_1_1smlq__sfw_1_1core.html#a97947935cc410272b3395671e1cf2515", null ],
     [ "deferred_status_name", "namespaceaw_1_1smlq__sfw_1_1core.html#ad83907910bc5fc69caa0c72f31d36e1b", null ],
     [ "embedding_status", "namespaceaw_1_1smlq__sfw_1_1core.html#ab840f38d8393cc5fbbaf3e4222ac3db2", null ],
+    [ "generated_media_kind_name", "namespaceaw_1_1smlq__sfw_1_1core.html#ae93eda6a5d49c7e30df34ca134f0ae75", null ],
+    [ "image_generation_status", "namespaceaw_1_1smlq__sfw_1_1core.html#a23489a8157d83196b191ab8c15bbc212", null ],
+    [ "image_generation_status_name", "namespaceaw_1_1smlq__sfw_1_1core.html#a313bba66b154d5b78d578c4ef283ef85", null ],
     [ "is_trace_id", "namespaceaw_1_1smlq__sfw_1_1core.html#a93f117ee611c811c8a82ad77ef46b671", null ],
     [ "load_config_file", "namespaceaw_1_1smlq__sfw_1_1core.html#ad70bb4f64392ceaeed864a845ca8635c", null ],
     [ "log_level_name", "namespaceaw_1_1smlq__sfw_1_1core.html#ad9b9d85e6aa046cf274d6074ae652c06", null ],
@@ -320,6 +337,7 @@ var namespaceaw_1_1smlq__sfw_1_1core =
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1core.html#a1199c1faac7b5d0852cb6b674f5a9d55", null ],
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1core.html#a482e12b68c1701d6d6011061bccc4db9", null ],
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1core.html#a819f50f6649230d0f4e32386f1b7bb3b", null ],
+    [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1core.html#a426a3cc23d34dd335eb17624fc97cdd3", null ],
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1core.html#a7051c2c16693912296a67334a875d37e", null ],
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1core.html#ac205e401a6f903498d7fedf3a1ad4480", null ],
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1core.html#ad4fa71d2b96b35438b498ed3fe403638", null ],

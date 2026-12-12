@@ -12,6 +12,7 @@ var searchData=
   ['upstream_20references_9',['Upstream references',['../md_docs_2DEPENDENCIES.html#upstream-references',1,'']]],
   ['use_20the_20bus_10',['When not to use the bus',['../md_docs_2DOMAIN__BOUNDARIES.html#when-not-to-use-the-bus',1,'']]],
   ['user_20at_20all_11',['E2E-CHAT-03 — A sender that is not a user at all',['../md_docs_2e2e_2inbound-filter.html#e2e-chat-03--a-sender-that-is-not-a-user-at-all',1,'']]],
-  ['userinfo_20query_20fragment_20whitespace_20a_20control_20byte_20or_20a_20trailing_20slash_12',['E2E-CONFIG-06 — An endpoint is refused for userinfo, query, fragment, whitespace, a control byte or a trailing slash',['../md_docs_2e2e_2configuration.html#e2e-config-06--an-endpoint-is-refused-for-userinfo-query-fragment-whitespace-a-control-byte-or-a-trailing-slash',1,'']]],
-  ['uses_20it_13',['Memory — what is remembered, and how the reply uses it',['../md_docs_2DOMAIN__RULES.html#memory--what-is-remembered-and-how-the-reply-uses-it',1,'']]]
+  ['userinfo_20or_20an_20empty_20directory_20is_20refused_20by_20name_12',['E2E-CONFIG-12 — The &lt;span class=&quot;tt&quot;&gt;image&lt;/span&gt; section is read; an endpoint with userinfo or an empty directory is refused by name',['../md_docs_2e2e_2configuration.html#e2e-config-12--the-image-section-is-read-an-endpoint-with-userinfo-or-an-empty-directory-is-refused-by-name',1,'']]],
+  ['userinfo_20query_20fragment_20whitespace_20a_20control_20byte_20or_20a_20trailing_20slash_13',['E2E-CONFIG-06 — An endpoint is refused for userinfo, query, fragment, whitespace, a control byte or a trailing slash',['../md_docs_2e2e_2configuration.html#e2e-config-06--an-endpoint-is-refused-for-userinfo-query-fragment-whitespace-a-control-byte-or-a-trailing-slash',1,'']]],
+  ['uses_20it_14',['Memory — what is remembered, and how the reply uses it',['../md_docs_2DOMAIN__RULES.html#memory--what-is-remembered-and-how-the-reply-uses-it',1,'']]]
 ];

@@ -133,7 +133,8 @@ var NAVTREE =
         [ "E2E-CONFIG-08 — A refusal names the setting and never the value it was given", "md_docs_2e2e_2configuration.html#e2e-config-08--a-refusal-names-the-setting-and-never-the-value-it-was-given", null ],
         [ "E2E-CONFIG-09 — A reload applies <span class=\"tt\">llm.system_prompt</span> and <span class=\"tt\">logging.level</span>; the next turn is the new persona", "md_docs_2e2e_2configuration.html#e2e-config-09--a-reload-applies-llmsystem_prompt-and-logginglevel-the-next-turn-is-the-new-persona", null ],
         [ "E2E-CONFIG-10 — Every other key is restart-only: one <span class=\"tt\">Info</span> names it, the running value stays", "md_docs_2e2e_2configuration.html#e2e-config-10--every-other-key-is-restart-only-one-info-names-it-the-running-value-stays", null ],
-        [ "E2E-CONFIG-11 — A replacement that fails any rule changes nothing and is one <span class=\"tt\">Error</span> with <span class=\"tt\">config_reload_failed</span>", "md_docs_2e2e_2configuration.html#e2e-config-11--a-replacement-that-fails-any-rule-changes-nothing-and-is-one-error-with-config_reload_failed", null ]
+        [ "E2E-CONFIG-11 — A replacement that fails any rule changes nothing and is one <span class=\"tt\">Error</span> with <span class=\"tt\">config_reload_failed</span>", "md_docs_2e2e_2configuration.html#e2e-config-11--a-replacement-that-fails-any-rule-changes-nothing-and-is-one-error-with-config_reload_failed", null ],
+        [ "E2E-CONFIG-12 — The <span class=\"tt\">image</span> section is read; an endpoint with userinfo or an empty directory is refused by name", "md_docs_2e2e_2configuration.html#e2e-config-12--the-image-section-is-read-an-endpoint-with-userinfo-or-an-empty-directory-is-refused-by-name", null ]
       ] ],
       [ "Note", "md_docs_2e2e_2configuration.html#note", null ]
     ] ],
@@ -153,6 +154,7 @@ var NAVTREE =
     [ "Observability", "md_docs_2e2e_2observability.html", [
       [ "Notes", "md_docs_2e2e_2observability.html#notes-5", null ]
     ] ],
+    [ "Photos", "md_docs_2e2e_2photos.html", null ],
     [ "Rate", "md_docs_2e2e_2rate.html", [
       [ "Drive note", "md_docs_2e2e_2rate.html#drive-note", null ]
     ] ],
@@ -221,6 +223,7 @@ var NAVTREE =
       [ "Structured side calls", "md_docs_2LLM.html#structured-side-calls", null ],
       [ "Hearing: the speech client", "md_docs_2LLM.html#hearing-the-speech-client", null ],
       [ "Seeing: the describer", "md_docs_2LLM.html#seeing-the-describer", null ],
+      [ "Drawing: the image generator", "md_docs_2LLM.html#drawing-the-image-generator", null ],
       [ "What pins this contract", "md_docs_2LLM.html#what-pins-this-contract", null ]
     ] ],
     [ "Running locally", "md_docs_2LOCAL.html", [
@@ -499,31 +502,33 @@ var NAVTREEINDEX =
 "classaw_1_1smlq__sfw_1_1brain_1_1Handler.html#ade8f52bafd376ccfcc2109165228dccc",
 "classaw_1_1smlq__sfw_1_1channel__tg_1_1PendingDownloads.html#acc0803942ea1904f786435402324e8b8",
 "classaw_1_1smlq__sfw_1_1core_1_1Endpoint.html#a1350a07e65eefeffe625f79314056fa0",
-"classaw_1_1smlq__sfw_1_1core_1_1channel_1_1IChannelQueries.html#af0c41f1214e4f7f22835eb5cb0e9d56b",
-"classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1Statement.html#a8546841eb1d3743a7d87d007440160d9",
-"classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#ac8906c91ef9b76a0736dbb4bea01f19d",
-"completion__stream_8hpp.html",
-"domains_2tools_2tests_2fakes_2memory__store_8hpp_source.html",
-"llama__describer_8hpp_source.html",
-"md_docs_2e2e_2configuration.html",
-"namespaceaw_1_1smlq__sfw_1_1brain.html#a03245e72007ac70bf8bba8666f803938",
-"namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a961b16e8b1e9fe5b6e95aad5ccc0dd25",
-"namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda35cc49490a9e236cdf98827a72c7183f",
-"namespaceaw_1_1smlq__sfw_1_1infra_1_1storage.html#afec3a9ac917cd6a1dc9914842d0940cd",
-"notes__store__test_8cpp.html#a27ede7a9de6e7ffa5a40e63634eb1a32",
-"sqlite__deferred__turn__store_8hpp_source.html",
-"structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1Graph.html#ae921a0241187434f210e30e30afdce00",
-"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1OrderLog.html#a5ce7f0994a24bf3cafebb05f0c348729",
-"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1Run.html#a085c7d5afb5f18b7188d847a35d42bbc",
-"structaw_1_1smlq__sfw_1_1channel__tg_1_1InboundFacts.html#a356c10a0ad8d75e6618fc40c30872bab",
-"structaw_1_1smlq__sfw_1_1core_1_1ProactiveConfig.html",
-"structaw_1_1smlq__sfw_1_1core_1_1channel_1_1IncomingMessage.html#ac36d8071cda0653fd15849112db93dcb",
-"structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaDescriberOptions.html#a260cffbbe6d42b4382f1cc9528dfee0c",
-"structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a8609181107b79c9d4d60ab0a501f42b6",
-"structchannel__tg__test_1_1SendTypingCommand.html",
-"structtools__test_1_1FakeQueries.html#ad4f0bf89fc1b1c88c7ebe56b3df83e77",
-"test__outbound__policy_8cpp_source.html",
-"transcript__cache__test_8cpp.html"
+"classaw_1_1smlq__sfw_1_1core_1_1channel_1_1IChannelQueries.html#a802fa7e392609d47703b29bdf6fa13b9",
+"classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1SpeechTranscriber.html#ac93b6b4ef0eca77f4a5a609b1f79a4aa",
+"classaw_1_1smlq__sfw_1_1qr_1_1Grid.html#ad49736d1428107bcc08b049c3f91a6e9",
+"classe2e_1_1E2eChannel.html#a7ef78b32e73caf95e36609afea4e8aea",
+"database_8hpp.html",
+"functions_t.html",
+"md_README.html#license-1",
+"md_todo_2mvp__groups.html#success-criteria-1",
+"namespaceaw_1_1smlq__sfw_1_1brain.html#a95b5276efd5243c4f63d64cf87f378f2",
+"namespaceaw_1_1smlq__sfw_1_1core.html#a22246923a312641513afc326e1514e96ac0874c72c2225e7de7fab5514da9ad62",
+"namespaceaw_1_1smlq__sfw_1_1core.html#af61673b51fefec2e855365e0290e7898",
+"namespaceaw_1_1smlq__sfw_1_1infra_1_1llm_1_1testing.html#a348456846fd66258d6d6635417c88422",
+"namespacemembers_func_c.html",
+"secret__string_8hpp_source.html",
+"structTelegramConfig.html#abd889684940ecc6032628a8a082c9614",
+"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1Gate.html",
+"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1Capture.html#a95bd5ce4119e218861f05877ed52c7a3",
+"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1tooled_1_1ScriptedExecutor.html#a32b25d9818d3e9bead40decd93820297",
+"structaw_1_1smlq__sfw_1_1core_1_1MediaConfig.html#ae3d714e4ed0b65ed00c2fb1e5d39e6a4",
+"structaw_1_1smlq__sfw_1_1core_1_1channel_1_1Attachment.html#a68027ee5499dd5c49046a309a4926172",
+"structaw_1_1smlq__sfw_1_1core_1_1media_1_1AudioRequest.html#a8c5107d5e2ad1b0e080055b1061f0de5",
+"structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1ExportContents.html#ab6172bd36519345e75cd738fa3a48103",
+"structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#adc47300f47b965b66afc7929e2102fa1",
+"structchannel__tg__test_1_1TelegramConfig.html",
+"test__activity_8cpp.html#a14272160b24530dcc7b989bd923aa9ce",
+"test__proactive__turn_8cpp_source.html",
+"turn__trace__store_8hpp_source.html"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';

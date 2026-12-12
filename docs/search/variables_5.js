@@ -14,9 +14,10 @@ var searchData=
   ['file_11',['file',['../structaw_1_1smlq__sfw_1_1core_1_1LoggingConfig.html#aada5d2d519b8d853e14f6ab61a721569',1,'aw::smlq_sfw::core::LoggingConfig']]],
   ['file_5fhash_12',['file_hash',['../structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1ImportSummary.html#ad8fcd0b1c77ba97e07c556a0ec0a6482',1,'aw::smlq_sfw::infra::storage::ImportSummary']]],
   ['file_5fid_13',['file_id',['../structaw_1_1smlq__sfw_1_1core_1_1channel_1_1Attachment.html#a4ee8dc12e448aac120a509533a19f85f',1,'aw::smlq_sfw::core::channel::Attachment::file_id'],['../structchannel__tg__test_1_1Attachment.html#a4ee8dc12e448aac120a509533a19f85f',1,'channel_tg_test::Attachment::file_id'],['../structAttachment.html#a4ee8dc12e448aac120a509533a19f85f',1,'Attachment::file_id']]],
-  ['first_5fat_14',['first_at',['../structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1TurnTraceSummary.html#a5def2a639dd62fabaee0ad66be40f1e2',1,'aw::smlq_sfw::infra::storage::TurnTraceSummary']]],
-  ['first_5fchunk_5ftimeout_15',['first_chunk_timeout',['../structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpRequest.html#a4fe1e426a405e595df12dd5accbeaf3f',1,'aw::smlq_sfw::infra::http::HttpRequest']]],
-  ['first_5fchunk_5ftimeouts_16',['first_chunk_timeouts',['../classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1testing_1_1ScriptedTransport.html#a315976540db48436bdb8dfd5ec7a1bcc',1,'aw::smlq_sfw::infra::llm::testing::ScriptedTransport']]],
-  ['first_5ftokens_17',['first_tokens',['../structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1LiveTelemetry.html#a25e866714a3b8f5334bc4c5a6451f561',1,'aw::smlq_sfw::brain::testing::live::LiveTelemetry']]],
-  ['forgotten_5fid_18',['forgotten_id',['../structaw_1_1smlq__sfw_1_1channel__tg_1_1RequestTracker_1_1Registration.html#a749e143c1404f0bbd7d29a6a6946fc8a',1,'aw::smlq_sfw::channel_tg::RequestTracker::Registration']]]
+  ['filename_14',['filename',['../structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1OutputFile.html#ac92b1d6596b3eed2d772986a64d0087d',1,'aw::smlq_sfw::infra::comfy::OutputFile']]],
+  ['first_5fat_15',['first_at',['../structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1TurnTraceSummary.html#a5def2a639dd62fabaee0ad66be40f1e2',1,'aw::smlq_sfw::infra::storage::TurnTraceSummary']]],
+  ['first_5fchunk_5ftimeout_16',['first_chunk_timeout',['../structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpRequest.html#a4fe1e426a405e595df12dd5accbeaf3f',1,'aw::smlq_sfw::infra::http::HttpRequest']]],
+  ['first_5fchunk_5ftimeouts_17',['first_chunk_timeouts',['../classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1testing_1_1ScriptedTransport.html#a315976540db48436bdb8dfd5ec7a1bcc',1,'aw::smlq_sfw::infra::llm::testing::ScriptedTransport']]],
+  ['first_5ftokens_18',['first_tokens',['../structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1LiveTelemetry.html#a25e866714a3b8f5334bc4c5a6451f561',1,'aw::smlq_sfw::brain::testing::live::LiveTelemetry']]],
+  ['forgotten_5fid_19',['forgotten_id',['../structaw_1_1smlq__sfw_1_1channel__tg_1_1RequestTracker_1_1Registration.html#a749e143c1404f0bbd7d29a6a6946fc8a',1,'aw::smlq_sfw::channel_tg::RequestTracker::Registration']]]
 ];
