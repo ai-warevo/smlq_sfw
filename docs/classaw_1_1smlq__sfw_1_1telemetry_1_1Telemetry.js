@@ -38,6 +38,7 @@ var classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry =
     [ "proactive_sent", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a20c3c3d594062574fcfe4e56bff3c344", null ],
     [ "proactive_suppressed", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a984f68eb8ae3f8fc1a540e396f839fbd", null ],
     [ "render", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a2b2fd982b4631bcf11e2fe8b12eb54e0", null ],
+    [ "reply_chunk", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#ab25907fb4e912f510d42bc8b484cce4e", null ],
     [ "reply_stream_failure", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#aa9db63dfc7621ebb7273ded86dccdd74", null ],
     [ "set_authorized", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#ac9693d311c452cd5cab4db6b457cbe94", null ],
     [ "set_config_watch", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#abae98d2b4eabd0ffe4ad868439c0994a", null ],

@@ -237,7 +237,7 @@ E2E-CONFIG-08 — A refusal names the setting and never the value it was given</
 E2E-CONFIG-09 — A reload applies <span class="tt">llm.system_prompt</span> and <span class="tt">logging.level</span>; the next turn is the new persona</h2>
 <ul>
 <li><b>Tag:</b> [auto-e2e] · drive=process · source: <a class="el" href="md_docs_2CONFIGURATION.html#what-a-reload-applies" title="What a reload applies">CONFIGURATION § What a reload applies</a>, <a class="el" href="md_docs_2RUNTIME.html#live-reload" title="Live reload">RUNTIME § Live reload</a>, <a class="el" href="md_docs_2RUNTIME.html#health-endpoint" title="Health endpoint">§ Health endpoint</a></li>
-<li><b>Setup:</b> <span class="tt">cfg/ok.json</span> with <span class="tt">llm.system_prompt="P1"</span>, <span class="tt">llm.model="m1"</span>, <span class="tt">logging.level=INFO</span>, the double answering a plain-text completion (the mapping with no marker in the last user message)</li>
+<li><b>Setup:</b> <span class="tt">cfg/ok.json</span> with <span class="tt">llm.system_prompt="P1"</span>, <span class="tt">llm.model="m1"</span>, <span class="tt">logging.level=INFO</span> and <span class="tt">brain.live_reply=false</span> (one message per reply), the double answering a plain-text completion (the mapping with no marker in the last user message)</li>
 <li><b>Action:</b> the husband sends one plain text message, then the runner rewrites <span class="tt">cfg/ok.json</span> changing <span class="tt">llm.system_prompt</span> to <span class="tt">"P2"</span> and <span class="tt">logging.level</span> to <span class="tt">DEBUG</span>, and sends a second message after the quiet window</li>
 <li><b>Assert:</b><ul>
 <li>action: <span class="tt">GET <a href="http://127.0.0.1:8080/__admin/requests">http://127.0.0.1:8080/__admin/requests</a></span> shows the second turn's completion carrying <span class="tt">P2</span> as its <span class="tt">system</span> message where the first carried <span class="tt">P1</span></li>
@@ -251,7 +251,7 @@ E2E-CONFIG-09 — A reload applies <span class="tt">llm.system_prompt</span> and
 E2E-CONFIG-10 — Every other key is restart-only: one <span class="tt">Info</span> names it, the running value stays</h2>
 <ul>
 <li><b>Tag:</b> [auto-e2e] · drive=process · source: <a class="el" href="md_docs_2CONFIGURATION.html#what-a-reload-applies" title="What a reload applies">CONFIGURATION § What a reload applies</a>, <a class="el" href="md_docs_2RUNTIME.html#live-reload" title="Live reload">RUNTIME § Live reload</a></li>
-<li><b>Setup:</b> <span class="tt">cfg/ok.json</span> with <span class="tt">llm.model="m1"</span>; the double on the no-marker mapping</li>
+<li><b>Setup:</b> <span class="tt">cfg/ok.json</span> with <span class="tt">llm.model="m1"</span> and <span class="tt">brain.live_reply=false</span> (one message per reply); the double on the no-marker mapping</li>
 <li><b>Action:</b> the husband sends one plain text message; the runner rewrites <span class="tt">cfg/ok.json</span> changing only <span class="tt">llm.model</span> to <span class="tt">"m2"</span> and sends a second message; then it rewrites the file with content nothing in it changes and waits out the quiet window again</li>
 <li><b>Assert:</b><ul>
 <li>action: the second turn's completion still names <span class="tt">m1</span> as its <span class="tt">model</span> — the running value stayed</li>
@@ -266,7 +266,7 @@ E2E-CONFIG-10 — Every other key is restart-only: one <span class="tt">Info</sp
 E2E-CONFIG-11 — A replacement that fails any rule changes nothing and is one <span class="tt">Error</span> with <span class="tt">config_reload_failed</span></h2>
 <ul>
 <li><b>Tag:</b> [auto-e2e] · drive=process · source: <a class="el" href="md_docs_2CONFIGURATION.html#what-a-reload-applies" title="What a reload applies">CONFIGURATION § What a reload applies</a>, <a class="el" href="md_docs_2RUNTIME.html#live-reload" title="Live reload">RUNTIME § Live reload</a>, <a class="el" href="md_docs_2RUNTIME.html#health-endpoint" title="Health endpoint">§ Health endpoint</a></li>
-<li><b>Setup:</b> <span class="tt">cfg/ok.json</span> with <span class="tt">llm.system_prompt="P1"</span> running and answering a reply; the replacement is that file with <span class="tt">telegram.nmae="x"</span> added — the unknown-key rule, one of the rules the replacement goes through</li>
+<li><b>Setup:</b> <span class="tt">cfg/ok.json</span> with <span class="tt">llm.system_prompt="P1"</span> and <span class="tt">brain.live_reply=false</span> (one message per reply), running and answering a reply; the replacement is that file with <span class="tt">telegram.nmae="x"</span> added — the unknown-key rule, one of the rules the replacement goes through</li>
 <li><b>Action:</b> the husband sends a message, the runner writes the replacement, waits out the quiet window, and sends another message</li>
 <li><b>Assert:</b><ul>
 <li>log: exactly one <span class="tt">Error</span> record carrying <span class="tt">config_reload_failed</span> and naming <span class="tt">telegram.nmae</span>, and no record carries the value <span class="tt">x</span> it was given</li>

@@ -123,7 +123,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classaw_1_1sml
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a951603ffcf6fc3b71299e8c34293d710" id="r_a951603ffcf6fc3b71299e8c34293d710"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a951603ffcf6fc3b71299e8c34293d710">ToolRunner</a> (std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient.html">core::llm::ILLMClient</a> &gt; llm, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IToolExecutor.html">core::IToolExecutor</a> &gt; tools, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html">core::ITelemetry</a> &gt; telemetry, std::int32_t max_rounds, std::function&lt; std::chrono::steady_clock::time_point()&gt; clock)</td></tr>
-<tr class="memitem:a550181d8b341c0fadcd870de8ea60b21" id="r_a550181d8b341c0fadcd870de8ea60b21"><td class="memItemLeft">aw::tpl::threading::tasks::Task&lt; std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1ToolRunOutcome.html">ToolRunOutcome</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a550181d8b341c0fadcd870de8ea60b21">run</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a> trace_id, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32351094eb4c174f46a59ed94bac32da">core::ChatId</a> chat_id, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aa5920828dfcd53c706d7f5e6b62fa85b">core::MessageId</a> message_id, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac11de09f290821a4b00ad6940b70bbce">core::UserId</a> sender_user_id, std::vector&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1ChatMessage.html">core::llm::ChatMessage</a> &gt; messages, aw::tpl::threading::CancellationToken cancel)</td></tr>
+<tr class="memitem:a648ea605034893b04c5a6442aeac6ccd" id="r_a648ea605034893b04c5a6442aeac6ccd"><td class="memItemLeft">aw::tpl::threading::tasks::Task&lt; std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1ToolRunOutcome.html">ToolRunOutcome</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a648ea605034893b04c5a6442aeac6ccd">run</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a> trace_id, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32351094eb4c174f46a59ed94bac32da">core::ChatId</a> chat_id, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aa5920828dfcd53c706d7f5e6b62fa85b">core::MessageId</a> message_id, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac11de09f290821a4b00ad6940b70bbce">core::UserId</a> sender_user_id, std::vector&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1ChatMessage.html">core::llm::ChatMessage</a> &gt; messages, aw::tpl::threading::CancellationToken cancel, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1llm.html#a3c0076f4d4787b8b95a3dcb7eb12026c">core::llm::delta_fn</a> on_delta={})</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
@@ -168,8 +168,8 @@ Public Member Functions</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="a550181d8b341c0fadcd870de8ea60b21" name="a550181d8b341c0fadcd870de8ea60b21"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a550181d8b341c0fadcd870de8ea60b21">&#9670;&#160;</a></span>run()</h2>
+<a id="a648ea605034893b04c5a6442aeac6ccd" name="a648ea605034893b04c5a6442aeac6ccd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a648ea605034893b04c5a6442aeac6ccd">&#9670;&#160;</a></span>run()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -205,7 +205,12 @@ Public Member Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">aw::tpl::threading::CancellationToken</td>          <td class="paramname"><span class="paramname"><em>cancel</em></span>&#160;)</td>
+          <td class="paramtype">aw::tpl::threading::CancellationToken</td>          <td class="paramname"><span class="paramname"><em>cancel</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1llm.html#a3c0076f4d4787b8b95a3dcb7eb12026c">core::llm::delta_fn</a></td>          <td class="paramname"><span class="paramname"><em>on_delta</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>&#160;)</td>
         </tr>
       </table>
   </td>

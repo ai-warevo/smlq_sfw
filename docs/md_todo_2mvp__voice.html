@@ -118,17 +118,17 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_todo_2mvp__
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="mvp-voice"></a></p>
-<h1 class="doxsection"><a class="anchor" id="goal-8"></a>
+<h1 class="doxsection"><a class="anchor" id="goal-7"></a>
 Goal</h1>
 <p>The bot sends voice messages in Russian: on a request she synthesizes speech with the deployed Piper voice, encodes it as a Telegram voice note and delivers it through the channel.</p>
-<h1 class="doxsection"><a class="anchor" id="scope-8"></a>
+<h1 class="doxsection"><a class="anchor" id="scope-7"></a>
 Scope</h1>
 <ul>
 <li>A TTS client against the pinned Piper container.</li>
 <li>In-process OGG/Opus encoding.</li>
 <li>A bounded, content-keyed cache and a <span class="tt">record_audio</span> tool.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="modules-9"></a>
+<h1 class="doxsection"><a class="anchor" id="modules-8"></a>
 Modules</h1>
 <h2 class="doxsection"><a class="anchor" id="piper-client"></a>
 Piper client</h2>
@@ -150,14 +150,14 @@ Delivery</h2>
 <li>The <span class="tt">record_audio</span> tool of <a class="el" href="md_todo_2mvp__tools.html" title="MVP Tools">Tools</a> synthesizes, then publishes the channel's voice-media command; the file is sent as a voice note, not as a document.</li>
 <li>Explicit audio is authorised like explicit photos (the husband's request only, <span class="tt">RULE-CONTENT-08</span>).</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="observability-10"></a>
+<h1 class="doxsection"><a class="anchor" id="observability-9"></a>
 Observability</h1>
 <ul>
 <li>Add <span class="tt">tts_requests_total{status}</span>, <span class="tt">tts_latency_seconds</span>, <span class="tt">tts_cache_hits_total</span> and <span class="tt">tts_cache_bytes</span>.</li>
 <li>Add <span class="tt">TTS_SYNTHESIS_FAIL</span> and <span class="tt">TTS_CACHE_ERROR</span>.</li>
 <li>Never log the synthesized text at info level.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="technical-decisions-8"></a>
+<h1 class="doxsection"><a class="anchor" id="technical-decisions-7"></a>
 Technical Decisions</h1>
 <ol type="1">
 <li>Wyoming on TCP, not <span class="tt">POST /v1/audio/speech</span>: the deployed image is Wyoming-only and the client follows the service it calls.</li>
@@ -166,7 +166,7 @@ Technical Decisions</h1>
 <li>Explicit audio is authorised by the sender's identity, never by the text, exactly like explicit photos (<span class="tt">RULE-CONTENT-08</span>).</li>
 <li>A cache write failure is a <span class="tt">Warn</span> and an uncached send, never a failed reply.</li>
 </ol>
-<h1 class="doxsection"><a class="anchor" id="target-modules--interfaces-8"></a>
+<h1 class="doxsection"><a class="anchor" id="target-modules--interfaces-7"></a>
 Target Modules &amp; Interfaces</h1>
 <ul>
 <li><b>Voice</b>: <span class="tt">ITTSClient</span>, <span class="tt">SpeechRequest</span>, <span class="tt">SpeechResponse</span>; the adapter in <span class="tt">lib/infra/speech/</span>.</li>
@@ -176,7 +176,7 @@ Target Modules &amp; Interfaces</h1>
 <li><b>Dependencies</b>: libopus, libogg.</li>
 <li><b>Metrics/tests</b>: protocol frames, speed bounds, encoding container check, cache eviction, atomic write, fallback when the cache fails.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="success-criteria-8"></a>
+<h1 class="doxsection"><a class="anchor" id="success-criteria-7"></a>
 Success Criteria</h1>
 <ul class="check">
 <li class="unchecked">The bot sends Russian voice messages.</li>

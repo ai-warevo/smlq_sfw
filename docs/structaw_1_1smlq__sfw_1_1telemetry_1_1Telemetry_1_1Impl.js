@@ -45,6 +45,7 @@ var structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl =
     [ "received", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#aeebdde3cb1ddc2348be6614d36f3c640", null ],
     [ "registry", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a57cd644d303aae97761bd46af773a8f1", null ],
     [ "reloads", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a6275af352dc177f5ee991f6fc7cd62e9", null ],
+    [ "reply_chunks", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#adc47300f47b965b66afc7929e2102fa1", null ],
     [ "reply_stream_failures", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a63abc57ca4f0e606053a76d32cb9ae73", null ],
     [ "sent", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a48931083fd322d2953e4a0f3f07493cf", null ],
     [ "sqlite_errors", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a7e50f75695a2f12ec3e9d841fde2a4b2", null ],

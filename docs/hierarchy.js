@@ -10,6 +10,7 @@ var hierarchy =
     [ "aw::smlq_sfw::brain::BrainAssembly", "structaw_1_1smlq__sfw_1_1brain_1_1BrainAssembly.html", null ],
     [ "aw::smlq_sfw::core::BrainConfig", "structaw_1_1smlq__sfw_1_1core_1_1BrainConfig.html", null ],
     [ "aw::smlq_sfw::brain::testing::deferred::Capture", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Capture.html", null ],
+    [ "aw::smlq_sfw::brain::testing::live::Capture", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1Capture.html", null ],
     [ "aw::smlq_sfw::brain::testing::media::Capture", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1Capture.html", null ],
     [ "smlq_test::CaptureStdout", "classsmlq__test_1_1CaptureStdout.html", null ],
     [ "aw::smlq_sfw::platform::CaptureStream", "classaw_1_1smlq__sfw_1_1platform_1_1CaptureStream.html", null ],
@@ -37,7 +38,8 @@ var hierarchy =
     [ "e2e::E2eGraph", "classe2e_1_1E2eGraph.html", null ],
     [ "aw::smlq_sfw::brain::EchoDelayPolicy", "classaw_1_1smlq__sfw_1_1brain_1_1EchoDelayPolicy.html", [
       [ "aw::smlq_sfw::brain::NaturalEchoDelay", "classaw_1_1smlq__sfw_1_1brain_1_1NaturalEchoDelay.html", null ],
-      [ "aw::smlq_sfw::brain::testing::FixedDelay", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1FixedDelay.html", null ]
+      [ "aw::smlq_sfw::brain::testing::FixedDelay", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1FixedDelay.html", null ],
+      [ "aw::smlq_sfw::brain::testing::live::LongAfterTheFirstDelay", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1LongAfterTheFirstDelay.html", null ]
     ] ],
     [ "aw::smlq_sfw::core::llm::EmbeddingRequest", "structaw_1_1smlq__sfw_1_1core_1_1llm_1_1EmbeddingRequest.html", null ],
     [ "aw::smlq_sfw::core::llm::EmbeddingResponse", "structaw_1_1smlq__sfw_1_1core_1_1llm_1_1EmbeddingResponse.html", null ],
@@ -115,6 +117,7 @@ var hierarchy =
     ] ],
     [ "aw::smlq_sfw::core::llm::ILLMClient", "classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient.html", [
       [ "aw::smlq_sfw::brain::testing::deferred::Model", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Model.html", null ],
+      [ "aw::smlq_sfw::brain::testing::live::StreamingLlm", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1StreamingLlm.html", null ],
       [ "aw::smlq_sfw::brain::testing::media::ScriptedLlm", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1ScriptedLlm.html", null ],
       [ "aw::smlq_sfw::infra::llm::LlamaClient", "classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaClient.html", null ],
       [ "e2e::ChannelLlm", "structe2e_1_1ChannelLlm.html", null ],
@@ -152,12 +155,14 @@ var hierarchy =
     ] ],
     [ "aw::smlq_sfw::core::ITelemetry", "classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html", [
       [ "aw::smlq_sfw::brain::testing::RecordingTelemetry", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingTelemetry.html", null ],
+      [ "aw::smlq_sfw::brain::testing::live::LiveTelemetry", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1LiveTelemetry.html", null ],
       [ "aw::smlq_sfw::infra::storage::testing::RecordingTelemetry", "structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1testing_1_1RecordingTelemetry.html", null ],
       [ "aw::smlq_sfw::telemetry::Telemetry", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html", null ],
       [ "channel_tg_test::RecordingTelemetry", "structchannel__tg__test_1_1RecordingTelemetry.html", null ],
       [ "tools_test::RecordingTelemetry", "structtools__test_1_1RecordingTelemetry.html", null ]
     ] ],
     [ "aw::smlq_sfw::core::IToolExecutor", "classaw_1_1smlq__sfw_1_1core_1_1IToolExecutor.html", [
+      [ "aw::smlq_sfw::brain::testing::live::TooledExecutor", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1TooledExecutor.html", null ],
       [ "aw::smlq_sfw::tools::ToolExecutor", "classaw_1_1smlq__sfw_1_1tools_1_1ToolExecutor.html", null ]
     ] ],
     [ "aw::smlq_sfw::tools::IToolProvider", "classaw_1_1smlq__sfw_1_1tools_1_1IToolProvider.html", null ],
@@ -252,13 +257,16 @@ var hierarchy =
     [ "aw::smlq_sfw::brain::RedactionResult", "structaw_1_1smlq__sfw_1_1brain_1_1RedactionResult.html", null ],
     [ "aw::smlq_sfw::channel_tg::Refusal", "structaw_1_1smlq__sfw_1_1channel__tg_1_1Refusal.html", null ],
     [ "aw::smlq_sfw::channel_tg::RequestTracker::Registration", "structaw_1_1smlq__sfw_1_1channel__tg_1_1RequestTracker_1_1Registration.html", null ],
+    [ "aw::smlq_sfw::brain::ReplyChunker", "classaw_1_1smlq__sfw_1_1brain_1_1ReplyChunker.html", null ],
     [ "aw::smlq_sfw::brain::ReplyStyle", "classaw_1_1smlq__sfw_1_1brain_1_1ReplyStyle.html", null ],
     [ "aw::smlq_sfw::channel_tg::RequestTracker", "classaw_1_1smlq__sfw_1_1channel__tg_1_1RequestTracker.html", null ],
     [ "aw::smlq_sfw::app::wiring::RetentionJob", "classaw_1_1smlq__sfw_1_1app_1_1wiring_1_1RetentionJob.html", null ],
     [ "aw::smlq_sfw::brain::testing::deferred::Rig", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Rig.html", null ],
+    [ "aw::smlq_sfw::brain::testing::live::Rig", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1Rig.html", null ],
     [ "aw::smlq_sfw::brain::testing::media::Rig", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1Rig.html", null ],
     [ "Rig", "structRig.html", null ],
     [ "aw::smlq_sfw::channel_tg::Roster", "classaw_1_1smlq__sfw_1_1channel__tg_1_1Roster.html", null ],
+    [ "aw::smlq_sfw::brain::testing::live::Run", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1Run.html", null ],
     [ "aw::smlq_sfw::app::RunOptions", "structaw_1_1smlq__sfw_1_1app_1_1RunOptions.html", null ],
     [ "aw::smlq_sfw::app::wiring::RunState", "structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1RunState.html", null ],
     [ "aw::smlq_sfw::platform::ScopedEchoOff", "classaw_1_1smlq__sfw_1_1platform_1_1ScopedEchoOff.html", null ],
@@ -291,6 +299,7 @@ var hierarchy =
     ] ],
     [ "aw::smlq_sfw::core::StorageConfig", "structaw_1_1smlq__sfw_1_1core_1_1StorageConfig.html", null ],
     [ "aw::smlq_sfw::core::StyleExample", "structaw_1_1smlq__sfw_1_1core_1_1StyleExample.html", null ],
+    [ "aw::smlq_sfw::brain::testing::live::SuspendingSleep", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1SuspendingSleep.html", null ],
     [ "aw::smlq_sfw::channel_tg::TdResponse", "structaw_1_1smlq__sfw_1_1channel__tg_1_1TdResponse.html", null ],
     [ "aw::smlq_sfw::core::TelegramConfig", "structaw_1_1smlq__sfw_1_1core_1_1TelegramConfig.html", null ],
     [ "channel_tg_test::TelegramConfig", "structchannel__tg__test_1_1TelegramConfig.html", null ],

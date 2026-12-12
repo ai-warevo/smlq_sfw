@@ -26,6 +26,16 @@ var annotated_dup =
               [ "Capture", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Capture.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Capture" ],
               [ "Rig", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Rig.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Rig" ]
             ] ],
+            [ "live", "namespaceaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live.html", [
+              [ "StreamingLlm", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1StreamingLlm.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1StreamingLlm" ],
+              [ "LiveTelemetry", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1LiveTelemetry.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1LiveTelemetry" ],
+              [ "TooledExecutor", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1TooledExecutor.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1TooledExecutor" ],
+              [ "SuspendingSleep", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1SuspendingSleep.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1SuspendingSleep" ],
+              [ "LongAfterTheFirstDelay", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1LongAfterTheFirstDelay.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1LongAfterTheFirstDelay" ],
+              [ "Capture", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1Capture.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1Capture" ],
+              [ "Rig", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1Rig.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1Rig" ],
+              [ "Run", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1Run.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1Run" ]
+            ] ],
             [ "media", "namespaceaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media.html", [
               [ "ScriptedQueries", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1ScriptedQueries.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1ScriptedQueries" ],
               [ "ScriptedTranscriber", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1ScriptedTranscriber.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1ScriptedTranscriber" ],
@@ -79,6 +89,7 @@ var annotated_dup =
           [ "PromptResult", "structaw_1_1smlq__sfw_1_1brain_1_1PromptResult.html", "structaw_1_1smlq__sfw_1_1brain_1_1PromptResult" ],
           [ "QuietHours", "classaw_1_1smlq__sfw_1_1brain_1_1QuietHours.html", "classaw_1_1smlq__sfw_1_1brain_1_1QuietHours" ],
           [ "RedactionResult", "structaw_1_1smlq__sfw_1_1brain_1_1RedactionResult.html", "structaw_1_1smlq__sfw_1_1brain_1_1RedactionResult" ],
+          [ "ReplyChunker", "classaw_1_1smlq__sfw_1_1brain_1_1ReplyChunker.html", "classaw_1_1smlq__sfw_1_1brain_1_1ReplyChunker" ],
           [ "ReplyStyle", "classaw_1_1smlq__sfw_1_1brain_1_1ReplyStyle.html", "classaw_1_1smlq__sfw_1_1brain_1_1ReplyStyle" ],
           [ "ToolRunner", "classaw_1_1smlq__sfw_1_1brain_1_1ToolRunner.html", "classaw_1_1smlq__sfw_1_1brain_1_1ToolRunner" ],
           [ "ToolRunOutcome", "structaw_1_1smlq__sfw_1_1brain_1_1ToolRunOutcome.html", "structaw_1_1smlq__sfw_1_1brain_1_1ToolRunOutcome" ],

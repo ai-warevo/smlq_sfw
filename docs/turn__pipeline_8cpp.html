@@ -118,10 +118,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('turn__pipeline
 </div><!--header-->
 <div class="contents">
 
-<p>The turn's stages: one typing indicator and presence pause, the query embedding and semantic search, the facts, the approved profile and the mood guidance the prompt carries, the bounded prompt — the burst being answered, or the instruction of a turn with nothing to answer — one generation, the reply rendered through the typo pass or the fallback, and the two bounded side calls that follow the published reply: the fact extraction and the mood proposal.  
+<p>The turn's stages up to the reply and after it: one typing indicator and presence pause, the query embedding and semantic search, the facts, the approved profile and the mood guidance the prompt carries, the bounded prompt — the burst being answered, or the instruction of a turn with nothing to answer — the reply's own stage (<a class="el" href="turn__pipeline__reply_8cpp.html" title="The reply&#39;s stage: the tool loop — read as it is written when the turn may — the pieces cut where a s...">turn_pipeline_reply.cpp</a>), and the two bounded side calls that follow the published reply: the fact extraction and the mood proposal.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="turn__pipeline_8hpp_source.html">brain/turn_pipeline.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="tool__runner_8hpp_source.html">tools/tool_runner.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="memory_8hpp_source.html">core/events/memory.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="logger_8hpp_source.html">telemetry/logger.hpp</a>&quot;</code><br />
 <code>#include &lt;aw/tpl/operation_canceled_exception.hpp&gt;</code><br />
@@ -130,8 +129,6 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('turn__pipeline
 <code>#include &lt;algorithm&gt;</code><br />
 <code>#include &lt;chrono&gt;</code><br />
 <code>#include &lt;cstddef&gt;</code><br />
-<code>#include &lt;cstdint&gt;</code><br />
-<code>#include &lt;expected&gt;</code><br />
 <code>#include &lt;optional&gt;</code><br />
 <code>#include &lt;ranges&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
@@ -148,7 +145,7 @@ Namespaces</h2></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Abrain" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Abrain"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html">aw::smlq_sfw::brain</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>The turn's stages: one typing indicator and presence pause, the query embedding and semantic search, the facts, the approved profile and the mood guidance the prompt carries, the bounded prompt — the burst being answered, or the instruction of a turn with nothing to answer — one generation, the reply rendered through the typo pass or the fallback, and the two bounded side calls that follow the published reply: the fact extraction and the mood proposal. </p>
+<div class="textblock"><p>The turn's stages up to the reply and after it: one typing indicator and presence pause, the query embedding and semantic search, the facts, the approved profile and the mood guidance the prompt carries, the bounded prompt — the burst being answered, or the instruction of a turn with nothing to answer — the reply's own stage (<a class="el" href="turn__pipeline__reply_8cpp.html" title="The reply&#39;s stage: the tool loop — read as it is written when the turn may — the pieces cut where a s...">turn_pipeline_reply.cpp</a>), and the two bounded side calls that follow the published reply: the fact extraction and the mood proposal. </p>
 
 <p class="definition">Definition in file <a class="el" href="turn__pipeline_8cpp_source.html">turn_pipeline.cpp</a>.</p>
 </div></div><!-- contents -->

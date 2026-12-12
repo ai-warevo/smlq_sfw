@@ -33,5 +33,7 @@ var searchData=
   ['stopsource_30',['StopSource',['../classaw_1_1smlq__sfw_1_1app_1_1StopSource.html',1,'aw::smlq_sfw::app']]],
   ['storageconfig_31',['StorageConfig',['../structaw_1_1smlq__sfw_1_1core_1_1StorageConfig.html',1,'aw::smlq_sfw::core']]],
   ['store_32',['Store',['../structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Store.html',1,'aw::smlq_sfw::brain::testing::deferred']]],
-  ['styleexample_33',['StyleExample',['../structaw_1_1smlq__sfw_1_1core_1_1StyleExample.html',1,'aw::smlq_sfw::core']]]
+  ['streamingllm_33',['StreamingLlm',['../structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1StreamingLlm.html',1,'aw::smlq_sfw::brain::testing::live']]],
+  ['styleexample_34',['StyleExample',['../structaw_1_1smlq__sfw_1_1core_1_1StyleExample.html',1,'aw::smlq_sfw::core']]],
+  ['suspendingsleep_35',['SuspendingSleep',['../structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1SuspendingSleep.html',1,'aw::smlq_sfw::brain::testing::live']]]
 ];

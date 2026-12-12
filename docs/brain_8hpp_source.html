@@ -124,21 +124,26 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('brain_8hpp_sou
 <div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span> </div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceaw_1_1smlq__sfw_1_1core.html">aw::smlq_sfw::core</a> {</div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span> </div>
-<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="comment">/* How the reply is written once the model has answered. `typos_enabled` turns the character&#39;s small deliberate</span></div>
-<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="comment">   imperfections off in one flag: the 2 % adjacent swap and the 2 % neighbour substitution are output texture, so a</span></div>
-<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="comment">   reply is readable either way — the flag only decides whether it looks typed. */</span></div>
-<div class="foldopen" id="foldopen00011" data-start="{" data-end="};">
-<div class="line"><a id="l00011" name="l00011"></a><span class="lineno"><a class="line" href="structaw_1_1smlq__sfw_1_1core_1_1BrainConfig.html">   11</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structaw_1_1smlq__sfw_1_1core_1_1BrainConfig.html">BrainConfig</a> {</div>
-<div class="line"><a id="l00012" name="l00012"></a><span class="lineno"><a class="line" href="structaw_1_1smlq__sfw_1_1core_1_1BrainConfig.html#a768ff62adfefa21aa9cdd7928e7daad2">   12</a></span>    <span class="keywordtype">bool</span> <a class="code hl_variable" href="structaw_1_1smlq__sfw_1_1core_1_1BrainConfig.html#a768ff62adfefa21aa9cdd7928e7daad2">typos_enabled</a> = <span class="keyword">true</span>;</div>
-<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span>};</div>
+<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="comment">/* How the reply is written and sent once the model has answered. `typos_enabled` turns the character&#39;s small</span></div>
+<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="comment">   deliberate imperfections off in one flag: the 2 % adjacent swap and the 2 % neighbour substitution are output</span></div>
+<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="comment">   texture, so a reply is readable either way — the flag only decides whether it looks typed.</span></div>
+<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="comment">   `live_reply` is whether a reply is read as it is written and sent as consecutive messages — a typing indicator and</span></div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="comment">   a pause before each after the first — instead of one text once it is whole. Off sends every reply once, as a turn</span></div>
+<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="comment">   with a tool to call and a turn with nothing to answer always do. */</span></div>
+<div class="foldopen" id="foldopen00014" data-start="{" data-end="};">
+<div class="line"><a id="l00014" name="l00014"></a><span class="lineno"><a class="line" href="structaw_1_1smlq__sfw_1_1core_1_1BrainConfig.html">   14</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structaw_1_1smlq__sfw_1_1core_1_1BrainConfig.html">BrainConfig</a> {</div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno"><a class="line" href="structaw_1_1smlq__sfw_1_1core_1_1BrainConfig.html#a768ff62adfefa21aa9cdd7928e7daad2">   15</a></span>    <span class="keywordtype">bool</span> <a class="code hl_variable" href="structaw_1_1smlq__sfw_1_1core_1_1BrainConfig.html#a768ff62adfefa21aa9cdd7928e7daad2">typos_enabled</a> = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno"><a class="line" href="structaw_1_1smlq__sfw_1_1core_1_1BrainConfig.html#a1988e34df14d70fcd830f33ec5586df6">   16</a></span>    <span class="keywordtype">bool</span> <a class="code hl_variable" href="structaw_1_1smlq__sfw_1_1core_1_1BrainConfig.html#a1988e34df14d70fcd830f33ec5586df6">live_reply</a> = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span>};</div>
 </div>
-<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span> </div>
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span>} <span class="comment">// namespace aw::smlq_sfw::core</span></div>
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span> </div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="preprocessor">#endif </span><span class="comment">// CORE_CONFIG_BRAIN_HPP</span></div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span> </div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>} <span class="comment">// namespace aw::smlq_sfw::core</span></div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span> </div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="preprocessor">#endif </span><span class="comment">// CORE_CONFIG_BRAIN_HPP</span></div>
 <div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1core_html"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1core.html">aw::smlq_sfw::core</a></div><div class="ttdef"><b>Definition</b> <a href="ichannel_8hpp_source.html#l00010">ichannel.hpp:10</a></div></div>
-<div class="ttc" id="astructaw_1_1smlq__sfw_1_1core_1_1BrainConfig_html"><div class="ttname"><a href="structaw_1_1smlq__sfw_1_1core_1_1BrainConfig.html">aw::smlq_sfw::core::BrainConfig</a></div><div class="ttdef"><b>Definition</b> <a href="#l00011">brain.hpp:11</a></div></div>
-<div class="ttc" id="astructaw_1_1smlq__sfw_1_1core_1_1BrainConfig_html_a768ff62adfefa21aa9cdd7928e7daad2"><div class="ttname"><a href="structaw_1_1smlq__sfw_1_1core_1_1BrainConfig.html#a768ff62adfefa21aa9cdd7928e7daad2">aw::smlq_sfw::core::BrainConfig::typos_enabled</a></div><div class="ttdeci">bool typos_enabled</div><div class="ttdef"><b>Definition</b> <a href="#l00012">brain.hpp:12</a></div></div>
+<div class="ttc" id="astructaw_1_1smlq__sfw_1_1core_1_1BrainConfig_html"><div class="ttname"><a href="structaw_1_1smlq__sfw_1_1core_1_1BrainConfig.html">aw::smlq_sfw::core::BrainConfig</a></div><div class="ttdef"><b>Definition</b> <a href="#l00014">brain.hpp:14</a></div></div>
+<div class="ttc" id="astructaw_1_1smlq__sfw_1_1core_1_1BrainConfig_html_a1988e34df14d70fcd830f33ec5586df6"><div class="ttname"><a href="structaw_1_1smlq__sfw_1_1core_1_1BrainConfig.html#a1988e34df14d70fcd830f33ec5586df6">aw::smlq_sfw::core::BrainConfig::live_reply</a></div><div class="ttdeci">bool live_reply</div><div class="ttdef"><b>Definition</b> <a href="#l00016">brain.hpp:16</a></div></div>
+<div class="ttc" id="astructaw_1_1smlq__sfw_1_1core_1_1BrainConfig_html_a768ff62adfefa21aa9cdd7928e7daad2"><div class="ttname"><a href="structaw_1_1smlq__sfw_1_1core_1_1BrainConfig.html#a768ff62adfefa21aa9cdd7928e7daad2">aw::smlq_sfw::core::BrainConfig::typos_enabled</a></div><div class="ttdeci">bool typos_enabled</div><div class="ttdef"><b>Definition</b> <a href="#l00015">brain.hpp:15</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->

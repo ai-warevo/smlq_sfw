@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['capture_0',['Capture',['../structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Capture.html',1,'aw::smlq_sfw::brain::testing::deferred::Capture'],['../structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1Capture.html',1,'aw::smlq_sfw::brain::testing::media::Capture']]],
+  ['capture_0',['Capture',['../structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Capture.html',1,'aw::smlq_sfw::brain::testing::deferred::Capture'],['../structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1Capture.html',1,'aw::smlq_sfw::brain::testing::live::Capture'],['../structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1Capture.html',1,'aw::smlq_sfw::brain::testing::media::Capture']]],
   ['capturestdout_1',['CaptureStdout',['../classsmlq__test_1_1CaptureStdout.html',1,'smlq_test']]],
   ['capturestream_2',['CaptureStream',['../classaw_1_1smlq__sfw_1_1platform_1_1CaptureStream.html',1,'aw::smlq_sfw::platform']]],
   ['catalogentry_3',['CatalogEntry',['../structaw_1_1smlq__sfw_1_1tools_1_1CatalogEntry.html',1,'aw::smlq_sfw::tools']]],

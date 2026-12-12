@@ -280,7 +280,7 @@ E2E-OBS-11 — The trace commands print the aggregate and the per-step breakdown
 </ul>
 </li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="notes-4"></a>
+<h1 class="doxsection"><a class="anchor" id="notes-5"></a>
 Notes</h1>
 <ul>
 <li><b>The fail-open half of RULE-CONTENT-10 has no E2E seam in this build.</b> The journal shares the conversation's SQLite file, so anything that breaks only the trace write — the writer's own connection or its bounded queue — has no documented input a runner can set: a database the process cannot open is a start-up failure, exit <span class="tt">3</span> (<a class="el" href="md_docs_2RUNTIME.html#exit-codes" title="Exit codes">RUNTIME § Exit codes</a>). That a failed trace write is one <span class="tt">Warn</span> and never changes a reply is pinned at unit level, so no case asserts it here — the same fail-open principle <a class="el" href="md_docs_2DOMAIN__RULES.html#memory--what-is-remembered-and-how-the-reply-uses-it" title="Memory — what is remembered, and how the reply uses it">RULE-MEMORY-02</a> states for a store failure.</li>

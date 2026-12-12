@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['cancelled_0',['cancelled',['../namespaceaw_1_1smlq__sfw_1_1core.html#a4d1d4a58c12bf4bc8cb451f7ca96f021a38881e0a24039dc2621e1d6f86cb71f7',1,'aw::smlq_sfw::core']]],
+  ['cancelled_0',['cancelled',['../namespaceaw_1_1smlq__sfw_1_1core.html#a938959f5288411e6e3a4023cd5c2e6eda38881e0a24039dc2621e1d6f86cb71f7',1,'aw::smlq_sfw::core::cancelled'],['../namespaceaw_1_1smlq__sfw_1_1core.html#a4d1d4a58c12bf4bc8cb451f7ca96f021a38881e0a24039dc2621e1d6f86cb71f7',1,'aw::smlq_sfw::core::cancelled']]],
   ['changed_1',['changed',['../namespaceaw_1_1smlq__sfw_1_1platform.html#afc683afe84040f13b3b21cf05ca90995a8977dfac2f8e04cb96e66882235f5aba',1,'aw::smlq_sfw::platform']]],
   ['channel_2',['channel',['../namespaceaw_1_1smlq__sfw_1_1core_1_1channel.html#a16c131a6f7d0e8282b66536366a56baeac485d2ed5cc4ce64fcccca710c7a0bb7',1,'aw::smlq_sfw::core::channel']]],
   ['channel_5fauth_5ffail_3',['channel_auth_fail',['../namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda95c2136bcb7e8a87036de974a28dd2f0',1,'aw::smlq_sfw::core']]],

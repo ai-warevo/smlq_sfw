@@ -79,6 +79,11 @@ var itelemetry_8hpp =
       [ "aw::smlq_sfw::core::ReloadResult::unchanged", "namespaceaw_1_1smlq__sfw_1_1core.html#a839a521b083a13e76d208c81ccddbc1aa8d7b3d6b83c0a517eac07e1aac94b773", null ],
       [ "aw::smlq_sfw::core::ReloadResult::invalid", "namespaceaw_1_1smlq__sfw_1_1core.html#a839a521b083a13e76d208c81ccddbc1aafedb2d84cafe20862cb4399751a8a7e3", null ]
     ] ],
+    [ "aw::smlq_sfw::core::ReplyStatus", "namespaceaw_1_1smlq__sfw_1_1core.html#a938959f5288411e6e3a4023cd5c2e6ed", [
+      [ "aw::smlq_sfw::core::ReplyStatus::ok", "namespaceaw_1_1smlq__sfw_1_1core.html#a938959f5288411e6e3a4023cd5c2e6eda444bcb3a3fcf8389296c49467f27e1d6", null ],
+      [ "aw::smlq_sfw::core::ReplyStatus::fallback", "namespaceaw_1_1smlq__sfw_1_1core.html#a938959f5288411e6e3a4023cd5c2e6eda4ccb1142ebdd7ca505d88c28df648283", null ],
+      [ "aw::smlq_sfw::core::ReplyStatus::cancelled", "namespaceaw_1_1smlq__sfw_1_1core.html#a938959f5288411e6e3a4023cd5c2e6eda38881e0a24039dc2621e1d6f86cb71f7", null ]
+    ] ],
     [ "aw::smlq_sfw::core::SendStatus", "namespaceaw_1_1smlq__sfw_1_1core.html#ad6306f89c3af3aa42a6af80e9865d79d", [
       [ "aw::smlq_sfw::core::SendStatus::ok", "namespaceaw_1_1smlq__sfw_1_1core.html#ad6306f89c3af3aa42a6af80e9865d79da444bcb3a3fcf8389296c49467f27e1d6", null ],
       [ "aw::smlq_sfw::core::SendStatus::error", "namespaceaw_1_1smlq__sfw_1_1core.html#ad6306f89c3af3aa42a6af80e9865d79dacb5e100e5a9a3e7f6d1fd97512215282", null ],
@@ -118,6 +123,7 @@ var itelemetry_8hpp =
     [ "aw::smlq_sfw::core::mood_label_name", "namespaceaw_1_1smlq__sfw_1_1core.html#a18f238e529ed88c8b8ac08829205293a", null ],
     [ "aw::smlq_sfw::core::mood_proposal_name", "namespaceaw_1_1smlq__sfw_1_1core.html#ad56a3d29b9d30c4c34cf5ebe691ac9df", null ],
     [ "aw::smlq_sfw::core::proactive_suppression_name", "namespaceaw_1_1smlq__sfw_1_1core.html#a64183942c116de9204d011ebd4725b87", null ],
+    [ "aw::smlq_sfw::core::reply_status_name", "namespaceaw_1_1smlq__sfw_1_1core.html#abe9ef8dcb7f869d19b34d77d0554a80c", null ],
     [ "aw::smlq_sfw::core::tool_name", "namespaceaw_1_1smlq__sfw_1_1core.html#a0c2eefedda980fa97ce6c7d02f9e4438", null ],
     [ "aw::smlq_sfw::core::tool_status_name", "namespaceaw_1_1smlq__sfw_1_1core.html#ac3c5386c22b1ced07e0eb39453cf1fdd", null ],
     [ "aw::smlq_sfw::core::transcription_status_name", "namespaceaw_1_1smlq__sfw_1_1core.html#afe77c509753f74ae0fbc4b774765ed68", null ],

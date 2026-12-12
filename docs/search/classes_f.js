@@ -8,11 +8,13 @@ var searchData=
   ['refusal_5',['Refusal',['../structaw_1_1smlq__sfw_1_1channel__tg_1_1Refusal.html',1,'aw::smlq_sfw::channel_tg']]],
   ['refusingbus_6',['RefusingBus',['../classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1RefusingBus.html',1,'aw::smlq_sfw::channel_tg::testing']]],
   ['registration_7',['Registration',['../structaw_1_1smlq__sfw_1_1channel__tg_1_1RequestTracker_1_1Registration.html',1,'aw::smlq_sfw::channel_tg::RequestTracker']]],
-  ['replystyle_8',['ReplyStyle',['../classaw_1_1smlq__sfw_1_1brain_1_1ReplyStyle.html',1,'aw::smlq_sfw::brain']]],
-  ['requesttracker_9',['RequestTracker',['../classaw_1_1smlq__sfw_1_1channel__tg_1_1RequestTracker.html',1,'aw::smlq_sfw::channel_tg']]],
-  ['retentionjob_10',['RetentionJob',['../classaw_1_1smlq__sfw_1_1app_1_1wiring_1_1RetentionJob.html',1,'aw::smlq_sfw::app::wiring']]],
-  ['rig_11',['Rig',['../structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Rig.html',1,'aw::smlq_sfw::brain::testing::deferred::Rig'],['../structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1Rig.html',1,'aw::smlq_sfw::brain::testing::media::Rig'],['../structRig.html',1,'Rig']]],
-  ['roster_12',['Roster',['../classaw_1_1smlq__sfw_1_1channel__tg_1_1Roster.html',1,'aw::smlq_sfw::channel_tg']]],
-  ['runoptions_13',['RunOptions',['../structaw_1_1smlq__sfw_1_1app_1_1RunOptions.html',1,'aw::smlq_sfw::app']]],
-  ['runstate_14',['RunState',['../structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1RunState.html',1,'aw::smlq_sfw::app::wiring']]]
+  ['replychunker_8',['ReplyChunker',['../classaw_1_1smlq__sfw_1_1brain_1_1ReplyChunker.html',1,'aw::smlq_sfw::brain']]],
+  ['replystyle_9',['ReplyStyle',['../classaw_1_1smlq__sfw_1_1brain_1_1ReplyStyle.html',1,'aw::smlq_sfw::brain']]],
+  ['requesttracker_10',['RequestTracker',['../classaw_1_1smlq__sfw_1_1channel__tg_1_1RequestTracker.html',1,'aw::smlq_sfw::channel_tg']]],
+  ['retentionjob_11',['RetentionJob',['../classaw_1_1smlq__sfw_1_1app_1_1wiring_1_1RetentionJob.html',1,'aw::smlq_sfw::app::wiring']]],
+  ['rig_12',['Rig',['../structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Rig.html',1,'aw::smlq_sfw::brain::testing::deferred::Rig'],['../structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1Rig.html',1,'aw::smlq_sfw::brain::testing::live::Rig'],['../structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1Rig.html',1,'aw::smlq_sfw::brain::testing::media::Rig'],['../structRig.html',1,'Rig']]],
+  ['roster_13',['Roster',['../classaw_1_1smlq__sfw_1_1channel__tg_1_1Roster.html',1,'aw::smlq_sfw::channel_tg']]],
+  ['run_14',['Run',['../structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1Run.html',1,'aw::smlq_sfw::brain::testing::live']]],
+  ['runoptions_15',['RunOptions',['../structaw_1_1smlq__sfw_1_1app_1_1RunOptions.html',1,'aw::smlq_sfw::app']]],
+  ['runstate_16',['RunState',['../structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1RunState.html',1,'aw::smlq_sfw::app::wiring']]]
 ];

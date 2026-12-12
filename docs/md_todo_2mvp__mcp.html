@@ -118,10 +118,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_todo_2mvp__
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="mvp-mcp"></a></p>
-<h1 class="doxsection"><a class="anchor" id="goal-3"></a>
+<h1 class="doxsection"><a class="anchor" id="goal-2"></a>
 Goal</h1>
 <p>External MCP servers contribute tools to the character without any MCP detail reaching Brain: an owner-configured server's tools are discovered, bounded and merged into the tools domain's catalog, exposed through the existing prompt budget and retrieval, and executed behind the same per-call timeout and fail-open policy as every local tool.</p>
-<h1 class="doxsection"><a class="anchor" id="scope-3"></a>
+<h1 class="doxsection"><a class="anchor" id="scope-2"></a>
 Scope</h1>
 <ul>
 <li>A <span class="tt">core</span> MCP contract and a tool-execution contract that are value-typed and serializable.</li>
@@ -132,7 +132,7 @@ Scope</h1>
 <li>Explicit non-goal: the network bus / microservice split — that is <a class="el" href="md_docs_2ROADMAP.html#beyond-the-plans" title="Beyond the plans">Beyond the plans</a>.</li>
 </ul>
 <p>The phase's tasks are 138 (the contract and the HTTP transport), 139 (the stdio transport) and 140 (the catalog merge, which closes the phase).</p>
-<h1 class="doxsection"><a class="anchor" id="modules-4"></a>
+<h1 class="doxsection"><a class="anchor" id="modules-3"></a>
 Modules</h1>
 <h2 class="doxsection"><a class="anchor" id="contract"></a>
 Contract</h2>
@@ -157,14 +157,14 @@ Tools</h2>
 <li>Bounds: at most 16 tools per server, 32 MCP tools in total, 64 tools in the catalog; the catalog version increments on every merge. Brain's exposure (8 tools / 1,200 characters) and retrieval are unchanged and still apply.</li>
 <li>Execution routes the exposed name to <span class="tt">IMcpClient::call_tool(server, remote_tool, arguments)</span> with the invocation's trace and deadline; a transport or protocol failure becomes an error <span class="tt">ToolResult</span> the model can read, never a chat message. Only <span class="tt">type: "text"</span> content is joined; other content types become one fixed note.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="observability-5"></a>
+<h1 class="doxsection"><a class="anchor" id="observability-4"></a>
 Observability</h1>
 <ul>
 <li>Add <span class="tt">mcp_servers_total{transport,status="connected|failed|disabled"}</span>, <span class="tt">mcp_tool_calls_total{status}</span>, <span class="tt">mcp_tool_latency_seconds</span>, <span class="tt">mcp_tools_discovered</span> and <span class="tt">mcp_tools_rejected_total{reason="name|schema|bound"}</span>.</li>
 <li>Add <span class="tt">MCP_UNAVAILABLE</span>, <span class="tt">MCP_TIMEOUT</span>, <span class="tt">MCP_PROTOCOL_ERROR</span> and <span class="tt">MCP_TOOL_UNKNOWN</span>.</li>
 <li>Log the server name, the tool name, the trace and the status, never an argument, a result, a header or an env value.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="technical-decisions-3"></a>
+<h1 class="doxsection"><a class="anchor" id="technical-decisions-2"></a>
 Technical Decisions</h1>
 <ol type="1">
 <li>MCP is an external provider behind the tools domain's executor; Brain learns neither the protocol nor the server.</li>
@@ -175,7 +175,7 @@ Technical Decisions</h1>
 <li>A child process is an argv, never a shell, with a minimal environment; the Win32 half is fail-closed.</li>
 <li>The monolith stays single-process: <span class="tt">infra/mcp</span> is linked into <span class="tt">app</span>, and the tools domain calls it through <span class="tt">core::IMcpClient</span>. The network bus split is a later change of transport, not of contract.</li>
 </ol>
-<h1 class="doxsection"><a class="anchor" id="target-modules--interfaces-3"></a>
+<h1 class="doxsection"><a class="anchor" id="target-modules--interfaces-2"></a>
 Target Modules &amp; Interfaces</h1>
 <ul>
 <li><b>Core</b>: <span class="tt">IMcpClient</span>, <span class="tt">McpServerConfig</span>, <span class="tt">McpServerStatus</span>, <span class="tt">McpToolSpec</span>, <span class="tt">McpToolResult</span>, <span class="tt">McpTransport</span>; the tool contract of <a class="el" href="md_todo_2mvp__tools.html" title="MVP Tools">MVP Tools</a> (<span class="tt">IToolExecutor</span>, <span class="tt">ToolCatalog</span>, <span class="tt">ToolInvocation</span>).</li>
@@ -185,7 +185,7 @@ Target Modules &amp; Interfaces</h1>
 <li><b><a class="el" href="structConfig.html">Config</a></b>: <span class="tt">mcp.enabled</span> (false), <span class="tt">mcp.servers</span> (name, transport, endpoint or command, args, env, headers, timeouts) by <a class="el" href="md_docs_2CONFIGURATION.html#adding-a-setting" title="Adding a setting">CONFIGURATION § Adding a setting</a>.</li>
 <li><b>Metrics/tests</b>: the initialize/list/call sequence, SSE fragments, stdio framing, the body and result bounds, the schema reduction, namespacing and collision, the catalog version, fail-open, shutdown, and secret redaction.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="success-criteria-3"></a>
+<h1 class="doxsection"><a class="anchor" id="success-criteria-2"></a>
 Success Criteria</h1>
 <ul class="check">
 <li class="unchecked">An owner-configured MCP server's tools appear in the catalog and are callable through the model.</li>

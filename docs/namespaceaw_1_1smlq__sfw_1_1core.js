@@ -195,6 +195,11 @@ var namespaceaw_1_1smlq__sfw_1_1core =
       [ "unchanged", "namespaceaw_1_1smlq__sfw_1_1core.html#a839a521b083a13e76d208c81ccddbc1aa8d7b3d6b83c0a517eac07e1aac94b773", null ],
       [ "invalid", "namespaceaw_1_1smlq__sfw_1_1core.html#a839a521b083a13e76d208c81ccddbc1aafedb2d84cafe20862cb4399751a8a7e3", null ]
     ] ],
+    [ "ReplyStatus", "namespaceaw_1_1smlq__sfw_1_1core.html#a938959f5288411e6e3a4023cd5c2e6ed", [
+      [ "ok", "namespaceaw_1_1smlq__sfw_1_1core.html#a938959f5288411e6e3a4023cd5c2e6eda444bcb3a3fcf8389296c49467f27e1d6", null ],
+      [ "fallback", "namespaceaw_1_1smlq__sfw_1_1core.html#a938959f5288411e6e3a4023cd5c2e6eda4ccb1142ebdd7ca505d88c28df648283", null ],
+      [ "cancelled", "namespaceaw_1_1smlq__sfw_1_1core.html#a938959f5288411e6e3a4023cd5c2e6eda38881e0a24039dc2621e1d6f86cb71f7", null ]
+    ] ],
     [ "SendStatus", "namespaceaw_1_1smlq__sfw_1_1core.html#ad6306f89c3af3aa42a6af80e9865d79d", [
       [ "ok", "namespaceaw_1_1smlq__sfw_1_1core.html#ad6306f89c3af3aa42a6af80e9865d79da444bcb3a3fcf8389296c49467f27e1d6", null ],
       [ "error", "namespaceaw_1_1smlq__sfw_1_1core.html#ad6306f89c3af3aa42a6af80e9865d79dacb5e100e5a9a3e7f6d1fd97512215282", null ],
@@ -262,6 +267,7 @@ var namespaceaw_1_1smlq__sfw_1_1core =
     [ "parse_proxy_link", "namespaceaw_1_1smlq__sfw_1_1core.html#a0b53bee38e346b07738f5eb89ab4b910", null ],
     [ "parse_tdlib_db_key", "namespaceaw_1_1smlq__sfw_1_1core.html#a63efb4cd0b6306565e0a7f8606da0df0", null ],
     [ "proactive_suppression_name", "namespaceaw_1_1smlq__sfw_1_1core.html#a64183942c116de9204d011ebd4725b87", null ],
+    [ "reply_status_name", "namespaceaw_1_1smlq__sfw_1_1core.html#abe9ef8dcb7f869d19b34d77d0554a80c", null ],
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1core.html#a1874c6ee5ab20cd0573bd44b1c8347f3", null ],
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1core.html#a6a6544beda38c9f98168128d9bd4fa50", null ],
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1core.html#a04f4d13fd20ca66d5684fd0bade7ade7", null ],
@@ -280,6 +286,7 @@ var namespaceaw_1_1smlq__sfw_1_1core =
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1core.html#a67ad9aa1af15ea5e0753187a9cd19a1a", null ],
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1core.html#ace967fd3477dde5d2c983781590b1baa", null ],
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1core.html#ade3fbec82c6976ae85b3445e22fc11e6", null ],
+    [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1core.html#ad32f11cc2f6a73cc55d48f98ea372aa6", null ],
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1core.html#a1ada7494dad394e4df78a820ff6aaba1", null ],
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1core.html#a6d716b4bd1d47b1b1b26446ab5e247c7", null ],
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1core.html#ae0db76f95afe84214818f07cf8597b8d", null ],

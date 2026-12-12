@@ -161,6 +161,7 @@ Classes</h2></td></tr>
 <tr class="memitem:PromptResult" id="r_PromptResult"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1PromptResult.html">PromptResult</a></td></tr>
 <tr class="memitem:QuietHours" id="r_QuietHours"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1QuietHours.html">QuietHours</a></td></tr>
 <tr class="memitem:RedactionResult" id="r_RedactionResult"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1RedactionResult.html">RedactionResult</a></td></tr>
+<tr class="memitem:ReplyChunker" id="r_ReplyChunker"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1ReplyChunker.html">ReplyChunker</a></td></tr>
 <tr class="memitem:ReplyStyle" id="r_ReplyStyle"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1ReplyStyle.html">ReplyStyle</a></td></tr>
 <tr class="memitem:ToolRunner" id="r_ToolRunner"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1ToolRunner.html">ToolRunner</a></td></tr>
 <tr class="memitem:ToolRunOutcome" id="r_ToolRunOutcome"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1ToolRunOutcome.html">ToolRunOutcome</a></td></tr>
@@ -212,6 +213,7 @@ Functions</h2></td></tr>
 <tr class="memitem:a6d8bdf891a3b705d81102f2795ac7e3b" id="r_a6d8bdf891a3b705d81102f2795ac7e3b"><td class="memItemLeft">constexpr <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a3b3290f64db723f1d69925d1f6b27831">core::MessageKind</a>&#160;</td><td class="memItemRight"><a class="el" href="#a6d8bdf891a3b705d81102f2795ac7e3b">seen_message_kind</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1channel.html#a1f28122bde53afdf665005eb7bc256d2">core::channel::MediaKind</a> kind)</td></tr>
 <tr class="memitem:ab7f9d019873ceb044f782389c6529f4b" id="r_ab7f9d019873ceb044f782389c6529f4b"><td class="memItemLeft">std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient.html">core::llm::ILLMClient</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ab7f9d019873ceb044f782389c6529f4b">trace_llm_client</a> (std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient.html">core::llm::ILLMClient</a> &gt; inner, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITurnTraceWriter.html">core::ITurnTraceWriter</a> &gt; writer, std::function&lt; std::chrono::steady_clock::time_point()&gt; clock)</td></tr>
 <tr class="memitem:ada1bf18ad12d14eb25fca67a723b8d4d" id="r_ada1bf18ad12d14eb25fca67a723b8d4d"><td class="memItemLeft">std::vector&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1ToolSpec.html">core::ToolSpec</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ada1bf18ad12d14eb25fca67a723b8d4d">exposed_tools</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1ToolCatalog.html">core::ToolCatalog</a> &amp;catalog, const <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a> &amp;trace_id)</td></tr>
+<tr class="memitem:af4b2aed8383786af1490373793ca205e" id="r_af4b2aed8383786af1490373793ca205e"><td class="memItemLeft">std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight"><a class="el" href="#af4b2aed8383786af1490373793ca205e">reply_chunks</a> (std::string_view reply)</td></tr>
 <tr class="memitem:a378414facd116ea8ba0947c91ef0fe7e" id="r_a378414facd116ea8ba0947c91ef0fe7e"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a378414facd116ea8ba0947c91ef0fe7e">TEST_CASE</a> (&quot;brain: <a class="el" href="#a348b95bb673f79eb4c852267d5914995">create_orchestrator</a> wires the production set onto a real bus&quot;, &quot;[brain]&quot;)</td></tr>
 <tr class="memitem:a0078df7bb0b6b88800d138e0d1dc25a7" id="r_a0078df7bb0b6b88800d138e0d1dc25a7"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a0078df7bb0b6b88800d138e0d1dc25a7">TEST_CASE</a> (&quot;brain: a reply is followed by one bounded extraction that stores what it accepted&quot;, &quot;[brain][facts]&quot;)</td></tr>
 <tr class="memitem:a28ef84dd0a1140b3147e8f41d1e1ac6e" id="r_a28ef84dd0a1140b3147e8f41d1e1ac6e"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a28ef84dd0a1140b3147e8f41d1e1ac6e">TEST_CASE</a> (&quot;brain: a contact's chat produces no facts unless facts.extract_contacts is set&quot;, &quot;[brain][facts][RULE-MEMORY-06][E2E-MEMORY-10]&quot;)</td></tr>
@@ -245,7 +247,7 @@ Functions</h2></td></tr>
 <tr class="memitem:aa894db82782b1b2f36700e1117b0ee15" id="r_aa894db82782b1b2f36700e1117b0ee15"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aa894db82782b1b2f36700e1117b0ee15">TEST_CASE</a> (&quot;brain: an image that cannot be described is answered with the fallback, never a generation&quot;, &quot;[brain][seeing]&quot;)</td></tr>
 <tr class="memitem:a17b012f4e7c0bba6bccf4ee06b1720d7" id="r_a17b012f4e7c0bba6bccf4ee06b1720d7"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a17b012f4e7c0bba6bccf4ee06b1720d7">TEST_CASE</a> (&quot;brain: a typed <a class="el" href="test__deferred_8cpp.html#a4b3a0e0d0fe5399f33517f3936af638a">message</a> asks no describer and its prompt is the one it always was&quot;, &quot;[brain][seeing]&quot;)</td></tr>
 <tr class="memitem:aa184ce4622ca9609a8a9951e7476fa0f" id="r_aa184ce4622ca9609a8a9951e7476fa0f"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aa184ce4622ca9609a8a9951e7476fa0f">TEST_CASE</a> (&quot;brain: an image deferred to the morning keeps its description in the queue&quot;, &quot;[brain][seeing][deferred]&quot;)</td></tr>
-<tr class="memitem:ab0086820155a7126677b675bf5ed341e" id="r_ab0086820155a7126677b675bf5ed341e"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ab0086820155a7126677b675bf5ed341e">TEST_CASE</a> (&quot;brain: a text reply is one round and no tool call&quot;, &quot;[brain][<a class="el" href="namespaceaw_1_1smlq__sfw_1_1tools.html">tools</a>]&quot;)</td></tr>
+<tr class="memitem:a07416df0ac364fea6dccda59757d44ba" id="r_a07416df0ac364fea6dccda59757d44ba"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a07416df0ac364fea6dccda59757d44ba">TEST_CASE</a> (&quot;brain: a text reply is one round, no tool call and a stream&quot;, &quot;[brain][<a class="el" href="namespaceaw_1_1smlq__sfw_1_1tools.html">tools</a>]&quot;)</td></tr>
 <tr class="memitem:ab80d61648b690545e42704949b282e1e" id="r_ab80d61648b690545e42704949b282e1e"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ab80d61648b690545e42704949b282e1e">TEST_CASE</a> (&quot;brain: a tool call runs and its result is replayed before the next generation&quot;, &quot;[brain][<a class="el" href="namespaceaw_1_1smlq__sfw_1_1tools.html">tools</a>]&quot;)</td></tr>
 <tr class="memitem:a186578917990ffd104cbba0e7ec0843a" id="r_a186578917990ffd104cbba0e7ec0843a"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a186578917990ffd104cbba0e7ec0843a">TEST_CASE</a> (&quot;brain: a missing or repeated call id is synthesized and every call is answered&quot;, &quot;[brain][<a class="el" href="namespaceaw_1_1smlq__sfw_1_1tools.html">tools</a>]&quot;)</td></tr>
 <tr class="memitem:aba64c7940be5c02fa68e60ce5eecb2fc" id="r_aba64c7940be5c02fa68e60ce5eecb2fc"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aba64c7940be5c02fa68e60ce5eecb2fc">TEST_CASE</a> (&quot;brain: an unknown tool and invalid arguments are results the model corrects from&quot;, &quot;[brain][<a class="el" href="namespaceaw_1_1smlq__sfw_1_1tools.html">tools</a>]&quot;)</td></tr>
@@ -281,6 +283,8 @@ Variables</h2></td></tr>
 <tr class="memitem:a556f9b7475e54e6eb5207a84f3c7ef04" id="r_a556f9b7475e54e6eb5207a84f3c7ef04"><td class="memItemLeft">constexpr std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#a556f9b7475e54e6eb5207a84f3c7ef04">kResultBudgetTokens</a> = 1000</td></tr>
 <tr class="memitem:a5c31fdacd79a943c6795b9c47f0664e4" id="r_a5c31fdacd79a943c6795b9c47f0664e4"><td class="memItemLeft">constexpr std::chrono::milliseconds&#160;</td><td class="memItemRight"><a class="el" href="#a5c31fdacd79a943c6795b9c47f0664e4">kToolTimeout</a> {10'000}</td></tr>
 <tr class="memitem:a489ae8e6ef6512df63f64b0d4e3295f3" id="r_a489ae8e6ef6512df63f64b0d4e3295f3"><td class="memItemLeft">constexpr std::chrono::milliseconds&#160;</td><td class="memItemRight"><a class="el" href="#a489ae8e6ef6512df63f64b0d4e3295f3">kMessageBudget</a> {90'000}</td></tr>
+<tr class="memitem:ac219e18ac8f65adc4bf842969f29a794" id="r_ac219e18ac8f65adc4bf842969f29a794"><td class="memItemLeft">constexpr std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#ac219e18ac8f65adc4bf842969f29a794">kReplyChunkMaxChars</a> = 1000</td></tr>
+<tr class="memitem:ac81a4a837ec6fcc461f0e9bdc5797012" id="r_ac81a4a837ec6fcc461f0e9bdc5797012"><td class="memItemLeft">constexpr std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#ac81a4a837ec6fcc461f0e9bdc5797012">kReplyChunkMinChars</a> = 40</td></tr>
 </table>
 <a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
 <a id="a04743d317f581ff926d876d424e53c2a" name="a04743d317f581ff926d876d424e53c2a"></a>
@@ -450,7 +454,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00085">85</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="itelemetry_8hpp_source.html#l00090">90</a> of file <a class="el" href="itelemetry_8hpp_source.html">itelemetry.hpp</a>.</p>
 
 </div>
 </div>
@@ -982,6 +986,33 @@ template&lt;ChatKeyed T&gt; </div>
 
 </div>
 </div>
+<a id="af4b2aed8383786af1490373793ca205e" name="af4b2aed8383786af1490373793ca205e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af4b2aed8383786af1490373793ca205e">&#9670;&#160;</a></span>reply_chunks()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt; std::string &gt; aw::smlq_sfw::brain::reply_chunks </td>
+          <td>(</td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>reply</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="reply__chunks_8cpp_source.html#l00144">144</a> of file <a class="el" href="reply__chunks_8cpp_source.html">reply_chunks.cpp</a>.</p>
+
+</div>
+</div>
 <a id="af9b313f72de27137956154aa64d27080" name="af9b313f72de27137956154aa64d27080"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#af9b313f72de27137956154aa64d27080">&#9670;&#160;</a></span>return_toward_baseline()</h2>
 
@@ -1299,7 +1330,7 @@ template&lt;ChatKeyed T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__tools_8cpp_source.html#l00242">242</a> of file <a class="el" href="test__tools_8cpp_source.html">test_tools.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__tools_8cpp_source.html#l00256">256</a> of file <a class="el" href="test__tools_8cpp_source.html">test_tools.cpp</a>.</p>
 
 </div>
 </div>
@@ -1475,12 +1506,12 @@ template&lt;ChatKeyed T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__tools_8cpp_source.html#l00283">283</a> of file <a class="el" href="test__tools_8cpp_source.html">test_tools.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__tools_8cpp_source.html#l00297">297</a> of file <a class="el" href="test__tools_8cpp_source.html">test_tools.cpp</a>.</p>
 
 </div>
 </div>
-<a id="ab0086820155a7126677b675bf5ed341e" name="ab0086820155a7126677b675bf5ed341e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab0086820155a7126677b675bf5ed341e">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[19/45]</span></h2>
+<a id="a07416df0ac364fea6dccda59757d44ba" name="a07416df0ac364fea6dccda59757d44ba"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a07416df0ac364fea6dccda59757d44ba">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[19/45]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1488,7 +1519,12 @@ template&lt;ChatKeyed T&gt; </div>
         <tr>
           <td class="memname">aw::smlq_sfw::brain::TEST_CASE </td>
           <td>(</td>
-          <td class="paramtype">&quot;brain: a text reply is one round and no tool call&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+          <td class="paramtype">&quot;brain: a text reply is one</td>          <td class="paramname"><span class="paramname"><em>round</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">no tool call and a stream&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -1498,7 +1534,7 @@ template&lt;ChatKeyed T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__tools_8cpp_source.html#l00196">196</a> of file <a class="el" href="test__tools_8cpp_source.html">test_tools.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__tools_8cpp_source.html#l00207">207</a> of file <a class="el" href="test__tools_8cpp_source.html">test_tools.cpp</a>.</p>
 
 </div>
 </div>
@@ -1521,7 +1557,7 @@ template&lt;ChatKeyed T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__tools_8cpp_source.html#l00210">210</a> of file <a class="el" href="test__tools_8cpp_source.html">test_tools.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__tools_8cpp_source.html#l00222">222</a> of file <a class="el" href="test__tools_8cpp_source.html">test_tools.cpp</a>.</p>
 
 </div>
 </div>
@@ -1715,7 +1751,7 @@ template&lt;ChatKeyed T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__tools_8cpp_source.html#l00263">263</a> of file <a class="el" href="test__tools_8cpp_source.html">test_tools.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__tools_8cpp_source.html#l00277">277</a> of file <a class="el" href="test__tools_8cpp_source.html">test_tools.cpp</a>.</p>
 
 </div>
 </div>
@@ -1738,7 +1774,7 @@ template&lt;ChatKeyed T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__tools_8cpp_source.html#l00386">386</a> of file <a class="el" href="test__tools_8cpp_source.html">test_tools.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__tools_8cpp_source.html#l00400">400</a> of file <a class="el" href="test__tools_8cpp_source.html">test_tools.cpp</a>.</p>
 
 </div>
 </div>
@@ -1845,7 +1881,7 @@ template&lt;ChatKeyed T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__tools_8cpp_source.html#l00403">403</a> of file <a class="el" href="test__tools_8cpp_source.html">test_tools.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__tools_8cpp_source.html#l00417">417</a> of file <a class="el" href="test__tools_8cpp_source.html">test_tools.cpp</a>.</p>
 
 </div>
 </div>
@@ -1919,7 +1955,7 @@ template&lt;ChatKeyed T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__tools_8cpp_source.html#l00356">356</a> of file <a class="el" href="test__tools_8cpp_source.html">test_tools.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__tools_8cpp_source.html#l00370">370</a> of file <a class="el" href="test__tools_8cpp_source.html">test_tools.cpp</a>.</p>
 
 </div>
 </div>
@@ -1993,7 +2029,7 @@ template&lt;ChatKeyed T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__tools_8cpp_source.html#l00371">371</a> of file <a class="el" href="test__tools_8cpp_source.html">test_tools.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__tools_8cpp_source.html#l00385">385</a> of file <a class="el" href="test__tools_8cpp_source.html">test_tools.cpp</a>.</p>
 
 </div>
 </div>
@@ -2062,7 +2098,7 @@ template&lt;ChatKeyed T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__tools_8cpp_source.html#l00306">306</a> of file <a class="el" href="test__tools_8cpp_source.html">test_tools.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__tools_8cpp_source.html#l00320">320</a> of file <a class="el" href="test__tools_8cpp_source.html">test_tools.cpp</a>.</p>
 
 </div>
 </div>
@@ -2085,7 +2121,7 @@ template&lt;ChatKeyed T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__tools_8cpp_source.html#l00326">326</a> of file <a class="el" href="test__tools_8cpp_source.html">test_tools.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__tools_8cpp_source.html#l00340">340</a> of file <a class="el" href="test__tools_8cpp_source.html">test_tools.cpp</a>.</p>
 
 </div>
 </div>
@@ -2108,7 +2144,7 @@ template&lt;ChatKeyed T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__tools_8cpp_source.html#l00343">343</a> of file <a class="el" href="test__tools_8cpp_source.html">test_tools.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__tools_8cpp_source.html#l00357">357</a> of file <a class="el" href="test__tools_8cpp_source.html">test_tools.cpp</a>.</p>
 
 </div>
 </div>
@@ -2601,6 +2637,54 @@ template&lt;ChatKeyed T&gt; </div>
 </div><div class="memdoc">
 
 <p class="definition">Definition at line <a class="el" href="domains_2brain_2include_2brain_2proactive_8hpp_source.html#l00042">42</a> of file <a class="el" href="domains_2brain_2include_2brain_2proactive_8hpp_source.html">proactive.hpp</a>.</p>
+
+</div>
+</div>
+<a id="ac219e18ac8f65adc4bf842969f29a794" name="ac219e18ac8f65adc4bf842969f29a794"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac219e18ac8f65adc4bf842969f29a794">&#9670;&#160;</a></span>kReplyChunkMaxChars</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t aw::smlq_sfw::brain::kReplyChunkMaxChars = 1000</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="reply__chunks_8hpp_source.html#l00018">18</a> of file <a class="el" href="reply__chunks_8hpp_source.html">reply_chunks.hpp</a>.</p>
+
+</div>
+</div>
+<a id="ac81a4a837ec6fcc461f0e9bdc5797012" name="ac81a4a837ec6fcc461f0e9bdc5797012"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac81a4a837ec6fcc461f0e9bdc5797012">&#9670;&#160;</a></span>kReplyChunkMinChars</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t aw::smlq_sfw::brain::kReplyChunkMinChars = 40</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="reply__chunks_8hpp_source.html#l00023">23</a> of file <a class="el" href="reply__chunks_8hpp_source.html">reply_chunks.hpp</a>.</p>
 
 </div>
 </div>
