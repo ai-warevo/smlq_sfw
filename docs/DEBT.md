@@ -22,7 +22,7 @@ deleting the marker and regenerating this page in the same commit, so the row go
 | `tg_channel_media.cpp` | `lib/domains/channel_tg/src/channel/tg_channel_media.cpp:82` | one thumbnail stands for a moving image | frame extraction through a media dependency |
 | `channel_queries.hpp` | `lib/domains/channel_tg/src/queries/channel_queries.hpp:36` | 5 s is a fixed value | a telegram.* setting only if an operator must tune it. |
 | `channel_queries.hpp` | `lib/domains/channel_tg/src/queries/channel_queries.hpp:41` | 30 s is a fixed value | a media.* setting only if an operator must tune it. |
-| `tool_executor.cpp` | `lib/domains/tools/src/executor/tool_executor.cpp:152` | a hung provider outlives its call | a timer-only token cancelling the loser is the thorough form. |
+| `tool_executor.cpp` | `lib/domains/tools/src/executor/tool_executor.cpp:153` | a hung provider outlives its call | a timer-only token cancelling the loser is the thorough form. |
 | `speech_transcriber.cpp` | `lib/infra/speech/src/speech_transcriber.cpp:63` | the multipart body copies the note | upgrade path: a curl_mime file part that streams the bytes. |
 | `history_importer.hpp` | `lib/infra/storage/include/storage/history_importer.hpp:45` | one serial embedding call per message | a batched request if a long import binds on latency. |
 | `history_importer.cpp` | `lib/infra/storage/src/history_importer.cpp:70` | the export is held and parsed whole in RAM | a streaming reader if a multi-gigabyte export binds. |

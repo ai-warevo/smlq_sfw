@@ -93,9 +93,11 @@ phase). Task 141 follows the phase: it switches the model-level eval suite to th
 ### Notes
 
 - Task 128 adds the chat-scoped `notes` and `note_embeddings` tables behind `IMemoryStore`; task 129 adds the two
-  tools as `domains/tools` provider files.
-- `remember_note` keeps a reference snippet the user asked to keep; `search_notes` finds one by exact keyword (the
-  codes and flags embeddings are worst at) or by meaning, keyword hits first.
+  tools as `domains/tools` provider files, taking the catalog to seven.
+- `remember_note` (text 1–2,000) keeps a reference snippet the user asked to keep: the store's row first, then the
+  embedding, so a failed embed keeps the keyword search and never the text. `search_notes` (query 1–200) finds one by
+  exact keyword (the codes and flags embeddings are worst at) or by meaning, keyword hits first, at most five notes cut
+  to 400 code points each.
 - A note is the user's own reference data: never logged, never extracted automatically, and never deleted by message
   retention. Message retention and a note's own lifetime are separate decisions.
 

@@ -106,7 +106,9 @@ enum class ToolName : std::uint8_t {
     view_messages_around,
     search_messages,
     search_chats,
-    react_with_emoji
+    react_with_emoji,
+    remember_note,
+    search_notes
 };
 /* `ok` = the call answered; `refused` = the tool declined with a result the model reads and corrects from;
    `error` = the executor answered a code (an unknown name, arguments it could not parse, a deadline, a failure). */
@@ -171,6 +173,10 @@ enum class VisionStatus : std::uint8_t { ok, error, timeout };
         return "search_chats";
     case ToolName::react_with_emoji:
         return "react_with_emoji";
+    case ToolName::remember_note:
+        return "remember_note";
+    case ToolName::search_notes:
+        return "search_notes";
     }
     return "unknown";
 }

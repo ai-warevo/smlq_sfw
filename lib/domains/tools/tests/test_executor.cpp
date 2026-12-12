@@ -120,7 +120,8 @@ private:
 } // namespace
 
 TEST_CASE("tools: the production executor serves an empty catalog", "[tools]") {
-    const auto executor = tools::create_tool_executor(std::make_shared<core::ITelemetry>(), nullptr, nullptr);
+    const auto executor =
+        tools::create_tool_executor(std::make_shared<core::ITelemetry>(), nullptr, nullptr, nullptr, nullptr);
     REQUIRE(executor != nullptr);
 
     const auto catalog = executor->list_tools("0123456789abcdef");

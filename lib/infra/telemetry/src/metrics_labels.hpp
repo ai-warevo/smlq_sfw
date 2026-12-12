@@ -58,9 +58,10 @@ inline constexpr std::array<core::ProactiveSuppression, 7> kProactiveSuppression
     core::ProactiveSuppression::resource};
 /* Every tool a build ships, plus the label an unregistered name is counted under: the series exist before the first
    call, so a dashboard does not come alive one tool at a time. */
-inline constexpr std::array<core::ToolName, 6> kToolNames{
+inline constexpr std::array<core::ToolName, 8> kToolNames{
     core::ToolName::unknown,         core::ToolName::list_chats,   core::ToolName::view_messages_around,
-    core::ToolName::search_messages, core::ToolName::search_chats, core::ToolName::react_with_emoji};
+    core::ToolName::search_messages, core::ToolName::search_chats, core::ToolName::react_with_emoji,
+    core::ToolName::remember_note,   core::ToolName::search_notes};
 inline constexpr std::array<core::ToolStatus, 3> kToolStatuses{core::ToolStatus::ok, core::ToolStatus::refused,
                                                                core::ToolStatus::error};
 /* Every kind a message can carry, `unknown` included, and the two outcomes the inbound filter has. The series exist

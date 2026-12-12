@@ -1,5 +1,5 @@
 /** @file test_graph.cpp the built graph's tool executor: the domain's product, injected as the core query Brain
-    holds, with the catalog a build without providers starts on */
+    holds, with the catalog of a build whose channel has no read side */
 
 #include "wiring/graph.hpp"
 
@@ -59,11 +59,14 @@ TEST_CASE("app: the graph builds with the tool executor injected", "[app]") {
     REQUIRE(graph.has_value());
 
     /* The executor is the tools domain's own product, held as `core`'s query so the root links no provider and Brain
-       the domain not at all; a build with no provider serves the empty catalog and refuses every call. */
+       the domain not at all. This channel has no read side, so the channel family registers nothing — and the notes
+       tools still do, because they need only the store and the client the graph already built. */
     REQUIRE((*graph)->tools != nullptr);
     const auto catalog = (*graph)->tools->list_tools("0123456789abcdef");
-    REQUIRE(catalog.version == 0);
-    REQUIRE(catalog.specs.empty());
+    REQUIRE(catalog.version == 2);
+    REQUIRE(catalog.specs.size() == 2);
+    REQUIRE(catalog.specs.at(0).name == "remember_note");
+    REQUIRE(catalog.specs.at(1).name == "search_notes");
     /* And it reached Brain: the graph's factory built the orchestrator over the pipeline that holds it. */
     REQUIRE((*graph)->orchestrator != nullptr);
 }

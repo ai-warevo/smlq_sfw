@@ -225,7 +225,10 @@ CREATE TABLE note_embeddings (
 A note is a reference snippet the user asked her to keep — a code, a server flag, a flight number — rather than
 conversation: it survives the messages it came from and it is never automatically extracted from chat. The store is
 the `notes` table and `note_embeddings` ([§ Schema](#schema)) behind `IMemoryStore::save_note`/
-`save_note_embedding` and the two reads; the tools that write and ask for one arrive with their own task.
+`save_note_embedding` and the two reads, and the model reaches it through two tools: `remember_note` stores the text
+first and embeds it after, so a failed embedding costs the note its meaning and never the note, and `search_notes`
+answers the chat's keyword hits first and fills the remaining places by meaning, at most five notes cut to 400 code
+points each. A note is never in a log line or a metric label, and the tools of the phase are its only writers.
 
 - **Its own table, its own retention.** `remove_older_than` deletes `conversation_messages` only, so a note outlives
   the conversation that buried it; the [Retention](#retention) job never touches it.

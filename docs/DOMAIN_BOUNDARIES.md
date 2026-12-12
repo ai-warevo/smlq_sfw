@@ -54,8 +54,8 @@ directory inserted before `handlers/`, never a file beside it.
 
 **`tools`'s private `src/` is a ladder as well.** Its files live in `registry` (the name index and the catalog version a
 registration bumps), `validate` (the argument gate every call passes before a provider sees it), `providers` (a
-provider's `tools`/`execute` seam: the five v1 tools, one file each over the channel's query seam, and the shared answer
-shapes they compile their JSON with) and `executor` (the one dispatch, with the per-call deadline and the result cap
+provider's `tools`/`execute` seam: the v1 and notes tools, one file each over the seam it reads, and the shared
+answer shapes they compile their JSON with) and `executor` (the one dispatch, with the per-call deadline and the result cap
 every provider inherits), in that dependency order.
 
 The same `check_src_ladder.cmake` target in `lib/domains/tools/CMakeLists.txt` checks it. A phase that adds a provider

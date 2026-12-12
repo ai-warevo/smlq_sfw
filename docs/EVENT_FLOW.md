@@ -138,10 +138,11 @@ the prefix is
 response never ride the bus. One generation is a plain reply; every generation that asks for work costs one execution
 per call through the executor, one `role: "tool"` message per call id and one more generation, bounded by
 `llm.tools.max_rounds` (4) rounds, 4 calls a round, 1,000 tokens of results in total, 10 s a tool and 90 s a message,
-with cancellation checked between rounds and between executions. The catalog is the five v1 tools — `list_chats`,
-`view_messages_around`, `search_messages`, `search_chats` and `react_with_emoji` — cut by `brain::exposed_tools` to
-eight tools and 1,200 characters. An unknown tool, invalid arguments, a timeout or an unavailable provider is an error
-result the model reads and can correct from, never a failed turn ([MEMORY.md § Prompt budget](MEMORY.md#prompt-budget)).
+with cancellation checked between rounds and between executions. The catalog is the tools the build registers —
+`list_chats`, `view_messages_around`, `search_messages`, `search_chats`, `react_with_emoji`, `remember_note` and
+`search_notes` — cut by `brain::exposed_tools` to eight tools and 1,200 characters. An unknown tool, invalid
+arguments, a timeout or an unavailable provider is an error result the model reads and can correct from, never a
+failed turn ([MEMORY.md § Prompt budget](MEMORY.md#prompt-budget)).
 Every generation is also one `llm_requests_total{status}` increment and one `llm_generation_latency_seconds`
 observation, and the turn's round count is one `llm_tool_rounds` observation
 ([RUNTIME § Health endpoint](RUNTIME.md#health-endpoint)).

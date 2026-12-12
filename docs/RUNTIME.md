@@ -168,7 +168,7 @@ Every label value is a fixed enum:
 - `llm_requests_total{status="ok|unavailable|timeout|rate_limited|invalid_response"}`;
 - `media_received_total{kind="voice|photo|sticker|video_note|video|document|unknown",status="accepted|dropped"}` and
   `transcription_requests_total{status="ok|error|timeout"}` and `vision_requests_total{status="ok|error|timeout"}`;
-- `tool_calls_total{tool="list_chats|view_messages_around|search_messages|search_chats|react_with_emoji|unknown",status="ok|refused|error"}`
+- `tool_calls_total{tool="list_chats|view_messages_around|search_messages|search_chats|react_with_emoji|remember_note|search_notes|unknown",status="ok|refused|error"}`
   — the tool label is the registry's own enum, never a name, an argument or a result the model wrote;
 - `brain_messages_dropped_total{reason="lane_full|inflight"}`;
 - `mood_proposals_total{outcome="applied|unanswered|invalid|unstored|cancelled"}` and
