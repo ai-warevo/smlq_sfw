@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-12 04:46:35</td>
+      <td>2026-12-12 16:50:34</td>
     </tr>
   </table>
 </div>
@@ -75,8 +75,8 @@
     </tr>
     <tr><td><a href="#l35">aw::smlq_sfw::core::(anonymous namespace)::parse_hhmm(std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;) (line 35)</a></td><td>called 27 times, returned 27 times</td><td>94.0%</td></tr>
     <tr><td><a href="#l50">aw::smlq_sfw::core::(anonymous namespace)::read_window(nlohmann::json_abi_v3_12_0::basic_json&lt;std::map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; const&amp;, std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;, unsigned short) (line 50)</a></td><td>called 28 times, returned 28 times</td><td>73.0%</td></tr>
-    <tr><td><a href="#l66">aw::smlq_sfw::core::config_detail::parse_quiet_hours(nlohmann::json_abi_v3_12_0::basic_json&lt;std::map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; const&amp;) (line 66)</a></td><td>called 95 times, returned 95 times</td><td>67.0%</td></tr>
-    <tr><td><a href="#l83">aw::smlq_sfw::core::config_detail::validate_quiet_hours[abi:cxx11](aw::smlq_sfw::core::QuietHoursConfig const&amp;) (line 83)</a></td><td>called 78 times, returned 78 times</td><td>82.0%</td></tr>
+    <tr><td><a href="#l66">aw::smlq_sfw::core::config_detail::parse_quiet_hours(nlohmann::json_abi_v3_12_0::basic_json&lt;std::map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; const&amp;) (line 66)</a></td><td>called 96 times, returned 96 times</td><td>67.0%</td></tr>
+    <tr><td><a href="#l83">aw::smlq_sfw::core::config_detail::validate_quiet_hours[abi:cxx11](aw::smlq_sfw::core::QuietHoursConfig const&amp;) (line 83)</a></td><td>called 79 times, returned 79 times</td><td>82.0%</td></tr>
   </table>
 </details>
 
@@ -640,7 +640,7 @@
       <td class="lineno"><a id="l66" href="#l66">66</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">95</td>
+      <td class="linecount coveredLine">96</td>
       <td class="src coveredLine"><span class="n">std</span><span class="o">::</span><span class="n">expected</span><span class="o">&lt;</span><span class="n">QuietHoursConfig</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&gt;</span><span class="w"> </span><span class="n">parse_quiet_hours</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">nlohmann</span><span class="o">::</span><span class="n">json</span><span class="o">&amp;</span><span class="w"> </span><span class="n">doc</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -649,11 +649,11 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">1/1</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 1 taken 95 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 96 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">95</td>
+      <td class="linecount coveredLine">96</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">section</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">doc</span><span class="p">.</span><span class="n">find</span><span class="p">(</span><span class="s">&quot;quiet_hours&quot;</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -662,13 +662,13 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">3/3</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 2 taken 95 times.</div>
-          <div class="takenBranch">&check; Branch 4 taken 77 times.</div>
+          <div class="takenBranch">&check; Branch 2 taken 96 times.</div>
+          <div class="takenBranch">&check; Branch 4 taken 78 times.</div>
           <div class="takenBranch">&check; Branch 5 taken 18 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">95</td>
+      <td class="linecount coveredLine">96</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">section</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">doc</span><span class="p">.</span><span class="n">end</span><span class="p">())</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">QuietHoursConfig</span><span class="p">{};</span></td>
     </tr>
     <tr class="source-line">
@@ -819,7 +819,7 @@
       <td class="lineno"><a id="l83" href="#l83">83</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">78</td>
+      <td class="linecount coveredLine">79</td>
       <td class="src coveredLine"><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">validate_quiet_hours</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">QuietHoursConfig</span><span class="o">&amp;</span><span class="w"> </span><span class="n">cfg</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -843,19 +843,19 @@
         <summary class="linebranchSummary">3/3</summary>
         <div class="linebranchContents">
           <div class="takenBranch">&check; Branch 0 taken 1 times.</div>
-          <div class="takenBranch">&check; Branch 1 taken 77 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 78 times.</div>
           <div class="takenBranch">&check; Branch 3 taken 1 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">80</td>
+      <td class="linecount coveredLine">81</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">cfg</span><span class="p">.</span><span class="n">start_minute</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">cfg</span><span class="p">.</span><span class="n">end_minute</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="s">&quot;quiet_hours.start and quiet_hours.end must differ&quot;</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l87" href="#l87">87</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">77</td>
+      <td class="linecount coveredLine">78</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">{};</span></td>
     </tr>
     <tr class="source-line">

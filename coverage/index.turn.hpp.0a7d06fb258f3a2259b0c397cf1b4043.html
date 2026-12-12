@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-12 04:46:35</td>
+      <td>2026-12-12 16:50:34</td>
     </tr>
   </table>
 </div>
@@ -73,8 +73,8 @@
       <th>Call count</th>
       <th>Block coverage</th>
     </tr>
-    <tr><td><a href="#l39">aw::smlq_sfw::core::events::request_for(aw::smlq_sfw::core::channel::MessageReceivedEvent const&amp;) (line 39)</a></td><td>called 107 times, returned 107 times</td><td>41.0%</td></tr>
-    <tr><td><a href="#l48">aw::smlq_sfw::core::events::request_for(aw::smlq_sfw::core::events::ProactiveIntentEvent const&amp;) (line 48)</a></td><td>called 9 times, returned 9 times</td><td>67.0%</td></tr>
+    <tr><td><a href="#l39">aw::smlq_sfw::core::events::request_for(aw::smlq_sfw::core::channel::MessageReceivedEvent const&amp;) (line 39)</a></td><td>called 114 times, returned 114 times</td><td>41.0%</td></tr>
+    <tr><td><a href="#l48">aw::smlq_sfw::core::events::request_for(aw::smlq_sfw::core::events::ProactiveIntentEvent const&amp;) (line 48)</a></td><td>called 10 times, returned 10 times</td><td>67.0%</td></tr>
   </table>
 </details>
 
@@ -359,7 +359,7 @@
       <td class="lineno"><a id="l39" href="#l39">39</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">107</td>
+      <td class="linecount coveredLine">114</td>
       <td class="src coveredLine"><span class="p">[[</span><span class="n">nodiscard</span><span class="p">]]</span><span class="w"> </span><span class="kr">inline</span><span class="w"> </span><span class="n">TurnRequestEvent</span><span class="w"> </span><span class="n">request_for</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">channel</span><span class="o">::</span><span class="n">MessageReceivedEvent</span><span class="o">&amp;</span><span class="w"> </span><span class="n">message</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -368,10 +368,10 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">4/9</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 2 taken 107 times.</div>
-          <div class="takenBranch">&check; Branch 4 taken 107 times.</div>
-          <div class="takenBranch">&check; Branch 5 taken 107 times.</div>
-          <div class="takenBranch">&check; Branch 6 taken 107 times.</div>
+          <div class="takenBranch">&check; Branch 2 taken 114 times.</div>
+          <div class="takenBranch">&check; Branch 4 taken 114 times.</div>
+          <div class="takenBranch">&check; Branch 5 taken 114 times.</div>
+          <div class="takenBranch">&check; Branch 6 taken 114 times.</div>
           <div class="notTakenBranch">&cross; Branch 7 not taken.</div>
           <div class="notTakenBranch">&cross; Branch 9 not taken.</div>
           <div class="notTakenBranch">&cross; Branch 10 not taken.</div>
@@ -380,21 +380,21 @@
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">428</td>
+      <td class="linecount partialCoveredLine">456</td>
       <td class="src partialCoveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">TurnRequestEvent</span><span class="p">{.</span><span class="n">trace_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">message</span><span class="p">.</span><span class="n">trace_id</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l41" href="#l41">41</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">107</td>
+      <td class="linecount coveredLine">114</td>
       <td class="src coveredLine"><span class="w">                            </span><span class="p">.</span><span class="n">chat_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">message</span><span class="p">.</span><span class="n">message</span><span class="p">.</span><span class="n">chat_id</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l42" href="#l42">42</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">107</td>
+      <td class="linecount coveredLine">114</td>
       <td class="src coveredLine"><span class="w">                            </span><span class="p">.</span><span class="n">sequence</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">message</span><span class="p">.</span><span class="n">message</span><span class="p">.</span><span class="n">message_id</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
@@ -408,14 +408,14 @@
       <td class="lineno"><a id="l44" href="#l44">44</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">321</td>
+      <td class="linecount coveredLine">342</td>
       <td class="src coveredLine"><span class="w">                            </span><span class="p">.</span><span class="n">messages</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="n">message</span><span class="p">.</span><span class="n">message</span><span class="p">}};</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l45" href="#l45">45</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">107</td>
+      <td class="linecount coveredLine">114</td>
       <td class="src coveredLine"><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
@@ -436,7 +436,7 @@
       <td class="lineno"><a id="l48" href="#l48">48</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">9</td>
+      <td class="linecount coveredLine">10</td>
       <td class="src coveredLine"><span class="p">[[</span><span class="n">nodiscard</span><span class="p">]]</span><span class="w"> </span><span class="kr">inline</span><span class="w"> </span><span class="n">TurnRequestEvent</span><span class="w"> </span><span class="n">request_for</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">ProactiveIntentEvent</span><span class="o">&amp;</span><span class="w"> </span><span class="n">intent</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -445,26 +445,26 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">1/2</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 1 taken 9 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 10 times.</div>
           <div class="notTakenBranch">&cross; Branch 2 not taken.</div>
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">18</td>
+      <td class="linecount partialCoveredLine">20</td>
       <td class="src partialCoveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">TurnRequestEvent</span><span class="p">{.</span><span class="n">trace_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">intent</span><span class="p">.</span><span class="n">trace_id</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l50" href="#l50">50</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">9</td>
+      <td class="linecount coveredLine">10</td>
       <td class="src coveredLine"><span class="w">                            </span><span class="p">.</span><span class="n">chat_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">intent</span><span class="p">.</span><span class="n">chat_id</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l51" href="#l51">51</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">9</td>
+      <td class="linecount coveredLine">10</td>
       <td class="src coveredLine"><span class="w">                            </span><span class="p">.</span><span class="n">sequence</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">intent</span><span class="p">.</span><span class="n">sequence</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
@@ -478,7 +478,7 @@
       <td class="lineno"><a id="l53" href="#l53">53</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">18</td>
+      <td class="linecount coveredLine">20</td>
       <td class="src coveredLine"><span class="w">                            </span><span class="p">.</span><span class="n">messages</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{}};</span></td>
     </tr>
     <tr class="source-line">
