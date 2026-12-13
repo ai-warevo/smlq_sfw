@@ -24,6 +24,7 @@ var dir_f0696bcbe6db95c79746eca4f4e1c1db =
     [ "test_proactive.cpp", "test__proactive_8cpp.html", "test__proactive_8cpp" ],
     [ "test_proactive_turn.cpp", "test__proactive__turn_8cpp.html", "test__proactive__turn_8cpp" ],
     [ "test_prompt.cpp", "test__prompt_8cpp.html", "test__prompt_8cpp" ],
+    [ "test_prompt_fence.cpp", "test__prompt__fence_8cpp.html", "test__prompt__fence_8cpp" ],
     [ "test_prompt_media.cpp", "test__prompt__media_8cpp.html", "test__prompt__media_8cpp" ],
     [ "test_prompt_mood.cpp", "test__prompt__mood_8cpp.html", "test__prompt__mood_8cpp" ],
     [ "test_reply_chunks.cpp", "test__reply__chunks_8cpp.html", "test__reply__chunks_8cpp" ],

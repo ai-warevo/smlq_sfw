@@ -1,5 +1,7 @@
 var NAVTREEINDEX9 =
 {
+"conanfile_8py.html":[49,0,2,0],
+"conanfile_8py_source.html":[49,0,2,0],
 "conceptaw_1_1smlq__sfw_1_1brain_1_1ChatKeyed.html":[46,0,0,0,1,45],
 "conceptaw_1_1smlq__sfw_1_1brain_1_1ChatKeyed.html":[47,0,0,0,2],
 "conceptaw_1_1smlq__sfw_1_1brain_1_1IntentKeyed.html":[46,0,0,0,1,44],
@@ -247,7 +249,5 @@ var NAVTREEINDEX9 =
 "dir_da21205741472e4704792b702b383af9.html":[49,0,4,2,5,0,0],
 "dir_da4d365bcda5c673518c98f521b6aaad.html":[49,0,4,1,2,1],
 "dir_dea9b94bae024c7d4dc61f65ba114a03.html":[49,0,4,1,1,2,0],
-"dir_e06e31398befbd4781e49ccf8279fb00.html":[49,0,4,2,0,1],
-"dir_e071e81d2e914909c9204c4793949249.html":[49,0,4,2,0],
-"dir_e0c4ac799ede4d4edb3f8edc4144ef65.html":[49,0,4,1,2,0,0]
+"dir_e06e31398befbd4781e49ccf8279fb00.html":[49,0,4,2,0,1]
 };

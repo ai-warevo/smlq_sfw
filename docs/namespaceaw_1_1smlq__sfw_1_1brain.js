@@ -2,8 +2,12 @@ var namespaceaw_1_1smlq__sfw_1_1brain =
 [
     [ "detail", "namespaceaw_1_1smlq__sfw_1_1brain_1_1detail.html", [
       [ "estimate_tokens", "namespaceaw_1_1smlq__sfw_1_1brain_1_1detail.html#a342249897d8b901e8251b770f919aba4", null ],
+      [ "fence", "namespaceaw_1_1smlq__sfw_1_1brain_1_1detail.html#a3ced9318b5975de5e5ba3e161ae5dc08", null ],
+      [ "make_random_nonce_fn", "namespaceaw_1_1smlq__sfw_1_1brain_1_1detail.html#a751039ca06a7895356aa5f1d3171f1d1", null ],
+      [ "sanitize", "namespaceaw_1_1smlq__sfw_1_1brain_1_1detail.html#ae325ecd490c8292214b06290da9461fd", null ],
       [ "truncate_head", "namespaceaw_1_1smlq__sfw_1_1brain_1_1detail.html#a7d65eed3d565944a83a02e63dc59f029", null ],
-      [ "truncate_tail", "namespaceaw_1_1smlq__sfw_1_1brain_1_1detail.html#a565d2d40038da14d073f968255439823", null ]
+      [ "truncate_tail", "namespaceaw_1_1smlq__sfw_1_1brain_1_1detail.html#a565d2d40038da14d073f968255439823", null ],
+      [ "kUntrustedRule", "namespaceaw_1_1smlq__sfw_1_1brain_1_1detail.html#a1bef2ccd74b50d16161a6d247ef47e4c", null ]
     ] ],
     [ "testing", "namespaceaw_1_1smlq__sfw_1_1brain_1_1testing.html", "namespaceaw_1_1smlq__sfw_1_1brain_1_1testing" ],
     [ "ActivityEngine", "classaw_1_1smlq__sfw_1_1brain_1_1ActivityEngine.html", "classaw_1_1smlq__sfw_1_1brain_1_1ActivityEngine" ],
@@ -53,6 +57,7 @@ var namespaceaw_1_1smlq__sfw_1_1brain =
     [ "local_calendar_fn", "namespaceaw_1_1smlq__sfw_1_1brain.html#a04743d317f581ff926d876d424e53c2a", null ],
     [ "local_to_unix_fn", "namespaceaw_1_1smlq__sfw_1_1brain.html#add8e1fc73a1d255a31435e41f9613cc8", null ],
     [ "next_quiet_end_fn", "namespaceaw_1_1smlq__sfw_1_1brain.html#abb196a179889c5aa1f6c04d316405d14", null ],
+    [ "nonce_fn", "namespaceaw_1_1smlq__sfw_1_1brain.html#a2527fafd70df37155a2d073135118418", null ],
     [ "ProactiveRefusal", "namespaceaw_1_1smlq__sfw_1_1brain.html#a716645fe0015a3d02d7d456bc4ab1ec6", null ],
     [ "sleep_fn", "namespaceaw_1_1smlq__sfw_1_1brain.html#ab5de94c21dc78ffbb27bf724262e2e09", null ],
     [ "steady_clock_fn", "namespaceaw_1_1smlq__sfw_1_1brain.html#a4c3ecc98170f6ccea12e292ca2ff098c", null ],
@@ -88,6 +93,7 @@ var namespaceaw_1_1smlq__sfw_1_1brain =
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1brain.html#aab28a7a7f48f9edc778d7e0765525773", null ],
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1brain.html#a4e88a35be05c9f3bb13617ef6cfcfd9e", null ],
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1brain.html#a28ef84dd0a1140b3147e8f41d1e1ac6e", null ],
+    [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1brain.html#a747a7816a127f05120a64a05ea7ae810", null ],
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1brain.html#abca42383641a45474fe573bee9180a77", null ],
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1brain.html#a09abfb13a0b75cc79469b88b4e199a8f", null ],
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1brain.html#a95b5276efd5243c4f63d64cf87f378f2", null ],
@@ -105,7 +111,7 @@ var namespaceaw_1_1smlq__sfw_1_1brain =
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1brain.html#a186578917990ffd104cbba0e7ec0843a", null ],
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1brain.html#aa541f66227795fc74d5197b0eeaabaa8", null ],
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1brain.html#abd8796903163cc9b5d584e20f3d4cb7f", null ],
-    [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1brain.html#af9426528fd3411f444c6ed55dde1d6b7", null ],
+    [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1brain.html#a52127ccdfa190252dfe2f829d2151607", null ],
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1brain.html#ae2e5f021eca0d96858409f7ead77e71d", null ],
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1brain.html#a0078df7bb0b6b88800d138e0d1dc25a7", null ],
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1brain.html#ab9e77e0a95f3a141e757563b75e086d4", null ],

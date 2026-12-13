@@ -135,9 +135,11 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('media__fixture
 <code>#include &quot;<a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>&quot;</code><br />
 <code>#include &lt;aw/tpl/threading/cancellation_token_source.hpp&gt;</code><br />
 <code>#include &lt;aw/tobus/transports/in_process_bus.hpp&gt;</code><br />
+<code>#include &lt;fmt/format.h&gt;</code><br />
 <code>#include &lt;spdlog/spdlog.h&gt;</code><br />
 <code>#include &lt;atomic&gt;</code><br />
 <code>#include &lt;chrono&gt;</code><br />
+<code>#include &lt;cstddef&gt;</code><br />
 <code>#include &lt;cstdint&gt;</code><br />
 <code>#include &lt;expected&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
@@ -170,7 +172,14 @@ Namespaces</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a7a46c0d6b7fa454c2f0e740dc07e8bc5" id="r_a7a46c0d6b7fa454c2f0e740dc07e8bc5"><td class="memItemLeft"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1channel_1_1IncomingMessage.html">ch::IncomingMessage</a>&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media.html#a7a46c0d6b7fa454c2f0e740dc07e8bc5">aw::smlq_sfw::brain::testing::media::media_message</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1channel.html#a1f28122bde53afdf665005eb7bc256d2">ch::MediaKind</a> kind, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a473ccd9d4df1a8ee37a4d62cd86383f2">core::FileId</a> file_id, std::uint64_t size_bytes, std::int32_t duration_seconds=0)</td></tr>
+<tr class="memitem:afe70bd23a03ada6c42e542ea47f9aa09" id="r_afe70bd23a03ada6c42e542ea47f9aa09"><td class="memItemLeft"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a2527fafd70df37155a2d073135118418">brain::nonce_fn</a>&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media.html#afe70bd23a03ada6c42e542ea47f9aa09">aw::smlq_sfw::brain::testing::media::fixed_nonce</a> ()</td></tr>
+<tr class="memitem:a7e26cb09a937910a30bf9e807e2be4cd" id="r_a7e26cb09a937910a30bf9e807e2be4cd"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media.html#a7e26cb09a937910a30bf9e807e2be4cd">aw::smlq_sfw::brain::testing::media::framed</a> (std::string_view words)</td></tr>
+<tr class="memitem:ae90ab2ef4e263478f0c675a43b15cb9e" id="r_ae90ab2ef4e263478f0c675a43b15cb9e"><td class="memItemLeft">std::size_t&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media.html#ae90ab2ef4e263478f0c675a43b15cb9e">aw::smlq_sfw::brain::testing::media::count_of</a> (std::string_view text, std::string_view part)</td></tr>
 <tr class="memitem:a6f0b55b4c0fb76a79e09b911db44ac3a" id="r_a6f0b55b4c0fb76a79e09b911db44ac3a"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media.html#a6f0b55b4c0fb76a79e09b911db44ac3a">aw::smlq_sfw::brain::testing::media::logged</a> (<a class="el" href="classLogCapture.html">LogCapture</a> &amp;logs, std::string_view what)</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
+Variables</h2></td></tr>
+<tr class="memitem:a57048b4248bd27eb4497bf1df198a471" id="r_a57048b4248bd27eb4497bf1df198a471"><td class="memItemLeft">constexpr std::string_view&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media.html#a57048b4248bd27eb4497bf1df198a471">aw::smlq_sfw::brain::testing::media::kNonce</a> = &quot;0123456789abcdef0123456789abcdef&quot;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>The rig of the two media stages: the channel's read side, the speech client and the image describer, each scripted at the one call its stage makes, and one turn over the bus with everything it published captured. </p>

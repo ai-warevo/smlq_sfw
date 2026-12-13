@@ -187,6 +187,7 @@ Typedefs</h2></td></tr>
 <tr class="memitem:aa61481869cc0398d4fcb622c7c56c94c" id="r_aa61481869cc0398d4fcb622c7c56c94c"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#aa61481869cc0398d4fcb622c7c56c94c">timestamp_fn</a> = std::function&lt;<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a77d5b06b331f39bf7c983a922dfeb96f">core::Timestamp</a>()&gt;</td></tr>
 <tr class="memitem:ada0f5a41d61ed31833a8555d790aa259" id="r_ada0f5a41d61ed31833a8555d790aa259"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#ada0f5a41d61ed31833a8555d790aa259">wall_clock_fn</a> = std::function&lt;std::chrono::system_clock::time_point()&gt;</td></tr>
 <tr class="memitem:a716645fe0015a3d02d7d456bc4ab1ec6" id="r_a716645fe0015a3d02d7d456bc4ab1ec6"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#a716645fe0015a3d02d7d456bc4ab1ec6">ProactiveRefusal</a> = std::optional&lt;<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a115463f1844bafa2969d4304a4c51aba">core::ProactiveSuppression</a>&gt;</td></tr>
+<tr class="memitem:a2527fafd70df37155a2d073135118418" id="r_a2527fafd70df37155a2d073135118418"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#a2527fafd70df37155a2d073135118418">nonce_fn</a> = std::function&lt;std::string()&gt;</td></tr>
 <tr class="memitem:a4eecee8824e6757376a7a84922d5a869" id="r_a4eecee8824e6757376a7a84922d5a869"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#a4eecee8824e6757376a7a84922d5a869">typo_draw_fn</a> = std::function&lt;std::uint32_t()&gt;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
@@ -253,7 +254,8 @@ Functions</h2></td></tr>
 <tr class="memitem:ada2327354983bd6a4f37408f3dfe3f85" id="r_ada2327354983bd6a4f37408f3dfe3f85"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ada2327354983bd6a4f37408f3dfe3f85">TEST_CASE</a> (&quot;brain: an answer outside the schema changes nothing and is one Warn&quot;, &quot;[brain][mood]&quot;)</td></tr>
 <tr class="memitem:a4f1f70555c91a4a4f6c0c4f82b61052b" id="r_a4f1f70555c91a4a4f6c0c4f82b61052b"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a4f1f70555c91a4a4f6c0c4f82b61052b">TEST_CASE</a> (&quot;brain: a failed, cancelled or unstored proposal never touches the reply&quot;, &quot;[brain][mood]&quot;)</td></tr>
 <tr class="memitem:a0babfc880d042fe60ea3df86f0424585" id="r_a0babfc880d042fe60ea3df86f0424585"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a0babfc880d042fe60ea3df86f0424585">TEST_CASE</a> (&quot;brain: the proposal follows the facts tail on the same burst&quot;, &quot;[brain][mood][facts]&quot;)</td></tr>
-<tr class="memitem:af9426528fd3411f444c6ed55dde1d6b7" id="r_af9426528fd3411f444c6ed55dde1d6b7"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#af9426528fd3411f444c6ed55dde1d6b7">TEST_CASE</a> (&quot;brain: a photo, a sticker and a video note are answered from their description, with their provenance&quot;, &quot;[brain][seeing][E2E-MEDIA-01]&quot;)</td></tr>
+<tr class="memitem:a52127ccdfa190252dfe2f829d2151607" id="r_a52127ccdfa190252dfe2f829d2151607"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a52127ccdfa190252dfe2f829d2151607">TEST_CASE</a> (&quot;brain: a photo, a sticker and a video note are answered from their description, with their provenance&quot;, &quot;[brain][seeing][<a class="el" href="namespacee2e.html">e2e</a>][E2E-MEDIA-01]&quot;)</td></tr>
+<tr class="memitem:a747a7816a127f05120a64a05ea7ae810" id="r_a747a7816a127f05120a64a05ea7ae810"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a747a7816a127f05120a64a05ea7ae810">TEST_CASE</a> (&quot;brain: a description carrying a forged tag or a control token reaches the model as text inside one frame&quot;, &quot;[brain][seeing][RULE-MEMORY-07][<a class="el" href="namespacee2e.html">e2e</a>][E2E-MEDIA-02]&quot;)</td></tr>
 <tr class="memitem:a7478ec8135fc036e8c2cef2d21155ff8" id="r_a7478ec8135fc036e8c2cef2d21155ff8"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a7478ec8135fc036e8c2cef2d21155ff8">TEST_CASE</a> (&quot;brain: an image the bytes cannot name reaches the describer without a mime&quot;, &quot;[brain][seeing]&quot;)</td></tr>
 <tr class="memitem:aa894db82782b1b2f36700e1117b0ee15" id="r_aa894db82782b1b2f36700e1117b0ee15"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aa894db82782b1b2f36700e1117b0ee15">TEST_CASE</a> (&quot;brain: an image that cannot be described is answered with the fallback, never a generation&quot;, &quot;[brain][seeing]&quot;)</td></tr>
 <tr class="memitem:a17b012f4e7c0bba6bccf4ee06b1720d7" id="r_a17b012f4e7c0bba6bccf4ee06b1720d7"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a17b012f4e7c0bba6bccf4ee06b1720d7">TEST_CASE</a> (&quot;brain: a typed <a class="el" href="lib_2infra_2character__spec_2CMakeLists_8txt.html#a578692ca3c38c25d63e683ec6aee7400">message</a> asks no describer and its prompt is the one it always was&quot;, &quot;[brain][seeing]&quot;)</td></tr>
@@ -361,6 +363,22 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 
 <p class="definition">Definition at line <a class="el" href="include_2brain_2activity_8hpp_source.html#l00049">49</a> of file <a class="el" href="include_2brain_2activity_8hpp_source.html">activity.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a2527fafd70df37155a2d073135118418" name="a2527fafd70df37155a2d073135118418"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2527fafd70df37155a2d073135118418">&#9670;&#160;</a></span>nonce_fn</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#a2527fafd70df37155a2d073135118418">aw::smlq_sfw::brain::nonce_fn</a> = std::function&lt;std::string()&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="prompt__builder_8hpp_source.html#l00026">26</a> of file <a class="el" href="prompt__builder_8hpp_source.html">prompt_builder.hpp</a>.</p>
 
 </div>
 </div>
@@ -797,7 +815,7 @@ Variables</h2></td></tr>
 <p>Creates the production <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1Orchestrator.html">Orchestrator</a> with its production handler set — the one turn handler, over the one turn pipeline, for every trigger — wired with <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1NaturalEchoDelay.html">NaturalEchoDelay</a>, async_sleep, the two real clocks and the budgeted prompt builder, the set only this domain knows, plus the proactive engine over its one policy. </p>
 <p>The composition root calls it and never names a handler, a policy, a sleeper or a builder. Tests build the <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1Orchestrator.html">Orchestrator</a> themselves and add handlers with fakes. <span class="tt">prompt_source</span> is the persona the reply is built on — <span class="tt">llm.system_prompt</span> behind the app's reloadable holder, which the composition root passes through untouched and the pipeline reads per generation. <span class="tt">husband_user_id</span> is the one sender whose waiting batch leaves before any other's (0 = nobody), and the chat the proactive engine writes first to, the husband's private chat being his user id; it is a value the root reads from config, not a collaborator. <span class="tt">facts</span> are the extraction's two switches the reply's tail reads; <span class="tt"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html">brain</a></span> is the reply's own switch — whether it goes out with the character's typos — and the generator it needs is built here and nowhere else; <span class="tt">proactive</span>, <span class="tt">quiet_hours</span> and <span class="tt">presence</span> are the bounds of writing first and the window the derived activity state reads, whose one engine, policy and tick are built here. <span class="tt">memory</span> is read-only as a conversation store here — the app's MemoryWriter is what stores the turns — and the fact store is the one thing the pipeline writes itself, because only the pipeline knows what the extraction accepted. <span class="tt">deferred</span> is the sleep gate's queue: the pipeline stores a message it cannot answer tonight, and the app's own tick resumes it from this same store. <span class="tt"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1tools.html">tools</a></span> is the executor a turn's tool calls go through — the app's <span class="tt">domains/tools</span> behind <span class="tt"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html">core</a></span>'s query, so this factory names no registry, provider or MCP type — and the pipeline holds it for the loop that calls it. <span class="tt">llm_tools</span> is that loop's one bound, <span class="tt">llm.tools.max_rounds</span>, and the app passes the llm section's own value. <span class="tt">channel_queries</span> and <span class="tt">transcriber</span> are hearing's two halves: the channel's read side is what a voice note's bytes are downloaded through, and the speech client turns them into words. Both absent is the feature off — a channel with no transcriber configured drops the note before the bus, so a turn never meets one (RULE-CHAT-13). <span class="tt">describer</span> is seeing's client: the same channel read side downloads the image, and this turns it into a description. Absent is vision off — a channel with <span class="tt">media.vision_enabled</span> off drops the image before the bus, so a turn never meets one (RULE-CHAT-14). </p>
 
-<p class="definition">Definition at line <a class="el" href="orchestrator_8cpp_source.html#l00100">100</a> of file <a class="el" href="orchestrator_8cpp_source.html">orchestrator.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="orchestrator_8cpp_source.html#l00101">101</a> of file <a class="el" href="orchestrator_8cpp_source.html">orchestrator.cpp</a>.</p>
 
 </div>
 </div>
@@ -1273,12 +1291,12 @@ template&lt;ChatKeyed T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="prompt__builder_8hpp_source.html#l00057">57</a> of file <a class="el" href="prompt__builder_8hpp_source.html">prompt_builder.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="prompt__builder_8hpp_source.html#l00062">62</a> of file <a class="el" href="prompt__builder_8hpp_source.html">prompt_builder.hpp</a>.</p>
 
 </div>
 </div>
 <a id="abce780188eafaabd0e5b11a514e9bc91" name="abce780188eafaabd0e5b11a514e9bc91"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#abce780188eafaabd0e5b11a514e9bc91">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#abce780188eafaabd0e5b11a514e9bc91">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1306,7 +1324,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="aab28a7a7f48f9edc778d7e0765525773" name="aab28a7a7f48f9edc778d7e0765525773"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aab28a7a7f48f9edc778d7e0765525773">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aab28a7a7f48f9edc778d7e0765525773">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1334,7 +1352,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="a4e88a35be05c9f3bb13617ef6cfcfd9e" name="a4e88a35be05c9f3bb13617ef6cfcfd9e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4e88a35be05c9f3bb13617ef6cfcfd9e">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a4e88a35be05c9f3bb13617ef6cfcfd9e">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1357,7 +1375,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="a28ef84dd0a1140b3147e8f41d1e1ac6e" name="a28ef84dd0a1140b3147e8f41d1e1ac6e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a28ef84dd0a1140b3147e8f41d1e1ac6e">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a28ef84dd0a1140b3147e8f41d1e1ac6e">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1379,8 +1397,31 @@ template&lt;ChatKeyed T&gt; </div>
 
 </div>
 </div>
+<a id="a747a7816a127f05120a64a05ea7ae810" name="a747a7816a127f05120a64a05ea7ae810"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a747a7816a127f05120a64a05ea7ae810">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/58]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::smlq_sfw::brain::TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;brain: a description carrying a forged tag or a control token reaches the model as text inside one frame&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[brain][seeing][RULE-MEMORY-07][e2e][E2E-MEDIA-02]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="test__seeing_8cpp_source.html#l00141">141</a> of file <a class="el" href="test__seeing_8cpp_source.html">test_seeing.cpp</a>.</p>
+
+</div>
+</div>
 <a id="abca42383641a45474fe573bee9180a77" name="abca42383641a45474fe573bee9180a77"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#abca42383641a45474fe573bee9180a77">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#abca42383641a45474fe573bee9180a77">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1403,7 +1444,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="a09abfb13a0b75cc79469b88b4e199a8f" name="a09abfb13a0b75cc79469b88b4e199a8f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a09abfb13a0b75cc79469b88b4e199a8f">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a09abfb13a0b75cc79469b88b4e199a8f">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[7/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1426,7 +1467,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="a95b5276efd5243c4f63d64cf87f378f2" name="a95b5276efd5243c4f63d64cf87f378f2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a95b5276efd5243c4f63d64cf87f378f2">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[7/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a95b5276efd5243c4f63d64cf87f378f2">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[8/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1449,7 +1490,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="a7a685456a901ee0f934e30b8fe949056" name="a7a685456a901ee0f934e30b8fe949056"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7a685456a901ee0f934e30b8fe949056">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[8/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a7a685456a901ee0f934e30b8fe949056">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[9/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1472,7 +1513,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="a5d807571d032b613723290c82239f772" name="a5d807571d032b613723290c82239f772"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5d807571d032b613723290c82239f772">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[9/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a5d807571d032b613723290c82239f772">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[10/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1495,7 +1536,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="a8111ce9c93bf26b35d380005b3b1a7ed" name="a8111ce9c93bf26b35d380005b3b1a7ed"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8111ce9c93bf26b35d380005b3b1a7ed">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[10/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a8111ce9c93bf26b35d380005b3b1a7ed">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[11/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1518,7 +1559,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="a87862abe21c7282b5547c65ebcf17cf9" name="a87862abe21c7282b5547c65ebcf17cf9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a87862abe21c7282b5547c65ebcf17cf9">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[11/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a87862abe21c7282b5547c65ebcf17cf9">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[12/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1541,7 +1582,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="a4f1f70555c91a4a4f6c0c4f82b61052b" name="a4f1f70555c91a4a4f6c0c4f82b61052b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4f1f70555c91a4a4f6c0c4f82b61052b">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[12/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a4f1f70555c91a4a4f6c0c4f82b61052b">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[13/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1569,7 +1610,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="a63d1b5193bb53f3bbae1781f58ccba8b" name="a63d1b5193bb53f3bbae1781f58ccba8b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a63d1b5193bb53f3bbae1781f58ccba8b">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[13/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a63d1b5193bb53f3bbae1781f58ccba8b">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[14/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1592,7 +1633,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="a7c019f856e787958b415aa089c416396" name="a7c019f856e787958b415aa089c416396"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7c019f856e787958b415aa089c416396">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[14/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a7c019f856e787958b415aa089c416396">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[15/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1620,7 +1661,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="a68f714bb6b7a43ae2d6f9fca1c8ca119" name="a68f714bb6b7a43ae2d6f9fca1c8ca119"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a68f714bb6b7a43ae2d6f9fca1c8ca119">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[15/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a68f714bb6b7a43ae2d6f9fca1c8ca119">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[16/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1643,7 +1684,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="ab4218bda075f3e529998eac3fcb02988" name="ab4218bda075f3e529998eac3fcb02988"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab4218bda075f3e529998eac3fcb02988">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[16/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ab4218bda075f3e529998eac3fcb02988">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[17/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1666,7 +1707,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="a3d25fa772990cf0c00280d498cb6f2e1" name="a3d25fa772990cf0c00280d498cb6f2e1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3d25fa772990cf0c00280d498cb6f2e1">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[17/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a3d25fa772990cf0c00280d498cb6f2e1">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[18/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1689,7 +1730,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="ae3cc99a81d84e244e5738a1ec390be9a" name="ae3cc99a81d84e244e5738a1ec390be9a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae3cc99a81d84e244e5738a1ec390be9a">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[18/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ae3cc99a81d84e244e5738a1ec390be9a">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[19/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1712,7 +1753,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="a186578917990ffd104cbba0e7ec0843a" name="a186578917990ffd104cbba0e7ec0843a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a186578917990ffd104cbba0e7ec0843a">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[19/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a186578917990ffd104cbba0e7ec0843a">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[20/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1735,7 +1776,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="aa541f66227795fc74d5197b0eeaabaa8" name="aa541f66227795fc74d5197b0eeaabaa8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa541f66227795fc74d5197b0eeaabaa8">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[20/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aa541f66227795fc74d5197b0eeaabaa8">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[21/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1753,12 +1794,12 @@ template&lt;ChatKeyed T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__hearing_8cpp_source.html#l00143">143</a> of file <a class="el" href="test__hearing_8cpp_source.html">test_hearing.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__hearing_8cpp_source.html#l00149">149</a> of file <a class="el" href="test__hearing_8cpp_source.html">test_hearing.cpp</a>.</p>
 
 </div>
 </div>
 <a id="abd8796903163cc9b5d584e20f3d4cb7f" name="abd8796903163cc9b5d584e20f3d4cb7f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#abd8796903163cc9b5d584e20f3d4cb7f">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[21/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#abd8796903163cc9b5d584e20f3d4cb7f">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[22/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1781,12 +1822,12 @@ template&lt;ChatKeyed T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__hearing_8cpp_source.html#l00087">87</a> of file <a class="el" href="test__hearing_8cpp_source.html">test_hearing.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__hearing_8cpp_source.html#l00093">93</a> of file <a class="el" href="test__hearing_8cpp_source.html">test_hearing.cpp</a>.</p>
 
 </div>
 </div>
-<a id="af9426528fd3411f444c6ed55dde1d6b7" name="af9426528fd3411f444c6ed55dde1d6b7"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af9426528fd3411f444c6ed55dde1d6b7">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[22/57]</span></h2>
+<a id="a52127ccdfa190252dfe2f829d2151607" name="a52127ccdfa190252dfe2f829d2151607"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a52127ccdfa190252dfe2f829d2151607">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[23/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1809,17 +1850,17 @@ template&lt;ChatKeyed T&gt; </div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[brain][seeing][E2E-MEDIA-01]&#160;)</td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[brain][seeing][e2e][E2E-MEDIA-01]&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__seeing_8cpp_source.html#l00069">69</a> of file <a class="el" href="test__seeing_8cpp_source.html">test_seeing.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__seeing_8cpp_source.html#l00071">71</a> of file <a class="el" href="test__seeing_8cpp_source.html">test_seeing.cpp</a>.</p>
 
 </div>
 </div>
 <a id="ae2e5f021eca0d96858409f7ead77e71d" name="ae2e5f021eca0d96858409f7ead77e71d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae2e5f021eca0d96858409f7ead77e71d">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[23/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ae2e5f021eca0d96858409f7ead77e71d">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[24/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1842,7 +1883,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="a0078df7bb0b6b88800d138e0d1dc25a7" name="a0078df7bb0b6b88800d138e0d1dc25a7"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0078df7bb0b6b88800d138e0d1dc25a7">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[24/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a0078df7bb0b6b88800d138e0d1dc25a7">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[25/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1865,7 +1906,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="ab9e77e0a95f3a141e757563b75e086d4" name="ab9e77e0a95f3a141e757563b75e086d4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab9e77e0a95f3a141e757563b75e086d4">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[25/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ab9e77e0a95f3a141e757563b75e086d4">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[26/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1888,7 +1929,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="a36178694a7b4a50d29a443b1a3b77c5d" name="a36178694a7b4a50d29a443b1a3b77c5d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a36178694a7b4a50d29a443b1a3b77c5d">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[26/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a36178694a7b4a50d29a443b1a3b77c5d">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[27/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1911,7 +1952,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="a07416df0ac364fea6dccda59757d44ba" name="a07416df0ac364fea6dccda59757d44ba"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a07416df0ac364fea6dccda59757d44ba">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[27/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a07416df0ac364fea6dccda59757d44ba">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[28/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1939,7 +1980,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="ab80d61648b690545e42704949b282e1e" name="ab80d61648b690545e42704949b282e1e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab80d61648b690545e42704949b282e1e">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[28/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ab80d61648b690545e42704949b282e1e">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[29/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1962,7 +2003,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="a17b012f4e7c0bba6bccf4ee06b1720d7" name="a17b012f4e7c0bba6bccf4ee06b1720d7"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a17b012f4e7c0bba6bccf4ee06b1720d7">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[29/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a17b012f4e7c0bba6bccf4ee06b1720d7">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[30/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1980,12 +2021,12 @@ template&lt;ChatKeyed T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__seeing_8cpp_source.html#l00182">182</a> of file <a class="el" href="test__seeing_8cpp_source.html">test_seeing.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__seeing_8cpp_source.html#l00232">232</a> of file <a class="el" href="test__seeing_8cpp_source.html">test_seeing.cpp</a>.</p>
 
 </div>
 </div>
 <a id="ad30e6eea52185061ab5bf1ed742278d2" name="ad30e6eea52185061ab5bf1ed742278d2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad30e6eea52185061ab5bf1ed742278d2">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[30/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ad30e6eea52185061ab5bf1ed742278d2">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[31/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2003,12 +2044,12 @@ template&lt;ChatKeyed T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__hearing_8cpp_source.html#l00117">117</a> of file <a class="el" href="test__hearing_8cpp_source.html">test_hearing.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__hearing_8cpp_source.html#l00123">123</a> of file <a class="el" href="test__hearing_8cpp_source.html">test_hearing.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a32614d948b2a3c9cc168f712f19be5c5" name="a32614d948b2a3c9cc168f712f19be5c5"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a32614d948b2a3c9cc168f712f19be5c5">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[31/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a32614d948b2a3c9cc168f712f19be5c5">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[32/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2031,7 +2072,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="a5cfedea289366d79beecc32aee01bfe1" name="a5cfedea289366d79beecc32aee01bfe1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5cfedea289366d79beecc32aee01bfe1">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[32/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a5cfedea289366d79beecc32aee01bfe1">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[33/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2054,12 +2095,12 @@ template&lt;ChatKeyed T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__hearing_8cpp_source.html#l00039">39</a> of file <a class="el" href="test__hearing_8cpp_source.html">test_hearing.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__hearing_8cpp_source.html#l00040">40</a> of file <a class="el" href="test__hearing_8cpp_source.html">test_hearing.cpp</a>.</p>
 
 </div>
 </div>
 <a id="ada2327354983bd6a4f37408f3dfe3f85" name="ada2327354983bd6a4f37408f3dfe3f85"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ada2327354983bd6a4f37408f3dfe3f85">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[33/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ada2327354983bd6a4f37408f3dfe3f85">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[34/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2082,7 +2123,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="ad6d4dda3132aff01179e3d067afd2b38" name="ad6d4dda3132aff01179e3d067afd2b38"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad6d4dda3132aff01179e3d067afd2b38">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[34/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ad6d4dda3132aff01179e3d067afd2b38">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[35/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2105,7 +2146,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="aa184ce4622ca9609a8a9951e7476fa0f" name="aa184ce4622ca9609a8a9951e7476fa0f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa184ce4622ca9609a8a9951e7476fa0f">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[35/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aa184ce4622ca9609a8a9951e7476fa0f">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[36/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2123,12 +2164,12 @@ template&lt;ChatKeyed T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__seeing_8cpp_source.html#l00216">216</a> of file <a class="el" href="test__seeing_8cpp_source.html">test_seeing.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__seeing_8cpp_source.html#l00266">266</a> of file <a class="el" href="test__seeing_8cpp_source.html">test_seeing.cpp</a>.</p>
 
 </div>
 </div>
 <a id="aa894db82782b1b2f36700e1117b0ee15" name="aa894db82782b1b2f36700e1117b0ee15"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa894db82782b1b2f36700e1117b0ee15">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[36/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aa894db82782b1b2f36700e1117b0ee15">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[37/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2151,12 +2192,12 @@ template&lt;ChatKeyed T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__seeing_8cpp_source.html#l00147">147</a> of file <a class="el" href="test__seeing_8cpp_source.html">test_seeing.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__seeing_8cpp_source.html#l00197">197</a> of file <a class="el" href="test__seeing_8cpp_source.html">test_seeing.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a7478ec8135fc036e8c2cef2d21155ff8" name="a7478ec8135fc036e8c2cef2d21155ff8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7478ec8135fc036e8c2cef2d21155ff8">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[37/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a7478ec8135fc036e8c2cef2d21155ff8">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[38/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2174,12 +2215,12 @@ template&lt;ChatKeyed T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__seeing_8cpp_source.html#l00131">131</a> of file <a class="el" href="test__seeing_8cpp_source.html">test_seeing.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__seeing_8cpp_source.html#l00181">181</a> of file <a class="el" href="test__seeing_8cpp_source.html">test_seeing.cpp</a>.</p>
 
 </div>
 </div>
 <a id="aba64c7940be5c02fa68e60ce5eecb2fc" name="aba64c7940be5c02fa68e60ce5eecb2fc"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aba64c7940be5c02fa68e60ce5eecb2fc">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[38/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aba64c7940be5c02fa68e60ce5eecb2fc">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[39/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2202,7 +2243,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="ad3ab38059edfcab9da8f3fb5a8e4b42d" name="ad3ab38059edfcab9da8f3fb5a8e4b42d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad3ab38059edfcab9da8f3fb5a8e4b42d">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[39/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ad3ab38059edfcab9da8f3fb5a8e4b42d">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[40/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2225,7 +2266,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="a378414facd116ea8ba0947c91ef0fe7e" name="a378414facd116ea8ba0947c91ef0fe7e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a378414facd116ea8ba0947c91ef0fe7e">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[40/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a378414facd116ea8ba0947c91ef0fe7e">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[41/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2248,7 +2289,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="a12150f24e63f81318f3578f63cabed9b" name="a12150f24e63f81318f3578f63cabed9b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a12150f24e63f81318f3578f63cabed9b">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[41/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a12150f24e63f81318f3578f63cabed9b">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[42/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2281,7 +2322,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="a994f397204add67d1d39a9da8d081d3b" name="a994f397204add67d1d39a9da8d081d3b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a994f397204add67d1d39a9da8d081d3b">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[42/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a994f397204add67d1d39a9da8d081d3b">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[43/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2304,7 +2345,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="a14cb3a6afb361584514d3c435a4d91bc" name="a14cb3a6afb361584514d3c435a4d91bc"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a14cb3a6afb361584514d3c435a4d91bc">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[43/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a14cb3a6afb361584514d3c435a4d91bc">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[44/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2327,7 +2368,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="aa8ead00b078f583797c3165b3fa9d643" name="aa8ead00b078f583797c3165b3fa9d643"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa8ead00b078f583797c3165b3fa9d643">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[44/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aa8ead00b078f583797c3165b3fa9d643">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[45/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2355,7 +2396,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="a2390ba70338adc404072826d63386c3d" name="a2390ba70338adc404072826d63386c3d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2390ba70338adc404072826d63386c3d">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[45/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a2390ba70338adc404072826d63386c3d">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[46/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2378,7 +2419,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="ae1ae20b5b897f2716f49cdb948dcd036" name="ae1ae20b5b897f2716f49cdb948dcd036"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae1ae20b5b897f2716f49cdb948dcd036">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[46/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ae1ae20b5b897f2716f49cdb948dcd036">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[47/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2401,7 +2442,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="adda52316ca026e2cec8691e298c98919" name="adda52316ca026e2cec8691e298c98919"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#adda52316ca026e2cec8691e298c98919">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[47/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#adda52316ca026e2cec8691e298c98919">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[48/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2424,7 +2465,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="af22b9e1eef0a84fcb70b3bd89c8afee8" name="af22b9e1eef0a84fcb70b3bd89c8afee8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af22b9e1eef0a84fcb70b3bd89c8afee8">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[48/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#af22b9e1eef0a84fcb70b3bd89c8afee8">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[49/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2452,7 +2493,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="af71a273cab5d05220308a4f2bde19b54" name="af71a273cab5d05220308a4f2bde19b54"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af71a273cab5d05220308a4f2bde19b54">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[49/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#af71a273cab5d05220308a4f2bde19b54">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[50/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2475,7 +2516,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="a03245e72007ac70bf8bba8666f803938" name="a03245e72007ac70bf8bba8666f803938"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a03245e72007ac70bf8bba8666f803938">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[50/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a03245e72007ac70bf8bba8666f803938">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[51/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2498,7 +2539,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="a0babfc880d042fe60ea3df86f0424585" name="a0babfc880d042fe60ea3df86f0424585"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0babfc880d042fe60ea3df86f0424585">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[51/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a0babfc880d042fe60ea3df86f0424585">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[52/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2521,7 +2562,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="a02b9fc8df9a3ff8a93e6d8a3d30a563f" name="a02b9fc8df9a3ff8a93e6d8a3d30a563f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a02b9fc8df9a3ff8a93e6d8a3d30a563f">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[52/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a02b9fc8df9a3ff8a93e6d8a3d30a563f">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[53/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2544,7 +2585,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="a67aefe1ac7bd2942237dcfb8ddcc1e81" name="a67aefe1ac7bd2942237dcfb8ddcc1e81"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a67aefe1ac7bd2942237dcfb8ddcc1e81">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[53/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a67aefe1ac7bd2942237dcfb8ddcc1e81">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[54/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2567,7 +2608,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="ae4447591b81dd7a4bed3d944bdb38421" name="ae4447591b81dd7a4bed3d944bdb38421"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae4447591b81dd7a4bed3d944bdb38421">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[54/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ae4447591b81dd7a4bed3d944bdb38421">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[55/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2590,7 +2631,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="ad5908e2c24626ca94e72d6f55f023bf3" name="ad5908e2c24626ca94e72d6f55f023bf3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad5908e2c24626ca94e72d6f55f023bf3">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[55/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ad5908e2c24626ca94e72d6f55f023bf3">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[56/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2613,7 +2654,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="a9545a1b15feb9e1669116d1d1e391022" name="a9545a1b15feb9e1669116d1d1e391022"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9545a1b15feb9e1669116d1d1e391022">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[56/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a9545a1b15feb9e1669116d1d1e391022">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[57/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2636,7 +2677,7 @@ template&lt;ChatKeyed T&gt; </div>
 </div>
 </div>
 <a id="a206547af38e5f45dca64d5f8df7ecf14" name="a206547af38e5f45dca64d5f8df7ecf14"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a206547af38e5f45dca64d5f8df7ecf14">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[57/57]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a206547af38e5f45dca64d5f8df7ecf14">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[58/58]</span></h2>
 
 <div class="memitem">
 <div class="memproto">

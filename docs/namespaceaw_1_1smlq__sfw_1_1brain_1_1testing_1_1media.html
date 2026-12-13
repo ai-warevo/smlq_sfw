@@ -130,9 +130,101 @@ Classes</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a7a46c0d6b7fa454c2f0e740dc07e8bc5" id="r_a7a46c0d6b7fa454c2f0e740dc07e8bc5"><td class="memItemLeft"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1channel_1_1IncomingMessage.html">ch::IncomingMessage</a>&#160;</td><td class="memItemRight"><a class="el" href="#a7a46c0d6b7fa454c2f0e740dc07e8bc5">media_message</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1channel.html#a1f28122bde53afdf665005eb7bc256d2">ch::MediaKind</a> kind, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a473ccd9d4df1a8ee37a4d62cd86383f2">core::FileId</a> file_id, std::uint64_t size_bytes, std::int32_t duration_seconds=0)</td></tr>
+<tr class="memitem:afe70bd23a03ada6c42e542ea47f9aa09" id="r_afe70bd23a03ada6c42e542ea47f9aa09"><td class="memItemLeft"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a2527fafd70df37155a2d073135118418">brain::nonce_fn</a>&#160;</td><td class="memItemRight"><a class="el" href="#afe70bd23a03ada6c42e542ea47f9aa09">fixed_nonce</a> ()</td></tr>
+<tr class="memitem:a7e26cb09a937910a30bf9e807e2be4cd" id="r_a7e26cb09a937910a30bf9e807e2be4cd"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a7e26cb09a937910a30bf9e807e2be4cd">framed</a> (std::string_view words)</td></tr>
+<tr class="memitem:ae90ab2ef4e263478f0c675a43b15cb9e" id="r_ae90ab2ef4e263478f0c675a43b15cb9e"><td class="memItemLeft">std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#ae90ab2ef4e263478f0c675a43b15cb9e">count_of</a> (std::string_view text, std::string_view part)</td></tr>
 <tr class="memitem:a6f0b55b4c0fb76a79e09b911db44ac3a" id="r_a6f0b55b4c0fb76a79e09b911db44ac3a"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a6f0b55b4c0fb76a79e09b911db44ac3a">logged</a> (<a class="el" href="classLogCapture.html">LogCapture</a> &amp;logs, std::string_view what)</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
+Variables</h2></td></tr>
+<tr class="memitem:a57048b4248bd27eb4497bf1df198a471" id="r_a57048b4248bd27eb4497bf1df198a471"><td class="memItemLeft">constexpr std::string_view&#160;</td><td class="memItemRight"><a class="el" href="#a57048b4248bd27eb4497bf1df198a471">kNonce</a> = &quot;0123456789abcdef0123456789abcdef&quot;</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="ae90ab2ef4e263478f0c675a43b15cb9e" name="ae90ab2ef4e263478f0c675a43b15cb9e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae90ab2ef4e263478f0c675a43b15cb9e">&#9670;&#160;</a></span>count_of()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t aw::smlq_sfw::brain::testing::media::count_of </td>
+          <td>(</td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>text</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>part</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="media__fixture_8hpp_source.html#l00094">94</a> of file <a class="el" href="media__fixture_8hpp_source.html">media_fixture.hpp</a>.</p>
+
+</div>
+</div>
+<a id="afe70bd23a03ada6c42e542ea47f9aa09" name="afe70bd23a03ada6c42e542ea47f9aa09"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afe70bd23a03ada6c42e542ea47f9aa09">&#9670;&#160;</a></span>fixed_nonce()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a2527fafd70df37155a2d073135118418">brain::nonce_fn</a> aw::smlq_sfw::brain::testing::media::fixed_nonce </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="media__fixture_8hpp_source.html#l00079">79</a> of file <a class="el" href="media__fixture_8hpp_source.html">media_fixture.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a7e26cb09a937910a30bf9e807e2be4cd" name="a7e26cb09a937910a30bf9e807e2be4cd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7e26cb09a937910a30bf9e807e2be4cd">&#9670;&#160;</a></span>framed()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string aw::smlq_sfw::brain::testing::media::framed </td>
+          <td>(</td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>words</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="media__fixture_8hpp_source.html#l00086">86</a> of file <a class="el" href="media__fixture_8hpp_source.html">media_fixture.hpp</a>.</p>
+
+</div>
+</div>
 <a id="a6f0b55b4c0fb76a79e09b911db44ac3a" name="a6f0b55b4c0fb76a79e09b911db44ac3a"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a6f0b55b4c0fb76a79e09b911db44ac3a">&#9670;&#160;</a></span>logged()</h2>
 
@@ -160,7 +252,7 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="media__fixture_8hpp_source.html#l00266">266</a> of file <a class="el" href="media__fixture_8hpp_source.html">media_fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="media__fixture_8hpp_source.html#l00297">297</a> of file <a class="el" href="media__fixture_8hpp_source.html">media_fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -201,7 +293,32 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="media__fixture_8hpp_source.html#l00055">55</a> of file <a class="el" href="media__fixture_8hpp_source.html">media_fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="media__fixture_8hpp_source.html#l00057">57</a> of file <a class="el" href="media__fixture_8hpp_source.html">media_fixture.hpp</a>.</p>
+
+</div>
+</div>
+<a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
+<a id="a57048b4248bd27eb4497bf1df198a471" name="a57048b4248bd27eb4497bf1df198a471"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a57048b4248bd27eb4497bf1df198a471">&#9670;&#160;</a></span>kNonce</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string_view aw::smlq_sfw::brain::testing::media::kNonce = &quot;0123456789abcdef0123456789abcdef&quot;</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="media__fixture_8hpp_source.html#l00076">76</a> of file <a class="el" href="media__fixture_8hpp_source.html">media_fixture.hpp</a>.</p>
 
 </div>
 </div>

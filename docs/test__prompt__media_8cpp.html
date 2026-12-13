@@ -118,12 +118,14 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('test__prompt__
 </div><!--header-->
 <div class="contents">
 
-<p>The provenance a media message is rendered with: the window's turn and the recall frame's line, the message being answered from its description behind its image's word, and the typed message that is unchanged by any of them.  
+<p>The provenance a media message is rendered with: the window's turn and the recall frame's line, the message being answered from its description behind its image's word — each inside the frame of untrusted text — and the typed message that is unchanged by any of them.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="prompt__builder_8hpp_source.html">brain/prompt_builder.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="core_2include_2core_2storage_2memory__store_8hpp_source.html">core/storage/memory_store.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="budget__prompt__builder_8hpp_source.html">prompt/budget_prompt_builder.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="token__budget_8hpp_source.html">prompt/token_budget.hpp</a>&quot;</code><br />
 <code>#include &lt;catch2/catch_test_macros.hpp&gt;</code><br />
+<code>#include &lt;fmt/format.h&gt;</code><br />
 <code>#include &lt;array&gt;</code><br />
 <code>#include &lt;chrono&gt;</code><br />
 <code>#include &lt;cstddef&gt;</code><br />
@@ -144,7 +146,7 @@ Functions</h2></td></tr>
 <tr class="memitem:ace8026ee7ab53f2dfa5b6437b69f9f99" id="r_ace8026ee7ab53f2dfa5b6437b69f9f99"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ace8026ee7ab53f2dfa5b6437b69f9f99">TEST_CASE</a> (&quot;brain: a description too long for its slot is cut behind its provenance, and the cut is recorded&quot;, &quot;[brain][prompt]&quot;)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>The provenance a media message is rendered with: the window's turn and the recall frame's line, the message being answered from its description behind its image's word, and the typed message that is unchanged by any of them. </p>
+<div class="textblock"><p>The provenance a media message is rendered with: the window's turn and the recall frame's line, the message being answered from its description behind its image's word — each inside the frame of untrusted text — and the typed message that is unchanged by any of them. </p>
 
 <p class="definition">Definition in file <a class="el" href="test__prompt__media_8cpp_source.html">test_prompt_media.cpp</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
@@ -167,7 +169,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__prompt__media_8cpp_source.html#l00144">144</a> of file <a class="el" href="test__prompt__media_8cpp_source.html">test_prompt_media.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__prompt__media_8cpp_source.html#l00159">159</a> of file <a class="el" href="test__prompt__media_8cpp_source.html">test_prompt_media.cpp</a>.</p>
 
 </div>
 </div>
@@ -195,7 +197,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__prompt__media_8cpp_source.html#l00165">165</a> of file <a class="el" href="test__prompt__media_8cpp_source.html">test_prompt_media.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__prompt__media_8cpp_source.html#l00181">181</a> of file <a class="el" href="test__prompt__media_8cpp_source.html">test_prompt_media.cpp</a>.</p>
 
 </div>
 </div>
@@ -218,7 +220,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__prompt__media_8cpp_source.html#l00070">70</a> of file <a class="el" href="test__prompt__media_8cpp_source.html">test_prompt_media.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__prompt__media_8cpp_source.html#l00083">83</a> of file <a class="el" href="test__prompt__media_8cpp_source.html">test_prompt_media.cpp</a>.</p>
 
 </div>
 </div>
@@ -241,7 +243,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__prompt__media_8cpp_source.html#l00097">97</a> of file <a class="el" href="test__prompt__media_8cpp_source.html">test_prompt_media.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__prompt__media_8cpp_source.html#l00111">111</a> of file <a class="el" href="test__prompt__media_8cpp_source.html">test_prompt_media.cpp</a>.</p>
 
 </div>
 </div>
@@ -264,7 +266,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__prompt__media_8cpp_source.html#l00119">119</a> of file <a class="el" href="test__prompt__media_8cpp_source.html">test_prompt_media.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__prompt__media_8cpp_source.html#l00133">133</a> of file <a class="el" href="test__prompt__media_8cpp_source.html">test_prompt_media.cpp</a>.</p>
 
 </div>
 </div>

@@ -158,7 +158,7 @@ E2E-MEMORY-03 — A voice note is stored as its transcript, keeps its kind, and 
 <li>db: exactly one row in <span class="tt">conversation_messages</span> for <span class="tt">message_id='2003'</span>, with <span class="tt">kind='voice'</span>, <span class="tt">text='его слова'</span> and <span class="tt">direction='in'</span>; no second row for the same ids</li>
 <li>db: exactly one <span class="tt">embeddings</span> row joins that message, with <span class="tt">model='nomic-embed-text-v1.5'</span>; no embedding request carried an empty input — the placeholder that arrived before the transcript was stored without a vector</li>
 <li>action: the embedding double received one request whose input is exactly <span class="tt">его слова</span></li>
-<li>reply: the completion request carries the current message as <span class="tt">[voice note 42 s] его слова</span></li>
+<li>reply: the completion request carries the current message as <span class="tt">[voice note 42 s] </span> in front of the frame of <span class="tt">его слова</span> (RULE-MEMORY-07)</li>
 <li>log: no <span class="tt">app: embedding skipped</span> and no <span class="tt">app: media text skipped</span> for the run</li>
 </ul>
 </li>

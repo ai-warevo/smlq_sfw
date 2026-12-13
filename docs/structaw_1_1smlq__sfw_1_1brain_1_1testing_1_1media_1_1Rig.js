@@ -2,7 +2,7 @@ var structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1Rig =
 [
     [ "Rig", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1Rig.html#af39c719e102a344ff0dffcb6350f11ca", null ],
     [ "make_pipeline", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1Rig.html#a38140a1ae39493a90756f58ad80873a2", null ],
-    [ "make_pipeline", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1Rig.html#a10dc1a41708b7673a9d09ff9b625ce1a", null ],
+    [ "make_pipeline", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1Rig.html#a0d2425f2725becd7f8b5819c34ec93a1", null ],
     [ "run", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1Rig.html#a3a407dc566ea6654e035e9ab6272116e", null ],
     [ "bus", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1Rig.html#a229faad91803be4d8791814161147a1d", null ],
     [ "cancel", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1Rig.html#af69f10feb7ce71106e00381aa502c8dd", null ],

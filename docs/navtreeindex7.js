@@ -1,5 +1,7 @@
 var NAVTREEINDEX7 =
 {
+"classaw_1_1smlq__sfw_1_1platform_1_1SecretString.html#aee4d2e34150bd8fccb6255f286afc4d1":[46,0,0,0,5,6,4],
+"classaw_1_1smlq__sfw_1_1platform_1_1SecretString.html#aee4d2e34150bd8fccb6255f286afc4d1":[48,0,0,0,5,6,4],
 "classaw_1_1smlq__sfw_1_1platform_1_1SecretString.html#af256c02ce9d6ff970c652bb1dd068cd4":[46,0,0,0,5,6,7],
 "classaw_1_1smlq__sfw_1_1platform_1_1SecretString.html#af256c02ce9d6ff970c652bb1dd068cd4":[48,0,0,0,5,6,7],
 "classaw_1_1smlq__sfw_1_1platform_1_1SecretString.html#afbe8640ae848d1c4756c344459b4badc":[46,0,0,0,5,6,8],
@@ -247,7 +249,5 @@ var NAVTREEINDEX7 =
 "classaw_1_1smlq__sfw_1_1tools_1_1ToolRegistry.html#a90aecabb35a739bbebb9321bf97fcc68":[46,0,0,0,9,8,0],
 "classaw_1_1smlq__sfw_1_1tools_1_1ToolRegistry.html#a90aecabb35a739bbebb9321bf97fcc68":[48,0,0,0,9,8,0],
 "classaw_1_1smlq__sfw_1_1tools_1_1ToolRegistry.html#ad20e939393a2e34f35683e110acfa165":[46,0,0,0,9,8,1],
-"classaw_1_1smlq__sfw_1_1tools_1_1ToolRegistry.html#ad20e939393a2e34f35683e110acfa165":[48,0,0,0,9,8,1],
-"classchannel__tg__test_1_1LogCapture.html":[46,0,1,3],
-"classchannel__tg__test_1_1LogCapture.html":[48,0,1,3]
+"classaw_1_1smlq__sfw_1_1tools_1_1ToolRegistry.html#ad20e939393a2e34f35683e110acfa165":[48,0,0,0,9,8,1]
 };

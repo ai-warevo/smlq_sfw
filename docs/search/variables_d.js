@@ -6,9 +6,10 @@ var searchData=
   ['next_5ffile_5fid_3',['next_file_id',['../structchannel__tg__test_1_1Fixture.html#a4e4ef10e6b29605cac56782e0751aa59',1,'channel_tg_test::Fixture::next_file_id'],['../structFixture.html#a4e4ef10e6b29605cac56782e0751aa59',1,'Fixture::next_file_id']]],
   ['next_5fid_4',['next_id',['../structchannel__tg__test_1_1Fixture.html#af475bd37c7cd90002ecd04668379c95c',1,'channel_tg_test::Fixture::next_id'],['../structtools__test_1_1FakeMemoryStore.html#a5704bdd2381a018d06dffd6a43de8cfe',1,'tools_test::FakeMemoryStore::next_id'],['../structFixture.html#af475bd37c7cd90002ecd04668379c95c',1,'Fixture::next_id'],['../structFakeMemoryStore.html#a5704bdd2381a018d06dffd6a43de8cfe',1,'FakeMemoryStore::next_id']]],
   ['next_5fquiet_5fend_5',['next_quiet_end',['../structaw_1_1smlq__sfw_1_1brain_1_1OrchestratorDeps.html#a688ccb95099c6a19c9ebdae28ffaca73',1,'aw::smlq_sfw::brain::OrchestratorDeps']]],
-  ['note_6',['note',['../structaw_1_1smlq__sfw_1_1core_1_1NoteHit.html#a948f0c48b55b0f5ab65104a01bb5fe63',1,'aw::smlq_sfw::core::NoteHit']]],
-  ['note_5fid_7',['note_id',['../structtools__test_1_1FakeMemoryStore_1_1Attached.html#a1fbf095be13d4a7c9caa16c026232761',1,'tools_test::FakeMemoryStore::Attached::note_id'],['../structFakeMemoryStore_1_1Attached.html#a1fbf095be13d4a7c9caa16c026232761',1,'FakeMemoryStore::Attached::note_id']]],
-  ['note_5fpath_8',['note_path',['../structaw_1_1smlq__sfw_1_1channel__tg_1_1MediaSend.html#a2b796b35dca1880e844ba9905440516c',1,'aw::smlq_sfw::channel_tg::MediaSend']]],
-  ['notes_9',['notes',['../structtools__test_1_1FakeTts.html#abd922763f0e8746501ef92b09418441b',1,'tools_test::FakeTts::notes'],['../structFakeTts.html#abd922763f0e8746501ef92b09418441b',1,'FakeTts::notes']]],
-  ['number_10',['number',['../structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1Submission.html#ae35a49b8347845636bedfa15b916b396',1,'aw::smlq_sfw::infra::comfy::Submission']]]
+  ['nonce_6',['nonce',['../structaw_1_1smlq__sfw_1_1brain_1_1PromptRequest.html#ac688bbd9bc9ebf4c35808a9018701478',1,'aw::smlq_sfw::brain::PromptRequest']]],
+  ['note_7',['note',['../structaw_1_1smlq__sfw_1_1core_1_1NoteHit.html#a948f0c48b55b0f5ab65104a01bb5fe63',1,'aw::smlq_sfw::core::NoteHit']]],
+  ['note_5fid_8',['note_id',['../structtools__test_1_1FakeMemoryStore_1_1Attached.html#a1fbf095be13d4a7c9caa16c026232761',1,'tools_test::FakeMemoryStore::Attached::note_id'],['../structFakeMemoryStore_1_1Attached.html#a1fbf095be13d4a7c9caa16c026232761',1,'FakeMemoryStore::Attached::note_id']]],
+  ['note_5fpath_9',['note_path',['../structaw_1_1smlq__sfw_1_1channel__tg_1_1MediaSend.html#a2b796b35dca1880e844ba9905440516c',1,'aw::smlq_sfw::channel_tg::MediaSend']]],
+  ['notes_10',['notes',['../structtools__test_1_1FakeTts.html#abd922763f0e8746501ef92b09418441b',1,'tools_test::FakeTts::notes'],['../structFakeTts.html#abd922763f0e8746501ef92b09418441b',1,'FakeTts::notes']]],
+  ['number_11',['number',['../structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1Submission.html#ae35a49b8347845636bedfa15b916b396',1,'aw::smlq_sfw::infra::comfy::Submission']]]
 ];
