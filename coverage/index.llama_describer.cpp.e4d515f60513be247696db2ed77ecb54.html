@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-12 21:38:42</td>
+      <td>2026-12-13 18:04:10</td>
     </tr>
   </table>
 </div>
@@ -53,9 +53,9 @@
     </tr>
     <tr>
       <th scope="row">Branches:</th>
-      <td>104</td>
-      <td>154</td>
-      <td class="coverage-low">67.5%</td>
+      <td>105</td>
+      <td>158</td>
+      <td class="coverage-low">66.5%</td>
     </tr>
   </table>
 </div>
@@ -82,9 +82,9 @@
     <tr><td><a href="#l142">aw::smlq_sfw::infra::llm::(anonymous namespace)::transient(std::expected&lt;aw::smlq_sfw::infra::http::HttpResponse, aw::smlq_sfw::core::Error&gt; const&amp;) (line 142)</a></td><td>called 20 times, returned 20 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l89">aw::smlq_sfw::infra::llm::(anonymous namespace)::uri_safe_mime(std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;) (line 89)</a></td><td>called 18 times, returned 18 times</td><td>71.0%</td></tr>
     <tr><td><a href="#l90">aw::smlq_sfw::infra::llm::(anonymous namespace)::uri_safe_mime(std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;)::{lambda(char)#1}::operator()(char) const (line 90)</a></td><td>called 180 times, returned 180 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l128">aw::smlq_sfw::infra::llm::LlamaDescriber::LlamaDescriber(std::shared_ptr&lt;aw::smlq_sfw::infra::http::IHttpTransport&gt;, aw::smlq_sfw::infra::llm::LlamaDescriberOptions, std::shared_ptr&lt;aw::smlq_sfw::core::ITelemetry&gt;, std::function&lt;std::chrono::time_point&lt;std::chrono::_V2::steady_clock, std::chrono::duration&lt;long, std::ratio&lt;1l, 1000000000l&gt; &gt; &gt; ()&gt;) (line 128)</a></td><td>called 30 times, returned 30 times</td><td>61.0%</td></tr>
+    <tr><td><a href="#l128">aw::smlq_sfw::infra::llm::LlamaDescriber::LlamaDescriber(std::shared_ptr&lt;aw::smlq_sfw::infra::http::IHttpTransport&gt;, aw::smlq_sfw::infra::llm::LlamaDescriberOptions, std::shared_ptr&lt;aw::smlq_sfw::core::ITelemetry&gt;, std::function&lt;std::chrono::time_point&lt;std::chrono::_V2::steady_clock, std::chrono::duration&lt;long, std::ratio&lt;1l, 1000000000l&gt; &gt; &gt; ()&gt;) (line 128)</a></td><td>called 32 times, returned 32 times</td><td>61.0%</td></tr>
     <tr><td><a href="#l160">aw::smlq_sfw::infra::llm::LlamaDescriber::describe(aw::smlq_sfw::core::media::ImageRequest, aw::tpl::threading::CancellationToken) (line 160)</a></td><td>called 21 times, returned 21 times</td><td>44.0%</td></tr>
-    <tr><td><a href="#l184">aw::smlq_sfw::infra::llm::LlamaDescriber::describe(aw::smlq_sfw::core::media::ImageRequest, aw::tpl::threading::CancellationToken)::{lambda()#1}::operator()() const (line 184)</a></td><td>called 20 times, returned 20 times</td><td>49.0%</td></tr>
+    <tr><td><a href="#l184">aw::smlq_sfw::infra::llm::LlamaDescriber::describe(aw::smlq_sfw::core::media::ImageRequest, aw::tpl::threading::CancellationToken)::{lambda()#1}::operator()() const (line 184)</a></td><td>called 20 times, returned 20 times</td><td>46.0%</td></tr>
     <tr><td><a href="#l112">aw::smlq_sfw::infra::llm::make_image_description_body[abi:cxx11](aw::smlq_sfw::core::media::ImageRequest const&amp;, aw::smlq_sfw::infra::llm::LlamaDescriberOptions const&amp;) (line 112)</a></td><td>called 18 times, returned 18 times</td><td>39.0%</td></tr>
     <tr><td><a href="#l99">aw::smlq_sfw::infra::llm::truncate_at_code_point[abi:cxx11](std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;, unsigned int) (line 99)</a></td><td>called 17 times, returned 17 times</td><td>86.0%</td></tr>
   </table>
@@ -1264,7 +1264,7 @@
       <td class="lineno"><a id="l128" href="#l128">128</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">30</td>
+      <td class="linecount coveredLine">32</td>
       <td class="src coveredLine"><span class="n">LlamaDescriber</span><span class="o">::</span><span class="n">LlamaDescriber</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">shared_ptr</span><span class="o">&lt;</span><span class="n">http</span><span class="o">::</span><span class="n">IHttpTransport</span><span class="o">&gt;</span><span class="w"> </span><span class="n">transport</span><span class="p">,</span><span class="w"> </span><span class="n">LlamaDescriberOptions</span><span class="w"> </span><span class="n">options</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
@@ -1278,35 +1278,35 @@
       <td class="lineno"><a id="l130" href="#l130">130</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">30</td>
+      <td class="linecount coveredLine">32</td>
       <td class="src coveredLine"><span class="w">                               </span><span class="n">std</span><span class="o">::</span><span class="n">function</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">chrono</span><span class="o">::</span><span class="n">steady_clock</span><span class="o">::</span><span class="n">time_point</span><span class="p">()</span><span class="o">&gt;</span><span class="w"> </span><span class="n">clock</span><span class="p">)</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l131" href="#l131">131</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">30</td>
+      <td class="linecount coveredLine">32</td>
       <td class="src coveredLine"><span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="n">transport_</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">move</span><span class="p">(</span><span class="n">transport</span><span class="p">)),</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l132" href="#l132">132</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">60</td>
+      <td class="linecount coveredLine">64</td>
       <td class="src coveredLine"><span class="w">      </span><span class="n">options_</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">move</span><span class="p">(</span><span class="n">options</span><span class="p">)),</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l133" href="#l133">133</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">60</td>
+      <td class="linecount coveredLine">64</td>
       <td class="src coveredLine"><span class="w">      </span><span class="n">telemetry_</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">move</span><span class="p">(</span><span class="n">telemetry</span><span class="p">)),</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l134" href="#l134">134</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">60</td>
+      <td class="linecount coveredLine">64</td>
       <td class="src coveredLine"><span class="w">      </span><span class="n">clock_</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">move</span><span class="p">(</span><span class="n">clock</span><span class="p">)),</span></td>
     </tr>
     <tr class="source-line">
@@ -1315,11 +1315,11 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">1/1</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 1 taken 30 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 32 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">30</td>
+      <td class="linecount coveredLine">32</td>
       <td class="src coveredLine"><span class="w">      </span><span class="n">cache_</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">make_shared</span><span class="o">&lt;</span><span class="n">DescriptionCache</span><span class="o">&gt;</span><span class="p">()),</span></td>
     </tr>
     <tr class="source-line">
@@ -1328,11 +1328,11 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">1/1</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 2 taken 30 times.</div>
+          <div class="takenBranch">&check; Branch 2 taken 32 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">60</td>
+      <td class="linecount coveredLine">64</td>
       <td class="src coveredLine"><span class="w">      </span><span class="n">worker_</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span></td>
     </tr>
     <tr class="source-line">
@@ -1731,7 +1731,7 @@
       <td class="lineno"><a id="l185" href="#l185">185</a></td>
       <td class="linebranch">
         <details class="linebranchDetails">
-        <summary class="linebranchSummary">5/16</summary>
+        <summary class="linebranchSummary">6/20</summary>
         <div class="linebranchContents">
           <div class="takenBranch">&check; Branch 2 taken 20 times.</div>
           <div class="takenBranch">&check; Branch 5 taken 20 times.</div>
@@ -1739,16 +1739,20 @@
           <div class="takenBranch">&check; Branch 9 taken 20 times.</div>
           <div class="notTakenBranch">&cross; Branch 11 not taken.</div>
           <div class="takenBranch">&check; Branch 12 taken 20 times.</div>
-          <div class="notTakenBranch">&cross; Branch 15 not taken.</div>
-          <div class="takenBranch">&check; Branch 16 taken 20 times.</div>
-          <div class="notTakenBranch">&cross; Branch 19 not taken.</div>
-          <div class="notTakenBranch">&cross; Branch 20 not taken.</div>
+          <div class="notTakenBranch">&cross; Branch 14 not taken.</div>
+          <div class="takenBranch">&check; Branch 15 taken 20 times.</div>
+          <div class="notTakenBranch">&cross; Branch 18 not taken.</div>
+          <div class="takenBranch">&check; Branch 19 taken 20 times.</div>
           <div class="notTakenBranch">&cross; Branch 22 not taken.</div>
           <div class="notTakenBranch">&cross; Branch 23 not taken.</div>
           <div class="notTakenBranch">&cross; Branch 25 not taken.</div>
           <div class="notTakenBranch">&cross; Branch 26 not taken.</div>
           <div class="notTakenBranch">&cross; Branch 28 not taken.</div>
           <div class="notTakenBranch">&cross; Branch 29 not taken.</div>
+          <div class="notTakenBranch">&cross; Branch 31 not taken.</div>
+          <div class="notTakenBranch">&cross; Branch 32 not taken.</div>
+          <div class="notTakenBranch">&cross; Branch 34 not taken.</div>
+          <div class="notTakenBranch">&cross; Branch 35 not taken.</div>
         </div>
         </details>
       </td>
@@ -1780,18 +1784,25 @@
       <td class="lineno"><a id="l188" href="#l188">188</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">20</td>
-      <td class="src coveredLine"><span class="w">                                                      </span><span class="p">.</span><span class="n">connect_timeout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">options_</span><span class="p">.</span><span class="n">connect_timeout</span><span class="p">,</span></td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">                                                      </span><span class="p">.</span><span class="n">headers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{},</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l189" href="#l189">189</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount coveredLine">20</td>
-      <td class="src coveredLine"><span class="w">                                                      </span><span class="p">.</span><span class="n">total_timeout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">options_</span><span class="p">.</span><span class="n">total_timeout</span><span class="p">,</span></td>
+      <td class="src coveredLine"><span class="w">                                                      </span><span class="p">.</span><span class="n">connect_timeout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">options_</span><span class="p">.</span><span class="n">connect_timeout</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l190" href="#l190">190</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount coveredLine">20</td>
+      <td class="src coveredLine"><span class="w">                                                      </span><span class="p">.</span><span class="n">total_timeout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">options_</span><span class="p">.</span><span class="n">total_timeout</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l191" href="#l191">191</a></td>
       <td class="linebranch">
         <details class="linebranchDetails">
         <summary class="linebranchSummary">3/3</summary>
@@ -1806,273 +1817,273 @@
       <td class="src coveredLine"><span class="w">                                                      </span><span class="p">.</span><span class="n">trace_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">trace</span><span class="p">});</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l191" href="#l191">191</a></td>
+      <td class="lineno"><a id="l192" href="#l192">192</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
       <td class="src "><span class="w">        </span><span class="p">});</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l192" href="#l192">192</a></td>
+      <td class="lineno"><a id="l193" href="#l193">193</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
       <td class="src "><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">transient</span><span class="p">(</span><span class="n">response</span><span class="p">))</span><span class="w"> </span><span class="k">break</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l193" href="#l193">193</a></td>
+      <td class="lineno"><a id="l194" href="#l194">194</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
       <td class="src "><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">attempt</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">kAttempts</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l194" href="#l194">194</a></td>
+      <td class="lineno"><a id="l195" href="#l195">195</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
       <td class="src "><span class="w">            </span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">what</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">response</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">fmt</span><span class="o">::</span><span class="n">format</span><span class="p">(</span><span class="s">&quot;HTTP {}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">response</span><span class="o">-&gt;</span><span class="n">status</span><span class="p">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">response</span><span class="p">.</span><span class="n">error</span><span class="p">().</span><span class="n">message</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l195" href="#l195">195</a></td>
+      <td class="lineno"><a id="l196" href="#l196">196</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
       <td class="src "><span class="w">            </span><span class="n">tel</span><span class="o">::</span><span class="n">Warn</span><span class="p">(</span><span class="s">&quot;llm: transient failure describing an image trace_id={} attempt={} {} — retrying in {}ms&quot;</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l196" href="#l196">196</a></td>
+      <td class="lineno"><a id="l197" href="#l197">197</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
       <td class="src "><span class="w">                      </span><span class="n">request</span><span class="p">.</span><span class="n">trace_id</span><span class="p">,</span><span class="w"> </span><span class="n">attempt</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">what</span><span class="p">,</span><span class="w"> </span><span class="n">options_</span><span class="p">.</span><span class="n">retry_delay</span><span class="p">.</span><span class="n">count</span><span class="p">());</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l197" href="#l197">197</a></td>
+      <td class="lineno"><a id="l198" href="#l198">198</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
       <td class="src "><span class="w">            </span><span class="k">co_await</span><span class="w"> </span><span class="n">tasks</span><span class="o">::</span><span class="n">async_sleep</span><span class="p">(</span><span class="n">options_</span><span class="p">.</span><span class="n">retry_delay</span><span class="p">,</span><span class="w"> </span><span class="n">cancel</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l198" href="#l198">198</a></td>
+      <td class="lineno"><a id="l199" href="#l199">199</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
       <td class="src "><span class="w">        </span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l199" href="#l199">199</a></td>
-      <td class="linebranch">
-      </td>
-      <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="p">}</span></td>
-    </tr>
-    <tr class="source-line">
       <td class="lineno"><a id="l200" href="#l200">200</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "></td>
+      <td class="src "><span class="w">    </span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l201" href="#l201">201</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">expected</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="p">,</span><span class="w"> </span><span class="n">core</span><span class="o">::</span><span class="n">Error</span><span class="o">&gt;</span><span class="w"> </span><span class="n">text</span><span class="w"> </span><span class="o">=</span></td>
+      <td class="src "></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l202" href="#l202">202</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">unexpected</span><span class="p">(</span><span class="n">core</span><span class="o">::</span><span class="n">Error</span><span class="p">{</span><span class="n">core</span><span class="o">::</span><span class="n">ErrorCode</span><span class="o">::</span><span class="n">vision_fail</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;no answer&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">request</span><span class="p">.</span><span class="n">trace_id</span><span class="p">});</span></td>
+      <td class="src "><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">expected</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="p">,</span><span class="w"> </span><span class="n">core</span><span class="o">::</span><span class="n">Error</span><span class="o">&gt;</span><span class="w"> </span><span class="n">text</span><span class="w"> </span><span class="o">=</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l203" href="#l203">203</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">core</span><span class="o">::</span><span class="n">VisionStatus</span><span class="o">::</span><span class="n">ok</span><span class="p">;</span></td>
+      <td class="src "><span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">unexpected</span><span class="p">(</span><span class="n">core</span><span class="o">::</span><span class="n">Error</span><span class="p">{</span><span class="n">core</span><span class="o">::</span><span class="n">ErrorCode</span><span class="o">::</span><span class="n">vision_fail</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;no answer&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">request</span><span class="p">.</span><span class="n">trace_id</span><span class="p">});</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l204" href="#l204">204</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">response</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
+      <td class="src "><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">core</span><span class="o">::</span><span class="n">VisionStatus</span><span class="o">::</span><span class="n">ok</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l205" href="#l205">205</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">        </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">response</span><span class="p">.</span><span class="n">error</span><span class="p">().</span><span class="n">code</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">core</span><span class="o">::</span><span class="n">ErrorCode</span><span class="o">::</span><span class="n">http_timeout</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">core</span><span class="o">::</span><span class="n">VisionStatus</span><span class="o">::</span><span class="n">timeout</span></td>
+      <td class="src "><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">response</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l206" href="#l206">206</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">                                                                        </span><span class="o">:</span><span class="w"> </span><span class="n">core</span><span class="o">::</span><span class="n">VisionStatus</span><span class="o">::</span><span class="n">error</span><span class="p">;</span></td>
+      <td class="src "><span class="w">        </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">response</span><span class="p">.</span><span class="n">error</span><span class="p">().</span><span class="n">code</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">core</span><span class="o">::</span><span class="n">ErrorCode</span><span class="o">::</span><span class="n">http_timeout</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">core</span><span class="o">::</span><span class="n">VisionStatus</span><span class="o">::</span><span class="n">timeout</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l207" href="#l207">207</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">        </span><span class="n">tel</span><span class="o">::</span><span class="n">Error</span><span class="p">(</span><span class="s">&quot;llm: description failed trace_id={} code={}: {}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">request</span><span class="p">.</span><span class="n">trace_id</span><span class="p">,</span><span class="w"> </span><span class="n">response</span><span class="p">.</span><span class="n">error</span><span class="p">().</span><span class="n">code_name</span><span class="p">(),</span></td>
+      <td class="src "><span class="w">                                                                        </span><span class="o">:</span><span class="w"> </span><span class="n">core</span><span class="o">::</span><span class="n">VisionStatus</span><span class="o">::</span><span class="n">error</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l208" href="#l208">208</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">                   </span><span class="n">response</span><span class="p">.</span><span class="n">error</span><span class="p">().</span><span class="n">message</span><span class="p">);</span></td>
+      <td class="src "><span class="w">        </span><span class="n">tel</span><span class="o">::</span><span class="n">Error</span><span class="p">(</span><span class="s">&quot;llm: description failed trace_id={} code={}: {}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">request</span><span class="p">.</span><span class="n">trace_id</span><span class="p">,</span><span class="w"> </span><span class="n">response</span><span class="p">.</span><span class="n">error</span><span class="p">().</span><span class="n">code_name</span><span class="p">(),</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l209" href="#l209">209</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">        </span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">unexpected</span><span class="p">(</span><span class="n">core</span><span class="o">::</span><span class="n">Error</span><span class="p">{</span><span class="n">core</span><span class="o">::</span><span class="n">ErrorCode</span><span class="o">::</span><span class="n">vision_fail</span><span class="p">,</span><span class="w"> </span><span class="n">response</span><span class="p">.</span><span class="n">error</span><span class="p">().</span><span class="n">message</span><span class="p">,</span><span class="w"> </span><span class="n">request</span><span class="p">.</span><span class="n">trace_id</span><span class="p">});</span></td>
+      <td class="src "><span class="w">                   </span><span class="n">response</span><span class="p">.</span><span class="n">error</span><span class="p">().</span><span class="n">message</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l210" href="#l210">210</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span></td>
+      <td class="src "><span class="w">        </span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">unexpected</span><span class="p">(</span><span class="n">core</span><span class="o">::</span><span class="n">Error</span><span class="p">{</span><span class="n">core</span><span class="o">::</span><span class="n">ErrorCode</span><span class="o">::</span><span class="n">vision_fail</span><span class="p">,</span><span class="w"> </span><span class="n">response</span><span class="p">.</span><span class="n">error</span><span class="p">().</span><span class="n">message</span><span class="p">,</span><span class="w"> </span><span class="n">request</span><span class="p">.</span><span class="n">trace_id</span><span class="p">});</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l211" href="#l211">211</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">        </span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">description_text</span><span class="p">(</span><span class="o">*</span><span class="n">response</span><span class="p">,</span><span class="w"> </span><span class="n">request</span><span class="p">.</span><span class="n">trace_id</span><span class="p">);</span></td>
+      <td class="src "><span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l212" href="#l212">212</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">text</span><span class="p">)</span><span class="w"> </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">core</span><span class="o">::</span><span class="n">VisionStatus</span><span class="o">::</span><span class="n">error</span><span class="p">;</span></td>
+      <td class="src "><span class="w">        </span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">description_text</span><span class="p">(</span><span class="o">*</span><span class="n">response</span><span class="p">,</span><span class="w"> </span><span class="n">request</span><span class="p">.</span><span class="n">trace_id</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l213" href="#l213">213</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="p">}</span></td>
+      <td class="src "><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">text</span><span class="p">)</span><span class="w"> </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">core</span><span class="o">::</span><span class="n">VisionStatus</span><span class="o">::</span><span class="n">error</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l214" href="#l214">214</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">telemetry_</span><span class="o">-&gt;</span><span class="n">vision_request</span><span class="p">(</span><span class="n">status</span><span class="p">);</span></td>
+      <td class="src "><span class="w">    </span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l215" href="#l215">215</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">telemetry_</span><span class="o">-&gt;</span><span class="n">observe_vision_latency</span><span class="p">(</span><span class="n">clock_</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">started</span><span class="p">);</span></td>
+      <td class="src "><span class="w">    </span><span class="n">telemetry_</span><span class="o">-&gt;</span><span class="n">vision_request</span><span class="p">(</span><span class="n">status</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l216" href="#l216">216</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">text</span><span class="p">)</span><span class="w"> </span><span class="k">co_return</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">unexpected</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">move</span><span class="p">(</span><span class="n">text</span><span class="p">.</span><span class="n">error</span><span class="p">()));</span></td>
+      <td class="src "><span class="w">    </span><span class="n">telemetry_</span><span class="o">-&gt;</span><span class="n">observe_vision_latency</span><span class="p">(</span><span class="n">clock_</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">started</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l217" href="#l217">217</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "></td>
+      <td class="src "><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">text</span><span class="p">)</span><span class="w"> </span><span class="k">co_return</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">unexpected</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">move</span><span class="p">(</span><span class="n">text</span><span class="p">.</span><span class="n">error</span><span class="p">()));</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l218" href="#l218">218</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* The last place the bound can be: the adapter, before the text is anyone&#39;s prompt. A code-point boundary, so a</span></td>
+      <td class="src "></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l219" href="#l219">219</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       cut never leaves half a character at the end. */</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* The last place the bound can be: the adapter, before the text is anyone&#39;s prompt. A code-point boundary, so a</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l220" href="#l220">220</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">core</span><span class="o">::</span><span class="n">media</span><span class="o">::</span><span class="n">ImageDescription</span><span class="w"> </span><span class="n">description</span><span class="p">{.</span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">truncate_at_code_point</span><span class="p">(</span><span class="o">*</span><span class="n">text</span><span class="p">,</span><span class="w"> </span><span class="n">options_</span><span class="p">.</span><span class="n">description_max_chars</span><span class="p">)};</span></td>
+      <td class="src "><span class="cm">       cut never leaves half a character at the end. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l221" href="#l221">221</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* The image&#39;s size is what the entry costs the cache; the text itself is the image&#39;s answer and never a log line. */</span></td>
+      <td class="src "><span class="w">    </span><span class="n">core</span><span class="o">::</span><span class="n">media</span><span class="o">::</span><span class="n">ImageDescription</span><span class="w"> </span><span class="n">description</span><span class="p">{.</span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">truncate_at_code_point</span><span class="p">(</span><span class="o">*</span><span class="n">text</span><span class="p">,</span><span class="w"> </span><span class="n">options_</span><span class="p">.</span><span class="n">description_max_chars</span><span class="p">)};</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l222" href="#l222">222</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">cache_</span><span class="o">-&gt;</span><span class="n">put</span><span class="p">(</span><span class="n">key</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="p">,</span><span class="w"> </span><span class="n">request</span><span class="p">.</span><span class="n">bytes</span><span class="p">.</span><span class="n">size</span><span class="p">());</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* The image&#39;s size is what the entry costs the cache; the text itself is the image&#39;s answer and never a log line. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l223" href="#l223">223</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">tel</span><span class="o">::</span><span class="n">Debug</span><span class="p">(</span><span class="s">&quot;llm: described an image trace_id={} bytes={} chars={}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">request</span><span class="p">.</span><span class="n">trace_id</span><span class="p">,</span><span class="w"> </span><span class="n">request</span><span class="p">.</span><span class="n">bytes</span><span class="p">.</span><span class="n">size</span><span class="p">(),</span></td>
+      <td class="src "><span class="w">    </span><span class="n">cache_</span><span class="o">-&gt;</span><span class="n">put</span><span class="p">(</span><span class="n">key</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="p">,</span><span class="w"> </span><span class="n">request</span><span class="p">.</span><span class="n">bytes</span><span class="p">.</span><span class="n">size</span><span class="p">());</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l224" href="#l224">224</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">               </span><span class="n">description</span><span class="p">.</span><span class="n">text</span><span class="p">.</span><span class="n">size</span><span class="p">());</span></td>
+      <td class="src "><span class="w">    </span><span class="n">tel</span><span class="o">::</span><span class="n">Debug</span><span class="p">(</span><span class="s">&quot;llm: described an image trace_id={} bytes={} chars={}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">request</span><span class="p">.</span><span class="n">trace_id</span><span class="p">,</span><span class="w"> </span><span class="n">request</span><span class="p">.</span><span class="n">bytes</span><span class="p">.</span><span class="n">size</span><span class="p">(),</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l225" href="#l225">225</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="k">co_return</span><span class="w"> </span><span class="n">description</span><span class="p">;</span></td>
+      <td class="src "><span class="w">               </span><span class="n">description</span><span class="p">.</span><span class="n">text</span><span class="p">.</span><span class="n">size</span><span class="p">());</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l226" href="#l226">226</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="p">}</span></td>
+      <td class="src "><span class="w">    </span><span class="k">co_return</span><span class="w"> </span><span class="n">description</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l227" href="#l227">227</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "></td>
+      <td class="src "><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l228" href="#l228">228</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="p">}</span><span class="w"> </span><span class="c1">// namespace aw::smlq_sfw::infra::llm</span></td>
+      <td class="src "></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l229" href="#l229">229</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="p">}</span><span class="w"> </span><span class="c1">// namespace aw::smlq_sfw::infra::llm</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l230" href="#l230">230</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>

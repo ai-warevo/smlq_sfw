@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-12 21:38:42</td>
+      <td>2026-12-13 18:04:10</td>
     </tr>
   </table>
 </div>
@@ -41,8 +41,8 @@
     </tr>
     <tr>
       <th scope="row">Lines:</th>
-      <td>9</td>
-      <td>9</td>
+      <td>10</td>
+      <td>10</td>
       <td class="coverage-high">100.0%</td>
     </tr>
     <tr>
@@ -74,7 +74,7 @@
       <th>Block coverage</th>
     </tr>
     <tr><td><a href="#l28">aw::smlq_sfw::channel_tg::TgChannel::reject_query(unsigned long, int) (line 28)</a></td><td>called 1 time, returned 1 time</td><td>100.0%</td></tr>
-    <tr><td><a href="#l14">aw::smlq_sfw::channel_tg::TgChannel::send_query(aw::smlq_sfw::channel_tg::RequestKind, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;, long, unsigned long, td::tl::unique_ptr&lt;td::td_api::Function&gt;) (line 14)</a></td><td>called 44 times, returned 44 times</td><td>79.0%</td></tr>
+    <tr><td><a href="#l14">aw::smlq_sfw::channel_tg::TgChannel::send_query(aw::smlq_sfw::channel_tg::RequestKind, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;, long, unsigned long, td::tl::unique_ptr&lt;td::td_api::Function&gt;) (line 14)</a></td><td>called 44 times, returned 44 times</td><td>60.0%</td></tr>
     <tr><td><a href="#l22">aw::smlq_sfw::channel_tg::TgChannel::settle_query(unsigned long, td::tl::unique_ptr&lt;td::td_api::Object&gt;) (line 22)</a></td><td>called 41 times, returned 41 times</td><td>85.0%</td></tr>
   </table>
 </details>
@@ -233,15 +233,15 @@
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">44</td>
+      <td class="linecount coveredLine">88</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">register_and_send</span><span class="p">(</span><span class="n">kind</span><span class="p">,</span><span class="w"> </span><span class="n">trace_id</span><span class="p">,</span><span class="w"> </span><span class="n">chat_id</span><span class="p">,</span><span class="w"> </span><span class="n">slot</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">move</span><span class="p">(</span><span class="n">request</span><span class="p">));</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l20" href="#l20">20</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount "></td>
-      <td class="src "><span class="p">}</span></td>
+      <td class="linecount coveredLine">88</td>
+      <td class="src coveredLine"><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l21" href="#l21">21</a></td>

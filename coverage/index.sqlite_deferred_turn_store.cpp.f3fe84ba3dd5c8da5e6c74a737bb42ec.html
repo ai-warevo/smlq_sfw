@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-12 21:38:42</td>
+      <td>2026-12-13 18:04:10</td>
     </tr>
   </table>
 </div>
@@ -73,7 +73,7 @@
       <th>Call count</th>
       <th>Block coverage</th>
     </tr>
-    <tr><td><a href="#l51">aw::smlq_sfw::infra::storage::SqliteDeferredTurnStore::SqliteDeferredTurnStore(sqlite3*, std::shared_ptr&lt;aw::smlq_sfw::core::ITelemetry&gt;) (line 51)</a></td><td>called 19 times, returned 19 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l51">aw::smlq_sfw::infra::storage::SqliteDeferredTurnStore::SqliteDeferredTurnStore(sqlite3*, std::shared_ptr&lt;aw::smlq_sfw::core::ITelemetry&gt;) (line 51)</a></td><td>called 21 times, returned 21 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l65">aw::smlq_sfw::infra::storage::SqliteDeferredTurnStore::due(std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, std::chrono::time_point&lt;std::chrono::_V2::system_clock, std::chrono::duration&lt;long, std::ratio&lt;1l, 1000l&gt; &gt; &gt;) (line 65)</a></td><td>called 18 times, returned 18 times</td><td>46.0%</td></tr>
     <tr><td><a href="#l104">aw::smlq_sfw::infra::storage::SqliteDeferredTurnStore::due_now(std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;, std::chrono::time_point&lt;std::chrono::_V2::system_clock, std::chrono::duration&lt;long, std::ratio&lt;1l, 1000l&gt; &gt; &gt;) (line 104)</a></td><td>called 18 times, returned 18 times</td><td>53.0%</td></tr>
     <tr><td><a href="#l164">aw::smlq_sfw::infra::storage::SqliteDeferredTurnStore::exec(std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;, std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;) (line 164)</a></td><td>called 2 times, returned 2 times</td><td>19.0%</td></tr>
@@ -84,8 +84,8 @@
     <tr><td><a href="#l139">aw::smlq_sfw::infra::storage::SqliteDeferredTurnStore::remove_now(std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;, std::vector&lt;aw::smlq_sfw::core::DeferredTurn, std::allocator&lt;aw::smlq_sfw::core::DeferredTurn&gt; &gt; const&amp;) (line 139)</a></td><td>called 2 times, returned 2 times</td><td>52.0%</td></tr>
     <tr><td><a href="#l60">aw::smlq_sfw::infra::storage::SqliteDeferredTurnStore::save(std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, aw::smlq_sfw::core::DeferredTurn) (line 60)</a></td><td>called 6 times, returned 6 times</td><td>44.0%</td></tr>
     <tr><td><a href="#l84">aw::smlq_sfw::infra::storage::SqliteDeferredTurnStore::save_now(std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;, aw::smlq_sfw::core::DeferredTurn const&amp;) (line 84)</a></td><td>called 6 times, returned 6 times</td><td>56.0%</td></tr>
-    <tr><td><a href="#l55">aw::smlq_sfw::infra::storage::SqliteDeferredTurnStore::~SqliteDeferredTurnStore() (line 55)</a></td><td>called 38 times, returned 38 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l197">aw::smlq_sfw::infra::storage::create_deferred_turn_store(std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;, std::shared_ptr&lt;aw::smlq_sfw::core::ITelemetry&gt;) (line 197)</a></td><td>called 19 times, returned 19 times</td><td>54.0%</td></tr>
+    <tr><td><a href="#l55">aw::smlq_sfw::infra::storage::SqliteDeferredTurnStore::~SqliteDeferredTurnStore() (line 55)</a></td><td>called 42 times, returned 42 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l197">aw::smlq_sfw::infra::storage::create_deferred_turn_store(std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;, std::shared_ptr&lt;aw::smlq_sfw::core::ITelemetry&gt;) (line 197)</a></td><td>called 21 times, returned 21 times</td><td>54.0%</td></tr>
   </table>
 </details>
 
@@ -454,21 +454,21 @@
       <td class="lineno"><a id="l51" href="#l51">51</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">19</td>
+      <td class="linecount coveredLine">21</td>
       <td class="src coveredLine"><span class="n">SqliteDeferredTurnStore</span><span class="o">::</span><span class="n">SqliteDeferredTurnStore</span><span class="p">(</span><span class="n">sqlite3</span><span class="o">*</span><span class="w"> </span><span class="n">db</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">shared_ptr</span><span class="o">&lt;</span><span class="n">core</span><span class="o">::</span><span class="n">ITelemetry</span><span class="o">&gt;</span><span class="w"> </span><span class="n">telemetry</span><span class="p">)</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l52" href="#l52">52</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">19</td>
+      <td class="linecount coveredLine">21</td>
       <td class="src coveredLine"><span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="n">db_</span><span class="p">(</span><span class="n">db</span><span class="p">),</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l53" href="#l53">53</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">38</td>
+      <td class="linecount coveredLine">42</td>
       <td class="src coveredLine"><span class="w">      </span><span class="n">telemetry_</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">move</span><span class="p">(</span><span class="n">telemetry</span><span class="p">))</span><span class="w"> </span><span class="p">{}</span></td>
     </tr>
     <tr class="source-line">
@@ -482,7 +482,7 @@
       <td class="lineno"><a id="l55" href="#l55">55</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">76</td>
+      <td class="linecount coveredLine">84</td>
       <td class="src coveredLine"><span class="n">SqliteDeferredTurnStore</span><span class="o">::~</span><span class="n">SqliteDeferredTurnStore</span><span class="p">()</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -491,19 +491,19 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">1/2</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 0 taken 19 times.</div>
+          <div class="takenBranch">&check; Branch 0 taken 21 times.</div>
           <div class="notTakenBranch">&cross; Branch 1 not taken.</div>
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">38</td>
+      <td class="linecount partialCoveredLine">42</td>
       <td class="src partialCoveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">db_</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="k">nullptr</span><span class="p">)</span><span class="w"> </span><span class="n">sqlite3_close</span><span class="p">(</span><span class="n">db_</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l57" href="#l57">57</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">76</td>
+      <td class="linecount coveredLine">84</td>
       <td class="src coveredLine"><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
@@ -1909,7 +1909,7 @@
       <td class="lineno"><a id="l197" href="#l197">197</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">19</td>
+      <td class="linecount coveredLine">21</td>
       <td class="src coveredLine"><span class="n">create_deferred_turn_store</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">string_view</span><span class="w"> </span><span class="n">db_path</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">shared_ptr</span><span class="o">&lt;</span><span class="n">core</span><span class="o">::</span><span class="n">ITelemetry</span><span class="o">&gt;</span><span class="w"> </span><span class="n">telemetry</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -1918,11 +1918,11 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">1/1</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 2 taken 19 times.</div>
+          <div class="takenBranch">&check; Branch 2 taken 21 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">19</td>
+      <td class="linecount coveredLine">21</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">db</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">open_database</span><span class="p">(</span><span class="n">db_path</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="n">telemetry</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -1932,11 +1932,11 @@
         <summary class="linebranchSummary">1/2</summary>
         <div class="linebranchContents">
           <div class="notTakenBranch">&cross; Branch 1 not taken.</div>
-          <div class="takenBranch">&check; Branch 2 taken 19 times.</div>
+          <div class="takenBranch">&check; Branch 2 taken 21 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">19</td>
+      <td class="linecount partialCoveredLine">21</td>
       <td class="src partialCoveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">db</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">unexpected</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">move</span><span class="p">(</span><span class="n">db</span><span class="p">.</span><span class="n">error</span><span class="p">()));</span></td>
     </tr>
     <tr class="source-line">
@@ -1945,23 +1945,23 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">3/6</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 1 taken 19 times.</div>
-          <div class="takenBranch">&check; Branch 7 taken 19 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 21 times.</div>
+          <div class="takenBranch">&check; Branch 7 taken 21 times.</div>
           <div class="notTakenBranch">&cross; Branch 12 not taken.</div>
-          <div class="takenBranch">&check; Branch 13 taken 19 times.</div>
+          <div class="takenBranch">&check; Branch 13 taken 21 times.</div>
           <div class="notTakenBranch">&cross; Branch 16 not taken.</div>
           <div class="notTakenBranch">&cross; Branch 17 not taken.</div>
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">38</td>
+      <td class="linecount partialCoveredLine">42</td>
       <td class="src partialCoveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">shared_ptr</span><span class="o">&lt;</span><span class="n">core</span><span class="o">::</span><span class="n">IDeferredTurnStore</span><span class="o">&gt;</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">SqliteDeferredTurnStore</span><span class="p">(</span><span class="o">*</span><span class="n">db</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">move</span><span class="p">(</span><span class="n">telemetry</span><span class="p">)));</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l201" href="#l201">201</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">19</td>
+      <td class="linecount coveredLine">21</td>
       <td class="src coveredLine"><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
