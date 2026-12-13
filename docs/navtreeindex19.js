@@ -1,5 +1,10 @@
 var NAVTREEINDEX19 =
 {
+"photo__prompt_8cpp_source.html":[49,0,4,1,2,1,1,3],
+"photo__prompt_8hpp.html":[49,0,4,1,2,1,1,4],
+"photo__prompt_8hpp_source.html":[49,0,4,1,2,1,1,4],
+"photo__schema__test_8cpp.html":[49,0,4,2,3,2,8],
+"photo__schema__test_8cpp_source.html":[49,0,4,2,3,2,8],
 "platform__test_8cpp.html":[49,0,4,3,0,2,0],
 "platform__test_8cpp.html#a3831c01d272085b1acde5b18ded4f49c":[49,0,4,3,0,2,0,11],
 "platform__test_8cpp.html#a3cc09d66c96a98b2e7ee21feea9dd319":[49,0,4,3,0,2,0,3],
@@ -244,10 +249,5 @@ var NAVTREEINDEX19 =
 "src_2td_2td__client_8hpp.html":[49,0,4,1,1,1,7,1],
 "src_2td_2td__client_8hpp_source.html":[49,0,4,1,1,1,7,1],
 "sse__reader_8cpp.html":[49,0,4,2,2,1,2],
-"sse__reader_8cpp_source.html":[49,0,4,2,2,1,2],
-"sse__reader_8hpp.html":[49,0,4,2,2,0,0,2],
-"sse__reader_8hpp_source.html":[49,0,4,2,2,0,0,2],
-"sse__reader__test_8cpp.html":[49,0,4,2,2,2,1],
-"sse__reader__test_8cpp_source.html":[49,0,4,2,2,2,1],
-"storage_8cpp.html":[49,0,4,0,1,0,15]
+"sse__reader_8cpp_source.html":[49,0,4,2,2,1,2]
 };

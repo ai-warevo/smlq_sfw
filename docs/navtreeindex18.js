@@ -1,5 +1,10 @@
 var NAVTREEINDEX18 =
 {
+"namespaceaw_1_1smlq__sfw_1_1telemetry.html#a7c88ceebcc31fc1c9e995a5f94512f32":[46,0,0,0,8,41],
+"namespaceaw_1_1smlq__sfw_1_1telemetry.html#a7ca9893ae2f7e9ff6e6224d0558454e8":[46,0,0,0,8,51],
+"namespaceaw_1_1smlq__sfw_1_1telemetry.html#a81cb71b3f82f0f895a329e655c2787d1":[46,0,0,0,8,29],
+"namespaceaw_1_1smlq__sfw_1_1telemetry.html#a89892c2f03bf48b0ed1d16345090ed64":[46,0,0,0,8,58],
+"namespaceaw_1_1smlq__sfw_1_1telemetry.html#a8af9b7359caf5c3d49817a064fa47c8e":[46,0,0,0,8,40],
 "namespaceaw_1_1smlq__sfw_1_1telemetry.html#a8c1da74acd31278f165f19945ff1a547":[46,0,0,0,8,16],
 "namespaceaw_1_1smlq__sfw_1_1telemetry.html#a8cb1f7756d8200f05279016e714b4ad9":[46,0,0,0,8,22],
 "namespaceaw_1_1smlq__sfw_1_1telemetry.html#a8f035c29e23cf31fe787befaf6b07726":[46,0,0,0,8,88],
@@ -244,10 +249,5 @@ var NAVTREEINDEX18 =
 "personality__store__test_8cpp_source.html":[49,0,4,2,5,2,6],
 "photo_8hpp.html":[49,0,4,1,1,2,1,2],
 "photo_8hpp_source.html":[49,0,4,1,1,2,1,2],
-"photo__prompt_8cpp.html":[49,0,4,1,2,1,1,3],
-"photo__prompt_8cpp_source.html":[49,0,4,1,2,1,1,3],
-"photo__prompt_8hpp.html":[49,0,4,1,2,1,1,4],
-"photo__prompt_8hpp_source.html":[49,0,4,1,2,1,1,4],
-"photo__schema__test_8cpp.html":[49,0,4,2,3,2,8],
-"photo__schema__test_8cpp_source.html":[49,0,4,2,3,2,8]
+"photo__prompt_8cpp.html":[49,0,4,1,2,1,1,3]
 };

@@ -1,5 +1,6 @@
 var NAVTREEINDEX7 =
 {
+"classaw_1_1smlq__sfw_1_1platform_1_1ScopedSignalHandlers.html#ad7f660d78159faa1c3b0f39b74a22898":[48,0,0,0,5,5,2],
 "classaw_1_1smlq__sfw_1_1platform_1_1ScopedSignalHandlers.html#af7320ee5dff0e69fcc5d97cf13f3e69b":[46,0,0,0,5,5,1],
 "classaw_1_1smlq__sfw_1_1platform_1_1ScopedSignalHandlers.html#af7320ee5dff0e69fcc5d97cf13f3e69b":[48,0,0,0,5,5,1],
 "classaw_1_1smlq__sfw_1_1platform_1_1SecretString.html":[46,0,0,0,5,6],
@@ -248,6 +249,5 @@ var NAVTREEINDEX7 =
 "classaw_1_1smlq__sfw_1_1tools_1_1IToolProvider.html#a7acaee7209b5232e81635027194ab978":[48,0,0,0,9,1,0],
 "classaw_1_1smlq__sfw_1_1tools_1_1IToolProvider.html#a90af1225ba8c3305c930d299dcca0be8":[46,0,0,0,9,1,1],
 "classaw_1_1smlq__sfw_1_1tools_1_1IToolProvider.html#a90af1225ba8c3305c930d299dcca0be8":[48,0,0,0,9,1,1],
-"classaw_1_1smlq__sfw_1_1tools_1_1ToolExecutor.html":[46,0,0,0,9,7],
-"classaw_1_1smlq__sfw_1_1tools_1_1ToolExecutor.html":[48,0,0,0,9,7]
+"classaw_1_1smlq__sfw_1_1tools_1_1ToolExecutor.html":[46,0,0,0,9,7]
 };

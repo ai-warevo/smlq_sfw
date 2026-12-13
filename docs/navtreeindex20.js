@@ -1,5 +1,10 @@
 var NAVTREEINDEX20 =
 {
+"sse__reader_8hpp.html":[49,0,4,2,2,0,0,2],
+"sse__reader_8hpp_source.html":[49,0,4,2,2,0,0,2],
+"sse__reader__test_8cpp.html":[49,0,4,2,2,2,1],
+"sse__reader__test_8cpp_source.html":[49,0,4,2,2,2,1],
+"storage_8cpp.html":[49,0,4,0,1,0,15],
 "storage_8cpp_source.html":[49,0,4,0,1,0,15],
 "storage_8hpp.html":[49,0,4,0,0,0,2,11],
 "storage_8hpp_source.html":[49,0,4,0,0,0,2,11],
@@ -244,10 +249,5 @@ var NAVTREEINDEX20 =
 "structRig.html#afc1fa2dca947d736ee8f80061f679503":[48,0,24,12],
 "structSendMessageCommand.html":[48,0,26],
 "structSendMessageCommand.html#a20b1264ac66ff8cc50f39fafae5f73d5":[48,0,26,1],
-"structSendMessageCommand.html#a752b0f5a079246e38e9bc92054bbc8c4":[48,0,26,0],
-"structSetReactionCommand.html":[48,0,27],
-"structSetReactionCommand.html#a52982c99afa0fc8e9f1f65bd855f74bf":[48,0,27,3],
-"structSetReactionCommand.html#a7014eda12fd3f697cb47b2e74aee7fe4":[48,0,27,2],
-"structSetReactionCommand.html#a986972e63f4d5904a7e8000a00d423f0":[48,0,27,0],
-"structSetReactionCommand.html#afe384ffdfc6d71a851e3dc791d677010":[48,0,27,1]
+"structSendMessageCommand.html#a752b0f5a079246e38e9bc92054bbc8c4":[48,0,26,0]
 };

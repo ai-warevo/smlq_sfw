@@ -1,5 +1,12 @@
 var NAVTREEINDEX32 =
 {
+"structchannel__tg__test_1_1Fixture.html#af475bd37c7cd90002ecd04668379c95c":[48,0,1,2,55],
+"structchannel__tg__test_1_1Fixture.html#af4b3a458b86bfa5c34b1840753856e1a":[46,0,1,2,10],
+"structchannel__tg__test_1_1Fixture.html#af4b3a458b86bfa5c34b1840753856e1a":[48,0,1,2,10],
+"structchannel__tg__test_1_1Fixture.html#af9913a438fa74b4aef25b68b675f3a47":[46,0,1,2,16],
+"structchannel__tg__test_1_1Fixture.html#af9913a438fa74b4aef25b68b675f3a47":[48,0,1,2,16],
+"structchannel__tg__test_1_1Fixture.html#afc8371affd7fb806eff53b3254895102":[46,0,1,2,42],
+"structchannel__tg__test_1_1Fixture.html#afc8371affd7fb806eff53b3254895102":[48,0,1,2,42],
 "structchannel__tg__test_1_1MessageReceivedEvent.html":[46,0,1,4],
 "structchannel__tg__test_1_1MessageReceivedEvent.html":[48,0,1,4],
 "structchannel__tg__test_1_1MessageReceivedEvent.html#a03c7cde0eb96228e82ad6893572da797":[46,0,1,4,0],
@@ -242,12 +249,5 @@ var NAVTREEINDEX32 =
 "structtools__test_1_1FakeMemoryStore.html#ab4e92226d9b2350d5a64791be2603c09":[48,0,7,3,9],
 "structtools__test_1_1FakeMemoryStore.html#ab62f7b2acd3af41dff8e5c36c1e86e23":[46,0,7,3,39],
 "structtools__test_1_1FakeMemoryStore.html#ab62f7b2acd3af41dff8e5c36c1e86e23":[48,0,7,3,39],
-"structtools__test_1_1FakeMemoryStore.html#ab861be48262110fad78e055c1eec3ef2":[46,0,7,3,33],
-"structtools__test_1_1FakeMemoryStore.html#ab861be48262110fad78e055c1eec3ef2":[48,0,7,3,33],
-"structtools__test_1_1FakeMemoryStore.html#abf559e13f274dc0a2a0941b1336e969d":[46,0,7,3,15],
-"structtools__test_1_1FakeMemoryStore.html#abf559e13f274dc0a2a0941b1336e969d":[48,0,7,3,15],
-"structtools__test_1_1FakeMemoryStore.html#ac5f15d9b6821f705361f3c693a40cef4":[46,0,7,3,29],
-"structtools__test_1_1FakeMemoryStore.html#ac5f15d9b6821f705361f3c693a40cef4":[48,0,7,3,29],
-"structtools__test_1_1FakeMemoryStore.html#ac6adf4af69f3caf91092fde36d475dce":[46,0,7,3,17],
-"structtools__test_1_1FakeMemoryStore.html#ac6adf4af69f3caf91092fde36d475dce":[48,0,7,3,17]
+"structtools__test_1_1FakeMemoryStore.html#ab861be48262110fad78e055c1eec3ef2":[46,0,7,3,33]
 };

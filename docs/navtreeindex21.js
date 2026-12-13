@@ -1,5 +1,10 @@
 var NAVTREEINDEX21 =
 {
+"structSetReactionCommand.html":[48,0,27],
+"structSetReactionCommand.html#a52982c99afa0fc8e9f1f65bd855f74bf":[48,0,27,3],
+"structSetReactionCommand.html#a7014eda12fd3f697cb47b2e74aee7fe4":[48,0,27,2],
+"structSetReactionCommand.html#a986972e63f4d5904a7e8000a00d423f0":[48,0,27,0],
+"structSetReactionCommand.html#afe384ffdfc6d71a851e3dc791d677010":[48,0,27,1],
 "structTelegramConfig.html":[48,0,28],
 "structTelegramConfig.html#a15475ea5a240653a8fb3a803ea44a0c5":[48,0,28,3],
 "structTelegramConfig.html#a28bdf941f37a15b2c2db33627a42d6be":[48,0,28,5],
@@ -244,10 +249,5 @@ var NAVTREEINDEX21 =
 "structaw_1_1smlq__sfw_1_1app_1_1testing_1_1writer_1_1FakeStore.html#af43975ecbba92a0aae872c02dd3ce991":[48,0,0,0,0,0,1,0,8],
 "structaw_1_1smlq__sfw_1_1app_1_1testing_1_1writer_1_1RecordingTelemetry.html":[46,0,0,0,0,0,1,2],
 "structaw_1_1smlq__sfw_1_1app_1_1testing_1_1writer_1_1RecordingTelemetry.html":[48,0,0,0,0,0,1,2],
-"structaw_1_1smlq__sfw_1_1app_1_1testing_1_1writer_1_1RecordingTelemetry.html#a321a09edc8a2cac83409b6bec23cbed4":[46,0,0,0,0,0,1,2,2],
-"structaw_1_1smlq__sfw_1_1app_1_1testing_1_1writer_1_1RecordingTelemetry.html#a321a09edc8a2cac83409b6bec23cbed4":[48,0,0,0,0,0,1,2,2],
-"structaw_1_1smlq__sfw_1_1app_1_1testing_1_1writer_1_1RecordingTelemetry.html#a46ac8e83fe95c54e3850f67777df131d":[46,0,0,0,0,0,1,2,1],
-"structaw_1_1smlq__sfw_1_1app_1_1testing_1_1writer_1_1RecordingTelemetry.html#a46ac8e83fe95c54e3850f67777df131d":[48,0,0,0,0,0,1,2,1],
-"structaw_1_1smlq__sfw_1_1app_1_1testing_1_1writer_1_1RecordingTelemetry.html#a7c1215453b7b0387e57219051d6ab61d":[46,0,0,0,0,0,1,2,0],
-"structaw_1_1smlq__sfw_1_1app_1_1testing_1_1writer_1_1RecordingTelemetry.html#a7c1215453b7b0387e57219051d6ab61d":[48,0,0,0,0,0,1,2,0]
+"structaw_1_1smlq__sfw_1_1app_1_1testing_1_1writer_1_1RecordingTelemetry.html#a321a09edc8a2cac83409b6bec23cbed4":[46,0,0,0,0,0,1,2,2]
 };

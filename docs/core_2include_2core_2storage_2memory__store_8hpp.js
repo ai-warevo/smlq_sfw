@@ -20,7 +20,8 @@ var core_2include_2core_2storage_2memory__store_8hpp =
       [ "aw::smlq_sfw::core::MessageKind::voice", "namespaceaw_1_1smlq__sfw_1_1core.html#a3b3290f64db723f1d69925d1f6b27831ab95677216e439d96ec4fba1240a3c1f8", null ],
       [ "aw::smlq_sfw::core::MessageKind::image", "namespaceaw_1_1smlq__sfw_1_1core.html#a3b3290f64db723f1d69925d1f6b27831a78805a221a988e79ef3f42d7c5bfd418", null ],
       [ "aw::smlq_sfw::core::MessageKind::sticker", "namespaceaw_1_1smlq__sfw_1_1core.html#a3b3290f64db723f1d69925d1f6b27831a9173f7d7444d3161c4dea50f35f5d15f", null ],
-      [ "aw::smlq_sfw::core::MessageKind::video_note", "namespaceaw_1_1smlq__sfw_1_1core.html#a3b3290f64db723f1d69925d1f6b27831a76da3390a0356eb9aaf0e1287154fec8", null ]
+      [ "aw::smlq_sfw::core::MessageKind::video_note", "namespaceaw_1_1smlq__sfw_1_1core.html#a3b3290f64db723f1d69925d1f6b27831a76da3390a0356eb9aaf0e1287154fec8", null ],
+      [ "aw::smlq_sfw::core::MessageKind::forwarded", "namespaceaw_1_1smlq__sfw_1_1core.html#a3b3290f64db723f1d69925d1f6b27831a3c86288e3871b544e13a836c2c245653", null ]
     ] ],
     [ "aw::smlq_sfw::core::kMaxNoteChars", "namespaceaw_1_1smlq__sfw_1_1core.html#a175a1adbd1c4f73ed578d361e6fe87d0", null ],
     [ "aw::smlq_sfw::core::kMaxNotesPerChat", "namespaceaw_1_1smlq__sfw_1_1core.html#a19b286c7ba7520b0ecb93350269a6687", null ],

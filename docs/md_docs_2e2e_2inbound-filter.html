@@ -333,6 +333,19 @@ E2E-CHAT-15 — A contact's image, vision off and an over-cap image are named dr
 </ul>
 </li>
 </ul>
+<h2 class="doxsection"><a class="anchor" id="e2e-chat-16--a-forwarded-text-post-is-published-with-its-mark"></a>
+E2E-CHAT-16 — A forwarded text post is published with its mark</h2>
+<ul>
+<li><b>Tag:</b> [auto-e2e] · drive=graph · source: RULE-MEMORY-07, <a class="el" href="md_docs_2MEMORY.html#prompt" title="Prompt">MEMORY § Prompt</a>, <a class="el" href="md_docs_2EVENT__FLOW.html#autotoc_md2-the-channel-publishes-the-fact" title="2. The channel publishes the fact">EVENT_FLOW § 2. The channel publishes the fact</a></li>
+<li><b>Setup:</b> shared ids; fresh temp DB; fake <span class="tt">ITdClient</span>: <span class="tt">getContacts</span> answered with nobody, <span class="tt">updateNewChat</span> names chat <span class="tt">403</span> <span class="tt">chatTypePrivate</span>, <span class="tt">updateUser</span> names the husband <span class="tt">1000</span> <span class="tt">userTypeRegular</span>.</li>
+<li><b>Action:</b> the fake client injects into chat <span class="tt">403</span> one <span class="tt">messageText</span> from <span class="tt">1000</span> whose TDLib message carries <span class="tt">forward_info_</span> (<span class="tt">message_id</span> <span class="tt">1901</span>, <span class="tt">date_</span> <span class="tt">1700000000</span>, text <span class="tt">переслано из канала</span>).</li>
+<li><b>Assert:</b><ul>
+<li>metrics: <span class="tt">tg_messages_received_total{status="accepted"} += 1</span>, <span class="tt">tg_messages_received_total{status="filtered"} += 0</span></li>
+<li>log: one <span class="tt">Info</span> line <span class="tt">accepted msg chat=403 msg=1901</span>, and no drop line at any level for <span class="tt">message_id</span> <span class="tt">1901</span></li>
+<li>db: one row in <span class="tt">conversation_messages</span> for <span class="tt">chat_id=403</span> and <span class="tt">message_id</span> <span class="tt">1901</span> with <span class="tt">kind</span> <span class="tt">forwarded</span></li>
+</ul>
+</li>
+</ul>
 <h1 class="doxsection"><a class="anchor" id="notes-1"></a>
 Notes</h1>
 <ul>

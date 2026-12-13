@@ -1,5 +1,10 @@
 var NAVTREEINDEX24 =
 {
+"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Store.html#a022cf6004e057f0d87ca496b77e0f0b9":[48,0,0,0,1,0,0,1,2],
+"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Store.html#a427aa1728f81b4c24118f6ee5c92c709":[46,0,0,0,1,1,0,1,1],
+"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Store.html#a427aa1728f81b4c24118f6ee5c92c709":[48,0,0,0,1,0,0,1,1],
+"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Store.html#a9af2f8b8ebc398f8530ecc47c416ff02":[46,0,0,0,1,1,0,1,0],
+"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Store.html#a9af2f8b8ebc398f8530ecc47c416ff02":[48,0,0,0,1,0,0,1,0],
 "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1Capture.html":[46,0,0,0,1,1,1,5],
 "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1Capture.html":[48,0,0,0,1,0,1,5],
 "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1Capture.html#a279a07c0d084c9cbbfde9371598a61ef":[46,0,0,0,1,1,1,5,3],
@@ -244,10 +249,5 @@ var NAVTREEINDEX24 =
 "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1tooled_1_1Rig.html#a631f63bc2becb8e6963a83d48e077895":[48,0,0,0,1,0,3,2,4],
 "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1tooled_1_1Rig.html#a642c53129c3a56710b58e55991c0903a":[46,0,0,0,1,1,3,2,15],
 "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1tooled_1_1Rig.html#a642c53129c3a56710b58e55991c0903a":[48,0,0,0,1,0,3,2,15],
-"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1tooled_1_1Rig.html#a8dd1abed694865acf129bfd7d26a578f":[46,0,0,0,1,1,3,2,13],
-"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1tooled_1_1Rig.html#a8dd1abed694865acf129bfd7d26a578f":[48,0,0,0,1,0,3,2,13],
-"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1tooled_1_1Rig.html#aa0090f1fba5cc05513dadcd95a210819":[46,0,0,0,1,1,3,2,6],
-"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1tooled_1_1Rig.html#aa0090f1fba5cc05513dadcd95a210819":[48,0,0,0,1,0,3,2,6],
-"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1tooled_1_1Rig.html#aaa9dec82fec2980aa074d3ca3ab050c4":[46,0,0,0,1,1,3,2,12],
-"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1tooled_1_1Rig.html#aaa9dec82fec2980aa074d3ca3ab050c4":[48,0,0,0,1,0,3,2,12]
+"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1tooled_1_1Rig.html#a8dd1abed694865acf129bfd7d26a578f":[46,0,0,0,1,1,3,2,13]
 };

@@ -27,5 +27,6 @@ var searchData=
   ['first_5fchunk_5ftimeouts_24',['first_chunk_timeouts',['../classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1testing_1_1ScriptedTransport.html#a315976540db48436bdb8dfd5ec7a1bcc',1,'aw::smlq_sfw::infra::llm::testing::ScriptedTransport']]],
   ['first_5ftokens_25',['first_tokens',['../structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1LiveTelemetry.html#a25e866714a3b8f5334bc4c5a6451f561',1,'aw::smlq_sfw::brain::testing::live::LiveTelemetry']]],
   ['fix_26',['fix',['../structaw_1_1smlq__sfw_1_1tools_1_1PhotoVerdict.html#ab713972097857c722beaeed7dd56b3c0',1,'aw::smlq_sfw::tools::PhotoVerdict']]],
-  ['forgotten_5fid_27',['forgotten_id',['../structaw_1_1smlq__sfw_1_1channel__tg_1_1RequestTracker_1_1Registration.html#a749e143c1404f0bbd7d29a6a6946fc8a',1,'aw::smlq_sfw::channel_tg::RequestTracker::Registration']]]
+  ['forgotten_5fid_27',['forgotten_id',['../structaw_1_1smlq__sfw_1_1channel__tg_1_1RequestTracker_1_1Registration.html#a749e143c1404f0bbd7d29a6a6946fc8a',1,'aw::smlq_sfw::channel_tg::RequestTracker::Registration']]],
+  ['forwarded_28',['forwarded',['../structaw_1_1smlq__sfw_1_1core_1_1channel_1_1IncomingMessage.html#a036a2a1695c460c06c61165ac37d8573',1,'aw::smlq_sfw::core::channel::IncomingMessage']]]
 ];

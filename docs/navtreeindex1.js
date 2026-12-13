@@ -1,5 +1,6 @@
 var NAVTREEINDEX1 =
 {
+"classaw_1_1smlq__sfw_1_1brain_1_1BudgetPromptBuilder.html":[48,0,0,0,1,4],
 "classaw_1_1smlq__sfw_1_1brain_1_1BudgetPromptBuilder.html#a5571fcaa9603db3dbf9dc4e9987fe193":[46,0,0,0,1,5,0],
 "classaw_1_1smlq__sfw_1_1brain_1_1BudgetPromptBuilder.html#a5571fcaa9603db3dbf9dc4e9987fe193":[48,0,0,0,1,4,0],
 "classaw_1_1smlq__sfw_1_1brain_1_1DeferredTurnScheduler.html":[46,0,0,0,1,6],
@@ -248,6 +249,5 @@ var NAVTREEINDEX1 =
 "classaw_1_1smlq__sfw_1_1channel__tg_1_1InflightSends.html#a078d47868fa0ca51e8582b78b907c424":[48,0,0,0,2,5,3],
 "classaw_1_1smlq__sfw_1_1channel__tg_1_1InflightSends.html#a1fda11a5e44ed9d898769ef3a2b8f6d2":[46,0,0,0,2,5,1],
 "classaw_1_1smlq__sfw_1_1channel__tg_1_1InflightSends.html#a1fda11a5e44ed9d898769ef3a2b8f6d2":[48,0,0,0,2,5,1],
-"classaw_1_1smlq__sfw_1_1channel__tg_1_1InflightSends.html#a3296000b48d27d16e656966869216e73":[46,0,0,0,2,5,4],
-"classaw_1_1smlq__sfw_1_1channel__tg_1_1InflightSends.html#a3296000b48d27d16e656966869216e73":[48,0,0,0,2,5,4]
+"classaw_1_1smlq__sfw_1_1channel__tg_1_1InflightSends.html#a3296000b48d27d16e656966869216e73":[46,0,0,0,2,5,4]
 };

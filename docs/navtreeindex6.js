@@ -1,5 +1,6 @@
 var NAVTREEINDEX6 =
 {
+"classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1testing_1_1ScriptedTransport.html#a29648ac44945a7c45e0f597bb6edd4cd":[48,0,0,0,4,4,0,5,0],
 "classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1testing_1_1ScriptedTransport.html#a53f44fb5e74612c94b663d6266e3234d":[46,0,0,0,4,4,0,5,2],
 "classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1testing_1_1ScriptedTransport.html#a53f44fb5e74612c94b663d6266e3234d":[48,0,0,0,4,4,0,5,2],
 "classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1testing_1_1ScriptedTransport.html#a6bc4c3a4a2d966fde64dce336440f043":[46,0,0,0,4,4,0,5,6],
@@ -248,6 +249,5 @@ var NAVTREEINDEX6 =
 "classaw_1_1smlq__sfw_1_1platform_1_1ScopedSignalHandlers.html#a5eb4b510ebe270f43dd852c5cd10796c":[48,0,0,0,5,5,3],
 "classaw_1_1smlq__sfw_1_1platform_1_1ScopedSignalHandlers.html#a5fed2c61a712d2ee6255fa056b56c5c2":[46,0,0,0,5,5,4],
 "classaw_1_1smlq__sfw_1_1platform_1_1ScopedSignalHandlers.html#a5fed2c61a712d2ee6255fa056b56c5c2":[48,0,0,0,5,5,4],
-"classaw_1_1smlq__sfw_1_1platform_1_1ScopedSignalHandlers.html#ad7f660d78159faa1c3b0f39b74a22898":[46,0,0,0,5,5,2],
-"classaw_1_1smlq__sfw_1_1platform_1_1ScopedSignalHandlers.html#ad7f660d78159faa1c3b0f39b74a22898":[48,0,0,0,5,5,2]
+"classaw_1_1smlq__sfw_1_1platform_1_1ScopedSignalHandlers.html#ad7f660d78159faa1c3b0f39b74a22898":[46,0,0,0,5,5,2]
 };

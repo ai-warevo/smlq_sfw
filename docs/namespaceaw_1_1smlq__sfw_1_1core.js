@@ -192,7 +192,8 @@ var namespaceaw_1_1smlq__sfw_1_1core =
       [ "voice", "namespaceaw_1_1smlq__sfw_1_1core.html#a3b3290f64db723f1d69925d1f6b27831ab95677216e439d96ec4fba1240a3c1f8", null ],
       [ "image", "namespaceaw_1_1smlq__sfw_1_1core.html#a3b3290f64db723f1d69925d1f6b27831a78805a221a988e79ef3f42d7c5bfd418", null ],
       [ "sticker", "namespaceaw_1_1smlq__sfw_1_1core.html#a3b3290f64db723f1d69925d1f6b27831a9173f7d7444d3161c4dea50f35f5d15f", null ],
-      [ "video_note", "namespaceaw_1_1smlq__sfw_1_1core.html#a3b3290f64db723f1d69925d1f6b27831a76da3390a0356eb9aaf0e1287154fec8", null ]
+      [ "video_note", "namespaceaw_1_1smlq__sfw_1_1core.html#a3b3290f64db723f1d69925d1f6b27831a76da3390a0356eb9aaf0e1287154fec8", null ],
+      [ "forwarded", "namespaceaw_1_1smlq__sfw_1_1core.html#a3b3290f64db723f1d69925d1f6b27831a3c86288e3871b544e13a836c2c245653", null ]
     ] ],
     [ "MoodLabel", "namespaceaw_1_1smlq__sfw_1_1core.html#a32d97c70620746f6200baef3944830e5", [
       [ "sad", "namespaceaw_1_1smlq__sfw_1_1core.html#a32d97c70620746f6200baef3944830e5a49f0bad299687c62334182178bfd75d8", null ],

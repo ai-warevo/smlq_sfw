@@ -1,5 +1,7 @@
 var NAVTREEINDEX12 =
 {
+"md_docs_2DOMAIN__BOUNDARIES.html#a-future-network-transport":[10,8],
+"md_docs_2DOMAIN__BOUNDARIES.html#adding-an-interaction":[10,4],
 "md_docs_2DOMAIN__BOUNDARIES.html#allowed-edges":[10,1],
 "md_docs_2DOMAIN__BOUNDARIES.html#inside-a-domain-the-src-ladders":[10,2],
 "md_docs_2DOMAIN__BOUNDARIES.html#semantics-that-shape-the-code":[10,7],
@@ -238,16 +240,14 @@ var NAVTREEINDEX12 =
 "media__fixture_8hpp.html":[49,0,4,1,0,2,4],
 "media__fixture_8hpp_source.html":[49,0,4,1,0,2,4],
 "media__store__test_8cpp.html":[49,0,4,2,5,2,3],
-"media__store__test_8cpp.html#a16308fb83e956dcf15f89feb059a4487":[49,0,4,2,5,2,3,2],
-"media__store__test_8cpp.html#a25d9b83be129e2a155db4400074ccb11":[49,0,4,2,5,2,3,0],
-"media__store__test_8cpp.html#ab5eb01d8f47ef36c21df35ac9f0b4e01":[49,0,4,2,5,2,3,3],
-"media__store__test_8cpp.html#ae06f0c83c8244f8e86bcd669eebef9d3":[49,0,4,2,5,2,3,1],
+"media__store__test_8cpp.html#a16308fb83e956dcf15f89feb059a4487":[49,0,4,2,5,2,3,3],
+"media__store__test_8cpp.html#a25d9b83be129e2a155db4400074ccb11":[49,0,4,2,5,2,3,1],
+"media__store__test_8cpp.html#a41cf16ce197b85702290c554e76ab180":[49,0,4,2,5,2,3,0],
+"media__store__test_8cpp.html#ab5eb01d8f47ef36c21df35ac9f0b4e01":[49,0,4,2,5,2,3,4],
+"media__store__test_8cpp.html#ae06f0c83c8244f8e86bcd669eebef9d3":[49,0,4,2,5,2,3,2],
 "media__store__test_8cpp_source.html":[49,0,4,2,5,2,3],
 "memory_8hpp.html":[49,0,4,0,0,0,3,2],
 "memory_8hpp_source.html":[49,0,4,0,0,0,3,2],
 "memory__store__factory_8hpp.html":[49,0,4,2,5,0,0,2],
-"memory__store__factory_8hpp_source.html":[49,0,4,2,5,0,0,2],
-"memory__test_8cpp.html":[49,0,0,2,0,9],
-"memory__test_8cpp.html#a527f489a13c6690caa3b9c4760d1f63b":[49,0,0,2,0,9,0],
-"memory__test_8cpp.html#a9d7f701f1f4016fce990a43645e85fd0":[49,0,0,2,0,9,2]
+"memory__store__factory_8hpp_source.html":[49,0,4,2,5,0,0,2]
 };

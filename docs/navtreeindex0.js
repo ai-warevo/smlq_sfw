@@ -122,6 +122,7 @@ var NAVTREEINDEX0 =
 "channel__rig_8hpp_source.html":[49,0,0,2,0,3],
 "channel__test_8cpp.html":[49,0,0,2,0,4],
 "channel__test_8cpp.html#a45bfc26c5a6ef55bb5f76c2bb4848f71":[49,0,0,2,0,4,0],
+"channel__test_8cpp.html#ae9726236c5395abec8f46e500248fc4c":[49,0,0,2,0,4,1],
 "channel__test_8cpp_source.html":[49,0,0,2,0,4],
 "channel__tg_2src_2queries_2channel__queries_8hpp.html":[49,0,4,1,1,1,5,1],
 "channel__tg_2src_2queries_2channel__queries_8hpp_source.html":[49,0,4,1,1,1,5,1],
@@ -248,6 +249,5 @@ var NAVTREEINDEX0 =
 "classaw_1_1smlq__sfw_1_1brain_1_1ActivityEngine.html#a61135b040c51cfb047a7b29d54533a10":[48,0,0,0,1,1,0],
 "classaw_1_1smlq__sfw_1_1brain_1_1ActivityEngine.html#af1a433ec9e628576b879b1a3d9fce757":[46,0,0,0,1,2,1],
 "classaw_1_1smlq__sfw_1_1brain_1_1ActivityEngine.html#af1a433ec9e628576b879b1a3d9fce757":[48,0,0,0,1,1,1],
-"classaw_1_1smlq__sfw_1_1brain_1_1BudgetPromptBuilder.html":[46,0,0,0,1,5],
-"classaw_1_1smlq__sfw_1_1brain_1_1BudgetPromptBuilder.html":[48,0,0,0,1,4]
+"classaw_1_1smlq__sfw_1_1brain_1_1BudgetPromptBuilder.html":[46,0,0,0,1,5]
 };
