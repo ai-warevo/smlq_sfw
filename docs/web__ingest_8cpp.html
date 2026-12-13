@@ -118,14 +118,18 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('web__ingest_8c
 </div><!--header-->
 <div class="contents">
 
-<p>the poll loop: one wake-up, every configured feed fetched once, each new document stored and published, a repeat counted and a store refusal survived until the next interval  
+<p>the poll loop: one wake-up, every configured feed fetched once, each new document stored, split into chunks and embedded, published, a repeat counted and a store refusal survived until the next interval  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="web__ingest_8hpp_source.html">wiring/web_ingest.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="events_2web_8hpp_source.html">core/events/web.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="logger_8hpp_source.html">telemetry/logger.hpp</a>&quot;</code><br />
 <code>#include &lt;aw/tpl/operation_canceled_exception.hpp&gt;</code><br />
 <code>#include &lt;cstddef&gt;</code><br />
+<code>#include &lt;cstdint&gt;</code><br />
+<code>#include &lt;string&gt;</code><br />
+<code>#include &lt;string_view&gt;</code><br />
 <code>#include &lt;utility&gt;</code><br />
+<code>#include &lt;vector&gt;</code><br />
 </div>
 <p><a href="web__ingest_8cpp_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -135,9 +139,13 @@ Namespaces</h2></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw" id="r_aw_3A_3Asmlq_5Fsfw"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw.html">aw::smlq_sfw</a></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Aapp" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Aapp"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1app.html">aw::smlq_sfw::app</a></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Aapp_3A_3Awiring" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Aapp_3A_3Awiring"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html">aw::smlq_sfw::app::wiring</a></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
+Functions</h2></td></tr>
+<tr class="memitem:a0a59a0fdbed74eadb73bff7f2cfb0364" id="r_a0a59a0fdbed74eadb73bff7f2cfb0364"><td class="memItemLeft">std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#a0a59a0fdbed74eadb73bff7f2cfb0364">aw::smlq_sfw::app::wiring::chunk_web_text</a> (std::string_view text)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>the poll loop: one wake-up, every configured feed fetched once, each new document stored and published, a repeat counted and a store refusal survived until the next interval </p>
+<div class="textblock"><p>the poll loop: one wake-up, every configured feed fetched once, each new document stored, split into chunks and embedded, published, a repeat counted and a store refusal survived until the next interval </p>
 
 <p class="definition">Definition in file <a class="el" href="web__ingest_8cpp_source.html">web_ingest.cpp</a>.</p>
 </div></div><!-- contents -->

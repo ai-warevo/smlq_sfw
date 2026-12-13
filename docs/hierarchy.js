@@ -27,6 +27,7 @@ var hierarchy =
     [ "aw::smlq_sfw::core::channel::ChannelStoppedEvent", "structaw_1_1smlq__sfw_1_1core_1_1channel_1_1ChannelStoppedEvent.html", null ],
     [ "aw::smlq_sfw::core::channel::ChatInfo", "structaw_1_1smlq__sfw_1_1core_1_1channel_1_1ChatInfo.html", null ],
     [ "aw::smlq_sfw::core::llm::ChatMessage", "structaw_1_1smlq__sfw_1_1core_1_1llm_1_1ChatMessage.html", null ],
+    [ "aw::smlq_sfw::app::testing::web::FakeStore::Chunks", "structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeStore_1_1Chunks.html", null ],
     [ "prometheus::Collectable", null, [
       [ "aw::smlq_sfw::telemetry::HealthCollectable", "classaw_1_1smlq__sfw_1_1telemetry_1_1HealthCollectable.html", null ]
     ] ],
@@ -53,6 +54,7 @@ var hierarchy =
     [ "aw::smlq_sfw::core::Endpoint", "classaw_1_1smlq__sfw_1_1core_1_1Endpoint.html", null ],
     [ "aw::smlq_sfw::core::events::Envelope", "structaw_1_1smlq__sfw_1_1core_1_1events_1_1Envelope.html", null ],
     [ "aw::smlq_sfw::core::Error", "classaw_1_1smlq__sfw_1_1core_1_1Error.html", null ],
+    [ "aw::smlq_sfw::app::testing::web::EventSink", "structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1EventSink.html", null ],
     [ "aw::smlq_sfw::infra::storage::ExportContents", "structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1ExportContents.html", null ],
     [ "aw::smlq_sfw::infra::storage::ExportEntry", "structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1ExportEntry.html", null ],
     [ "aw::smlq_sfw::core::FactsConfig", "structaw_1_1smlq__sfw_1_1core_1_1FactsConfig.html", null ],
@@ -136,6 +138,8 @@ var hierarchy =
       [ "tools_test::FakeGenerator", "structtools__test_1_1FakeGenerator.html", null ]
     ] ],
     [ "aw::smlq_sfw::core::llm::ILLMClient", "classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient.html", [
+      [ "aw::smlq_sfw::app::testing::web::FakeLlm", "structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeLlm.html", null ],
+      [ "aw::smlq_sfw::app::testing::writer::FakeLlm", "structaw_1_1smlq__sfw_1_1app_1_1testing_1_1writer_1_1FakeLlm.html", null ],
       [ "aw::smlq_sfw::brain::testing::deferred::Model", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Model.html", null ],
       [ "aw::smlq_sfw::brain::testing::live::StreamingLlm", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1StreamingLlm.html", null ],
       [ "aw::smlq_sfw::brain::testing::media::ScriptedLlm", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1ScriptedLlm.html", null ],
@@ -152,6 +156,8 @@ var hierarchy =
     [ "aw::smlq_sfw::core::media::ImageRequest", "structaw_1_1smlq__sfw_1_1core_1_1media_1_1ImageRequest.html", null ],
     [ "aw::smlq_sfw::infra::comfy::ImageSize", "structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1ImageSize.html", null ],
     [ "aw::smlq_sfw::core::IMemoryStore", "classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html", [
+      [ "aw::smlq_sfw::app::testing::web::FakeStore", "structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeStore.html", null ],
+      [ "aw::smlq_sfw::app::testing::writer::FakeStore", "structaw_1_1smlq__sfw_1_1app_1_1testing_1_1writer_1_1FakeStore.html", null ],
       [ "aw::smlq_sfw::brain::testing::NullMemoryStore", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html", [
         [ "aw::smlq_sfw::brain::testing::deferred::Store", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Store.html", null ]
       ] ],
@@ -182,6 +188,8 @@ var hierarchy =
       [ "e2e::ScriptedTdClient", "classe2e_1_1ScriptedTdClient.html", null ]
     ] ],
     [ "aw::smlq_sfw::core::ITelemetry", "classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html", [
+      [ "aw::smlq_sfw::app::testing::web::Recorder", "structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1Recorder.html", null ],
+      [ "aw::smlq_sfw::app::testing::writer::RecordingTelemetry", "structaw_1_1smlq__sfw_1_1app_1_1testing_1_1writer_1_1RecordingTelemetry.html", null ],
       [ "aw::smlq_sfw::brain::testing::RecordingTelemetry", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingTelemetry.html", null ],
       [ "aw::smlq_sfw::brain::testing::live::LiveTelemetry", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1LiveTelemetry.html", null ],
       [ "aw::smlq_sfw::infra::comfy::testing::DepthProbe", "structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1testing_1_1DepthProbe.html", null ],
@@ -209,6 +217,7 @@ var hierarchy =
     ] ],
     [ "aw::smlq_sfw::core::ITurnTraceWriter", "classaw_1_1smlq__sfw_1_1core_1_1ITurnTraceWriter.html", null ],
     [ "aw::smlq_sfw::core::web::IWebContentSource", "classaw_1_1smlq__sfw_1_1core_1_1web_1_1IWebContentSource.html", [
+      [ "aw::smlq_sfw::app::testing::web::FakeSource", "structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeSource.html", null ],
       [ "aw::smlq_sfw::infra::web::WebContentSource", "classaw_1_1smlq__sfw_1_1infra_1_1web_1_1WebContentSource.html", null ]
     ] ],
     [ "aw::smlq_sfw::infra::comfy::JobGate", "classaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1JobGate.html", null ],
@@ -277,6 +286,7 @@ var hierarchy =
     [ "aw::smlq_sfw::brain::MoodState", "structaw_1_1smlq__sfw_1_1brain_1_1MoodState.html", null ],
     [ "aw::smlq_sfw::core::Note", "structaw_1_1smlq__sfw_1_1core_1_1Note.html", null ],
     [ "aw::smlq_sfw::core::NoteHit", "structaw_1_1smlq__sfw_1_1core_1_1NoteHit.html", null ],
+    [ "aw::smlq_sfw::app::testing::web::FakeStore::Offered", "structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeStore_1_1Offered.html", null ],
     [ "aw::smlq_sfw::platform::ScopedSignalHandlers::State::old_int", "structaw_1_1smlq__sfw_1_1platform_1_1ScopedSignalHandlers_1_1State_1_1old__int.html", null ],
     [ "aw::smlq_sfw::platform::ScopedSignalHandlers::State::old_term", "structaw_1_1smlq__sfw_1_1platform_1_1ScopedSignalHandlers_1_1State_1_1old__term.html", null ],
     [ "aw::smlq_sfw::brain::Orchestrator", "classaw_1_1smlq__sfw_1_1brain_1_1Orchestrator.html", null ],
@@ -317,6 +327,7 @@ var hierarchy =
     [ "aw::smlq_sfw::core::QuietHoursConfig", "structaw_1_1smlq__sfw_1_1core_1_1QuietHoursConfig.html", null ],
     [ "aw::smlq_sfw::core::RandomTraceIdSource", "classaw_1_1smlq__sfw_1_1core_1_1RandomTraceIdSource.html", null ],
     [ "aw::smlq_sfw::core::RateLimit", "structaw_1_1smlq__sfw_1_1core_1_1RateLimit.html", null ],
+    [ "aw::smlq_sfw::app::testing::web::EventSink::Received", "structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1EventSink_1_1Received.html", null ],
     [ "FakeMemoryStore::RecentQuery", "structFakeMemoryStore_1_1RecentQuery.html", null ],
     [ "tools_test::FakeMemoryStore::RecentQuery", "structtools__test_1_1FakeMemoryStore_1_1RecentQuery.html", null ],
     [ "aw::smlq_sfw::brain::testing::RecordingSleep", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingSleep.html", null ],
@@ -349,6 +360,7 @@ var hierarchy =
     [ "aw::smlq_sfw::infra::comfy::testing::ScratchDirs", "classaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1testing_1_1ScratchDirs.html", null ],
     [ "aw::smlq_sfw::infra::storage::testing::ScratchExport", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1testing_1_1ScratchExport.html", null ],
     [ "aw::smlq_sfw::infra::speech::testing::Script", "structaw_1_1smlq__sfw_1_1infra_1_1speech_1_1testing_1_1Script.html", null ],
+    [ "aw::smlq_sfw::app::testing::web::ScriptedSleep", "structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1ScriptedSleep.html", null ],
     [ "aw::smlq_sfw::infra::llm::testing::ScriptedStream", "structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1testing_1_1ScriptedStream.html", null ],
     [ "aw::smlq_sfw::core::SearchHit", "structaw_1_1smlq__sfw_1_1core_1_1SearchHit.html", null ],
     [ "aw::smlq_sfw::platform::SecretString", "classaw_1_1smlq__sfw_1_1platform_1_1SecretString.html", null ],
@@ -378,6 +390,7 @@ var hierarchy =
     [ "aw::smlq_sfw::platform::ScopedEchoOff::State", "structaw_1_1smlq__sfw_1_1platform_1_1ScopedEchoOff_1_1State.html", null ],
     [ "aw::smlq_sfw::platform::ScopedSignalHandlers::State", "structaw_1_1smlq__sfw_1_1platform_1_1ScopedSignalHandlers_1_1State.html", null ],
     [ "aw::smlq_sfw::infra::storage::Statement", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1Statement.html", null ],
+    [ "aw::smlq_sfw::app::testing::web::StepClock", "structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1StepClock.html", null ],
     [ "aw::smlq_sfw::infra::comfy::testing::StepClock", "classaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1testing_1_1StepClock.html", null ],
     [ "aw::smlq_sfw::infra::web::testing::StepClock", "classaw_1_1smlq__sfw_1_1infra_1_1web_1_1testing_1_1StepClock.html", null ],
     [ "aw::smlq_sfw::app::StopSource", "classaw_1_1smlq__sfw_1_1app_1_1StopSource.html", [
@@ -420,6 +433,7 @@ var hierarchy =
     [ "aw::smlq_sfw::tools::VoiceToolDeps", "structaw_1_1smlq__sfw_1_1tools_1_1VoiceToolDeps.html", null ],
     [ "aw::smlq_sfw::channel_tg::PendingDownloads::Wait", "classaw_1_1smlq__sfw_1_1channel__tg_1_1PendingDownloads_1_1Wait.html", null ],
     [ "aw::smlq_sfw::channel_tg::PendingQueries::Wait", "classaw_1_1smlq__sfw_1_1channel__tg_1_1PendingQueries_1_1Wait.html", null ],
+    [ "aw::smlq_sfw::core::WebChunkHit", "structaw_1_1smlq__sfw_1_1core_1_1WebChunkHit.html", null ],
     [ "aw::smlq_sfw::core::WebConfig", "structaw_1_1smlq__sfw_1_1core_1_1WebConfig.html", null ],
     [ "aw::smlq_sfw::core::events::WebContentEvent", "structaw_1_1smlq__sfw_1_1core_1_1events_1_1WebContentEvent.html", null ],
     [ "aw::smlq_sfw::app::wiring::WebIngest", "classaw_1_1smlq__sfw_1_1app_1_1wiring_1_1WebIngest.html", null ],

@@ -18,7 +18,10 @@ var classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore =
     [ "save_note", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#a3ffcffb6a890c4df068e84965bfbb7d0", null ],
     [ "save_note_embedding", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#af2edc96c342f7f77a5957b433f70f674", null ],
     [ "save_personality_profile", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#a588a88a33f43be76e94e7013071b8fa2", null ],
-    [ "save_web_document", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#a6ed7346aaa6bcfb5ae5b3729f21752d4", null ],
+    [ "save_web_chunk_embedding", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#a6d25e6857e653ce36c7435ce1864d197", null ],
+    [ "save_web_chunks", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#ac275caf59b1edc790f27ceed2b20fea9", null ],
+    [ "save_web_document", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#a5ec77eb8c3243bfed636971373520de4", null ],
+    [ "search_web_chunks", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#a1ce15406771c090752f04a062004f706", null ],
     [ "similar_messages", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#a4b69afb04e95a651fb3a07f51d704fe3", null ],
     [ "similar_notes", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#a0faaabb7d1bbe496972e2c48c8ad40c2", null ],
     [ "upsert_fact", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#ab920780b765a0f0ba0d21eae9779b9a5", null ]

@@ -12,5 +12,6 @@ var namespaceaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations =
     [ "kPersonality", "namespaceaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations.html#a49bfa81dc702bfacadbaf42a3fd0a8f9", null ],
     [ "kStyleExampleMood", "namespaceaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations.html#ac67a2290929a8c11b44a3a00038aa34a", null ],
     [ "kTurnTraces", "namespaceaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations.html#abe4c16c6b36f0c102a23a2768306c448", null ],
+    [ "kWebChunks", "namespaceaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations.html#a4b95be3213d4a433dbc90be35230f6c7", null ],
     [ "kWebDocuments", "namespaceaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations.html#ae10099589bb9c289d352d4c6a59fe40a", null ]
 ];

@@ -53,6 +53,7 @@ var namespaceaw_1_1smlq__sfw_1_1core =
     [ "TurnStep", "structaw_1_1smlq__sfw_1_1core_1_1TurnStep.html", "structaw_1_1smlq__sfw_1_1core_1_1TurnStep" ],
     [ "UserFact", "structaw_1_1smlq__sfw_1_1core_1_1UserFact.html", "structaw_1_1smlq__sfw_1_1core_1_1UserFact" ],
     [ "VoiceConfig", "structaw_1_1smlq__sfw_1_1core_1_1VoiceConfig.html", "structaw_1_1smlq__sfw_1_1core_1_1VoiceConfig" ],
+    [ "WebChunkHit", "structaw_1_1smlq__sfw_1_1core_1_1WebChunkHit.html", "structaw_1_1smlq__sfw_1_1core_1_1WebChunkHit" ],
     [ "WebConfig", "structaw_1_1smlq__sfw_1_1core_1_1WebConfig.html", "structaw_1_1smlq__sfw_1_1core_1_1WebConfig" ],
     [ "TraceIdSource", "conceptaw_1_1smlq__sfw_1_1core_1_1TraceIdSource.html", null ],
     [ "ChatId", "namespaceaw_1_1smlq__sfw_1_1core.html#a32351094eb4c174f46a59ed94bac32da", null ],
@@ -408,5 +409,7 @@ var namespaceaw_1_1smlq__sfw_1_1core =
     [ "kMaxNotesPerChat", "namespaceaw_1_1smlq__sfw_1_1core.html#a19b286c7ba7520b0ecb93350269a6687", null ],
     [ "kNoteSearchCandidates", "namespaceaw_1_1smlq__sfw_1_1core.html#aef8f41ce4fe72537b97d3a519cf40c71", null ],
     [ "kSearchCandidates", "namespaceaw_1_1smlq__sfw_1_1core.html#a55b13dc583cbaaba233807d6828a2395", null ],
-    [ "kSearchHits", "namespaceaw_1_1smlq__sfw_1_1core.html#afa52bdb1eae653d6fc5f0849ea8ede2e", null ]
+    [ "kSearchHits", "namespaceaw_1_1smlq__sfw_1_1core.html#afa52bdb1eae653d6fc5f0849ea8ede2e", null ],
+    [ "kWebChunkHits", "namespaceaw_1_1smlq__sfw_1_1core.html#a56a77e5ba676f3aa37f58e43de6b1126", null ],
+    [ "kWebSearchCandidates", "namespaceaw_1_1smlq__sfw_1_1core.html#ae276e2f5bef6f740238870fcbeb26334", null ]
 ];

@@ -136,6 +136,7 @@ Variables</h2></td></tr>
 <tr class="memitem:afd3f4d828565d82c651ba3bdbda6c8ff" id="r_afd3f4d828565d82c651ba3bdbda6c8ff"><td class="memItemLeft">constexpr <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations_1_1Migration.html">Migration</a>&#160;</td><td class="memItemRight"><a class="el" href="#afd3f4d828565d82c651ba3bdbda6c8ff">kMessageKind</a></td></tr>
 <tr class="memitem:a1edfd468dd4d43626bab15e326539891" id="r_a1edfd468dd4d43626bab15e326539891"><td class="memItemLeft">constexpr <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations_1_1Migration.html">Migration</a>&#160;</td><td class="memItemRight"><a class="el" href="#a1edfd468dd4d43626bab15e326539891">kNotes</a></td></tr>
 <tr class="memitem:ae10099589bb9c289d352d4c6a59fe40a" id="r_ae10099589bb9c289d352d4c6a59fe40a"><td class="memItemLeft">constexpr <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations_1_1Migration.html">Migration</a>&#160;</td><td class="memItemRight"><a class="el" href="#ae10099589bb9c289d352d4c6a59fe40a">kWebDocuments</a></td></tr>
+<tr class="memitem:a4b95be3213d4a433dbc90be35230f6c7" id="r_a4b95be3213d4a433dbc90be35230f6c7"><td class="memItemLeft">constexpr <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations_1_1Migration.html">Migration</a>&#160;</td><td class="memItemRight"><a class="el" href="#a4b95be3213d4a433dbc90be35230f6c7">kWebChunks</a></td></tr>
 </table>
 <a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
 <a id="a346d9fd95676eb6929bf0a9342d441f7" name="a346d9fd95676eb6929bf0a9342d441f7"></a>
@@ -586,6 +587,55 @@ Variables</h2></td></tr>
 <div class="line"><span class="stringliteral">}</span></div>
 </div><!-- fragment -->
 <p class="definition">Definition at line <a class="el" href="008__turn__traces_8hpp_source.html#l00015">15</a> of file <a class="el" href="008__turn__traces_8hpp_source.html">008_turn_traces.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a4b95be3213d4a433dbc90be35230f6c7" name="a4b95be3213d4a433dbc90be35230f6c7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4b95be3213d4a433dbc90be35230f6c7">&#9670;&#160;</a></span>kWebChunks</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations_1_1Migration.html">Migration</a> aw::smlq_sfw::infra::storage::migrations::kWebChunks</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<b>Initial value:</b><div class="fragment"><div class="line">{</div>
+<div class="line">    .name = <span class="stringliteral">&quot;web_chunks&quot;</span>,</div>
+<div class="line">    .up = R<span class="stringliteral">&quot;sql(</span></div>
+<div class="line"><span class="stringliteral">CREATE TABLE web_chunks (</span></div>
+<div class="line"><span class="stringliteral">  id INTEGER PRIMARY KEY,</span></div>
+<div class="line"><span class="stringliteral">  document_id INTEGER NOT NULL REFERENCES web_documents(id) ON DELETE CASCADE,</span></div>
+<div class="line"><span class="stringliteral">  chunk_index INTEGER NOT NULL,</span></div>
+<div class="line"><span class="stringliteral">  text TEXT NOT NULL,</span></div>
+<div class="line"><span class="stringliteral">  created_at TEXT NOT NULL</span></div>
+<div class="line"><span class="stringliteral">);</span></div>
+<div class="line"><span class="stringliteral">CREATE INDEX web_chunks_document_idx ON web_chunks (document_id, chunk_index);</span></div>
+<div class="line"><span class="stringliteral">CREATE TABLE web_chunk_embeddings (</span></div>
+<div class="line"><span class="stringliteral">  chunk_id INTEGER PRIMARY KEY REFERENCES web_chunks(id) ON DELETE CASCADE,</span></div>
+<div class="line"><span class="stringliteral">  model TEXT NOT NULL,</span></div>
+<div class="line"><span class="stringliteral">  dimension INTEGER NOT NULL CHECK(dimension &gt; 0),</span></div>
+<div class="line"><span class="stringliteral">  vector BLOB NOT NULL,</span></div>
+<div class="line"><span class="stringliteral">  created_at TEXT NOT NULL</span></div>
+<div class="line"><span class="stringliteral">);</span></div>
+<div class="line"><span class="stringliteral">)sql&quot;,</span></div>
+<div class="line"><span class="stringliteral">    .down = R</span><span class="stringliteral">&quot;sql(</span></div>
+<div class="line"><span class="stringliteral">DROP TABLE web_chunk_embeddings;</span></div>
+<div class="line"><span class="stringliteral">DROP INDEX web_chunks_document_idx;</span></div>
+<div class="line"><span class="stringliteral">DROP TABLE web_chunks;</span></div>
+<div class="line"><span class="stringliteral">)sql&quot;,</span></div>
+<div class="line"><span class="stringliteral">}</span></div>
+</div><!-- fragment -->
+<p class="definition">Definition at line <a class="el" href="013__web__chunks_8hpp_source.html#l00016">16</a> of file <a class="el" href="013__web__chunks_8hpp_source.html">013_web_chunks.hpp</a>.</p>
 
 </div>
 </div>

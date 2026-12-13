@@ -76,8 +76,8 @@ var searchData=
   ['model_20reply_73',['Model reply',['../md_docs_2e2e_2llm-reply.html',1,'']]],
   ['model_20server_74',['Starting the bot with a model server',['../md_docs_2DEPLOYMENT.html#starting-the-bot-with-a-model-server',1,'']]],
   ['modification_20details_75',['7. Skin and Modification Details',['../md_tools_2ComfyUI_2character__spec.html#autotoc_md7-skin-and-modification-details',1,'']]],
-  ['modules_76',['Modules',['../md_docs_2MODULES.html',1,'Modules'],['../md_todo_2mvp__contacts.html#modules-1',1,'Modules'],['../md_todo_2mvp__groups.html#modules-2',1,'Modules'],['../md_todo_2mvp__mcp.html#modules-3',1,'Modules'],['../md_todo_2mvp__messages.html#modules-4',1,'Modules'],['../md_todo_2mvp__release.html#modules-5',1,'Modules'],['../md_todo_2mvp__web.html#modules-6',1,'Modules']]],
-  ['modules_20interfaces_77',['Modules Interfaces',['../md_todo_2mvp__contacts.html#target-modules--interfaces',1,'Target Modules &amp;amp; Interfaces'],['../md_todo_2mvp__groups.html#target-modules--interfaces-1',1,'Target Modules &amp;amp; Interfaces'],['../md_todo_2mvp__mcp.html#target-modules--interfaces-2',1,'Target Modules &amp;amp; Interfaces'],['../md_todo_2mvp__messages.html#target-modules--interfaces-3',1,'Target Modules &amp;amp; Interfaces'],['../md_todo_2mvp__release.html#target-modules--interfaces-4',1,'Target Modules &amp;amp; Interfaces'],['../md_todo_2mvp__web.html#target-modules--interfaces-5',1,'Target Modules &amp;amp; Interfaces']]],
+  ['modules_76',['Modules',['../md_docs_2MODULES.html',1,'Modules'],['../md_todo_2mvp__contacts.html#modules-1',1,'Modules'],['../md_todo_2mvp__groups.html#modules-2',1,'Modules'],['../md_todo_2mvp__mcp.html#modules-3',1,'Modules'],['../md_todo_2mvp__messages.html#modules-4',1,'Modules'],['../md_todo_2mvp__release.html#modules-5',1,'Modules']]],
+  ['modules_20interfaces_77',['Modules Interfaces',['../md_todo_2mvp__contacts.html#target-modules--interfaces',1,'Target Modules &amp;amp; Interfaces'],['../md_todo_2mvp__groups.html#target-modules--interfaces-1',1,'Target Modules &amp;amp; Interfaces'],['../md_todo_2mvp__mcp.html#target-modules--interfaces-2',1,'Target Modules &amp;amp; Interfaces'],['../md_todo_2mvp__messages.html#target-modules--interfaces-3',1,'Target Modules &amp;amp; Interfaces'],['../md_todo_2mvp__release.html#target-modules--interfaces-4',1,'Target Modules &amp;amp; Interfaces']]],
   ['mood_78',['Mood',['../md_docs_2MEMORY.html#mood',1,'']]],
   ['most_20auth_5fmax_5fattempts_20times_79',['E2E-ACCESS-07 — A rejected code or 2FA password is asked again, at most auth_max_attempts times',['../md_docs_2e2e_2access.html#e2e-access-07--a-rejected-code-or-2fa-password-is-asked-again-at-most-auth_max_attempts-times',1,'']]],
   ['much_80',['Rate — how much',['../md_docs_2DOMAIN__RULES.html#rate--how-much',1,'']]],
@@ -85,6 +85,5 @@ var searchData=
   ['mvp_20groups_82',['MVP Groups',['../md_todo_2mvp__groups.html',1,'']]],
   ['mvp_20mcp_83',['MVP MCP',['../md_todo_2mvp__mcp.html',1,'']]],
   ['mvp_20messages_84',['MVP Messages',['../md_todo_2mvp__messages.html',1,'']]],
-  ['mvp_20release_85',['MVP Release',['../md_todo_2mvp__release.html',1,'']]],
-  ['mvp_20web_86',['MVP Web',['../md_todo_2mvp__web.html',1,'']]]
+  ['mvp_20release_85',['MVP Release',['../md_todo_2mvp__release.html',1,'']]]
 ];

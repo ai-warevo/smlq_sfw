@@ -125,10 +125,12 @@ Inheritance diagram for aw::smlq_sfw::core::IMemoryStore:</div>
  <div class="center">
   <img src="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.png" usemap="#aw_3A_3Asmlq_5Fsfw_3A_3Acore_3A_3AIMemoryStore_map" alt=""/>
   <map id="aw_3A_3Asmlq_5Fsfw_3A_3Acore_3A_3AIMemoryStore_map" name="aw_3A_3Asmlq_5Fsfw_3A_3Acore_3A_3AIMemoryStore_map">
-<area href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html" alt="aw::smlq_sfw::brain::testing::NullMemoryStore" shape="rect" coords="0,56,276,80"/>
-<area href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html" alt="aw::smlq_sfw::infra::storage::SqliteMemoryStore" shape="rect" coords="286,56,562,80"/>
-<area href="structtools__test_1_1FakeMemoryStore.html" alt="tools_test::FakeMemoryStore" shape="rect" coords="572,56,848,80"/>
-<area href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Store.html" alt="aw::smlq_sfw::brain::testing::deferred::Store" shape="rect" coords="0,112,276,136"/>
+<area href="structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeStore.html" alt="aw::smlq_sfw::app::testing::web::FakeStore" shape="rect" coords="0,56,276,80"/>
+<area href="structaw_1_1smlq__sfw_1_1app_1_1testing_1_1writer_1_1FakeStore.html" alt="aw::smlq_sfw::app::testing::writer::FakeStore" shape="rect" coords="286,56,562,80"/>
+<area href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html" alt="aw::smlq_sfw::brain::testing::NullMemoryStore" shape="rect" coords="572,56,848,80"/>
+<area href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html" alt="aw::smlq_sfw::infra::storage::SqliteMemoryStore" shape="rect" coords="858,56,1134,80"/>
+<area href="structtools__test_1_1FakeMemoryStore.html" alt="tools_test::FakeMemoryStore" shape="rect" coords="1144,56,1420,80"/>
+<area href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Store.html" alt="aw::smlq_sfw::brain::testing::deferred::Store" shape="rect" coords="572,112,848,136"/>
   </map>
 </div></div>
 <table class="memberdecls">
@@ -151,12 +153,15 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a81d26ad783dbfdbd10edc558ad2d98c6" id="r_a81d26ad783dbfdbd10edc558ad2d98c6"><td class="memItemLeft">virtual aw::tpl::threading::tasks::Task&lt; std::expected&lt; void, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a81d26ad783dbfdbd10edc558ad2d98c6">save_note_embedding</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">TraceId</a> trace_id, std::int64_t note_id, std::string model, std::vector&lt; float &gt; vector)=0</td></tr>
 <tr class="memitem:ace8a58591e587af714a7164681752ea2" id="r_ace8a58591e587af714a7164681752ea2"><td class="memItemLeft">virtual aw::tpl::threading::tasks::Task&lt; std::expected&lt; std::vector&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1Note.html">Note</a> &gt;, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ace8a58591e587af714a7164681752ea2">notes_matching</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">TraceId</a> trace_id, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32351094eb4c174f46a59ed94bac32da">ChatId</a> chat_id, std::string needle, std::size_t limit)=0</td></tr>
 <tr class="memitem:a8509ea0e5a45eb4fbef7d14db7d94ecb" id="r_a8509ea0e5a45eb4fbef7d14db7d94ecb"><td class="memItemLeft">virtual aw::tpl::threading::tasks::Task&lt; std::expected&lt; std::vector&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1NoteHit.html">NoteHit</a> &gt;, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a8509ea0e5a45eb4fbef7d14db7d94ecb">similar_notes</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">TraceId</a> trace_id, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32351094eb4c174f46a59ed94bac32da">ChatId</a> chat_id, std::string model, std::vector&lt; float &gt; query, std::size_t limit)=0</td></tr>
-<tr class="memitem:a5167bab322fa114cc39a22699ecd01ad" id="r_a5167bab322fa114cc39a22699ecd01ad"><td class="memItemLeft">virtual aw::tpl::threading::tasks::Task&lt; std::expected&lt; bool, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a5167bab322fa114cc39a22699ecd01ad">save_web_document</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">TraceId</a> trace_id, <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1web_1_1ContentDocument.html">web::ContentDocument</a> document, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a77d5b06b331f39bf7c983a922dfeb96f">Timestamp</a> dedup_cutoff)=0</td></tr>
+<tr class="memitem:a9921961895ce5321e83e757699d27ce8" id="r_a9921961895ce5321e83e757699d27ce8"><td class="memItemLeft">virtual aw::tpl::threading::tasks::Task&lt; std::expected&lt; std::optional&lt; std::int64_t &gt;, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a9921961895ce5321e83e757699d27ce8">save_web_document</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">TraceId</a> trace_id, <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1web_1_1ContentDocument.html">web::ContentDocument</a> document, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a77d5b06b331f39bf7c983a922dfeb96f">Timestamp</a> dedup_cutoff)=0</td></tr>
 <tr class="memitem:a8d1c59086fcb5914cd5eb061544bb162" id="r_a8d1c59086fcb5914cd5eb061544bb162"><td class="memItemLeft">virtual aw::tpl::threading::tasks::Task&lt; std::expected&lt; std::vector&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1web_1_1ContentDocument.html">web::ContentDocument</a> &gt;, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a8d1c59086fcb5914cd5eb061544bb162">recent_web_documents</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">TraceId</a> trace_id, std::size_t limit)=0</td></tr>
+<tr class="memitem:a06695439bb6ebb94ec77c273ab0a5c3f" id="r_a06695439bb6ebb94ec77c273ab0a5c3f"><td class="memItemLeft">virtual aw::tpl::threading::tasks::Task&lt; std::expected&lt; std::vector&lt; std::int64_t &gt;, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a06695439bb6ebb94ec77c273ab0a5c3f">save_web_chunks</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">TraceId</a> trace_id, std::int64_t document_id, std::vector&lt; std::string &gt; chunks)=0</td></tr>
+<tr class="memitem:a01c08fce2723ad2d53b6854bf2923b5a" id="r_a01c08fce2723ad2d53b6854bf2923b5a"><td class="memItemLeft">virtual aw::tpl::threading::tasks::Task&lt; std::expected&lt; void, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a01c08fce2723ad2d53b6854bf2923b5a">save_web_chunk_embedding</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">TraceId</a> trace_id, std::int64_t chunk_id, std::string model, std::vector&lt; float &gt; vector)=0</td></tr>
+<tr class="memitem:a61abe91681347dff41c38fa83cbabe94" id="r_a61abe91681347dff41c38fa83cbabe94"><td class="memItemLeft">virtual aw::tpl::threading::tasks::Task&lt; std::expected&lt; std::vector&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1WebChunkHit.html">WebChunkHit</a> &gt;, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a61abe91681347dff41c38fa83cbabe94">search_web_chunks</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">TraceId</a> trace_id, std::string model, std::vector&lt; float &gt; query, std::size_t limit)=0</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="core_2include_2core_2storage_2memory__store_8hpp_source.html#l00141">141</a> of file <a class="el" href="core_2include_2core_2storage_2memory__store_8hpp_source.html">memory_store.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="core_2include_2core_2storage_2memory__store_8hpp_source.html#l00156">156</a> of file <a class="el" href="core_2include_2core_2storage_2memory__store_8hpp_source.html">memory_store.hpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="ae178f172ac3d0277b6bfd294246169ac" name="ae178f172ac3d0277b6bfd294246169ac"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ae178f172ac3d0277b6bfd294246169ac">&#9670;&#160;</a></span>~IMemoryStore()</h2>
@@ -211,7 +216,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Implemented in <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a669ee550ed6537334295423f3b8a0b8c">aw::smlq_sfw::brain::testing::NullMemoryStore</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#a798c4c9bf804a99cd7f048557048ea96">aw::smlq_sfw::infra::storage::SqliteMemoryStore</a>, <a class="el" href="structFakeMemoryStore.html#ad62d90211d47a2b043b953ac129f84b0">FakeMemoryStore</a>, and <a class="el" href="structtools__test_1_1FakeMemoryStore.html#ad62d90211d47a2b043b953ac129f84b0">tools_test::FakeMemoryStore</a>.</p>
+<p>Implemented in <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeStore.html#a7ecf2e619dd82e81028662e63ef4a33f">aw::smlq_sfw::app::testing::web::FakeStore</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1testing_1_1writer_1_1FakeStore.html#aeb796f38235e08112a663fe95219b6b7">aw::smlq_sfw::app::testing::writer::FakeStore</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a669ee550ed6537334295423f3b8a0b8c">aw::smlq_sfw::brain::testing::NullMemoryStore</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#a798c4c9bf804a99cd7f048557048ea96">aw::smlq_sfw::infra::storage::SqliteMemoryStore</a>, <a class="el" href="structFakeMemoryStore.html#ad62d90211d47a2b043b953ac129f84b0">FakeMemoryStore</a>, and <a class="el" href="structtools__test_1_1FakeMemoryStore.html#ad62d90211d47a2b043b953ac129f84b0">tools_test::FakeMemoryStore</a>.</p>
 
 </div>
 </div>
@@ -238,7 +243,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Implemented in <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a2cbb318dcaa3afd4b8cd55fbbd4bcf39">aw::smlq_sfw::brain::testing::NullMemoryStore</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#af218b9f7bde42bfe58d78f923e11c621">aw::smlq_sfw::infra::storage::SqliteMemoryStore</a>, <a class="el" href="structFakeMemoryStore.html#a060e2f846db61fef84a6c8decd49957c">FakeMemoryStore</a>, and <a class="el" href="structtools__test_1_1FakeMemoryStore.html#a060e2f846db61fef84a6c8decd49957c">tools_test::FakeMemoryStore</a>.</p>
+<p>Implemented in <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeStore.html#a6f044329a23c2e73209a26d95388bd90">aw::smlq_sfw::app::testing::web::FakeStore</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1testing_1_1writer_1_1FakeStore.html#a67a3e2c639c8f5aa8f8c3867c7804099">aw::smlq_sfw::app::testing::writer::FakeStore</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a2cbb318dcaa3afd4b8cd55fbbd4bcf39">aw::smlq_sfw::brain::testing::NullMemoryStore</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#af218b9f7bde42bfe58d78f923e11c621">aw::smlq_sfw::infra::storage::SqliteMemoryStore</a>, <a class="el" href="structFakeMemoryStore.html#a060e2f846db61fef84a6c8decd49957c">FakeMemoryStore</a>, and <a class="el" href="structtools__test_1_1FakeMemoryStore.html#a060e2f846db61fef84a6c8decd49957c">tools_test::FakeMemoryStore</a>.</p>
 
 </div>
 </div>
@@ -279,7 +284,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Implemented in <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a60331ed3cf8658f8d84d7da7194a587e">aw::smlq_sfw::brain::testing::NullMemoryStore</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#a988609fcdd60293600c6c93ee26044e9">aw::smlq_sfw::infra::storage::SqliteMemoryStore</a>, <a class="el" href="structFakeMemoryStore.html#a5a6e38dc127863b43132468b6b5f2977">FakeMemoryStore</a>, and <a class="el" href="structtools__test_1_1FakeMemoryStore.html#a5a6e38dc127863b43132468b6b5f2977">tools_test::FakeMemoryStore</a>.</p>
+<p>Implemented in <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeStore.html#a58f25882bea3d10faaef40c53a8bf773">aw::smlq_sfw::app::testing::web::FakeStore</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1testing_1_1writer_1_1FakeStore.html#a001ca14ac2991aef32e5f2330287bb51">aw::smlq_sfw::app::testing::writer::FakeStore</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a60331ed3cf8658f8d84d7da7194a587e">aw::smlq_sfw::brain::testing::NullMemoryStore</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#a988609fcdd60293600c6c93ee26044e9">aw::smlq_sfw::infra::storage::SqliteMemoryStore</a>, <a class="el" href="structFakeMemoryStore.html#a5a6e38dc127863b43132468b6b5f2977">FakeMemoryStore</a>, and <a class="el" href="structtools__test_1_1FakeMemoryStore.html#a5a6e38dc127863b43132468b6b5f2977">tools_test::FakeMemoryStore</a>.</p>
 
 </div>
 </div>
@@ -310,7 +315,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Implemented in <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a71de7ad2f4652cc5359fc902287bdac7">aw::smlq_sfw::brain::testing::NullMemoryStore</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#af71a9b252c5de6ff03f8371b303f88bd">aw::smlq_sfw::infra::storage::SqliteMemoryStore</a>, <a class="el" href="structFakeMemoryStore.html#a3b51bdf6ad3f5ce5b7c660e7afc378ef">FakeMemoryStore</a>, and <a class="el" href="structtools__test_1_1FakeMemoryStore.html#a3b51bdf6ad3f5ce5b7c660e7afc378ef">tools_test::FakeMemoryStore</a>.</p>
+<p>Implemented in <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeStore.html#a04c5ae3ae97303bea995918226e452a7">aw::smlq_sfw::app::testing::web::FakeStore</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1testing_1_1writer_1_1FakeStore.html#ae4e29a4212b1826b01d96725cf4648b1">aw::smlq_sfw::app::testing::writer::FakeStore</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a71de7ad2f4652cc5359fc902287bdac7">aw::smlq_sfw::brain::testing::NullMemoryStore</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#af71a9b252c5de6ff03f8371b303f88bd">aw::smlq_sfw::infra::storage::SqliteMemoryStore</a>, <a class="el" href="structFakeMemoryStore.html#a3b51bdf6ad3f5ce5b7c660e7afc378ef">FakeMemoryStore</a>, and <a class="el" href="structtools__test_1_1FakeMemoryStore.html#a3b51bdf6ad3f5ce5b7c660e7afc378ef">tools_test::FakeMemoryStore</a>.</p>
 
 </div>
 </div>
@@ -351,7 +356,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Implemented in <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a102ea1151c6511cbfb0b2e32efcb99bb">aw::smlq_sfw::brain::testing::NullMemoryStore</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#a96288731aa0c11f6547195012fc88170">aw::smlq_sfw::infra::storage::SqliteMemoryStore</a>, <a class="el" href="structFakeMemoryStore.html#ab4e92226d9b2350d5a64791be2603c09">FakeMemoryStore</a>, and <a class="el" href="structtools__test_1_1FakeMemoryStore.html#ab4e92226d9b2350d5a64791be2603c09">tools_test::FakeMemoryStore</a>.</p>
+<p>Implemented in <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeStore.html#adcec56852651f2e0bbb56960831ca0f7">aw::smlq_sfw::app::testing::web::FakeStore</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1testing_1_1writer_1_1FakeStore.html#a16e8a882321b726fbcd3267d9df5d60a">aw::smlq_sfw::app::testing::writer::FakeStore</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a102ea1151c6511cbfb0b2e32efcb99bb">aw::smlq_sfw::brain::testing::NullMemoryStore</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#a96288731aa0c11f6547195012fc88170">aw::smlq_sfw::infra::storage::SqliteMemoryStore</a>, <a class="el" href="structFakeMemoryStore.html#ab4e92226d9b2350d5a64791be2603c09">FakeMemoryStore</a>, and <a class="el" href="structtools__test_1_1FakeMemoryStore.html#ab4e92226d9b2350d5a64791be2603c09">tools_test::FakeMemoryStore</a>.</p>
 
 </div>
 </div>
@@ -387,7 +392,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Implemented in <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Store.html#a9af2f8b8ebc398f8530ecc47c416ff02">aw::smlq_sfw::brain::testing::deferred::Store</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a1120dab134b5a6d47d9fea38ec82feda">aw::smlq_sfw::brain::testing::NullMemoryStore</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#a9fdc534ecf6072a8a04b414f53b0939e">aw::smlq_sfw::infra::storage::SqliteMemoryStore</a>, <a class="el" href="structFakeMemoryStore.html#a4e0fc1ff67ba7fa9ef7784a322f246b1">FakeMemoryStore</a>, and <a class="el" href="structtools__test_1_1FakeMemoryStore.html#a4e0fc1ff67ba7fa9ef7784a322f246b1">tools_test::FakeMemoryStore</a>.</p>
+<p>Implemented in <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeStore.html#a69bd44901493e9cc4ddd53611671ba96">aw::smlq_sfw::app::testing::web::FakeStore</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1testing_1_1writer_1_1FakeStore.html#a32b65d517550cc3b1c2721ec3333d6ff">aw::smlq_sfw::app::testing::writer::FakeStore</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Store.html#a9af2f8b8ebc398f8530ecc47c416ff02">aw::smlq_sfw::brain::testing::deferred::Store</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a1120dab134b5a6d47d9fea38ec82feda">aw::smlq_sfw::brain::testing::NullMemoryStore</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#a9fdc534ecf6072a8a04b414f53b0939e">aw::smlq_sfw::infra::storage::SqliteMemoryStore</a>, <a class="el" href="structFakeMemoryStore.html#a4e0fc1ff67ba7fa9ef7784a322f246b1">FakeMemoryStore</a>, and <a class="el" href="structtools__test_1_1FakeMemoryStore.html#a4e0fc1ff67ba7fa9ef7784a322f246b1">tools_test::FakeMemoryStore</a>.</p>
 
 </div>
 </div>
@@ -418,7 +423,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Implemented in <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a9940767fd7e2bf2d02b7aff99cc20ed4">aw::smlq_sfw::brain::testing::NullMemoryStore</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#ac86de22b99a7f973cb816edce4712587">aw::smlq_sfw::infra::storage::SqliteMemoryStore</a>, <a class="el" href="structFakeMemoryStore.html#aeb37e42417d3615a52d03e56b68d4d70">FakeMemoryStore</a>, and <a class="el" href="structtools__test_1_1FakeMemoryStore.html#aeb37e42417d3615a52d03e56b68d4d70">tools_test::FakeMemoryStore</a>.</p>
+<p>Implemented in <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeStore.html#a851d80e236eb923d7706790a72f4e8dd">aw::smlq_sfw::app::testing::web::FakeStore</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1testing_1_1writer_1_1FakeStore.html#ab5061d2b9d566f7e5535af0acdfa960b">aw::smlq_sfw::app::testing::writer::FakeStore</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a9940767fd7e2bf2d02b7aff99cc20ed4">aw::smlq_sfw::brain::testing::NullMemoryStore</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#ac86de22b99a7f973cb816edce4712587">aw::smlq_sfw::infra::storage::SqliteMemoryStore</a>, <a class="el" href="structFakeMemoryStore.html#aeb37e42417d3615a52d03e56b68d4d70">FakeMemoryStore</a>, and <a class="el" href="structtools__test_1_1FakeMemoryStore.html#aeb37e42417d3615a52d03e56b68d4d70">tools_test::FakeMemoryStore</a>.</p>
 
 </div>
 </div>
@@ -449,7 +454,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Implemented in <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a2b582daacfb5932c3c1919f2d9cd10f2">aw::smlq_sfw::brain::testing::NullMemoryStore</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#ad653ff85c397b51440eb087abef02d2c">aw::smlq_sfw::infra::storage::SqliteMemoryStore</a>, <a class="el" href="structFakeMemoryStore.html#ac98cbd903d040fc8eefd39b4f4a9a37f">FakeMemoryStore</a>, and <a class="el" href="structtools__test_1_1FakeMemoryStore.html#ac98cbd903d040fc8eefd39b4f4a9a37f">tools_test::FakeMemoryStore</a>.</p>
+<p>Implemented in <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeStore.html#a0b0b9d80dd4bf6f6b45e4c452ab812d7">aw::smlq_sfw::app::testing::web::FakeStore</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1testing_1_1writer_1_1FakeStore.html#a74dca1623f482d9dbb5125e5b490ded9">aw::smlq_sfw::app::testing::writer::FakeStore</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a2b582daacfb5932c3c1919f2d9cd10f2">aw::smlq_sfw::brain::testing::NullMemoryStore</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#ad653ff85c397b51440eb087abef02d2c">aw::smlq_sfw::infra::storage::SqliteMemoryStore</a>, <a class="el" href="structFakeMemoryStore.html#ac98cbd903d040fc8eefd39b4f4a9a37f">FakeMemoryStore</a>, and <a class="el" href="structtools__test_1_1FakeMemoryStore.html#ac98cbd903d040fc8eefd39b4f4a9a37f">tools_test::FakeMemoryStore</a>.</p>
 
 </div>
 </div>
@@ -480,7 +485,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Implemented in <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#ac6280ef2b8bfb38696b474c2543fd25c">aw::smlq_sfw::brain::testing::NullMemoryStore</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#a0b194d5a4efaa2c5f8d23ef0a01b1b3b">aw::smlq_sfw::infra::storage::SqliteMemoryStore</a>, <a class="el" href="structFakeMemoryStore.html#a59f4801190a8c7a1c31840ab4600406b">FakeMemoryStore</a>, and <a class="el" href="structtools__test_1_1FakeMemoryStore.html#a59f4801190a8c7a1c31840ab4600406b">tools_test::FakeMemoryStore</a>.</p>
+<p>Implemented in <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeStore.html#a2d2ac83d368053ea6b4fd64e7ee5046f">aw::smlq_sfw::app::testing::web::FakeStore</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1testing_1_1writer_1_1FakeStore.html#af43975ecbba92a0aae872c02dd3ce991">aw::smlq_sfw::app::testing::writer::FakeStore</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#ac6280ef2b8bfb38696b474c2543fd25c">aw::smlq_sfw::brain::testing::NullMemoryStore</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#a0b194d5a4efaa2c5f8d23ef0a01b1b3b">aw::smlq_sfw::infra::storage::SqliteMemoryStore</a>, <a class="el" href="structFakeMemoryStore.html#a59f4801190a8c7a1c31840ab4600406b">FakeMemoryStore</a>, and <a class="el" href="structtools__test_1_1FakeMemoryStore.html#a59f4801190a8c7a1c31840ab4600406b">tools_test::FakeMemoryStore</a>.</p>
 
 </div>
 </div>
@@ -526,7 +531,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Implemented in <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#ab07679c3efdb3ca374aba0c403bed38b">aw::smlq_sfw::brain::testing::NullMemoryStore</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#ab971346497b2bb250bd42761793c959f">aw::smlq_sfw::infra::storage::SqliteMemoryStore</a>, <a class="el" href="structFakeMemoryStore.html#afcd70cdbb7bd8ce8c0a147b8037352cb">FakeMemoryStore</a>, and <a class="el" href="structtools__test_1_1FakeMemoryStore.html#afcd70cdbb7bd8ce8c0a147b8037352cb">tools_test::FakeMemoryStore</a>.</p>
+<p>Implemented in <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeStore.html#a7bef1719e16e39d4a6cee3e389a168c0">aw::smlq_sfw::app::testing::web::FakeStore</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1testing_1_1writer_1_1FakeStore.html#ae1cb84b70977b1a72dee13d5f096c008">aw::smlq_sfw::app::testing::writer::FakeStore</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#ab07679c3efdb3ca374aba0c403bed38b">aw::smlq_sfw::brain::testing::NullMemoryStore</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#ab971346497b2bb250bd42761793c959f">aw::smlq_sfw::infra::storage::SqliteMemoryStore</a>, <a class="el" href="structFakeMemoryStore.html#afcd70cdbb7bd8ce8c0a147b8037352cb">FakeMemoryStore</a>, and <a class="el" href="structtools__test_1_1FakeMemoryStore.html#afcd70cdbb7bd8ce8c0a147b8037352cb">tools_test::FakeMemoryStore</a>.</p>
 
 </div>
 </div>
@@ -557,7 +562,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Implemented in <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#ab3766bcb15f494fef89ebd5dc1537f1d">aw::smlq_sfw::brain::testing::NullMemoryStore</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#ae2606fbf2643c0bf93e45b9c6a005210">aw::smlq_sfw::infra::storage::SqliteMemoryStore</a>, <a class="el" href="structFakeMemoryStore.html#abf559e13f274dc0a2a0941b1336e969d">FakeMemoryStore</a>, and <a class="el" href="structtools__test_1_1FakeMemoryStore.html#abf559e13f274dc0a2a0941b1336e969d">tools_test::FakeMemoryStore</a>.</p>
+<p>Implemented in <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeStore.html#ae5c2dba298aa06484c775d806b256d5c">aw::smlq_sfw::app::testing::web::FakeStore</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1testing_1_1writer_1_1FakeStore.html#a2be4ff0c603430ea0d8341ad8bd12b30">aw::smlq_sfw::app::testing::writer::FakeStore</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#ab3766bcb15f494fef89ebd5dc1537f1d">aw::smlq_sfw::brain::testing::NullMemoryStore</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#ae2606fbf2643c0bf93e45b9c6a005210">aw::smlq_sfw::infra::storage::SqliteMemoryStore</a>, <a class="el" href="structFakeMemoryStore.html#abf559e13f274dc0a2a0941b1336e969d">FakeMemoryStore</a>, and <a class="el" href="structtools__test_1_1FakeMemoryStore.html#abf559e13f274dc0a2a0941b1336e969d">tools_test::FakeMemoryStore</a>.</p>
 
 </div>
 </div>
@@ -593,7 +598,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Implemented in <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a4609691b11fe9aa0c6a0928a7f9a3198">aw::smlq_sfw::brain::testing::NullMemoryStore</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#a3ffcffb6a890c4df068e84965bfbb7d0">aw::smlq_sfw::infra::storage::SqliteMemoryStore</a>, <a class="el" href="structFakeMemoryStore.html#aaf4fd2e9221a805d764d804379b7a672">FakeMemoryStore</a>, and <a class="el" href="structtools__test_1_1FakeMemoryStore.html#aaf4fd2e9221a805d764d804379b7a672">tools_test::FakeMemoryStore</a>.</p>
+<p>Implemented in <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeStore.html#a7bea7047c09fdb71096e0be0cdb40318">aw::smlq_sfw::app::testing::web::FakeStore</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1testing_1_1writer_1_1FakeStore.html#a14cab440624bc76b07835f29fb2c3b0e">aw::smlq_sfw::app::testing::writer::FakeStore</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a4609691b11fe9aa0c6a0928a7f9a3198">aw::smlq_sfw::brain::testing::NullMemoryStore</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#a3ffcffb6a890c4df068e84965bfbb7d0">aw::smlq_sfw::infra::storage::SqliteMemoryStore</a>, <a class="el" href="structFakeMemoryStore.html#aaf4fd2e9221a805d764d804379b7a672">FakeMemoryStore</a>, and <a class="el" href="structtools__test_1_1FakeMemoryStore.html#aaf4fd2e9221a805d764d804379b7a672">tools_test::FakeMemoryStore</a>.</p>
 
 </div>
 </div>
@@ -634,7 +639,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Implemented in <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a18e6ed9abffcafcb30e728cacfee58a5">aw::smlq_sfw::brain::testing::NullMemoryStore</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#af2edc96c342f7f77a5957b433f70f674">aw::smlq_sfw::infra::storage::SqliteMemoryStore</a>, <a class="el" href="structFakeMemoryStore.html#ac6adf4af69f3caf91092fde36d475dce">FakeMemoryStore</a>, and <a class="el" href="structtools__test_1_1FakeMemoryStore.html#ac6adf4af69f3caf91092fde36d475dce">tools_test::FakeMemoryStore</a>.</p>
+<p>Implemented in <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeStore.html#ae148c13d22cde4d03daa5b4470459dd1">aw::smlq_sfw::app::testing::web::FakeStore</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1testing_1_1writer_1_1FakeStore.html#a07db2a4376f612ac5b9e23e22399bd7c">aw::smlq_sfw::app::testing::writer::FakeStore</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a18e6ed9abffcafcb30e728cacfee58a5">aw::smlq_sfw::brain::testing::NullMemoryStore</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#af2edc96c342f7f77a5957b433f70f674">aw::smlq_sfw::infra::storage::SqliteMemoryStore</a>, <a class="el" href="structFakeMemoryStore.html#ac6adf4af69f3caf91092fde36d475dce">FakeMemoryStore</a>, and <a class="el" href="structtools__test_1_1FakeMemoryStore.html#ac6adf4af69f3caf91092fde36d475dce">tools_test::FakeMemoryStore</a>.</p>
 
 </div>
 </div>
@@ -672,8 +677,8 @@ Public Member Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a5167bab322fa114cc39a22699ecd01ad" name="a5167bab322fa114cc39a22699ecd01ad"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5167bab322fa114cc39a22699ecd01ad">&#9670;&#160;</a></span>save_web_document()</h2>
+<a id="a01c08fce2723ad2d53b6854bf2923b5a" name="a01c08fce2723ad2d53b6854bf2923b5a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a01c08fce2723ad2d53b6854bf2923b5a">&#9670;&#160;</a></span>save_web_chunk_embedding()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -682,7 +687,84 @@ Public Member Functions</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">virtual aw::tpl::threading::tasks::Task&lt; std::expected&lt; bool, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">Error</a> &gt; &gt; aw::smlq_sfw::core::IMemoryStore::save_web_document </td>
+          <td class="memname">virtual aw::tpl::threading::tasks::Task&lt; std::expected&lt; void, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">Error</a> &gt; &gt; aw::smlq_sfw::core::IMemoryStore::save_web_chunk_embedding </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">TraceId</a></td>          <td class="paramname"><span class="paramname"><em>trace_id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::int64_t</td>          <td class="paramname"><span class="paramname"><em>chunk_id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::string</td>          <td class="paramname"><span class="paramname"><em>model</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::vector&lt; float &gt;</td>          <td class="paramname"><span class="paramname"><em>vector</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel pure-virtual">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Implemented in <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeStore.html#a88c3cb0fd09dbd35996563ea74877b4a">aw::smlq_sfw::app::testing::web::FakeStore</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1testing_1_1writer_1_1FakeStore.html#acba66f75598732fee6d408937d2445b1">aw::smlq_sfw::app::testing::writer::FakeStore</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a46c8e214054880a1bd0e880b53e4c5d4">aw::smlq_sfw::brain::testing::NullMemoryStore</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#a6d25e6857e653ce36c7435ce1864d197">aw::smlq_sfw::infra::storage::SqliteMemoryStore</a>, <a class="el" href="structFakeMemoryStore.html#ae74ddba3c9c76b7547bb3b72d74ed8ec">FakeMemoryStore</a>, and <a class="el" href="structtools__test_1_1FakeMemoryStore.html#ae74ddba3c9c76b7547bb3b72d74ed8ec">tools_test::FakeMemoryStore</a>.</p>
+
+</div>
+</div>
+<a id="a06695439bb6ebb94ec77c273ab0a5c3f" name="a06695439bb6ebb94ec77c273ab0a5c3f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a06695439bb6ebb94ec77c273ab0a5c3f">&#9670;&#160;</a></span>save_web_chunks()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual aw::tpl::threading::tasks::Task&lt; std::expected&lt; std::vector&lt; std::int64_t &gt;, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">Error</a> &gt; &gt; aw::smlq_sfw::core::IMemoryStore::save_web_chunks </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">TraceId</a></td>          <td class="paramname"><span class="paramname"><em>trace_id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::int64_t</td>          <td class="paramname"><span class="paramname"><em>document_id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::vector&lt; std::string &gt;</td>          <td class="paramname"><span class="paramname"><em>chunks</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel pure-virtual">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Implemented in <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeStore.html#a4348cbbdc738d15cf57daa2c1fcb615f">aw::smlq_sfw::app::testing::web::FakeStore</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1testing_1_1writer_1_1FakeStore.html#a5df6b3fc41c64d71b40dad83335ba3b4">aw::smlq_sfw::app::testing::writer::FakeStore</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a280d1d2fde915c7b8fd02a31a92dc2c9">aw::smlq_sfw::brain::testing::NullMemoryStore</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#ac275caf59b1edc790f27ceed2b20fea9">aw::smlq_sfw::infra::storage::SqliteMemoryStore</a>, <a class="el" href="structFakeMemoryStore.html#a47ad186637d361292bc094e63ac00f0b">FakeMemoryStore</a>, and <a class="el" href="structtools__test_1_1FakeMemoryStore.html#a47ad186637d361292bc094e63ac00f0b">tools_test::FakeMemoryStore</a>.</p>
+
+</div>
+</div>
+<a id="a9921961895ce5321e83e757699d27ce8" name="a9921961895ce5321e83e757699d27ce8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9921961895ce5321e83e757699d27ce8">&#9670;&#160;</a></span>save_web_document()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual aw::tpl::threading::tasks::Task&lt; std::expected&lt; std::optional&lt; std::int64_t &gt;, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">Error</a> &gt; &gt; aw::smlq_sfw::core::IMemoryStore::save_web_document </td>
           <td>(</td>
           <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">TraceId</a></td>          <td class="paramname"><span class="paramname"><em>trace_id</em></span>, </td>
         </tr>
@@ -704,7 +786,48 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Implemented in <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#ac8aac1eb647ab10e896a8bdda6e0a646">aw::smlq_sfw::brain::testing::NullMemoryStore</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#a6ed7346aaa6bcfb5ae5b3729f21752d4">aw::smlq_sfw::infra::storage::SqliteMemoryStore</a>, <a class="el" href="structFakeMemoryStore.html#a4a988a6bb9145d8dbc589425968bcc94">FakeMemoryStore</a>, and <a class="el" href="structtools__test_1_1FakeMemoryStore.html#a4a988a6bb9145d8dbc589425968bcc94">tools_test::FakeMemoryStore</a>.</p>
+<p>Implemented in <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeStore.html#a5c07016850520d786993bcfee25ed2a5">aw::smlq_sfw::app::testing::web::FakeStore</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1testing_1_1writer_1_1FakeStore.html#aab8b5403e6be3f4946754a4c588d7fc0">aw::smlq_sfw::app::testing::writer::FakeStore</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a13280a11919b53bc6b4693092d8ae525">aw::smlq_sfw::brain::testing::NullMemoryStore</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#a5ec77eb8c3243bfed636971373520de4">aw::smlq_sfw::infra::storage::SqliteMemoryStore</a>, <a class="el" href="structFakeMemoryStore.html#a8f5f8a8ee09ac9534de73cc3c1745386">FakeMemoryStore</a>, and <a class="el" href="structtools__test_1_1FakeMemoryStore.html#a8f5f8a8ee09ac9534de73cc3c1745386">tools_test::FakeMemoryStore</a>.</p>
+
+</div>
+</div>
+<a id="a61abe91681347dff41c38fa83cbabe94" name="a61abe91681347dff41c38fa83cbabe94"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a61abe91681347dff41c38fa83cbabe94">&#9670;&#160;</a></span>search_web_chunks()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual aw::tpl::threading::tasks::Task&lt; std::expected&lt; std::vector&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1WebChunkHit.html">WebChunkHit</a> &gt;, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">Error</a> &gt; &gt; aw::smlq_sfw::core::IMemoryStore::search_web_chunks </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">TraceId</a></td>          <td class="paramname"><span class="paramname"><em>trace_id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::string</td>          <td class="paramname"><span class="paramname"><em>model</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::vector&lt; float &gt;</td>          <td class="paramname"><span class="paramname"><em>query</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>limit</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel pure-virtual">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Implemented in <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeStore.html#af79d7edcf38da9e65ce3c1d598964c48">aw::smlq_sfw::app::testing::web::FakeStore</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1testing_1_1writer_1_1FakeStore.html#ac858c482ddca4c1bb9674947d700094c">aw::smlq_sfw::app::testing::writer::FakeStore</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a945f80676e68a1b6e2aa89bbeaf4c1e8">aw::smlq_sfw::brain::testing::NullMemoryStore</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#a1ce15406771c090752f04a062004f706">aw::smlq_sfw::infra::storage::SqliteMemoryStore</a>, <a class="el" href="structFakeMemoryStore.html#a17ff5b5d235c12bcee50559c6e608aeb">FakeMemoryStore</a>, and <a class="el" href="structtools__test_1_1FakeMemoryStore.html#a17ff5b5d235c12bcee50559c6e608aeb">tools_test::FakeMemoryStore</a>.</p>
 
 </div>
 </div>
@@ -750,7 +873,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Implemented in <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a745f87c4548187622c7f33b10649a08b">aw::smlq_sfw::brain::testing::NullMemoryStore</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#a4b69afb04e95a651fb3a07f51d704fe3">aw::smlq_sfw::infra::storage::SqliteMemoryStore</a>, <a class="el" href="structFakeMemoryStore.html#af31e67e6431e6e5c2ea5266ecbfe2afb">FakeMemoryStore</a>, and <a class="el" href="structtools__test_1_1FakeMemoryStore.html#af31e67e6431e6e5c2ea5266ecbfe2afb">tools_test::FakeMemoryStore</a>.</p>
+<p>Implemented in <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeStore.html#a04e835286d53fc43b181e5ee1aa30797">aw::smlq_sfw::app::testing::web::FakeStore</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1testing_1_1writer_1_1FakeStore.html#a5e0e1b7f0713dcb5d13a2292cbc3d788">aw::smlq_sfw::app::testing::writer::FakeStore</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a745f87c4548187622c7f33b10649a08b">aw::smlq_sfw::brain::testing::NullMemoryStore</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#a4b69afb04e95a651fb3a07f51d704fe3">aw::smlq_sfw::infra::storage::SqliteMemoryStore</a>, <a class="el" href="structFakeMemoryStore.html#af31e67e6431e6e5c2ea5266ecbfe2afb">FakeMemoryStore</a>, and <a class="el" href="structtools__test_1_1FakeMemoryStore.html#af31e67e6431e6e5c2ea5266ecbfe2afb">tools_test::FakeMemoryStore</a>.</p>
 
 </div>
 </div>
@@ -796,7 +919,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Implemented in <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a90f0d36e9374630aeee7c3ff4b23a8dc">aw::smlq_sfw::brain::testing::NullMemoryStore</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#a0faaabb7d1bbe496972e2c48c8ad40c2">aw::smlq_sfw::infra::storage::SqliteMemoryStore</a>, <a class="el" href="structFakeMemoryStore.html#ac82e6a9b9625d7f46b104a75fc20a16e">FakeMemoryStore</a>, and <a class="el" href="structtools__test_1_1FakeMemoryStore.html#ac82e6a9b9625d7f46b104a75fc20a16e">tools_test::FakeMemoryStore</a>.</p>
+<p>Implemented in <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeStore.html#a9579dcf13077d736405acfa202a549b9">aw::smlq_sfw::app::testing::web::FakeStore</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1testing_1_1writer_1_1FakeStore.html#ad91e6202fa8455e6def78b280a5770d8">aw::smlq_sfw::app::testing::writer::FakeStore</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a90f0d36e9374630aeee7c3ff4b23a8dc">aw::smlq_sfw::brain::testing::NullMemoryStore</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#a0faaabb7d1bbe496972e2c48c8ad40c2">aw::smlq_sfw::infra::storage::SqliteMemoryStore</a>, <a class="el" href="structFakeMemoryStore.html#ac82e6a9b9625d7f46b104a75fc20a16e">FakeMemoryStore</a>, and <a class="el" href="structtools__test_1_1FakeMemoryStore.html#ac82e6a9b9625d7f46b104a75fc20a16e">tools_test::FakeMemoryStore</a>.</p>
 
 </div>
 </div>
@@ -827,7 +950,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Implemented in <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#adca7ae3dbe9b48bb36f4b6a01428b003">aw::smlq_sfw::brain::testing::NullMemoryStore</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#ab920780b765a0f0ba0d21eae9779b9a5">aw::smlq_sfw::infra::storage::SqliteMemoryStore</a>, <a class="el" href="structFakeMemoryStore.html#ac89433e3b9da406f1b149934f82a2595">FakeMemoryStore</a>, and <a class="el" href="structtools__test_1_1FakeMemoryStore.html#ac89433e3b9da406f1b149934f82a2595">tools_test::FakeMemoryStore</a>.</p>
+<p>Implemented in <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeStore.html#a2a9150808fb9668806350420dbdfd4f6">aw::smlq_sfw::app::testing::web::FakeStore</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1testing_1_1writer_1_1FakeStore.html#a969070acf95a17747bce45727e4a3e8d">aw::smlq_sfw::app::testing::writer::FakeStore</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#adca7ae3dbe9b48bb36f4b6a01428b003">aw::smlq_sfw::brain::testing::NullMemoryStore</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#ab920780b765a0f0ba0d21eae9779b9a5">aw::smlq_sfw::infra::storage::SqliteMemoryStore</a>, <a class="el" href="structFakeMemoryStore.html#ac89433e3b9da406f1b149934f82a2595">FakeMemoryStore</a>, and <a class="el" href="structtools__test_1_1FakeMemoryStore.html#ac89433e3b9da406f1b149934f82a2595">tools_test::FakeMemoryStore</a>.</p>
 
 </div>
 </div>

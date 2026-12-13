@@ -15,7 +15,10 @@ var classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore =
     [ "save_note", "classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html#aa3e864b1275f1ba289eaa9110dbace0a", null ],
     [ "save_note_embedding", "classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html#a81d26ad783dbfdbd10edc558ad2d98c6", null ],
     [ "save_personality_profile", "classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html#a9d79117818d7fff70f9bc9c7615fb8fb", null ],
-    [ "save_web_document", "classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html#a5167bab322fa114cc39a22699ecd01ad", null ],
+    [ "save_web_chunk_embedding", "classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html#a01c08fce2723ad2d53b6854bf2923b5a", null ],
+    [ "save_web_chunks", "classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html#a06695439bb6ebb94ec77c273ab0a5c3f", null ],
+    [ "save_web_document", "classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html#a9921961895ce5321e83e757699d27ce8", null ],
+    [ "search_web_chunks", "classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html#a61abe91681347dff41c38fa83cbabe94", null ],
     [ "similar_messages", "classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html#afe21e9a6d9c92c44f55fe7d345c8b85c", null ],
     [ "similar_notes", "classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html#a8509ea0e5a45eb4fbef7d14db7d94ecb", null ],
     [ "upsert_fact", "classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html#a8c5bb5f720e2f84d7aa66e3f21b18dd0", null ]

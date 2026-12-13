@@ -118,9 +118,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('web__ingest_8h
 </div><!--header-->
 <div class="contents">
 
-<p>WebIngest and kWebPollInterval — the poll that reads the configured feeds into the store and publishes each new document.  
+<p>WebIngest, kWebPollInterval and the poll's chunking bounds — the poll that reads the configured feeds into the store, splits each new document into chunks, embeds them and publishes the document.  
 <a href="#details">More...</a></p>
-<div class="textblock"><code>#include &quot;<a class="el" href="core_2include_2core_2storage_2memory__store_8hpp_source.html">core/storage/memory_store.hpp</a>&quot;</code><br />
+<div class="textblock"><code>#include &quot;<a class="el" href="illm__client_8hpp_source.html">core/llm/illm_client.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="core_2include_2core_2storage_2memory__store_8hpp_source.html">core/storage/memory_store.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="itelemetry_8hpp_source.html">core/telemetry/itelemetry.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="trace__id_8hpp_source.html">core/trace_id.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="types_8hpp_source.html">core/types.hpp</a>&quot;</code><br />
@@ -130,9 +131,12 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('web__ingest_8h
 <code>#include &lt;aw/tpl/threading/tasks/task.hpp&gt;</code><br />
 <code>#include &lt;aw/tobus/event_bus.hpp&gt;</code><br />
 <code>#include &lt;chrono&gt;</code><br />
+<code>#include &lt;cstddef&gt;</code><br />
+<code>#include &lt;cstdint&gt;</code><br />
 <code>#include &lt;functional&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
+<code>#include &lt;string_view&gt;</code><br />
 <code>#include &lt;vector&gt;</code><br />
 </div>
 <p><a href="web__ingest_8hpp_source.html">Go to the source code of this file.</a></p>
@@ -153,12 +157,20 @@ Typedefs</h2></td></tr>
 <tr class="memitem:a9f56603bd09843385bd93c67d85f40ea" id="r_a9f56603bd09843385bd93c67d85f40ea"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#a9f56603bd09843385bd93c67d85f40ea">aw::smlq_sfw::app::wiring::web_clock_fn</a> = std::function&lt;std::chrono::system_clock::time_point()&gt;</td></tr>
 <tr class="memitem:a7b7071c0883ac03c1b25ef311dc36139" id="r_a7b7071c0883ac03c1b25ef311dc36139"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#a7b7071c0883ac03c1b25ef311dc36139">aw::smlq_sfw::app::wiring::web_sleep_fn</a></td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
+Functions</h2></td></tr>
+<tr class="memitem:a0a59a0fdbed74eadb73bff7f2cfb0364" id="r_a0a59a0fdbed74eadb73bff7f2cfb0364"><td class="memItemLeft">std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#a0a59a0fdbed74eadb73bff7f2cfb0364">aw::smlq_sfw::app::wiring::chunk_web_text</a> (std::string_view text)</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
 <tr class="memitem:a6a0e44a47269821973a39e7039882c1a" id="r_a6a0e44a47269821973a39e7039882c1a"><td class="memItemLeft">constexpr std::chrono::minutes&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#a6a0e44a47269821973a39e7039882c1a">aw::smlq_sfw::app::wiring::kWebPollInterval</a> {15}</td></tr>
+<tr class="memitem:ac121af9ffc495dfd2bd7144e7c958e5b" id="r_ac121af9ffc495dfd2bd7144e7c958e5b"><td class="memItemLeft">constexpr std::size_t&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#ac121af9ffc495dfd2bd7144e7c958e5b">aw::smlq_sfw::app::wiring::kWebChunkChars</a> = 800</td></tr>
+<tr class="memitem:ab5e01568d7873bc57536d4d7ca5231f9" id="r_ab5e01568d7873bc57536d4d7ca5231f9"><td class="memItemLeft">constexpr std::size_t&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#ab5e01568d7873bc57536d4d7ca5231f9">aw::smlq_sfw::app::wiring::kWebChunkOverlap</a> = 120</td></tr>
+<tr class="memitem:a5a3af30b7ae99cac1772d5cb8badeeb4" id="r_a5a3af30b7ae99cac1772d5cb8badeeb4"><td class="memItemLeft">constexpr std::size_t&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#a5a3af30b7ae99cac1772d5cb8badeeb4">aw::smlq_sfw::app::wiring::kWebChunksPerDocument</a> = 16</td></tr>
+<tr class="memitem:a0e619093d350b534fc00b93abd05a345" id="r_a0e619093d350b534fc00b93abd05a345"><td class="memItemLeft">constexpr std::size_t&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#a0e619093d350b534fc00b93abd05a345">aw::smlq_sfw::app::wiring::kWebDocumentsPerPoll</a> = 5</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>WebIngest and kWebPollInterval — the poll that reads the configured feeds into the store and publishes each new document. </p>
+<div class="textblock"><p>WebIngest, kWebPollInterval and the poll's chunking bounds — the poll that reads the configured feeds into the store, splits each new document into chunks, embeds them and publishes the document. </p>
 
 <p class="definition">Definition in file <a class="el" href="web__ingest_8hpp_source.html">web_ingest.hpp</a>.</p>
 </div></div><!-- contents -->

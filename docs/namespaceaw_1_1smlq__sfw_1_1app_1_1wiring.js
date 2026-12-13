@@ -15,11 +15,16 @@ var namespaceaw_1_1smlq__sfw_1_1app_1_1wiring =
     [ "web_clock_fn", "namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#a9f56603bd09843385bd93c67d85f40ea", null ],
     [ "web_sleep_fn", "namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#a7b7071c0883ac03c1b25ef311dc36139", null ],
     [ "build_graph", "namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#a1a4b244ec152beb84f8a7d7576b5ef2d", null ],
+    [ "chunk_web_text", "namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#a0a59a0fdbed74eadb73bff7f2cfb0364", null ],
     [ "configure_logging", "namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#aec0235deb0db8d569d8d7554f9e399a6", null ],
     [ "describe", "namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#a412b4d7feed834af653ef8644903b658", null ],
     [ "import_history", "namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#a13614a49e4293cca7e8d23a1f97213ef", null ],
     [ "make_embed_hook", "namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#a0c9ee3244757c3d7b03542b6468b2d03", null ],
     [ "next_daily_run", "namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#ace11083a31906b7c9005e751ac740b8c", null ],
     [ "on_signal", "namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#ab8db9120502492e28e3c52264011d5c6", null ],
+    [ "kWebChunkChars", "namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#ac121af9ffc495dfd2bd7144e7c958e5b", null ],
+    [ "kWebChunkOverlap", "namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#ab5e01568d7873bc57536d4d7ca5231f9", null ],
+    [ "kWebChunksPerDocument", "namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#a5a3af30b7ae99cac1772d5cb8badeeb4", null ],
+    [ "kWebDocumentsPerPoll", "namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#a0e619093d350b534fc00b93abd05a345", null ],
     [ "kWebPollInterval", "namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#a6a0e44a47269821973a39e7039882c1a", null ]
 ];

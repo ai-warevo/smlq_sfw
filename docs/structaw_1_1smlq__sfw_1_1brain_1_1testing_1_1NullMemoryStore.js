@@ -14,7 +14,10 @@ var structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore =
     [ "save_note", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a4609691b11fe9aa0c6a0928a7f9a3198", null ],
     [ "save_note_embedding", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a18e6ed9abffcafcb30e728cacfee58a5", null ],
     [ "save_personality_profile", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#aaff639a9c5bdeb68b4a39e295155d348", null ],
-    [ "save_web_document", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#ac8aac1eb647ab10e896a8bdda6e0a646", null ],
+    [ "save_web_chunk_embedding", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a46c8e214054880a1bd0e880b53e4c5d4", null ],
+    [ "save_web_chunks", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a280d1d2fde915c7b8fd02a31a92dc2c9", null ],
+    [ "save_web_document", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a13280a11919b53bc6b4693092d8ae525", null ],
+    [ "search_web_chunks", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a945f80676e68a1b6e2aa89bbeaf4c1e8", null ],
     [ "similar_messages", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a745f87c4548187622c7f33b10649a08b", null ],
     [ "similar_notes", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a90f0d36e9374630aeee7c3ff4b23a8dc", null ],
     [ "upsert_fact", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#adca7ae3dbe9b48bb36f4b6a01428b003", null ]

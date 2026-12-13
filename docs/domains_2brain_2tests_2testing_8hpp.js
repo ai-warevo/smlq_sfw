@@ -6,7 +6,6 @@ var domains_2brain_2tests_2testing_8hpp =
     [ "aw::smlq_sfw::brain::testing::FakeClock", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1FakeClock.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1FakeClock" ],
     [ "aw::smlq_sfw::brain::testing::FixedWallClock", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1FixedWallClock.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1FixedWallClock" ],
     [ "aw::smlq_sfw::brain::testing::RecordingTelemetry", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingTelemetry.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingTelemetry" ],
-    [ "aw::smlq_sfw::brain::testing::NullMemoryStore", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore" ],
     [ "aw::smlq_sfw::brain::testing::TestPromptSource", "classaw_1_1smlq__sfw_1_1brain_1_1testing_1_1TestPromptSource.html", "classaw_1_1smlq__sfw_1_1brain_1_1testing_1_1TestPromptSource" ],
     [ "aw::smlq_sfw::brain::testing::Gate", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1Gate.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1Gate" ],
     [ "aw::smlq_sfw::brain::testing::OrderLog", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1OrderLog.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1OrderLog" ],

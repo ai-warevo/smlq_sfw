@@ -12,5 +12,6 @@ var dir_67400e4f2232f9e87d5373576f9f9ce8 =
     [ "010_message_kind.hpp", "010__message__kind_8hpp.html", "010__message__kind_8hpp" ],
     [ "011_notes.hpp", "011__notes_8hpp.html", "011__notes_8hpp" ],
     [ "012_web_documents.hpp", "012__web__documents_8hpp.html", "012__web__documents_8hpp" ],
+    [ "013_web_chunks.hpp", "013__web__chunks_8hpp.html", "013__web__chunks_8hpp" ],
     [ "migration.hpp", "migration_8hpp.html", "migration_8hpp" ]
 ];

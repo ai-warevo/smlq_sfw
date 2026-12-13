@@ -118,18 +118,22 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('web__store__te
 </div><!--header-->
 <div class="contents">
 
-<p>the web half of the store: its own migration, the insert that is its own dedup lookup — the window, the unchanged excerpt, the canonical address as the identity — and the newest-first read  
+<p>the web half of the store: its two migrations, the insert that is its own dedup lookup — the window, the unchanged excerpt, the canonical address as the identity — the newest-first read, and the chunks with their vectors: stored in order, ranked by cosine over the newest 2,000, gone with their document  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="memory__store__factory_8hpp_source.html">storage/memory_store_factory.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="migrator_8hpp_source.html">migrator.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="infra_2storage_2tests_2testing_8hpp_source.html">testing.hpp</a>&quot;</code><br />
+<code>#include &lt;catch2/catch_approx.hpp&gt;</code><br />
 <code>#include &lt;catch2/catch_test_macros.hpp&gt;</code><br />
+<code>#include &lt;fmt/format.h&gt;</code><br />
 <code>#include &lt;sqlite3.h&gt;</code><br />
 <code>#include &lt;chrono&gt;</code><br />
 <code>#include &lt;cstddef&gt;</code><br />
 <code>#include &lt;cstdint&gt;</code><br />
+<code>#include &lt;expected&gt;</code><br />
 <code>#include &lt;filesystem&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
+<code>#include &lt;optional&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
 <code>#include &lt;string_view&gt;</code><br />
 <code>#include &lt;utility&gt;</code><br />
@@ -140,15 +144,18 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('web__store__te
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a3e22f896b5306e0585826307a6fff587" id="r_a3e22f896b5306e0585826307a6fff587"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a3e22f896b5306e0585826307a6fff587">TEST_CASE</a> (&quot;storage: web_documents is a migration of its own and the down undoes it&quot;, &quot;[storage][web]&quot;)</td></tr>
+<tr class="memitem:a80c349883859aecbb979dfdaf9b587a3" id="r_a80c349883859aecbb979dfdaf9b587a3"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a80c349883859aecbb979dfdaf9b587a3">TEST_CASE</a> (&quot;storage: web_chunks and web_chunk_embeddings are a migration of their own and the down undoes it&quot;, &quot;[storage][web]&quot;)</td></tr>
 <tr class="memitem:ab6f9f8c63095d89248ffc692b001538a" id="r_ab6f9f8c63095d89248ffc692b001538a"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ab6f9f8c63095d89248ffc692b001538a">TEST_CASE</a> (&quot;storage: a document is <a class="el" href="test__deferred__tick_8cpp.html#a9d10facb94290ab5d4e691af8fa6a907">stored</a> once per address, window and excerpt&quot;, &quot;[storage][web]&quot;)</td></tr>
+<tr class="memitem:a180897bca7cdd1f2f6dfebd4da7df52a" id="r_a180897bca7cdd1f2f6dfebd4da7df52a"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a180897bca7cdd1f2f6dfebd4da7df52a">TEST_CASE</a> (&quot;storage: chunks are <a class="el" href="test__deferred__tick_8cpp.html#a9d10facb94290ab5d4e691af8fa6a907">stored</a> in order, ranked by cosine and go with their document&quot;, &quot;[storage][web]&quot;)</td></tr>
+<tr class="memitem:a3e9e3a5d3dc5abea1b1a958752d8413b" id="r_a3e9e3a5d3dc5abea1b1a958752d8413b"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a3e9e3a5d3dc5abea1b1a958752d8413b">TEST_CASE</a> (&quot;storage: the chunk search ranks the newest 2,000 embedded chunks only&quot;, &quot;[storage][web]&quot;)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>the web half of the store: its own migration, the insert that is its own dedup lookup — the window, the unchanged excerpt, the canonical address as the identity — and the newest-first read </p>
+<div class="textblock"><p>the web half of the store: its two migrations, the insert that is its own dedup lookup — the window, the unchanged excerpt, the canonical address as the identity — the newest-first read, and the chunks with their vectors: stored in order, ranked by cosine over the newest 2,000, gone with their document </p>
 
 <p class="definition">Definition in file <a class="el" href="web__store__test_8cpp_source.html">web_store_test.cpp</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="ab6f9f8c63095d89248ffc692b001538a" name="ab6f9f8c63095d89248ffc692b001538a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab6f9f8c63095d89248ffc692b001538a">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/2]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ab6f9f8c63095d89248ffc692b001538a">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/5]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -171,12 +178,91 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="web__store__test_8cpp_source.html#l00112">112</a> of file <a class="el" href="web__store__test_8cpp_source.html">web_store_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="web__store__test_8cpp_source.html#l00154">154</a> of file <a class="el" href="web__store__test_8cpp_source.html">web_store_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a180897bca7cdd1f2f6dfebd4da7df52a" name="a180897bca7cdd1f2f6dfebd4da7df52a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a180897bca7cdd1f2f6dfebd4da7df52a">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/5]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;storage: chunks are <a class="el" href="test__deferred__tick_8cpp.html#a9d10facb94290ab5d4e691af8fa6a907">stored</a> in</td>          <td class="paramname"><span class="paramname"><em>order</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">ranked by cosine and go with their document&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[storage][web]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="web__store__test_8cpp_source.html#l00208">208</a> of file <a class="el" href="web__store__test_8cpp_source.html">web_store_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a3e9e3a5d3dc5abea1b1a958752d8413b" name="a3e9e3a5d3dc5abea1b1a958752d8413b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3e9e3a5d3dc5abea1b1a958752d8413b">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/5]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;storage: the chunk search ranks the newest</td>          <td class="paramname"><span class="paramname"><em>2</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">000 embedded chunks only&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[storage][web]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="web__store__test_8cpp_source.html#l00287">287</a> of file <a class="el" href="web__store__test_8cpp_source.html">web_store_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a80c349883859aecbb979dfdaf9b587a3" name="a80c349883859aecbb979dfdaf9b587a3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a80c349883859aecbb979dfdaf9b587a3">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/5]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;storage: web_chunks and web_chunk_embeddings are a migration of their own and the down undoes it&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[storage][web]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="web__store__test_8cpp_source.html#l00133">133</a> of file <a class="el" href="web__store__test_8cpp_source.html">web_store_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a3e22f896b5306e0585826307a6fff587" name="a3e22f896b5306e0585826307a6fff587"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3e22f896b5306e0585826307a6fff587">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/2]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a3e22f896b5306e0585826307a6fff587">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/5]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -194,7 +280,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="web__store__test_8cpp_source.html#l00095">95</a> of file <a class="el" href="web__store__test_8cpp_source.html">web_store_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="web__store__test_8cpp_source.html#l00117">117</a> of file <a class="el" href="web__store__test_8cpp_source.html">web_store_test.cpp</a>.</p>
 
 </div>
 </div>

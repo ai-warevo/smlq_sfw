@@ -1,5 +1,6 @@
 var namespaceaw_1_1smlq__sfw_1_1app =
 [
+    [ "testing", "namespaceaw_1_1smlq__sfw_1_1app_1_1testing.html", "namespaceaw_1_1smlq__sfw_1_1app_1_1testing" ],
     [ "wiring", "namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html", "namespaceaw_1_1smlq__sfw_1_1app_1_1wiring" ],
     [ "ConfigPromptSource", "classaw_1_1smlq__sfw_1_1app_1_1ConfigPromptSource.html", "classaw_1_1smlq__sfw_1_1app_1_1ConfigPromptSource" ],
     [ "ConfigReloader", "classaw_1_1smlq__sfw_1_1app_1_1ConfigReloader.html", "classaw_1_1smlq__sfw_1_1app_1_1ConfigReloader" ],

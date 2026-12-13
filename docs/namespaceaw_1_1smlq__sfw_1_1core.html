@@ -178,6 +178,7 @@ Classes</h2></td></tr>
 <tr class="memitem:TurnStep" id="r_TurnStep"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1TurnStep.html">TurnStep</a></td></tr>
 <tr class="memitem:UserFact" id="r_UserFact"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1UserFact.html">UserFact</a></td></tr>
 <tr class="memitem:VoiceConfig" id="r_VoiceConfig"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1VoiceConfig.html">VoiceConfig</a></td></tr>
+<tr class="memitem:WebChunkHit" id="r_WebChunkHit"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1WebChunkHit.html">WebChunkHit</a></td></tr>
 <tr class="memitem:WebConfig" id="r_WebConfig"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1WebConfig.html">WebConfig</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-concepts" class="groupheader"><a id="concepts" name="concepts"></a>
@@ -563,6 +564,8 @@ Variables</h2></td></tr>
 <tr class="memitem:a175a1adbd1c4f73ed578d361e6fe87d0" id="r_a175a1adbd1c4f73ed578d361e6fe87d0"><td class="memItemLeft">constexpr std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#a175a1adbd1c4f73ed578d361e6fe87d0">kMaxNoteChars</a> = 2'000</td></tr>
 <tr class="memitem:a19b286c7ba7520b0ecb93350269a6687" id="r_a19b286c7ba7520b0ecb93350269a6687"><td class="memItemLeft">constexpr std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#a19b286c7ba7520b0ecb93350269a6687">kMaxNotesPerChat</a> = 500</td></tr>
 <tr class="memitem:aef8f41ce4fe72537b97d3a519cf40c71" id="r_aef8f41ce4fe72537b97d3a519cf40c71"><td class="memItemLeft">constexpr std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#aef8f41ce4fe72537b97d3a519cf40c71">kNoteSearchCandidates</a> = 500</td></tr>
+<tr class="memitem:ae276e2f5bef6f740238870fcbeb26334" id="r_ae276e2f5bef6f740238870fcbeb26334"><td class="memItemLeft">constexpr std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#ae276e2f5bef6f740238870fcbeb26334">kWebSearchCandidates</a> = 2'000</td></tr>
+<tr class="memitem:a56a77e5ba676f3aa37f58e43de6b1126" id="r_a56a77e5ba676f3aa37f58e43de6b1126"><td class="memItemLeft">constexpr std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#a56a77e5ba676f3aa37f58e43de6b1126">kWebChunkHits</a> = 8</td></tr>
 </table>
 <a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
 <a id="a32351094eb4c174f46a59ed94bac32da" name="a32351094eb4c174f46a59ed94bac32da"></a>
@@ -4551,6 +4554,54 @@ requires TraceIdSource&lt;T&gt;</div>
 </div><div class="memdoc">
 
 <p class="definition">Definition at line <a class="el" href="core_2include_2core_2storage_2memory__store_8hpp_source.html#l00129">129</a> of file <a class="el" href="core_2include_2core_2storage_2memory__store_8hpp_source.html">memory_store.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a56a77e5ba676f3aa37f58e43de6b1126" name="a56a77e5ba676f3aa37f58e43de6b1126"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a56a77e5ba676f3aa37f58e43de6b1126">&#9670;&#160;</a></span>kWebChunkHits</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t aw::smlq_sfw::core::kWebChunkHits = 8</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="core_2include_2core_2storage_2memory__store_8hpp_source.html#l00152">152</a> of file <a class="el" href="core_2include_2core_2storage_2memory__store_8hpp_source.html">memory_store.hpp</a>.</p>
+
+</div>
+</div>
+<a id="ae276e2f5bef6f740238870fcbeb26334" name="ae276e2f5bef6f740238870fcbeb26334"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae276e2f5bef6f740238870fcbeb26334">&#9670;&#160;</a></span>kWebSearchCandidates</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t aw::smlq_sfw::core::kWebSearchCandidates = 2'000</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="core_2include_2core_2storage_2memory__store_8hpp_source.html#l00151">151</a> of file <a class="el" href="core_2include_2core_2storage_2memory__store_8hpp_source.html">memory_store.hpp</a>.</p>
 
 </div>
 </div>

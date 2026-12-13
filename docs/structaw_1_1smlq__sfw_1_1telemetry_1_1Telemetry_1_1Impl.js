@@ -68,5 +68,7 @@ var structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl =
     [ "web_bytes", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a4bcac4132b564efb1e72416225d6f33b", null ],
     [ "web_fetch_latency", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#aa98724fcad01e044062eb2607dfca856", null ],
     [ "web_fetches", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a85e43a269da6f15f32a8da8273a28c39", null ],
-    [ "web_items", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a71e247dafe1d19e90f2ba93c4e3327ae", null ]
+    [ "web_items", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a71e247dafe1d19e90f2ba93c4e3327ae", null ],
+    [ "web_search", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#aac8cb43fc37250a086ac2f05985c2a1d", null ],
+    [ "web_search_hits", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#af7466accf2138aef5cbde40c3f8d29ea", null ]
 ];

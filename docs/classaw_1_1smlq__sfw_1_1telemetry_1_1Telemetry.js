@@ -37,6 +37,7 @@ var classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry =
     [ "observe_tts_latency", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#ae8de9aff59f69bbb3955e352379fa335", null ],
     [ "observe_vision_latency", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#ac8906c91ef9b76a0736dbb4bea01f19d", null ],
     [ "observe_web_fetch_latency", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#aa43d43ca43183505b8c2e2b44648aa6b", null ],
+    [ "observe_web_search", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a6556cfa3b74b498e110c8a09a1d284aa", null ],
     [ "personality_profile_load", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a5b5a67db690506d44bc16c67f71c4e25", null ],
     [ "personality_redaction", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a1ba9fddd417d1e3de1f9e831b13b4760", null ],
     [ "proactive_attempt", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#af656a1070a950a8947a1cab48648e68a", null ],
@@ -64,5 +65,6 @@ var classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry =
     [ "vision_request", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a9c7583e1650d78cf2dcafb51efaf6aab", null ],
     [ "web_bytes", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#a296fd027c4832e4252aa779a7c76bf01", null ],
     [ "web_fetch", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#ab520377a7aa01cb9a3f9de356023ef3b", null ],
-    [ "web_item", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#af2710b17b6c826490d17f40e509cbb7f", null ]
+    [ "web_item", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#af2710b17b6c826490d17f40e509cbb7f", null ],
+    [ "web_search_hits", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#ada92e2101d69d0ddbe841279d646dc3d", null ]
 ];

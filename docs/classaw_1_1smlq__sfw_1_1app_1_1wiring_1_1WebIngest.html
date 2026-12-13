@@ -122,15 +122,15 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classaw_1_1sml
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a14245d7662e5e573b4512dc2620f7c28" id="r_a14245d7662e5e573b4512dc2620f7c28"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a14245d7662e5e573b4512dc2620f7c28">WebIngest</a> (std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1web_1_1IWebContentSource.html">core::web::IWebContentSource</a> &gt; source, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html">core::IMemoryStore</a> &gt; store, std::shared_ptr&lt; aw::tobus::IEventBus &gt; bus, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html">core::ITelemetry</a> &gt; telemetry, std::vector&lt; std::string &gt; feeds, std::chrono::minutes dedup, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#a9f56603bd09843385bd93c67d85f40ea">web_clock_fn</a> now, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#a7b7071c0883ac03c1b25ef311dc36139">web_sleep_fn</a> sleep, std::function&lt; <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a>()&gt; trace_id)</td></tr>
+<tr class="memitem:a62c98c691537c018c6e67b4c37c03369" id="r_a62c98c691537c018c6e67b4c37c03369"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a62c98c691537c018c6e67b4c37c03369">WebIngest</a> (std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1web_1_1IWebContentSource.html">core::web::IWebContentSource</a> &gt; source, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html">core::IMemoryStore</a> &gt; store, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient.html">core::llm::ILLMClient</a> &gt; llm, std::shared_ptr&lt; aw::tobus::IEventBus &gt; bus, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html">core::ITelemetry</a> &gt; telemetry, std::vector&lt; std::string &gt; feeds, std::chrono::minutes dedup, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#a9f56603bd09843385bd93c67d85f40ea">web_clock_fn</a> now, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#a7b7071c0883ac03c1b25ef311dc36139">web_sleep_fn</a> sleep, std::function&lt; <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a>()&gt; trace_id)</td></tr>
 <tr class="memitem:af4ed9c31cc15915b1cca05877cddfcd8" id="r_af4ed9c31cc15915b1cca05877cddfcd8"><td class="memItemLeft">aw::tpl::threading::tasks::Task&lt; void &gt;&#160;</td><td class="memItemRight"><a class="el" href="#af4ed9c31cc15915b1cca05877cddfcd8">run</a> (aw::tpl::threading::CancellationToken cancel)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="web__ingest_8hpp_source.html#l00042">42</a> of file <a class="el" href="web__ingest_8hpp_source.html">web_ingest.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="web__ingest_8hpp_source.html#l00064">64</a> of file <a class="el" href="web__ingest_8hpp_source.html">web_ingest.hpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a14245d7662e5e573b4512dc2620f7c28" name="a14245d7662e5e573b4512dc2620f7c28"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a14245d7662e5e573b4512dc2620f7c28">&#9670;&#160;</a></span>WebIngest()</h2>
+<a id="a62c98c691537c018c6e67b4c37c03369" name="a62c98c691537c018c6e67b4c37c03369"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a62c98c691537c018c6e67b4c37c03369">&#9670;&#160;</a></span>WebIngest()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -144,6 +144,11 @@ Public Member Functions</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html">core::IMemoryStore</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>store</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient.html">core::llm::ILLMClient</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>llm</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -183,7 +188,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="web__ingest_8cpp_source.html#l00019">19</a> of file <a class="el" href="web__ingest_8cpp_source.html">web_ingest.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="web__ingest_8cpp_source.html#l00051">51</a> of file <a class="el" href="web__ingest_8cpp_source.html">web_ingest.cpp</a>.</p>
 
 </div>
 </div>
@@ -211,7 +216,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="web__ingest_8cpp_source.html#l00034">34</a> of file <a class="el" href="web__ingest_8cpp_source.html">web_ingest.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="web__ingest_8cpp_source.html#l00068">68</a> of file <a class="el" href="web__ingest_8cpp_source.html">web_ingest.cpp</a>.</p>
 
 </div>
 </div>

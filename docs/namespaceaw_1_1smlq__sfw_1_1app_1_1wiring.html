@@ -147,10 +147,15 @@ Functions</h2></td></tr>
 <tr class="memitem:ace11083a31906b7c9005e751ac740b8c" id="r_ace11083a31906b7c9005e751ac740b8c"><td class="memItemLeft">std::chrono::system_clock::time_point&#160;</td><td class="memItemRight"><a class="el" href="#ace11083a31906b7c9005e751ac740b8c">next_daily_run</a> (std::chrono::system_clock::time_point now, int hour, const <a class="el" href="#a458d14eced7e777f588426a4b503d22a">local_calendar_fn</a> &amp;local, const <a class="el" href="#a32ee7e8770303c9d6c637ac5ac4a0884">local_to_unix_fn</a> &amp;to_unix)</td></tr>
 <tr class="memitem:ab8db9120502492e28e3c52264011d5c6" id="r_ab8db9120502492e28e3c52264011d5c6"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ab8db9120502492e28e3c52264011d5c6">on_signal</a> (int sig) noexcept</td></tr>
 <tr class="memitem:a412b4d7feed834af653ef8644903b658" id="r_a412b4d7feed834af653ef8644903b658"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a412b4d7feed834af653ef8644903b658">describe</a> (const std::exception_ptr &amp;ep)</td></tr>
+<tr class="memitem:a0a59a0fdbed74eadb73bff7f2cfb0364" id="r_a0a59a0fdbed74eadb73bff7f2cfb0364"><td class="memItemLeft">std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a0a59a0fdbed74eadb73bff7f2cfb0364">chunk_web_text</a> (std::string_view text)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
 <tr class="memitem:a6a0e44a47269821973a39e7039882c1a" id="r_a6a0e44a47269821973a39e7039882c1a"><td class="memItemLeft">constexpr std::chrono::minutes&#160;</td><td class="memItemRight"><a class="el" href="#a6a0e44a47269821973a39e7039882c1a">kWebPollInterval</a> {15}</td></tr>
+<tr class="memitem:ac121af9ffc495dfd2bd7144e7c958e5b" id="r_ac121af9ffc495dfd2bd7144e7c958e5b"><td class="memItemLeft">constexpr std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#ac121af9ffc495dfd2bd7144e7c958e5b">kWebChunkChars</a> = 800</td></tr>
+<tr class="memitem:ab5e01568d7873bc57536d4d7ca5231f9" id="r_ab5e01568d7873bc57536d4d7ca5231f9"><td class="memItemLeft">constexpr std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#ab5e01568d7873bc57536d4d7ca5231f9">kWebChunkOverlap</a> = 120</td></tr>
+<tr class="memitem:a5a3af30b7ae99cac1772d5cb8badeeb4" id="r_a5a3af30b7ae99cac1772d5cb8badeeb4"><td class="memItemLeft">constexpr std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#a5a3af30b7ae99cac1772d5cb8badeeb4">kWebChunksPerDocument</a> = 16</td></tr>
+<tr class="memitem:a0e619093d350b534fc00b93abd05a345" id="r_a0e619093d350b534fc00b93abd05a345"><td class="memItemLeft">constexpr std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#a0e619093d350b534fc00b93abd05a345">kWebDocumentsPerPoll</a> = 5</td></tr>
 </table>
 <a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
 <a id="a458d14eced7e777f588426a4b503d22a" name="a458d14eced7e777f588426a4b503d22a"></a>
@@ -247,7 +252,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="web__ingest_8hpp_source.html#l00032">32</a> of file <a class="el" href="web__ingest_8hpp_source.html">web_ingest.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="web__ingest_8hpp_source.html#l00051">51</a> of file <a class="el" href="web__ingest_8hpp_source.html">web_ingest.hpp</a>.</p>
 
 </div>
 </div>
@@ -265,7 +270,7 @@ Variables</h2></td></tr>
 <b>Initial value:</b><div class="fragment"><div class="line">std::function&lt;aw::tpl::threading::tasks::detail::CancelableSleepAwaiter(</div>
 <div class="line">   std::chrono::milliseconds, aw::tpl::threading::CancellationToken)&gt;</div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="web__ingest_8hpp_source.html#l00033">33</a> of file <a class="el" href="web__ingest_8hpp_source.html">web_ingest.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="web__ingest_8hpp_source.html#l00052">52</a> of file <a class="el" href="web__ingest_8hpp_source.html">web_ingest.hpp</a>.</p>
 
 </div>
 </div>
@@ -303,6 +308,33 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 
 <p class="definition">Definition at line <a class="el" href="graph_8cpp_source.html#l00043">43</a> of file <a class="el" href="graph_8cpp_source.html">graph.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a0a59a0fdbed74eadb73bff7f2cfb0364" name="a0a59a0fdbed74eadb73bff7f2cfb0364"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0a59a0fdbed74eadb73bff7f2cfb0364">&#9670;&#160;</a></span>chunk_web_text()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt; std::string &gt; aw::smlq_sfw::app::wiring::chunk_web_text </td>
+          <td>(</td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>text</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="web__ingest_8cpp_source.html#l00039">39</a> of file <a class="el" href="web__ingest_8cpp_source.html">web_ingest.cpp</a>.</p>
 
 </div>
 </div>
@@ -397,7 +429,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="graph_8cpp_source.html#l00307">307</a> of file <a class="el" href="graph_8cpp_source.html">graph.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="graph_8cpp_source.html#l00308">308</a> of file <a class="el" href="graph_8cpp_source.html">graph.cpp</a>.</p>
 
 </div>
 </div>
@@ -506,6 +538,102 @@ Variables</h2></td></tr>
 </div>
 </div>
 <a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
+<a id="ac121af9ffc495dfd2bd7144e7c958e5b" name="ac121af9ffc495dfd2bd7144e7c958e5b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac121af9ffc495dfd2bd7144e7c958e5b">&#9670;&#160;</a></span>kWebChunkChars</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t aw::smlq_sfw::app::wiring::kWebChunkChars = 800</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="web__ingest_8hpp_source.html#l00038">38</a> of file <a class="el" href="web__ingest_8hpp_source.html">web_ingest.hpp</a>.</p>
+
+</div>
+</div>
+<a id="ab5e01568d7873bc57536d4d7ca5231f9" name="ab5e01568d7873bc57536d4d7ca5231f9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab5e01568d7873bc57536d4d7ca5231f9">&#9670;&#160;</a></span>kWebChunkOverlap</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t aw::smlq_sfw::app::wiring::kWebChunkOverlap = 120</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="web__ingest_8hpp_source.html#l00039">39</a> of file <a class="el" href="web__ingest_8hpp_source.html">web_ingest.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a5a3af30b7ae99cac1772d5cb8badeeb4" name="a5a3af30b7ae99cac1772d5cb8badeeb4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5a3af30b7ae99cac1772d5cb8badeeb4">&#9670;&#160;</a></span>kWebChunksPerDocument</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t aw::smlq_sfw::app::wiring::kWebChunksPerDocument = 16</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="web__ingest_8hpp_source.html#l00040">40</a> of file <a class="el" href="web__ingest_8hpp_source.html">web_ingest.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a0e619093d350b534fc00b93abd05a345" name="a0e619093d350b534fc00b93abd05a345"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0e619093d350b534fc00b93abd05a345">&#9670;&#160;</a></span>kWebDocumentsPerPoll</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t aw::smlq_sfw::app::wiring::kWebDocumentsPerPoll = 5</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="web__ingest_8hpp_source.html#l00041">41</a> of file <a class="el" href="web__ingest_8hpp_source.html">web_ingest.hpp</a>.</p>
+
+</div>
+</div>
 <a id="a6a0e44a47269821973a39e7039882c1a" name="a6a0e44a47269821973a39e7039882c1a"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a6a0e44a47269821973a39e7039882c1a">&#9670;&#160;</a></span>kWebPollInterval</h2>
 
@@ -526,7 +654,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="web__ingest_8hpp_source.html#l00028">28</a> of file <a class="el" href="web__ingest_8hpp_source.html">web_ingest.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="web__ingest_8hpp_source.html#l00032">32</a> of file <a class="el" href="web__ingest_8hpp_source.html">web_ingest.hpp</a>.</p>
 
 </div>
 </div>
