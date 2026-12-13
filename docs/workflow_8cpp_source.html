@@ -220,7 +220,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('workflow_8cpp_
 <div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span><span class="keyword">constexpr</span> std::string_view kSaverClass = <span class="stringliteral">&quot;SaveImage&quot;</span>;</div>
 <div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span> </div>
 <div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>[[nodiscard]] <span class="keyword">const</span> NodeRule* find_node(std::string_view node_class) {</div>
-<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>    <span class="keyword">const</span> <span class="keyword">auto</span>* <span class="keyword">const</span> found = std::ranges::find(kNodes, node_class, &amp;NodeRule::node_class);</div>
+<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>    <span class="keyword">const</span> <span class="keyword">auto</span> found = std::ranges::find(kNodes, node_class, &amp;NodeRule::node_class);</div>
 <div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>    <span class="keywordflow">return</span> found == kNodes.end() ? nullptr : &amp;*found;</div>
 <div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>}</div>
 <div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span> </div>
