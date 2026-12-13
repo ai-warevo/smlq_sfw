@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-13 19:33:33</td>
+      <td>2026-12-13 21:03:12</td>
     </tr>
   </table>
 </div>
@@ -709,304 +709,325 @@
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">prometheus</span><span class="o">::</span><span class="n">Counter</span><span class="o">*</span><span class="w"> </span><span class="n">facts_written</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">nullptr</span><span class="p">;</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* The web search&#39;s two: its time and the hits one successful search returned, over recall&#39;s own query. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l90" href="#l90">90</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">prometheus</span><span class="o">::</span><span class="n">Counter</span><span class="o">*</span><span class="w"> </span><span class="n">facts_rejected</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">nullptr</span><span class="p">;</span></td>
+      <td class="src "><span class="w">    </span><span class="n">prometheus</span><span class="o">::</span><span class="n">Histogram</span><span class="o">*</span><span class="w"> </span><span class="n">web_search</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">nullptr</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l91" href="#l91">91</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">prometheus</span><span class="o">::</span><span class="n">Counter</span><span class="o">*</span><span class="w"> </span><span class="n">facts_used</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">nullptr</span><span class="p">;</span></td>
+      <td class="src "><span class="w">    </span><span class="n">prometheus</span><span class="o">::</span><span class="n">Histogram</span><span class="o">*</span><span class="w"> </span><span class="n">web_search_hits</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">nullptr</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l92" href="#l92">92</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">prometheus</span><span class="o">::</span><span class="n">Counter</span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="n">kHistoryImportStatuses</span><span class="p">.</span><span class="n">size</span><span class="p">()</span><span class="o">&gt;</span><span class="w"> </span><span class="n">import_records</span><span class="p">{};</span></td>
+      <td class="src "><span class="w">    </span><span class="n">prometheus</span><span class="o">::</span><span class="n">Counter</span><span class="o">*</span><span class="w"> </span><span class="n">facts_written</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">nullptr</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l93" href="#l93">93</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">prometheus</span><span class="o">::</span><span class="n">Counter</span><span class="o">*</span><span class="w"> </span><span class="n">import_batches</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">nullptr</span><span class="p">;</span></td>
+      <td class="src "><span class="w">    </span><span class="n">prometheus</span><span class="o">::</span><span class="n">Counter</span><span class="o">*</span><span class="w"> </span><span class="n">facts_rejected</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">nullptr</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l94" href="#l94">94</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* A family, not an array: the label is an approved version number, so the series follow the approvals. */</span></td>
+      <td class="src "><span class="w">    </span><span class="n">prometheus</span><span class="o">::</span><span class="n">Counter</span><span class="o">*</span><span class="w"> </span><span class="n">facts_used</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">nullptr</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l95" href="#l95">95</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">prometheus</span><span class="o">::</span><span class="n">Family</span><span class="o">&lt;</span><span class="n">prometheus</span><span class="o">::</span><span class="n">Counter</span><span class="o">&gt;*</span><span class="w"> </span><span class="n">personality_loads</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">nullptr</span><span class="p">;</span></td>
+      <td class="src "><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">prometheus</span><span class="o">::</span><span class="n">Counter</span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="n">kHistoryImportStatuses</span><span class="p">.</span><span class="n">size</span><span class="p">()</span><span class="o">&gt;</span><span class="w"> </span><span class="n">import_records</span><span class="p">{};</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l96" href="#l96">96</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">prometheus</span><span class="o">::</span><span class="n">Counter</span><span class="o">*</span><span class="w"> </span><span class="n">personality_redactions</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">nullptr</span><span class="p">;</span></td>
+      <td class="src "><span class="w">    </span><span class="n">prometheus</span><span class="o">::</span><span class="n">Counter</span><span class="o">*</span><span class="w"> </span><span class="n">import_batches</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">nullptr</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l97" href="#l97">97</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">prometheus</span><span class="o">::</span><span class="n">Counter</span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="n">kReloadResults</span><span class="p">.</span><span class="n">size</span><span class="p">()</span><span class="o">&gt;</span><span class="w"> </span><span class="n">reloads</span><span class="p">{};</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* A family, not an array: the label is an approved version number, so the series follow the approvals. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l98" href="#l98">98</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* The watch behind the reload: whether one runs, how many changes it reported and when the last one landed. */</span></td>
+      <td class="src "><span class="w">    </span><span class="n">prometheus</span><span class="o">::</span><span class="n">Family</span><span class="o">&lt;</span><span class="n">prometheus</span><span class="o">::</span><span class="n">Counter</span><span class="o">&gt;*</span><span class="w"> </span><span class="n">personality_loads</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">nullptr</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l99" href="#l99">99</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">prometheus</span><span class="o">::</span><span class="n">Gauge</span><span class="o">*</span><span class="w"> </span><span class="n">config_watch_ready</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">nullptr</span><span class="p">;</span></td>
+      <td class="src "><span class="w">    </span><span class="n">prometheus</span><span class="o">::</span><span class="n">Counter</span><span class="o">*</span><span class="w"> </span><span class="n">personality_redactions</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">nullptr</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l100" href="#l100">100</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">prometheus</span><span class="o">::</span><span class="n">Counter</span><span class="o">*</span><span class="w"> </span><span class="n">config_watch_changes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">nullptr</span><span class="p">;</span></td>
+      <td class="src "><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">prometheus</span><span class="o">::</span><span class="n">Counter</span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="n">kReloadResults</span><span class="p">.</span><span class="n">size</span><span class="p">()</span><span class="o">&gt;</span><span class="w"> </span><span class="n">reloads</span><span class="p">{};</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l101" href="#l101">101</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">prometheus</span><span class="o">::</span><span class="n">Gauge</span><span class="o">*</span><span class="w"> </span><span class="n">config_watch_last_change</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">nullptr</span><span class="p">;</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* The watch behind the reload: whether one runs, how many changes it reported and when the last one landed. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l102" href="#l102">102</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">prometheus</span><span class="o">::</span><span class="n">Counter</span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="n">kMoodLabels</span><span class="p">.</span><span class="n">size</span><span class="p">()</span><span class="o">&gt;</span><span class="w"> </span><span class="n">mood_updates</span><span class="p">{};</span></td>
+      <td class="src "><span class="w">    </span><span class="n">prometheus</span><span class="o">::</span><span class="n">Gauge</span><span class="o">*</span><span class="w"> </span><span class="n">config_watch_ready</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">nullptr</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l103" href="#l103">103</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">prometheus</span><span class="o">::</span><span class="n">Counter</span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="n">kMoodProposals</span><span class="p">.</span><span class="n">size</span><span class="p">()</span><span class="o">&gt;</span><span class="w"> </span><span class="n">mood_proposals</span><span class="p">{};</span></td>
+      <td class="src "><span class="w">    </span><span class="n">prometheus</span><span class="o">::</span><span class="n">Counter</span><span class="o">*</span><span class="w"> </span><span class="n">config_watch_changes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">nullptr</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l104" href="#l104">104</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">prometheus</span><span class="o">::</span><span class="n">Counter</span><span class="o">*</span><span class="w"> </span><span class="n">mood_loads</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">nullptr</span><span class="p">;</span></td>
+      <td class="src "><span class="w">    </span><span class="n">prometheus</span><span class="o">::</span><span class="n">Gauge</span><span class="o">*</span><span class="w"> </span><span class="n">config_watch_last_change</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">nullptr</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l105" href="#l105">105</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* The state as it is now: the three components and one 1/0 series per band. */</span></td>
+      <td class="src "><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">prometheus</span><span class="o">::</span><span class="n">Counter</span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="n">kMoodLabels</span><span class="p">.</span><span class="n">size</span><span class="p">()</span><span class="o">&gt;</span><span class="w"> </span><span class="n">mood_updates</span><span class="p">{};</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l106" href="#l106">106</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">prometheus</span><span class="o">::</span><span class="n">Gauge</span><span class="o">*</span><span class="w"> </span><span class="n">mood_valence</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">nullptr</span><span class="p">;</span></td>
+      <td class="src "><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">prometheus</span><span class="o">::</span><span class="n">Counter</span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="n">kMoodProposals</span><span class="p">.</span><span class="n">size</span><span class="p">()</span><span class="o">&gt;</span><span class="w"> </span><span class="n">mood_proposals</span><span class="p">{};</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l107" href="#l107">107</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">prometheus</span><span class="o">::</span><span class="n">Gauge</span><span class="o">*</span><span class="w"> </span><span class="n">mood_arousal</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">nullptr</span><span class="p">;</span></td>
+      <td class="src "><span class="w">    </span><span class="n">prometheus</span><span class="o">::</span><span class="n">Counter</span><span class="o">*</span><span class="w"> </span><span class="n">mood_loads</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">nullptr</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l108" href="#l108">108</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">prometheus</span><span class="o">::</span><span class="n">Gauge</span><span class="o">*</span><span class="w"> </span><span class="n">mood_energy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">nullptr</span><span class="p">;</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* The state as it is now: the three components and one 1/0 series per band. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l109" href="#l109">109</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">prometheus</span><span class="o">::</span><span class="n">Gauge</span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="n">kMoodBands</span><span class="p">.</span><span class="n">size</span><span class="p">()</span><span class="o">&gt;</span><span class="w"> </span><span class="n">mood_bands</span><span class="p">{};</span></td>
+      <td class="src "><span class="w">    </span><span class="n">prometheus</span><span class="o">::</span><span class="n">Gauge</span><span class="o">*</span><span class="w"> </span><span class="n">mood_valence</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">nullptr</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l110" href="#l110">110</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* The approved profile the reply path holds: its version, its example count and its approval instant. */</span></td>
+      <td class="src "><span class="w">    </span><span class="n">prometheus</span><span class="o">::</span><span class="n">Gauge</span><span class="o">*</span><span class="w"> </span><span class="n">mood_arousal</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">nullptr</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l111" href="#l111">111</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">prometheus</span><span class="o">::</span><span class="n">Gauge</span><span class="o">*</span><span class="w"> </span><span class="n">personality_version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">nullptr</span><span class="p">;</span></td>
+      <td class="src "><span class="w">    </span><span class="n">prometheus</span><span class="o">::</span><span class="n">Gauge</span><span class="o">*</span><span class="w"> </span><span class="n">mood_energy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">nullptr</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l112" href="#l112">112</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">prometheus</span><span class="o">::</span><span class="n">Gauge</span><span class="o">*</span><span class="w"> </span><span class="n">personality_examples</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">nullptr</span><span class="p">;</span></td>
+      <td class="src "><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">prometheus</span><span class="o">::</span><span class="n">Gauge</span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="n">kMoodBands</span><span class="p">.</span><span class="n">size</span><span class="p">()</span><span class="o">&gt;</span><span class="w"> </span><span class="n">mood_bands</span><span class="p">{};</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l113" href="#l113">113</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">prometheus</span><span class="o">::</span><span class="n">Gauge</span><span class="o">*</span><span class="w"> </span><span class="n">personality_approved</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">nullptr</span><span class="p">;</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* The approved profile the reply path holds: its version, its example count and its approval instant. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l114" href="#l114">114</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">prometheus</span><span class="o">::</span><span class="n">Counter</span><span class="o">*</span><span class="w"> </span><span class="n">proactive_attempts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">nullptr</span><span class="p">;</span></td>
+      <td class="src "><span class="w">    </span><span class="n">prometheus</span><span class="o">::</span><span class="n">Gauge</span><span class="o">*</span><span class="w"> </span><span class="n">personality_version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">nullptr</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l115" href="#l115">115</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">prometheus</span><span class="o">::</span><span class="n">Counter</span><span class="o">*</span><span class="w"> </span><span class="n">proactive_sent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">nullptr</span><span class="p">;</span></td>
+      <td class="src "><span class="w">    </span><span class="n">prometheus</span><span class="o">::</span><span class="n">Gauge</span><span class="o">*</span><span class="w"> </span><span class="n">personality_examples</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">nullptr</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l116" href="#l116">116</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">prometheus</span><span class="o">::</span><span class="n">Counter</span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="n">kProactiveSuppressions</span><span class="p">.</span><span class="n">size</span><span class="p">()</span><span class="o">&gt;</span><span class="w"> </span><span class="n">proactive_suppressed</span><span class="p">{};</span></td>
+      <td class="src "><span class="w">    </span><span class="n">prometheus</span><span class="o">::</span><span class="n">Gauge</span><span class="o">*</span><span class="w"> </span><span class="n">personality_approved</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">nullptr</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l117" href="#l117">117</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">prometheus</span><span class="o">::</span><span class="n">Counter</span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="n">kActivityStates</span><span class="p">.</span><span class="n">size</span><span class="p">()</span><span class="o">&gt;</span><span class="w"> </span><span class="n">activity_states</span><span class="p">{};</span></td>
+      <td class="src "><span class="w">    </span><span class="n">prometheus</span><span class="o">::</span><span class="n">Counter</span><span class="o">*</span><span class="w"> </span><span class="n">proactive_attempts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">nullptr</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l118" href="#l118">118</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">prometheus</span><span class="o">::</span><span class="n">Counter</span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="n">kDeferredStatuses</span><span class="p">.</span><span class="n">size</span><span class="p">()</span><span class="o">&gt;</span><span class="w"> </span><span class="n">deferred</span><span class="p">{};</span></td>
+      <td class="src "><span class="w">    </span><span class="n">prometheus</span><span class="o">::</span><span class="n">Counter</span><span class="o">*</span><span class="w"> </span><span class="n">proactive_sent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">nullptr</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l119" href="#l119">119</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">prometheus</span><span class="o">::</span><span class="n">Gauge</span><span class="o">*</span><span class="w"> </span><span class="n">deferred_pending</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">nullptr</span><span class="p">;</span></td>
+      <td class="src "><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">prometheus</span><span class="o">::</span><span class="n">Counter</span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="n">kProactiveSuppressions</span><span class="p">.</span><span class="n">size</span><span class="p">()</span><span class="o">&gt;</span><span class="w"> </span><span class="n">proactive_suppressed</span><span class="p">{};</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l120" href="#l120">120</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* Two dimensions: the tool&#39;s bounded label and the call&#39;s outcome. */</span></td>
+      <td class="src "><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">prometheus</span><span class="o">::</span><span class="n">Counter</span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="n">kActivityStates</span><span class="p">.</span><span class="n">size</span><span class="p">()</span><span class="o">&gt;</span><span class="w"> </span><span class="n">activity_states</span><span class="p">{};</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l121" href="#l121">121</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">prometheus</span><span class="o">::</span><span class="n">Counter</span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="n">kToolStatuses</span><span class="p">.</span><span class="n">size</span><span class="p">()</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="n">kToolNames</span><span class="p">.</span><span class="n">size</span><span class="p">()</span><span class="o">&gt;</span><span class="w"> </span><span class="n">tool_calls</span><span class="p">{};</span></td>
+      <td class="src "><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">prometheus</span><span class="o">::</span><span class="n">Counter</span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="n">kDeferredStatuses</span><span class="p">.</span><span class="n">size</span><span class="p">()</span><span class="o">&gt;</span><span class="w"> </span><span class="n">deferred</span><span class="p">{};</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l122" href="#l122">122</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">prometheus</span><span class="o">::</span><span class="n">Histogram</span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="n">kToolNames</span><span class="p">.</span><span class="n">size</span><span class="p">()</span><span class="o">&gt;</span><span class="w"> </span><span class="n">tool_latency</span><span class="p">{};</span></td>
+      <td class="src "><span class="w">    </span><span class="n">prometheus</span><span class="o">::</span><span class="n">Gauge</span><span class="o">*</span><span class="w"> </span><span class="n">deferred_pending</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">nullptr</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l123" href="#l123">123</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* The retrieval metatool&#39;s own family: one series per ranking outcome. */</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* Two dimensions: the tool&#39;s bounded label and the call&#39;s outcome. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l124" href="#l124">124</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">prometheus</span><span class="o">::</span><span class="n">Counter</span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="n">kToolLookupStatuses</span><span class="p">.</span><span class="n">size</span><span class="p">()</span><span class="o">&gt;</span><span class="w"> </span><span class="n">tool_lookups</span><span class="p">{};</span></td>
+      <td class="src "><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">prometheus</span><span class="o">::</span><span class="n">Counter</span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="n">kToolStatuses</span><span class="p">.</span><span class="n">size</span><span class="p">()</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="n">kToolNames</span><span class="p">.</span><span class="n">size</span><span class="p">()</span><span class="o">&gt;</span><span class="w"> </span><span class="n">tool_calls</span><span class="p">{};</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l125" href="#l125">125</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* Declared last: the HTTP server stops first, before anything it reads is destroyed. */</span></td>
+      <td class="src "><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">prometheus</span><span class="o">::</span><span class="n">Histogram</span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="n">kToolNames</span><span class="p">.</span><span class="n">size</span><span class="p">()</span><span class="o">&gt;</span><span class="w"> </span><span class="n">tool_latency</span><span class="p">{};</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l126" href="#l126">126</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">unique_ptr</span><span class="o">&lt;</span><span class="n">prometheus</span><span class="o">::</span><span class="n">Exposer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">exposer</span><span class="p">;</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* The retrieval metatool&#39;s own family: one series per ranking outcome. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l127" href="#l127">127</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="p">};</span></td>
+      <td class="src "><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">prometheus</span><span class="o">::</span><span class="n">Counter</span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="n">kToolLookupStatuses</span><span class="p">.</span><span class="n">size</span><span class="p">()</span><span class="o">&gt;</span><span class="w"> </span><span class="n">tool_lookups</span><span class="p">{};</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l128" href="#l128">128</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* Declared last: the HTTP server stops first, before anything it reads is destroyed. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l129" href="#l129">129</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="p">}</span><span class="w"> </span><span class="c1">// namespace aw::smlq_sfw::telemetry</span></td>
+      <td class="src "><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">unique_ptr</span><span class="o">&lt;</span><span class="n">prometheus</span><span class="o">::</span><span class="n">Exposer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">exposer</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l130" href="#l130">130</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "></td>
+      <td class="src "><span class="p">};</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l131" href="#l131">131</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cp">#endif </span><span class="c1">// TELEMETRY_SRC_METRICS_IMPL_HPP</span></td>
+      <td class="src "></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l132" href="#l132">132</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="p">}</span><span class="w"> </span><span class="c1">// namespace aw::smlq_sfw::telemetry</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l133" href="#l133">133</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l134" href="#l134">134</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="cp">#endif </span><span class="c1">// TELEMETRY_SRC_METRICS_IMPL_HPP</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l135" href="#l135">135</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
