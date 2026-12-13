@@ -4,6 +4,7 @@ var namespaceaw_1_1smlq__sfw_1_1core_1_1events =
     [ "MediaTextEvent", "structaw_1_1smlq__sfw_1_1core_1_1events_1_1MediaTextEvent.html", "structaw_1_1smlq__sfw_1_1core_1_1events_1_1MediaTextEvent" ],
     [ "ProactiveIntentEvent", "structaw_1_1smlq__sfw_1_1core_1_1events_1_1ProactiveIntentEvent.html", "structaw_1_1smlq__sfw_1_1core_1_1events_1_1ProactiveIntentEvent" ],
     [ "TurnRequestEvent", "structaw_1_1smlq__sfw_1_1core_1_1events_1_1TurnRequestEvent.html", "structaw_1_1smlq__sfw_1_1core_1_1events_1_1TurnRequestEvent" ],
+    [ "WebContentEvent", "structaw_1_1smlq__sfw_1_1core_1_1events_1_1WebContentEvent.html", "structaw_1_1smlq__sfw_1_1core_1_1events_1_1WebContentEvent" ],
     [ "HasTraceFirst", "conceptaw_1_1smlq__sfw_1_1core_1_1events_1_1HasTraceFirst.html", null ],
     [ "ProactiveTrigger", "namespaceaw_1_1smlq__sfw_1_1core_1_1events.html#a5f37b428731e0cf9b03fd8f50bcdc5ad", [
       [ "timer", "namespaceaw_1_1smlq__sfw_1_1core_1_1events.html#a5f37b428731e0cf9b03fd8f50bcdc5ada2c127bf32ccb4edf2bf22fea5a00e494", null ]

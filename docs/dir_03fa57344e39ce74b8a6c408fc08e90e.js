@@ -7,6 +7,8 @@ var dir_03fa57344e39ce74b8a6c408fc08e90e =
     [ "config_media_test.cpp", "config__media__test_8cpp.html", "config__media__test_8cpp" ],
     [ "config_test.cpp", "config__test_8cpp.html", "config__test_8cpp" ],
     [ "config_validation_test.cpp", "config__validation__test_8cpp.html", "config__validation__test_8cpp" ],
+    [ "config_voice_test.cpp", "config__voice__test_8cpp.html", "config__voice__test_8cpp" ],
+    [ "config_web_test.cpp", "config__web__test_8cpp.html", "config__web__test_8cpp" ],
     [ "core_test.cpp", "core__test_8cpp.html", "core__test_8cpp" ],
     [ "llm_client_test.cpp", "llm__client__test_8cpp.html", "llm__client__test_8cpp" ],
     [ "test_trace_id.cpp", "test__trace__id_8cpp.html", "test__trace__id_8cpp" ]

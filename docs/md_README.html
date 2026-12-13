@@ -164,6 +164,7 @@ Tech Stack</h1>
 <li><b>Telegram:</b> TDLib (userbot, QR or phone-code auth)</li>
 <li><b>LLM:</b> Gemma 3 12B IT abliterated via llama.cpp for replies (port 6969; local GGUF + mmproj files) and nomic-embed-text-v1.5 for embeddings (a second server, 768 dimensions)</li>
 <li><b>Photos:</b> ComfyUI (Flux 2 Klein, Krea2)</li>
+<li><b>Voice:</b> Piper over Wyoming (TCP 10200); OGG/Opus encoded in process with libopus and libogg; notes cached on disk by content; <span class="tt">record_audio</span> sends one to the husband alone</li>
 <li><b>Memory:</b> SQLite (future: PostgreSQL)</li>
 <li><b>Containerization:</b> Docker</li>
 </ul>
@@ -204,7 +205,7 @@ Documentation</h1>
 <li><a class="el" href="md_docs_2DOMAIN__RULES.html" title="Domain rules">Domain rules</a> — every access, filter, rate and content rule by stable <span class="tt">RULE-*</span> ID, with the test that pins it</li>
 <li><a class="el" href="md_docs_2E2E__SCENARIOS.html" title="E2E scenarios">E2E scenarios</a> — the executable verification catalog: one file per domain under <span class="tt">docs/e2e/</span>, every case stating its inputs and its assertions on the reply, the database, <span class="tt">/metrics</span> and <span class="tt">/health</span>, the log and the journal, tagged <span class="tt">[auto-e2e]</span> or <span class="tt">[manual-live]</span></li>
 <li><a class="el" href="md_docs_2DEBT.html" title="Debt">Debt</a> — every deliberate shortcut, its ceiling and upgrade path, generated from the markers</li>
-<li><a href="https://ai-warevo.github.io/smlq_sfw/docs/">API reference</a> — every file's role, rendered from the source's <span class="tt">@file</span> blocks by <span class="tt">make docs</span> and published with the <a href="https://ai-warevo.github.io/smlq_sfw/coverage/">coverage report</a> on every push to <span class="tt"><a class="el" href="main_8cpp.html#a0ddf1224851353fc92bfbff6f499fa97">main</a></span></li>
+<li><a href="https://ai-warevo.github.io/smlq_sfw/docs/">API reference</a> — every file's role, rendered from the source's <span class="tt">@<a class="el" href="lib_2infra_2character__spec_2CMakeLists_8txt.html#af4fb0291812bc4d1650ec6ee2f509e4b">file</a></span> blocks by <span class="tt">make docs</span> and published with the <a href="https://ai-warevo.github.io/smlq_sfw/coverage/">coverage report</a> on every push to <span class="tt"><a class="el" href="main_8cpp.html#a0ddf1224851353fc92bfbff6f499fa97">main</a></span></li>
 </ul>
 <h1 class="doxsection"><a class="anchor" id="license-1"></a>
 License</h1>

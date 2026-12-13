@@ -15,5 +15,6 @@ var dir_92b7f42a5ef45784a9146fa9a6cb24bf =
     [ "test_memory_writer.cpp", "test__memory__writer_8cpp.html", "test__memory__writer_8cpp" ],
     [ "test_retention.cpp", "test__retention_8cpp.html", "test__retention_8cpp" ],
     [ "test_traces.cpp", "test__traces_8cpp.html", "test__traces_8cpp" ],
-    [ "test_turn_intake.cpp", "test__turn__intake_8cpp.html", "test__turn__intake_8cpp" ]
+    [ "test_turn_intake.cpp", "test__turn__intake_8cpp.html", "test__turn__intake_8cpp" ],
+    [ "test_web_ingest.cpp", "test__web__ingest_8cpp.html", "test__web__ingest_8cpp" ]
 ];

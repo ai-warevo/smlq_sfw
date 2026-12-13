@@ -1,6 +1,7 @@
 var hierarchy =
 [
     [ "nlohmann::adl_serializer&lt; aw::smlq_sfw::core::Endpoint &gt;", "structnlohmann_1_1adl__serializer_3_01aw_1_1smlq__sfw_1_1core_1_1Endpoint_01_4.html", null ],
+    [ "nlohmann::adl_serializer&lt; aw::smlq_sfw::core::TcpEndpoint &gt;", "structnlohmann_1_1adl__serializer_3_01aw_1_1smlq__sfw_1_1core_1_1TcpEndpoint_01_4.html", null ],
     [ "FakeMemoryStore::Attached", "structFakeMemoryStore_1_1Attached.html", null ],
     [ "tools_test::FakeMemoryStore::Attached", "structtools__test_1_1FakeMemoryStore_1_1Attached.html", null ],
     [ "Attachment", "structAttachment.html", null ],
@@ -12,6 +13,7 @@ var hierarchy =
     [ "aw::smlq_sfw::brain::BrainAssembly", "structaw_1_1smlq__sfw_1_1brain_1_1BrainAssembly.html", null ],
     [ "aw::smlq_sfw::core::BrainConfig", "structaw_1_1smlq__sfw_1_1core_1_1BrainConfig.html", null ],
     [ "aw::smlq_sfw::infra::comfy::testing::ScriptedTransport::Call", "structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1testing_1_1ScriptedTransport_1_1Call.html", null ],
+    [ "aw::smlq_sfw::infra::web::testing::ScriptedTransport::Call", "structaw_1_1smlq__sfw_1_1infra_1_1web_1_1testing_1_1ScriptedTransport_1_1Call.html", null ],
     [ "aw::smlq_sfw::brain::testing::deferred::Capture", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Capture.html", null ],
     [ "aw::smlq_sfw::brain::testing::live::Capture", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1Capture.html", null ],
     [ "aw::smlq_sfw::brain::testing::media::Capture", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1Capture.html", null ],
@@ -36,6 +38,7 @@ var hierarchy =
     [ "aw::smlq_sfw::core::Config", "structaw_1_1smlq__sfw_1_1core_1_1Config.html", null ],
     [ "Config", "structConfig.html", null ],
     [ "aw::smlq_sfw::app::ConfigReloader", "classaw_1_1smlq__sfw_1_1app_1_1ConfigReloader.html", null ],
+    [ "aw::smlq_sfw::core::web::ContentDocument", "structaw_1_1smlq__sfw_1_1core_1_1web_1_1ContentDocument.html", null ],
     [ "aw::smlq_sfw::core::DeferredTurn", "structaw_1_1smlq__sfw_1_1core_1_1DeferredTurn.html", null ],
     [ "aw::smlq_sfw::infra::llm::DescriptionCache", "classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1DescriptionCache.html", null ],
     [ "e2e::E2eChannel", "classe2e_1_1E2eChannel.html", null ],
@@ -55,9 +58,11 @@ var hierarchy =
     [ "aw::smlq_sfw::core::FactsConfig", "structaw_1_1smlq__sfw_1_1core_1_1FactsConfig.html", null ],
     [ "aw::smlq_sfw::brain::testing::FakeClock", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1FakeClock.html", null ],
     [ "aw::smlq_sfw::channel_tg::testing::FakeClock", "structaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1FakeClock.html", null ],
+    [ "aw::smlq_sfw::infra::web::FeedItem", "structaw_1_1smlq__sfw_1_1infra_1_1web_1_1FeedItem.html", null ],
     [ "aw::smlq_sfw::platform::FileWatch", "classaw_1_1smlq__sfw_1_1platform_1_1FileWatch.html", null ],
     [ "aw::smlq_sfw::brain::testing::FixedWallClock", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1FixedWallClock.html", null ],
     [ "channel_tg_test::Fixture", "structchannel__tg__test_1_1Fixture.html", null ],
+    [ "Fixture", "structFixture.html", null ],
     [ "aw::smlq_sfw::channel_tg::FloodWait", "structaw_1_1smlq__sfw_1_1channel__tg_1_1FloodWait.html", null ],
     [ "formatter", null, [
       [ "fmt::formatter< aw::smlq_sfw::telemetry::Probe >", "structfmt_1_1formatter_3_01aw_1_1smlq__sfw_1_1telemetry_1_1Probe_01_4.html", null ],
@@ -100,6 +105,10 @@ var hierarchy =
       [ "aw::smlq_sfw::channel_tg::ChannelQueries", "classaw_1_1smlq__sfw_1_1channel__tg_1_1ChannelQueries.html", null ],
       [ "tools_test::FakeQueries", "structtools__test_1_1FakeQueries.html", null ]
     ] ],
+    [ "aw::smlq_sfw::core::ICharacterSpec", "classaw_1_1smlq__sfw_1_1core_1_1ICharacterSpec.html", [
+      [ "aw::smlq_sfw::infra::character_spec::CharacterSpec", "classaw_1_1smlq__sfw_1_1infra_1_1character__spec_1_1CharacterSpec.html", null ],
+      [ "tools_test::FakeSpec", "structtools__test_1_1FakeSpec.html", null ]
+    ] ],
     [ "aw::smlq_sfw::brain::IDeferredTurnScheduler", "classaw_1_1smlq__sfw_1_1brain_1_1IDeferredTurnScheduler.html", [
       [ "aw::smlq_sfw::brain::DeferredTurnScheduler", "classaw_1_1smlq__sfw_1_1brain_1_1DeferredTurnScheduler.html", null ]
     ] ],
@@ -114,14 +123,17 @@ var hierarchy =
     [ "aw::smlq_sfw::infra::http::IHttpTransport", "classaw_1_1smlq__sfw_1_1infra_1_1http_1_1IHttpTransport.html", [
       [ "aw::smlq_sfw::infra::comfy::testing::ScriptedTransport", "classaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1testing_1_1ScriptedTransport.html", null ],
       [ "aw::smlq_sfw::infra::llm::testing::ScriptedTransport", "classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1testing_1_1ScriptedTransport.html", null ],
-      [ "aw::smlq_sfw::infra::speech::testing::ScriptedTransport", "classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1testing_1_1ScriptedTransport.html", null ]
+      [ "aw::smlq_sfw::infra::speech::testing::ScriptedTransport", "classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1testing_1_1ScriptedTransport.html", null ],
+      [ "aw::smlq_sfw::infra::web::testing::ScriptedTransport", "classaw_1_1smlq__sfw_1_1infra_1_1web_1_1testing_1_1ScriptedTransport.html", null ]
     ] ],
     [ "aw::smlq_sfw::core::media::IImageDescriber", "classaw_1_1smlq__sfw_1_1core_1_1media_1_1IImageDescriber.html", [
       [ "aw::smlq_sfw::brain::testing::media::ScriptedDescriber", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1ScriptedDescriber.html", null ],
-      [ "aw::smlq_sfw::infra::llm::LlamaDescriber", "classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaDescriber.html", null ]
+      [ "aw::smlq_sfw::infra::llm::LlamaDescriber", "classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaDescriber.html", null ],
+      [ "tools_test::FakeDescriber", "structtools__test_1_1FakeDescriber.html", null ]
     ] ],
     [ "aw::smlq_sfw::core::image::IImageGenerator", "classaw_1_1smlq__sfw_1_1core_1_1image_1_1IImageGenerator.html", [
-      [ "aw::smlq_sfw::infra::comfy::ComfyClient", "classaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1ComfyClient.html", null ]
+      [ "aw::smlq_sfw::infra::comfy::ComfyClient", "classaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1ComfyClient.html", null ],
+      [ "tools_test::FakeGenerator", "structtools__test_1_1FakeGenerator.html", null ]
     ] ],
     [ "aw::smlq_sfw::core::llm::ILLMClient", "classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient.html", [
       [ "aw::smlq_sfw::brain::testing::deferred::Model", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Model.html", null ],
@@ -151,6 +163,7 @@ var hierarchy =
     [ "aw::smlq_sfw::infra::storage::ImportSummary", "structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1ImportSummary.html", null ],
     [ "aw::smlq_sfw::channel_tg::InboundFacts", "structaw_1_1smlq__sfw_1_1channel__tg_1_1InboundFacts.html", null ],
     [ "aw::smlq_sfw::core::channel::IncomingMessage", "structaw_1_1smlq__sfw_1_1core_1_1channel_1_1IncomingMessage.html", null ],
+    [ "aw::smlq_sfw::channel_tg::InflightSend", "structaw_1_1smlq__sfw_1_1channel__tg_1_1InflightSend.html", null ],
     [ "aw::smlq_sfw::channel_tg::InflightSends", "classaw_1_1smlq__sfw_1_1channel__tg_1_1InflightSends.html", null ],
     [ "aw::smlq_sfw::core::config_detail::IntegralField", "structaw_1_1smlq__sfw_1_1core_1_1config__detail_1_1IntegralField.html", null ],
     [ "aw::smlq_sfw::brain::IPersonalityEngine", "classaw_1_1smlq__sfw_1_1brain_1_1IPersonalityEngine.html", null ],
@@ -173,7 +186,9 @@ var hierarchy =
       [ "aw::smlq_sfw::brain::testing::live::LiveTelemetry", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1LiveTelemetry.html", null ],
       [ "aw::smlq_sfw::infra::comfy::testing::DepthProbe", "structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1testing_1_1DepthProbe.html", null ],
       [ "aw::smlq_sfw::infra::comfy::testing::Recorder", "structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1testing_1_1Recorder.html", null ],
+      [ "aw::smlq_sfw::infra::speech::testing::Recorder", "classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1testing_1_1Recorder.html", null ],
       [ "aw::smlq_sfw::infra::storage::testing::RecordingTelemetry", "structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1testing_1_1RecordingTelemetry.html", null ],
+      [ "aw::smlq_sfw::infra::web::testing::Recorder", "structaw_1_1smlq__sfw_1_1infra_1_1web_1_1testing_1_1Recorder.html", null ],
       [ "aw::smlq_sfw::telemetry::Telemetry", "classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html", null ],
       [ "channel_tg_test::RecordingTelemetry", "structchannel__tg__test_1_1RecordingTelemetry.html", null ],
       [ "tools_test::RecordingTelemetry", "structtools__test_1_1RecordingTelemetry.html", null ]
@@ -188,7 +203,14 @@ var hierarchy =
       [ "aw::smlq_sfw::brain::testing::media::ScriptedTranscriber", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1ScriptedTranscriber.html", null ],
       [ "aw::smlq_sfw::infra::speech::SpeechTranscriber", "classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1SpeechTranscriber.html", null ]
     ] ],
+    [ "aw::smlq_sfw::core::media::ITTSClient", "classaw_1_1smlq__sfw_1_1core_1_1media_1_1ITTSClient.html", [
+      [ "aw::smlq_sfw::infra::speech::WyomingTtsClient", "classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1WyomingTtsClient.html", null ],
+      [ "tools_test::FakeTts", "structtools__test_1_1FakeTts.html", null ]
+    ] ],
     [ "aw::smlq_sfw::core::ITurnTraceWriter", "classaw_1_1smlq__sfw_1_1core_1_1ITurnTraceWriter.html", null ],
+    [ "aw::smlq_sfw::core::web::IWebContentSource", "classaw_1_1smlq__sfw_1_1core_1_1web_1_1IWebContentSource.html", [
+      [ "aw::smlq_sfw::infra::web::WebContentSource", "classaw_1_1smlq__sfw_1_1infra_1_1web_1_1WebContentSource.html", null ]
+    ] ],
     [ "aw::smlq_sfw::infra::comfy::JobGate", "classaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1JobGate.html", null ],
     [ "aw::smlq_sfw::infra::comfy::JobProgress", "structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1JobProgress.html", null ],
     [ "FakeMemoryStore::KeywordQuery", "structFakeMemoryStore_1_1KeywordQuery.html", null ],
@@ -221,18 +243,24 @@ var hierarchy =
     ] ],
     [ "aw::smlq_sfw::brain::testing::LogCapture", "classaw_1_1smlq__sfw_1_1brain_1_1testing_1_1LogCapture.html", null ],
     [ "aw::smlq_sfw::channel_tg::testing::LogCapture", "classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1LogCapture.html", null ],
+    [ "aw::smlq_sfw::infra::character_spec::LogCapture", "classaw_1_1smlq__sfw_1_1infra_1_1character__spec_1_1LogCapture.html", null ],
+    [ "aw::smlq_sfw::infra::character_spec::testing::LogCapture", "classaw_1_1smlq__sfw_1_1infra_1_1character__spec_1_1testing_1_1LogCapture.html", null ],
     [ "aw::smlq_sfw::infra::comfy::LogCapture", "classaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1LogCapture.html", null ],
     [ "aw::smlq_sfw::infra::comfy::testing::LogCapture", "classaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1testing_1_1LogCapture.html", null ],
     [ "aw::smlq_sfw::infra::llm::testing::LogCapture", "classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1testing_1_1LogCapture.html", null ],
     [ "aw::smlq_sfw::infra::speech::testing::LogCapture", "classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1testing_1_1LogCapture.html", null ],
     [ "aw::smlq_sfw::infra::storage::testing::LogCapture", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1testing_1_1LogCapture.html", null ],
+    [ "aw::smlq_sfw::infra::web::LogCapture", "classaw_1_1smlq__sfw_1_1infra_1_1web_1_1LogCapture.html", null ],
+    [ "aw::smlq_sfw::infra::web::testing::LogCapture", "classaw_1_1smlq__sfw_1_1infra_1_1web_1_1testing_1_1LogCapture.html", null ],
     [ "channel_tg_test::LogCapture", "classchannel__tg__test_1_1LogCapture.html", null ],
     [ "LogCapture", "classLogCapture.html", null ],
     [ "smlq_test::LogCapture", "classsmlq__test_1_1LogCapture.html", null ],
+    [ "tools_test::LogCapture", "classtools__test_1_1LogCapture.html", null ],
     [ "aw::smlq_sfw::telemetry::Logger", "classaw_1_1smlq__sfw_1_1telemetry_1_1Logger.html", null ],
     [ "aw::smlq_sfw::core::LoggingConfig", "structaw_1_1smlq__sfw_1_1core_1_1LoggingConfig.html", null ],
     [ "aw::smlq_sfw::core::MediaConfig", "structaw_1_1smlq__sfw_1_1core_1_1MediaConfig.html", null ],
     [ "aw::smlq_sfw::channel_tg::MediaRules", "structaw_1_1smlq__sfw_1_1channel__tg_1_1MediaRules.html", null ],
+    [ "aw::smlq_sfw::channel_tg::MediaSend", "structaw_1_1smlq__sfw_1_1channel__tg_1_1MediaSend.html", null ],
     [ "aw::smlq_sfw::core::events::MediaTextEvent", "structaw_1_1smlq__sfw_1_1core_1_1events_1_1MediaTextEvent.html", null ],
     [ "aw::smlq_sfw::core::MediaTranscriptionConfig", "structaw_1_1smlq__sfw_1_1core_1_1MediaTranscriptionConfig.html", null ],
     [ "aw::smlq_sfw::core::MemoryMessage", "structaw_1_1smlq__sfw_1_1core_1_1MemoryMessage.html", null ],
@@ -260,10 +288,16 @@ var hierarchy =
     [ "channel_tg_test::OutgoingMessage", "structchannel__tg__test_1_1OutgoingMessage.html", null ],
     [ "OutgoingMessage", "structOutgoingMessage.html", null ],
     [ "aw::smlq_sfw::infra::comfy::OutputFile", "structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1OutputFile.html", null ],
+    [ "aw::smlq_sfw::infra::web::PageText", "structaw_1_1smlq__sfw_1_1infra_1_1web_1_1PageText.html", null ],
     [ "aw::smlq_sfw::channel_tg::PendingDownloads", "classaw_1_1smlq__sfw_1_1channel__tg_1_1PendingDownloads.html", null ],
     [ "aw::smlq_sfw::channel_tg::PendingQueries", "classaw_1_1smlq__sfw_1_1channel__tg_1_1PendingQueries.html", null ],
     [ "aw::smlq_sfw::channel_tg::PendingRequest", "structaw_1_1smlq__sfw_1_1channel__tg_1_1PendingRequest.html", null ],
     [ "aw::smlq_sfw::core::PersonalityProfile", "structaw_1_1smlq__sfw_1_1core_1_1PersonalityProfile.html", null ],
+    [ "aw::smlq_sfw::tools::PhotoDeps", "structaw_1_1smlq__sfw_1_1tools_1_1PhotoDeps.html", null ],
+    [ "aw::smlq_sfw::tools::PhotoPrompt", "structaw_1_1smlq__sfw_1_1tools_1_1PhotoPrompt.html", null ],
+    [ "aw::smlq_sfw::tools::PhotoRequest", "structaw_1_1smlq__sfw_1_1tools_1_1PhotoRequest.html", null ],
+    [ "aw::smlq_sfw::tools::PhotoToolDeps", "structaw_1_1smlq__sfw_1_1tools_1_1PhotoToolDeps.html", null ],
+    [ "aw::smlq_sfw::tools::PhotoVerdict", "structaw_1_1smlq__sfw_1_1tools_1_1PhotoVerdict.html", null ],
     [ "aw::smlq_sfw::infra::comfy::PictureFile", "structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1PictureFile.html", null ],
     [ "aw::smlq_sfw::core::PresenceConfig", "structaw_1_1smlq__sfw_1_1core_1_1PresenceConfig.html", null ],
     [ "aw::smlq_sfw::platform::PrivateDirectory", "structaw_1_1smlq__sfw_1_1platform_1_1PrivateDirectory.html", null ],
@@ -283,6 +317,8 @@ var hierarchy =
     [ "aw::smlq_sfw::core::QuietHoursConfig", "structaw_1_1smlq__sfw_1_1core_1_1QuietHoursConfig.html", null ],
     [ "aw::smlq_sfw::core::RandomTraceIdSource", "classaw_1_1smlq__sfw_1_1core_1_1RandomTraceIdSource.html", null ],
     [ "aw::smlq_sfw::core::RateLimit", "structaw_1_1smlq__sfw_1_1core_1_1RateLimit.html", null ],
+    [ "FakeMemoryStore::RecentQuery", "structFakeMemoryStore_1_1RecentQuery.html", null ],
+    [ "tools_test::FakeMemoryStore::RecentQuery", "structtools__test_1_1FakeMemoryStore_1_1RecentQuery.html", null ],
     [ "aw::smlq_sfw::brain::testing::RecordingSleep", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingSleep.html", null ],
     [ "aw::smlq_sfw::brain::RedactionResult", "structaw_1_1smlq__sfw_1_1brain_1_1RedactionResult.html", null ],
     [ "aw::smlq_sfw::channel_tg::Refusal", "structaw_1_1smlq__sfw_1_1channel__tg_1_1Refusal.html", null ],
@@ -296,6 +332,7 @@ var hierarchy =
     [ "aw::smlq_sfw::brain::testing::media::Rig", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1Rig.html", null ],
     [ "aw::smlq_sfw::brain::testing::tooled::Rig", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1tooled_1_1Rig.html", null ],
     [ "aw::smlq_sfw::infra::comfy::testing::Rig", "structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1testing_1_1Rig.html", null ],
+    [ "aw::smlq_sfw::infra::web::testing::Rig", "structaw_1_1smlq__sfw_1_1infra_1_1web_1_1testing_1_1Rig.html", null ],
     [ "Rig", "structRig.html", null ],
     [ "aw::smlq_sfw::channel_tg::Roster", "classaw_1_1smlq__sfw_1_1channel__tg_1_1Roster.html", null ],
     [ "aw::smlq_sfw::brain::testing::live::Run", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1Run.html", null ],
@@ -306,11 +343,16 @@ var hierarchy =
     [ "aw::smlq_sfw::platform::ScopedEchoOff", "classaw_1_1smlq__sfw_1_1platform_1_1ScopedEchoOff.html", null ],
     [ "aw::smlq_sfw::platform::ScopedSignalHandlers", "classaw_1_1smlq__sfw_1_1platform_1_1ScopedSignalHandlers.html", null ],
     [ "smlq_test::ScratchDatabase", "classsmlq__test_1_1ScratchDatabase.html", null ],
+    [ "aw::smlq_sfw::infra::speech::testing::ScratchDir", "classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1testing_1_1ScratchDir.html", null ],
+    [ "channel_tg_test::ScratchDir", "classchannel__tg__test_1_1ScratchDir.html", null ],
+    [ "ScratchDir", "classScratchDir.html", null ],
     [ "aw::smlq_sfw::infra::comfy::testing::ScratchDirs", "classaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1testing_1_1ScratchDirs.html", null ],
     [ "aw::smlq_sfw::infra::storage::testing::ScratchExport", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1testing_1_1ScratchExport.html", null ],
+    [ "aw::smlq_sfw::infra::speech::testing::Script", "structaw_1_1smlq__sfw_1_1infra_1_1speech_1_1testing_1_1Script.html", null ],
     [ "aw::smlq_sfw::infra::llm::testing::ScriptedStream", "structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1testing_1_1ScriptedStream.html", null ],
     [ "aw::smlq_sfw::core::SearchHit", "structaw_1_1smlq__sfw_1_1core_1_1SearchHit.html", null ],
     [ "aw::smlq_sfw::platform::SecretString", "classaw_1_1smlq__sfw_1_1platform_1_1SecretString.html", null ],
+    [ "aw::smlq_sfw::infra::character_spec::Section", "structaw_1_1smlq__sfw_1_1infra_1_1character__spec_1_1Section.html", null ],
     [ "aw::smlq_sfw::channel_tg::SeenMessages", "classaw_1_1smlq__sfw_1_1channel__tg_1_1SeenMessages.html", null ],
     [ "FakeMemoryStore::SemanticQuery", "structFakeMemoryStore_1_1SemanticQuery.html", null ],
     [ "tools_test::FakeMemoryStore::SemanticQuery", "structtools__test_1_1FakeMemoryStore_1_1SemanticQuery.html", null ],
@@ -318,13 +360,18 @@ var hierarchy =
     [ "aw::smlq_sfw::core::channel::SendMessageCommand", "structaw_1_1smlq__sfw_1_1core_1_1channel_1_1SendMessageCommand.html", null ],
     [ "channel_tg_test::SendMessageCommand", "structchannel__tg__test_1_1SendMessageCommand.html", null ],
     [ "SendMessageCommand", "structSendMessageCommand.html", null ],
+    [ "aw::smlq_sfw::core::channel::SendPhotoCommand", "structaw_1_1smlq__sfw_1_1core_1_1channel_1_1SendPhotoCommand.html", null ],
     [ "aw::smlq_sfw::core::channel::SendTypingCommand", "structaw_1_1smlq__sfw_1_1core_1_1channel_1_1SendTypingCommand.html", null ],
     [ "channel_tg_test::SendTypingCommand", "structchannel__tg__test_1_1SendTypingCommand.html", null ],
+    [ "aw::smlq_sfw::core::channel::SendVoiceCommand", "structaw_1_1smlq__sfw_1_1core_1_1channel_1_1SendVoiceCommand.html", null ],
     [ "aw::smlq_sfw::core::SequentialTraceIdSource", "classaw_1_1smlq__sfw_1_1core_1_1SequentialTraceIdSource.html", null ],
     [ "aw::smlq_sfw::core::channel::SetReactionCommand", "structaw_1_1smlq__sfw_1_1core_1_1channel_1_1SetReactionCommand.html", null ],
     [ "channel_tg_test::SetReactionCommand", "structchannel__tg__test_1_1SetReactionCommand.html", null ],
     [ "SetReactionCommand", "structSetReactionCommand.html", null ],
     [ "aw::smlq_sfw::shared::Sha256", "classaw_1_1smlq__sfw_1_1shared_1_1Sha256.html", null ],
+    [ "aw::smlq_sfw::infra::speech::SpeechCache", "classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1SpeechCache.html", null ],
+    [ "aw::smlq_sfw::core::media::SpeechRequest", "structaw_1_1smlq__sfw_1_1core_1_1media_1_1SpeechRequest.html", null ],
+    [ "aw::smlq_sfw::core::media::SpeechResponse", "structaw_1_1smlq__sfw_1_1core_1_1media_1_1SpeechResponse.html", null ],
     [ "aw::smlq_sfw::infra::speech::SpeechTranscriberOptions", "structaw_1_1smlq__sfw_1_1infra_1_1speech_1_1SpeechTranscriberOptions.html", null ],
     [ "aw::smlq_sfw::infra::http::SseReader", "classaw_1_1smlq__sfw_1_1infra_1_1http_1_1SseReader.html", null ],
     [ "channel_tg_test::StartGate", "structchannel__tg__test_1_1StartGate.html", null ],
@@ -332,6 +379,7 @@ var hierarchy =
     [ "aw::smlq_sfw::platform::ScopedSignalHandlers::State", "structaw_1_1smlq__sfw_1_1platform_1_1ScopedSignalHandlers_1_1State.html", null ],
     [ "aw::smlq_sfw::infra::storage::Statement", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1Statement.html", null ],
     [ "aw::smlq_sfw::infra::comfy::testing::StepClock", "classaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1testing_1_1StepClock.html", null ],
+    [ "aw::smlq_sfw::infra::web::testing::StepClock", "classaw_1_1smlq__sfw_1_1infra_1_1web_1_1testing_1_1StepClock.html", null ],
     [ "aw::smlq_sfw::app::StopSource", "classaw_1_1smlq__sfw_1_1app_1_1StopSource.html", [
       [ "aw::smlq_sfw::app::wiring::SignalStopSource", "classaw_1_1smlq__sfw_1_1app_1_1wiring_1_1SignalStopSource.html", null ]
     ] ],
@@ -339,6 +387,8 @@ var hierarchy =
     [ "aw::smlq_sfw::core::StyleExample", "structaw_1_1smlq__sfw_1_1core_1_1StyleExample.html", null ],
     [ "aw::smlq_sfw::infra::comfy::Submission", "structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1Submission.html", null ],
     [ "aw::smlq_sfw::brain::testing::live::SuspendingSleep", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1SuspendingSleep.html", null ],
+    [ "aw::smlq_sfw::core::TcpEndpoint", "classaw_1_1smlq__sfw_1_1core_1_1TcpEndpoint.html", null ],
+    [ "aw::smlq_sfw::platform::TcpStream", "classaw_1_1smlq__sfw_1_1platform_1_1TcpStream.html", null ],
     [ "aw::smlq_sfw::channel_tg::TdResponse", "structaw_1_1smlq__sfw_1_1channel__tg_1_1TdResponse.html", null ],
     [ "aw::smlq_sfw::core::TelegramConfig", "structaw_1_1smlq__sfw_1_1core_1_1TelegramConfig.html", null ],
     [ "channel_tg_test::TelegramConfig", "structchannel__tg__test_1_1TelegramConfig.html", null ],
@@ -365,8 +415,20 @@ var hierarchy =
     [ "aw::smlq_sfw::infra::storage::TurnTraceRow", "structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1TurnTraceRow.html", null ],
     [ "aw::smlq_sfw::infra::storage::TurnTraceSummary", "structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1TurnTraceSummary.html", null ],
     [ "aw::smlq_sfw::core::UserFact", "structaw_1_1smlq__sfw_1_1core_1_1UserFact.html", null ],
+    [ "aw::smlq_sfw::core::VoiceConfig", "structaw_1_1smlq__sfw_1_1core_1_1VoiceConfig.html", null ],
+    [ "aw::smlq_sfw::tools::VoiceDeps", "structaw_1_1smlq__sfw_1_1tools_1_1VoiceDeps.html", null ],
+    [ "aw::smlq_sfw::tools::VoiceToolDeps", "structaw_1_1smlq__sfw_1_1tools_1_1VoiceToolDeps.html", null ],
     [ "aw::smlq_sfw::channel_tg::PendingDownloads::Wait", "classaw_1_1smlq__sfw_1_1channel__tg_1_1PendingDownloads_1_1Wait.html", null ],
     [ "aw::smlq_sfw::channel_tg::PendingQueries::Wait", "classaw_1_1smlq__sfw_1_1channel__tg_1_1PendingQueries_1_1Wait.html", null ],
+    [ "aw::smlq_sfw::core::WebConfig", "structaw_1_1smlq__sfw_1_1core_1_1WebConfig.html", null ],
+    [ "aw::smlq_sfw::core::events::WebContentEvent", "structaw_1_1smlq__sfw_1_1core_1_1events_1_1WebContentEvent.html", null ],
+    [ "aw::smlq_sfw::app::wiring::WebIngest", "classaw_1_1smlq__sfw_1_1app_1_1wiring_1_1WebIngest.html", null ],
+    [ "aw::smlq_sfw::infra::web::WebSourceOptions", "structaw_1_1smlq__sfw_1_1infra_1_1web_1_1WebSourceOptions.html", null ],
+    [ "aw::smlq_sfw::core::web::WebUrl", "classaw_1_1smlq__sfw_1_1core_1_1web_1_1WebUrl.html", null ],
     [ "aw::smlq_sfw::infra::comfy::WireRefusal", "structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1WireRefusal.html", null ],
-    [ "aw::smlq_sfw::infra::comfy::Workflow", "structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1Workflow.html", null ]
+    [ "aw::smlq_sfw::infra::comfy::Workflow", "structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1Workflow.html", null ],
+    [ "aw::smlq_sfw::infra::speech::WyomingConnection", "classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1WyomingConnection.html", [
+      [ "aw::smlq_sfw::infra::speech::testing::ScriptedConnection", "classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1testing_1_1ScriptedConnection.html", null ]
+    ] ],
+    [ "aw::smlq_sfw::infra::speech::WyomingTtsOptions", "structaw_1_1smlq__sfw_1_1infra_1_1speech_1_1WyomingTtsOptions.html", null ]
 ];

@@ -131,24 +131,24 @@ Inheritance diagram for tools_test::FakeLlm:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a697a5d5b6dcea47cf963ab31aa6ca25c" id="r_a697a5d5b6dcea47cf963ab31aa6ca25c"><td class="memItemLeft">tasks::Task&lt; std::expected&lt; llm::GenerateResponse, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a697a5d5b6dcea47cf963ab31aa6ca25c">generate</a> (llm::GenerateRequest request, aw::tpl::threading::CancellationToken) override</td></tr>
-<tr class="memitem:a811cf7edb56c0c6d4f99015547be0343" id="r_a811cf7edb56c0c6d4f99015547be0343"><td class="memItemLeft">tasks::Task&lt; std::expected&lt; llm::EmbeddingResponse, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a811cf7edb56c0c6d4f99015547be0343">embed</a> (llm::EmbeddingRequest request) override</td></tr>
+<tr class="memitem:a697a5d5b6dcea47cf963ab31aa6ca25c" id="r_a697a5d5b6dcea47cf963ab31aa6ca25c"><td class="memItemLeft">tasks::Task&lt; std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateResponse.html">llm::GenerateResponse</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a697a5d5b6dcea47cf963ab31aa6ca25c">generate</a> (<a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateRequest.html">llm::GenerateRequest</a> request, aw::tpl::threading::CancellationToken) override</td></tr>
+<tr class="memitem:a811cf7edb56c0c6d4f99015547be0343" id="r_a811cf7edb56c0c6d4f99015547be0343"><td class="memItemLeft">tasks::Task&lt; std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1EmbeddingResponse.html">llm::EmbeddingResponse</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a811cf7edb56c0c6d4f99015547be0343">embed</a> (<a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1EmbeddingRequest.html">llm::EmbeddingRequest</a> request) override</td></tr>
 <tr class="inherit_header pub_methods_classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient"><td colspan="2">Public Member Functions inherited from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient.html">aw::smlq_sfw::core::llm::ILLMClient</a></td></tr>
 <tr class="memitem:af382e5956dc7056676b60f15615abdb1 pub_methods_classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient" id="r_af382e5956dc7056676b60f15615abdb1"><td class="memItemLeft">virtual&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient.html#af382e5956dc7056676b60f15615abdb1">~ILLMClient</a> ()=default</td></tr>
-<tr class="memitem:ae7ddff8c6934510b283c1ca11bac54c2 pub_methods_classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient" id="r_ae7ddff8c6934510b283c1ca11bac54c2"><td class="memItemLeft">virtual aw::tpl::threading::tasks::Task&lt; std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateResponse.html">GenerateResponse</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient.html#ae7ddff8c6934510b283c1ca11bac54c2">generate</a> (<a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateRequest.html">GenerateRequest</a> request, aw::tpl::threading::CancellationToken cancel)=0</td></tr>
 <tr class="memitem:a20ab3cf4f06663393be4fecdcbab37be pub_methods_classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient" id="r_a20ab3cf4f06663393be4fecdcbab37be"><td class="memItemLeft">virtual aw::tpl::threading::tasks::Task&lt; std::expected&lt; std::string, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient.html#a20ab3cf4f06663393be4fecdcbab37be">generate_streaming</a> (<a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateRequest.html">GenerateRequest</a> request, aw::tpl::threading::CancellationToken cancel, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1llm.html#a3c0076f4d4787b8b95a3dcb7eb12026c">delta_fn</a> on_delta)</td></tr>
-<tr class="memitem:a9ecdb3a459faae2c567f1a26720d7bd2 pub_methods_classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient" id="r_a9ecdb3a459faae2c567f1a26720d7bd2"><td class="memItemLeft">virtual aw::tpl::threading::tasks::Task&lt; std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1EmbeddingResponse.html">EmbeddingResponse</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient.html#a9ecdb3a459faae2c567f1a26720d7bd2">embed</a> (<a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1EmbeddingRequest.html">EmbeddingRequest</a> request)=0</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
-<tr class="memitem:a383c33f4b70ce55af59b9173f23b074f" id="r_a383c33f4b70ce55af59b9173f23b074f"><td class="memItemLeft">llm::EmbeddingResponse&#160;</td><td class="memItemRight"><a class="el" href="#a383c33f4b70ce55af59b9173f23b074f">answer</a> {.model = &quot;fake-embed&quot;, .vector = {1.0F, 0.0F}}</td></tr>
+<tr class="memitem:a383c33f4b70ce55af59b9173f23b074f" id="r_a383c33f4b70ce55af59b9173f23b074f"><td class="memItemLeft"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1EmbeddingResponse.html">llm::EmbeddingResponse</a>&#160;</td><td class="memItemRight"><a class="el" href="#a383c33f4b70ce55af59b9173f23b074f">answer</a> {.model = &quot;fake-embed&quot;, .vector = {1.0F, 0.0F}}</td></tr>
 <tr class="memitem:a42833b59406e78f9940de67e223e4e02" id="r_a42833b59406e78f9940de67e223e4e02"><td class="memItemLeft">std::optional&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a42833b59406e78f9940de67e223e4e02">embed_failure</a></td></tr>
 <tr class="memitem:a80c01d65e119daff620fd0f505a5a5b0" id="r_a80c01d65e119daff620fd0f505a5a5b0"><td class="memItemLeft">std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a80c01d65e119daff620fd0f505a5a5b0">inputs</a></td></tr>
 <tr class="memitem:a2dc70cc7333cca22ac1caf07460e757a" id="r_a2dc70cc7333cca22ac1caf07460e757a"><td class="memItemLeft">std::vector&lt; std::string &gt; *&#160;</td><td class="memItemRight"><a class="el" href="#a2dc70cc7333cca22ac1caf07460e757a">steps</a> = nullptr</td></tr>
+<tr class="memitem:a6924c61d9b4265b5a0ca79f0433d4487" id="r_a6924c61d9b4265b5a0ca79f0433d4487"><td class="memItemLeft">std::vector&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateRequest.html">llm::GenerateRequest</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a6924c61d9b4265b5a0ca79f0433d4487">generations</a></td></tr>
+<tr class="memitem:a10064e2610777e6838309cc0c3e73bf8" id="r_a10064e2610777e6838309cc0c3e73bf8"><td class="memItemLeft">std::vector&lt; std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateResponse.html">llm::GenerateResponse</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a10064e2610777e6838309cc0c3e73bf8">script</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="llm__client_8hpp_source.html#l00029">29</a> of file <a class="el" href="llm__client_8hpp_source.html">llm_client.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="llm__client_8hpp_source.html#l00030">30</a> of file <a class="el" href="llm__client_8hpp_source.html">llm_client.hpp</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="a811cf7edb56c0c6d4f99015547be0343" name="a811cf7edb56c0c6d4f99015547be0343"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a811cf7edb56c0c6d4f99015547be0343">&#9670;&#160;</a></span>embed()</h2>
@@ -160,20 +160,22 @@ Public Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">tasks::Task&lt; std::expected&lt; llm::EmbeddingResponse, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt; tools_test::FakeLlm::embed </td>
+          <td class="memname">tasks::Task&lt; std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1EmbeddingResponse.html">llm::EmbeddingResponse</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt; tools_test::FakeLlm::embed </td>
           <td>(</td>
-          <td class="paramtype">llm::EmbeddingRequest</td>          <td class="paramname"><span class="paramname"><em>request</em></span></td><td>)</td>
+          <td class="paramtype"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1EmbeddingRequest.html">llm::EmbeddingRequest</a></td>          <td class="paramname"><span class="paramname"><em>request</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel override">override</span></span>  </td>
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="llm__client_8hpp_source.html#l00044">44</a> of file <a class="el" href="llm__client_8hpp_source.html">llm_client.hpp</a>.</p>
+<p>Implements <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient.html#a9ecdb3a459faae2c567f1a26720d7bd2">aw::smlq_sfw::core::llm::ILLMClient</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="llm__client_8hpp_source.html#l00056">56</a> of file <a class="el" href="llm__client_8hpp_source.html">llm_client.hpp</a>.</p>
 
 </div>
 </div>
@@ -187,9 +189,9 @@ Public Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">tasks::Task&lt; std::expected&lt; llm::GenerateResponse, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt; tools_test::FakeLlm::generate </td>
+          <td class="memname">tasks::Task&lt; std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateResponse.html">llm::GenerateResponse</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt; tools_test::FakeLlm::generate </td>
           <td>(</td>
-          <td class="paramtype">llm::GenerateRequest</td>          <td class="paramname"><span class="paramname"><em>request</em></span>, </td>
+          <td class="paramtype"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateRequest.html">llm::GenerateRequest</a></td>          <td class="paramname"><span class="paramname"><em>request</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -199,12 +201,14 @@ Public Attributes</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel override">override</span></span>  </td>
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="llm__client_8hpp_source.html#l00038">38</a> of file <a class="el" href="llm__client_8hpp_source.html">llm_client.hpp</a>.</p>
+<p>Implements <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient.html#ae7ddff8c6934510b283c1ca11bac54c2">aw::smlq_sfw::core::llm::ILLMClient</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="llm__client_8hpp_source.html#l00044">44</a> of file <a class="el" href="llm__client_8hpp_source.html">llm_client.hpp</a>.</p>
 
 </div>
 </div>
@@ -216,12 +220,12 @@ Public Attributes</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">llm::EmbeddingResponse tools_test::FakeLlm::answer {.model = &quot;fake-embed&quot;, .vector = {1.0F, 0.0F}}</td>
+          <td class="memname"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1EmbeddingResponse.html">llm::EmbeddingResponse</a> tools_test::FakeLlm::answer {.model = &quot;fake-embed&quot;, .vector = {1.0F, 0.0F}}</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="llm__client_8hpp_source.html#l00030">30</a> of file <a class="el" href="llm__client_8hpp_source.html">llm_client.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="llm__client_8hpp_source.html#l00031">31</a> of file <a class="el" href="llm__client_8hpp_source.html">llm_client.hpp</a>.</p>
 
 </div>
 </div>
@@ -237,7 +241,23 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="llm__client_8hpp_source.html#l00031">31</a> of file <a class="el" href="llm__client_8hpp_source.html">llm_client.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="llm__client_8hpp_source.html#l00032">32</a> of file <a class="el" href="llm__client_8hpp_source.html">llm_client.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a6924c61d9b4265b5a0ca79f0433d4487" name="a6924c61d9b4265b5a0ca79f0433d4487"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6924c61d9b4265b5a0ca79f0433d4487">&#9670;&#160;</a></span>generations</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt;<a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateRequest.html">llm::GenerateRequest</a>&gt; tools_test::FakeLlm::generations</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="llm__client_8hpp_source.html#l00040">40</a> of file <a class="el" href="llm__client_8hpp_source.html">llm_client.hpp</a>.</p>
 
 </div>
 </div>
@@ -253,7 +273,23 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="llm__client_8hpp_source.html#l00032">32</a> of file <a class="el" href="llm__client_8hpp_source.html">llm_client.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="llm__client_8hpp_source.html#l00033">33</a> of file <a class="el" href="llm__client_8hpp_source.html">llm_client.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a10064e2610777e6838309cc0c3e73bf8" name="a10064e2610777e6838309cc0c3e73bf8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a10064e2610777e6838309cc0c3e73bf8">&#9670;&#160;</a></span>script</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt;std::expected&lt;<a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateResponse.html">llm::GenerateResponse</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a>&gt; &gt; tools_test::FakeLlm::script</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="llm__client_8hpp_source.html#l00041">41</a> of file <a class="el" href="llm__client_8hpp_source.html">llm_client.hpp</a>.</p>
 
 </div>
 </div>
@@ -269,7 +305,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="llm__client_8hpp_source.html#l00035">35</a> of file <a class="el" href="llm__client_8hpp_source.html">llm_client.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="llm__client_8hpp_source.html#l00036">36</a> of file <a class="el" href="llm__client_8hpp_source.html">llm_client.hpp</a>.</p>
 
 </div>
 </div>

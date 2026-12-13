@@ -124,13 +124,35 @@ Namespaces</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
+<tr class="memitem:SpeechCache" id="r_SpeechCache"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1SpeechCache.html">SpeechCache</a></td></tr>
 <tr class="memitem:SpeechTranscriber" id="r_SpeechTranscriber"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1SpeechTranscriber.html">SpeechTranscriber</a></td></tr>
 <tr class="memitem:SpeechTranscriberOptions" id="r_SpeechTranscriberOptions"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1speech_1_1SpeechTranscriberOptions.html">SpeechTranscriberOptions</a></td></tr>
 <tr class="memitem:TranscriptCache" id="r_TranscriptCache"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1TranscriptCache.html">TranscriptCache</a></td></tr>
+<tr class="memitem:WyomingConnection" id="r_WyomingConnection"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1WyomingConnection.html">WyomingConnection</a></td></tr>
+<tr class="memitem:WyomingTtsClient" id="r_WyomingTtsClient"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1WyomingTtsClient.html">WyomingTtsClient</a></td></tr>
+<tr class="memitem:WyomingTtsOptions" id="r_WyomingTtsOptions"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1speech_1_1WyomingTtsOptions.html">WyomingTtsOptions</a></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
+Typedefs</h2></td></tr>
+<tr class="memitem:a04e95c137bf56f72f391d9049d75f5ee" id="r_a04e95c137bf56f72f391d9049d75f5ee"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#a04e95c137bf56f72f391d9049d75f5ee">WyomingConnectionFactory</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:a6458bcba21123ab4ef44bd7d57eac341" id="r_a6458bcba21123ab4ef44bd7d57eac341"><td class="memItemLeft"><a class="el" href="#a04e95c137bf56f72f391d9049d75f5ee">WyomingConnectionFactory</a>&#160;</td><td class="memItemRight"><a class="el" href="#a6458bcba21123ab4ef44bd7d57eac341">tcp_connections</a> (std::chrono::milliseconds connect_timeout)</td></tr>
+<tr class="memitem:a0eca5d7cbdb96200ff5f14df62cdd2d2" id="r_a0eca5d7cbdb96200ff5f14df62cdd2d2"><td class="memItemLeft">std::expected&lt; std::string, std::string &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a0eca5d7cbdb96200ff5f14df62cdd2d2">encode_ogg_opus</a> (std::span&lt; const std::int16_t &gt; pcm, std::int32_t rate, double speed)</td></tr>
+<tr class="memitem:a5bb66f60566e4514143e54205b90c5c3" id="r_a5bb66f60566e4514143e54205b90c5c3"><td class="memItemLeft">std::expected&lt; void, std::string &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a5bb66f60566e4514143e54205b90c5c3">check_ogg_opus</a> (std::string_view ogg)</td></tr>
+<tr class="memitem:a82eb75dac5c14a6ce188ba5ff76d7c9b" id="r_a82eb75dac5c14a6ce188ba5ff76d7c9b"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a82eb75dac5c14a6ce188ba5ff76d7c9b">speech_cache_key</a> (std::string_view engine, std::string_view engine_version, std::string_view voice, double speed, std::string_view text)</td></tr>
 <tr class="memitem:a25924d292a474098673ea74d3ef75ccd" id="r_a25924d292a474098673ea74d3ef75ccd"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a25924d292a474098673ea74d3ef75ccd">transcript_cache_key</a> (std::string_view model, std::string_view bytes)</td></tr>
+<tr class="memitem:a29b9256c8744d611c3ff16eddb786c52" id="r_a29b9256c8744d611c3ff16eddb786c52"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a29b9256c8744d611c3ff16eddb786c52">TEST_CASE</a> (&quot;speech: a note is OGG/Opus that decodes back to the <a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1speech.html">speech</a> that went in&quot;, &quot;[speech]&quot;)</td></tr>
+<tr class="memitem:a4bf419774660fff9029bab7585ffa34e" id="r_a4bf419774660fff9029bab7585ffa34e"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a4bf419774660fff9029bab7585ffa34e">TEST_CASE</a> (&quot;speech: speed is the pace the samples are read at&quot;, &quot;[speech]&quot;)</td></tr>
+<tr class="memitem:a6709fde5bed433067ec66b213771687b" id="r_a6709fde5bed433067ec66b213771687b"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a6709fde5bed433067ec66b213771687b">TEST_CASE</a> (&quot;speech: the encoder refuses no audio and no rate&quot;, &quot;[speech]&quot;)</td></tr>
+<tr class="memitem:aeab46312f71db4a379ba668a9cd2395b" id="r_aeab46312f71db4a379ba668a9cd2395b"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aeab46312f71db4a379ba668a9cd2395b">TEST_CASE</a> (&quot;speech: the container check refuses what a player would not take&quot;, &quot;[speech]&quot;)</td></tr>
+<tr class="memitem:a3695e3d5ed5595f97c69760638fcbbbb" id="r_a3695e3d5ed5595f97c69760638fcbbbb"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a3695e3d5ed5595f97c69760638fcbbbb">TEST_CASE</a> (&quot;speech: a note's key is the digest of what it is, the same from one run to the next&quot;, &quot;[speech][cache]&quot;)</td></tr>
+<tr class="memitem:a6e9cedc775ebf0fb040070bd1127315b" id="r_a6e9cedc775ebf0fb040070bd1127315b"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a6e9cedc775ebf0fb040070bd1127315b">TEST_CASE</a> (&quot;speech: the note cache keeps a hit until a bound evicts the oldest, and never everything for one note&quot;, &quot;[speech][cache]&quot;)</td></tr>
+<tr class="memitem:a881fe6536a0189e88fc665f907a42b68" id="r_a881fe6536a0189e88fc665f907a42b68"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a881fe6536a0189e88fc665f907a42b68">TEST_CASE</a> (&quot;speech: a temporary <a class="el" href="lib_2infra_2character__spec_2CMakeLists_8txt.html#af4fb0291812bc4d1650ec6ee2f509e4b">file</a> a crash left is no entry of the note cache&quot;, &quot;[speech][cache]&quot;)</td></tr>
+<tr class="memitem:a6a032ad4763d5da3d4ba18c767d89e42" id="r_a6a032ad4763d5da3d4ba18c767d89e42"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a6a032ad4763d5da3d4ba18c767d89e42">TEST_CASE</a> (&quot;speech: a kept note that is not an OGG/Opus container any more is a miss, and is dropped&quot;, &quot;[speech][cache]&quot;)</td></tr>
+<tr class="memitem:a811f477c37118c02ff7710e3b5ae276d" id="r_a811f477c37118c02ff7710e3b5ae276d"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a811f477c37118c02ff7710e3b5ae276d">TEST_CASE</a> (&quot;speech: a second note cache on the same directory finds what the first kept&quot;, &quot;[speech][cache]&quot;)</td></tr>
+<tr class="memitem:a1f6f53fc319f14146e52ccbff81e0ed8" id="r_a1f6f53fc319f14146e52ccbff81e0ed8"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a1f6f53fc319f14146e52ccbff81e0ed8">TEST_CASE</a> (&quot;speech: a note the cache cannot keep costs one Warn, and nothing else&quot;, &quot;[speech][cache]&quot;)</td></tr>
 <tr class="memitem:a8ba7537b4c6729f4f456f5b50a8246a4" id="r_a8ba7537b4c6729f4f456f5b50a8246a4"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a8ba7537b4c6729f4f456f5b50a8246a4">TEST_CASE</a> (&quot;speech: a note is one multipart POST to /v1/audio/transcriptions&quot;, &quot;[speech]&quot;)</td></tr>
 <tr class="memitem:a918531873963b17d9e9e622a5e7a8715" id="r_a918531873963b17d9e9e622a5e7a8715"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a918531873963b17d9e9e622a5e7a8715">TEST_CASE</a> (&quot;speech: an omitted language sends no part for it&quot;, &quot;[speech]&quot;)</td></tr>
 <tr class="memitem:ab0a08d6ced230134bdd27c7e5f97b008" id="r_ab0a08d6ced230134bdd27c7e5f97b008"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ab0a08d6ced230134bdd27c7e5f97b008">TEST_CASE</a> (&quot;speech: a transient failure is retried once and a bad request is not&quot;, &quot;[speech]&quot;)</td></tr>
@@ -141,10 +163,231 @@ Functions</h2></td></tr>
 <tr class="memitem:a8be2df60892c8e0d5cc804b6fa1e95b1" id="r_a8be2df60892c8e0d5cc804b6fa1e95b1"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a8be2df60892c8e0d5cc804b6fa1e95b1">TEST_CASE</a> (&quot;speech: a log line carries neither the note nor its text&quot;, &quot;[speech]&quot;)</td></tr>
 <tr class="memitem:a9581691b2d81203c55c8e9334fc093e4" id="r_a9581691b2d81203c55c8e9334fc093e4"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a9581691b2d81203c55c8e9334fc093e4">TEST_CASE</a> (&quot;speech: a transcript's key is the digest of the model and the bytes&quot;, &quot;[speech][cache]&quot;)</td></tr>
 <tr class="memitem:ab938213b07e2b02ead7fdef0d91f8498" id="r_ab938213b07e2b02ead7fdef0d91f8498"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ab938213b07e2b02ead7fdef0d91f8498">TEST_CASE</a> (&quot;speech: the transcript cache holds a hit until its bounds evict it&quot;, &quot;[speech][cache]&quot;)</td></tr>
+<tr class="memitem:acdfe9c345b54f08ba4b060c82a2f53c5" id="r_acdfe9c345b54f08ba4b060c82a2f53c5"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#acdfe9c345b54f08ba4b060c82a2f53c5">TEST_CASE</a> (&quot;speech: a request is one synthesize frame and the audio comes back as an OGG/Opus note&quot;, &quot;[speech][E2E-VOICE-12]&quot;)</td></tr>
+<tr class="memitem:a0fe068cc9c1493b5c29598eebac89a94" id="r_a0fe068cc9c1493b5c29598eebac89a94"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a0fe068cc9c1493b5c29598eebac89a94">TEST_CASE</a> (&quot;speech: an omitted voice names none, and a silence of nothing is no note&quot;, &quot;[speech]&quot;)</td></tr>
+<tr class="memitem:abbec70959c337a5f4ab5d76f2e301758" id="r_abbec70959c337a5f4ab5d76f2e301758"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#abbec70959c337a5f4ab5d76f2e301758">TEST_CASE</a> (&quot;speech: the bounds are checked before any connection is opened&quot;, &quot;[speech][E2E-VOICE-13]&quot;)</td></tr>
+<tr class="memitem:ab66fb41527da610924ecf990c37c70f0" id="r_ab66fb41527da610924ecf990c37c70f0"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ab66fb41527da610924ecf990c37c70f0">TEST_CASE</a> (&quot;speech: a frame this client cannot read is a failure, not a note&quot;, &quot;[speech]&quot;)</td></tr>
+<tr class="memitem:a8f119dd4757fd44ac939b96890a8cbcc" id="r_a8f119dd4757fd44ac939b96890a8cbcc"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a8f119dd4757fd44ac939b96890a8cbcc">TEST_CASE</a> (&quot;speech: a service that never finishes is cut by the deadline and counted as a timeout&quot;, &quot;[speech]&quot;)</td></tr>
+<tr class="memitem:acfaecf616f5d35b6e4682d154b8c57e1" id="r_acfaecf616f5d35b6e4682d154b8c57e1"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#acfaecf616f5d35b6e4682d154b8c57e1">TEST_CASE</a> (&quot;speech: a cancellation ends a synthesis that has not finished&quot;, &quot;[speech]&quot;)</td></tr>
+<tr class="memitem:a366ac4022bbfb52b4ce0c6382933af43" id="r_a366ac4022bbfb52b4ce0c6382933af43"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a366ac4022bbfb52b4ce0c6382933af43">TEST_CASE</a> (&quot;speech: a log line carries neither the text nor the audio nor the service's words&quot;, &quot;[speech]&quot;)</td></tr>
+<tr class="memitem:a628f67e22fa444d34107f53ed98c2cd8" id="r_a628f67e22fa444d34107f53ed98c2cd8"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a628f67e22fa444d34107f53ed98c2cd8">TEST_CASE</a> (&quot;speech: a note is synthesized once and read from the cache afterwards, across clients&quot;, &quot;[speech][cache][E2E-VOICE-14]&quot;)</td></tr>
+<tr class="memitem:a0742046b59be491e11b426dfb6d782c9" id="r_a0742046b59be491e11b426dfb6d782c9"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a0742046b59be491e11b426dfb6d782c9">TEST_CASE</a> (&quot;speech: a cache that cannot take its part is one Warn, and the note is sent uncached&quot;, &quot;[speech][cache][E2E-VOICE-15]&quot;)</td></tr>
+<tr class="memitem:a3a2d76ffb7f7651434a721b19ba460b7" id="r_a3a2d76ffb7f7651434a721b19ba460b7"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a3a2d76ffb7f7651434a721b19ba460b7">TEST_CASE</a> (&quot;speech: the TCP connection reports a service it cannot reach&quot;, &quot;[speech]&quot;)</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
+Variables</h2></td></tr>
+<tr class="memitem:a501b44d313f3abd530f1851a8924844e" id="r_a501b44d313f3abd530f1851a8924844e"><td class="memItemLeft">constexpr std::int32_t&#160;</td><td class="memItemRight"><a class="el" href="#a501b44d313f3abd530f1851a8924844e">kOpusRate</a> = 48000</td></tr>
+<tr class="memitem:a7eec9f8059912040ef5b1aefcc7013d6" id="r_a7eec9f8059912040ef5b1aefcc7013d6"><td class="memItemLeft">constexpr std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#a7eec9f8059912040ef5b1aefcc7013d6">kOpusFrame</a> = 960</td></tr>
 </table>
+<a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
+<a id="a04e95c137bf56f72f391d9049d75f5ee" name="a04e95c137bf56f72f391d9049d75f5ee"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a04e95c137bf56f72f391d9049d75f5ee">&#9670;&#160;</a></span>WyomingConnectionFactory</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#a04e95c137bf56f72f391d9049d75f5ee">aw::smlq_sfw::infra::speech::WyomingConnectionFactory</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<b>Initial value:</b><div class="fragment"><div class="line">std::function&lt;std::expected&lt;std::unique_ptr&lt;WyomingConnection&gt;, std::string&gt;(</div>
+<div class="line">   std::string_view host, std::uint16_t port)&gt;</div>
+</div><!-- fragment -->
+<p class="definition">Definition at line <a class="el" href="wyoming__tts__client_8hpp_source.html#l00077">77</a> of file <a class="el" href="wyoming__tts__client_8hpp_source.html">wyoming_tts_client.hpp</a>.</p>
+
+</div>
+</div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="a5bb66f60566e4514143e54205b90c5c3" name="a5bb66f60566e4514143e54205b90c5c3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5bb66f60566e4514143e54205b90c5c3">&#9670;&#160;</a></span>check_ogg_opus()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::expected&lt; void, std::string &gt; aw::smlq_sfw::infra::speech::check_ogg_opus </td>
+          <td>(</td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>ogg</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="opus__encoder_8cpp_source.html#l00190">190</a> of file <a class="el" href="opus__encoder_8cpp_source.html">opus_encoder.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a0eca5d7cbdb96200ff5f14df62cdd2d2" name="a0eca5d7cbdb96200ff5f14df62cdd2d2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0eca5d7cbdb96200ff5f14df62cdd2d2">&#9670;&#160;</a></span>encode_ogg_opus()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::expected&lt; std::string, std::string &gt; aw::smlq_sfw::infra::speech::encode_ogg_opus </td>
+          <td>(</td>
+          <td class="paramtype">std::span&lt; const std::int16_t &gt;</td>          <td class="paramname"><span class="paramname"><em>pcm</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::int32_t</td>          <td class="paramname"><span class="paramname"><em>rate</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>speed</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="opus__encoder_8cpp_source.html#l00123">123</a> of file <a class="el" href="opus__encoder_8cpp_source.html">opus_encoder.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a82eb75dac5c14a6ce188ba5ff76d7c9b" name="a82eb75dac5c14a6ce188ba5ff76d7c9b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a82eb75dac5c14a6ce188ba5ff76d7c9b">&#9670;&#160;</a></span>speech_cache_key()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string aw::smlq_sfw::infra::speech::speech_cache_key </td>
+          <td>(</td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>engine</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>engine_version</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>voice</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>speed</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>text</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="speech__cache_8cpp_source.html#l00082">82</a> of file <a class="el" href="speech__cache_8cpp_source.html">speech_cache.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a6458bcba21123ab4ef44bd7d57eac341" name="a6458bcba21123ab4ef44bd7d57eac341"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6458bcba21123ab4ef44bd7d57eac341">&#9670;&#160;</a></span>tcp_connections()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#a04e95c137bf56f72f391d9049d75f5ee">WyomingConnectionFactory</a> aw::smlq_sfw::infra::speech::tcp_connections </td>
+          <td>(</td>
+          <td class="paramtype">std::chrono::milliseconds</td>          <td class="paramname"><span class="paramname"><em>connect_timeout</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="tcp__connection_8cpp_source.html#l00057">57</a> of file <a class="el" href="tcp__connection_8cpp_source.html">tcp_connection.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a0742046b59be491e11b426dfb6d782c9" name="a0742046b59be491e11b426dfb6d782c9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0742046b59be491e11b426dfb6d782c9">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/30]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::smlq_sfw::infra::speech::TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;speech: a cache that cannot take its part is one</td>          <td class="paramname"><span class="paramname"><em>Warn</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">and the note is sent uncached&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[speech][cache][E2E-VOICE-15]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="tts__test_8cpp_source.html#l00363">363</a> of file <a class="el" href="tts__test_8cpp_source.html">tts_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="acfaecf616f5d35b6e4682d154b8c57e1" name="acfaecf616f5d35b6e4682d154b8c57e1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acfaecf616f5d35b6e4682d154b8c57e1">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/30]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::smlq_sfw::infra::speech::TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;speech: a cancellation ends a synthesis that has not finished&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[speech]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="tts__test_8cpp_source.html#l00246">246</a> of file <a class="el" href="tts__test_8cpp_source.html">tts_test.cpp</a>.</p>
+
+</div>
+</div>
 <a id="abe2a0e121a42bcc0467733c53c9f9cee" name="abe2a0e121a42bcc0467733c53c9f9cee"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#abe2a0e121a42bcc0467733c53c9f9cee">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/10]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#abe2a0e121a42bcc0467733c53c9f9cee">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/30]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -166,8 +409,64 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="ab66fb41527da610924ecf990c37c70f0" name="ab66fb41527da610924ecf990c37c70f0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab66fb41527da610924ecf990c37c70f0">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/30]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::smlq_sfw::infra::speech::TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;speech: a frame this client cannot read is a failure</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">not a note&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[speech]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="tts__test_8cpp_source.html#l00175">175</a> of file <a class="el" href="tts__test_8cpp_source.html">tts_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a6a032ad4763d5da3d4ba18c767d89e42" name="a6a032ad4763d5da3d4ba18c767d89e42"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6a032ad4763d5da3d4ba18c767d89e42">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/30]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::smlq_sfw::infra::speech::TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;speech: a kept note that is not an OGG/Opus container any more is a</td>          <td class="paramname"><span class="paramname"><em>miss</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">and is dropped&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[speech][cache]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="speech__cache__test_8cpp_source.html#l00197">197</a> of file <a class="el" href="speech__cache__test_8cpp_source.html">speech_cache_test.cpp</a>.</p>
+
+</div>
+</div>
 <a id="a8be2df60892c8e0d5cc804b6fa1e95b1" name="a8be2df60892c8e0d5cc804b6fa1e95b1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8be2df60892c8e0d5cc804b6fa1e95b1">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/10]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a8be2df60892c8e0d5cc804b6fa1e95b1">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/30]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -189,8 +488,54 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a366ac4022bbfb52b4ce0c6382933af43" name="a366ac4022bbfb52b4ce0c6382933af43"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a366ac4022bbfb52b4ce0c6382933af43">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[7/30]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::smlq_sfw::infra::speech::TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;speech: a log line carries neither the text nor the audio nor the service's words&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[speech]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="tts__test_8cpp_source.html#l00269">269</a> of file <a class="el" href="tts__test_8cpp_source.html">tts_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a29b9256c8744d611c3ff16eddb786c52" name="a29b9256c8744d611c3ff16eddb786c52"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a29b9256c8744d611c3ff16eddb786c52">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[8/30]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::smlq_sfw::infra::speech::TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;speech: a note is OGG/Opus that decodes back to the <a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1speech.html">speech</a> that went in&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[speech]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="opus__encoder__test_8cpp_source.html#l00142">142</a> of file <a class="el" href="opus__encoder__test_8cpp_source.html">opus_encoder_test.cpp</a>.</p>
+
+</div>
+</div>
 <a id="a8ba7537b4c6729f4f456f5b50a8246a4" name="a8ba7537b4c6729f4f456f5b50a8246a4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8ba7537b4c6729f4f456f5b50a8246a4">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/10]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a8ba7537b4c6729f4f456f5b50a8246a4">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[9/30]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -212,8 +557,184 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a628f67e22fa444d34107f53ed98c2cd8" name="a628f67e22fa444d34107f53ed98c2cd8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a628f67e22fa444d34107f53ed98c2cd8">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[10/30]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::smlq_sfw::infra::speech::TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;speech: a note is synthesized once and read from the cache</td>          <td class="paramname"><span class="paramname"><em>afterwards</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">across clients&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[speech][cache][E2E-VOICE-14]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="tts__test_8cpp_source.html#l00302">302</a> of file <a class="el" href="tts__test_8cpp_source.html">tts_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a1f6f53fc319f14146e52ccbff81e0ed8" name="a1f6f53fc319f14146e52ccbff81e0ed8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1f6f53fc319f14146e52ccbff81e0ed8">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[11/30]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::smlq_sfw::infra::speech::TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;speech: a note the cache cannot keep costs one</td>          <td class="paramname"><span class="paramname"><em>Warn</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">and nothing else&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[speech][cache]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="speech__cache__test_8cpp_source.html#l00259">259</a> of file <a class="el" href="speech__cache__test_8cpp_source.html">speech_cache_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a3695e3d5ed5595f97c69760638fcbbbb" name="a3695e3d5ed5595f97c69760638fcbbbb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3695e3d5ed5595f97c69760638fcbbbb">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[12/30]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::smlq_sfw::infra::speech::TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;speech: a note's key is the digest of what it is</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">the same from one run to the next&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[speech][cache]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="speech__cache__test_8cpp_source.html#l00074">74</a> of file <a class="el" href="speech__cache__test_8cpp_source.html">speech_cache_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="acdfe9c345b54f08ba4b060c82a2f53c5" name="acdfe9c345b54f08ba4b060c82a2f53c5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acdfe9c345b54f08ba4b060c82a2f53c5">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[13/30]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::smlq_sfw::infra::speech::TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;speech: a request is one synthesize frame and the audio comes back as an OGG/Opus note&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[speech][E2E-VOICE-12]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="tts__test_8cpp_source.html#l00099">99</a> of file <a class="el" href="tts__test_8cpp_source.html">tts_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a811f477c37118c02ff7710e3b5ae276d" name="a811f477c37118c02ff7710e3b5ae276d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a811f477c37118c02ff7710e3b5ae276d">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[14/30]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::smlq_sfw::infra::speech::TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;speech: a second note cache on the same directory finds what the first kept&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[speech][cache]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="speech__cache__test_8cpp_source.html#l00229">229</a> of file <a class="el" href="speech__cache__test_8cpp_source.html">speech_cache_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a8f119dd4757fd44ac939b96890a8cbcc" name="a8f119dd4757fd44ac939b96890a8cbcc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8f119dd4757fd44ac939b96890a8cbcc">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[15/30]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::smlq_sfw::infra::speech::TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;speech: a service that never finishes is cut by the deadline and counted as a timeout&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[speech]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="tts__test_8cpp_source.html#l00223">223</a> of file <a class="el" href="tts__test_8cpp_source.html">tts_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a881fe6536a0189e88fc665f907a42b68" name="a881fe6536a0189e88fc665f907a42b68"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a881fe6536a0189e88fc665f907a42b68">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[16/30]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::smlq_sfw::infra::speech::TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;speech: a temporary <a class="el" href="lib_2infra_2character__spec_2CMakeLists_8txt.html#af4fb0291812bc4d1650ec6ee2f509e4b">file</a> a crash left is no entry of the note cache&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[speech][cache]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="speech__cache__test_8cpp_source.html#l00171">171</a> of file <a class="el" href="speech__cache__test_8cpp_source.html">speech_cache_test.cpp</a>.</p>
+
+</div>
+</div>
 <a id="a9581691b2d81203c55c8e9334fc093e4" name="a9581691b2d81203c55c8e9334fc093e4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9581691b2d81203c55c8e9334fc093e4">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/10]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a9581691b2d81203c55c8e9334fc093e4">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[17/30]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -236,7 +757,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="ab0a08d6ced230134bdd27c7e5f97b008" name="ab0a08d6ced230134bdd27c7e5f97b008"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab0a08d6ced230134bdd27c7e5f97b008">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/10]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ab0a08d6ced230134bdd27c7e5f97b008">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[18/30]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -259,7 +780,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a8c3884b4834cff2b3f3293672ed8079b" name="a8c3884b4834cff2b3f3293672ed8079b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8c3884b4834cff2b3f3293672ed8079b">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/10]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a8c3884b4834cff2b3f3293672ed8079b">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[19/30]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -282,7 +803,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a918531873963b17d9e9e622a5e7a8715" name="a918531873963b17d9e9e622a5e7a8715"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a918531873963b17d9e9e622a5e7a8715">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[7/10]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a918531873963b17d9e9e622a5e7a8715">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[20/30]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -304,8 +825,59 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a0fe068cc9c1493b5c29598eebac89a94" name="a0fe068cc9c1493b5c29598eebac89a94"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0fe068cc9c1493b5c29598eebac89a94">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[21/30]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::smlq_sfw::infra::speech::TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;speech: an omitted voice names</td>          <td class="paramname"><span class="paramname"><em>none</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">and a silence of nothing is no note&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[speech]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="tts__test_8cpp_source.html#l00121">121</a> of file <a class="el" href="tts__test_8cpp_source.html">tts_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a4bf419774660fff9029bab7585ffa34e" name="a4bf419774660fff9029bab7585ffa34e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4bf419774660fff9029bab7585ffa34e">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[22/30]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::smlq_sfw::infra::speech::TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;speech: speed is the pace the samples are read at&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[speech]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="opus__encoder__test_8cpp_source.html#l00167">167</a> of file <a class="el" href="opus__encoder__test_8cpp_source.html">opus_encoder_test.cpp</a>.</p>
+
+</div>
+</div>
 <a id="a8af17c0c4c2431ed5bbec3e365b8860e" name="a8af17c0c4c2431ed5bbec3e365b8860e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8af17c0c4c2431ed5bbec3e365b8860e">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[8/10]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a8af17c0c4c2431ed5bbec3e365b8860e">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[23/30]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -327,8 +899,105 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="abbec70959c337a5f4ab5d76f2e301758" name="abbec70959c337a5f4ab5d76f2e301758"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abbec70959c337a5f4ab5d76f2e301758">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[24/30]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::smlq_sfw::infra::speech::TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;speech: the bounds are checked before any connection is opened&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[speech][E2E-VOICE-13]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="tts__test_8cpp_source.html#l00141">141</a> of file <a class="el" href="tts__test_8cpp_source.html">tts_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="aeab46312f71db4a379ba668a9cd2395b" name="aeab46312f71db4a379ba668a9cd2395b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aeab46312f71db4a379ba668a9cd2395b">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[25/30]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::smlq_sfw::infra::speech::TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;speech: the container check refuses what a player would not take&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[speech]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="opus__encoder__test_8cpp_source.html#l00211">211</a> of file <a class="el" href="opus__encoder__test_8cpp_source.html">opus_encoder_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a6709fde5bed433067ec66b213771687b" name="a6709fde5bed433067ec66b213771687b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6709fde5bed433067ec66b213771687b">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[26/30]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::smlq_sfw::infra::speech::TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;speech: the encoder refuses no audio and no rate&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[speech]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="opus__encoder__test_8cpp_source.html#l00201">201</a> of file <a class="el" href="opus__encoder__test_8cpp_source.html">opus_encoder_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a6e9cedc775ebf0fb040070bd1127315b" name="a6e9cedc775ebf0fb040070bd1127315b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6e9cedc775ebf0fb040070bd1127315b">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[27/30]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::smlq_sfw::infra::speech::TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;speech: the note cache keeps a hit until a bound evicts the oldest</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">and never everything for one note&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[speech][cache]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="speech__cache__test_8cpp_source.html#l00095">95</a> of file <a class="el" href="speech__cache__test_8cpp_source.html">speech_cache_test.cpp</a>.</p>
+
+</div>
+</div>
 <a id="ae1d5bd1d429ad10f86122e50668cfce9" name="ae1d5bd1d429ad10f86122e50668cfce9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae1d5bd1d429ad10f86122e50668cfce9">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[9/10]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ae1d5bd1d429ad10f86122e50668cfce9">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[28/30]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -350,8 +1019,31 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a3a2d76ffb7f7651434a721b19ba460b7" name="a3a2d76ffb7f7651434a721b19ba460b7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3a2d76ffb7f7651434a721b19ba460b7">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[29/30]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::smlq_sfw::infra::speech::TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;speech: the TCP connection reports a service it cannot reach&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[speech]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="tts__test_8cpp_source.html#l00439">439</a> of file <a class="el" href="tts__test_8cpp_source.html">tts_test.cpp</a>.</p>
+
+</div>
+</div>
 <a id="ab938213b07e2b02ead7fdef0d91f8498" name="ab938213b07e2b02ead7fdef0d91f8498"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab938213b07e2b02ead7fdef0d91f8498">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[10/10]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ab938213b07e2b02ead7fdef0d91f8498">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[30/30]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -401,6 +1093,55 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p class="definition">Definition at line <a class="el" href="transcript__cache_8cpp_source.html#l00018">18</a> of file <a class="el" href="transcript__cache_8cpp_source.html">transcript_cache.cpp</a>.</p>
+
+</div>
+</div>
+<a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
+<a id="a7eec9f8059912040ef5b1aefcc7013d6" name="a7eec9f8059912040ef5b1aefcc7013d6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7eec9f8059912040ef5b1aefcc7013d6">&#9670;&#160;</a></span>kOpusFrame</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t aw::smlq_sfw::infra::speech::kOpusFrame = 960</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="opus__encoder_8hpp_source.html#l00018">18</a> of file <a class="el" href="opus__encoder_8hpp_source.html">opus_encoder.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a501b44d313f3abd530f1851a8924844e" name="a501b44d313f3abd530f1851a8924844e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a501b44d313f3abd530f1851a8924844e">&#9670;&#160;</a></span>kOpusRate</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::int32_t aw::smlq_sfw::infra::speech::kOpusRate = 48000</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="opus__encoder_8hpp_source.html#l00016">16</a> of file <a class="el" href="opus__encoder_8hpp_source.html">opus_encoder.hpp</a>.</p>
 
 </div>
 </div>

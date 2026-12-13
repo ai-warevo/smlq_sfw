@@ -69,7 +69,6 @@ var NAVTREE =
     [ "Debt", "md_docs_2DEBT.html", null ],
     [ "Dependency licenses", "md_docs_2DEPENDENCIES.html", [
       [ "Current dependencies", "md_docs_2DEPENDENCIES.html#current-dependencies", null ],
-      [ "Planned dependencies", "md_docs_2DEPENDENCIES.html#planned-dependencies", null ],
       [ "What is pinned, and what floats", "md_docs_2DEPENDENCIES.html#what-is-pinned-and-what-floats", null ],
       [ "License policy", "md_docs_2DEPENDENCIES.html#license-policy", null ],
       [ "Upstream references", "md_docs_2DEPENDENCIES.html#upstream-references", null ]
@@ -134,7 +133,8 @@ var NAVTREE =
         [ "E2E-CONFIG-09 — A reload applies <span class=\"tt\">llm.system_prompt</span> and <span class=\"tt\">logging.level</span>; the next turn is the new persona", "md_docs_2e2e_2configuration.html#e2e-config-09--a-reload-applies-llmsystem_prompt-and-logginglevel-the-next-turn-is-the-new-persona", null ],
         [ "E2E-CONFIG-10 — Every other key is restart-only: one <span class=\"tt\">Info</span> names it, the running value stays", "md_docs_2e2e_2configuration.html#e2e-config-10--every-other-key-is-restart-only-one-info-names-it-the-running-value-stays", null ],
         [ "E2E-CONFIG-11 — A replacement that fails any rule changes nothing and is one <span class=\"tt\">Error</span> with <span class=\"tt\">config_reload_failed</span>", "md_docs_2e2e_2configuration.html#e2e-config-11--a-replacement-that-fails-any-rule-changes-nothing-and-is-one-error-with-config_reload_failed", null ],
-        [ "E2E-CONFIG-12 — The <span class=\"tt\">image</span> section is read; an endpoint with userinfo or an empty directory is refused by name", "md_docs_2e2e_2configuration.html#e2e-config-12--the-image-section-is-read-an-endpoint-with-userinfo-or-an-empty-directory-is-refused-by-name", null ]
+        [ "E2E-CONFIG-12 — The <span class=\"tt\">image</span> section is read; an endpoint with userinfo or an empty directory is refused by name", "md_docs_2e2e_2configuration.html#e2e-config-12--the-image-section-is-read-an-endpoint-with-userinfo-or-an-empty-directory-is-refused-by-name", null ],
+        [ "E2E-CONFIG-13 — The <span class=\"tt\">voice</span> section is read; a wrong scheme, another engine or a zero bound is refused by name", "md_docs_2e2e_2configuration.html#e2e-config-13--the-voice-section-is-read-a-wrong-scheme-another-engine-or-a-zero-bound-is-refused-by-name", null ]
       ] ],
       [ "Note", "md_docs_2e2e_2configuration.html#note", null ]
     ] ],
@@ -175,6 +175,8 @@ var NAVTREE =
       ] ]
     ] ],
     [ "Turn flow", "md_docs_2e2e_2turn-flow.html", null ],
+    [ "Voice", "md_docs_2e2e_2voice.html", null ],
+    [ "Web", "md_docs_2e2e_2web.html", null ],
     [ "E2E scenarios", "md_docs_2E2E__SCENARIOS.html", [
       [ "How to read a case", "md_docs_2E2E__SCENARIOS.html#how-to-read-a-case", null ],
       [ "The assertion surfaces", "md_docs_2E2E__SCENARIOS.html#the-assertion-surfaces", null ],
@@ -202,6 +204,7 @@ var NAVTREE =
       [ "A reply sent while it is written", "md_docs_2EVENT__FLOW.html#a-reply-sent-while-it-is-written", null ],
       [ "The proactive turn", "md_docs_2EVENT__FLOW.html#the-proactive-turn", null ],
       [ "The deferred turn", "md_docs_2EVENT__FLOW.html#the-deferred-turn", null ],
+      [ "A web document", "md_docs_2EVENT__FLOW.html#a-web-document", null ],
       [ "Every arrow is an event", "md_docs_2EVENT__FLOW.html#every-arrow-is-an-event", null ]
     ] ],
     [ "Fuzzing", "md_docs_2FUZZING.html", [
@@ -222,8 +225,12 @@ var NAVTREE =
       [ "Embeddings", "md_docs_2LLM.html#embeddings", null ],
       [ "Structured side calls", "md_docs_2LLM.html#structured-side-calls", null ],
       [ "Hearing: the speech client", "md_docs_2LLM.html#hearing-the-speech-client", null ],
+      [ "Speech: the synthesizer", "md_docs_2LLM.html#speech-the-synthesizer", null ],
+      [ "Speech: the record_audio tool", "md_docs_2LLM.html#speech-the-record_audio-tool", null ],
       [ "Seeing: the describer", "md_docs_2LLM.html#seeing-the-describer", null ],
+      [ "Drawing: the character brief", "md_docs_2LLM.html#drawing-the-character-brief", null ],
       [ "Drawing: the image generator", "md_docs_2LLM.html#drawing-the-image-generator", null ],
+      [ "Drawing: the photo", "md_docs_2LLM.html#drawing-the-photo", null ],
       [ "What pins this contract", "md_docs_2LLM.html#what-pins-this-contract", null ]
     ] ],
     [ "Running locally", "md_docs_2LOCAL.html", [
@@ -335,55 +342,30 @@ var NAVTREE =
       [ "Target Modules &amp; Interfaces", "md_todo_2mvp__messages.html#target-modules--interfaces-3", null ],
       [ "Success Criteria", "md_todo_2mvp__messages.html#success-criteria-3", null ]
     ] ],
-    [ "MVP Photos", "md_todo_2mvp__photos.html", [
-      [ "Goal", "md_todo_2mvp__photos.html#goal-4", null ],
-      [ "Scope", "md_todo_2mvp__photos.html#scope-4", null ],
-      [ "Modules", "md_todo_2mvp__photos.html#modules-5", [
-        [ "ComfyUI client", "md_todo_2mvp__photos.html#comfyui-client", null ],
-        [ "Prompt and acceptance", "md_todo_2mvp__photos.html#prompt-and-acceptance", null ]
-      ] ],
-      [ "Observability", "md_todo_2mvp__photos.html#observability-6", null ],
-      [ "Technical Decisions", "md_todo_2mvp__photos.html#technical-decisions-4", null ],
-      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__photos.html#target-modules--interfaces-4", null ],
-      [ "Success Criteria", "md_todo_2mvp__photos.html#success-criteria-4", null ]
-    ] ],
     [ "MVP Release", "md_todo_2mvp__release.html", [
-      [ "Goal", "md_todo_2mvp__release.html#goal-5", null ],
-      [ "Scope", "md_todo_2mvp__release.html#scope-5", null ],
-      [ "Modules", "md_todo_2mvp__release.html#modules-6", [
+      [ "Goal", "md_todo_2mvp__release.html#goal-4", null ],
+      [ "Scope", "md_todo_2mvp__release.html#scope-4", null ],
+      [ "Modules", "md_todo_2mvp__release.html#modules-5", [
         [ "Integration", "md_todo_2mvp__release.html#integration", null ],
         [ "Infrastructure", "md_todo_2mvp__release.html#infrastructure", null ],
         [ "Release", "md_todo_2mvp__release.html#release", null ]
       ] ],
-      [ "Observability", "md_todo_2mvp__release.html#observability-7", null ],
-      [ "Technical Decisions", "md_todo_2mvp__release.html#technical-decisions-5", null ],
-      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__release.html#target-modules--interfaces-5", null ],
-      [ "Success Criteria", "md_todo_2mvp__release.html#success-criteria-5", null ]
-    ] ],
-    [ "MVP Voice", "md_todo_2mvp__voice.html", [
-      [ "Goal", "md_todo_2mvp__voice.html#goal-6", null ],
-      [ "Scope", "md_todo_2mvp__voice.html#scope-6", null ],
-      [ "Modules", "md_todo_2mvp__voice.html#modules-7", [
-        [ "Piper client", "md_todo_2mvp__voice.html#piper-client", null ],
-        [ "Cache", "md_todo_2mvp__voice.html#cache", null ],
-        [ "Delivery", "md_todo_2mvp__voice.html#delivery", null ]
-      ] ],
-      [ "Observability", "md_todo_2mvp__voice.html#observability-8", null ],
-      [ "Technical Decisions", "md_todo_2mvp__voice.html#technical-decisions-6", null ],
-      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__voice.html#target-modules--interfaces-6", null ],
-      [ "Success Criteria", "md_todo_2mvp__voice.html#success-criteria-6", null ]
+      [ "Observability", "md_todo_2mvp__release.html#observability-6", null ],
+      [ "Technical Decisions", "md_todo_2mvp__release.html#technical-decisions-4", null ],
+      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__release.html#target-modules--interfaces-4", null ],
+      [ "Success Criteria", "md_todo_2mvp__release.html#success-criteria-4", null ]
     ] ],
     [ "MVP Web", "md_todo_2mvp__web.html", [
-      [ "Goal", "md_todo_2mvp__web.html#goal-7", null ],
-      [ "Scope", "md_todo_2mvp__web.html#scope-7", null ],
-      [ "Modules", "md_todo_2mvp__web.html#modules-8", [
+      [ "Goal", "md_todo_2mvp__web.html#goal-5", null ],
+      [ "Scope", "md_todo_2mvp__web.html#scope-5", null ],
+      [ "Modules", "md_todo_2mvp__web.html#modules-6", [
         [ "Ingestion", "md_todo_2mvp__web.html#ingestion", null ],
         [ "Prompt", "md_todo_2mvp__web.html#prompt-1", null ]
       ] ],
-      [ "Observability", "md_todo_2mvp__web.html#observability-9", null ],
-      [ "Technical Decisions", "md_todo_2mvp__web.html#technical-decisions-7", null ],
-      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__web.html#target-modules--interfaces-7", null ],
-      [ "Success Criteria", "md_todo_2mvp__web.html#success-criteria-7", null ]
+      [ "Observability", "md_todo_2mvp__web.html#observability-7", null ],
+      [ "Technical Decisions", "md_todo_2mvp__web.html#technical-decisions-5", null ],
+      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__web.html#target-modules--interfaces-5", null ],
+      [ "Success Criteria", "md_todo_2mvp__web.html#success-criteria-5", null ]
     ] ],
     [ "❤️ aw::smlq_sfw", "md_README.html", [
       [ "What it does", "md_README.html#what-it-does", null ],
@@ -499,36 +481,40 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "001__conversation__messages_8hpp.html",
-"classaw_1_1smlq__sfw_1_1brain_1_1Handler.html#ade8f52bafd376ccfcc2109165228dccc",
-"classaw_1_1smlq__sfw_1_1channel__tg_1_1PendingDownloads.html#acc0803942ea1904f786435402324e8b8",
-"classaw_1_1smlq__sfw_1_1core_1_1Endpoint.html#a1350a07e65eefeffe625f79314056fa0",
-"classaw_1_1smlq__sfw_1_1core_1_1channel_1_1IChannelQueries.html#a802fa7e392609d47703b29bdf6fa13b9",
-"classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1SpeechTranscriber.html#ac93b6b4ef0eca77f4a5a609b1f79a4aa",
-"classaw_1_1smlq__sfw_1_1qr_1_1Grid.html#ad49736d1428107bcc08b049c3f91a6e9",
-"classe2e_1_1E2eChannel.html#a7ef78b32e73caf95e36609afea4e8aea",
-"database_8hpp.html",
-"functions_t.html",
-"md_README.html#license-1",
-"md_todo_2mvp__groups.html#success-criteria-1",
-"namespaceaw_1_1smlq__sfw_1_1brain.html#a95b5276efd5243c4f63d64cf87f378f2",
-"namespaceaw_1_1smlq__sfw_1_1core.html#a22246923a312641513afc326e1514e96ac0874c72c2225e7de7fab5514da9ad62",
-"namespaceaw_1_1smlq__sfw_1_1core.html#af61673b51fefec2e855365e0290e7898",
-"namespaceaw_1_1smlq__sfw_1_1infra_1_1llm_1_1testing.html#a348456846fd66258d6d6635417c88422",
-"namespacemembers_func_c.html",
-"secret__string_8hpp_source.html",
-"structTelegramConfig.html#abd889684940ecc6032628a8a082c9614",
-"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1Gate.html",
-"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1Capture.html#a95bd5ce4119e218861f05877ed52c7a3",
-"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1tooled_1_1ScriptedExecutor.html#a32b25d9818d3e9bead40decd93820297",
-"structaw_1_1smlq__sfw_1_1core_1_1MediaConfig.html#ae3d714e4ed0b65ed00c2fb1e5d39e6a4",
-"structaw_1_1smlq__sfw_1_1core_1_1channel_1_1Attachment.html#a68027ee5499dd5c49046a309a4926172",
-"structaw_1_1smlq__sfw_1_1core_1_1media_1_1AudioRequest.html#a8c5107d5e2ad1b0e080055b1061f0de5",
-"structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1ExportContents.html#ab6172bd36519345e75cd738fa3a48103",
-"structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#adc47300f47b965b66afc7929e2102fa1",
-"structchannel__tg__test_1_1TelegramConfig.html",
-"test__activity_8cpp.html#a14272160b24530dcc7b989bd923aa9ce",
-"test__proactive__turn_8cpp_source.html",
-"turn__trace__store_8hpp_source.html"
+"classaw_1_1smlq__sfw_1_1brain_1_1DeferredTurnScheduler.html",
+"classaw_1_1smlq__sfw_1_1channel__tg_1_1InflightSends.html#aacb2f45bdfb8fad03a33699abac0eab3",
+"classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1LogCapture.html#ad618dca133d3a6c6186faea33cda2bed",
+"classaw_1_1smlq__sfw_1_1core_1_1IToolExecutor.html",
+"classaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1testing_1_1ScratchDirs.html#ae0cb5d0ddd01b2b167a65c7d43fac9bc",
+"classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1IHistoryImporter.html#a114f333b905daeb72c8af7b44d2a58da",
+"classaw_1_1smlq__sfw_1_1platform_1_1SecretString.html#af256c02ce9d6ff970c652bb1dd068cd4",
+"classchannel__tg__test_1_1LogCapture.html#a1a092471448aac9c269d060b422e81ed",
+"conceptaw_1_1smlq__sfw_1_1brain_1_1ChatKeyed.html",
+"dir_e5987171065aab4d5b0a046bb094d486.html",
+"inbound__filter__test_8cpp.html#a2fe539b1567dedd9bf70dca70adfc405",
+"md_docs_2EVALS.html#limits",
+"metrics__http__test_8cpp.html#a7e20f0339b6ef66ca1e0de01ea66484a",
+"namespaceaw_1_1smlq__sfw_1_1brain_1_1testing_1_1tooled.html#a313a3d1a974e76e260a1b7a1e9a8892b",
+"namespaceaw_1_1smlq__sfw_1_1core.html#a73cb68fb61155373012ebf8eeb6edcd4",
+"namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#ada0c2c9f09f6c5fd3a4f18b2ed428a8d",
+"namespaceaw_1_1smlq__sfw_1_1infra_1_1speech.html#a881fe6536a0189e88fc665f907a42b68",
+"namespaceaw_1_1smlq__sfw_1_1tools.html#a2c7441bc2a827d5e47c7991cf81ded51",
+"proactive__engine_8hpp.html",
+"structFakeDescriber.html#ac7792270f241f567dc6f3ba3e012fedf",
+"structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1Graph.html#a576fb56abf7d89d4231a5e3a2602438e",
+"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a745f87c4548187622c7f33b10649a08b",
+"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1Rig.html#a2fb5f1427f9330e60a80940cc30475d4",
+"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1tooled_1_1ScriptedLlm.html#ad06de4878f6305ffe3812f687be54f48",
+"structaw_1_1smlq__sfw_1_1core_1_1MediaTranscriptionConfig.html#a61644558f443e6e5de1c2fe3cb0021db",
+"structaw_1_1smlq__sfw_1_1core_1_1VoiceConfig.html#af4c0d7722cdc59dc8e2f19c937cf599d",
+"structaw_1_1smlq__sfw_1_1core_1_1llm_1_1EmbeddingRequest.html",
+"structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpRequest.html#ae4214ec4a868c16d9e169d38e6a147ff",
+"structaw_1_1smlq__sfw_1_1infra_1_1web_1_1testing_1_1Recorder.html#a55c673e9f377b4bc0cc754197216c410",
+"structaw_1_1smlq__sfw_1_1tools_1_1PhotoRequest.html",
+"structchannel__tg__test_1_1SetReactionCommand.html#a7014eda12fd3f697cb47b2e74aee7fe4",
+"structtools__test_1_1FakeQueries.html",
+"test__memory__writer_8cpp.html#ad7d57af3b71d5541973ca1f9b8093e37",
+"test__take__photo_8cpp.html#ae610240d22fe91cb5325435074c43aa9"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';

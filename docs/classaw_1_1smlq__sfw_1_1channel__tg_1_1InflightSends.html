@@ -122,9 +122,13 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classaw_1_1sml
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a8e7b3c821117063cf356d8a8c963c42b" id="r_a8e7b3c821117063cf356d8a8c963c42b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a8e7b3c821117063cf356d8a8c963c42b">remember</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32351094eb4c174f46a59ed94bac32da">core::ChatId</a> chat_id, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aa5920828dfcd53c706d7f5e6b62fa85b">core::MessageId</a> provisional_id, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a> trace_id)</td></tr>
-<tr class="memitem:a593403377e51b70dcdaffe52cb6f84b8" id="r_a593403377e51b70dcdaffe52cb6f84b8"><td class="memItemLeft"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a>&#160;</td><td class="memItemRight"><a class="el" href="#a593403377e51b70dcdaffe52cb6f84b8">take_trace</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32351094eb4c174f46a59ed94bac32da">core::ChatId</a> chat_id, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aa5920828dfcd53c706d7f5e6b62fa85b">core::MessageId</a> provisional_id)</td></tr>
-<tr class="memitem:a69dc6b492c17f9318b1f693960c7b47a" id="r_a69dc6b492c17f9318b1f693960c7b47a"><td class="memItemLeft"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a>&#160;</td><td class="memItemRight"><a class="el" href="#a69dc6b492c17f9318b1f693960c7b47a">take_by_id</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aa5920828dfcd53c706d7f5e6b62fa85b">core::MessageId</a> provisional_id)</td></tr>
+<tr class="memitem:a9aae64782672390f8704c000b557862e" id="r_a9aae64782672390f8704c000b557862e"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a9aae64782672390f8704c000b557862e">InflightSends</a> ()=default</td></tr>
+<tr class="memitem:a1fda11a5e44ed9d898769ef3a2b8f6d2" id="r_a1fda11a5e44ed9d898769ef3a2b8f6d2"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a1fda11a5e44ed9d898769ef3a2b8f6d2">~InflightSends</a> ()</td></tr>
+<tr class="memitem:a6b6ac02202e3c3ed556497574529d898" id="r_a6b6ac02202e3c3ed556497574529d898"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a6b6ac02202e3c3ed556497574529d898">InflightSends</a> (const InflightSends &amp;)=delete</td></tr>
+<tr class="memitem:a078d47868fa0ca51e8582b78b907c424" id="r_a078d47868fa0ca51e8582b78b907c424"><td class="memItemLeft"><a class="el" href="#a9aae64782672390f8704c000b557862e">InflightSends</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a078d47868fa0ca51e8582b78b907c424">operator=</a> (const <a class="el" href="#a9aae64782672390f8704c000b557862e">InflightSends</a> &amp;)=delete</td></tr>
+<tr class="memitem:a3296000b48d27d16e656966869216e73" id="r_a3296000b48d27d16e656966869216e73"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a3296000b48d27d16e656966869216e73">remember</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32351094eb4c174f46a59ed94bac32da">core::ChatId</a> chat_id, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aa5920828dfcd53c706d7f5e6b62fa85b">core::MessageId</a> provisional_id, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a> trace_id, <a class="el" href="structaw_1_1smlq__sfw_1_1channel__tg_1_1MediaSend.html">MediaSend</a> media={})</td></tr>
+<tr class="memitem:aacb2f45bdfb8fad03a33699abac0eab3" id="r_aacb2f45bdfb8fad03a33699abac0eab3"><td class="memItemLeft">std::optional&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1channel__tg_1_1InflightSend.html">InflightSend</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#aacb2f45bdfb8fad03a33699abac0eab3">take</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32351094eb4c174f46a59ed94bac32da">core::ChatId</a> chat_id, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aa5920828dfcd53c706d7f5e6b62fa85b">core::MessageId</a> provisional_id)</td></tr>
+<tr class="memitem:aba5bf0e9e8e1232b8c65287d53054cf9" id="r_aba5bf0e9e8e1232b8c65287d53054cf9"><td class="memItemLeft">std::optional&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1channel__tg_1_1InflightSend.html">InflightSend</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#aba5bf0e9e8e1232b8c65287d53054cf9">take_by_id</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aa5920828dfcd53c706d7f5e6b62fa85b">core::MessageId</a> provisional_id)</td></tr>
 <tr class="memitem:ad4e3a59f648ff874380c6e062f61963c" id="r_ad4e3a59f648ff874380c6e062f61963c"><td class="memItemLeft">std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#ad4e3a59f648ff874380c6e062f61963c">size</a> () const noexcept</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
@@ -133,10 +137,113 @@ Static Public Attributes</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="inflight__sends_8hpp_source.html#l00020">20</a> of file <a class="el" href="inflight__sends_8hpp_source.html">inflight_sends.hpp</a>.</p>
-</div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="a8e7b3c821117063cf356d8a8c963c42b" name="a8e7b3c821117063cf356d8a8c963c42b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8e7b3c821117063cf356d8a8c963c42b">&#9670;&#160;</a></span>remember()</h2>
+<p class="definition">Definition at line <a class="el" href="inflight__sends_8hpp_source.html#l00051">51</a> of file <a class="el" href="inflight__sends_8hpp_source.html">inflight_sends.hpp</a>.</p>
+</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="a9aae64782672390f8704c000b557862e" name="a9aae64782672390f8704c000b557862e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9aae64782672390f8704c000b557862e">&#9670;&#160;</a></span>InflightSends() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::smlq_sfw::channel_tg::InflightSends::InflightSends </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel default">default</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a1fda11a5e44ed9d898769ef3a2b8f6d2" name="a1fda11a5e44ed9d898769ef3a2b8f6d2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1fda11a5e44ed9d898769ef3a2b8f6d2">&#9670;&#160;</a></span>~InflightSends()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::smlq_sfw::channel_tg::InflightSends::~InflightSends </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="inflight__sends_8hpp_source.html#l00058">58</a> of file <a class="el" href="inflight__sends_8hpp_source.html">inflight_sends.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a6b6ac02202e3c3ed556497574529d898" name="a6b6ac02202e3c3ed556497574529d898"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6b6ac02202e3c3ed556497574529d898">&#9670;&#160;</a></span>InflightSends() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::smlq_sfw::channel_tg::InflightSends::InflightSends </td>
+          <td>(</td>
+          <td class="paramtype">const InflightSends &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel delete">delete</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a078d47868fa0ca51e8582b78b907c424" name="a078d47868fa0ca51e8582b78b907c424"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a078d47868fa0ca51e8582b78b907c424">&#9670;&#160;</a></span>operator=()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#a9aae64782672390f8704c000b557862e">InflightSends</a> &amp; aw::smlq_sfw::channel_tg::InflightSends::operator= </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="#a9aae64782672390f8704c000b557862e">InflightSends</a> &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel delete">delete</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a3296000b48d27d16e656966869216e73" name="a3296000b48d27d16e656966869216e73"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3296000b48d27d16e656966869216e73">&#9670;&#160;</a></span>remember()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -157,7 +264,12 @@ Static Public Attributes</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a></td>          <td class="paramname"><span class="paramname"><em>trace_id</em></span>&#160;)</td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a></td>          <td class="paramname"><span class="paramname"><em>trace_id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structaw_1_1smlq__sfw_1_1channel__tg_1_1MediaSend.html">MediaSend</a></td>          <td class="paramname"><span class="paramname"><em>media</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -167,7 +279,7 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="inflight__sends_8hpp_source.html#l00024">24</a> of file <a class="el" href="inflight__sends_8hpp_source.html">inflight_sends.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="inflight__sends_8hpp_source.html#l00065">65</a> of file <a class="el" href="inflight__sends_8hpp_source.html">inflight_sends.hpp</a>.</p>
 
 </div>
 </div>
@@ -194,12 +306,12 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="inflight__sends_8hpp_source.html#l00040">40</a> of file <a class="el" href="inflight__sends_8hpp_source.html">inflight_sends.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="inflight__sends_8hpp_source.html#l00085">85</a> of file <a class="el" href="inflight__sends_8hpp_source.html">inflight_sends.hpp</a>.</p>
 
 </div>
 </div>
-<a id="a69dc6b492c17f9318b1f693960c7b47a" name="a69dc6b492c17f9318b1f693960c7b47a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a69dc6b492c17f9318b1f693960c7b47a">&#9670;&#160;</a></span>take_by_id()</h2>
+<a id="aacb2f45bdfb8fad03a33699abac0eab3" name="aacb2f45bdfb8fad03a33699abac0eab3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aacb2f45bdfb8fad03a33699abac0eab3">&#9670;&#160;</a></span>take()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -208,34 +320,7 @@ Static Public Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a> aw::smlq_sfw::channel_tg::InflightSends::take_by_id </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aa5920828dfcd53c706d7f5e6b62fa85b">core::MessageId</a></td>          <td class="paramname"><span class="paramname"><em>provisional_id</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="inflight__sends_8hpp_source.html#l00036">36</a> of file <a class="el" href="inflight__sends_8hpp_source.html">inflight_sends.hpp</a>.</p>
-
-</div>
-</div>
-<a id="a593403377e51b70dcdaffe52cb6f84b8" name="a593403377e51b70dcdaffe52cb6f84b8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a593403377e51b70dcdaffe52cb6f84b8">&#9670;&#160;</a></span>take_trace()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a> aw::smlq_sfw::channel_tg::InflightSends::take_trace </td>
+          <td class="memname">std::optional&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1channel__tg_1_1InflightSend.html">InflightSend</a> &gt; aw::smlq_sfw::channel_tg::InflightSends::take </td>
           <td>(</td>
           <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32351094eb4c174f46a59ed94bac32da">core::ChatId</a></td>          <td class="paramname"><span class="paramname"><em>chat_id</em></span>, </td>
         </tr>
@@ -252,7 +337,34 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="inflight__sends_8hpp_source.html#l00030">30</a> of file <a class="el" href="inflight__sends_8hpp_source.html">inflight_sends.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="inflight__sends_8hpp_source.html#l00075">75</a> of file <a class="el" href="inflight__sends_8hpp_source.html">inflight_sends.hpp</a>.</p>
+
+</div>
+</div>
+<a id="aba5bf0e9e8e1232b8c65287d53054cf9" name="aba5bf0e9e8e1232b8c65287d53054cf9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aba5bf0e9e8e1232b8c65287d53054cf9">&#9670;&#160;</a></span>take_by_id()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1channel__tg_1_1InflightSend.html">InflightSend</a> &gt; aw::smlq_sfw::channel_tg::InflightSends::take_by_id </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aa5920828dfcd53c706d7f5e6b62fa85b">core::MessageId</a></td>          <td class="paramname"><span class="paramname"><em>provisional_id</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="inflight__sends_8hpp_source.html#l00081">81</a> of file <a class="el" href="inflight__sends_8hpp_source.html">inflight_sends.hpp</a>.</p>
 
 </div>
 </div>
@@ -277,7 +389,7 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="inflight__sends_8hpp_source.html#l00022">22</a> of file <a class="el" href="inflight__sends_8hpp_source.html">inflight_sends.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="inflight__sends_8hpp_source.html#l00053">53</a> of file <a class="el" href="inflight__sends_8hpp_source.html">inflight_sends.hpp</a>.</p>
 
 </div>
 </div>

@@ -126,6 +126,7 @@ Classes</h2></td></tr>
 <tr class="memitem:RunState" id="r_RunState"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1RunState.html">RunState</a></td></tr>
 <tr class="memitem:SignalStopSource" id="r_SignalStopSource"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1app_1_1wiring_1_1SignalStopSource.html">SignalStopSource</a></td></tr>
 <tr class="memitem:TurnIntake" id="r_TurnIntake"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1app_1_1wiring_1_1TurnIntake.html">TurnIntake</a></td></tr>
+<tr class="memitem:WebIngest" id="r_WebIngest"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1app_1_1wiring_1_1WebIngest.html">WebIngest</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
 Typedefs</h2></td></tr>
@@ -134,6 +135,8 @@ Typedefs</h2></td></tr>
 <tr class="memitem:a8f371d31e449232f751e77821b96e19e" id="r_a8f371d31e449232f751e77821b96e19e"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#a8f371d31e449232f751e77821b96e19e">system_clock_fn</a> = std::function&lt;std::chrono::system_clock::time_point()&gt;</td></tr>
 <tr class="memitem:a84b8ede0f945fb6b518231f8e5867f89" id="r_a84b8ede0f945fb6b518231f8e5867f89"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#a84b8ede0f945fb6b518231f8e5867f89">retention_sleep_fn</a></td></tr>
 <tr class="memitem:a04973cec60ffd05d35fb53dfe8b90b61" id="r_a04973cec60ffd05d35fb53dfe8b90b61"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#a04973cec60ffd05d35fb53dfe8b90b61">trace_prune_fn</a> = std::function&lt;std::expected&lt;std::size_t, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a>&gt;(<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a77d5b06b331f39bf7c983a922dfeb96f">core::Timestamp</a>)&gt;</td></tr>
+<tr class="memitem:a9f56603bd09843385bd93c67d85f40ea" id="r_a9f56603bd09843385bd93c67d85f40ea"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#a9f56603bd09843385bd93c67d85f40ea">web_clock_fn</a> = std::function&lt;std::chrono::system_clock::time_point()&gt;</td></tr>
+<tr class="memitem:a7b7071c0883ac03c1b25ef311dc36139" id="r_a7b7071c0883ac03c1b25ef311dc36139"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#a7b7071c0883ac03c1b25ef311dc36139">web_sleep_fn</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
@@ -144,6 +147,10 @@ Functions</h2></td></tr>
 <tr class="memitem:ace11083a31906b7c9005e751ac740b8c" id="r_ace11083a31906b7c9005e751ac740b8c"><td class="memItemLeft">std::chrono::system_clock::time_point&#160;</td><td class="memItemRight"><a class="el" href="#ace11083a31906b7c9005e751ac740b8c">next_daily_run</a> (std::chrono::system_clock::time_point now, int hour, const <a class="el" href="#a458d14eced7e777f588426a4b503d22a">local_calendar_fn</a> &amp;local, const <a class="el" href="#a32ee7e8770303c9d6c637ac5ac4a0884">local_to_unix_fn</a> &amp;to_unix)</td></tr>
 <tr class="memitem:ab8db9120502492e28e3c52264011d5c6" id="r_ab8db9120502492e28e3c52264011d5c6"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ab8db9120502492e28e3c52264011d5c6">on_signal</a> (int sig) noexcept</td></tr>
 <tr class="memitem:a412b4d7feed834af653ef8644903b658" id="r_a412b4d7feed834af653ef8644903b658"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a412b4d7feed834af653ef8644903b658">describe</a> (const std::exception_ptr &amp;ep)</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
+Variables</h2></td></tr>
+<tr class="memitem:a6a0e44a47269821973a39e7039882c1a" id="r_a6a0e44a47269821973a39e7039882c1a"><td class="memItemLeft">constexpr std::chrono::minutes&#160;</td><td class="memItemRight"><a class="el" href="#a6a0e44a47269821973a39e7039882c1a">kWebPollInterval</a> {15}</td></tr>
 </table>
 <a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
 <a id="a458d14eced7e777f588426a4b503d22a" name="a458d14eced7e777f588426a4b503d22a"></a>
@@ -228,6 +235,40 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a9f56603bd09843385bd93c67d85f40ea" name="a9f56603bd09843385bd93c67d85f40ea"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9f56603bd09843385bd93c67d85f40ea">&#9670;&#160;</a></span>web_clock_fn</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#a9f56603bd09843385bd93c67d85f40ea">aw::smlq_sfw::app::wiring::web_clock_fn</a> = std::function&lt;std::chrono::system_clock::time_point()&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="web__ingest_8hpp_source.html#l00032">32</a> of file <a class="el" href="web__ingest_8hpp_source.html">web_ingest.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a7b7071c0883ac03c1b25ef311dc36139" name="a7b7071c0883ac03c1b25ef311dc36139"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7b7071c0883ac03c1b25ef311dc36139">&#9670;&#160;</a></span>web_sleep_fn</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#a7b7071c0883ac03c1b25ef311dc36139">aw::smlq_sfw::app::wiring::web_sleep_fn</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<b>Initial value:</b><div class="fragment"><div class="line">std::function&lt;aw::tpl::threading::tasks::detail::CancelableSleepAwaiter(</div>
+<div class="line">   std::chrono::milliseconds, aw::tpl::threading::CancellationToken)&gt;</div>
+</div><!-- fragment -->
+<p class="definition">Definition at line <a class="el" href="web__ingest_8hpp_source.html#l00033">33</a> of file <a class="el" href="web__ingest_8hpp_source.html">web_ingest.hpp</a>.</p>
+
+</div>
+</div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="a1a4b244ec152beb84f8a7d7576b5ef2d" name="a1a4b244ec152beb84f8a7d7576b5ef2d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a1a4b244ec152beb84f8a7d7576b5ef2d">&#9670;&#160;</a></span>build_graph()</h2>
@@ -261,7 +302,7 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="graph_8cpp_source.html#l00040">40</a> of file <a class="el" href="graph_8cpp_source.html">graph.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="graph_8cpp_source.html#l00043">43</a> of file <a class="el" href="graph_8cpp_source.html">graph.cpp</a>.</p>
 
 </div>
 </div>
@@ -356,7 +397,7 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="graph_8cpp_source.html#l00250">250</a> of file <a class="el" href="graph_8cpp_source.html">graph.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="graph_8cpp_source.html#l00307">307</a> of file <a class="el" href="graph_8cpp_source.html">graph.cpp</a>.</p>
 
 </div>
 </div>
@@ -461,6 +502,31 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p class="definition">Definition at line <a class="el" href="signals_8cpp_source.html#l00045">45</a> of file <a class="el" href="signals_8cpp_source.html">signals.cpp</a>.</p>
+
+</div>
+</div>
+<a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
+<a id="a6a0e44a47269821973a39e7039882c1a" name="a6a0e44a47269821973a39e7039882c1a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6a0e44a47269821973a39e7039882c1a">&#9670;&#160;</a></span>kWebPollInterval</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::chrono::minutes aw::smlq_sfw::app::wiring::kWebPollInterval {15}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="web__ingest_8hpp_source.html#l00028">28</a> of file <a class="el" href="web__ingest_8hpp_source.html">web_ingest.hpp</a>.</p>
 
 </div>
 </div>

@@ -13,6 +13,8 @@ var request__tracker_8hpp =
       [ "aw::smlq_sfw::channel_tg::RequestKind::me", "namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a53f6c9602fe2874767a170fccd053645aab86a1e1ef70dff97959067b723c5c24", null ],
       [ "aw::smlq_sfw::channel_tg::RequestKind::contacts", "namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a53f6c9602fe2874767a170fccd053645a4136a932eb7724a00cb87c3fb9e1ea1d", null ],
       [ "aw::smlq_sfw::channel_tg::RequestKind::send_message", "namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a53f6c9602fe2874767a170fccd053645a0cffdbc0a2bbbbdeea377a8b03e664ae", null ],
+      [ "aw::smlq_sfw::channel_tg::RequestKind::send_photo", "namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a53f6c9602fe2874767a170fccd053645a53503eaa7e8ecc7b3fc13e4c2dfcb0d3", null ],
+      [ "aw::smlq_sfw::channel_tg::RequestKind::send_voice", "namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a53f6c9602fe2874767a170fccd053645a2b907c33c9a43c887a72af38917ba087", null ],
       [ "aw::smlq_sfw::channel_tg::RequestKind::typing", "namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a53f6c9602fe2874767a170fccd053645a6a5df9fcac0cfa3b9b264f372dae311d", null ],
       [ "aw::smlq_sfw::channel_tg::RequestKind::view_messages", "namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a53f6c9602fe2874767a170fccd053645a3dbd156002d85bd79d51b64461c6742b", null ],
       [ "aw::smlq_sfw::channel_tg::RequestKind::reaction", "namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a53f6c9602fe2874767a170fccd053645ae0ab074e8104870583f417cbd8afa027", null ],
@@ -28,6 +30,7 @@ var request__tracker_8hpp =
       [ "aw::smlq_sfw::channel_tg::RequestKind::download", "namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a53f6c9602fe2874767a170fccd053645afd456406745d816a45cae554c788e754", null ]
     ] ],
     [ "aw::smlq_sfw::channel_tg::is_login_request", "namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a77611eb84385c2e82d2239949e22b758", null ],
+    [ "aw::smlq_sfw::channel_tg::is_message_request", "namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a7ac2e96fd0affbf240f245ab2ac57e6a", null ],
     [ "aw::smlq_sfw::channel_tg::request_credential", "namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a4f806424b9dcde7d73149a715845d978", null ],
     [ "aw::smlq_sfw::channel_tg::request_error_code", "namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a4a9e27a1ea22eeb95b30e45e20caec1d", null ],
     [ "aw::smlq_sfw::channel_tg::request_name", "namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a6049c44a59b190275b8372e196cbd2c7", null ]

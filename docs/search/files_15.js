@@ -1,9 +1,25 @@
 var searchData=
 [
-  ['win32_5ftest_2ecpp_0',['win32_test.cpp',['../win32__test_8cpp.html',1,'']]],
-  ['wipe_5fmemory_2ecpp_1',['wipe_memory.cpp',['../posix_2wipe__memory_8cpp.html',1,'(Global Namespace)'],['../win32_2wipe__memory_8cpp.html',1,'(Global Namespace)']]],
-  ['wipe_5fmemory_2ehpp_2',['wipe_memory.hpp',['../wipe__memory_8hpp.html',1,'']]],
-  ['workflow_2ecpp_3',['workflow.cpp',['../workflow_8cpp.html',1,'']]],
-  ['workflow_2ehpp_4',['workflow.hpp',['../workflow_8hpp.html',1,'']]],
-  ['workflow_5ftest_2ecpp_5',['workflow_test.cpp',['../workflow__test_8cpp.html',1,'']]]
+  ['web_2ecpp_0',['web.cpp',['../web_8cpp.html',1,'']]],
+  ['web_2ehpp_1',['web.hpp',['../config_2web_8hpp.html',1,'(Global Namespace)'],['../events_2web_8hpp.html',1,'(Global Namespace)']]],
+  ['web_2emd_2',['web.md',['../web_8md.html',1,'']]],
+  ['web_5fcontent_5fsource_2ecpp_3',['web_content_source.cpp',['../web__content__source_8cpp.html',1,'']]],
+  ['web_5fcontent_5fsource_2ehpp_4',['web_content_source.hpp',['../web__content__source_8hpp.html',1,'']]],
+  ['web_5fcontent_5fsource_5ftest_2ecpp_5',['web_content_source_test.cpp',['../web__content__source__test_8cpp.html',1,'']]],
+  ['web_5ffake_2ehpp_6',['web_fake.hpp',['../web__fake_8hpp.html',1,'']]],
+  ['web_5fingest_2ecpp_7',['web_ingest.cpp',['../web__ingest_8cpp.html',1,'']]],
+  ['web_5fingest_2ehpp_8',['web_ingest.hpp',['../web__ingest_8hpp.html',1,'']]],
+  ['web_5fstore_5ftest_2ecpp_9',['web_store_test.cpp',['../web__store__test_8cpp.html',1,'']]],
+  ['web_5furl_2ecpp_10',['web_url.cpp',['../web__url_8cpp.html',1,'']]],
+  ['web_5furl_2ehpp_11',['web_url.hpp',['../web__url_8hpp.html',1,'']]],
+  ['web_5furl_5ftest_2ecpp_12',['web_url_test.cpp',['../web__url__test_8cpp.html',1,'']]],
+  ['win32_5ftest_2ecpp_13',['win32_test.cpp',['../win32__test_8cpp.html',1,'']]],
+  ['wipe_5fmemory_2ecpp_14',['wipe_memory.cpp',['../posix_2wipe__memory_8cpp.html',1,'(Global Namespace)'],['../win32_2wipe__memory_8cpp.html',1,'(Global Namespace)']]],
+  ['wipe_5fmemory_2ehpp_15',['wipe_memory.hpp',['../wipe__memory_8hpp.html',1,'']]],
+  ['workflow_2ecpp_16',['workflow.cpp',['../workflow_8cpp.html',1,'']]],
+  ['workflow_2ehpp_17',['workflow.hpp',['../workflow_8hpp.html',1,'']]],
+  ['workflow_5ftest_2ecpp_18',['workflow_test.cpp',['../workflow__test_8cpp.html',1,'']]],
+  ['wyoming_5ffake_2ehpp_19',['wyoming_fake.hpp',['../wyoming__fake_8hpp.html',1,'']]],
+  ['wyoming_5ftts_5fclient_2ecpp_20',['wyoming_tts_client.cpp',['../wyoming__tts__client_8cpp.html',1,'']]],
+  ['wyoming_5ftts_5fclient_2ehpp_21',['wyoming_tts_client.hpp',['../wyoming__tts__client_8hpp.html',1,'']]]
 ];

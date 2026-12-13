@@ -127,10 +127,12 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a45ca72801325a9b3544c82caf61c12b0" id="r_a45ca72801325a9b3544c82caf61c12b0"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a45ca72801325a9b3544c82caf61c12b0">LogCapture</a> (const <a class="el" href="classLogCapture.html">LogCapture</a> &amp;)=delete</td></tr>
 <tr class="memitem:a2e218bc857993d96d32de1d576142c14" id="r_a2e218bc857993d96d32de1d576142c14"><td class="memItemLeft"><a class="el" href="classLogCapture.html">LogCapture</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a2e218bc857993d96d32de1d576142c14">operator=</a> (const <a class="el" href="classLogCapture.html">LogCapture</a> &amp;)=delete</td></tr>
 <tr class="memitem:ac17b0dc4474ce7368c385a889aa2cd0c" id="r_ac17b0dc4474ce7368c385a889aa2cd0c"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#ac17b0dc4474ce7368c385a889aa2cd0c">warn_containing</a> (std::string_view what)</td></tr>
+<tr class="memitem:a10cb903d7b94309997040d797c67ee67" id="r_a10cb903d7b94309997040d797c67ee67"><td class="memItemLeft">std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#a10cb903d7b94309997040d797c67ee67">count_warnings_containing</a> (std::string_view what)</td></tr>
+<tr class="memitem:a59a24c1be17e614e14115e13ab4afb8c" id="r_a59a24c1be17e614e14115e13ab4afb8c"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a59a24c1be17e614e14115e13ab4afb8c">any_line_contains</a> (std::string_view what)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="app_2tests_2log__capture_8hpp_source.html#l00025">25</a> of file <a class="el" href="app_2tests_2log__capture_8hpp_source.html">log_capture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="app_2tests_2log__capture_8hpp_source.html#l00026">26</a> of file <a class="el" href="app_2tests_2log__capture_8hpp_source.html">log_capture.hpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a67c26b94aa6c37d12621ebe22c911390" name="a67c26b94aa6c37d12621ebe22c911390"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a67c26b94aa6c37d12621ebe22c911390">&#9670;&#160;</a></span>LogCapture() <span class="overload">[1/2]</span></h2>
@@ -155,7 +157,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="app_2tests_2log__capture_8hpp_source.html#l00027">27</a> of file <a class="el" href="app_2tests_2log__capture_8hpp_source.html">log_capture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="app_2tests_2log__capture_8hpp_source.html#l00028">28</a> of file <a class="el" href="app_2tests_2log__capture_8hpp_source.html">log_capture.hpp</a>.</p>
 
 </div>
 </div>
@@ -182,7 +184,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="app_2tests_2log__capture_8hpp_source.html#l00034">34</a> of file <a class="el" href="app_2tests_2log__capture_8hpp_source.html">log_capture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="app_2tests_2log__capture_8hpp_source.html#l00035">35</a> of file <a class="el" href="app_2tests_2log__capture_8hpp_source.html">log_capture.hpp</a>.</p>
 
 </div>
 </div>
@@ -212,6 +214,60 @@ Public Member Functions</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a59a24c1be17e614e14115e13ab4afb8c" name="a59a24c1be17e614e14115e13ab4afb8c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a59a24c1be17e614e14115e13ab4afb8c">&#9670;&#160;</a></span>any_line_contains()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool smlq_test::LogCapture::any_line_contains </td>
+          <td>(</td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>what</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="app_2tests_2log__capture_8hpp_source.html#l00055">55</a> of file <a class="el" href="app_2tests_2log__capture_8hpp_source.html">log_capture.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a10cb903d7b94309997040d797c67ee67" name="a10cb903d7b94309997040d797c67ee67"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a10cb903d7b94309997040d797c67ee67">&#9670;&#160;</a></span>count_warnings_containing()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t smlq_test::LogCapture::count_warnings_containing </td>
+          <td>(</td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>what</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="app_2tests_2log__capture_8hpp_source.html#l00048">48</a> of file <a class="el" href="app_2tests_2log__capture_8hpp_source.html">log_capture.hpp</a>.</p>
+
+</div>
+</div>
 <a id="a2e218bc857993d96d32de1d576142c14" name="a2e218bc857993d96d32de1d576142c14"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a2e218bc857993d96d32de1d576142c14">&#9670;&#160;</a></span>operator=()</h2>
 
@@ -260,7 +316,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="app_2tests_2log__capture_8hpp_source.html#l00039">39</a> of file <a class="el" href="app_2tests_2log__capture_8hpp_source.html">log_capture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="app_2tests_2log__capture_8hpp_source.html#l00040">40</a> of file <a class="el" href="app_2tests_2log__capture_8hpp_source.html">log_capture.hpp</a>.</p>
 
 </div>
 </div>

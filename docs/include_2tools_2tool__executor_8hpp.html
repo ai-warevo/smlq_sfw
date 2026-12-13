@@ -121,15 +121,24 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('include_2tools
 <p>create_tool_executor — the tools domain's one production factory  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="queries_8hpp_source.html">core/channel/queries.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="core_2include_2core_2character_2character__spec_8hpp_source.html">core/character/character_spec.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="iimage__generator_8hpp_source.html">core/image/iimage_generator.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="illm__client_8hpp_source.html">core/llm/illm_client.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="imedia_8hpp_source.html">core/media/imedia.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="core_2include_2core_2storage_2memory__store_8hpp_source.html">core/storage/memory_store.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="itelemetry_8hpp_source.html">core/telemetry/itelemetry.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="executor_8hpp_source.html">core/tools/executor.hpp</a>&quot;</code><br />
+<code>#include &lt;cstdint&gt;</code><br />
 <code>#include &lt;aw/tobus/event_bus.hpp&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
 </div>
 <p><a href="include_2tools_2tool__executor_8hpp_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Classes</h2></td></tr>
+<tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Atools_3A_3APhotoDeps" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Atools_3A_3APhotoDeps"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1tools_1_1PhotoDeps.html">aw::smlq_sfw::tools::PhotoDeps</a></td></tr>
+<tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Atools_3A_3AVoiceDeps" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Atools_3A_3AVoiceDeps"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1tools_1_1VoiceDeps.html">aw::smlq_sfw::tools::VoiceDeps</a></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
 Namespaces</h2></td></tr>
 <tr class="memitem:aw" id="r_aw"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw.html">aw</a></td></tr>
@@ -138,7 +147,7 @@ Namespaces</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a19655b5a9051f82005c83825a4952ab8" id="r_a19655b5a9051f82005c83825a4952ab8"><td class="memItemLeft">std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IToolExecutor.html">core::IToolExecutor</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1tools.html#a19655b5a9051f82005c83825a4952ab8">aw::smlq_sfw::tools::create_tool_executor</a> (std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html">core::ITelemetry</a> &gt; telemetry, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1channel_1_1IChannelQueries.html">core::channel::IChannelQueries</a> &gt; queries, std::shared_ptr&lt; aw::tobus::IEventBus &gt; bus, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html">core::IMemoryStore</a> &gt; memory, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient.html">core::llm::ILLMClient</a> &gt; llm)</td></tr>
+<tr class="memitem:a9cc85cd9f758b2918f1c99296106650b" id="r_a9cc85cd9f758b2918f1c99296106650b"><td class="memItemLeft">std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IToolExecutor.html">core::IToolExecutor</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1tools.html#a9cc85cd9f758b2918f1c99296106650b">aw::smlq_sfw::tools::create_tool_executor</a> (std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html">core::ITelemetry</a> &gt; telemetry, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1channel_1_1IChannelQueries.html">core::channel::IChannelQueries</a> &gt; queries, std::shared_ptr&lt; aw::tobus::IEventBus &gt; bus, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html">core::IMemoryStore</a> &gt; memory, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient.html">core::llm::ILLMClient</a> &gt; llm, <a class="el" href="structaw_1_1smlq__sfw_1_1tools_1_1PhotoDeps.html">PhotoDeps</a> photo={}, <a class="el" href="structaw_1_1smlq__sfw_1_1tools_1_1VoiceDeps.html">VoiceDeps</a> voice={})</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>create_tool_executor — the tools domain's one production factory </p>

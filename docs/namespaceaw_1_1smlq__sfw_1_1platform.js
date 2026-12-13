@@ -7,6 +7,7 @@ var namespaceaw_1_1smlq__sfw_1_1platform =
     [ "ScopedEchoOff", "classaw_1_1smlq__sfw_1_1platform_1_1ScopedEchoOff.html", "classaw_1_1smlq__sfw_1_1platform_1_1ScopedEchoOff" ],
     [ "ScopedSignalHandlers", "classaw_1_1smlq__sfw_1_1platform_1_1ScopedSignalHandlers.html", "classaw_1_1smlq__sfw_1_1platform_1_1ScopedSignalHandlers" ],
     [ "SecretString", "classaw_1_1smlq__sfw_1_1platform_1_1SecretString.html", "classaw_1_1smlq__sfw_1_1platform_1_1SecretString" ],
+    [ "TcpStream", "classaw_1_1smlq__sfw_1_1platform_1_1TcpStream.html", "classaw_1_1smlq__sfw_1_1platform_1_1TcpStream" ],
     [ "SignalHandler", "namespaceaw_1_1smlq__sfw_1_1platform.html#a50ad2d9e740bd36e748afa5084b5d517", null ],
     [ "FileEvent", "namespaceaw_1_1smlq__sfw_1_1platform.html#afc683afe84040f13b3b21cf05ca90995", [
       [ "changed", "namespaceaw_1_1smlq__sfw_1_1platform.html#afc683afe84040f13b3b21cf05ca90995a8977dfac2f8e04cb96e66882235f5aba", null ],

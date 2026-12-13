@@ -125,6 +125,7 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a4306f4722f9e2550c152fef4d989394b" id="r_a4306f4722f9e2550c152fef4d989394b"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a4306f4722f9e2550c152fef4d989394b">url</a></td></tr>
 <tr class="memitem:a62c7c3b22600ca7f89981559cbd20713" id="r_a62c7c3b22600ca7f89981559cbd20713"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a62c7c3b22600ca7f89981559cbd20713">body</a></td></tr>
 <tr class="memitem:af445bd058d65f787aa558f28345e34cb" id="r_af445bd058d65f787aa558f28345e34cb"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#af445bd058d65f787aa558f28345e34cb">content_type</a> = &quot;application/json&quot;</td></tr>
+<tr class="memitem:a5d7ea991293dae84e268259feca20390" id="r_a5d7ea991293dae84e268259feca20390"><td class="memItemLeft">std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a5d7ea991293dae84e268259feca20390">headers</a></td></tr>
 <tr class="memitem:ae4214ec4a868c16d9e169d38e6a147ff" id="r_ae4214ec4a868c16d9e169d38e6a147ff"><td class="memItemLeft">std::chrono::milliseconds&#160;</td><td class="memItemRight"><a class="el" href="#ae4214ec4a868c16d9e169d38e6a147ff">connect_timeout</a> {2000}</td></tr>
 <tr class="memitem:ae796715edfa83dcb6d3619a83a7da22d" id="r_ae796715edfa83dcb6d3619a83a7da22d"><td class="memItemLeft">std::chrono::milliseconds&#160;</td><td class="memItemRight"><a class="el" href="#ae796715edfa83dcb6d3619a83a7da22d">total_timeout</a> {45000}</td></tr>
 <tr class="memitem:a4fe1e426a405e595df12dd5accbeaf3f" id="r_a4fe1e426a405e595df12dd5accbeaf3f"><td class="memItemLeft">std::chrono::milliseconds&#160;</td><td class="memItemRight"><a class="el" href="#a4fe1e426a405e595df12dd5accbeaf3f">first_chunk_timeout</a> {0}</td></tr>
@@ -134,7 +135,7 @@ Public Attributes</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00045">45</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00050">50</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
 </div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
 <a id="a62c7c3b22600ca7f89981559cbd20713" name="a62c7c3b22600ca7f89981559cbd20713"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a62c7c3b22600ca7f89981559cbd20713">&#9670;&#160;</a></span>body</h2>
@@ -148,7 +149,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00047">47</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00052">52</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
 
 </div>
 </div>
@@ -164,7 +165,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00050">50</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00060">60</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
 
 </div>
 </div>
@@ -180,7 +181,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00049">49</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00054">54</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
 
 </div>
 </div>
@@ -196,7 +197,23 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00056">56</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00066">66</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a5d7ea991293dae84e268259feca20390" name="a5d7ea991293dae84e268259feca20390"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5d7ea991293dae84e268259feca20390">&#9670;&#160;</a></span>headers</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt;std::string&gt; aw::smlq_sfw::infra::http::HttpRequest::headers</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00059">59</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
 
 </div>
 </div>
@@ -212,7 +229,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00057">57</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00067">67</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
 
 </div>
 </div>
@@ -228,7 +245,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00061">61</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00071">71</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
 
 </div>
 </div>
@@ -244,7 +261,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00051">51</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00061">61</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
 
 </div>
 </div>
@@ -260,7 +277,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00058">58</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00068">68</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
 
 </div>
 </div>
@@ -276,7 +293,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00046">46</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00051">51</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
 
 </div>
 </div>

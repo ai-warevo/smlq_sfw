@@ -7,5 +7,6 @@ var searchData=
   ['quick_20start_4',['Quick Start',['../md_README.html#quick-start',1,'']]],
   ['quiet_5fhours_20inside_20the_20night_5',['E2E-BRAIN-07 — a proactive tick is suppressed as &lt;span class=&quot;tt&quot;&gt;quiet_hours&lt;/span&gt; inside the night',['../md_docs_2e2e_2turn-flow.html#e2e-brain-07--a-proactive-tick-is-suppressed-as-quiet_hours-inside-the-night',1,'']]],
   ['quota_6',['E2E-RATE-05 — a third part in one chat is dropped at the chat quota',['../md_docs_2e2e_2rate.html#e2e-rate-05--a-third-part-in-one-chat-is-dropped-at-the-chat-quota',1,'']]],
-  ['quota_20spares_20the_20shared_20bucket_7',['E2E-RATE-08 — a chat over its own quota spares the shared bucket',['../md_docs_2e2e_2rate.html#e2e-rate-08--a-chat-over-its-own-quota-spares-the-shared-bucket',1,'']]]
+  ['quota_20like_20a_20text_20message_7',['E2E-VOICE-05 — A voice note draws on its chat&apos;s quota like a text message',['../md_docs_2e2e_2voice.html#e2e-voice-05--a-voice-note-draws-on-its-chats-quota-like-a-text-message',1,'']]],
+  ['quota_20spares_20the_20shared_20bucket_8',['E2E-RATE-08 — a chat over its own quota spares the shared bucket',['../md_docs_2e2e_2rate.html#e2e-rate-08--a-chat-over-its-own-quota-spares-the-shared-bucket',1,'']]]
 ];

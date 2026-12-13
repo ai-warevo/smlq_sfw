@@ -118,18 +118,25 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('inflight__send
 </div><!--header-->
 <div class="contents">
 
-<p>Provisional sendMessage answers holding their trace until the outcome update.  
+<p>MediaSend — what a media send carries from its request to its outcome — and the provisional sendMessage answers holding their trace until the outcome.  
 <a href="#details">More...</a></p>
-<div class="textblock"><code>#include &quot;<a class="el" href="types_8hpp_source.html">core/types.hpp</a>&quot;</code><br />
+<div class="textblock"><code>#include &quot;<a class="el" href="outbound__voice_8hpp_source.html">outbound/outbound_voice.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="core_2include_2core_2storage_2memory__store_8hpp_source.html">core/storage/memory_store.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="types_8hpp_source.html">core/types.hpp</a>&quot;</code><br />
 <code>#include &lt;algorithm&gt;</code><br />
 <code>#include &lt;cstddef&gt;</code><br />
+<code>#include &lt;cstdint&gt;</code><br />
 <code>#include &lt;deque&gt;</code><br />
+<code>#include &lt;optional&gt;</code><br />
+<code>#include &lt;string&gt;</code><br />
 <code>#include &lt;utility&gt;</code><br />
 </div>
 <p><a href="inflight__sends_8hpp_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
+<tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Achannel_5Ftg_3A_3AMediaSend" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Achannel_5Ftg_3A_3AMediaSend"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1channel__tg_1_1MediaSend.html">aw::smlq_sfw::channel_tg::MediaSend</a></td></tr>
+<tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Achannel_5Ftg_3A_3AInflightSend" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Achannel_5Ftg_3A_3AInflightSend"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1channel__tg_1_1InflightSend.html">aw::smlq_sfw::channel_tg::InflightSend</a></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Achannel_5Ftg_3A_3AInflightSends" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Achannel_5Ftg_3A_3AInflightSends"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1channel__tg_1_1InflightSends.html">aw::smlq_sfw::channel_tg::InflightSends</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
@@ -139,7 +146,7 @@ Namespaces</h2></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Achannel_5Ftg" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Achannel_5Ftg"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1channel__tg.html">aw::smlq_sfw::channel_tg</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Provisional sendMessage answers holding their trace until the outcome update. </p>
+<div class="textblock"><p>MediaSend — what a media send carries from its request to its outcome — and the provisional sendMessage answers holding their trace until the outcome. </p>
 
 <p class="definition">Definition in file <a class="el" href="inflight__sends_8hpp_source.html">inflight_sends.hpp</a>.</p>
 </div></div><!-- contents -->

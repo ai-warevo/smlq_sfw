@@ -118,11 +118,13 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('test__outbound
 </div><!--header-->
 <div class="contents">
 
-<p>Unit pins for the pure outbound units: the decision, the arithmetic and the cut.  
+<p>Unit pins for the pure outbound units: the decision, the photo file's checks, the arithmetic and the cut.  
 <a href="#details">More...</a></p>
-<div class="textblock"><code>#include &quot;<a class="el" href="outbound__policy_8hpp_source.html">outbound/outbound_policy.hpp</a>&quot;</code><br />
+<div class="textblock"><code>#include &quot;<a class="el" href="outbound__photo_8hpp_source.html">outbound/outbound_photo.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="outbound__policy_8hpp_source.html">outbound/outbound_policy.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="outbound__text_8hpp_source.html">outbound/outbound_text.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="token__bucket_8hpp_source.html">limits/token_bucket.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="domains_2channel__tg_2tests_2fixtures_2scratch__dir_8hpp_source.html">fixtures/scratch_dir.hpp</a>&quot;</code><br />
 <code>#include &lt;catch2/catch_test_macros.hpp&gt;</code><br />
 <code>#include &lt;chrono&gt;</code><br />
 <code>#include &lt;cstddef&gt;</code><br />
@@ -145,15 +147,17 @@ Functions</h2></td></tr>
 <tr class="memitem:adcab8b293660a6caff7ce4b9ec75f0d7" id="r_adcab8b293660a6caff7ce4b9ec75f0d7"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#adcab8b293660a6caff7ce4b9ec75f0d7">TEST_CASE</a> (&quot;outbound_text: an astral character straddling the boundary is never split: the cut comes earlier&quot;, &quot;[channel_tg][unit][RULE-CONTENT-03]&quot;)</td></tr>
 <tr class="memitem:ac0ee6bdcd2d736752ab77ea7e4f218e9" id="r_ac0ee6bdcd2d736752ab77ea7e4f218e9"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ac0ee6bdcd2d736752ab77ea7e4f218e9">TEST_CASE</a> (&quot;outbound_text: the limit is counted in UTF-16 units, so 2048 emoji are one part and 2049 are two&quot;, &quot;[channel_tg][unit][RULE-CONTENT-03][E2E-LLM-12]&quot;)</td></tr>
 <tr class="memitem:aedacb971bf75f4bf9bff598287b547a1" id="r_aedacb971bf75f4bf9bff598287b547a1"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aedacb971bf75f4bf9bff598287b547a1">TEST_CASE</a> (&quot;outbound_text: a two-byte character at the limit is carried whole in one part&quot;, &quot;[channel_tg][unit][RULE-CONTENT-03]&quot;)</td></tr>
+<tr class="memitem:add009437d5c563478fe247888fc9ec60" id="r_add009437d5c563478fe247888fc9ec60"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#add009437d5c563478fe247888fc9ec60">TEST_CASE</a> (&quot;outbound_photo: a <a class="el" href="lib_2infra_2character__spec_2CMakeLists_8txt.html#af4fb0291812bc4d1650ec6ee2f509e4b">file</a> at the cap is taken with its size, and one byte over is refused&quot;, &quot;[channel_tg][unit]&quot;)</td></tr>
+<tr class="memitem:ae77e9996a94a5ea5c022b7ecdb306a80" id="r_ae77e9996a94a5ea5c022b7ecdb306a80"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ae77e9996a94a5ea5c022b7ecdb306a80">TEST_CASE</a> (&quot;outbound_photo: no path, a missing <a class="el" href="lib_2infra_2character__spec_2CMakeLists_8txt.html#af4fb0291812bc4d1650ec6ee2f509e4b">file</a> and a directory are each refused by the check that fails first&quot;, &quot;[channel_tg][unit]&quot;)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Unit pins for the pure outbound units: the decision, the arithmetic and the cut. </p>
+<div class="textblock"><p>Unit pins for the pure outbound units: the decision, the photo file's checks, the arithmetic and the cut. </p>
 <p>No channel, bus or TDLib here — the integration cases in <a class="el" href="test__outbound_8cpp.html" title="What the channel sends: sendMessage, the 4096 split, refusals, outcomes.">test_outbound.cpp</a> drive the same code through the real send() and assert its log lines; these pin the units on their own, at boundaries the integration path reaches only with a fixture. </p>
 
 <p class="definition">Definition in file <a class="el" href="test__outbound__policy_8cpp_source.html">test_outbound_policy.cpp</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
-<a id="a08450d33e8151b84f81148c69c6a4456" name="a08450d33e8151b84f81148c69c6a4456"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a08450d33e8151b84f81148c69c6a4456">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/11]</span></h2>
+<a id="add009437d5c563478fe247888fc9ec60" name="add009437d5c563478fe247888fc9ec60"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#add009437d5c563478fe247888fc9ec60">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/13]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -161,7 +165,63 @@ Functions</h2></td></tr>
         <tr>
           <td class="memname">TEST_CASE </td>
           <td>(</td>
-          <td class="paramtype">&quot;outbound_policy: a send to an unauthorized channel is</td>          <td class="paramname"><span class="paramname"><em>refused</em></span>, </td>
+          <td class="paramtype">&quot;outbound_photo: a <a class="el" href="lib_2infra_2character__spec_2CMakeLists_8txt.html#af4fb0291812bc4d1650ec6ee2f509e4b">file</a> at the cap is taken with its</td>          <td class="paramname"><span class="paramname"><em>size</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">and one byte over is refused&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[channel_tg][unit]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="test__outbound__policy_8cpp_source.html#l00154">154</a> of file <a class="el" href="test__outbound__policy_8cpp_source.html">test_outbound_policy.cpp</a>.</p>
+
+</div>
+</div>
+<a id="ae77e9996a94a5ea5c022b7ecdb306a80" name="ae77e9996a94a5ea5c022b7ecdb306a80"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae77e9996a94a5ea5c022b7ecdb306a80">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/13]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;outbound_photo: no path</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">a missing <a class="el" href="lib_2infra_2character__spec_2CMakeLists_8txt.html#af4fb0291812bc4d1650ec6ee2f509e4b">file</a> and a directory are each refused by the check that fails first&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[channel_tg][unit]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="test__outbound__policy_8cpp_source.html#l00162">162</a> of file <a class="el" href="test__outbound__policy_8cpp_source.html">test_outbound_policy.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a08450d33e8151b84f81148c69c6a4456" name="a08450d33e8151b84f81148c69c6a4456"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a08450d33e8151b84f81148c69c6a4456">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/13]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;outbound_policy: a send to an unauthorized channel is refused</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -176,12 +236,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__outbound__policy_8cpp_source.html#l00058">58</a> of file <a class="el" href="test__outbound__policy_8cpp_source.html">test_outbound_policy.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__outbound__policy_8cpp_source.html#l00063">63</a> of file <a class="el" href="test__outbound__policy_8cpp_source.html">test_outbound_policy.cpp</a>.</p>
 
 </div>
 </div>
 <a id="aac38bdde7aef4e4fd70574114443555d" name="aac38bdde7aef4e4fd70574114443555d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aac38bdde7aef4e4fd70574114443555d">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/11]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aac38bdde7aef4e4fd70574114443555d">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/13]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -204,12 +264,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__outbound__policy_8cpp_source.html#l00040">40</a> of file <a class="el" href="test__outbound__policy_8cpp_source.html">test_outbound_policy.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__outbound__policy_8cpp_source.html#l00045">45</a> of file <a class="el" href="test__outbound__policy_8cpp_source.html">test_outbound_policy.cpp</a>.</p>
 
 </div>
 </div>
 <a id="ab1e0d1a88ba3182f0b8c0bf84f4f4a73" name="ab1e0d1a88ba3182f0b8c0bf84f4f4a73"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab1e0d1a88ba3182f0b8c0bf84f4f4a73">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/11]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ab1e0d1a88ba3182f0b8c0bf84f4f4a73">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/13]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -232,12 +292,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__outbound__policy_8cpp_source.html#l00049">49</a> of file <a class="el" href="test__outbound__policy_8cpp_source.html">test_outbound_policy.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__outbound__policy_8cpp_source.html#l00054">54</a> of file <a class="el" href="test__outbound__policy_8cpp_source.html">test_outbound_policy.cpp</a>.</p>
 
 </div>
 </div>
 <a id="ab95eabecfd8e878377973039c1988366" name="ab95eabecfd8e878377973039c1988366"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab95eabecfd8e878377973039c1988366">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/11]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ab95eabecfd8e878377973039c1988366">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/13]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -260,12 +320,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__outbound__policy_8cpp_source.html#l00103">103</a> of file <a class="el" href="test__outbound__policy_8cpp_source.html">test_outbound_policy.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__outbound__policy_8cpp_source.html#l00108">108</a> of file <a class="el" href="test__outbound__policy_8cpp_source.html">test_outbound_policy.cpp</a>.</p>
 
 </div>
 </div>
 <a id="aedacb971bf75f4bf9bff598287b547a1" name="aedacb971bf75f4bf9bff598287b547a1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aedacb971bf75f4bf9bff598287b547a1">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/11]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aedacb971bf75f4bf9bff598287b547a1">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[7/13]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -283,12 +343,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__outbound__policy_8cpp_source.html#l00138">138</a> of file <a class="el" href="test__outbound__policy_8cpp_source.html">test_outbound_policy.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__outbound__policy_8cpp_source.html#l00143">143</a> of file <a class="el" href="test__outbound__policy_8cpp_source.html">test_outbound_policy.cpp</a>.</p>
 
 </div>
 </div>
 <a id="adcab8b293660a6caff7ce4b9ec75f0d7" name="adcab8b293660a6caff7ce4b9ec75f0d7"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#adcab8b293660a6caff7ce4b9ec75f0d7">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/11]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#adcab8b293660a6caff7ce4b9ec75f0d7">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[8/13]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -306,12 +366,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__outbound__policy_8cpp_source.html#l00118">118</a> of file <a class="el" href="test__outbound__policy_8cpp_source.html">test_outbound_policy.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__outbound__policy_8cpp_source.html#l00123">123</a> of file <a class="el" href="test__outbound__policy_8cpp_source.html">test_outbound_policy.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a166407f5b0c4c99d46c4f86ca9439fab" name="a166407f5b0c4c99d46c4f86ca9439fab"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a166407f5b0c4c99d46c4f86ca9439fab">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[7/11]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a166407f5b0c4c99d46c4f86ca9439fab">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[9/13]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -329,12 +389,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__outbound__policy_8cpp_source.html#l00111">111</a> of file <a class="el" href="test__outbound__policy_8cpp_source.html">test_outbound_policy.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__outbound__policy_8cpp_source.html#l00116">116</a> of file <a class="el" href="test__outbound__policy_8cpp_source.html">test_outbound_policy.cpp</a>.</p>
 
 </div>
 </div>
 <a id="ac0ee6bdcd2d736752ab77ea7e4f218e9" name="ac0ee6bdcd2d736752ab77ea7e4f218e9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac0ee6bdcd2d736752ab77ea7e4f218e9">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[8/11]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ac0ee6bdcd2d736752ab77ea7e4f218e9">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[10/13]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -357,12 +417,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__outbound__policy_8cpp_source.html#l00129">129</a> of file <a class="el" href="test__outbound__policy_8cpp_source.html">test_outbound_policy.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__outbound__policy_8cpp_source.html#l00134">134</a> of file <a class="el" href="test__outbound__policy_8cpp_source.html">test_outbound_policy.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a77c8d5ccff3df51eab6719263dab7c08" name="a77c8d5ccff3df51eab6719263dab7c08"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a77c8d5ccff3df51eab6719263dab7c08">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[9/11]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a77c8d5ccff3df51eab6719263dab7c08">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[11/13]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -380,12 +440,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__outbound__policy_8cpp_source.html#l00094">94</a> of file <a class="el" href="test__outbound__policy_8cpp_source.html">test_outbound_policy.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__outbound__policy_8cpp_source.html#l00099">99</a> of file <a class="el" href="test__outbound__policy_8cpp_source.html">test_outbound_policy.cpp</a>.</p>
 
 </div>
 </div>
 <a id="ae9917fa0defa8e85d3bfaef00bd15f35" name="ae9917fa0defa8e85d3bfaef00bd15f35"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae9917fa0defa8e85d3bfaef00bd15f35">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[10/11]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ae9917fa0defa8e85d3bfaef00bd15f35">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[12/13]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -403,12 +463,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__outbound__policy_8cpp_source.html#l00068">68</a> of file <a class="el" href="test__outbound__policy_8cpp_source.html">test_outbound_policy.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__outbound__policy_8cpp_source.html#l00073">73</a> of file <a class="el" href="test__outbound__policy_8cpp_source.html">test_outbound_policy.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a2895a4001ae7215a81d04ce062f15ae1" name="a2895a4001ae7215a81d04ce062f15ae1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2895a4001ae7215a81d04ce062f15ae1">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[11/11]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a2895a4001ae7215a81d04ce062f15ae1">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[13/13]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -426,7 +486,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__outbound__policy_8cpp_source.html#l00077">77</a> of file <a class="el" href="test__outbound__policy_8cpp_source.html">test_outbound_policy.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__outbound__policy_8cpp_source.html#l00082">82</a> of file <a class="el" href="test__outbound__policy_8cpp_source.html">test_outbound_policy.cpp</a>.</p>
 
 </div>
 </div>

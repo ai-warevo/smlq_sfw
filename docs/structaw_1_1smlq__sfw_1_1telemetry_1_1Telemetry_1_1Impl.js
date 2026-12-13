@@ -58,7 +58,15 @@ var structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl =
     [ "tool_lookups", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a33a7a75a2b52be9723e013aac2c9fd8e", null ],
     [ "transcription_latency", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a75af0b9ef35436d15605ab1e8397e983", null ],
     [ "transcriptions", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a4736d8fb7264869424e19034ddbe5eef", null ],
+    [ "tts", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a21916e1854eb316731d74ba24e666d8a", null ],
+    [ "tts_cache_bytes", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#ab53de19e54b2ade096722fa08adafbc6", null ],
+    [ "tts_cache_hits", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a82ef692c66770fa5e8b21ad912fcfe50", null ],
+    [ "tts_latency", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a3838058da6d949485e1aa9eaab61b7b5", null ],
     [ "vision", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#acae7ae2d2e5fe98dab81f7d6968c495b", null ],
     [ "vision_latency", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#ac23a82e43b86825be102d00e08d1fdca", null ],
-    [ "waiting_chats", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#ae89baa5e32056cfaa27fa73603bcf2d2", null ]
+    [ "waiting_chats", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#ae89baa5e32056cfaa27fa73603bcf2d2", null ],
+    [ "web_bytes", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a4bcac4132b564efb1e72416225d6f33b", null ],
+    [ "web_fetch_latency", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#aa98724fcad01e044062eb2607dfca856", null ],
+    [ "web_fetches", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a85e43a269da6f15f32a8da8273a28c39", null ],
+    [ "web_items", "structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a71e247dafe1d19e90f2ba93c4e3327ae", null ]
 ];

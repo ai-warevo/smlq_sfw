@@ -156,7 +156,7 @@ E2E-BRAIN-03 — the husband's batch leaves first and is never dropped for a ful
 <li><b>Action:</b> contact 7 sends id 101 into chat 7 at <span class="tt">t0</span>; at <span class="tt">t0+1s</span> one message arrives in each of chats 2001…2016; at <span class="tt">t0+2s</span> the husband sends id 900 into chat 10; the runner then releases generations one at a time.</li>
 <li><b>Assert:</b><ul>
 <li>metrics: <span class="tt">brain_messages_dropped_total{reason="lane_full"}</span> == 0 — the husband's batch was admitted over a full lane</li>
-<li>log: no <span class="tt">Warn</span> line <span class="tt">brain: <a class="el" href="test__deferred_8cpp.html#a4b3a0e0d0fe5399f33517f3936af638a">message</a> dropped trace_id={t} chat_id=10 — waiting queue full</span></li>
+<li>log: no <span class="tt">Warn</span> line <span class="tt">brain: <a class="el" href="lib_2infra_2character__spec_2CMakeLists_8txt.html#a578692ca3c38c25d63e683ec6aee7400">message</a> dropped trace_id={t} chat_id=10 — waiting queue full</span></li>
 <li>reply: chat 10's message is the first sent after chat 7's, before any of chats 2001…2016 ✓ — two tiers, FIFO within each</li>
 <li>metrics: <span class="tt">brain_waiting_chats</span> == 16 at <span class="tt">t0+2s</span>, the bound the contacts filled</li>
 </ul>
@@ -169,7 +169,7 @@ E2E-BRAIN-04 — a 17th waiting chat is dropped whole, and <span class="tt">husb
 <li><b>Setup:</b> <span class="tt">telegram.husband_user_id=0</span> — the documented unset value, so no sender is the husband and user 10 is just another contact; users 7 and 2001…2016 and 10 admitted, each in a chat of its own id; the documented <span class="tt"><a class="el" href="structHandlerLimits.html">HandlerLimits</a>{max_inflight = 32, max_waiting_chats = 16}</span>; <span class="tt"><a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1TurnHandler.html">brain::TurnHandler</a></span> with a double holding every generation until released; <span class="tt">facts.enabled=false</span>; clock starts at <span class="tt">t0</span>.</li>
 <li><b>Action:</b> contact 7 sends id 101 into chat 7 at <span class="tt">t0</span>; at <span class="tt">t0+1s</span> one message arrives in each of chats 2001…2016; at <span class="tt">t0+2s</span> user 10 sends id 900 into chat 10.</li>
 <li><b>Assert:</b><ul>
-<li>log: one <span class="tt">Warn</span> line <span class="tt">brain: <a class="el" href="test__deferred_8cpp.html#a4b3a0e0d0fe5399f33517f3936af638a">message</a> dropped trace_id={t} chat_id=10 — waiting queue full</span> — the dropped message's own trace and chat, at <span class="tt">Warn</span></li>
+<li>log: one <span class="tt">Warn</span> line <span class="tt">brain: <a class="el" href="lib_2infra_2character__spec_2CMakeLists_8txt.html#a578692ca3c38c25d63e683ec6aee7400">message</a> dropped trace_id={t} chat_id=10 — waiting queue full</span> — the dropped message's own trace and chat, at <span class="tt">Warn</span></li>
 <li>metrics: <span class="tt">brain_messages_dropped_total{reason="lane_full"}</span> += 1</li>
 <li>reply: no message ever reaches chat 10 — nothing is sent to a dropped chat, no fallback and no busy text</li>
 <li>reply: chats 2001…2016 are answered in arrival order — the runner infers nothing from an id</li>
@@ -183,7 +183,7 @@ E2E-BRAIN-05 — a message past <span class="tt">max_inflight</span> is dropped 
 <li><b>Setup:</b> <span class="tt">telegram.husband_user_id=10</span>; contact 7 admitted in chat 7; the documented <span class="tt"><a class="el" href="structHandlerLimits.html">HandlerLimits</a>{max_inflight = 32, max_waiting_chats = 16}</span>; <span class="tt"><a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1TurnHandler.html">brain::TurnHandler</a></span> with an <span class="tt">ILLMClient</span> double holding every generation until released; <span class="tt">facts.enabled=false</span>; clock starts at <span class="tt">t0</span>.</li>
 <li><b>Action:</b> at <span class="tt">t0</span> contact 7 sends ids 101–133 into chat 7 — 33 messages, one chat, one waiting entry.</li>
 <li><b>Assert:</b><ul>
-<li>log: one <span class="tt">Warn</span> line <span class="tt">brain: <a class="el" href="test__deferred_8cpp.html#a4b3a0e0d0fe5399f33517f3936af638a">message</a> dropped trace_id={t} chat_id=7 — process-wide limit</span> — the message over the 32 the runner holds</li>
+<li>log: one <span class="tt">Warn</span> line <span class="tt">brain: <a class="el" href="lib_2infra_2character__spec_2CMakeLists_8txt.html#a578692ca3c38c25d63e683ec6aee7400">message</a> dropped trace_id={t} chat_id=7 — process-wide limit</span> — the message over the 32 the runner holds</li>
 <li>metrics: <span class="tt">brain_messages_dropped_total{reason="inflight"}</span> += 1; <span class="tt">brain_messages_dropped_total{reason="lane_full"}</span> == 0</li>
 <li>metrics: <span class="tt">brain_waiting_chats</span> == 1 — one chat is one batch, so only the process-wide bound refused anything</li>
 <li>action: the fake <span class="tt">ITdClient</span> request log holds 32 <span class="tt">viewMessages</span> for chat 7 and none naming id 133</li>

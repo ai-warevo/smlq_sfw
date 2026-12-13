@@ -165,7 +165,7 @@ Before a commit</h1>
 Adding a target</h1>
 <ol type="1">
 <li>Write <span class="tt">lib/&lt;layer&gt;/&lt;module&gt;/tests/fuzz/&lt;name&gt;_fuzz.cpp</span> with one <span class="tt">extern "C" int <a class="el" href="config__fuzz_8cpp.html#a711a7a667e5bd1cf25e37770e35f4206">LLVMFuzzerTestOneInput(const
-   std::uint8_t*, std::size_t)</a></span> and a <span class="tt">@file</span> block.</li>
+   std::uint8_t*, std::size_t)</a></span> and a <span class="tt">@<a class="el" href="lib_2infra_2character__spec_2CMakeLists_8txt.html#af4fb0291812bc4d1650ec6ee2f509e4b">file</a></span> block.</li>
 <li>Put at least one seed in <span class="tt">lib/&lt;layer&gt;/&lt;module&gt;/tests/fuzz/corpus/&lt;name&gt;/</span>; the configure refuses an empty one.</li>
 <li><p class="startli">Register it in the module's <span class="tt">CMakeLists.txt</span>:</p>
 <div class="fragment"><div class="line">aw_smlq_sfw__add_fuzz_target(&lt;module&gt; &lt;name&gt;</div>

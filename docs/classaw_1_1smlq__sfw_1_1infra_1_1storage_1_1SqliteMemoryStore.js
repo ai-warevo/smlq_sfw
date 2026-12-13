@@ -10,6 +10,7 @@ var classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore =
     [ "notes_matching", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#a96288731aa0c11f6547195012fc88170", null ],
     [ "operator=", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#a3e49d0249eb19b6723d58d5f36fbaea5", null ],
     [ "recent", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#a9fdc534ecf6072a8a04b414f53b0939e", null ],
+    [ "recent_web_documents", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#ac86de22b99a7f973cb816edce4712587", null ],
     [ "remove_older_than", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#ad653ff85c397b51440eb087abef02d2c", null ],
     [ "save", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#a0b194d5a4efaa2c5f8d23ef0a01b1b3b", null ],
     [ "save_embedding", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#ab971346497b2bb250bd42761793c959f", null ],
@@ -17,6 +18,7 @@ var classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore =
     [ "save_note", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#a3ffcffb6a890c4df068e84965bfbb7d0", null ],
     [ "save_note_embedding", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#af2edc96c342f7f77a5957b433f70f674", null ],
     [ "save_personality_profile", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#a588a88a33f43be76e94e7013071b8fa2", null ],
+    [ "save_web_document", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#a6ed7346aaa6bcfb5ae5b3729f21752d4", null ],
     [ "similar_messages", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#a4b69afb04e95a651fb3a07f51d704fe3", null ],
     [ "similar_notes", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#a0faaabb7d1bbe496972e2c48c8ad40c2", null ],
     [ "upsert_fact", "classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#ab920780b765a0f0ba0d21eae9779b9a5", null ]

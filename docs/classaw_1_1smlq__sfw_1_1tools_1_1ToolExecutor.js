@@ -4,5 +4,6 @@ var classaw_1_1smlq__sfw_1_1tools_1_1ToolExecutor =
     [ "ToolExecutor", "classaw_1_1smlq__sfw_1_1tools_1_1ToolExecutor.html#aeedb46ae9ba619089979f509de0aff88", null ],
     [ "add_provider", "classaw_1_1smlq__sfw_1_1tools_1_1ToolExecutor.html#ae5b6ab0ba2b4c53177ce0fbdd0087594", null ],
     [ "execute", "classaw_1_1smlq__sfw_1_1tools_1_1ToolExecutor.html#a768ae9000de8f0262274737b4ec0d2bb", null ],
-    [ "list_tools", "classaw_1_1smlq__sfw_1_1tools_1_1ToolExecutor.html#ac362972e5695b461418dbeae8970780f", null ]
+    [ "list_tools", "classaw_1_1smlq__sfw_1_1tools_1_1ToolExecutor.html#ac362972e5695b461418dbeae8970780f", null ],
+    [ "stop", "classaw_1_1smlq__sfw_1_1tools_1_1ToolExecutor.html#a6b5c509dc0d165b7c618c2bfcb8ec4ff", null ]
 ];

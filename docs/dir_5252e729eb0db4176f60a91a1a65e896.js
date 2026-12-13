@@ -16,5 +16,7 @@ var dir_5252e729eb0db4176f60a91a1a65e896 =
     [ "quiet_hours.cpp", "quiet__hours_8cpp.html", "quiet__hours_8cpp" ],
     [ "sections.hpp", "sections_8hpp.html", "sections_8hpp" ],
     [ "storage.cpp", "storage_8cpp.html", "storage_8cpp" ],
-    [ "telegram.cpp", "telegram_8cpp.html", "telegram_8cpp" ]
+    [ "telegram.cpp", "telegram_8cpp.html", "telegram_8cpp" ],
+    [ "voice.cpp", "voice_8cpp.html", "voice_8cpp" ],
+    [ "web.cpp", "web_8cpp.html", "web_8cpp" ]
 ];

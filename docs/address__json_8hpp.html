@@ -118,7 +118,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('address__json_
 </div><!--header-->
 <div class="contents">
 
-<p>nlohmann's serializer for Endpoint — declared here for the section decoders, defined in <a class="el" href="address_8cpp.html" title="Endpoint::parse, MetricsBind::parse and the Endpoint serializer: the two checked addresses the config...">address.cpp</a>.  
+<p>nlohmann's serializers for the two address types a section struct holds — declared here for the section decoders, defined in <a class="el" href="address_8cpp.html" title="Endpoint::parse, MetricsBind::parse, TcpEndpoint::parse and the serializers: the checked addresses th...">address.cpp</a>.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="address_8hpp_source.html">core/config/address.hpp</a>&quot;</code><br />
 <code>#include &lt;nlohmann/json.hpp&gt;</code><br />
@@ -128,14 +128,15 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('address__json_
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:nlohmann_3A_3Aadl_5Fserializer_3C_20aw_3A_3Asmlq_5Fsfw_3A_3Acore_3A_3AEndpoint_20_3E" id="r_nlohmann_3A_3Aadl_5Fserializer_3C_20aw_3A_3Asmlq_5Fsfw_3A_3Acore_3A_3AEndpoint_20_3E"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structnlohmann_1_1adl__serializer_3_01aw_1_1smlq__sfw_1_1core_1_1Endpoint_01_4.html">nlohmann::adl_serializer&lt; aw::smlq_sfw::core::Endpoint &gt;</a></td></tr>
+<tr class="memitem:nlohmann_3A_3Aadl_5Fserializer_3C_20aw_3A_3Asmlq_5Fsfw_3A_3Acore_3A_3ATcpEndpoint_20_3E" id="r_nlohmann_3A_3Aadl_5Fserializer_3C_20aw_3A_3Asmlq_5Fsfw_3A_3Acore_3A_3ATcpEndpoint_20_3E"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structnlohmann_1_1adl__serializer_3_01aw_1_1smlq__sfw_1_1core_1_1TcpEndpoint_01_4.html">nlohmann::adl_serializer&lt; aw::smlq_sfw::core::TcpEndpoint &gt;</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
 Namespaces</h2></td></tr>
 <tr class="memitem:nlohmann" id="r_nlohmann"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespacenlohmann.html">nlohmann</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>nlohmann's serializer for Endpoint — declared here for the section decoders, defined in <a class="el" href="address_8cpp.html" title="Endpoint::parse, MetricsBind::parse and the Endpoint serializer: the two checked addresses the config...">address.cpp</a>. </p>
-<p>The type has no empty value, so it is decoded through a serializer specialization; MetricsBind is decoded by the root parser from its string, because no section struct holds one. </p>
+<div class="textblock"><p>nlohmann's serializers for the two address types a section struct holds — declared here for the section decoders, defined in <a class="el" href="address_8cpp.html" title="Endpoint::parse, MetricsBind::parse, TcpEndpoint::parse and the serializers: the checked addresses th...">address.cpp</a>. </p>
+<p>Neither has an empty value, so each is decoded through a serializer specialization; MetricsBind is decoded by the root parser from its string, because no section struct holds one. </p>
 
 <p class="definition">Definition in file <a class="el" href="address__json_8hpp_source.html">address_json.hpp</a>.</p>
 </div></div><!-- contents -->

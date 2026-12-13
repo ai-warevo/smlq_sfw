@@ -118,36 +118,41 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('test__graph_8c
 </div><!--header-->
 <div class="contents">
 
-<p>the built graph's tool executor and image generator: the two `infra` products the root injects as <span class="tt">core</span> queries, one with the catalog of a build whose channel has no read side  
+<p>the built graph's tool executor, image generator and synthesizer: the three `infra` products the root injects as <span class="tt">core</span> queries and commands, one with the catalog of a build whose channel has no read side  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="graph_8hpp_source.html">wiring/graph.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="comfy__client_8hpp_source.html">comfy/comfy_client.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="ichannel_8hpp_source.html">core/channel/ichannel.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="config_8hpp_source.html">core/config.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="iimage__generator_8hpp_source.html">core/image/iimage_generator.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="imedia_8hpp_source.html">core/media/imedia.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="itelemetry_8hpp_source.html">core/telemetry/itelemetry.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="executor_8hpp_source.html">core/tools/executor.hpp</a>&quot;</code><br />
 <code>#include &lt;aw/tobus/event_bus.hpp&gt;</code><br />
 <code>#include &lt;aw/tpl/threading/tasks/task.hpp&gt;</code><br />
 <code>#include &lt;catch2/catch_test_macros.hpp&gt;</code><br />
+<code>#include &lt;algorithm&gt;</code><br />
+<code>#include &lt;filesystem&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
 <code>#include &lt;utility&gt;</code><br />
+<code>#include &quot;<a class="el" href="wyoming__tts__client_8hpp_source.html">speech/wyoming_tts_client.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="web__content__source_8hpp_source.html">web/web_content_source.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="test__env_8hpp_source.html">test_env.hpp</a>&quot;</code><br />
 </div>
 <p><a href="test__graph_8cpp_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:ad8b142304a6c0b5bd0ac32ea1713820b" id="r_ad8b142304a6c0b5bd0ac32ea1713820b"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ad8b142304a6c0b5bd0ac32ea1713820b">TEST_CASE</a> (&quot;app: the graph builds with the tool executor injected&quot;, &quot;[app]&quot;)</td></tr>
+<tr class="memitem:a603a8d92e3db6bc968001020229bbcdb" id="r_a603a8d92e3db6bc968001020229bbcdb"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a603a8d92e3db6bc968001020229bbcdb">TEST_CASE</a> (&quot;app: the graph builds with the tool executor, the image generator and the synthesizer injected&quot;, &quot;[app]&quot;)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>the built graph's tool executor and image generator: the two `infra` products the root injects as <span class="tt">core</span> queries, one with the catalog of a build whose channel has no read side </p>
+<div class="textblock"><p>the built graph's tool executor, image generator and synthesizer: the three `infra` products the root injects as <span class="tt">core</span> queries and commands, one with the catalog of a build whose channel has no read side </p>
 
 <p class="definition">Definition in file <a class="el" href="test__graph_8cpp_source.html">test_graph.cpp</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
-<a id="ad8b142304a6c0b5bd0ac32ea1713820b" name="ad8b142304a6c0b5bd0ac32ea1713820b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad8b142304a6c0b5bd0ac32ea1713820b">&#9670;&#160;</a></span>TEST_CASE()</h2>
+<a id="a603a8d92e3db6bc968001020229bbcdb" name="a603a8d92e3db6bc968001020229bbcdb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a603a8d92e3db6bc968001020229bbcdb">&#9670;&#160;</a></span>TEST_CASE()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -155,7 +160,12 @@ Functions</h2></td></tr>
         <tr>
           <td class="memname">TEST_CASE </td>
           <td>(</td>
-          <td class="paramtype">&quot;app: the graph builds with the tool executor injected&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+          <td class="paramtype">&quot;app: the graph builds with the tool</td>          <td class="paramname"><span class="paramname"><em>executor</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">the image generator and the synthesizer injected&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -165,7 +175,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__graph_8cpp_source.html#l00045">45</a> of file <a class="el" href="test__graph_8cpp_source.html">test_graph.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__graph_8cpp_source.html#l00051">51</a> of file <a class="el" href="test__graph_8cpp_source.html">test_graph.cpp</a>.</p>
 
 </div>
 </div>

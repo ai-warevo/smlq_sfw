@@ -4,6 +4,7 @@ var namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail =
     [ "decode", "namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#a59add50df2dc769330401cd0e5f9cc3f", null ],
     [ "first_bad_integer", "namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#a8ed8c85295c542b2d8b9ab072a4f8ad8", null ],
     [ "first_unknown_key", "namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#a278d2dab63a71926f75d4353c3d69c1e", null ],
+    [ "has_control_byte", "namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#ace6bf0e31171ba1ce4bc7b505dda2b27", null ],
     [ "parse_brain", "namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#a489e986bb4b55b7b45fa9c25bc41b625", null ],
     [ "parse_facts", "namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#a4488ce2f15026c3bebe49b57c5e48374", null ],
     [ "parse_http_mock", "namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#ad88a7e7bbf2ce77d38c08162cc7ca0d2", null ],
@@ -16,6 +17,8 @@ var namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail =
     [ "parse_quiet_hours", "namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#af51fd5a48c690a36cc49bf98bc8d0cef", null ],
     [ "parse_storage", "namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#a39c0fecfbdf6f1523b3a7ca6228213ef", null ],
     [ "parse_telegram", "namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#a5c5963ceb51de283565a80ab29938a19", null ],
+    [ "parse_voice", "namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#aa79744ca7c8a760c6f664c81ddf8fbbd", null ],
+    [ "parse_web", "namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#aec17f479b7773f50c1e7bc9a3c367217", null ],
     [ "validate_facts", "namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#af754ff637dd9590f70cf040782fee8ef", null ],
     [ "validate_image", "namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#a5f4871a861c270765d8d04db8dc3533f", null ],
     [ "validate_llm", "namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#a8666be6fc602a3b821b81dce10605e0c", null ],
@@ -26,5 +29,7 @@ var namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail =
     [ "validate_quiet_hours", "namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#a3eac05105697c24d10ec40ae0c2d9748", null ],
     [ "validate_storage", "namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#aeabf4e5bb721f4280219458aa145e88d", null ],
     [ "validate_telegram", "namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#a11d35be491610a904f58ca391f9c552b", null ],
+    [ "validate_voice", "namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#a593e7b396ed9ea74b0c772f93e2114bf", null ],
+    [ "validate_web", "namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#aef3e3107f3490b5338ba0bc4afbf96de", null ],
     [ "value_at", "namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#a2d8297f18c2b2d3a7c52fa7f321cb20d", null ]
 ];

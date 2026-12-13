@@ -4,6 +4,7 @@ var structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpRequest =
     [ "connect_timeout", "structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpRequest.html#ae4214ec4a868c16d9e169d38e6a147ff", null ],
     [ "content_type", "structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpRequest.html#af445bd058d65f787aa558f28345e34cb", null ],
     [ "first_chunk_timeout", "structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpRequest.html#a4fe1e426a405e595df12dd5accbeaf3f", null ],
+    [ "headers", "structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpRequest.html#a5d7ea991293dae84e268259feca20390", null ],
     [ "idle_timeout", "structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpRequest.html#aa0f9e68670da4aef831f5cfc81d5a8c9", null ],
     [ "max_body_bytes", "structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpRequest.html#ad8484fc69ad777d98609b1750d4fb5e7", null ],
     [ "total_timeout", "structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpRequest.html#ae796715edfa83dcb6d3619a83a7da22d", null ],

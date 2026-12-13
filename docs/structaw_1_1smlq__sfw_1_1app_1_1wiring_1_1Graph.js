@@ -16,5 +16,8 @@ var structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1Graph =
     [ "telemetry", "structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1Graph.html#a5fa65104f27e49e8af31d80a247d6c4d", null ],
     [ "tools", "structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1Graph.html#a2fd684e3dfbc4b0f7382397915b37f8d", null ],
     [ "trace_writer", "structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1Graph.html#a4da88e215d77dc2fe74dd4ac291419ba", null ],
-    [ "turn_intake", "structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1Graph.html#a3a5aa0c33e2082ec4fe04414e34fe129", null ]
+    [ "tts", "structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1Graph.html#aa13d32a2011dadb10bc82b971718f4e2", null ],
+    [ "turn_intake", "structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1Graph.html#a3a5aa0c33e2082ec4fe04414e34fe129", null ],
+    [ "web", "structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1Graph.html#a576fb56abf7d89d4231a5e3a2602438e", null ],
+    [ "web_ingest", "structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1Graph.html#a068e8bdeea21d944e6c2a35f0a48433b", null ]
 ];

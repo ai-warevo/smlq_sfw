@@ -2,6 +2,8 @@ var structchannel__tg__test_1_1RecordingTelemetry =
 [
     [ "auth", "structchannel__tg__test_1_1RecordingTelemetry.html#aa73a4d20d95543f730107b7e7e232432", null ],
     [ "connection", "structchannel__tg__test_1_1RecordingTelemetry.html#a85571830df9862f4bb35a6f4561e3ad5", null ],
+    [ "generated", "structchannel__tg__test_1_1RecordingTelemetry.html#ac2f70f075d77e8fb554a8afa9f4f7ebb", null ],
+    [ "generated_media_bytes", "structchannel__tg__test_1_1RecordingTelemetry.html#a67fad6481fa0d55c8dc82af21d50d140", null ],
     [ "media", "structchannel__tg__test_1_1RecordingTelemetry.html#a2d261769780220fd6aeab4c48674e187", null ],
     [ "media_received", "structchannel__tg__test_1_1RecordingTelemetry.html#a09462799773aa93bfdf4bcc782af4bde", null ],
     [ "message_received", "structchannel__tg__test_1_1RecordingTelemetry.html#a6d837ec01bdbe667a34225a7f625ed62", null ],

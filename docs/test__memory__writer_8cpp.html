@@ -118,7 +118,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('test__memory__
 </div><!--header-->
 <div class="contents">
 
-<p>The app's MemoryWriter: both facts persist with their direction and their embedding, a failure is left to the store, the media text attaches to its message and is embedded after it, an empty placeholder is stored without one, start/stop are idempotent, and the embedding half it shares with History import attaches to a row someone else stored.  
+<p>The app's MemoryWriter: both facts persist with their direction and their embedding — a sent photo with its kind — a failure is left to the store, the media text attaches to its message and is embedded after it, an empty placeholder is stored without one, start/stop are idempotent, and the embedding half it shares with History import attaches to a row someone else stored.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="core_2include_2core_2events_2channel_8hpp_source.html">core/events/channel.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="memory_8hpp_source.html">core/events/memory.hpp</a>&quot;</code><br />
@@ -150,20 +150,49 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('test__memory__
 Functions</h2></td></tr>
 <tr class="memitem:a82a651cdda4077f79ae6ce87ad709504" id="r_a82a651cdda4077f79ae6ce87ad709504"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a82a651cdda4077f79ae6ce87ad709504">TEST_CASE</a> (&quot;app: both conversation facts are <a class="el" href="test__deferred__tick_8cpp.html#a9d10facb94290ab5d4e691af8fa6a907">stored</a> with their direction and Telegram ids&quot;, &quot;[app][memory]&quot;)</td></tr>
 <tr class="memitem:a42eb6bf6c3ade3ab7d9ef138c813e517" id="r_a42eb6bf6c3ade3ab7d9ef138c813e517"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a42eb6bf6c3ade3ab7d9ef138c813e517">TEST_CASE</a> (&quot;app: a delivered reply is <a class="el" href="test__deferred__tick_8cpp.html#a9d10facb94290ab5d4e691af8fa6a907">stored</a> as out and embedded after its save&quot;, &quot;[app][memory][RULE-MEMORY-01]&quot;)</td></tr>
+<tr class="memitem:a1ac8b48d6419528f1d37f8b554616516" id="r_a1ac8b48d6419528f1d37f8b554616516"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a1ac8b48d6419528f1d37f8b554616516">TEST_CASE</a> (&quot;app: a delivered photo is <a class="el" href="test__deferred__tick_8cpp.html#a9d10facb94290ab5d4e691af8fa6a907">stored</a> as out with its kind, and embedded only with its caption&quot;, &quot;[app][memory][RULE-MEMORY-01]&quot;)</td></tr>
 <tr class="memitem:a7b041890ed62754c99f88aca49c329c9" id="r_a7b041890ed62754c99f88aca49c329c9"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a7b041890ed62754c99f88aca49c329c9">TEST_CASE</a> (&quot;app: a failed write is left to the store and does not stop the writer&quot;, &quot;[app][memory][RULE-MEMORY-02][E2E-MEMORY-04]&quot;)</td></tr>
 <tr class="memitem:a44643fa15c6db4f9cf9404dc5d37a685" id="r_a44643fa15c6db4f9cf9404dc5d37a685"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a44643fa15c6db4f9cf9404dc5d37a685">TEST_CASE</a> (&quot;app: a failed embedding never loses the <a class="el" href="test__deferred__tick_8cpp.html#a9d10facb94290ab5d4e691af8fa6a907">stored</a> message&quot;, &quot;[app][memory][RULE-MEMORY-05][E2E-MEMORY-06]&quot;)</td></tr>
-<tr class="memitem:a0b9cd49560e1ec306d79606f77ea6727" id="r_a0b9cd49560e1ec306d79606f77ea6727"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a0b9cd49560e1ec306d79606f77ea6727">TEST_CASE</a> (&quot;app: the embedding hook attaches a <a class="el" href="test__deferred__tick_8cpp.html#a9d10facb94290ab5d4e691af8fa6a907">stored</a> <a class="el" href="test__deferred_8cpp.html#a4b3a0e0d0fe5399f33517f3936af638a">message</a>'s vector&quot;, &quot;[app][memory]&quot;)</td></tr>
-<tr class="memitem:a65a1757de43dcedb907c724d54563863" id="r_a65a1757de43dcedb907c724d54563863"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a65a1757de43dcedb907c724d54563863">TEST_CASE</a> (&quot;app: a media text is attached to its <a class="el" href="test__deferred_8cpp.html#a4b3a0e0d0fe5399f33517f3936af638a">message</a> and embedded after it&quot;, &quot;[app][memory][RULE-MEMORY-01][E2E-MEMORY-03]&quot;)</td></tr>
+<tr class="memitem:a0b9cd49560e1ec306d79606f77ea6727" id="r_a0b9cd49560e1ec306d79606f77ea6727"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a0b9cd49560e1ec306d79606f77ea6727">TEST_CASE</a> (&quot;app: the embedding hook attaches a <a class="el" href="test__deferred__tick_8cpp.html#a9d10facb94290ab5d4e691af8fa6a907">stored</a> <a class="el" href="lib_2infra_2character__spec_2CMakeLists_8txt.html#a578692ca3c38c25d63e683ec6aee7400">message</a>'s vector&quot;, &quot;[app][memory]&quot;)</td></tr>
+<tr class="memitem:a65a1757de43dcedb907c724d54563863" id="r_a65a1757de43dcedb907c724d54563863"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a65a1757de43dcedb907c724d54563863">TEST_CASE</a> (&quot;app: a media text is attached to its <a class="el" href="lib_2infra_2character__spec_2CMakeLists_8txt.html#a578692ca3c38c25d63e683ec6aee7400">message</a> and embedded after it&quot;, &quot;[app][memory][RULE-MEMORY-01][E2E-MEMORY-03]&quot;)</td></tr>
 <tr class="memitem:a9bd0d421f8c37c5737d963f3c0d1ef28" id="r_a9bd0d421f8c37c5737d963f3c0d1ef28"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a9bd0d421f8c37c5737d963f3c0d1ef28">TEST_CASE</a> (&quot;app: a failed media attach is one Warn and no embedding&quot;, &quot;[app][memory][RULE-MEMORY-01]&quot;)</td></tr>
-<tr class="memitem:ad7d57af3b71d5541973ca1f9b8093e37" id="r_ad7d57af3b71d5541973ca1f9b8093e37"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ad7d57af3b71d5541973ca1f9b8093e37">TEST_CASE</a> (&quot;app: a media <a class="el" href="test__deferred_8cpp.html#a4b3a0e0d0fe5399f33517f3936af638a">message</a>'s empty placeholder is <a class="el" href="test__deferred__tick_8cpp.html#a9d10facb94290ab5d4e691af8fa6a907">stored</a> without an embedding&quot;, &quot;[app][memory][RULE-MEMORY-01]&quot;)</td></tr>
+<tr class="memitem:ad7d57af3b71d5541973ca1f9b8093e37" id="r_ad7d57af3b71d5541973ca1f9b8093e37"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ad7d57af3b71d5541973ca1f9b8093e37">TEST_CASE</a> (&quot;app: a media <a class="el" href="lib_2infra_2character__spec_2CMakeLists_8txt.html#a578692ca3c38c25d63e683ec6aee7400">message</a>'s empty placeholder is <a class="el" href="test__deferred__tick_8cpp.html#a9d10facb94290ab5d4e691af8fa6a907">stored</a> without an embedding&quot;, &quot;[app][memory][RULE-MEMORY-01]&quot;)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>The app's MemoryWriter: both facts persist with their direction and their embedding, a failure is left to the store, the media text attaches to its message and is embedded after it, an empty placeholder is stored without one, start/stop are idempotent, and the embedding half it shares with History import attaches to a row someone else stored. </p>
+<div class="textblock"><p>The app's MemoryWriter: both facts persist with their direction and their embedding — a sent photo with its kind — a failure is left to the store, the media text attaches to its message and is embedded after it, an empty placeholder is stored without one, start/stop are idempotent, and the embedding half it shares with History import attaches to a row someone else stored. </p>
 
 <p class="definition">Definition in file <a class="el" href="test__memory__writer_8cpp_source.html">test_memory_writer.cpp</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="a1ac8b48d6419528f1d37f8b554616516" name="a1ac8b48d6419528f1d37f8b554616516"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1ac8b48d6419528f1d37f8b554616516">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/9]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;app: a delivered photo is <a class="el" href="test__deferred__tick_8cpp.html#a9d10facb94290ab5d4e691af8fa6a907">stored</a> as out with its</td>          <td class="paramname"><span class="paramname"><em>kind</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">and embedded only with its caption&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[app][memory][RULE-MEMORY-01]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="test__memory__writer_8cpp_source.html#l00261">261</a> of file <a class="el" href="test__memory__writer_8cpp_source.html">test_memory_writer.cpp</a>.</p>
+
+</div>
+</div>
 <a id="a42eb6bf6c3ade3ab7d9ef138c813e517" name="a42eb6bf6c3ade3ab7d9ef138c813e517"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a42eb6bf6c3ade3ab7d9ef138c813e517">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/8]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a42eb6bf6c3ade3ab7d9ef138c813e517">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/9]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -181,12 +210,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__memory__writer_8cpp_source.html#l00221">221</a> of file <a class="el" href="test__memory__writer_8cpp_source.html">test_memory_writer.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__memory__writer_8cpp_source.html#l00231">231</a> of file <a class="el" href="test__memory__writer_8cpp_source.html">test_memory_writer.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a44643fa15c6db4f9cf9404dc5d37a685" name="a44643fa15c6db4f9cf9404dc5d37a685"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a44643fa15c6db4f9cf9404dc5d37a685">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/8]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a44643fa15c6db4f9cf9404dc5d37a685">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/9]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -204,12 +233,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__memory__writer_8cpp_source.html#l00279">279</a> of file <a class="el" href="test__memory__writer_8cpp_source.html">test_memory_writer.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__memory__writer_8cpp_source.html#l00320">320</a> of file <a class="el" href="test__memory__writer_8cpp_source.html">test_memory_writer.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a9bd0d421f8c37c5737d963f3c0d1ef28" name="a9bd0d421f8c37c5737d963f3c0d1ef28"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9bd0d421f8c37c5737d963f3c0d1ef28">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/8]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a9bd0d421f8c37c5737d963f3c0d1ef28">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/9]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -227,12 +256,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__memory__writer_8cpp_source.html#l00401">401</a> of file <a class="el" href="test__memory__writer_8cpp_source.html">test_memory_writer.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__memory__writer_8cpp_source.html#l00442">442</a> of file <a class="el" href="test__memory__writer_8cpp_source.html">test_memory_writer.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a7b041890ed62754c99f88aca49c329c9" name="a7b041890ed62754c99f88aca49c329c9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7b041890ed62754c99f88aca49c329c9">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/8]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a7b041890ed62754c99f88aca49c329c9">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/9]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -250,12 +279,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__memory__writer_8cpp_source.html#l00250">250</a> of file <a class="el" href="test__memory__writer_8cpp_source.html">test_memory_writer.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__memory__writer_8cpp_source.html#l00291">291</a> of file <a class="el" href="test__memory__writer_8cpp_source.html">test_memory_writer.cpp</a>.</p>
 
 </div>
 </div>
 <a id="ad7d57af3b71d5541973ca1f9b8093e37" name="ad7d57af3b71d5541973ca1f9b8093e37"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad7d57af3b71d5541973ca1f9b8093e37">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/8]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ad7d57af3b71d5541973ca1f9b8093e37">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/9]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -263,7 +292,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="memname">TEST_CASE </td>
           <td>(</td>
-          <td class="paramtype">&quot;app: a media <a class="el" href="test__deferred_8cpp.html#a4b3a0e0d0fe5399f33517f3936af638a">message</a>'s empty placeholder is <a class="el" href="test__deferred__tick_8cpp.html#a9d10facb94290ab5d4e691af8fa6a907">stored</a> without an embedding&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+          <td class="paramtype">&quot;app: a media <a class="el" href="lib_2infra_2character__spec_2CMakeLists_8txt.html#a578692ca3c38c25d63e683ec6aee7400">message</a>'s empty placeholder is <a class="el" href="test__deferred__tick_8cpp.html#a9d10facb94290ab5d4e691af8fa6a907">stored</a> without an embedding&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -273,12 +302,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__memory__writer_8cpp_source.html#l00427">427</a> of file <a class="el" href="test__memory__writer_8cpp_source.html">test_memory_writer.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__memory__writer_8cpp_source.html#l00468">468</a> of file <a class="el" href="test__memory__writer_8cpp_source.html">test_memory_writer.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a65a1757de43dcedb907c724d54563863" name="a65a1757de43dcedb907c724d54563863"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a65a1757de43dcedb907c724d54563863">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/8]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a65a1757de43dcedb907c724d54563863">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[7/9]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -286,7 +315,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="memname">TEST_CASE </td>
           <td>(</td>
-          <td class="paramtype">&quot;app: a media text is attached to its <a class="el" href="test__deferred_8cpp.html#a4b3a0e0d0fe5399f33517f3936af638a">message</a> and embedded after it&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+          <td class="paramtype">&quot;app: a media text is attached to its <a class="el" href="lib_2infra_2character__spec_2CMakeLists_8txt.html#a578692ca3c38c25d63e683ec6aee7400">message</a> and embedded after it&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -296,12 +325,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__memory__writer_8cpp_source.html#l00367">367</a> of file <a class="el" href="test__memory__writer_8cpp_source.html">test_memory_writer.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__memory__writer_8cpp_source.html#l00408">408</a> of file <a class="el" href="test__memory__writer_8cpp_source.html">test_memory_writer.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a82a651cdda4077f79ae6ce87ad709504" name="a82a651cdda4077f79ae6ce87ad709504"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a82a651cdda4077f79ae6ce87ad709504">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[7/8]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a82a651cdda4077f79ae6ce87ad709504">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[8/9]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -319,12 +348,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__memory__writer_8cpp_source.html#l00190">190</a> of file <a class="el" href="test__memory__writer_8cpp_source.html">test_memory_writer.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__memory__writer_8cpp_source.html#l00200">200</a> of file <a class="el" href="test__memory__writer_8cpp_source.html">test_memory_writer.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a0b9cd49560e1ec306d79606f77ea6727" name="a0b9cd49560e1ec306d79606f77ea6727"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0b9cd49560e1ec306d79606f77ea6727">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[8/8]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a0b9cd49560e1ec306d79606f77ea6727">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[9/9]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -332,7 +361,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="memname">TEST_CASE </td>
           <td>(</td>
-          <td class="paramtype">&quot;app: the embedding hook attaches a <a class="el" href="test__deferred__tick_8cpp.html#a9d10facb94290ab5d4e691af8fa6a907">stored</a> <a class="el" href="test__deferred_8cpp.html#a4b3a0e0d0fe5399f33517f3936af638a">message</a>'s vector&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+          <td class="paramtype">&quot;app: the embedding hook attaches a <a class="el" href="test__deferred__tick_8cpp.html#a9d10facb94290ab5d4e691af8fa6a907">stored</a> <a class="el" href="lib_2infra_2character__spec_2CMakeLists_8txt.html#a578692ca3c38c25d63e683ec6aee7400">message</a>'s vector&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -342,7 +371,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__memory__writer_8cpp_source.html#l00323">323</a> of file <a class="el" href="test__memory__writer_8cpp_source.html">test_memory_writer.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__memory__writer_8cpp_source.html#l00364">364</a> of file <a class="el" href="test__memory__writer_8cpp_source.html">test_memory_writer.cpp</a>.</p>
 
 </div>
 </div>

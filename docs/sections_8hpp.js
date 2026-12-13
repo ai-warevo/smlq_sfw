@@ -12,6 +12,8 @@ var sections_8hpp =
     [ "aw::smlq_sfw::core::config_detail::parse_quiet_hours", "namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#af51fd5a48c690a36cc49bf98bc8d0cef", null ],
     [ "aw::smlq_sfw::core::config_detail::parse_storage", "namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#a39c0fecfbdf6f1523b3a7ca6228213ef", null ],
     [ "aw::smlq_sfw::core::config_detail::parse_telegram", "namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#a5c5963ceb51de283565a80ab29938a19", null ],
+    [ "aw::smlq_sfw::core::config_detail::parse_voice", "namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#aa79744ca7c8a760c6f664c81ddf8fbbd", null ],
+    [ "aw::smlq_sfw::core::config_detail::parse_web", "namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#aec17f479b7773f50c1e7bc9a3c367217", null ],
     [ "aw::smlq_sfw::core::config_detail::validate_facts", "namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#af754ff637dd9590f70cf040782fee8ef", null ],
     [ "aw::smlq_sfw::core::config_detail::validate_image", "namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#a5f4871a861c270765d8d04db8dc3533f", null ],
     [ "aw::smlq_sfw::core::config_detail::validate_llm", "namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#a8666be6fc602a3b821b81dce10605e0c", null ],
@@ -21,5 +23,7 @@ var sections_8hpp =
     [ "aw::smlq_sfw::core::config_detail::validate_proactive", "namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#ade5493eb25275176dfe11506617366ff", null ],
     [ "aw::smlq_sfw::core::config_detail::validate_quiet_hours", "namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#a3eac05105697c24d10ec40ae0c2d9748", null ],
     [ "aw::smlq_sfw::core::config_detail::validate_storage", "namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#aeabf4e5bb721f4280219458aa145e88d", null ],
-    [ "aw::smlq_sfw::core::config_detail::validate_telegram", "namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#a11d35be491610a904f58ca391f9c552b", null ]
+    [ "aw::smlq_sfw::core::config_detail::validate_telegram", "namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#a11d35be491610a904f58ca391f9c552b", null ],
+    [ "aw::smlq_sfw::core::config_detail::validate_voice", "namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#a593e7b396ed9ea74b0c772f93e2114bf", null ],
+    [ "aw::smlq_sfw::core::config_detail::validate_web", "namespaceaw_1_1smlq__sfw_1_1core_1_1config__detail.html#aef3e3107f3490b5338ba0bc4afbf96de", null ]
 ];

@@ -21,7 +21,7 @@ var searchData=
   ['local_2emd_18',['LOCAL.md',['../LOCAL_8md.html',1,'']]],
   ['local_5ftime_2ecpp_19',['local_time.cpp',['../posix_2local__time_8cpp.html',1,'(Global Namespace)'],['../win32_2local__time_8cpp.html',1,'(Global Namespace)']]],
   ['local_5ftime_2ehpp_20',['local_time.hpp',['../local__time_8hpp.html',1,'']]],
-  ['log_5fcapture_2ehpp_21',['log_capture.hpp',['../app_2tests_2log__capture_8hpp.html',1,'(Global Namespace)'],['../lib_2domains_2channel__tg_2tests_2fakes_2log__capture_8hpp.html',1,'(Global Namespace)'],['../lib_2infra_2comfy_2tests_2log__capture_8hpp.html',1,'(Global Namespace)'],['../lib_2infra_2llm_2tests_2log__capture_8hpp.html',1,'(Global Namespace)'],['../lib_2infra_2speech_2tests_2log__capture_8hpp.html',1,'(Global Namespace)']]],
+  ['log_5fcapture_2ehpp_21',['log_capture.hpp',['../app_2tests_2log__capture_8hpp.html',1,'(Global Namespace)'],['../lib_2domains_2channel__tg_2tests_2fakes_2log__capture_8hpp.html',1,'(Global Namespace)'],['../lib_2domains_2tools_2tests_2log__capture_8hpp.html',1,'(Global Namespace)'],['../lib_2infra_2character__spec_2tests_2log__capture_8hpp.html',1,'(Global Namespace)'],['../lib_2infra_2comfy_2tests_2log__capture_8hpp.html',1,'(Global Namespace)'],['../lib_2infra_2llm_2tests_2log__capture_8hpp.html',1,'(Global Namespace)'],['../lib_2infra_2speech_2tests_2log__capture_8hpp.html',1,'(Global Namespace)']]],
   ['logger_2ecpp_22',['logger.cpp',['../logger_8cpp.html',1,'']]],
   ['logger_2ehpp_23',['logger.hpp',['../logger_8hpp.html',1,'']]],
   ['logging_2ecpp_24',['logging.cpp',['../app_2src_2wiring_2logging_8cpp.html',1,'(Global Namespace)'],['../lib_2core_2src_2config_2logging_8cpp.html',1,'(Global Namespace)']]],

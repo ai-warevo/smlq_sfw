@@ -132,6 +132,7 @@ Functions</h2></td></tr>
 <tr class="memitem:a2d8297f18c2b2d3a7c52fa7f321cb20d" id="r_a2d8297f18c2b2d3a7c52fa7f321cb20d"><td class="memItemLeft">const nlohmann::json *&#160;</td><td class="memItemRight"><a class="el" href="#a2d8297f18c2b2d3a7c52fa7f321cb20d">value_at</a> (const nlohmann::json &amp;object, std::string_view path)</td></tr>
 <tr class="memitem:a278d2dab63a71926f75d4353c3d69c1e" id="r_a278d2dab63a71926f75d4353c3d69c1e"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a278d2dab63a71926f75d4353c3d69c1e">first_unknown_key</a> (const nlohmann::json &amp;object, std::string_view prefix, std::span&lt; const std::string_view &gt; keys)</td></tr>
 <tr class="memitem:a8ed8c85295c542b2d8b9ab072a4f8ad8" id="r_a8ed8c85295c542b2d8b9ab072a4f8ad8"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a8ed8c85295c542b2d8b9ab072a4f8ad8">first_bad_integer</a> (const nlohmann::json &amp;object, std::string_view prefix, std::span&lt; const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1config__detail_1_1IntegralField.html">IntegralField</a> &gt; fields)</td></tr>
+<tr class="memitem:ace6bf0e31171ba1ce4bc7b505dda2b27" id="r_ace6bf0e31171ba1ce4bc7b505dda2b27"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ace6bf0e31171ba1ce4bc7b505dda2b27">has_control_byte</a> (std::string_view text)</td></tr>
 <tr class="memitem:a59add50df2dc769330401cd0e5f9cc3f" id="r_a59add50df2dc769330401cd0e5f9cc3f"><td class="memTemplParams" colspan="2">template&lt;typename T&gt; </td></tr>
 <tr class="memitem:a59add50df2dc769330401cd0e5f9cc3f template"><td class="memItemLeft">std::expected&lt; T, std::string &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a59add50df2dc769330401cd0e5f9cc3f">decode</a> (const nlohmann::json &amp;object)</td></tr>
 <tr class="memitem:ae16b4f7be8700415d4e8753c7a5a71ab" id="r_ae16b4f7be8700415d4e8753c7a5a71ab"><td class="memItemLeft">std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1LlmConfig.html">LlmConfig</a>, std::string &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ae16b4f7be8700415d4e8753c7a5a71ab">parse_llm</a> (const nlohmann::json &amp;doc)</td></tr>
@@ -149,8 +150,12 @@ Functions</h2></td></tr>
 <tr class="memitem:a3eac05105697c24d10ec40ae0c2d9748" id="r_a3eac05105697c24d10ec40ae0c2d9748"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a3eac05105697c24d10ec40ae0c2d9748">validate_quiet_hours</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1QuietHoursConfig.html">QuietHoursConfig</a> &amp;cfg)</td></tr>
 <tr class="memitem:a5c5963ceb51de283565a80ab29938a19" id="r_a5c5963ceb51de283565a80ab29938a19"><td class="memItemLeft">std::expected&lt; <a class="el" href="structTelegramConfig.html">TelegramConfig</a>, std::string &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a5c5963ceb51de283565a80ab29938a19">parse_telegram</a> (const nlohmann::json &amp;doc)</td></tr>
 <tr class="memitem:a39c0fecfbdf6f1523b3a7ca6228213ef" id="r_a39c0fecfbdf6f1523b3a7ca6228213ef"><td class="memItemLeft">std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1StorageConfig.html">StorageConfig</a>, std::string &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a39c0fecfbdf6f1523b3a7ca6228213ef">parse_storage</a> (const nlohmann::json &amp;doc)</td></tr>
+<tr class="memitem:aa79744ca7c8a760c6f664c81ddf8fbbd" id="r_aa79744ca7c8a760c6f664c81ddf8fbbd"><td class="memItemLeft">std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1VoiceConfig.html">VoiceConfig</a>, std::string &gt;&#160;</td><td class="memItemRight"><a class="el" href="#aa79744ca7c8a760c6f664c81ddf8fbbd">parse_voice</a> (const nlohmann::json &amp;doc)</td></tr>
+<tr class="memitem:aec17f479b7773f50c1e7bc9a3c367217" id="r_aec17f479b7773f50c1e7bc9a3c367217"><td class="memItemLeft">std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1WebConfig.html">WebConfig</a>, std::string &gt;&#160;</td><td class="memItemRight"><a class="el" href="#aec17f479b7773f50c1e7bc9a3c367217">parse_web</a> (const nlohmann::json &amp;doc)</td></tr>
 <tr class="memitem:a11d35be491610a904f58ca391f9c552b" id="r_a11d35be491610a904f58ca391f9c552b"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a11d35be491610a904f58ca391f9c552b">validate_telegram</a> (const <a class="el" href="structTelegramConfig.html">TelegramConfig</a> &amp;cfg)</td></tr>
 <tr class="memitem:aeabf4e5bb721f4280219458aa145e88d" id="r_aeabf4e5bb721f4280219458aa145e88d"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#aeabf4e5bb721f4280219458aa145e88d">validate_storage</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1StorageConfig.html">StorageConfig</a> &amp;cfg)</td></tr>
+<tr class="memitem:a593e7b396ed9ea74b0c772f93e2114bf" id="r_a593e7b396ed9ea74b0c772f93e2114bf"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a593e7b396ed9ea74b0c772f93e2114bf">validate_voice</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1VoiceConfig.html">VoiceConfig</a> &amp;cfg)</td></tr>
+<tr class="memitem:aef3e3107f3490b5338ba0bc4afbf96de" id="r_aef3e3107f3490b5338ba0bc4afbf96de"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#aef3e3107f3490b5338ba0bc4afbf96de">validate_web</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1WebConfig.html">WebConfig</a> &amp;cfg)</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="a59add50df2dc769330401cd0e5f9cc3f" name="a59add50df2dc769330401cd0e5f9cc3f"></a>
@@ -178,7 +183,7 @@ template&lt;typename T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="json__support_8hpp_source.html#l00046">46</a> of file <a class="el" href="json__support_8hpp_source.html">json_support.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="json__support_8hpp_source.html#l00050">50</a> of file <a class="el" href="json__support_8hpp_source.html">json_support.hpp</a>.</p>
 
 </div>
 </div>
@@ -214,7 +219,7 @@ template&lt;typename T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="json__support_8cpp_source.html#l00029">29</a> of file <a class="el" href="json__support_8cpp_source.html">json_support.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="json__support_8cpp_source.html#l00030">30</a> of file <a class="el" href="json__support_8cpp_source.html">json_support.cpp</a>.</p>
 
 </div>
 </div>
@@ -250,7 +255,34 @@ template&lt;typename T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="json__support_8cpp_source.html#l00021">21</a> of file <a class="el" href="json__support_8cpp_source.html">json_support.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="json__support_8cpp_source.html#l00022">22</a> of file <a class="el" href="json__support_8cpp_source.html">json_support.cpp</a>.</p>
+
+</div>
+</div>
+<a id="ace6bf0e31171ba1ce4bc7b505dda2b27" name="ace6bf0e31171ba1ce4bc7b505dda2b27"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ace6bf0e31171ba1ce4bc7b505dda2b27">&#9670;&#160;</a></span>has_control_byte()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool aw::smlq_sfw::core::config_detail::has_control_byte </td>
+          <td>(</td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>text</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="json__support_8cpp_source.html#l00057">57</a> of file <a class="el" href="json__support_8cpp_source.html">json_support.cpp</a>.</p>
 
 </div>
 </div>
@@ -358,7 +390,7 @@ template&lt;typename T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="image_8cpp_source.html#l00041">41</a> of file <a class="el" href="image_8cpp_source.html">image.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="image_8cpp_source.html#l00031">31</a> of file <a class="el" href="image_8cpp_source.html">image.cpp</a>.</p>
 
 </div>
 </div>
@@ -578,6 +610,60 @@ template&lt;typename T&gt; </div>
 
 </div>
 </div>
+<a id="aa79744ca7c8a760c6f664c81ddf8fbbd" name="aa79744ca7c8a760c6f664c81ddf8fbbd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa79744ca7c8a760c6f664c81ddf8fbbd">&#9670;&#160;</a></span>parse_voice()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1VoiceConfig.html">VoiceConfig</a>, std::string &gt; aw::smlq_sfw::core::config_detail::parse_voice </td>
+          <td>(</td>
+          <td class="paramtype">const nlohmann::json &amp;</td>          <td class="paramname"><span class="paramname"><em>doc</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="voice_8cpp_source.html#l00040">40</a> of file <a class="el" href="voice_8cpp_source.html">voice.cpp</a>.</p>
+
+</div>
+</div>
+<a id="aec17f479b7773f50c1e7bc9a3c367217" name="aec17f479b7773f50c1e7bc9a3c367217"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aec17f479b7773f50c1e7bc9a3c367217">&#9670;&#160;</a></span>parse_web()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1WebConfig.html">WebConfig</a>, std::string &gt; aw::smlq_sfw::core::config_detail::parse_web </td>
+          <td>(</td>
+          <td class="paramtype">const nlohmann::json &amp;</td>          <td class="paramname"><span class="paramname"><em>doc</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="web_8cpp_source.html#l00052">52</a> of file <a class="el" href="web_8cpp_source.html">web.cpp</a>.</p>
+
+</div>
+</div>
 <a id="af754ff637dd9590f70cf040782fee8ef" name="af754ff637dd9590f70cf040782fee8ef"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#af754ff637dd9590f70cf040782fee8ef">&#9670;&#160;</a></span>validate_facts()</h2>
 
@@ -628,7 +714,7 @@ template&lt;typename T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="image_8cpp_source.html#l00060">60</a> of file <a class="el" href="image_8cpp_source.html">image.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="image_8cpp_source.html#l00050">50</a> of file <a class="el" href="image_8cpp_source.html">image.cpp</a>.</p>
 
 </div>
 </div>
@@ -848,6 +934,60 @@ template&lt;typename T&gt; </div>
 
 </div>
 </div>
+<a id="a593e7b396ed9ea74b0c772f93e2114bf" name="a593e7b396ed9ea74b0c772f93e2114bf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a593e7b396ed9ea74b0c772f93e2114bf">&#9670;&#160;</a></span>validate_voice()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string aw::smlq_sfw::core::config_detail::validate_voice </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1VoiceConfig.html">VoiceConfig</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>cfg</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="voice_8cpp_source.html#l00061">61</a> of file <a class="el" href="voice_8cpp_source.html">voice.cpp</a>.</p>
+
+</div>
+</div>
+<a id="aef3e3107f3490b5338ba0bc4afbf96de" name="aef3e3107f3490b5338ba0bc4afbf96de"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aef3e3107f3490b5338ba0bc4afbf96de">&#9670;&#160;</a></span>validate_web()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string aw::smlq_sfw::core::config_detail::validate_web </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1WebConfig.html">WebConfig</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>cfg</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="web_8cpp_source.html#l00071">71</a> of file <a class="el" href="web_8cpp_source.html">web.cpp</a>.</p>
+
+</div>
+</div>
 <a id="a2d8297f18c2b2d3a7c52fa7f321cb20d" name="a2d8297f18c2b2d3a7c52fa7f321cb20d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a2d8297f18c2b2d3a7c52fa7f321cb20d">&#9670;&#160;</a></span>value_at()</h2>
 
@@ -875,7 +1015,7 @@ template&lt;typename T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="json__support_8cpp_source.html#l00015">15</a> of file <a class="el" href="json__support_8cpp_source.html">json_support.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="json__support_8cpp_source.html#l00016">16</a> of file <a class="el" href="json__support_8cpp_source.html">json_support.cpp</a>.</p>
 
 </div>
 </div>

@@ -290,6 +290,19 @@ E2E-CONFIG-12 — The <span class="tt">image</span> section is read; an endpoint
 </ul>
 </li>
 </ul>
+<h2 class="doxsection"><a class="anchor" id="e2e-config-13--the-voice-section-is-read-a-wrong-scheme-another-engine-or-a-zero-bound-is-refused-by-name"></a>
+E2E-CONFIG-13 — The <span class="tt">voice</span> section is read; a wrong scheme, another engine or a zero bound is refused by name</h2>
+<ul>
+<li><b>Tag:</b> [auto-e2e] · drive=process · source: <a class="el" href="md_docs_2CONFIGURATION.html#keys" title="Keys">CONFIGURATION § Keys</a>, <a class="el" href="md_docs_2CONFIGURATION.html#validation" title="Validation">§ Validation</a>, <a class="el" href="md_docs_2RUNTIME.html#exit-codes" title="Exit codes">RUNTIME § Exit codes</a></li>
+<li><b>Setup:</b> <span class="tt">cfg/ok.json</span> with <span class="tt">voice.enabled=false</span> — the off switch a run reads; three files over it, with <span class="tt">voice.endpoint=<a href="http://tts:10200">http://tts:10200</a></span>, with <span class="tt">voice.engine="rhvoice"</span>, and with <span class="tt">voice.max_chars=0</span></li>
+<li><b>Action:</b> start the binary once per file with <span class="tt">--config</span> naming it; the first is left running</li>
+<li><b>Assert:</b><ul>
+<li>log: the first run reaches <span class="tt">app: running</span> and holds no record carrying <span class="tt">config_invalid</span></li>
+<li>exit: <span class="tt">== 1</span> for each of the three files</li>
+<li>log: each refusal's one <span class="tt">Critical</span> record names its setting — <span class="tt">voice.endpoint</span>, <span class="tt">voice.engine</span>, <span class="tt">voice.max_chars</span></li>
+</ul>
+</li>
+</ul>
 <h1 class="doxsection"><a class="anchor" id="note"></a>
 Note</h1>
 <p>A run whose host named no file starts no watcher: <span class="tt">config_watch_ready == 0</span>, the start logs the one <span class="tt">Info</span>, and every key including <span class="tt">llm.system_prompt</span> and <span class="tt">logging.level</span> is restart-only there. </p>

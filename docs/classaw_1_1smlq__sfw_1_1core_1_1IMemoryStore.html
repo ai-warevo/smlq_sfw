@@ -151,10 +151,12 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a81d26ad783dbfdbd10edc558ad2d98c6" id="r_a81d26ad783dbfdbd10edc558ad2d98c6"><td class="memItemLeft">virtual aw::tpl::threading::tasks::Task&lt; std::expected&lt; void, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a81d26ad783dbfdbd10edc558ad2d98c6">save_note_embedding</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">TraceId</a> trace_id, std::int64_t note_id, std::string model, std::vector&lt; float &gt; vector)=0</td></tr>
 <tr class="memitem:ace8a58591e587af714a7164681752ea2" id="r_ace8a58591e587af714a7164681752ea2"><td class="memItemLeft">virtual aw::tpl::threading::tasks::Task&lt; std::expected&lt; std::vector&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1Note.html">Note</a> &gt;, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ace8a58591e587af714a7164681752ea2">notes_matching</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">TraceId</a> trace_id, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32351094eb4c174f46a59ed94bac32da">ChatId</a> chat_id, std::string needle, std::size_t limit)=0</td></tr>
 <tr class="memitem:a8509ea0e5a45eb4fbef7d14db7d94ecb" id="r_a8509ea0e5a45eb4fbef7d14db7d94ecb"><td class="memItemLeft">virtual aw::tpl::threading::tasks::Task&lt; std::expected&lt; std::vector&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1NoteHit.html">NoteHit</a> &gt;, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a8509ea0e5a45eb4fbef7d14db7d94ecb">similar_notes</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">TraceId</a> trace_id, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32351094eb4c174f46a59ed94bac32da">ChatId</a> chat_id, std::string model, std::vector&lt; float &gt; query, std::size_t limit)=0</td></tr>
+<tr class="memitem:a5167bab322fa114cc39a22699ecd01ad" id="r_a5167bab322fa114cc39a22699ecd01ad"><td class="memItemLeft">virtual aw::tpl::threading::tasks::Task&lt; std::expected&lt; bool, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a5167bab322fa114cc39a22699ecd01ad">save_web_document</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">TraceId</a> trace_id, <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1web_1_1ContentDocument.html">web::ContentDocument</a> document, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a77d5b06b331f39bf7c983a922dfeb96f">Timestamp</a> dedup_cutoff)=0</td></tr>
+<tr class="memitem:a8d1c59086fcb5914cd5eb061544bb162" id="r_a8d1c59086fcb5914cd5eb061544bb162"><td class="memItemLeft">virtual aw::tpl::threading::tasks::Task&lt; std::expected&lt; std::vector&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1web_1_1ContentDocument.html">web::ContentDocument</a> &gt;, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a8d1c59086fcb5914cd5eb061544bb162">recent_web_documents</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">TraceId</a> trace_id, std::size_t limit)=0</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="core_2include_2core_2storage_2memory__store_8hpp_source.html#l00140">140</a> of file <a class="el" href="core_2include_2core_2storage_2memory__store_8hpp_source.html">memory_store.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="core_2include_2core_2storage_2memory__store_8hpp_source.html#l00141">141</a> of file <a class="el" href="core_2include_2core_2storage_2memory__store_8hpp_source.html">memory_store.hpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="ae178f172ac3d0277b6bfd294246169ac" name="ae178f172ac3d0277b6bfd294246169ac"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ae178f172ac3d0277b6bfd294246169ac">&#9670;&#160;</a></span>~IMemoryStore()</h2>
@@ -385,7 +387,38 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Implemented in <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Store.html#a9af2f8b8ebc398f8530ecc47c416ff02">aw::smlq_sfw::brain::testing::deferred::Store</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a1120dab134b5a6d47d9fea38ec82feda">aw::smlq_sfw::brain::testing::NullMemoryStore</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#a9fdc534ecf6072a8a04b414f53b0939e">aw::smlq_sfw::infra::storage::SqliteMemoryStore</a>, <a class="el" href="structFakeMemoryStore.html#a42312ae9a77d2b532855cb692fa01874">FakeMemoryStore</a>, and <a class="el" href="structtools__test_1_1FakeMemoryStore.html#a42312ae9a77d2b532855cb692fa01874">tools_test::FakeMemoryStore</a>.</p>
+<p>Implemented in <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Store.html#a9af2f8b8ebc398f8530ecc47c416ff02">aw::smlq_sfw::brain::testing::deferred::Store</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a1120dab134b5a6d47d9fea38ec82feda">aw::smlq_sfw::brain::testing::NullMemoryStore</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#a9fdc534ecf6072a8a04b414f53b0939e">aw::smlq_sfw::infra::storage::SqliteMemoryStore</a>, <a class="el" href="structFakeMemoryStore.html#a4e0fc1ff67ba7fa9ef7784a322f246b1">FakeMemoryStore</a>, and <a class="el" href="structtools__test_1_1FakeMemoryStore.html#a4e0fc1ff67ba7fa9ef7784a322f246b1">tools_test::FakeMemoryStore</a>.</p>
+
+</div>
+</div>
+<a id="a8d1c59086fcb5914cd5eb061544bb162" name="a8d1c59086fcb5914cd5eb061544bb162"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8d1c59086fcb5914cd5eb061544bb162">&#9670;&#160;</a></span>recent_web_documents()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual aw::tpl::threading::tasks::Task&lt; std::expected&lt; std::vector&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1web_1_1ContentDocument.html">web::ContentDocument</a> &gt;, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">Error</a> &gt; &gt; aw::smlq_sfw::core::IMemoryStore::recent_web_documents </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">TraceId</a></td>          <td class="paramname"><span class="paramname"><em>trace_id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>limit</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel pure-virtual">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Implemented in <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a9940767fd7e2bf2d02b7aff99cc20ed4">aw::smlq_sfw::brain::testing::NullMemoryStore</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#ac86de22b99a7f973cb816edce4712587">aw::smlq_sfw::infra::storage::SqliteMemoryStore</a>, <a class="el" href="structFakeMemoryStore.html#aeb37e42417d3615a52d03e56b68d4d70">FakeMemoryStore</a>, and <a class="el" href="structtools__test_1_1FakeMemoryStore.html#aeb37e42417d3615a52d03e56b68d4d70">tools_test::FakeMemoryStore</a>.</p>
 
 </div>
 </div>
@@ -636,6 +669,42 @@ Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="a5167bab322fa114cc39a22699ecd01ad" name="a5167bab322fa114cc39a22699ecd01ad"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5167bab322fa114cc39a22699ecd01ad">&#9670;&#160;</a></span>save_web_document()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual aw::tpl::threading::tasks::Task&lt; std::expected&lt; bool, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">Error</a> &gt; &gt; aw::smlq_sfw::core::IMemoryStore::save_web_document </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">TraceId</a></td>          <td class="paramname"><span class="paramname"><em>trace_id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1web_1_1ContentDocument.html">web::ContentDocument</a></td>          <td class="paramname"><span class="paramname"><em>document</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a77d5b06b331f39bf7c983a922dfeb96f">Timestamp</a></td>          <td class="paramname"><span class="paramname"><em>dedup_cutoff</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel pure-virtual">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Implemented in <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#ac8aac1eb647ab10e896a8bdda6e0a646">aw::smlq_sfw::brain::testing::NullMemoryStore</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html#a6ed7346aaa6bcfb5ae5b3729f21752d4">aw::smlq_sfw::infra::storage::SqliteMemoryStore</a>, <a class="el" href="structFakeMemoryStore.html#a4a988a6bb9145d8dbc589425968bcc94">FakeMemoryStore</a>, and <a class="el" href="structtools__test_1_1FakeMemoryStore.html#a4a988a6bb9145d8dbc589425968bcc94">tools_test::FakeMemoryStore</a>.</p>
 
 </div>
 </div>

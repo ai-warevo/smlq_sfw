@@ -9,6 +9,7 @@ var dir_080474bf0fb078114bae53d5d875fbc3 =
     [ "private_dir.cpp", "win32_2private__dir_8cpp.html", "win32_2private__dir_8cpp" ],
     [ "process.cpp", "win32_2process_8cpp.html", "win32_2process_8cpp" ],
     [ "signal.cpp", "win32_2signal_8cpp.html", "win32_2signal_8cpp" ],
+    [ "tcp_stream.cpp", "win32_2tcp__stream_8cpp.html", null ],
     [ "terminal_echo.cpp", "win32_2terminal__echo_8cpp.html", "win32_2terminal__echo_8cpp" ],
     [ "wipe_memory.cpp", "win32_2wipe__memory_8cpp.html", "win32_2wipe__memory_8cpp" ]
 ];

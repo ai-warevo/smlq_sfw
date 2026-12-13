@@ -121,8 +121,198 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('namespaceaw_1_
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:LogCapture" id="r_LogCapture"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1testing_1_1LogCapture.html">LogCapture</a></td></tr>
+<tr class="memitem:Recorder" id="r_Recorder"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1testing_1_1Recorder.html">Recorder</a></td></tr>
+<tr class="memitem:ScratchDir" id="r_ScratchDir"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1testing_1_1ScratchDir.html">ScratchDir</a></td></tr>
+<tr class="memitem:Script" id="r_Script"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1speech_1_1testing_1_1Script.html">Script</a></td></tr>
+<tr class="memitem:ScriptedConnection" id="r_ScriptedConnection"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1testing_1_1ScriptedConnection.html">ScriptedConnection</a></td></tr>
 <tr class="memitem:ScriptedTransport" id="r_ScriptedTransport"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1testing_1_1ScriptedTransport.html">ScriptedTransport</a></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
+Functions</h2></td></tr>
+<tr class="memitem:a476d3be84367d496ddc2728017fb57e2" id="r_a476d3be84367d496ddc2728017fb57e2"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a476d3be84367d496ddc2728017fb57e2">frame</a> (const std::string &amp;type, const nlohmann::json &amp;data, std::string_view payload={})</td></tr>
+<tr class="memitem:a9ecefd32993b032cf9752e59f8e6b537" id="r_a9ecefd32993b032cf9752e59f8e6b537"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a9ecefd32993b032cf9752e59f8e6b537">describe_answer</a> (std::string_view version)</td></tr>
+<tr class="memitem:aa4d0ac846a60d35f6fd6a44b759fc78c" id="r_aa4d0ac846a60d35f6fd6a44b759fc78c"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#aa4d0ac846a60d35f6fd6a44b759fc78c">describe_frame</a> ()</td></tr>
+<tr class="memitem:a0f121b26245f288f4f0576cbaabda756" id="r_a0f121b26245f288f4f0576cbaabda756"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a0f121b26245f288f4f0576cbaabda756">pcm_of_sine</a> (double frequency, std::int32_t rate, std::size_t samples, double amplitude)</td></tr>
+<tr class="memitem:a968e703cea4c0ea6d893b1b92024b607" id="r_a968e703cea4c0ea6d893b1b92024b607"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a968e703cea4c0ea6d893b1b92024b607">audio_answer</a> (std::int32_t rate, std::string_view pcm, std::int64_t width=2, std::int64_t channels=1, std::size_t chunk_samples=8192)</td></tr>
 </table>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="a968e703cea4c0ea6d893b1b92024b607" name="a968e703cea4c0ea6d893b1b92024b607"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a968e703cea4c0ea6d893b1b92024b607">&#9670;&#160;</a></span>audio_answer()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string aw::smlq_sfw::infra::speech::testing::audio_answer </td>
+          <td>(</td>
+          <td class="paramtype">std::int32_t</td>          <td class="paramname"><span class="paramname"><em>rate</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>pcm</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::int64_t</td>          <td class="paramname"><span class="paramname"><em>width</em></span><span class="paramdefsep"> = </span><span class="paramdefval">2</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::int64_t</td>          <td class="paramname"><span class="paramname"><em>channels</em></span><span class="paramdefsep"> = </span><span class="paramdefval">1</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>chunk_samples</em></span><span class="paramdefsep"> = </span><span class="paramdefval">8192</span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="wyoming__fake_8hpp_source.html#l00111">111</a> of file <a class="el" href="wyoming__fake_8hpp_source.html">wyoming_fake.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a9ecefd32993b032cf9752e59f8e6b537" name="a9ecefd32993b032cf9752e59f8e6b537"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9ecefd32993b032cf9752e59f8e6b537">&#9670;&#160;</a></span>describe_answer()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string aw::smlq_sfw::infra::speech::testing::describe_answer </td>
+          <td>(</td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>version</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="wyoming__fake_8hpp_source.html#l00085">85</a> of file <a class="el" href="wyoming__fake_8hpp_source.html">wyoming_fake.hpp</a>.</p>
+
+</div>
+</div>
+<a id="aa4d0ac846a60d35f6fd6a44b759fc78c" name="aa4d0ac846a60d35f6fd6a44b759fc78c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa4d0ac846a60d35f6fd6a44b759fc78c">&#9670;&#160;</a></span>describe_frame()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string aw::smlq_sfw::infra::speech::testing::describe_frame </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="wyoming__fake_8hpp_source.html#l00092">92</a> of file <a class="el" href="wyoming__fake_8hpp_source.html">wyoming_fake.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a476d3be84367d496ddc2728017fb57e2" name="a476d3be84367d496ddc2728017fb57e2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a476d3be84367d496ddc2728017fb57e2">&#9670;&#160;</a></span>frame()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string aw::smlq_sfw::infra::speech::testing::frame </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>type</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const nlohmann::json &amp;</td>          <td class="paramname"><span class="paramname"><em>data</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>payload</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="wyoming__fake_8hpp_source.html#l00071">71</a> of file <a class="el" href="wyoming__fake_8hpp_source.html">wyoming_fake.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a0f121b26245f288f4f0576cbaabda756" name="a0f121b26245f288f4f0576cbaabda756"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0f121b26245f288f4f0576cbaabda756">&#9670;&#160;</a></span>pcm_of_sine()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string aw::smlq_sfw::infra::speech::testing::pcm_of_sine </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>frequency</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::int32_t</td>          <td class="paramname"><span class="paramname"><em>rate</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>samples</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>amplitude</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="wyoming__fake_8hpp_source.html#l00097">97</a> of file <a class="el" href="wyoming__fake_8hpp_source.html">wyoming_fake.hpp</a>.</p>
+
+</div>
+</div>
 </div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">

@@ -18,6 +18,7 @@ var dir_9eb39b09d01b1318c40880e14291fada =
     [ "sqlite_personality_store.cpp", "sqlite__personality__store_8cpp.html", null ],
     [ "sqlite_statement.hpp", "sqlite__statement_8hpp.html", "sqlite__statement_8hpp" ],
     [ "sqlite_vector.hpp", "sqlite__vector_8hpp.html", "sqlite__vector_8hpp" ],
+    [ "sqlite_web_store.cpp", "sqlite__web__store_8cpp.html", null ],
     [ "storage_time.cpp", "storage__time_8cpp.html", "storage__time_8cpp" ],
     [ "storage_time.hpp", "storage__time_8hpp.html", "storage__time_8hpp" ],
     [ "turn_trace_store.cpp", "turn__trace__store_8cpp.html", "turn__trace__store_8cpp" ]

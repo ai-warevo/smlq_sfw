@@ -1,6 +1,5 @@
 var history__import__test_8cpp =
 [
-    [ "LogCapture", "classLogCapture.html", "classLogCapture" ],
     [ "TEST_CASE", "history__import__test_8cpp.html#a245eea55fe35c0865c7abb38ce8a02ee", null ],
     [ "TEST_CASE", "history__import__test_8cpp.html#ad5ef000f7ef036846199c82e282988b0", null ],
     [ "TEST_CASE", "history__import__test_8cpp.html#abb07e25dac6265dae661a52ca0b4b417", null ],

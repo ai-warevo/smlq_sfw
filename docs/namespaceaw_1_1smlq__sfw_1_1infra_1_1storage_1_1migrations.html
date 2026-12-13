@@ -135,6 +135,7 @@ Variables</h2></td></tr>
 <tr class="memitem:ab4e540e43f34b4fb6bc6ba6de2f1ca32" id="r_ab4e540e43f34b4fb6bc6ba6de2f1ca32"><td class="memItemLeft">constexpr <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations_1_1Migration.html">Migration</a>&#160;</td><td class="memItemRight"><a class="el" href="#ab4e540e43f34b4fb6bc6ba6de2f1ca32">kDeferredTurns</a></td></tr>
 <tr class="memitem:afd3f4d828565d82c651ba3bdbda6c8ff" id="r_afd3f4d828565d82c651ba3bdbda6c8ff"><td class="memItemLeft">constexpr <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations_1_1Migration.html">Migration</a>&#160;</td><td class="memItemRight"><a class="el" href="#afd3f4d828565d82c651ba3bdbda6c8ff">kMessageKind</a></td></tr>
 <tr class="memitem:a1edfd468dd4d43626bab15e326539891" id="r_a1edfd468dd4d43626bab15e326539891"><td class="memItemLeft">constexpr <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations_1_1Migration.html">Migration</a>&#160;</td><td class="memItemRight"><a class="el" href="#a1edfd468dd4d43626bab15e326539891">kNotes</a></td></tr>
+<tr class="memitem:ae10099589bb9c289d352d4c6a59fe40a" id="r_ae10099589bb9c289d352d4c6a59fe40a"><td class="memItemLeft">constexpr <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations_1_1Migration.html">Migration</a>&#160;</td><td class="memItemRight"><a class="el" href="#ae10099589bb9c289d352d4c6a59fe40a">kWebDocuments</a></td></tr>
 </table>
 <a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
 <a id="a346d9fd95676eb6929bf0a9342d441f7" name="a346d9fd95676eb6929bf0a9342d441f7"></a>
@@ -585,6 +586,48 @@ Variables</h2></td></tr>
 <div class="line"><span class="stringliteral">}</span></div>
 </div><!-- fragment -->
 <p class="definition">Definition at line <a class="el" href="008__turn__traces_8hpp_source.html#l00015">15</a> of file <a class="el" href="008__turn__traces_8hpp_source.html">008_turn_traces.hpp</a>.</p>
+
+</div>
+</div>
+<a id="ae10099589bb9c289d352d4c6a59fe40a" name="ae10099589bb9c289d352d4c6a59fe40a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae10099589bb9c289d352d4c6a59fe40a">&#9670;&#160;</a></span>kWebDocuments</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations_1_1Migration.html">Migration</a> aw::smlq_sfw::infra::storage::migrations::kWebDocuments</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<b>Initial value:</b><div class="fragment"><div class="line">{</div>
+<div class="line">    .name = <span class="stringliteral">&quot;web_documents&quot;</span>,</div>
+<div class="line">    .up = R<span class="stringliteral">&quot;sql(</span></div>
+<div class="line"><span class="stringliteral">CREATE TABLE web_documents (</span></div>
+<div class="line"><span class="stringliteral">  id INTEGER PRIMARY KEY,</span></div>
+<div class="line"><span class="stringliteral">  url_hash TEXT NOT NULL,</span></div>
+<div class="line"><span class="stringliteral">  source_url TEXT NOT NULL,</span></div>
+<div class="line"><span class="stringliteral">  title TEXT NOT NULL,</span></div>
+<div class="line"><span class="stringliteral">  excerpt TEXT NOT NULL,</span></div>
+<div class="line"><span class="stringliteral">  fetched_at TEXT NOT NULL</span></div>
+<div class="line"><span class="stringliteral">);</span></div>
+<div class="line"><span class="stringliteral">CREATE INDEX web_documents_hash_time_idx ON web_documents (url_hash, fetched_at DESC);</span></div>
+<div class="line"><span class="stringliteral">)sql&quot;,</span></div>
+<div class="line"><span class="stringliteral">    .down = R</span><span class="stringliteral">&quot;sql(</span></div>
+<div class="line"><span class="stringliteral">DROP INDEX web_documents_hash_time_idx;</span></div>
+<div class="line"><span class="stringliteral">DROP TABLE web_documents;</span></div>
+<div class="line"><span class="stringliteral">)sql&quot;,</span></div>
+<div class="line"><span class="stringliteral">}</span></div>
+</div><!-- fragment -->
+<p class="definition">Definition at line <a class="el" href="012__web__documents_8hpp_source.html#l00017">17</a> of file <a class="el" href="012__web__documents_8hpp_source.html">012_web_documents.hpp</a>.</p>
 
 </div>
 </div>

@@ -13,5 +13,7 @@ var structaw_1_1smlq__sfw_1_1core_1_1Config =
     [ "quiet_hours", "structaw_1_1smlq__sfw_1_1core_1_1Config.html#add2030396cd76a72bb7aa1e3e82845aa", null ],
     [ "storage", "structaw_1_1smlq__sfw_1_1core_1_1Config.html#a445be898acf8f225e520d0d382004640", null ],
     [ "telegram", "structaw_1_1smlq__sfw_1_1core_1_1Config.html#ab5b23823ca45dd0b9d8f45e1e34773fe", null ],
-    [ "telemetry_enabled", "structaw_1_1smlq__sfw_1_1core_1_1Config.html#af029f40f6e390ac6abf0265afed297f1", null ]
+    [ "telemetry_enabled", "structaw_1_1smlq__sfw_1_1core_1_1Config.html#af029f40f6e390ac6abf0265afed297f1", null ],
+    [ "voice", "structaw_1_1smlq__sfw_1_1core_1_1Config.html#a7c9511eaefd721e52db20dd260a14bca", null ],
+    [ "web", "structaw_1_1smlq__sfw_1_1core_1_1Config.html#a391904750c287df7cd192ab5259496e9", null ]
 ];

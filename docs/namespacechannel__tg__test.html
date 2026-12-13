@@ -127,6 +127,7 @@ Classes</h2></td></tr>
 <tr class="memitem:MessageReceivedEvent" id="r_MessageReceivedEvent"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structchannel__tg__test_1_1MessageReceivedEvent.html">MessageReceivedEvent</a></td></tr>
 <tr class="memitem:OutgoingMessage" id="r_OutgoingMessage"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structchannel__tg__test_1_1OutgoingMessage.html">OutgoingMessage</a></td></tr>
 <tr class="memitem:RecordingTelemetry" id="r_RecordingTelemetry"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structchannel__tg__test_1_1RecordingTelemetry.html">RecordingTelemetry</a></td></tr>
+<tr class="memitem:ScratchDir" id="r_ScratchDir"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classchannel__tg__test_1_1ScratchDir.html">ScratchDir</a></td></tr>
 <tr class="memitem:SendMessageCommand" id="r_SendMessageCommand"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structchannel__tg__test_1_1SendMessageCommand.html">SendMessageCommand</a></td></tr>
 <tr class="memitem:SendTypingCommand" id="r_SendTypingCommand"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structchannel__tg__test_1_1SendTypingCommand.html">SendTypingCommand</a></td></tr>
 <tr class="memitem:SetReactionCommand" id="r_SetReactionCommand"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structchannel__tg__test_1_1SetReactionCommand.html">SetReactionCommand</a></td></tr>
@@ -155,10 +156,12 @@ Functions</h2></td></tr>
 <tr class="memitem:a7fb0c5d8833ff92ad6a3d79884e0fbad" id="r_a7fb0c5d8833ff92ad6a3d79884e0fbad"><td class="memItemLeft"><a class="el" href="structTelegramConfig.html">TelegramConfig</a>&#160;</td><td class="memItemRight"><a class="el" href="#a7fb0c5d8833ff92ad6a3d79884e0fbad">husband_config</a> ()</td></tr>
 <tr class="memitem:ae0084b47dd192354261a1e33338594bd" id="r_ae0084b47dd192354261a1e33338594bd"><td class="memItemLeft"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1MediaConfig.html">aw::smlq_sfw::core::MediaConfig</a>&#160;</td><td class="memItemRight"><a class="el" href="#ae0084b47dd192354261a1e33338594bd">hearing_config</a> ()</td></tr>
 <tr class="memitem:ae30c6032bd1285d7febb11f5bebd609b" id="r_ae30c6032bd1285d7febb11f5bebd609b"><td class="memItemLeft"><a class="el" href="structTelegramConfig.html">TelegramConfig</a>&#160;</td><td class="memItemRight"><a class="el" href="#ae30c6032bd1285d7febb11f5bebd609b">receive_limit_config</a> (int limit)</td></tr>
+<tr class="memitem:aa5357a86f3df27a2eef640df0bed0779" id="r_aa5357a86f3df27a2eef640df0bed0779"><td class="memItemLeft">td_api::object_ptr&lt; td_api::message &gt;&#160;</td><td class="memItemRight"><a class="el" href="#aa5357a86f3df27a2eef640df0bed0779">make_photo_message</a> (std::int64_t chat, std::int64_t id, std::int32_t date, const std::string &amp;caption)</td></tr>
 <tr class="memitem:af99ac4bce6bc1c19e067727e28b372fe" id="r_af99ac4bce6bc1c19e067727e28b372fe"><td class="memItemLeft">td_api::object_ptr&lt; td_api::user &gt;&#160;</td><td class="memItemRight"><a class="el" href="#af99ac4bce6bc1c19e067727e28b372fe">make_user</a> (std::int64_t id)</td></tr>
 <tr class="memitem:acde23c291276c699d24dc0a92ae0c432" id="r_acde23c291276c699d24dc0a92ae0c432"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#acde23c291276c699d24dc0a92ae0c432">text_of</a> (const td_api::sendMessage &amp;s)</td></tr>
 <tr class="memitem:a56ac5974215c2d81663b06290e114638" id="r_a56ac5974215c2d81663b06290e114638"><td class="memItemLeft">std::optional&lt; std::int64_t &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a56ac5974215c2d81663b06290e114638">reply_of</a> (const td_api::sendMessage &amp;s)</td></tr>
 <tr class="memitem:ad39915cc3575ac41582b6312ba79b127" id="r_ad39915cc3575ac41582b6312ba79b127"><td class="memItemLeft">std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#ad39915cc3575ac41582b6312ba79b127">code_points</a> (std::string_view text)</td></tr>
+<tr class="memitem:a5f1f5e4ed85bce2bb293c2caede1c499" id="r_a5f1f5e4ed85bce2bb293c2caede1c499"><td class="memItemLeft">td_api::object_ptr&lt; td_api::message &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a5f1f5e4ed85bce2bb293c2caede1c499">make_voice_message</a> (std::int64_t chat, std::int64_t id, std::int32_t date)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
@@ -469,6 +472,47 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="aa5357a86f3df27a2eef640df0bed0779" name="aa5357a86f3df27a2eef640df0bed0779"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa5357a86f3df27a2eef640df0bed0779">&#9670;&#160;</a></span>make_photo_message()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">td_api::object_ptr&lt; td_api::message &gt; channel_tg_test::make_photo_message </td>
+          <td>(</td>
+          <td class="paramtype">std::int64_t</td>          <td class="paramname"><span class="paramname"><em>chat</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::int64_t</td>          <td class="paramname"><span class="paramname"><em>id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::int32_t</td>          <td class="paramname"><span class="paramname"><em>date</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>caption</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="photo_8hpp_source.html#l00019">19</a> of file <a class="el" href="photo_8hpp_source.html">photo.hpp</a>.</p>
+
+</div>
+</div>
 <a id="af99ac4bce6bc1c19e067727e28b372fe" name="af99ac4bce6bc1c19e067727e28b372fe"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#af99ac4bce6bc1c19e067727e28b372fe">&#9670;&#160;</a></span>make_user()</h2>
 
@@ -493,6 +537,42 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 
 <p class="definition">Definition at line <a class="el" href="tdlib_8hpp_source.html#l00022">22</a> of file <a class="el" href="tdlib_8hpp_source.html">tdlib.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a5f1f5e4ed85bce2bb293c2caede1c499" name="a5f1f5e4ed85bce2bb293c2caede1c499"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5f1f5e4ed85bce2bb293c2caede1c499">&#9670;&#160;</a></span>make_voice_message()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">td_api::object_ptr&lt; td_api::message &gt; channel_tg_test::make_voice_message </td>
+          <td>(</td>
+          <td class="paramtype">std::int64_t</td>          <td class="paramname"><span class="paramname"><em>chat</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::int64_t</td>          <td class="paramname"><span class="paramname"><em>id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::int32_t</td>          <td class="paramname"><span class="paramname"><em>date</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="domains_2channel__tg_2tests_2fixtures_2voice_8hpp_source.html#l00020">20</a> of file <a class="el" href="domains_2channel__tg_2tests_2fixtures_2voice_8hpp_source.html">voice.hpp</a>.</p>
 
 </div>
 </div>

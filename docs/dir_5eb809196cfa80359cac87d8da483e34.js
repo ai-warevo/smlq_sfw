@@ -12,5 +12,7 @@ var dir_5eb809196cfa80359cac87d8da483e34 =
     [ "proactive.hpp", "core_2include_2core_2config_2proactive_8hpp.html", "core_2include_2core_2config_2proactive_8hpp" ],
     [ "quiet_hours.hpp", "quiet__hours_8hpp.html", "quiet__hours_8hpp" ],
     [ "storage.hpp", "storage_8hpp.html", "storage_8hpp" ],
-    [ "telegram.hpp", "telegram_8hpp.html", "telegram_8hpp" ]
+    [ "telegram.hpp", "telegram_8hpp.html", "telegram_8hpp" ],
+    [ "voice.hpp", "core_2include_2core_2config_2voice_8hpp.html", "core_2include_2core_2config_2voice_8hpp" ],
+    [ "web.hpp", "config_2web_8hpp.html", "config_2web_8hpp" ]
 ];

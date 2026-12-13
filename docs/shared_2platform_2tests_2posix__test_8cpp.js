@@ -1,6 +1,9 @@
 var shared_2platform_2tests_2posix__test_8cpp =
 [
     [ "TEST_CASE", "shared_2platform_2tests_2posix__test_8cpp.html#a9bd8e50c9523ea698848fbf9e272b91f", null ],
+    [ "TEST_CASE", "shared_2platform_2tests_2posix__test_8cpp.html#ac43920d915726a9364cb482014e2e8cc", null ],
+    [ "TEST_CASE", "shared_2platform_2tests_2posix__test_8cpp.html#ade6c6513d04996ff304d5f5b0200fe85", null ],
+    [ "TEST_CASE", "shared_2platform_2tests_2posix__test_8cpp.html#a467b501fcc9101d3d456b0b0f9aec2ac", null ],
     [ "TEST_CASE", "shared_2platform_2tests_2posix__test_8cpp.html#aeb31917f112c777b905d064a2ae28e2c", null ],
     [ "TEST_CASE", "shared_2platform_2tests_2posix__test_8cpp.html#a5bc3ef33d267d915a643ad700c2c7461", null ],
     [ "TEST_CASE", "shared_2platform_2tests_2posix__test_8cpp.html#a8f76174509646398a00546d50cecb194", null ],

@@ -118,9 +118,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2e2e_2
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="photos"></a></p>
-<p>What a picture request becomes: one ComfyUI job from the template on the shared workflow volume to a validated picture under <span class="tt">data/user</span>. Every case here is a <span class="tt">drive=graph</span> run of the production <span class="tt">infra::comfy::ComfyClient</span> — the real template contract, job gate, wire reading and file writing — over a scripted transport, a clock that moves only when it is asked and a scratch tree, so a job's conversation with ComfyUI is two lists of answers and never a timer. The section's refusals and the served families are a real process's to show: <a class="el" href="md_docs_2e2e_2configuration.html" title="Configuration">Configuration</a> and <a class="el" href="md_docs_2e2e_2observability.html" title="Observability">Observability</a> hold those two cases.</p>
-<p><b>Sources:</b> <a class="el" href="md_docs_2DOMAIN__RULES.html#rate--how-much" title="Rate — how much">RULE-RATE-10</a>, <a class="el" href="md_docs_2LLM.html#drawing-the-image-generator" title="Drawing: the image generator">LLM § Drawing: the image generator</a>, <a class="el" href="md_docs_2CONFIGURATION.html#keys" title="Keys">CONFIGURATION § Keys</a>, <a class="el" href="md_docs_2DOCKER.html#profiles" title="Profiles">DOCKER § Profiles</a>.</p>
-<p>Fixed ids: the chat <span class="tt">7</span>, the trace <span class="tt">0000000000000001</span>, the template <span class="tt">portrait_v1</span>, the prompt id ComfyUI answers <span class="tt">3f5a1c8e-0000-4000-8000-000000000001</span> (written <span class="tt">3f5a…</span> below), the saver node <span class="tt">9</span> and its file <span class="tt">smlq_sfw_00001_.png</span>. No tool asks the generator for a picture in this build: the test is the caller.</p>
+<p>What a picture request becomes: one ComfyUI job from the template on the shared workflow volume to a validated picture under <span class="tt">data/user</span>, then one photo in the chat. E2E-PHOTO-01..06 are <span class="tt">drive=graph</span> runs of the production <span class="tt">infra::comfy::ComfyClient</span> — the real template contract, job gate, wire reading and file writing — over a scripted transport, a clock that moves only when it is asked and a scratch tree, so a job's conversation with ComfyUI is two lists of answers and never a timer; the caller in them is the test, in production <span class="tt">take_photo</span> is (E2E-PHOTO-11..12). E2E-PHOTO-07..10 are graph runs of the delivery: the production <span class="tt">channel_tg</span> over its fake <span class="tt">ITdClient</span>, with the in-process bus, the log capture and the recording <span class="tt">ITelemetry</span>, the test the publisher of the photo command to the chat <span class="tt">500</span> under the trace <span class="tt">0123456789abcd00</span>, for a file of sixteen bytes; the delivered photo's message id is <span class="tt">4242</span>. <a class="el" href="md_docs_2e2e_2configuration.html" title="Configuration">Configuration</a> and <a class="el" href="md_docs_2e2e_2observability.html" title="Observability">Observability</a> hold the refusals and the served families.</p>
+<p><b>Sources:</b> <a class="el" href="md_docs_2DOMAIN__RULES.html#rate--how-much" title="Rate — how much">RULE-RATE-10</a>, <a class="el" href="md_docs_2DOMAIN__RULES.html#content--what-may-be-sent-and-how-a-refusal-is-reported" title="Content — what may be sent, and how a refusal is reported">RULE-CONTENT-08</a>, <a class="el" href="md_docs_2DOMAIN__RULES.html#content--what-may-be-sent-and-how-a-refusal-is-reported" title="Content — what may be sent, and how a refusal is reported">RULE-CONTENT-04</a>, <a class="el" href="md_docs_2DOMAIN__RULES.html#content--what-may-be-sent-and-how-a-refusal-is-reported" title="Content — what may be sent, and how a refusal is reported">RULE-CONTENT-06</a>, <a class="el" href="md_docs_2LLM.html#drawing-the-image-generator" title="Drawing: the image generator">LLM § Drawing: the image generator</a>, <a class="el" href="md_docs_2EVENT__FLOW.html#autotoc_md4-the-channel-executes-the-reply" title="4. The channel executes the reply">EVENT_FLOW § 4. The channel executes the reply</a>, <a class="el" href="md_docs_2EVENT__FLOW.html#the-error-contract" title="The error contract">EVENT_FLOW § The error contract</a>, <a class="el" href="md_docs_2CONFIGURATION.html#keys" title="Keys">CONFIGURATION § Keys</a>, <a class="el" href="md_docs_2DOCKER.html#profiles" title="Profiles">DOCKER § Profiles</a>.</p>
+<p>Fixed ids: the chat <span class="tt">7</span>, the trace <span class="tt">0000000000000001</span>, the template <span class="tt">portrait_v1</span>, the prompt id ComfyUI answers <span class="tt">3f5a1c8e-0000-4000-8000-000000000001</span> (written <span class="tt">3f5a…</span> below), the saver node <span class="tt">9</span> and its file <span class="tt">smlq_sfw_00001_.png</span>.</p>
 <h2 class="doxsection"><a class="anchor" id="e2e-photo-01--a-job-yields-a-validated-picture"></a>
 E2E-PHOTO-01 — A job yields a validated picture</h2>
 <ul>
@@ -203,7 +203,91 @@ E2E-PHOTO-06 — The fifth request inside the hour gets no turn and submits noth
 <li>action: the answer is <span class="tt">external_timeout</span>, its message <span class="tt">no turn before the job deadline</span></li>
 <li>action: the transport saw exactly 16 calls for the four jobs — four each — and none for the fifth</li>
 <li>metrics: <span class="tt">image_generation_total{status="timeout"} += 1</span>; <span class="tt">image_job_queue_depth == 0</span></li>
-<li>log: one <span class="tt">Warn</span> line <span class="tt">comfy: job timed out in the queue trace_id=0000000000000005</span>, naming <span class="tt">nothing was submitted</span> </li>
+<li>log: one <span class="tt">Warn</span> line <span class="tt">comfy: job timed out in the queue trace_id=0000000000000005</span>, naming <span class="tt">nothing was submitted</span></li>
+</ul>
+</li>
+</ul>
+<h2 class="doxsection"><a class="anchor" id="e2e-photo-07--a-photo-command-sends-the-file-as-a-photo-and-its-delivery-is-published-and-counted"></a>
+E2E-PHOTO-07 — A photo command sends the file as a photo, and its delivery is published and counted</h2>
+<ul>
+<li><b>Tag:</b> [auto-e2e] · drive=graph · source: <a class="el" href="md_docs_2EVENT__FLOW.html#autotoc_md4-the-channel-executes-the-reply" title="4. The channel executes the reply">EVENT_FLOW § 4. The channel executes the reply</a>, <a class="el" href="md_docs_2EVENT__FLOW.html#autotoc_md5-the-channel-publishes-what-was-sent" title="5. The channel publishes what was sent">EVENT_FLOW § 5. The channel publishes what was sent</a>, <a class="el" href="md_docs_2RUNTIME.html#health-endpoint" title="Health endpoint">RUNTIME § Health endpoint</a></li>
+<li><b>Setup:</b> the catalog's ready husband chat; a file of sixteen bytes on disk; a <span class="tt">SendPhotoCommand{trace_id, chat_id, path, caption}</span> naming it; TDLib scripted to answer the send with a provisional message, then to deliver the final photo message <span class="tt">4242</span> through <span class="tt">updateMessageSendSucceeded</span></li>
+<li><b>Action:</b> the publisher publishes the photo command, with a caption</li>
+<li><b>Assert:</b><ul>
+<li>action: exactly one request — <span class="tt">sendMessage</span> to the chat <span class="tt">500</span>, with no reply target, whose <span class="tt">inputMessagePhoto</span> holds an <span class="tt">inputFileLocal</span> with the command's path and the caption as its text</li>
+<li>action: no counter moves before the outcome; after it the bus holds one <span class="tt">MessageSentEvent</span> with <span class="tt">message_id=4242</span>, the chat, the sender, the command's <span class="tt">trace_id</span>, the caption as <span class="tt">text</span> and <span class="tt">kind=image</span></li>
+<li>metrics: <span class="tt">tg_messages_sent_total{status="ok"} += 1</span>; <span class="tt">generated_media_bytes{kind="image"} += 16</span></li>
+<li>log: one <span class="tt">Debug</span> line <span class="tt">channel_tg: sending photo</span> carrying <span class="tt">trace_id=0123456789abcd00</span>, <span class="tt">chat_id=500</span> and <span class="tt">bytes=16</span>; no record at any level contains the file's path or the caption</li>
+</ul>
+</li>
+</ul>
+<h2 class="doxsection"><a class="anchor" id="e2e-photo-08--a-missing-non-regular-or-oversized-file-is-refused-before-tdlib-is-asked"></a>
+E2E-PHOTO-08 — A missing, non-regular or oversized file is refused before TDLib is asked</h2>
+<ul>
+<li><b>Tag:</b> [auto-e2e] · drive=graph · source: <a class="el" href="md_docs_2DOMAIN__RULES.html#content--what-may-be-sent-and-how-a-refusal-is-reported" title="Content — what may be sent, and how a refusal is reported">RULE-CONTENT-06</a>, <a class="el" href="md_docs_2EVENT__FLOW.html#the-error-contract" title="The error contract">EVENT_FLOW § The error contract</a>, <a class="el" href="md_docs_2CONFIGURATION.html#keys" title="Keys">CONFIGURATION § Keys</a></li>
+<li><b>Setup:</b> the catalog's ready husband chat; <span class="tt">media.max_image_bytes=8</span>; four photo commands, one per file — none named at all, one that was never written, a directory, and a file of sixteen bytes</li>
+<li><b>Action:</b> the publisher publishes the four photo commands</li>
+<li><b>Assert:</b><ul>
+<li>action: no request reached TDLib for any of the four</li>
+<li>log: four <span class="tt">Error</span> lines <span class="tt">channel_tg: sendPhoto rejected</span>, each with its <span class="tt">trace_id</span>, <span class="tt">chat_id=500</span> and <span class="tt">error_code=104 (channel_send_fail)</span>, naming in turn <span class="tt">the command names no <a class="el" href="lib_2infra_2character__spec_2CMakeLists_8txt.html#af4fb0291812bc4d1650ec6ee2f509e4b">file</a></span>, <span class="tt">no <a class="el" href="lib_2infra_2character__spec_2CMakeLists_8txt.html#af4fb0291812bc4d1650ec6ee2f509e4b">file</a> at the path the
+    command names</span>, <span class="tt">the path the command names is not a regular <a class="el" href="lib_2infra_2character__spec_2CMakeLists_8txt.html#af4fb0291812bc4d1650ec6ee2f509e4b">file</a></span> and <span class="tt">the <a class="el" href="lib_2infra_2character__spec_2CMakeLists_8txt.html#af4fb0291812bc4d1650ec6ee2f509e4b">file</a> is over the cap of
+    media.max_image_bytes</span>; no record contains a path</li>
+<li>metrics: <span class="tt">tg_messages_sent_total{status="dropped"} += 4</span></li>
+</ul>
+</li>
+</ul>
+<h2 class="doxsection"><a class="anchor" id="e2e-photo-09--a-photo-tdlib-refuses-or-that-fails-to-send-is-one-error-and-is-never-retried"></a>
+E2E-PHOTO-09 — A photo TDLib refuses, or that fails to send, is one Error and is never retried</h2>
+<ul>
+<li><b>Tag:</b> [auto-e2e] · drive=graph · source: <a class="el" href="md_docs_2DOMAIN__RULES.html#content--what-may-be-sent-and-how-a-refusal-is-reported" title="Content — what may be sent, and how a refusal is reported">RULE-CONTENT-06</a>, <a class="el" href="md_docs_2EVENT__FLOW.html#the-error-contract" title="The error contract">EVENT_FLOW § The error contract</a></li>
+<li><b>Setup:</b> the catalog's ready husband chat; a file of sixteen bytes; two captioned photo commands, one fault each — TDLib answers the first send <span class="tt">400 Can't find real <a class="el" href="lib_2infra_2character__spec_2CMakeLists_8txt.html#af4fb0291812bc4d1650ec6ee2f509e4b">file</a> path</span>; the second is answered with a provisional message and then <span class="tt">updateMessageSendFailed</span> carrying <span class="tt">400 SEND_FAILED</span></li>
+<li><b>Action:</b> the publisher publishes the two photo commands</li>
+<li><b>Assert:</b><ul>
+<li>action: exactly one <span class="tt">sendMessage</span> per command — nothing is retried — and no <span class="tt">MessageSentEvent</span> for either</li>
+<li>log: for the first one an <span class="tt">Error</span> line <span class="tt">sendPhoto rejected … error_code=104 (channel_send_fail) tdlib code 400
+    Can't find real <a class="el" href="lib_2infra_2character__spec_2CMakeLists_8txt.html#af4fb0291812bc4d1650ec6ee2f509e4b">file</a> path</span>; for the second one an <span class="tt">Error</span> line <span class="tt"><a class="el" href="lib_2infra_2character__spec_2CMakeLists_8txt.html#a578692ca3c38c25d63e683ec6aee7400">message</a> send failed … error_code=104
+    (channel_send_fail) tdlib code 400 SEND_FAILED</span>; each under its <span class="tt">trace_id</span>; no record contains the caption</li>
+<li>metrics: <span class="tt">tg_messages_sent_total{status="error"} += 1</span> — the outcome that failed, the refused request having no outcome to count; <span class="tt">generated_media_bytes{kind="image"}</span> unchanged</li>
+</ul>
+</li>
+</ul>
+<h2 class="doxsection"><a class="anchor" id="e2e-photo-10--a-photo-command-to-a-channel-not-yet-authorized-is-refused-under-channel_auth_fail"></a>
+E2E-PHOTO-10 — A photo command to a channel not yet authorized is refused under channel_auth_fail</h2>
+<ul>
+<li><b>Tag:</b> [auto-e2e] · drive=graph · source: <a class="el" href="md_docs_2DOMAIN__RULES.html#content--what-may-be-sent-and-how-a-refusal-is-reported" title="Content — what may be sent, and how a refusal is reported">RULE-CONTENT-04</a>, <a class="el" href="md_docs_2EVENT__FLOW.html#the-error-contract" title="The error contract">EVENT_FLOW § The error contract</a></li>
+<li><b>Setup:</b> a session that has not reached <span class="tt">authorizationStateReady</span>; a file of sixteen bytes; a photo command naming it</li>
+<li><b>Action:</b> the publisher publishes the photo command</li>
+<li><b>Assert:</b><ul>
+<li>action: no request reached TDLib</li>
+<li>log: one <span class="tt">Error</span> line <span class="tt">channel_tg: sendPhoto rejected</span> with its <span class="tt">trace_id</span>, <span class="tt">chat_id=500</span> and <span class="tt">error_code=100 (channel_auth_fail)</span></li>
+<li>metrics: <span class="tt">tg_messages_sent_total{status="dropped"} += 1</span></li>
+</ul>
+</li>
+</ul>
+<h2 class="doxsection"><a class="anchor" id="e2e-photo-11--the-husbands-picture-request-is-answered-at-once-and-the-photo-follows-when-it-is-ready"></a>
+E2E-PHOTO-11 — The husband's picture request is answered at once, and the photo follows when it is ready</h2>
+<ul>
+<li><b>Tag:</b> [auto-e2e] · drive=graph · source: <a class="el" href="md_docs_2LLM.html#drawing-the-photo" title="Drawing: the photo">LLM § Drawing: the photo</a></li>
+<li><b>Setup:</b> vision on; the model scripted to answer the <span class="tt">photo_prompt</span> call with <span class="tt">{"prompt":"P","negative_prompt":"N"}</span> and the <span class="tt">photo_verdict</span> call with <span class="tt">{"accepted":true,"fix":""}</span>; ComfyUI as in E2E-PHOTO-01</li>
+<li><b>Action:</b> the husband, the sender <span class="tt">5151</span>, sends <span class="tt">сделай фото в парке</span></li>
+<li><b>Assert:</b><ul>
+<li>reply: the tool result <span class="tt">{"ok":true,"status":"rendering"}</span> reaches the model before any <span class="tt">/prompt</span>; one photo command <span class="tt">SendPhotoCommand{trace_id, chat_id, path="…/user/photo_0000000000000001.png"}</span> with no caption follows it</li>
+<li>action: node <span class="tt">107</span>'s text is <span class="tt">P</span>; one description request under the tool's instruction; the <span class="tt">photo_prompt</span> request's text carries the brief and the chat's newest messages, oldest first</li>
+<li>metrics: <span class="tt">tool_calls_total{tool="take_photo",status="ok"} += 1</span>; <span class="tt">image_generation_total{status="ok"} += 1</span></li>
+<li>log: one <span class="tt">Info</span> line <span class="tt">tools: photo ready trace_id=0000000000000001 attempts=1</span>; no line at any level carries <span class="tt">P</span>, <span class="tt">N</span>, the description or the path</li>
+</ul>
+</li>
+</ul>
+<h2 class="doxsection"><a class="anchor" id="e2e-photo-12--a-contacts-picture-request-or-a-proactive-one-is-refused-with-the-rule-and-nothing-is-made"></a>
+E2E-PHOTO-12 — A contact's picture request, or a proactive one, is refused with the rule and nothing is made</h2>
+<ul>
+<li><b>Tag:</b> [auto-e2e] · drive=graph · source: <a class="el" href="md_docs_2DOMAIN__RULES.html#content--what-may-be-sent-and-how-a-refusal-is-reported" title="Content — what may be sent, and how a refusal is reported">RULE-CONTENT-08</a></li>
+<li><b>Setup:</b> the model calls <span class="tt">take_photo</span>; the spec, the generator and the describer scripted as in E2E-PHOTO-11</li>
+<li><b>Action:</b> a contact the allowlist names asks <span class="tt">сделай фото</span>, then a proactive turn makes the same call with no sender</li>
+<li><b>Assert:</b><ul>
+<li>reply: the tool result is an error object whose <span class="tt">error</span> names <span class="tt">RULE-CONTENT-08</span>, its <span class="tt">code</span> <span class="tt">tool_unavailable</span>; no photo command</li>
+<li>action: no completion, no <span class="tt">/prompt</span> and no description request was made; the character spec was not asked</li>
+<li>metrics: <span class="tt">tool_calls_total{tool="take_photo",status="refused"} += 2</span>; <span class="tt">image_generation_total</span> unchanged </li>
 </ul>
 </li>
 </ul>

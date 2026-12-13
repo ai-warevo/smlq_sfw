@@ -118,13 +118,15 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('address_8cpp.h
 </div><!--header-->
 <div class="contents">
 
-<p>Endpoint::parse, MetricsBind::parse and the Endpoint serializer: the two checked addresses the config holds, whose rules live here so a rejected text cannot become one.  
+<p>Endpoint::parse, MetricsBind::parse, TcpEndpoint::parse and the serializers: the checked addresses the config holds, whose rules live here so a rejected text cannot become one.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="address_8hpp_source.html">core/config/address.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="address__json_8hpp_source.html">config/address_json.hpp</a>&quot;</code><br />
 <code>#include &lt;algorithm&gt;</code><br />
 <code>#include &lt;cctype&gt;</code><br />
 <code>#include &lt;charconv&gt;</code><br />
+<code>#include &lt;cstdint&gt;</code><br />
+<code>#include &lt;system_error&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
 <code>#include &lt;string_view&gt;</code><br />
 <code>#include &lt;utility&gt;</code><br />
@@ -139,7 +141,7 @@ Namespaces</h2></td></tr>
 <tr class="memitem:nlohmann" id="r_nlohmann"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespacenlohmann.html">nlohmann</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Endpoint::parse, MetricsBind::parse and the Endpoint serializer: the two checked addresses the config holds, whose rules live here so a rejected text cannot become one. </p>
+<div class="textblock"><p>Endpoint::parse, MetricsBind::parse, TcpEndpoint::parse and the serializers: the checked addresses the config holds, whose rules live here so a rejected text cannot become one. </p>
 
 <p class="definition">Definition in file <a class="el" href="address_8cpp_source.html">address.cpp</a>.</p>
 </div></div><!-- contents -->

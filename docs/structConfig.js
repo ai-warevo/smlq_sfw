@@ -13,5 +13,7 @@ var structConfig =
     [ "quiet_hours", "structConfig.html#add2030396cd76a72bb7aa1e3e82845aa", null ],
     [ "storage", "structConfig.html#a445be898acf8f225e520d0d382004640", null ],
     [ "telegram", "structConfig.html#ab5b23823ca45dd0b9d8f45e1e34773fe", null ],
-    [ "telemetry_enabled", "structConfig.html#af029f40f6e390ac6abf0265afed297f1", null ]
+    [ "telemetry_enabled", "structConfig.html#af029f40f6e390ac6abf0265afed297f1", null ],
+    [ "voice", "structConfig.html#a7c9511eaefd721e52db20dd260a14bca", null ],
+    [ "web", "structConfig.html#a391904750c287df7cd192ab5259496e9", null ]
 ];

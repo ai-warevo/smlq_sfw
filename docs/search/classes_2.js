@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['call_0',['Call',['../structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1testing_1_1ScriptedTransport_1_1Call.html',1,'aw::smlq_sfw::infra::comfy::testing::ScriptedTransport']]],
+  ['call_0',['Call',['../structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1testing_1_1ScriptedTransport_1_1Call.html',1,'aw::smlq_sfw::infra::comfy::testing::ScriptedTransport::Call'],['../structaw_1_1smlq__sfw_1_1infra_1_1web_1_1testing_1_1ScriptedTransport_1_1Call.html',1,'aw::smlq_sfw::infra::web::testing::ScriptedTransport::Call']]],
   ['capture_1',['Capture',['../structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Capture.html',1,'aw::smlq_sfw::brain::testing::deferred::Capture'],['../structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1Capture.html',1,'aw::smlq_sfw::brain::testing::live::Capture'],['../structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1Capture.html',1,'aw::smlq_sfw::brain::testing::media::Capture']]],
   ['capturestdout_2',['CaptureStdout',['../classsmlq__test_1_1CaptureStdout.html',1,'smlq_test']]],
   ['capturestream_3',['CaptureStream',['../classaw_1_1smlq__sfw_1_1platform_1_1CaptureStream.html',1,'aw::smlq_sfw::platform']]],
@@ -11,13 +11,15 @@ var searchData=
   ['channelparts_8',['ChannelParts',['../structaw_1_1smlq__sfw_1_1core_1_1channel_1_1ChannelParts.html',1,'aw::smlq_sfw::core::channel']]],
   ['channelqueries_9',['ChannelQueries',['../classaw_1_1smlq__sfw_1_1channel__tg_1_1ChannelQueries.html',1,'aw::smlq_sfw::channel_tg']]],
   ['channelstoppedevent_10',['ChannelStoppedEvent',['../structaw_1_1smlq__sfw_1_1core_1_1channel_1_1ChannelStoppedEvent.html',1,'aw::smlq_sfw::core::channel']]],
-  ['chatinfo_11',['ChatInfo',['../structaw_1_1smlq__sfw_1_1core_1_1channel_1_1ChatInfo.html',1,'aw::smlq_sfw::core::channel']]],
-  ['chatmessage_12',['ChatMessage',['../structaw_1_1smlq__sfw_1_1core_1_1llm_1_1ChatMessage.html',1,'aw::smlq_sfw::core::llm']]],
-  ['comfyclient_13',['ComfyClient',['../classaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1ComfyClient.html',1,'aw::smlq_sfw::infra::comfy']]],
-  ['comfyclientoptions_14',['ComfyClientOptions',['../structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1ComfyClientOptions.html',1,'aw::smlq_sfw::infra::comfy']]],
-  ['completionstream_15',['CompletionStream',['../classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1CompletionStream.html',1,'aw::smlq_sfw::infra::llm']]],
-  ['config_16',['Config',['../structaw_1_1smlq__sfw_1_1core_1_1Config.html',1,'aw::smlq_sfw::core::Config'],['../structConfig.html',1,'Config']]],
-  ['configpromptsource_17',['ConfigPromptSource',['../classaw_1_1smlq__sfw_1_1app_1_1ConfigPromptSource.html',1,'aw::smlq_sfw::app']]],
-  ['configreloader_18',['ConfigReloader',['../classaw_1_1smlq__sfw_1_1app_1_1ConfigReloader.html',1,'aw::smlq_sfw::app']]],
-  ['critical_19',['Critical',['../structaw_1_1smlq__sfw_1_1telemetry_1_1Critical.html',1,'aw::smlq_sfw::telemetry']]]
+  ['characterspec_11',['CharacterSpec',['../classaw_1_1smlq__sfw_1_1infra_1_1character__spec_1_1CharacterSpec.html',1,'aw::smlq_sfw::infra::character_spec']]],
+  ['chatinfo_12',['ChatInfo',['../structaw_1_1smlq__sfw_1_1core_1_1channel_1_1ChatInfo.html',1,'aw::smlq_sfw::core::channel']]],
+  ['chatmessage_13',['ChatMessage',['../structaw_1_1smlq__sfw_1_1core_1_1llm_1_1ChatMessage.html',1,'aw::smlq_sfw::core::llm']]],
+  ['comfyclient_14',['ComfyClient',['../classaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1ComfyClient.html',1,'aw::smlq_sfw::infra::comfy']]],
+  ['comfyclientoptions_15',['ComfyClientOptions',['../structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1ComfyClientOptions.html',1,'aw::smlq_sfw::infra::comfy']]],
+  ['completionstream_16',['CompletionStream',['../classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1CompletionStream.html',1,'aw::smlq_sfw::infra::llm']]],
+  ['config_17',['Config',['../structaw_1_1smlq__sfw_1_1core_1_1Config.html',1,'aw::smlq_sfw::core::Config'],['../structConfig.html',1,'Config']]],
+  ['configpromptsource_18',['ConfigPromptSource',['../classaw_1_1smlq__sfw_1_1app_1_1ConfigPromptSource.html',1,'aw::smlq_sfw::app']]],
+  ['configreloader_19',['ConfigReloader',['../classaw_1_1smlq__sfw_1_1app_1_1ConfigReloader.html',1,'aw::smlq_sfw::app']]],
+  ['contentdocument_20',['ContentDocument',['../structaw_1_1smlq__sfw_1_1core_1_1web_1_1ContentDocument.html',1,'aw::smlq_sfw::core::web']]],
+  ['critical_21',['Critical',['../structaw_1_1smlq__sfw_1_1telemetry_1_1Critical.html',1,'aw::smlq_sfw::telemetry']]]
 ];
