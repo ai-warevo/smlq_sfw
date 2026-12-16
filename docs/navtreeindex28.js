@@ -1,5 +1,6 @@
 var NAVTREEINDEX28 =
 {
+"structMcpServerSettings.html#a22da73542138e1b02c33e73580d1e019":[47,0,24,5],
 "structMcpServerSettings.html#a2a52fdcdb1eabf79fa7aa5307d53369c":[47,0,24,7],
 "structMcpServerSettings.html#a41f9bd0d635ea166c376b61811f61aa7":[47,0,24,1],
 "structMcpServerSettings.html#a48474b316d2fc60ee373b40da53ed949":[47,0,24,8],
@@ -248,6 +249,5 @@ var NAVTREEINDEX28 =
 "structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1ScriptedSleep.html#a781045805273d3c454e020a2471fc0f2":[47,0,0,0,0,0,0,6,1],
 "structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1ScriptedSleep.html#a7a9fb09bc77f087786d7b0fe5fe14e5a":[45,0,0,0,0,0,0,6,2],
 "structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1ScriptedSleep.html#a7a9fb09bc77f087786d7b0fe5fe14e5a":[47,0,0,0,0,0,0,6,2],
-"structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1ScriptedSleep.html#a809cf2ec62d503bbe5b2fe028041faae":[45,0,0,0,0,0,0,6,0],
-"structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1ScriptedSleep.html#a809cf2ec62d503bbe5b2fe028041faae":[47,0,0,0,0,0,0,6,0]
+"structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1ScriptedSleep.html#a809cf2ec62d503bbe5b2fe028041faae":[45,0,0,0,0,0,0,6,0]
 };

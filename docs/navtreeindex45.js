@@ -1,5 +1,6 @@
 var NAVTREEINDEX45 =
 {
+"structchannel__tg__test_1_1StartGate.html#ae3a784a8df5f7cf08f759e75bb2c0348":[47,0,1,11,4],
 "structchannel__tg__test_1_1StartGate.html#af637b5cad56f4dd2897c4b2fbfd91c69":[45,0,1,11,0],
 "structchannel__tg__test_1_1StartGate.html#af637b5cad56f4dd2897c4b2fbfd91c69":[47,0,1,11,0],
 "structchannel__tg__test_1_1TelegramConfig.html":[45,0,1,12],
@@ -248,6 +249,5 @@ var NAVTREEINDEX45 =
 "structtools__test_1_1FakeMemoryStore.html#ab62f7b2acd3af41dff8e5c36c1e86e23":[47,0,8,4,44],
 "structtools__test_1_1FakeMemoryStore.html#ab861be48262110fad78e055c1eec3ef2":[45,0,9,4,38],
 "structtools__test_1_1FakeMemoryStore.html#ab861be48262110fad78e055c1eec3ef2":[47,0,8,4,38],
-"structtools__test_1_1FakeMemoryStore.html#abf559e13f274dc0a2a0941b1336e969d":[45,0,9,4,20],
-"structtools__test_1_1FakeMemoryStore.html#abf559e13f274dc0a2a0941b1336e969d":[47,0,8,4,20]
+"structtools__test_1_1FakeMemoryStore.html#abf559e13f274dc0a2a0941b1336e969d":[45,0,9,4,20]
 };

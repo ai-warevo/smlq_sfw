@@ -145,6 +145,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('platform__test
 <code>#include &lt;thread&gt;</code><br />
 <code>#include &lt;type_traits&gt;</code><br />
 <code>#include &lt;utility&gt;</code><br />
+<code>#include &lt;vector&gt;</code><br />
 </div>
 <p><a href="platform__test_8cpp_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -158,6 +159,7 @@ Functions</h2></td></tr>
 <tr class="memitem:ae39c22101322dacdbf1cd8a70fb670b6" id="r_ae39c22101322dacdbf1cd8a70fb670b6"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ae39c22101322dacdbf1cd8a70fb670b6">TEST_CASE</a> (&quot;platform: read_console_line returns nullopt once stop is requested&quot;, &quot;[platform][console]&quot;)</td></tr>
 <tr class="memitem:a5913ce13692f2b642fbb7178f3d904d1" id="r_a5913ce13692f2b642fbb7178f3d904d1"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a5913ce13692f2b642fbb7178f3d904d1">TEST_CASE</a> (&quot;platform: read_console_line is interrupted by stop while waiting for input&quot;, &quot;[platform][console]&quot;)</td></tr>
 <tr class="memitem:aa28b58edce421a1ccb6e076c8b3f14da" id="r_aa28b58edce421a1ccb6e076c8b3f14da"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aa28b58edce421a1ccb6e076c8b3f14da">TEST_CASE</a> (&quot;platform: local civil time round-trips an instant&quot;, &quot;[platform][time]&quot;)</td></tr>
+<tr class="memitem:a2bcfa1d6ca6677842ef62e46393bc7c9" id="r_a2bcfa1d6ca6677842ef62e46393bc7c9"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a2bcfa1d6ca6677842ef62e46393bc7c9">TEST_CASE</a> (&quot;platform: local civil time is safe from several threads <a class="el" href="test__management_8cpp.html#abc206cf8b97e2c18becf15cce3aebbeb">at</a> once&quot;, &quot;[platform][time]&quot;)</td></tr>
 <tr class="memitem:a54900bf5fd52c8a7d0ebd729dcc1a854" id="r_a54900bf5fd52c8a7d0ebd729dcc1a854"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a54900bf5fd52c8a7d0ebd729dcc1a854">TEST_CASE</a> (&quot;platform: the environment is set, read back and removed&quot;, &quot;[platform][env]&quot;)</td></tr>
 <tr class="memitem:ac847911e2aaa0c452329207b32f661de" id="r_ac847911e2aaa0c452329207b32f661de"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ac847911e2aaa0c452329207b32f661de">TEST_CASE</a> (&quot;platform: CaptureStream reads what the C stream wrote and restores it on destruction&quot;, &quot;[platform][fd]&quot;)</td></tr>
 <tr class="memitem:acfd7da5ae1ef38a46b26af8e0866ff3e" id="r_acfd7da5ae1ef38a46b26af8e0866ff3e"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#acfd7da5ae1ef38a46b26af8e0866ff3e">TEST_CASE</a> (&quot;platform: CaptureStream on an unopenable path is invalid and leaves the stream alone&quot;, &quot;[platform][fd]&quot;)</td></tr>
@@ -172,7 +174,7 @@ Functions</h2></td></tr>
 <p class="definition">Definition in file <a class="el" href="platform__test_8cpp_source.html">platform_test.cpp</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="a83e1ad511a9bc2c87a686299e45d8f1b" name="a83e1ad511a9bc2c87a686299e45d8f1b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a83e1ad511a9bc2c87a686299e45d8f1b">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/15]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a83e1ad511a9bc2c87a686299e45d8f1b">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/16]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -190,12 +192,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="platform__test_8cpp_source.html#l00168">168</a> of file <a class="el" href="platform__test_8cpp_source.html">platform_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform__test_8cpp_source.html#l00196">196</a> of file <a class="el" href="platform__test_8cpp_source.html">platform_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="acfd7da5ae1ef38a46b26af8e0866ff3e" name="acfd7da5ae1ef38a46b26af8e0866ff3e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#acfd7da5ae1ef38a46b26af8e0866ff3e">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/15]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#acfd7da5ae1ef38a46b26af8e0866ff3e">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/16]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -213,12 +215,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="platform__test_8cpp_source.html#l00156">156</a> of file <a class="el" href="platform__test_8cpp_source.html">platform_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform__test_8cpp_source.html#l00184">184</a> of file <a class="el" href="platform__test_8cpp_source.html">platform_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="ac847911e2aaa0c452329207b32f661de" name="ac847911e2aaa0c452329207b32f661de"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac847911e2aaa0c452329207b32f661de">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/15]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ac847911e2aaa0c452329207b32f661de">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/16]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -236,12 +238,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="platform__test_8cpp_source.html#l00141">141</a> of file <a class="el" href="platform__test_8cpp_source.html">platform_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform__test_8cpp_source.html#l00169">169</a> of file <a class="el" href="platform__test_8cpp_source.html">platform_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a3cc09d66c96a98b2e7ee21feea9dd319" name="a3cc09d66c96a98b2e7ee21feea9dd319"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3cc09d66c96a98b2e7ee21feea9dd319">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/15]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a3cc09d66c96a98b2e7ee21feea9dd319">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/16]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -259,12 +261,35 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="platform__test_8cpp_source.html#l00082">82</a> of file <a class="el" href="platform__test_8cpp_source.html">platform_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform__test_8cpp_source.html#l00083">83</a> of file <a class="el" href="platform__test_8cpp_source.html">platform_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a2bcfa1d6ca6677842ef62e46393bc7c9" name="a2bcfa1d6ca6677842ef62e46393bc7c9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2bcfa1d6ca6677842ef62e46393bc7c9">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/16]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;platform: local civil time is safe from several threads <a class="el" href="test__management_8cpp.html#abc206cf8b97e2c18becf15cce3aebbeb">at</a> once&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[platform][time]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="platform__test_8cpp_source.html#l00134">134</a> of file <a class="el" href="platform__test_8cpp_source.html">platform_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="aa28b58edce421a1ccb6e076c8b3f14da" name="aa28b58edce421a1ccb6e076c8b3f14da"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa28b58edce421a1ccb6e076c8b3f14da">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/15]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aa28b58edce421a1ccb6e076c8b3f14da">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/16]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -282,12 +307,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="platform__test_8cpp_source.html#l00119">119</a> of file <a class="el" href="platform__test_8cpp_source.html">platform_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform__test_8cpp_source.html#l00120">120</a> of file <a class="el" href="platform__test_8cpp_source.html">platform_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a5913ce13692f2b642fbb7178f3d904d1" name="a5913ce13692f2b642fbb7178f3d904d1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5913ce13692f2b642fbb7178f3d904d1">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/15]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a5913ce13692f2b642fbb7178f3d904d1">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[7/16]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -305,12 +330,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="platform__test_8cpp_source.html#l00101">101</a> of file <a class="el" href="platform__test_8cpp_source.html">platform_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform__test_8cpp_source.html#l00102">102</a> of file <a class="el" href="platform__test_8cpp_source.html">platform_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="ae39c22101322dacdbf1cd8a70fb670b6" name="ae39c22101322dacdbf1cd8a70fb670b6"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae39c22101322dacdbf1cd8a70fb670b6">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[7/15]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ae39c22101322dacdbf1cd8a70fb670b6">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[8/16]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -328,12 +353,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="platform__test_8cpp_source.html#l00095">95</a> of file <a class="el" href="platform__test_8cpp_source.html">platform_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform__test_8cpp_source.html#l00096">96</a> of file <a class="el" href="platform__test_8cpp_source.html">platform_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a7f9678e4c86e90203867b7e1c7f31a4a" name="a7f9678e4c86e90203867b7e1c7f31a4a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7f9678e4c86e90203867b7e1c7f31a4a">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[8/15]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a7f9678e4c86e90203867b7e1c7f31a4a">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[9/16]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -351,12 +376,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="platform__test_8cpp_source.html#l00076">76</a> of file <a class="el" href="platform__test_8cpp_source.html">platform_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform__test_8cpp_source.html#l00077">77</a> of file <a class="el" href="platform__test_8cpp_source.html">platform_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="aa5a81e371f070baf11f46e8359141ac5" name="aa5a81e371f070baf11f46e8359141ac5"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa5a81e371f070baf11f46e8359141ac5">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[9/15]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aa5a81e371f070baf11f46e8359141ac5">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[10/16]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -374,12 +399,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="platform__test_8cpp_source.html#l00086">86</a> of file <a class="el" href="platform__test_8cpp_source.html">platform_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform__test_8cpp_source.html#l00087">87</a> of file <a class="el" href="platform__test_8cpp_source.html">platform_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="abc2df6fcb4d94237cd40343134a70c3b" name="abc2df6fcb4d94237cd40343134a70c3b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#abc2df6fcb4d94237cd40343134a70c3b">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[10/15]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#abc2df6fcb4d94237cd40343134a70c3b">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[11/16]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -397,12 +422,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="platform__test_8cpp_source.html#l00090">90</a> of file <a class="el" href="platform__test_8cpp_source.html">platform_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform__test_8cpp_source.html#l00091">91</a> of file <a class="el" href="platform__test_8cpp_source.html">platform_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="aa2845844ea00000cf77c9712647de3ee" name="aa2845844ea00000cf77c9712647de3ee"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa2845844ea00000cf77c9712647de3ee">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[11/15]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aa2845844ea00000cf77c9712647de3ee">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[12/16]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -420,12 +445,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="platform__test_8cpp_source.html#l00053">53</a> of file <a class="el" href="platform__test_8cpp_source.html">platform_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform__test_8cpp_source.html#l00054">54</a> of file <a class="el" href="platform__test_8cpp_source.html">platform_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a3831c01d272085b1acde5b18ded4f49c" name="a3831c01d272085b1acde5b18ded4f49c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3831c01d272085b1acde5b18ded4f49c">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[12/15]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a3831c01d272085b1acde5b18ded4f49c">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[13/16]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -443,12 +468,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="platform__test_8cpp_source.html#l00204">204</a> of file <a class="el" href="platform__test_8cpp_source.html">platform_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform__test_8cpp_source.html#l00232">232</a> of file <a class="el" href="platform__test_8cpp_source.html">platform_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a54900bf5fd52c8a7d0ebd729dcc1a854" name="a54900bf5fd52c8a7d0ebd729dcc1a854"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a54900bf5fd52c8a7d0ebd729dcc1a854">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[13/15]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a54900bf5fd52c8a7d0ebd729dcc1a854">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[14/16]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -471,12 +496,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="platform__test_8cpp_source.html#l00131">131</a> of file <a class="el" href="platform__test_8cpp_source.html">platform_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform__test_8cpp_source.html#l00159">159</a> of file <a class="el" href="platform__test_8cpp_source.html">platform_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="ac71a367f0c44095a396ec5db2326ed70" name="ac71a367f0c44095a396ec5db2326ed70"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac71a367f0c44095a396ec5db2326ed70">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[14/15]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ac71a367f0c44095a396ec5db2326ed70">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[15/16]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -494,12 +519,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="platform__test_8cpp_source.html#l00181">181</a> of file <a class="el" href="platform__test_8cpp_source.html">platform_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform__test_8cpp_source.html#l00209">209</a> of file <a class="el" href="platform__test_8cpp_source.html">platform_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="af1fb2bbfe9192f64b0eb66e954d4f458" name="af1fb2bbfe9192f64b0eb66e954d4f458"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af1fb2bbfe9192f64b0eb66e954d4f458">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[15/15]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#af1fb2bbfe9192f64b0eb66e954d4f458">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[16/16]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -517,7 +542,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="platform__test_8cpp_source.html#l00192">192</a> of file <a class="el" href="platform__test_8cpp_source.html">platform_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform__test_8cpp_source.html#l00220">220</a> of file <a class="el" href="platform__test_8cpp_source.html">platform_test.cpp</a>.</p>
 
 </div>
 </div>

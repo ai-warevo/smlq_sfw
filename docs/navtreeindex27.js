@@ -1,5 +1,6 @@
 var NAVTREEINDEX27 =
 {
+"storage__test_8cpp.html#a154e7a3e79e8cf94079e117ab0bd23e1":[48,0,5,2,6,2,11,0],
 "storage__test_8cpp.html#a284a60018a80bd4dccad3b3b852b7283":[48,0,5,2,6,2,11,3],
 "storage__test_8cpp.html#a367009f08ba2255d91424f665d888dff":[48,0,5,2,6,2,11,7],
 "storage__test_8cpp.html#a4ba83dc8b849278e4268fabb03f26fb4":[48,0,5,2,6,2,11,6],
@@ -248,6 +249,5 @@ var NAVTREEINDEX27 =
 "structHandlerLimits.html":[47,0,21],
 "structHandlerLimits.html#a668d680e31d8815c0eedabac15e3b5ba":[47,0,21,0],
 "structHandlerLimits.html#a9f5428a465faa6313bd3434b8d2ff99b":[47,0,21,1],
-"structMcpServerSettings.html":[47,0,24],
-"structMcpServerSettings.html#a22da73542138e1b02c33e73580d1e019":[47,0,24,5]
+"structMcpServerSettings.html":[47,0,24]
 };
