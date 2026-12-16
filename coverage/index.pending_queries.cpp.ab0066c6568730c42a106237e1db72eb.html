@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-16 13:37:42</td>
+      <td>2026-12-16 17:33:29</td>
     </tr>
   </table>
 </div>
@@ -78,7 +78,7 @@
     <tr><td><a href="#l45">aw::smlq_sfw::channel_tg::PendingQueries::Wait::await_suspend(std::__n4861::coroutine_handle&lt;void&gt;) (line 45)</a></td><td>called 159 times, returned 159 times</td><td>91.0%</td></tr>
     <tr><td><a href="#l112">aw::smlq_sfw::channel_tg::PendingQueries::answer_with(aw::smlq_sfw::channel_tg::PendingQueries::Wait::State&amp;, std::expected&lt;td::tl::unique_ptr&lt;td::td_api::Object&gt;, aw::smlq_sfw::core::Error&gt;) (line 112)</a></td><td>called 159 times, returned 159 times</td><td>89.0%</td></tr>
     <tr><td><a href="#l72">aw::smlq_sfw::channel_tg::PendingQueries::drop(unsigned long) (line 72)</a></td><td>not called</td><td>0.0%</td></tr>
-    <tr><td><a href="#l77">aw::smlq_sfw::channel_tg::PendingQueries::expire(std::chrono::time_point&lt;std::chrono::_V2::steady_clock, std::chrono::duration&lt;long, std::ratio&lt;1l, 1000000000l&gt; &gt; &gt;) (line 77)</a></td><td>called 2434 times, returned 2434 times</td><td>67.0%</td></tr>
+    <tr><td><a href="#l77">aw::smlq_sfw::channel_tg::PendingQueries::expire(std::chrono::time_point&lt;std::chrono::_V2::steady_clock, std::chrono::duration&lt;long, std::ratio&lt;1l, 1000000000l&gt; &gt; &gt;) (line 77)</a></td><td>called 2433 times, returned 2433 times</td><td>67.0%</td></tr>
     <tr><td><a href="#l97">aw::smlq_sfw::channel_tg::PendingQueries::fail_all(aw::smlq_sfw::core::ErrorCode, std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;) (line 97)</a></td><td>called 469 times, returned 469 times</td><td>66.0%</td></tr>
     <tr><td><a href="#l32">aw::smlq_sfw::channel_tg::PendingQueries::open(aw::smlq_sfw::channel_tg::RequestKind, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, std::chrono::time_point&lt;std::chrono::_V2::steady_clock, std::chrono::duration&lt;long, std::ratio&lt;1l, 1000000000l&gt; &gt; &gt;) (line 32)</a></td><td>called 159 times, returned 159 times</td><td>72.0%</td></tr>
     <tr><td><a href="#l60">aw::smlq_sfw::channel_tg::PendingQueries::settle(unsigned long, std::expected&lt;td::tl::unique_ptr&lt;td::td_api::Object&gt;, aw::smlq_sfw::core::Error&gt;) (line 60)</a></td><td>called 156 times, returned 156 times</td><td>71.0%</td></tr>
@@ -700,14 +700,14 @@
       <td class="lineno"><a id="l77" href="#l77">77</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">2434</td>
+      <td class="linecount coveredLine">2433</td>
       <td class="src coveredLine"><span class="kt">void</span><span class="w"> </span><span class="n">PendingQueries</span><span class="o">::</span><span class="n">expire</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">chrono</span><span class="o">::</span><span class="n">steady_clock</span><span class="o">::</span><span class="n">time_point</span><span class="w"> </span><span class="n">now</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l78" href="#l78">78</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">2434</td>
+      <td class="linecount coveredLine">2433</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">shared_ptr</span><span class="o">&lt;</span><span class="n">State</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">expired</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -723,11 +723,11 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">1/1</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 1 taken 2434 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 2433 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">2434</td>
+      <td class="linecount coveredLine">2433</td>
       <td class="src coveredLine"><span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">scoped_lock</span><span class="w"> </span><span class="nf">lock</span><span class="p">(</span><span class="n">mutex_</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -737,11 +737,11 @@
         <summary class="linebranchSummary">2/2</summary>
         <div class="linebranchContents">
           <div class="takenBranch">&check; Branch 3 taken 3 times.</div>
-          <div class="takenBranch">&check; Branch 4 taken 2434 times.</div>
+          <div class="takenBranch">&check; Branch 4 taken 2433 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">2437</td>
+      <td class="linecount coveredLine">2436</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="k">auto</span><span class="w"> </span><span class="n">it</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">slots_</span><span class="p">.</span><span class="n">begin</span><span class="p">();</span><span class="w"> </span><span class="n">it</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">slots_</span><span class="p">.</span><span class="n">end</span><span class="p">();)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -817,7 +817,7 @@
       <td class="lineno"><a id="l89" href="#l89">89</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">2434</td>
+      <td class="linecount coveredLine">2433</td>
       <td class="src coveredLine"><span class="w">    </span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
@@ -827,11 +827,11 @@
         <summary class="linebranchSummary">2/2</summary>
         <div class="linebranchContents">
           <div class="takenBranch">&check; Branch 2 taken 2 times.</div>
-          <div class="takenBranch">&check; Branch 3 taken 2434 times.</div>
+          <div class="takenBranch">&check; Branch 3 taken 2433 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">4870</td>
+      <td class="linecount coveredLine">4868</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">state</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">expired</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -872,7 +872,7 @@
       <td class="lineno"><a id="l95" href="#l95">95</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">2434</td>
+      <td class="linecount coveredLine">2433</td>
       <td class="src coveredLine"><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
