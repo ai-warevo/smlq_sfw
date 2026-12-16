@@ -118,7 +118,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2e2e_2
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="live-reply"></a></p>
-<p>Three cases pin the reply that appears while it is written, on the turn's own graph: the real pipeline over a scripted model that streams its text delta by delta and holds between two of them, with the pause and the clock injected. The socket protocol of the stream is <a class="el" href="md_docs_2LLM.html#streaming" title="Streaming">LLM § Streaming</a>'s, pinned by <span class="tt"><a class="el" href="stream__test_8cpp.html" title="the streamed reply through a scripted transport: the request and its three deadlines,...">lib/infra/llm/tests/stream_test.cpp</a></span> against a scripted transport; what is pinned here is what the turn does with the text it is handed.</p>
+<p>Four cases pin the reply's text as the messages it goes out as, on the turn's own graph: the real pipeline over a scripted model that streams its text delta by delta and holds between two of them, with the pause and the clock injected; the streams that fail; and a reply asked whole that must not carry an incoming-media marker. The socket protocol of the stream is <a class="el" href="md_docs_2LLM.html#streaming" title="Streaming">LLM § Streaming</a>'s, pinned by <span class="tt"><a class="el" href="stream__test_8cpp.html" title="the streamed reply through a scripted transport: the request and its three deadlines,...">lib/infra/llm/tests/stream_test.cpp</a></span> against a scripted transport; what is pinned here is what the turn does with the text it is handed.</p>
 <p><b>Sources:</b> <a class="el" href="md_docs_2EVENT__FLOW.html#a-reply-sent-while-it-is-written" title="A reply sent while it is written">EVENT_FLOW § A reply sent while it is written</a>, <a class="el" href="md_docs_2LLM.html#streaming" title="Streaming">LLM § Streaming</a>, <a class="el" href="md_docs_2RUNTIME.html#health-endpoint" title="Health endpoint">RUNTIME § Health endpoint</a>, <a class="el" href="md_docs_2DOMAIN__RULES.html#content--what-may-be-sent-and-how-a-refusal-is-reported" title="Content — what may be sent, and how a refusal is reported">DOMAIN_RULES § Content</a></p>
 <h2 class="doxsection"><a class="anchor" id="e2e-live-01--a-reply-is-sent-piece-by-piece-while-it-is-still-being-written"></a>
 E2E-LIVE-01 — A reply is sent piece by piece while it is still being written</h2>
@@ -164,11 +164,25 @@ E2E-LIVE-03 — A stream that fails behind its first piece stops on what was sen
 </ul>
 </li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="notes-2"></a>
+<h2 class="doxsection"><a class="anchor" id="e2e-live-04--a-copied-incoming-attachment-marker-is-not-sent-as-a-text-reply"></a>
+E2E-LIVE-04 — A copied incoming attachment marker is not sent as a text reply</h2>
+<ul>
+<li><b>Tag:</b> [auto-e2e] · drive=graph · source: <a class="el" href="md_docs_2EVENT__FLOW.html#a-reply-sent-while-it-is-written" title="A reply sent while it is written">EVENT_FLOW § A reply sent while it is written</a>, <a class="el" href="md_docs_2LLM.html#the-reply-contract" title="The reply contract">LLM § The reply contract</a></li>
+<li><b>Setup:</b> the reply pipeline with a one-tool catalog, so the reply is asked whole; the model answers with the sentence <span class="tt">The first sentence is long enough to leave while she writes.</span> followed by <span class="tt">[photo]</span>, the marker the prompt uses for an incoming picture; <span class="tt">brain.live_reply</span> on</li>
+<li><b>Action:</b> the husband's message is handed to the pipeline</li>
+<li><b>Assert:</b><ul>
+<li>reply: one message, <span class="tt">The first sentence is long enough to leave while she writes.</span>; <span class="tt">[photo]</span> is not sent as text and no second message follows</li>
+<li>action: the model is asked once and streams nothing; no fallback follows</li>
+<li>metrics: <span class="tt">reply_chunks_total{status="ok"} += 1</span>; <span class="tt">reply_chunks_total{status="fallback"}</span> stays 0</li>
+<li>log: one <span class="tt">Warn</span> line <span class="tt">brain: reply attachment marker stripped</span> carrying the turn's <span class="tt">trace_id</span> and <span class="tt">chat_id=77</span></li>
+</ul>
+</li>
+</ul>
+<h1 class="doxsection"><a class="anchor" id="notes-3"></a>
 Notes</h1>
 <ul>
-<li><b>Graph, not process, and why.</b> The installed bot ships a tool catalog, and a turn with a tool to call is asked whole (<a class="el" href="md_docs_2EVENT__FLOW.html#a-reply-sent-while-it-is-written" title="A reply sent while it is written">EVENT_FLOW § A reply sent while it is written</a>), so a <span class="tt">drive=process</span> case against the double never reaches the stream today. The three cases above run the real <span class="tt">TurnPipeline</span> with the catalog empty — the condition under which it streams — over the scripted model of <span class="tt"><a class="el" href="test__live__reply_8cpp.html" title="the reply read as it is written: the piece that leaves while the stream is still open,...">lib/domains/brain/tests/test_live_reply.cpp</a></span>.</li>
-<li><b>What stays a unit case.</b> The delivery a shutdown cancels, the setting switched off, and the two turns that are asked whole and cut the same way are pinned beside the three cases in the same file; they change no surface a second runner could read differently, so they carry no catalog ID. </li>
+<li><b>Graph, not process, and why.</b> The installed bot ships a tool catalog, and a turn with a tool to call is asked whole (<a class="el" href="md_docs_2EVENT__FLOW.html#a-reply-sent-while-it-is-written" title="A reply sent while it is written">EVENT_FLOW § A reply sent while it is written</a>), so a <span class="tt">drive=process</span> case against the double never reaches the stream today. The streaming cases above run the real <span class="tt">TurnPipeline</span> with the catalog empty — the condition under which it streams — over the scripted model of <span class="tt"><a class="el" href="test__live__reply_8cpp.html" title="the reply read as it is written: the piece that leaves while the stream is still open,...">lib/domains/brain/tests/test_live_reply.cpp</a></span>; E2E-LIVE-04 runs it with a one-tool catalog, the shape the installed bot takes.</li>
+<li><b>What stays a unit case.</b> The delivery a shutdown cancels, the setting switched off, and the streaming and whole variants of the marker rule are pinned beside the four cases in the same file; they change no surface a second runner could read differently, so they carry no catalog ID. </li>
 </ul>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->

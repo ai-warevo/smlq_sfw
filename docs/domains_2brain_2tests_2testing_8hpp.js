@@ -14,6 +14,7 @@ var domains_2brain_2tests_2testing_8hpp =
     [ "aw::smlq_sfw::brain::testing::event_for", "namespaceaw_1_1smlq__sfw_1_1brain_1_1testing.html#ad041ab62b533076b692a6955158e6bc2", null ],
     [ "aw::smlq_sfw::brain::testing::is_husband", "namespaceaw_1_1smlq__sfw_1_1brain_1_1testing.html#a858db15c0d35108d1ba99c46051fd78d", null ],
     [ "aw::smlq_sfw::brain::testing::make_activity_engine", "namespaceaw_1_1smlq__sfw_1_1brain_1_1testing.html#a80fa20247d128151f8904b4d98ae7c0c", null ],
+    [ "aw::smlq_sfw::brain::testing::make_attitude_engine", "namespaceaw_1_1smlq__sfw_1_1brain_1_1testing.html#aa117328017e6219cf3bfc3af48fc748a", null ],
     [ "aw::smlq_sfw::brain::testing::make_echo_orchestrator", "namespaceaw_1_1smlq__sfw_1_1brain_1_1testing.html#ac19b543781cb3c2ba2462293d0d54455", null ],
     [ "aw::smlq_sfw::brain::testing::make_mood_engine", "namespaceaw_1_1smlq__sfw_1_1brain_1_1testing.html#ab5a9d1900891cd3861f3108cdff5026a", null ],
     [ "aw::smlq_sfw::brain::testing::utc_at", "namespaceaw_1_1smlq__sfw_1_1brain_1_1testing.html#ae1f9c1785cd87ed53d992a721f227707", null ],
@@ -21,5 +22,6 @@ var domains_2brain_2tests_2testing_8hpp =
     [ "aw::smlq_sfw::brain::testing::utc_to_unix", "namespaceaw_1_1smlq__sfw_1_1brain_1_1testing.html#ad1ae7a12f0da522b9b21d3e602dcd6cf", null ],
     [ "aw::smlq_sfw::brain::testing::wait_until", "namespaceaw_1_1smlq__sfw_1_1brain_1_1testing.html#a5c6f26126b6b797e4f3f7edcdb2d8570", null ],
     [ "aw::smlq_sfw::brain::testing::kHusbandUserId", "namespaceaw_1_1smlq__sfw_1_1brain_1_1testing.html#a49af21586d18af1180427b791a46b83e", null ],
+    [ "aw::smlq_sfw::brain::testing::kNeutralAttitudeAnswer", "namespaceaw_1_1smlq__sfw_1_1brain_1_1testing.html#a9642094e7ad9567ed5f50e357ee66da3", null ],
     [ "aw::smlq_sfw::brain::testing::kNeutralMoodAnswer", "namespaceaw_1_1smlq__sfw_1_1brain_1_1testing.html#a1ad3be4c37cf3621ede698d4a0827e29", null ]
 ];

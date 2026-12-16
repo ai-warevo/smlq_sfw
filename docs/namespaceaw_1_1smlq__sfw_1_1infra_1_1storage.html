@@ -129,6 +129,7 @@ Classes</h2></td></tr>
 <tr class="memitem:ExportEntry" id="r_ExportEntry"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1ExportEntry.html">ExportEntry</a></td></tr>
 <tr class="memitem:IHistoryImporter" id="r_IHistoryImporter"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1IHistoryImporter.html">IHistoryImporter</a></td></tr>
 <tr class="memitem:ImportSummary" id="r_ImportSummary"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1ImportSummary.html">ImportSummary</a></td></tr>
+<tr class="memitem:SqliteAuditStore" id="r_SqliteAuditStore"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteAuditStore.html">SqliteAuditStore</a></td></tr>
 <tr class="memitem:SqliteDeferredTurnStore" id="r_SqliteDeferredTurnStore"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteDeferredTurnStore.html">SqliteDeferredTurnStore</a></td></tr>
 <tr class="memitem:SqliteMemoryStore" id="r_SqliteMemoryStore"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1SqliteMemoryStore.html">SqliteMemoryStore</a></td></tr>
 <tr class="memitem:Statement" id="r_Statement"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1Statement.html">Statement</a></td></tr>
@@ -148,6 +149,9 @@ Enumerations</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:ac188f0ddd7fca4fee84d92d2622d9db0" id="r_ac188f0ddd7fca4fee84d92d2622d9db0"><td class="memItemLeft">std::expected&lt; std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IAuditStore.html">core::IAuditStore</a> &gt;, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ac188f0ddd7fca4fee84d92d2622d9db0">create_audit_store</a> (std::string_view db_path, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html">core::ITelemetry</a> &gt; telemetry)</td></tr>
+<tr class="memitem:ade60979e18605ecebb3a6a0c8b61d835" id="r_ade60979e18605ecebb3a6a0c8b61d835"><td class="memItemLeft">std::expected&lt; void, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ade60979e18605ecebb3a6a0c8b61d835">verify_database</a> (std::string_view path)</td></tr>
+<tr class="memitem:a81305a096066ccf1fbd25f3542932f2c" id="r_a81305a096066ccf1fbd25f3542932f2c"><td class="memItemLeft">std::expected&lt; void, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a81305a096066ccf1fbd25f3542932f2c">backup_database</a> (std::string_view db_path, std::string_view destination)</td></tr>
 <tr class="memitem:a13599b95842b1cf141c50ae521814295" id="r_a13599b95842b1cf141c50ae521814295"><td class="memItemLeft">std::expected&lt; std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IDeferredTurnStore.html">core::IDeferredTurnStore</a> &gt;, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a13599b95842b1cf141c50ae521814295">create_deferred_turn_store</a> (std::string_view db_path, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html">core::ITelemetry</a> &gt; telemetry)</td></tr>
 <tr class="memitem:a30dbc95d5720a6a3f827d08e1d2bd93c" id="r_a30dbc95d5720a6a3f827d08e1d2bd93c"><td class="memItemLeft">std::expected&lt; std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1IHistoryImporter.html">IHistoryImporter</a> &gt;, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a30dbc95d5720a6a3f827d08e1d2bd93c">create_history_importer</a> (std::string_view db_path, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html">core::ITelemetry</a> &gt; telemetry)</td></tr>
 <tr class="memitem:a23be583f629362d737ae2670e21ff1b3" id="r_a23be583f629362d737ae2670e21ff1b3"><td class="memItemLeft">std::expected&lt; std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html">core::IMemoryStore</a> &gt;, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a23be583f629362d737ae2670e21ff1b3">create_memory_store</a> (std::string_view db_path, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html">core::ITelemetry</a> &gt; telemetry)</td></tr>
@@ -224,6 +228,37 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="a81305a096066ccf1fbd25f3542932f2c" name="a81305a096066ccf1fbd25f3542932f2c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a81305a096066ccf1fbd25f3542932f2c">&#9670;&#160;</a></span>backup_database()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::expected&lt; void, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; aw::smlq_sfw::infra::storage::backup_database </td>
+          <td>(</td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>db_path</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>destination</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="sqlite__backup_8cpp_source.html#l00088">88</a> of file <a class="el" href="sqlite__backup_8cpp_source.html">sqlite_backup.cpp</a>.</p>
+
+</div>
+</div>
 <a id="afec3a9ac917cd6a1dc9914842d0940cd" name="afec3a9ac917cd6a1dc9914842d0940cd"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#afec3a9ac917cd6a1dc9914842d0940cd">&#9670;&#160;</a></span>bind_blob()</h2>
 
@@ -430,6 +465,37 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="ac188f0ddd7fca4fee84d92d2622d9db0" name="ac188f0ddd7fca4fee84d92d2622d9db0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac188f0ddd7fca4fee84d92d2622d9db0">&#9670;&#160;</a></span>create_audit_store()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::expected&lt; std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IAuditStore.html">core::IAuditStore</a> &gt;, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; aw::smlq_sfw::infra::storage::create_audit_store </td>
+          <td>(</td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>db_path</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html">core::ITelemetry</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>telemetry</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="sqlite__audit__store_8cpp_source.html#l00334">334</a> of file <a class="el" href="sqlite__audit__store_8cpp_source.html">sqlite_audit_store.cpp</a>.</p>
+
+</div>
+</div>
 <a id="a13599b95842b1cf141c50ae521814295" name="a13599b95842b1cf141c50ae521814295"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a13599b95842b1cf141c50ae521814295">&#9670;&#160;</a></span>create_deferred_turn_store()</h2>
 
@@ -550,7 +616,7 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="turn__trace__store_8cpp_source.html#l00244">244</a> of file <a class="el" href="turn__trace__store_8cpp_source.html">turn_trace_store.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="turn__trace__store_8cpp_source.html#l00245">245</a> of file <a class="el" href="turn__trace__store_8cpp_source.html">turn_trace_store.cpp</a>.</p>
 
 </div>
 </div>
@@ -667,7 +733,7 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="migrator_8cpp_source.html#l00102">102</a> of file <a class="el" href="migrator_8cpp_source.html">migrator.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="migrator_8cpp_source.html#l00110">110</a> of file <a class="el" href="migrator_8cpp_source.html">migrator.cpp</a>.</p>
 
 </div>
 </div>
@@ -792,7 +858,7 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="turn__trace__store_8cpp_source.html#l00340">340</a> of file <a class="el" href="turn__trace__store_8cpp_source.html">turn_trace_store.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="turn__trace__store_8cpp_source.html#l00341">341</a> of file <a class="el" href="turn__trace__store_8cpp_source.html">turn_trace_store.cpp</a>.</p>
 
 </div>
 </div>
@@ -828,7 +894,7 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="turn__trace__store_8cpp_source.html#l00291">291</a> of file <a class="el" href="turn__trace__store_8cpp_source.html">turn_trace_store.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="turn__trace__store_8cpp_source.html#l00292">292</a> of file <a class="el" href="turn__trace__store_8cpp_source.html">turn_trace_store.cpp</a>.</p>
 
 </div>
 </div>
@@ -864,7 +930,7 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="turn__trace__store_8cpp_source.html#l00250">250</a> of file <a class="el" href="turn__trace__store_8cpp_source.html">turn_trace_store.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="turn__trace__store_8cpp_source.html#l00251">251</a> of file <a class="el" href="turn__trace__store_8cpp_source.html">turn_trace_store.cpp</a>.</p>
 
 </div>
 </div>
@@ -895,7 +961,7 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="migrator_8cpp_source.html#l00120">120</a> of file <a class="el" href="migrator_8cpp_source.html">migrator.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="migrator_8cpp_source.html#l00128">128</a> of file <a class="el" href="migrator_8cpp_source.html">migrator.cpp</a>.</p>
 
 </div>
 </div>
@@ -922,7 +988,34 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="migrator_8cpp_source.html#l00098">98</a> of file <a class="el" href="migrator_8cpp_source.html">migrator.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="migrator_8cpp_source.html#l00106">106</a> of file <a class="el" href="migrator_8cpp_source.html">migrator.cpp</a>.</p>
+
+</div>
+</div>
+<a id="ade60979e18605ecebb3a6a0c8b61d835" name="ade60979e18605ecebb3a6a0c8b61d835"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ade60979e18605ecebb3a6a0c8b61d835">&#9670;&#160;</a></span>verify_database()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::expected&lt; void, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; aw::smlq_sfw::infra::storage::verify_database </td>
+          <td>(</td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>path</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="sqlite__backup_8cpp_source.html#l00066">66</a> of file <a class="el" href="sqlite__backup_8cpp_source.html">sqlite_backup.cpp</a>.</p>
 
 </div>
 </div>

@@ -170,9 +170,11 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a3fafc77136b883937fe990cbd9ec5c7e" id="r_a3fafc77136b883937fe990cbd9ec5c7e"><td class="memItemLeft">std::shared_ptr&lt; aw::tobus::IEventBus &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a3fafc77136b883937fe990cbd9ec5c7e">bus</a></td></tr>
 <tr class="memitem:a74c966644b1850e9a04bef8180d4c03a" id="r_a74c966644b1850e9a04bef8180d4c03a"><td class="memItemLeft">std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1FakeTdClient.html">testing::FakeTdClient</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a74c966644b1850e9a04bef8180d4c03a">td</a> = std::make_shared&lt;<a class="el" href="classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1FakeTdClient.html">testing::FakeTdClient</a>&gt;()</td></tr>
 <tr class="memitem:a34753b03d7acac55f8490282263f24ed" id="r_a34753b03d7acac55f8490282263f24ed"><td class="memItemLeft">std::shared_ptr&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1FakeClock.html">testing::FakeClock</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a34753b03d7acac55f8490282263f24ed">clock</a> = std::make_shared&lt;<a class="el" href="structaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1FakeClock.html">testing::FakeClock</a>&gt;()</td></tr>
+<tr class="memitem:a28b8c69921b8335ffe4ec7cfe47a16cb" id="r_a28b8c69921b8335ffe4ec7cfe47a16cb"><td class="memItemLeft">std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1FakeAuditStore.html">testing::FakeAuditStore</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a28b8c69921b8335ffe4ec7cfe47a16cb">audit</a> = std::make_shared&lt;<a class="el" href="classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1FakeAuditStore.html">testing::FakeAuditStore</a>&gt;()</td></tr>
 <tr class="memitem:a33732a2159ac805a3307592edf439807" id="r_a33732a2159ac805a3307592edf439807"><td class="memItemLeft">std::filesystem::path&#160;</td><td class="memItemRight"><a class="el" href="#a33732a2159ac805a3307592edf439807">db_path</a></td></tr>
 <tr class="memitem:aceab320af5e613289ac255bfff38701b" id="r_aceab320af5e613289ac255bfff38701b"><td class="memItemLeft">std::unique_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1channel_1_1IChannel.html">aw::smlq_sfw::core::channel::IChannel</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#aceab320af5e613289ac255bfff38701b">channel</a></td></tr>
 <tr class="memitem:a5f2ba9aa7f6b0c34301c5853c47141d5" id="r_a5f2ba9aa7f6b0c34301c5853c47141d5"><td class="memItemLeft">std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1channel_1_1IChannelQueries.html">aw::smlq_sfw::core::channel::IChannelQueries</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a5f2ba9aa7f6b0c34301c5853c47141d5">queries</a></td></tr>
+<tr class="memitem:acf42df319ff331adf674d0c7e2ba00a9" id="r_acf42df319ff331adf674d0c7e2ba00a9"><td class="memItemLeft">std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IChannelManagement.html">aw::smlq_sfw::core::IChannelManagement</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#acf42df319ff331adf674d0c7e2ba00a9">management</a></td></tr>
 <tr class="memitem:a84a009768d24e290c0bda334fd54726d" id="r_a84a009768d24e290c0bda334fd54726d"><td class="memItemLeft">std::optional&lt; aw::tobus::Subscription &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a84a009768d24e290c0bda334fd54726d">message_sub</a></td></tr>
 <tr class="memitem:a16b2eee8629247309230ef1255d21791" id="r_a16b2eee8629247309230ef1255d21791"><td class="memItemLeft">std::optional&lt; aw::tobus::Subscription &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a16b2eee8629247309230ef1255d21791">error_sub</a></td></tr>
 <tr class="memitem:acbcd7132b009d54d7cbf30632a11bff9" id="r_acbcd7132b009d54d7cbf30632a11bff9"><td class="memItemLeft">std::vector&lt; <a class="el" href="structMessageReceivedEvent.html">MessageReceivedEvent</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#acbcd7132b009d54d7cbf30632a11bff9">got_</a></td></tr>
@@ -187,7 +189,7 @@ Public Attributes</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00048">48</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00049">49</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a0aeb396f477ba1d7693d076e2d0a7b2c" name="a0aeb396f477ba1d7693d076e2d0a7b2c"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a0aeb396f477ba1d7693d076e2d0a7b2c">&#9670;&#160;</a></span>Fixture() <span class="overload">[1/2]</span></h2>
@@ -241,7 +243,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00075">75</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00080">80</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -272,7 +274,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00130">130</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00137">137</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -299,7 +301,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00135">135</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00142">142</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -327,7 +329,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00372">372</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00379">379</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -354,7 +356,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00386">386</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00393">393</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -381,7 +383,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00393">393</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00400">400</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -412,7 +414,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00410">410</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00417">417</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -439,7 +441,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00471">471</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00478">478</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -466,7 +468,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00335">335</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00342">342</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -502,7 +504,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00353">353</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00360">360</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -538,7 +540,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00360">360</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00367">367</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -574,7 +576,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00331">331</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00338">338</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -605,7 +607,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00346">346</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00353">353</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -641,7 +643,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00341">341</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00348">348</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -677,7 +679,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00325">325</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00332">332</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -708,7 +710,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00164">164</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00171">171</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -739,7 +741,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00173">173</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00180">180</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -766,7 +768,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00400">400</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00407">407</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -807,7 +809,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00216">216</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00223">223</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -834,7 +836,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00203">203</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00210">210</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -880,7 +882,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00308">308</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00315">315</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -926,7 +928,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00183">183</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00190">190</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -967,7 +969,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00258">258</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00265">265</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -1008,7 +1010,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00281">281</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00288">288</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -1035,7 +1037,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00232">232</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00239">239</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -1071,7 +1073,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00296">296</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00303">303</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -1117,7 +1119,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00243">243</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00250">250</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -1144,7 +1146,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00141">141</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00148">148</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -1171,7 +1173,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00366">366</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00373">373</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -1212,7 +1214,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00442">442</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00449">449</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -1239,7 +1241,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00146">146</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00153">153</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -1270,7 +1272,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00425">425</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00432">432</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -1301,7 +1303,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00460">460</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00467">467</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -1332,7 +1334,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00433">433</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00440">440</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -1359,7 +1361,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00452">452</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00459">459</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -1386,7 +1388,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00467">467</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00474">474</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -1413,7 +1415,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00380">380</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00387">387</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -1440,7 +1442,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00417">417</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00424">424</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -1467,7 +1469,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00152">152</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00159">159</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -1498,7 +1500,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00480">480</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00487">487</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -1525,7 +1527,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00475">475</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00482">482</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -1550,7 +1552,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00162">162</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00169">169</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -1566,7 +1568,23 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00066">66</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00071">71</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a28b8c69921b8335ffe4ec7cfe47a16cb" name="a28b8c69921b8335ffe4ec7cfe47a16cb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a28b8c69921b8335ffe4ec7cfe47a16cb">&#9670;&#160;</a></span>audit</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::shared_ptr&lt;<a class="el" href="classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1FakeAuditStore.html">testing::FakeAuditStore</a>&gt; <a class="el" href="structchannel__tg__test_1_1Fixture.html#a28b8c69921b8335ffe4ec7cfe47a16cb">channel_tg_test::Fixture::audit</a> = std::make_shared&lt;<a class="el" href="classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1FakeAuditStore.html">testing::FakeAuditStore</a>&gt;()</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00056">56</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -1582,7 +1600,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00051">51</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00052">52</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -1598,7 +1616,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00058">58</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00061">61</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -1614,7 +1632,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00053">53</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00054">54</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -1630,7 +1648,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00073">73</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00078">78</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -1649,7 +1667,7 @@ Public Attributes</h2></td></tr>
 <div class="line">std::filesystem::temp_directory_path() / (<span class="stringliteral">&quot;smlq_channel_tg_test_db-&quot;</span> + <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1core.html#a3eb5e8a245a3e3735633e755a5f5dbe1">core::make_random_trace_id_fn</a>()())</div>
 <div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1core_html_a3eb5e8a245a3e3735633e755a5f5dbe1"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1core.html#a3eb5e8a245a3e3735633e755a5f5dbe1">aw::smlq_sfw::core::make_random_trace_id_fn</a></div><div class="ttdeci">std::function&lt; TraceId()&gt; make_random_trace_id_fn()</div><div class="ttdef"><b>Definition</b> <a href="trace__id_8hpp_source.html#l00080">trace_id.hpp:80</a></div></div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00056">56</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00059">59</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -1665,7 +1683,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00062">62</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00067">67</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -1681,7 +1699,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00065">65</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00070">70</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -1697,7 +1715,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00064">64</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00069">69</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -1713,7 +1731,23 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00067">67</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00072">72</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+
+</div>
+</div>
+<a id="acf42df319ff331adf674d0c7e2ba00a9" name="acf42df319ff331adf674d0c7e2ba00a9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acf42df319ff331adf674d0c7e2ba00a9">&#9670;&#160;</a></span>management</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::shared_ptr&lt;<a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IChannelManagement.html">aw::smlq_sfw::core::IChannelManagement</a>&gt; <a class="el" href="structchannel__tg__test_1_1Fixture.html#acf42df319ff331adf674d0c7e2ba00a9">channel_tg_test::Fixture::management</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00065">65</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -1729,7 +1763,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00061">61</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00066">66</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -1745,7 +1779,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00072">72</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00077">77</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -1769,7 +1803,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00071">71</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00076">76</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -1793,7 +1827,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00069">69</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00074">74</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -1809,7 +1843,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00060">60</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00063">63</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -1825,7 +1859,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00052">52</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00053">53</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -1841,7 +1875,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00049">49</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="fixture_8hpp_source.html#l00050">50</a> of file <a class="el" href="fixture_8hpp_source.html">fixture.hpp</a>.</p>
 
 </div>
 </div>

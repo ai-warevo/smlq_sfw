@@ -133,6 +133,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('test__notes__t
 <code>#include &lt;cstddef&gt;</code><br />
 <code>#include &lt;cstdint&gt;</code><br />
 <code>#include &lt;expected&gt;</code><br />
+<code>#include &lt;map&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
 <code>#include &lt;string_view&gt;</code><br />
@@ -161,6 +162,7 @@ Functions</h2></td></tr>
 <tr class="memitem:a281d3f1641b6706895e3af24e9810b11" id="r_a281d3f1641b6706895e3af24e9810b11"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a281d3f1641b6706895e3af24e9810b11">TEST_CASE</a> (&quot;tools: a failed embedding leaves the keyword hits alone&quot;, &quot;[tools]&quot;)</td></tr>
 <tr class="memitem:af69b27edc58c3af60b73d454daa4e38e" id="r_af69b27edc58c3af60b73d454daa4e38e"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#af69b27edc58c3af60b73d454daa4e38e">TEST_CASE</a> (&quot;tools: a failed keyword read is the call's failure, not an empty answer&quot;, &quot;[tools]&quot;)</td></tr>
 <tr class="memitem:a3fb4551feab8d1d480c4b258b7e17973" id="r_a3fb4551feab8d1d480c4b258b7e17973"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a3fb4551feab8d1d480c4b258b7e17973">TEST_CASE</a> (&quot;tools: search_notes reads the triggering chat's notes alone&quot;, &quot;[tools][RULE-ACCESS-09]&quot;)</td></tr>
+<tr class="memitem:ad5f453372b29a4b62b4d49aa78add1f9" id="r_ad5f453372b29a4b62b4d49aa78add1f9"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ad5f453372b29a4b62b4d49aa78add1f9">TEST_CASE</a> (&quot;tools: a two-chat store answers a search with the turn's chat alone&quot;, &quot;[tools][RULE-ACCESS-09]&quot;)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>remember_note and search_notes: the store-then-embed write, the keyword-first answer, the bounds they state and the chat they never leave </p>
@@ -168,7 +170,7 @@ Functions</h2></td></tr>
 <p class="definition">Definition in file <a class="el" href="test__notes__tools_8cpp_source.html">test_notes_tools.cpp</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="a281d3f1641b6706895e3af24e9810b11" name="a281d3f1641b6706895e3af24e9810b11"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a281d3f1641b6706895e3af24e9810b11">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/13]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a281d3f1641b6706895e3af24e9810b11">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/14]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -186,12 +188,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__notes__tools_8cpp_source.html#l00256">256</a> of file <a class="el" href="test__notes__tools_8cpp_source.html">test_notes_tools.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__notes__tools_8cpp_source.html#l00280">280</a> of file <a class="el" href="test__notes__tools_8cpp_source.html">test_notes_tools.cpp</a>.</p>
 
 </div>
 </div>
 <a id="af69b27edc58c3af60b73d454daa4e38e" name="af69b27edc58c3af60b73d454daa4e38e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af69b27edc58c3af60b73d454daa4e38e">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/13]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#af69b27edc58c3af60b73d454daa4e38e">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/14]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -214,12 +216,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__notes__tools_8cpp_source.html#l00268">268</a> of file <a class="el" href="test__notes__tools_8cpp_source.html">test_notes_tools.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__notes__tools_8cpp_source.html#l00292">292</a> of file <a class="el" href="test__notes__tools_8cpp_source.html">test_notes_tools.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a4f85ce01fc646998520dca4cd3d96f91" name="a4f85ce01fc646998520dca4cd3d96f91"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4f85ce01fc646998520dca4cd3d96f91">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/13]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a4f85ce01fc646998520dca4cd3d96f91">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/14]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -242,12 +244,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__notes__tools_8cpp_source.html#l00136">136</a> of file <a class="el" href="test__notes__tools_8cpp_source.html">test_notes_tools.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__notes__tools_8cpp_source.html#l00160">160</a> of file <a class="el" href="test__notes__tools_8cpp_source.html">test_notes_tools.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a702a9de2e9a2fbf7a21377a550551e4c" name="a702a9de2e9a2fbf7a21377a550551e4c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a702a9de2e9a2fbf7a21377a550551e4c">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/13]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a702a9de2e9a2fbf7a21377a550551e4c">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/14]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -265,12 +267,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__notes__tools_8cpp_source.html#l00230">230</a> of file <a class="el" href="test__notes__tools_8cpp_source.html">test_notes_tools.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__notes__tools_8cpp_source.html#l00254">254</a> of file <a class="el" href="test__notes__tools_8cpp_source.html">test_notes_tools.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a70a7f42c62ffecc244809676b4a6fee9" name="a70a7f42c62ffecc244809676b4a6fee9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a70a7f42c62ffecc244809676b4a6fee9">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/13]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a70a7f42c62ffecc244809676b4a6fee9">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/14]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -293,12 +295,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__notes__tools_8cpp_source.html#l00124">124</a> of file <a class="el" href="test__notes__tools_8cpp_source.html">test_notes_tools.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__notes__tools_8cpp_source.html#l00148">148</a> of file <a class="el" href="test__notes__tools_8cpp_source.html">test_notes_tools.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a653bcc02f6af793f594f94d8a505a306" name="a653bcc02f6af793f594f94d8a505a306"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a653bcc02f6af793f594f94d8a505a306">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/13]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a653bcc02f6af793f594f94d8a505a306">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/14]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -316,12 +318,35 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__notes__tools_8cpp_source.html#l00242">242</a> of file <a class="el" href="test__notes__tools_8cpp_source.html">test_notes_tools.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__notes__tools_8cpp_source.html#l00266">266</a> of file <a class="el" href="test__notes__tools_8cpp_source.html">test_notes_tools.cpp</a>.</p>
+
+</div>
+</div>
+<a id="ad5f453372b29a4b62b4d49aa78add1f9" name="ad5f453372b29a4b62b4d49aa78add1f9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad5f453372b29a4b62b4d49aa78add1f9">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[7/14]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;tools: a two-chat store answers a search with the turn's chat alone&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[tools][RULE-ACCESS-09]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="test__notes__tools_8cpp_source.html#l00315">315</a> of file <a class="el" href="test__notes__tools_8cpp_source.html">test_notes_tools.cpp</a>.</p>
 
 </div>
 </div>
 <a id="aef93bb350e3fe58a01c0f7af45379454" name="aef93bb350e3fe58a01c0f7af45379454"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aef93bb350e3fe58a01c0f7af45379454">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[7/13]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aef93bb350e3fe58a01c0f7af45379454">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[8/14]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -339,12 +364,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__notes__tools_8cpp_source.html#l00179">179</a> of file <a class="el" href="test__notes__tools_8cpp_source.html">test_notes_tools.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__notes__tools_8cpp_source.html#l00203">203</a> of file <a class="el" href="test__notes__tools_8cpp_source.html">test_notes_tools.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a5b9bbb2fc388602a7df4949f85d3ee4f" name="a5b9bbb2fc388602a7df4949f85d3ee4f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5b9bbb2fc388602a7df4949f85d3ee4f">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[8/13]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a5b9bbb2fc388602a7df4949f85d3ee4f">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[9/14]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -362,12 +387,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__notes__tools_8cpp_source.html#l00218">218</a> of file <a class="el" href="test__notes__tools_8cpp_source.html">test_notes_tools.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__notes__tools_8cpp_source.html#l00242">242</a> of file <a class="el" href="test__notes__tools_8cpp_source.html">test_notes_tools.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a963bab4954f379313cee1bc7ce183b5d" name="a963bab4954f379313cee1bc7ce183b5d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a963bab4954f379313cee1bc7ce183b5d">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[9/13]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a963bab4954f379313cee1bc7ce183b5d">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[10/14]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -395,12 +420,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__notes__tools_8cpp_source.html#l00103">103</a> of file <a class="el" href="test__notes__tools_8cpp_source.html">test_notes_tools.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__notes__tools_8cpp_source.html#l00127">127</a> of file <a class="el" href="test__notes__tools_8cpp_source.html">test_notes_tools.cpp</a>.</p>
 
 </div>
 </div>
 <a id="abec7f0d8273f7db91661beedf09da333" name="abec7f0d8273f7db91661beedf09da333"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#abec7f0d8273f7db91661beedf09da333">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[10/13]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#abec7f0d8273f7db91661beedf09da333">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[11/14]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -418,12 +443,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__notes__tools_8cpp_source.html#l00147">147</a> of file <a class="el" href="test__notes__tools_8cpp_source.html">test_notes_tools.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__notes__tools_8cpp_source.html#l00171">171</a> of file <a class="el" href="test__notes__tools_8cpp_source.html">test_notes_tools.cpp</a>.</p>
 
 </div>
 </div>
 <a id="ab6826772a6bd34dcbea17a0960d59610" name="ab6826772a6bd34dcbea17a0960d59610"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab6826772a6bd34dcbea17a0960d59610">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[11/13]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ab6826772a6bd34dcbea17a0960d59610">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[12/14]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -446,12 +471,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__notes__tools_8cpp_source.html#l00191">191</a> of file <a class="el" href="test__notes__tools_8cpp_source.html">test_notes_tools.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__notes__tools_8cpp_source.html#l00215">215</a> of file <a class="el" href="test__notes__tools_8cpp_source.html">test_notes_tools.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a3fb4551feab8d1d480c4b258b7e17973" name="a3fb4551feab8d1d480c4b258b7e17973"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3fb4551feab8d1d480c4b258b7e17973">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[12/13]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a3fb4551feab8d1d480c4b258b7e17973">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[13/14]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -469,12 +494,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__notes__tools_8cpp_source.html#l00278">278</a> of file <a class="el" href="test__notes__tools_8cpp_source.html">test_notes_tools.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__notes__tools_8cpp_source.html#l00302">302</a> of file <a class="el" href="test__notes__tools_8cpp_source.html">test_notes_tools.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a61c7df92d5f4f359b6d32d28c0db790f" name="a61c7df92d5f4f359b6d32d28c0db790f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a61c7df92d5f4f359b6d32d28c0db790f">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[13/13]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a61c7df92d5f4f359b6d32d28c0db790f">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[14/14]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -492,7 +517,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__notes__tools_8cpp_source.html#l00088">88</a> of file <a class="el" href="test__notes__tools_8cpp_source.html">test_notes_tools.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__notes__tools_8cpp_source.html#l00112">112</a> of file <a class="el" href="test__notes__tools_8cpp_source.html">test_notes_tools.cpp</a>.</p>
 
 </div>
 </div>

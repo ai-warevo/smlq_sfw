@@ -143,7 +143,7 @@ E2E-VOICE-02 — An empty note, or one over the cap, is refused before TDLib is 
 <li><b>Action:</b> the publisher publishes the two voice commands</li>
 <li><b>Assert:</b><ul>
 <li>action: no request reached TDLib for either, and no file was written under the outbox</li>
-<li>log: two <span class="tt">Error</span> lines <span class="tt">channel_tg: sendVoice rejected</span>, each with its <span class="tt">trace_id</span>, <span class="tt">chat_id=500</span> and <span class="tt">error_code=104 (channel_send_fail)</span>, naming in turn <span class="tt">the command carries no voice note</span> and <span class="tt">the voice note is
+<li>log: two <span class="tt">Error</span> lines <span class="tt">channel_tg: sendVoice rejected</span>, each with its <span class="tt">trace_id</span>, <span class="tt">chat_id=500</span> and <span class="tt">error_code=104 (channel_send_fail)</span>, naming in turn <span class="tt">the <a class="el" href="test__management_8cpp.html#a3051748e53376bcce01581c7fe4e22f8">command</a> carries no voice note</span> and <span class="tt">the voice note is
     over the cap of media.max_file_bytes</span></li>
 <li>metrics: <span class="tt">tg_messages_sent_total{status="dropped"} += 2</span></li>
 </ul>

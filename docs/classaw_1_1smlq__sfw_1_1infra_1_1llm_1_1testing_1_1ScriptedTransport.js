@@ -5,6 +5,7 @@ var classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1testing_1_1ScriptedTransport =
     [ "bodies", "classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1testing_1_1ScriptedTransport.html#a31179616a1af2d32c4294fc15e75199a", null ],
     [ "calls", "classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1testing_1_1ScriptedTransport.html#ad0ece9da159196111a65e8129f53c712", null ],
     [ "first_chunk_timeouts", "classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1testing_1_1ScriptedTransport.html#a315976540db48436bdb8dfd5ec7a1bcc", null ],
+    [ "headers", "classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1testing_1_1ScriptedTransport.html#a1a804fc669f6a97d604954c3e7099a5c", null ],
     [ "idle_timeouts", "classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1testing_1_1ScriptedTransport.html#a5d26f906e6e29256c61acbb36666d1d4", null ],
     [ "replies", "classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1testing_1_1ScriptedTransport.html#a0b15ce62868557d80fea72cd46e97020", null ],
     [ "streams", "classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1testing_1_1ScriptedTransport.html#ade029a3dc0619a24b355e5e69dda216a", null ],

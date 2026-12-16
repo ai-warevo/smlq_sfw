@@ -2,6 +2,7 @@ var structaw_1_1smlq__sfw_1_1brain_1_1PromptRecord =
 [
     [ "current_truncated", "structaw_1_1smlq__sfw_1_1brain_1_1PromptRecord.html#af6fdb0c7ff838d3e0b69a698ff2e91df", null ],
     [ "estimated_tokens", "structaw_1_1smlq__sfw_1_1brain_1_1PromptRecord.html#a501393dfaaf5e4e06e3777ee2209ff65", null ],
+    [ "excerpt_frames_included", "structaw_1_1smlq__sfw_1_1brain_1_1PromptRecord.html#ab97dbe5fa05606d693e08af411926ff4", null ],
     [ "excerpt_message_ids", "structaw_1_1smlq__sfw_1_1brain_1_1PromptRecord.html#a08f0d46677e3bb07fed20a842854c0ce", null ],
     [ "excerpt_model", "structaw_1_1smlq__sfw_1_1brain_1_1PromptRecord.html#ab12d6ce2d148a3dffa944d533e082245", null ],
     [ "excerpt_scores", "structaw_1_1smlq__sfw_1_1brain_1_1PromptRecord.html#a7f5223b3262288036664ec55ec109145", null ],

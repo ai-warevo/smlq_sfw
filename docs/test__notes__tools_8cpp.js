@@ -8,6 +8,7 @@ var test__notes__tools_8cpp =
     [ "TEST_CASE", "test__notes__tools_8cpp.html#a702a9de2e9a2fbf7a21377a550551e4c", null ],
     [ "TEST_CASE", "test__notes__tools_8cpp.html#a70a7f42c62ffecc244809676b4a6fee9", null ],
     [ "TEST_CASE", "test__notes__tools_8cpp.html#a653bcc02f6af793f594f94d8a505a306", null ],
+    [ "TEST_CASE", "test__notes__tools_8cpp.html#ad5f453372b29a4b62b4d49aa78add1f9", null ],
     [ "TEST_CASE", "test__notes__tools_8cpp.html#aef93bb350e3fe58a01c0f7af45379454", null ],
     [ "TEST_CASE", "test__notes__tools_8cpp.html#a5b9bbb2fc388602a7df4949f85d3ee4f", null ],
     [ "TEST_CASE", "test__notes__tools_8cpp.html#a963bab4954f379313cee1bc7ce183b5d", null ],

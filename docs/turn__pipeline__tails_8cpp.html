@@ -118,10 +118,13 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('turn__pipeline
 </div><!--header-->
 <div class="contents">
 
-<p>The reply's two bounded side calls after the published reply: the fact extraction, with its schema's own checks and one write per accepted fact, and the mood proposal the engine clamps.  
+<p>The reply's bounded side calls after the published reply: the fact extraction, with its schema's own checks and one write per accepted fact, the mood proposal the engine clamps, and a contact's standing proposal, which reads the exchange inside RULE-MEMORY-07's frame.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="turn__pipeline_8hpp_source.html">brain/turn_pipeline.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="attitude_8hpp_source.html">brain/attitude.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="mood_8hpp_source.html">brain/mood.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="request__prefix_8hpp_source.html">prompt/request_prefix.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="untrusted__text_8hpp_source.html">prompt/untrusted_text.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="logger_8hpp_source.html">telemetry/logger.hpp</a>&quot;</code><br />
 <code>#include &lt;aw/tpl/operation_canceled_exception.hpp&gt;</code><br />
 <code>#include &lt;nlohmann/json.hpp&gt;</code><br />
@@ -144,7 +147,7 @@ Namespaces</h2></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Abrain" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Abrain"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html">aw::smlq_sfw::brain</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>The reply's two bounded side calls after the published reply: the fact extraction, with its schema's own checks and one write per accepted fact, and the mood proposal the engine clamps. </p>
+<div class="textblock"><p>The reply's bounded side calls after the published reply: the fact extraction, with its schema's own checks and one write per accepted fact, the mood proposal the engine clamps, and a contact's standing proposal, which reads the exchange inside RULE-MEMORY-07's frame. </p>
 
 <p class="definition">Definition in file <a class="el" href="turn__pipeline__tails_8cpp_source.html">turn_pipeline_tails.cpp</a>.</p>
 </div></div><!-- contents -->

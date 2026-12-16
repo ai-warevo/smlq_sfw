@@ -1,0 +1,37 @@
+var core_2include_2core_2channel_2management_8hpp =
+[
+    [ "aw::smlq_sfw::core::ManagementResponse", "structaw_1_1smlq__sfw_1_1core_1_1ManagementResponse.html", "structaw_1_1smlq__sfw_1_1core_1_1ManagementResponse" ],
+    [ "aw::smlq_sfw::core::ContactInfo", "structaw_1_1smlq__sfw_1_1core_1_1ContactInfo.html", "structaw_1_1smlq__sfw_1_1core_1_1ContactInfo" ],
+    [ "aw::smlq_sfw::core::ContactDraft", "structaw_1_1smlq__sfw_1_1core_1_1ContactDraft.html", "structaw_1_1smlq__sfw_1_1core_1_1ContactDraft" ],
+    [ "aw::smlq_sfw::core::AddContactCommand", "structaw_1_1smlq__sfw_1_1core_1_1AddContactCommand.html", "structaw_1_1smlq__sfw_1_1core_1_1AddContactCommand" ],
+    [ "aw::smlq_sfw::core::ImportContactsCommand", "structaw_1_1smlq__sfw_1_1core_1_1ImportContactsCommand.html", "structaw_1_1smlq__sfw_1_1core_1_1ImportContactsCommand" ],
+    [ "aw::smlq_sfw::core::SetUsernameCommand", "structaw_1_1smlq__sfw_1_1core_1_1SetUsernameCommand.html", "structaw_1_1smlq__sfw_1_1core_1_1SetUsernameCommand" ],
+    [ "aw::smlq_sfw::core::SetBioCommand", "structaw_1_1smlq__sfw_1_1core_1_1SetBioCommand.html", "structaw_1_1smlq__sfw_1_1core_1_1SetBioCommand" ],
+    [ "aw::smlq_sfw::core::SetProfilePhotoCommand", "structaw_1_1smlq__sfw_1_1core_1_1SetProfilePhotoCommand.html", "structaw_1_1smlq__sfw_1_1core_1_1SetProfilePhotoCommand" ],
+    [ "aw::smlq_sfw::core::PinMessageCommand", "structaw_1_1smlq__sfw_1_1core_1_1PinMessageCommand.html", "structaw_1_1smlq__sfw_1_1core_1_1PinMessageCommand" ],
+    [ "aw::smlq_sfw::core::DeleteMessagesCommand", "structaw_1_1smlq__sfw_1_1core_1_1DeleteMessagesCommand.html", "structaw_1_1smlq__sfw_1_1core_1_1DeleteMessagesCommand" ],
+    [ "aw::smlq_sfw::core::EditMessageTextCommand", "structaw_1_1smlq__sfw_1_1core_1_1EditMessageTextCommand.html", "structaw_1_1smlq__sfw_1_1core_1_1EditMessageTextCommand" ],
+    [ "aw::smlq_sfw::core::ForwardMessagesCommand", "structaw_1_1smlq__sfw_1_1core_1_1ForwardMessagesCommand.html", "structaw_1_1smlq__sfw_1_1core_1_1ForwardMessagesCommand" ],
+    [ "aw::smlq_sfw::core::SendMessageCommand", "structaw_1_1smlq__sfw_1_1core_1_1SendMessageCommand.html", "structaw_1_1smlq__sfw_1_1core_1_1SendMessageCommand" ],
+    [ "aw::smlq_sfw::core::UploadMediaCommand", "structaw_1_1smlq__sfw_1_1core_1_1UploadMediaCommand.html", "structaw_1_1smlq__sfw_1_1core_1_1UploadMediaCommand" ],
+    [ "aw::smlq_sfw::core::DownloadMediaCommand", "structaw_1_1smlq__sfw_1_1core_1_1DownloadMediaCommand.html", "structaw_1_1smlq__sfw_1_1core_1_1DownloadMediaCommand" ],
+    [ "aw::smlq_sfw::core::CreateBasicGroupCommand", "structaw_1_1smlq__sfw_1_1core_1_1CreateBasicGroupCommand.html", "structaw_1_1smlq__sfw_1_1core_1_1CreateBasicGroupCommand" ],
+    [ "aw::smlq_sfw::core::CreateSupergroupCommand", "structaw_1_1smlq__sfw_1_1core_1_1CreateSupergroupCommand.html", "structaw_1_1smlq__sfw_1_1core_1_1CreateSupergroupCommand" ],
+    [ "aw::smlq_sfw::core::SetChatMemberStatusCommand", "structaw_1_1smlq__sfw_1_1core_1_1SetChatMemberStatusCommand.html", "structaw_1_1smlq__sfw_1_1core_1_1SetChatMemberStatusCommand" ],
+    [ "aw::smlq_sfw::core::IChannelManagement", "classaw_1_1smlq__sfw_1_1core_1_1IChannelManagement.html", "classaw_1_1smlq__sfw_1_1core_1_1IChannelManagement" ],
+    [ "aw::smlq_sfw::core::PendingConfirmationView", "structaw_1_1smlq__sfw_1_1core_1_1PendingConfirmationView.html", "structaw_1_1smlq__sfw_1_1core_1_1PendingConfirmationView" ],
+    [ "aw::smlq_sfw::core::IConfirmationCheckpoint", "classaw_1_1smlq__sfw_1_1core_1_1IConfirmationCheckpoint.html", "classaw_1_1smlq__sfw_1_1core_1_1IConfirmationCheckpoint" ],
+    [ "aw::smlq_sfw::core::MemberModeration", "namespaceaw_1_1smlq__sfw_1_1core.html#a54f3c26702cb8088d2baa300d4d8fe12", [
+      [ "aw::smlq_sfw::core::MemberModeration::mute", "namespaceaw_1_1smlq__sfw_1_1core.html#a54f3c26702cb8088d2baa300d4d8fe12adef9cbe59ce34853e7081f62b095e348", null ],
+      [ "aw::smlq_sfw::core::MemberModeration::ban", "namespaceaw_1_1smlq__sfw_1_1core.html#a54f3c26702cb8088d2baa300d4d8fe12a4317652e7e08e3edc6d6e607122d7500", null ]
+    ] ],
+    [ "aw::smlq_sfw::core::member_moderation_name", "namespaceaw_1_1smlq__sfw_1_1core.html#a2291f8dd8bb3f7f9a98d2d66640e2839", null ],
+    [ "aw::smlq_sfw::core::kMaxBioLength", "namespaceaw_1_1smlq__sfw_1_1core.html#a1e8ded83d3e2ee0fb69db064a27add21", null ],
+    [ "aw::smlq_sfw::core::kMaxChatTitleLength", "namespaceaw_1_1smlq__sfw_1_1core.html#a5644018ebe71735a341e561ea15fb9d6", null ],
+    [ "aw::smlq_sfw::core::kMaxContacts", "namespaceaw_1_1smlq__sfw_1_1core.html#a9b99203f94b168d1537edc48be508f92", null ],
+    [ "aw::smlq_sfw::core::kMaxGroupInvitees", "namespaceaw_1_1smlq__sfw_1_1core.html#ae3521f34eda4a90d13300dec6922eafd", null ],
+    [ "aw::smlq_sfw::core::kMaxMessageIds", "namespaceaw_1_1smlq__sfw_1_1core.html#a8fbe752e7bd6dfd71c5fc561f2740112", null ],
+    [ "aw::smlq_sfw::core::kMaxMessageTextLength", "namespaceaw_1_1smlq__sfw_1_1core.html#af0a4cb2285c9acc8aa84332742521926", null ],
+    [ "aw::smlq_sfw::core::kMaxUsernameLength", "namespaceaw_1_1smlq__sfw_1_1core.html#a0b69d143ef947dd83a993d192d2bebb6", null ],
+    [ "aw::smlq_sfw::core::kMinUsernameLength", "namespaceaw_1_1smlq__sfw_1_1core.html#a93b1fc0db1f60f6f104265700ed0330f", null ]
+];

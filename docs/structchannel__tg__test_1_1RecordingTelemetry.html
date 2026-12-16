@@ -137,17 +137,32 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a711f035122904328253d0d210cd1a907" id="r_a711f035122904328253d0d210cd1a907"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a711f035122904328253d0d210cd1a907">message_sent</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ad6306f89c3af3aa42a6af80e9865d79d">aw::smlq_sfw::core::SendStatus</a> s) override</td></tr>
 <tr class="memitem:a09462799773aa93bfdf4bcc782af4bde" id="r_a09462799773aa93bfdf4bcc782af4bde"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a09462799773aa93bfdf4bcc782af4bde">media_received</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1channel.html#a1f28122bde53afdf665005eb7bc256d2">aw::smlq_sfw::core::channel::MediaKind</a> kind, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#acc26b4eefa0082da22f3619aba773c74">aw::smlq_sfw::core::MediaStatus</a> status) override</td></tr>
 <tr class="memitem:a67fad6481fa0d55c8dc82af21d50d140" id="r_a67fad6481fa0d55c8dc82af21d50d140"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a67fad6481fa0d55c8dc82af21d50d140">generated_media_bytes</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a3d9ff347a66c53f208705542c49d35f0">aw::smlq_sfw::core::GeneratedMediaKind</a> kind, std::uint64_t bytes) override</td></tr>
+<tr class="memitem:a7a31c9d8ccfeda53fe2e5e6a76880670" id="r_a7a31c9d8ccfeda53fe2e5e6a76880670"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a7a31c9d8ccfeda53fe2e5e6a76880670">management_op</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac0df06b3c60b8bf7b4862e95e49914d5">aw::smlq_sfw::core::ManagementOp</a> op, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a26f60f4336a04d31fd5e9b52bf57ff27">aw::smlq_sfw::core::ManagementStatus</a> status) override</td></tr>
+<tr class="memitem:a8e0048311c85e4ac72ec53e75e13a24b" id="r_a8e0048311c85e4ac72ec53e75e13a24b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a8e0048311c85e4ac72ec53e75e13a24b">observe_management_op</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac0df06b3c60b8bf7b4862e95e49914d5">aw::smlq_sfw::core::ManagementOp</a> op, std::chrono::duration&lt; double &gt; elapsed) override</td></tr>
+<tr class="memitem:a2eb02f32096bdae5480b5928e49a3f90" id="r_a2eb02f32096bdae5480b5928e49a3f90"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a2eb02f32096bdae5480b5928e49a3f90">permission_denied</a> () override</td></tr>
+<tr class="memitem:a41cc7636bfe38e249e0ee266cbcc8817" id="r_a41cc7636bfe38e249e0ee266cbcc8817"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a41cc7636bfe38e249e0ee266cbcc8817">flood_wait</a> () override</td></tr>
+<tr class="memitem:a731bbc520d8715ee5fcf87d85ae7b099" id="r_a731bbc520d8715ee5fcf87d85ae7b099"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a731bbc520d8715ee5fcf87d85ae7b099">confirmation_expired</a> (std::size_t swept) override</td></tr>
+<tr class="memitem:a4a3c54e760a07053293edec1c62b8b79" id="r_a4a3c54e760a07053293edec1c62b8b79"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a4a3c54e760a07053293edec1c62b8b79">media_transfer</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ab5ab207fb7dcea2f89349ee673623ff3">aw::smlq_sfw::core::MediaTransferDirection</a> direction, std::uint64_t bytes) override</td></tr>
 <tr class="memitem:aa73a4d20d95543f730107b7e7e232432" id="r_aa73a4d20d95543f730107b7e7e232432"><td class="memItemLeft">std::vector&lt; bool &gt;&#160;</td><td class="memItemRight"><a class="el" href="#aa73a4d20d95543f730107b7e7e232432">auth</a> () const</td></tr>
 <tr class="memitem:a85571830df9862f4bb35a6f4561e3ad5" id="r_a85571830df9862f4bb35a6f4561e3ad5"><td class="memItemLeft">std::vector&lt; <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aba2fc4f69fe77558574fdb20cb694f27">aw::smlq_sfw::core::ConnectionState</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a85571830df9862f4bb35a6f4561e3ad5">connection</a> () const</td></tr>
 <tr class="memitem:a05ea8a4006e468d399923b0ac0918365" id="r_a05ea8a4006e468d399923b0ac0918365"><td class="memItemLeft">std::vector&lt; <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ab961773f32ce3dafe3e41e5bace46190">aw::smlq_sfw::core::ReceiveStatus</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a05ea8a4006e468d399923b0ac0918365">received</a> () const</td></tr>
 <tr class="memitem:a4878ff205d1030d2f3fce9cac1df11ea" id="r_a4878ff205d1030d2f3fce9cac1df11ea"><td class="memItemLeft">std::vector&lt; <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ad6306f89c3af3aa42a6af80e9865d79d">aw::smlq_sfw::core::SendStatus</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a4878ff205d1030d2f3fce9cac1df11ea">sent</a> () const</td></tr>
 <tr class="memitem:a2d261769780220fd6aeab4c48674e187" id="r_a2d261769780220fd6aeab4c48674e187"><td class="memItemLeft">std::vector&lt; std::pair&lt; <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1channel.html#a1f28122bde53afdf665005eb7bc256d2">aw::smlq_sfw::core::channel::MediaKind</a>, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#acc26b4eefa0082da22f3619aba773c74">aw::smlq_sfw::core::MediaStatus</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a2d261769780220fd6aeab4c48674e187">media</a> () const</td></tr>
 <tr class="memitem:ac2f70f075d77e8fb554a8afa9f4f7ebb" id="r_ac2f70f075d77e8fb554a8afa9f4f7ebb"><td class="memItemLeft">std::vector&lt; std::pair&lt; <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a3d9ff347a66c53f208705542c49d35f0">aw::smlq_sfw::core::GeneratedMediaKind</a>, std::uint64_t &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ac2f70f075d77e8fb554a8afa9f4f7ebb">generated</a> () const</td></tr>
+<tr class="memitem:a556889258254de84eec4705d24efdd3f" id="r_a556889258254de84eec4705d24efdd3f"><td class="memItemLeft">std::vector&lt; std::pair&lt; <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac0df06b3c60b8bf7b4862e95e49914d5">aw::smlq_sfw::core::ManagementOp</a>, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a26f60f4336a04d31fd5e9b52bf57ff27">aw::smlq_sfw::core::ManagementStatus</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a556889258254de84eec4705d24efdd3f">management</a> () const</td></tr>
+<tr class="memitem:aa3fc2503fd1ddb41241430796b0a55db" id="r_aa3fc2503fd1ddb41241430796b0a55db"><td class="memItemLeft">std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#aa3fc2503fd1ddb41241430796b0a55db">management_latency</a> () const</td></tr>
+<tr class="memitem:a57e92e6e0ab2c8504ae55a347ee05a37" id="r_a57e92e6e0ab2c8504ae55a347ee05a37"><td class="memItemLeft">std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#a57e92e6e0ab2c8504ae55a347ee05a37">permission_denied_count</a> () const</td></tr>
+<tr class="memitem:aa56345b3da66385e591cab06ca956f3e" id="r_aa56345b3da66385e591cab06ca956f3e"><td class="memItemLeft">std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#aa56345b3da66385e591cab06ca956f3e">flood_wait_count</a> () const</td></tr>
+<tr class="memitem:ae8c997dc308bfd42f09e1e993764858f" id="r_ae8c997dc308bfd42f09e1e993764858f"><td class="memItemLeft">std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#ae8c997dc308bfd42f09e1e993764858f">confirmation_expiries</a> () const</td></tr>
+<tr class="memitem:a7e47d4c0584c1adf756e6ba1e52d208b" id="r_a7e47d4c0584c1adf756e6ba1e52d208b"><td class="memItemLeft">std::vector&lt; std::pair&lt; <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ab5ab207fb7dcea2f89349ee673623ff3">aw::smlq_sfw::core::MediaTransferDirection</a>, std::uint64_t &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a7e47d4c0584c1adf756e6ba1e52d208b">transfers</a> () const</td></tr>
+<tr class="memitem:ad60a2c2e9918e589cc2043713e679486" id="r_ad60a2c2e9918e589cc2043713e679486"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ad60a2c2e9918e589cc2043713e679486">group_membership_change</a> () override</td></tr>
+<tr class="memitem:aad94df2951afb3067605426d2a8fdc6c" id="r_aad94df2951afb3067605426d2a8fdc6c"><td class="memItemLeft">std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#aad94df2951afb3067605426d2a8fdc6c">membership_changes</a> () const</td></tr>
 <tr class="inherit_header pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry"><td colspan="2">Public Member Functions inherited from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html">aw::smlq_sfw::core::ITelemetry</a></td></tr>
 <tr class="memitem:ac0042340d8ef9337c4328ee0608e952c pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_ac0042340d8ef9337c4328ee0608e952c"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#ac0042340d8ef9337c4328ee0608e952c">ITelemetry</a> ()=default</td></tr>
 <tr class="memitem:ab00028615f8613dee2410d4e681a0f58 pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_ab00028615f8613dee2410d4e681a0f58"><td class="memItemLeft">virtual&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#ab00028615f8613dee2410d4e681a0f58">~ITelemetry</a> ()=default</td></tr>
 <tr class="memitem:a85a5782fa5fe8750539e2499a2ec9736 pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_a85a5782fa5fe8750539e2499a2ec9736"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a85a5782fa5fe8750539e2499a2ec9736">ITelemetry</a> (const ITelemetry &amp;)=delete</td></tr>
 <tr class="memitem:aed960a4411104de0e44d3fb45d3ac5a7 pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_aed960a4411104de0e44d3fb45d3ac5a7"><td class="memItemLeft"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#ac0042340d8ef9337c4328ee0608e952c">ITelemetry</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#aed960a4411104de0e44d3fb45d3ac5a7">operator=</a> (const <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#ac0042340d8ef9337c4328ee0608e952c">ITelemetry</a> &amp;)=delete</td></tr>
+<tr class="memitem:ae4b9ed2cbb41a4cc815b41592fb21390 pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_ae4b9ed2cbb41a4cc815b41592fb21390"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#ae4b9ed2cbb41a4cc815b41592fb21390">set_migrations_complete</a> ()</td></tr>
 <tr class="memitem:af1f85978ad04b03443392fe0ddafcc08 pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_af1f85978ad04b03443392fe0ddafcc08"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#af1f85978ad04b03443392fe0ddafcc08">transcription_request</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a977bc7dd5a9bead281c312d92e76b691">TranscriptionStatus</a>)</td></tr>
 <tr class="memitem:a18da79d327d2611832e7479488f60377 pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_a18da79d327d2611832e7479488f60377"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a18da79d327d2611832e7479488f60377">observe_transcription_latency</a> (std::chrono::duration&lt; double &gt;)</td></tr>
 <tr class="memitem:ab8eb6434e836ec2b6683a482e034d79c pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_ab8eb6434e836ec2b6683a482e034d79c"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#ab8eb6434e836ec2b6683a482e034d79c">vision_request</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a3aafbd74edccf21648d69d12d8f06ad3">VisionStatus</a>)</td></tr>
@@ -162,6 +177,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:aaa2f3a12e30406b2e4d402ca4ac3a6ef pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_aaa2f3a12e30406b2e4d402ca4ac3a6ef"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#aaa2f3a12e30406b2e4d402ca4ac3a6ef">web_item</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ab4a802bd15f7cc0cca03dbd7a21985e5">WebItemStatus</a>)</td></tr>
 <tr class="memitem:a5c187a345031637b11a7aa1f04ef9b59 pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_a5c187a345031637b11a7aa1f04ef9b59"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a5c187a345031637b11a7aa1f04ef9b59">observe_processing</a> (std::chrono::duration&lt; double &gt;)</td></tr>
 <tr class="memitem:a339712940f9a33a7b23fb8a45502c836 pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_a339712940f9a33a7b23fb8a45502c836"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a339712940f9a33a7b23fb8a45502c836">llm_request</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ad4320eb08ac9cc8627cca4b9efc9e5c7">LlmStatus</a>)</td></tr>
+<tr class="memitem:a95bb9d481f9b9a932fda75a962b1c05e pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_a95bb9d481f9b9a932fda75a962b1c05e"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a95bb9d481f9b9a932fda75a962b1c05e">llm_provider_request</a> (std::string_view, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a7f0eade3af73da0087251eba4a3cda57">ProviderStatus</a>)</td></tr>
+<tr class="memitem:affa4d0e1a8cf387e9b380c8184e74b8c pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_affa4d0e1a8cf387e9b380c8184e74b8c"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#affa4d0e1a8cf387e9b380c8184e74b8c">llm_provider_tokens</a> (std::string_view, std::int64_t)</td></tr>
+<tr class="memitem:a79d38106ec768c5aaee196d1ef6314ee pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_a79d38106ec768c5aaee196d1ef6314ee"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a79d38106ec768c5aaee196d1ef6314ee">llm_provider_skipped</a> (std::string_view, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#af054cd8c03ebbba8ef918955c451a55c">ProviderSkipReason</a>)</td></tr>
 <tr class="memitem:a09c78143761da4a9c499b20bf2db573f pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_a09c78143761da4a9c499b20bf2db573f"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a09c78143761da4a9c499b20bf2db573f">observe_llm_generation</a> (std::chrono::duration&lt; double &gt;)</td></tr>
 <tr class="memitem:aada675d873ba60df64184e8c3d7fb4f7 pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_aada675d873ba60df64184e8c3d7fb4f7"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#aada675d873ba60df64184e8c3d7fb4f7">observe_llm_first_token</a> (std::chrono::duration&lt; double &gt;)</td></tr>
 <tr class="memitem:aa6d082b7bccc1e030c652ef148674303 pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_aa6d082b7bccc1e030c652ef148674303"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#aa6d082b7bccc1e030c652ef148674303">reply_stream_failure</a> ()</td></tr>
@@ -169,6 +187,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:aff6ce43d97b2de1c2f0916a700cfe315 pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_aff6ce43d97b2de1c2f0916a700cfe315"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#aff6ce43d97b2de1c2f0916a700cfe315">observe_tool_rounds</a> (std::size_t)</td></tr>
 <tr class="memitem:abb31c79a79a43a3aa60c7de3d220b989 pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_abb31c79a79a43a3aa60c7de3d220b989"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#abb31c79a79a43a3aa60c7de3d220b989">tool_call</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96ac">ToolName</a>, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a7cc0e96a4b88aec953b9f446408cdca5">ToolStatus</a>)</td></tr>
 <tr class="memitem:ad52a0586ca2c00ca6b3fd65f0986bb5a pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_ad52a0586ca2c00ca6b3fd65f0986bb5a"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#ad52a0586ca2c00ca6b3fd65f0986bb5a">observe_tool_execution</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96ac">ToolName</a>, std::chrono::duration&lt; double &gt;)</td></tr>
+<tr class="memitem:ad2b3bbd9818771537eac836604b39b03 pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_ad2b3bbd9818771537eac836604b39b03"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#ad2b3bbd9818771537eac836604b39b03">tool_scope_refused</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96ac">ToolName</a>)</td></tr>
 <tr class="memitem:acf560fd9d30379b0b8226d8b1a11df91 pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_acf560fd9d30379b0b8226d8b1a11df91"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#acf560fd9d30379b0b8226d8b1a11df91">image_generation</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a22246923a312641513afc326e1514e96">ImageGenerationStatus</a>)</td></tr>
 <tr class="memitem:a024a378219d7ebd66151eb8f8cd46fa9 pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_a024a378219d7ebd66151eb8f8cd46fa9"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a024a378219d7ebd66151eb8f8cd46fa9">observe_image_job</a> (std::chrono::duration&lt; double &gt;)</td></tr>
 <tr class="memitem:a2afa9ae04defb3890df78c5986ea4187 pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_a2afa9ae04defb3890df78c5986ea4187"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a2afa9ae04defb3890df78c5986ea4187">set_image_queue_depth</a> (std::size_t)</td></tr>
@@ -182,6 +201,11 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ad81f66e69adebe2ce5c248eb148d5720 pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_ad81f66e69adebe2ce5c248eb148d5720"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#ad81f66e69adebe2ce5c248eb148d5720">embedding_request</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#af32d6a174a63d1b1a3b2c6554991c2a9">EmbeddingStatus</a>)</td></tr>
 <tr class="memitem:aeba1bb36332c8f80328db4e31d14baf6 pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_aeba1bb36332c8f80328db4e31d14baf6"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#aeba1bb36332c8f80328db4e31d14baf6">observe_memory_search</a> (std::chrono::duration&lt; double &gt;)</td></tr>
 <tr class="memitem:a2beb01fa52bbb4d03135cc250e418159 pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_a2beb01fa52bbb4d03135cc250e418159"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a2beb01fa52bbb4d03135cc250e418159">memory_search_hits</a> (std::size_t)</td></tr>
+<tr class="memitem:aadb013de709531585b706d6ffc6064f0 pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_aadb013de709531585b706d6ffc6064f0"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#aadb013de709531585b706d6ffc6064f0">recall_gate</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ab02d26f2cb6c6bcd88741b6586803b95">RecallGateStatus</a>)</td></tr>
+<tr class="memitem:a28afc3c7a4fae54068c1143a690d8fee pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_a28afc3c7a4fae54068c1143a690d8fee"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a28afc3c7a4fae54068c1143a690d8fee">query_rewrite</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ae68d44c77dfc3d8bc4fb3cce67472abf">QueryRewriteStatus</a>)</td></tr>
+<tr class="memitem:a84e298dd2366173f3add30d2bd7ada09 pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_a84e298dd2366173f3add30d2bd7ada09"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a84e298dd2366173f3add30d2bd7ada09">rerank_request</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a3daf95251b8ab05df8b651505d9fb6f0">RerankStatus</a>)</td></tr>
+<tr class="memitem:aad98e489930579ddfac74bc8176c108f pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_aad98e489930579ddfac74bc8176c108f"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#aad98e489930579ddfac74bc8176c108f">observe_rerank_latency</a> (std::chrono::duration&lt; double &gt;)</td></tr>
+<tr class="memitem:a9c1bc816a84b548bcf9d8e10368b9f90 pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_a9c1bc816a84b548bcf9d8e10368b9f90"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a9c1bc816a84b548bcf9d8e10368b9f90">observe_memory_search_top_score</a> (double)</td></tr>
 <tr class="memitem:a5afd7618ffd659b8fce11927869ac64a pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_a5afd7618ffd659b8fce11927869ac64a"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a5afd7618ffd659b8fce11927869ac64a">observe_web_search</a> (std::chrono::duration&lt; double &gt;)</td></tr>
 <tr class="memitem:a49d87036b4e62af607544300dbfbb4f6 pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_a49d87036b4e62af607544300dbfbb4f6"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a49d87036b4e62af607544300dbfbb4f6">web_search_hits</a> (std::size_t)</td></tr>
 <tr class="memitem:a4badc20f079cfa8277dcd68e868d0e56 pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_a4badc20f079cfa8277dcd68e868d0e56"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a4badc20f079cfa8277dcd68e868d0e56">facts_written</a> ()</td></tr>
@@ -198,6 +222,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:aabc95dc6ca6e333106929c663552dbff pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_aabc95dc6ca6e333106929c663552dbff"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#aabc95dc6ca6e333106929c663552dbff">mood_update</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32d97c70620746f6200baef3944830e5">MoodLabel</a>)</td></tr>
 <tr class="memitem:a7c7cf6eb7abb0c0e9a00d11d4120569b pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_a7c7cf6eb7abb0c0e9a00d11d4120569b"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a7c7cf6eb7abb0c0e9a00d11d4120569b">mood_state_load</a> ()</td></tr>
 <tr class="memitem:a708109c9d694fde31bbd3ac4e86033b2 pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_a708109c9d694fde31bbd3ac4e86033b2"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a708109c9d694fde31bbd3ac4e86033b2">mood_proposal</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a4d1d4a58c12bf4bc8cb451f7ca96f021">MoodProposal</a>)</td></tr>
+<tr class="memitem:a1786db5d6d0e15ce4f93925bc755dbdd pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_a1786db5d6d0e15ce4f93925bc755dbdd"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a1786db5d6d0e15ce4f93925bc755dbdd">attitude_update</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac9caf5f68f16546a51781422e36a5b4e">AttitudeLabel</a>)</td></tr>
+<tr class="memitem:a6c709ac47ae964c05c0808718261772b pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_a6c709ac47ae964c05c0808718261772b"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a6c709ac47ae964c05c0808718261772b">attitude_proposal</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#acc00449d8427f8db789914c5adbd3b1c">AttitudeProposal</a>)</td></tr>
 <tr class="memitem:a1f07acf17bcac7810c37f16fb600d653 pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_a1f07acf17bcac7810c37f16fb600d653"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a1f07acf17bcac7810c37f16fb600d653">set_mood</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32d97c70620746f6200baef3944830e5">MoodLabel</a>, double, double, double)</td></tr>
 <tr class="memitem:af5259f34c2e15d0ba3170a674df21d5d pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_af5259f34c2e15d0ba3170a674df21d5d"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#af5259f34c2e15d0ba3170a674df21d5d">proactive_attempt</a> ()</td></tr>
 <tr class="memitem:ab745c6e3209125df1a6ea2954e715601 pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_ab745c6e3209125df1a6ea2954e715601"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#ab745c6e3209125df1a6ea2954e715601">proactive_suppressed</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a115463f1844bafa2969d4304a4c51aba">ProactiveSuppression</a>)</td></tr>
@@ -205,10 +231,19 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a1620809bd76d7581727a8b71efb0d007 pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_a1620809bd76d7581727a8b71efb0d007"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a1620809bd76d7581727a8b71efb0d007">activity_state</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aa43521a440ff3e6ffbb6a4375557bc23">ActivityState</a>)</td></tr>
 <tr class="memitem:a70de7bbbeb6e99fac41917c684955e6c pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_a70de7bbbeb6e99fac41917c684955e6c"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a70de7bbbeb6e99fac41917c684955e6c">turn_deferred</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a6f3dee533d5e7c4014934e6ae310dcc0">DeferredStatus</a>)</td></tr>
 <tr class="memitem:a96537b254b4bceec666ffd29424b9dcb pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_a96537b254b4bceec666ffd29424b9dcb"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a96537b254b4bceec666ffd29424b9dcb">set_deferred_pending</a> (std::size_t)</td></tr>
+<tr class="memitem:ae4b1b7e34c902611e920713706759876 pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_ae4b1b7e34c902611e920713706759876"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#ae4b1b7e34c902611e920713706759876">set_mcp_servers</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a0ec45d6200feb8865bb31c0d1a872283">McpTransport</a>, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a9a9d67288726d9c965f5ff6ccd5963d2">McpServerState</a>, std::size_t)</td></tr>
+<tr class="memitem:ac83e4b489652babb12cef71c5217a16c pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_ac83e4b489652babb12cef71c5217a16c"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#ac83e4b489652babb12cef71c5217a16c">mcp_tool_call</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#af268c2885617c8ca93ef330f7c8a31f2">McpCallStatus</a>)</td></tr>
+<tr class="memitem:a452ff4b8312dc9a8a89ffd75442bd918 pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_a452ff4b8312dc9a8a89ffd75442bd918"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a452ff4b8312dc9a8a89ffd75442bd918">observe_mcp_tool_latency</a> (std::chrono::duration&lt; double &gt;)</td></tr>
+<tr class="memitem:a7ddf17b6a75d85b7f5f733c61e8bd51b pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_a7ddf17b6a75d85b7f5f733c61e8bd51b"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a7ddf17b6a75d85b7f5f733c61e8bd51b">set_mcp_tools_discovered</a> (std::size_t)</td></tr>
+<tr class="memitem:a000bdf02167353323bd8be3014817e13 pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_a000bdf02167353323bd8be3014817e13"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a000bdf02167353323bd8be3014817e13">mcp_tool_rejected</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a68c9829a83f75f1370bdbdb80e9ba848">McpToolRejectReason</a>)</td></tr>
+<tr class="memitem:a20028c77f661661c85429e1fe01f4f07 pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_a20028c77f661661c85429e1fe01f4f07"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a20028c77f661661c85429e1fe01f4f07">chat_active</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32351094eb4c174f46a59ed94bac32da">ChatId</a>)</td></tr>
+<tr class="memitem:a247d19cff8d640986da433b6fe4b14e5 pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_a247d19cff8d640986da433b6fe4b14e5"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a247d19cff8d640986da433b6fe4b14e5">bus_handler_failure</a> ()</td></tr>
+<tr class="memitem:a7520828f7f90bbd7cd7ed21b690a5c4c pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_a7520828f7f90bbd7cd7ed21b690a5c4c"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a7520828f7f90bbd7cd7ed21b690a5c4c">set_storage_bytes</a> (std::uint64_t)</td></tr>
+<tr class="memitem:a57b968e6c03f147a082ddc813d868f77 pub_methods_classaw_1_1smlq__sfw_1_1core_1_1ITelemetry" id="r_a57b968e6c03f147a082ddc813d868f77"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a57b968e6c03f147a082ddc813d868f77">set_backup_last_success</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a77d5b06b331f39bf7c983a922dfeb96f">Timestamp</a>)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html#l00018">18</a> of file <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html#l00020">20</a> of file <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="aa73a4d20d95543f730107b7e7e232432" name="aa73a4d20d95543f730107b7e7e232432"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aa73a4d20d95543f730107b7e7e232432">&#9670;&#160;</a></span>auth()</h2>
@@ -233,7 +268,63 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html#l00044">44</a> of file <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html#l00071">71</a> of file <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a731bbc520d8715ee5fcf87d85ae7b099" name="a731bbc520d8715ee5fcf87d85ae7b099"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a731bbc520d8715ee5fcf87d85ae7b099">&#9670;&#160;</a></span>confirmation_expired()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void channel_tg_test::RecordingTelemetry::confirmation_expired </td>
+          <td>(</td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>swept</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a5d73261f54b546c2aae63cb73b4e8261">aw::smlq_sfw::core::ITelemetry</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html#l00062">62</a> of file <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
+
+</div>
+</div>
+<a id="ae8c997dc308bfd42f09e1e993764858f" name="ae8c997dc308bfd42f09e1e993764858f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae8c997dc308bfd42f09e1e993764858f">&#9670;&#160;</a></span>confirmation_expiries()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t channel_tg_test::RecordingTelemetry::confirmation_expiries </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html#l00113">113</a> of file <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
 
 </div>
 </div>
@@ -260,7 +351,63 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html#l00048">48</a> of file <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html#l00075">75</a> of file <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a41cc7636bfe38e249e0ee266cbcc8817" name="a41cc7636bfe38e249e0ee266cbcc8817"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a41cc7636bfe38e249e0ee266cbcc8817">&#9670;&#160;</a></span>flood_wait()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void channel_tg_test::RecordingTelemetry::flood_wait </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#af159546b8fa121762c67e29e1c832c17">aw::smlq_sfw::core::ITelemetry</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html#l00058">58</a> of file <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
+
+</div>
+</div>
+<a id="aa56345b3da66385e591cab06ca956f3e" name="aa56345b3da66385e591cab06ca956f3e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa56345b3da66385e591cab06ca956f3e">&#9670;&#160;</a></span>flood_wait_count()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t channel_tg_test::RecordingTelemetry::flood_wait_count </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html#l00109">109</a> of file <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
 
 </div>
 </div>
@@ -287,7 +434,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html#l00065">65</a> of file <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html#l00092">92</a> of file <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
 
 </div>
 </div>
@@ -320,7 +467,123 @@ Public Member Functions</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a618ab9811601207bb2234f5ff47d3379">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html#l00040">40</a> of file <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html#l00042">42</a> of file <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
+
+</div>
+</div>
+<a id="ad60a2c2e9918e589cc2043713e679486" name="ad60a2c2e9918e589cc2043713e679486"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad60a2c2e9918e589cc2043713e679486">&#9670;&#160;</a></span>group_membership_change()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void channel_tg_test::RecordingTelemetry::group_membership_change </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a5e5a4e4c879fd1a02525d0ebdea8b4eb">aw::smlq_sfw::core::ITelemetry</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html#l00123">123</a> of file <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a556889258254de84eec4705d24efdd3f" name="a556889258254de84eec4705d24efdd3f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a556889258254de84eec4705d24efdd3f">&#9670;&#160;</a></span>management()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt; std::pair&lt; <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac0df06b3c60b8bf7b4862e95e49914d5">aw::smlq_sfw::core::ManagementOp</a>, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a26f60f4336a04d31fd5e9b52bf57ff27">aw::smlq_sfw::core::ManagementStatus</a> &gt; &gt; channel_tg_test::RecordingTelemetry::management </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html#l00097">97</a> of file <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
+
+</div>
+</div>
+<a id="aa3fc2503fd1ddb41241430796b0a55db" name="aa3fc2503fd1ddb41241430796b0a55db"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa3fc2503fd1ddb41241430796b0a55db">&#9670;&#160;</a></span>management_latency()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t channel_tg_test::RecordingTelemetry::management_latency </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html#l00101">101</a> of file <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a7a31c9d8ccfeda53fe2e5e6a76880670" name="a7a31c9d8ccfeda53fe2e5e6a76880670"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7a31c9d8ccfeda53fe2e5e6a76880670">&#9670;&#160;</a></span>management_op()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void channel_tg_test::RecordingTelemetry::management_op </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac0df06b3c60b8bf7b4862e95e49914d5">aw::smlq_sfw::core::ManagementOp</a></td>          <td class="paramname"><span class="paramname"><em>op</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a26f60f4336a04d31fd5e9b52bf57ff27">aw::smlq_sfw::core::ManagementStatus</a></td>          <td class="paramname"><span class="paramname"><em>status</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a398b30f62d5b176b733fc6722e872c96">aw::smlq_sfw::core::ITelemetry</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html#l00046">46</a> of file <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
 
 </div>
 </div>
@@ -347,7 +610,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html#l00061">61</a> of file <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html#l00088">88</a> of file <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
 
 </div>
 </div>
@@ -380,7 +643,67 @@ Public Member Functions</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a7fc77098a7a63057ca86df088f11065c">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html#l00035">35</a> of file <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html#l00037">37</a> of file <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a4a3c54e760a07053293edec1c62b8b79" name="a4a3c54e760a07053293edec1c62b8b79"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4a3c54e760a07053293edec1c62b8b79">&#9670;&#160;</a></span>media_transfer()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void channel_tg_test::RecordingTelemetry::media_transfer </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ab5ab207fb7dcea2f89349ee673623ff3">aw::smlq_sfw::core::MediaTransferDirection</a></td>          <td class="paramname"><span class="paramname"><em>direction</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::uint64_t</td>          <td class="paramname"><span class="paramname"><em>bytes</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a199e2be6aee0adc130ebf7957d92eb92">aw::smlq_sfw::core::ITelemetry</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html#l00067">67</a> of file <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
+
+</div>
+</div>
+<a id="aad94df2951afb3067605426d2a8fdc6c" name="aad94df2951afb3067605426d2a8fdc6c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aad94df2951afb3067605426d2a8fdc6c">&#9670;&#160;</a></span>membership_changes()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t channel_tg_test::RecordingTelemetry::membership_changes </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html#l00127">127</a> of file <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
 
 </div>
 </div>
@@ -409,7 +732,7 @@ Public Member Functions</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#afcb6c3c79a4b6ffdce09aca74e1e7c01">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html#l00027">27</a> of file <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html#l00029">29</a> of file <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
 
 </div>
 </div>
@@ -438,7 +761,96 @@ Public Member Functions</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#abf8a00b6faef67362b4c9692bdc8934b">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html#l00031">31</a> of file <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html#l00033">33</a> of file <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a8e0048311c85e4ac72ec53e75e13a24b" name="a8e0048311c85e4ac72ec53e75e13a24b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8e0048311c85e4ac72ec53e75e13a24b">&#9670;&#160;</a></span>observe_management_op()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void channel_tg_test::RecordingTelemetry::observe_management_op </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac0df06b3c60b8bf7b4862e95e49914d5">aw::smlq_sfw::core::ManagementOp</a></td>          <td class="paramname"><span class="paramname"><em>op</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::chrono::duration&lt; double &gt;</td>          <td class="paramname"><span class="paramname"><em>elapsed</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a26706ca08a18682da39776622ccaab78">aw::smlq_sfw::core::ITelemetry</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html#l00050">50</a> of file <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a2eb02f32096bdae5480b5928e49a3f90" name="a2eb02f32096bdae5480b5928e49a3f90"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2eb02f32096bdae5480b5928e49a3f90">&#9670;&#160;</a></span>permission_denied()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void channel_tg_test::RecordingTelemetry::permission_denied </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a04122fa686edf1d8d0764c2bac73a351">aw::smlq_sfw::core::ITelemetry</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html#l00054">54</a> of file <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a57e92e6e0ab2c8504ae55a347ee05a37" name="a57e92e6e0ab2c8504ae55a347ee05a37"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a57e92e6e0ab2c8504ae55a347ee05a37">&#9670;&#160;</a></span>permission_denied_count()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t channel_tg_test::RecordingTelemetry::permission_denied_count </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html#l00105">105</a> of file <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
 
 </div>
 </div>
@@ -465,7 +877,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html#l00052">52</a> of file <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html#l00079">79</a> of file <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
 
 </div>
 </div>
@@ -492,7 +904,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html#l00056">56</a> of file <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html#l00083">83</a> of file <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
 
 </div>
 </div>
@@ -521,7 +933,7 @@ Public Member Functions</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a2000e9f37d6f99ed9faf46e8aa95f051">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html#l00019">19</a> of file <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html#l00021">21</a> of file <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
 
 </div>
 </div>
@@ -550,7 +962,34 @@ Public Member Functions</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a75e26bae9c6f4b9156579d4fd628307c">aw::smlq_sfw::core::ITelemetry</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html#l00023">23</a> of file <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html#l00025">25</a> of file <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a7e47d4c0584c1adf756e6ba1e52d208b" name="a7e47d4c0584c1adf756e6ba1e52d208b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7e47d4c0584c1adf756e6ba1e52d208b">&#9670;&#160;</a></span>transfers()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt; std::pair&lt; <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ab5ab207fb7dcea2f89349ee673623ff3">aw::smlq_sfw::core::MediaTransferDirection</a>, std::uint64_t &gt; &gt; channel_tg_test::RecordingTelemetry::transfers </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html#l00118">118</a> of file <a class="el" href="channel__tg_2tests_2fixtures_2telemetry_8hpp_source.html">telemetry.hpp</a>.</p>
 
 </div>
 </div>

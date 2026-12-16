@@ -13,5 +13,9 @@ var dir_67400e4f2232f9e87d5373576f9f9ce8 =
     [ "011_notes.hpp", "011__notes_8hpp.html", "011__notes_8hpp" ],
     [ "012_web_documents.hpp", "012__web__documents_8hpp.html", "012__web__documents_8hpp" ],
     [ "013_web_chunks.hpp", "013__web__chunks_8hpp.html", "013__web__chunks_8hpp" ],
+    [ "014_contact_attitude.hpp", "014__contact__attitude_8hpp.html", "014__contact__attitude_8hpp" ],
+    [ "015_management_audit.hpp", "015__management__audit_8hpp.html", "015__management__audit_8hpp" ],
+    [ "016_provider_usage.hpp", "016__provider__usage_8hpp.html", "016__provider__usage_8hpp" ],
+    [ "017_confirmation_chat.hpp", "017__confirmation__chat_8hpp.html", "017__confirmation__chat_8hpp" ],
     [ "migration.hpp", "migration_8hpp.html", "migration_8hpp" ]
 ];

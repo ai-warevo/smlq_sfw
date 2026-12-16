@@ -198,11 +198,11 @@ E2E-CONFIG-05 — A number out of its documented range is refused by name, never
 E2E-CONFIG-06 — An endpoint is refused for userinfo, query, fragment, whitespace, a control byte or a trailing slash</h2>
 <ul>
 <li><b>Tag:</b> [auto-e2e] · drive=process · source: <a class="el" href="md_docs_2CONFIGURATION.html#keys" title="Keys">CONFIGURATION § Keys</a>, <a class="el" href="md_docs_2CONFIGURATION.html#validation" title="Validation">§ Validation</a>, <a class="el" href="md_docs_2CONFIGURATION.html#security-rules" title="Security rules">§ Security rules</a></li>
-<li><b>Setup:</b> six files over <span class="tt">cfg/ok.json</span> each setting <span class="tt">http_mock.endpoint</span> to one rejected form of the double's address: <span class="tt"><a href="http://u:p">http://u:p</a>@127.0.0.1:8080</span>, <span class="tt"><a href="http://127.0.0.1:8080?x=1">http://127.0.0.1:8080?x=1</a></span>, <span class="tt"><a href="http://127.0.0.1:8080">http://127.0.0.1:8080</a>#f</span>, <span class="tt"><a href="http://127.0.0.1:">http://127.0.0.1:</a> 8080</span>, <span class="tt"><a href="http://127.0.0.1:8080">http://127.0.0.1:8080</a></span> with a <span class="tt">0x01</span> byte appended, <span class="tt"><a href="http://127.0.0.1:8080/">http://127.0.0.1:8080/</a></span>; a seventh sets <span class="tt">llm.endpoint=<a href="http://u:p">http://u:p</a>@127.0.0.1:6969</span></li>
+<li><b>Setup:</b> six files over <span class="tt">cfg/ok.json</span> each setting <span class="tt">http_mock.endpoint</span> to one rejected form of the double's address: <span class="tt"><a href="http://u:p">http://u:p</a>@127.0.0.1:8080</span>, <span class="tt"><a href="http://127.0.0.1:8080?x=1">http://127.0.0.1:8080?x=1</a></span>, <span class="tt"><a href="http://127.0.0.1:8080">http://127.0.0.1:8080</a>#f</span>, <span class="tt"><a href="http://127.0.0.1:">http://127.0.0.1:</a> 8080</span>, <span class="tt"><a href="http://127.0.0.1:8080">http://127.0.0.1:8080</a></span> with a <span class="tt">0x01</span> byte appended, <span class="tt"><a href="http://127.0.0.1:8080/">http://127.0.0.1:8080/</a></span>; a seventh replaces <span class="tt">llm.providers</span> with one entry whose <span class="tt">endpoint</span> is <span class="tt"><a href="http://u:p">http://u:p</a>@127.0.0.1:6969</span></li>
 <li><b>Action:</b> start the binary once per file with <span class="tt">--config</span> naming it, each of them also carrying <span class="tt">llm.use_mock=false</span>, so the rule is shown to hold for an address nothing in the run is switched to</li>
 <li><b>Assert:</b><ul>
 <li>exit: <span class="tt">== 1</span> for every run</li>
-<li>log: each record names the key it refused — <span class="tt">http_mock.endpoint</span>, or <span class="tt">llm.endpoint</span> for the seventh — and the run never starts</li>
+<li>log: each record names the key it refused — <span class="tt">http_mock.endpoint</span>, or <span class="tt">llm.providers[0].endpoint</span> for the seventh — and the run never starts</li>
 <li>log: no record carries <span class="tt">u:p</span>, because the resolved configuration is logged and userinfo is refused for that reason</li>
 </ul>
 </li>
@@ -237,10 +237,10 @@ E2E-CONFIG-08 — A refusal names the setting and never the value it was given</
 E2E-CONFIG-09 — A reload applies <span class="tt">llm.system_prompt</span> and <span class="tt">logging.level</span>; the next turn is the new persona</h2>
 <ul>
 <li><b>Tag:</b> [auto-e2e] · drive=process · source: <a class="el" href="md_docs_2CONFIGURATION.html#what-a-reload-applies" title="What a reload applies">CONFIGURATION § What a reload applies</a>, <a class="el" href="md_docs_2RUNTIME.html#live-reload" title="Live reload">RUNTIME § Live reload</a>, <a class="el" href="md_docs_2RUNTIME.html#health-endpoint" title="Health endpoint">§ Health endpoint</a></li>
-<li><b>Setup:</b> <span class="tt">cfg/ok.json</span> with <span class="tt">llm.system_prompt="P1"</span>, <span class="tt">llm.model="m1"</span>, <span class="tt">logging.level=INFO</span> and <span class="tt">brain.live_reply=false</span> (one message per reply), the double answering a plain-text completion (the mapping with no marker in the last user message)</li>
+<li><b>Setup:</b> <span class="tt">cfg/ok.json</span> with <span class="tt">llm.system_prompt="P1"</span>, the first <span class="tt">llm.providers</span> entry's <span class="tt">model="m1"</span>, <span class="tt">logging.level=INFO</span>, <span class="tt">brain.live_reply=false</span> (one message per reply) and the double answering the markerless completion</li>
 <li><b>Action:</b> the husband sends one plain text message, then the runner rewrites <span class="tt">cfg/ok.json</span> changing <span class="tt">llm.system_prompt</span> to <span class="tt">"P2"</span> and <span class="tt">logging.level</span> to <span class="tt">DEBUG</span>, and sends a second message after the quiet window</li>
 <li><b>Assert:</b><ul>
-<li>action: <span class="tt">GET <a href="http://127.0.0.1:8080/__admin/requests">http://127.0.0.1:8080/__admin/requests</a></span> shows the second turn's completion carrying <span class="tt">P2</span> as its <span class="tt">system</span> message where the first carried <span class="tt">P1</span></li>
+<li>action: <span class="tt">GET <a href="http://127.0.0.1:8080/__admin/requests">http://127.0.0.1:8080/__admin/requests</a></span> shows the second turn's completion opening its <span class="tt">system</span> message with <span class="tt">P2</span> where the first opened with <span class="tt">P1</span> (the persona, then the line that says who is speaking)</li>
 <li>log: <span class="tt">data/e2e.log</span> holds records at <span class="tt">Debug</span> for the second turn and held none for the first</li>
 <li>metrics: <span class="tt">config_reload_total{result="applied"} += 1</span></li>
 <li>metrics: <span class="tt">config_watch_ready == 1</span>; <span class="tt">config_watch_changes_total += 1</span>; <span class="tt">config_watch_last_change_timestamp_seconds &gt; 0</span></li>
@@ -251,11 +251,11 @@ E2E-CONFIG-09 — A reload applies <span class="tt">llm.system_prompt</span> and
 E2E-CONFIG-10 — Every other key is restart-only: one <span class="tt">Info</span> names it, the running value stays</h2>
 <ul>
 <li><b>Tag:</b> [auto-e2e] · drive=process · source: <a class="el" href="md_docs_2CONFIGURATION.html#what-a-reload-applies" title="What a reload applies">CONFIGURATION § What a reload applies</a>, <a class="el" href="md_docs_2RUNTIME.html#live-reload" title="Live reload">RUNTIME § Live reload</a></li>
-<li><b>Setup:</b> <span class="tt">cfg/ok.json</span> with <span class="tt">llm.model="m1"</span> and <span class="tt">brain.live_reply=false</span> (one message per reply); the double on the no-marker mapping</li>
-<li><b>Action:</b> the husband sends one plain text message; the runner rewrites <span class="tt">cfg/ok.json</span> changing only <span class="tt">llm.model</span> to <span class="tt">"m2"</span> and sends a second message; then it rewrites the file with content nothing in it changes and waits out the quiet window again</li>
+<li><b>Setup:</b> <span class="tt">cfg/ok.json</span> with the first <span class="tt">llm.providers</span> entry's <span class="tt">model="m1"</span> and <span class="tt">brain.live_reply=false</span> (one message per reply); the double on the no-marker mapping</li>
+<li><b>Action:</b> the husband sends one plain text message; the runner rewrites <span class="tt">cfg/ok.json</span> changing only that entry's <span class="tt">model</span> to <span class="tt">"m2"</span> and sends a second message; then it rewrites the file with content nothing in it changes and waits out the quiet window again</li>
 <li><b>Assert:</b><ul>
 <li>action: the second turn's completion still names <span class="tt">m1</span> as its <span class="tt">model</span> — the running value stayed</li>
-<li>log: exactly one <span class="tt">Info</span> record naming <span class="tt">llm.model</span>, and no <span class="tt">Error</span></li>
+<li>log: exactly one <span class="tt">Info</span> record naming <span class="tt">llm.providers</span>, and no <span class="tt">Error</span></li>
 <li>metrics: <span class="tt">config_reload_total{result="restart_only"} += 1</span></li>
 <li>metrics: <span class="tt">config_reload_total{result="unchanged"} += 1</span> for the rewrite that changed nothing</li>
 <li>metrics: <span class="tt">config_reload_total{result="applied"}</span> unchanged across both rewrites</li>
@@ -270,7 +270,7 @@ E2E-CONFIG-11 — A replacement that fails any rule changes nothing and is one <
 <li><b>Action:</b> the husband sends a message, the runner writes the replacement, waits out the quiet window, and sends another message</li>
 <li><b>Assert:</b><ul>
 <li>log: exactly one <span class="tt">Error</span> record carrying <span class="tt">config_reload_failed</span> and naming <span class="tt">telegram.nmae</span>, and no record carries the value <span class="tt">x</span> it was given</li>
-<li>action: the double shows both turns' completions carrying <span class="tt">P1</span> as their <span class="tt">system</span> message</li>
+<li>action: the double shows both turns' completions opening their <span class="tt">system</span> message with <span class="tt">P1</span></li>
 <li>metrics: <span class="tt">config_reload_total{result="invalid"} += 1</span>; every other <span class="tt">result</span> value unchanged</li>
 <li>metrics: <span class="tt">config_watch_changes_total += 1</span> — the watch saw the change and the running configuration stayed</li>
 <li>health: <span class="tt">GET <a href="http://127.0.0.1:9090/health">http://127.0.0.1:9090/health</a></span> still answers 200, the run unaffected</li>

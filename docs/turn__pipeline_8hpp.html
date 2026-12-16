@@ -121,6 +121,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('turn__pipeline
 <p>TurnInput, TurnPipeline — one turn's stages, from the burst to the reply, its pieces and its two bounded tails.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="include_2brain_2activity_8hpp_source.html">brain/activity.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="attitude_8hpp_source.html">brain/attitude.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="echo__delay_8hpp_source.html">brain/echo_delay.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="handler_8hpp_source.html">brain/handler.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="mood_8hpp_source.html">brain/mood.hpp</a>&quot;</code><br />
@@ -129,6 +130,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('turn__pipeline
 <code>#include &quot;<a class="el" href="domains_2brain_2include_2brain_2proactive_8hpp_source.html">brain/proactive.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="prompt__source_8hpp_source.html">brain/prompt_source.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="reply__style_8hpp_source.html">character/reply_style.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="core_2include_2core_2channel_2management_8hpp_source.html">core/channel/management.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="message_8hpp_source.html">core/channel/message.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="queries_8hpp_source.html">core/channel/queries.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="facts_8hpp_source.html">core/config/facts.hpp</a>&quot;</code><br />
@@ -141,6 +143,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('turn__pipeline
 <code>#include &quot;<a class="el" href="core_2include_2core_2storage_2memory__store_8hpp_source.html">core/storage/memory_store.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="itelemetry_8hpp_source.html">core/telemetry/itelemetry.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="executor_8hpp_source.html">core/tools/executor.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="turn__trace_8hpp_source.html">core/trace/turn_trace.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="types_8hpp_source.html">core/types.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="tool__index_8hpp_source.html">tools/tool_index.hpp</a>&quot;</code><br />
 <code>#include &lt;aw/tpl/threading/cancellation_token.hpp&gt;</code><br />
@@ -160,6 +163,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('turn__pipeline
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Abrain_3A_3ATurnInput" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Abrain_3A_3ATurnInput"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1TurnInput.html">aw::smlq_sfw::brain::TurnInput</a></td></tr>
+<tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Abrain_3A_3ASentReply" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Abrain_3A_3ASentReply"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1SentReply.html">aw::smlq_sfw::brain::SentReply</a></td></tr>
+<tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Abrain_3A_3ATurnOutcome" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Abrain_3A_3ATurnOutcome"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1TurnOutcome.html">aw::smlq_sfw::brain::TurnOutcome</a></td></tr>
+<tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Abrain_3A_3ACheckpointAnswer" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Abrain_3A_3ACheckpointAnswer"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1CheckpointAnswer.html">aw::smlq_sfw::brain::CheckpointAnswer</a></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Abrain_3A_3ATurnPipeline" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Abrain_3A_3ATurnPipeline"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1TurnPipeline.html">aw::smlq_sfw::brain::TurnPipeline</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
@@ -167,6 +173,11 @@ Namespaces</h2></td></tr>
 <tr class="memitem:aw" id="r_aw"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw.html">aw</a></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw" id="r_aw_3A_3Asmlq_5Fsfw"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw.html">aw::smlq_sfw</a></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Abrain" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Abrain"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html">aw::smlq_sfw::brain</a></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
+Variables</h2></td></tr>
+<tr class="memitem:a9b972c1deb5ccf74e07f917971711347" id="r_a9b972c1deb5ccf74e07f917971711347"><td class="memItemLeft">constexpr std::string_view&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a9b972c1deb5ccf74e07f917971711347">aw::smlq_sfw::brain::kOwnerConfirmation</a> = &quot;подтверждаю&quot;</td></tr>
+<tr class="memitem:acf68221f2d1408e01fce3a05d8a9661c" id="r_acf68221f2d1408e01fce3a05d8a9661c"><td class="memItemLeft">constexpr std::string_view&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#acf68221f2d1408e01fce3a05d8a9661c">aw::smlq_sfw::brain::kOwnerCancellation</a> = &quot;отмена&quot;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>TurnInput, TurnPipeline — one turn's stages, from the burst to the reply, its pieces and its two bounded tails. </p>

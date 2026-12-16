@@ -8,6 +8,7 @@ var turn__trace_8hpp =
       [ "aw::smlq_sfw::core::TurnStepKind::tool_exec", "namespaceaw_1_1smlq__sfw_1_1core.html#a3ff4d44ea462322d6959b0dc6babd942ad9a87f27f520d0464e81f8e59fa76285", null ],
       [ "aw::smlq_sfw::core::TurnStepKind::facts_extract", "namespaceaw_1_1smlq__sfw_1_1core.html#a3ff4d44ea462322d6959b0dc6babd942a47bde02c38c1e422aa317c174b82f244", null ],
       [ "aw::smlq_sfw::core::TurnStepKind::mood_proposal", "namespaceaw_1_1smlq__sfw_1_1core.html#a3ff4d44ea462322d6959b0dc6babd942a4bf1eb31ceab7837466b8aa9411998db", null ],
+      [ "aw::smlq_sfw::core::TurnStepKind::attitude_proposal", "namespaceaw_1_1smlq__sfw_1_1core.html#a3ff4d44ea462322d6959b0dc6babd942ae8540cadc424177cce16f1a0a20b4461", null ],
       [ "aw::smlq_sfw::core::TurnStepKind::confirm_interrupt", "namespaceaw_1_1smlq__sfw_1_1core.html#a3ff4d44ea462322d6959b0dc6babd942a58f51eac30096e71efed1bee250e0b0d", null ]
     ] ],
     [ "aw::smlq_sfw::core::TurnStepStatus", "namespaceaw_1_1smlq__sfw_1_1core.html#ab5eea9fcbe43844d42d38d2f4546b5a7", [

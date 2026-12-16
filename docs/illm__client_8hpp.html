@@ -122,6 +122,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('illm__client_8
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="error_8hpp_source.html">core/error.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="tool_8hpp_source.html">core/tools/tool.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="turn__trace_8hpp_source.html">core/trace/turn_trace.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="types_8hpp_source.html">core/types.hpp</a>&quot;</code><br />
 <code>#include &lt;aw/tpl/threading/cancellation_token.hpp&gt;</code><br />
 <code>#include &lt;aw/tpl/threading/tasks/task.hpp&gt;</code><br />
@@ -145,6 +146,7 @@ Classes</h2></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Acore_3A_3Allm_3A_3AGenerateResponse" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Acore_3A_3Allm_3A_3AGenerateResponse"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateResponse.html">aw::smlq_sfw::core::llm::GenerateResponse</a></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Acore_3A_3Allm_3A_3AEmbeddingRequest" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Acore_3A_3Allm_3A_3AEmbeddingRequest"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1EmbeddingRequest.html">aw::smlq_sfw::core::llm::EmbeddingRequest</a></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Acore_3A_3Allm_3A_3AEmbeddingResponse" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Acore_3A_3Allm_3A_3AEmbeddingResponse"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1EmbeddingResponse.html">aw::smlq_sfw::core::llm::EmbeddingResponse</a></td></tr>
+<tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Acore_3A_3Allm_3A_3ARerankRequest" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Acore_3A_3Allm_3A_3ARerankRequest"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1RerankRequest.html">aw::smlq_sfw::core::llm::RerankRequest</a></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Acore_3A_3Allm_3A_3AILLMClient" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Acore_3A_3Allm_3A_3AILLMClient"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient.html">aw::smlq_sfw::core::llm::ILLMClient</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
@@ -164,9 +166,10 @@ Enumerations</h2></td></tr>
 &#160;&#160;<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1llm.html#ac0d91e34690d3b5f99563064850fae7eae84afaab83ecb301b3d97ce4174d2773">aw::smlq_sfw::core::llm::reply</a>
 , <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1llm.html#ac0d91e34690d3b5f99563064850fae7eaf133323155121390aee89d77c925091c">aw::smlq_sfw::core::llm::facts</a>
 , <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1llm.html#ac0d91e34690d3b5f99563064850fae7eadc27c0e30cacf9b64bc66bc26f09c89a">aw::smlq_sfw::core::llm::mood</a>
-, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1llm.html#ac0d91e34690d3b5f99563064850fae7ea27e5857c0551d41b349ffe088ee5af95">aw::smlq_sfw::core::llm::photo_prompt</a>
+, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1llm.html#ac0d91e34690d3b5f99563064850fae7eab43b3777e949a30229c2121fb22a8285">aw::smlq_sfw::core::llm::attitude</a>
 , <br />
-&#160;&#160;<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1llm.html#ac0d91e34690d3b5f99563064850fae7eadc25b072f93f8162c4a0371018e36eb7">aw::smlq_sfw::core::llm::photo_verdict</a>
+&#160;&#160;<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1llm.html#ac0d91e34690d3b5f99563064850fae7ea27e5857c0551d41b349ffe088ee5af95">aw::smlq_sfw::core::llm::photo_prompt</a>
+, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1llm.html#ac0d91e34690d3b5f99563064850fae7eadc25b072f93f8162c4a0371018e36eb7">aw::smlq_sfw::core::llm::photo_verdict</a>
 <br />
  }</td></tr>
 </table>

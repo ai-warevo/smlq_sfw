@@ -120,10 +120,13 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('itelemetry_8hp
 
 <p>ITelemetry, the metrics and health contract a domain reports through: the label values it takes are the enums of <a class="el" href="labels_8hpp.html" title="The bounded label vocabularies of the telemetry contract — one enum per label and the one spelling of...">labels.hpp</a>, every method is a no-op by default so the base class doubles as the disabled implementation, and an implementation must be thread-safe — calls arrive from the TDLib receive thread and from coroutine threads.  
 <a href="#details">More...</a></p>
-<div class="textblock"><code>#include &quot;<a class="el" href="labels_8hpp_source.html">core/telemetry/labels.hpp</a>&quot;</code><br />
+<div class="textblock"><code>#include &quot;<a class="el" href="mcp_2mcp_8hpp_source.html">core/mcp/mcp.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="labels_8hpp_source.html">core/telemetry/labels.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="types_8hpp_source.html">core/types.hpp</a>&quot;</code><br />
 <code>#include &lt;chrono&gt;</code><br />
 <code>#include &lt;cstddef&gt;</code><br />
+<code>#include &lt;cstdint&gt;</code><br />
+<code>#include &lt;string_view&gt;</code><br />
 </div>
 <p><a href="itelemetry_8hpp_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">

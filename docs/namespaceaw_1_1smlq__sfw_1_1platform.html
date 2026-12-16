@@ -122,6 +122,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('namespaceaw_1_
 Classes</h2></td></tr>
 <tr class="memitem:CaptureStream" id="r_CaptureStream"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1platform_1_1CaptureStream.html">CaptureStream</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Redirects a C standard stream (<span class="tt">stdout</span> or <span class="tt">stderr</span>, by the FILE*) into a temporary file for the object's lifetime and restores the previous descriptor on destruction, so everything written through the stream while the object lives is read back with <a class="el" href="classaw_1_1smlq__sfw_1_1platform_1_1CaptureStream.html#a62f107eff6c603b25cb3c64e253a6162">contents()</a>.  <a href="classaw_1_1smlq__sfw_1_1platform_1_1CaptureStream.html#details">More...</a><br /></td></tr>
+<tr class="memitem:ChildProcess" id="r_ChildProcess"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1platform_1_1ChildProcess.html">ChildProcess</a></td></tr>
 <tr class="memitem:FileWatch" id="r_FileWatch"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1platform_1_1FileWatch.html">FileWatch</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Watches one file's name for changes.  <a href="classaw_1_1smlq__sfw_1_1platform_1_1FileWatch.html#details">More...</a><br /></td></tr>
 <tr class="memitem:LocalCalendar" id="r_LocalCalendar"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1platform_1_1LocalCalendar.html">LocalCalendar</a></td></tr>
@@ -147,6 +148,7 @@ Enumerations</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:aa68cb4fdf8ccea1ab7ddb4a276c8a0bc" id="r_aa68cb4fdf8ccea1ab7ddb4a276c8a0bc"><td class="memItemLeft">std::unique_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1platform_1_1ChildProcess.html">ChildProcess</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#aa68cb4fdf8ccea1ab7ddb4a276c8a0bc">spawn_process</a> (std::vector&lt; std::string &gt; argv, const std::map&lt; std::string, std::string &gt; &amp;env)</td></tr>
 <tr class="memitem:acee5751fe7b91a1ce20be330d854341b" id="r_acee5751fe7b91a1ce20be330d854341b"><td class="memItemLeft">std::optional&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1platform_1_1SecretString.html">SecretString</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#acee5751fe7b91a1ce20be330d854341b">read_console_line</a> (std::stop_token stop)</td></tr>
 <tr class="memdesc:acee5751fe7b91a1ce20be330d854341b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads one line from standard input without echoing anything itself, and returns it as the secret it is: the caller owns the container, whose destructor wipes the bytes.  <br /></td></tr>
 <tr class="memitem:abfde533f14a0ec436c0527aef381cfe3" id="r_abfde533f14a0ec436c0527aef381cfe3"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#abfde533f14a0ec436c0527aef381cfe3">enable_utf8_console</a> () noexcept</td></tr>
@@ -485,6 +487,37 @@ Functions</h2></td></tr>
 <p>Returns false when the host refused (an invalid name, out of memory). </p>
 
 <p class="definition">Definition at line <a class="el" href="posix_2env_8cpp_source.html#l00024">24</a> of file <a class="el" href="posix_2env_8cpp_source.html">env.cpp</a>.</p>
+
+</div>
+</div>
+<a id="aa68cb4fdf8ccea1ab7ddb4a276c8a0bc" name="aa68cb4fdf8ccea1ab7ddb4a276c8a0bc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa68cb4fdf8ccea1ab7ddb4a276c8a0bc">&#9670;&#160;</a></span>spawn_process()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::unique_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1platform_1_1ChildProcess.html">ChildProcess</a> &gt; aw::smlq_sfw::platform::spawn_process </td>
+          <td>(</td>
+          <td class="paramtype">std::vector&lt; std::string &gt;</td>          <td class="paramname"><span class="paramname"><em>argv</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::map&lt; std::string, std::string &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>env</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="posix_2child__process_8cpp_source.html#l00319">319</a> of file <a class="el" href="posix_2child__process_8cpp_source.html">child_process.cpp</a>.</p>
 
 </div>
 </div>

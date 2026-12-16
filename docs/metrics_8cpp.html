@@ -118,14 +118,14 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('metrics_8cpp.h
 </div><!--header-->
 <div class="contents">
 
-<p>The registry the process builds: the Prometheus counters, gauges and histograms `ITelemetry` increments, HealthState's collector, and the exposer that answers /metrics and /health.  
+<p>The registry the process builds: the Prometheus counters, gauges and histograms `ITelemetry` increments, HealthState's collector, the readiness answer, and the server that serves them.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="metrics_8hpp_source.html">telemetry/metrics.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="logger_8hpp_source.html">telemetry/logger.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="metrics__impl_8hpp_source.html">metrics_impl.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="metrics__labels_8hpp_source.html">metrics_labels.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="metrics__server_8hpp_source.html">metrics_server.hpp</a>&quot;</code><br />
 <code>#include &lt;prometheus/counter.h&gt;</code><br />
-<code>#include &lt;prometheus/exposer.h&gt;</code><br />
 <code>#include &lt;prometheus/gauge.h&gt;</code><br />
 <code>#include &lt;prometheus/histogram.h&gt;</code><br />
 <code>#include &lt;prometheus/metric_family.h&gt;</code><br />
@@ -145,9 +145,14 @@ Namespaces</h2></td></tr>
 <tr class="memitem:aw" id="r_aw"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw.html">aw</a></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw" id="r_aw_3A_3Asmlq_5Fsfw"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw.html">aw::smlq_sfw</a></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Atelemetry" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Atelemetry"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1telemetry.html">aw::smlq_sfw::telemetry</a></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
+Functions</h2></td></tr>
+<tr class="memitem:af376d8a77a064a5d7df4b8f1d742513c" id="r_af376d8a77a064a5d7df4b8f1d742513c"><td class="memItemLeft"><a class="el" href="structaw_1_1smlq__sfw_1_1telemetry_1_1ReadinessAnswer.html">ReadinessAnswer</a>&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1telemetry.html#af376d8a77a064a5d7df4b8f1d742513c">aw::smlq_sfw::telemetry::readiness_answer</a> (const <a class="el" href="classaw_1_1smlq__sfw_1_1telemetry_1_1HealthState.html">HealthState</a> &amp;health)</td></tr>
+<tr class="memdesc:af376d8a77a064a5d7df4b8f1d742513c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Readiness: 200 with <span class="tt">ready</span> only while the session is authorized and connected, every migration of this build ran, and the reply model answered at least once since the start; otherwise 503 with one line per failing condition.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>The registry the process builds: the Prometheus counters, gauges and histograms `ITelemetry` increments, HealthState's collector, and the exposer that answers /metrics and /health. </p>
+<div class="textblock"><p>The registry the process builds: the Prometheus counters, gauges and histograms `ITelemetry` increments, HealthState's collector, the readiness answer, and the server that serves them. </p>
 <p>What a domain reports is <a class="el" href="metrics__report_8cpp.html" title="What a domain reports: one body per `ITelemetry` call, each moving the family it names.">metrics_report.cpp</a>'s. </p>
 
 <p class="definition">Definition in file <a class="el" href="metrics_8cpp_source.html">metrics.cpp</a>.</p>

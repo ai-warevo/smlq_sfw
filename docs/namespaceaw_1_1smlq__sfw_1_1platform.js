@@ -1,6 +1,7 @@
 var namespaceaw_1_1smlq__sfw_1_1platform =
 [
     [ "CaptureStream", "classaw_1_1smlq__sfw_1_1platform_1_1CaptureStream.html", "classaw_1_1smlq__sfw_1_1platform_1_1CaptureStream" ],
+    [ "ChildProcess", "classaw_1_1smlq__sfw_1_1platform_1_1ChildProcess.html", "classaw_1_1smlq__sfw_1_1platform_1_1ChildProcess" ],
     [ "FileWatch", "classaw_1_1smlq__sfw_1_1platform_1_1FileWatch.html", "classaw_1_1smlq__sfw_1_1platform_1_1FileWatch" ],
     [ "LocalCalendar", "structaw_1_1smlq__sfw_1_1platform_1_1LocalCalendar.html", "structaw_1_1smlq__sfw_1_1platform_1_1LocalCalendar" ],
     [ "PrivateDirectory", "structaw_1_1smlq__sfw_1_1platform_1_1PrivateDirectory.html", "structaw_1_1smlq__sfw_1_1platform_1_1PrivateDirectory" ],
@@ -23,6 +24,7 @@ var namespaceaw_1_1smlq__sfw_1_1platform =
     [ "reset_signal_handlers_to_default", "namespaceaw_1_1smlq__sfw_1_1platform.html#a580497e5ea12bfd87688e435d9fe7353", null ],
     [ "run_command", "namespaceaw_1_1smlq__sfw_1_1platform.html#a320988229f7322256cf15390e6a21170", null ],
     [ "set_env", "namespaceaw_1_1smlq__sfw_1_1platform.html#a6f49ac10ea6ff6a2e7da3caa2a99111c", null ],
+    [ "spawn_process", "namespaceaw_1_1smlq__sfw_1_1platform.html#aa68cb4fdf8ccea1ab7ddb4a276c8a0bc", null ],
     [ "unset_env", "namespaceaw_1_1smlq__sfw_1_1platform.html#a884991bf4d63a7c1648e3918319e95fd", null ],
     [ "watch_file", "namespaceaw_1_1smlq__sfw_1_1platform.html#af6569e811c0922957e6f53e97b2a5eb0", null ],
     [ "wipe_memory", "namespaceaw_1_1smlq__sfw_1_1platform.html#a83e9e726d74875fa7e710c2a6b3e7da7", null ],

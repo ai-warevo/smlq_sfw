@@ -75,11 +75,24 @@ var NAVTREE =
     ] ],
     [ "Deployment", "md_docs_2DEPLOYMENT.html", [
       [ "Ways to run", "md_docs_2DEPLOYMENT.html#ways-to-run", null ],
+      [ "Release", "md_docs_2DEPLOYMENT.html#release", null ],
       [ "Starting the bot with a model server", "md_docs_2DEPLOYMENT.html#starting-the-bot-with-a-model-server", null ],
-      [ "First-time login", "md_docs_2DEPLOYMENT.html#first-time-login", null ],
+      [ "Replacing a model", "md_docs_2DEPLOYMENT.html#replacing-a-model", null ],
+      [ "First-time login", "md_docs_2DEPLOYMENT.html#first-time-login", [
+        [ "Re-authentication", "md_docs_2DEPLOYMENT.html#re-authentication", null ]
+      ] ],
       [ "Proxy", "md_docs_2DEPLOYMENT.html#proxy", null ],
       [ "Session at rest", "md_docs_2DEPLOYMENT.html#session-at-rest", null ],
-      [ "Health check", "md_docs_2DEPLOYMENT.html#health-check", null ]
+      [ "Backups and restore", "md_docs_2DEPLOYMENT.html#backups-and-restore", null ],
+      [ "Database migration", "md_docs_2DEPLOYMENT.html#database-migration", null ],
+      [ "Health check", "md_docs_2DEPLOYMENT.html#health-check", null ],
+      [ "Operating incidents", "md_docs_2DEPLOYMENT.html#operating-incidents", [
+        [ "ComfyUI failures", "md_docs_2DEPLOYMENT.html#comfyui-failures", null ],
+        [ "Piper / TTS failures", "md_docs_2DEPLOYMENT.html#piper--tts-failures", null ],
+        [ "Transcription and web failures", "md_docs_2DEPLOYMENT.html#transcription-and-web-failures", null ],
+        [ "Disk pressure", "md_docs_2DEPLOYMENT.html#disk-pressure", null ],
+        [ "Rate-limit incidents", "md_docs_2DEPLOYMENT.html#rate-limit-incidents", null ]
+      ] ]
     ] ],
     [ "Development", "md_docs_2DEVELOPMENT.html", [
       [ "Toolchains and presets", "md_docs_2DEVELOPMENT.html#toolchains-and-presets", null ],
@@ -120,6 +133,10 @@ var NAVTREE =
     [ "Access scenarios", "md_docs_2e2e_2access.html", [
       [ "Notes", "md_docs_2e2e_2access.html#notes", null ]
     ] ],
+    [ "Attitude scenarios", "md_docs_2e2e_2attitude.html", null ],
+    [ "Backup scenarios", "md_docs_2e2e_2backups.html", [
+      [ "Notes", "md_docs_2e2e_2backups.html#notes-1", null ]
+    ] ],
     [ "Configuration", "md_docs_2e2e_2configuration.html", [
       [ "Fixtures", "md_docs_2e2e_2configuration.html#fixtures", [
         [ "E2E-CONFIG-01 — The path is <span class=\"tt\">--config</span>, then <span class=\"tt\">SMLQ_CONFIG_PATH</span>, then <span class=\"tt\">./config.json</span>; a run with no file aborts", "md_docs_2e2e_2configuration.html#e2e-config-01--the-path-is---config-then-smlq_config_path-then-configjson-a-run-with-no-file-aborts", null ],
@@ -139,22 +156,24 @@ var NAVTREE =
       [ "Note", "md_docs_2e2e_2configuration.html#note", null ]
     ] ],
     [ "Inbound filter scenarios", "md_docs_2e2e_2inbound-filter.html", [
-      [ "Notes", "md_docs_2e2e_2inbound-filter.html#notes-1", null ]
+      [ "Notes", "md_docs_2e2e_2inbound-filter.html#notes-2", null ]
     ] ],
     [ "Live reply", "md_docs_2e2e_2live-reply.html", [
-      [ "Notes", "md_docs_2e2e_2live-reply.html#notes-2", null ]
+      [ "Notes", "md_docs_2e2e_2live-reply.html#notes-3", null ]
     ] ],
     [ "Model reply", "md_docs_2e2e_2llm-reply.html", [
-      [ "Notes", "md_docs_2e2e_2llm-reply.html#notes-3", null ]
+      [ "Notes", "md_docs_2e2e_2llm-reply.html#notes-4", null ]
     ] ],
+    [ "MCP", "md_docs_2e2e_2mcp.html", null ],
     [ "Media scenarios", "md_docs_2e2e_2media.html", null ],
     [ "Memory scenarios", "md_docs_2e2e_2memory.html", [
-      [ "Notes", "md_docs_2e2e_2memory.html#notes-4", null ]
+      [ "Notes", "md_docs_2e2e_2memory.html#notes-5", null ]
     ] ],
     [ "Observability", "md_docs_2e2e_2observability.html", [
-      [ "Notes", "md_docs_2e2e_2observability.html#notes-5", null ]
+      [ "Notes", "md_docs_2e2e_2observability.html#notes-6", null ]
     ] ],
     [ "Photos", "md_docs_2e2e_2photos.html", null ],
+    [ "Model providers", "md_docs_2e2e_2providers.html", null ],
     [ "Rate", "md_docs_2e2e_2rate.html", [
       [ "Drive note", "md_docs_2e2e_2rate.html#drive-note", null ]
     ] ],
@@ -171,6 +190,7 @@ var NAVTREE =
         [ "E2E-CLI-09 — <span class=\"tt\">--approve-personality</span> prints one record and exits 0; a refused profile writes nothing", "md_docs_2e2e_2runtime-cli.html#e2e-cli-09----approve-personality-prints-one-record-and-exits-0-a-refused-profile-writes-nothing", null ],
         [ "E2E-CLI-10 — <span class=\"tt\">--limit</span> defaults to twenty turns and caps at 500, and <span class=\"tt\">make traces</span> / <span class=\"tt\">make trace</span> are its wrappers", "md_docs_2e2e_2runtime-cli.html#e2e-cli-10----limit-defaults-to-twenty-turns-and-caps-at-500-and-make-traces--make-trace-are-its-wrappers", null ],
         [ "E2E-CLI-11 — A trace command's refusals: an unknown id, a malformed id or limit, a database that is not there", "md_docs_2e2e_2runtime-cli.html#e2e-cli-11--a-trace-commands-refusals-an-unknown-id-a-malformed-id-or-limit-a-database-that-is-not-there", null ],
+        [ "E2E-CLI-13 — <span class=\"tt\">--eval-turn</span> runs one plain reply through the headless graph, with no Telegram and a temporary store", "md_docs_2e2e_2runtime-cli.html#e2e-cli-13----eval-turn-runs-one-plain-reply-through-the-headless-graph-with-no-telegram-and-a-temporary-store", null ],
         [ "E2E-CLI-12 — The Compose entry points: the release image read-only with state on volumes, scraped on <span class=\"tt\">0.0.0.0</span>", "md_docs_2e2e_2runtime-cli.html#e2e-cli-12--the-compose-entry-points-the-release-image-read-only-with-state-on-volumes-scraped-on-0000", null ]
       ] ]
     ] ],
@@ -187,8 +207,14 @@ var NAVTREE =
       [ "Ground rules", "md_docs_2E2E__SCENARIOS.html#ground-rules", null ]
     ] ],
     [ "AI evals", "md_docs_2EVALS.html", [
+      [ "The two modes", "md_docs_2EVALS.html#the-two-modes", [
+        [ "Pipeline mode (default)", "md_docs_2EVALS.html#pipeline-mode-default", null ],
+        [ "Model mode", "md_docs_2EVALS.html#model-mode", null ]
+      ] ],
       [ "What it runs", "md_docs_2EVALS.html#what-it-runs", null ],
       [ "The case format", "md_docs_2EVALS.html#the-case-format", null ],
+      [ "Model candidates", "md_docs_2EVALS.html#model-candidates", null ],
+      [ "Embedding candidates", "md_docs_2EVALS.html#embedding-candidates", null ],
       [ "Limits", "md_docs_2EVALS.html#limits", null ]
     ] ],
     [ "Event flow", "md_docs_2EVENT__FLOW.html", [
@@ -205,6 +231,7 @@ var NAVTREE =
       [ "A reply sent while it is written", "md_docs_2EVENT__FLOW.html#a-reply-sent-while-it-is-written", null ],
       [ "The proactive turn", "md_docs_2EVENT__FLOW.html#the-proactive-turn", null ],
       [ "The deferred turn", "md_docs_2EVENT__FLOW.html#the-deferred-turn", null ],
+      [ "The owner command", "md_docs_2EVENT__FLOW.html#the-owner-command", null ],
       [ "A web document", "md_docs_2EVENT__FLOW.html#a-web-document", null ],
       [ "Every arrow is an event", "md_docs_2EVENT__FLOW.html#every-arrow-is-an-event", null ]
     ] ],
@@ -217,13 +244,18 @@ var NAVTREE =
       [ "CI", "md_docs_2FUZZING.html#ci", null ]
     ] ],
     [ "The model client", "md_docs_2LLM.html", [
-      [ "The reply contract", "md_docs_2LLM.html#the-reply-contract", null ],
+      [ "The reply contract", "md_docs_2LLM.html#the-reply-contract", [
+        [ "The static prefix and caching", "md_docs_2LLM.html#the-static-prefix-and-caching", null ]
+      ] ],
       [ "What a turn is accepted as", "md_docs_2LLM.html#what-a-turn-is-accepted-as", null ],
-      [ "Deadlines and retries", "md_docs_2LLM.html#deadlines-and-retries", null ],
+      [ "Deadlines and retries", "md_docs_2LLM.html#deadlines-and-retries", [
+        [ "Fallthrough", "md_docs_2LLM.html#fallthrough", null ]
+      ] ],
       [ "Streaming", "md_docs_2LLM.html#streaming", null ],
       [ "The transport", "md_docs_2LLM.html#the-transport", null ],
       [ "What the client logs", "md_docs_2LLM.html#what-the-client-logs", null ],
       [ "Embeddings", "md_docs_2LLM.html#embeddings", null ],
+      [ "Reranking", "md_docs_2LLM.html#reranking", null ],
       [ "Structured side calls", "md_docs_2LLM.html#structured-side-calls", null ],
       [ "Hearing: the speech client", "md_docs_2LLM.html#hearing-the-speech-client", null ],
       [ "Speech: the synthesizer", "md_docs_2LLM.html#speech-the-synthesizer", null ],
@@ -243,12 +275,14 @@ var NAVTREE =
     [ "Memory", "md_docs_2MEMORY.html", [
       [ "The database", "md_docs_2MEMORY.html#the-database", null ],
       [ "Schema", "md_docs_2MEMORY.html#schema", null ],
-      [ "Notes", "md_docs_2MEMORY.html#notes-6", null ],
+      [ "Notes", "md_docs_2MEMORY.html#notes-7", null ],
       [ "Retention", "md_docs_2MEMORY.html#retention", null ],
+      [ "Backups", "md_docs_2MEMORY.html#backups", null ],
       [ "History import", "md_docs_2MEMORY.html#history-import", null ],
       [ "Personality", "md_docs_2MEMORY.html#personality", [
         [ "Human typos", "md_docs_2MEMORY.html#human-typos", null ]
       ] ],
+      [ "Attitude", "md_docs_2MEMORY.html#attitude", null ],
       [ "Mood", "md_docs_2MEMORY.html#mood", null ],
       [ "Prompt", "md_docs_2MEMORY.html#prompt", [
         [ "Prompt budget", "md_docs_2MEMORY.html#prompt-budget", null ],
@@ -256,6 +290,7 @@ var NAVTREE =
       ] ],
       [ "Recall", "md_docs_2MEMORY.html#recall", [
         [ "The embedding server", "md_docs_2MEMORY.html#the-embedding-server", null ],
+        [ "The reranker", "md_docs_2MEMORY.html#the-reranker", null ],
         [ "Generation and search", "md_docs_2MEMORY.html#generation-and-search", null ],
         [ "Recall failures", "md_docs_2MEMORY.html#recall-failures", null ]
       ] ],
@@ -263,6 +298,7 @@ var NAVTREE =
         [ "Extraction", "md_docs_2MEMORY.html#extraction", null ],
         [ "Prompt section", "md_docs_2MEMORY.html#prompt-section", null ]
       ] ],
+      [ "The management audit", "md_docs_2MEMORY.html#the-management-audit", null ],
       [ "Failures", "md_docs_2MEMORY.html#failures", null ],
       [ "Observability", "md_docs_2MEMORY.html#observability-1", null ],
       [ "Tests", "md_docs_2MEMORY.html#tests", null ]
@@ -292,75 +328,16 @@ var NAVTREE =
       [ "Startup and shutdown", "md_docs_2RUNTIME.html#startup-and-shutdown", null ],
       [ "Live reload", "md_docs_2RUNTIME.html#live-reload", null ]
     ] ],
-    [ "MVP Contacts", "md_todo_2mvp__contacts.html", [
-      [ "Goal", "md_todo_2mvp__contacts.html#goal", null ],
-      [ "Scope", "md_todo_2mvp__contacts.html#scope", null ],
-      [ "Modules", "md_todo_2mvp__contacts.html#modules-1", [
-        [ "Contact manager", "md_todo_2mvp__contacts.html#contact-manager", null ],
-        [ "Profile", "md_todo_2mvp__contacts.html#profile", null ],
-        [ "Policy", "md_todo_2mvp__contacts.html#policy", null ]
-      ] ],
-      [ "Observability", "md_todo_2mvp__contacts.html#observability-2", null ],
-      [ "Technical Decisions", "md_todo_2mvp__contacts.html#technical-decisions", null ],
-      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__contacts.html#target-modules--interfaces", null ],
-      [ "Success Criteria", "md_todo_2mvp__contacts.html#success-criteria", null ]
-    ] ],
-    [ "MVP Groups", "md_todo_2mvp__groups.html", [
-      [ "Goal", "md_todo_2mvp__groups.html#goal-1", null ],
-      [ "Scope", "md_todo_2mvp__groups.html#scope-1", null ],
-      [ "Modules", "md_todo_2mvp__groups.html#modules-2", [
-        [ "Membership", "md_todo_2mvp__groups.html#membership", null ],
-        [ "Member status", "md_todo_2mvp__groups.html#member-status", null ],
-        [ "Answering in groups", "md_todo_2mvp__groups.html#answering-in-groups", null ]
-      ] ],
-      [ "Observability", "md_todo_2mvp__groups.html#observability-3", null ],
-      [ "Technical Decisions", "md_todo_2mvp__groups.html#technical-decisions-1", null ],
-      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__groups.html#target-modules--interfaces-1", null ],
-      [ "Success Criteria", "md_todo_2mvp__groups.html#success-criteria-1", null ]
-    ] ],
-    [ "MVP MCP", "md_todo_2mvp__mcp.html", [
-      [ "Goal", "md_todo_2mvp__mcp.html#goal-2", null ],
-      [ "Scope", "md_todo_2mvp__mcp.html#scope-2", null ],
-      [ "Modules", "md_todo_2mvp__mcp.html#modules-3", [
-        [ "Contract", "md_todo_2mvp__mcp.html#contract", null ],
-        [ "Transports", "md_todo_2mvp__mcp.html#transports", null ],
-        [ "Tools", "md_todo_2mvp__mcp.html#tools", null ]
-      ] ],
-      [ "Observability", "md_todo_2mvp__mcp.html#observability-4", null ],
-      [ "Technical Decisions", "md_todo_2mvp__mcp.html#technical-decisions-2", null ],
-      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__mcp.html#target-modules--interfaces-2", null ],
-      [ "Success Criteria", "md_todo_2mvp__mcp.html#success-criteria-2", null ]
-    ] ],
-    [ "MVP Messages", "md_todo_2mvp__messages.html", [
-      [ "Goal", "md_todo_2mvp__messages.html#goal-3", null ],
-      [ "Scope", "md_todo_2mvp__messages.html#scope-3", null ],
-      [ "Modules", "md_todo_2mvp__messages.html#modules-4", [
-        [ "Message operations", "md_todo_2mvp__messages.html#message-operations", null ],
-        [ "File transfer", "md_todo_2mvp__messages.html#file-transfer", null ]
-      ] ],
-      [ "Observability", "md_todo_2mvp__messages.html#observability-5", null ],
-      [ "Technical Decisions", "md_todo_2mvp__messages.html#technical-decisions-3", null ],
-      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__messages.html#target-modules--interfaces-3", null ],
-      [ "Success Criteria", "md_todo_2mvp__messages.html#success-criteria-3", null ]
-    ] ],
-    [ "MVP Release", "md_todo_2mvp__release.html", [
-      [ "Goal", "md_todo_2mvp__release.html#goal-4", null ],
-      [ "Scope", "md_todo_2mvp__release.html#scope-4", null ],
-      [ "Modules", "md_todo_2mvp__release.html#modules-5", [
-        [ "Integration", "md_todo_2mvp__release.html#integration", null ],
-        [ "Infrastructure", "md_todo_2mvp__release.html#infrastructure", null ],
-        [ "Release", "md_todo_2mvp__release.html#release", null ]
-      ] ],
-      [ "Observability", "md_todo_2mvp__release.html#observability-6", null ],
-      [ "Technical Decisions", "md_todo_2mvp__release.html#technical-decisions-4", null ],
-      [ "Target Modules &amp; Interfaces", "md_todo_2mvp__release.html#target-modules--interfaces-4", null ],
-      [ "Success Criteria", "md_todo_2mvp__release.html#success-criteria-4", null ]
-    ] ],
     [ "❤️ aw::smlq_sfw", "md_README.html", [
+      [ "What it is", "md_README.html#what-it-is", null ],
       [ "What it does", "md_README.html#what-it-does", null ],
+      [ "Requirements", "md_README.html#requirements", null ],
+      [ "Quick start", "md_README.html#quick-start", [
+        [ "Build and test (no credentials or models needed)", "md_README.html#build-and-test-no-credentials-or-models-needed", null ],
+        [ "Run the bot", "md_README.html#run-the-bot", null ]
+      ] ],
       [ "Architecture", "md_README.html#architecture", null ],
       [ "Tech Stack", "md_README.html#tech-stack", null ],
-      [ "Quick Start", "md_README.html#quick-start", null ],
       [ "Documentation", "md_README.html#documentation", null ],
       [ "License", "md_README.html#license-1", null ]
     ] ],
@@ -435,7 +412,7 @@ var NAVTREE =
       [ "Namespace Members", "namespacemembers.html", [
         [ "All", "namespacemembers.html", "namespacemembers_dup" ],
         [ "Functions", "namespacemembers_func.html", "namespacemembers_func" ],
-        [ "Variables", "namespacemembers_vars.html", null ],
+        [ "Variables", "namespacemembers_vars.html", "namespacemembers_vars" ],
         [ "Typedefs", "namespacemembers_type.html", null ],
         [ "Enumerations", "namespacemembers_enum.html", null ]
       ] ]
@@ -470,42 +447,56 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "001__conversation__messages_8hpp.html",
-"classaw_1_1smlq__sfw_1_1brain_1_1BudgetPromptBuilder.html",
-"classaw_1_1smlq__sfw_1_1channel__tg_1_1InflightSends.html#a3296000b48d27d16e656966869216e73",
-"classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1LogCapture.html#a5e02ff7ff20238851725ecd5f56c6027",
-"classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#aeba1bb36332c8f80328db4e31d14baf6",
-"classaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1testing_1_1LogCapture.html#ad9efb633a6debc1ab91eda770154c08f",
-"classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1testing_1_1ScriptedTransport.html#a29648ac44945a7c45e0f597bb6edd4cd",
-"classaw_1_1smlq__sfw_1_1platform_1_1ScopedSignalHandlers.html#ad7f660d78159faa1c3b0f39b74a22898",
-"classaw_1_1smlq__sfw_1_1tools_1_1ToolExecutor.html",
-"comfy__job__fuzz_8cpp.html#a711a7a667e5bd1cf25e37770e35f4206",
-"dir_b777bf2e031016b46ef670ae5634bcea.html",
-"http__fake_8hpp_source.html",
-"md_docs_2DOMAIN__BOUNDARIES.html#a-future-network-transport",
-"memory__test_8cpp.html",
-"namespaceaw_1_1smlq__sfw_1_1brain_1_1detail.html#a751039ca06a7895356aa5f1d3171f1d1",
-"namespaceaw_1_1smlq__sfw_1_1core.html#a3b3290f64db723f1d69925d1f6b27831a3c86288e3871b544e13a836c2c245653",
-"namespaceaw_1_1smlq__sfw_1_1core.html#af971acd835de44a1b04080accb14aa35",
-"namespaceaw_1_1smlq__sfw_1_1infra_1_1llm.html#ab2bec67b0afb880969d8af5e06336bf9",
-"namespaceaw_1_1smlq__sfw_1_1telemetry.html#a7c88ceebcc31fc1c9e995a5f94512f32",
-"photo__prompt_8cpp_source.html",
-"sse__reader_8hpp.html",
-"structSetReactionCommand.html",
-"structaw_1_1smlq__sfw_1_1app_1_1testing_1_1writer_1_1RecordingTelemetry.html#a321a09edc8a2cac83409b6bec23cbed4",
-"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1FixedWallClock.html",
-"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1Store.html#a022cf6004e057f0d87ca496b77e0f0b9",
-"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1tooled_1_1Rig.html#a8dd1abed694865acf129bfd7d26a578f",
-"structaw_1_1smlq__sfw_1_1core_1_1LlmConfig.html#a2650f2a68c21164a7bab1a1072b3785e",
-"structaw_1_1smlq__sfw_1_1core_1_1ToolSpec.html#a97534d735caa2974482b40e5d6dd4d0a",
-"structaw_1_1smlq__sfw_1_1core_1_1events_1_1MediaTextEvent.html#aab2f03d7c0d554f221be23e6427dd190",
-"structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1testing_1_1Recorder.html#a57c8dbb7113fdb9a753ebb95a9ad46d9",
-"structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations_1_1Migration.html#a5b206ea8c111d667fe432d8087eb9d3d",
-"structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#ac04a303bcf32257fec23ec71ae769406",
-"structchannel__tg__test_1_1Fixture.html#af475bd37c7cd90002ecd04668379c95c",
-"structtools__test_1_1FakeMemoryStore.html#ab861be48262110fad78e055c1eec3ef2",
-"test__graph_8cpp.html",
-"test__queries_8cpp.html#a221edd39462e48a41e5d5672ddfcd677",
-"turn__trace_8hpp_source.html"
+"classFakeManagement.html#ae0f4421cbcdf2a703be857de31d9dff4",
+"classaw_1_1smlq__sfw_1_1app_1_1testing_1_1GateManagement.html#ae472c8605ea1603841b580ff36d1ff11",
+"classaw_1_1smlq__sfw_1_1brain_1_1TurnHandler.html#a718b37c7923440ed66f2057ba818f183",
+"classaw_1_1smlq__sfw_1_1channel__tg_1_1PendingQueries_1_1Wait.html#abe49c73f990ec0d0bf08ceec9fb6fb7e",
+"classaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1RefusingBus.html#a823609a38545a3edc5cf32ea112dd527",
+"classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html#a2000e9f37d6f99ed9faf46e8aa95f051",
+"classaw_1_1smlq__sfw_1_1core_1_1channel_1_1IChannelQueries.html#aa6cca7f8cbaa1291bdc4927199afe92a",
+"classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1DescriptionCache.html#a6297c07979387469929887743b0ccfed",
+"classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1SpeechTranscriber.html",
+"classaw_1_1smlq__sfw_1_1infra_1_1storage_1_1testing_1_1ScratchExport.html",
+"classaw_1_1smlq__sfw_1_1telemetry_1_1MetricsServer.html#a202aac53c1e40ed2cbcd689f2480e28c",
+"classaw_1_1smlq__sfw_1_1tools_1_1ToolExecutor.html#aeedb46ae9ba619089979f509de0aff88",
+"classembedding__eval_1_1EvalError.html",
+"description__cache_8cpp.html",
+"find__tools_8cpp_source.html",
+"labels_8hpp_source.html",
+"md_docs_2DOMAIN__RULES.html#rate--how-much",
+"metrics__release_8cpp_source.html",
+"namespaceaw_1_1smlq__sfw_1_1brain.html#ac35b6ea6682c271a9a37ab013f58fecd",
+"namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a6d0b111c03c102cb434abeb01254073bac13367945d5d4c91047b3b50234aa7ab",
+"namespaceaw_1_1smlq__sfw_1_1core.html#a7f0eade3af73da0087251eba4a3cda57acb5e100e5a9a3e7f6d1fd97512215282",
+"namespaceaw_1_1smlq__sfw_1_1core.html#ae68d44c77dfc3d8bc4fb3cce67472abfae52e279299e912838f689d4380c81f4a",
+"namespaceaw_1_1smlq__sfw_1_1infra_1_1llm.html#a416597c9774e4cb91678edc3aad4ce35",
+"namespaceaw_1_1smlq__sfw_1_1infra_1_1web.html#a84887bb22941244dadb29cb82e9ce6fc",
+"namespacee2e.html#a8a79a7effc9b7161d8f51d5f7a43fdae",
+"prompt__lines_8hpp_source.html",
+"storage__test_8cpp.html#a284a60018a80bd4dccad3b3b852b7283",
+"structMcpServerSettings.html#a2a52fdcdb1eabf79fa7aa5307d53369c",
+"structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1StepClock.html",
+"structaw_1_1smlq__sfw_1_1brain_1_1OrchestratorDeps.html#a4fea9c2ea9bac586f1a6bf9615c5a6c1",
+"structaw_1_1smlq__sfw_1_1brain_1_1facts__testing_1_1RecordingStore.html#ab0d41770e0dd5aae5f8428cf96453a68",
+"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a55e7ba6a54973078a9fc8cbc35a4da64",
+"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1DeferredStore.html#a874f0f7a334fbd7b79f8cff5f028523b",
+"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1ScriptedQueries.html#a284153b6a3cb91b1fa0dc85899de4794",
+"structaw_1_1smlq__sfw_1_1core_1_1AddContactCommand.html#ae34325b0848f3503635be8d4db9d46c9",
+"structaw_1_1smlq__sfw_1_1core_1_1ManagementResponse.html",
+"structaw_1_1smlq__sfw_1_1core_1_1ProviderUsage.html#a5136ffadb29133c366641baafe2b6914",
+"structaw_1_1smlq__sfw_1_1core_1_1WebConfig.html#a6bdc619f53a75a08d4dcb9de02a2dc74",
+"structaw_1_1smlq__sfw_1_1core_1_1llm_1_1EmbeddingRequest.html",
+"structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpRequest.html",
+"structaw_1_1smlq__sfw_1_1infra_1_1mcp_1_1McpClient_1_1Impl.html#ad36a7145c0e0961fbda9f38c8f438703",
+"structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1TurnTraceSummary.html#a1c3085e1616c9fc2b06113dba4e34f44",
+"structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a575c36f2fa3a20b182b542634f39a9ac",
+"structchannel__tg__test_1_1Attachment.html#a275afec79a6ad399e253e6c7f0223532",
+"structchannel__tg__test_1_1StartGate.html#af637b5cad56f4dd2897c4b2fbfd91c69",
+"structtools__test_1_1FakeMemoryStore.html#ac265052b3e236b1cc91993e8189ed026",
+"test__deferred__tick_8cpp.html#aee3669b279efaca8b6fd5fafb36014f7",
+"test__orchestrator_8cpp_source.html",
+"test__take__photo_8cpp.html#aa18d299aea5c4d3284ac708c942164f8",
+"win32_2wipe__memory_8cpp.html"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';

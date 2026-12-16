@@ -9,6 +9,8 @@ var dir_c6edacdb878efbd251834118cbb4a5ec =
     [ "llama_describer.cpp", "llama__describer_8cpp.html", "llama__describer_8cpp" ],
     [ "llama_embedding.cpp", "llama__embedding_8cpp.html", "llama__embedding_8cpp" ],
     [ "llama_request.cpp", "llama__request_8cpp.html", "llama__request_8cpp" ],
+    [ "llama_rerank.cpp", "llama__rerank_8cpp.html", null ],
+    [ "provider_fallthrough.hpp", "provider__fallthrough_8hpp.html", "provider__fallthrough_8hpp" ],
     [ "response_validator.cpp", "response__validator_8cpp.html", "response__validator_8cpp" ],
     [ "response_validator.hpp", "response__validator_8hpp.html", "response__validator_8hpp" ]
 ];

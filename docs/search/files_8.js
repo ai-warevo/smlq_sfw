@@ -11,7 +11,9 @@ var searchData=
   ['html_5ftext_2ehpp_8',['html_text.hpp',['../html__text_8hpp.html',1,'']]],
   ['html_5ftext_5ftest_2ecpp_9',['html_text_test.cpp',['../html__text__test_8cpp.html',1,'']]],
   ['http_5ffake_2ehpp_10',['http_fake.hpp',['../http__fake_8hpp.html',1,'']]],
-  ['http_5ftransport_2ecpp_11',['http_transport.cpp',['../http__transport_8cpp.html',1,'']]],
-  ['http_5ftransport_2ehpp_12',['http_transport.hpp',['../http__transport_8hpp.html',1,'']]],
-  ['http_5fworker_2ehpp_13',['http_worker.hpp',['../http__worker_8hpp.html',1,'']]]
+  ['http_5fserver_5ftransport_2ecpp_11',['http_server_transport.cpp',['../http__server__transport_8cpp.html',1,'']]],
+  ['http_5fserver_5ftransport_2ehpp_12',['http_server_transport.hpp',['../http__server__transport_8hpp.html',1,'']]],
+  ['http_5ftransport_2ecpp_13',['http_transport.cpp',['../http__transport_8cpp.html',1,'']]],
+  ['http_5ftransport_2ehpp_14',['http_transport.hpp',['../http__transport_8hpp.html',1,'']]],
+  ['http_5fworker_2ehpp_15',['http_worker.hpp',['../http__worker_8hpp.html',1,'']]]
 ];

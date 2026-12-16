@@ -137,8 +137,85 @@ Variables</h2></td></tr>
 <tr class="memitem:a1edfd468dd4d43626bab15e326539891" id="r_a1edfd468dd4d43626bab15e326539891"><td class="memItemLeft">constexpr <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations_1_1Migration.html">Migration</a>&#160;</td><td class="memItemRight"><a class="el" href="#a1edfd468dd4d43626bab15e326539891">kNotes</a></td></tr>
 <tr class="memitem:ae10099589bb9c289d352d4c6a59fe40a" id="r_ae10099589bb9c289d352d4c6a59fe40a"><td class="memItemLeft">constexpr <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations_1_1Migration.html">Migration</a>&#160;</td><td class="memItemRight"><a class="el" href="#ae10099589bb9c289d352d4c6a59fe40a">kWebDocuments</a></td></tr>
 <tr class="memitem:a4b95be3213d4a433dbc90be35230f6c7" id="r_a4b95be3213d4a433dbc90be35230f6c7"><td class="memItemLeft">constexpr <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations_1_1Migration.html">Migration</a>&#160;</td><td class="memItemRight"><a class="el" href="#a4b95be3213d4a433dbc90be35230f6c7">kWebChunks</a></td></tr>
+<tr class="memitem:a1cc8cb06058d197e04aa4e0fbb4229a0" id="r_a1cc8cb06058d197e04aa4e0fbb4229a0"><td class="memItemLeft">constexpr <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations_1_1Migration.html">Migration</a>&#160;</td><td class="memItemRight"><a class="el" href="#a1cc8cb06058d197e04aa4e0fbb4229a0">kContactAttitude</a></td></tr>
+<tr class="memitem:a0b97a3cb86cb868947f3a0df01edf5c1" id="r_a0b97a3cb86cb868947f3a0df01edf5c1"><td class="memItemLeft">constexpr <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations_1_1Migration.html">Migration</a>&#160;</td><td class="memItemRight"><a class="el" href="#a0b97a3cb86cb868947f3a0df01edf5c1">kManagementAudit</a></td></tr>
+<tr class="memitem:adb500224950ca74339eb95dc03b9519c" id="r_adb500224950ca74339eb95dc03b9519c"><td class="memItemLeft">constexpr <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations_1_1Migration.html">Migration</a>&#160;</td><td class="memItemRight"><a class="el" href="#adb500224950ca74339eb95dc03b9519c">kProviderUsage</a></td></tr>
+<tr class="memitem:a0eb9d226de5a84cbfe5d323f38c73787" id="r_a0eb9d226de5a84cbfe5d323f38c73787"><td class="memItemLeft">constexpr <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations_1_1Migration.html">Migration</a>&#160;</td><td class="memItemRight"><a class="el" href="#a0eb9d226de5a84cbfe5d323f38c73787">kConfirmationChat</a></td></tr>
 </table>
 <a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
+<a id="a0eb9d226de5a84cbfe5d323f38c73787" name="a0eb9d226de5a84cbfe5d323f38c73787"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0eb9d226de5a84cbfe5d323f38c73787">&#9670;&#160;</a></span>kConfirmationChat</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations_1_1Migration.html">Migration</a> aw::smlq_sfw::infra::storage::migrations::kConfirmationChat</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<b>Initial value:</b><div class="fragment"><div class="line">{</div>
+<div class="line">    .name = <span class="stringliteral">&quot;confirmation_chat&quot;</span>,</div>
+<div class="line">    .up = R<span class="stringliteral">&quot;sql(</span></div>
+<div class="line"><span class="stringliteral">ALTER TABLE pending_confirmations ADD COLUMN chat_id INTEGER NOT NULL DEFAULT 0;</span></div>
+<div class="line"><span class="stringliteral">ALTER TABLE pending_confirmations ADD COLUMN idempotency_key TEXT NOT NULL DEFAULT &#39;&#39;;</span></div>
+<div class="line"><span class="stringliteral">)sql&quot;,</span></div>
+<div class="line"><span class="stringliteral">    .down = R</span><span class="stringliteral">&quot;sql(</span></div>
+<div class="line"><span class="stringliteral">ALTER TABLE pending_confirmations DROP COLUMN idempotency_key;</span></div>
+<div class="line"><span class="stringliteral">ALTER TABLE pending_confirmations DROP COLUMN chat_id;</span></div>
+<div class="line"><span class="stringliteral">)sql&quot;,</span></div>
+<div class="line"><span class="stringliteral">}</span></div>
+</div><!-- fragment -->
+<p class="definition">Definition at line <a class="el" href="017__confirmation__chat_8hpp_source.html#l00014">14</a> of file <a class="el" href="017__confirmation__chat_8hpp_source.html">017_confirmation_chat.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a1cc8cb06058d197e04aa4e0fbb4229a0" name="a1cc8cb06058d197e04aa4e0fbb4229a0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1cc8cb06058d197e04aa4e0fbb4229a0">&#9670;&#160;</a></span>kContactAttitude</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations_1_1Migration.html">Migration</a> aw::smlq_sfw::infra::storage::migrations::kContactAttitude</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<b>Initial value:</b><div class="fragment"><div class="line">{</div>
+<div class="line">    .name = <span class="stringliteral">&quot;contact_attitude&quot;</span>,</div>
+<div class="line">    .up = R<span class="stringliteral">&quot;sql(</span></div>
+<div class="line"><span class="stringliteral">CREATE TABLE contact_attitude (</span></div>
+<div class="line"><span class="stringliteral">  chat_id INTEGER PRIMARY KEY,</span></div>
+<div class="line"><span class="stringliteral">  closeness REAL NOT NULL,</span></div>
+<div class="line"><span class="stringliteral">  trust REAL NOT NULL,</span></div>
+<div class="line"><span class="stringliteral">  updated_at TEXT NOT NULL</span></div>
+<div class="line"><span class="stringliteral">);</span></div>
+<div class="line"><span class="stringliteral">)sql&quot;,</span></div>
+<div class="line"><span class="stringliteral">    .down = R</span><span class="stringliteral">&quot;sql(</span></div>
+<div class="line"><span class="stringliteral">DROP TABLE contact_attitude;</span></div>
+<div class="line"><span class="stringliteral">)sql&quot;,</span></div>
+<div class="line"><span class="stringliteral">}</span></div>
+</div><!-- fragment -->
+<p class="definition">Definition at line <a class="el" href="014__contact__attitude_8hpp_source.html#l00016">16</a> of file <a class="el" href="014__contact__attitude_8hpp_source.html">014_contact_attitude.hpp</a>.</p>
+
+</div>
+</div>
 <a id="a346d9fd95676eb6929bf0a9342d441f7" name="a346d9fd95676eb6929bf0a9342d441f7"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a346d9fd95676eb6929bf0a9342d441f7">&#9670;&#160;</a></span>kConversationMessages</h2>
 
@@ -348,6 +425,30 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="a0b97a3cb86cb868947f3a0df01edf5c1" name="a0b97a3cb86cb868947f3a0df01edf5c1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0b97a3cb86cb868947f3a0df01edf5c1">&#9670;&#160;</a></span>kManagementAudit</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations_1_1Migration.html">Migration</a> aw::smlq_sfw::infra::storage::migrations::kManagementAudit</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="015__management__audit_8hpp_source.html#l00020">20</a> of file <a class="el" href="015__management__audit_8hpp_source.html">015_management_audit.hpp</a>.</p>
+
+</div>
+</div>
 <a id="afd3f4d828565d82c651ba3bdbda6c8ff" name="afd3f4d828565d82c651ba3bdbda6c8ff"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#afd3f4d828565d82c651ba3bdbda6c8ff">&#9670;&#160;</a></span>kMessageKind</h2>
 
@@ -508,6 +609,47 @@ Variables</h2></td></tr>
 <div class="line"><span class="stringliteral">}</span></div>
 </div><!-- fragment -->
 <p class="definition">Definition at line <a class="el" href="005__personality_8hpp_source.html#l00014">14</a> of file <a class="el" href="005__personality_8hpp_source.html">005_personality.hpp</a>.</p>
+
+</div>
+</div>
+<a id="adb500224950ca74339eb95dc03b9519c" name="adb500224950ca74339eb95dc03b9519c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adb500224950ca74339eb95dc03b9519c">&#9670;&#160;</a></span>kProviderUsage</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations_1_1Migration.html">Migration</a> aw::smlq_sfw::infra::storage::migrations::kProviderUsage</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<b>Initial value:</b><div class="fragment"><div class="line">{</div>
+<div class="line">    .name = <span class="stringliteral">&quot;provider_usage&quot;</span>,</div>
+<div class="line">    .up = R<span class="stringliteral">&quot;sql(</span></div>
+<div class="line"><span class="stringliteral">CREATE TABLE provider_usage (</span></div>
+<div class="line"><span class="stringliteral">  provider TEXT NOT NULL,</span></div>
+<div class="line"><span class="stringliteral">  day TEXT NOT NULL,</span></div>
+<div class="line"><span class="stringliteral">  prompt_tokens INTEGER NOT NULL,</span></div>
+<div class="line"><span class="stringliteral">  completion_tokens INTEGER NOT NULL,</span></div>
+<div class="line"><span class="stringliteral">  embedding_tokens INTEGER NOT NULL,</span></div>
+<div class="line"><span class="stringliteral">  cost_micros INTEGER NOT NULL,</span></div>
+<div class="line"><span class="stringliteral">  PRIMARY KEY(provider, day)</span></div>
+<div class="line"><span class="stringliteral">);</span></div>
+<div class="line"><span class="stringliteral">)sql&quot;,</span></div>
+<div class="line"><span class="stringliteral">    .down = R</span><span class="stringliteral">&quot;sql(</span></div>
+<div class="line"><span class="stringliteral">DROP TABLE provider_usage;</span></div>
+<div class="line"><span class="stringliteral">)sql&quot;,</span></div>
+<div class="line"><span class="stringliteral">}</span></div>
+</div><!-- fragment -->
+<p class="definition">Definition at line <a class="el" href="016__provider__usage_8hpp_source.html#l00013">13</a> of file <a class="el" href="016__provider__usage_8hpp_source.html">016_provider_usage.hpp</a>.</p>
 
 </div>
 </div>

@@ -2,6 +2,12 @@ var dir_9cec8ced7083bb54c37bf9fafdcee70e =
 [
     [ "channel_tools.hpp", "channel__tools_8hpp.html", "channel__tools_8hpp" ],
     [ "list_chats.cpp", "list__chats_8cpp.html", "list__chats_8cpp" ],
+    [ "management_specs.cpp", "management__specs_8cpp.html", "management__specs_8cpp" ],
+    [ "management_specs.hpp", "management__specs_8hpp.html", "management__specs_8hpp" ],
+    [ "management_tools.cpp", "management__tools_8cpp.html", "management__tools_8cpp" ],
+    [ "management_tools.hpp", "management__tools_8hpp.html", "management__tools_8hpp" ],
+    [ "mcp_provider.cpp", "mcp__provider_8cpp.html", null ],
+    [ "mcp_provider.hpp", "mcp__provider_8hpp.html", "mcp__provider_8hpp" ],
     [ "notes_tools.hpp", "notes__tools_8hpp.html", "notes__tools_8hpp" ],
     [ "photo_prompt.cpp", "photo__prompt_8cpp.html", "photo__prompt_8cpp" ],
     [ "photo_prompt.hpp", "photo__prompt_8hpp.html", "photo__prompt_8hpp" ],

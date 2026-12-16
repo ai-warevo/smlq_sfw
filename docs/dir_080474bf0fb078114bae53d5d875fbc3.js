@@ -1,5 +1,6 @@
 var dir_080474bf0fb078114bae53d5d875fbc3 =
 [
+    [ "child_process.cpp", "win32_2child__process_8cpp.html", "win32_2child__process_8cpp" ],
     [ "console_line.cpp", "win32_2console__line_8cpp.html", "win32_2console__line_8cpp" ],
     [ "console_utf8.cpp", "win32_2console__utf8_8cpp.html", "win32_2console__utf8_8cpp" ],
     [ "env.cpp", "win32_2env_8cpp.html", "win32_2env_8cpp" ],

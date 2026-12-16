@@ -118,7 +118,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('retention_8cpp
 </div><!--header-->
 <div class="contents">
 
-<p>next_daily_run and the cleanup loop  
+<p>The cleanup loop: at local 03:00, delete what the two retention windows no longer keep.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="retention_8hpp_source.html">wiring/retention.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="logger_8hpp_source.html">telemetry/logger.hpp</a>&quot;</code><br />
@@ -134,13 +134,9 @@ Namespaces</h2></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw" id="r_aw_3A_3Asmlq_5Fsfw"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw.html">aw::smlq_sfw</a></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Aapp" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Aapp"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1app.html">aw::smlq_sfw::app</a></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Aapp_3A_3Awiring" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Aapp_3A_3Awiring"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html">aw::smlq_sfw::app::wiring</a></td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
-Functions</h2></td></tr>
-<tr class="memitem:ace11083a31906b7c9005e751ac740b8c" id="r_ace11083a31906b7c9005e751ac740b8c"><td class="memItemLeft">std::chrono::system_clock::time_point&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#ace11083a31906b7c9005e751ac740b8c">aw::smlq_sfw::app::wiring::next_daily_run</a> (std::chrono::system_clock::time_point now, int hour, const <a class="el" href="namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#a458d14eced7e777f588426a4b503d22a">local_calendar_fn</a> &amp;local, const <a class="el" href="namespaceaw_1_1smlq__sfw_1_1app_1_1wiring.html#a32ee7e8770303c9d6c637ac5ac4a0884">local_to_unix_fn</a> &amp;to_unix)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>next_daily_run and the cleanup loop </p>
+<div class="textblock"><p>The cleanup loop: at local 03:00, delete what the two retention windows no longer keep. </p>
 
 <p class="definition">Definition in file <a class="el" href="retention_8cpp_source.html">retention.cpp</a>.</p>
 </div></div><!-- contents -->

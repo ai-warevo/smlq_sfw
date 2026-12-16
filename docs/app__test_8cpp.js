@@ -1,6 +1,7 @@
 var app__test_8cpp =
 [
     [ "TEST_CASE", "app__test_8cpp.html#a5a98460938432f67d13ca4bae7f85feb", null ],
+    [ "TEST_CASE", "app__test_8cpp.html#a606bb7b1df0d43b3d25b3fb0b5275914", null ],
     [ "TEST_CASE", "app__test_8cpp.html#abf767a87469eb6d43de5c350dd410dfd", null ],
     [ "TEST_CASE", "app__test_8cpp.html#acda1bebaf9b14d269d87023f7090dbed", null ],
     [ "TEST_CASE", "app__test_8cpp.html#a2628f25a89a3f91cbc3102b47b4a0b4a", null ],

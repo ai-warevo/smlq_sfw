@@ -123,13 +123,19 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classaw_1_1sml
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a90aecabb35a739bbebb9321bf97fcc68" id="r_a90aecabb35a739bbebb9321bf97fcc68"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a90aecabb35a739bbebb9321bf97fcc68">add</a> (std::size_t slot, const std::vector&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1tools_1_1CatalogEntry.html">CatalogEntry</a> &gt; &amp;entries)</td></tr>
-<tr class="memitem:a68f96e9338e33be61224a05e94e577cb" id="r_a68f96e9338e33be61224a05e94e577cb"><td class="memItemLeft">std::optional&lt; std::size_t &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a68f96e9338e33be61224a05e94e577cb">owner_of</a> (const std::string &amp;name) const</td></tr>
+<tr class="memitem:af89806dd697213aa55c40fdef2c88197" id="r_af89806dd697213aa55c40fdef2c88197"><td class="memItemLeft"><a class="el" href="structaw_1_1smlq__sfw_1_1tools_1_1McpMergeReport.html">McpMergeReport</a>&#160;</td><td class="memItemRight"><a class="el" href="#af89806dd697213aa55c40fdef2c88197">replace_mcp</a> (const std::vector&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1tools_1_1McpToolEntry.html">McpToolEntry</a> &gt; &amp;entries)</td></tr>
+<tr class="memitem:a495acf84dbbbb50d9ce8c12f4ded4e4c" id="r_a495acf84dbbbb50d9ce8c12f4ded4e4c"><td class="memItemLeft">std::optional&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1tools_1_1ToolRoute.html">ToolRoute</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a495acf84dbbbb50d9ce8c12f4ded4e4c">route_of</a> (const std::string &amp;name) const</td></tr>
 <tr class="memitem:a6074839f29e14880c5b466ef6d2eebd5" id="r_a6074839f29e14880c5b466ef6d2eebd5"><td class="memItemLeft"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a8c555943431fc1660973b134c4de96ac">core::ToolName</a>&#160;</td><td class="memItemRight"><a class="el" href="#a6074839f29e14880c5b466ef6d2eebd5">label_of</a> (const std::string &amp;name) const</td></tr>
 <tr class="memitem:ad20e939393a2e34f35683e110acfa165" id="r_ad20e939393a2e34f35683e110acfa165"><td class="memItemLeft"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1ToolCatalog.html">core::ToolCatalog</a>&#160;</td><td class="memItemRight"><a class="el" href="#ad20e939393a2e34f35683e110acfa165">catalog</a> () const</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
+Static Public Attributes</h2></td></tr>
+<tr class="memitem:af9fe057f5584c71bdf1e663c6e5a53c4" id="r_af9fe057f5584c71bdf1e663c6e5a53c4"><td class="memItemLeft">static constexpr std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#af9fe057f5584c71bdf1e663c6e5a53c4">kMaxMcpTools</a> = 32</td></tr>
+<tr class="memitem:ac46254f6f13bcaaf236bd13c501fa400" id="r_ac46254f6f13bcaaf236bd13c501fa400"><td class="memItemLeft">static constexpr std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#ac46254f6f13bcaaf236bd13c501fa400">kMaxCatalogTools</a> = 64</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="tool__registry_8hpp_source.html#l00030">30</a> of file <a class="el" href="tool__registry_8hpp_source.html">tool_registry.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tool__registry_8hpp_source.html#l00063">63</a> of file <a class="el" href="tool__registry_8hpp_source.html">tool_registry.hpp</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="a90aecabb35a739bbebb9321bf97fcc68" name="a90aecabb35a739bbebb9321bf97fcc68"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a90aecabb35a739bbebb9321bf97fcc68">&#9670;&#160;</a></span>add()</h2>
@@ -150,7 +156,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="tool__registry_8cpp_source.html#l00011">11</a> of file <a class="el" href="tool__registry_8cpp_source.html">tool_registry.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tool__registry_8cpp_source.html#l00026">26</a> of file <a class="el" href="tool__registry_8cpp_source.html">tool_registry.cpp</a>.</p>
 
 </div>
 </div>
@@ -177,7 +183,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="tool__registry_8cpp_source.html#l00035">35</a> of file <a class="el" href="tool__registry_8cpp_source.html">tool_registry.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tool__registry_8cpp_source.html#l00108">108</a> of file <a class="el" href="tool__registry_8cpp_source.html">tool_registry.cpp</a>.</p>
 
 </div>
 </div>
@@ -204,12 +210,12 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="tool__registry_8cpp_source.html#l00030">30</a> of file <a class="el" href="tool__registry_8cpp_source.html">tool_registry.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tool__registry_8cpp_source.html#l00102">102</a> of file <a class="el" href="tool__registry_8cpp_source.html">tool_registry.cpp</a>.</p>
 
 </div>
 </div>
-<a id="a68f96e9338e33be61224a05e94e577cb" name="a68f96e9338e33be61224a05e94e577cb"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a68f96e9338e33be61224a05e94e577cb">&#9670;&#160;</a></span>owner_of()</h2>
+<a id="af89806dd697213aa55c40fdef2c88197" name="af89806dd697213aa55c40fdef2c88197"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af89806dd697213aa55c40fdef2c88197">&#9670;&#160;</a></span>replace_mcp()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -218,7 +224,34 @@ Public Member Functions</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">std::optional&lt; std::size_t &gt; aw::smlq_sfw::tools::ToolRegistry::owner_of </td>
+          <td class="memname"><a class="el" href="structaw_1_1smlq__sfw_1_1tools_1_1McpMergeReport.html">McpMergeReport</a> aw::smlq_sfw::tools::ToolRegistry::replace_mcp </td>
+          <td>(</td>
+          <td class="paramtype">const std::vector&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1tools_1_1McpToolEntry.html">McpToolEntry</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>entries</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="tool__registry_8cpp_source.html#l00040">40</a> of file <a class="el" href="tool__registry_8cpp_source.html">tool_registry.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a495acf84dbbbb50d9ce8c12f4ded4e4c" name="a495acf84dbbbb50d9ce8c12f4ded4e4c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a495acf84dbbbb50d9ce8c12f4ded4e4c">&#9670;&#160;</a></span>route_of()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1tools_1_1ToolRoute.html">ToolRoute</a> &gt; aw::smlq_sfw::tools::ToolRegistry::route_of </td>
           <td>(</td>
           <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>name</em></span></td><td>)</td>
           <td> const</td>
@@ -231,7 +264,56 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="tool__registry_8cpp_source.html#l00024">24</a> of file <a class="el" href="tool__registry_8cpp_source.html">tool_registry.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tool__registry_8cpp_source.html#l00095">95</a> of file <a class="el" href="tool__registry_8cpp_source.html">tool_registry.cpp</a>.</p>
+
+</div>
+</div>
+<a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="ac46254f6f13bcaaf236bd13c501fa400" name="ac46254f6f13bcaaf236bd13c501fa400"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac46254f6f13bcaaf236bd13c501fa400">&#9670;&#160;</a></span>kMaxCatalogTools</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t aw::smlq_sfw::tools::ToolRegistry::kMaxCatalogTools = 64</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="tool__registry_8hpp_source.html#l00068">68</a> of file <a class="el" href="tool__registry_8hpp_source.html">tool_registry.hpp</a>.</p>
+
+</div>
+</div>
+<a id="af9fe057f5584c71bdf1e663c6e5a53c4" name="af9fe057f5584c71bdf1e663c6e5a53c4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af9fe057f5584c71bdf1e663c6e5a53c4">&#9670;&#160;</a></span>kMaxMcpTools</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t aw::smlq_sfw::tools::ToolRegistry::kMaxMcpTools = 32</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="tool__registry_8hpp_source.html#l00067">67</a> of file <a class="el" href="tool__registry_8hpp_source.html">tool_registry.hpp</a>.</p>
 
 </div>
 </div>

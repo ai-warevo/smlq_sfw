@@ -274,13 +274,13 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('qr__grid_8cpp_
 <div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>        <span class="keywordflow">if</span> (color == run_color) {</div>
 <div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span>            ++run_length;</div>
 <div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span>            <span class="keywordflow">if</span> (run_length == 5)</div>
-<div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span>                score += kPenaltyN1;</div>
+<div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span>                <a class="code hl_function" href="namespaceembedding__eval.html#afbe5998aa0eec0c77949c66734ff816d">score</a> += kPenaltyN1;</div>
 <div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span>            <span class="keywordflow">else</span> <span class="keywordflow">if</span> (run_length &gt; 5)</div>
-<div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span>                ++score;</div>
+<div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span>                ++<a class="code hl_function" href="namespaceembedding__eval.html#afbe5998aa0eec0c77949c66734ff816d">score</a>;</div>
 <div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span>            <span class="keywordflow">return</span>;</div>
 <div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span>        }</div>
 <div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span>        add_history(run_length, size);</div>
-<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span>        <span class="keywordflow">if</span> (!run_color) score += count_patterns() * kPenaltyN3;</div>
+<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span>        <span class="keywordflow">if</span> (!run_color) <a class="code hl_function" href="namespaceembedding__eval.html#afbe5998aa0eec0c77949c66734ff816d">score</a> += count_patterns() * kPenaltyN3;</div>
 <div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>        run_color = color;</div>
 <div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>        run_length = 1;</div>
 <div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>    }</div>
@@ -292,7 +292,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('qr__grid_8cpp_
 <div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span>        }</div>
 <div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span>        run_length += size;</div>
 <div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span>        add_history(run_length, size);</div>
-<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span>        score += count_patterns() * kPenaltyN3;</div>
+<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span>        <a class="code hl_function" href="namespaceembedding__eval.html#afbe5998aa0eec0c77949c66734ff816d">score</a> += count_patterns() * kPenaltyN3;</div>
 <div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span>    }</div>
 <div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span> </div>
 <div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span>    <span class="keywordtype">void</span> add_history(<span class="keywordtype">int</span> current, <span class="keywordtype">int</span> size) {</div>
@@ -430,6 +430,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('qr__grid_8cpp_
 <div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1qr_html_a6ab722dece0d54f2ffd177d890c0581a"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1qr.html#a6ab722dece0d54f2ffd177d890c0581a">aw::smlq_sfw::qr::draw_function_patterns</a></div><div class="ttdeci">void draw_function_patterns(Grid &amp;g, int version)</div><div class="ttdef"><b>Definition</b> <a href="#l00185">qr_grid.cpp:185</a></div></div>
 <div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1qr_html_adda5a9f47e86f8a682ebe8bfffee637b"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1qr.html#adda5a9f47e86f8a682ebe8bfffee637b">aw::smlq_sfw::qr::place_codewords</a></div><div class="ttdeci">int place_codewords(Grid &amp;g, std::span&lt; const std::uint8_t &gt; data)</div><div class="ttdef"><b>Definition</b> <a href="#l00228">qr_grid.cpp:228</a></div></div>
 <div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1qr_html_ae2381d6123210726c286c05ab1abf514"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1qr.html#ae2381d6123210726c286c05ab1abf514">aw::smlq_sfw::qr::penalty_score</a></div><div class="ttdeci">int penalty_score(const Grid &amp;g)</div><div class="ttdef"><b>Definition</b> <a href="#l00250">qr_grid.cpp:250</a></div></div>
+<div class="ttc" id="anamespaceembedding__eval_html_afbe5998aa0eec0c77949c66734ff816d"><div class="ttname"><a href="namespaceembedding__eval.html#afbe5998aa0eec0c77949c66734ff816d">embedding_eval.score</a></div><div class="ttdeci">dict[str, Any] score(Corpus corpus, str model, str endpoint, int dimension, float timeout)</div><div class="ttdef"><b>Definition</b> <a href="embedding__eval_8py_source.html#l00160">embedding_eval.py:160</a></div></div>
 <div class="ttc" id="aqr__grid_8hpp_html"><div class="ttname"><a href="qr__grid_8hpp.html">qr_grid.hpp</a></div><div class="ttdoc">The module grid of one version: the standard&#39;s function patterns, the zigzag codeword placement,...</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->

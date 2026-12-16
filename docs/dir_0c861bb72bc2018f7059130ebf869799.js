@@ -1,6 +1,7 @@
 var dir_0c861bb72bc2018f7059130ebf869799 =
 [
     [ "activity.hpp", "include_2brain_2activity_8hpp.html", "include_2brain_2activity_8hpp" ],
+    [ "attitude.hpp", "attitude_8hpp.html", "attitude_8hpp" ],
     [ "deferred.hpp", "deferred_8hpp.html", "deferred_8hpp" ],
     [ "echo_delay.hpp", "echo__delay_8hpp.html", "echo__delay_8hpp" ],
     [ "handler.hpp", "handler_8hpp.html", "handler_8hpp" ],

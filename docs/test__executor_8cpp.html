@@ -122,14 +122,18 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('test__executor
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="executor_8hpp_source.html">core/tools/executor.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="src_2executor_2tool__executor_8hpp_source.html">executor/tool_executor.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="tools_2tests_2fakes_2telemetry_8hpp_source.html">fakes/telemetry.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="lib_2domains_2tools_2tests_2log__capture_8hpp_source.html">log_capture.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="tool__provider_8hpp_source.html">providers/tool_provider.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="include_2tools_2tool__executor_8hpp_source.html">tools/tool_executor.hpp</a>&quot;</code><br />
 <code>#include &lt;aw/tpl/threading/cancellation_token.hpp&gt;</code><br />
 <code>#include &lt;aw/tpl/threading/tasks/async_sleep.hpp&gt;</code><br />
 <code>#include &lt;aw/tpl/threading/tasks/task.hpp&gt;</code><br />
+<code>#include &lt;algorithm&gt;</code><br />
 <code>#include &lt;atomic&gt;</code><br />
 <code>#include &lt;catch2/catch_test_macros.hpp&gt;</code><br />
 <code>#include &lt;chrono&gt;</code><br />
+<code>#include &lt;spdlog/spdlog.h&gt;</code><br />
 <code>#include &lt;cstddef&gt;</code><br />
 <code>#include &lt;expected&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
@@ -148,16 +152,64 @@ Functions</h2></td></tr>
 <tr class="memitem:a4db95d203fbd45004f79a855005053dd" id="r_a4db95d203fbd45004f79a855005053dd"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a4db95d203fbd45004f79a855005053dd">TEST_CASE</a> (&quot;tools: a registered tool is listed and answers under the call's id&quot;, &quot;[tools]&quot;)</td></tr>
 <tr class="memitem:ae8685cc739097aeb0ccfaf4796d929c9" id="r_ae8685cc739097aeb0ccfaf4796d929c9"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ae8685cc739097aeb0ccfaf4796d929c9">TEST_CASE</a> (&quot;tools: arguments that are not a JSON object never reach the provider&quot;, &quot;[tools]&quot;)</td></tr>
 <tr class="memitem:aefc98ec87dab5a7dca896cc19b707807" id="r_aefc98ec87dab5a7dca896cc19b707807"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aefc98ec87dab5a7dca896cc19b707807">TEST_CASE</a> (&quot;tools: a tool past its deadline is cut, not waited for&quot;, &quot;[tools]&quot;)</td></tr>
-<tr class="memitem:a6f5021fe06911aa1ea1e97390ca2d4e6" id="r_a6f5021fe06911aa1ea1e97390ca2d4e6"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a6f5021fe06911aa1ea1e97390ca2d4e6">TEST_CASE</a> (&quot;tools: a result over the cap is cut at a code point boundary&quot;, &quot;[tools]&quot;)</td></tr>
+<tr class="memitem:a6f5021fe06911aa1ea1e97390ca2d4e6" id="r_a6f5021fe06911aa1ea1e97390ca2d4e6"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a6f5021fe06911aa1ea1e97390ca2d4e6">TEST_CASE</a> (&quot;tools: a result over the cap is cut <a class="el" href="test__management_8cpp.html#abc206cf8b97e2c18becf15cce3aebbeb">at</a> a code point boundary&quot;, &quot;[tools]&quot;)</td></tr>
 <tr class="memitem:a5f6dec6bbe6131cf1597e48c3c6ead12" id="r_a5f6dec6bbe6131cf1597e48c3c6ead12"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a5f6dec6bbe6131cf1597e48c3c6ead12">TEST_CASE</a> (&quot;tools: a provider that throws is an unavailable tool, never a failed turn&quot;, &quot;[tools]&quot;)</td></tr>
+<tr class="memitem:a1bcd9e9445b4d3d75cd01bd9fd91d594" id="r_a1bcd9e9445b4d3d75cd01bd9fd91d594"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a1bcd9e9445b4d3d75cd01bd9fd91d594">TEST_CASE</a> (&quot;tools: a call naming another chat or user is refused before the tool runs&quot;, &quot;[tools][RULE-ACCESS-09]&quot;)</td></tr>
+<tr class="memitem:a7be0f88594aa7b8b8818d3c05c640eeb" id="r_a7be0f88594aa7b8b8818d3c05c640eeb"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a7be0f88594aa7b8b8818d3c05c640eeb">TEST_CASE</a> (&quot;tools: a call naming the turn's own chat and sender reaches the tool&quot;, &quot;[tools][RULE-ACCESS-09]&quot;)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>the tools domain's one execution path: the empty catalog, the argument gate, the per-call deadline and the result cap </p>
 
 <p class="definition">Definition in file <a class="el" href="test__executor_8cpp_source.html">test_executor.cpp</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="a1bcd9e9445b4d3d75cd01bd9fd91d594" name="a1bcd9e9445b4d3d75cd01bd9fd91d594"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1bcd9e9445b4d3d75cd01bd9fd91d594">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/8]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;tools: a call naming another chat or user is refused before the tool runs&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[tools][RULE-ACCESS-09]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="test__executor_8cpp_source.html#l00247">247</a> of file <a class="el" href="test__executor_8cpp_source.html">test_executor.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a7be0f88594aa7b8b8818d3c05c640eeb" name="a7be0f88594aa7b8b8818d3c05c640eeb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7be0f88594aa7b8b8818d3c05c640eeb">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/8]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;tools: a call naming the turn's own chat and sender reaches the tool&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[tools][RULE-ACCESS-09]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="test__executor_8cpp_source.html#l00290">290</a> of file <a class="el" href="test__executor_8cpp_source.html">test_executor.cpp</a>.</p>
+
+</div>
+</div>
 <a id="a5f6dec6bbe6131cf1597e48c3c6ead12" name="a5f6dec6bbe6131cf1597e48c3c6ead12"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5f6dec6bbe6131cf1597e48c3c6ead12">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a5f6dec6bbe6131cf1597e48c3c6ead12">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/8]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -180,12 +232,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__executor_8cpp_source.html#l00213">213</a> of file <a class="el" href="test__executor_8cpp_source.html">test_executor.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__executor_8cpp_source.html#l00235">235</a> of file <a class="el" href="test__executor_8cpp_source.html">test_executor.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a4db95d203fbd45004f79a855005053dd" name="a4db95d203fbd45004f79a855005053dd"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4db95d203fbd45004f79a855005053dd">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a4db95d203fbd45004f79a855005053dd">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/8]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -203,12 +255,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__executor_8cpp_source.html#l00137">137</a> of file <a class="el" href="test__executor_8cpp_source.html">test_executor.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__executor_8cpp_source.html#l00159">159</a> of file <a class="el" href="test__executor_8cpp_source.html">test_executor.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a6f5021fe06911aa1ea1e97390ca2d4e6" name="a6f5021fe06911aa1ea1e97390ca2d4e6"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6f5021fe06911aa1ea1e97390ca2d4e6">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a6f5021fe06911aa1ea1e97390ca2d4e6">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/8]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -216,7 +268,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="memname">TEST_CASE </td>
           <td>(</td>
-          <td class="paramtype">&quot;tools: a result over the cap is cut at a code point boundary&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+          <td class="paramtype">&quot;tools: a result over the cap is cut <a class="el" href="test__management_8cpp.html#abc206cf8b97e2c18becf15cce3aebbeb">at</a> a code point boundary&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -226,12 +278,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__executor_8cpp_source.html#l00192">192</a> of file <a class="el" href="test__executor_8cpp_source.html">test_executor.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__executor_8cpp_source.html#l00214">214</a> of file <a class="el" href="test__executor_8cpp_source.html">test_executor.cpp</a>.</p>
 
 </div>
 </div>
 <a id="aefc98ec87dab5a7dca896cc19b707807" name="aefc98ec87dab5a7dca896cc19b707807"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aefc98ec87dab5a7dca896cc19b707807">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aefc98ec87dab5a7dca896cc19b707807">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/8]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -254,12 +306,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__executor_8cpp_source.html#l00174">174</a> of file <a class="el" href="test__executor_8cpp_source.html">test_executor.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__executor_8cpp_source.html#l00196">196</a> of file <a class="el" href="test__executor_8cpp_source.html">test_executor.cpp</a>.</p>
 
 </div>
 </div>
 <a id="ae8685cc739097aeb0ccfaf4796d929c9" name="ae8685cc739097aeb0ccfaf4796d929c9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae8685cc739097aeb0ccfaf4796d929c9">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ae8685cc739097aeb0ccfaf4796d929c9">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[7/8]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -277,12 +329,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__executor_8cpp_source.html#l00160">160</a> of file <a class="el" href="test__executor_8cpp_source.html">test_executor.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__executor_8cpp_source.html#l00182">182</a> of file <a class="el" href="test__executor_8cpp_source.html">test_executor.cpp</a>.</p>
 
 </div>
 </div>
 <a id="ae3d5417e11b55949ce49f23229a87779" name="ae3d5417e11b55949ce49f23229a87779"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae3d5417e11b55949ce49f23229a87779">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ae3d5417e11b55949ce49f23229a87779">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[8/8]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -300,7 +352,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__executor_8cpp_source.html#l00122">122</a> of file <a class="el" href="test__executor_8cpp_source.html">test_executor.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__executor_8cpp_source.html#l00144">144</a> of file <a class="el" href="test__executor_8cpp_source.html">test_executor.cpp</a>.</p>
 
 </div>
 </div>

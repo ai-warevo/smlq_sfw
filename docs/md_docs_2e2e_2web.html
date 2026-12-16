@@ -128,7 +128,7 @@ E2E-WEB-01 — A page becomes one bounded document, fetched once and counted</h2
 <li><b>Action:</b> the caller fetches the address</li>
 <li><b>Assert:</b><ul>
 <li>action: one GET to the address, under the headers <span class="tt">User-Agent: smlq_sfw/&lt;version&gt;</span> and <span class="tt">Accept: text/html…</span>, with <span class="tt">max_body_bytes=4096</span> and the <span class="tt">7000</span> ms deadline; no POST</li>
-<li>action: one document — title <span class="tt">A public page</span>, <span class="tt">source_url</span> the address asked for, <span class="tt">canonical_url</span> the canonical one, <span class="tt">excerpt</span> the two paragraphs one line each, <span class="tt">fetched_at</span> between the call's start and its end</li>
+<li>action: one document — title <span class="tt">A public page</span>, <span class="tt">source_url</span> the address asked for, <span class="tt">canonical_url</span> the canonical one, <span class="tt"><a class="el" href="test__prompt_8cpp.html#a1903a79385e56d3d3ea8af6a5a16a9f8">excerpt</a></span> the two paragraphs one line each, <span class="tt">fetched_at</span> between the call's start and its end</li>
 <li>metrics: <span class="tt">web_fetch_total{status="ok"} += 1</span>; <span class="tt">web_fetch_latency_seconds</span> observed once, <span class="tt">0.25</span>; <span class="tt">web_bytes += {body}</span></li>
 <li>log: one <span class="tt">Debug</span> line <span class="tt">web: fetched trace_id=0000000000000001 host=example.com documents=1</span>; no record carries the page's text, its title or its address</li>
 </ul>
@@ -206,7 +206,7 @@ E2E-WEB-07 — A configured feed yields its items, and only a configured feed is
 <li><b>Setup:</b> an RSS 2.0 feed of two items at the configured <span class="tt"><a href="https://example.com/feed">https://example.com/feed</a></span>; the same body at the address in a source with no feed configured; a feed whose second item's link is <span class="tt">javascript:alert(1)</span></li>
 <li><b>Action:</b> the caller fetches the feed address in each source</li>
 <li><b>Assert:</b><ul>
-<li>action: the configured source makes one request and answers two documents — titles <span class="tt">One</span> and <span class="tt">Two</span>, <span class="tt">source_url</span> the feed's address, <span class="tt">canonical_url</span> the items' links, <span class="tt">excerpt</span> <span class="tt">First item.</span> and <span class="tt">Second item.</span>; the items' links are not fetched</li>
+<li>action: the configured source makes one request and answers two documents — titles <span class="tt">One</span> and <span class="tt">Two</span>, <span class="tt">source_url</span> the feed's address, <span class="tt">canonical_url</span> the items' links, <span class="tt"><a class="el" href="test__prompt_8cpp.html#a1903a79385e56d3d3ea8af6a5a16a9f8">excerpt</a></span> <span class="tt">First item.</span> and <span class="tt">Second item.</span>; the items' links are not fetched</li>
 <li>action: the unconfigured source answers one document whose <span class="tt">canonical_url</span> is the address and whose excerpt is the feed's text run together on one line</li>
 <li>action: the third source answers one document, <span class="tt">One</span>, and drops the other</li>
 <li>log: in the third run one <span class="tt">Warn</span> line carrying <span class="tt">WEB_CONTENT_REJECTED</span></li>

@@ -135,86 +135,89 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('untrusted__tex
 <div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span> </div>
 <div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="keyword">namespace </span>{</div>
 <div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span> </div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="comment">/* The control tokens of the deployed Gemma reply template: text a forged one can pass for a turn boundary or a tool</span></div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="comment">   call, so it is removed rather than shown escaped. */</span></div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="keyword">constexpr</span> std::array&lt;std::string_view, 4&gt; kControlTokens{<span class="stringliteral">&quot;&lt;start_of_turn&gt;&quot;</span>, <span class="stringliteral">&quot;&lt;end_of_turn&gt;&quot;</span>, <span class="stringliteral">&quot;&lt;tool_call&gt;&quot;</span>,</div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>                                                         <span class="stringliteral">&quot;&lt;tool_response&gt;&quot;</span>};</div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span> </div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span><span class="comment">/* The length of the control token `text` opens with at `index`, or zero. A loop and not a `ranges::find_if`, whose</span></div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span><span class="comment">   result is a raw pointer under libc++ and a class iterator under MSVC — no single `auto` spelling fits both. */</span></div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>std::size_t control_token_at(std::string_view text, std::size_t index) {</div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span> token : kControlTokens) {</div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>        <span class="keywordflow">if</span> (<a class="code hl_enumvalue" href="namespaceaw_1_1smlq__sfw_1_1core.html#a3b3290f64db723f1d69925d1f6b27831a1cb251ec0d568de6a929b520c4aed8d1">text</a>.substr(index).starts_with(token)) <span class="keywordflow">return</span> token.size();</div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>    }</div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>    <span class="keywordflow">return</span> 0;</div>
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>}</div>
-<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span> </div>
-<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>} <span class="comment">// namespace</span></div>
-<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span> </div>
-<div class="foldopen" id="foldopen00036" data-start="{" data-end="}">
-<div class="line"><a id="l00036" name="l00036"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1brain_1_1detail.html#ae325ecd490c8292214b06290da9461fd">   36</a></span>std::string <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1brain_1_1detail.html#ae325ecd490c8292214b06290da9461fd">sanitize</a>(std::string_view text) {</div>
-<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>    std::string out;</div>
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>    out.reserve(text.size());</div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>    <span class="keywordflow">for</span> (std::size_t index = 0; index &lt; text.size();) {</div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>        <span class="keyword">const</span> <span class="keyword">auto</span> <span class="keywordtype">byte</span> = <span class="keyword">static_cast&lt;</span><span class="keywordtype">unsigned</span> <span class="keywordtype">char</span><span class="keyword">&gt;</span>(text.at(index));</div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>        <span class="comment">/* C0 controls other than newline and tab are dropped: a transcript or a page never carries a frame&#39;s line</span></div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span><span class="comment">           structure in them. */</span></div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>        <span class="keywordflow">if</span> (<span class="keywordtype">byte</span> &lt; 0x20U &amp;&amp; <span class="keywordtype">byte</span> != <span class="charliteral">&#39;\n&#39;</span> &amp;&amp; <span class="keywordtype">byte</span> != <span class="charliteral">&#39;\t&#39;</span>) {</div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>            ++index;</div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>            <span class="keywordflow">continue</span>;</div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>        }</div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>        <span class="keywordflow">if</span> (<span class="keywordtype">byte</span> == <span class="charliteral">&#39;&lt;&#39;</span>) {</div>
-<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>            <span class="keyword">const</span> std::size_t token = control_token_at(text, index);</div>
-<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>            <span class="keywordflow">if</span> (token &gt; 0) {</div>
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>                index += token;</div>
-<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>                <span class="keywordflow">continue</span>;</div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>            }</div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>        }</div>
-<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>        <span class="keywordflow">switch</span> (<span class="keywordtype">byte</span>) {</div>
-<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>        <span class="keywordflow">case</span> <span class="charliteral">&#39;&amp;&#39;</span>:</div>
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>            out += <span class="stringliteral">&quot;&amp;amp;&quot;</span>;</div>
-<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>            <span class="keywordflow">break</span>;</div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>        <span class="keywordflow">case</span> <span class="charliteral">&#39;&lt;&#39;</span>:</div>
-<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>            out += <span class="stringliteral">&quot;&amp;lt;&quot;</span>;</div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="comment">/* The control tokens of the deployed Qwen4 reply template: text a forged one can pass for a turn boundary, a tool</span></div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="comment">   call or a reasoning block, so it is removed rather than shown escaped. */</span></div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="keyword">constexpr</span> std::array&lt;std::string_view, 19&gt; kControlTokens{</div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>    <span class="stringliteral">&quot;&lt;|im_start|&gt;&quot;</span>,  <span class="stringliteral">&quot;&lt;|im_end|&gt;&quot;</span>,      <span class="stringliteral">&quot;&lt;tools&gt;&quot;</span>,          <span class="stringliteral">&quot;&lt;/tools&gt;&quot;</span>,       <span class="stringliteral">&quot;&lt;tool_call&gt;&quot;</span>,</div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>    <span class="stringliteral">&quot;&lt;/tool_call&gt;&quot;</span>,  <span class="stringliteral">&quot;&lt;function&gt;&quot;</span>,      <span class="stringliteral">&quot;&lt;/function&gt;&quot;</span>,      <span class="stringliteral">&quot;&lt;parameter&gt;&quot;</span>,    <span class="stringliteral">&quot;&lt;/parameter&gt;&quot;</span>,</div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>    <span class="stringliteral">&quot;&lt;think&gt;&quot;</span>,       <span class="stringliteral">&quot;&lt;/think&gt;&quot;</span>,        <span class="stringliteral">&quot;&lt;|vision_start|&gt;&quot;</span>, <span class="stringliteral">&quot;&lt;|vision_end|&gt;&quot;</span>, <span class="stringliteral">&quot;&lt;|image_pad|&gt;&quot;</span>,</div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>    <span class="stringliteral">&quot;&lt;|video_pad|&gt;&quot;</span>, <span class="stringliteral">&quot;&lt;|audio_start|&gt;&quot;</span>, <span class="stringliteral">&quot;&lt;|audio_pad|&gt;&quot;</span>,    <span class="stringliteral">&quot;&lt;|audio_end|&gt;&quot;</span>};</div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span> </div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span><span class="comment">/* The length of the control token `text` opens with at `index`, or zero. A loop and not a `ranges::find_if`, whose</span></div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span><span class="comment">   result is a raw pointer under libc++ and a class iterator under MSVC — no single `auto` spelling fits both. */</span></div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>std::size_t control_token_at(std::string_view text, std::size_t index) {</div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span> token : kControlTokens) {</div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>        <span class="keywordflow">if</span> (<a class="code hl_enumvalue" href="namespaceaw_1_1smlq__sfw_1_1core.html#a3b3290f64db723f1d69925d1f6b27831a1cb251ec0d568de6a929b520c4aed8d1">text</a>.substr(index).starts_with(token)) <span class="keywordflow">return</span> token.size();</div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>    }</div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>    <span class="keywordflow">return</span> 0;</div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>}</div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span> </div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>} <span class="comment">// namespace</span></div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span> </div>
+<div class="foldopen" id="foldopen00039" data-start="{" data-end="}">
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1brain_1_1detail.html#ae325ecd490c8292214b06290da9461fd">   39</a></span>std::string <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1brain_1_1detail.html#ae325ecd490c8292214b06290da9461fd">sanitize</a>(std::string_view text) {</div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>    std::string out;</div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>    out.reserve(text.size());</div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>    <span class="keywordflow">for</span> (std::size_t index = 0; index &lt; text.size();) {</div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>        <span class="keyword">const</span> <span class="keyword">auto</span> <span class="keywordtype">byte</span> = <span class="keyword">static_cast&lt;</span><span class="keywordtype">unsigned</span> <span class="keywordtype">char</span><span class="keyword">&gt;</span>(text.at(index));</div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>        <span class="comment">/* C0 controls other than newline and tab are dropped: a transcript or a page never carries a frame&#39;s line</span></div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span><span class="comment">           structure in them. */</span></div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>        <span class="keywordflow">if</span> (<span class="keywordtype">byte</span> &lt; 0x20U &amp;&amp; <span class="keywordtype">byte</span> != <span class="charliteral">&#39;\n&#39;</span> &amp;&amp; <span class="keywordtype">byte</span> != <span class="charliteral">&#39;\t&#39;</span>) {</div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>            ++index;</div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>            <span class="keywordflow">continue</span>;</div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>        }</div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>        <span class="keywordflow">if</span> (<span class="keywordtype">byte</span> == <span class="charliteral">&#39;&lt;&#39;</span>) {</div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>            <span class="keyword">const</span> std::size_t token = control_token_at(text, index);</div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>            <span class="keywordflow">if</span> (token &gt; 0) {</div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>                index += token;</div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>                <span class="keywordflow">continue</span>;</div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>            }</div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>        }</div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>        <span class="keywordflow">switch</span> (<span class="keywordtype">byte</span>) {</div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>        <span class="keywordflow">case</span> <span class="charliteral">&#39;&amp;&#39;</span>:</div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>            out += <span class="stringliteral">&quot;&amp;amp;&quot;</span>;</div>
 <div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>            <span class="keywordflow">break</span>;</div>
-<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>        <span class="keywordflow">case</span> <span class="charliteral">&#39;&gt;&#39;</span>:</div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>            out += <span class="stringliteral">&quot;&amp;gt;&quot;</span>;</div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>        <span class="keywordflow">case</span> <span class="charliteral">&#39;&lt;&#39;</span>:</div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>            out += <span class="stringliteral">&quot;&amp;lt;&quot;</span>;</div>
 <div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>            <span class="keywordflow">break</span>;</div>
-<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>        <span class="keywordflow">default</span>:</div>
-<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>            out += <span class="keyword">static_cast&lt;</span><span class="keywordtype">char</span><span class="keyword">&gt;</span>(byte);</div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>        <span class="keywordflow">case</span> <span class="charliteral">&#39;&gt;&#39;</span>:</div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>            out += <span class="stringliteral">&quot;&amp;gt;&quot;</span>;</div>
 <div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>            <span class="keywordflow">break</span>;</div>
-<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>        }</div>
-<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>        ++index;</div>
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>    }</div>
-<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>    <span class="keywordflow">return</span> out;</div>
-<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>}</div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>        <span class="keywordflow">default</span>:</div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>            out += <span class="keyword">static_cast&lt;</span><span class="keywordtype">char</span><span class="keyword">&gt;</span>(byte);</div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>            <span class="keywordflow">break</span>;</div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>        }</div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>        ++index;</div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>    }</div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>    <span class="keywordflow">return</span> out;</div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>}</div>
 </div>
-<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span> </div>
-<div class="foldopen" id="foldopen00073" data-start="{" data-end="}">
-<div class="line"><a id="l00073" name="l00073"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1brain_1_1detail.html#a3ced9318b5975de5e5ba3e161ae5dc08">   73</a></span>std::string <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1brain_1_1detail.html#a3ced9318b5975de5e5ba3e161ae5dc08">fence</a>(std::string_view text, std::string_view nonce, std::optional&lt;std::size_t&gt; cap) {</div>
-<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>    std::string shown = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1brain_1_1detail.html#ae325ecd490c8292214b06290da9461fd">sanitize</a>(text);</div>
-<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>    <span class="keywordflow">if</span> (cap.has_value()) shown = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1brain_1_1detail.html#a565d2d40038da14d073f968255439823">truncate_tail</a>(shown, *cap);</div>
-<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>    <span class="keywordflow">return</span> fmt::format(<span class="stringliteral">&quot;{}\n&lt;untrusted_data_{}&gt;\n{}\n&lt;/untrusted_data_{}&gt;&quot;</span>, <a class="code hl_variable" href="namespaceaw_1_1smlq__sfw_1_1brain_1_1detail.html#a1bef2ccd74b50d16161a6d247ef47e4c">kUntrustedRule</a>, nonce, shown, nonce);</div>
-<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>}</div>
+<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span> </div>
+<div class="foldopen" id="foldopen00076" data-start="{" data-end="}">
+<div class="line"><a id="l00076" name="l00076"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1brain_1_1detail.html#a3ced9318b5975de5e5ba3e161ae5dc08">   76</a></span>std::string <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1brain_1_1detail.html#a3ced9318b5975de5e5ba3e161ae5dc08">fence</a>(std::string_view text, std::string_view nonce, std::optional&lt;std::size_t&gt; cap) {</div>
+<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>    std::string shown = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1brain_1_1detail.html#ae325ecd490c8292214b06290da9461fd">sanitize</a>(text);</div>
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>    <span class="keywordflow">if</span> (cap.has_value()) shown = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1brain_1_1detail.html#a565d2d40038da14d073f968255439823">truncate_tail</a>(shown, *cap);</div>
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>    <span class="keywordflow">return</span> fmt::format(<span class="stringliteral">&quot;{}\n&lt;untrusted_data_{}&gt;\n{}\n&lt;/untrusted_data_{}&gt;&quot;</span>, <a class="code hl_variable" href="namespaceaw_1_1smlq__sfw_1_1brain_1_1detail.html#a1bef2ccd74b50d16161a6d247ef47e4c">kUntrustedRule</a>, nonce, shown, nonce);</div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>}</div>
 </div>
-<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span> </div>
-<div class="foldopen" id="foldopen00079" data-start="{" data-end="}">
-<div class="line"><a id="l00079" name="l00079"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1brain_1_1detail.html#a751039ca06a7895356aa5f1d3171f1d1">   79</a></span><a class="code hl_typedef" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a2527fafd70df37155a2d073135118418">nonce_fn</a> <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1brain_1_1detail.html#a751039ca06a7895356aa5f1d3171f1d1">make_random_nonce_fn</a>() {</div>
-<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>    <span class="keywordflow">return</span> [] {</div>
-<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>        std::random_device device;</div>
-<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>        <span class="keywordflow">return</span> fmt::format(<span class="stringliteral">&quot;{:08x}{:08x}{:08x}{:08x}&quot;</span>, device(), device(), device(), device());</div>
-<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>    };</div>
-<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>}</div>
+<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span> </div>
+<div class="foldopen" id="foldopen00082" data-start="{" data-end="}">
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1brain_1_1detail.html#a751039ca06a7895356aa5f1d3171f1d1">   82</a></span><a class="code hl_typedef" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a2527fafd70df37155a2d073135118418">nonce_fn</a> <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1brain_1_1detail.html#a751039ca06a7895356aa5f1d3171f1d1">make_random_nonce_fn</a>() {</div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>    <span class="keywordflow">return</span> [] {</div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>        std::random_device device;</div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>        <span class="keywordflow">return</span> fmt::format(<span class="stringliteral">&quot;{:08x}{:08x}{:08x}{:08x}&quot;</span>, device(), device(), device(), device());</div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>    };</div>
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>}</div>
 </div>
-<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span> </div>
-<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>} <span class="comment">// namespace aw::smlq_sfw::brain::detail</span></div>
-<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1brain_1_1detail_html"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1brain_1_1detail.html">aw::smlq_sfw::brain::detail</a></div><div class="ttdef"><b>Definition</b> <a href="token__budget_8cpp_source.html#l00009">token_budget.cpp:9</a></div></div>
+<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span> </div>
+<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>} <span class="comment">// namespace aw::smlq_sfw::brain::detail</span></div>
+<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1brain_1_1detail_html"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1brain_1_1detail.html">aw::smlq_sfw::brain::detail</a></div><div class="ttdef"><b>Definition</b> <a href="excerpt__frames_8hpp_source.html#l00015">excerpt_frames.hpp:15</a></div></div>
 <div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1brain_1_1detail_html_a1bef2ccd74b50d16161a6d247ef47e4c"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1brain_1_1detail.html#a1bef2ccd74b50d16161a6d247ef47e4c">aw::smlq_sfw::brain::detail::kUntrustedRule</a></div><div class="ttdeci">constexpr std::string_view kUntrustedRule</div><div class="ttdef"><b>Definition</b> <a href="untrusted__text_8hpp_source.html#l00019">untrusted_text.hpp:19</a></div></div>
-<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1brain_1_1detail_html_a3ced9318b5975de5e5ba3e161ae5dc08"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1brain_1_1detail.html#a3ced9318b5975de5e5ba3e161ae5dc08">aw::smlq_sfw::brain::detail::fence</a></div><div class="ttdeci">std::string fence(std::string_view text, std::string_view nonce, std::optional&lt; std::size_t &gt; cap)</div><div class="ttdef"><b>Definition</b> <a href="#l00073">untrusted_text.cpp:73</a></div></div>
+<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1brain_1_1detail_html_a3ced9318b5975de5e5ba3e161ae5dc08"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1brain_1_1detail.html#a3ced9318b5975de5e5ba3e161ae5dc08">aw::smlq_sfw::brain::detail::fence</a></div><div class="ttdeci">std::string fence(std::string_view text, std::string_view nonce, std::optional&lt; std::size_t &gt; cap)</div><div class="ttdef"><b>Definition</b> <a href="#l00076">untrusted_text.cpp:76</a></div></div>
 <div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1brain_1_1detail_html_a565d2d40038da14d073f968255439823"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1brain_1_1detail.html#a565d2d40038da14d073f968255439823">aw::smlq_sfw::brain::detail::truncate_tail</a></div><div class="ttdeci">std::string truncate_tail(std::string_view text, std::size_t tokens)</div><div class="ttdef"><b>Definition</b> <a href="token__budget_8cpp_source.html#l00034">token_budget.cpp:34</a></div></div>
-<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1brain_1_1detail_html_a751039ca06a7895356aa5f1d3171f1d1"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1brain_1_1detail.html#a751039ca06a7895356aa5f1d3171f1d1">aw::smlq_sfw::brain::detail::make_random_nonce_fn</a></div><div class="ttdeci">nonce_fn make_random_nonce_fn()</div><div class="ttdef"><b>Definition</b> <a href="#l00079">untrusted_text.cpp:79</a></div></div>
-<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1brain_1_1detail_html_ae325ecd490c8292214b06290da9461fd"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1brain_1_1detail.html#ae325ecd490c8292214b06290da9461fd">aw::smlq_sfw::brain::detail::sanitize</a></div><div class="ttdeci">std::string sanitize(std::string_view text)</div><div class="ttdef"><b>Definition</b> <a href="#l00036">untrusted_text.cpp:36</a></div></div>
-<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1brain_html_a2527fafd70df37155a2d073135118418"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1brain.html#a2527fafd70df37155a2d073135118418">aw::smlq_sfw::brain::nonce_fn</a></div><div class="ttdeci">std::function&lt; std::string()&gt; nonce_fn</div><div class="ttdef"><b>Definition</b> <a href="prompt__builder_8hpp_source.html#l00026">prompt_builder.hpp:26</a></div></div>
+<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1brain_1_1detail_html_a751039ca06a7895356aa5f1d3171f1d1"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1brain_1_1detail.html#a751039ca06a7895356aa5f1d3171f1d1">aw::smlq_sfw::brain::detail::make_random_nonce_fn</a></div><div class="ttdeci">nonce_fn make_random_nonce_fn()</div><div class="ttdef"><b>Definition</b> <a href="#l00082">untrusted_text.cpp:82</a></div></div>
+<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1brain_1_1detail_html_ae325ecd490c8292214b06290da9461fd"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1brain_1_1detail.html#ae325ecd490c8292214b06290da9461fd">aw::smlq_sfw::brain::detail::sanitize</a></div><div class="ttdeci">std::string sanitize(std::string_view text)</div><div class="ttdef"><b>Definition</b> <a href="#l00039">untrusted_text.cpp:39</a></div></div>
+<div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1brain_html_a2527fafd70df37155a2d073135118418"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1brain.html#a2527fafd70df37155a2d073135118418">aw::smlq_sfw::brain::nonce_fn</a></div><div class="ttdeci">std::function&lt; std::string()&gt; nonce_fn</div><div class="ttdef"><b>Definition</b> <a href="prompt__builder_8hpp_source.html#l00027">prompt_builder.hpp:27</a></div></div>
 <div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1core_html_a3b3290f64db723f1d69925d1f6b27831a1cb251ec0d568de6a929b520c4aed8d1"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1core.html#a3b3290f64db723f1d69925d1f6b27831a1cb251ec0d568de6a929b520c4aed8d1">aw::smlq_sfw::core::MessageKind::text</a></div><div class="ttdeci">@ text</div><div class="ttdef"><b>Definition</b> <a href="core_2include_2core_2storage_2memory__store_8hpp_source.html#l00038">memory_store.hpp:38</a></div></div>
 <div class="ttc" id="atoken__budget_8hpp_html"><div class="ttname"><a href="token__budget_8hpp.html">token_budget.hpp</a></div><div class="ttdoc">estimate_tokens, truncate_head, truncate_tail — the prompt&#39;s one token arithmetic</div></div>
 <div class="ttc" id="auntrusted__text_8hpp_html"><div class="ttname"><a href="untrusted__text_8hpp.html">untrusted_text.hpp</a></div><div class="ttdoc">sanitize, fence, make_random_nonce_fn — the one frame every untrusted block of the prompt is rendered...</div></div>

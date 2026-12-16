@@ -6,5 +6,7 @@ var test__live__reply_8cpp =
     [ "TEST_CASE", "test__live__reply_8cpp.html#a7a1c592ade25eea8eebc282d4adad2e3", null ],
     [ "TEST_CASE", "test__live__reply_8cpp.html#a44d61b7fb90aa02c97aa2e71709e2df2", null ],
     [ "TEST_CASE", "test__live__reply_8cpp.html#a4f6b09fad9c3717d78ca0df107622062", null ],
-    [ "TEST_CASE", "test__live__reply_8cpp.html#a11f3eb040ca274775301ada5d5243334", null ]
+    [ "TEST_CASE", "test__live__reply_8cpp.html#a72e338908daede0556198c3fe5332945", null ],
+    [ "TEST_CASE", "test__live__reply_8cpp.html#a11f3eb040ca274775301ada5d5243334", null ],
+    [ "TEST_CASE", "test__live__reply_8cpp.html#a548ee2eaa805d37645941e6761fa8e54", null ]
 ];

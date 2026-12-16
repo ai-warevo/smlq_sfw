@@ -141,11 +141,14 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a4348cbbdc738d15cf57daa2c1fcb615f" id="r_a4348cbbdc738d15cf57daa2c1fcb615f"><td class="memItemLeft">tasks::Task&lt; std::expected&lt; std::vector&lt; std::int64_t &gt;, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a4348cbbdc738d15cf57daa2c1fcb615f">save_web_chunks</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a>, std::int64_t document_id, std::vector&lt; std::string &gt; texts) override</td></tr>
 <tr class="memitem:a88c3cb0fd09dbd35996563ea74877b4a" id="r_a88c3cb0fd09dbd35996563ea74877b4a"><td class="memItemLeft">tasks::Task&lt; std::expected&lt; void, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a88c3cb0fd09dbd35996563ea74877b4a">save_web_chunk_embedding</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a>, std::int64_t chunk_id, std::string model, std::vector&lt; float &gt;) override</td></tr>
 <tr class="memitem:af79d7edcf38da9e65ce3c1d598964c48" id="r_af79d7edcf38da9e65ce3c1d598964c48"><td class="memItemLeft">tasks::Task&lt; std::expected&lt; std::vector&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1WebChunkHit.html">core::WebChunkHit</a> &gt;, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#af79d7edcf38da9e65ce3c1d598964c48">search_web_chunks</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a>, std::string, std::vector&lt; float &gt;, std::size_t) override</td></tr>
+<tr class="memitem:aea94be6dc97cd554da9a4e5f088b3328" id="r_aea94be6dc97cd554da9a4e5f088b3328"><td class="memItemLeft">aw::tpl::threading::tasks::Task&lt; std::expected&lt; std::optional&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1ProviderUsage.html">core::ProviderUsage</a> &gt;, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#aea94be6dc97cd554da9a4e5f088b3328">provider_usage</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a>, std::string, std::string) override</td></tr>
+<tr class="memitem:aff0efc457d7556d033d6ffa7aca4b808" id="r_aff0efc457d7556d033d6ffa7aca4b808"><td class="memItemLeft">aw::tpl::threading::tasks::Task&lt; std::expected&lt; void, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#aff0efc457d7556d033d6ffa7aca4b808">add_provider_usage</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a>, std::string, std::string, <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1ProviderUsage.html">core::ProviderUsage</a>) override</td></tr>
 <tr class="memitem:a2d2ac83d368053ea6b4fd64e7ee5046f" id="r_a2d2ac83d368053ea6b4fd64e7ee5046f"><td class="memItemLeft">tasks::Task&lt; std::expected&lt; void, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a2d2ac83d368053ea6b4fd64e7ee5046f">save</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1MemoryMessage.html">core::MemoryMessage</a>) override</td></tr>
 <tr class="memitem:a7ecf2e619dd82e81028662e63ef4a33f" id="r_a7ecf2e619dd82e81028662e63ef4a33f"><td class="memItemLeft">tasks::Task&lt; std::expected&lt; void, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a7ecf2e619dd82e81028662e63ef4a33f">attach_media_text</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1MemoryMessage.html">core::MemoryMessage</a>) override</td></tr>
 <tr class="memitem:a7bef1719e16e39d4a6cee3e389a168c0" id="r_a7bef1719e16e39d4a6cee3e389a168c0"><td class="memItemLeft">tasks::Task&lt; std::expected&lt; void, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a7bef1719e16e39d4a6cee3e389a168c0">save_embedding</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a>, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32351094eb4c174f46a59ed94bac32da">core::ChatId</a>, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aa5920828dfcd53c706d7f5e6b62fa85b">core::MessageId</a>, std::string, std::vector&lt; float &gt;) override</td></tr>
 <tr class="memitem:a69bd44901493e9cc4ddd53611671ba96" id="r_a69bd44901493e9cc4ddd53611671ba96"><td class="memItemLeft">tasks::Task&lt; std::expected&lt; std::vector&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1MemoryMessage.html">core::MemoryMessage</a> &gt;, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a69bd44901493e9cc4ddd53611671ba96">recent</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a>, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32351094eb4c174f46a59ed94bac32da">core::ChatId</a>, std::size_t) override</td></tr>
 <tr class="memitem:a04e835286d53fc43b181e5ee1aa30797" id="r_a04e835286d53fc43b181e5ee1aa30797"><td class="memItemLeft">tasks::Task&lt; std::expected&lt; std::vector&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1SearchHit.html">core::SearchHit</a> &gt;, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a04e835286d53fc43b181e5ee1aa30797">similar_messages</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a>, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32351094eb4c174f46a59ed94bac32da">core::ChatId</a>, std::string, std::vector&lt; float &gt;, std::size_t) override</td></tr>
+<tr class="memitem:a02dd7480aebb5bbc6305d919a061d131" id="r_a02dd7480aebb5bbc6305d919a061d131"><td class="memItemLeft">tasks::Task&lt; std::expected&lt; std::vector&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1MemoryMessage.html">core::MemoryMessage</a> &gt;, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a02dd7480aebb5bbc6305d919a061d131">context_around</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a>, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32351094eb4c174f46a59ed94bac32da">core::ChatId</a>, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aa5920828dfcd53c706d7f5e6b62fa85b">core::MessageId</a>, std::size_t, std::size_t) override</td></tr>
 <tr class="memitem:a0b0b9d80dd4bf6f6b45e4c452ab812d7" id="r_a0b0b9d80dd4bf6f6b45e4c452ab812d7"><td class="memItemLeft">tasks::Task&lt; std::expected&lt; std::size_t, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a0b0b9d80dd4bf6f6b45e4c452ab812d7">remove_older_than</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a>, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a77d5b06b331f39bf7c983a922dfeb96f">core::Timestamp</a>) override</td></tr>
 <tr class="memitem:a2a9150808fb9668806350420dbdfd4f6" id="r_a2a9150808fb9668806350420dbdfd4f6"><td class="memItemLeft">tasks::Task&lt; std::expected&lt; void, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a2a9150808fb9668806350420dbdfd4f6">upsert_fact</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1UserFact.html">core::UserFact</a>) override</td></tr>
 <tr class="memitem:a58f25882bea3d10faaef40c53a8bf773" id="r_a58f25882bea3d10faaef40c53a8bf773"><td class="memItemLeft">tasks::Task&lt; std::expected&lt; std::vector&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1UserFact.html">core::UserFact</a> &gt;, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a58f25882bea3d10faaef40c53a8bf773">facts_for</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a>, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32351094eb4c174f46a59ed94bac32da">core::ChatId</a>, double, std::size_t) override</td></tr>
@@ -153,6 +156,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a5cdb8fd06b3d821824127d89e37de62e" id="r_a5cdb8fd06b3d821824127d89e37de62e"><td class="memItemLeft">tasks::Task&lt; std::expected&lt; void, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a5cdb8fd06b3d821824127d89e37de62e">save_personality_profile</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1ProfileVersion.html">core::ProfileVersion</a>, std::vector&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1StyleExample.html">core::StyleExample</a> &gt;) override</td></tr>
 <tr class="memitem:a04c5ae3ae97303bea995918226e452a7" id="r_a04c5ae3ae97303bea995918226e452a7"><td class="memItemLeft">tasks::Task&lt; std::expected&lt; std::optional&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1MoodRecord.html">core::MoodRecord</a> &gt;, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a04c5ae3ae97303bea995918226e452a7">mood_state</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a>, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32351094eb4c174f46a59ed94bac32da">core::ChatId</a>) override</td></tr>
 <tr class="memitem:ae5c2dba298aa06484c775d806b256d5c" id="r_ae5c2dba298aa06484c775d806b256d5c"><td class="memItemLeft">tasks::Task&lt; std::expected&lt; void, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ae5c2dba298aa06484c775d806b256d5c">save_mood_state</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1MoodRecord.html">core::MoodRecord</a>) override</td></tr>
+<tr class="memitem:a1083298878ca11cbb138cba02d4df204" id="r_a1083298878ca11cbb138cba02d4df204"><td class="memItemLeft">aw::tpl::threading::tasks::Task&lt; std::expected&lt; std::optional&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1AttitudeRecord.html">core::AttitudeRecord</a> &gt;, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a1083298878ca11cbb138cba02d4df204">attitude</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a>, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32351094eb4c174f46a59ed94bac32da">core::ChatId</a>) override</td></tr>
+<tr class="memitem:a3b337a5890270304652d6ffc681c872d" id="r_a3b337a5890270304652d6ffc681c872d"><td class="memItemLeft">aw::tpl::threading::tasks::Task&lt; std::expected&lt; void, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a3b337a5890270304652d6ffc681c872d">save_attitude</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1AttitudeRecord.html">core::AttitudeRecord</a>) override</td></tr>
 <tr class="memitem:a7bea7047c09fdb71096e0be0cdb40318" id="r_a7bea7047c09fdb71096e0be0cdb40318"><td class="memItemLeft">tasks::Task&lt; std::expected&lt; std::int64_t, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a7bea7047c09fdb71096e0be0cdb40318">save_note</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a>, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32351094eb4c174f46a59ed94bac32da">core::ChatId</a>, std::string) override</td></tr>
 <tr class="memitem:ae148c13d22cde4d03daa5b4470459dd1" id="r_ae148c13d22cde4d03daa5b4470459dd1"><td class="memItemLeft">tasks::Task&lt; std::expected&lt; void, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ae148c13d22cde4d03daa5b4470459dd1">save_note_embedding</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a>, std::int64_t, std::string, std::vector&lt; float &gt;) override</td></tr>
 <tr class="memitem:adcec56852651f2e0bbb56960831ca0f7" id="r_adcec56852651f2e0bbb56960831ca0f7"><td class="memItemLeft">tasks::Task&lt; std::expected&lt; std::vector&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1Note.html">core::Note</a> &gt;, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#adcec56852651f2e0bbb56960831ca0f7">notes_matching</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a>, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32351094eb4c174f46a59ed94bac32da">core::ChatId</a>, std::string, std::size_t) override</td></tr>
@@ -173,6 +178,49 @@ Public Attributes</h2></td></tr>
 <div class="textblock">
 <p class="definition">Definition at line <a class="el" href="web__fixture_8hpp_source.html#l00090">90</a> of file <a class="el" href="web__fixture_8hpp_source.html">web_fixture.hpp</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="aff0efc457d7556d033d6ffa7aca4b808" name="aff0efc457d7556d033d6ffa7aca4b808"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aff0efc457d7556d033d6ffa7aca4b808">&#9670;&#160;</a></span>add_provider_usage()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::tpl::threading::tasks::Task&lt; std::expected&lt; void, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt; aw::smlq_sfw::app::testing::web::FakeStore::add_provider_usage </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a></td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::string</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::string</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1ProviderUsage.html">core::ProviderUsage</a></td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Implements <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html#ae188e4743e615ae382faac7fec018ca5">aw::smlq_sfw::core::IMemoryStore</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="web__fixture_8hpp_source.html#l00144">144</a> of file <a class="el" href="web__fixture_8hpp_source.html">web_fixture.hpp</a>.</p>
+
+</div>
+</div>
 <a id="a7ecf2e619dd82e81028662e63ef4a33f" name="a7ecf2e619dd82e81028662e63ef4a33f"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a7ecf2e619dd82e81028662e63ef4a33f">&#9670;&#160;</a></span>attach_media_text()</h2>
 
@@ -202,7 +250,88 @@ Public Attributes</h2></td></tr>
 
 <p>Implements <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html#a84b2a390270828f3638a5863e73a0f66">aw::smlq_sfw::core::IMemoryStore</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="web__fixture_8hpp_source.html#l00144">144</a> of file <a class="el" href="web__fixture_8hpp_source.html">web_fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="web__fixture_8hpp_source.html#l00152">152</a> of file <a class="el" href="web__fixture_8hpp_source.html">web_fixture.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a1083298878ca11cbb138cba02d4df204" name="a1083298878ca11cbb138cba02d4df204"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1083298878ca11cbb138cba02d4df204">&#9670;&#160;</a></span>attitude()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::tpl::threading::tasks::Task&lt; std::expected&lt; std::optional&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1AttitudeRecord.html">core::AttitudeRecord</a> &gt;, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt; aw::smlq_sfw::app::testing::web::FakeStore::attitude </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a></td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32351094eb4c174f46a59ed94bac32da">core::ChatId</a></td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Implements <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html#a89d789791480bc8ec32a2b165286a3d1">aw::smlq_sfw::core::IMemoryStore</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="web__fixture_8hpp_source.html#l00201">201</a> of file <a class="el" href="web__fixture_8hpp_source.html">web_fixture.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a02dd7480aebb5bbc6305d919a061d131" name="a02dd7480aebb5bbc6305d919a061d131"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a02dd7480aebb5bbc6305d919a061d131">&#9670;&#160;</a></span>context_around()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">tasks::Task&lt; std::expected&lt; std::vector&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1MemoryMessage.html">core::MemoryMessage</a> &gt;, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt; aw::smlq_sfw::app::testing::web::FakeStore::context_around </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a></td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a32351094eb4c174f46a59ed94bac32da">core::ChatId</a></td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aa5920828dfcd53c706d7f5e6b62fa85b">core::MessageId</a></td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Implements <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html#af95e563121a5d41b0e3ca8b5b298702c">aw::smlq_sfw::core::IMemoryStore</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="web__fixture_8hpp_source.html#l00169">169</a> of file <a class="el" href="web__fixture_8hpp_source.html">web_fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -231,7 +360,7 @@ Public Attributes</h2></td></tr>
 
 <p>Implements <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html#ac9d03796f5efd9c1770a458d49bd1bcd">aw::smlq_sfw::core::IMemoryStore</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="web__fixture_8hpp_source.html#l00172">172</a> of file <a class="el" href="web__fixture_8hpp_source.html">web_fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="web__fixture_8hpp_source.html#l00184">184</a> of file <a class="el" href="web__fixture_8hpp_source.html">web_fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -274,7 +403,7 @@ Public Attributes</h2></td></tr>
 
 <p>Implements <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html#a1d00e9c898c1798a6266801e8d50dc85">aw::smlq_sfw::core::IMemoryStore</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="web__fixture_8hpp_source.html#l00168">168</a> of file <a class="el" href="web__fixture_8hpp_source.html">web_fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="web__fixture_8hpp_source.html#l00180">180</a> of file <a class="el" href="web__fixture_8hpp_source.html">web_fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -307,7 +436,7 @@ Public Attributes</h2></td></tr>
 
 <p>Implements <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html#a58d240cf8c5f2a66c20959272e46dc8f">aw::smlq_sfw::core::IMemoryStore</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="web__fixture_8hpp_source.html#l00180">180</a> of file <a class="el" href="web__fixture_8hpp_source.html">web_fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="web__fixture_8hpp_source.html#l00192">192</a> of file <a class="el" href="web__fixture_8hpp_source.html">web_fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -350,7 +479,45 @@ Public Attributes</h2></td></tr>
 
 <p>Implements <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html#ace8a58591e587af714a7164681752ea2">aw::smlq_sfw::core::IMemoryStore</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="web__fixture_8hpp_source.html#l00196">196</a> of file <a class="el" href="web__fixture_8hpp_source.html">web_fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="web__fixture_8hpp_source.html#l00217">217</a> of file <a class="el" href="web__fixture_8hpp_source.html">web_fixture.hpp</a>.</p>
+
+</div>
+</div>
+<a id="aea94be6dc97cd554da9a4e5f088b3328" name="aea94be6dc97cd554da9a4e5f088b3328"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aea94be6dc97cd554da9a4e5f088b3328">&#9670;&#160;</a></span>provider_usage()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::tpl::threading::tasks::Task&lt; std::expected&lt; std::optional&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1ProviderUsage.html">core::ProviderUsage</a> &gt;, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt; aw::smlq_sfw::app::testing::web::FakeStore::provider_usage </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a></td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::string</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::string</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Implements <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html#a2273259db1725ab819f9e79606f3d873">aw::smlq_sfw::core::IMemoryStore</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="web__fixture_8hpp_source.html#l00140">140</a> of file <a class="el" href="web__fixture_8hpp_source.html">web_fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -388,7 +555,7 @@ Public Attributes</h2></td></tr>
 
 <p>Implements <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html#a894e3b0a0e4eec23cca6fc88bdf723cc">aw::smlq_sfw::core::IMemoryStore</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="web__fixture_8hpp_source.html#l00153">153</a> of file <a class="el" href="web__fixture_8hpp_source.html">web_fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="web__fixture_8hpp_source.html#l00161">161</a> of file <a class="el" href="web__fixture_8hpp_source.html">web_fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -454,7 +621,7 @@ Public Attributes</h2></td></tr>
 
 <p>Implements <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html#a5e6b6f3d2174f5e0949ff1e2703b52db">aw::smlq_sfw::core::IMemoryStore</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="web__fixture_8hpp_source.html#l00160">160</a> of file <a class="el" href="web__fixture_8hpp_source.html">web_fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="web__fixture_8hpp_source.html#l00172">172</a> of file <a class="el" href="web__fixture_8hpp_source.html">web_fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -487,7 +654,40 @@ Public Attributes</h2></td></tr>
 
 <p>Implements <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html#a3c89c775feca3c5d613a89ad3c146efd">aw::smlq_sfw::core::IMemoryStore</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="web__fixture_8hpp_source.html#l00141">141</a> of file <a class="el" href="web__fixture_8hpp_source.html">web_fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="web__fixture_8hpp_source.html#l00149">149</a> of file <a class="el" href="web__fixture_8hpp_source.html">web_fixture.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a3b337a5890270304652d6ffc681c872d" name="a3b337a5890270304652d6ffc681c872d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3b337a5890270304652d6ffc681c872d">&#9670;&#160;</a></span>save_attitude()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::tpl::threading::tasks::Task&lt; std::expected&lt; void, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt; aw::smlq_sfw::app::testing::web::FakeStore::save_attitude </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a></td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1AttitudeRecord.html">core::AttitudeRecord</a></td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Implements <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html#a68b95b68ee8ecd2c28951dc8a276538c">aw::smlq_sfw::core::IMemoryStore</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="web__fixture_8hpp_source.html#l00205">205</a> of file <a class="el" href="web__fixture_8hpp_source.html">web_fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -535,7 +735,7 @@ Public Attributes</h2></td></tr>
 
 <p>Implements <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html#a29b500b488c4c9097beb938279ee7bf6">aw::smlq_sfw::core::IMemoryStore</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="web__fixture_8hpp_source.html#l00149">149</a> of file <a class="el" href="web__fixture_8hpp_source.html">web_fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="web__fixture_8hpp_source.html#l00157">157</a> of file <a class="el" href="web__fixture_8hpp_source.html">web_fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -568,7 +768,7 @@ Public Attributes</h2></td></tr>
 
 <p>Implements <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html#a7aa8c2f89463d4e8ef9ddecb29e58de2">aw::smlq_sfw::core::IMemoryStore</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="web__fixture_8hpp_source.html#l00183">183</a> of file <a class="el" href="web__fixture_8hpp_source.html">web_fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="web__fixture_8hpp_source.html#l00195">195</a> of file <a class="el" href="web__fixture_8hpp_source.html">web_fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -606,7 +806,7 @@ Public Attributes</h2></td></tr>
 
 <p>Implements <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html#aa3e864b1275f1ba289eaa9110dbace0a">aw::smlq_sfw::core::IMemoryStore</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="web__fixture_8hpp_source.html#l00187">187</a> of file <a class="el" href="web__fixture_8hpp_source.html">web_fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="web__fixture_8hpp_source.html#l00208">208</a> of file <a class="el" href="web__fixture_8hpp_source.html">web_fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -649,7 +849,7 @@ Public Attributes</h2></td></tr>
 
 <p>Implements <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html#a81d26ad783dbfdbd10edc558ad2d98c6">aw::smlq_sfw::core::IMemoryStore</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="web__fixture_8hpp_source.html#l00192">192</a> of file <a class="el" href="web__fixture_8hpp_source.html">web_fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="web__fixture_8hpp_source.html#l00213">213</a> of file <a class="el" href="web__fixture_8hpp_source.html">web_fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -685,7 +885,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="web__fixture_8hpp_source.html#l00176">176</a> of file <a class="el" href="web__fixture_8hpp_source.html">web_fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="web__fixture_8hpp_source.html#l00188">188</a> of file <a class="el" href="web__fixture_8hpp_source.html">web_fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -895,7 +1095,7 @@ Public Attributes</h2></td></tr>
 
 <p>Implements <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html#afe21e9a6d9c92c44f55fe7d345c8b85c">aw::smlq_sfw::core::IMemoryStore</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="web__fixture_8hpp_source.html#l00157">157</a> of file <a class="el" href="web__fixture_8hpp_source.html">web_fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="web__fixture_8hpp_source.html#l00165">165</a> of file <a class="el" href="web__fixture_8hpp_source.html">web_fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -943,7 +1143,7 @@ Public Attributes</h2></td></tr>
 
 <p>Implements <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html#a8509ea0e5a45eb4fbef7d14db7d94ecb">aw::smlq_sfw::core::IMemoryStore</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="web__fixture_8hpp_source.html#l00200">200</a> of file <a class="el" href="web__fixture_8hpp_source.html">web_fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="web__fixture_8hpp_source.html#l00221">221</a> of file <a class="el" href="web__fixture_8hpp_source.html">web_fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -976,7 +1176,7 @@ Public Attributes</h2></td></tr>
 
 <p>Implements <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html#a8c5bb5f720e2f84d7aa66e3f21b18dd0">aw::smlq_sfw::core::IMemoryStore</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="web__fixture_8hpp_source.html#l00164">164</a> of file <a class="el" href="web__fixture_8hpp_source.html">web_fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="web__fixture_8hpp_source.html#l00176">176</a> of file <a class="el" href="web__fixture_8hpp_source.html">web_fixture.hpp</a>.</p>
 
 </div>
 </div>

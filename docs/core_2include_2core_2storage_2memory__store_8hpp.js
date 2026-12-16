@@ -7,9 +7,11 @@ var core_2include_2core_2storage_2memory__store_8hpp =
     [ "aw::smlq_sfw::core::ProfileVersion", "structaw_1_1smlq__sfw_1_1core_1_1ProfileVersion.html", "structaw_1_1smlq__sfw_1_1core_1_1ProfileVersion" ],
     [ "aw::smlq_sfw::core::PersonalityProfile", "structaw_1_1smlq__sfw_1_1core_1_1PersonalityProfile.html", "structaw_1_1smlq__sfw_1_1core_1_1PersonalityProfile" ],
     [ "aw::smlq_sfw::core::MoodRecord", "structaw_1_1smlq__sfw_1_1core_1_1MoodRecord.html", "structaw_1_1smlq__sfw_1_1core_1_1MoodRecord" ],
+    [ "aw::smlq_sfw::core::AttitudeRecord", "structaw_1_1smlq__sfw_1_1core_1_1AttitudeRecord.html", "structaw_1_1smlq__sfw_1_1core_1_1AttitudeRecord" ],
     [ "aw::smlq_sfw::core::Note", "structaw_1_1smlq__sfw_1_1core_1_1Note.html", "structaw_1_1smlq__sfw_1_1core_1_1Note" ],
     [ "aw::smlq_sfw::core::NoteHit", "structaw_1_1smlq__sfw_1_1core_1_1NoteHit.html", "structaw_1_1smlq__sfw_1_1core_1_1NoteHit" ],
     [ "aw::smlq_sfw::core::WebChunkHit", "structaw_1_1smlq__sfw_1_1core_1_1WebChunkHit.html", "structaw_1_1smlq__sfw_1_1core_1_1WebChunkHit" ],
+    [ "aw::smlq_sfw::core::ProviderUsage", "structaw_1_1smlq__sfw_1_1core_1_1ProviderUsage.html", "structaw_1_1smlq__sfw_1_1core_1_1ProviderUsage" ],
     [ "aw::smlq_sfw::core::IMemoryStore", "classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html", "classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore" ],
     [ "aw::smlq_sfw::core::MessageDirection", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1504d91c2ef52ece1034ef14042eb8a", [
       [ "aw::smlq_sfw::core::MessageDirection::incoming", "namespaceaw_1_1smlq__sfw_1_1core.html#ae1504d91c2ef52ece1034ef14042eb8aad48f944ac6c78b97d544f98b89b506ca", null ],

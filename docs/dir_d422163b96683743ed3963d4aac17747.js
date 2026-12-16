@@ -6,6 +6,7 @@ var dir_d422163b96683743ed3963d4aac17747 =
     [ "config.base.json", "config_8base_8json.html", null ],
     [ "config.local-docker-wiremock.json.example", "config_8local-docker-wiremock_8json_8example.html", null ],
     [ "config.local-docker.json.example", "config_8local-docker_8json_8example.html", null ],
+    [ "config.local-swap.json.example", "config_8local-swap_8json_8example.html", null ],
     [ "config.local-wiremock.json.example", "config_8local-wiremock_8json_8example.html", null ],
     [ "config.local.json.example", "config_8local_8json_8example.html", null ],
     [ "config.prod.json.example", "config_8prod_8json_8example.html", null ],

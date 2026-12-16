@@ -255,11 +255,11 @@ E2E-CLI-10 — <span class="tt">--limit</span> defaults to twenty turns and caps
 <ul>
 <li><b>Tag:</b> [auto-e2e] · drive=process · source: <a class="el" href="md_docs_2RUNTIME.html#command-line" title="Command line">RUNTIME § Command line</a>, <a class="el" href="md_docs_2RUNTIME.html#turn-traces" title="Turn traces">§ Turn traces</a></li>
 <li><b>Setup:</b> <span class="tt">cfg/ok.json</span>; <span class="tt">storage.path</span> naming a database whose <span class="tt">turn_traces</span> holds rows for more than twenty distinct 16-char hex <span class="tt">trace_id</span> values, including <span class="tt">0000000000000001</span> and <span class="tt">0000000000000002</span></li>
-<li><b>Action:</b> run <span class="tt">--traces</span>, then <span class="tt">--traces --limit 5</span>, then <span class="tt">--traces --limit 500</span>, then <span class="tt">make traces</span> and <span class="tt">make trace TRACE=0000000000000001</span> for the same config</li>
+<li><b>Action:</b> run <span class="tt">--traces</span>, then <span class="tt">--traces --limit 5</span>, then <span class="tt">--traces --limit 500</span>, then <span class="tt">make traces</span> and <span class="tt">make <a class="el" href="test__management_8cpp.html#a9fc61e4cd0465e04ae09794608727e3c">trace</a> TRACE=0000000000000001</span> for the same config</li>
 <li><b>Assert:</b><ul>
 <li>trace: <span class="tt">--traces</span> prints twenty turns with no <span class="tt">--limit</span>, <span class="tt">--limit 5</span> prints five, and <span class="tt">--limit 500</span> is the most the flag takes</li>
 <li>trace: each printed turn is its aggregate line followed by that turn's per-step lines</li>
-<li>trace: <span class="tt">make traces</span> prints what <span class="tt">--traces</span> prints and <span class="tt">make trace TRACE=0000000000000001</span> what <span class="tt">--trace 0000000000000001</span> prints, from the run's config file</li>
+<li>trace: <span class="tt">make traces</span> prints what <span class="tt">--traces</span> prints and <span class="tt">make <a class="el" href="test__management_8cpp.html#a9fc61e4cd0465e04ae09794608727e3c">trace</a> TRACE=0000000000000001</span> what <span class="tt">--<a class="el" href="test__management_8cpp.html#a9fc61e4cd0465e04ae09794608727e3c">trace</a> 0000000000000001</span> prints, from the run's config file</li>
 <li>exit: <span class="tt">== 0</span> for every one of the five commands</li>
 <li>db: no new <span class="tt">turn_traces</span> row is written by any of them — the commands read the journal and never build the graph</li>
 </ul>
@@ -270,12 +270,24 @@ E2E-CLI-11 — A trace command's refusals: an unknown id, a malformed id or limi
 <ul>
 <li><b>Tag:</b> [auto-e2e] · drive=process · source: <a class="el" href="md_docs_2RUNTIME.html#command-line" title="Command line">RUNTIME § Command line</a>, <a class="el" href="md_docs_2RUNTIME.html#exit-codes" title="Exit codes">§ Exit codes</a></li>
 <li><b>Setup:</b> <span class="tt">cfg/ok.json</span> as in the trace case, its journal holding no row for <span class="tt">00000000000000ff</span>; a second config <span class="tt">cfg/nodb.json</span> whose <span class="tt">storage.path</span> names a database the process can neither find nor create</li>
-<li><b>Action:</b> run <span class="tt">--trace 00000000000000ff</span>, then <span class="tt">--trace not-a-trace-id</span>, then <span class="tt">--traces --limit abc</span>, then <span class="tt">--traces</span> with <span class="tt">--config cfg/nodb.json</span></li>
+<li><b>Action:</b> run <span class="tt">--<a class="el" href="test__management_8cpp.html#a9fc61e4cd0465e04ae09794608727e3c">trace</a> 00000000000000ff</span>, then <span class="tt">--<a class="el" href="test__management_8cpp.html#a9fc61e4cd0465e04ae09794608727e3c">trace</a> not-a-trace-id</span>, then <span class="tt">--traces --limit abc</span>, then <span class="tt">--traces</span> with <span class="tt">--config cfg/nodb.json</span></li>
 <li><b>Assert:</b><ul>
 <li>trace: the well-formed id the journal does not know prints <span class="tt">no steps</span></li>
-<li>exit: <span class="tt">== 1</span> for <span class="tt">--trace not-a-trace-id</span> and for <span class="tt">--traces --limit abc</span>, which are not the documented shape</li>
+<li>exit: <span class="tt">== 1</span> for <span class="tt">--<a class="el" href="test__management_8cpp.html#a9fc61e4cd0465e04ae09794608727e3c">trace</a> not-a-trace-id</span> and for <span class="tt">--traces --limit abc</span>, which are not the documented shape</li>
 <li>exit: <span class="tt">== 3</span> for <span class="tt">cfg/nodb.json</span> — a missing or unreadable database, not a shape error</li>
 <li>log: none of the four runs opens a session directory or answers a message</li>
+</ul>
+</li>
+</ul>
+<h2 class="doxsection"><a class="anchor" id="e2e-cli-13----eval-turn-runs-one-plain-reply-through-the-headless-graph-with-no-telegram-and-a-temporary-store"></a>
+E2E-CLI-13 — <span class="tt">--eval-turn</span> runs one plain reply through the headless graph, with no Telegram and a temporary store</h2>
+<ul>
+<li><b>Tag:</b> [auto-e2e] · drive=process · source: <a class="el" href="md_docs_2RUNTIME.html#command-line" title="Command line">RUNTIME § Command line</a>, <a class="el" href="md_docs_2EVALS.html" title="AI evals">AI evals</a></li>
+<li><b>Setup:</b> the sandbox's <span class="tt">config.json</span> with <span class="tt">llm.use_mock=true</span> and the double's no-marker mapping <span class="tt">chat-completions-success.json</span>; a one-case JSON file naming the message <span class="tt">привет</span>; no Telegram session and no database in the sandbox</li>
+<li><b>Action:</b> run the installed binary with <span class="tt">--config cfg.json --eval-turn case.json --temperature 0.0 --max-tokens 128</span></li>
+<li><b>Assert:</b><ul>
+<li>exit: <span class="tt">== 0</span>, and stdout carries one <span class="tt">EVAL_TURN_RESULT</span> line whose reply is the double's plain <span class="tt">message.content</span>, whose tool call list, call-detail list and tool-result list are empty and whose state is <span class="tt">SEND</span></li>
+<li>action: the double's request log holds one plain-text completion, with no <span class="tt">response_format</span> and no <span class="tt">tools</span>; no TDLib session directory and no configured <span class="tt">storage.path</span> database exist after the run</li>
 </ul>
 </li>
 </ul>

@@ -3,7 +3,6 @@ var mood_8hpp =
     [ "aw::smlq_sfw::brain::MoodState", "structaw_1_1smlq__sfw_1_1brain_1_1MoodState.html", "structaw_1_1smlq__sfw_1_1brain_1_1MoodState" ],
     [ "aw::smlq_sfw::brain::MoodSignal", "structaw_1_1smlq__sfw_1_1brain_1_1MoodSignal.html", "structaw_1_1smlq__sfw_1_1brain_1_1MoodSignal" ],
     [ "aw::smlq_sfw::brain::IMoodEngine", "classaw_1_1smlq__sfw_1_1brain_1_1IMoodEngine.html", "classaw_1_1smlq__sfw_1_1brain_1_1IMoodEngine" ],
-    [ "aw::smlq_sfw::brain::timestamp_fn", "namespaceaw_1_1smlq__sfw_1_1brain.html#aa61481869cc0398d4fcb622c7c56c94c", null ],
     [ "aw::smlq_sfw::brain::create_mood_engine", "namespaceaw_1_1smlq__sfw_1_1brain.html#a717199147180b27e79585f7d8977565d", null ],
     [ "aw::smlq_sfw::brain::parse_mood_delta", "namespaceaw_1_1smlq__sfw_1_1brain.html#ad5c49d496bba2eb416b70ceff4ae66dc", null ],
     [ "aw::smlq_sfw::brain::return_toward_baseline", "namespaceaw_1_1smlq__sfw_1_1brain.html#af9b313f72de27137956154aa64d27080", null ],

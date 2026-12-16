@@ -1,5 +1,6 @@
 var dir_dea9b94bae024c7d4dc61f65ba114a03 =
 [
+    [ "audit_store.hpp", "domains_2channel__tg_2tests_2fakes_2audit__store_8hpp.html", "domains_2channel__tg_2tests_2fakes_2audit__store_8hpp" ],
     [ "bus.hpp", "bus_8hpp.html", "bus_8hpp" ],
     [ "channel.hpp", "domains_2channel__tg_2tests_2fakes_2channel_8hpp.html", "domains_2channel__tg_2tests_2fakes_2channel_8hpp" ],
     [ "clock.hpp", "clock_8hpp.html", "clock_8hpp" ],

@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['❤️_20aw_3a_3asmlq_5fsfw_0',['❤️ aw::smlq_sfw',['../md_README.html',1,'']]]
+  ['«враждебный»_0',['E2E-ATTITUDE-04 — A rude exchange earns «враждебный»',['../md_docs_2e2e_2attitude.html#e2e-attitude-04--a-rude-exchange-earns-враждебный',1,'']]],
+  ['«дружеский»_1',['E2E-ATTITUDE-03 — Warm exchanges earn «дружеский»',['../md_docs_2e2e_2attitude.html#e2e-attitude-03--warm-exchanges-earn-дружеский',1,'']]]
 ];

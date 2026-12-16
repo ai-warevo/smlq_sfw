@@ -118,25 +118,32 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('llama__client_
 </div><!--header-->
 <div class="contents">
 
-<p>LlamaClient (retry, validation, one streamed attempt), LlamaClientOptions, make_chat_completion_body.  
+<p>LlamaClient (ordered providers, retry, validation, one streamed attempt), LlamaClientOptions, make_chat_completion_body.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="illm__client_8hpp_source.html">core/llm/illm_client.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="core_2include_2core_2storage_2memory__store_8hpp_source.html">core/storage/memory_store.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="itelemetry_8hpp_source.html">core/telemetry/itelemetry.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="http__transport_8hpp_source.html">http/http_transport.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="http__worker_8hpp_source.html">http/http_worker.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="secret__string_8hpp_source.html">platform/secret_string.hpp</a>&quot;</code><br />
 <code>#include &lt;aw/tpl/threading/cancellation_token.hpp&gt;</code><br />
 <code>#include &lt;aw/tpl/threading/tasks/task.hpp&gt;</code><br />
 <code>#include &lt;array&gt;</code><br />
 <code>#include &lt;chrono&gt;</code><br />
 <code>#include &lt;cstdint&gt;</code><br />
 <code>#include &lt;expected&gt;</code><br />
+<code>#include &lt;functional&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
+<code>#include &lt;optional&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
 <code>#include &lt;string_view&gt;</code><br />
+<code>#include &lt;vector&gt;</code><br />
 </div>
 <p><a href="llama__client_8hpp_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
+<tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Ainfra_3A_3Allm_3A_3AProviderOptions" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Ainfra_3A_3Allm_3A_3AProviderOptions"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1ProviderOptions.html">aw::smlq_sfw::infra::llm::ProviderOptions</a></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Ainfra_3A_3Allm_3A_3ALlamaClientOptions" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Ainfra_3A_3Allm_3A_3ALlamaClientOptions"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaClientOptions.html">aw::smlq_sfw::infra::llm::LlamaClientOptions</a></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Ainfra_3A_3Allm_3A_3ALlamaClient" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Ainfra_3A_3Allm_3A_3ALlamaClient"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaClient.html">aw::smlq_sfw::infra::llm::LlamaClient</a></td></tr>
 </table><table class="memberdecls">
@@ -149,11 +156,11 @@ Namespaces</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a8ede996c79e19fe69453162ab3f2554d" id="r_a8ede996c79e19fe69453162ab3f2554d"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1llm.html#a8ede996c79e19fe69453162ab3f2554d">aw::smlq_sfw::infra::llm::make_chat_completion_body</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateRequest.html">core::llm::GenerateRequest</a> &amp;request, const <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaClientOptions.html">LlamaClientOptions</a> &amp;options, bool stream=false)</td></tr>
-<tr class="memitem:a865dda29326775b2cb5384591598d370" id="r_a865dda29326775b2cb5384591598d370"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1llm.html#a865dda29326775b2cb5384591598d370">aw::smlq_sfw::infra::llm::make_embedding_body</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1EmbeddingRequest.html">core::llm::EmbeddingRequest</a> &amp;request, const <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaClientOptions.html">LlamaClientOptions</a> &amp;options)</td></tr>
+<tr class="memitem:a416597c9774e4cb91678edc3aad4ce35" id="r_a416597c9774e4cb91678edc3aad4ce35"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1llm.html#a416597c9774e4cb91678edc3aad4ce35">aw::smlq_sfw::infra::llm::make_chat_completion_body</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateRequest.html">core::llm::GenerateRequest</a> &amp;request, const <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1llm_1_1LlamaClientOptions.html">LlamaClientOptions</a> &amp;options, std::string_view model, bool stream=false)</td></tr>
+<tr class="memitem:afb791c0c4ade2dd6ee05ac57cf16b0cb" id="r_afb791c0c4ade2dd6ee05ac57cf16b0cb"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1llm.html#afb791c0c4ade2dd6ee05ac57cf16b0cb">aw::smlq_sfw::infra::llm::make_embedding_body</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1EmbeddingRequest.html">core::llm::EmbeddingRequest</a> &amp;request, std::string_view model)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>LlamaClient (retry, validation, one streamed attempt), LlamaClientOptions, make_chat_completion_body. </p>
+<div class="textblock"><p>LlamaClient (ordered providers, retry, validation, one streamed attempt), LlamaClientOptions, make_chat_completion_body. </p>
 
 <p class="definition">Definition in file <a class="el" href="llama__client_8hpp_source.html">llama_client.hpp</a>.</p>
 </div></div><!-- contents -->

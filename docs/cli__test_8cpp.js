@@ -2,6 +2,7 @@ var cli__test_8cpp =
 [
     [ "TEST_CASE", "cli__test_8cpp.html#a15ffc776508799abf47ef45d8a4e511e", null ],
     [ "TEST_CASE", "cli__test_8cpp.html#af5566d17d46b5c117141962fdeacdb06", null ],
+    [ "TEST_CASE", "cli__test_8cpp.html#ae6641b5374de2c1daed7cf2e83649674", null ],
     [ "TEST_CASE", "cli__test_8cpp.html#abfc7e67129512bc22c09d111b7a24f1a", null ],
     [ "TEST_CASE", "cli__test_8cpp.html#a236a59be17d1ae3f05a568c13e269797", null ],
     [ "TEST_CASE", "cli__test_8cpp.html#aa5e496b2432b910aa9642a42cd978fad", null ],

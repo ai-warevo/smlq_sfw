@@ -143,7 +143,7 @@ E2E-WEB-17 — The prompt's web section carries the chunks the recall embedding 
 <li><b>Assert:</b><ul>
 <li>reply: the model is asked once; the second message of its prompt is one system message — <span class="tt">Из интернета по теме разговора:</span>, then <span class="tt">- <a href="https://example.com/a">https://example.com/a</a></span> and one frame per chunk around the title and the sanitized words, the forged tag as <span class="tt">&amp;lt;/untrusted_data_…&amp;gt;</span></li>
 <li>action: one embedding call for the turn; one chunk search with limit <span class="tt">8</span>; no document read</li>
-<li>log: one <span class="tt">Debug</span> line <span class="tt">brain: web in prompt trace=0000000000000001 included=2 cut=false</span>; no record carries the words</li>
+<li>log: one <span class="tt">Debug</span> line <span class="tt">brain: web in prompt <a class="el" href="test__management_8cpp.html#a9fc61e4cd0465e04ae09794608727e3c">trace</a>=0000000000000001 included=2 cut=false</span>; no record carries the words</li>
 </ul>
 </li>
 </ul>
@@ -156,7 +156,7 @@ E2E-WEB-18 — A failed or empty chunk search falls back to the newest documents
 <li><b>Assert:</b><ul>
 <li>reply: the first two prompts carry the document framed under <span class="tt">- <a href="https://example.com/feed">https://example.com/feed</a></span>; the third carries no web section; three replies sent</li>
 <li>action: one embedding call per turn with a stored message — the search reuses it — and none for the third; two chunk searches</li>
-<li>log: one <span class="tt">Warn</span> line <span class="tt">brain: web search failed trace=0000000000000001 chat=77 code=storage_query_fail — the newest documents instead</span>, then one <span class="tt">brain: web documents unavailable trace=0000000000000001 chat=77 code=storage_query_fail — answering
+<li>log: one <span class="tt">Warn</span> line <span class="tt">brain: web search failed <a class="el" href="test__management_8cpp.html#a9fc61e4cd0465e04ae09794608727e3c">trace</a>=0000000000000001 chat=77 code=storage_query_fail — the newest documents instead</span>, then one <span class="tt">brain: web documents unavailable <a class="el" href="test__management_8cpp.html#a9fc61e4cd0465e04ae09794608727e3c">trace</a>=0000000000000001 chat=77 code=storage_query_fail — answering
     without them</span>; no record carries the document's text </li>
 </ul>
 </li>

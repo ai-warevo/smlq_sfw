@@ -122,15 +122,18 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('metrics__impl_
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="metrics_8hpp_source.html">telemetry/metrics.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="metrics__labels_8hpp_source.html">metrics_labels.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="metrics__server_8hpp_source.html">metrics_server.hpp</a>&quot;</code><br />
 <code>#include &lt;prometheus/collectable.h&gt;</code><br />
 <code>#include &lt;prometheus/counter.h&gt;</code><br />
-<code>#include &lt;prometheus/exposer.h&gt;</code><br />
 <code>#include &lt;prometheus/gauge.h&gt;</code><br />
 <code>#include &lt;prometheus/histogram.h&gt;</code><br />
 <code>#include &lt;prometheus/metric_family.h&gt;</code><br />
 <code>#include &lt;prometheus/registry.h&gt;</code><br />
 <code>#include &lt;array&gt;</code><br />
+<code>#include &lt;chrono&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
+<code>#include &lt;mutex&gt;</code><br />
+<code>#include &lt;unordered_map&gt;</code><br />
 <code>#include &lt;vector&gt;</code><br />
 </div>
 <p><a href="metrics__impl_8hpp_source.html">Go to the source code of this file.</a></p>

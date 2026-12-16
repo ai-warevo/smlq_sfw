@@ -6,6 +6,7 @@ var structaw_1_1smlq__sfw_1_1core_1_1Config =
     [ "image", "structaw_1_1smlq__sfw_1_1core_1_1Config.html#a7f92d9e965dedd3fc4e5a41f77577baa", null ],
     [ "llm", "structaw_1_1smlq__sfw_1_1core_1_1Config.html#aabe954c24bcdfe7291b7fdd5c7e3c456", null ],
     [ "logging", "structaw_1_1smlq__sfw_1_1core_1_1Config.html#ab0b6073f4690fbeb3680ac39b31b89fb", null ],
+    [ "mcp", "structaw_1_1smlq__sfw_1_1core_1_1Config.html#a588dc6b8a6f34d8ac8e41e96b9ec864f", null ],
     [ "media", "structaw_1_1smlq__sfw_1_1core_1_1Config.html#ad37c0fe0bb27f3602c868d1a56eec716", null ],
     [ "metrics_bind", "structaw_1_1smlq__sfw_1_1core_1_1Config.html#a6129ccc2b121cb5ccdef048a0a60cde2", null ],
     [ "presence", "structaw_1_1smlq__sfw_1_1core_1_1Config.html#a1739d784119d5c15c8c9f4af3fcbaeb8", null ],

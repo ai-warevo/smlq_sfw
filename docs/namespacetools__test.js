@@ -3,6 +3,7 @@ var namespacetools__test =
     [ "FakeDescriber", "structtools__test_1_1FakeDescriber.html", "structtools__test_1_1FakeDescriber" ],
     [ "FakeGenerator", "structtools__test_1_1FakeGenerator.html", "structtools__test_1_1FakeGenerator" ],
     [ "FakeLlm", "structtools__test_1_1FakeLlm.html", "structtools__test_1_1FakeLlm" ],
+    [ "FakeMcpClient", "structtools__test_1_1FakeMcpClient.html", "structtools__test_1_1FakeMcpClient" ],
     [ "FakeMemoryStore", "structtools__test_1_1FakeMemoryStore.html", "structtools__test_1_1FakeMemoryStore" ],
     [ "FakeQueries", "structtools__test_1_1FakeQueries.html", "structtools__test_1_1FakeQueries" ],
     [ "FakeSpec", "structtools__test_1_1FakeSpec.html", "structtools__test_1_1FakeSpec" ],

@@ -122,6 +122,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('namespaceaw_1_
 Classes</h2></td></tr>
 <tr class="memitem:ScriptedLlm" id="r_ScriptedLlm"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1tooled_1_1ScriptedLlm.html">ScriptedLlm</a></td></tr>
 <tr class="memitem:ScriptedExecutor" id="r_ScriptedExecutor"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1tooled_1_1ScriptedExecutor.html">ScriptedExecutor</a></td></tr>
+<tr class="memitem:RecordingTrace" id="r_RecordingTrace"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1tooled_1_1RecordingTrace.html">RecordingTrace</a></td></tr>
 <tr class="memitem:Rig" id="r_Rig"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1tooled_1_1Rig.html">Rig</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
@@ -129,7 +130,7 @@ Functions</h2></td></tr>
 <tr class="memitem:a313a3d1a974e76e260a1b7a1e9a8892b" id="r_a313a3d1a974e76e260a1b7a1e9a8892b"><td class="memItemLeft"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateResponse.html">cllm::GenerateResponse</a>&#160;</td><td class="memItemRight"><a class="el" href="#a313a3d1a974e76e260a1b7a1e9a8892b">turn</a> (std::string reply, std::vector&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1ToolCall.html">core::ToolCall</a> &gt; calls)</td></tr>
 <tr class="memitem:a730a2ebce1621de4afaf60092e7f6360" id="r_a730a2ebce1621de4afaf60092e7f6360"><td class="memItemLeft"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1ToolCall.html">core::ToolCall</a>&#160;</td><td class="memItemRight"><a class="el" href="#a730a2ebce1621de4afaf60092e7f6360">call</a> (std::string id, std::string name, std::string arguments=R&quot;({&quot;q&quot;:&quot;x&quot;})&quot;)</td></tr>
 <tr class="memitem:a35cf2addb08631461bc50c7181979918" id="r_a35cf2addb08631461bc50c7181979918"><td class="memItemLeft"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1ToolSpec.html">core::ToolSpec</a>&#160;</td><td class="memItemRight"><a class="el" href="#a35cf2addb08631461bc50c7181979918">spec</a> (std::string name, std::size_t description_chars=20, std::string tags={})</td></tr>
-<tr class="memitem:afe6f5dd1a8f7a0f322177defc50e61c7" id="r_afe6f5dd1a8f7a0f322177defc50e61c7"><td class="memItemLeft"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1events_1_1TurnRequestEvent.html">events::TurnRequestEvent</a>&#160;</td><td class="memItemRight"><a class="el" href="#afe6f5dd1a8f7a0f322177defc50e61c7">turn_event</a> ()</td></tr>
+<tr class="memitem:ab187d13c7406f69d022382561d08a3a5" id="r_ab187d13c7406f69d022382561d08a3a5"><td class="memItemLeft"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1events_1_1TurnRequestEvent.html">events::TurnRequestEvent</a>&#160;</td><td class="memItemRight"><a class="el" href="#ab187d13c7406f69d022382561d08a3a5">turn_event</a> (std::string text=&quot;hello&quot;, std::string_view trace=&quot;0123456789abcdef&quot;)</td></tr>
 <tr class="memitem:a02a95140b9f1019076e399bbfab01b79" id="r_a02a95140b9f1019076e399bbfab01b79"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a02a95140b9f1019076e399bbfab01b79">tool_content</a> (const std::vector&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1ChatMessage.html">cllm::ChatMessage</a> &gt; &amp;messages, const std::string &amp;call_id)</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
@@ -165,7 +166,7 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="tools__fixture_8hpp_source.html#l00134">134</a> of file <a class="el" href="tools__fixture_8hpp_source.html">tools_fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tools__fixture_8hpp_source.html#l00162">162</a> of file <a class="el" href="tools__fixture_8hpp_source.html">tools_fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -201,7 +202,7 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="tools__fixture_8hpp_source.html#l00138">138</a> of file <a class="el" href="tools__fixture_8hpp_source.html">tools_fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tools__fixture_8hpp_source.html#l00166">166</a> of file <a class="el" href="tools__fixture_8hpp_source.html">tools_fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -232,7 +233,7 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="tools__fixture_8hpp_source.html#l00155">155</a> of file <a class="el" href="tools__fixture_8hpp_source.html">tools_fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tools__fixture_8hpp_source.html#l00183">183</a> of file <a class="el" href="tools__fixture_8hpp_source.html">tools_fixture.hpp</a>.</p>
 
 </div>
 </div>
@@ -263,12 +264,12 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="tools__fixture_8hpp_source.html#l00127">127</a> of file <a class="el" href="tools__fixture_8hpp_source.html">tools_fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tools__fixture_8hpp_source.html#l00155">155</a> of file <a class="el" href="tools__fixture_8hpp_source.html">tools_fixture.hpp</a>.</p>
 
 </div>
 </div>
-<a id="afe6f5dd1a8f7a0f322177defc50e61c7" name="afe6f5dd1a8f7a0f322177defc50e61c7"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#afe6f5dd1a8f7a0f322177defc50e61c7">&#9670;&#160;</a></span>turn_event()</h2>
+<a id="ab187d13c7406f69d022382561d08a3a5" name="ab187d13c7406f69d022382561d08a3a5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab187d13c7406f69d022382561d08a3a5">&#9670;&#160;</a></span>turn_event()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -279,8 +280,12 @@ Functions</h2></td></tr>
         <tr>
           <td class="memname"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1events_1_1TurnRequestEvent.html">events::TurnRequestEvent</a> aw::smlq_sfw::brain::testing::tooled::turn_event </td>
           <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td class="paramtype">std::string</td>          <td class="paramname"><span class="paramname"><em>text</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;hello&quot;</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>trace</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;0123456789abcdef&quot;</span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -290,7 +295,7 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="tools__fixture_8hpp_source.html#l00143">143</a> of file <a class="el" href="tools__fixture_8hpp_source.html">tools_fixture.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tools__fixture_8hpp_source.html#l00171">171</a> of file <a class="el" href="tools__fixture_8hpp_source.html">tools_fixture.hpp</a>.</p>
 
 </div>
 </div>

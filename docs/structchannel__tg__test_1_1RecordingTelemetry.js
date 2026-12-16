@@ -1,15 +1,29 @@
 var structchannel__tg__test_1_1RecordingTelemetry =
 [
     [ "auth", "structchannel__tg__test_1_1RecordingTelemetry.html#aa73a4d20d95543f730107b7e7e232432", null ],
+    [ "confirmation_expired", "structchannel__tg__test_1_1RecordingTelemetry.html#a731bbc520d8715ee5fcf87d85ae7b099", null ],
+    [ "confirmation_expiries", "structchannel__tg__test_1_1RecordingTelemetry.html#ae8c997dc308bfd42f09e1e993764858f", null ],
     [ "connection", "structchannel__tg__test_1_1RecordingTelemetry.html#a85571830df9862f4bb35a6f4561e3ad5", null ],
+    [ "flood_wait", "structchannel__tg__test_1_1RecordingTelemetry.html#a41cc7636bfe38e249e0ee266cbcc8817", null ],
+    [ "flood_wait_count", "structchannel__tg__test_1_1RecordingTelemetry.html#aa56345b3da66385e591cab06ca956f3e", null ],
     [ "generated", "structchannel__tg__test_1_1RecordingTelemetry.html#ac2f70f075d77e8fb554a8afa9f4f7ebb", null ],
     [ "generated_media_bytes", "structchannel__tg__test_1_1RecordingTelemetry.html#a67fad6481fa0d55c8dc82af21d50d140", null ],
+    [ "group_membership_change", "structchannel__tg__test_1_1RecordingTelemetry.html#ad60a2c2e9918e589cc2043713e679486", null ],
+    [ "management", "structchannel__tg__test_1_1RecordingTelemetry.html#a556889258254de84eec4705d24efdd3f", null ],
+    [ "management_latency", "structchannel__tg__test_1_1RecordingTelemetry.html#aa3fc2503fd1ddb41241430796b0a55db", null ],
+    [ "management_op", "structchannel__tg__test_1_1RecordingTelemetry.html#a7a31c9d8ccfeda53fe2e5e6a76880670", null ],
     [ "media", "structchannel__tg__test_1_1RecordingTelemetry.html#a2d261769780220fd6aeab4c48674e187", null ],
     [ "media_received", "structchannel__tg__test_1_1RecordingTelemetry.html#a09462799773aa93bfdf4bcc782af4bde", null ],
+    [ "media_transfer", "structchannel__tg__test_1_1RecordingTelemetry.html#a4a3c54e760a07053293edec1c62b8b79", null ],
+    [ "membership_changes", "structchannel__tg__test_1_1RecordingTelemetry.html#aad94df2951afb3067605426d2a8fdc6c", null ],
     [ "message_received", "structchannel__tg__test_1_1RecordingTelemetry.html#a6d837ec01bdbe667a34225a7f625ed62", null ],
     [ "message_sent", "structchannel__tg__test_1_1RecordingTelemetry.html#a711f035122904328253d0d210cd1a907", null ],
+    [ "observe_management_op", "structchannel__tg__test_1_1RecordingTelemetry.html#a8e0048311c85e4ac72ec53e75e13a24b", null ],
+    [ "permission_denied", "structchannel__tg__test_1_1RecordingTelemetry.html#a2eb02f32096bdae5480b5928e49a3f90", null ],
+    [ "permission_denied_count", "structchannel__tg__test_1_1RecordingTelemetry.html#a57e92e6e0ab2c8504ae55a347ee05a37", null ],
     [ "received", "structchannel__tg__test_1_1RecordingTelemetry.html#a05ea8a4006e468d399923b0ac0918365", null ],
     [ "sent", "structchannel__tg__test_1_1RecordingTelemetry.html#a4878ff205d1030d2f3fce9cac1df11ea", null ],
     [ "set_authorized", "structchannel__tg__test_1_1RecordingTelemetry.html#a7f82c3a7ba5dcade4be7748632fa3598", null ],
-    [ "set_connection_state", "structchannel__tg__test_1_1RecordingTelemetry.html#ab2323add8e1c71ae5545aab7d982e588", null ]
+    [ "set_connection_state", "structchannel__tg__test_1_1RecordingTelemetry.html#ab2323add8e1c71ae5545aab7d982e588", null ],
+    [ "transfers", "structchannel__tg__test_1_1RecordingTelemetry.html#a7e47d4c0584c1adf756e6ba1e52d208b", null ]
 ];

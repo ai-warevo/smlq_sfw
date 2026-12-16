@@ -165,7 +165,7 @@ E2E-RATE-03 — the sender buckets follow the allowlist, and only the husband is
 E2E-RATE-04 — a throttled message has no side effect at all</h2>
 <ul>
 <li><b>Tag:</b> [auto-e2e] · drive=graph · source: <a class="el" href="md_docs_2DOMAIN__RULES.html#rate--how-much" title="Rate — how much">RULE-RATE-02</a></li>
-<li><b>Setup:</b> <span class="tt">telegram.contact_rate.burst=1</span>, <span class="tt">telegram.contact_rate.refill_per_sec=1/3</span>; <span class="tt">telegram.outbound_rate.burst=100</span>, <span class="tt">telegram.message_rate.burst=100</span>; <span class="tt">EchoHandler</span> only; contact 7 admitted; clock starts at <span class="tt">t0</span>.</li>
+<li><b>Setup:</b> <span class="tt">telegram.contact_rate.burst=1</span>, <span class="tt">telegram.contact_rate.refill_per_sec=1/3</span>; <span class="tt">telegram.outbound_rate.burst=100</span>, <span class="tt">telegram.message_rate.burst=100</span>; <span class="tt">EchoHandler</span> only; contact 7 admitted; the store's writer is off, so the stored window is empty and the turn has no recall rewrite; clock starts at <span class="tt">t0</span>.</li>
 <li><b>Action:</b> contact 7 sends id 700 at <span class="tt">t0</span> — the bucket's last token — and id 701 at <span class="tt">t0</span>.</li>
 <li><b>Assert:</b><ul>
 <li>log: one <span class="tt">Warn</span> line <span class="tt">rate limit — dropped <a class="el" href="lib_2infra_2character__spec_2CMakeLists_8txt.html#a578692ca3c38c25d63e683ec6aee7400">message</a> sender_uid=7 cooldown={ms}ms</span> for id 701</li>

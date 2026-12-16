@@ -12,5 +12,9 @@ var searchData=
   ['010_5fmessage_5fkind_2ehpp_9',['010_message_kind.hpp',['../010__message__kind_8hpp.html',1,'']]],
   ['011_5fnotes_2ehpp_10',['011_notes.hpp',['../011__notes_8hpp.html',1,'']]],
   ['012_5fweb_5fdocuments_2ehpp_11',['012_web_documents.hpp',['../012__web__documents_8hpp.html',1,'']]],
-  ['013_5fweb_5fchunks_2ehpp_12',['013_web_chunks.hpp',['../013__web__chunks_8hpp.html',1,'']]]
+  ['013_5fweb_5fchunks_2ehpp_12',['013_web_chunks.hpp',['../013__web__chunks_8hpp.html',1,'']]],
+  ['014_5fcontact_5fattitude_2ehpp_13',['014_contact_attitude.hpp',['../014__contact__attitude_8hpp.html',1,'']]],
+  ['015_5fmanagement_5faudit_2ehpp_14',['015_management_audit.hpp',['../015__management__audit_8hpp.html',1,'']]],
+  ['016_5fprovider_5fusage_2ehpp_15',['016_provider_usage.hpp',['../016__provider__usage_8hpp.html',1,'']]],
+  ['017_5fconfirmation_5fchat_2ehpp_16',['017_confirmation_chat.hpp',['../017__confirmation__chat_8hpp.html',1,'']]]
 ];

@@ -122,16 +122,20 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classaw_1_1sml
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:adc47a65c7b8345524d2f228d054bcc1e" id="r_adc47a65c7b8345524d2f228d054bcc1e"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#adc47a65c7b8345524d2f228d054bcc1e">CompletionStream</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a> trace_id, aw::tpl::threading::CancellationToken cancel, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1llm.html#a3c0076f4d4787b8b95a3dcb7eb12026c">core::llm::delta_fn</a> on_delta)</td></tr>
+<tr class="memitem:a91d2559d2ce1b61c72ded96a26829c4a" id="r_a91d2559d2ce1b61c72ded96a26829c4a"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a91d2559d2ce1b61c72ded96a26829c4a">CompletionStream</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a> trace_id, aw::tpl::threading::CancellationToken cancel, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1llm.html#a3c0076f4d4787b8b95a3dcb7eb12026c">core::llm::delta_fn</a> on_delta, std::string provider)</td></tr>
+<tr class="memitem:af77895593c8442de2d4949f9071ff1c2" id="r_af77895593c8442de2d4949f9071ff1c2"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#af77895593c8442de2d4949f9071ff1c2">delivered_text</a> () const noexcept</td></tr>
+<tr class="memitem:a9110b2bf7878970bc12a670307c30186" id="r_a9110b2bf7878970bc12a670307c30186"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a9110b2bf7878970bc12a670307c30186">usage_reported</a> () const noexcept</td></tr>
+<tr class="memitem:a00f4b9fb0281b858e637f81fd56c1971" id="r_a00f4b9fb0281b858e637f81fd56c1971"><td class="memItemLeft">std::int32_t&#160;</td><td class="memItemRight"><a class="el" href="#a00f4b9fb0281b858e637f81fd56c1971">prompt_tokens</a> () const noexcept</td></tr>
+<tr class="memitem:a40b1f3381ae0d3f90538f438954a0f58" id="r_a40b1f3381ae0d3f90538f438954a0f58"><td class="memItemLeft">std::int32_t&#160;</td><td class="memItemRight"><a class="el" href="#a40b1f3381ae0d3f90538f438954a0f58">completion_tokens</a> () const noexcept</td></tr>
 <tr class="memitem:aff16fa2ca361b01c210c6413899e078b" id="r_aff16fa2ca361b01c210c6413899e078b"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#aff16fa2ca361b01c210c6413899e078b">feed</a> (std::string_view bytes)</td></tr>
 <tr class="memitem:a0c688d1f5a2628479fdd5814690e175c" id="r_a0c688d1f5a2628479fdd5814690e175c"><td class="memItemLeft">std::expected&lt; std::string, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a0c688d1f5a2628479fdd5814690e175c">finish</a> (const std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpResponse.html">http::HttpResponse</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &amp;response)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="completion__stream_8hpp_source.html#l00027">27</a> of file <a class="el" href="completion__stream_8hpp_source.html">completion_stream.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="completion__stream_8hpp_source.html#l00028">28</a> of file <a class="el" href="completion__stream_8hpp_source.html">completion_stream.hpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="adc47a65c7b8345524d2f228d054bcc1e" name="adc47a65c7b8345524d2f228d054bcc1e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#adc47a65c7b8345524d2f228d054bcc1e">&#9670;&#160;</a></span>CompletionStream()</h2>
+<a id="a91d2559d2ce1b61c72ded96a26829c4a" name="a91d2559d2ce1b61c72ded96a26829c4a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a91d2559d2ce1b61c72ded96a26829c4a">&#9670;&#160;</a></span>CompletionStream()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -149,7 +153,12 @@ Public Member Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1llm.html#a3c0076f4d4787b8b95a3dcb7eb12026c">core::llm::delta_fn</a></td>          <td class="paramname"><span class="paramname"><em>on_delta</em></span>&#160;)</td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1llm.html#a3c0076f4d4787b8b95a3dcb7eb12026c">core::llm::delta_fn</a></td>          <td class="paramname"><span class="paramname"><em>on_delta</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::string</td>          <td class="paramname"><span class="paramname"><em>provider</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -159,6 +168,60 @@ Public Member Functions</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a40b1f3381ae0d3f90538f438954a0f58" name="a40b1f3381ae0d3f90538f438954a0f58"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a40b1f3381ae0d3f90538f438954a0f58">&#9670;&#160;</a></span>completion_tokens()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::int32_t aw::smlq_sfw::infra::llm::CompletionStream::completion_tokens </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="completion__stream_8hpp_source.html#l00040">40</a> of file <a class="el" href="completion__stream_8hpp_source.html">completion_stream.hpp</a>.</p>
+
+</div>
+</div>
+<a id="af77895593c8442de2d4949f9071ff1c2" name="af77895593c8442de2d4949f9071ff1c2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af77895593c8442de2d4949f9071ff1c2">&#9670;&#160;</a></span>delivered_text()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool aw::smlq_sfw::infra::llm::CompletionStream::delivered_text </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="completion__stream_8hpp_source.html#l00035">35</a> of file <a class="el" href="completion__stream_8hpp_source.html">completion_stream.hpp</a>.</p>
+
+</div>
+</div>
 <a id="aff16fa2ca361b01c210c6413899e078b" name="aff16fa2ca361b01c210c6413899e078b"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aff16fa2ca361b01c210c6413899e078b">&#9670;&#160;</a></span>feed()</h2>
 
@@ -174,7 +237,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="completion__stream_8cpp_source.html#l00034">34</a> of file <a class="el" href="completion__stream_8cpp_source.html">completion_stream.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="completion__stream_8cpp_source.html#l00035">35</a> of file <a class="el" href="completion__stream_8cpp_source.html">completion_stream.cpp</a>.</p>
 
 </div>
 </div>
@@ -201,7 +264,61 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="completion__stream_8cpp_source.html#l00119">119</a> of file <a class="el" href="completion__stream_8cpp_source.html">completion_stream.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="completion__stream_8cpp_source.html#l00127">127</a> of file <a class="el" href="completion__stream_8cpp_source.html">completion_stream.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a00f4b9fb0281b858e637f81fd56c1971" name="a00f4b9fb0281b858e637f81fd56c1971"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a00f4b9fb0281b858e637f81fd56c1971">&#9670;&#160;</a></span>prompt_tokens()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::int32_t aw::smlq_sfw::infra::llm::CompletionStream::prompt_tokens </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="completion__stream_8hpp_source.html#l00039">39</a> of file <a class="el" href="completion__stream_8hpp_source.html">completion_stream.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a9110b2bf7878970bc12a670307c30186" name="a9110b2bf7878970bc12a670307c30186"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9110b2bf7878970bc12a670307c30186">&#9670;&#160;</a></span>usage_reported()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool aw::smlq_sfw::infra::llm::CompletionStream::usage_reported </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="completion__stream_8hpp_source.html#l00038">38</a> of file <a class="el" href="completion__stream_8hpp_source.html">completion_stream.hpp</a>.</p>
 
 </div>
 </div>

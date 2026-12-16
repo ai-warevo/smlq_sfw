@@ -1,7 +1,8 @@
 var classaw_1_1smlq__sfw_1_1channel__tg_1_1TgChannel =
 [
-    [ "TgChannel", "classaw_1_1smlq__sfw_1_1channel__tg_1_1TgChannel.html#afb6deb5540774b85a8b57777ab12f009", null ],
+    [ "TgChannel", "classaw_1_1smlq__sfw_1_1channel__tg_1_1TgChannel.html#a3507b08ed191d982207081a8c0a8c4b6", null ],
     [ "~TgChannel", "classaw_1_1smlq__sfw_1_1channel__tg_1_1TgChannel.html#a751cb5f6e47185016df4d919c1679f55", null ],
+    [ "management", "classaw_1_1smlq__sfw_1_1channel__tg_1_1TgChannel.html#ac01f940896b0f8f3d5336c1beaed3f5b", null ],
     [ "queries", "classaw_1_1smlq__sfw_1_1channel__tg_1_1TgChannel.html#ae0d7fa95ea7f92363a7e5980eb9c0763", null ],
     [ "send", "classaw_1_1smlq__sfw_1_1channel__tg_1_1TgChannel.html#aec16d145acd06f2c5d4f6bffa446f44d", null ],
     [ "send_photo", "classaw_1_1smlq__sfw_1_1channel__tg_1_1TgChannel.html#ab422eb3f0ba73c835c9bae9f6b86f680", null ],

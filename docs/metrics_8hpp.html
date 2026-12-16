@@ -118,7 +118,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('metrics_8hpp.h
 </div><!--header-->
 <div class="contents">
 
-<p>The ITelemetry implementation the app injects: HealthState (lock-free values a domain writes and the /health exposer reads) and Telemetry, which owns the Prometheus registry and serves /metrics and /health on the bind address create() is given.  
+<p>The ITelemetry implementation the app injects: HealthState (lock-free values a domain writes and the /health page reads) and Telemetry, which owns the Prometheus registry and serves /metrics and /health on the bind address create() is given.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="error_8hpp_source.html">core/error.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="itelemetry_8hpp_source.html">core/telemetry/itelemetry.hpp</a>&quot;</code><br />
@@ -136,17 +136,23 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('metrics_8hpp.h
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Atelemetry_3A_3AHealthState" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Atelemetry_3A_3AHealthState"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1telemetry_1_1HealthState.html">aw::smlq_sfw::telemetry::HealthState</a></td></tr>
+<tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Atelemetry_3A_3AReadinessAnswer" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Atelemetry_3A_3AReadinessAnswer"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1telemetry_1_1ReadinessAnswer.html">aw::smlq_sfw::telemetry::ReadinessAnswer</a></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Atelemetry_3A_3ATelemetry" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Atelemetry_3A_3ATelemetry"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html">aw::smlq_sfw::telemetry::Telemetry</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Prometheus metrics + health, served over HTTP on <span class="tt">bind</span> ("host:port"): /metrics all metrics and health gauges /health health gauges only; container health checks grep <span class="tt">tg_health_authorized 1</span> and <span class="tt">tg_health_connected 1</span> — authorized alone is true for a session whose network is blocked.  <a href="classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Prometheus metrics + health, served over HTTP on <span class="tt">bind</span> ("host:port"): /metrics all metrics and health gauges /health health gauges only; the liveness page.  <a href="classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#details">More...</a><br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
 Namespaces</h2></td></tr>
 <tr class="memitem:aw" id="r_aw"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw.html">aw</a></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw" id="r_aw_3A_3Asmlq_5Fsfw"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw.html">aw::smlq_sfw</a></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Atelemetry" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Atelemetry"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1telemetry.html">aw::smlq_sfw::telemetry</a></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
+Functions</h2></td></tr>
+<tr class="memitem:af376d8a77a064a5d7df4b8f1d742513c" id="r_af376d8a77a064a5d7df4b8f1d742513c"><td class="memItemLeft"><a class="el" href="structaw_1_1smlq__sfw_1_1telemetry_1_1ReadinessAnswer.html">ReadinessAnswer</a>&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1telemetry.html#af376d8a77a064a5d7df4b8f1d742513c">aw::smlq_sfw::telemetry::readiness_answer</a> (const <a class="el" href="classaw_1_1smlq__sfw_1_1telemetry_1_1HealthState.html">HealthState</a> &amp;health)</td></tr>
+<tr class="memdesc:af376d8a77a064a5d7df4b8f1d742513c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Readiness: 200 with <span class="tt">ready</span> only while the session is authorized and connected, every migration of this build ran, and the reply model answered at least once since the start; otherwise 503 with one line per failing condition.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>The ITelemetry implementation the app injects: HealthState (lock-free values a domain writes and the /health exposer reads) and Telemetry, which owns the Prometheus registry and serves /metrics and /health on the bind address create() is given. </p>
+<div class="textblock"><p>The ITelemetry implementation the app injects: HealthState (lock-free values a domain writes and the /health page reads) and Telemetry, which owns the Prometheus registry and serves /metrics and /health on the bind address create() is given. </p>
 
 <p class="definition">Definition in file <a class="el" href="metrics_8hpp_source.html">metrics.hpp</a>.</p>
 </div></div><!-- contents -->

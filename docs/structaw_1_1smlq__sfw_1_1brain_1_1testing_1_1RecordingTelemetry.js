@@ -1,6 +1,8 @@
 var structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingTelemetry =
 [
     [ "activity_state", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingTelemetry.html#acccc0d25609182a74088a540d6066e5e", null ],
+    [ "attitude_proposal", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingTelemetry.html#afe30c547eda476943418f29949041999", null ],
+    [ "attitude_update", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingTelemetry.html#a9d6760f33760d1f52ab94370c02a0811", null ],
     [ "brain_message_dropped", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingTelemetry.html#a86506a81bd0360bd8b2fc313da56391d", null ],
     [ "mood_proposal", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingTelemetry.html#a49aa9bc631d113d3df91b269f0da5fc2", null ],
     [ "mood_state_load", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingTelemetry.html#a8afe0ad18405721411915e2e1c2fef23", null ],
@@ -20,6 +22,8 @@ var structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingTelemetry =
     [ "tool_lookup", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingTelemetry.html#a67cc1e72088127a7bd049cb4a58de57a", null ],
     [ "turn_deferred", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingTelemetry.html#a2512c5eb152f5cde23af209482fcb897", null ],
     [ "activity_states", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingTelemetry.html#a291a5a4100977d97eaef92d56ebc67db", null ],
+    [ "attitude_proposals", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingTelemetry.html#aaa8eeb49ef5c518f140fa48d63d455dc", null ],
+    [ "attitude_updates", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingTelemetry.html#a68a91965c190fb9e5ad34df33d7868fc", null ],
     [ "deferred_pending", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingTelemetry.html#a9589378709db9d3fb9b4bf93a6c4e1b7", null ],
     [ "deferred_statuses", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingTelemetry.html#a1f7ca20dbcf938f17c9d9e31393e5c48", null ],
     [ "inflight_drops", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingTelemetry.html#a1af0a0ed874249aed67d1a9913e4211d", null ],
@@ -38,8 +42,8 @@ var structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingTelemetry =
     [ "profile_loads", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingTelemetry.html#a2dc150eba4d5e3e938d81c6f914293ae", null ],
     [ "profile_version", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingTelemetry.html#a1c5f28b79cdd1bcf321612af1771cc51", null ],
     [ "redacted", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingTelemetry.html#a31fb15b6cc7f1d1269eeaf20c0971f48", null ],
-    [ "tool_calls", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingTelemetry.html#a8a7170c5a9a357db2195f997bbd70185", null ],
-    [ "tool_latencies", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingTelemetry.html#a401f00468caf3d3e225b762f3c00562c", null ],
+    [ "tool_calls", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingTelemetry.html#ab20fdc58301ff52354f524b2d620bb0d", null ],
+    [ "tool_latencies", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingTelemetry.html#ab603c56d7144fdca953b64645184acb0", null ],
     [ "tool_lookups", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingTelemetry.html#a2e7f2d729772b36bf4a3f302a3633257", null ],
     [ "tool_rounds", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingTelemetry.html#ae6a91b0e3cfb201b6529957cb02849ea", null ],
     [ "waiting_chats", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1RecordingTelemetry.html#a5fad01846c120b28f807a9962d1c87e1", null ]

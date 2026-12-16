@@ -6,6 +6,7 @@ var dir_3a200b4fcfe240e20fbf2f36944eccbc =
     [ "events", "dir_861f5b565233e00156e4632c6873d36a.html", "dir_861f5b565233e00156e4632c6873d36a" ],
     [ "image", "dir_ef6e8282da4d372b60fe982c36e9c395.html", "dir_ef6e8282da4d372b60fe982c36e9c395" ],
     [ "llm", "dir_042b9ce00da0f88a65577696a47f4f59.html", "dir_042b9ce00da0f88a65577696a47f4f59" ],
+    [ "mcp", "dir_660c2a585637e9a392b79215a0628b91.html", "dir_660c2a585637e9a392b79215a0628b91" ],
     [ "media", "dir_5607dcbb79ff341af1d3851265eb55e7.html", "dir_5607dcbb79ff341af1d3851265eb55e7" ],
     [ "storage", "dir_63eba3c52d8af51614222a086e3a25b4.html", "dir_63eba3c52d8af51614222a086e3a25b4" ],
     [ "telemetry", "dir_5a6caa6b60621554a8bf9d1b724784c7.html", "dir_5a6caa6b60621554a8bf9d1b724784c7" ],

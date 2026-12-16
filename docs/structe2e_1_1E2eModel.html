@@ -131,22 +131,27 @@ Inheritance diagram for e2e::E2eModel:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
+<tr class="memitem:abb6a0b1eeae7dde027016a5bd29700dc" id="r_abb6a0b1eeae7dde027016a5bd29700dc"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#abb6a0b1eeae7dde027016a5bd29700dc">set_attitude_answer</a> (std::string answer)</td></tr>
+<tr class="memitem:ae995103d7c3fdc94933fa288ccce0a7a" id="r_ae995103d7c3fdc94933fa288ccce0a7a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ae995103d7c3fdc94933fa288ccce0a7a">set_rewrite_answer</a> (std::string answer)</td></tr>
 <tr class="memitem:ae1d794d15123e39aafe9b963d3978643" id="r_ae1d794d15123e39aafe9b963d3978643"><td class="memItemLeft">aw::tpl::threading::tasks::Task&lt; std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateResponse.html">cllm::GenerateResponse</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ae1d794d15123e39aafe9b963d3978643">generate</a> (<a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateRequest.html">cllm::GenerateRequest</a> request, aw::tpl::threading::CancellationToken) override</td></tr>
 <tr class="memitem:aad02aeca68fc47c0a2bfb6b903c6f899" id="r_aad02aeca68fc47c0a2bfb6b903c6f899"><td class="memItemLeft">aw::tpl::threading::tasks::Task&lt; std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1EmbeddingResponse.html">cllm::EmbeddingResponse</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#aad02aeca68fc47c0a2bfb6b903c6f899">embed</a> (<a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1EmbeddingRequest.html">cllm::EmbeddingRequest</a>) override</td></tr>
 <tr class="memitem:abefbb4aba910dc02247d3903615132b9" id="r_abefbb4aba910dc02247d3903615132b9"><td class="memItemLeft">std::vector&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateRequest.html">cllm::GenerateRequest</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#abefbb4aba910dc02247d3903615132b9">recorded</a> () const</td></tr>
 <tr class="inherit_header pub_methods_classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient"><td colspan="2">Public Member Functions inherited from <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient.html">aw::smlq_sfw::core::llm::ILLMClient</a></td></tr>
 <tr class="memitem:af382e5956dc7056676b60f15615abdb1 pub_methods_classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient" id="r_af382e5956dc7056676b60f15615abdb1"><td class="memItemLeft">virtual&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient.html#af382e5956dc7056676b60f15615abdb1">~ILLMClient</a> ()=default</td></tr>
 <tr class="memitem:a20ab3cf4f06663393be4fecdcbab37be pub_methods_classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient" id="r_a20ab3cf4f06663393be4fecdcbab37be"><td class="memItemLeft">virtual aw::tpl::threading::tasks::Task&lt; std::expected&lt; std::string, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient.html#a20ab3cf4f06663393be4fecdcbab37be">generate_streaming</a> (<a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateRequest.html">GenerateRequest</a> request, aw::tpl::threading::CancellationToken cancel, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1llm.html#a3c0076f4d4787b8b95a3dcb7eb12026c">delta_fn</a> on_delta)</td></tr>
+<tr class="memitem:a65a8c1d84dc2613939c47082e84115ef pub_methods_classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient" id="r_a65a8c1d84dc2613939c47082e84115ef"><td class="memItemLeft">virtual aw::tpl::threading::tasks::Task&lt; std::expected&lt; std::vector&lt; float &gt;, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">Error</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient.html#a65a8c1d84dc2613939c47082e84115ef">rerank</a> (<a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1RerankRequest.html">RerankRequest</a> request)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:af894df0dce88d10e86abc1c7ecb96eb0" id="r_af894df0dce88d10e86abc1c7ecb96eb0"><td class="memItemLeft">std::mutex&#160;</td><td class="memItemRight"><a class="el" href="#af894df0dce88d10e86abc1c7ecb96eb0">mu</a></td></tr>
 <tr class="memitem:a92adf5db09473b1a927919734dff8685" id="r_a92adf5db09473b1a927919734dff8685"><td class="memItemLeft">std::vector&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateRequest.html">cllm::GenerateRequest</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a92adf5db09473b1a927919734dff8685">requests</a></td></tr>
 <tr class="memitem:a0ce5cb164370947295d9b99287d5ae90" id="r_a0ce5cb164370947295d9b99287d5ae90"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a0ce5cb164370947295d9b99287d5ae90">reply</a> = &quot;готово&quot;</td></tr>
+<tr class="memitem:a5d86f8ec1b70ea4c8a4664c8697f28ed" id="r_a5d86f8ec1b70ea4c8a4664c8697f28ed"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a5d86f8ec1b70ea4c8a4664c8697f28ed">rewrite_reply</a></td></tr>
+<tr class="memitem:abed5a0208f7781016c5ae9f2e8027896" id="r_abed5a0208f7781016c5ae9f2e8027896"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#abed5a0208f7781016c5ae9f2e8027896">attitude_answer</a> = R&quot;({&quot;closeness_delta&quot;:0.0,&quot;trust_delta&quot;:0.0})&quot;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="graph__rig_8hpp_source.html#l00037">37</a> of file <a class="el" href="graph__rig_8hpp_source.html">graph_rig.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="graph__rig_8hpp_source.html#l00043">43</a> of file <a class="el" href="graph__rig_8hpp_source.html">graph_rig.hpp</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="aad02aeca68fc47c0a2bfb6b903c6f899" name="aad02aeca68fc47c0a2bfb6b903c6f899"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aad02aeca68fc47c0a2bfb6b903c6f899">&#9670;&#160;</a></span>embed()</h2>
@@ -173,7 +178,7 @@ Public Attributes</h2></td></tr>
 
 <p>Implements <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient.html#a9ecdb3a459faae2c567f1a26720d7bd2">aw::smlq_sfw::core::llm::ILLMClient</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="graph__rig_8hpp_source.html#l00069">69</a> of file <a class="el" href="graph__rig_8hpp_source.html">graph_rig.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="graph__rig_8hpp_source.html#l00101">101</a> of file <a class="el" href="graph__rig_8hpp_source.html">graph_rig.hpp</a>.</p>
 
 </div>
 </div>
@@ -206,7 +211,7 @@ Public Attributes</h2></td></tr>
 
 <p>Implements <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient.html#ae7ddff8c6934510b283c1ca11bac54c2">aw::smlq_sfw::core::llm::ILLMClient</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="graph__rig_8hpp_source.html#l00043">43</a> of file <a class="el" href="graph__rig_8hpp_source.html">graph_rig.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="graph__rig_8hpp_source.html#l00064">64</a> of file <a class="el" href="graph__rig_8hpp_source.html">graph_rig.hpp</a>.</p>
 
 </div>
 </div>
@@ -233,11 +238,81 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="graph__rig_8hpp_source.html#l00072">72</a> of file <a class="el" href="graph__rig_8hpp_source.html">graph_rig.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="graph__rig_8hpp_source.html#l00104">104</a> of file <a class="el" href="graph__rig_8hpp_source.html">graph_rig.hpp</a>.</p>
+
+</div>
+</div>
+<a id="abb6a0b1eeae7dde027016a5bd29700dc" name="abb6a0b1eeae7dde027016a5bd29700dc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abb6a0b1eeae7dde027016a5bd29700dc">&#9670;&#160;</a></span>set_attitude_answer()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void e2e::E2eModel::set_attitude_answer </td>
+          <td>(</td>
+          <td class="paramtype">std::string</td>          <td class="paramname"><span class="paramname"><em>answer</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="graph__rig_8hpp_source.html#l00053">53</a> of file <a class="el" href="graph__rig_8hpp_source.html">graph_rig.hpp</a>.</p>
+
+</div>
+</div>
+<a id="ae995103d7c3fdc94933fa288ccce0a7a" name="ae995103d7c3fdc94933fa288ccce0a7a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae995103d7c3fdc94933fa288ccce0a7a">&#9670;&#160;</a></span>set_rewrite_answer()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void e2e::E2eModel::set_rewrite_answer </td>
+          <td>(</td>
+          <td class="paramtype">std::string</td>          <td class="paramname"><span class="paramname"><em>answer</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="graph__rig_8hpp_source.html#l00058">58</a> of file <a class="el" href="graph__rig_8hpp_source.html">graph_rig.hpp</a>.</p>
 
 </div>
 </div>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="abed5a0208f7781016c5ae9f2e8027896" name="abed5a0208f7781016c5ae9f2e8027896"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abed5a0208f7781016c5ae9f2e8027896">&#9670;&#160;</a></span>attitude_answer</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string e2e::E2eModel::attitude_answer = R&quot;({&quot;closeness_delta&quot;:0.0,&quot;trust_delta&quot;:0.0})&quot;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="graph__rig_8hpp_source.html#l00050">50</a> of file <a class="el" href="graph__rig_8hpp_source.html">graph_rig.hpp</a>.</p>
+
+</div>
+</div>
 <a id="af894df0dce88d10e86abc1c7ecb96eb0" name="af894df0dce88d10e86abc1c7ecb96eb0"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#af894df0dce88d10e86abc1c7ecb96eb0">&#9670;&#160;</a></span>mu</h2>
 
@@ -258,7 +333,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="graph__rig_8hpp_source.html#l00038">38</a> of file <a class="el" href="graph__rig_8hpp_source.html">graph_rig.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="graph__rig_8hpp_source.html#l00044">44</a> of file <a class="el" href="graph__rig_8hpp_source.html">graph_rig.hpp</a>.</p>
 
 </div>
 </div>
@@ -274,7 +349,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="graph__rig_8hpp_source.html#l00040">40</a> of file <a class="el" href="graph__rig_8hpp_source.html">graph_rig.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="graph__rig_8hpp_source.html#l00046">46</a> of file <a class="el" href="graph__rig_8hpp_source.html">graph_rig.hpp</a>.</p>
 
 </div>
 </div>
@@ -290,7 +365,23 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="graph__rig_8hpp_source.html#l00039">39</a> of file <a class="el" href="graph__rig_8hpp_source.html">graph_rig.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="graph__rig_8hpp_source.html#l00045">45</a> of file <a class="el" href="graph__rig_8hpp_source.html">graph_rig.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a5d86f8ec1b70ea4c8a4664c8697f28ed" name="a5d86f8ec1b70ea4c8a4664c8697f28ed"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5d86f8ec1b70ea4c8a4664c8697f28ed">&#9670;&#160;</a></span>rewrite_reply</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string e2e::E2eModel::rewrite_reply</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="graph__rig_8hpp_source.html#l00048">48</a> of file <a class="el" href="graph__rig_8hpp_source.html">graph_rig.hpp</a>.</p>
 
 </div>
 </div>

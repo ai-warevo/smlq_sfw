@@ -125,7 +125,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('embedding__val
 <code>#include &quot;<a class="el" href="http__transport_8hpp_source.html">http/http_transport.hpp</a>&quot;</code><br />
 <code>#include &lt;cstdint&gt;</code><br />
 <code>#include &lt;expected&gt;</code><br />
+<code>#include &lt;optional&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
+<code>#include &lt;string_view&gt;</code><br />
 </div>
 <p><a href="embedding__validator_8hpp_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -138,7 +140,7 @@ Namespaces</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a092b967c4cce9767b34515ddfa770dd7" id="r_a092b967c4cce9767b34515ddfa770dd7"><td class="memItemLeft">std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1EmbeddingResponse.html">core::llm::EmbeddingResponse</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1llm.html#a092b967c4cce9767b34515ddfa770dd7">aw::smlq_sfw::infra::llm::validate_embedding</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpResponse.html">http::HttpResponse</a> &amp;response, const <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a> &amp;trace_id, const std::string &amp;model, std::int32_t dimension)</td></tr>
+<tr class="memitem:a144158b8fd41f3aecea771a47704c79a" id="r_a144158b8fd41f3aecea771a47704c79a"><td class="memItemLeft">std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1EmbeddingResponse.html">core::llm::EmbeddingResponse</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1llm.html#a144158b8fd41f3aecea771a47704c79a">aw::smlq_sfw::infra::llm::validate_embedding</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpResponse.html">http::HttpResponse</a> &amp;response, const <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a> &amp;trace_id, const std::string &amp;model, std::optional&lt; std::int32_t &gt; dimension, std::string_view provider)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>The private seam for /v1/embeddings: envelope -&gt; EmbeddingResponse, split out so the live llama.cpp shapes are pinned without a transport. </p>

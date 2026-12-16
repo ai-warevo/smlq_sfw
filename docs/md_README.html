@@ -123,19 +123,52 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_README.html
 </blockquote>
 <p><a href="https://cppreference.com"><img src="https://img.shields.io/badge/C++-%2300599C.svg?logo=c%2B%2B&amp;logoColor=white" alt="C++23" style="pointer-events: none;" class="inline"/></a> <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT" style="pointer-events: none;" class="inline"/></a> <a href="https://ai-warevo.github.io/smlq_sfw/coverage/"><img src="https://raw.githubusercontent.com/ai-warevo/smlq_sfw/refs/heads/badges/coverage.svg" alt="Coverage" style="pointer-events: none;" class="inline"/></a> <br  />
  <a href="https://github.com/ai-warevo/smlq_sfw/actions/workflows/on_pr__main.yml"><img src="https://github.com/ai-warevo/smlq_sfw/actions/workflows/on_pr__main.yml/badge.svg" alt="PR Build" style="pointer-events: none;" class="inline"/></a> <a href="https://github.com/ai-warevo/smlq_sfw/actions/workflows/on_wfd__release.yml"><img src="https://github.com/ai-warevo/smlq_sfw/actions/workflows/on_wfd__release.yml/badge.svg" alt="Release" style="pointer-events: none;" class="inline"/></a></p>
+<h1 class="doxsection"><a class="anchor" id="what-it-is"></a>
+What it is</h1>
+<p><span class="tt">smlq_sfw</span> is a self-hosted character for Telegram. It signs in as your own Telegram account — a userbot, not a bot token — answers only the people it should, remembers the conversation, and generates replies with local models. Your credentials, session and model files stay on your machine. It is a single-owner assistant, not a public or multi-user service.</p>
 <h1 class="doxsection"><a class="anchor" id="what-it-does"></a>
 What it does</h1>
-<p><b>Built.</b></p>
 <ul>
 <li><b>Telegram login</b> — QR, a phone code or a 2FA password, in the terminal; the session is cached on disk, so it happens once (<a class="el" href="md_docs_2DEPLOYMENT.html#first-time-login" title="First-time login">Deployment</a>).</li>
 <li><b>Answers only who it should</b> — default deny: the husband plus the contacts Telegram names, and nothing else; every rule is a <span class="tt">RULE-*</span> ID in <a class="el" href="md_docs_2DOMAIN__RULES.html" title="Domain rules">Domain rules</a>.</li>
 <li><b>Replies from a local model</b> — llama.cpp over the OpenAI-compatible API, typing simulation and a natural pause first, and a fixed fallback when a generation fails, so a question is never left unanswered (<a class="el" href="md_docs_2EVENT__FLOW.html" title="Event flow">Event flow</a>).</li>
 <li><b>Remembers the conversation</b> — every accepted message and delivered reply is in one SQLite file; the reply is built from the newest 24 messages inside the 8,192-token budget, and a burst of messages gets one answer (<a class="el" href="md_docs_2MEMORY.html" title="Memory">Memory</a>).</li>
 <li><b>Recalls older conversations</b> — each message is embedded by a second local model, and the replies' prompt gains up to 8 similar older messages of that chat inside a 2,200-token section; a failed embedding or search only costs the recall, never the reply (<a class="el" href="md_docs_2MEMORY.html#recall" title="Recall">Memory § Recall</a>).</li>
-<li><b>Observable</b> — <span class="tt">/health</span> and <span class="tt">/metrics</span> on one local port, ready for Prometheus (<a class="el" href="md_docs_2RUNTIME.html#health-endpoint" title="Health endpoint">Runtime</a>).</li>
+<li><b>Observable</b> — <span class="tt">/health</span>, <span class="tt">/ready</span> and <span class="tt">/metrics</span> on one local port, ready for Prometheus (<a class="el" href="md_docs_2RUNTIME.html#health-endpoint" title="Health endpoint">Runtime</a>).</li>
 <li><b>One binary, one config</b> — flags, a base file and its per-mode override, nothing ambient; the release image runs it read-only with the state on a volume (<a class="el" href="md_docs_2DEPLOYMENT.html#ways-to-run" title="Ways to run">Deployment</a>, <a class="el" href="md_docs_2DOCKER.html#development-and-production-compose" title="Development and production Compose">Docker Compose</a>).</li>
 </ul>
-<p><b>Next.</b> One release per phase and one major feature per release: mood, initiative, tools, hearing, seeing, live replies, photos, voice, web, contacts, messages and groups are planned — the <a class="el" href="md_docs_2ROADMAP.html#planned-phases" title="Planned phases">Roadmap</a> is the order.</p>
+<h1 class="doxsection"><a class="anchor" id="requirements"></a>
+Requirements</h1>
+<ul>
+<li><b>Telegram:</b> a personal Telegram account and API credentials from <a href="https://my.telegram.org/apps">my.telegram.org</a>, plus your numeric user id. This is a userbot, so it signs in to that account; do not use a public account for it. QR login is the default.</li>
+<li><b>Runtime:</b> Docker Engine with Compose v2 runs the model servers and, in the production profile, the bot. The Make targets also use GNU make and Python 3.</li>
+<li><b>Build from source:</b> a supported compiler toolchain or the development container, which carries the pinned tools. <a class="el" href="md_docs_2DEVELOPMENT.html#toolchains-and-presets" title="Toolchains and presets">Development</a> lists the presets.</li>
+<li><b>Models:</b> the reply model + projector, embedding model and reranker are local GGUF files supplied by the operator; they are not in Git or in the image. Put them in <span class="tt">data/llm</span>; <a class="el" href="md_docs_2DOCKER.html#profiles" title="Profiles">Docker Compose</a> lists the current files, aliases, dimensions and SHA-256 values, and <a class="el" href="md_docs_2EVALS.html#model-candidates" title="Model candidates">AI evals</a> records the sources of the evaluated models. Photos additionally need the ComfyUI model files; Piper downloads its voice on first use.</li>
+<li><b>Hardware:</b> the default reply placement uses a CUDA GPU and needs host RAM as well; CPU placements are available (<span class="tt">COMPOSE_LLM_BRAIN=cpu</span>, <span class="tt">COMPOSE_LLM_EMBED=cpu</span>), with the fit and limits in <a class="el" href="md_docs_2DOCKER.html#profiles" title="Profiles">Docker Compose</a>.</li>
+</ul>
+<h1 class="doxsection"><a class="anchor" id="quick-start"></a>
+Quick start</h1>
+<h2 class="doxsection"><a class="anchor" id="build-and-test-no-credentials-or-models-needed"></a>
+Build and test (no credentials or models needed)</h2>
+<p>With a supported toolchain installed:</p>
+<div class="fragment"><div class="line">make ext-deps PRESET=clang-22-libcxx-debug</div>
+<div class="line">make deps PRESET=clang-22-libcxx-debug</div>
+<div class="line">make build PRESET=clang-22-libcxx-debug</div>
+<div class="line">make test PRESET=clang-22-libcxx-debug</div>
+<div class="line">make smoke PRESET=clang-22-libcxx-debug</div>
+</div><!-- fragment --><p>On Windows use <span class="tt">PRESET=msvc-debug</span>. If the host toolchain is not installed, the development container carries it; see <a class="el" href="md_docs_2LOCAL.html" title="Running locally">Running locally</a>.</p>
+<h2 class="doxsection"><a class="anchor" id="run-the-bot"></a>
+Run the bot</h2>
+<ol type="1">
+<li>Copy the local mode file and fill in <span class="tt">telegram.api_id</span>, <span class="tt">telegram.api_hash</span> and <span class="tt">telegram.husband_user_id</span>; set <span class="tt">telegram.tdlib_db_key</span> to a generated key (<span class="tt">openssl rand -hex 32</span>) before the first login. Use <span class="tt">telegram.phone</span> for code login if you do not want QR.</li>
+<li>Put the model files in <span class="tt">data/llm</span> and load them into the Docker volume with <span class="tt">make local-models</span>.</li>
+<li>Start the bot and the local model servers:</li>
+</ol>
+<div class="fragment"><div class="line">cp app/config.local.json.example app/config.local.json   # edit the Telegram fields</div>
+<div class="line">make local-models                                         # once per host, after placing the GGUFs</div>
+<div class="line">make local                                                # model servers, dashboards, and the host bot</div>
+</div><!-- fragment --><p>The first login prints a QR code in the terminal. The default reply placement uses a CUDA GPU; pass <span class="tt">COMPOSE_LLM_BRAIN=cpu</span> / <span class="tt">COMPOSE_LLM_EMBED=cpu</span> for CPU placements, and <span class="tt">COMPOSE_LLM_OBS=0</span> to omit the dashboards. If you do not have the host toolchain, copy <span class="tt">app/config.local-docker.json.example</span> to <span class="tt">app/config.local-docker.json</span> (same Telegram fields) and use <span class="tt">make local-docker</span> instead; the bot is built and run inside the development container (<a class="el" href="md_docs_2LOCAL.html" title="Running locally">Running locally</a>).</p>
+<p>The model files are deployment data, not a fixed part of the bot: the current shipped defaults are in <a class="el" href="md_docs_2DOCKER.html#profiles" title="Profiles">Docker Compose</a>, and <a class="el" href="md_docs_2DEPLOYMENT.html#replacing-a-model" title="Replacing a model">Replacing a model</a> explains how to change them without changing provider ids or the API. The full production route, including a release image and the first-login service stop, is in <a class="el" href="md_docs_2DEPLOYMENT.html#ways-to-run" title="Ways to run">Deployment</a>.</p>
 <h1 class="doxsection"><a class="anchor" id="architecture"></a>
 Architecture</h1>
 <div class="mermaidgraph">
@@ -162,50 +195,49 @@ Tech Stack</h1>
 <li><b>Language:</b> C++23</li>
 <li><b>Build:</b> Make, CMake, Ninja, Conan</li>
 <li><b>Telegram:</b> TDLib (userbot, QR or phone-code auth)</li>
-<li><b>LLM:</b> Gemma 3 12B IT abliterated via llama.cpp for replies (port 6969; local GGUF + mmproj files) and nomic-embed-text-v1.5 for embeddings (a second server, 768 dimensions)</li>
-<li><b>Photos:</b> ComfyUI (Flux 2 Klein, Krea2)</li>
+<li><b>LLM:</b> local llama.cpp servers over the OpenAI-compatible API for replies, embeddings and reranking. The current model files and dimensions are deployment values in <a class="el" href="md_docs_2DOCKER.html#profiles" title="Profiles">Docker Compose</a>, replaceable through <a class="el" href="md_docs_2DEPLOYMENT.html#replacing-a-model" title="Replacing a model">Deployment</a>; they are not part of the request contract.</li>
+<li><b>Photos:</b> ComfyUI</li>
 <li><b>Voice:</b> Piper over Wyoming (TCP 10200); OGG/Opus encoded in process with libopus and libogg; notes cached on disk by content; <span class="tt">record_audio</span> sends one to the husband alone</li>
 <li><b>Memory:</b> SQLite (future: PostgreSQL)</li>
 <li><b>Containerization:</b> Docker</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="quick-start"></a>
-Quick Start</h1>
-<p>The base and one mode file are the only input — copy the mode's template and fill <span class="tt">telegram.api_id</span> and <span class="tt">telegram.api_hash</span>.</p>
-<div class="fragment"><div class="line">cp app/config.local.json.example app/config.local.json # telegram.api_id and telegram.api_hash</div>
-<div class="line">make ext-deps PRESET=clang-22-libcxx-debug     # msvc-debug on Windows</div>
-<div class="line">make deps PRESET=clang-22-libcxx-debug         # clones ../tpl and ../tobus beside the checkout if missing</div>
-<div class="line">make build PRESET=clang-22-libcxx-debug</div>
-<div class="line">make test PRESET=clang-22-libcxx-debug</div>
-<div class="line">make smoke PRESET=clang-22-libcxx-debug        # --version and --help, no credentials</div>
-<div class="line">make local-run PRESET=clang-22-libcxx-debug    # the bot itself: QR login in the terminal</div>
-</div><!-- fragment --><p>Every other way to run — the release image, the development container, the WireMock double: <a class="el" href="md_docs_2DEPLOYMENT.html#ways-to-run" title="Ways to run">Deployment</a>.</p>
 <h1 class="doxsection"><a class="anchor" id="documentation"></a>
 Documentation</h1>
+<p><b>Run and operate</b></p>
+<ul>
+<li><a class="el" href="md_docs_2CONFIGURATION.html" title="Configuration">Configuration</a> — the config files, every key, default, validation rule, and secret policy</li>
+<li><a class="el" href="md_docs_2DEPLOYMENT.html" title="Deployment">Deployment</a> — the ways to run, the release image, first login, session storage, backups and restore</li>
+<li><a class="el" href="md_docs_2LOCAL.html" title="Running locally">Running locally</a> — the bot on the host or in the development container, and the WireMock test double</li>
+<li><a class="el" href="md_docs_2DOCKER.html" title="Docker Compose">Docker Compose</a> — the scenarios, profiles, external services and model files</li>
+</ul>
+<p><b>Understand the bot</b></p>
 <ul>
 <li><a class="el" href="index.html#md_docs_2ARCHITECTURE" title="smlq_sfw Architecture">Architecture</a> — the index to the design pages below</li>
-<li><a class="el" href="md_docs_2EVENT__FLOW.html" title="Event flow">Event flow</a> — a message from the TDLib update to the reply, the lane that orders the turns, and the proactive and deferred producers</li>
-<li><a class="el" href="md_docs_2MODULES.html" title="Modules">Modules</a> — the source tree, the dependency graph, the layer rule, and the platform layer</li>
-<li><a class="el" href="md_docs_2DOMAIN__BOUNDARIES.html" title="Domain boundaries">Domain boundaries</a> — the two seams, the <span class="tt">src/</span> ladders, the tool contract, and how an event is added</li>
-<li><a class="el" href="md_docs_2COMPOSITION.html" title="Constructor injection and the composition root">Composition</a> — constructor injection, the current seams, and the two halves of <span class="tt">app/</span></li>
-<li><a class="el" href="md_docs_2LLM.html" title="The model client">The model client</a> — the reply contract, its retries and error codes, the embeddings and the speech client</li>
-<li><a class="el" href="md_docs_2CONFIGURATION.html" title="Configuration">Configuration</a> — the config files, every key, default, validation rule, and secret policy</li>
-<li><a class="el" href="md_docs_2DEPLOYMENT.html" title="Deployment">Deployment</a> — the ways to run, the release image in Compose with a model server, first login, proxy, and session storage</li>
-<li><a class="el" href="md_docs_2MEMORY.html" title="Memory">Memory</a> — the conversation database, its schema and retention, and the bounded reply prompt</li>
-<li><a class="el" href="md_docs_2LOCAL.html" title="Running locally">Running locally</a> — the bot built on the host, the development container, and a host-run bot against the WireMock double or a containerised model server</li>
-<li><a class="el" href="md_docs_2DOCKER.html" title="Docker Compose">Docker Compose</a> — the scenarios and their rules, the overlays, profiles and external services, the observability dashboards</li>
+<li><a class="el" href="md_docs_2EVENT__FLOW.html" title="Event flow">Event flow</a> — a message from TDLib to the reply, the lane, and the proactive and deferred producers</li>
+<li><a class="el" href="md_docs_2MODULES.html" title="Modules">Modules</a> — the source tree, dependency graph, layer rule, and platform layer</li>
+<li><a class="el" href="md_docs_2DOMAIN__BOUNDARIES.html" title="Domain boundaries">Domain boundaries</a> — the seams, the <span class="tt">src/</span> ladders, the tool contract, and how an event is added</li>
+<li><a class="el" href="md_docs_2COMPOSITION.html" title="Constructor injection and the composition root">Composition</a> — constructor injection, the seams, and the two halves of <span class="tt">app/</span></li>
+<li><a class="el" href="md_docs_2LLM.html" title="The model client">The model client</a> — the reply contract, retries and error codes, embeddings and speech</li>
+<li><a class="el" href="md_docs_2MEMORY.html" title="Memory">Memory</a> — the conversation database, schema, retention, backups and the bounded reply prompt</li>
 <li><a class="el" href="md_docs_2RUNTIME.html" title="Runtime">Runtime</a> — CLI flags, build metadata, exit codes, logs, health, and metrics</li>
-<li><a class="el" href="md_docs_2EVALS.html" title="AI evals">AI evals</a> — the on-demand model regression suite for prompts, persona, recall, tools and the confirmation behaviour</li>
-<li><a class="el" href="md_docs_2FUZZING.html" title="Fuzzing">Fuzzing</a> — the libFuzzer targets over the config, export, model-answer and text-splitting parsers</li>
+<li><a class="el" href="md_docs_2DOMAIN__RULES.html" title="Domain rules">Domain rules</a> — every access, filter, rate and content rule by stable <span class="tt">RULE-*</span> ID</li>
+<li><a class="el" href="md_docs_2ROADMAP.html" title="smlq_sfw Roadmap">Roadmap</a> — every delivered phase, the release, and the ideas beyond the plans</li>
+</ul>
+<p><b>Develop and contribute</b></p>
+<ul>
 <li><a class="el" href="md_docs_2DEVELOPMENT.html" title="Development">Development</a> — toolchains, presets, Make targets, Conan, lint, coverage, and local workflow</li>
 <li><a class="el" href="md_docs_2CONTRIBUTING.html" title="Contributing to aw::smlq_sfw">Contributing</a> — contribution and pull request expectations</li>
+<li><a class="el" href="md_docs_2CODING__CONVENTIONS.html" title="Coding conventions">Coding conventions</a> — logging, formatting, errors, types, processes, comments and test rules</li>
+<li><a class="el" href="md_docs_2E2E__SCENARIOS.html" title="E2E scenarios">E2E scenarios</a> — the executable scenario catalog under <span class="tt">docs/e2e/</span></li>
+<li><a class="el" href="md_docs_2EVALS.html" title="AI evals">AI evals</a> — the on-demand model regression suite and the recorded model comparisons</li>
+<li><a class="el" href="md_docs_2FUZZING.html" title="Fuzzing">Fuzzing</a> — the libFuzzer targets over the config, model-answer and text-splitting parsers</li>
+<li><a class="el" href="md_docs_2DEPENDENCIES.html" title="Dependency licenses">Dependencies</a> — dependency versions, what is pinned and what floats, and licence obligations</li>
+<li><a class="el" href="md_docs_2DEBT.html" title="Debt">Debt</a> — every deliberate shortcut, its ceiling and upgrade path</li>
+<li><a href="https://ai-warevo.github.io/smlq_sfw/docs/">API reference</a> — every file's role, rendered from the source's <span class="tt">@<a class="el" href="lib_2infra_2character__spec_2CMakeLists_8txt.html#af4fb0291812bc4d1650ec6ee2f509e4b">file</a></span> blocks by <span class="tt">make docs</span>, and published with the <a href="https://ai-warevo.github.io/smlq_sfw/coverage/">coverage report</a> on every push to <span class="tt"><a class="el" href="main_8cpp.html#a0ddf1224851353fc92bfbff6f499fa97">main</a></span></li>
+</ul>
+<p><b>Learn more</b></p>
+<ul>
 <li><a class="el" href="md_SECURITY.html" title="Security policy">Security</a> — what is a vulnerability here and how to report one</li>
-<li><a class="el" href="md_docs_2CODING__CONVENTIONS.html" title="Coding conventions">Coding conventions</a> — logging, formatting, errors, types, processes, comments and the rules every test follows</li>
-<li><a class="el" href="md_docs_2DEPENDENCIES.html" title="Dependency licenses">Dependencies</a> — dependency versions, what is pinned and what floats, and license obligations</li>
-<li><a class="el" href="md_docs_2ROADMAP.html" title="smlq_sfw Roadmap">Roadmap</a> — the phases not built yet, one release and one major feature each, one plan per phase under <span class="tt">todo/</span></li>
-<li><a class="el" href="md_docs_2DOMAIN__RULES.html" title="Domain rules">Domain rules</a> — every access, filter, rate and content rule by stable <span class="tt">RULE-*</span> ID, with the test that pins it</li>
-<li><a class="el" href="md_docs_2E2E__SCENARIOS.html" title="E2E scenarios">E2E scenarios</a> — the executable verification catalog: one file per domain under <span class="tt">docs/e2e/</span>, every case stating its inputs and its assertions on the reply, the database, <span class="tt">/metrics</span> and <span class="tt">/health</span>, the log and the journal, tagged <span class="tt">[auto-e2e]</span> or <span class="tt">[manual-live]</span></li>
-<li><a class="el" href="md_docs_2DEBT.html" title="Debt">Debt</a> — every deliberate shortcut, its ceiling and upgrade path, generated from the markers</li>
-<li><a href="https://ai-warevo.github.io/smlq_sfw/docs/">API reference</a> — every file's role, rendered from the source's <span class="tt">@<a class="el" href="lib_2infra_2character__spec_2CMakeLists_8txt.html#af4fb0291812bc4d1650ec6ee2f509e4b">file</a></span> blocks by <span class="tt">make docs</span> and published with the <a href="https://ai-warevo.github.io/smlq_sfw/coverage/">coverage report</a> on every push to <span class="tt"><a class="el" href="main_8cpp.html#a0ddf1224851353fc92bfbff6f499fa97">main</a></span></li>
 </ul>
 <h1 class="doxsection"><a class="anchor" id="license-1"></a>
 License</h1>

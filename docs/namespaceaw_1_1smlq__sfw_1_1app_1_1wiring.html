@@ -120,27 +120,35 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('namespaceaw_1_
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
+<tr class="memitem:BackupJob" id="r_BackupJob"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1app_1_1wiring_1_1BackupJob.html">BackupJob</a></td></tr>
 <tr class="memitem:Graph" id="r_Graph"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1Graph.html">Graph</a></td></tr>
+<tr class="memitem:GraphDeps" id="r_GraphDeps"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1GraphDeps.html">GraphDeps</a></td></tr>
 <tr class="memitem:MemoryWriter" id="r_MemoryWriter"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1app_1_1wiring_1_1MemoryWriter.html">MemoryWriter</a></td></tr>
 <tr class="memitem:RetentionJob" id="r_RetentionJob"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1app_1_1wiring_1_1RetentionJob.html">RetentionJob</a></td></tr>
 <tr class="memitem:RunState" id="r_RunState"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1RunState.html">RunState</a></td></tr>
 <tr class="memitem:SignalStopSource" id="r_SignalStopSource"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1app_1_1wiring_1_1SignalStopSource.html">SignalStopSource</a></td></tr>
+<tr class="memitem:StorageMetricsJob" id="r_StorageMetricsJob"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1app_1_1wiring_1_1StorageMetricsJob.html">StorageMetricsJob</a></td></tr>
 <tr class="memitem:TurnIntake" id="r_TurnIntake"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1app_1_1wiring_1_1TurnIntake.html">TurnIntake</a></td></tr>
 <tr class="memitem:WebIngest" id="r_WebIngest"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1app_1_1wiring_1_1WebIngest.html">WebIngest</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
 Typedefs</h2></td></tr>
+<tr class="memitem:a9da8dcdda65760c52a9d1dfc6d852fd7" id="r_a9da8dcdda65760c52a9d1dfc6d852fd7"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#a9da8dcdda65760c52a9d1dfc6d852fd7">backup_copy_fn</a> = std::function&lt;std::expected&lt;void, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a>&gt;(const std::filesystem::path&amp; destination)&gt;</td></tr>
+<tr class="memitem:a84023cdb1208b1bdc0827993973e5a51" id="r_a84023cdb1208b1bdc0827993973e5a51"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#a84023cdb1208b1bdc0827993973e5a51">free_space_fn</a> = std::function&lt;std::optional&lt;std::uintmax_t&gt;(const std::filesystem::path&amp; directory)&gt;</td></tr>
+<tr class="memitem:a04973cec60ffd05d35fb53dfe8b90b61" id="r_a04973cec60ffd05d35fb53dfe8b90b61"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#a04973cec60ffd05d35fb53dfe8b90b61">trace_prune_fn</a> = std::function&lt;std::expected&lt;std::size_t, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a>&gt;(<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a77d5b06b331f39bf7c983a922dfeb96f">core::Timestamp</a>)&gt;</td></tr>
 <tr class="memitem:a458d14eced7e777f588426a4b503d22a" id="r_a458d14eced7e777f588426a4b503d22a"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#a458d14eced7e777f588426a4b503d22a">local_calendar_fn</a> = std::function&lt;std::optional&lt;<a class="el" href="structaw_1_1smlq__sfw_1_1platform_1_1LocalCalendar.html">platform::LocalCalendar</a>&gt;(std::int64_t)&gt;</td></tr>
 <tr class="memitem:a32ee7e8770303c9d6c637ac5ac4a0884" id="r_a32ee7e8770303c9d6c637ac5ac4a0884"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#a32ee7e8770303c9d6c637ac5ac4a0884">local_to_unix_fn</a> = std::function&lt;std::optional&lt;std::int64_t&gt;(const <a class="el" href="structaw_1_1smlq__sfw_1_1platform_1_1LocalCalendar.html">platform::LocalCalendar</a>&amp;)&gt;</td></tr>
 <tr class="memitem:a8f371d31e449232f751e77821b96e19e" id="r_a8f371d31e449232f751e77821b96e19e"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#a8f371d31e449232f751e77821b96e19e">system_clock_fn</a> = std::function&lt;std::chrono::system_clock::time_point()&gt;</td></tr>
-<tr class="memitem:a84b8ede0f945fb6b518231f8e5867f89" id="r_a84b8ede0f945fb6b518231f8e5867f89"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#a84b8ede0f945fb6b518231f8e5867f89">retention_sleep_fn</a></td></tr>
-<tr class="memitem:a04973cec60ffd05d35fb53dfe8b90b61" id="r_a04973cec60ffd05d35fb53dfe8b90b61"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#a04973cec60ffd05d35fb53dfe8b90b61">trace_prune_fn</a> = std::function&lt;std::expected&lt;std::size_t, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a>&gt;(<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a77d5b06b331f39bf7c983a922dfeb96f">core::Timestamp</a>)&gt;</td></tr>
+<tr class="memitem:ac283b688df9f8787efdbf84bc79c2b46" id="r_ac283b688df9f8787efdbf84bc79c2b46"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#ac283b688df9f8787efdbf84bc79c2b46">sleep_fn</a></td></tr>
 <tr class="memitem:a9f56603bd09843385bd93c67d85f40ea" id="r_a9f56603bd09843385bd93c67d85f40ea"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#a9f56603bd09843385bd93c67d85f40ea">web_clock_fn</a> = std::function&lt;std::chrono::system_clock::time_point()&gt;</td></tr>
 <tr class="memitem:a7b7071c0883ac03c1b25ef311dc36139" id="r_a7b7071c0883ac03c1b25ef311dc36139"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#a7b7071c0883ac03c1b25ef311dc36139">web_sleep_fn</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a1a4b244ec152beb84f8a7d7576b5ef2d" id="r_a1a4b244ec152beb84f8a7d7576b5ef2d"><td class="memItemLeft">std::expected&lt; std::unique_ptr&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1Graph.html">Graph</a> &gt;, int &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a1a4b244ec152beb84f8a7d7576b5ef2d">build_graph</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1Config.html">core::Config</a> &amp;config, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1app.html#ab31c7487f6c4c2e826c57b98012778ce">ChannelFactory</a> channel_factory, const std::shared_ptr&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1RunState.html">RunState</a> &gt; &amp;state)</td></tr>
+<tr class="memitem:ad914d9cde8fe9860c50758f80a472280" id="r_ad914d9cde8fe9860c50758f80a472280"><td class="memItemLeft">std::optional&lt; std::uintmax_t &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ad914d9cde8fe9860c50758f80a472280">available_space</a> (const std::filesystem::path &amp;directory)</td></tr>
+<tr class="memitem:ab189590c27c4f08cafd0733cae687326" id="r_ab189590c27c4f08cafd0733cae687326"><td class="memItemLeft">std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#ab189590c27c4f08cafd0733cae687326">rotate_backups</a> (const std::filesystem::path &amp;directory, std::string_view stem, std::size_t keep_daily, std::size_t keep_weekly)</td></tr>
+<tr class="memitem:a0749bf4140fddc005a7534954c070068" id="r_a0749bf4140fddc005a7534954c070068"><td class="memItemLeft">std::optional&lt; std::chrono::system_clock::time_point &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a0749bf4140fddc005a7534954c070068">latest_backup_time</a> (const std::filesystem::path &amp;db_path)</td></tr>
+<tr class="memitem:aa498c6ecb63b0fe0cd5a2439576f20b9" id="r_aa498c6ecb63b0fe0cd5a2439576f20b9"><td class="memItemLeft">std::expected&lt; std::unique_ptr&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1Graph.html">Graph</a> &gt;, int &gt;&#160;</td><td class="memItemRight"><a class="el" href="#aa498c6ecb63b0fe0cd5a2439576f20b9">build_graph</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1Config.html">core::Config</a> &amp;config, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1app.html#a6928ddedb5c2a431f6ac6f2b506d3652">ChannelFactory</a> channel_factory, const std::shared_ptr&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1RunState.html">RunState</a> &gt; &amp;state, const <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1GraphDeps.html">GraphDeps</a> &amp;deps)</td></tr>
 <tr class="memitem:a13614a49e4293cca7e8d23a1f97213ef" id="r_a13614a49e4293cca7e8d23a1f97213ef"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a13614a49e4293cca7e8d23a1f97213ef">import_history</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1Config.html">core::Config</a> &amp;config, const std::string &amp;path, const <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1RunOptions.html">RunOptions</a> &amp;options, const <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1Graph.html">Graph</a> &amp;graph)</td></tr>
 <tr class="memitem:aec0235deb0db8d569d8d7554f9e399a6" id="r_aec0235deb0db8d569d8d7554f9e399a6"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#aec0235deb0db8d569d8d7554f9e399a6">configure_logging</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1Config.html">core::Config</a> &amp;config)</td></tr>
 <tr class="memitem:a0c9ee3244757c3d7b03542b6468b2d03" id="r_a0c9ee3244757c3d7b03542b6468b2d03"><td class="memItemLeft"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1storage.html#acb8467eeead9e846f3900db1965f08a7">infra::storage::HistoryEmbedHook</a>&#160;</td><td class="memItemRight"><a class="el" href="#a0c9ee3244757c3d7b03542b6468b2d03">make_embed_hook</a> (std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMemoryStore.html">core::IMemoryStore</a> &gt; store, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1llm_1_1ILLMClient.html">core::llm::ILLMClient</a> &gt; llm, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1ITelemetry.html">core::ITelemetry</a> &gt; telemetry)</td></tr>
@@ -151,6 +159,8 @@ Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
+<tr class="memitem:a15ad4906f67550e81fc568bb19b3b330" id="r_a15ad4906f67550e81fc568bb19b3b330"><td class="memItemLeft">constexpr std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#a15ad4906f67550e81fc568bb19b3b330">kDailyBackups</a> = 7</td></tr>
+<tr class="memitem:aecf0cd6dd5e170d5971f8124f67dc625" id="r_aecf0cd6dd5e170d5971f8124f67dc625"><td class="memItemLeft">constexpr std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#aecf0cd6dd5e170d5971f8124f67dc625">kWeeklyBackups</a> = 4</td></tr>
 <tr class="memitem:a6a0e44a47269821973a39e7039882c1a" id="r_a6a0e44a47269821973a39e7039882c1a"><td class="memItemLeft">constexpr std::chrono::minutes&#160;</td><td class="memItemRight"><a class="el" href="#a6a0e44a47269821973a39e7039882c1a">kWebPollInterval</a> {15}</td></tr>
 <tr class="memitem:ac121af9ffc495dfd2bd7144e7c958e5b" id="r_ac121af9ffc495dfd2bd7144e7c958e5b"><td class="memItemLeft">constexpr std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#ac121af9ffc495dfd2bd7144e7c958e5b">kWebChunkChars</a> = 800</td></tr>
 <tr class="memitem:ab5e01568d7873bc57536d4d7ca5231f9" id="r_ab5e01568d7873bc57536d4d7ca5231f9"><td class="memItemLeft">constexpr std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#ab5e01568d7873bc57536d4d7ca5231f9">kWebChunkOverlap</a> = 120</td></tr>
@@ -158,6 +168,38 @@ Variables</h2></td></tr>
 <tr class="memitem:a0e619093d350b534fc00b93abd05a345" id="r_a0e619093d350b534fc00b93abd05a345"><td class="memItemLeft">constexpr std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#a0e619093d350b534fc00b93abd05a345">kWebDocumentsPerPoll</a> = 5</td></tr>
 </table>
 <a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
+<a id="a9da8dcdda65760c52a9d1dfc6d852fd7" name="a9da8dcdda65760c52a9d1dfc6d852fd7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9da8dcdda65760c52a9d1dfc6d852fd7">&#9670;&#160;</a></span>backup_copy_fn</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#a9da8dcdda65760c52a9d1dfc6d852fd7">aw::smlq_sfw::app::wiring::backup_copy_fn</a> = std::function&lt;std::expected&lt;void, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a>&gt;(const std::filesystem::path&amp; destination)&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="app_2src_2wiring_2backup_8hpp_source.html#l00033">33</a> of file <a class="el" href="app_2src_2wiring_2backup_8hpp_source.html">backup.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a84023cdb1208b1bdc0827993973e5a51" name="a84023cdb1208b1bdc0827993973e5a51"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a84023cdb1208b1bdc0827993973e5a51">&#9670;&#160;</a></span>free_space_fn</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#a84023cdb1208b1bdc0827993973e5a51">aw::smlq_sfw::app::wiring::free_space_fn</a> = std::function&lt;std::optional&lt;std::uintmax_t&gt;(const std::filesystem::path&amp; directory)&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="app_2src_2wiring_2backup_8hpp_source.html#l00037">37</a> of file <a class="el" href="app_2src_2wiring_2backup_8hpp_source.html">backup.hpp</a>.</p>
+
+</div>
+</div>
 <a id="a458d14eced7e777f588426a4b503d22a" name="a458d14eced7e777f588426a4b503d22a"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a458d14eced7e777f588426a4b503d22a">&#9670;&#160;</a></span>local_calendar_fn</h2>
 
@@ -170,7 +212,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="retention_8hpp_source.html#l00029">29</a> of file <a class="el" href="retention_8hpp_source.html">retention.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="schedule_8hpp_source.html#l00021">21</a> of file <a class="el" href="schedule_8hpp_source.html">schedule.hpp</a>.</p>
 
 </div>
 </div>
@@ -186,25 +228,25 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="retention_8hpp_source.html#l00030">30</a> of file <a class="el" href="retention_8hpp_source.html">retention.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="schedule_8hpp_source.html#l00022">22</a> of file <a class="el" href="schedule_8hpp_source.html">schedule.hpp</a>.</p>
 
 </div>
 </div>
-<a id="a84b8ede0f945fb6b518231f8e5867f89" name="a84b8ede0f945fb6b518231f8e5867f89"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a84b8ede0f945fb6b518231f8e5867f89">&#9670;&#160;</a></span>retention_sleep_fn</h2>
+<a id="ac283b688df9f8787efdbf84bc79c2b46" name="ac283b688df9f8787efdbf84bc79c2b46"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac283b688df9f8787efdbf84bc79c2b46">&#9670;&#160;</a></span>sleep_fn</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">using <a class="el" href="#a84b8ede0f945fb6b518231f8e5867f89">aw::smlq_sfw::app::wiring::retention_sleep_fn</a></td>
+          <td class="memname">using <a class="el" href="#ac283b688df9f8787efdbf84bc79c2b46">aw::smlq_sfw::app::wiring::sleep_fn</a></td>
         </tr>
       </table>
 </div><div class="memdoc">
 <b>Initial value:</b><div class="fragment"><div class="line">std::function&lt;aw::tpl::threading::tasks::detail::CancelableSleepAwaiter(</div>
 <div class="line">   std::chrono::milliseconds, aw::tpl::threading::CancellationToken)&gt;</div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="retention_8hpp_source.html#l00033">33</a> of file <a class="el" href="retention_8hpp_source.html">retention.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="schedule_8hpp_source.html#l00025">25</a> of file <a class="el" href="schedule_8hpp_source.html">schedule.hpp</a>.</p>
 
 </div>
 </div>
@@ -220,7 +262,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="retention_8hpp_source.html#l00031">31</a> of file <a class="el" href="retention_8hpp_source.html">retention.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="schedule_8hpp_source.html#l00023">23</a> of file <a class="el" href="schedule_8hpp_source.html">schedule.hpp</a>.</p>
 
 </div>
 </div>
@@ -236,7 +278,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="retention_8hpp_source.html#l00036">36</a> of file <a class="el" href="retention_8hpp_source.html">retention.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="retention_8hpp_source.html#l00024">24</a> of file <a class="el" href="retention_8hpp_source.html">retention.hpp</a>.</p>
 
 </div>
 </div>
@@ -275,8 +317,35 @@ Variables</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
-<a id="a1a4b244ec152beb84f8a7d7576b5ef2d" name="a1a4b244ec152beb84f8a7d7576b5ef2d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1a4b244ec152beb84f8a7d7576b5ef2d">&#9670;&#160;</a></span>build_graph()</h2>
+<a id="ad914d9cde8fe9860c50758f80a472280" name="ad914d9cde8fe9860c50758f80a472280"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad914d9cde8fe9860c50758f80a472280">&#9670;&#160;</a></span>available_space()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt; std::uintmax_t &gt; aw::smlq_sfw::app::wiring::available_space </td>
+          <td>(</td>
+          <td class="paramtype">const std::filesystem::path &amp;</td>          <td class="paramname"><span class="paramname"><em>directory</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="backup_8cpp_source.html#l00093">93</a> of file <a class="el" href="backup_8cpp_source.html">backup.cpp</a>.</p>
+
+</div>
+</div>
+<a id="aa498c6ecb63b0fe0cd5a2439576f20b9" name="aa498c6ecb63b0fe0cd5a2439576f20b9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa498c6ecb63b0fe0cd5a2439576f20b9">&#9670;&#160;</a></span>build_graph()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -292,12 +361,17 @@ Variables</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1app.html#ab31c7487f6c4c2e826c57b98012778ce">ChannelFactory</a></td>          <td class="paramname"><span class="paramname"><em>channel_factory</em></span>, </td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1app.html#a6928ddedb5c2a431f6ac6f2b506d3652">ChannelFactory</a></td>          <td class="paramname"><span class="paramname"><em>channel_factory</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1RunState.html">RunState</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>state</em></span>&#160;)</td>
+          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1RunState.html">RunState</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>state</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1GraphDeps.html">GraphDeps</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>deps</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -307,7 +381,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="graph_8cpp_source.html#l00043">43</a> of file <a class="el" href="graph_8cpp_source.html">graph.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="graph_8cpp_source.html#l00050">50</a> of file <a class="el" href="graph_8cpp_source.html">graph.cpp</a>.</p>
 
 </div>
 </div>
@@ -361,7 +435,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="app_2src_2wiring_2logging_8cpp_source.html#l00014">14</a> of file <a class="el" href="app_2src_2wiring_2logging_8cpp_source.html">logging.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="app_2src_2wiring_2logging_8cpp_source.html#l00018">18</a> of file <a class="el" href="app_2src_2wiring_2logging_8cpp_source.html">logging.cpp</a>.</p>
 
 </div>
 </div>
@@ -429,7 +503,34 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="graph_8cpp_source.html#l00308">308</a> of file <a class="el" href="graph_8cpp_source.html">graph.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="graph_8cpp_source.html#l00431">431</a> of file <a class="el" href="graph_8cpp_source.html">graph.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a0749bf4140fddc005a7534954c070068" name="a0749bf4140fddc005a7534954c070068"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0749bf4140fddc005a7534954c070068">&#9670;&#160;</a></span>latest_backup_time()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt; std::chrono::system_clock::time_point &gt; aw::smlq_sfw::app::wiring::latest_backup_time </td>
+          <td>(</td>
+          <td class="paramtype">const std::filesystem::path &amp;</td>          <td class="paramname"><span class="paramname"><em>db_path</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="backup_8cpp_source.html#l00147">147</a> of file <a class="el" href="backup_8cpp_source.html">backup.cpp</a>.</p>
 
 </div>
 </div>
@@ -506,7 +607,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="retention_8cpp_source.html#l00027">27</a> of file <a class="el" href="retention_8cpp_source.html">retention.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="schedule_8cpp_source.html#l00020">20</a> of file <a class="el" href="schedule_8cpp_source.html">schedule.cpp</a>.</p>
 
 </div>
 </div>
@@ -537,7 +638,72 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="ab189590c27c4f08cafd0733cae687326" name="ab189590c27c4f08cafd0733cae687326"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab189590c27c4f08cafd0733cae687326">&#9670;&#160;</a></span>rotate_backups()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t aw::smlq_sfw::app::wiring::rotate_backups </td>
+          <td>(</td>
+          <td class="paramtype">const std::filesystem::path &amp;</td>          <td class="paramname"><span class="paramname"><em>directory</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>stem</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>keep_daily</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>keep_weekly</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="backup_8cpp_source.html#l00100">100</a> of file <a class="el" href="backup_8cpp_source.html">backup.cpp</a>.</p>
+
+</div>
+</div>
 <a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
+<a id="a15ad4906f67550e81fc568bb19b3b330" name="a15ad4906f67550e81fc568bb19b3b330"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a15ad4906f67550e81fc568bb19b3b330">&#9670;&#160;</a></span>kDailyBackups</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t aw::smlq_sfw::app::wiring::kDailyBackups = 7</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="app_2src_2wiring_2backup_8hpp_source.html#l00027">27</a> of file <a class="el" href="app_2src_2wiring_2backup_8hpp_source.html">backup.hpp</a>.</p>
+
+</div>
+</div>
 <a id="ac121af9ffc495dfd2bd7144e7c958e5b" name="ac121af9ffc495dfd2bd7144e7c958e5b"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ac121af9ffc495dfd2bd7144e7c958e5b">&#9670;&#160;</a></span>kWebChunkChars</h2>
 
@@ -655,6 +821,30 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 
 <p class="definition">Definition at line <a class="el" href="web__ingest_8hpp_source.html#l00032">32</a> of file <a class="el" href="web__ingest_8hpp_source.html">web_ingest.hpp</a>.</p>
+
+</div>
+</div>
+<a id="aecf0cd6dd5e170d5971f8124f67dc625" name="aecf0cd6dd5e170d5971f8124f67dc625"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aecf0cd6dd5e170d5971f8124f67dc625">&#9670;&#160;</a></span>kWeeklyBackups</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t aw::smlq_sfw::app::wiring::kWeeklyBackups = 4</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="app_2src_2wiring_2backup_8hpp_source.html#l00028">28</a> of file <a class="el" href="app_2src_2wiring_2backup_8hpp_source.html">backup.hpp</a>.</p>
 
 </div>
 </div>

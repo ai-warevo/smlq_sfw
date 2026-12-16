@@ -10,6 +10,7 @@ var dir_5252e729eb0db4176f60a91a1a65e896 =
     [ "json_support.hpp", "json__support_8hpp.html", "json__support_8hpp" ],
     [ "llm.cpp", "llm_8cpp.html", "llm_8cpp" ],
     [ "logging.cpp", "lib_2core_2src_2config_2logging_8cpp.html", "lib_2core_2src_2config_2logging_8cpp" ],
+    [ "mcp.cpp", "mcp_8cpp.html", "mcp_8cpp" ],
     [ "media.cpp", "media_8cpp.html", "media_8cpp" ],
     [ "presence.cpp", "presence_8cpp.html", "presence_8cpp" ],
     [ "proactive.cpp", "proactive_8cpp.html", "proactive_8cpp" ],

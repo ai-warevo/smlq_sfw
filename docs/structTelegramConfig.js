@@ -1,5 +1,6 @@
 var structTelegramConfig =
 [
+    [ "answer_groups", "structTelegramConfig.html#a83f2f59f3fefac800d42f845adc5c988", null ],
     [ "api_hash", "structTelegramConfig.html#ab645166864faf7740b081fc67faf2e2a", null ],
     [ "api_id", "structTelegramConfig.html#ab4ce446903d54657b6cd251f74d89693", null ],
     [ "auth_max_attempts", "structTelegramConfig.html#aafe897ae0865769fdc6009d77806f458", null ],

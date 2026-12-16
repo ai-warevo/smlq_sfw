@@ -131,6 +131,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('test__llm_8cpp
 <code>#include &quot;<a class="el" href="turn__handler_8hpp_source.html">handlers/turn_handler.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="budget__prompt__builder_8hpp_source.html">prompt/budget_prompt_builder.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="domains_2brain_2tests_2testing_8hpp_source.html">testing.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="llm__fixture_8hpp_source.html">llm_fixture.hpp</a>&quot;</code><br />
 <code>#include &lt;aw/tpl/threading/cancellation_token_source.hpp&gt;</code><br />
 <code>#include &lt;aw/tpl/threading/tasks/spawn.hpp&gt;</code><br />
 <code>#include &lt;aw/tpl/threading/tasks/task.hpp&gt;</code><br />
@@ -149,6 +150,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('test__llm_8cpp
 <code>#include &lt;mutex&gt;</code><br />
 <code>#include &lt;optional&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
+<code>#include &lt;string_view&gt;</code><br />
 <code>#include &lt;utility&gt;</code><br />
 <code>#include &lt;vector&gt;</code><br />
 </div>
@@ -166,19 +168,152 @@ Functions</h2></td></tr>
 <tr class="memitem:af22b9e1eef0a84fcb70b3bd89c8afee8" id="r_af22b9e1eef0a84fcb70b3bd89c8afee8"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#af22b9e1eef0a84fcb70b3bd89c8afee8">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: the model is asked with the system prompt and the message, under the message's trace&quot;, &quot;[brain][llm]&quot;)</td></tr>
 <tr class="memitem:a994f397204add67d1d39a9da8d081d3b" id="r_a994f397204add67d1d39a9da8d081d3b"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a994f397204add67d1d39a9da8d081d3b">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: llm sleeps the policy's delay after typing and before asking the model&quot;, &quot;[brain][llm]&quot;)</td></tr>
 <tr class="memitem:a8111ce9c93bf26b35d380005b3b1a7ed" id="r_a8111ce9c93bf26b35d380005b3b1a7ed"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a8111ce9c93bf26b35d380005b3b1a7ed">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: a failed generation publishes the fallback reply and logs the error&quot;, &quot;[brain][llm]&quot;)</td></tr>
-<tr class="memitem:abce780188eafaabd0e5b11a514e9bc91" id="r_abce780188eafaabd0e5b11a514e9bc91"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#abce780188eafaabd0e5b11a514e9bc91">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: a burst is answered once by its last message, with one typing and one pause&quot;, &quot;[brain][llm][RULE-BRAIN-02][RULE-MEMORY-04]&quot;)</td></tr>
-<tr class="memitem:a87862abe21c7282b5547c65ebcf17cf9" id="r_a87862abe21c7282b5547c65ebcf17cf9"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a87862abe21c7282b5547c65ebcf17cf9">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: a failed history read is answered from the system text and the burst alone&quot;, &quot;[brain][llm][RULE-MEMORY-02][E2E-MEMORY-05]&quot;)</td></tr>
+<tr class="memitem:abce780188eafaabd0e5b11a514e9bc91" id="r_abce780188eafaabd0e5b11a514e9bc91"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#abce780188eafaabd0e5b11a514e9bc91">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: a <a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#aef7bbb72782c300bdf2e29f4646d545c">burst</a> is answered once by its last message, with one typing and one pause&quot;, &quot;[brain][llm][RULE-BRAIN-02][RULE-MEMORY-04]&quot;)</td></tr>
+<tr class="memitem:a87862abe21c7282b5547c65ebcf17cf9" id="r_a87862abe21c7282b5547c65ebcf17cf9"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a87862abe21c7282b5547c65ebcf17cf9">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: a failed history read is answered from the system text and the <a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#aef7bbb72782c300bdf2e29f4646d545c">burst</a> alone&quot;, &quot;[brain][llm][RULE-MEMORY-02][E2E-MEMORY-05]&quot;)</td></tr>
 <tr class="memitem:a9545a1b15feb9e1669116d1d1e391022" id="r_a9545a1b15feb9e1669116d1d1e391022"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a9545a1b15feb9e1669116d1d1e391022">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: the <a class="el" href="test__deferred__tick_8cpp.html#a9d10facb94290ab5d4e691af8fa6a907">stored</a> window reaches the model as alternating turns before the current message&quot;, &quot;[brain][llm][RULE-MEMORY-04]&quot;)</td></tr>
 <tr class="memitem:a5d807571d032b613723290c82239f772" id="r_a5d807571d032b613723290c82239f772"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a5d807571d032b613723290c82239f772">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: a failed generation is reported under the code it failed with&quot;, &quot;[brain][llm]&quot;)</td></tr>
-<tr class="memitem:a02b9fc8df9a3ff8a93e6d8a3d30a563f" id="r_a02b9fc8df9a3ff8a93e6d8a3d30a563f"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a02b9fc8df9a3ff8a93e6d8a3d30a563f">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: the recall query is the last three context messages&quot;, &quot;[brain][llm]&quot;)</td></tr>
-<tr class="memitem:af71a273cab5d05220308a4f2bde19b54" id="r_af71a273cab5d05220308a4f2bde19b54"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#af71a273cab5d05220308a4f2bde19b54">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: the older messages reach the prompt as a bounded excerpt section&quot;, &quot;[brain][llm][RULE-MEMORY-04][RULE-MEMORY-05][E2E-MEMORY-09]&quot;)</td></tr>
-<tr class="memitem:a09abfb13a0b75cc79469b88b4e199a8f" id="r_a09abfb13a0b75cc79469b88b4e199a8f"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a09abfb13a0b75cc79469b88b4e199a8f">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: a failed embedding or search answers without recall&quot;, &quot;[brain][llm][RULE-MEMORY-02][RULE-MEMORY-05]&quot;)</td></tr>
+<tr class="memitem:af26351072dc9657f1641b25bee7d4f59" id="r_af26351072dc9657f1641b25bee7d4f59"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#af26351072dc9657f1641b25bee7d4f59">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: a short follow-up is rewritten into the query it embeds&quot;, &quot;[brain][llm][RULE-MEMORY-05][E2E-MEMORY-09]&quot;)</td></tr>
+<tr class="memitem:a6493c21236213bc841ce22a96082b6f5" id="r_a6493c21236213bc841ce22a96082b6f5"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a6493c21236213bc841ce22a96082b6f5">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: a refused rewrite falls back to the raw query&quot;, &quot;[brain][llm][RULE-MEMORY-05]&quot;)</td></tr>
+<tr class="memitem:afa96ecf04e6047b753d713cfe34e7db7" id="r_afa96ecf04e6047b753d713cfe34e7db7"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#afa96ecf04e6047b753d713cfe34e7db7">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: a long follow-up is not rewritten&quot;, &quot;[brain][llm][RULE-MEMORY-05]&quot;)</td></tr>
+<tr class="memitem:aeab50555d5f50499fee485c5a1dae2f0" id="r_aeab50555d5f50499fee485c5a1dae2f0"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#aeab50555d5f50499fee485c5a1dae2f0">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: a low-information turn runs no rewrite&quot;, &quot;[brain][llm][RULE-MEMORY-05]&quot;)</td></tr>
+<tr class="memitem:afb2b74c23cbb508d4f29a151f735cde8" id="r_afb2b74c23cbb508d4f29a151f735cde8"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#afb2b74c23cbb508d4f29a151f735cde8">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: a cancelled rewrite stops before the embedding&quot;, &quot;[brain][llm][RULE-MEMORY-05]&quot;)</td></tr>
+<tr class="memitem:a2b939789c6602a934b0e60136fee503c" id="r_a2b939789c6602a934b0e60136fee503c"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a2b939789c6602a934b0e60136fee503c">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: recall reranks its candidates before the windows&quot;, &quot;[brain][llm][RULE-MEMORY-05]&quot;)</td></tr>
+<tr class="memitem:a6112c39b020dd0160d5af2a7508a64cd" id="r_a6112c39b020dd0160d5af2a7508a64cd"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a6112c39b020dd0160d5af2a7508a64cd">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: rerank ties keep the cosine order and <a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a5cf82d337b0b5986b2e158421446d4a5">message</a> id&quot;, &quot;[brain][llm][RULE-MEMORY-05]&quot;)</td></tr>
+<tr class="memitem:a623f928e6e6fca4b38514905838689fe" id="r_a623f928e6e6fca4b38514905838689fe"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#a623f928e6e6fca4b38514905838689fe">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: a failed rerank keeps cosine order&quot;, &quot;[brain][llm][RULE-MEMORY-05]&quot;)</td></tr>
+<tr class="memitem:ae0ce94a997592d6c7c2960a90ae68133" id="r_ae0ce94a997592d6c7c2960a90ae68133"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#ae0ce94a997592d6c7c2960a90ae68133">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: a disabled recall rerank keeps cosine order&quot;, &quot;[brain][llm][RULE-MEMORY-05]&quot;)</td></tr>
+<tr class="memitem:ae9b96b4c3549ca0909f52c839e17de0d" id="r_ae9b96b4c3549ca0909f52c839e17de0d"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain.html#ae9b96b4c3549ca0909f52c839e17de0d">aw::smlq_sfw::brain::TEST_CASE</a> (&quot;brain: a single recall hit is not reranked&quot;, &quot;[brain][llm][RULE-MEMORY-05]&quot;)</td></tr>
+<tr class="memitem:a5f46fa3e44a0fe3f319a7daf0883ffd1" id="r_a5f46fa3e44a0fe3f319a7daf0883ffd1"><td class="memItemLeft"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1events_1_1TurnRequestEvent.html">events::TurnRequestEvent</a>&#160;</td><td class="memItemRight"><a class="el" href="#a5f46fa3e44a0fe3f319a7daf0883ffd1">event</a> (std::int64_t message_id, std::string text)</td></tr>
+<tr class="memitem:a8b00716ca26dcdc9b7ff1689237f5be9" id="r_a8b00716ca26dcdc9b7ff1689237f5be9"><td class="memItemLeft"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1events_1_1TurnRequestEvent.html">events::TurnRequestEvent</a>&#160;</td><td class="memItemRight"><a class="el" href="#a8b00716ca26dcdc9b7ff1689237f5be9">ping</a> ()</td></tr>
+<tr class="memitem:a9054108222b3f7e57c1650e931956a3d" id="r_a9054108222b3f7e57c1650e931956a3d"><td class="memItemLeft"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a>&#160;</td><td class="memItemRight"><a class="el" href="#a9054108222b3f7e57c1650e931956a3d">ping_trace</a> ()</td></tr>
+<tr class="memitem:a2ace7a8579a416b62c645bf2e2c71570" id="r_a2ace7a8579a416b62c645bf2e2c71570"><td class="memItemLeft"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1MemoryMessage.html">core::MemoryMessage</a>&#160;</td><td class="memItemRight"><a class="el" href="#a2ace7a8579a416b62c645bf2e2c71570">stored</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aa5920828dfcd53c706d7f5e6b62fa85b">core::MessageId</a> message_id, std::string text, <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ae1504d91c2ef52ece1034ef14042eb8a">core::MessageDirection</a> direction)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>the reply path: trace and reply_to after typing, the prompt, the pause, the fallback </p>
 
 <p class="definition">Definition in file <a class="el" href="test__llm_8cpp_source.html">test_llm.cpp</a>.</p>
-</div></div><!-- contents -->
+</div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="a5f46fa3e44a0fe3f319a7daf0883ffd1" name="a5f46fa3e44a0fe3f319a7daf0883ffd1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5f46fa3e44a0fe3f319a7daf0883ffd1">&#9670;&#160;</a></span>event()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1events_1_1TurnRequestEvent.html">events::TurnRequestEvent</a> <a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain_1_1testing.html#a5f46fa3e44a0fe3f319a7daf0883ffd1">aw::smlq_sfw::brain::testing::event</a> </td>
+          <td>(</td>
+          <td class="paramtype">std::int64_t</td>          <td class="paramname"><span class="paramname"><em>message_id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::string</td>          <td class="paramname"><span class="paramname"><em>text</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="llm__fixture_8hpp_source.html#l00361">361</a> of file <a class="el" href="llm__fixture_8hpp_source.html">llm_fixture.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a8b00716ca26dcdc9b7ff1689237f5be9" name="a8b00716ca26dcdc9b7ff1689237f5be9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8b00716ca26dcdc9b7ff1689237f5be9">&#9670;&#160;</a></span>ping()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1events_1_1TurnRequestEvent.html">events::TurnRequestEvent</a> <a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain_1_1testing.html#a8b00716ca26dcdc9b7ff1689237f5be9">aw::smlq_sfw::brain::testing::ping</a> </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="llm__fixture_8hpp_source.html#l00352">352</a> of file <a class="el" href="llm__fixture_8hpp_source.html">llm_fixture.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a9054108222b3f7e57c1650e931956a3d" name="a9054108222b3f7e57c1650e931956a3d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9054108222b3f7e57c1650e931956a3d">&#9670;&#160;</a></span>ping_trace()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a> <a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain_1_1testing.html#a9054108222b3f7e57c1650e931956a3d">aw::smlq_sfw::brain::testing::ping_trace</a> </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="llm__fixture_8hpp_source.html#l00342">342</a> of file <a class="el" href="llm__fixture_8hpp_source.html">llm_fixture.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a2ace7a8579a416b62c645bf2e2c71570" name="a2ace7a8579a416b62c645bf2e2c71570"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2ace7a8579a416b62c645bf2e2c71570">&#9670;&#160;</a></span>stored()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1MemoryMessage.html">core::MemoryMessage</a> <a class="el" href="namespaceaw_1_1smlq__sfw_1_1brain_1_1testing.html#a2ace7a8579a416b62c645bf2e2c71570">aw::smlq_sfw::brain::testing::stored</a> </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aa5920828dfcd53c706d7f5e6b62fa85b">core::MessageId</a></td>          <td class="paramname"><span class="paramname"><em>message_id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::string</td>          <td class="paramname"><span class="paramname"><em>text</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ae1504d91c2ef52ece1034ef14042eb8a">core::MessageDirection</a></td>          <td class="paramname"><span class="paramname"><em>direction</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="llm__fixture_8hpp_source.html#l00370">370</a> of file <a class="el" href="llm__fixture_8hpp_source.html">llm_fixture.hpp</a>.</p>
+
+</div>
+</div>
+</div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">
 <div id="page-nav-resize-handle"></div>
