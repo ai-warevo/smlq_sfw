@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html class="theme-green">
+
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+    <title>GCC Code Coverage Report</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <link rel="stylesheet" href="index.css"/>
+  </head>
+
+  <body>
+    <header>
+      <h1>GCC Code Coverage Report</h1>
+
+      <hr/>
+
+      <div class="summary">
+<div>
+  <table class="legend">
+    <tr>
+      <th scope="row">Directory:</th>
+      <td>./</td>
+    </tr>
+    <tr>
+      <th scope="row">File:</th>
+      <td>lib/domains/tools/src/providers/management_specs.cpp</td>
+    </tr>
+    <tr>
+      <th scope="row">Date:</th>
+      <td>2026-12-16 13:37:42</td>
+    </tr>
+  </table>
+</div>
+<div>
+  <table class="coverage">
+    <tr>
+      <th></th>
+      <th scope="col">Exec</th>
+      <th scope="col">Total</th>
+      <th scope="col">Coverage</th>
+    </tr>
+    <tr>
+      <th scope="row">Lines:</th>
+      <td>7</td>
+      <td>8</td>
+      <td class="coverage-medium">87.5%</td>
+    </tr>
+    <tr>
+      <th scope="row">Functions:</th>
+      <td>1</td>
+      <td>1</td>
+      <td class="coverage-high">100.0%</td>
+    </tr>
+    <tr>
+      <th scope="row">Branches:</th>
+      <td>11</td>
+      <td>20</td>
+      <td class="coverage-low">55.0%</td>
+    </tr>
+  </table>
+</div>
+      </div>
+
+      <hr/>
+    </header>
+
+    <nav>
+<details>
+  <summary>List of functions</summary>
+  <table class="listOfFunctions">
+    <tr>
+      <th>Function (Line)</th>
+      <th>Call count</th>
+      <th>Block coverage</th>
+    </tr>
+    <tr><td><a href="#l88">aw::smlq_sfw::tools::management_tool_specs() (line 88)</a></td><td>called 34 times, returned 34 times</td><td>52.0%</td></tr>
+  </table>
+</details>
+
+    </nav>
+
+    <main>
+<div class="file-source">
+  <table>
+    <tr>
+      <th align="right">Line</th>
+      <th align="right">Branch</th>
+      <th align="right">Exec</th>
+      <th align="left">Source</th>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l1" href="#l1">1</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="cm">/** @file management_specs.cpp The twenty management tool schemas: one catalog entry per write operation */</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l2" href="#l2">2</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l3" href="#l3">3</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;providers/management_specs.hpp&quot;</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l4" href="#l4">4</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l5" href="#l5">5</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;array&gt;</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l6" href="#l6">6</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string&gt;</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l7" href="#l7">7</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string_view&gt;</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l8" href="#l8">8</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;utility&gt;</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l9" href="#l9">9</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;vector&gt;</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l10" href="#l10">10</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l11" href="#l11">11</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="k">namespace</span><span class="w"> </span><span class="nn">aw</span><span class="o">::</span><span class="nn">smlq_sfw</span><span class="o">::</span><span class="nn">tools</span><span class="w"> </span><span class="p">{</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l12" href="#l12">12</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l13" href="#l13">13</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="k">namespace</span><span class="w"> </span><span class="p">{</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l14" href="#l14">14</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l15" href="#l15">15</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="k">struct</span><span class="w"> </span><span class="nc">ToolText</span><span class="w"> </span><span class="p">{</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l16" href="#l16">16</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">string_view</span><span class="w"> </span><span class="n">name</span><span class="p">;</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l17" href="#l17">17</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">string_view</span><span class="w"> </span><span class="n">description</span><span class="p">;</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l18" href="#l18">18</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">string_view</span><span class="w"> </span><span class="n">parameters</span><span class="p">;</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l19" href="#l19">19</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">string_view</span><span class="w"> </span><span class="n">search_text</span><span class="p">;</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l20" href="#l20">20</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="p">};</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l21" href="#l21">21</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l22" href="#l22">22</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="cm">/* The confirmation first — the thirteen whose rule needs the owner&#39;s explicit second step. */</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l23" href="#l23">23</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="k">constexpr</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">ToolText</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="o">&gt;</span><span class="w"> </span><span class="n">kTools</span><span class="p">{{</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l24" href="#l24">24</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="p">{</span><span class="s">&quot;add_contact&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Добавить или изменить контакт Telegram по номеру телефона.&quot;</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l25" href="#l25">25</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">     </span><span class="sa">R</span><span class="s">&quot;</span><span class="dl">(</span><span class="s">{&quot;type&quot;:&quot;object&quot;,&quot;properties&quot;:{&quot;user_id&quot;:{&quot;type&quot;:&quot;integer&quot;,&quot;description&quot;:&quot;Кому записать контакт.&quot;},&quot;phone_number&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;description&quot;:&quot;Номер телефона.&quot;},&quot;first_name&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;description&quot;:&quot;Имя.&quot;},&quot;last_name&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;description&quot;:&quot;Фамилия, можно не указывать.&quot;}},&quot;required&quot;:[&quot;user_id&quot;,&quot;phone_number&quot;,&quot;first_name&quot;]}</span><span class="dl">)</span><span class="s">&quot;</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l26" href="#l26">26</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">     </span><span class="s">&quot;контакт, добавить, телефон&quot;</span><span class="p">},</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l27" href="#l27">27</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="p">{</span><span class="s">&quot;delete_contacts&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Удалить контакт из списка. Требует подтверждения владельца.&quot;</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l28" href="#l28">28</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">     </span><span class="sa">R</span><span class="s">&quot;</span><span class="dl">(</span><span class="s">{&quot;type&quot;:&quot;object&quot;,&quot;properties&quot;:{&quot;user_id&quot;:{&quot;type&quot;:&quot;integer&quot;,&quot;description&quot;:&quot;Кого удалить из контактов.&quot;}},&quot;required&quot;:[&quot;user_id&quot;]}</span><span class="dl">)</span><span class="s">&quot;</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l29" href="#l29">29</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">     </span><span class="s">&quot;контакт, удалить, запись&quot;</span><span class="p">},</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l30" href="#l30">30</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="p">{</span><span class="s">&quot;import_contacts&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Импортировать несколько контактов сразу. Требует подтверждения владельца.&quot;</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l31" href="#l31">31</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">     </span><span class="sa">R</span><span class="s">&quot;</span><span class="dl">(</span><span class="s">{&quot;type&quot;:&quot;object&quot;,&quot;properties&quot;:{&quot;contacts&quot;:{&quot;type&quot;:&quot;array&quot;,&quot;description&quot;:&quot;Контакты: телефон, имя и фамилия.&quot;,&quot;items&quot;:{&quot;type&quot;:&quot;object&quot;,&quot;properties&quot;:{&quot;phone_number&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;description&quot;:&quot;Номер телефона.&quot;},&quot;first_name&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;description&quot;:&quot;Имя.&quot;},&quot;last_name&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;description&quot;:&quot;Фамилия, можно не указывать.&quot;}},&quot;required&quot;:[&quot;phone_number&quot;,&quot;first_name&quot;]}}},&quot;required&quot;:[&quot;contacts&quot;]}</span><span class="dl">)</span><span class="s">&quot;</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l32" href="#l32">32</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">     </span><span class="s">&quot;контакты, импорт, список&quot;</span><span class="p">},</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l33" href="#l33">33</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="p">{</span><span class="s">&quot;block&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Заблокировать пользователя в Telegram. Требует подтверждения владельца.&quot;</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l34" href="#l34">34</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">     </span><span class="sa">R</span><span class="s">&quot;</span><span class="dl">(</span><span class="s">{&quot;type&quot;:&quot;object&quot;,&quot;properties&quot;:{&quot;user_id&quot;:{&quot;type&quot;:&quot;integer&quot;,&quot;description&quot;:&quot;Кого заблокировать.&quot;}},&quot;required&quot;:[&quot;user_id&quot;]}</span><span class="dl">)</span><span class="s">&quot;</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l35" href="#l35">35</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">     </span><span class="s">&quot;блокировка, пользователь, запрет&quot;</span><span class="p">},</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l36" href="#l36">36</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="p">{</span><span class="s">&quot;unblock&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Разблокировать пользователя в Telegram. Требует подтверждения владельца.&quot;</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l37" href="#l37">37</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">     </span><span class="sa">R</span><span class="s">&quot;</span><span class="dl">(</span><span class="s">{&quot;type&quot;:&quot;object&quot;,&quot;properties&quot;:{&quot;user_id&quot;:{&quot;type&quot;:&quot;integer&quot;,&quot;description&quot;:&quot;Кого разблокировать.&quot;}},&quot;required&quot;:[&quot;user_id&quot;]}</span><span class="dl">)</span><span class="s">&quot;</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l38" href="#l38">38</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">     </span><span class="s">&quot;разблокировать, пользователь, блок&quot;</span><span class="p">},</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l39" href="#l39">39</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="p">{</span><span class="s">&quot;set_username&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Изменить имя пользователя аккаунта. Требует подтверждения владельца.&quot;</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l40" href="#l40">40</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">     </span><span class="sa">R</span><span class="s">&quot;</span><span class="dl">(</span><span class="s">{&quot;type&quot;:&quot;object&quot;,&quot;properties&quot;:{&quot;username&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;description&quot;:&quot;Новое имя пользователя.&quot;}},&quot;required&quot;:[&quot;username&quot;]}</span><span class="dl">)</span><span class="s">&quot;</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l41" href="#l41">41</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">     </span><span class="s">&quot;профиль, имя, username&quot;</span><span class="p">},</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l42" href="#l42">42</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="p">{</span><span class="s">&quot;set_bio&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Изменить описание аккаунта. Требует подтверждения владельца.&quot;</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l43" href="#l43">43</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">     </span><span class="sa">R</span><span class="s">&quot;</span><span class="dl">(</span><span class="s">{&quot;type&quot;:&quot;object&quot;,&quot;properties&quot;:{&quot;bio&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;description&quot;:&quot;Новое описание; пустая строка его очищает.&quot;}},&quot;required&quot;:[&quot;bio&quot;]}</span><span class="dl">)</span><span class="s">&quot;</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l44" href="#l44">44</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">     </span><span class="s">&quot;профиль, описание, био&quot;</span><span class="p">},</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l45" href="#l45">45</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="p">{</span><span class="s">&quot;set_profile_photo&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Установить фотографию профиля из локального файла. Требует подтверждения владельца.&quot;</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l46" href="#l46">46</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">     </span><span class="sa">R</span><span class="s">&quot;</span><span class="dl">(</span><span class="s">{&quot;type&quot;:&quot;object&quot;,&quot;properties&quot;:{&quot;path&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;description&quot;:&quot;Путь к файлу изображения.&quot;}},&quot;required&quot;:[&quot;path&quot;]}</span><span class="dl">)</span><span class="s">&quot;</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l47" href="#l47">47</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">     </span><span class="s">&quot;профиль, фотография, аватар&quot;</span><span class="p">},</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l48" href="#l48">48</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="p">{</span><span class="s">&quot;delete_messages&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Удалить сообщения текущего чата. Требует подтверждения владельца.&quot;</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l49" href="#l49">49</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">     </span><span class="sa">R</span><span class="s">&quot;</span><span class="dl">(</span><span class="s">{&quot;type&quot;:&quot;object&quot;,&quot;properties&quot;:{&quot;chat_id&quot;:{&quot;type&quot;:&quot;integer&quot;,&quot;description&quot;:&quot;Чат, из которого удалять; только этот чат.&quot;},&quot;message_ids&quot;:{&quot;type&quot;:&quot;array&quot;,&quot;items&quot;:{&quot;type&quot;:&quot;integer&quot;},&quot;description&quot;:&quot;Какие сообщения удалить.&quot;}},&quot;required&quot;:[&quot;chat_id&quot;,&quot;message_ids&quot;]}</span><span class="dl">)</span><span class="s">&quot;</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l50" href="#l50">50</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">     </span><span class="s">&quot;сообщения, удалить, чат&quot;</span><span class="p">},</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l51" href="#l51">51</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="p">{</span><span class="s">&quot;edit_message_text&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Изменить текст сообщения текущего чата. Требует подтверждения владельца.&quot;</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l52" href="#l52">52</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">     </span><span class="sa">R</span><span class="s">&quot;</span><span class="dl">(</span><span class="s">{&quot;type&quot;:&quot;object&quot;,&quot;properties&quot;:{&quot;chat_id&quot;:{&quot;type&quot;:&quot;integer&quot;,&quot;description&quot;:&quot;Чат сообщения; только этот чат.&quot;},&quot;message_id&quot;:{&quot;type&quot;:&quot;integer&quot;,&quot;description&quot;:&quot;Какое сообщение изменить.&quot;},&quot;text&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;description&quot;:&quot;Новый текст.&quot;}},&quot;required&quot;:[&quot;chat_id&quot;,&quot;message_id&quot;,&quot;text&quot;]}</span><span class="dl">)</span><span class="s">&quot;</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l53" href="#l53">53</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">     </span><span class="s">&quot;сообщение, изменить, текст&quot;</span><span class="p">},</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l54" href="#l54">54</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="p">{</span><span class="s">&quot;forward_messages&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Переслать сообщения текущего чата в другой чат. Требует подтверждения владельца.&quot;</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l55" href="#l55">55</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">     </span><span class="sa">R</span><span class="s">&quot;</span><span class="dl">(</span><span class="s">{&quot;type&quot;:&quot;object&quot;,&quot;properties&quot;:{&quot;chat_id&quot;:{&quot;type&quot;:&quot;integer&quot;,&quot;description&quot;:&quot;Чат-получатель.&quot;},&quot;message_ids&quot;:{&quot;type&quot;:&quot;array&quot;,&quot;items&quot;:{&quot;type&quot;:&quot;integer&quot;},&quot;description&quot;:&quot;Какие сообщения переслать.&quot;}},&quot;required&quot;:[&quot;chat_id&quot;,&quot;message_ids&quot;]}</span><span class="dl">)</span><span class="s">&quot;</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l56" href="#l56">56</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">     </span><span class="s">&quot;переслать, сообщения, чат&quot;</span><span class="p">},</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l57" href="#l57">57</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="p">{</span><span class="s">&quot;create_basic_group_chat&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Создать обычную группу. Требует подтверждения владельца.&quot;</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l58" href="#l58">58</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">     </span><span class="sa">R</span><span class="s">&quot;</span><span class="dl">(</span><span class="s">{&quot;type&quot;:&quot;object&quot;,&quot;properties&quot;:{&quot;title&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;description&quot;:&quot;Название группы.&quot;},&quot;user_ids&quot;:{&quot;type&quot;:&quot;array&quot;,&quot;items&quot;:{&quot;type&quot;:&quot;integer&quot;},&quot;description&quot;:&quot;Кого сразу добавить.&quot;}},&quot;required&quot;:[&quot;title&quot;]}</span><span class="dl">)</span><span class="s">&quot;</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l59" href="#l59">59</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">     </span><span class="s">&quot;группа, создать, чат&quot;</span><span class="p">},</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l60" href="#l60">60</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="p">{</span><span class="s">&quot;create_supergroup_chat&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Создать супергруппу или канал. Требует подтверждения владельца.&quot;</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l61" href="#l61">61</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">     </span><span class="sa">R</span><span class="s">&quot;</span><span class="dl">(</span><span class="s">{&quot;type&quot;:&quot;object&quot;,&quot;properties&quot;:{&quot;title&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;description&quot;:&quot;Название.&quot;},&quot;is_channel&quot;:{&quot;type&quot;:&quot;boolean&quot;,&quot;description&quot;:&quot;Сделать каналом.&quot;}},&quot;required&quot;:[&quot;title&quot;]}</span><span class="dl">)</span><span class="s">&quot;</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l62" href="#l62">62</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">     </span><span class="s">&quot;канал, супергруппа, создать&quot;</span><span class="p">},</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l63" href="#l63">63</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="p">{</span><span class="s">&quot;set_chat_member_status&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Заглушить или забанить участника чата. Требует подтверждения владельца.&quot;</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l64" href="#l64">64</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">     </span><span class="sa">R</span><span class="s">&quot;</span><span class="dl">(</span><span class="s">{&quot;type&quot;:&quot;object&quot;,&quot;properties&quot;:{&quot;chat_id&quot;:{&quot;type&quot;:&quot;integer&quot;,&quot;description&quot;:&quot;Чат, где действует участник.&quot;},&quot;user_id&quot;:{&quot;type&quot;:&quot;integer&quot;,&quot;description&quot;:&quot;Кого ограничить.&quot;},&quot;moderation&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;enum&quot;:[&quot;mute&quot;,&quot;ban&quot;],&quot;description&quot;:&quot;Заглушить или забанить.&quot;}},&quot;required&quot;:[&quot;chat_id&quot;,&quot;user_id&quot;,&quot;moderation&quot;]}</span><span class="dl">)</span><span class="s">&quot;</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l65" href="#l65">65</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">     </span><span class="s">&quot;участник, мут, бан&quot;</span><span class="p">},</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l66" href="#l66">66</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="p">{</span><span class="s">&quot;pin_message&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Закрепить сообщение текущего чата.&quot;</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l67" href="#l67">67</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">     </span><span class="sa">R</span><span class="s">&quot;</span><span class="dl">(</span><span class="s">{&quot;type&quot;:&quot;object&quot;,&quot;properties&quot;:{&quot;chat_id&quot;:{&quot;type&quot;:&quot;integer&quot;,&quot;description&quot;:&quot;Чат сообщения; только этот чат.&quot;},&quot;message_id&quot;:{&quot;type&quot;:&quot;integer&quot;,&quot;description&quot;:&quot;Какое сообщение закрепить.&quot;}},&quot;required&quot;:[&quot;chat_id&quot;,&quot;message_id&quot;]}</span><span class="dl">)</span><span class="s">&quot;</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l68" href="#l68">68</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">     </span><span class="s">&quot;закрепить, сообщение, чат&quot;</span><span class="p">},</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l69" href="#l69">69</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="p">{</span><span class="s">&quot;send_message&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Отправить сообщение в текущий чат.&quot;</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l70" href="#l70">70</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">     </span><span class="sa">R</span><span class="s">&quot;</span><span class="dl">(</span><span class="s">{&quot;type&quot;:&quot;object&quot;,&quot;properties&quot;:{&quot;chat_id&quot;:{&quot;type&quot;:&quot;integer&quot;,&quot;description&quot;:&quot;Чат, куда писать; только этот чат.&quot;},&quot;text&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;description&quot;:&quot;Текст сообщения.&quot;},&quot;reply_to_message_id&quot;:{&quot;type&quot;:&quot;integer&quot;,&quot;description&quot;:&quot;Ответить на это сообщение, если нужно.&quot;}},&quot;required&quot;:[&quot;chat_id&quot;,&quot;text&quot;]}</span><span class="dl">)</span><span class="s">&quot;</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l71" href="#l71">71</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">     </span><span class="s">&quot;отправить, сообщение, написать&quot;</span><span class="p">},</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l72" href="#l72">72</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="p">{</span><span class="s">&quot;upload_media&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Загрузить локальный файл в Telegram.&quot;</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l73" href="#l73">73</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">     </span><span class="sa">R</span><span class="s">&quot;</span><span class="dl">(</span><span class="s">{&quot;type&quot;:&quot;object&quot;,&quot;properties&quot;:{&quot;path&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;description&quot;:&quot;Путь к локальному файлу.&quot;},&quot;kind&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;enum&quot;:[&quot;photo&quot;,&quot;voice&quot;,&quot;video&quot;,&quot;document&quot;,&quot;sticker&quot;,&quot;video_note&quot;],&quot;description&quot;:&quot;Что это за файл.&quot;}},&quot;required&quot;:[&quot;path&quot;]}</span><span class="dl">)</span><span class="s">&quot;</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l74" href="#l74">74</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">     </span><span class="s">&quot;файл, загрузить, медиа&quot;</span><span class="p">},</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l75" href="#l75">75</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="p">{</span><span class="s">&quot;download_media&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Скачать файл, который хранит Telegram.&quot;</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l76" href="#l76">76</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">     </span><span class="sa">R</span><span class="s">&quot;</span><span class="dl">(</span><span class="s">{&quot;type&quot;:&quot;object&quot;,&quot;properties&quot;:{&quot;file_id&quot;:{&quot;type&quot;:&quot;integer&quot;,&quot;description&quot;:&quot;Идентификатор файла Telegram.&quot;},&quot;kind&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;enum&quot;:[&quot;photo&quot;,&quot;voice&quot;,&quot;video&quot;,&quot;document&quot;,&quot;sticker&quot;,&quot;video_note&quot;],&quot;description&quot;:&quot;Что это за файл.&quot;}},&quot;required&quot;:[&quot;file_id&quot;]}</span><span class="dl">)</span><span class="s">&quot;</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l77" href="#l77">77</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">     </span><span class="s">&quot;файл, скачать, медиа&quot;</span><span class="p">},</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l78" href="#l78">78</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="p">{</span><span class="s">&quot;join_chat&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Вступить в чат или группу.&quot;</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l79" href="#l79">79</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">     </span><span class="sa">R</span><span class="s">&quot;</span><span class="dl">(</span><span class="s">{&quot;type&quot;:&quot;object&quot;,&quot;properties&quot;:{&quot;chat_id&quot;:{&quot;type&quot;:&quot;integer&quot;,&quot;description&quot;:&quot;В какой чат вступить.&quot;}},&quot;required&quot;:[&quot;chat_id&quot;]}</span><span class="dl">)</span><span class="s">&quot;</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l80" href="#l80">80</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">     </span><span class="s">&quot;вступить, чат, группа&quot;</span><span class="p">},</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l81" href="#l81">81</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="p">{</span><span class="s">&quot;leave_chat&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Выйти из чата или группы.&quot;</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l82" href="#l82">82</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">     </span><span class="sa">R</span><span class="s">&quot;</span><span class="dl">(</span><span class="s">{&quot;type&quot;:&quot;object&quot;,&quot;properties&quot;:{&quot;chat_id&quot;:{&quot;type&quot;:&quot;integer&quot;,&quot;description&quot;:&quot;Из какого чата выйти.&quot;}},&quot;required&quot;:[&quot;chat_id&quot;]}</span><span class="dl">)</span><span class="s">&quot;</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l83" href="#l83">83</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">     </span><span class="s">&quot;выйти, покинуть, чат&quot;</span><span class="p">},</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l84" href="#l84">84</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="p">}};</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l85" href="#l85">85</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l86" href="#l86">86</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="p">}</span><span class="w"> </span><span class="c1">// namespace</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l87" href="#l87">87</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l88" href="#l88">88</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount coveredLine">34</td>
+      <td class="src coveredLine"><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">core</span><span class="o">::</span><span class="n">ToolSpec</span><span class="o">&gt;</span><span class="w"> </span><span class="n">management_tool_specs</span><span class="p">()</span><span class="w"> </span><span class="p">{</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l89" href="#l89">89</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount coveredLine">34</td>
+      <td class="src coveredLine"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">core</span><span class="o">::</span><span class="n">ToolSpec</span><span class="o">&gt;</span><span class="w"> </span><span class="n">specs</span><span class="p">;</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l90" href="#l90">90</a></td>
+      <td class="linebranch">
+        <details class="linebranchDetails">
+        <summary class="linebranchSummary">1/1</summary>
+        <div class="linebranchContents">
+          <div class="takenBranch">&check; Branch 1 taken 34 times.</div>
+        </div>
+        </details>
+      </td>
+      <td class="linecount coveredLine">34</td>
+      <td class="src coveredLine"><span class="w">    </span><span class="n">specs</span><span class="p">.</span><span class="n">reserve</span><span class="p">(</span><span class="n">kTools</span><span class="p">.</span><span class="n">size</span><span class="p">());</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l91" href="#l91">91</a></td>
+      <td class="linebranch">
+        <details class="linebranchDetails">
+        <summary class="linebranchSummary">2/2</summary>
+        <div class="linebranchContents">
+          <div class="takenBranch">&check; Branch 0 taken 680 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 34 times.</div>
+        </div>
+        </details>
+      </td>
+      <td class="linecount coveredLine">714</td>
+      <td class="src coveredLine"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">tool</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">kTools</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l92" href="#l92">92</a></td>
+      <td class="linebranch">
+        <details class="linebranchDetails">
+        <summary class="linebranchSummary">6/13</summary>
+        <div class="linebranchContents">
+          <div class="takenBranch">&check; Branch 1 taken 680 times.</div>
+          <div class="takenBranch">&check; Branch 4 taken 680 times.</div>
+          <div class="takenBranch">&check; Branch 7 taken 680 times.</div>
+          <div class="takenBranch">&check; Branch 10 taken 680 times.</div>
+          <div class="takenBranch">&check; Branch 13 taken 680 times.</div>
+          <div class="notTakenBranch">&cross; Branch 18 not taken.</div>
+          <div class="takenBranch">&check; Branch 19 taken 680 times.</div>
+          <div class="notTakenBranch">&cross; Branch 22 not taken.</div>
+          <div class="notTakenBranch">&cross; Branch 23 not taken.</div>
+          <div class="notTakenBranch">&cross; Branch 25 not taken.</div>
+          <div class="notTakenBranch">&cross; Branch 26 not taken.</div>
+          <div class="notTakenBranch">&cross; Branch 28 not taken.</div>
+          <div class="notTakenBranch">&cross; Branch 29 not taken.</div>
+        </div>
+        </details>
+      </td>
+      <td class="linecount partialCoveredLine">4760</td>
+      <td class="src partialCoveredLine"><span class="w">        </span><span class="n">specs</span><span class="p">.</span><span class="n">push_back</span><span class="p">(</span><span class="n">core</span><span class="o">::</span><span class="n">ToolSpec</span><span class="p">{</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="p">{</span><span class="n">tool</span><span class="p">.</span><span class="n">name</span><span class="p">},</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="p">{</span><span class="n">tool</span><span class="p">.</span><span class="n">description</span><span class="p">},</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l93" href="#l93">93</a></td>
+      <td class="linebranch">
+        <details class="linebranchDetails">
+        <summary class="linebranchSummary">2/4</summary>
+        <div class="linebranchContents">
+          <div class="notTakenBranch">&cross; Branch 0 not taken.</div>
+          <div class="takenBranch">&check; Branch 1 taken 680 times.</div>
+          <div class="notTakenBranch">&cross; Branch 2 not taken.</div>
+          <div class="takenBranch">&check; Branch 3 taken 680 times.</div>
+        </div>
+        </details>
+      </td>
+      <td class="linecount partialCoveredLine">2720</td>
+      <td class="src partialCoveredLine"><span class="w">                                       </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="p">{</span><span class="n">tool</span><span class="p">.</span><span class="n">parameters</span><span class="p">},</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="p">{</span><span class="n">tool</span><span class="p">.</span><span class="n">search_text</span><span class="p">}});</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l94" href="#l94">94</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="p">}</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l95" href="#l95">95</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount coveredLine">34</td>
+      <td class="src coveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">specs</span><span class="p">;</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l96" href="#l96">96</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount uncoveredLine">&cross;</td>
+      <td class="src uncoveredLine"><span class="p">}</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l97" href="#l97">97</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l98" href="#l98">98</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="p">}</span><span class="w"> </span><span class="c1">// namespace aw::smlq_sfw::tools</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l99" href="#l99">99</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "></td>
+    </tr>
+  </table>
+</div>
+      <hr/>
+    </main>
+
+    <footer>
+      Generated by: <a href="http://gcovr.com/en/7.2">GCOVR (Version 7.2)</a>
+    </footer>
+  </body>
+</html>

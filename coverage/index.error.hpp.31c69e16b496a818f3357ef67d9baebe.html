@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-13 22:07:34</td>
+      <td>2026-12-16 13:37:42</td>
     </tr>
   </table>
 </div>
@@ -73,7 +73,7 @@
       <th>Call count</th>
       <th>Block coverage</th>
     </tr>
-    <tr><td><a href="#l186">aw::smlq_sfw::core::Error::Error(aw::smlq_sfw::core::ErrorCode, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;) (line 186)</a></td><td>called 1857 times, returned 1855 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l228">aw::smlq_sfw::core::Error::Error(aw::smlq_sfw::core::ErrorCode, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;) (line 228)</a></td><td>called 2464 times, returned 2464 times</td><td>100.0%</td></tr>
   </table>
 </details>
 
@@ -268,364 +268,364 @@
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* A management call refused on permission: the sender is not `telegram.husband_user_id`, so no operation of</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l27" href="#l27">27</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="c1">// Bus errors (2xx)</span></td>
+      <td class="src "><span class="cm">       RULE-ACCESS-08 runs for it — one `Warn`, `permission_denied_total` and no request to Telegram — or a membership</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l28" href="#l28">28</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">bus_handler_fail</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">200</span><span class="p">,</span></td>
+      <td class="src "><span class="cm">       change the chat&#39;s own administration declined, which is the row&#39;s code and moves that counter not at all. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l29" href="#l29">29</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">bus_publish_fail</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">201</span><span class="p">,</span></td>
+      <td class="src "><span class="w">    </span><span class="n">permission_denied</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">106</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l30" href="#l30">30</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* A destructive or privileged management operation arrived without its second step. One confirmation is opened and</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l31" href="#l31">31</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="c1">// LLM errors (3xx)</span></td>
+      <td class="src "><span class="cm">       answered with its nonce instead — nothing is executed, and the operation&#39;s audit row is not claimed until the</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l32" href="#l32">32</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">llm_unavailable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">300</span><span class="p">,</span></td>
+      <td class="src "><span class="cm">       confirmed call. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l33" href="#l33">33</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">llm_timeout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">301</span><span class="p">,</span></td>
+      <td class="src "><span class="w">    </span><span class="n">confirmation_required</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">107</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l34" href="#l34">34</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">llm_invalid_response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">302</span><span class="p">,</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* A confirmation nonce that is not open: past its expiry, already consumed, or never issued. The operation does not</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l35" href="#l35">35</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">llm_rate_limited</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">303</span><span class="p">,</span></td>
+      <td class="src "><span class="cm">       run and the owner commands it again; the audit row is not claimed. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l36" href="#l36">36</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* The embedding server answers with a vector whose size is not llm.embedding_dimension: the configured model is</span></td>
+      <td class="src "><span class="w">    </span><span class="n">confirmation_expired</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">108</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l37" href="#l37">37</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       not the one being served, and comparing its vectors with the stored ones would be meaningless. */</span></td>
+      <td class="src "></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l38" href="#l38">38</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">embedding_dimension_mismatch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">304</span><span class="p">,</span></td>
+      <td class="src "><span class="w">    </span><span class="c1">// Bus errors (2xx)</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l39" href="#l39">39</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* One of a streamed reply&#39;s own three deadlines ended it — no first chunk within 30 s, 20 s of silence, 120 s in</span></td>
+      <td class="src "><span class="w">    </span><span class="n">bus_handler_fail</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">200</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l40" href="#l40">40</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       total — which are the stream&#39;s and not the buffered call&#39;s 45 s (docs/LLM.md § Streaming). Never retried: text</span></td>
+      <td class="src "><span class="w">    </span><span class="n">bus_publish_fail</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">201</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l41" href="#l41">41</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       that already streamed cannot be taken back. */</span></td>
+      <td class="src "></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l42" href="#l42">42</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">llm_stream_timeout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">305</span><span class="p">,</span></td>
+      <td class="src "><span class="w">    </span><span class="c1">// LLM errors (3xx)</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l43" href="#l43">43</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "></td>
+      <td class="src "><span class="w">    </span><span class="n">llm_unavailable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">300</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l44" href="#l44">44</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="c1">// Storage errors (4xx)</span></td>
+      <td class="src "><span class="w">    </span><span class="n">llm_timeout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">301</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l45" href="#l45">45</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">storage_unavailable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">400</span><span class="p">,</span></td>
+      <td class="src "><span class="w">    </span><span class="n">llm_invalid_response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">302</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l46" href="#l46">46</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">storage_query_fail</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">401</span><span class="p">,</span></td>
+      <td class="src "><span class="w">    </span><span class="n">llm_rate_limited</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">303</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l47" href="#l47">47</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">memory_db_busy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">402</span><span class="p">,</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* The resolved embedding provider answers with a vector whose size is not its configured dimension: the model is</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l48" href="#l48">48</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">memory_schema_error</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">403</span><span class="p">,</span></td>
+      <td class="src "><span class="cm">       not the one being served, and comparing its vectors with the stored ones would be meaningless. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l49" href="#l49">49</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* A fact&#39;s confidence, or `facts_for`&#39;s floor, outside 0..1: the store refuses it before any statement runs,</span></td>
+      <td class="src "><span class="w">    </span><span class="n">embedding_dimension_mismatch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">304</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l50" href="#l50">50</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       never clamps it, so a caller&#39;s arithmetic error is visible instead of silently stored. */</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* One of a streamed reply&#39;s own three deadlines ended it — no first chunk within 30 s, 20 s of silence, 120 s in</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l51" href="#l51">51</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">fact_confidence_invalid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">404</span><span class="p">,</span></td>
+      <td class="src "><span class="cm">       total — which are the stream&#39;s and not the buffered call&#39;s 45 s (docs/LLM.md § Streaming). Never retried: text</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l52" href="#l52">52</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* A Telegram JSON export the importer cannot read as one: absent, unreadable, not JSON, or with no chats at all.</span></td>
+      <td class="src "><span class="cm">       that already streamed cannot be taken back. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l53" href="#l53">53</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       A single malformed message is quarantined inside a successful import, never this error. */</span></td>
+      <td class="src "><span class="w">    </span><span class="n">llm_stream_timeout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">305</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l54" href="#l54">54</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">memory_import_invalid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">405</span><span class="p">,</span></td>
+      <td class="src "></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l55" href="#l55">55</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* The deferred-turn queue could not be written or read: the sleep gate logs one Warn and answers the message now</span></td>
+      <td class="src "><span class="w">    </span><span class="c1">// Storage errors (4xx)</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l56" href="#l56">56</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       rather than losing it, and the schedule tick keeps the row for its next pass. Neither path fails a turn. */</span></td>
+      <td class="src "><span class="w">    </span><span class="n">storage_unavailable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">400</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l57" href="#l57">57</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">deferred_turn_store_failed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">406</span><span class="p">,</span></td>
+      <td class="src "><span class="w">    </span><span class="n">storage_query_fail</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">401</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l58" href="#l58">58</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* A chat already holds kMaxNotesPerChat notes: the save is refused before the row is written, so the bound is</span></td>
+      <td class="src "><span class="w">    </span><span class="n">memory_db_busy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">402</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l59" href="#l59">59</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       enforced by the store rather than by a caller&#39;s arithmetic. The note text is never in the message. */</span></td>
+      <td class="src "><span class="w">    </span><span class="n">memory_schema_error</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">403</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l60" href="#l60">60</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">note_limit_reached</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">407</span><span class="p">,</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* A fact&#39;s confidence, or `facts_for`&#39;s floor, outside 0..1: the store refuses it before any statement runs,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l61" href="#l61">61</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* A note that is not 1..2,000 code points: empty or over its ceiling, refused before any statement runs, never</span></td>
+      <td class="src "><span class="cm">       never clamps it, so a caller&#39;s arithmetic error is visible instead of silently stored. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l62" href="#l62">62</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       truncated and never logged. The tool of the notes phase checks the same bound; this is the store&#39;s own. */</span></td>
+      <td class="src "><span class="w">    </span><span class="n">fact_confidence_invalid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">404</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l63" href="#l63">63</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">note_text_invalid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">408</span><span class="p">,</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* A Telegram JSON export the importer cannot read as one: absent, unreadable, not JSON, or with no chats at all.</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l64" href="#l64">64</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "></td>
+      <td class="src "><span class="cm">       A single malformed message is quarantined inside a successful import, never this error. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l65" href="#l65">65</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="c1">// Brain errors (5xx)</span></td>
+      <td class="src "><span class="w">    </span><span class="n">memory_import_invalid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">405</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l66" href="#l66">66</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">brain_processing_fail</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">501</span><span class="p">,</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* The deferred-turn queue could not be written or read: the sleep gate logs one Warn and answers the message now</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l67" href="#l67">67</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* The approved personality cannot be read: no version stored, or a read that failed. The reply path answers</span></td>
+      <td class="src "><span class="cm">       rather than losing it, and the schedule tick keeps the row for its next pass. Neither path fails a turn. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l68" href="#l68">68</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       `llm.system_prompt` with no examples and logs a Warn, so this code never fails a reply. */</span></td>
+      <td class="src "><span class="w">    </span><span class="n">deferred_turn_store_failed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">406</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l69" href="#l69">69</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">personality_data_unavailable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">502</span><span class="p">,</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* A chat already holds kMaxNotesPerChat notes: the save is refused before the row is written, so the bound is</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l70" href="#l70">70</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* A stored mood row this build cannot use: a read that failed, or a component that is non-finite or outside its</span></td>
+      <td class="src "><span class="cm">       enforced by the store rather than by a caller&#39;s arithmetic. The note text is never in the message. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l71" href="#l71">71</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       bound. The mood engine answers the neutral baseline with one Warn, so this code never fails a reply. */</span></td>
+      <td class="src "><span class="w">    </span><span class="n">note_limit_reached</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">407</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l72" href="#l72">72</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">mood_state_invalid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">503</span><span class="p">,</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* A note that is not 1..2,000 code points: empty or over its ceiling, refused before any statement runs, never</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l73" href="#l73">73</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* A proactive moment the bounds refused after the policy had let it through: the chat&#39;s cooldown or its daily</span></td>
+      <td class="src "><span class="cm">       truncated and never logged. The tool of the notes phase checks the same bound; this is the store&#39;s own. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l74" href="#l74">74</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       budget, or the shared quiet hours. The intent is suppressed for that occurrence — recorded and never retried —</span></td>
+      <td class="src "><span class="w">    </span><span class="n">note_text_invalid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">408</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l75" href="#l75">75</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       so neither code fails the run. */</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* A row of the management audit store or of its pending confirmations could not be written or read: the channel</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l76" href="#l76">76</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">proactive_rate_limited</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">504</span><span class="p">,</span></td>
+      <td class="src "><span class="cm">       answers the operation as failed, so a destructive call never runs past an audit write it could not make. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l77" href="#l77">77</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">proactive_quiet_hours</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">505</span><span class="p">,</span></td>
+      <td class="src "><span class="w">    </span><span class="n">management_store_failed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">409</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l78" href="#l78">78</a></td>
@@ -639,182 +639,182 @@
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="c1">// Config errors (6xx)</span></td>
+      <td class="src "><span class="w">    </span><span class="c1">// Brain errors (5xx)</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l80" href="#l80">80</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">config_read_fail</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">600</span><span class="p">,</span></td>
+      <td class="src "><span class="w">    </span><span class="n">brain_processing_fail</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">501</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l81" href="#l81">81</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">config_parse_fail</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">601</span><span class="p">,</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* The approved personality cannot be read: no version stored, or a read that failed. The reply path answers</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l82" href="#l82">82</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">config_invalid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">602</span><span class="p">,</span></td>
+      <td class="src "><span class="cm">       `llm.system_prompt` with no examples and logs a Warn, so this code never fails a reply. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l83" href="#l83">83</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* A reload of the running configuration was refused: the edited file failed load_config_file()&#39;s read, parse or</span></td>
+      <td class="src "><span class="w">    </span><span class="n">personality_data_unavailable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">502</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l84" href="#l84">84</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       validation, so the running configuration stays exactly as it was. The message names the setting, never its</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* A stored mood row this build cannot use: a read that failed, or a component that is non-finite or outside its</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l85" href="#l85">85</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       value. */</span></td>
+      <td class="src "><span class="cm">       bound. The mood engine answers the neutral baseline with one Warn, so this code never fails a reply. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l86" href="#l86">86</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">config_reload_failed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">603</span><span class="p">,</span></td>
+      <td class="src "><span class="w">    </span><span class="n">mood_state_invalid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">503</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l87" href="#l87">87</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* A proactive moment the bounds refused after the policy had let it through: the chat&#39;s cooldown or its daily</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l88" href="#l88">88</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="c1">// Tool errors (7xx)</span></td>
+      <td class="src "><span class="cm">       budget, or the shared quiet hours. The intent is suppressed for that occurrence — recorded and never retried —</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l89" href="#l89">89</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* The model named a tool this build does not register. An error result it reads and corrects from, never a failed</span></td>
+      <td class="src "><span class="cm">       so neither code fails the run. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l90" href="#l90">90</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       turn. */</span></td>
+      <td class="src "><span class="w">    </span><span class="n">proactive_rate_limited</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">504</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l91" href="#l91">91</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">tool_unknown</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">700</span><span class="p">,</span></td>
+      <td class="src "><span class="w">    </span><span class="n">proactive_quiet_hours</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">505</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l92" href="#l92">92</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* The call&#39;s arguments are not a JSON object: likewise an error result, and the provider never runs. A field&#39;s</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* A stored contact-attitude row this build cannot use: a read that failed, or a component that is non-finite or</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l93" href="#l93">93</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       type, key set and range are the tool&#39;s own check, beside this gate. */</span></td>
+      <td class="src "><span class="cm">       outside its bound. The attitude engine answers the baseline — a stranger — with one Warn, so this code never</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l94" href="#l94">94</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">tool_arguments_invalid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">701</span><span class="p">,</span></td>
+      <td class="src "><span class="cm">       fails a reply. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l95" href="#l95">95</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* The per-call deadline passed before the provider answered. The executor cut the wait; the turn goes on. */</span></td>
+      <td class="src "><span class="w">    </span><span class="n">attitude_state_invalid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">506</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l96" href="#l96">96</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">tool_timeout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">702</span><span class="p">,</span></td>
+      <td class="src "></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l97" href="#l97">97</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* The provider could not run: it threw, or the thing behind it — the channel, the network — is unavailable. */</span></td>
+      <td class="src "><span class="w">    </span><span class="c1">// Config errors (6xx)</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l98" href="#l98">98</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">tool_unavailable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">703</span><span class="p">,</span></td>
+      <td class="src "><span class="w">    </span><span class="n">config_read_fail</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">600</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l99" href="#l99">99</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* The loop&#39;s own bounds stopped the turn before a text reply: `llm.tools.max_rounds` generations, or the 90 s a</span></td>
+      <td class="src "><span class="w">    </span><span class="n">config_parse_fail</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">601</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l100" href="#l100">100</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       message may spend on tools. The reply path publishes the fixed fallback; nothing was refused by a tool. */</span></td>
+      <td class="src "><span class="w">    </span><span class="n">config_invalid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">602</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l101" href="#l101">101</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">tool_rounds_exceeded</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">704</span><span class="p">,</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* A reload of the running configuration was refused: the edited file failed load_config_file()&#39;s read, parse or</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l102" href="#l102">102</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* The model asked for more calls in one round than the loop executes (four). The extra calls are answered with</span></td>
+      <td class="src "><span class="cm">       validation, so the running configuration stays exactly as it was. The message names the setting, never its</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l103" href="#l103">103</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       this error result and never run. */</span></td>
+      <td class="src "><span class="cm">       value. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l104" href="#l104">104</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">tool_calls_exceeded</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">705</span><span class="p">,</span></td>
+      <td class="src "><span class="w">    </span><span class="n">config_reload_failed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">603</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l105" href="#l105">105</a></td>
@@ -828,640 +828,934 @@
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="c1">// HTTP transport errors (8xx)</span></td>
+      <td class="src "><span class="w">    </span><span class="c1">// Tool errors (7xx)</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l107" href="#l107">107</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* No HTTP response arrived: DNS, connect, reset, or a libcurl option the process refused. What that means for a</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* The model named a tool this build does not register. An error result it reads and corrects from, never a failed</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l108" href="#l108">108</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       caller is the caller&#39;s — the LLM adapter answers `llm_unavailable`, the transcriber `transcription_fail`, the</span></td>
+      <td class="src "><span class="cm">       turn. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l109" href="#l109">109</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       describer `vision_fail` — because</span></td>
+      <td class="src "><span class="w">    </span><span class="n">tool_unknown</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">700</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l110" href="#l110">110</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       `infra/http` serves both and speaks for neither. */</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* The call&#39;s arguments are not a JSON object: likewise an error result, and the provider never runs. A field&#39;s</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l111" href="#l111">111</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">http_unavailable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">800</span><span class="p">,</span></td>
+      <td class="src "><span class="cm">       type, key set and range are the tool&#39;s own check, beside this gate. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l112" href="#l112">112</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* A deadline ended the call before the response did: likewise the caller&#39;s to classify, and never retried by the</span></td>
+      <td class="src "><span class="w">    </span><span class="n">tool_arguments_invalid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">701</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l113" href="#l113">113</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       transport, which has no retry policy at all. */</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* The per-call deadline passed before the provider answered. The executor cut the wait; the turn goes on. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l114" href="#l114">114</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">http_timeout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">801</span><span class="p">,</span></td>
+      <td class="src "><span class="w">    </span><span class="n">tool_timeout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">702</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l115" href="#l115">115</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* The response body crossed the request&#39;s `max_body_bytes`: the transport stopped reading and none of the body is</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* The provider could not run: it threw, or the thing behind it — the channel, the network — is unavailable. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l116" href="#l116">116</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       returned. A caller that expected a document knows the page was over its cap rather than the connection lost. */</span></td>
+      <td class="src "><span class="w">    </span><span class="n">tool_unavailable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">703</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l117" href="#l117">117</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">http_body_too_large</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">802</span><span class="p">,</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* The loop&#39;s own bounds stopped the turn before a text reply: `llm.tools.max_rounds` generations, or the 90 s a</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l118" href="#l118">118</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "></td>
+      <td class="src "><span class="cm">       message may spend on tools. The reply path publishes the fixed fallback; nothing was refused by a tool. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l119" href="#l119">119</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="c1">// Media errors (9xx)</span></td>
+      <td class="src "><span class="w">    </span><span class="n">tool_rounds_exceeded</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">704</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l120" href="#l120">120</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* A file Telegram reports above the cap the session downloads under — the larger of `media.max_file_bytes` and</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* The model asked for more calls in one round than the loop executes (four). The extra calls are answered with</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l121" href="#l121">121</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       `media.max_image_bytes`: the download is refused before it starts, so this process never holds more than the cap</span></td>
+      <td class="src "><span class="cm">       this error result and never run. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l122" href="#l122">122</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       the filter admitted (RULE-CHAT-13, RULE-CHAT-14). */</span></td>
+      <td class="src "><span class="w">    </span><span class="n">tool_calls_exceeded</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">705</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l123" href="#l123">123</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">media_too_large</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">900</span><span class="p">,</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* A call named a chat or a user outside the turn&#39;s scope — anything but the triggering chat and its sender. The</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l124" href="#l124">124</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* A download that could not produce the file: TDLib refused the request, stopped without completing, or the local</span></td>
+      <td class="src "><span class="cm">       executor&#39;s one guard refuses it before any provider runs, so no query and no command reaches a chat the message</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l125" href="#l125">125</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       read failed. The path is never in the message. */</span></td>
+      <td class="src "><span class="cm">       did not come from (RULE-ACCESS-09); the management path of RULE-ACCESS-08 answers with the same code. An error</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l126" href="#l126">126</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">media_download_fail</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">901</span><span class="p">,</span></td>
+      <td class="src "><span class="cm">       result the model reads, never a failed turn. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l127" href="#l127">127</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* The transcriber could not answer: no HTTP response, a non-2xx status, or a body that is not one JSON object with</span></td>
+      <td class="src "><span class="w">    </span><span class="n">invalid_operation</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">706</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l128" href="#l128">128</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       a text. The audio bytes and the transcript are never in the message. */</span></td>
+      <td class="src "></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l129" href="#l129">129</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">transcription_fail</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">902</span><span class="p">,</span></td>
+      <td class="src "><span class="w">    </span><span class="c1">// HTTP transport errors (8xx)</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l130" href="#l130">130</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* The describer could not answer: no HTTP response, a non-2xx status, or a body that is not one completion with a</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* No HTTP response arrived: DNS, connect, reset, or a libcurl option the process refused. What that means for a</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l131" href="#l131">131</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       text. The image bytes, the prompt and the description are never in the message. */</span></td>
+      <td class="src "><span class="cm">       caller is the caller&#39;s — the LLM adapter answers `llm_unavailable`, the transcriber `transcription_fail`, the</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l132" href="#l132">132</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">vision_fail</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">903</span><span class="p">,</span></td>
+      <td class="src "><span class="cm">       describer `vision_fail` — because</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l133" href="#l133">133</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* An image the describer will not take as it is: no bytes, or a mime the request cannot name; or a speech request</span></td>
+      <td class="src "><span class="cm">       `infra/http` serves both and speaks for neither. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l134" href="#l134">134</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       the synthesizer will not speak: no text, text past `voice.max_chars`, an empty voice or one with a control</span></td>
+      <td class="src "><span class="w">    </span><span class="n">http_unavailable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">800</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l135" href="#l135">135</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       byte, a speed outside 0.5-2.0. Refused before any request is made, so it is a failure of the input, not of the</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* A deadline ended the call before the response did: likewise the caller&#39;s to classify, and never retried by the</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l136" href="#l136">136</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       service behind it. */</span></td>
+      <td class="src "><span class="cm">       transport, which has no retry policy at all. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l137" href="#l137">137</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">media_unsupported</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">904</span><span class="p">,</span></td>
+      <td class="src "><span class="w">    </span><span class="n">http_timeout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">801</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l138" href="#l138">138</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* The image generator yielded no picture: the workflow template could not be read or is not admitted, the</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* The response body crossed the request&#39;s `max_body_bytes`: the transport stopped reading and none of the body is</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l139" href="#l139">139</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       submission was refused or got no answer, ComfyUI reported the job failed, or the finished file could not be</span></td>
+      <td class="src "><span class="cm">       returned. A caller that expected a document knows the page was over its cap rather than the connection lost. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l140" href="#l140">140</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       written. The prompt, the workflow and the bytes are never in the message. */</span></td>
+      <td class="src "><span class="w">    </span><span class="n">http_body_too_large</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">802</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l141" href="#l141">141</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">comfy_job_fail</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">905</span><span class="p">,</span></td>
+      <td class="src "></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l142" href="#l142">142</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* A finished job whose output this client will not take: an output entry that names no image of type `output`, a</span></td>
+      <td class="src "><span class="w">    </span><span class="c1">// Media errors (9xx)</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l143" href="#l143">143</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       file name or subfolder that is not a plain path, a download that failed, or bytes that are not a PNG of at most</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* A file Telegram reports above the cap the session downloads under — the larger of `media.max_file_bytes` and</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l144" href="#l144">144</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       1024×1024 pixels. Refused before anything is written. */</span></td>
+      <td class="src "><span class="cm">       `media.max_image_bytes`: the download is refused before it starts, so this process never holds more than the cap</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l145" href="#l145">145</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">comfy_output_invalid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">906</span><span class="p">,</span></td>
+      <td class="src "><span class="cm">       the filter admitted (RULE-CHAT-13, RULE-CHAT-14). */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l146" href="#l146">146</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* A job at an external service outlived its deadline — the image generator&#39;s ten minutes, its queue wait included.</span></td>
+      <td class="src "><span class="w">    </span><span class="n">media_too_large</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">900</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l147" href="#l147">147</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       The job is cancelled and purged at the service where it supports that, and nothing is retried. */</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* A download that could not produce the file: TDLib refused the request, stopped without completing, or the local</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l148" href="#l148">148</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">external_timeout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">907</span><span class="p">,</span></td>
+      <td class="src "><span class="cm">       read failed. The path is never in the message. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l149" href="#l149">149</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* A generated picture the photo tool&#39;s acceptance check refused on the job&#39;s last attempt: the picture was made</span></td>
+      <td class="src "><span class="w">    </span><span class="n">media_download_fail</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">901</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l150" href="#l150">150</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       and described, and no description of it was judged the character. Nothing is sent; the next picture is a new</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* The transcriber could not answer: no HTTP response, a non-2xx status, or a body that is not one JSON object with</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l151" href="#l151">151</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       request. The prompt, the description and the verdict&#39;s text are never in the message. */</span></td>
+      <td class="src "><span class="cm">       a text. The audio bytes and the transcript are never in the message. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l152" href="#l152">152</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">photo_rejected</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">908</span><span class="p">,</span></td>
+      <td class="src "><span class="w">    </span><span class="n">transcription_fail</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">902</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l153" href="#l153">153</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* The synthesizer could not speak a request: no connection to the speech service, a frame this client could not</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* The describer could not answer: no HTTP response, a non-2xx status, or a body that is not one completion with a</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l154" href="#l154">154</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       read, an error event, audio of a shape it does not take, no audio at all, a read that outlived its deadline,</span></td>
+      <td class="src "><span class="cm">       text. The image bytes, the prompt and the description are never in the message. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l155" href="#l155">155</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       or an OGG/Opus container that failed its own check. The synthesized text is never in the message. A request</span></td>
+      <td class="src "><span class="w">    </span><span class="n">vision_fail</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">903</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l156" href="#l156">156</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       the client refuses before any connection — empty, too long, an unknown voice, a speed outside 0.5-2.0 — is</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* An image the describer will not take as it is: no bytes, or a mime the request cannot name; or a speech request</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l157" href="#l157">157</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       `media_unsupported`. */</span></td>
+      <td class="src "><span class="cm">       the synthesizer will not speak: no text, text past `voice.max_chars`, an empty voice or one with a control</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l158" href="#l158">158</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">tts_synthesis_fail</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">909</span><span class="p">,</span></td>
+      <td class="src "><span class="cm">       byte, a speed outside 0.5-2.0. Refused before any request is made, so it is a failure of the input, not of the</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l159" href="#l159">159</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* The speech cache could not do its part: the service&#39;s version was not had, an entry could not be read or was</span></td>
+      <td class="src "><span class="cm">       service behind it. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l160" href="#l160">160</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">        not a container, or a note could not be written. It is the code of one `Warn` and never of a returned error —</span></td>
+      <td class="src "><span class="w">    </span><span class="n">media_unsupported</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">904</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l161" href="#l161">161</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">        the note is then synthesized or sent uncached. The text and the audio are never in the message. */</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* The image generator yielded no picture: the workflow template could not be read or is not admitted, the</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l162" href="#l162">162</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">tts_cache_error</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">910</span><span class="p">,</span></td>
+      <td class="src "><span class="cm">       submission was refused or got no answer, ComfyUI reported the job failed, or the finished file could not be</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l163" href="#l163">163</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "></td>
+      <td class="src "><span class="cm">       written. The prompt, the workflow and the bytes are never in the message. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l164" href="#l164">164</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="c1">// Web errors (91x)</span></td>
+      <td class="src "><span class="w">    </span><span class="n">comfy_job_fail</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">905</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l165" href="#l165">165</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* A page the web source makes no document of: an address that is not public HTTPS, a redirect off HTTPS, a body</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* A finished job whose output this client will not take: an output entry that names no image of type `output`, a</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l166" href="#l166">166</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       over `web.max_body_bytes`, text over the extraction cap, a page that is not UTF-8, or one with nothing to keep.</span></td>
+      <td class="src "><span class="cm">       file name or subfolder that is not a plain path, a download that failed, or bytes that are not a PNG of at most</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l167" href="#l167">167</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       Refused whole — never cut — before anything is stored, counted as `WEB_CONTENT_REJECTED` with one Warn, and</span></td>
+      <td class="src "><span class="cm">       1024×1024 pixels. Refused before anything is written. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l168" href="#l168">168</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       never retried. The page itself is never in the message. */</span></td>
+      <td class="src "><span class="w">    </span><span class="n">comfy_output_invalid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">906</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l169" href="#l169">169</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">web_content_rejected</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">911</span><span class="p">,</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* A job at an external service outlived its deadline — the image generator&#39;s ten minutes, its queue wait included.</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l170" href="#l170">170</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* A fetch that could not be answered: no HTTP response, the `web.fetch_timeout_sec` deadline, a status outside</span></td>
+      <td class="src "><span class="cm">       The job is cancelled and purged at the service where it supports that, and nothing is retried. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l171" href="#l171">171</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       2xx, or a redirect chain that would not end. Counted as `WEB_FETCH_FAIL` with one Warn; never a retried job. */</span></td>
+      <td class="src "><span class="w">    </span><span class="n">external_timeout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">907</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l172" href="#l172">172</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">web_fetch_fail</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">912</span><span class="p">,</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* A generated picture the photo tool&#39;s acceptance check refused on the job&#39;s last attempt: the picture was made</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l173" href="#l173">173</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="p">};</span></td>
+      <td class="src "><span class="cm">       and described, and no description of it was judged the character. Nothing is sent; the next picture is a new</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l174" href="#l174">174</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "></td>
+      <td class="src "><span class="cm">       request. The prompt, the description and the verdict&#39;s text are never in the message. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l175" href="#l175">175</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">/* The one failure value of every std::expected-returning contract and of every terminal ChannelErrorEvent: a</span></td>
+      <td class="src "><span class="w">    </span><span class="n">photo_rejected</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">908</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l176" href="#l176">176</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">   stable code a caller can branch on, the message a log shows, and the trace the failure belongs to (empty only</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* The synthesizer could not speak a request: no connection to the speech service, a frame this client could not</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l177" href="#l177">177</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">   where no request is behind it — start-up, parsing a file). Logged at Error or above before it is returned. */</span></td>
+      <td class="src "><span class="cm">       read, an error event, audio of a shape it does not take, no audio at all, a read that outlived its deadline,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l178" href="#l178">178</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="k">class</span><span class="w"> </span><span class="nc">Error</span><span class="w"> </span><span class="p">{</span></td>
+      <td class="src "><span class="cm">       or an OGG/Opus container that failed its own check. The synthesized text is never in the message. A request</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l179" href="#l179">179</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="k">public</span><span class="o">:</span></td>
+      <td class="src "><span class="cm">       the client refuses before any connection — empty, too long, an unknown voice, a speed outside 0.5-2.0 — is</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l180" href="#l180">180</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">ErrorCode</span><span class="w"> </span><span class="n">code</span><span class="p">;</span></td>
+      <td class="src "><span class="cm">       `media_unsupported`. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l181" href="#l181">181</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">message</span><span class="p">;</span></td>
+      <td class="src "><span class="w">    </span><span class="n">tts_synthesis_fail</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">909</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l182" href="#l182">182</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">TraceId</span><span class="w"> </span><span class="n">trace_id</span><span class="p">;</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* The speech cache could not do its part: the service&#39;s version was not had, an entry could not be read or was</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l183" href="#l183">183</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "></td>
+      <td class="src "><span class="cm">        not a container, or a note could not be written. It is the code of one `Warn` and never of a returned error —</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l184" href="#l184">184</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="cm">/* The parameters cannot reuse the member names: GCC&#39;s -Wshadow flags a constructor parameter that hides a</span></td>
+      <td class="src "><span class="cm">        the note is then synthesized or sent uncached. The text and the audio are never in the message. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l185" href="#l185">185</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cm">       field, and this header is in every translation unit. */</span></td>
+      <td class="src "><span class="w">    </span><span class="n">tts_cache_error</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">910</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l186" href="#l186">186</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">1857</td>
-      <td class="src coveredLine"><span class="w">    </span><span class="n">Error</span><span class="p">(</span><span class="n">ErrorCode</span><span class="w"> </span><span class="n">error_code</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">text</span><span class="p">,</span><span class="w"> </span><span class="n">TraceId</span><span class="w"> </span><span class="n">trace</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">TraceId</span><span class="p">{})</span></td>
+      <td class="linecount "></td>
+      <td class="src "></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l187" href="#l187">187</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">1857</td>
-      <td class="src coveredLine"><span class="w">        </span><span class="o">:</span><span class="w"> </span><span class="n">code</span><span class="p">(</span><span class="n">error_code</span><span class="p">),</span></td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="c1">// Web errors (91x)</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l188" href="#l188">188</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">3714</td>
-      <td class="src coveredLine"><span class="w">          </span><span class="n">message</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">move</span><span class="p">(</span><span class="n">text</span><span class="p">)),</span></td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* A page the web source makes no document of: an address that is not public HTTPS, a redirect off HTTPS, a body</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l189" href="#l189">189</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">3714</td>
-      <td class="src coveredLine"><span class="w">          </span><span class="n">trace_id</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">move</span><span class="p">(</span><span class="n">trace</span><span class="p">))</span><span class="w"> </span><span class="p">{}</span></td>
+      <td class="linecount "></td>
+      <td class="src "><span class="cm">       over `web.max_body_bytes`, text over the extraction cap, a page that is not UTF-8, or one with nothing to keep.</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l190" href="#l190">190</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "></td>
+      <td class="src "><span class="cm">       Refused whole — never cut — before anything is stored, counted as `WEB_CONTENT_REJECTED` with one Warn, and</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l191" href="#l191">191</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="p">[[</span><span class="n">nodiscard</span><span class="p">]]</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string_view</span><span class="w"> </span><span class="n">code_name</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">noexcept</span><span class="p">;</span></td>
+      <td class="src "><span class="cm">       never retried. The page itself is never in the message. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l192" href="#l192">192</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="p">};</span></td>
+      <td class="src "><span class="w">    </span><span class="n">web_content_rejected</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">911</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l193" href="#l193">193</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* A fetch that could not be answered: no HTTP response, the `web.fetch_timeout_sec` deadline, a status outside</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l194" href="#l194">194</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="p">}</span><span class="w"> </span><span class="c1">// namespace aw::smlq_sfw::core</span></td>
+      <td class="src "><span class="cm">       2xx, or a redirect chain that would not end. Counted as `WEB_FETCH_FAIL` with one Warn; never a retried job. */</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l195" href="#l195">195</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "></td>
+      <td class="src "><span class="w">    </span><span class="n">web_fetch_fail</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">912</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l196" href="#l196">196</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="cp">#endif </span><span class="c1">// CORE_ERROR_HPP</span></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* A management transfer that failed: TDLib refused the upload or the download request, the local file could not be</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l197" href="#l197">197</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="cm">       read, or the downloaded copy is over the operation&#39;s own cap. The path and the bytes are never in the message; a</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l198" href="#l198">198</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="cm">       file Telegram reports over the cap before anything is transferred is `media_too_large`, the same refusal an</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l199" href="#l199">199</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="cm">       inbound download gets. */</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l200" href="#l200">200</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="n">media_transfer_fail</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">913</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l201" href="#l201">201</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l202" href="#l202">202</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="c1">// MCP errors (92x)</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l203" href="#l203">203</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* A configured MCP server could not be reached or could not initialize or list: no response, a status outside</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l204" href="#l204">204</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="cm">       2xx, or an answer this build cannot use during initialize/list. One Warn names the server and the code; no</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l205" href="#l205">205</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="cm">       failure fails the start, the channel or a reply. */</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l206" href="#l206">206</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="n">mcp_unavailable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">920</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l207" href="#l207">207</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* A tool call outlived its server&#39;s `call_timeout`. The call&#39;s failure is an error result the model reads, never</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l208" href="#l208">208</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="cm">       a failed turn. */</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l209" href="#l209">209</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="n">mcp_timeout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">921</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l210" href="#l210">210</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* A tool call&#39;s answer was not the JSON-RPC response this build asked for: invalid JSON, a wrong id, an error</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l211" href="#l211">211</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="cm">       object or a malformed result. The server&#39;s own words are never in the message. */</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l212" href="#l212">212</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="n">mcp_protocol_error</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">922</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l213" href="#l213">213</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* A call named a tool the server&#39;s last successful list did not contain: refused before any request. */</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l214" href="#l214">214</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="n">mcp_tool_unknown</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">923</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l215" href="#l215">215</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="p">};</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l216" href="#l216">216</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l217" href="#l217">217</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="cm">/* The one failure value of every std::expected-returning contract and of every terminal ChannelErrorEvent: a</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l218" href="#l218">218</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="cm">   stable code a caller can branch on, the message a log shows, and the trace the failure belongs to (empty only</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l219" href="#l219">219</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="cm">   where no request is behind it — start-up, parsing a file). Logged at Error or above before it is returned. */</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l220" href="#l220">220</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="k">class</span><span class="w"> </span><span class="nc">Error</span><span class="w"> </span><span class="p">{</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l221" href="#l221">221</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="k">public</span><span class="o">:</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l222" href="#l222">222</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="n">ErrorCode</span><span class="w"> </span><span class="n">code</span><span class="p">;</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l223" href="#l223">223</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">message</span><span class="p">;</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l224" href="#l224">224</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="n">TraceId</span><span class="w"> </span><span class="n">trace_id</span><span class="p">;</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l225" href="#l225">225</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l226" href="#l226">226</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="cm">/* The parameters cannot reuse the member names: GCC&#39;s -Wshadow flags a constructor parameter that hides a</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l227" href="#l227">227</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="cm">       field, and this header is in every translation unit. */</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l228" href="#l228">228</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount coveredLine">2464</td>
+      <td class="src coveredLine"><span class="w">    </span><span class="n">Error</span><span class="p">(</span><span class="n">ErrorCode</span><span class="w"> </span><span class="n">error_code</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">text</span><span class="p">,</span><span class="w"> </span><span class="n">TraceId</span><span class="w"> </span><span class="n">trace</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">TraceId</span><span class="p">{})</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l229" href="#l229">229</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount coveredLine">2464</td>
+      <td class="src coveredLine"><span class="w">        </span><span class="o">:</span><span class="w"> </span><span class="n">code</span><span class="p">(</span><span class="n">error_code</span><span class="p">),</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l230" href="#l230">230</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount coveredLine">4928</td>
+      <td class="src coveredLine"><span class="w">          </span><span class="n">message</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">move</span><span class="p">(</span><span class="n">text</span><span class="p">)),</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l231" href="#l231">231</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount coveredLine">4928</td>
+      <td class="src coveredLine"><span class="w">          </span><span class="n">trace_id</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">move</span><span class="p">(</span><span class="n">trace</span><span class="p">))</span><span class="w"> </span><span class="p">{}</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l232" href="#l232">232</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l233" href="#l233">233</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="p">[[</span><span class="n">nodiscard</span><span class="p">]]</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string_view</span><span class="w"> </span><span class="n">code_name</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">noexcept</span><span class="p">;</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l234" href="#l234">234</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="p">};</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l235" href="#l235">235</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l236" href="#l236">236</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="p">}</span><span class="w"> </span><span class="c1">// namespace aw::smlq_sfw::core</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l237" href="#l237">237</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l238" href="#l238">238</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="cp">#endif </span><span class="c1">// CORE_ERROR_HPP</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l239" href="#l239">239</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
