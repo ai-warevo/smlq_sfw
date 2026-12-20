@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-20 16:41:43</td>
+      <td>2026-12-20 20:48:45</td>
     </tr>
   </table>
 </div>
@@ -76,7 +76,7 @@
     <tr><td><a href="#l36">aw::smlq_sfw::infra::llm::(anonymous namespace)::as_llm_failure(aw::smlq_sfw::core::Error) (line 36)</a></td><td>called 8 times, returned 8 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l46">aw::smlq_sfw::infra::llm::(anonymous namespace)::authorization_headers(aw::smlq_sfw::infra::llm::ProviderOptions const&amp;) (line 46)</a></td><td>called 117 times, returned 117 times</td><td>56.0%</td></tr>
     <tr><td><a href="#l53">aw::smlq_sfw::infra::llm::LlamaClient::LlamaClient(std::shared_ptr&lt;aw::smlq_sfw::infra::http::IHttpTransport&gt;, aw::smlq_sfw::infra::llm::LlamaClientOptions, unsigned long, std::shared_ptr&lt;aw::smlq_sfw::core::ITelemetry&gt;, std::shared_ptr&lt;aw::smlq_sfw::core::IMemoryStore&gt;, std::function&lt;std::chrono::time_point&lt;std::chrono::_V2::system_clock, std::chrono::duration&lt;long, std::ratio&lt;1l, 1000000000l&gt; &gt; &gt; ()&gt;) (line 53)</a></td><td>called 120 times, returned 120 times</td><td>62.0%</td></tr>
-    <tr><td><a href="#l61">aw::smlq_sfw::infra::llm::LlamaClient::LlamaClient(std::shared_ptr&lt;aw::smlq_sfw::infra::http::IHttpTransport&gt;, aw::smlq_sfw::infra::llm::LlamaClientOptions, unsigned long, std::shared_ptr&lt;aw::smlq_sfw::core::ITelemetry&gt;, std::shared_ptr&lt;aw::smlq_sfw::core::IMemoryStore&gt;, std::function&lt;std::chrono::time_point&lt;std::chrono::_V2::system_clock, std::chrono::duration&lt;long, std::ratio&lt;1l, 1000000000l&gt; &gt; &gt; ()&gt;)::{lambda()#1}::operator()() const (line 61)</a></td><td>called 80 times, returned 80 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l61">aw::smlq_sfw::infra::llm::LlamaClient::LlamaClient(std::shared_ptr&lt;aw::smlq_sfw::infra::http::IHttpTransport&gt;, aw::smlq_sfw::infra::llm::LlamaClientOptions, unsigned long, std::shared_ptr&lt;aw::smlq_sfw::core::ITelemetry&gt;, std::shared_ptr&lt;aw::smlq_sfw::core::IMemoryStore&gt;, std::function&lt;std::chrono::time_point&lt;std::chrono::_V2::system_clock, std::chrono::duration&lt;long, std::ratio&lt;1l, 1000000000l&gt; &gt; &gt; ()&gt;)::{lambda()#1}::operator()() const (line 61)</a></td><td>called 81 times, returned 81 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l119">aw::smlq_sfw::infra::llm::LlamaClient::embed(aw::smlq_sfw::core::llm::EmbeddingRequest) (line 119)</a></td><td>called 28 times, returned 28 times</td><td>46.0%</td></tr>
     <tr><td><a href="#l125">aw::smlq_sfw::infra::llm::LlamaClient::embed(aw::smlq_sfw::core::llm::EmbeddingRequest)::{lambda(aw::smlq_sfw::infra::llm::ProviderOptions const&amp;)#1}::operator()(aw::smlq_sfw::infra::llm::ProviderOptions const&amp;) const (line 125)</a></td><td>called 34 times, returned 34 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l165">aw::smlq_sfw::infra::llm::LlamaClient::generate(aw::smlq_sfw::core::llm::GenerateRequest, aw::tpl::threading::CancellationToken) (line 165)</a></td><td>called 42 times, returned 42 times</td><td>44.0%</td></tr>
@@ -85,8 +85,8 @@
     <tr><td><a href="#l73">aw::smlq_sfw::infra::llm::LlamaClient::generate_streaming[abi:cxx11](aw::smlq_sfw::core::llm::GenerateRequest, aw::tpl::threading::CancellationToken, std::function&lt;void (std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;)&gt;)::{lambda(aw::smlq_sfw::infra::llm::ProviderOptions const&amp;)#1}::operator()(aw::smlq_sfw::infra::llm::ProviderOptions const&amp;) const (line 73)</a></td><td>called 28 times, returned 28 times</td><td>64.0%</td></tr>
     <tr><td><a href="#l133">aw::smlq_sfw::infra::llm::LlamaClient::try_embed(aw::smlq_sfw::infra::llm::ProviderOptions const*, aw::smlq_sfw::core::llm::EmbeddingRequest const*) (line 133)</a></td><td>called 34 times, returned 34 times</td><td>50.0%</td></tr>
     <tr><td><a href="#l137">aw::smlq_sfw::infra::llm::LlamaClient::try_embed(aw::smlq_sfw::infra::llm::ProviderOptions const*, aw::smlq_sfw::core::llm::EmbeddingRequest const*)::{lambda()#1}::operator()() const (line 137)</a></td><td>called 34 times, returned 34 times</td><td>47.0%</td></tr>
-    <tr><td><a href="#l175">aw::smlq_sfw::infra::llm::LlamaClient::try_generate(aw::smlq_sfw::infra::llm::ProviderOptions const*, aw::smlq_sfw::core::llm::GenerateRequest const*, aw::tpl::threading::CancellationToken) (line 175)</a></td><td>called 42 times, returned 42 times</td><td>46.0%</td></tr>
-    <tr><td><a href="#l188">aw::smlq_sfw::infra::llm::LlamaClient::try_generate(aw::smlq_sfw::infra::llm::ProviderOptions const*, aw::smlq_sfw::core::llm::GenerateRequest const*, aw::tpl::threading::CancellationToken)::{lambda()#1}::operator()() const (line 188)</a></td><td>called 55 times, returned 55 times</td><td>47.0%</td></tr>
+    <tr><td><a href="#l175">aw::smlq_sfw::infra::llm::LlamaClient::try_generate(aw::smlq_sfw::infra::llm::ProviderOptions const*, aw::smlq_sfw::core::llm::GenerateRequest const*, aw::tpl::threading::CancellationToken) (line 175)</a></td><td>called 40 times, returned 42 times</td><td>46.0%</td></tr>
+    <tr><td><a href="#l188">aw::smlq_sfw::infra::llm::LlamaClient::try_generate(aw::smlq_sfw::infra::llm::ProviderOptions const*, aw::smlq_sfw::core::llm::GenerateRequest const*, aw::tpl::threading::CancellationToken)::{lambda()#1}::operator()() const (line 188)</a></td><td>called 55 times, returned 53 times</td><td>47.0%</td></tr>
     <tr><td><a href="#l82">aw::smlq_sfw::infra::llm::LlamaClient::try_stream[abi:cxx11](aw::smlq_sfw::infra::llm::ProviderOptions const*, aw::smlq_sfw::core::llm::GenerateRequest const*, aw::tpl::threading::CancellationToken, std::function&lt;void (std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;)&gt;) (line 82)</a></td><td>called 28 times, returned 28 times</td><td>44.0%</td></tr>
     <tr><td><a href="#l92">aw::smlq_sfw::infra::llm::LlamaClient::try_stream[abi:cxx11](aw::smlq_sfw::infra::llm::ProviderOptions const*, aw::smlq_sfw::core::llm::GenerateRequest const*, aw::tpl::threading::CancellationToken, std::function&lt;void (std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;)&gt;)::{lambda()#1}::operator()() const (line 92)</a></td><td>called 28 times, returned 28 times</td><td>43.0%</td></tr>
     <tr><td><a href="#l102">aw::smlq_sfw::infra::llm::LlamaClient::try_stream[abi:cxx11](aw::smlq_sfw::infra::llm::ProviderOptions const*, aw::smlq_sfw::core::llm::GenerateRequest const*, aw::tpl::threading::CancellationToken, std::function&lt;void (std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;)&gt;)::{lambda()#1}::operator()() const::{lambda(std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;)#1}::operator()(std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;) const (line 102)</a></td><td>called 46 times, returned 46 times</td><td>100.0%</td></tr>
@@ -566,7 +566,7 @@
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">226</td>
+      <td class="linecount coveredLine">227</td>
       <td class="src coveredLine"><span class="w">      </span><span class="n">now_</span><span class="p">(</span><span class="n">now</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">move</span><span class="p">(</span><span class="n">now</span><span class="p">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="p">[]</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">chrono</span><span class="o">::</span><span class="n">system_clock</span><span class="o">::</span><span class="n">now</span><span class="p">();</span><span class="w"> </span><span class="p">}),</span></td>
     </tr>
     <tr class="source-line">
@@ -1591,7 +1591,7 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">5/14</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 3 taken 42 times.</div>
+          <div class="takenBranch">&check; Branch 3 taken 40 times.</div>
           <div class="takenBranch">&check; Branch 7 taken 42 times.</div>
           <div class="notTakenBranch">&cross; Branch 9 not taken.</div>
           <div class="takenBranch">&check; Branch 10 taken 42 times.</div>
@@ -1608,7 +1608,7 @@
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">84</td>
+      <td class="linecount partialCoveredLine">82</td>
       <td class="src partialCoveredLine"><span class="n">LlamaClient</span><span class="o">::</span><span class="n">try_generate</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">ProviderOptions</span><span class="o">*</span><span class="w"> </span><span class="n">provider</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">core</span><span class="o">::</span><span class="n">llm</span><span class="o">::</span><span class="n">GenerateRequest</span><span class="o">*</span><span class="w"> </span><span class="n">request</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
@@ -1712,13 +1712,13 @@
           <div class="takenBranch">&check; Branch 5 taken 55 times.</div>
           <div class="takenBranch">&check; Branch 8 taken 55 times.</div>
           <div class="notTakenBranch">&cross; Branch 11 not taken.</div>
-          <div class="takenBranch">&check; Branch 12 taken 55 times.</div>
+          <div class="takenBranch">&check; Branch 12 taken 54 times.</div>
           <div class="notTakenBranch">&cross; Branch 14 not taken.</div>
-          <div class="takenBranch">&check; Branch 15 taken 55 times.</div>
+          <div class="takenBranch">&check; Branch 15 taken 54 times.</div>
           <div class="notTakenBranch">&cross; Branch 17 not taken.</div>
-          <div class="takenBranch">&check; Branch 18 taken 55 times.</div>
+          <div class="takenBranch">&check; Branch 18 taken 54 times.</div>
           <div class="notTakenBranch">&cross; Branch 21 not taken.</div>
-          <div class="takenBranch">&check; Branch 22 taken 55 times.</div>
+          <div class="takenBranch">&check; Branch 22 taken 54 times.</div>
           <div class="notTakenBranch">&cross; Branch 25 not taken.</div>
           <div class="notTakenBranch">&cross; Branch 26 not taken.</div>
           <div class="notTakenBranch">&cross; Branch 28 not taken.</div>
@@ -1732,7 +1732,7 @@
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">275</td>
+      <td class="linecount partialCoveredLine">273</td>
       <td class="src partialCoveredLine"><span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="n">transport_</span><span class="o">-&gt;</span><span class="n">post</span><span class="p">(</span><span class="n">http</span><span class="o">::</span><span class="n">HttpRequest</span><span class="p">{.</span><span class="n">url</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">url</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
@@ -1749,11 +1749,11 @@
         <summary class="linebranchSummary">1/2</summary>
         <div class="linebranchContents">
           <div class="notTakenBranch">&cross; Branch 0 not taken.</div>
-          <div class="takenBranch">&check; Branch 1 taken 55 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 54 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">55</td>
+      <td class="linecount partialCoveredLine">54</td>
       <td class="src partialCoveredLine"><span class="w">                                                      </span><span class="p">.</span><span class="n">content_type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;application/json&quot;</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
@@ -1785,11 +1785,11 @@
         <div class="linebranchContents">
           <div class="takenBranch">&check; Branch 1 taken 55 times.</div>
           <div class="takenBranch">&check; Branch 6 taken 55 times.</div>
-          <div class="takenBranch">&check; Branch 9 taken 55 times.</div>
+          <div class="takenBranch">&check; Branch 9 taken 54 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">165</td>
+      <td class="linecount coveredLine">164</td>
       <td class="src coveredLine"><span class="w">                                                      </span><span class="p">.</span><span class="n">trace_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">trace</span><span class="p">});</span></td>
     </tr>
     <tr class="source-line">
