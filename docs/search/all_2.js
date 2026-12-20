@@ -17,7 +17,8 @@ var searchData=
   ['2026_2012_2009_14',['[1.4.0] - 2026-12-09',['../md_CHANGELOG.html#autotoc_md140---2026-12-09',1,'']]],
   ['2026_2012_2010_15',['[1.5.0] - 2026-12-10',['../md_CHANGELOG.html#autotoc_md150---2026-12-10',1,'']]],
   ['2026_2012_2011_16',['[1.6.0] - 2026-12-11',['../md_CHANGELOG.html#autotoc_md160---2026-12-11',1,'']]],
-  ['24_20messages_20oldest_20first_17',['E2E-MEMORY-07 — The prompt window is the newest 24 messages, oldest first',['../md_docs_2e2e_2memory.html#e2e-memory-07--the-prompt-window-is-the-newest-24-messages-oldest-first',1,'']]],
-  ['2fa_18',['E2E-ACCESS-09 — First-time login on a real terminal: QR, phone code, 2FA',['../md_docs_2e2e_2access.html#e2e-access-09--first-time-login-on-a-real-terminal-qr-phone-code-2fa',1,'']]],
-  ['2fa_20password_20is_20asked_20again_20at_20most_20auth_5fmax_5fattempts_20times_19',['E2E-ACCESS-07 — A rejected code or 2FA password is asked again, at most auth_max_attempts times',['../md_docs_2e2e_2access.html#e2e-access-07--a-rejected-code-or-2fa-password-is-asked-again-at-most-auth_max_attempts-times',1,'']]]
+  ['2026_2012_2016_17',['[1.7.0] - 2026-12-16',['../md_CHANGELOG.html#autotoc_md170---2026-12-16',1,'']]],
+  ['24_20messages_20oldest_20first_18',['E2E-MEMORY-07 — The prompt window is the newest 24 messages, oldest first',['../md_docs_2e2e_2memory.html#e2e-memory-07--the-prompt-window-is-the-newest-24-messages-oldest-first',1,'']]],
+  ['2fa_19',['E2E-ACCESS-09 — First-time login on a real terminal: QR, phone code, 2FA',['../md_docs_2e2e_2access.html#e2e-access-09--first-time-login-on-a-real-terminal-qr-phone-code-2fa',1,'']]],
+  ['2fa_20password_20is_20asked_20again_20at_20most_20auth_5fmax_5fattempts_20times_20',['E2E-ACCESS-07 — A rejected code or 2FA password is asked again, at most auth_max_attempts times',['../md_docs_2e2e_2access.html#e2e-access-07--a-rejected-code-or-2fa-password-is-asked-again-at-most-auth_max_attempts-times',1,'']]]
 ];

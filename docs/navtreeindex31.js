@@ -1,5 +1,9 @@
 var NAVTREEINDEX31 =
 {
+"structaw_1_1smlq__sfw_1_1brain_1_1facts__testing_1_1RecordingStore.html#a9380db046e7295e7f08a84b9f82d5747":[47,0,0,0,1,0,1,26],
+"structaw_1_1smlq__sfw_1_1brain_1_1facts__testing_1_1RecordingStore.html#aa603b8b4689d5671bc689fc3fc7a9a7d":[45,0,0,0,1,1,1,13],
+"structaw_1_1smlq__sfw_1_1brain_1_1facts__testing_1_1RecordingStore.html#aa603b8b4689d5671bc689fc3fc7a9a7d":[47,0,0,0,1,0,1,13],
+"structaw_1_1smlq__sfw_1_1brain_1_1facts__testing_1_1RecordingStore.html#aa9f35acb35457d785367d34a0ab27bf5":[45,0,0,0,1,1,1,17],
 "structaw_1_1smlq__sfw_1_1brain_1_1facts__testing_1_1RecordingStore.html#aa9f35acb35457d785367d34a0ab27bf5":[47,0,0,0,1,0,1,17],
 "structaw_1_1smlq__sfw_1_1brain_1_1facts__testing_1_1RecordingStore.html#ab0d41770e0dd5aae5f8428cf96453a68":[45,0,0,0,1,1,1,1],
 "structaw_1_1smlq__sfw_1_1brain_1_1facts__testing_1_1RecordingStore.html#ab0d41770e0dd5aae5f8428cf96453a68":[47,0,0,0,1,0,1,1],
@@ -245,9 +249,5 @@ var NAVTREEINDEX31 =
 "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a28a89c10f44e16b316987ba0994249fc":[47,0,0,0,1,1,15,0],
 "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a2b582daacfb5932c3c1919f2d9cd10f2":[45,0,0,0,1,2,15,11],
 "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a2b582daacfb5932c3c1919f2d9cd10f2":[47,0,0,0,1,1,15,11],
-"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a2cbb318dcaa3afd4b8cd55fbbd4bcf39":[45,0,0,0,1,2,15,4],
-"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a2cbb318dcaa3afd4b8cd55fbbd4bcf39":[47,0,0,0,1,1,15,4],
-"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a4609691b11fe9aa0c6a0928a7f9a3198":[45,0,0,0,1,2,15,16],
-"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a4609691b11fe9aa0c6a0928a7f9a3198":[47,0,0,0,1,1,15,16],
-"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a46c8e214054880a1bd0e880b53e4c5d4":[45,0,0,0,1,2,15,19]
+"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a2cbb318dcaa3afd4b8cd55fbbd4bcf39":[45,0,0,0,1,2,15,4]
 };

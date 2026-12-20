@@ -1,5 +1,9 @@
 var NAVTREEINDEX17 =
 {
+"md_docs_2DOMAIN__RULES.html#content--what-may-be-sent-and-how-a-refusal-is-reported":[11,6],
+"md_docs_2DOMAIN__RULES.html#gaps":[11,7],
+"md_docs_2DOMAIN__RULES.html#how-to-read-an-entry":[11,0],
+"md_docs_2DOMAIN__RULES.html#memory--what-is-remembered-and-how-the-reply-uses-it":[11,5],
 "md_docs_2DOMAIN__RULES.html#rate--how-much":[11,3],
 "md_docs_2E2E__SCENARIOS.html":[31],
 "md_docs_2E2E__SCENARIOS.html#ground-rules":[31,5],
@@ -245,9 +249,5 @@ var NAVTREEINDEX17 =
 "metrics__provider__test_8cpp.html":[48,0,5,2,7,2,4],
 "metrics__provider__test_8cpp.html#a533a9881d5c1fa322f8fefa4de186dd4":[48,0,5,2,7,2,4,0],
 "metrics__provider__test_8cpp.html#ae0d6e1239f7b018f331a2fe959a40f43":[48,0,5,2,7,2,4,1],
-"metrics__provider__test_8cpp_source.html":[48,0,5,2,7,2,4],
-"metrics__recall__test_8cpp.html":[48,0,5,2,7,2,5],
-"metrics__recall__test_8cpp.html#af32c5cf62b771877cca84a4adb77d7cf":[48,0,5,2,7,2,5,0],
-"metrics__recall__test_8cpp_source.html":[48,0,5,2,7,2,5],
-"metrics__release_8cpp.html":[48,0,5,2,7,1,8]
+"metrics__provider__test_8cpp_source.html":[48,0,5,2,7,2,4]
 };

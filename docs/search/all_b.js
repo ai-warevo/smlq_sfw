@@ -221,7 +221,7 @@ var searchData=
   ['add_5freply_218',['add_reply',['../classaw_1_1smlq__sfw_1_1app_1_1EvalChannelControl.html#a4864ad5a09826db99540e10987d6ac06',1,'aw::smlq_sfw::app::EvalChannelControl']]],
   ['add_5fserver_219',['add_server',['../structtools__test_1_1FakeMcpClient.html#af75a79038694e7498e68b2dd3cc696d8',1,'tools_test::FakeMcpClient::add_server()'],['../structFakeMcpClient.html#af75a79038694e7498e68b2dd3cc696d8',1,'FakeMcpClient::add_server()']]],
   ['addcontactcommand_220',['AddContactCommand',['../structaw_1_1smlq__sfw_1_1core_1_1AddContactCommand.html',1,'aw::smlq_sfw::core']]],
-  ['added_221',['Added',['../md_CHANGELOG.html#added',1,'Added'],['../md_CHANGELOG.html#added-1',1,'Added'],['../md_CHANGELOG.html#added-2',1,'Added'],['../md_CHANGELOG.html#added-3',1,'Added'],['../md_CHANGELOG.html#added-4',1,'Added'],['../md_CHANGELOG.html#added-5',1,'Added'],['../md_CHANGELOG.html#added-6',1,'Added']]],
+  ['added_221',['Added',['../md_CHANGELOG.html#added',1,'Added'],['../md_CHANGELOG.html#added-1',1,'Added'],['../md_CHANGELOG.html#added-2',1,'Added'],['../md_CHANGELOG.html#added-3',1,'Added'],['../md_CHANGELOG.html#added-4',1,'Added'],['../md_CHANGELOG.html#added-5',1,'Added'],['../md_CHANGELOG.html#added-6',1,'Added'],['../md_CHANGELOG.html#added-7',1,'Added']]],
   ['added_222',['added',['../classaw_1_1smlq__sfw_1_1channel__tg_1_1Roster.html#a112a2aceaa473330313b5321a3ee599eab60ed88355ac3f6898fd8a7ab1734d06',1,'aw::smlq_sfw::channel_tg::Roster']]],
   ['adding_20a_20setting_223',['Adding a setting',['../md_docs_2CONFIGURATION.html#adding-a-setting',1,'']]],
   ['adding_20a_20target_224',['Adding a target',['../md_docs_2FUZZING.html#adding-a-target',1,'']]],

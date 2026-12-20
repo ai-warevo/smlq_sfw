@@ -349,47 +349,52 @@ var NAVTREE =
     ] ],
     [ "CHANGELOG", "md_CHANGELOG.html", [
       [ "Changelog", "md_CHANGELOG.html#changelog", [
-        [ "[1.6.0] - 2026-12-11", "md_CHANGELOG.html#autotoc_md160---2026-12-11", [
+        [ "[1.7.0] - 2026-12-16", "md_CHANGELOG.html#autotoc_md170---2026-12-16", [
           [ "Added", "md_CHANGELOG.html#added", null ],
           [ "Changed", "md_CHANGELOG.html#changed", null ],
           [ "Fixed", "md_CHANGELOG.html#fixed", null ]
         ] ],
-        [ "[1.5.0] - 2026-12-10", "md_CHANGELOG.html#autotoc_md150---2026-12-10", [
+        [ "[1.6.0] - 2026-12-11", "md_CHANGELOG.html#autotoc_md160---2026-12-11", [
           [ "Added", "md_CHANGELOG.html#added-1", null ],
           [ "Changed", "md_CHANGELOG.html#changed-1", null ],
           [ "Fixed", "md_CHANGELOG.html#fixed-1", null ]
         ] ],
-        [ "[1.4.0] - 2026-12-09", "md_CHANGELOG.html#autotoc_md140---2026-12-09", [
+        [ "[1.5.0] - 2026-12-10", "md_CHANGELOG.html#autotoc_md150---2026-12-10", [
           [ "Added", "md_CHANGELOG.html#added-2", null ],
           [ "Changed", "md_CHANGELOG.html#changed-2", null ],
           [ "Fixed", "md_CHANGELOG.html#fixed-2", null ]
         ] ],
-        [ "[1.3.0] - 2026-12-07", "md_CHANGELOG.html#autotoc_md130---2026-12-07", [
+        [ "[1.4.0] - 2026-12-09", "md_CHANGELOG.html#autotoc_md140---2026-12-09", [
           [ "Added", "md_CHANGELOG.html#added-3", null ],
           [ "Changed", "md_CHANGELOG.html#changed-3", null ],
           [ "Fixed", "md_CHANGELOG.html#fixed-3", null ]
         ] ],
-        [ "[1.2.0] - 2026-12-06", "md_CHANGELOG.html#autotoc_md120---2026-12-06", [
+        [ "[1.3.0] - 2026-12-07", "md_CHANGELOG.html#autotoc_md130---2026-12-07", [
           [ "Added", "md_CHANGELOG.html#added-4", null ],
           [ "Changed", "md_CHANGELOG.html#changed-4", null ],
           [ "Fixed", "md_CHANGELOG.html#fixed-4", null ]
         ] ],
-        [ "[1.1.0] - 2026-12-06", "md_CHANGELOG.html#autotoc_md110---2026-12-06", [
+        [ "[1.2.0] - 2026-12-06", "md_CHANGELOG.html#autotoc_md120---2026-12-06", [
           [ "Added", "md_CHANGELOG.html#added-5", null ],
           [ "Changed", "md_CHANGELOG.html#changed-5", null ],
           [ "Fixed", "md_CHANGELOG.html#fixed-5", null ]
         ] ],
-        [ "[1.0.0] - 2026-12-05", "md_CHANGELOG.html#autotoc_md100---2026-12-05", [
-          [ "Breaking", "md_CHANGELOG.html#breaking", null ],
+        [ "[1.1.0] - 2026-12-06", "md_CHANGELOG.html#autotoc_md110---2026-12-06", [
           [ "Added", "md_CHANGELOG.html#added-6", null ],
           [ "Changed", "md_CHANGELOG.html#changed-6", null ],
           [ "Fixed", "md_CHANGELOG.html#fixed-6", null ]
         ] ],
+        [ "[1.0.0] - 2026-12-05", "md_CHANGELOG.html#autotoc_md100---2026-12-05", [
+          [ "Breaking", "md_CHANGELOG.html#breaking", null ],
+          [ "Added", "md_CHANGELOG.html#added-7", null ],
+          [ "Changed", "md_CHANGELOG.html#changed-7", null ],
+          [ "Fixed", "md_CHANGELOG.html#fixed-7", null ]
+        ] ],
         [ "[0.0.9] - 2026-12-03", "md_CHANGELOG.html#autotoc_md009---2026-12-03", [
-          [ "Changed", "md_CHANGELOG.html#changed-7", null ]
+          [ "Changed", "md_CHANGELOG.html#changed-8", null ]
         ] ],
         [ "[0.0.8] - 2026-12-02", "md_CHANGELOG.html#autotoc_md008---2026-12-02", [
-          [ "Changed", "md_CHANGELOG.html#changed-8", null ]
+          [ "Changed", "md_CHANGELOG.html#changed-9", null ]
         ] ]
       ] ]
     ] ],
@@ -463,40 +468,40 @@ var NAVTREEINDEX =
 "description__cache_8cpp.html",
 "find__tools_8cpp_source.html",
 "labels_8hpp_source.html",
-"md_docs_2DOMAIN__RULES.html#rate--how-much",
-"metrics__release_8cpp_source.html",
-"namespaceaw_1_1smlq__sfw_1_1brain.html#ac35b6ea6682c271a9a37ab013f58fecd",
-"namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a6d0b111c03c102cb434abeb01254073bac13367945d5d4c91047b3b50234aa7ab",
-"namespaceaw_1_1smlq__sfw_1_1core.html#a7f0eade3af73da0087251eba4a3cda57acb5e100e5a9a3e7f6d1fd97512215282",
-"namespaceaw_1_1smlq__sfw_1_1core.html#ae68d44c77dfc3d8bc4fb3cce67472abfae52e279299e912838f689d4380c81f4a",
-"namespaceaw_1_1smlq__sfw_1_1infra_1_1llm.html#a416597c9774e4cb91678edc3aad4ce35",
-"namespaceaw_1_1smlq__sfw_1_1infra_1_1web.html#a84887bb22941244dadb29cb82e9ce6fc",
-"namespacee2e.html#a8a79a7effc9b7161d8f51d5f7a43fdae",
-"prompt__lines_8hpp.html",
-"storage__test_8cpp.html#a154e7a3e79e8cf94079e117ab0bd23e1",
-"structMcpServerSettings.html#a22da73542138e1b02c33e73580d1e019",
-"structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1ScriptedSleep.html#a809cf2ec62d503bbe5b2fe028041faae",
-"structaw_1_1smlq__sfw_1_1brain_1_1OrchestratorDeps.html#a4db71d1cbff357e86b7a4b56e99bce40",
-"structaw_1_1smlq__sfw_1_1brain_1_1facts__testing_1_1RecordingStore.html#aa9f35acb35457d785367d34a0ab27bf5",
-"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a46c8e214054880a1bd0e880b53e4c5d4",
-"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1DeferredStore.html#a7a7352ac696bf53501512843eb0697fd",
-"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1ScriptedQueries.html#a18353d0d8cd12c0e019b967a2c9b9295",
-"structaw_1_1smlq__sfw_1_1core_1_1AddContactCommand.html#adb618ec0bdab53ac905af870f100748d",
-"structaw_1_1smlq__sfw_1_1core_1_1ManagementCommand.html#ac4a525d34610a3bcd120d8216e39d874",
-"structaw_1_1smlq__sfw_1_1core_1_1ProviderUsage.html",
-"structaw_1_1smlq__sfw_1_1core_1_1WebConfig.html#a435bb8c2fa736e67a1fa1ad2bc09fb22",
-"structaw_1_1smlq__sfw_1_1core_1_1llm_1_1ChatMessage.html#ae64871bd0c8d0e36a298c4490eaf3479",
-"structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1testing_1_1ScriptedTransport_1_1Call.html#abeb580b735f551346127f610654a49a1",
-"structaw_1_1smlq__sfw_1_1infra_1_1mcp_1_1McpClient_1_1Impl.html#ad1cb9e06bf57ffda3aff08dec05d0693",
-"structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1TurnTraceSummary.html#a0229d19f9c9879f4671d393dd34b8945",
-"structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a4f1b6aade551dbb85c5fcaf5862f1347",
-"structchannel__tg__test_1_1Attachment.html",
-"structchannel__tg__test_1_1StartGate.html#ae3a784a8df5f7cf08f759e75bb2c0348",
-"structtools__test_1_1FakeMemoryStore.html#abf559e13f274dc0a2a0941b1336e969d",
-"test__deferred__tick_8cpp.html#ac86ff53345e6271aaf8b4d850c7e5fa0",
-"test__orchestrator_8cpp.html#ad074c643f27662f430ed7d219530988d",
-"test__take__photo_8cpp.html#a92008ecf63e4d91df59419c212bb8020",
-"win32_2terminal__echo_8cpp_source.html"
+"md_docs_2DOMAIN__RULES.html#content--what-may-be-sent-and-how-a-refusal-is-reported",
+"metrics__recall__test_8cpp.html",
+"namespaceaw_1_1smlq__sfw_1_1brain.html#abd64076369748d4f2e3e95abdd902713",
+"namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a650c49763eacf0454bd83e2e27d6db46",
+"namespaceaw_1_1smlq__sfw_1_1core.html#a7e4e8d35d3724eaf357f304652b7889c",
+"namespaceaw_1_1smlq__sfw_1_1core.html#ae619f3c55c2c3dce5aef53fa5fcbd620",
+"namespaceaw_1_1smlq__sfw_1_1infra_1_1llm.html#a36b84c94bfdf22cca0291a6990010179",
+"namespaceaw_1_1smlq__sfw_1_1infra_1_1web.html#a6d12c4e0e4bfb09373982c73c528f096",
+"namespacee2e.html#a4506cef69d95811f0c5b96485c6295b8",
+"prompt__fixture_8hpp.html",
+"storage__metrics_8hpp_source.html",
+"structHandlerLimits.html",
+"structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1ScriptedSleep.html#a781045805273d3c454e020a2471fc0f2",
+"structaw_1_1smlq__sfw_1_1brain_1_1MoodState.html#af4c2756d6a31fa094cda0c52dd01f429",
+"structaw_1_1smlq__sfw_1_1brain_1_1facts__testing_1_1RecordingStore.html#a9380db046e7295e7f08a84b9f82d5747",
+"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1NullMemoryStore.html#a2cbb318dcaa3afd4b8cd55fbbd4bcf39",
+"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1deferred_1_1DeferredStore.html#a690093058b26a95ca18ece44f7ce690b",
+"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1media_1_1ScriptedQueries.html",
+"structaw_1_1smlq__sfw_1_1channel__tg_1_1testing_1_1FakeClock.html#af49fe793ded0116d948527dca93df7de",
+"structaw_1_1smlq__sfw_1_1core_1_1ManagementCommand.html#a9c0dbdff6a85cad62c467b8159d50b6d",
+"structaw_1_1smlq__sfw_1_1core_1_1ProviderConfig.html#aaa0030c220497f3914468f707b88a387",
+"structaw_1_1smlq__sfw_1_1core_1_1WebConfig.html#a329b811d5640f2719c6a93aaaf6b0b38",
+"structaw_1_1smlq__sfw_1_1core_1_1llm_1_1ChatMessage.html#a548037b526db7da0f9d03acaa815a028",
+"structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1testing_1_1ScriptedTransport_1_1Call.html#a90df9d26f7534c5a72b513a1a11f93b9",
+"structaw_1_1smlq__sfw_1_1infra_1_1mcp_1_1McpClient_1_1Impl.html#aa7dde1d01bd2cea73ef02f4c55c546c2",
+"structaw_1_1smlq__sfw_1_1infra_1_1storage_1_1TurnTraceRow.html#ab7d10810e184789f867d6d938d3d1ba3",
+"structaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry_1_1Impl.html#a4bcac4132b564efb1e72416225d6f33b",
+"structaw_1_1smlq__sfw_1_1tools_1_1VoiceToolDeps.html#a2f6ff85df208233490016dd2460c4340",
+"structchannel__tg__test_1_1StartGate.html#aadc39fa697809ac2506186101cff7b9a",
+"structtools__test_1_1FakeMemoryStore.html#ab62f7b2acd3af41dff8e5c36c1e86e23",
+"test__deferred__tick_8cpp.html#a9d10facb94290ab5d4e691af8fa6a907",
+"test__orchestrator_8cpp.html#a89f4d7c6afbc81518a94b76b8918d671",
+"test__take__photo_8cpp.html#a1fbfba9c639e9a29170c079d6c92f1cf",
+"win32_2signal_8cpp_source.html"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';

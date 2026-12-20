@@ -1,5 +1,9 @@
 var NAVTREEINDEX49 =
 {
+"test__take__photo_8cpp.html#a1fbfba9c639e9a29170c079d6c92f1cf":[48,0,5,1,2,2,9,11],
+"test__take__photo_8cpp.html#a359c46b710aa9744032d8af555cc9abd":[48,0,5,1,2,2,9,8],
+"test__take__photo_8cpp.html#a5b624ee2fe9239580f54f69704043dfa":[48,0,5,1,2,2,9,4],
+"test__take__photo_8cpp.html#a7e7da39636ccb4f8e32710063b0b873a":[48,0,5,1,2,2,9,9],
 "test__take__photo_8cpp.html#a92008ecf63e4d91df59419c212bb8020":[48,0,5,1,2,2,9,6],
 "test__take__photo_8cpp.html#aa18d299aea5c4d3284ac708c942164f8":[48,0,5,1,2,2,9,12],
 "test__take__photo_8cpp.html#aa752c3edc4f4104b713a0ac739782c2a":[48,0,5,1,2,2,9,7],
@@ -245,9 +249,5 @@ var NAVTREEINDEX49 =
 "win32_2private__dir_8cpp_source.html":[48,0,5,3,0,1,1,7],
 "win32_2process_8cpp.html":[48,0,5,3,0,1,1,8],
 "win32_2process_8cpp_source.html":[48,0,5,3,0,1,1,8],
-"win32_2signal_8cpp.html":[48,0,5,3,0,1,1,9],
-"win32_2signal_8cpp_source.html":[48,0,5,3,0,1,1,9],
-"win32_2tcp__stream_8cpp.html":[48,0,5,3,0,1,1,10],
-"win32_2tcp__stream_8cpp_source.html":[48,0,5,3,0,1,1,10],
-"win32_2terminal__echo_8cpp.html":[48,0,5,3,0,1,1,11]
+"win32_2signal_8cpp.html":[48,0,5,3,0,1,1,9]
 };
