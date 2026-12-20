@@ -1,5 +1,7 @@
 var NAVTREEINDEX45 =
 {
+"structchannel__tg__test_1_1StartGate.html#a74345beb462b29517bef8f188a7fb4b5":[47,0,1,11,3],
+"structchannel__tg__test_1_1StartGate.html#aadc39fa697809ac2506186101cff7b9a":[45,0,1,11,2],
 "structchannel__tg__test_1_1StartGate.html#aadc39fa697809ac2506186101cff7b9a":[47,0,1,11,2],
 "structchannel__tg__test_1_1StartGate.html#ac99f4fbf59da53207c770db11c7020f2":[45,0,1,11,5],
 "structchannel__tg__test_1_1StartGate.html#ac99f4fbf59da53207c770db11c7020f2":[47,0,1,11,5],
@@ -247,7 +249,5 @@ var NAVTREEINDEX45 =
 "structtools__test_1_1FakeMemoryStore.html#aaf4fd2e9221a805d764d804379b7a672":[47,0,8,4,21],
 "structtools__test_1_1FakeMemoryStore.html#ab31f81984cf67a11d6f1ad140d2fa108":[45,0,9,4,45],
 "structtools__test_1_1FakeMemoryStore.html#ab31f81984cf67a11d6f1ad140d2fa108":[47,0,8,4,45],
-"structtools__test_1_1FakeMemoryStore.html#ab4e92226d9b2350d5a64791be2603c09":[45,0,9,4,12],
-"structtools__test_1_1FakeMemoryStore.html#ab4e92226d9b2350d5a64791be2603c09":[47,0,8,4,12],
-"structtools__test_1_1FakeMemoryStore.html#ab62f7b2acd3af41dff8e5c36c1e86e23":[45,0,9,4,44]
+"structtools__test_1_1FakeMemoryStore.html#ab4e92226d9b2350d5a64791be2603c09":[45,0,9,4,12]
 };

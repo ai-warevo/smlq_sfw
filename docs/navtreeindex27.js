@@ -1,5 +1,7 @@
 var NAVTREEINDEX27 =
 {
+"storage__metrics_8cpp_source.html":[48,0,0,1,0,14],
+"storage__metrics_8hpp.html":[48,0,0,1,0,15],
 "storage__metrics_8hpp_source.html":[48,0,0,1,0,15],
 "storage__test_8cpp.html":[48,0,5,2,6,2,11],
 "storage__test_8cpp.html#a0663e58ffaaa7a037f42901888b280ed":[48,0,5,2,6,2,11,1],
@@ -247,7 +249,5 @@ var NAVTREEINDEX27 =
 "structFixture.html#ae1d23d2b388600b8f884f1afed81bade":[47,0,20,14],
 "structFixture.html#af3bc05579c5d5b042da2e779c4dfb3b7":[47,0,20,20],
 "structFixture.html#af475bd37c7cd90002ecd04668379c95c":[47,0,20,57],
-"structFixture.html#af4b3a458b86bfa5c34b1840753856e1a":[47,0,20,10],
-"structFixture.html#af9913a438fa74b4aef25b68b675f3a47":[47,0,20,16],
-"structFixture.html#afc8371affd7fb806eff53b3254895102":[47,0,20,42]
+"structFixture.html#af4b3a458b86bfa5c34b1840753856e1a":[47,0,20,10]
 };

@@ -1,5 +1,7 @@
 var NAVTREEINDEX49 =
 {
+"test__storage__metrics_8cpp_source.html":[48,0,0,2,20],
+"test__take__photo_8cpp.html":[48,0,5,1,2,2,9],
 "test__take__photo_8cpp.html#a1fbfba9c639e9a29170c079d6c92f1cf":[48,0,5,1,2,2,9,11],
 "test__take__photo_8cpp.html#a359c46b710aa9744032d8af555cc9abd":[48,0,5,1,2,2,9,8],
 "test__take__photo_8cpp.html#a5b624ee2fe9239580f54f69704043dfa":[48,0,5,1,2,2,9,4],
@@ -247,7 +249,5 @@ var NAVTREEINDEX49 =
 "win32_2local__time_8cpp_source.html":[48,0,5,3,0,1,1,6],
 "win32_2private__dir_8cpp.html":[48,0,5,3,0,1,1,7],
 "win32_2private__dir_8cpp_source.html":[48,0,5,3,0,1,1,7],
-"win32_2process_8cpp.html":[48,0,5,3,0,1,1,8],
-"win32_2process_8cpp_source.html":[48,0,5,3,0,1,1,8],
-"win32_2signal_8cpp.html":[48,0,5,3,0,1,1,9]
+"win32_2process_8cpp.html":[48,0,5,3,0,1,1,8]
 };

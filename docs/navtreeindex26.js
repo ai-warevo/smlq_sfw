@@ -1,5 +1,7 @@
 var NAVTREEINDEX26 =
 {
+"prompt__builder_8hpp.html":[48,0,5,1,0,0,0,9],
+"prompt__builder_8hpp_source.html":[48,0,5,1,0,0,0,9],
 "prompt__fixture_8hpp.html":[48,0,5,1,0,2,9],
 "prompt__fixture_8hpp_source.html":[48,0,5,1,0,2,9],
 "prompt__lines_8cpp.html":[48,0,5,1,0,1,3,3],
@@ -247,7 +249,5 @@ var NAVTREEINDEX26 =
 "storage_8cpp_source.html":[48,0,5,0,1,0,16],
 "storage_8hpp.html":[48,0,5,0,0,0,2,12],
 "storage_8hpp_source.html":[48,0,5,0,0,0,2,12],
-"storage__metrics_8cpp.html":[48,0,0,1,0,14],
-"storage__metrics_8cpp_source.html":[48,0,0,1,0,14],
-"storage__metrics_8hpp.html":[48,0,0,1,0,15]
+"storage__metrics_8cpp.html":[48,0,0,1,0,14]
 };

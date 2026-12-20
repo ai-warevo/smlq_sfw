@@ -1,5 +1,7 @@
 var NAVTREEINDEX50 =
 {
+"win32_2process_8cpp_source.html":[48,0,5,3,0,1,1,8],
+"win32_2signal_8cpp.html":[48,0,5,3,0,1,1,9],
 "win32_2signal_8cpp_source.html":[48,0,5,3,0,1,1,9],
 "win32_2tcp__stream_8cpp.html":[48,0,5,3,0,1,1,10],
 "win32_2tcp__stream_8cpp_source.html":[48,0,5,3,0,1,1,10],

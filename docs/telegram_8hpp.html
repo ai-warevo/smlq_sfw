@@ -118,7 +118,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('telegram_8hpp.
 </div><!--header-->
 <div class="contents">
 
-<p>RateLimit, ProxyConfig and <a class="el" href="structTelegramConfig.html">TelegramConfig</a>, with the two credential decoders the channel shares.  
+<p>RateLimit, ProxyConfig and <a class="el" href="structTelegramConfig.html">TelegramConfig</a>, with the two credential decoders the channel shares and the shape check that admits the database key without decoding it.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="types_8hpp_source.html">core/types.hpp</a>&quot;</code><br />
 <code>#include &lt;expected&gt;</code><br />
@@ -143,11 +143,13 @@ Namespaces</h2></td></tr>
 Functions</h2></td></tr>
 <tr class="memitem:a0b53bee38e346b07738f5eb89ab4b910" id="r_a0b53bee38e346b07738f5eb89ab4b910"><td class="memItemLeft">std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1ProxyConfig.html">ProxyConfig</a>, std::string &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a0b53bee38e346b07738f5eb89ab4b910">aw::smlq_sfw::core::parse_proxy_link</a> (std::string_view link)</td></tr>
 <tr class="memdesc:a0b53bee38e346b07738f5eb89ab4b910"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parses a proxy share link: tg://proxy?  <br /></td></tr>
+<tr class="memitem:a157ad83f906f836776cdcff76f585cab" id="r_a157ad83f906f836776cdcff76f585cab"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a157ad83f906f836776cdcff76f585cab">aw::smlq_sfw::core::is_tdlib_db_key_hex</a> (std::string_view hex) noexcept</td></tr>
+<tr class="memdesc:a157ad83f906f836776cdcff76f585cab"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether telegram.tdlib_db_key has the shape parse_tdlib_db_key accepts — even-length hex, at least 16 bytes — decided on the text alone.  <br /></td></tr>
 <tr class="memitem:a63efb4cd0b6306565e0a7f8606da0df0" id="r_a63efb4cd0b6306565e0a7f8606da0df0"><td class="memItemLeft">std::expected&lt; std::string, std::string &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a63efb4cd0b6306565e0a7f8606da0df0">aw::smlq_sfw::core::parse_tdlib_db_key</a> (std::string_view hex)</td></tr>
 <tr class="memdesc:a63efb4cd0b6306565e0a7f8606da0df0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decodes telegram.tdlib_db_key (hex, at least 16 bytes) to the bytes TDLib takes.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>RateLimit, ProxyConfig and <a class="el" href="structTelegramConfig.html">TelegramConfig</a>, with the two credential decoders the channel shares. </p>
+<div class="textblock"><p>RateLimit, ProxyConfig and <a class="el" href="structTelegramConfig.html">TelegramConfig</a>, with the two credential decoders the channel shares and the shape check that admits the database key without decoding it. </p>
 
 <p class="definition">Definition in file <a class="el" href="telegram_8hpp_source.html">telegram.hpp</a>.</p>
 </div></div><!-- contents -->
