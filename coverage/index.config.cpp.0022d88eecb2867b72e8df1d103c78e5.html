@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-16 17:33:29</td>
+      <td>2026-12-20 16:41:43</td>
     </tr>
   </table>
 </div>
@@ -82,7 +82,7 @@
     <tr><td><a href="#l130">aw::smlq_sfw::core::(anonymous namespace)::read_document(std::filesystem::__cxx11::path const&amp;) (line 130)</a></td><td>called 62 times, returned 62 times</td><td>47.0%</td></tr>
     <tr><td><a href="#l214">aw::smlq_sfw::core::load_config_file(std::filesystem::__cxx11::path const&amp;) (line 214)</a></td><td>called 45 times, returned 45 times</td><td>73.0%</td></tr>
     <tr><td><a href="#l190">aw::smlq_sfw::core::parse_config(std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;) (line 190)</a></td><td>called 271 times, returned 271 times</td><td>64.0%</td></tr>
-    <tr><td><a href="#l174">aw::smlq_sfw::core::validate_config[abi:cxx11](aw::smlq_sfw::core::Config const&amp;) (line 174)</a></td><td>called 241 times, returned 241 times</td><td>90.0%</td></tr>
+    <tr><td><a href="#l174">aw::smlq_sfw::core::validate_config[abi:cxx11](aw::smlq_sfw::core::Config const&amp;) (line 174)</a></td><td>called 249 times, returned 249 times</td><td>90.0%</td></tr>
   </table>
 </details>
 
@@ -1694,7 +1694,7 @@
       <td class="lineno"><a id="l174" href="#l174">174</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">241</td>
+      <td class="linecount coveredLine">249</td>
       <td class="src coveredLine"><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">validate_config</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Config</span><span class="o">&amp;</span><span class="w"> </span><span class="n">cfg</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -1703,12 +1703,12 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">2/2</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 2 taken 44 times.</div>
-          <div class="takenBranch">&check; Branch 3 taken 197 times.</div>
+          <div class="takenBranch">&check; Branch 2 taken 49 times.</div>
+          <div class="takenBranch">&check; Branch 3 taken 200 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">438</td>
+      <td class="linecount coveredLine">449</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">auto</span><span class="w"> </span><span class="n">msg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">config_detail</span><span class="o">::</span><span class="n">validate_telegram</span><span class="p">(</span><span class="n">cfg</span><span class="p">.</span><span class="n">telegram</span><span class="p">);</span><span class="w"> </span><span class="o">!</span><span class="n">msg</span><span class="p">.</span><span class="n">empty</span><span class="p">())</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">msg</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -1717,15 +1717,15 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">5/5</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 1 taken 197 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 200 times.</div>
           <div class="takenBranch">&check; Branch 4 taken 32 times.</div>
-          <div class="takenBranch">&check; Branch 5 taken 165 times.</div>
-          <div class="takenBranch">&check; Branch 8 taken 165 times.</div>
+          <div class="takenBranch">&check; Branch 5 taken 168 times.</div>
+          <div class="takenBranch">&check; Branch 8 taken 168 times.</div>
           <div class="takenBranch">&check; Branch 9 taken 32 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">197</td>
+      <td class="linecount coveredLine">200</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">auto</span><span class="w"> </span><span class="n">msg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">config_detail</span><span class="o">::</span><span class="n">validate_llm</span><span class="p">(</span><span class="n">cfg</span><span class="p">.</span><span class="n">llm</span><span class="p">);</span><span class="w"> </span><span class="o">!</span><span class="n">msg</span><span class="p">.</span><span class="n">empty</span><span class="p">())</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">msg</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -1734,15 +1734,15 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">5/5</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 1 taken 165 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 168 times.</div>
           <div class="takenBranch">&check; Branch 4 taken 5 times.</div>
-          <div class="takenBranch">&check; Branch 5 taken 160 times.</div>
-          <div class="takenBranch">&check; Branch 8 taken 160 times.</div>
+          <div class="takenBranch">&check; Branch 5 taken 163 times.</div>
+          <div class="takenBranch">&check; Branch 8 taken 163 times.</div>
           <div class="takenBranch">&check; Branch 9 taken 5 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">165</td>
+      <td class="linecount coveredLine">168</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">auto</span><span class="w"> </span><span class="n">msg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">config_detail</span><span class="o">::</span><span class="n">validate_storage</span><span class="p">(</span><span class="n">cfg</span><span class="p">.</span><span class="n">storage</span><span class="p">);</span><span class="w"> </span><span class="o">!</span><span class="n">msg</span><span class="p">.</span><span class="n">empty</span><span class="p">())</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">msg</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -1751,19 +1751,53 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">5/5</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 1 taken 160 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 163 times.</div>
           <div class="takenBranch">&check; Branch 4 taken 5 times.</div>
-          <div class="takenBranch">&check; Branch 5 taken 155 times.</div>
-          <div class="takenBranch">&check; Branch 8 taken 155 times.</div>
+          <div class="takenBranch">&check; Branch 5 taken 158 times.</div>
+          <div class="takenBranch">&check; Branch 8 taken 158 times.</div>
           <div class="takenBranch">&check; Branch 9 taken 5 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">160</td>
+      <td class="linecount coveredLine">163</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">auto</span><span class="w"> </span><span class="n">msg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">config_detail</span><span class="o">::</span><span class="n">validate_logging</span><span class="p">(</span><span class="n">cfg</span><span class="p">.</span><span class="n">logging</span><span class="p">);</span><span class="w"> </span><span class="o">!</span><span class="n">msg</span><span class="p">.</span><span class="n">empty</span><span class="p">())</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">msg</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l179" href="#l179">179</a></td>
+      <td class="linebranch">
+        <details class="linebranchDetails">
+        <summary class="linebranchSummary">5/5</summary>
+        <div class="linebranchContents">
+          <div class="takenBranch">&check; Branch 1 taken 158 times.</div>
+          <div class="takenBranch">&check; Branch 4 taken 2 times.</div>
+          <div class="takenBranch">&check; Branch 5 taken 156 times.</div>
+          <div class="takenBranch">&check; Branch 8 taken 156 times.</div>
+          <div class="takenBranch">&check; Branch 9 taken 2 times.</div>
+        </div>
+        </details>
+      </td>
+      <td class="linecount coveredLine">158</td>
+      <td class="src coveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">auto</span><span class="w"> </span><span class="n">msg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">config_detail</span><span class="o">::</span><span class="n">validate_facts</span><span class="p">(</span><span class="n">cfg</span><span class="p">.</span><span class="n">facts</span><span class="p">);</span><span class="w"> </span><span class="o">!</span><span class="n">msg</span><span class="p">.</span><span class="n">empty</span><span class="p">())</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">msg</span><span class="p">;</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l180" href="#l180">180</a></td>
+      <td class="linebranch">
+        <details class="linebranchDetails">
+        <summary class="linebranchSummary">5/5</summary>
+        <div class="linebranchContents">
+          <div class="takenBranch">&check; Branch 1 taken 156 times.</div>
+          <div class="takenBranch">&check; Branch 4 taken 1 times.</div>
+          <div class="takenBranch">&check; Branch 5 taken 155 times.</div>
+          <div class="takenBranch">&check; Branch 8 taken 155 times.</div>
+          <div class="takenBranch">&check; Branch 9 taken 1 times.</div>
+        </div>
+        </details>
+      </td>
+      <td class="linecount coveredLine">156</td>
+      <td class="src coveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">auto</span><span class="w"> </span><span class="n">msg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">config_detail</span><span class="o">::</span><span class="n">validate_quiet_hours</span><span class="p">(</span><span class="n">cfg</span><span class="p">.</span><span class="n">quiet_hours</span><span class="p">);</span><span class="w"> </span><span class="o">!</span><span class="n">msg</span><span class="p">.</span><span class="n">empty</span><span class="p">())</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">msg</span><span class="p">;</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l181" href="#l181">181</a></td>
       <td class="linebranch">
         <details class="linebranchDetails">
         <summary class="linebranchSummary">5/5</summary>
@@ -1777,40 +1811,6 @@
         </details>
       </td>
       <td class="linecount coveredLine">155</td>
-      <td class="src coveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">auto</span><span class="w"> </span><span class="n">msg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">config_detail</span><span class="o">::</span><span class="n">validate_facts</span><span class="p">(</span><span class="n">cfg</span><span class="p">.</span><span class="n">facts</span><span class="p">);</span><span class="w"> </span><span class="o">!</span><span class="n">msg</span><span class="p">.</span><span class="n">empty</span><span class="p">())</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">msg</span><span class="p">;</span></td>
-    </tr>
-    <tr class="source-line">
-      <td class="lineno"><a id="l180" href="#l180">180</a></td>
-      <td class="linebranch">
-        <details class="linebranchDetails">
-        <summary class="linebranchSummary">5/5</summary>
-        <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 1 taken 153 times.</div>
-          <div class="takenBranch">&check; Branch 4 taken 1 times.</div>
-          <div class="takenBranch">&check; Branch 5 taken 152 times.</div>
-          <div class="takenBranch">&check; Branch 8 taken 152 times.</div>
-          <div class="takenBranch">&check; Branch 9 taken 1 times.</div>
-        </div>
-        </details>
-      </td>
-      <td class="linecount coveredLine">153</td>
-      <td class="src coveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">auto</span><span class="w"> </span><span class="n">msg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">config_detail</span><span class="o">::</span><span class="n">validate_quiet_hours</span><span class="p">(</span><span class="n">cfg</span><span class="p">.</span><span class="n">quiet_hours</span><span class="p">);</span><span class="w"> </span><span class="o">!</span><span class="n">msg</span><span class="p">.</span><span class="n">empty</span><span class="p">())</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">msg</span><span class="p">;</span></td>
-    </tr>
-    <tr class="source-line">
-      <td class="lineno"><a id="l181" href="#l181">181</a></td>
-      <td class="linebranch">
-        <details class="linebranchDetails">
-        <summary class="linebranchSummary">5/5</summary>
-        <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 1 taken 152 times.</div>
-          <div class="takenBranch">&check; Branch 4 taken 2 times.</div>
-          <div class="takenBranch">&check; Branch 5 taken 150 times.</div>
-          <div class="takenBranch">&check; Branch 8 taken 150 times.</div>
-          <div class="takenBranch">&check; Branch 9 taken 2 times.</div>
-        </div>
-        </details>
-      </td>
-      <td class="linecount coveredLine">152</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">auto</span><span class="w"> </span><span class="n">msg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">config_detail</span><span class="o">::</span><span class="n">validate_proactive</span><span class="p">(</span><span class="n">cfg</span><span class="p">.</span><span class="n">proactive</span><span class="p">);</span><span class="w"> </span><span class="o">!</span><span class="n">msg</span><span class="p">.</span><span class="n">empty</span><span class="p">())</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">msg</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -1819,15 +1819,15 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">3/5</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 1 taken 150 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 153 times.</div>
           <div class="notTakenBranch">&cross; Branch 4 not taken.</div>
-          <div class="takenBranch">&check; Branch 5 taken 150 times.</div>
-          <div class="takenBranch">&check; Branch 8 taken 150 times.</div>
+          <div class="takenBranch">&check; Branch 5 taken 153 times.</div>
+          <div class="takenBranch">&check; Branch 8 taken 153 times.</div>
           <div class="notTakenBranch">&cross; Branch 9 not taken.</div>
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">150</td>
+      <td class="linecount partialCoveredLine">153</td>
       <td class="src partialCoveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">auto</span><span class="w"> </span><span class="n">msg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">config_detail</span><span class="o">::</span><span class="n">validate_presence</span><span class="p">(</span><span class="n">cfg</span><span class="p">.</span><span class="n">presence</span><span class="p">);</span><span class="w"> </span><span class="o">!</span><span class="n">msg</span><span class="p">.</span><span class="n">empty</span><span class="p">())</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">msg</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -1836,15 +1836,15 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">5/5</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 1 taken 150 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 153 times.</div>
           <div class="takenBranch">&check; Branch 4 taken 2 times.</div>
-          <div class="takenBranch">&check; Branch 5 taken 148 times.</div>
-          <div class="takenBranch">&check; Branch 8 taken 148 times.</div>
+          <div class="takenBranch">&check; Branch 5 taken 151 times.</div>
+          <div class="takenBranch">&check; Branch 8 taken 151 times.</div>
           <div class="takenBranch">&check; Branch 9 taken 2 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">150</td>
+      <td class="linecount coveredLine">153</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">auto</span><span class="w"> </span><span class="n">msg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">config_detail</span><span class="o">::</span><span class="n">validate_media</span><span class="p">(</span><span class="n">cfg</span><span class="p">.</span><span class="n">media</span><span class="p">);</span><span class="w"> </span><span class="o">!</span><span class="n">msg</span><span class="p">.</span><span class="n">empty</span><span class="p">())</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">msg</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -1853,15 +1853,15 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">5/5</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 1 taken 148 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 151 times.</div>
           <div class="takenBranch">&check; Branch 4 taken 6 times.</div>
-          <div class="takenBranch">&check; Branch 5 taken 142 times.</div>
-          <div class="takenBranch">&check; Branch 8 taken 142 times.</div>
+          <div class="takenBranch">&check; Branch 5 taken 145 times.</div>
+          <div class="takenBranch">&check; Branch 8 taken 145 times.</div>
           <div class="takenBranch">&check; Branch 9 taken 6 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">148</td>
+      <td class="linecount coveredLine">151</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">auto</span><span class="w"> </span><span class="n">msg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">config_detail</span><span class="o">::</span><span class="n">validate_image</span><span class="p">(</span><span class="n">cfg</span><span class="p">.</span><span class="n">image</span><span class="p">);</span><span class="w"> </span><span class="o">!</span><span class="n">msg</span><span class="p">.</span><span class="n">empty</span><span class="p">())</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">msg</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -1870,15 +1870,15 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">5/5</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 1 taken 142 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 145 times.</div>
           <div class="takenBranch">&check; Branch 4 taken 6 times.</div>
-          <div class="takenBranch">&check; Branch 5 taken 136 times.</div>
-          <div class="takenBranch">&check; Branch 8 taken 136 times.</div>
+          <div class="takenBranch">&check; Branch 5 taken 139 times.</div>
+          <div class="takenBranch">&check; Branch 8 taken 139 times.</div>
           <div class="takenBranch">&check; Branch 9 taken 6 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">142</td>
+      <td class="linecount coveredLine">145</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">auto</span><span class="w"> </span><span class="n">msg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">config_detail</span><span class="o">::</span><span class="n">validate_voice</span><span class="p">(</span><span class="n">cfg</span><span class="p">.</span><span class="n">voice</span><span class="p">);</span><span class="w"> </span><span class="o">!</span><span class="n">msg</span><span class="p">.</span><span class="n">empty</span><span class="p">())</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">msg</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -1887,22 +1887,22 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">5/5</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 1 taken 136 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 139 times.</div>
           <div class="takenBranch">&check; Branch 4 taken 2 times.</div>
-          <div class="takenBranch">&check; Branch 5 taken 134 times.</div>
-          <div class="takenBranch">&check; Branch 8 taken 134 times.</div>
+          <div class="takenBranch">&check; Branch 5 taken 137 times.</div>
+          <div class="takenBranch">&check; Branch 8 taken 137 times.</div>
           <div class="takenBranch">&check; Branch 9 taken 2 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">136</td>
+      <td class="linecount coveredLine">139</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">auto</span><span class="w"> </span><span class="n">msg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">config_detail</span><span class="o">::</span><span class="n">validate_web</span><span class="p">(</span><span class="n">cfg</span><span class="p">.</span><span class="n">web</span><span class="p">);</span><span class="w"> </span><span class="o">!</span><span class="n">msg</span><span class="p">.</span><span class="n">empty</span><span class="p">())</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">msg</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l187" href="#l187">187</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">134</td>
+      <td class="linecount coveredLine">137</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">config_detail</span><span class="o">::</span><span class="n">validate_mcp</span><span class="p">(</span><span class="n">cfg</span><span class="p">.</span><span class="n">mcp</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
