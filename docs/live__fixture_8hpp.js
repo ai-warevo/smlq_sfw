@@ -5,6 +5,7 @@ var live__fixture_8hpp =
     [ "aw::smlq_sfw::brain::testing::live::TooledExecutor", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1TooledExecutor.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1TooledExecutor" ],
     [ "aw::smlq_sfw::brain::testing::live::SuspendingSleep", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1SuspendingSleep.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1SuspendingSleep" ],
     [ "aw::smlq_sfw::brain::testing::live::LongAfterTheFirstDelay", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1LongAfterTheFirstDelay.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1LongAfterTheFirstDelay" ],
+    [ "aw::smlq_sfw::brain::testing::live::ScriptedRangeDelay", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1ScriptedRangeDelay.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1ScriptedRangeDelay" ],
     [ "aw::smlq_sfw::brain::testing::live::Capture", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1Capture.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1Capture" ],
     [ "aw::smlq_sfw::brain::testing::live::Rig", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1Rig.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1Rig" ],
     [ "aw::smlq_sfw::brain::testing::live::Run", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1Run.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1Run" ],

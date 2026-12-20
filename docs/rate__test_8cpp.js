@@ -1,5 +1,6 @@
 var rate__test_8cpp =
 [
+    [ "TEST_CASE", "rate__test_8cpp.html#aa06fa8cb883f9b427b65a61832f59da2", null ],
     [ "TEST_CASE", "rate__test_8cpp.html#aa4631181eb448164434b0614472a6952", null ],
     [ "TEST_CASE", "rate__test_8cpp.html#a2f605b06b59d2632e15753b79610ea03", null ],
     [ "TEST_CASE", "rate__test_8cpp.html#a34725f460f508fd5ce7d5cc7e2731392", null ],

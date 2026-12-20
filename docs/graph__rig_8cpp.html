@@ -118,12 +118,16 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('graph__rig_8cp
 </div><!--header-->
 <div class="contents">
 
-<p>E2eGraph: the production assembly with the scripted model and the injected clocks.  
+<p>E2eGraph: the production assembly with the scripted model, the injected clocks and, for a case that paces a reply, the pauses spent on the channel's own clock.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="graph__rig_8hpp_source.html">graph_rig.hpp</a>&quot;</code><br />
 <code>#include &quot;storage/deferred_turn_store.hpp&quot;</code><br />
+<code>#include &lt;chrono&gt;</code><br />
+<code>#include &lt;memory&gt;</code><br />
+<code>#include &lt;mutex&gt;</code><br />
 <code>#include &lt;stdexcept&gt;</code><br />
 <code>#include &lt;utility&gt;</code><br />
+<code>#include &lt;vector&gt;</code><br />
 </div>
 <p><a href="graph__rig_8cpp_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -132,7 +136,7 @@ Namespaces</h2></td></tr>
 <tr class="memitem:e2e" id="r_e2e"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespacee2e.html">e2e</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>E2eGraph: the production assembly with the scripted model and the injected clocks. </p>
+<div class="textblock"><p>E2eGraph: the production assembly with the scripted model, the injected clocks and, for a case that paces a reply, the pauses spent on the channel's own clock. </p>
 
 <p class="definition">Definition in file <a class="el" href="graph__rig_8cpp_source.html">graph_rig.cpp</a>.</p>
 </div></div><!-- contents -->

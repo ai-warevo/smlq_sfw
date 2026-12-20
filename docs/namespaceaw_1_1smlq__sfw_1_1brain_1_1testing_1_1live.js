@@ -5,6 +5,7 @@ var namespaceaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live =
     [ "TooledExecutor", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1TooledExecutor.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1TooledExecutor" ],
     [ "SuspendingSleep", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1SuspendingSleep.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1SuspendingSleep" ],
     [ "LongAfterTheFirstDelay", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1LongAfterTheFirstDelay.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1LongAfterTheFirstDelay" ],
+    [ "ScriptedRangeDelay", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1ScriptedRangeDelay.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1ScriptedRangeDelay" ],
     [ "Capture", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1Capture.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1Capture" ],
     [ "Rig", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1Rig.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1Rig" ],
     [ "Run", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1Run.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1Run" ],

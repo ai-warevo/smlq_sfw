@@ -1,5 +1,11 @@
 var NAVTREEINDEX17 =
 {
+"md_docs_2DOMAIN__BOUNDARIES.html#the-two-seams":[10,0],
+"md_docs_2DOMAIN__BOUNDARIES.html#when-not-to-use-the-bus":[10,5],
+"md_docs_2DOMAIN__RULES.html":[11],
+"md_docs_2DOMAIN__RULES.html#access--who-may-interact":[11,1],
+"md_docs_2DOMAIN__RULES.html#brain--in-which-order-conversations-are-answered":[11,4],
+"md_docs_2DOMAIN__RULES.html#chat--which-inbound-messages-are-answered":[11,2],
 "md_docs_2DOMAIN__RULES.html#content--what-may-be-sent-and-how-a-refusal-is-reported":[11,6],
 "md_docs_2DOMAIN__RULES.html#gaps":[11,7],
 "md_docs_2DOMAIN__RULES.html#how-to-read-an-entry":[11,0],
@@ -243,11 +249,5 @@ var NAVTREEINDEX17 =
 "metrics__mcp__test_8cpp_source.html":[48,0,5,2,7,2,2],
 "metrics__media__test_8cpp.html":[48,0,5,2,7,2,3],
 "metrics__media__test_8cpp.html#a915521b883ad86d1a90de78c1acb60a4":[48,0,5,2,7,2,3,0],
-"metrics__media__test_8cpp_source.html":[48,0,5,2,7,2,3],
-"metrics__provider_8cpp.html":[48,0,5,2,7,1,7],
-"metrics__provider_8cpp_source.html":[48,0,5,2,7,1,7],
-"metrics__provider__test_8cpp.html":[48,0,5,2,7,2,4],
-"metrics__provider__test_8cpp.html#a533a9881d5c1fa322f8fefa4de186dd4":[48,0,5,2,7,2,4,0],
-"metrics__provider__test_8cpp.html#ae0d6e1239f7b018f331a2fe959a40f43":[48,0,5,2,7,2,4,1],
-"metrics__provider__test_8cpp_source.html":[48,0,5,2,7,2,4]
+"metrics__media__test_8cpp_source.html":[48,0,5,2,7,2,3]
 };

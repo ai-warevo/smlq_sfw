@@ -1,5 +1,11 @@
 var NAVTREEINDEX18 =
 {
+"metrics__provider_8cpp.html":[48,0,5,2,7,1,7],
+"metrics__provider_8cpp_source.html":[48,0,5,2,7,1,7],
+"metrics__provider__test_8cpp.html":[48,0,5,2,7,2,4],
+"metrics__provider__test_8cpp.html#a533a9881d5c1fa322f8fefa4de186dd4":[48,0,5,2,7,2,4,0],
+"metrics__provider__test_8cpp.html#ae0d6e1239f7b018f331a2fe959a40f43":[48,0,5,2,7,2,4,1],
+"metrics__provider__test_8cpp_source.html":[48,0,5,2,7,2,4],
 "metrics__recall__test_8cpp.html":[48,0,5,2,7,2,5],
 "metrics__recall__test_8cpp.html#af32c5cf62b771877cca84a4adb77d7cf":[48,0,5,2,7,2,5,0],
 "metrics__recall__test_8cpp_source.html":[48,0,5,2,7,2,5],
@@ -151,7 +157,6 @@ var NAVTREEINDEX18 =
 "namespaceaw_1_1smlq__sfw_1_1brain.html#a28ef84dd0a1140b3147e8f41d1e1ac6e":[45,0,0,0,1,99],
 "namespaceaw_1_1smlq__sfw_1_1brain.html#a2925339b9d58691a1a8921c210fce803":[45,0,0,0,1,209],
 "namespaceaw_1_1smlq__sfw_1_1brain.html#a2b939789c6602a934b0e60136fee503c":[45,0,0,0,1,164],
-"namespaceaw_1_1smlq__sfw_1_1brain.html#a31ccbb78eb92157ba860802c74097bb8":[45,0,0,0,1,73],
 "namespaceaw_1_1smlq__sfw_1_1brain.html#a32614d948b2a3c9cc168f712f19be5c5":[45,0,0,0,1,144],
 "namespaceaw_1_1smlq__sfw_1_1brain.html#a36178694a7b4a50d29a443b1a3b77c5d":[45,0,0,0,1,136],
 "namespaceaw_1_1smlq__sfw_1_1brain.html#a378414facd116ea8ba0947c91ef0fe7e":[45,0,0,0,1,158],
@@ -244,10 +249,5 @@ var NAVTREEINDEX18 =
 "namespaceaw_1_1smlq__sfw_1_1brain.html#ab67b59631c87f230bb1bf4fd459ed8ab":[45,0,0,0,1,233],
 "namespaceaw_1_1smlq__sfw_1_1brain.html#ab70aa8ab08fc8903983426622d0fc919":[45,0,0,0,1,223],
 "namespaceaw_1_1smlq__sfw_1_1brain.html#ab7f9d019873ceb044f782389c6529f4b":[45,0,0,0,1,188],
-"namespaceaw_1_1smlq__sfw_1_1brain.html#ab80d61648b690545e42704949b282e1e":[45,0,0,0,1,141],
-"namespaceaw_1_1smlq__sfw_1_1brain.html#ab9e77e0a95f3a141e757563b75e086d4":[45,0,0,0,1,135],
-"namespaceaw_1_1smlq__sfw_1_1brain.html#aba64c7940be5c02fa68e60ce5eecb2fc":[45,0,0,0,1,156],
-"namespaceaw_1_1smlq__sfw_1_1brain.html#abb196a179889c5aa1f6c04d316405d14":[45,0,0,0,1,57],
-"namespaceaw_1_1smlq__sfw_1_1brain.html#abca42383641a45474fe573bee9180a77":[45,0,0,0,1,104],
-"namespaceaw_1_1smlq__sfw_1_1brain.html#abce780188eafaabd0e5b11a514e9bc91":[45,0,0,0,1,94]
+"namespaceaw_1_1smlq__sfw_1_1brain.html#ab80d61648b690545e42704949b282e1e":[45,0,0,0,1,141]
 };

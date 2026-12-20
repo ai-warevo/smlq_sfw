@@ -133,12 +133,13 @@ Inheritance diagram for aw::smlq_sfw::brain::NaturalEchoDelay:</div>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:ac53472a1944b840f6372d58d68445c50" id="r_ac53472a1944b840f6372d58d68445c50"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ac53472a1944b840f6372d58d68445c50">NaturalEchoDelay</a> (std::chrono::milliseconds min=std::chrono::milliseconds{1500}, std::chrono::milliseconds max=std::chrono::milliseconds{3000})</td></tr>
 <tr class="memitem:a406ddca7879e91f7de8419356ae2a5d0" id="r_a406ddca7879e91f7de8419356ae2a5d0"><td class="memItemLeft">std::chrono::milliseconds&#160;</td><td class="memItemRight"><a class="el" href="#a406ddca7879e91f7de8419356ae2a5d0">pick</a> () override</td></tr>
+<tr class="memitem:aec6b7741f8dee3d5ac82eefc410fe43a" id="r_aec6b7741f8dee3d5ac82eefc410fe43a"><td class="memItemLeft">std::chrono::milliseconds&#160;</td><td class="memItemRight"><a class="el" href="#aec6b7741f8dee3d5ac82eefc410fe43a">minimum</a> () const override</td></tr>
 <tr class="inherit_header pub_methods_classaw_1_1smlq__sfw_1_1brain_1_1EchoDelayPolicy"><td colspan="2">Public Member Functions inherited from <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1EchoDelayPolicy.html">aw::smlq_sfw::brain::EchoDelayPolicy</a></td></tr>
 <tr class="memitem:a8ff6bedfeca882fb86db0bfaa92fd173 pub_methods_classaw_1_1smlq__sfw_1_1brain_1_1EchoDelayPolicy" id="r_a8ff6bedfeca882fb86db0bfaa92fd173"><td class="memItemLeft">virtual&#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1EchoDelayPolicy.html#a8ff6bedfeca882fb86db0bfaa92fd173">~EchoDelayPolicy</a> ()=default</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="echo__delay_8hpp_source.html#l00029">29</a> of file <a class="el" href="echo__delay_8hpp_source.html">echo_delay.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="echo__delay_8hpp_source.html#l00034">34</a> of file <a class="el" href="echo__delay_8hpp_source.html">echo_delay.hpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="ac53472a1944b840f6372d58d68445c50" name="ac53472a1944b840f6372d58d68445c50"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ac53472a1944b840f6372d58d68445c50">&#9670;&#160;</a></span>NaturalEchoDelay()</h2>
@@ -167,11 +168,40 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="echo__delay_8hpp_source.html#l00031">31</a> of file <a class="el" href="echo__delay_8hpp_source.html">echo_delay.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="echo__delay_8hpp_source.html#l00036">36</a> of file <a class="el" href="echo__delay_8hpp_source.html">echo_delay.hpp</a>.</p>
 
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="aec6b7741f8dee3d5ac82eefc410fe43a" name="aec6b7741f8dee3d5ac82eefc410fe43a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aec6b7741f8dee3d5ac82eefc410fe43a">&#9670;&#160;</a></span>minimum()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::chrono::milliseconds aw::smlq_sfw::brain::NaturalEchoDelay::minimum </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reimplemented from <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1EchoDelayPolicy.html#a3da0e945ac17a4674065b1e9537ecb01">aw::smlq_sfw::brain::EchoDelayPolicy</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="echo__delay_8hpp_source.html#l00046">46</a> of file <a class="el" href="echo__delay_8hpp_source.html">echo_delay.hpp</a>.</p>
+
+</div>
+</div>
 <a id="a406ddca7879e91f7de8419356ae2a5d0" name="a406ddca7879e91f7de8419356ae2a5d0"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a406ddca7879e91f7de8419356ae2a5d0">&#9670;&#160;</a></span>pick()</h2>
 
@@ -197,7 +227,7 @@ Public Member Functions</h2></td></tr>
 
 <p>Implements <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1EchoDelayPolicy.html#ac93030b774689ad194f9a537160092fb">aw::smlq_sfw::brain::EchoDelayPolicy</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="echo__delay_8hpp_source.html#l00035">35</a> of file <a class="el" href="echo__delay_8hpp_source.html">echo_delay.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="echo__delay_8hpp_source.html#l00041">41</a> of file <a class="el" href="echo__delay_8hpp_source.html">echo_delay.hpp</a>.</p>
 
 </div>
 </div>

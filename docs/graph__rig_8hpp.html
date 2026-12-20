@@ -118,7 +118,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('graph__rig_8hp
 </div><!--header-->
 <div class="contents">
 
-<p>E2eGraph — the real turn graph over E2eChannel: the production <a class="el" href="classOrchestrator.html">Orchestrator</a> assembly with the scripted model and every real-time element injected.  
+<p>E2eGraph — the real turn graph over E2eChannel: the production <a class="el" href="classOrchestrator.html">Orchestrator</a> assembly with the scripted model and every real-time element injected, the pauses on the channel's own clock when a case paces a reply.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="channel__rig_8hpp_source.html">channel_rig.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="orchestrator_8hpp_source.html">brain/orchestrator.hpp</a>&quot;</code><br />
@@ -143,6 +143,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('graph__rig_8hp
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:e2e_3A_3AE2eModel" id="r_e2e_3A_3AE2eModel"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structe2e_1_1E2eModel.html">e2e::E2eModel</a></td></tr>
+<tr class="memitem:e2e_3A_3AGraphPacing" id="r_e2e_3A_3AGraphPacing"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structe2e_1_1GraphPacing.html">e2e::GraphPacing</a></td></tr>
 <tr class="memitem:e2e_3A_3AE2eGraph" id="r_e2e_3A_3AE2eGraph"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classe2e_1_1E2eGraph.html">e2e::E2eGraph</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
@@ -155,7 +156,7 @@ Functions</h2></td></tr>
 <tr class="memitem:a8e29464fe0e8d10bb302417b83d19665" id="r_a8e29464fe0e8d10bb302417b83d19665"><td class="memItemLeft">std::vector&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateRequest.html">cllm::GenerateRequest</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespacee2e.html#a8e29464fe0e8d10bb302417b83d19665">e2e::reply_requests</a> (const <a class="el" href="structe2e_1_1E2eModel.html">E2eModel</a> &amp;model)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>E2eGraph — the real turn graph over E2eChannel: the production <a class="el" href="classOrchestrator.html">Orchestrator</a> assembly with the scripted model and every real-time element injected. </p>
+<div class="textblock"><p>E2eGraph — the real turn graph over E2eChannel: the production <a class="el" href="classOrchestrator.html">Orchestrator</a> assembly with the scripted model and every real-time element injected, the pauses on the channel's own clock when a case paces a reply. </p>
 <p>Test support, never public. </p>
 
 <p class="definition">Definition in file <a class="el" href="graph__rig_8hpp_source.html">graph_rig.hpp</a>.</p>

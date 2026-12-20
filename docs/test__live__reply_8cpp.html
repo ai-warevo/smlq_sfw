@@ -118,22 +118,29 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('test__live__re
 </div><!--header-->
 <div class="contents">
 
-<p>the reply read as it is written: the piece that leaves while the stream is still open, the forty-character gate, one typing indicator and one pause per later piece, one send per piece and no edit, the fallback before the first piece, the stop after it, the cancelled stream, the setting switched off, and the turns that are asked whole and cut the same way.  
+<p>the reply read as it is written: the piece that leaves while the stream is still open, the forty-character gate, one typing indicator and one pause per later piece — the pause paced by the chat's <span class="tt">sendMessage</span> quota, the policy's spread kept, and the rate the factory is handed turned into that floor — one send per piece and no edit, the fallback before the first piece, the stop after it, the cancelled stream, the setting switched off, and the turns that are asked whole and cut the same way.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="live__fixture_8hpp_source.html">live_fixture.hpp</a>&quot;</code><br />
 <code>#include &lt;catch2/catch_test_macros.hpp&gt;</code><br />
 <code>#include &lt;spdlog/spdlog.h&gt;</code><br />
+<code>#include &lt;array&gt;</code><br />
 <code>#include &lt;chrono&gt;</code><br />
 <code>#include &lt;cstddef&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
+<code>#include &lt;optional&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
+<code>#include &lt;string_view&gt;</code><br />
 <code>#include &lt;utility&gt;</code><br />
+<code>#include &lt;vector&gt;</code><br />
 </div>
 <p><a href="test__live__reply_8cpp_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:ae79743e997e8e9bc5cfeda2cb3c83ff9" id="r_ae79743e997e8e9bc5cfeda2cb3c83ff9"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ae79743e997e8e9bc5cfeda2cb3c83ff9">TEST_CASE</a> (&quot;brain: a reply is sent piece by piece while it is still being written&quot;, &quot;[brain][live][RULE-CONTENT-09][<a class="el" href="namespacee2e.html">e2e</a>][E2E-LIVE-01]&quot;)</td></tr>
+<tr class="memitem:a7951c2782a378955cd813dc56b7d71c9" id="r_a7951c2782a378955cd813dc56b7d71c9"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a7951c2782a378955cd813dc56b7d71c9">TEST_CASE</a> (&quot;brain: a five-piece live reply is paced by the chat's sendMessage quota&quot;, &quot;[brain][live]&quot;)</td></tr>
+<tr class="memitem:a7413f75f76c153c2a945a27ff96c4c56" id="r_a7413f75f76c153c2a945a27ff96c4c56"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a7413f75f76c153c2a945a27ff96c4c56">TEST_CASE</a> (&quot;brain: the quota floor keeps the natural spread of the pauses&quot;, &quot;[brain][live]&quot;)</td></tr>
+<tr class="memitem:a77cec746e0b7dd56c1609e887c8d165d" id="r_a77cec746e0b7dd56c1609e887c8d165d"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a77cec746e0b7dd56c1609e887c8d165d">TEST_CASE</a> (&quot;brain: create_orchestrator floors a later piece's pause by the quota it is handed&quot;, &quot;[brain][live]&quot;)</td></tr>
 <tr class="memitem:a4fa094e91610471714353f119e14e537" id="r_a4fa094e91610471714353f119e14e537"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a4fa094e91610471714353f119e14e537">TEST_CASE</a> (&quot;brain: a sentence under forty characters waits for the next one before it is sent&quot;, &quot;[brain][live][RULE-CONTENT-09]&quot;)</td></tr>
 <tr class="memitem:a44d61b7fb90aa02c97aa2e71709e2df2" id="r_a44d61b7fb90aa02c97aa2e71709e2df2"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a44d61b7fb90aa02c97aa2e71709e2df2">TEST_CASE</a> (&quot;brain: a stream that fails before its first piece publishes the fallback&quot;, &quot;[brain][live][RULE-CONTENT-09][<a class="el" href="namespacee2e.html">e2e</a>][E2E-LIVE-02]&quot;)</td></tr>
 <tr class="memitem:a7a1c592ade25eea8eebc282d4adad2e3" id="r_a7a1c592ade25eea8eebc282d4adad2e3"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a7a1c592ade25eea8eebc282d4adad2e3">TEST_CASE</a> (&quot;brain: a stream that fails after its first piece stops and sends no tail&quot;, &quot;[brain][live][RULE-CONTENT-09][<a class="el" href="namespacee2e.html">e2e</a>][E2E-LIVE-03]&quot;)</td></tr>
@@ -144,13 +151,36 @@ Functions</h2></td></tr>
 <tr class="memitem:a72e338908daede0556198c3fe5332945" id="r_a72e338908daede0556198c3fe5332945"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a72e338908daede0556198c3fe5332945">TEST_CASE</a> (&quot;brain: an <a class="el" href="test__prompt_8cpp.html#ae62bb1007d6da35e5080d0915ff8cbf0">incoming</a> attachment marker is stripped from a streamed or a whole-reply run&quot;, &quot;[brain][live]&quot;)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>the reply read as it is written: the piece that leaves while the stream is still open, the forty-character gate, one typing indicator and one pause per later piece, one send per piece and no edit, the fallback before the first piece, the stop after it, the cancelled stream, the setting switched off, and the turns that are asked whole and cut the same way. </p>
+<div class="textblock"><p>the reply read as it is written: the piece that leaves while the stream is still open, the forty-character gate, one typing indicator and one pause per later piece — the pause paced by the chat's <span class="tt">sendMessage</span> quota, the policy's spread kept, and the rate the factory is handed turned into that floor — one send per piece and no edit, the fallback before the first piece, the stop after it, the cancelled stream, the setting switched off, and the turns that are asked whole and cut the same way. </p>
 <p>The three E2E-LIVE cases run here in the <a class="el" href="namespacee2e.html">e2e</a> binary: the real pipeline over the scripted model, as the lane and memory cases do </p>
 
 <p class="definition">Definition in file <a class="el" href="test__live__reply_8cpp_source.html">test_live_reply.cpp</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="a7951c2782a378955cd813dc56b7d71c9" name="a7951c2782a378955cd813dc56b7d71c9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7951c2782a378955cd813dc56b7d71c9">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/12]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;brain: a five-piece live reply is paced by the chat's sendMessage quota&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[brain][live]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="test__live__reply_8cpp_source.html#l00186">186</a> of file <a class="el" href="test__live__reply_8cpp_source.html">test_live_reply.cpp</a>.</p>
+
+</div>
+</div>
 <a id="ae79743e997e8e9bc5cfeda2cb3c83ff9" name="ae79743e997e8e9bc5cfeda2cb3c83ff9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae79743e997e8e9bc5cfeda2cb3c83ff9">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/9]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ae79743e997e8e9bc5cfeda2cb3c83ff9">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/12]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -168,12 +198,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__live__reply_8cpp_source.html#l00050">50</a> of file <a class="el" href="test__live__reply_8cpp_source.html">test_live_reply.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__live__reply_8cpp_source.html#l00120">120</a> of file <a class="el" href="test__live__reply_8cpp_source.html">test_live_reply.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a4fa094e91610471714353f119e14e537" name="a4fa094e91610471714353f119e14e537"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4fa094e91610471714353f119e14e537">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/9]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a4fa094e91610471714353f119e14e537">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/12]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -191,12 +221,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__live__reply_8cpp_source.html#l00107">107</a> of file <a class="el" href="test__live__reply_8cpp_source.html">test_live_reply.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__live__reply_8cpp_source.html#l00246">246</a> of file <a class="el" href="test__live__reply_8cpp_source.html">test_live_reply.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a68a2126cd6cb7232dc13806c4542b435" name="a68a2126cd6cb7232dc13806c4542b435"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a68a2126cd6cb7232dc13806c4542b435">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/9]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a68a2126cd6cb7232dc13806c4542b435">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/12]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -214,12 +244,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__live__reply_8cpp_source.html#l00188">188</a> of file <a class="el" href="test__live__reply_8cpp_source.html">test_live_reply.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__live__reply_8cpp_source.html#l00327">327</a> of file <a class="el" href="test__live__reply_8cpp_source.html">test_live_reply.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a7a1c592ade25eea8eebc282d4adad2e3" name="a7a1c592ade25eea8eebc282d4adad2e3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7a1c592ade25eea8eebc282d4adad2e3">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/9]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a7a1c592ade25eea8eebc282d4adad2e3">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/12]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -237,12 +267,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__live__reply_8cpp_source.html#l00156">156</a> of file <a class="el" href="test__live__reply_8cpp_source.html">test_live_reply.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__live__reply_8cpp_source.html#l00295">295</a> of file <a class="el" href="test__live__reply_8cpp_source.html">test_live_reply.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a44d61b7fb90aa02c97aa2e71709e2df2" name="a44d61b7fb90aa02c97aa2e71709e2df2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a44d61b7fb90aa02c97aa2e71709e2df2">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/9]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a44d61b7fb90aa02c97aa2e71709e2df2">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/12]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -260,12 +290,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__live__reply_8cpp_source.html#l00130">130</a> of file <a class="el" href="test__live__reply_8cpp_source.html">test_live_reply.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__live__reply_8cpp_source.html#l00269">269</a> of file <a class="el" href="test__live__reply_8cpp_source.html">test_live_reply.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a4f6b09fad9c3717d78ca0df107622062" name="a4f6b09fad9c3717d78ca0df107622062"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4f6b09fad9c3717d78ca0df107622062">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/9]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a4f6b09fad9c3717d78ca0df107622062">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[7/12]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -293,12 +323,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__live__reply_8cpp_source.html#l00233">233</a> of file <a class="el" href="test__live__reply_8cpp_source.html">test_live_reply.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__live__reply_8cpp_source.html#l00372">372</a> of file <a class="el" href="test__live__reply_8cpp_source.html">test_live_reply.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a72e338908daede0556198c3fe5332945" name="a72e338908daede0556198c3fe5332945"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a72e338908daede0556198c3fe5332945">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[7/9]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a72e338908daede0556198c3fe5332945">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[8/12]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -316,12 +346,58 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__live__reply_8cpp_source.html#l00285">285</a> of file <a class="el" href="test__live__reply_8cpp_source.html">test_live_reply.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__live__reply_8cpp_source.html#l00424">424</a> of file <a class="el" href="test__live__reply_8cpp_source.html">test_live_reply.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a77cec746e0b7dd56c1609e887c8d165d" name="a77cec746e0b7dd56c1609e887c8d165d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a77cec746e0b7dd56c1609e887c8d165d">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[9/12]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;brain: create_orchestrator floors a later piece's pause by the quota it is handed&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[brain][live]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="test__live__reply_8cpp_source.html#l00226">226</a> of file <a class="el" href="test__live__reply_8cpp_source.html">test_live_reply.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a7413f75f76c153c2a945a27ff96c4c56" name="a7413f75f76c153c2a945a27ff96c4c56"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7413f75f76c153c2a945a27ff96c4c56">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[10/12]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;brain: the quota floor keeps the natural spread of the pauses&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[brain][live]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="test__live__reply_8cpp_source.html#l00204">204</a> of file <a class="el" href="test__live__reply_8cpp_source.html">test_live_reply.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a11f3eb040ca274775301ada5d5243334" name="a11f3eb040ca274775301ada5d5243334"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a11f3eb040ca274775301ada5d5243334">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[8/9]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a11f3eb040ca274775301ada5d5243334">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[11/12]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -339,12 +415,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__live__reply_8cpp_source.html#l00214">214</a> of file <a class="el" href="test__live__reply_8cpp_source.html">test_live_reply.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__live__reply_8cpp_source.html#l00353">353</a> of file <a class="el" href="test__live__reply_8cpp_source.html">test_live_reply.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a77b3b4c51cae3ac43d2e9c7f67452f4d" name="a77b3b4c51cae3ac43d2e9c7f67452f4d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a77b3b4c51cae3ac43d2e9c7f67452f4d">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[9/9]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a77b3b4c51cae3ac43d2e9c7f67452f4d">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[12/12]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -362,7 +438,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__live__reply_8cpp_source.html#l00264">264</a> of file <a class="el" href="test__live__reply_8cpp_source.html">test_live_reply.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__live__reply_8cpp_source.html#l00403">403</a> of file <a class="el" href="test__live__reply_8cpp_source.html">test_live_reply.cpp</a>.</p>
 
 </div>
 </div>

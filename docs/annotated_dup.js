@@ -70,6 +70,7 @@ var annotated_dup =
               [ "TooledExecutor", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1TooledExecutor.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1TooledExecutor" ],
               [ "SuspendingSleep", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1SuspendingSleep.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1SuspendingSleep" ],
               [ "LongAfterTheFirstDelay", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1LongAfterTheFirstDelay.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1LongAfterTheFirstDelay" ],
+              [ "ScriptedRangeDelay", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1ScriptedRangeDelay.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1ScriptedRangeDelay" ],
               [ "Capture", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1Capture.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1Capture" ],
               [ "Rig", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1Rig.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1Rig" ],
               [ "Run", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1Run.html", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1Run" ]
@@ -555,6 +556,7 @@ var annotated_dup =
       [ "E2eChannel", "classe2e_1_1E2eChannel.html", "classe2e_1_1E2eChannel" ],
       [ "E2eGraph", "classe2e_1_1E2eGraph.html", "classe2e_1_1E2eGraph" ],
       [ "E2eModel", "structe2e_1_1E2eModel.html", "structe2e_1_1E2eModel" ],
+      [ "GraphPacing", "structe2e_1_1GraphPacing.html", "structe2e_1_1GraphPacing" ],
       [ "ScriptedTdClient", "classe2e_1_1ScriptedTdClient.html", "classe2e_1_1ScriptedTdClient" ]
     ] ],
     [ "embedding_eval", "namespaceembedding__eval.html", [

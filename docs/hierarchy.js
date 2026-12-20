@@ -73,7 +73,8 @@ var hierarchy =
     [ "aw::smlq_sfw::brain::EchoDelayPolicy", "classaw_1_1smlq__sfw_1_1brain_1_1EchoDelayPolicy.html", [
       [ "aw::smlq_sfw::brain::NaturalEchoDelay", "classaw_1_1smlq__sfw_1_1brain_1_1NaturalEchoDelay.html", null ],
       [ "aw::smlq_sfw::brain::testing::FixedDelay", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1FixedDelay.html", null ],
-      [ "aw::smlq_sfw::brain::testing::live::LongAfterTheFirstDelay", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1LongAfterTheFirstDelay.html", null ]
+      [ "aw::smlq_sfw::brain::testing::live::LongAfterTheFirstDelay", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1LongAfterTheFirstDelay.html", null ],
+      [ "aw::smlq_sfw::brain::testing::live::ScriptedRangeDelay", "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1ScriptedRangeDelay.html", null ]
     ] ],
     [ "aw::smlq_sfw::core::EditMessageTextCommand", "structaw_1_1smlq__sfw_1_1core_1_1EditMessageTextCommand.html", null ],
     [ "aw::smlq_sfw::core::llm::EmbeddingRequest", "structaw_1_1smlq__sfw_1_1core_1_1llm_1_1EmbeddingRequest.html", null ],
@@ -115,6 +116,7 @@ var hierarchy =
     [ "aw::smlq_sfw::core::llm::GenerateResponse", "structaw_1_1smlq__sfw_1_1core_1_1llm_1_1GenerateResponse.html", null ],
     [ "aw::smlq_sfw::app::wiring::Graph", "structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1Graph.html", null ],
     [ "aw::smlq_sfw::app::wiring::GraphDeps", "structaw_1_1smlq__sfw_1_1app_1_1wiring_1_1GraphDeps.html", null ],
+    [ "e2e::GraphPacing", "structe2e_1_1GraphPacing.html", null ],
     [ "aw::smlq_sfw::qr::Grid", "classaw_1_1smlq__sfw_1_1qr_1_1Grid.html", null ],
     [ "aw::smlq_sfw::brain::Handler&lt; T &gt;", "classaw_1_1smlq__sfw_1_1brain_1_1Handler.html", null ],
     [ "aw::smlq_sfw::brain::Handler&lt; core::channel::MessageReceivedEvent &gt;", "classaw_1_1smlq__sfw_1_1brain_1_1Handler.html", [

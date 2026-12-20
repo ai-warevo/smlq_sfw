@@ -5,6 +5,7 @@ var namespacee2e =
     [ "E2eChannel", "classe2e_1_1E2eChannel.html", "classe2e_1_1E2eChannel" ],
     [ "E2eGraph", "classe2e_1_1E2eGraph.html", "classe2e_1_1E2eGraph" ],
     [ "E2eModel", "structe2e_1_1E2eModel.html", "structe2e_1_1E2eModel" ],
+    [ "GraphPacing", "structe2e_1_1GraphPacing.html", "structe2e_1_1GraphPacing" ],
     [ "ScriptedTdClient", "classe2e_1_1ScriptedTdClient.html", "classe2e_1_1ScriptedTdClient" ],
     [ "is_recall_rewrite", "namespacee2e.html#af825ef10084b3e4a9b6b19d009eb02ed", null ],
     [ "make_process_channel", "namespacee2e.html#a8a79a7effc9b7161d8f51d5f7a43fdae", null ],

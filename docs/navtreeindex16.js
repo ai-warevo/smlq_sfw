@@ -1,5 +1,11 @@
 var NAVTREEINDEX16 =
 {
+"job__gate__test_8cpp_source.html":[48,0,5,2,1,2,5],
+"json__support_8cpp.html":[48,0,5,0,1,0,6],
+"json__support_8cpp_source.html":[48,0,5,0,1,0,6],
+"json__support_8hpp.html":[48,0,5,0,1,0,7],
+"json__support_8hpp_source.html":[48,0,5,0,1,0,7],
+"labels_8hpp.html":[48,0,5,0,0,0,9,1],
 "labels_8hpp_source.html":[48,0,5,0,0,0,9,1],
 "labels__provider_8hpp.html":[48,0,5,0,0,0,9,2],
 "labels__provider_8hpp_source.html":[48,0,5,0,0,0,9,2],
@@ -243,11 +249,5 @@ var NAVTREEINDEX16 =
 "md_docs_2DOMAIN__BOUNDARIES.html#inside-a-domain-the-src-ladders":[10,2],
 "md_docs_2DOMAIN__BOUNDARIES.html#semantics-that-shape-the-code":[10,7],
 "md_docs_2DOMAIN__BOUNDARIES.html#the-lane":[10,6],
-"md_docs_2DOMAIN__BOUNDARIES.html#the-tool-contract-crosses-as-a-query":[10,3],
-"md_docs_2DOMAIN__BOUNDARIES.html#the-two-seams":[10,0],
-"md_docs_2DOMAIN__BOUNDARIES.html#when-not-to-use-the-bus":[10,5],
-"md_docs_2DOMAIN__RULES.html":[11],
-"md_docs_2DOMAIN__RULES.html#access--who-may-interact":[11,1],
-"md_docs_2DOMAIN__RULES.html#brain--in-which-order-conversations-are-answered":[11,4],
-"md_docs_2DOMAIN__RULES.html#chat--which-inbound-messages-are-answered":[11,2]
+"md_docs_2DOMAIN__BOUNDARIES.html#the-tool-contract-crosses-as-a-query":[10,3]
 };

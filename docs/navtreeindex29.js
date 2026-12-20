@@ -1,5 +1,12 @@
 var NAVTREEINDEX29 =
 {
+"structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1Recorder.html#a684d0753d4c6275b79dc762150f2876b":[45,0,0,0,0,0,0,3,6],
+"structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1Recorder.html#a684d0753d4c6275b79dc762150f2876b":[47,0,0,0,0,0,0,3,6],
+"structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1Recorder.html#a8344a345323930e7022f4e30b8daa544":[45,0,0,0,0,0,0,3,3],
+"structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1Recorder.html#a8344a345323930e7022f4e30b8daa544":[47,0,0,0,0,0,0,3,3],
+"structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1Recorder.html#ac29fa450ad65e6003face068403d6150":[45,0,0,0,0,0,0,3,5],
+"structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1Recorder.html#ac29fa450ad65e6003face068403d6150":[47,0,0,0,0,0,0,3,5],
+"structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1ScriptedSleep.html":[45,0,0,0,0,0,0,6],
 "structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1ScriptedSleep.html":[47,0,0,0,0,0,0,6],
 "structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1ScriptedSleep.html#a781045805273d3c454e020a2471fc0f2":[45,0,0,0,0,0,0,6,1],
 "structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1ScriptedSleep.html#a781045805273d3c454e020a2471fc0f2":[47,0,0,0,0,0,0,6,1],
@@ -242,12 +249,5 @@ var NAVTREEINDEX29 =
 "structaw_1_1smlq__sfw_1_1brain_1_1MoodSignal.html#a52adc79226c7de8edfcb4bca801b2921":[45,0,0,0,1,26,2],
 "structaw_1_1smlq__sfw_1_1brain_1_1MoodSignal.html#a52adc79226c7de8edfcb4bca801b2921":[47,0,0,0,1,25,2],
 "structaw_1_1smlq__sfw_1_1brain_1_1MoodSignal.html#a71b1bd7898aa5b3ac6ede3f58cb0d017":[45,0,0,0,1,26,1],
-"structaw_1_1smlq__sfw_1_1brain_1_1MoodSignal.html#a71b1bd7898aa5b3ac6ede3f58cb0d017":[47,0,0,0,1,25,1],
-"structaw_1_1smlq__sfw_1_1brain_1_1MoodState.html":[45,0,0,0,1,27],
-"structaw_1_1smlq__sfw_1_1brain_1_1MoodState.html":[47,0,0,0,1,26],
-"structaw_1_1smlq__sfw_1_1brain_1_1MoodState.html#a44f5826d367c5f81a4771d0dd2f07ed4":[45,0,0,0,1,27,2],
-"structaw_1_1smlq__sfw_1_1brain_1_1MoodState.html#a44f5826d367c5f81a4771d0dd2f07ed4":[47,0,0,0,1,26,2],
-"structaw_1_1smlq__sfw_1_1brain_1_1MoodState.html#a8d958de615407cb9daaf4b109ca46461":[45,0,0,0,1,27,3],
-"structaw_1_1smlq__sfw_1_1brain_1_1MoodState.html#a8d958de615407cb9daaf4b109ca46461":[47,0,0,0,1,26,3],
-"structaw_1_1smlq__sfw_1_1brain_1_1MoodState.html#ab1fa0d8f307cf333304400142db081ef":[45,0,0,0,1,27,1]
+"structaw_1_1smlq__sfw_1_1brain_1_1MoodSignal.html#a71b1bd7898aa5b3ac6ede3f58cb0d017":[47,0,0,0,1,25,1]
 };

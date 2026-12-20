@@ -131,6 +131,7 @@ Inheritance diagram for aw::smlq_sfw::brain::EchoDelayPolicy:</div>
 <area href="classaw_1_1smlq__sfw_1_1brain_1_1NaturalEchoDelay.html" alt="aw::smlq_sfw::brain::NaturalEchoDelay" shape="rect" coords="0,56,328,80"/>
 <area href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1FixedDelay.html" alt="aw::smlq_sfw::brain::testing::FixedDelay" shape="rect" coords="338,56,666,80"/>
 <area href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1LongAfterTheFirstDelay.html" alt="aw::smlq_sfw::brain::testing::live::LongAfterTheFirstDelay" shape="rect" coords="676,56,1004,80"/>
+<area href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1ScriptedRangeDelay.html" alt="aw::smlq_sfw::brain::testing::live::ScriptedRangeDelay" shape="rect" coords="1014,56,1342,80"/>
   </map>
 </div></div>
 <table class="memberdecls">
@@ -138,6 +139,7 @@ Inheritance diagram for aw::smlq_sfw::brain::EchoDelayPolicy:</div>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a8ff6bedfeca882fb86db0bfaa92fd173" id="r_a8ff6bedfeca882fb86db0bfaa92fd173"><td class="memItemLeft">virtual&#160;</td><td class="memItemRight"><a class="el" href="#a8ff6bedfeca882fb86db0bfaa92fd173">~EchoDelayPolicy</a> ()=default</td></tr>
 <tr class="memitem:ac93030b774689ad194f9a537160092fb" id="r_ac93030b774689ad194f9a537160092fb"><td class="memItemLeft">virtual std::chrono::milliseconds&#160;</td><td class="memItemRight"><a class="el" href="#ac93030b774689ad194f9a537160092fb">pick</a> ()=0</td></tr>
+<tr class="memitem:a3da0e945ac17a4674065b1e9537ecb01" id="r_a3da0e945ac17a4674065b1e9537ecb01"><td class="memItemLeft">virtual std::chrono::milliseconds&#160;</td><td class="memItemRight"><a class="el" href="#a3da0e945ac17a4674065b1e9537ecb01">minimum</a> () const</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>How long the echo waits before replying. </p>
@@ -171,6 +173,35 @@ Public Member Functions</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a3da0e945ac17a4674065b1e9537ecb01" name="a3da0e945ac17a4674065b1e9537ecb01"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3da0e945ac17a4674065b1e9537ecb01">&#9670;&#160;</a></span>minimum()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual std::chrono::milliseconds aw::smlq_sfw::brain::EchoDelayPolicy::minimum </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reimplemented in <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1NaturalEchoDelay.html#aec6b7741f8dee3d5ac82eefc410fe43a">aw::smlq_sfw::brain::NaturalEchoDelay</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1FixedDelay.html#a0c9223485ace9c38612b268f168151ef">aw::smlq_sfw::brain::testing::FixedDelay</a>, and <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1ScriptedRangeDelay.html#aa78aaa735366c020b9458f909dde46e0">aw::smlq_sfw::brain::testing::live::ScriptedRangeDelay</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="echo__delay_8hpp_source.html#l00028">28</a> of file <a class="el" href="echo__delay_8hpp_source.html">echo_delay.hpp</a>.</p>
+
+</div>
+</div>
 <a id="ac93030b774689ad194f9a537160092fb" name="ac93030b774689ad194f9a537160092fb"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ac93030b774689ad194f9a537160092fb">&#9670;&#160;</a></span>pick()</h2>
 
@@ -194,7 +225,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Implemented in <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1NaturalEchoDelay.html#a406ddca7879e91f7de8419356ae2a5d0">aw::smlq_sfw::brain::NaturalEchoDelay</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1FixedDelay.html#ae5dfdd3900798e754f75771e139ace8e">aw::smlq_sfw::brain::testing::FixedDelay</a>, and <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1LongAfterTheFirstDelay.html#a9ae0ded5ebac24f4f8183aaad41277a7">aw::smlq_sfw::brain::testing::live::LongAfterTheFirstDelay</a>.</p>
+<p>Implemented in <a class="el" href="classaw_1_1smlq__sfw_1_1brain_1_1NaturalEchoDelay.html#a406ddca7879e91f7de8419356ae2a5d0">aw::smlq_sfw::brain::NaturalEchoDelay</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1FixedDelay.html#ae5dfdd3900798e754f75771e139ace8e">aw::smlq_sfw::brain::testing::FixedDelay</a>, <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1LongAfterTheFirstDelay.html#a9ae0ded5ebac24f4f8183aaad41277a7">aw::smlq_sfw::brain::testing::live::LongAfterTheFirstDelay</a>, and <a class="el" href="structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1live_1_1ScriptedRangeDelay.html#a7b0ebbb9521012e1c944792592e10323">aw::smlq_sfw::brain::testing::live::ScriptedRangeDelay</a>.</p>
 
 </div>
 </div>
