@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-20 20:48:45</td>
+      <td>2026-12-21 05:34:38</td>
     </tr>
   </table>
 </div>
@@ -75,8 +75,8 @@
     </tr>
     <tr><td><a href="#l30">aw::smlq_sfw::brain::detail::(anonymous namespace)::control_token_at(std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;, unsigned long) (line 30)</a></td><td>called 39 times, returned 39 times</td><td>92.0%</td></tr>
     <tr><td><a href="#l76">aw::smlq_sfw::brain::detail::fence[abi:cxx11](std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;, std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;, std::optional&lt;unsigned long&gt;) (line 76)</a></td><td>called 169 times, returned 169 times</td><td>79.0%</td></tr>
-    <tr><td><a href="#l82">aw::smlq_sfw::brain::detail::make_random_nonce_fn[abi:cxx11]() (line 82)</a></td><td>called 25 times, returned 25 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l83">aw::smlq_sfw::brain::detail::make_random_nonce_fn[abi:cxx11]()::{lambda()#1}::operator()() const (line 83)</a></td><td>called 7 times, returned 7 times</td><td>67.0%</td></tr>
+    <tr><td><a href="#l82">aw::smlq_sfw::brain::detail::make_random_nonce_fn[abi:cxx11]() (line 82)</a></td><td>called 28 times, returned 28 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l83">aw::smlq_sfw::brain::detail::make_random_nonce_fn[abi:cxx11]()::{lambda()#1}::operator()() const (line 83)</a></td><td>called 10 times, returned 10 times</td><td>67.0%</td></tr>
     <tr><td><a href="#l39">aw::smlq_sfw::brain::detail::sanitize[abi:cxx11](std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;) (line 39)</a></td><td>called 207 times, returned 207 times</td><td>97.0%</td></tr>
   </table>
 </details>
@@ -775,14 +775,14 @@
       <td class="lineno"><a id="l82" href="#l82">82</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">25</td>
+      <td class="linecount coveredLine">28</td>
       <td class="src coveredLine"><span class="n">nonce_fn</span><span class="w"> </span><span class="n">make_random_nonce_fn</span><span class="p">()</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l83" href="#l83">83</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">25</td>
+      <td class="linecount coveredLine">28</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">[]</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -791,11 +791,11 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">1/1</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 1 taken 7 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 10 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">7</td>
+      <td class="linecount coveredLine">10</td>
       <td class="src coveredLine"><span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">random_device</span><span class="w"> </span><span class="n">device</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -804,21 +804,21 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">4/4</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 1 taken 7 times.</div>
-          <div class="takenBranch">&check; Branch 4 taken 7 times.</div>
-          <div class="takenBranch">&check; Branch 7 taken 7 times.</div>
-          <div class="takenBranch">&check; Branch 10 taken 7 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 10 times.</div>
+          <div class="takenBranch">&check; Branch 4 taken 10 times.</div>
+          <div class="takenBranch">&check; Branch 7 taken 10 times.</div>
+          <div class="takenBranch">&check; Branch 10 taken 10 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">14</td>
+      <td class="linecount coveredLine">20</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">fmt</span><span class="o">::</span><span class="n">format</span><span class="p">(</span><span class="s">&quot;{:08x}{:08x}{:08x}{:08x}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">device</span><span class="p">(),</span><span class="w"> </span><span class="n">device</span><span class="p">(),</span><span class="w"> </span><span class="n">device</span><span class="p">(),</span><span class="w"> </span><span class="n">device</span><span class="p">());</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l86" href="#l86">86</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">32</td>
+      <td class="linecount coveredLine">38</td>
       <td class="src coveredLine"><span class="w">    </span><span class="p">};</span></td>
     </tr>
     <tr class="source-line">
