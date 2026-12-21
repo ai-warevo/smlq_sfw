@@ -118,7 +118,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('tts__test_8cpp
 </div><!--header-->
 <div class="contents">
 
-<p>scripted connection: the synthesize frame, the audio read back as an OGG/Opus note, the bounds refused before any connection, the frames this client cannot read, the deadline, the describe round trip and the hit, the miss and the skipped cache — and no text or audio in a log line  
+<p>scripted connection: the synthesize frame, the audio read back as an OGG/Opus note, the bounds refused before any connection, the frames this client cannot read, the deadline, the cancellation between reads, at the next frame and after the synthesis, the describe round trip and the hit, the miss and the skipped cache — and no text or audio in a log line  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="wyoming__tts__client_8hpp_source.html">speech/wyoming_tts_client.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="trace__id_8hpp_source.html">core/trace_id.hpp</a>&quot;</code><br />
@@ -127,7 +127,6 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('tts__test_8cpp
 <code>#include &quot;<a class="el" href="infra_2speech_2tests_2scratch__dir_8hpp_source.html">scratch_dir.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="speech__cache_8hpp_source.html">speech_cache.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="wyoming__fake_8hpp_source.html">wyoming_fake.hpp</a>&quot;</code><br />
-<code>#include &lt;aw/tpl/operation_canceled_exception.hpp&gt;</code><br />
 <code>#include &lt;aw/tpl/threading/cancellation_token_source.hpp&gt;</code><br />
 <code>#include &lt;catch2/catch_test_macros.hpp&gt;</code><br />
 <code>#include &lt;nlohmann/json.hpp&gt;</code><br />
@@ -160,13 +159,14 @@ Functions</h2></td></tr>
 <tr class="memitem:ab66fb41527da610924ecf990c37c70f0" id="r_ab66fb41527da610924ecf990c37c70f0"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1speech.html#ab66fb41527da610924ecf990c37c70f0">aw::smlq_sfw::infra::speech::TEST_CASE</a> (&quot;speech: a frame this client cannot read is a failure, not a note&quot;, &quot;[speech]&quot;)</td></tr>
 <tr class="memitem:a8f119dd4757fd44ac939b96890a8cbcc" id="r_a8f119dd4757fd44ac939b96890a8cbcc"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1speech.html#a8f119dd4757fd44ac939b96890a8cbcc">aw::smlq_sfw::infra::speech::TEST_CASE</a> (&quot;speech: a service that never finishes is cut by the deadline and counted as a timeout&quot;, &quot;[speech]&quot;)</td></tr>
 <tr class="memitem:acfaecf616f5d35b6e4682d154b8c57e1" id="r_acfaecf616f5d35b6e4682d154b8c57e1"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1speech.html#acfaecf616f5d35b6e4682d154b8c57e1">aw::smlq_sfw::infra::speech::TEST_CASE</a> (&quot;speech: a cancellation ends a synthesis that has not finished&quot;, &quot;[speech]&quot;)</td></tr>
+<tr class="memitem:a07efb87446c039b89aa9d6d3d20757ce" id="r_a07efb87446c039b89aa9d6d3d20757ce"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1speech.html#a07efb87446c039b89aa9d6d3d20757ce">aw::smlq_sfw::infra::speech::TEST_CASE</a> (&quot;speech: a cancellation is read <a class="el" href="test__management_8cpp.html#abc206cf8b97e2c18becf15cce3aebbeb">at</a> the next frame, and again after a synthesis that ran to its end&quot;, &quot;[speech]&quot;)</td></tr>
 <tr class="memitem:a366ac4022bbfb52b4ce0c6382933af43" id="r_a366ac4022bbfb52b4ce0c6382933af43"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1speech.html#a366ac4022bbfb52b4ce0c6382933af43">aw::smlq_sfw::infra::speech::TEST_CASE</a> (&quot;speech: a log line carries neither the text nor the audio nor the service's words&quot;, &quot;[speech]&quot;)</td></tr>
 <tr class="memitem:a628f67e22fa444d34107f53ed98c2cd8" id="r_a628f67e22fa444d34107f53ed98c2cd8"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1speech.html#a628f67e22fa444d34107f53ed98c2cd8">aw::smlq_sfw::infra::speech::TEST_CASE</a> (&quot;speech: a note is synthesized once and read from the cache afterwards, across clients&quot;, &quot;[speech][cache][E2E-VOICE-14]&quot;)</td></tr>
 <tr class="memitem:a0742046b59be491e11b426dfb6d782c9" id="r_a0742046b59be491e11b426dfb6d782c9"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1speech.html#a0742046b59be491e11b426dfb6d782c9">aw::smlq_sfw::infra::speech::TEST_CASE</a> (&quot;speech: a cache that cannot take its part is one Warn, and the note is sent uncached&quot;, &quot;[speech][cache][E2E-VOICE-15]&quot;)</td></tr>
 <tr class="memitem:a3a2d76ffb7f7651434a721b19ba460b7" id="r_a3a2d76ffb7f7651434a721b19ba460b7"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1speech.html#a3a2d76ffb7f7651434a721b19ba460b7">aw::smlq_sfw::infra::speech::TEST_CASE</a> (&quot;speech: the TCP connection reports a service it cannot reach&quot;, &quot;[speech]&quot;)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>scripted connection: the synthesize frame, the audio read back as an OGG/Opus note, the bounds refused before any connection, the frames this client cannot read, the deadline, the describe round trip and the hit, the miss and the skipped cache — and no text or audio in a log line </p>
+<div class="textblock"><p>scripted connection: the synthesize frame, the audio read back as an OGG/Opus note, the bounds refused before any connection, the frames this client cannot read, the deadline, the cancellation between reads, at the next frame and after the synthesis, the describe round trip and the hit, the miss and the skipped cache — and no text or audio in a log line </p>
 
 <p class="definition">Definition in file <a class="el" href="tts__test_8cpp_source.html">tts_test.cpp</a>.</p>
 </div></div><!-- contents -->

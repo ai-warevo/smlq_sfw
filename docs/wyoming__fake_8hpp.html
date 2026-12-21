@@ -122,6 +122,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('wyoming__fake_
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="wyoming__tts__client_8hpp_source.html">speech/wyoming_tts_client.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="itelemetry_8hpp_source.html">core/telemetry/itelemetry.hpp</a>&quot;</code><br />
+<code>#include &lt;aw/tpl/operation_canceled_exception.hpp&gt;</code><br />
 <code>#include &lt;nlohmann/json.hpp&gt;</code><br />
 <code>#include &lt;algorithm&gt;</code><br />
 <code>#include &lt;atomic&gt;</code><br />
@@ -130,6 +131,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('wyoming__fake_
 <code>#include &lt;cstddef&gt;</code><br />
 <code>#include &lt;cstdint&gt;</code><br />
 <code>#include &lt;expected&gt;</code><br />
+<code>#include &lt;functional&gt;</code><br />
 <code>#include &lt;numbers&gt;</code><br />
 <code>#include &lt;optional&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
@@ -159,6 +161,8 @@ Functions</h2></td></tr>
 <tr class="memitem:aa4d0ac846a60d35f6fd6a44b759fc78c" id="r_aa4d0ac846a60d35f6fd6a44b759fc78c"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1speech_1_1testing.html#aa4d0ac846a60d35f6fd6a44b759fc78c">aw::smlq_sfw::infra::speech::testing::describe_frame</a> ()</td></tr>
 <tr class="memitem:a0f121b26245f288f4f0576cbaabda756" id="r_a0f121b26245f288f4f0576cbaabda756"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1speech_1_1testing.html#a0f121b26245f288f4f0576cbaabda756">aw::smlq_sfw::infra::speech::testing::pcm_of_sine</a> (double frequency, std::int32_t rate, std::size_t samples, double amplitude)</td></tr>
 <tr class="memitem:a968e703cea4c0ea6d893b1b92024b607" id="r_a968e703cea4c0ea6d893b1b92024b607"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1speech_1_1testing.html#a968e703cea4c0ea6d893b1b92024b607">aw::smlq_sfw::infra::speech::testing::audio_answer</a> (std::int32_t rate, std::string_view pcm, std::int64_t width=2, std::int64_t channels=1, std::size_t chunk_samples=8192)</td></tr>
+<tr class="memitem:aefcf566c07e1f8938a57b06e58ca04ca" id="r_aefcf566c07e1f8938a57b06e58ca04ca"><td class="memTemplParams" colspan="2">template&lt;class Task&gt; </td></tr>
+<tr class="memitem:aefcf566c07e1f8938a57b06e58ca04ca template"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1speech_1_1testing.html#aefcf566c07e1f8938a57b06e58ca04ca">aw::smlq_sfw::infra::speech::testing::ended_by_cancel</a> (Task &amp;task)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>ScriptedConnection, the service's answers and a recorder — the collaborators the synthesis tests script. </p>

@@ -138,6 +138,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('test__record__
 <code>#include &lt;fmt/core.h&gt;</code><br />
 <code>#include &lt;nlohmann/json.hpp&gt;</code><br />
 <code>#include &lt;spdlog/common.h&gt;</code><br />
+<code>#include &lt;atomic&gt;</code><br />
+<code>#include &lt;chrono&gt;</code><br />
 <code>#include &lt;cstddef&gt;</code><br />
 <code>#include &lt;expected&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
@@ -161,6 +163,7 @@ Functions</h2></td></tr>
 <tr class="memitem:a00ab241d1d5e5f2524668df94efb65af" id="r_a00ab241d1d5e5f2524668df94efb65af"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a00ab241d1d5e5f2524668df94efb65af">TEST_CASE</a> (&quot;tools: a <a class="el" href="test__management_8cpp.html#aeb11a4080e5a224a94a7a7aad77248bc">contact</a>'s and a proactive record_audio request are refused with RULE-CONTENT-08, and nothing is made&quot;, &quot;[tools][record_audio][RULE-CONTENT-08][E2E-VOICE-08]&quot;)</td></tr>
 <tr class="memitem:a2c4aab73bbe69bbe7f7592e50a493ad0" id="r_a2c4aab73bbe69bbe7f7592e50a493ad0"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a2c4aab73bbe69bbe7f7592e50a493ad0">TEST_CASE</a> (&quot;tools: an over-long text is refused before synthesis, and so is one of nothing&quot;, &quot;[tools][record_audio][E2E-VOICE-09]&quot;)</td></tr>
 <tr class="memitem:a4d35918c1f064a7aa9a50f042b68e85d" id="r_a4d35918c1f064a7aa9a50f042b68e85d"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a4d35918c1f064a7aa9a50f042b68e85d">TEST_CASE</a> (&quot;tools: a synthesis failure is an error result, and no note is published&quot;, &quot;[tools][record_audio][log][E2E-VOICE-10]&quot;)</td></tr>
+<tr class="memitem:aefd91be508e5f597b3e7f4f54942559a" id="r_aefd91be508e5f597b3e7f4f54942559a"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aefd91be508e5f597b3e7f4f54942559a">TEST_CASE</a> (&quot;tools: a synthesis that finishes after the call's deadline publishes no note&quot;, &quot;[tools][record_audio][E2E-VOICE-10]&quot;)</td></tr>
 <tr class="memitem:ab7c12ecf4f7b740910219ba8607d58ec" id="r_ab7c12ecf4f7b740910219ba8607d58ec"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ab7c12ecf4f7b740910219ba8607d58ec">TEST_CASE</a> (&quot;tools: the synthesized text never reaches the log&quot;, &quot;[tools][record_audio][log]&quot;)</td></tr>
 <tr class="memitem:ac7b7465bc27444e1fc7d3932d1315854" id="r_ac7b7465bc27444e1fc7d3932d1315854"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ac7b7465bc27444e1fc7d3932d1315854">TEST_CASE</a> (&quot;tools: with no synthesizer, record_audio is not in the catalog&quot;, &quot;[tools][record_audio][E2E-VOICE-11]&quot;)</td></tr>
 </table>
@@ -170,7 +173,7 @@ Functions</h2></td></tr>
 <p class="definition">Definition in file <a class="el" href="test__record__audio_8cpp_source.html">test_record_audio.cpp</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="a00ab241d1d5e5f2524668df94efb65af" name="a00ab241d1d5e5f2524668df94efb65af"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a00ab241d1d5e5f2524668df94efb65af">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a00ab241d1d5e5f2524668df94efb65af">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/7]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -193,12 +196,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__record__audio_8cpp_source.html#l00181">181</a> of file <a class="el" href="test__record__audio_8cpp_source.html">test_record_audio.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__record__audio_8cpp_source.html#l00192">192</a> of file <a class="el" href="test__record__audio_8cpp_source.html">test_record_audio.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a4d35918c1f064a7aa9a50f042b68e85d" name="a4d35918c1f064a7aa9a50f042b68e85d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4d35918c1f064a7aa9a50f042b68e85d">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a4d35918c1f064a7aa9a50f042b68e85d">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/7]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -221,12 +224,35 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__record__audio_8cpp_source.html#l00245">245</a> of file <a class="el" href="test__record__audio_8cpp_source.html">test_record_audio.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__record__audio_8cpp_source.html#l00256">256</a> of file <a class="el" href="test__record__audio_8cpp_source.html">test_record_audio.cpp</a>.</p>
+
+</div>
+</div>
+<a id="aefd91be508e5f597b3e7f4f54942559a" name="aefd91be508e5f597b3e7f4f54942559a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aefd91be508e5f597b3e7f4f54942559a">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/7]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;tools: a synthesis that finishes after the call's deadline publishes no note&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[tools][record_audio][E2E-VOICE-10]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="test__record__audio_8cpp_source.html#l00276">276</a> of file <a class="el" href="test__record__audio_8cpp_source.html">test_record_audio.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a2c4aab73bbe69bbe7f7592e50a493ad0" name="a2c4aab73bbe69bbe7f7592e50a493ad0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2c4aab73bbe69bbe7f7592e50a493ad0">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a2c4aab73bbe69bbe7f7592e50a493ad0">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/7]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -249,12 +275,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__record__audio_8cpp_source.html#l00206">206</a> of file <a class="el" href="test__record__audio_8cpp_source.html">test_record_audio.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__record__audio_8cpp_source.html#l00217">217</a> of file <a class="el" href="test__record__audio_8cpp_source.html">test_record_audio.cpp</a>.</p>
 
 </div>
 </div>
 <a id="acac3d520c76c479005fc642187d4a0ce" name="acac3d520c76c479005fc642187d4a0ce"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#acac3d520c76c479005fc642187d4a0ce">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#acac3d520c76c479005fc642187d4a0ce">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/7]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -272,12 +298,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__record__audio_8cpp_source.html#l00147">147</a> of file <a class="el" href="test__record__audio_8cpp_source.html">test_record_audio.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__record__audio_8cpp_source.html#l00158">158</a> of file <a class="el" href="test__record__audio_8cpp_source.html">test_record_audio.cpp</a>.</p>
 
 </div>
 </div>
 <a id="ab7c12ecf4f7b740910219ba8607d58ec" name="ab7c12ecf4f7b740910219ba8607d58ec"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab7c12ecf4f7b740910219ba8607d58ec">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ab7c12ecf4f7b740910219ba8607d58ec">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/7]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -295,12 +321,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__record__audio_8cpp_source.html#l00264">264</a> of file <a class="el" href="test__record__audio_8cpp_source.html">test_record_audio.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__record__audio_8cpp_source.html#l00307">307</a> of file <a class="el" href="test__record__audio_8cpp_source.html">test_record_audio.cpp</a>.</p>
 
 </div>
 </div>
 <a id="ac7b7465bc27444e1fc7d3932d1315854" name="ac7b7465bc27444e1fc7d3932d1315854"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac7b7465bc27444e1fc7d3932d1315854">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ac7b7465bc27444e1fc7d3932d1315854">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[7/7]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -323,7 +349,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__record__audio_8cpp_source.html#l00284">284</a> of file <a class="el" href="test__record__audio_8cpp_source.html">test_record_audio.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__record__audio_8cpp_source.html#l00327">327</a> of file <a class="el" href="test__record__audio_8cpp_source.html">test_record_audio.cpp</a>.</p>
 
 </div>
 </div>

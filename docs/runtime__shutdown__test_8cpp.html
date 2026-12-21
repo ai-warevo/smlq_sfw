@@ -118,19 +118,26 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('runtime__shutd
 </div><!--header-->
 <div class="contents">
 
-<p>What <a class="el" href="runtime_8cpp.html" title="The runtime&#39;s lifecycle: configure the log, build the graph, start the channel, wait for a stop and s...">runtime.cpp</a> owns at the end of a run: the bus is drained once no publisher is left, the start guard is waited for, and a signal belongs to the run that installed the handler.  
+<p>What <a class="el" href="runtime_8cpp.html" title="The runtime&#39;s lifecycle: configure the log, build the graph, start the channel, wait for a stop and s...">runtime.cpp</a> owns at the end of a run: the bus is drained once no publisher is left, the start guard is waited for, a signal belongs to the run that installed the handler, and a voice note whose call was still waiting is not sent after the stop.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="runtime_8hpp_source.html">app/runtime.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="test__env_8hpp_source.html">test_env.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="core_2include_2core_2events_2channel_8hpp_source.html">core/events/channel.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="messaging_8hpp_source.html">core/events/messaging.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="illm__client_8hpp_source.html">core/llm/illm_client.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="imedia_8hpp_source.html">core/media/imedia.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="logger_8hpp_source.html">telemetry/logger.hpp</a>&quot;</code><br />
 <code>#include &lt;atomic&gt;</code><br />
 <code>#include &lt;catch2/catch_test_macros.hpp&gt;</code><br />
 <code>#include &lt;chrono&gt;</code><br />
+<code>#include &lt;expected&gt;</code><br />
 <code>#include &lt;future&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
+<code>#include &lt;optional&gt;</code><br />
 <code>#include &lt;stdexcept&gt;</code><br />
 <code>#include &lt;thread&gt;</code><br />
+<code>#include &lt;aw/tpl/operation_canceled_exception.hpp&gt;</code><br />
+<code>#include &lt;aw/tpl/threading/cancellation_token_source.hpp&gt;</code><br />
 <code>#include &lt;aw/tpl/threading/tasks/async_sleep.hpp&gt;</code><br />
 <code>#include &lt;aw/tpl/threading/tasks/task.hpp&gt;</code><br />
 <code>#include &lt;aw/tobus/tobus.hpp&gt;</code><br />
@@ -143,14 +150,15 @@ Functions</h2></td></tr>
 <tr class="memitem:ad852c2edb3389a0cabb840fac2a2bbd2" id="r_ad852c2edb3389a0cabb840fac2a2bbd2"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ad852c2edb3389a0cabb840fac2a2bbd2">TEST_CASE</a> (&quot;app: a terminal <a class="el" href="test__llm_8cpp.html#a5f46fa3e44a0fe3f319a7daf0883ffd1">event</a> published during shutdown is delivered before the run returns&quot;, &quot;[app][run]&quot;)</td></tr>
 <tr class="memitem:a53acee6e6ff5db4b5f93fa4195bc273e" id="r_a53acee6e6ff5db4b5f93fa4195bc273e"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a53acee6e6ff5db4b5f93fa4195bc273e">TEST_CASE</a> (&quot;app: a start that outlives the channel stop is finished before the run returns&quot;, &quot;[app][run]&quot;)</td></tr>
 <tr class="memitem:ae6339ab90e51678da94fea7053eb2129" id="r_ae6339ab90e51678da94fea7053eb2129"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ae6339ab90e51678da94fea7053eb2129">TEST_CASE</a> (&quot;app: a signal that ended one run does not stop the next&quot;, &quot;[app][signal]&quot;)</td></tr>
+<tr class="memitem:adedd5650cb06a557c806ad2c04888742" id="r_adedd5650cb06a557c806ad2c04888742"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#adedd5650cb06a557c806ad2c04888742">TEST_CASE</a> (&quot;app: a stop with a record_audio call in flight sends no voice note&quot;, &quot;[app][run]&quot;)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>What <a class="el" href="runtime_8cpp.html" title="The runtime&#39;s lifecycle: configure the log, build the graph, start the channel, wait for a stop and s...">runtime.cpp</a> owns at the end of a run: the bus is drained once no publisher is left, the start guard is waited for, and a signal belongs to the run that installed the handler. </p>
+<div class="textblock"><p>What <a class="el" href="runtime_8cpp.html" title="The runtime&#39;s lifecycle: configure the log, build the graph, start the channel, wait for a stop and s...">runtime.cpp</a> owns at the end of a run: the bus is drained once no publisher is left, the start guard is waited for, a signal belongs to the run that installed the handler, and a voice note whose call was still waiting is not sent after the stop. </p>
 
 <p class="definition">Definition in file <a class="el" href="runtime__shutdown__test_8cpp_source.html">runtime_shutdown_test.cpp</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="ae6339ab90e51678da94fea7053eb2129" name="ae6339ab90e51678da94fea7053eb2129"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae6339ab90e51678da94fea7053eb2129">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/3]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ae6339ab90e51678da94fea7053eb2129">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/4]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -168,12 +176,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="runtime__shutdown__test_8cpp_source.html#l00182">182</a> of file <a class="el" href="runtime__shutdown__test_8cpp_source.html">runtime_shutdown_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="runtime__shutdown__test_8cpp_source.html#l00262">262</a> of file <a class="el" href="runtime__shutdown__test_8cpp_source.html">runtime_shutdown_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a53acee6e6ff5db4b5f93fa4195bc273e" name="a53acee6e6ff5db4b5f93fa4195bc273e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a53acee6e6ff5db4b5f93fa4195bc273e">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/3]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a53acee6e6ff5db4b5f93fa4195bc273e">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/4]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -191,12 +199,35 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="runtime__shutdown__test_8cpp_source.html#l00149">149</a> of file <a class="el" href="runtime__shutdown__test_8cpp_source.html">runtime_shutdown_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="runtime__shutdown__test_8cpp_source.html#l00229">229</a> of file <a class="el" href="runtime__shutdown__test_8cpp_source.html">runtime_shutdown_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="adedd5650cb06a557c806ad2c04888742" name="adedd5650cb06a557c806ad2c04888742"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adedd5650cb06a557c806ad2c04888742">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/4]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;app: a stop with a record_audio call in flight sends no voice note&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[app][run]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="runtime__shutdown__test_8cpp_source.html#l00326">326</a> of file <a class="el" href="runtime__shutdown__test_8cpp_source.html">runtime_shutdown_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="ad852c2edb3389a0cabb840fac2a2bbd2" name="ad852c2edb3389a0cabb840fac2a2bbd2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad852c2edb3389a0cabb840fac2a2bbd2">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/3]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ad852c2edb3389a0cabb840fac2a2bbd2">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/4]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -214,7 +245,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="runtime__shutdown__test_8cpp_source.html#l00118">118</a> of file <a class="el" href="runtime__shutdown__test_8cpp_source.html">runtime_shutdown_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="runtime__shutdown__test_8cpp_source.html#l00198">198</a> of file <a class="el" href="runtime__shutdown__test_8cpp_source.html">runtime_shutdown_test.cpp</a>.</p>
 
 </div>
 </div>

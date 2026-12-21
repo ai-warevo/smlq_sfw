@@ -294,7 +294,8 @@ var hierarchy =
     ] ],
     [ "aw::smlq_sfw::core::media::ITTSClient", "classaw_1_1smlq__sfw_1_1core_1_1media_1_1ITTSClient.html", [
       [ "aw::smlq_sfw::infra::speech::WyomingTtsClient", "classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1WyomingTtsClient.html", null ],
-      [ "tools_test::FakeTts", "structtools__test_1_1FakeTts.html", null ]
+      [ "tools_test::FakeTts", "structtools__test_1_1FakeTts.html", null ],
+      [ "tools_test::LateTts", "structtools__test_1_1LateTts.html", null ]
     ] ],
     [ "aw::smlq_sfw::core::ITurnTraceWriter", "classaw_1_1smlq__sfw_1_1core_1_1ITurnTraceWriter.html", [
       [ "aw::smlq_sfw::app::EvalTraceWriter", "classaw_1_1smlq__sfw_1_1app_1_1EvalTraceWriter.html", null ],

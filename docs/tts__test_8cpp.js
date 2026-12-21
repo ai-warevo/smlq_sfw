@@ -2,6 +2,7 @@ var tts__test_8cpp =
 [
     [ "aw::smlq_sfw::infra::speech::TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1infra_1_1speech.html#a0742046b59be491e11b426dfb6d782c9", null ],
     [ "aw::smlq_sfw::infra::speech::TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1infra_1_1speech.html#acfaecf616f5d35b6e4682d154b8c57e1", null ],
+    [ "aw::smlq_sfw::infra::speech::TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1infra_1_1speech.html#a07efb87446c039b89aa9d6d3d20757ce", null ],
     [ "aw::smlq_sfw::infra::speech::TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1infra_1_1speech.html#ab66fb41527da610924ecf990c37c70f0", null ],
     [ "aw::smlq_sfw::infra::speech::TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1infra_1_1speech.html#a366ac4022bbfb52b4ce0c6382933af43", null ],
     [ "aw::smlq_sfw::infra::speech::TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1infra_1_1speech.html#a628f67e22fa444d34107f53ed98c2cd8", null ],

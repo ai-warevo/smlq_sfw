@@ -586,6 +586,7 @@ var annotated_dup =
       [ "FakeQueries", "structtools__test_1_1FakeQueries.html", "structtools__test_1_1FakeQueries" ],
       [ "FakeSpec", "structtools__test_1_1FakeSpec.html", "structtools__test_1_1FakeSpec" ],
       [ "FakeTts", "structtools__test_1_1FakeTts.html", "structtools__test_1_1FakeTts" ],
+      [ "LateTts", "structtools__test_1_1LateTts.html", "structtools__test_1_1LateTts" ],
       [ "LogCapture", "classtools__test_1_1LogCapture.html", "classtools__test_1_1LogCapture" ],
       [ "RecordingTelemetry", "structtools__test_1_1RecordingTelemetry.html", "structtools__test_1_1RecordingTelemetry" ]
     ] ],

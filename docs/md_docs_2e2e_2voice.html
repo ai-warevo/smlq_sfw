@@ -245,12 +245,13 @@ E2E-VOICE-09 — An over-long text is refused before synthesis</h2>
 E2E-VOICE-10 — A synthesis failure is an error result, and no note is published</h2>
 <ul>
 <li><b>Tag:</b> [auto-e2e] · drive=graph · source: <a class="el" href="md_docs_2EVENT__FLOW.html#the-error-contract" title="The error contract">EVENT_FLOW § The error contract</a></li>
-<li><b>Setup:</b> voice on; the synthesizer scripted to fail</li>
+<li><b>Setup:</b> voice on; the synthesizer scripted to fail, or to answer only after the call's deadline</li>
 <li><b>Action:</b> the husband asks for a note</li>
 <li><b>Assert:</b><ul>
 <li>reply: the call fails with <span class="tt">tts_synthesis_fail</span> under the trace, which the turn turns into an error result; no voice command</li>
+<li>action: a synthesis that finishes after the call's deadline publishes no voice command</li>
 <li>metrics: <span class="tt">tool_calls_total{tool="record_audio",status="error"} += 1</span></li>
-<li>log: one <span class="tt">Error</span> line <span class="tt">tools: call failed trace_id=0123456789abcdef tool=record_audio code=tts_synthesis_fail</span></li>
+<li>log: one <span class="tt">Error</span> line <span class="tt">tools: call failed trace_id=0123456789abcdef tool=record_audio code=tts_synthesis_fail</span>, or the same line with <span class="tt">code=tool_timeout</span> for the late variant</li>
 </ul>
 </li>
 </ul>

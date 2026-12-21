@@ -15,6 +15,7 @@ var namespaceaw_1_1smlq__sfw_1_1infra_1_1speech =
     [ "tcp_connections", "namespaceaw_1_1smlq__sfw_1_1infra_1_1speech.html#a6458bcba21123ab4ef44bd7d57eac341", null ],
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1infra_1_1speech.html#a0742046b59be491e11b426dfb6d782c9", null ],
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1infra_1_1speech.html#acfaecf616f5d35b6e4682d154b8c57e1", null ],
+    [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1infra_1_1speech.html#a07efb87446c039b89aa9d6d3d20757ce", null ],
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1infra_1_1speech.html#abe2a0e121a42bcc0467733c53c9f9cee", null ],
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1infra_1_1speech.html#ab66fb41527da610924ecf990c37c70f0", null ],
     [ "TEST_CASE", "namespaceaw_1_1smlq__sfw_1_1infra_1_1speech.html#a6a032ad4763d5da3d4ba18c767d89e42", null ],

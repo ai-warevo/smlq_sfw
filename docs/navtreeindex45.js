@@ -1,5 +1,16 @@
 var NAVTREEINDEX45 =
 {
+"structchannel__tg__test_1_1RecordingTelemetry.html#ae8c997dc308bfd42f09e1e993764858f":[47,0,1,6,2],
+"structchannel__tg__test_1_1SendMessageCommand.html":[45,0,1,8],
+"structchannel__tg__test_1_1SendMessageCommand.html":[47,0,1,8],
+"structchannel__tg__test_1_1SendMessageCommand.html#a20b1264ac66ff8cc50f39fafae5f73d5":[45,0,1,8,1],
+"structchannel__tg__test_1_1SendMessageCommand.html#a20b1264ac66ff8cc50f39fafae5f73d5":[47,0,1,8,1],
+"structchannel__tg__test_1_1SendMessageCommand.html#a752b0f5a079246e38e9bc92054bbc8c4":[45,0,1,8,0],
+"structchannel__tg__test_1_1SendMessageCommand.html#a752b0f5a079246e38e9bc92054bbc8c4":[47,0,1,8,0],
+"structchannel__tg__test_1_1SendTypingCommand.html":[45,0,1,9],
+"structchannel__tg__test_1_1SendTypingCommand.html":[47,0,1,9],
+"structchannel__tg__test_1_1SendTypingCommand.html#a1d00b82c5d39b71cf06030ea4edb1db0":[45,0,1,9,1],
+"structchannel__tg__test_1_1SendTypingCommand.html#a1d00b82c5d39b71cf06030ea4edb1db0":[47,0,1,9,1],
 "structchannel__tg__test_1_1SendTypingCommand.html#ac5c31e966d0cdba83b397e082deedcbc":[45,0,1,9,0],
 "structchannel__tg__test_1_1SendTypingCommand.html#ac5c31e966d0cdba83b397e082deedcbc":[47,0,1,9,0],
 "structchannel__tg__test_1_1SetReactionCommand.html":[45,0,1,10],
@@ -238,16 +249,5 @@ var NAVTREEINDEX45 =
 "structtools__test_1_1FakeMemoryStore.html#a006ac98f73b5fcad867430ea359fcb90":[47,0,8,4,5],
 "structtools__test_1_1FakeMemoryStore.html#a060e2f846db61fef84a6c8decd49957c":[45,0,9,4,9],
 "structtools__test_1_1FakeMemoryStore.html#a060e2f846db61fef84a6c8decd49957c":[47,0,8,4,9],
-"structtools__test_1_1FakeMemoryStore.html#a0e96f229f1a16b68abc7214a6ddb8f91":[45,0,9,4,23],
-"structtools__test_1_1FakeMemoryStore.html#a0e96f229f1a16b68abc7214a6ddb8f91":[47,0,8,4,23],
-"structtools__test_1_1FakeMemoryStore.html#a17bbfd0f51f821f377649a8ffb3585ae":[45,0,9,4,43],
-"structtools__test_1_1FakeMemoryStore.html#a17bbfd0f51f821f377649a8ffb3585ae":[47,0,8,4,43],
-"structtools__test_1_1FakeMemoryStore.html#a17ff5b5d235c12bcee50559c6e608aeb":[45,0,9,4,27],
-"structtools__test_1_1FakeMemoryStore.html#a17ff5b5d235c12bcee50559c6e608aeb":[47,0,8,4,27],
-"structtools__test_1_1FakeMemoryStore.html#a239c4703d1a961436f472a623c34806a":[45,0,9,4,42],
-"structtools__test_1_1FakeMemoryStore.html#a239c4703d1a961436f472a623c34806a":[47,0,8,4,42],
-"structtools__test_1_1FakeMemoryStore.html#a244b4be9243132e0bcd957d11c6e3e31":[45,0,9,4,18],
-"structtools__test_1_1FakeMemoryStore.html#a244b4be9243132e0bcd957d11c6e3e31":[47,0,8,4,18],
-"structtools__test_1_1FakeMemoryStore.html#a3b51bdf6ad3f5ce5b7c660e7afc378ef":[45,0,9,4,11],
-"structtools__test_1_1FakeMemoryStore.html#a3b51bdf6ad3f5ce5b7c660e7afc378ef":[47,0,8,4,11]
+"structtools__test_1_1FakeMemoryStore.html#a0e96f229f1a16b68abc7214a6ddb8f91":[45,0,9,4,23]
 };
