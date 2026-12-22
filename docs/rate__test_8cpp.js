@@ -10,5 +10,6 @@ var rate__test_8cpp =
     [ "TEST_CASE", "rate__test_8cpp.html#aaa22f76778ad25ae88dfff7dc6a26740", null ],
     [ "TEST_CASE", "rate__test_8cpp.html#a9eef286d8b4c5a280232af9fe5738a4a", null ],
     [ "TEST_CASE", "rate__test_8cpp.html#a5f5cee6bc1850b6abb2b9b506a724e9c", null ],
-    [ "TEST_CASE", "rate__test_8cpp.html#a632a92c452adb05916b3b9aa24299e7b", null ]
+    [ "TEST_CASE", "rate__test_8cpp.html#a632a92c452adb05916b3b9aa24299e7b", null ],
+    [ "TEST_CASE", "rate__test_8cpp.html#a628a1821fa113d9dbc46d92e80865142", null ]
 ];

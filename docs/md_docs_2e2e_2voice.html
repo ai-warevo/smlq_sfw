@@ -159,7 +159,7 @@ E2E-VOICE-03 — A voice note TDLib refuses, or whose answer is not a message, l
 <li>action: exactly one <span class="tt">sendMessage</span> — nothing is retried — no <span class="tt">MessageSentEvent</span>, and no file left under the outbox</li>
 <li>log: for the refusal an <span class="tt">Error</span> line <span class="tt">sendVoice rejected … error_code=104 (channel_send_fail) tdlib code 400
     VOICE_NOTE_INVALID</span>; for the other an <span class="tt">Error</span> line naming <span class="tt">sendVoice</span> and <span class="tt">answered with result_id</span></li>
-<li>metrics: <span class="tt">generated_media_bytes{kind="audio"}</span> unchanged; <span class="tt">tg_messages_sent_total</span> unchanged</li>
+<li>metrics: for the refusal <span class="tt">tg_messages_sent_total{status="error"} += 1</span>, and nothing for the answer that is not a message; <span class="tt">generated_media_bytes{kind="audio"}</span> unchanged</li>
 </ul>
 </li>
 </ul>

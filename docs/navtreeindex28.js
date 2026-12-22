@@ -1,5 +1,6 @@
 var NAVTREEINDEX28 =
 {
+"structFixture.html#aa75ebb4303c518c484be9e2f1fe161e6":[47,0,20,40],
 "structFixture.html#aa9940e01abb15a47604396023af0d130":[47,0,20,30],
 "structFixture.html#aaa9ec9435086de711e4eb9649e3a6e38":[47,0,20,24],
 "structFixture.html#abd3f867ac9486fdd2d0408d25e244f4a":[47,0,20,50],
@@ -248,6 +249,5 @@ var NAVTREEINDEX28 =
 "structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeStore_1_1Chunks.html#a19fba09667b78a7c30f187bbc75673b6":[47,0,0,0,0,0,0,1,1,0],
 "structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeStore_1_1Chunks.html#ac8a00ee78484ee2e6da86111567d6885":[45,0,0,0,0,0,0,1,1,1],
 "structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeStore_1_1Chunks.html#ac8a00ee78484ee2e6da86111567d6885":[47,0,0,0,0,0,0,1,1,1],
-"structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeStore_1_1Offered.html":[45,0,0,0,0,0,0,1,0],
-"structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeStore_1_1Offered.html":[47,0,0,0,0,0,0,1,0]
+"structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeStore_1_1Offered.html":[45,0,0,0,0,0,0,1,0]
 };

@@ -1,5 +1,6 @@
 var NAVTREEINDEX31 =
 {
+"structaw_1_1smlq__sfw_1_1brain_1_1facts__testing_1_1RecordingStore.html#a39e635209e8c05ae9098f20a46466ca4":[47,0,0,0,1,0,1,15],
 "structaw_1_1smlq__sfw_1_1brain_1_1facts__testing_1_1RecordingStore.html#a3efc1cdc58785ab106c2ee6e7b285f1d":[45,0,0,0,1,1,1,18],
 "structaw_1_1smlq__sfw_1_1brain_1_1facts__testing_1_1RecordingStore.html#a3efc1cdc58785ab106c2ee6e7b285f1d":[47,0,0,0,1,0,1,18],
 "structaw_1_1smlq__sfw_1_1brain_1_1facts__testing_1_1RecordingStore.html#a4a37073863afd86ba3bc6cfbf495f7d2":[45,0,0,0,1,1,1,24],
@@ -248,6 +249,5 @@ var NAVTREEINDEX31 =
 "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1Gate.html":[47,0,0,0,1,1,11],
 "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1Gate.html#a074aaf5ba87eb20d9a32bd0902b53a02":[45,0,0,0,1,2,11,0],
 "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1Gate.html#a074aaf5ba87eb20d9a32bd0902b53a02":[47,0,0,0,1,1,11,0],
-"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1Gate.html#a8b1077bf07ca160ec6c60718dbd432d8":[45,0,0,0,1,2,11,1],
-"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1Gate.html#a8b1077bf07ca160ec6c60718dbd432d8":[47,0,0,0,1,1,11,1]
+"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1Gate.html#a8b1077bf07ca160ec6c60718dbd432d8":[45,0,0,0,1,2,11,1]
 };

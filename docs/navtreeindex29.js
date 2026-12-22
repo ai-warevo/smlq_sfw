@@ -1,5 +1,6 @@
 var NAVTREEINDEX29 =
 {
+"structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeStore_1_1Offered.html":[47,0,0,0,0,0,0,1,0],
 "structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeStore_1_1Offered.html#a5c9da1941a4c2868cfaa816722ad3d75":[45,0,0,0,0,0,0,1,0,1],
 "structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeStore_1_1Offered.html#a5c9da1941a4c2868cfaa816722ad3d75":[47,0,0,0,0,0,0,1,0,1],
 "structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeStore_1_1Offered.html#aab86b5171bd6f0614ffcf47338ce3050":[45,0,0,0,0,0,0,1,0,0],
@@ -248,6 +249,5 @@ var NAVTREEINDEX29 =
 "structaw_1_1smlq__sfw_1_1brain_1_1CheckpointAnswer.html#aef20cd0f5a1dc36dc6fdf186136005ad":[47,0,0,0,1,8,1],
 "structaw_1_1smlq__sfw_1_1brain_1_1HandlerLimits.html":[45,0,0,0,1,15],
 "structaw_1_1smlq__sfw_1_1brain_1_1HandlerLimits.html":[47,0,0,0,1,14],
-"structaw_1_1smlq__sfw_1_1brain_1_1HandlerLimits.html#a668d680e31d8815c0eedabac15e3b5ba":[45,0,0,0,1,15,0],
-"structaw_1_1smlq__sfw_1_1brain_1_1HandlerLimits.html#a668d680e31d8815c0eedabac15e3b5ba":[47,0,0,0,1,14,0]
+"structaw_1_1smlq__sfw_1_1brain_1_1HandlerLimits.html#a668d680e31d8815c0eedabac15e3b5ba":[45,0,0,0,1,15,0]
 };

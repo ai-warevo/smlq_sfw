@@ -247,7 +247,7 @@ E2E-PHOTO-09 — A photo TDLib refuses, or that fails to send, is one Error and 
 <li>log: for the first one an <span class="tt">Error</span> line <span class="tt">sendPhoto rejected … error_code=104 (channel_send_fail) tdlib code 400
     Can't find real <a class="el" href="lib_2infra_2character__spec_2CMakeLists_8txt.html#af4fb0291812bc4d1650ec6ee2f509e4b">file</a> path</span>; for the second one an <span class="tt">Error</span> line <span class="tt"><a class="el" href="lib_2infra_2character__spec_2CMakeLists_8txt.html#a578692ca3c38c25d63e683ec6aee7400">message</a> send failed … error_code=104
     (channel_send_fail) tdlib code 400 SEND_FAILED</span>; each under its <span class="tt">trace_id</span>; no record contains the caption</li>
-<li>metrics: <span class="tt">tg_messages_sent_total{status="error"} += 1</span> — the outcome that failed, the refused request having no outcome to count; <span class="tt">generated_media_bytes{kind="image"}</span> unchanged</li>
+<li>metrics: <span class="tt">tg_messages_sent_total{status="error"} += 2</span> — one for the refused request and one for the outcome that failed; <span class="tt">generated_media_bytes{kind="image"}</span> unchanged</li>
 </ul>
 </li>
 </ul>

@@ -118,7 +118,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('rate__test_8cp
 </div><!--header-->
 <div class="contents">
 
-<p>the four token buckets: E2E-RATE-01..10 over the real channel and fake TDLib client, and E2E-LIVE-05, the live reply whose pieces are paced by the chat quota through the production pipeline  
+<p>the four token buckets and the refusals of a send: E2E-RATE-01..11 over the real channel and fake TDLib client, and E2E-LIVE-05, the live reply whose pieces are paced by the chat quota through the production pipeline  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="channel__rig_8hpp_source.html">channel_rig.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="graph__rig_8hpp_source.html">graph_rig.hpp</a>&quot;</code><br />
@@ -145,15 +145,16 @@ Functions</h2></td></tr>
 <tr class="memitem:a9eef286d8b4c5a280232af9fe5738a4a" id="r_a9eef286d8b4c5a280232af9fe5738a4a"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a9eef286d8b4c5a280232af9fe5738a4a">TEST_CASE</a> (&quot;E2E-RATE-08 — a chat over its own quota spares the shared bucket&quot;, &quot;[e2e][E2E-RATE-08]&quot;)</td></tr>
 <tr class="memitem:a5f5cee6bc1850b6abb2b9b506a724e9c" id="r_a5f5cee6bc1850b6abb2b9b506a724e9c"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a5f5cee6bc1850b6abb2b9b506a724e9c">TEST_CASE</a> (&quot;E2E-RATE-09 — a 429 with no number means 30 s, and one past an hour is capped&quot;, &quot;[e2e][E2E-RATE-09]&quot;)</td></tr>
 <tr class="memitem:a632a92c452adb05916b3b9aa24299e7b" id="r_a632a92c452adb05916b3b9aa24299e7b"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a632a92c452adb05916b3b9aa24299e7b">TEST_CASE</a> (&quot;E2E-RATE-10 — the bucket maps hold 1,024 rows, and a forgotten chat starts over full&quot;, &quot;[e2e][E2E-RATE-10]&quot;)</td></tr>
+<tr class="memitem:a628a1821fa113d9dbc46d92e80865142" id="r_a628a1821fa113d9dbc46d92e80865142"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a628a1821fa113d9dbc46d92e80865142">TEST_CASE</a> (&quot;E2E-RATE-11 — a sendMessage TDLib refuses is counted&quot;, &quot;[e2e][E2E-RATE-11]&quot;)</td></tr>
 <tr class="memitem:aa06fa8cb883f9b427b65a61832f59da2" id="r_aa06fa8cb883f9b427b65a61832f59da2"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aa06fa8cb883f9b427b65a61832f59da2">TEST_CASE</a> (&quot;E2E-LIVE-05 — a five-piece reply is delivered whole <a class="el" href="test__management_8cpp.html#abc206cf8b97e2c18becf15cce3aebbeb">at</a> the default quota&quot;, &quot;[e2e][E2E-LIVE-05]&quot;)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>the four token buckets: E2E-RATE-01..10 over the real channel and fake TDLib client, and E2E-LIVE-05, the live reply whose pieces are paced by the chat quota through the production pipeline </p>
+<div class="textblock"><p>the four token buckets and the refusals of a send: E2E-RATE-01..11 over the real channel and fake TDLib client, and E2E-LIVE-05, the live reply whose pieces are paced by the chat quota through the production pipeline </p>
 
 <p class="definition">Definition in file <a class="el" href="rate__test_8cpp_source.html">rate_test.cpp</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="aa06fa8cb883f9b427b65a61832f59da2" name="aa06fa8cb883f9b427b65a61832f59da2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa06fa8cb883f9b427b65a61832f59da2">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/11]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aa06fa8cb883f9b427b65a61832f59da2">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/12]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -171,12 +172,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="rate__test_8cpp_source.html#l00286">286</a> of file <a class="el" href="rate__test_8cpp_source.html">rate_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="rate__test_8cpp_source.html#l00320">320</a> of file <a class="el" href="rate__test_8cpp_source.html">rate_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="aa4631181eb448164434b0614472a6952" name="aa4631181eb448164434b0614472a6952"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa4631181eb448164434b0614472a6952">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/11]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aa4631181eb448164434b0614472a6952">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/12]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -199,12 +200,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="rate__test_8cpp_source.html#l00051">51</a> of file <a class="el" href="rate__test_8cpp_source.html">rate_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="rate__test_8cpp_source.html#l00052">52</a> of file <a class="el" href="rate__test_8cpp_source.html">rate_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a2f605b06b59d2632e15753b79610ea03" name="a2f605b06b59d2632e15753b79610ea03"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2f605b06b59d2632e15753b79610ea03">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/11]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a2f605b06b59d2632e15753b79610ea03">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/12]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -222,12 +223,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="rate__test_8cpp_source.html#l00081">81</a> of file <a class="el" href="rate__test_8cpp_source.html">rate_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="rate__test_8cpp_source.html#l00082">82</a> of file <a class="el" href="rate__test_8cpp_source.html">rate_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a34725f460f508fd5ce7d5cc7e2731392" name="a34725f460f508fd5ce7d5cc7e2731392"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a34725f460f508fd5ce7d5cc7e2731392">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/11]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a34725f460f508fd5ce7d5cc7e2731392">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/12]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -250,12 +251,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="rate__test_8cpp_source.html#l00106">106</a> of file <a class="el" href="rate__test_8cpp_source.html">rate_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="rate__test_8cpp_source.html#l00107">107</a> of file <a class="el" href="rate__test_8cpp_source.html">rate_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a432fdd67d674433f985607c728a8d62f" name="a432fdd67d674433f985607c728a8d62f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a432fdd67d674433f985607c728a8d62f">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/11]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a432fdd67d674433f985607c728a8d62f">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/12]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -273,12 +274,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="rate__test_8cpp_source.html#l00133">133</a> of file <a class="el" href="rate__test_8cpp_source.html">rate_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="rate__test_8cpp_source.html#l00134">134</a> of file <a class="el" href="rate__test_8cpp_source.html">rate_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a837404586f1454d6b9a4c61ea6120ed8" name="a837404586f1454d6b9a4c61ea6120ed8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a837404586f1454d6b9a4c61ea6120ed8">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/11]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a837404586f1454d6b9a4c61ea6120ed8">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/12]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -296,12 +297,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="rate__test_8cpp_source.html#l00161">161</a> of file <a class="el" href="rate__test_8cpp_source.html">rate_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="rate__test_8cpp_source.html#l00162">162</a> of file <a class="el" href="rate__test_8cpp_source.html">rate_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="abedbdc26320a5c7b50478a5962897c06" name="abedbdc26320a5c7b50478a5962897c06"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#abedbdc26320a5c7b50478a5962897c06">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[7/11]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#abedbdc26320a5c7b50478a5962897c06">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[7/12]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -319,12 +320,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="rate__test_8cpp_source.html#l00178">178</a> of file <a class="el" href="rate__test_8cpp_source.html">rate_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="rate__test_8cpp_source.html#l00179">179</a> of file <a class="el" href="rate__test_8cpp_source.html">rate_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="aaa22f76778ad25ae88dfff7dc6a26740" name="aaa22f76778ad25ae88dfff7dc6a26740"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aaa22f76778ad25ae88dfff7dc6a26740">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[8/11]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aaa22f76778ad25ae88dfff7dc6a26740">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[8/12]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -352,12 +353,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="rate__test_8cpp_source.html#l00198">198</a> of file <a class="el" href="rate__test_8cpp_source.html">rate_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="rate__test_8cpp_source.html#l00199">199</a> of file <a class="el" href="rate__test_8cpp_source.html">rate_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a9eef286d8b4c5a280232af9fe5738a4a" name="a9eef286d8b4c5a280232af9fe5738a4a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9eef286d8b4c5a280232af9fe5738a4a">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[9/11]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a9eef286d8b4c5a280232af9fe5738a4a">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[9/12]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -375,12 +376,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="rate__test_8cpp_source.html#l00223">223</a> of file <a class="el" href="rate__test_8cpp_source.html">rate_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="rate__test_8cpp_source.html#l00224">224</a> of file <a class="el" href="rate__test_8cpp_source.html">rate_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a5f5cee6bc1850b6abb2b9b506a724e9c" name="a5f5cee6bc1850b6abb2b9b506a724e9c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5f5cee6bc1850b6abb2b9b506a724e9c">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[10/11]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a5f5cee6bc1850b6abb2b9b506a724e9c">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[10/12]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -403,12 +404,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="rate__test_8cpp_source.html#l00237">237</a> of file <a class="el" href="rate__test_8cpp_source.html">rate_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="rate__test_8cpp_source.html#l00238">238</a> of file <a class="el" href="rate__test_8cpp_source.html">rate_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a632a92c452adb05916b3b9aa24299e7b" name="a632a92c452adb05916b3b9aa24299e7b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a632a92c452adb05916b3b9aa24299e7b">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[11/11]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a632a92c452adb05916b3b9aa24299e7b">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[11/12]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -436,7 +437,30 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="rate__test_8cpp_source.html#l00262">262</a> of file <a class="el" href="rate__test_8cpp_source.html">rate_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="rate__test_8cpp_source.html#l00263">263</a> of file <a class="el" href="rate__test_8cpp_source.html">rate_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a628a1821fa113d9dbc46d92e80865142" name="a628a1821fa113d9dbc46d92e80865142"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a628a1821fa113d9dbc46d92e80865142">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[12/12]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;E2E-RATE-11 — a sendMessage TDLib refuses is counted&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[e2e][E2E-RATE-11]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="rate__test_8cpp_source.html#l00285">285</a> of file <a class="el" href="rate__test_8cpp_source.html">rate_test.cpp</a>.</p>
 
 </div>
 </div>

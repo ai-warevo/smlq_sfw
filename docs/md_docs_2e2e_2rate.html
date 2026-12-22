@@ -258,6 +258,21 @@ E2E-RATE-10 — the bucket maps hold 1,024 rows, and a forgotten chat starts ove
 </ul>
 </li>
 </ul>
+<h2 class="doxsection"><a class="anchor" id="e2e-rate-11--a-sendmessage-tdlib-refuses-is-counted"></a>
+E2E-RATE-11 — a sendMessage TDLib refuses is counted</h2>
+<ul>
+<li><b>Tag:</b> [auto-e2e] · drive=graph · source: <a class="el" href="md_docs_2DOMAIN__RULES.html#content--what-may-be-sent-and-how-a-refusal-is-reported" title="Content — what may be sent, and how a refusal is reported">RULE-CONTENT-06</a>, <a class="el" href="md_docs_2DOMAIN__RULES.html#rate--how-much" title="Rate — how much">RULE-RATE-06</a>, <a class="el" href="md_docs_2RUNTIME.html#health-endpoint" title="Health endpoint">RUNTIME § Health endpoint</a></li>
+<li><b>Setup:</b> <span class="tt">telegram.outbound_rate.burst=100</span>, <span class="tt">telegram.message_rate.burst=100</span>; <span class="tt">TgChannel</span> started with no handler; the fake <span class="tt">ITdClient</span> answers the first <span class="tt">sendMessage</span> <span class="tt">403 CHAT_WRITE_FORBIDDEN</span>, the second with a provisional message and then <span class="tt">updateMessageSendSucceeded</span>, the third with <span class="tt">Too Many Requests: retry after 5</span>; clock starts at <span class="tt">t0</span>.</li>
+<li><b>Action:</b> at <span class="tt">t0</span> the run publishes <span class="tt"><a class="el" href="structSendMessageCommand.html">SendMessageCommand</a>{chat_id=7, text="a"}</span> three times.</li>
+<li><b>Assert:</b><ul>
+<li>action: the request log holds three <span class="tt">sendMessage</span> for chat 7 — nothing is retried</li>
+<li>log: two <span class="tt">Error</span> lines <span class="tt">sendMessage rejected trace_id={t} chat_id=7</span>, the first under <span class="tt">error_code=104 (channel_send_fail)</span> naming <span class="tt">tdlib code 403 CHAT_WRITE_FORBIDDEN</span>, the second under <span class="tt">error_code=103 (channel_rate_limit)</span> naming <span class="tt">tdlib code 429</span>, and one <span class="tt">Warn</span> line <span class="tt">flood-wait on sendMessage</span></li>
+<li>metrics: <span class="tt">tg_messages_sent_total{status="error"}</span> += 2 — one per refused send, the 429 included</li>
+<li>metrics: <span class="tt">tg_messages_sent_total{status="ok"}</span> += 1</li>
+<li>metrics: <span class="tt">flood_wait_total</span> += 1</li>
+</ul>
+</li>
+</ul>
 <h1 class="doxsection"><a class="anchor" id="drive-note"></a>
 Drive note</h1>
 <p>Every case here is <span class="tt">drive=graph</span>, because a 429, a flood wait and a read receipt are each expressed through the fake <span class="tt">ITdClient</span>'s scripted answers. What no seam can script — Telegram throttling a live session on its own, or the read state as the other side sees it — is a <span class="tt">[manual-live]</span> case with <span class="tt">drive=telegram-live</span> and its seam named in <b>Auto-blocked:</b>; no rule of this section needs one. </p>
