@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-21 19:33:11</td>
+      <td>2026-12-22 13:25:30</td>
     </tr>
   </table>
 </div>
@@ -73,9 +73,9 @@
       <th>Call count</th>
       <th>Block coverage</th>
     </tr>
-    <tr><td><a href="#l15">aw::smlq_sfw::platform::(anonymous namespace)::host_time_mutex() (line 15)</a></td><td>called 596 times, returned 596 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l15">aw::smlq_sfw::platform::(anonymous namespace)::host_time_mutex() (line 15)</a></td><td>called 597 times, returned 597 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l22">aw::smlq_sfw::platform::local_calendar(long) (line 22)</a></td><td>called 285 times, returned 285 times</td><td>90.0%</td></tr>
-    <tr><td><a href="#l35">aw::smlq_sfw::platform::local_time_to_unix(aw::smlq_sfw::platform::LocalCalendar const&amp;) (line 35)</a></td><td>called 313 times, returned 313 times</td><td>77.0%</td></tr>
+    <tr><td><a href="#l35">aw::smlq_sfw::platform::local_time_to_unix(aw::smlq_sfw::platform::LocalCalendar const&amp;) (line 35)</a></td><td>called 312 times, returned 312 times</td><td>77.0%</td></tr>
   </table>
 </details>
 
@@ -192,7 +192,7 @@
       <td class="lineno"><a id="l15" href="#l15">15</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">596</td>
+      <td class="linecount coveredLine">597</td>
       <td class="src coveredLine"><span class="n">std</span><span class="o">::</span><span class="n">mutex</span><span class="o">&amp;</span><span class="w"> </span><span class="nf">host_time_mutex</span><span class="p">()</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -206,7 +206,7 @@
       <td class="lineno"><a id="l17" href="#l17">17</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">596</td>
+      <td class="linecount coveredLine">597</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">mutex</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -339,14 +339,14 @@
       <td class="lineno"><a id="l35" href="#l35">35</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">313</td>
+      <td class="linecount coveredLine">312</td>
       <td class="src coveredLine"><span class="n">std</span><span class="o">::</span><span class="n">optional</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="kt">int64_t</span><span class="o">&gt;</span><span class="w"> </span><span class="n">local_time_to_unix</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">LocalCalendar</span><span class="o">&amp;</span><span class="w"> </span><span class="n">local</span><span class="p">)</span><span class="w"> </span><span class="k">noexcept</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l36" href="#l36">36</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">313</td>
+      <td class="linecount coveredLine">312</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">scoped_lock</span><span class="w"> </span><span class="nf">lock</span><span class="p">(</span><span class="n">host_time_mutex</span><span class="p">());</span></td>
     </tr>
     <tr class="source-line">
