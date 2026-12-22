@@ -12,6 +12,7 @@ var classaw_1_1smlq__sfw_1_1infra_1_1mcp_1_1testing_1_1FakeChild =
     [ "terminate", "classaw_1_1smlq__sfw_1_1infra_1_1mcp_1_1testing_1_1FakeChild.html#aa1961d0f6064b3c144bb8959bad7ee73", null ],
     [ "terminate_calls", "classaw_1_1smlq__sfw_1_1infra_1_1mcp_1_1testing_1_1FakeChild.html#a10d40aeeb2b59ed55eeff12887284344", null ],
     [ "wait", "classaw_1_1smlq__sfw_1_1infra_1_1mcp_1_1testing_1_1FakeChild.html#ab5239f2159998db04d528af1583780ce", null ],
+    [ "wait_stdout_taken", "classaw_1_1smlq__sfw_1_1infra_1_1mcp_1_1testing_1_1FakeChild.html#ad23029128a2884f84d1cd6e7d92ed208", null ],
     [ "write", "classaw_1_1smlq__sfw_1_1infra_1_1mcp_1_1testing_1_1FakeChild.html#a0eb17fb26e09abbc0a558a355f241745", null ],
     [ "written", "classaw_1_1smlq__sfw_1_1infra_1_1mcp_1_1testing_1_1FakeChild.html#a9dbb71b3bcd7e2e000444c82bde8840f", null ]
 ];

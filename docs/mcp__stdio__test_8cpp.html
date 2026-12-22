@@ -118,18 +118,23 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('mcp__stdio__te
 </div><!--header-->
 <div class="contents">
 
-<p>The stdio transport against the scripted child: the JSON-RPC conversation over its pipes, the line framing, the deadlines, the crash and its one-minute restart window, a command that cannot be started, the disabled client, the telemetry by transport and the shutdown that terminates every child.  
+<p>The stdio transport against the scripted child: the JSON-RPC conversation over its pipes, the line framing, the deadlines, the late answers to stalled requests, the crash and its one-minute restart window, a command that cannot be started, the disabled client, the telemetry by transport, a hung server that delays nobody else's request and the shutdown that terminates every child.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="stdio__fake_8hpp_source.html">stdio_fake.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="codec_8hpp_source.html">json_rpc/codec.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="stdio__transport_8hpp_source.html">stdio/stdio_transport.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="logger_8hpp_source.html">telemetry/logger.hpp</a>&quot;</code><br />
 <code>#include &lt;catch2/catch_test_macros.hpp&gt;</code><br />
 <code>#include &lt;spdlog/spdlog.h&gt;</code><br />
 <code>#include &lt;algorithm&gt;</code><br />
+<code>#include &lt;atomic&gt;</code><br />
 <code>#include &lt;chrono&gt;</code><br />
+<code>#include &lt;cstdint&gt;</code><br />
 <code>#include &lt;map&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
 <code>#include &lt;string_view&gt;</code><br />
+<code>#include &lt;thread&gt;</code><br />
 <code>#include &lt;vector&gt;</code><br />
 </div>
 <p><a href="mcp__stdio__test_8cpp_source.html">Go to the source code of this file.</a></p>
@@ -139,17 +144,76 @@ Functions</h2></td></tr>
 <tr class="memitem:a3340e9fd7db40943816d8be8b08f138f" id="r_a3340e9fd7db40943816d8be8b08f138f"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a3340e9fd7db40943816d8be8b08f138f">TEST_CASE</a> (&quot;mcp: a stdio server answers initialize, tools/list and tools/call over its pipes&quot;, &quot;[mcp][stdio]&quot;)</td></tr>
 <tr class="memitem:a516411525868d28f644d59630e2df53e" id="r_a516411525868d28f644d59630e2df53e"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a516411525868d28f644d59630e2df53e">TEST_CASE</a> (&quot;mcp: a stdio answer split across reads and a notification before it are framed&quot;, &quot;[mcp][stdio]&quot;)</td></tr>
 <tr class="memitem:a6ebec6e907655641f4efef558c28221b" id="r_a6ebec6e907655641f4efef558c28221b"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a6ebec6e907655641f4efef558c28221b">TEST_CASE</a> (&quot;mcp: a stdio request past its deadline is timed out and the next one is answered&quot;, &quot;[mcp][stdio]&quot;)</td></tr>
+<tr class="memitem:ae1e8a98d6c78c131c27c4ed0e891b38a" id="r_ae1e8a98d6c78c131c27c4ed0e891b38a"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ae1e8a98d6c78c131c27c4ed0e891b38a">TEST_CASE</a> (&quot;mcp: a late stdio answer is told by its id: older is stale, the same is the answer, newer is a protocol error&quot;, &quot;[mcp][stdio]&quot;)</td></tr>
+<tr class="memitem:a02a6f214a4516ca915748d2dcc63cb6e" id="r_a02a6f214a4516ca915748d2dcc63cb6e"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a02a6f214a4516ca915748d2dcc63cb6e">TEST_CASE</a> (&quot;mcp: late answers to stalled stdio requests are ignored while idle and while a newer request waits&quot;, &quot;[mcp][stdio]&quot;)</td></tr>
 <tr class="memitem:aa24aca0dda52464200c8d93336eb7275" id="r_aa24aca0dda52464200c8d93336eb7275"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aa24aca0dda52464200c8d93336eb7275">TEST_CASE</a> (&quot;mcp: a stdio child that ends is mcp_unavailable and restarts <a class="el" href="test__management_8cpp.html#abc206cf8b97e2c18becf15cce3aebbeb">at</a> most once a minute&quot;, &quot;[mcp][stdio]&quot;)</td></tr>
 <tr class="memitem:a27de1f8b983cfd569bf9710782143fc6" id="r_a27de1f8b983cfd569bf9710782143fc6"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a27de1f8b983cfd569bf9710782143fc6">TEST_CASE</a> (&quot;mcp: a stdio <a class="el" href="test__management_8cpp.html#a3051748e53376bcce01581c7fe4e22f8">command</a> that cannot be started is mcp_unavailable, not a failed start&quot;, &quot;[mcp][stdio]&quot;)</td></tr>
 <tr class="memitem:a00aa68397ccff8e96edcd28c7216f079" id="r_a00aa68397ccff8e96edcd28c7216f079"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a00aa68397ccff8e96edcd28c7216f079">TEST_CASE</a> (&quot;mcp: stopping the client terminates and reaps every stdio child&quot;, &quot;[mcp][stdio]&quot;)</td></tr>
+<tr class="memitem:aa244d51da30795dc2bbb28c240bb1a86" id="r_aa244d51da30795dc2bbb28c240bb1a86"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aa244d51da30795dc2bbb28c240bb1a86">TEST_CASE</a> (&quot;mcp: a hung stdio server does not delay another server's tool call&quot;, &quot;[mcp][stdio]&quot;)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>The stdio transport against the scripted child: the JSON-RPC conversation over its pipes, the line framing, the deadlines, the crash and its one-minute restart window, a command that cannot be started, the disabled client, the telemetry by transport and the shutdown that terminates every child. </p>
+<div class="textblock"><p>The stdio transport against the scripted child: the JSON-RPC conversation over its pipes, the line framing, the deadlines, the late answers to stalled requests, the crash and its one-minute restart window, a command that cannot be started, the disabled client, the telemetry by transport, a hung server that delays nobody else's request and the shutdown that terminates every child. </p>
 
 <p class="definition">Definition in file <a class="el" href="mcp__stdio__test_8cpp_source.html">mcp_stdio_test.cpp</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="aa244d51da30795dc2bbb28c240bb1a86" name="aa244d51da30795dc2bbb28c240bb1a86"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa244d51da30795dc2bbb28c240bb1a86">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/9]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;mcp: a hung stdio server does not delay another server's tool call&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[mcp][stdio]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="mcp__stdio__test_8cpp_source.html#l00371">371</a> of file <a class="el" href="mcp__stdio__test_8cpp_source.html">mcp_stdio_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="ae1e8a98d6c78c131c27c4ed0e891b38a" name="ae1e8a98d6c78c131c27c4ed0e891b38a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae1e8a98d6c78c131c27c4ed0e891b38a">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/9]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;mcp: a late stdio answer is told by its id: older is</td>          <td class="paramname"><span class="paramname"><em>stale</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">the same is the</td>          <td class="paramname"><span class="paramname"><em>answer</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">newer is a protocol error&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[mcp][stdio]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="mcp__stdio__test_8cpp_source.html#l00183">183</a> of file <a class="el" href="mcp__stdio__test_8cpp_source.html">mcp_stdio_test.cpp</a>.</p>
+
+</div>
+</div>
 <a id="a516411525868d28f644d59630e2df53e" name="a516411525868d28f644d59630e2df53e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a516411525868d28f644d59630e2df53e">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a516411525868d28f644d59630e2df53e">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/9]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -167,12 +231,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="mcp__stdio__test_8cpp_source.html#l00091">91</a> of file <a class="el" href="mcp__stdio__test_8cpp_source.html">mcp_stdio_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mcp__stdio__test_8cpp_source.html#l00110">110</a> of file <a class="el" href="mcp__stdio__test_8cpp_source.html">mcp_stdio_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="aa24aca0dda52464200c8d93336eb7275" name="aa24aca0dda52464200c8d93336eb7275"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa24aca0dda52464200c8d93336eb7275">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aa24aca0dda52464200c8d93336eb7275">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/9]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -190,12 +254,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="mcp__stdio__test_8cpp_source.html#l00162">162</a> of file <a class="el" href="mcp__stdio__test_8cpp_source.html">mcp_stdio_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mcp__stdio__test_8cpp_source.html#l00257">257</a> of file <a class="el" href="mcp__stdio__test_8cpp_source.html">mcp_stdio_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a27de1f8b983cfd569bf9710782143fc6" name="a27de1f8b983cfd569bf9710782143fc6"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a27de1f8b983cfd569bf9710782143fc6">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a27de1f8b983cfd569bf9710782143fc6">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/9]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -218,12 +282,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="mcp__stdio__test_8cpp_source.html#l00211">211</a> of file <a class="el" href="mcp__stdio__test_8cpp_source.html">mcp_stdio_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mcp__stdio__test_8cpp_source.html#l00306">306</a> of file <a class="el" href="mcp__stdio__test_8cpp_source.html">mcp_stdio_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a6ebec6e907655641f4efef558c28221b" name="a6ebec6e907655641f4efef558c28221b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6ebec6e907655641f4efef558c28221b">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a6ebec6e907655641f4efef558c28221b">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/9]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -241,12 +305,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="mcp__stdio__test_8cpp_source.html#l00114">114</a> of file <a class="el" href="mcp__stdio__test_8cpp_source.html">mcp_stdio_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mcp__stdio__test_8cpp_source.html#l00133">133</a> of file <a class="el" href="mcp__stdio__test_8cpp_source.html">mcp_stdio_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a3340e9fd7db40943816d8be8b08f138f" name="a3340e9fd7db40943816d8be8b08f138f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3340e9fd7db40943816d8be8b08f138f">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a3340e9fd7db40943816d8be8b08f138f">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[7/9]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -269,12 +333,35 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="mcp__stdio__test_8cpp_source.html#l00035">35</a> of file <a class="el" href="mcp__stdio__test_8cpp_source.html">mcp_stdio_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mcp__stdio__test_8cpp_source.html#l00054">54</a> of file <a class="el" href="mcp__stdio__test_8cpp_source.html">mcp_stdio_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a02a6f214a4516ca915748d2dcc63cb6e" name="a02a6f214a4516ca915748d2dcc63cb6e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a02a6f214a4516ca915748d2dcc63cb6e">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[8/9]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;mcp: late answers to stalled stdio requests are ignored while idle and while a newer request waits&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[mcp][stdio]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="mcp__stdio__test_8cpp_source.html#l00198">198</a> of file <a class="el" href="mcp__stdio__test_8cpp_source.html">mcp_stdio_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a00aa68397ccff8e96edcd28c7216f079" name="a00aa68397ccff8e96edcd28c7216f079"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a00aa68397ccff8e96edcd28c7216f079">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a00aa68397ccff8e96edcd28c7216f079">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[9/9]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -292,7 +379,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="mcp__stdio__test_8cpp_source.html#l00240">240</a> of file <a class="el" href="mcp__stdio__test_8cpp_source.html">mcp_stdio_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mcp__stdio__test_8cpp_source.html#l00335">335</a> of file <a class="el" href="mcp__stdio__test_8cpp_source.html">mcp_stdio_test.cpp</a>.</p>
 
 </div>
 </div>

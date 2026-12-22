@@ -1,5 +1,6 @@
 var structaw_1_1smlq__sfw_1_1infra_1_1mcp_1_1testing_1_1StdioRig =
 [
+    [ "StdioRig", "structaw_1_1smlq__sfw_1_1infra_1_1mcp_1_1testing_1_1StdioRig.html#af01e9a2723cabccf51002a0c44e1820a", null ],
     [ "StdioRig", "structaw_1_1smlq__sfw_1_1infra_1_1mcp_1_1testing_1_1StdioRig.html#aa4600309b770aed2f23059726c765df8", null ],
     [ "call", "structaw_1_1smlq__sfw_1_1infra_1_1mcp_1_1testing_1_1StdioRig.html#a242a9372d76cdf1c457f81891cc30eff", null ],
     [ "list", "structaw_1_1smlq__sfw_1_1infra_1_1mcp_1_1testing_1_1StdioRig.html#aad8753bf17fb02536f1f9d04d5336e56", null ],

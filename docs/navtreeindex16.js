@@ -1,5 +1,7 @@
 var NAVTREEINDEX16 =
 {
+"job__gate_8hpp_source.html":[48,0,5,2,1,1,6],
+"job__gate__test_8cpp.html":[48,0,5,2,1,2,5],
 "job__gate__test_8cpp_source.html":[48,0,5,2,1,2,5],
 "json__support_8cpp.html":[48,0,5,0,1,0,6],
 "json__support_8cpp_source.html":[48,0,5,0,1,0,6],
@@ -107,12 +109,15 @@ var NAVTREEINDEX16 =
 "mcp__provider_8hpp.html":[48,0,5,1,2,1,1,7],
 "mcp__provider_8hpp_source.html":[48,0,5,1,2,1,1,7],
 "mcp__stdio__test_8cpp.html":[48,0,5,2,4,2,3],
-"mcp__stdio__test_8cpp.html#a00aa68397ccff8e96edcd28c7216f079":[48,0,5,2,4,2,3,5],
-"mcp__stdio__test_8cpp.html#a27de1f8b983cfd569bf9710782143fc6":[48,0,5,2,4,2,3,2],
-"mcp__stdio__test_8cpp.html#a3340e9fd7db40943816d8be8b08f138f":[48,0,5,2,4,2,3,4],
-"mcp__stdio__test_8cpp.html#a516411525868d28f644d59630e2df53e":[48,0,5,2,4,2,3,0],
-"mcp__stdio__test_8cpp.html#a6ebec6e907655641f4efef558c28221b":[48,0,5,2,4,2,3,3],
-"mcp__stdio__test_8cpp.html#aa24aca0dda52464200c8d93336eb7275":[48,0,5,2,4,2,3,1],
+"mcp__stdio__test_8cpp.html#a00aa68397ccff8e96edcd28c7216f079":[48,0,5,2,4,2,3,8],
+"mcp__stdio__test_8cpp.html#a02a6f214a4516ca915748d2dcc63cb6e":[48,0,5,2,4,2,3,7],
+"mcp__stdio__test_8cpp.html#a27de1f8b983cfd569bf9710782143fc6":[48,0,5,2,4,2,3,4],
+"mcp__stdio__test_8cpp.html#a3340e9fd7db40943816d8be8b08f138f":[48,0,5,2,4,2,3,6],
+"mcp__stdio__test_8cpp.html#a516411525868d28f644d59630e2df53e":[48,0,5,2,4,2,3,2],
+"mcp__stdio__test_8cpp.html#a6ebec6e907655641f4efef558c28221b":[48,0,5,2,4,2,3,5],
+"mcp__stdio__test_8cpp.html#aa244d51da30795dc2bbb28c240bb1a86":[48,0,5,2,4,2,3,0],
+"mcp__stdio__test_8cpp.html#aa24aca0dda52464200c8d93336eb7275":[48,0,5,2,4,2,3,3],
+"mcp__stdio__test_8cpp.html#ae1e8a98d6c78c131c27c4ed0e891b38a":[48,0,5,2,4,2,3,1],
 "mcp__stdio__test_8cpp_source.html":[48,0,5,2,4,2,3],
 "md_CHANGELOG.html":[43],
 "md_CHANGELOG.html#added":[43,0,0,0],
@@ -244,10 +249,5 @@ var NAVTREEINDEX16 =
 "md_docs_2DOCKER.html#profiles":[9,2],
 "md_docs_2DOMAIN__BOUNDARIES.html":[10],
 "md_docs_2DOMAIN__BOUNDARIES.html#a-future-network-transport":[10,8],
-"md_docs_2DOMAIN__BOUNDARIES.html#adding-an-interaction":[10,4],
-"md_docs_2DOMAIN__BOUNDARIES.html#allowed-edges":[10,1],
-"md_docs_2DOMAIN__BOUNDARIES.html#inside-a-domain-the-src-ladders":[10,2],
-"md_docs_2DOMAIN__BOUNDARIES.html#semantics-that-shape-the-code":[10,7],
-"md_docs_2DOMAIN__BOUNDARIES.html#the-lane":[10,6],
-"md_docs_2DOMAIN__BOUNDARIES.html#the-tool-contract-crosses-as-a-query":[10,3]
+"md_docs_2DOMAIN__BOUNDARIES.html#adding-an-interaction":[10,4]
 };

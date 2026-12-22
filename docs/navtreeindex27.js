@@ -1,5 +1,12 @@
 var NAVTREEINDEX27 =
 {
+"sse__reader_8cpp.html":[48,0,5,2,2,1,4],
+"sse__reader_8cpp_source.html":[48,0,5,2,2,1,4],
+"sse__reader_8hpp.html":[48,0,5,2,2,0,0,2],
+"sse__reader_8hpp_source.html":[48,0,5,2,2,0,0,2],
+"sse__reader__test_8cpp.html":[48,0,5,2,2,2,2],
+"sse__reader__test_8cpp_source.html":[48,0,5,2,2,2,2],
+"stdio__fake_8hpp.html":[48,0,5,2,4,2,4],
 "stdio__fake_8hpp_source.html":[48,0,5,2,4,2,4],
 "stdio__transport_8cpp.html":[48,0,5,2,4,1,2,0],
 "stdio__transport_8cpp_source.html":[48,0,5,2,4,1,2,0],
@@ -242,12 +249,5 @@ var NAVTREEINDEX27 =
 "structFixture.html#a9b91069ca88ae6e42517c87d50d33b8b":[47,0,20,38],
 "structFixture.html#a9ccd8eab4a827ce5cd26b3c3db4bfba6":[47,0,20,28],
 "structFixture.html#aa07ed052a7f496b75690514fa4631bb6":[47,0,20,36],
-"structFixture.html#aa75ebb4303c518c484be9e2f1fe161e6":[47,0,20,40],
-"structFixture.html#aa9940e01abb15a47604396023af0d130":[47,0,20,30],
-"structFixture.html#aaa9ec9435086de711e4eb9649e3a6e38":[47,0,20,24],
-"structFixture.html#abd3f867ac9486fdd2d0408d25e244f4a":[47,0,20,50],
-"structFixture.html#ac0ed15947a190cfb93eb4c27d4948757":[47,0,20,37],
-"structFixture.html#ac604b0380dfb845a89970ec17a664b1f":[47,0,20,34],
-"structFixture.html#acab69811d670aa53e730f402c0074992":[47,0,20,21],
-"structFixture.html#acb31f44813440de0f2d03a7c06b1d877":[47,0,20,39]
+"structFixture.html#aa75ebb4303c518c484be9e2f1fe161e6":[47,0,20,40]
 };

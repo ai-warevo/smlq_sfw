@@ -1,5 +1,12 @@
 var NAVTREEINDEX38 =
 {
+"structaw_1_1smlq__sfw_1_1core_1_1UserFact.html#a2a4f4be9dfb6e8d27f7f23c2f184ccde":[45,0,0,0,3,89,4],
+"structaw_1_1smlq__sfw_1_1core_1_1UserFact.html#a2a4f4be9dfb6e8d27f7f23c2f184ccde":[47,0,0,0,3,89,4],
+"structaw_1_1smlq__sfw_1_1core_1_1UserFact.html#a67dbc4316249ff44a855ba4b5dd6272f":[45,0,0,0,3,89,1],
+"structaw_1_1smlq__sfw_1_1core_1_1UserFact.html#a67dbc4316249ff44a855ba4b5dd6272f":[47,0,0,0,3,89,1],
+"structaw_1_1smlq__sfw_1_1core_1_1UserFact.html#ae0c63d4d53b4bb39dacfaed21f66f352":[45,0,0,0,3,89,5],
+"structaw_1_1smlq__sfw_1_1core_1_1UserFact.html#ae0c63d4d53b4bb39dacfaed21f66f352":[47,0,0,0,3,89,5],
+"structaw_1_1smlq__sfw_1_1core_1_1UserFact.html#aecc18dace23e9182ab2a79230b6b1020":[45,0,0,0,3,89,3],
 "structaw_1_1smlq__sfw_1_1core_1_1UserFact.html#aecc18dace23e9182ab2a79230b6b1020":[47,0,0,0,3,89,3],
 "structaw_1_1smlq__sfw_1_1core_1_1VoiceConfig.html":[45,0,0,0,3,90],
 "structaw_1_1smlq__sfw_1_1core_1_1VoiceConfig.html":[47,0,0,0,3,90],
@@ -242,12 +249,5 @@ var NAVTREEINDEX38 =
 "structaw_1_1smlq__sfw_1_1core_1_1events_1_1TurnRequestEvent.html#a0a2a8c8d0e95811b0c4a384d9454c9b4":[45,0,0,0,3,2,3,3],
 "structaw_1_1smlq__sfw_1_1core_1_1events_1_1TurnRequestEvent.html#a0a2a8c8d0e95811b0c4a384d9454c9b4":[47,0,0,0,3,2,3,3],
 "structaw_1_1smlq__sfw_1_1core_1_1events_1_1TurnRequestEvent.html#a4c846e13b4cdbddeac60916d1fdcd143":[45,0,0,0,3,2,3,4],
-"structaw_1_1smlq__sfw_1_1core_1_1events_1_1TurnRequestEvent.html#a4c846e13b4cdbddeac60916d1fdcd143":[47,0,0,0,3,2,3,4],
-"structaw_1_1smlq__sfw_1_1core_1_1events_1_1TurnRequestEvent.html#a58036f4f4defcda41d04bad23742f59f":[45,0,0,0,3,2,3,0],
-"structaw_1_1smlq__sfw_1_1core_1_1events_1_1TurnRequestEvent.html#a58036f4f4defcda41d04bad23742f59f":[47,0,0,0,3,2,3,0],
-"structaw_1_1smlq__sfw_1_1core_1_1events_1_1TurnRequestEvent.html#ad23eb54d78bbfd336ab05699b9a4ef6a":[45,0,0,0,3,2,3,2],
-"structaw_1_1smlq__sfw_1_1core_1_1events_1_1TurnRequestEvent.html#ad23eb54d78bbfd336ab05699b9a4ef6a":[47,0,0,0,3,2,3,2],
-"structaw_1_1smlq__sfw_1_1core_1_1events_1_1TurnRequestEvent.html#afaf5700d050cfa9f1e2fb25b60317831":[45,0,0,0,3,2,3,1],
-"structaw_1_1smlq__sfw_1_1core_1_1events_1_1TurnRequestEvent.html#afaf5700d050cfa9f1e2fb25b60317831":[47,0,0,0,3,2,3,1],
-"structaw_1_1smlq__sfw_1_1core_1_1events_1_1WebContentEvent.html":[45,0,0,0,3,2,4]
+"structaw_1_1smlq__sfw_1_1core_1_1events_1_1TurnRequestEvent.html#a4c846e13b4cdbddeac60916d1fdcd143":[47,0,0,0,3,2,3,4]
 };

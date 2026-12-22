@@ -118,7 +118,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('infra_2mcp_2in
 </div><!--header-->
 <div class="contents">
 
-<p>McpClient — <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMcpClient.html">core::IMcpClient</a> over the shared HTTP transport or a child process: JSON-RPC 2.0 initialize, tools/list and tools/call, one worker thread.  
+<p>McpClient — <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMcpClient.html">core::IMcpClient</a> over the shared HTTP transport or a child process: JSON-RPC 2.0 initialize, tools/list and tools/call, one request thread per configured server.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="mcp_2mcp_8hpp_source.html">core/mcp/mcp.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="itelemetry_8hpp_source.html">core/telemetry/itelemetry.hpp</a>&quot;</code><br />
@@ -156,7 +156,7 @@ Variables</h2></td></tr>
 <tr class="memitem:ae22772c6515e692a7a46aa27a3a2302c" id="r_ae22772c6515e692a7a46aa27a3a2302c"><td class="memItemLeft">constexpr std::size_t&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1mcp.html#ae22772c6515e692a7a46aa27a3a2302c">aw::smlq_sfw::infra::mcp::kMaxMcpBodyBytes</a> = std::size_t{1} &lt;&lt; 20U</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>McpClient — <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMcpClient.html">core::IMcpClient</a> over the shared HTTP transport or a child process: JSON-RPC 2.0 initialize, tools/list and tools/call, one worker thread. </p>
+<div class="textblock"><p>McpClient — <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1IMcpClient.html">core::IMcpClient</a> over the shared HTTP transport or a child process: JSON-RPC 2.0 initialize, tools/list and tools/call, one request thread per configured server. </p>
 
 <p class="definition">Definition in file <a class="el" href="infra_2mcp_2include_2mcp_2mcp__client_8hpp_source.html">mcp_client.hpp</a>.</p>
 </div></div><!-- contents -->

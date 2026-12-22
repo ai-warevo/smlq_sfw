@@ -9,7 +9,6 @@ var structaw_1_1smlq__sfw_1_1infra_1_1mcp_1_1StdioTransport_1_1Impl =
     [ "read_loop", "structaw_1_1smlq__sfw_1_1infra_1_1mcp_1_1StdioTransport_1_1Impl.html#acb61e0ca089e86710e0b802532745354", null ],
     [ "request", "structaw_1_1smlq__sfw_1_1infra_1_1mcp_1_1StdioTransport_1_1Impl.html#a9b2a459d9f2c91cbd5c2a5befc1859fe", null ],
     [ "write_line", "structaw_1_1smlq__sfw_1_1infra_1_1mcp_1_1StdioTransport_1_1Impl.html#a89e4af62fea335c971f7a9f60445361b", null ],
-    [ "abandoned", "structaw_1_1smlq__sfw_1_1infra_1_1mcp_1_1StdioTransport_1_1Impl.html#abc3264ef6142cc1b9e777a809489fd72", null ],
     [ "alive", "structaw_1_1smlq__sfw_1_1infra_1_1mcp_1_1StdioTransport_1_1Impl.html#a9c66a5cdad8f64ffab8873ffda8d14d6", null ],
     [ "answered_cv", "structaw_1_1smlq__sfw_1_1infra_1_1mcp_1_1StdioTransport_1_1Impl.html#aa61e9d8458903e0983f316829fd76369", null ],
     [ "child", "structaw_1_1smlq__sfw_1_1infra_1_1mcp_1_1StdioTransport_1_1Impl.html#a08b5615aa1f4fa58cc6efe30af8ef824", null ],

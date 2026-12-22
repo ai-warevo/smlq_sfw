@@ -119,7 +119,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2e2e_2
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="mcp"></a></p>
 <p>Configured MCP servers contribute tools to the one catalog the model calls, and a server that is down contributes none and never blocks a reply. The discovery, naming, schema and merge rules live in <a class="el" href="md_docs_2EVENT__FLOW.html" title="Event flow">Event flow</a>, the boundary in <a class="el" href="md_docs_2DOMAIN__BOUNDARIES.html#the-tool-contract-crosses-as-a-query" title="The tool contract crosses as a query">Domain boundaries § The tool contract crosses as a query</a> and the rule in <a class="el" href="md_docs_2DOMAIN__RULES.html#access--who-may-interact" title="Access — who may interact">RULE-ACCESS-10</a>.</p>
-<p><b>Sources:</b> <a class="el" href="md_docs_2CONFIGURATION.html#keys" title="Keys">CONFIGURATION § Keys</a>, <a class="el" href="md_docs_2RUNTIME.html#health-endpoint" title="Health endpoint">RUNTIME § Health endpoint</a>, <a class="el" href="md_docs_2DOMAIN__RULES.html#access--who-may-interact" title="Access — who may interact">RULE-ACCESS-10</a>, <a class="el" href="md_docs_2DOMAIN__BOUNDARIES.html#the-tool-contract-crosses-as-a-query" title="The tool contract crosses as a query">DOMAIN_BOUNDARIES § The tool contract crosses as a query</a>.</p>
+<p><b>Sources:</b> <a class="el" href="md_docs_2CONFIGURATION.html#keys" title="Keys">CONFIGURATION § Keys</a>, <a class="el" href="md_docs_2RUNTIME.html#health-endpoint" title="Health endpoint">RUNTIME § Health endpoint</a>, <a class="el" href="md_docs_2EVENT__FLOW.html#autotoc_md3-the-intake-turns-a-request-into-a-turn" title="3. The intake turns a request into a turn">EVENT_FLOW § 3. The intake turns a request into a turn</a>, <a class="el" href="md_docs_2DOMAIN__RULES.html#access--who-may-interact" title="Access — who may interact">RULE-ACCESS-10</a>, <a class="el" href="md_docs_2DOMAIN__BOUNDARIES.html#the-tool-contract-crosses-as-a-query" title="The tool contract crosses as a query">DOMAIN_BOUNDARIES § The tool contract crosses as a query</a>.</p>
 <h2 class="doxsection"><a class="anchor" id="e2e-mcp-01--a-configured-mcp-server-that-is-down-contributes-no-tool-and-never-blocks-a-reply"></a>
 E2E-MCP-01 — A configured MCP server that is down contributes no tool and never blocks a reply</h2>
 <ul>
@@ -146,7 +146,21 @@ E2E-MCP-02 — An owner-configured server's tool appears in the catalog and is c
 <li>log: the server's name appears only as a log field, and no argument, result, header or env value is logged</li>
 </ul>
 </li>
-<li><b>Auto-blocked:</b> the harness has no scripted MCP server and no live tool-calling model server; both are supplied by the operator for this case. </li>
+<li><b>Auto-blocked:</b> the harness has no scripted MCP server and no live tool-calling model server; both are supplied by the operator for this case.</li>
+</ul>
+<h2 class="doxsection"><a class="anchor" id="e2e-mcp-03--a-hung-server-does-not-delay-another-servers-call"></a>
+E2E-MCP-03 — A hung server does not delay another server's call</h2>
+<ul>
+<li><b>Tag:</b> [manual-live] · drive=telegram-live · source: <a class="el" href="md_docs_2EVENT__FLOW.html#autotoc_md3-the-intake-turns-a-request-into-a-turn" title="3. The intake turns a request into a turn">EVENT_FLOW § 3. The intake turns a request into a turn</a>, <a class="el" href="md_docs_2DOMAIN__RULES.html#access--who-may-interact" title="Access — who may interact">RULE-ACCESS-10</a>, <a class="el" href="md_docs_2RUNTIME.html#health-endpoint" title="Health endpoint">RUNTIME § Health endpoint</a></li>
+<li><b>Setup:</b> two servers under <span class="tt">mcp.servers</span>: <span class="tt">hung</span> (<span class="tt">stdio</span>), a program that starts and never answers a request, and <span class="tt">up</span> (HTTP or stdio) with one text tool that the first refresh has listed; a live model server that may ask for tools; a fresh DB</li>
+<li><b>Action:</b> the husband sends a message that asks for <span class="tt">up</span>'s tool while <span class="tt">hung</span> is being listed again, in the seconds after one of its minute marks</li>
+<li><b>Assert:</b><ul>
+<li>reply: one outbound message with the answer <span class="tt">up</span>'s tool returned</li>
+<li>metrics: <span class="tt">mcp_tool_calls_total{status="ok"} += 1</span>; <span class="tt">mcp_servers_total{status="failed",transport="stdio"} == 1</span></li>
+<li>log: one <span class="tt">Warn</span> line <span class="tt">mcp: server=hung code=mcp_unavailable</span>, and no line carries an argument, a result, a header or an env value</li>
+</ul>
+</li>
+<li><b>Auto-blocked:</b> the double has no tool-call scenario (<a class="el" href="md_docs_2e2e_2access.html#notes" title="Notes">Model reply § Notes</a>) and the harness has no scripted MCP server; the operator supplies a hung server, a live one and a live tool-calling model server for this case. </li>
 </ul>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->

@@ -1,5 +1,10 @@
 var NAVTREEINDEX19 =
 {
+"namespaceaw_1_1smlq__sfw_1_1brain.html#ab5de94c21dc78ffbb27bf724262e2e09":[45,0,0,0,1,60],
+"namespaceaw_1_1smlq__sfw_1_1brain.html#ab67b59631c87f230bb1bf4fd459ed8ab":[45,0,0,0,1,233],
+"namespaceaw_1_1smlq__sfw_1_1brain.html#ab70aa8ab08fc8903983426622d0fc919":[45,0,0,0,1,223],
+"namespaceaw_1_1smlq__sfw_1_1brain.html#ab7f9d019873ceb044f782389c6529f4b":[45,0,0,0,1,188],
+"namespaceaw_1_1smlq__sfw_1_1brain.html#ab80d61648b690545e42704949b282e1e":[45,0,0,0,1,141],
 "namespaceaw_1_1smlq__sfw_1_1brain.html#ab9e77e0a95f3a141e757563b75e086d4":[45,0,0,0,1,135],
 "namespaceaw_1_1smlq__sfw_1_1brain.html#aba64c7940be5c02fa68e60ce5eecb2fc":[45,0,0,0,1,156],
 "namespaceaw_1_1smlq__sfw_1_1brain.html#abb196a179889c5aa1f6c04d316405d14":[45,0,0,0,1,57],
@@ -244,10 +249,5 @@ var NAVTREEINDEX19 =
 "namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a5750630ed92d79a3a4f94bd9b3bc2d4aa968d7151cfc1c2890a8714f78fa0a496":[45,0,0,0,2,45,16],
 "namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a5750630ed92d79a3a4f94bd9b3bc2d4aaad1ef1088971261e46fd3647ab61192a":[45,0,0,0,2,45,3],
 "namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a5750630ed92d79a3a4f94bd9b3bc2d4aab73e261bfaa1c0ffd9ea0e0139750aeb":[45,0,0,0,2,45,7],
-"namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a5750630ed92d79a3a4f94bd9b3bc2d4aabe72a84d398f241d59544ad65c8c03fa":[45,0,0,0,2,45,14],
-"namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a5750630ed92d79a3a4f94bd9b3bc2d4aacc9d379dce8222abfc68b2535e4defe9":[45,0,0,0,2,45,6],
-"namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a5750630ed92d79a3a4f94bd9b3bc2d4aad8cb85673ff0646080c89405a3b8f047":[45,0,0,0,2,45,10],
-"namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a5750630ed92d79a3a4f94bd9b3bc2d4aadcd7820d56b523fff237fc2f99ed87ea":[45,0,0,0,2,45,5],
-"namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a5750630ed92d79a3a4f94bd9b3bc2d4aaefb2b24a227441cd229c31431dc50bbf":[45,0,0,0,2,45,12],
-"namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a5750630ed92d79a3a4f94bd9b3bc2d4aaf95e2431398622a16264c7b94bd252ee":[45,0,0,0,2,45,15]
+"namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a5750630ed92d79a3a4f94bd9b3bc2d4aabe72a84d398f241d59544ad65c8c03fa":[45,0,0,0,2,45,14]
 };

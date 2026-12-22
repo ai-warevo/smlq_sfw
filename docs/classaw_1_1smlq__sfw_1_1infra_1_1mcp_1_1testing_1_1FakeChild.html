@@ -138,6 +138,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a4bb5fcf1263cacd25adf39e06d9bc74a" id="r_a4bb5fcf1263cacd25adf39e06d9bc74a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a4bb5fcf1263cacd25adf39e06d9bc74a">set_handler</a> (<a class="el" href="#a5206504aafcc51e654c303c9bf23da94">Handler</a> handler)</td></tr>
 <tr class="memitem:aa637a9cc647d9d9d304ff2a2ec13b722" id="r_aa637a9cc647d9d9d304ff2a2ec13b722"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aa637a9cc647d9d9d304ff2a2ec13b722">keep_responses_in_chunks</a> (std::size_t limit)</td></tr>
 <tr class="memitem:a48bb84a5c4d61f2977d628e091729d36" id="r_a48bb84a5c4d61f2977d628e091729d36"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a48bb84a5c4d61f2977d628e091729d36">push_stdout</a> (std::string bytes)</td></tr>
+<tr class="memitem:ad23029128a2884f84d1cd6e7d92ed208" id="r_ad23029128a2884f84d1cd6e7d92ed208"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ad23029128a2884f84d1cd6e7d92ed208">wait_stdout_taken</a> (std::chrono::milliseconds timeout)</td></tr>
 <tr class="memitem:a0eaf0609b5e5f6a531b3dfc0bf1a14ea" id="r_a0eaf0609b5e5f6a531b3dfc0bf1a14ea"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a0eaf0609b5e5f6a531b3dfc0bf1a14ea">close_stdout</a> ()</td></tr>
 <tr class="memitem:a86fe3d65ec5ac153c03eafd3a3fa45ee" id="r_a86fe3d65ec5ac153c03eafd3a3fa45ee"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a86fe3d65ec5ac153c03eafd3a3fa45ee">set_stderr_bytes</a> (std::uint64_t count)</td></tr>
 <tr class="memitem:a0eb17fb26e09abbc0a558a355f241745" id="r_a0eb17fb26e09abbc0a558a355f241745"><td class="memItemLeft">std::expected&lt; void, std::error_code &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a0eb17fb26e09abbc0a558a355f241745">write</a> (std::string_view bytes, std::chrono::steady_clock::time_point deadline) override</td></tr>
@@ -202,7 +203,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="stdio__fake_8hpp_source.html#l00100">100</a> of file <a class="el" href="stdio__fake_8hpp_source.html">stdio_fake.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="stdio__fake_8hpp_source.html#l00107">107</a> of file <a class="el" href="stdio__fake_8hpp_source.html">stdio_fake.hpp</a>.</p>
 
 </div>
 </div>
@@ -256,7 +257,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="stdio__fake_8hpp_source.html#l00186">186</a> of file <a class="el" href="stdio__fake_8hpp_source.html">stdio_fake.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="stdio__fake_8hpp_source.html#l00195">195</a> of file <a class="el" href="stdio__fake_8hpp_source.html">stdio_fake.hpp</a>.</p>
 
 </div>
 </div>
@@ -321,7 +322,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classaw_1_1smlq__sfw_1_1platform_1_1ChildProcess.html#a371f51baecd66e876771a9c7b1665ed9">aw::smlq_sfw::platform::ChildProcess</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="stdio__fake_8hpp_source.html#l00143">143</a> of file <a class="el" href="stdio__fake_8hpp_source.html">stdio_fake.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="stdio__fake_8hpp_source.html#l00150">150</a> of file <a class="el" href="stdio__fake_8hpp_source.html">stdio_fake.hpp</a>.</p>
 
 </div>
 </div>
@@ -375,7 +376,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="stdio__fake_8hpp_source.html#l00107">107</a> of file <a class="el" href="stdio__fake_8hpp_source.html">stdio_fake.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="stdio__fake_8hpp_source.html#l00114">114</a> of file <a class="el" href="stdio__fake_8hpp_source.html">stdio_fake.hpp</a>.</p>
 
 </div>
 </div>
@@ -404,7 +405,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classaw_1_1smlq__sfw_1_1platform_1_1ChildProcess.html#a1c7f823c6c106df3eb16bff8ab2eaf4c">aw::smlq_sfw::platform::ChildProcess</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="stdio__fake_8hpp_source.html#l00173">173</a> of file <a class="el" href="stdio__fake_8hpp_source.html">stdio_fake.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="stdio__fake_8hpp_source.html#l00182">182</a> of file <a class="el" href="stdio__fake_8hpp_source.html">stdio_fake.hpp</a>.</p>
 
 </div>
 </div>
@@ -433,7 +434,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classaw_1_1smlq__sfw_1_1platform_1_1ChildProcess.html#afd68708b276ac03aa81bd9b4c824d2ec">aw::smlq_sfw::platform::ChildProcess</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="stdio__fake_8hpp_source.html#l00156">156</a> of file <a class="el" href="stdio__fake_8hpp_source.html">stdio_fake.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="stdio__fake_8hpp_source.html#l00165">165</a> of file <a class="el" href="stdio__fake_8hpp_source.html">stdio_fake.hpp</a>.</p>
 
 </div>
 </div>
@@ -460,7 +461,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="stdio__fake_8hpp_source.html#l00182">182</a> of file <a class="el" href="stdio__fake_8hpp_source.html">stdio_fake.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="stdio__fake_8hpp_source.html#l00191">191</a> of file <a class="el" href="stdio__fake_8hpp_source.html">stdio_fake.hpp</a>.</p>
 
 </div>
 </div>
@@ -489,7 +490,34 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classaw_1_1smlq__sfw_1_1platform_1_1ChildProcess.html#adc03ae3717c4531e778dddb2aba778bc">aw::smlq_sfw::platform::ChildProcess</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="stdio__fake_8hpp_source.html#l00168">168</a> of file <a class="el" href="stdio__fake_8hpp_source.html">stdio_fake.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="stdio__fake_8hpp_source.html#l00177">177</a> of file <a class="el" href="stdio__fake_8hpp_source.html">stdio_fake.hpp</a>.</p>
+
+</div>
+</div>
+<a id="ad23029128a2884f84d1cd6e7d92ed208" name="ad23029128a2884f84d1cd6e7d92ed208"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad23029128a2884f84d1cd6e7d92ed208">&#9670;&#160;</a></span>wait_stdout_taken()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool aw::smlq_sfw::infra::mcp::testing::FakeChild::wait_stdout_taken </td>
+          <td>(</td>
+          <td class="paramtype">std::chrono::milliseconds</td>          <td class="paramname"><span class="paramname"><em>timeout</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="stdio__fake_8hpp_source.html#l00103">103</a> of file <a class="el" href="stdio__fake_8hpp_source.html">stdio_fake.hpp</a>.</p>
 
 </div>
 </div>
@@ -522,7 +550,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classaw_1_1smlq__sfw_1_1platform_1_1ChildProcess.html#ab61962c9a522d8c1cfe038a249783808">aw::smlq_sfw::platform::ChildProcess</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="stdio__fake_8hpp_source.html#l00112">112</a> of file <a class="el" href="stdio__fake_8hpp_source.html">stdio_fake.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="stdio__fake_8hpp_source.html#l00119">119</a> of file <a class="el" href="stdio__fake_8hpp_source.html">stdio_fake.hpp</a>.</p>
 
 </div>
 </div>
@@ -549,7 +577,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="stdio__fake_8hpp_source.html#l00178">178</a> of file <a class="el" href="stdio__fake_8hpp_source.html">stdio_fake.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="stdio__fake_8hpp_source.html#l00187">187</a> of file <a class="el" href="stdio__fake_8hpp_source.html">stdio_fake.hpp</a>.</p>
 
 </div>
 </div>

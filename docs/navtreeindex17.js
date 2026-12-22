@@ -1,5 +1,10 @@
 var NAVTREEINDEX17 =
 {
+"md_docs_2DOMAIN__BOUNDARIES.html#allowed-edges":[10,1],
+"md_docs_2DOMAIN__BOUNDARIES.html#inside-a-domain-the-src-ladders":[10,2],
+"md_docs_2DOMAIN__BOUNDARIES.html#semantics-that-shape-the-code":[10,7],
+"md_docs_2DOMAIN__BOUNDARIES.html#the-lane":[10,6],
+"md_docs_2DOMAIN__BOUNDARIES.html#the-tool-contract-crosses-as-a-query":[10,3],
 "md_docs_2DOMAIN__BOUNDARIES.html#the-two-seams":[10,0],
 "md_docs_2DOMAIN__BOUNDARIES.html#when-not-to-use-the-bus":[10,5],
 "md_docs_2DOMAIN__RULES.html":[11],
@@ -244,10 +249,5 @@ var NAVTREEINDEX17 =
 "metrics__management__test_8cpp_source.html":[48,0,5,2,7,2,1],
 "metrics__mcp_8cpp.html":[48,0,5,2,7,1,6],
 "metrics__mcp_8cpp_source.html":[48,0,5,2,7,1,6],
-"metrics__mcp__test_8cpp.html":[48,0,5,2,7,2,2],
-"metrics__mcp__test_8cpp.html#a7bc0be4779ffad9c74a75cf06653a501":[48,0,5,2,7,2,2,0],
-"metrics__mcp__test_8cpp_source.html":[48,0,5,2,7,2,2],
-"metrics__media__test_8cpp.html":[48,0,5,2,7,2,3],
-"metrics__media__test_8cpp.html#a915521b883ad86d1a90de78c1acb60a4":[48,0,5,2,7,2,3,0],
-"metrics__media__test_8cpp_source.html":[48,0,5,2,7,2,3]
+"metrics__mcp__test_8cpp.html":[48,0,5,2,7,2,2]
 };

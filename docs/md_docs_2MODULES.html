@@ -182,7 +182,7 @@ The dependency graph</h1>
 <div class="line">tools ───────&gt; core, telemetry                               implements core::IToolExecutor: the seven read, note and reaction tools, take_photo, record_audio and the MCP provider&#39;s refreshed catalog</div>
 <div class="line">storage ─────&gt; core, telemetry, platform, sha256             implements core::IMemoryStore over SQLite</div>
 <div class="line">web ─────────&gt; core, telemetry, http, build_info              the web source: one allowlisted HTTPS address to bounded, sanitized documents</div>
-<div class="line">mcp ─────────&gt; core, telemetry, http, platform, build_info   the MCP client: JSON-RPC 2.0 over the shared transport or a child process, its own worker thread</div>
+<div class="line">mcp ─────────&gt; core, telemetry, http, platform, build_info   the MCP client: JSON-RPC 2.0 over the shared transport or a child process, one request thread per server</div>
 <div class="line">telemetry ───&gt; core, platform                                implements core::ITelemetry</div>
 <div class="line">platform ────&gt; nothing                                       links no domain and no library</div>
 <div class="line">qr ───────────&gt; nothing (fmt only)                             a leaf: any layer may link it, it links none</div>

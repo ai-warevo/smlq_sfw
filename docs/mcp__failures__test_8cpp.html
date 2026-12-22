@@ -118,7 +118,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('mcp__failures_
 </div><!--header-->
 <div class="contents">
 
-<p>The MCP client's failures over a scripted transport: an initialize or list that cannot be answered is mcp_unavailable with one Warn, a call's timeout, protocol error and body cap take their own codes, an unknown tool is refused before any request, a disabled client asks nothing, and no header, argument or server error message reaches a record.  
+<p>The MCP client's failures over a scripted transport: an initialize or list that cannot be answered is mcp_unavailable with one Warn, a call's timeout, protocol error and body cap take their own codes, an unknown tool is refused before any request, a disabled client asks nothing, a client with no servers refuses before any request thread, and no header, argument or server error message reaches a record.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="mcp__fake_8hpp_source.html">mcp_fake.hpp</a>&quot;</code><br />
 <code>#include &lt;catch2/catch_test_macros.hpp&gt;</code><br />
@@ -155,9 +155,10 @@ Functions</h2></td></tr>
 <tr class="memitem:a637b8547ab2fc0f122352c8484595fa4" id="r_a637b8547ab2fc0f122352c8484595fa4"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1mcp.html#a637b8547ab2fc0f122352c8484595fa4">aw::smlq_sfw::infra::mcp::TEST_CASE</a> (&quot;mcp: a failed call reports its own code and never the server's words&quot;, &quot;[mcp]&quot;)</td></tr>
 <tr class="memitem:a702105db82c9d319f8020c049429cf79" id="r_a702105db82c9d319f8020c049429cf79"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1mcp.html#a702105db82c9d319f8020c049429cf79">aw::smlq_sfw::infra::mcp::TEST_CASE</a> (&quot;mcp: an unknown tool, server or arguments are refused before a request&quot;, &quot;[mcp]&quot;)</td></tr>
 <tr class="memitem:a5631c28c400f654bf5ed3efa110ba285" id="r_a5631c28c400f654bf5ed3efa110ba285"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1mcp.html#a5631c28c400f654bf5ed3efa110ba285">aw::smlq_sfw::infra::mcp::TEST_CASE</a> (&quot;mcp: a disabled client reports its servers disabled and sends nothing&quot;, &quot;[mcp]&quot;)</td></tr>
+<tr class="memitem:a639ef973e967c44702cafc5fbbc6da5c" id="r_a639ef973e967c44702cafc5fbbc6da5c"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1mcp.html#a639ef973e967c44702cafc5fbbc6da5c">aw::smlq_sfw::infra::mcp::TEST_CASE</a> (&quot;mcp: a client with no servers answers a list and a call mcp_unavailable before any request thread&quot;, &quot;[mcp]&quot;)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>The MCP client's failures over a scripted transport: an initialize or list that cannot be answered is mcp_unavailable with one Warn, a call's timeout, protocol error and body cap take their own codes, an unknown tool is refused before any request, a disabled client asks nothing, and no header, argument or server error message reaches a record. </p>
+<div class="textblock"><p>The MCP client's failures over a scripted transport: an initialize or list that cannot be answered is mcp_unavailable with one Warn, a call's timeout, protocol error and body cap take their own codes, an unknown tool is refused before any request, a disabled client asks nothing, a client with no servers refuses before any request thread, and no header, argument or server error message reaches a record. </p>
 
 <p class="definition">Definition in file <a class="el" href="mcp__failures__test_8cpp_source.html">mcp_failures_test.cpp</a>.</p>
 </div></div><!-- contents -->

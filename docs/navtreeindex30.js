@@ -1,5 +1,12 @@
 var NAVTREEINDEX30 =
 {
+"structaw_1_1smlq__sfw_1_1brain_1_1HandlerLimits.html#a9f5428a465faa6313bd3434b8d2ff99b":[45,0,0,0,1,15,1],
+"structaw_1_1smlq__sfw_1_1brain_1_1HandlerLimits.html#a9f5428a465faa6313bd3434b8d2ff99b":[47,0,0,0,1,14,1],
+"structaw_1_1smlq__sfw_1_1brain_1_1MessageKey.html":[45,0,0,0,1,25],
+"structaw_1_1smlq__sfw_1_1brain_1_1MessageKey.html":[47,0,0,0,1,24],
+"structaw_1_1smlq__sfw_1_1brain_1_1MessageKey.html#a5d84364fbed8663e46be6787b5d1f1d3":[45,0,0,0,1,25,0],
+"structaw_1_1smlq__sfw_1_1brain_1_1MessageKey.html#a5d84364fbed8663e46be6787b5d1f1d3":[47,0,0,0,1,24,0],
+"structaw_1_1smlq__sfw_1_1brain_1_1MessageKey.html#a9c36bc7ee1fd622eb4fae529e8570de0":[45,0,0,0,1,25,1],
 "structaw_1_1smlq__sfw_1_1brain_1_1MessageKey.html#a9c36bc7ee1fd622eb4fae529e8570de0":[47,0,0,0,1,24,1],
 "structaw_1_1smlq__sfw_1_1brain_1_1MoodSignal.html":[45,0,0,0,1,26],
 "structaw_1_1smlq__sfw_1_1brain_1_1MoodSignal.html":[47,0,0,0,1,25],
@@ -242,12 +249,5 @@ var NAVTREEINDEX30 =
 "structaw_1_1smlq__sfw_1_1brain_1_1facts__testing_1_1RecordingStore.html#a315fd56cf32488cc86e8f4b196dbb0ef":[45,0,0,0,1,1,1,0],
 "structaw_1_1smlq__sfw_1_1brain_1_1facts__testing_1_1RecordingStore.html#a315fd56cf32488cc86e8f4b196dbb0ef":[47,0,0,0,1,0,1,0],
 "structaw_1_1smlq__sfw_1_1brain_1_1facts__testing_1_1RecordingStore.html#a39e635209e8c05ae9098f20a46466ca4":[45,0,0,0,1,1,1,15],
-"structaw_1_1smlq__sfw_1_1brain_1_1facts__testing_1_1RecordingStore.html#a39e635209e8c05ae9098f20a46466ca4":[47,0,0,0,1,0,1,15],
-"structaw_1_1smlq__sfw_1_1brain_1_1facts__testing_1_1RecordingStore.html#a3efc1cdc58785ab106c2ee6e7b285f1d":[45,0,0,0,1,1,1,18],
-"structaw_1_1smlq__sfw_1_1brain_1_1facts__testing_1_1RecordingStore.html#a3efc1cdc58785ab106c2ee6e7b285f1d":[47,0,0,0,1,0,1,18],
-"structaw_1_1smlq__sfw_1_1brain_1_1facts__testing_1_1RecordingStore.html#a4a37073863afd86ba3bc6cfbf495f7d2":[45,0,0,0,1,1,1,24],
-"structaw_1_1smlq__sfw_1_1brain_1_1facts__testing_1_1RecordingStore.html#a4a37073863afd86ba3bc6cfbf495f7d2":[47,0,0,0,1,0,1,24],
-"structaw_1_1smlq__sfw_1_1brain_1_1facts__testing_1_1RecordingStore.html#a4d4c01e59d0bdfe607b43c2845013b90":[45,0,0,0,1,1,1,27],
-"structaw_1_1smlq__sfw_1_1brain_1_1facts__testing_1_1RecordingStore.html#a4d4c01e59d0bdfe607b43c2845013b90":[47,0,0,0,1,0,1,27],
-"structaw_1_1smlq__sfw_1_1brain_1_1facts__testing_1_1RecordingStore.html#a548d25fa64fa8746d877dd269005e7c0":[45,0,0,0,1,1,1,20]
+"structaw_1_1smlq__sfw_1_1brain_1_1facts__testing_1_1RecordingStore.html#a39e635209e8c05ae9098f20a46466ca4":[47,0,0,0,1,0,1,15]
 };

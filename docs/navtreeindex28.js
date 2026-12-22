@@ -1,5 +1,12 @@
 var NAVTREEINDEX28 =
 {
+"structFixture.html#aa9940e01abb15a47604396023af0d130":[47,0,20,30],
+"structFixture.html#aaa9ec9435086de711e4eb9649e3a6e38":[47,0,20,24],
+"structFixture.html#abd3f867ac9486fdd2d0408d25e244f4a":[47,0,20,50],
+"structFixture.html#ac0ed15947a190cfb93eb4c27d4948757":[47,0,20,37],
+"structFixture.html#ac604b0380dfb845a89970ec17a664b1f":[47,0,20,34],
+"structFixture.html#acab69811d670aa53e730f402c0074992":[47,0,20,21],
+"structFixture.html#acb31f44813440de0f2d03a7c06b1d877":[47,0,20,39],
 "structFixture.html#acbcd7132b009d54d7cbf30632a11bff9":[47,0,20,51],
 "structFixture.html#acc155043e25a11548bdbc0b15b8cc373":[47,0,20,6],
 "structFixture.html#acc6631e8d44fb160190ef0579352a6f5":[47,0,20,47],
@@ -242,12 +249,5 @@ var NAVTREEINDEX28 =
 "structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeStore_1_1Chunks.html#ac8a00ee78484ee2e6da86111567d6885":[45,0,0,0,0,0,0,1,1,1],
 "structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeStore_1_1Chunks.html#ac8a00ee78484ee2e6da86111567d6885":[47,0,0,0,0,0,0,1,1,1],
 "structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeStore_1_1Offered.html":[45,0,0,0,0,0,0,1,0],
-"structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeStore_1_1Offered.html":[47,0,0,0,0,0,0,1,0],
-"structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeStore_1_1Offered.html#a5c9da1941a4c2868cfaa816722ad3d75":[45,0,0,0,0,0,0,1,0,1],
-"structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeStore_1_1Offered.html#a5c9da1941a4c2868cfaa816722ad3d75":[47,0,0,0,0,0,0,1,0,1],
-"structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeStore_1_1Offered.html#aab86b5171bd6f0614ffcf47338ce3050":[45,0,0,0,0,0,0,1,0,0],
-"structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeStore_1_1Offered.html#aab86b5171bd6f0614ffcf47338ce3050":[47,0,0,0,0,0,0,1,0,0],
-"structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1Recorder.html":[45,0,0,0,0,0,0,3],
-"structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1Recorder.html":[47,0,0,0,0,0,0,3],
-"structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1Recorder.html#a076f8d66f4ef3aebdc06a46dd989272e":[45,0,0,0,0,0,0,3,1]
+"structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeStore_1_1Offered.html":[47,0,0,0,0,0,0,1,0]
 };
