@@ -176,7 +176,7 @@ Adding a target</h1>
 </div><!-- fragment --></li>
 </ol>
 <p>A parser that logs on every rejected input should silence the logger in <span class="tt"><a class="el" href="completion__fuzz_8cpp.html#a7e6932f8b043b67b47944611bb0b3afd">LLVMFuzzerInitialize</a></span> (see <span class="tt"><a class="el" href="completion__fuzz_8cpp.html" title="libFuzzer over the LLM envelope validator: a server answer is untrusted bytes, and every malformed sh...">completion_fuzz.cpp</a></span>), or the corpus replay drowns the fuzzer's own output.</p>
-<p>A finding is fixed at its cause and pinned in the normal Catch2 suite in the same commit, so the regression outlives the fuzzer run that found it.</p>
+<p>A finding is fixed at its cause, its reproducer is committed as a seed of the target's corpus, and it is pinned in the normal Catch2 suite in the same commit, so the regression outlives the fuzzer run that found it and every later run starts from the input that found it.</p>
 <h1 class="doxsection"><a class="anchor" id="ci"></a>
 CI</h1>
 <p><span class="tt">on_pr__main.yml</span> and <span class="tt">on_push__main_build.yml</span> run <span class="tt">make fuzz FUZZ_RUNS=2000 FUZZ_TIME=10</span> in the project's <span class="tt">clang-22-libstdcxx</span> CI image as a separate job; the job installs <span class="tt">libclang-rt-22-dev</span>, because the image carries clang but not compiler-rt. It is a bounded smoke check: the seed corpora, their neighbours and a few seconds of mutation per target on every pull request, while the longer campaigns stay a developer's command. </p>

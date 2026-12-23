@@ -20,6 +20,7 @@ var namespaceaw_1_1smlq__sfw_1_1app =
     [ "ChannelFactory", "namespaceaw_1_1smlq__sfw_1_1app.html#a6928ddedb5c2a431f6ac6f2b506d3652", null ],
     [ "approve_personality", "namespaceaw_1_1smlq__sfw_1_1app.html#ad5dcec9fb71a0fccaed71250654d9021", null ],
     [ "approve_personality_flag", "namespaceaw_1_1smlq__sfw_1_1app.html#a8e92d62cfd89c3268ac80ef7c459dc48", null ],
+    [ "changed_keys", "namespaceaw_1_1smlq__sfw_1_1app.html#a75ea0ae3c155ff7dbc0b9c3e36db915f", null ],
     [ "cli_text", "namespaceaw_1_1smlq__sfw_1_1app.html#a0f9122e808af1dee76648e6c7b5fa9e6", null ],
     [ "eval_turn_command", "namespaceaw_1_1smlq__sfw_1_1app.html#ae2f2c326391b68634b170242d5337320", null ],
     [ "eval_turn_json", "namespaceaw_1_1smlq__sfw_1_1app.html#a672f92afb60b0698f3dfa4d374d055f7", null ],

@@ -252,13 +252,13 @@ E2E-CONFIG-10 — Every other key is restart-only: one <span class="tt">Info</sp
 <ul>
 <li><b>Tag:</b> [auto-e2e] · drive=process · source: <a class="el" href="md_docs_2CONFIGURATION.html#what-a-reload-applies" title="What a reload applies">CONFIGURATION § What a reload applies</a>, <a class="el" href="md_docs_2RUNTIME.html#live-reload" title="Live reload">RUNTIME § Live reload</a></li>
 <li><b>Setup:</b> <span class="tt">cfg/ok.json</span> with the first <span class="tt">llm.providers</span> entry's <span class="tt">model="m1"</span> and <span class="tt">brain.live_reply=false</span> (one message per reply); the double on the no-marker mapping</li>
-<li><b>Action:</b> the husband sends one plain text message; the runner rewrites <span class="tt">cfg/ok.json</span> changing only that entry's <span class="tt">model</span> to <span class="tt">"m2"</span> and sends a second message; then it rewrites the file with content nothing in it changes and waits out the quiet window again</li>
+<li><b>Action:</b> the husband sends one plain text message; the runner rewrites <span class="tt">cfg/ok.json</span> changing only that entry's <span class="tt">model</span> to <span class="tt">"m2"</span> and sends a second message; then it rewrites the file changing only <span class="tt">mcp.enabled</span> to <span class="tt">true</span>, and last rewrites it with content nothing in it changes, waiting out the quiet window after each</li>
 <li><b>Assert:</b><ul>
 <li>action: the second turn's completion still names <span class="tt">m1</span> as its <span class="tt">model</span> — the running value stayed</li>
-<li>log: exactly one <span class="tt">Info</span> record naming <span class="tt">llm.providers</span>, and no <span class="tt">Error</span></li>
-<li>metrics: <span class="tt">config_reload_total{result="restart_only"} += 1</span></li>
+<li>log: exactly one <span class="tt">Info</span> record naming <span class="tt">llm.providers</span>, exactly one naming <span class="tt">mcp.enabled</span>, and no <span class="tt">Error</span></li>
+<li>metrics: <span class="tt">config_reload_total{result="restart_only"} += 1</span> for each of the first two rewrites</li>
 <li>metrics: <span class="tt">config_reload_total{result="unchanged"} += 1</span> for the rewrite that changed nothing</li>
-<li>metrics: <span class="tt">config_reload_total{result="applied"}</span> unchanged across both rewrites</li>
+<li>metrics: <span class="tt">config_reload_total{result="applied"}</span> unchanged across all three rewrites</li>
 </ul>
 </li>
 </ul>

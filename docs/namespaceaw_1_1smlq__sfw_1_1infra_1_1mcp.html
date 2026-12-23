@@ -160,6 +160,7 @@ Functions</h2></td></tr>
 <tr class="memitem:ad60a78eaa1aadc32bd6603f9806f01f4" id="r_ad60a78eaa1aadc32bd6603f9806f01f4"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ad60a78eaa1aadc32bd6603f9806f01f4">TEST_CASE</a> (&quot;mcp: an initialize that cannot be answered is mcp_unavailable with one Warn&quot;, &quot;[mcp]&quot;)</td></tr>
 <tr class="memitem:a9a1d2d0d5f77f1fdc818fa129f530ddd" id="r_a9a1d2d0d5f77f1fdc818fa129f530ddd"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a9a1d2d0d5f77f1fdc818fa129f530ddd">TEST_CASE</a> (&quot;mcp: a list that cannot be answered leaves the server failed and the revision unchanged&quot;, &quot;[mcp]&quot;)</td></tr>
 <tr class="memitem:a637b8547ab2fc0f122352c8484595fa4" id="r_a637b8547ab2fc0f122352c8484595fa4"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a637b8547ab2fc0f122352c8484595fa4">TEST_CASE</a> (&quot;mcp: a failed call reports its own code and never the server's words&quot;, &quot;[mcp]&quot;)</td></tr>
+<tr class="memitem:a4600a1d99a3871b665b239d76f1d96cf" id="r_a4600a1d99a3871b665b239d76f1d96cf"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a4600a1d99a3871b665b239d76f1d96cf">TEST_CASE</a> (&quot;mcp: an error code past int64 is not said&quot;, &quot;[mcp]&quot;)</td></tr>
 <tr class="memitem:a702105db82c9d319f8020c049429cf79" id="r_a702105db82c9d319f8020c049429cf79"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a702105db82c9d319f8020c049429cf79">TEST_CASE</a> (&quot;mcp: an unknown tool, server or arguments are refused before a request&quot;, &quot;[mcp]&quot;)</td></tr>
 <tr class="memitem:a5631c28c400f654bf5ed3efa110ba285" id="r_a5631c28c400f654bf5ed3efa110ba285"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a5631c28c400f654bf5ed3efa110ba285">TEST_CASE</a> (&quot;mcp: a disabled client reports its servers disabled and sends nothing&quot;, &quot;[mcp]&quot;)</td></tr>
 <tr class="memitem:a639ef973e967c44702cafc5fbbc6da5c" id="r_a639ef973e967c44702cafc5fbbc6da5c"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a639ef973e967c44702cafc5fbbc6da5c">TEST_CASE</a> (&quot;mcp: a client with no servers answers a list and a call mcp_unavailable before any request thread&quot;, &quot;[mcp]&quot;)</td></tr>
@@ -487,7 +488,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="stdio__transport_8cpp_source.html#l00064">64</a> of file <a class="el" href="stdio__transport_8cpp_source.html">stdio_transport.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="stdio__transport_8cpp_source.html#l00050">50</a> of file <a class="el" href="stdio__transport_8cpp_source.html">stdio_transport.cpp</a>.</p>
 
 </div>
 </div>
@@ -514,7 +515,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="codec_8cpp_source.html#l00070">70</a> of file <a class="el" href="codec_8cpp_source.html">codec.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="codec_8cpp_source.html#l00077">77</a> of file <a class="el" href="codec_8cpp_source.html">codec.cpp</a>.</p>
 
 </div>
 </div>
@@ -541,7 +542,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="codec_8cpp_source.html#l00066">66</a> of file <a class="el" href="codec_8cpp_source.html">codec.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="codec_8cpp_source.html#l00073">73</a> of file <a class="el" href="codec_8cpp_source.html">codec.cpp</a>.</p>
 
 </div>
 </div>
@@ -572,7 +573,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="codec_8cpp_source.html#l00083">83</a> of file <a class="el" href="codec_8cpp_source.html">codec.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="codec_8cpp_source.html#l00090">90</a> of file <a class="el" href="codec_8cpp_source.html">codec.cpp</a>.</p>
 
 </div>
 </div>
@@ -603,7 +604,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="codec_8cpp_source.html#l00089">89</a> of file <a class="el" href="codec_8cpp_source.html">codec.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="codec_8cpp_source.html#l00096">96</a> of file <a class="el" href="codec_8cpp_source.html">codec.cpp</a>.</p>
 
 </div>
 </div>
@@ -630,7 +631,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="codec_8cpp_source.html#l00102">102</a> of file <a class="el" href="codec_8cpp_source.html">codec.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="codec_8cpp_source.html#l00109">109</a> of file <a class="el" href="codec_8cpp_source.html">codec.cpp</a>.</p>
 
 </div>
 </div>
@@ -657,7 +658,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="codec_8cpp_source.html#l00133">133</a> of file <a class="el" href="codec_8cpp_source.html">codec.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="codec_8cpp_source.html#l00140">140</a> of file <a class="el" href="codec_8cpp_source.html">codec.cpp</a>.</p>
 
 </div>
 </div>
@@ -693,12 +694,12 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="codec_8cpp_source.html#l00062">62</a> of file <a class="el" href="codec_8cpp_source.html">codec.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="codec_8cpp_source.html#l00069">69</a> of file <a class="el" href="codec_8cpp_source.html">codec.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a639ef973e967c44702cafc5fbbc6da5c" name="a639ef973e967c44702cafc5fbbc6da5c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a639ef973e967c44702cafc5fbbc6da5c">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a639ef973e967c44702cafc5fbbc6da5c">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/7]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -716,12 +717,12 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="mcp__failures__test_8cpp_source.html#l00222">222</a> of file <a class="el" href="mcp__failures__test_8cpp_source.html">mcp_failures_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mcp__failures__test_8cpp_source.html#l00243">243</a> of file <a class="el" href="mcp__failures__test_8cpp_source.html">mcp_failures_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a5631c28c400f654bf5ed3efa110ba285" name="a5631c28c400f654bf5ed3efa110ba285"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5631c28c400f654bf5ed3efa110ba285">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a5631c28c400f654bf5ed3efa110ba285">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/7]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -739,12 +740,12 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="mcp__failures__test_8cpp_source.html#l00200">200</a> of file <a class="el" href="mcp__failures__test_8cpp_source.html">mcp_failures_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mcp__failures__test_8cpp_source.html#l00221">221</a> of file <a class="el" href="mcp__failures__test_8cpp_source.html">mcp_failures_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a637b8547ab2fc0f122352c8484595fa4" name="a637b8547ab2fc0f122352c8484595fa4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a637b8547ab2fc0f122352c8484595fa4">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a637b8547ab2fc0f122352c8484595fa4">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/7]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -767,7 +768,7 @@ Variables</h2></td></tr>
 </div>
 </div>
 <a id="a9a1d2d0d5f77f1fdc818fa129f530ddd" name="a9a1d2d0d5f77f1fdc818fa129f530ddd"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9a1d2d0d5f77f1fdc818fa129f530ddd">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a9a1d2d0d5f77f1fdc818fa129f530ddd">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/7]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -789,8 +790,31 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="a4600a1d99a3871b665b239d76f1d96cf" name="a4600a1d99a3871b665b239d76f1d96cf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4600a1d99a3871b665b239d76f1d96cf">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/7]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::smlq_sfw::infra::mcp::TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;mcp: an error code past int64 is not said&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[mcp]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="mcp__failures__test_8cpp_source.html#l00150">150</a> of file <a class="el" href="mcp__failures__test_8cpp_source.html">mcp_failures_test.cpp</a>.</p>
+
+</div>
+</div>
 <a id="ad60a78eaa1aadc32bd6603f9806f01f4" name="ad60a78eaa1aadc32bd6603f9806f01f4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad60a78eaa1aadc32bd6603f9806f01f4">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ad60a78eaa1aadc32bd6603f9806f01f4">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/7]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -813,7 +837,7 @@ Variables</h2></td></tr>
 </div>
 </div>
 <a id="a702105db82c9d319f8020c049429cf79" name="a702105db82c9d319f8020c049429cf79"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a702105db82c9d319f8020c049429cf79">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a702105db82c9d319f8020c049429cf79">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[7/7]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -836,7 +860,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="mcp__failures__test_8cpp_source.html#l00151">151</a> of file <a class="el" href="mcp__failures__test_8cpp_source.html">mcp_failures_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mcp__failures__test_8cpp_source.html#l00172">172</a> of file <a class="el" href="mcp__failures__test_8cpp_source.html">mcp_failures_test.cpp</a>.</p>
 
 </div>
 </div>

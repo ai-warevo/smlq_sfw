@@ -167,6 +167,7 @@ Functions</h2></td></tr>
 <tr class="memitem:a6d6c5bfaa7b0cb3a625556f9a92d3283" id="r_a6d6c5bfaa7b0cb3a625556f9a92d3283"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a6d6c5bfaa7b0cb3a625556f9a92d3283">run_with_signals</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1Config.html">core::Config</a> &amp;config, <a class="el" href="#a6928ddedb5c2a431f6ac6f2b506d3652">ChannelFactory</a> channel_factory, const <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1RunOptions.html">RunOptions</a> &amp;options={})</td></tr>
 <tr class="memitem:ac19e94a475722e7400e39b5d0d3bf4cd" id="r_ac19e94a475722e7400e39b5d0d3bf4cd"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#ac19e94a475722e7400e39b5d0d3bf4cd">print_traces</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1Config.html">core::Config</a> &amp;config, std::size_t limit)</td></tr>
 <tr class="memitem:aca8e99dd842d251c93c99016efe510b1" id="r_aca8e99dd842d251c93c99016efe510b1"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#aca8e99dd842d251c93c99016efe510b1">print_trace</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1Config.html">core::Config</a> &amp;config, const <a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#ac968983b43f59234869782e69a74b322">core::TraceId</a> &amp;trace_id)</td></tr>
+<tr class="memitem:a75ea0ae3c155ff7dbc0b9c3e36db915f" id="r_a75ea0ae3c155ff7dbc0b9c3e36db915f"><td class="memItemLeft">std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a75ea0ae3c155ff7dbc0b9c3e36db915f">changed_keys</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1Config.html">core::Config</a> &amp;was, const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1Config.html">core::Config</a> &amp;now)</td></tr>
 <tr class="memitem:af51e2a7130a74e0517da2a8deaef31e3" id="r_af51e2a7130a74e0517da2a8deaef31e3"><td class="memItemLeft"><a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1channel_1_1ChannelParts.html">channel::ChannelParts</a>&#160;</td><td class="memItemRight"><a class="el" href="#af51e2a7130a74e0517da2a8deaef31e3">make_eval_channel_parts</a> (std::shared_ptr&lt; aw::tobus::IEventBus &gt; bus, std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1app_1_1EvalChannelControl.html">EvalChannelControl</a> &gt; control)</td></tr>
 <tr class="memitem:a272bab856f19932bd5d0ff5f04f13974" id="r_a272bab856f19932bd5d0ff5f04f13974"><td class="memItemLeft">std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1EvalTurnResult.html">EvalTurnResult</a>, <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">core::Error</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a272bab856f19932bd5d0ff5f04f13974">run_eval_turn</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1Config.html">core::Config</a> &amp;config, const std::filesystem::path &amp;case_path, const <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1EvalTurnDeps.html">EvalTurnDeps</a> &amp;deps)</td></tr>
 <tr class="memitem:a672f92afb60b0698f3dfa4d374d055f7" id="r_a672f92afb60b0698f3dfa4d374d055f7"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a672f92afb60b0698f3dfa4d374d055f7">eval_turn_json</a> (const <a class="el" href="structaw_1_1smlq__sfw_1_1app_1_1EvalTurnResult.html">EvalTurnResult</a> &amp;result)</td></tr>
@@ -264,6 +265,37 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 
 <p class="definition">Definition at line <a class="el" href="cli_8cpp_source.html#l00120">120</a> of file <a class="el" href="cli_8cpp_source.html">cli.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a75ea0ae3c155ff7dbc0b9c3e36db915f" name="a75ea0ae3c155ff7dbc0b9c3e36db915f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a75ea0ae3c155ff7dbc0b9c3e36db915f">&#9670;&#160;</a></span>changed_keys()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt; std::string &gt; aw::smlq_sfw::app::changed_keys </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1Config.html">core::Config</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>was</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structaw_1_1smlq__sfw_1_1core_1_1Config.html">core::Config</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>now</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="config__diff_8cpp_source.html#l00017">17</a> of file <a class="el" href="config__diff_8cpp_source.html">config_diff.cpp</a>.</p>
 
 </div>
 </div>

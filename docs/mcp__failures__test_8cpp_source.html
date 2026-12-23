@@ -267,112 +267,135 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('mcp__failures_
 <div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span>}</div>
 </div>
 <div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span> </div>
-<div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span><span class="comment">/* A tool the server&#39;s last list did not name is mcp_tool_unknown before any request; an unknown server and a</span></div>
-<div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span><span class="comment">   disabled client are mcp_unavailable with nothing sent; a tool name carrying a control byte is never logged; and</span></div>
-<div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span><span class="comment">   arguments that are not a JSON object are refused before the call is sent. */</span></div>
-<div class="foldopen" id="foldopen00151" data-start="{" data-end="}">
-<div class="line"><a id="l00151" name="l00151"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1mcp.html#a702105db82c9d319f8020c049429cf79">  151</a></span><a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1mcp.html#ad60a78eaa1aadc32bd6603f9806f01f4">TEST_CASE</a>(<span class="stringliteral">&quot;mcp: an unknown tool, server or arguments are refused before a request&quot;</span>, <span class="stringliteral">&quot;[mcp]&quot;</span>) {</div>
-<div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span>    Rig rig;</div>
-<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span>    <a class="code hl_class" href="classaw_1_1smlq__sfw_1_1infra_1_1mcp_1_1LogCapture.html">LogCapture</a> logs;</div>
-<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>    rig.transport-&gt;answer(json_answer(1, initialize_result()));</div>
-<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>    rig.transport-&gt;answer(accepted());</div>
-<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>    rig.transport-&gt;answer(json_answer(2, {{<span class="stringliteral">&quot;tools&quot;</span>, nlohmann::json::array({{{<span class="stringliteral">&quot;name&quot;</span>, <span class="stringliteral">&quot;alpha&quot;</span>}}, {{<span class="stringliteral">&quot;name&quot;</span>, <span class="stringliteral">&quot;run&quot;</span>}}})}}));</div>
-<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>    REQUIRE(rig.list());</div>
-<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span> </div>
-<div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span>    <span class="keyword">const</span> <span class="keyword">auto</span> unknown_tool = rig.call(<span class="stringliteral">&quot;alpha&quot;</span>, <span class="stringliteral">&quot;missing&quot;</span>, <span class="stringliteral">&quot;{}&quot;</span>);</div>
-<div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span>    REQUIRE(!unknown_tool);</div>
-<div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span>    CHECK(unknown_tool.error().code == ErrorCode::mcp_tool_unknown);</div>
-<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span>    CHECK(rig.transport-&gt;calls().size() == 3);</div>
-<div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span>    CHECK(!logs.<a class="code hl_function" href="classaw_1_1smlq__sfw_1_1infra_1_1mcp_1_1LogCapture.html#a70e8ece695aeede2bc42f4f016507706">line_containing</a>(spdlog::level::warn, <span class="stringliteral">&quot;mcp: call server=alpha tool=missing code=mcp_tool_unknown&quot;</span>)</div>
-<div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span>               .empty());</div>
-<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span> </div>
-<div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span>    <span class="keyword">const</span> <span class="keyword">auto</span> unknown_server = rig.call(<span class="stringliteral">&quot;nope&quot;</span>, <span class="stringliteral">&quot;run&quot;</span>, <span class="stringliteral">&quot;{}&quot;</span>);</div>
-<div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span>    REQUIRE(!unknown_server);</div>
-<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span>    CHECK(unknown_server.error().code == ErrorCode::mcp_unavailable);</div>
-<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span>    CHECK(!logs.<a class="code hl_function" href="classaw_1_1smlq__sfw_1_1infra_1_1mcp_1_1LogCapture.html#a70e8ece695aeede2bc42f4f016507706">line_containing</a>(spdlog::level::warn, <span class="stringliteral">&quot;mcp: call server=nope tool=run code=mcp_unavailable&quot;</span>).empty());</div>
-<div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span> </div>
-<div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span>    <span class="keyword">const</span> <span class="keyword">auto</span> unknown_list = rig.list(<span class="stringliteral">&quot;nope&quot;</span>);</div>
-<div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span>    REQUIRE(!unknown_list);</div>
-<div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span>    CHECK(unknown_list.error().code == ErrorCode::mcp_unavailable);</div>
-<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span> </div>
-<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>    <span class="comment">/* A tool name with a newline would forge a record, so the Warn leaves it out entirely. */</span></div>
-<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span>    <span class="keyword">const</span> <span class="keyword">auto</span> forged = rig.call(<span class="stringliteral">&quot;alpha&quot;</span>, <span class="stringliteral">&quot;bad\nname&quot;</span>, <span class="stringliteral">&quot;{}&quot;</span>);</div>
-<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span>    REQUIRE(!forged);</div>
-<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>    CHECK(forged.error().code == ErrorCode::mcp_tool_unknown);</div>
-<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; line : logs.<a class="code hl_function" href="classaw_1_1smlq__sfw_1_1infra_1_1mcp_1_1LogCapture.html#a1a092471448aac9c269d060b422e81ed">lines</a>())</div>
-<div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span>        CHECK(!line.contains(<span class="stringliteral">&quot;bad\nname&quot;</span>));</div>
-<div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span>    CHECK(!logs.<a class="code hl_function" href="classaw_1_1smlq__sfw_1_1infra_1_1mcp_1_1LogCapture.html#a70e8ece695aeede2bc42f4f016507706">line_containing</a>(spdlog::level::warn,</div>
-<div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span>                                <span class="stringliteral">&quot;mcp: call server=alpha code=mcp_tool_unknown: the tool name is not usable&quot;</span>)</div>
-<div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span>               .empty());</div>
-<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span> </div>
-<div class="line"><a id="l00185" name="l00185"></a><span class="lineno">  185</span>    <span class="comment">/* The arguments are the model&#39;s JSON object: anything else is refused before the tools/call POST, after the</span></div>
-<div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span><span class="comment">       handshake the server already answered. */</span></div>
-<div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span>    <span class="keyword">const</span> <span class="keyword">auto</span> arguments = rig.call(<span class="stringliteral">&quot;alpha&quot;</span>, <span class="stringliteral">&quot;run&quot;</span>, <span class="stringliteral">&quot;[1,2]&quot;</span>);</div>
-<div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span>    REQUIRE(!arguments);</div>
-<div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span>    CHECK(arguments.error().code == ErrorCode::tool_arguments_invalid);</div>
-<div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span>    CHECK(rig.transport-&gt;calls().size() == 3);</div>
+<div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span><span class="comment">/* The code of an error object is the one thing of it that is said, and only as a whole number that fits: read as a</span></div>
+<div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span><span class="comment">   signed number, one past int64 would be said as a negative the server never wrote. */</span></div>
+<div class="foldopen" id="foldopen00150" data-start="{" data-end="}">
+<div class="line"><a id="l00150" name="l00150"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1mcp.html#a4600a1d99a3871b665b239d76f1d96cf">  150</a></span><a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1mcp.html#ad60a78eaa1aadc32bd6603f9806f01f4">TEST_CASE</a>(<span class="stringliteral">&quot;mcp: an error code past int64 is not said&quot;</span>, <span class="stringliteral">&quot;[mcp]&quot;</span>) {</div>
+<div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span>    Rig rig;</div>
+<div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span>    <a class="code hl_class" href="classaw_1_1smlq__sfw_1_1infra_1_1mcp_1_1LogCapture.html">LogCapture</a> logs;</div>
+<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span>    rig.transport-&gt;answer(json_answer(1, initialize_result()));</div>
+<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>    rig.transport-&gt;answer(accepted());</div>
+<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>    rig.transport-&gt;answer(<a class="code hl_struct" href="structaw_1_1smlq__sfw_1_1infra_1_1http_1_1HttpResponse.html">http::HttpResponse</a>{</div>
+<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>        200,</div>
+<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>        R<span class="stringliteral">&quot;({&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:2,&quot;error&quot;:{&quot;code&quot;:18446744073709551615,&quot;message&quot;:&quot;secret-echo-marker&quot;}})&quot;,</span></div>
+<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span><span class="stringliteral">        {},</span></div>
+<div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span><span class="stringliteral">        </span><span class="stringliteral">&quot;application/json&quot;</span>});</div>
+<div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span>    <span class="keyword">const</span> <span class="keyword">auto</span> result = rig.call(<span class="stringliteral">&quot;alpha&quot;</span>, <span class="stringliteral">&quot;run&quot;</span>, R<span class="stringliteral">&quot;({&quot;key&quot;:&quot;arg-marker&quot;})&quot;);</span></div>
+<div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span><span class="stringliteral">    REQUIRE(!result);</span></div>
+<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span><span class="stringliteral">    CHECK(result.error().code == ErrorCode::mcp_protocol_error);</span></div>
+<div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span><span class="stringliteral">    CHECK(result.error().message == </span><span class="stringliteral">&quot;the server answered a JSON-RPC error&quot;</span>);</div>
+<div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span>    REQUIRE(rig.telemetry-&gt;call_statuses == std::vector{McpCallStatus::error});</div>
+<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span>    CHECK(rig.transport-&gt;calls().size() == 3);</div>
+<div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span>    expect_no_leak(logs);</div>
+<div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span>}</div>
+</div>
+<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span> </div>
+<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span><span class="comment">/* A tool the server&#39;s last list did not name is mcp_tool_unknown before any request; an unknown server and a</span></div>
+<div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span><span class="comment">   disabled client are mcp_unavailable with nothing sent; a tool name carrying a control byte is never logged; and</span></div>
+<div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span><span class="comment">   arguments that are not a JSON object are refused before the call is sent. */</span></div>
+<div class="foldopen" id="foldopen00172" data-start="{" data-end="}">
+<div class="line"><a id="l00172" name="l00172"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1mcp.html#a702105db82c9d319f8020c049429cf79">  172</a></span><a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1mcp.html#ad60a78eaa1aadc32bd6603f9806f01f4">TEST_CASE</a>(<span class="stringliteral">&quot;mcp: an unknown tool, server or arguments are refused before a request&quot;</span>, <span class="stringliteral">&quot;[mcp]&quot;</span>) {</div>
+<div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span>    Rig rig;</div>
+<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span>    <a class="code hl_class" href="classaw_1_1smlq__sfw_1_1infra_1_1mcp_1_1LogCapture.html">LogCapture</a> logs;</div>
+<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>    rig.transport-&gt;answer(json_answer(1, initialize_result()));</div>
+<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span>    rig.transport-&gt;answer(accepted());</div>
+<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span>    rig.transport-&gt;answer(json_answer(2, {{<span class="stringliteral">&quot;tools&quot;</span>, nlohmann::json::array({{{<span class="stringliteral">&quot;name&quot;</span>, <span class="stringliteral">&quot;alpha&quot;</span>}}, {{<span class="stringliteral">&quot;name&quot;</span>, <span class="stringliteral">&quot;run&quot;</span>}}})}}));</div>
+<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>    REQUIRE(rig.list());</div>
+<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span> </div>
+<div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span>    <span class="keyword">const</span> <span class="keyword">auto</span> unknown_tool = rig.call(<span class="stringliteral">&quot;alpha&quot;</span>, <span class="stringliteral">&quot;missing&quot;</span>, <span class="stringliteral">&quot;{}&quot;</span>);</div>
+<div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span>    REQUIRE(!unknown_tool);</div>
+<div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span>    CHECK(unknown_tool.error().code == ErrorCode::mcp_tool_unknown);</div>
+<div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span>    CHECK(rig.transport-&gt;calls().size() == 3);</div>
+<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span>    CHECK(!logs.<a class="code hl_function" href="classaw_1_1smlq__sfw_1_1infra_1_1mcp_1_1LogCapture.html#a70e8ece695aeede2bc42f4f016507706">line_containing</a>(spdlog::level::warn, <span class="stringliteral">&quot;mcp: call server=alpha tool=missing code=mcp_tool_unknown&quot;</span>)</div>
+<div class="line"><a id="l00185" name="l00185"></a><span class="lineno">  185</span>               .empty());</div>
+<div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span> </div>
+<div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span>    <span class="keyword">const</span> <span class="keyword">auto</span> unknown_server = rig.call(<span class="stringliteral">&quot;nope&quot;</span>, <span class="stringliteral">&quot;run&quot;</span>, <span class="stringliteral">&quot;{}&quot;</span>);</div>
+<div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span>    REQUIRE(!unknown_server);</div>
+<div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span>    CHECK(unknown_server.error().code == ErrorCode::mcp_unavailable);</div>
+<div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span>    CHECK(!logs.<a class="code hl_function" href="classaw_1_1smlq__sfw_1_1infra_1_1mcp_1_1LogCapture.html#a70e8ece695aeede2bc42f4f016507706">line_containing</a>(spdlog::level::warn, <span class="stringliteral">&quot;mcp: call server=nope tool=run code=mcp_unavailable&quot;</span>).empty());</div>
 <div class="line"><a id="l00191" name="l00191"></a><span class="lineno">  191</span> </div>
-<div class="line"><a id="l00192" name="l00192"></a><span class="lineno">  192</span>    REQUIRE(rig.telemetry-&gt;call_statuses == std::vector{McpCallStatus::unknown_tool, McpCallStatus::error,</div>
-<div class="line"><a id="l00193" name="l00193"></a><span class="lineno">  193</span>                                                        McpCallStatus::unknown_tool, McpCallStatus::error});</div>
-<div class="line"><a id="l00194" name="l00194"></a><span class="lineno">  194</span>    CHECK(rig.telemetry-&gt;call_seconds.empty());</div>
-<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span>    expect_no_leak(logs);</div>
-<div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span>}</div>
+<div class="line"><a id="l00192" name="l00192"></a><span class="lineno">  192</span>    <span class="keyword">const</span> <span class="keyword">auto</span> unknown_list = rig.list(<span class="stringliteral">&quot;nope&quot;</span>);</div>
+<div class="line"><a id="l00193" name="l00193"></a><span class="lineno">  193</span>    REQUIRE(!unknown_list);</div>
+<div class="line"><a id="l00194" name="l00194"></a><span class="lineno">  194</span>    CHECK(unknown_list.error().code == ErrorCode::mcp_unavailable);</div>
+<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span> </div>
+<div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span>    <span class="comment">/* A tool name with a newline would forge a record, so the Warn leaves it out entirely. */</span></div>
+<div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span>    <span class="keyword">const</span> <span class="keyword">auto</span> forged = rig.call(<span class="stringliteral">&quot;alpha&quot;</span>, <span class="stringliteral">&quot;bad\nname&quot;</span>, <span class="stringliteral">&quot;{}&quot;</span>);</div>
+<div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span>    REQUIRE(!forged);</div>
+<div class="line"><a id="l00199" name="l00199"></a><span class="lineno">  199</span>    CHECK(forged.error().code == ErrorCode::mcp_tool_unknown);</div>
+<div class="line"><a id="l00200" name="l00200"></a><span class="lineno">  200</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; line : logs.<a class="code hl_function" href="classaw_1_1smlq__sfw_1_1infra_1_1mcp_1_1LogCapture.html#a1a092471448aac9c269d060b422e81ed">lines</a>())</div>
+<div class="line"><a id="l00201" name="l00201"></a><span class="lineno">  201</span>        CHECK(!line.contains(<span class="stringliteral">&quot;bad\nname&quot;</span>));</div>
+<div class="line"><a id="l00202" name="l00202"></a><span class="lineno">  202</span>    CHECK(!logs.<a class="code hl_function" href="classaw_1_1smlq__sfw_1_1infra_1_1mcp_1_1LogCapture.html#a70e8ece695aeede2bc42f4f016507706">line_containing</a>(spdlog::level::warn,</div>
+<div class="line"><a id="l00203" name="l00203"></a><span class="lineno">  203</span>                                <span class="stringliteral">&quot;mcp: call server=alpha code=mcp_tool_unknown: the tool name is not usable&quot;</span>)</div>
+<div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span>               .empty());</div>
+<div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span> </div>
+<div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span>    <span class="comment">/* The arguments are the model&#39;s JSON object: anything else is refused before the tools/call POST, after the</span></div>
+<div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span><span class="comment">       handshake the server already answered. */</span></div>
+<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span>    <span class="keyword">const</span> <span class="keyword">auto</span> arguments = rig.call(<span class="stringliteral">&quot;alpha&quot;</span>, <span class="stringliteral">&quot;run&quot;</span>, <span class="stringliteral">&quot;[1,2]&quot;</span>);</div>
+<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span>    REQUIRE(!arguments);</div>
+<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span>    CHECK(arguments.error().code == ErrorCode::tool_arguments_invalid);</div>
+<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span>    CHECK(rig.transport-&gt;calls().size() == 3);</div>
+<div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span> </div>
+<div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span>    REQUIRE(rig.telemetry-&gt;call_statuses == std::vector{McpCallStatus::unknown_tool, McpCallStatus::error,</div>
+<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span>                                                        McpCallStatus::unknown_tool, McpCallStatus::error});</div>
+<div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span>    CHECK(rig.telemetry-&gt;call_seconds.empty());</div>
+<div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span>    expect_no_leak(logs);</div>
+<div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span>}</div>
 </div>
-<div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span> </div>
-<div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span><span class="comment">/* A disabled client holds its servers in the disabled state, reports that count, and answers every list with</span></div>
-<div class="line"><a id="l00199" name="l00199"></a><span class="lineno">  199</span><span class="comment">   mcp_unavailable without a request. */</span></div>
-<div class="foldopen" id="foldopen00200" data-start="{" data-end="}">
-<div class="line"><a id="l00200" name="l00200"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1mcp.html#a5631c28c400f654bf5ed3efa110ba285">  200</a></span><a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1mcp.html#ad60a78eaa1aadc32bd6603f9806f01f4">TEST_CASE</a>(<span class="stringliteral">&quot;mcp: a disabled client reports its servers disabled and sends nothing&quot;</span>, <span class="stringliteral">&quot;[mcp]&quot;</span>) {</div>
-<div class="line"><a id="l00201" name="l00201"></a><span class="lineno">  201</span>    Rig rig({testing::server_config()}, <span class="comment">/*enabled=*/</span><span class="keyword">false</span>);</div>
-<div class="line"><a id="l00202" name="l00202"></a><span class="lineno">  202</span>    <a class="code hl_class" href="classaw_1_1smlq__sfw_1_1infra_1_1mcp_1_1LogCapture.html">LogCapture</a> logs;</div>
-<div class="line"><a id="l00203" name="l00203"></a><span class="lineno">  203</span>    REQUIRE(rig.telemetry-&gt;count(McpTransport::http, McpServerState::disabled) == 1);</div>
-<div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span>    REQUIRE(rig.telemetry-&gt;count(McpTransport::http, McpServerState::failed) == 0);</div>
-<div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span>    <span class="keyword">const</span> <span class="keyword">auto</span> statuses = rig.client-&gt;servers();</div>
-<div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span>    REQUIRE(statuses.size() == 1);</div>
-<div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span>    CHECK(statuses.at(0).state == McpServerState::disabled);</div>
-<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span>    CHECK(statuses.at(0).revision == 0);</div>
-<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span> </div>
-<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span>    <span class="keyword">const</span> <span class="keyword">auto</span> listed = rig.list();</div>
-<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span>    REQUIRE(!listed);</div>
-<div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span>    CHECK(listed.error().code == ErrorCode::mcp_unavailable);</div>
-<div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span>    CHECK(</div>
-<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span>        !logs.line_containing(spdlog::level::warn, <span class="stringliteral">&quot;mcp: server=alpha code=mcp_unavailable: MCP is disabled&quot;</span>).empty());</div>
-<div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span>    CHECK(rig.transport-&gt;calls().empty());</div>
-<div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span>    CHECK(rig.telemetry-&gt;count(McpTransport::http, McpServerState::disabled) == 1);</div>
-<div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span>    expect_no_leak(logs);</div>
-<div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span>}</div>
+<div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span> </div>
+<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span><span class="comment">/* A disabled client holds its servers in the disabled state, reports that count, and answers every list with</span></div>
+<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span><span class="comment">   mcp_unavailable without a request. */</span></div>
+<div class="foldopen" id="foldopen00221" data-start="{" data-end="}">
+<div class="line"><a id="l00221" name="l00221"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1mcp.html#a5631c28c400f654bf5ed3efa110ba285">  221</a></span><a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1mcp.html#ad60a78eaa1aadc32bd6603f9806f01f4">TEST_CASE</a>(<span class="stringliteral">&quot;mcp: a disabled client reports its servers disabled and sends nothing&quot;</span>, <span class="stringliteral">&quot;[mcp]&quot;</span>) {</div>
+<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span>    Rig rig({testing::server_config()}, <span class="comment">/*enabled=*/</span><span class="keyword">false</span>);</div>
+<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span>    <a class="code hl_class" href="classaw_1_1smlq__sfw_1_1infra_1_1mcp_1_1LogCapture.html">LogCapture</a> logs;</div>
+<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span>    REQUIRE(rig.telemetry-&gt;count(McpTransport::http, McpServerState::disabled) == 1);</div>
+<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span>    REQUIRE(rig.telemetry-&gt;count(McpTransport::http, McpServerState::failed) == 0);</div>
+<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span>    <span class="keyword">const</span> <span class="keyword">auto</span> statuses = rig.client-&gt;servers();</div>
+<div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span>    REQUIRE(statuses.size() == 1);</div>
+<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span>    CHECK(statuses.at(0).state == McpServerState::disabled);</div>
+<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>    CHECK(statuses.at(0).revision == 0);</div>
+<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span> </div>
+<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span>    <span class="keyword">const</span> <span class="keyword">auto</span> listed = rig.list();</div>
+<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span>    REQUIRE(!listed);</div>
+<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span>    CHECK(listed.error().code == ErrorCode::mcp_unavailable);</div>
+<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span>    CHECK(</div>
+<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span>        !logs.line_containing(spdlog::level::warn, <span class="stringliteral">&quot;mcp: server=alpha code=mcp_unavailable: MCP is disabled&quot;</span>).empty());</div>
+<div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span>    CHECK(rig.transport-&gt;calls().empty());</div>
+<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span>    CHECK(rig.telemetry-&gt;count(McpTransport::http, McpServerState::disabled) == 1);</div>
+<div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span>    expect_no_leak(logs);</div>
+<div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span>}</div>
 </div>
-<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span> </div>
-<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span><span class="comment">/* A client built with no server has no request thread at all, and still answers: a list and a call are refused before</span></div>
-<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span><span class="comment">   any thread is asked, with the same code, message and records as any unknown name, and nothing is sent. */</span></div>
-<div class="foldopen" id="foldopen00222" data-start="{" data-end="}">
-<div class="line"><a id="l00222" name="l00222"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1mcp.html#a639ef973e967c44702cafc5fbbc6da5c">  222</a></span><a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1mcp.html#ad60a78eaa1aadc32bd6603f9806f01f4">TEST_CASE</a>(<span class="stringliteral">&quot;mcp: a client with no servers answers a list and a call mcp_unavailable before any request thread&quot;</span>,</div>
-<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span>          <span class="stringliteral">&quot;[mcp]&quot;</span>) {</div>
-<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span>    Rig rig{std::vector&lt;core::McpServerConfig&gt;{}};</div>
-<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span>    <a class="code hl_class" href="classaw_1_1smlq__sfw_1_1infra_1_1mcp_1_1LogCapture.html">LogCapture</a> logs;</div>
-<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span>    REQUIRE(rig.client-&gt;servers().empty());</div>
-<div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span> </div>
-<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span>    <span class="keyword">const</span> <span class="keyword">auto</span> listed = rig.list(<span class="stringliteral">&quot;alpha&quot;</span>);</div>
-<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>    REQUIRE(!listed);</div>
-<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span>    CHECK(listed.error().code == ErrorCode::mcp_unavailable);</div>
-<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span>    CHECK(listed.error().message == <span class="stringliteral">&quot;no configured MCP server has that name&quot;</span>);</div>
-<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span>    <span class="keyword">const</span> <span class="keyword">auto</span> called = rig.call(<span class="stringliteral">&quot;alpha&quot;</span>, <span class="stringliteral">&quot;run&quot;</span>, <span class="stringliteral">&quot;{}&quot;</span>);</div>
-<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span>    REQUIRE(!called);</div>
-<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span>    CHECK(called.error().code == ErrorCode::mcp_unavailable);</div>
-<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span>    CHECK(called.error().message == <span class="stringliteral">&quot;no configured MCP server has that name&quot;</span>);</div>
-<div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span> </div>
-<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span>    CHECK(</div>
-<div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span>        !logs.<a class="code hl_function" href="classaw_1_1smlq__sfw_1_1infra_1_1mcp_1_1LogCapture.html#a70e8ece695aeede2bc42f4f016507706">line_containing</a>(spdlog::level::warn, <span class="stringliteral">&quot;mcp: server=alpha code=mcp_unavailable: no such configured server&quot;</span>)</div>
-<div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span>             .empty());</div>
-<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span>    CHECK(!logs.<a class="code hl_function" href="classaw_1_1smlq__sfw_1_1infra_1_1mcp_1_1LogCapture.html#a70e8ece695aeede2bc42f4f016507706">line_containing</a>(spdlog::level::warn, <span class="stringliteral">&quot;mcp: call server=alpha tool=run code=mcp_unavailable&quot;</span>).empty());</div>
-<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span>    CHECK(rig.telemetry-&gt;call_statuses == std::vector{McpCallStatus::error});</div>
-<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span>    CHECK(rig.telemetry-&gt;call_seconds.empty());</div>
-<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>    CHECK(rig.transport-&gt;calls().empty());</div>
-<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span>    expect_no_leak(logs);</div>
-<div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span>}</div>
+<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span> </div>
+<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span><span class="comment">/* A client built with no server has no request thread at all, and still answers: a list and a call are refused before</span></div>
+<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span><span class="comment">   any thread is asked, with the same code, message and records as any unknown name, and nothing is sent. */</span></div>
+<div class="foldopen" id="foldopen00243" data-start="{" data-end="}">
+<div class="line"><a id="l00243" name="l00243"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1mcp.html#a639ef973e967c44702cafc5fbbc6da5c">  243</a></span><a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1mcp.html#ad60a78eaa1aadc32bd6603f9806f01f4">TEST_CASE</a>(<span class="stringliteral">&quot;mcp: a client with no servers answers a list and a call mcp_unavailable before any request thread&quot;</span>,</div>
+<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span>          <span class="stringliteral">&quot;[mcp]&quot;</span>) {</div>
+<div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span>    Rig rig{std::vector&lt;core::McpServerConfig&gt;{}};</div>
+<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span>    <a class="code hl_class" href="classaw_1_1smlq__sfw_1_1infra_1_1mcp_1_1LogCapture.html">LogCapture</a> logs;</div>
+<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span>    REQUIRE(rig.client-&gt;servers().empty());</div>
+<div class="line"><a id="l00248" name="l00248"></a><span class="lineno">  248</span> </div>
+<div class="line"><a id="l00249" name="l00249"></a><span class="lineno">  249</span>    <span class="keyword">const</span> <span class="keyword">auto</span> listed = rig.list(<span class="stringliteral">&quot;alpha&quot;</span>);</div>
+<div class="line"><a id="l00250" name="l00250"></a><span class="lineno">  250</span>    REQUIRE(!listed);</div>
+<div class="line"><a id="l00251" name="l00251"></a><span class="lineno">  251</span>    CHECK(listed.error().code == ErrorCode::mcp_unavailable);</div>
+<div class="line"><a id="l00252" name="l00252"></a><span class="lineno">  252</span>    CHECK(listed.error().message == <span class="stringliteral">&quot;no configured MCP server has that name&quot;</span>);</div>
+<div class="line"><a id="l00253" name="l00253"></a><span class="lineno">  253</span>    <span class="keyword">const</span> <span class="keyword">auto</span> called = rig.call(<span class="stringliteral">&quot;alpha&quot;</span>, <span class="stringliteral">&quot;run&quot;</span>, <span class="stringliteral">&quot;{}&quot;</span>);</div>
+<div class="line"><a id="l00254" name="l00254"></a><span class="lineno">  254</span>    REQUIRE(!called);</div>
+<div class="line"><a id="l00255" name="l00255"></a><span class="lineno">  255</span>    CHECK(called.error().code == ErrorCode::mcp_unavailable);</div>
+<div class="line"><a id="l00256" name="l00256"></a><span class="lineno">  256</span>    CHECK(called.error().message == <span class="stringliteral">&quot;no configured MCP server has that name&quot;</span>);</div>
+<div class="line"><a id="l00257" name="l00257"></a><span class="lineno">  257</span> </div>
+<div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span>    CHECK(</div>
+<div class="line"><a id="l00259" name="l00259"></a><span class="lineno">  259</span>        !logs.<a class="code hl_function" href="classaw_1_1smlq__sfw_1_1infra_1_1mcp_1_1LogCapture.html#a70e8ece695aeede2bc42f4f016507706">line_containing</a>(spdlog::level::warn, <span class="stringliteral">&quot;mcp: server=alpha code=mcp_unavailable: no such configured server&quot;</span>)</div>
+<div class="line"><a id="l00260" name="l00260"></a><span class="lineno">  260</span>             .empty());</div>
+<div class="line"><a id="l00261" name="l00261"></a><span class="lineno">  261</span>    CHECK(!logs.<a class="code hl_function" href="classaw_1_1smlq__sfw_1_1infra_1_1mcp_1_1LogCapture.html#a70e8ece695aeede2bc42f4f016507706">line_containing</a>(spdlog::level::warn, <span class="stringliteral">&quot;mcp: call server=alpha tool=run code=mcp_unavailable&quot;</span>).empty());</div>
+<div class="line"><a id="l00262" name="l00262"></a><span class="lineno">  262</span>    CHECK(rig.telemetry-&gt;call_statuses == std::vector{McpCallStatus::error});</div>
+<div class="line"><a id="l00263" name="l00263"></a><span class="lineno">  263</span>    CHECK(rig.telemetry-&gt;call_seconds.empty());</div>
+<div class="line"><a id="l00264" name="l00264"></a><span class="lineno">  264</span>    CHECK(rig.transport-&gt;calls().empty());</div>
+<div class="line"><a id="l00265" name="l00265"></a><span class="lineno">  265</span>    expect_no_leak(logs);</div>
+<div class="line"><a id="l00266" name="l00266"></a><span class="lineno">  266</span>}</div>
 </div>
-<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span> </div>
-<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span>} <span class="comment">// namespace aw::smlq_sfw::infra::mcp</span></div>
+<div class="line"><a id="l00267" name="l00267"></a><span class="lineno">  267</span> </div>
+<div class="line"><a id="l00268" name="l00268"></a><span class="lineno">  268</span>} <span class="comment">// namespace aw::smlq_sfw::infra::mcp</span></div>
 <div class="ttc" id="aclassLogCapture_html_a1a092471448aac9c269d060b422e81ed"><div class="ttname"><a href="classLogCapture.html#a1a092471448aac9c269d060b422e81ed">LogCapture::lines</a></div><div class="ttdeci">std::vector&lt; std::string &gt; lines() const</div><div class="ttdef"><b>Definition</b> <a href="lib_2domains_2channel__tg_2tests_2fakes_2log__capture_8hpp_source.html#l00036">log_capture.hpp:36</a></div></div>
 <div class="ttc" id="aclassaw_1_1smlq__sfw_1_1core_1_1Error_html"><div class="ttname"><a href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">aw::smlq_sfw::core::Error</a></div><div class="ttdef"><b>Definition</b> <a href="error_8hpp_source.html#l00220">error.hpp:220</a></div></div>
 <div class="ttc" id="aclassaw_1_1smlq__sfw_1_1core_1_1Error_html_ad951e4d46dbc0d3bf74e1bd28ce9b21f"><div class="ttname"><a href="classaw_1_1smlq__sfw_1_1core_1_1Error.html#ad951e4d46dbc0d3bf74e1bd28ce9b21f">aw::smlq_sfw::core::Error::code_name</a></div><div class="ttdeci">std::string_view code_name() const noexcept</div><div class="ttdef"><b>Definition</b> <a href="error_8cpp_source.html#l00010">error.cpp:10</a></div></div>

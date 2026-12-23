@@ -209,6 +209,9 @@ Processes</h1>
 <h1 class="doxsection"><a class="anchor" id="compile-time-regexes"></a>
 Compile-time regexes</h1>
 <p>Available to any domain: <span class="tt">ctre::ctre</span> (compile-time regex, <span class="tt">#include &lt;ctre.hpp&gt;</span>). A malformed regex fails the build; note that ctre, unlike PCRE, rejects a bare <span class="tt">-</span> before <span class="tt">]</span> — write <span class="tt">\-</span> — and reads a <span class="tt">]</span> right after <span class="tt">[^</span> as an empty class, not as a literal — write <span class="tt">[^\]]</span>.</p>
+<h1 class="doxsection"><a class="anchor" id="json-integers"></a>
+JSON integers</h1>
+<p>A JSON integer that must fit int64 is read through <span class="tt"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a31c45ed782efa2a5e260d4ce1ae167b2">core::read_int64</a></span> (<span class="tt"><a class="el" href="read_8hpp.html" title="read_int64 — the one way a JSON integer that must fit int64 is read: a whole number that fits is its ...">core/json/read.hpp</a></span>), never <span class="tt">get&lt;std::int64_t&gt;()</span> behind <span class="tt">is_number_integer()</span>: nlohmann's predicate is true of an unsigned too, and the read wraps an unsigned above <span class="tt">INT64_MAX</span> to a negative. The reader answers an unsigned up to the maximum and a signed integer as their values, and empty for anything else, so the caller refuses where it would have acted on a number nobody wrote.</p>
 <h1 class="doxsection"><a class="anchor" id="compiler-specific-behaviour"></a>
 Compiler-specific behaviour</h1>
 <ul>

@@ -121,6 +121,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('history__expor
 <p>The export's field mapping: chats.list, each message's ids, its UTC instant, its text (a string or the entity array) and the direction its sender implies; anything unreadable becomes one entry with a fixed reason.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="history__export__parser_8hpp_source.html">history_export_parser.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="read_8hpp_source.html">core/json/read.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="logger_8hpp_source.html">telemetry/logger.hpp</a>&quot;</code><br />
 <code>#include &lt;fmt/core.h&gt;</code><br />
 <code>#include &lt;nlohmann/json.hpp&gt;</code><br />
@@ -128,7 +129,6 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('history__expor
 <code>#include &lt;chrono&gt;</code><br />
 <code>#include &lt;cstddef&gt;</code><br />
 <code>#include &lt;cstdint&gt;</code><br />
-<code>#include &lt;limits&gt;</code><br />
 <code>#include &lt;optional&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
 <code>#include &lt;string_view&gt;</code><br />

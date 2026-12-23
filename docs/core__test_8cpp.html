@@ -118,17 +118,20 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('core__test_8cp
 </div><!--header-->
 <div class="contents">
 
-<p>error-code names, enum discriminators, the HasTraceFirst concept  
+<p>error-code names, enum discriminators, the HasTraceFirst concept and the int64 JSON reader  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="message_8hpp_source.html">core/channel/message.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="queries_8hpp_source.html">core/channel/queries.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="error_8hpp_source.html">core/error.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="envelope_8hpp_source.html">core/events/envelope.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="read_8hpp_source.html">core/json/read.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="types_8hpp_source.html">core/types.hpp</a>&quot;</code><br />
 <code>#include &lt;catch2/catch_test_macros.hpp&gt;</code><br />
+<code>#include &lt;nlohmann/json.hpp&gt;</code><br />
 <code>#include &lt;array&gt;</code><br />
 <code>#include &lt;cstddef&gt;</code><br />
 <code>#include &lt;cstdint&gt;</code><br />
+<code>#include &lt;limits&gt;</code><br />
 <code>#include &lt;string_view&gt;</code><br />
 <code>#include &lt;type_traits&gt;</code><br />
 <code>#include &lt;utility&gt;</code><br />
@@ -150,9 +153,10 @@ Functions</h2></td></tr>
 <tr class="memitem:af971acd835de44a1b04080accb14aa35" id="r_af971acd835de44a1b04080accb14aa35"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#af971acd835de44a1b04080accb14aa35">aw::smlq_sfw::core::TEST_CASE</a> (&quot;core: <a class="el" href="classaw_1_1smlq__sfw_1_1core_1_1Error.html">Error</a> keeps <a class="el" href="lib_2infra_2character__spec_2CMakeLists_8txt.html#a578692ca3c38c25d63e683ec6aee7400">message</a> and <a class="el" href="test__management_8cpp.html#a9fc61e4cd0465e04ae09794608727e3c">trace</a> id&quot;, &quot;[core]&quot;)</td></tr>
 <tr class="memitem:accb604ed800c23e84a2967386bee2b70" id="r_accb604ed800c23e84a2967386bee2b70"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#accb604ed800c23e84a2967386bee2b70">aw::smlq_sfw::core::TEST_CASE</a> (&quot;core: <a class="el" href="lib_2infra_2character__spec_2CMakeLists_8txt.html#a578692ca3c38c25d63e683ec6aee7400">message</a> discriminators are enums with their documented values&quot;, &quot;[core][types]&quot;)</td></tr>
 <tr class="memitem:a1d5100ebff3a333dec5a012e206873bc" id="r_a1d5100ebff3a333dec5a012e206873bc"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#a1d5100ebff3a333dec5a012e206873bc">aw::smlq_sfw::core::TEST_CASE</a> (&quot;core: HasTraceFirst rejects a <a class="el" href="lib_2infra_2character__spec_2CMakeLists_8txt.html#a578692ca3c38c25d63e683ec6aee7400">message</a> without a usable leading trace_id&quot;, &quot;[core][<a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1events.html">events</a>]&quot;)</td></tr>
+<tr class="memitem:aefaf36f88c256b74b3c4cc3f2aec04e8" id="r_aefaf36f88c256b74b3c4cc3f2aec04e8"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aefaf36f88c256b74b3c4cc3f2aec04e8">aw::smlq_sfw::core::TEST_CASE</a> (&quot;core: a JSON number is an int64 only when it fits&quot;, &quot;[core][json]&quot;)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>error-code names, enum discriminators, the HasTraceFirst concept </p>
+<div class="textblock"><p>error-code names, enum discriminators, the HasTraceFirst concept and the int64 JSON reader </p>
 
 <p class="definition">Definition in file <a class="el" href="core__test_8cpp_source.html">core_test.cpp</a>.</p>
 </div></div><!-- contents -->

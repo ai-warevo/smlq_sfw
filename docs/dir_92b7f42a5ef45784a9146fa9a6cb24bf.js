@@ -4,6 +4,7 @@ var dir_92b7f42a5ef45784a9146fa9a6cb24bf =
     [ "fakes", "dir_53b95c35b7c9243a1d68e15c98aa4fe8.html", "dir_53b95c35b7c9243a1d68e15c98aa4fe8" ],
     [ "app_test.cpp", "app__test_8cpp.html", "app__test_8cpp" ],
     [ "cli_test.cpp", "cli__test_8cpp.html", "cli__test_8cpp" ],
+    [ "config_diff_test.cpp", "config__diff__test_8cpp.html", "config__diff__test_8cpp" ],
     [ "config_loader_test.cpp", "config__loader__test_8cpp.html", "config__loader__test_8cpp" ],
     [ "config_reload_test.cpp", "config__reload__test_8cpp.html", "config__reload__test_8cpp" ],
     [ "log_capture.hpp", "app_2tests_2log__capture_8hpp.html", "app_2tests_2log__capture_8hpp" ],

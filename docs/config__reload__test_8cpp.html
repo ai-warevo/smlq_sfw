@@ -118,7 +118,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('config__reload
 </div><!--header-->
 <div class="contents">
 
-<p>ConfigReloader over a real file and the platform watch: a validated replacement is what the prompt source answers, an invalid one changes nothing, the watcher sees an atomic replace, and no secret value reaches the reload log.  
+<p>ConfigReloader over a real file and the platform watch: a validated replacement is what the prompt source answers, an invalid one changes nothing, the watcher sees an atomic replace, an edit of every section is named as restart-only, and no secret value reaches the reload log.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="config__reload_8hpp_source.html">config_reload.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="config__loader_8hpp_source.html">app/config_loader.hpp</a>&quot;</code><br />
@@ -132,6 +132,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('config__reload
 <code>#include &lt;iterator&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
 <code>#include &lt;nlohmann/json.hpp&gt;</code><br />
+<code>#include &lt;ranges&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
 <code>#include &lt;string_view&gt;</code><br />
 <code>#include &lt;thread&gt;</code><br />
@@ -145,16 +146,92 @@ Functions</h2></td></tr>
 <tr class="memitem:ab4779501489e7101c9f566d347215c34" id="r_ab4779501489e7101c9f566d347215c34"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ab4779501489e7101c9f566d347215c34">TEST_CASE</a> (&quot;config_reload: an invalid replacement changes nothing and logs the rule that broke&quot;, &quot;[app][reload]&quot;)</td></tr>
 <tr class="memitem:a80a4982e2e36cc0491095f377477bdf8" id="r_a80a4982e2e36cc0491095f377477bdf8"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a80a4982e2e36cc0491095f377477bdf8">TEST_CASE</a> (&quot;config_reload: a restart-only change names its key and never its value&quot;, &quot;[app][reload]&quot;)</td></tr>
 <tr class="memitem:aec226f53476c01911c39f8a643927fd2" id="r_aec226f53476c01911c39f8a643927fd2"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aec226f53476c01911c39f8a643927fd2">TEST_CASE</a> (&quot;config_reload: a provider cap change is restart-only with its array&quot;, &quot;[app][reload]&quot;)</td></tr>
+<tr class="memitem:ae6f03ba78562622685218ad3f121d366" id="r_ae6f03ba78562622685218ad3f121d366"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ae6f03ba78562622685218ad3f121d366">TEST_CASE</a> (&quot;config_reload: an mcp.enabled edit is restart-only and names the key&quot;, &quot;[app][reload]&quot;)</td></tr>
+<tr class="memitem:a3e678bb6a539c151c58410066da14711" id="r_a3e678bb6a539c151c58410066da14711"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a3e678bb6a539c151c58410066da14711">TEST_CASE</a> (&quot;config_reload: a dropped feed is restart-only as web.feeds and its address reaches no line&quot;, &quot;[app][reload]&quot;)</td></tr>
+<tr class="memitem:a53d507680175b2badad9361399e6481a" id="r_a53d507680175b2badad9361399e6481a"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a53d507680175b2badad9361399e6481a">TEST_CASE</a> (&quot;config_reload: a voice.enabled edit is restart-only and names the key&quot;, &quot;[app][reload]&quot;)</td></tr>
+<tr class="memitem:aa31fd9527ada3d3283d22d733374d704" id="r_aa31fd9527ada3d3283d22d733374d704"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aa31fd9527ada3d3283d22d733374d704">TEST_CASE</a> (&quot;config_reload: a presence.defer_replies edit is restart-only and names the key&quot;, &quot;[app][reload]&quot;)</td></tr>
+<tr class="memitem:a30e50092eed1d8452857e26788d4aebd" id="r_a30e50092eed1d8452857e26788d4aebd"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a30e50092eed1d8452857e26788d4aebd">TEST_CASE</a> (&quot;config_reload: an llm.tools.max_rounds edit is restart-only and the number reaches no record&quot;, &quot;[app][reload]&quot;)</td></tr>
+<tr class="memitem:a4b5f07462726993f6351e918b85578c2" id="r_a4b5f07462726993f6351e918b85578c2"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a4b5f07462726993f6351e918b85578c2">TEST_CASE</a> (&quot;config_reload: an image.submit_timeout_sec edit is restart-only and the number reaches no record&quot;, &quot;[app][reload]&quot;)</td></tr>
+<tr class="memitem:a8bcd0ac9a1659ea7fa732394ee22ab29" id="r_a8bcd0ac9a1659ea7fa732394ee22ab29"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a8bcd0ac9a1659ea7fa732394ee22ab29">TEST_CASE</a> (&quot;config_reload: a changed MCP server header is restart-only with its array and no secret reaches a line&quot;, &quot;[app][reload]&quot;)</td></tr>
 <tr class="memitem:aba11e7f790750f97ca37a7fbf7360cd6" id="r_aba11e7f790750f97ca37a7fbf7360cd6"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aba11e7f790750f97ca37a7fbf7360cd6">TEST_CASE</a> (&quot;config_reload: a validated log level is applied to the running logger&quot;, &quot;[app][reload]&quot;)</td></tr>
 <tr class="memitem:a91ed02877065987236395afbc48f0845" id="r_a91ed02877065987236395afbc48f0845"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a91ed02877065987236395afbc48f0845">TEST_CASE</a> (&quot;config_reload: the watcher applies an atomic replace within its bound&quot;, &quot;[app][reload]&quot;)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>ConfigReloader over a real file and the platform watch: a validated replacement is what the prompt source answers, an invalid one changes nothing, the watcher sees an atomic replace, and no secret value reaches the reload log. </p>
+<div class="textblock"><p>ConfigReloader over a real file and the platform watch: a validated replacement is what the prompt source answers, an invalid one changes nothing, the watcher sees an atomic replace, an edit of every section is named as restart-only, and no secret value reaches the reload log. </p>
 
 <p class="definition">Definition in file <a class="el" href="config__reload__test_8cpp_source.html">config_reload_test.cpp</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="a8bcd0ac9a1659ea7fa732394ee22ab29" name="a8bcd0ac9a1659ea7fa732394ee22ab29"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8bcd0ac9a1659ea7fa732394ee22ab29">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/13]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;config_reload: a changed MCP server header is restart-only with its array and no secret reaches a line&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[app][reload]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="config__reload__test_8cpp_source.html#l00382">382</a> of file <a class="el" href="config__reload__test_8cpp_source.html">config_reload_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a3e678bb6a539c151c58410066da14711" name="a3e678bb6a539c151c58410066da14711"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3e678bb6a539c151c58410066da14711">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/13]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;config_reload: a dropped feed is restart-only as web.feeds and its address reaches no line&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[app][reload]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="config__reload__test_8cpp_source.html#l00295">295</a> of file <a class="el" href="config__reload__test_8cpp_source.html">config_reload_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="aa31fd9527ada3d3283d22d733374d704" name="aa31fd9527ada3d3283d22d733374d704"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa31fd9527ada3d3283d22d733374d704">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/13]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;config_reload: a presence.defer_replies edit is restart-only and names the key&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[app][reload]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="config__reload__test_8cpp_source.html#l00325">325</a> of file <a class="el" href="config__reload__test_8cpp_source.html">config_reload_test.cpp</a>.</p>
+
+</div>
+</div>
 <a id="aec226f53476c01911c39f8a643927fd2" name="aec226f53476c01911c39f8a643927fd2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aec226f53476c01911c39f8a643927fd2">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aec226f53476c01911c39f8a643927fd2">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/13]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -172,12 +249,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="config__reload__test_8cpp_source.html#l00189">189</a> of file <a class="el" href="config__reload__test_8cpp_source.html">config_reload_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="config__reload__test_8cpp_source.html#l00245">245</a> of file <a class="el" href="config__reload__test_8cpp_source.html">config_reload_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a80a4982e2e36cc0491095f377477bdf8" name="a80a4982e2e36cc0491095f377477bdf8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a80a4982e2e36cc0491095f377477bdf8">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a80a4982e2e36cc0491095f377477bdf8">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/13]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -195,12 +272,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="config__reload__test_8cpp_source.html#l00167">167</a> of file <a class="el" href="config__reload__test_8cpp_source.html">config_reload_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="config__reload__test_8cpp_source.html#l00223">223</a> of file <a class="el" href="config__reload__test_8cpp_source.html">config_reload_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="aba11e7f790750f97ca37a7fbf7360cd6" name="aba11e7f790750f97ca37a7fbf7360cd6"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aba11e7f790750f97ca37a7fbf7360cd6">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aba11e7f790750f97ca37a7fbf7360cd6">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/13]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -218,12 +295,12 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="config__reload__test_8cpp_source.html#l00223">223</a> of file <a class="el" href="config__reload__test_8cpp_source.html">config_reload_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="config__reload__test_8cpp_source.html#l00406">406</a> of file <a class="el" href="config__reload__test_8cpp_source.html">config_reload_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a3044165d71ba656beef593443ef3f623" name="a3044165d71ba656beef593443ef3f623"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3044165d71ba656beef593443ef3f623">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a3044165d71ba656beef593443ef3f623">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[7/13]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -241,12 +318,58 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="config__reload__test_8cpp_source.html#l00121">121</a> of file <a class="el" href="config__reload__test_8cpp_source.html">config_reload_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="config__reload__test_8cpp_source.html#l00177">177</a> of file <a class="el" href="config__reload__test_8cpp_source.html">config_reload_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a53d507680175b2badad9361399e6481a" name="a53d507680175b2badad9361399e6481a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a53d507680175b2badad9361399e6481a">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[8/13]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;config_reload: a voice.enabled edit is restart-only and names the key&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[app][reload]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="config__reload__test_8cpp_source.html#l00311">311</a> of file <a class="el" href="config__reload__test_8cpp_source.html">config_reload_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a4b5f07462726993f6351e918b85578c2" name="a4b5f07462726993f6351e918b85578c2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4b5f07462726993f6351e918b85578c2">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[9/13]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;config_reload: an image.submit_timeout_sec edit is restart-only and the number reaches no record&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[app][reload]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="config__reload__test_8cpp_source.html#l00361">361</a> of file <a class="el" href="config__reload__test_8cpp_source.html">config_reload_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="ab4779501489e7101c9f566d347215c34" name="ab4779501489e7101c9f566d347215c34"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab4779501489e7101c9f566d347215c34">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ab4779501489e7101c9f566d347215c34">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[10/13]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -264,12 +387,58 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="config__reload__test_8cpp_source.html#l00144">144</a> of file <a class="el" href="config__reload__test_8cpp_source.html">config_reload_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="config__reload__test_8cpp_source.html#l00200">200</a> of file <a class="el" href="config__reload__test_8cpp_source.html">config_reload_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a30e50092eed1d8452857e26788d4aebd" name="a30e50092eed1d8452857e26788d4aebd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a30e50092eed1d8452857e26788d4aebd">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[11/13]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;config_reload: an llm.tools.max_rounds edit is restart-only and the number reaches no record&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[app][reload]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="config__reload__test_8cpp_source.html#l00341">341</a> of file <a class="el" href="config__reload__test_8cpp_source.html">config_reload_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="ae6f03ba78562622685218ad3f121d366" name="ae6f03ba78562622685218ad3f121d366"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae6f03ba78562622685218ad3f121d366">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[12/13]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;config_reload: an mcp.enabled edit is restart-only and names the key&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[app][reload]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="config__reload__test_8cpp_source.html#l00279">279</a> of file <a class="el" href="config__reload__test_8cpp_source.html">config_reload_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="a91ed02877065987236395afbc48f0845" name="a91ed02877065987236395afbc48f0845"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a91ed02877065987236395afbc48f0845">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a91ed02877065987236395afbc48f0845">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[13/13]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -287,7 +456,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="config__reload__test_8cpp_source.html#l00255">255</a> of file <a class="el" href="config__reload__test_8cpp_source.html">config_reload_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="config__reload__test_8cpp_source.html#l00438">438</a> of file <a class="el" href="config__reload__test_8cpp_source.html">config_reload_test.cpp</a>.</p>
 
 </div>
 </div>

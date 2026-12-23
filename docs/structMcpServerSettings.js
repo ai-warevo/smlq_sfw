@@ -1,5 +1,6 @@
 var structMcpServerSettings =
 [
+    [ "operator==", "structMcpServerSettings.html#a6a2b07a83feb4f6e0f8b238297dae240", null ],
     [ "args", "structMcpServerSettings.html#a5afdfb16f76bc44ef6e87d9dd4c86156", null ],
     [ "call_timeout_sec", "structMcpServerSettings.html#a41f9bd0d635ea166c376b61811f61aa7", null ],
     [ "command", "structMcpServerSettings.html#ae5cb434dacf4403c2ffb308a8c60bc5f", null ],
