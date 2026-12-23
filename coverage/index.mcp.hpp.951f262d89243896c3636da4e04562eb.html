@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-22 18:55:46</td>
+      <td>2026-12-23 15:43:03</td>
     </tr>
   </table>
 </div>
@@ -73,8 +73,8 @@
       <th>Call count</th>
       <th>Block coverage</th>
     </tr>
-    <tr><td><a href="#l90">aw::smlq_sfw::core::IMcpClient::~IMcpClient() (line 90)</a></td><td>called 45 times, returned 45 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l157">aw::smlq_sfw::core::mcp_call_status(aw::smlq_sfw::core::ErrorCode) (line 157)</a></td><td>called 12 times, returned 12 times</td><td>83.0%</td></tr>
+    <tr><td><a href="#l90">aw::smlq_sfw::core::IMcpClient::~IMcpClient() (line 90)</a></td><td>called 47 times, returned 47 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l157">aw::smlq_sfw::core::mcp_call_status(aw::smlq_sfw::core::ErrorCode) (line 157)</a></td><td>called 13 times, returned 13 times</td><td>83.0%</td></tr>
     <tr><td><a href="#l129">aw::smlq_sfw::core::mcp_call_status_name(aw::smlq_sfw::core::McpCallStatus) (line 129)</a></td><td>called 170 times, returned 170 times</td><td>82.0%</td></tr>
     <tr><td><a href="#l116">aw::smlq_sfw::core::mcp_server_state_name(aw::smlq_sfw::core::McpServerState) (line 116)</a></td><td>called 246 times, returned 246 times</td><td>79.0%</td></tr>
     <tr><td><a href="#l144">aw::smlq_sfw::core::mcp_tool_reject_reason_name(aw::smlq_sfw::core::McpToolRejectReason) (line 144)</a></td><td>called 124 times, returned 124 times</td><td>79.0%</td></tr>
@@ -720,7 +720,7 @@
       <td class="lineno"><a id="l90" href="#l90">90</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">90</td>
+      <td class="linecount coveredLine">94</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">virtual</span><span class="w"> </span><span class="o">~</span><span class="n">IMcpClient</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">default</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -1225,7 +1225,7 @@
       <td class="lineno"><a id="l157" href="#l157">157</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">12</td>
+      <td class="linecount coveredLine">13</td>
       <td class="src coveredLine"><span class="p">[[</span><span class="n">nodiscard</span><span class="p">]]</span><span class="w"> </span><span class="k">constexpr</span><span class="w"> </span><span class="n">McpCallStatus</span><span class="w"> </span><span class="n">mcp_call_status</span><span class="p">(</span><span class="n">ErrorCode</span><span class="w"> </span><span class="n">code</span><span class="p">)</span><span class="w"> </span><span class="k">noexcept</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -1237,11 +1237,11 @@
           <div class="notTakenBranch">&cross; Branch 0 not taken.</div>
           <div class="takenBranch">&check; Branch 1 taken 2 times.</div>
           <div class="takenBranch">&check; Branch 2 taken 2 times.</div>
-          <div class="takenBranch">&check; Branch 3 taken 8 times.</div>
+          <div class="takenBranch">&check; Branch 3 taken 9 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">12</td>
+      <td class="linecount partialCoveredLine">13</td>
       <td class="src partialCoveredLine"><span class="w">    </span><span class="k">switch</span><span class="w"> </span><span class="p">(</span><span class="n">code</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -1290,14 +1290,14 @@
       <td class="lineno"><a id="l165" href="#l165">165</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">8</td>
+      <td class="linecount coveredLine">9</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">default</span><span class="o">:</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l166" href="#l166">166</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">8</td>
+      <td class="linecount coveredLine">9</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">McpCallStatus</span><span class="o">::</span><span class="n">error</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">

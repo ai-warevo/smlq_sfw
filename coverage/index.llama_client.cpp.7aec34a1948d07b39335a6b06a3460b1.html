@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-22 18:55:46</td>
+      <td>2026-12-23 15:43:03</td>
     </tr>
   </table>
 </div>
@@ -86,7 +86,7 @@
     <tr><td><a href="#l133">aw::smlq_sfw::infra::llm::LlamaClient::try_embed(aw::smlq_sfw::infra::llm::ProviderOptions const*, aw::smlq_sfw::core::llm::EmbeddingRequest const*) (line 133)</a></td><td>called 34 times, returned 34 times</td><td>50.0%</td></tr>
     <tr><td><a href="#l137">aw::smlq_sfw::infra::llm::LlamaClient::try_embed(aw::smlq_sfw::infra::llm::ProviderOptions const*, aw::smlq_sfw::core::llm::EmbeddingRequest const*)::{lambda()#1}::operator()() const (line 137)</a></td><td>called 34 times, returned 34 times</td><td>47.0%</td></tr>
     <tr><td><a href="#l175">aw::smlq_sfw::infra::llm::LlamaClient::try_generate(aw::smlq_sfw::infra::llm::ProviderOptions const*, aw::smlq_sfw::core::llm::GenerateRequest const*, aw::tpl::threading::CancellationToken) (line 175)</a></td><td>called 42 times, returned 42 times</td><td>46.0%</td></tr>
-    <tr><td><a href="#l188">aw::smlq_sfw::infra::llm::LlamaClient::try_generate(aw::smlq_sfw::infra::llm::ProviderOptions const*, aw::smlq_sfw::core::llm::GenerateRequest const*, aw::tpl::threading::CancellationToken)::{lambda()#1}::operator()() const (line 188)</a></td><td>called 55 times, returned 53 times</td><td>47.0%</td></tr>
+    <tr><td><a href="#l188">aw::smlq_sfw::infra::llm::LlamaClient::try_generate(aw::smlq_sfw::infra::llm::ProviderOptions const*, aw::smlq_sfw::core::llm::GenerateRequest const*, aw::tpl::threading::CancellationToken)::{lambda()#1}::operator()() const (line 188)</a></td><td>called 55 times, returned 55 times</td><td>47.0%</td></tr>
     <tr><td><a href="#l82">aw::smlq_sfw::infra::llm::LlamaClient::try_stream[abi:cxx11](aw::smlq_sfw::infra::llm::ProviderOptions const*, aw::smlq_sfw::core::llm::GenerateRequest const*, aw::tpl::threading::CancellationToken, std::function&lt;void (std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;)&gt;) (line 82)</a></td><td>called 28 times, returned 28 times</td><td>44.0%</td></tr>
     <tr><td><a href="#l92">aw::smlq_sfw::infra::llm::LlamaClient::try_stream[abi:cxx11](aw::smlq_sfw::infra::llm::ProviderOptions const*, aw::smlq_sfw::core::llm::GenerateRequest const*, aw::tpl::threading::CancellationToken, std::function&lt;void (std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;)&gt;)::{lambda()#1}::operator()() const (line 92)</a></td><td>called 28 times, returned 28 times</td><td>43.0%</td></tr>
     <tr><td><a href="#l102">aw::smlq_sfw::infra::llm::LlamaClient::try_stream[abi:cxx11](aw::smlq_sfw::infra::llm::ProviderOptions const*, aw::smlq_sfw::core::llm::GenerateRequest const*, aw::tpl::threading::CancellationToken, std::function&lt;void (std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;)&gt;)::{lambda()#1}::operator()() const::{lambda(std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;)#1}::operator()(std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;) const (line 102)</a></td><td>called 46 times, returned 46 times</td><td>100.0%</td></tr>
@@ -1712,13 +1712,13 @@
           <div class="takenBranch">&check; Branch 5 taken 55 times.</div>
           <div class="takenBranch">&check; Branch 8 taken 55 times.</div>
           <div class="notTakenBranch">&cross; Branch 11 not taken.</div>
-          <div class="takenBranch">&check; Branch 12 taken 54 times.</div>
+          <div class="takenBranch">&check; Branch 12 taken 55 times.</div>
           <div class="notTakenBranch">&cross; Branch 14 not taken.</div>
-          <div class="takenBranch">&check; Branch 15 taken 54 times.</div>
+          <div class="takenBranch">&check; Branch 15 taken 55 times.</div>
           <div class="notTakenBranch">&cross; Branch 17 not taken.</div>
-          <div class="takenBranch">&check; Branch 18 taken 54 times.</div>
+          <div class="takenBranch">&check; Branch 18 taken 55 times.</div>
           <div class="notTakenBranch">&cross; Branch 21 not taken.</div>
-          <div class="takenBranch">&check; Branch 22 taken 54 times.</div>
+          <div class="takenBranch">&check; Branch 22 taken 55 times.</div>
           <div class="notTakenBranch">&cross; Branch 25 not taken.</div>
           <div class="notTakenBranch">&cross; Branch 26 not taken.</div>
           <div class="notTakenBranch">&cross; Branch 28 not taken.</div>
@@ -1732,7 +1732,7 @@
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">274</td>
+      <td class="linecount partialCoveredLine">275</td>
       <td class="src partialCoveredLine"><span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="n">transport_</span><span class="o">-&gt;</span><span class="n">post</span><span class="p">(</span><span class="n">http</span><span class="o">::</span><span class="n">HttpRequest</span><span class="p">{.</span><span class="n">url</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">url</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
@@ -1749,11 +1749,11 @@
         <summary class="linebranchSummary">1/2</summary>
         <div class="linebranchContents">
           <div class="notTakenBranch">&cross; Branch 0 not taken.</div>
-          <div class="takenBranch">&check; Branch 1 taken 54 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 55 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">54</td>
+      <td class="linecount partialCoveredLine">55</td>
       <td class="src partialCoveredLine"><span class="w">                                                      </span><span class="p">.</span><span class="n">content_type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;application/json&quot;</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
@@ -1789,7 +1789,7 @@
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">164</td>
+      <td class="linecount coveredLine">165</td>
       <td class="src coveredLine"><span class="w">                                                      </span><span class="p">.</span><span class="n">trace_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">trace</span><span class="p">});</span></td>
     </tr>
     <tr class="source-line">
